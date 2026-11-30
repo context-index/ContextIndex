@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- The publishing host selects the Linux WebGPU library by RID. -->
+    <IsRidAgnostic>false</IsRidAgnostic>
     <RootNamespace>ContextIndex.Infrastructure</RootNamespace>
     <Description>Shared infrastructure: EF Core persistence, settings, events, Git connectors, embedding providers, model management and plugin loading.</Description>
   </PropertyGroup>
@@ -32,10 +34,20 @@
     <!-- ContextIndexDirectML (Directory.Build.props): true by default on Windows and for win-* runtime identifiers, false elsewhere;
          -p:ContextIndexDirectML=false builds Windows with the CPU build of ONNX Runtime. With DirectML the redistributable
          (Microsoft.AI.DirectML, not MIT-licensed) is excluded and the DirectML.dll that ships with Windows (System32) is used. -->
+    <!-- Ship just the selected Linux shared library, without the Windows Agility SDK. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" GeneratePathProperty="true" ExcludeAssets="native;build;buildTransitive" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(ContextIndexDirectML)' != 'true'" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" />
     <PackageReference Include="Microsoft.AI.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="System.Numerics.Tensors" />
+  </ItemGroup>
+  <PropertyGroup>
+    <_WebGpuRid Condition="$(RuntimeIdentifier.StartsWith('linux-'))">$(RuntimeIdentifier)</_WebGpuRid>
+    <_WebGpuRid Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">$(NETCoreSdkRuntimeIdentifier)</_WebGpuRid>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(_WebGpuRid)' == 'linux-x64' or '$(_WebGpuRid)' == 'linux-arm64'">
+    <Content Include="$(PkgMicrosoft_ML_OnnxRuntime_EP_WebGpu)/runtimes/$(_WebGpuRid)/native/libonnxruntime_providers_webgpu.so" Link="libonnxruntime_providers_webgpu.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(PkgMicrosoft_ML_OnnxRuntime_EP_WebGpu)/LICENSE;$(PkgMicrosoft_ML_OnnxRuntime_EP_WebGpu)/ThirdPartyNotices.txt" Link="licenses/webgpu/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- The sample systemd unit of the release archives is also the template of `contextindex service install` (Hosting/ServiceDefinition.cs). -->

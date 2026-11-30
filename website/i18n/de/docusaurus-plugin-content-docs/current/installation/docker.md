@@ -32,8 +32,7 @@ Klon des Repositorys auf dem Release-Tag).
 | Zustandsprüfung | `curl -fsS http://localhost:8080/health` alle 30 s |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), mit demselben Datenverzeichnis |
 
-Der lokale KI-Chat läuft im Container **auf der CPU**: Das Image enthält keinen Vulkan-Loader und keinen GPU-Treiber, und GPU-Passthrough wird nicht
-unterstützt. Embeddings werden ebenfalls auf der CPU berechnet.
+Im Standardcontainer laufen Embeddings und lokaler Chat auf der CPU. Für eine physische GPU wähle bei AMD oder Intel das Profil `gpu-vulkan`, bei NVIDIA das Profil `gpu-nvidia` mit NVIDIA Container Toolkit und Vulkan-ICD.
 
 Überprüfe ein veröffentlichtes Image, bevor du es verwendest (optional):
 

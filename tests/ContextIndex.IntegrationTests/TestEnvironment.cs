@@ -82,6 +82,8 @@ public sealed class TestEnvironment : IAsyncDisposable
             ContextIndexHostKind.Cli, environmentName: environmentName);
         services.AddBuiltInAnalyzers();
         if (fakeEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
+            services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
         configureServices?.Invoke(services);
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         Hosting.HostTracker.Track(provider);

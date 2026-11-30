@@ -32,8 +32,7 @@ clon del repositorio en la etiqueta de la versión).
 | Comprobación de estado | `curl -fsS http://localhost:8080/health` cada 30 s |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), con el mismo directorio de datos |
 
-El chat de IA local se ejecuta **en la CPU** dentro del contenedor: la imagen no incluye un cargador de Vulkan ni un controlador de GPU, y no
-se admite el acceso directo a la GPU desde el contenedor. Los embeddings también se ejecutan en la CPU.
+Por defecto, los embeddings y el chat local usan la CPU del contenedor. Para una GPU física AMD o Intel, selecciona el perfil `gpu-vulkan`. Para NVIDIA, usa `gpu-nvidia` con NVIDIA Container Toolkit y un controlador ICD de Vulkan.
 
 Verifique una imagen publicada antes de utilizarla (opcional):
 

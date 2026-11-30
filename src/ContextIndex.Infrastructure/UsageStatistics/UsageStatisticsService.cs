@@ -131,7 +131,8 @@ public sealed class UsageStatisticsUnavailableException(string code, string mess
 /// it after the retention. Disabling stops collection and sending at once. Nothing is sent while no receiver is configured.
 /// </summary>
 public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextIndexOptions options, DataPaths paths, UsageReceiverClient receiver,
-    FeatureUsageCounters featureCounters, FeatureUsageStore featureStore, TimeProvider time, ILogger<UsageStatisticsService> logger)
+    FeatureUsageCounters featureCounters, FeatureUsageStore featureStore, TimeProvider time, ILogger<UsageStatisticsService> logger,
+    IDataProtectionProvider? dataProtection = null)
 {
     internal const string SettingsKey = "usage-statistics";
     internal const string StateKey = "usage-statistics.state";
@@ -146,7 +147,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly Lazy<IDataProtector> protector = new(() =>
-        DatabaseBootstrap.CreateProtectionProvider(paths, options.DataProtection).CreateProtector(ProtectorPurpose));
+        (dataProtection ?? DatabaseBootstrap.CreateProtectionProvider(paths, options.DataProtection)).CreateProtector(ProtectorPurpose));
 
     /// <summary>The build whose channel decides whether the built-in receiver is used (replaceable by tests).</summary>
     internal ProductBuild Build { get; set; } = ProductInfo.Current;

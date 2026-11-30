@@ -30,6 +30,10 @@ public interface IEmbeddingDevicePlanner
     {
     }
 
+    /// <summary>Background decision for a loaded profile. A switch publishes a newly loaded placement.</summary>
+    void CalibrationChanged(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution, bool switched) =>
+        Loaded(profile, plan, execution);
+
     /// <summary>A passage call of the profile's model finished (throughput measured here: the expected indexing speed).</summary>
     void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample)
     {
@@ -195,7 +199,8 @@ public sealed class SystemEmbeddingGpuDetector : IEmbeddingGpuDetector
 
     public IReadOnlyList<DxgiAdapter> Adapters() => OperatingSystem.IsWindows() ? DxgiAdapters.Enumerate() : [];
 
-    public EmbeddingGpuBackend Backend => OperatingSystem.IsMacOS() ? EmbeddingGpuBackend.CoreML : EmbeddingGpuBackend.DirectML;
+    public EmbeddingGpuBackend Backend => OperatingSystem.IsMacOS() ? EmbeddingGpuBackend.CoreML
+        : OperatingSystem.IsLinux() ? EmbeddingGpuBackend.WebGPU : EmbeddingGpuBackend.DirectML;
 
     public DirectMlLibrary? DirectMl() => OperatingSystem.IsWindows() && EmbeddingGpuSupport.DirectMlProvider ? DirectMlRuntime.Current(Installed) : null;
 
@@ -244,12 +249,22 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             {
                 if (unsupported is null) gpus = [EmbeddingGpu.CoreMl];
             }
+            else if (detector.Backend == EmbeddingGpuBackend.WebGPU && unsupported is null)
+            {
+                gpus = WebGpuRuntime.Detect(services.GetService<IGpuProbe>() is null ? null : system, out var detail);
+                if (detail is not null) logger.LogInformation("WebGPU discovery: {Reason}", detail);
+                var usable = services.GetService<Extensions.ExecutionProviderHost>()?.PackOnlyDevices(system);
+                if (usable is { Count: > 0 })
+                    gpus = [.. gpus, .. system.Where(g => usable.Contains(g.StableId) && !gpus.Any(core => core.StableId == g.StableId))
+                        .Select(g => g with { Backend = EmbeddingGpuBackend.ExecutionProvider })];
+                if (gpus.Count == 0) unsupported = EmbeddingHardwareReasons.NoWebGpu;
+            }
             // With a DirectML that is too old the GPUs are still listed (disabled, with the reason).
             else if (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated)
             {
                 gpus = EmbeddingHardwareResolver.Match(adapters, vulkan);
             }
-            // No built-in GPU provider here (Linux, a build without DirectML): the GPUs an acceleration pack can use (CUDA, MIGraphX,
+            // No built-in GPU provider available (e.g. a Windows build without DirectML): the GPUs an acceleration pack can use (CUDA, MIGraphX,
             // OpenVINO; extension point execution-providers) become embedding GPUs of that pack.
             else if (unsupported is EmbeddingHardwareReasons.UnsupportedOs or EmbeddingHardwareReasons.NoDirectMl
                      && services.GetService<Extensions.ExecutionProviderHost>() is { } packs && packs.PackOnlyDevices(system) is { Count: > 0 } usable)
@@ -260,7 +275,11 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             var detected = Environment(options.Embeddings, unsupported, gpus, detector.DirectMl(),
                 unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated
                     ? gpus.FirstOrDefault()?.Backend == EmbeddingGpuBackend.ExecutionProvider ? EmbeddingGpuBackend.ExecutionProvider : detector.Backend
-                    : null, system);
+                    : null, system) with
+            {
+                HasVulkanAdapter = vulkan.Any(d => d.Backend == GpuBackends.Vulkan && d.Supported && d.Kind != GpuDeviceKind.Cpu)
+                    || gpus.Any(g => g.Backend == EmbeddingGpuBackend.WebGPU),
+            };
             var changed = last is not null && (!last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported);
             if (last is null || changed || !last.SystemGpus.SequenceEqual(detected.SystemGpus))
             {
@@ -272,7 +291,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                     : detected.Gpus.Count == 0 ? "no GPU adapter"
                     : string.Join("; ", detected.Gpus.Select(g => g.Backend == EmbeddingGpuBackend.CoreML
                         ? $"CoreML: {g.Name} (not verified on real hardware yet)"
-                        : $"DirectML adapter {g.AdapterIndex}: {g.Name} ({g.StableId})"))) + library);
+                        : $"{g.Backend} adapter {g.AdapterIndex}: {g.Name} ({g.StableId})"))) + library);
             }
             last = detected;
             return detected;
@@ -481,6 +500,7 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
         executions[profile.Id] = execution;
         if (plan.Choice == EmbeddingDeviceChoices.Auto)
             Count(execution.OnGpu ? "embedding.automatic.gpu" : execution.Reason == EmbeddingHardwareReasons.VectorSpace ? "embedding.automatic.vector-space" : "embedding.automatic.cpu");
+        if (execution is { OnGpu: true, Backend: EmbeddingGpuBackend.WebGPU }) Count("embedding.webgpu.loaded");
         if (execution.OnGpu) Count(SessionsPerGpu is null ? "embedding.sessions.auto" : "embedding.sessions.manual");
         if (execution is { OnGpu: true, BatchIndependent: false }) Count("embedding.batch-one-text");
         if (execution.Reason is not (EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.DeviceMissing
@@ -489,6 +509,18 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
                       (execution.Detail is { Length: > 0 } detail ? $" ({detail})" : "") + $"; runs on {execution.Status}";
         // The provider loads under its lock: the audit entry is written in the background.
         _ = AuditAsync("embedding-hardware.fell-back", profile.Id, details, success: false);
+    }
+
+    public void CalibrationChanged(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution, bool switched)
+    {
+        if (switched) Loaded(profile, plan, execution);
+        else executions[profile.Id] = execution;
+        if (execution.Calibration is { State: not "calibrating" } calibration)
+        {
+            Count(calibration.Cached ? "embedding.calibration.cached" : "embedding.calibration.measured");
+            _ = AuditAsync("embedding-hardware.calibrated", profile.Id,
+                $"Automatic candidate {calibration.Device} → {execution.Status}; CPU {calibration.CpuTextsPerSecond:G4}, GPU {calibration.GpuTextsPerSecond:G4} texts/s; state={calibration.State}; cached={calibration.Cached}", success: calibration.Complete);
+        }
     }
 
     public void GuardDecided(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingGuardVerdict verdict, EmbeddingGuardState state)
@@ -669,7 +701,10 @@ public sealed class ConfiguredEmbeddingDevicePlanner(EmbeddingOptions options) :
         var unsupported = options.Acceleration == EmbeddingAcceleration.Cpu ? null : EmbeddingHardwareProbe.GpuUnsupported();
         IReadOnlyList<EmbeddingGpu> gpus = unsupported is not null || options.Acceleration == EmbeddingAcceleration.Cpu ? []
             : OperatingSystem.IsMacOS() ? [EmbeddingGpu.CoreMl]
+            : OperatingSystem.IsLinux() ? WebGpuRuntime.Detect(null, out _)
             : EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []);
+        if (OperatingSystem.IsLinux() && unsupported is null && options.Acceleration != EmbeddingAcceleration.Cpu && gpus.Count == 0)
+            unsupported = EmbeddingHardwareReasons.NoWebGpu;
         return EmbeddingHardwareProbe.Environment(options, unsupported, gpus);
     });
 
@@ -682,6 +717,7 @@ public sealed class ConfiguredEmbeddingDevicePlanner(EmbeddingOptions options) :
 /// <summary>Where a loaded local model runs now (null fields before it is loaded).</summary>
 public sealed record EmbeddingExecution
 {
+    public EmbeddingCalibration? Calibration { get; init; }
     public bool Loaded { get; init; }
     public bool OnGpu { get; init; }
     /// <summary>DirectML's adapter index when on the GPU (0 for CoreML).</summary>
@@ -820,6 +856,8 @@ public sealed record EmbeddingModelCompatibility
 /// <summary>The hardware of the local embedding models: what this build and machine offer, the default and every profile's placement.</summary>
 public sealed record EmbeddingHardwareOverview
 {
+    public IReadOnlyList<Cloud.PluginOffer> AcceleratorOffers { get; init; } = [];
+    public bool NeedsVulkanDriver { get; init; }
     public string Default { get; init; } = EmbeddingDeviceChoices.Auto;
     public string? DefaultDeviceName { get; init; }
     /// <summary>A GPU can be chosen now.</summary>
@@ -1053,6 +1091,8 @@ public sealed class EmbeddingHardwareService(
             Installed(model.Id))).ToList();
         return new EmbeddingHardwareOverview
         {
+            AcceleratorOffers = services?.GetService<Cloud.IPluginOffers>() is { } offers ? await offers.AcceleratorsAsync(scope, cancellationToken) : [],
+            NeedsVulkanDriver = NeedsVulkanDriver(OperatingSystem.IsLinux(), environment.HasVulkanAdapter),
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
             GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.Backend == EmbeddingGpuBackend.DirectML,
             Backend = environment.Backend,
@@ -1584,6 +1624,8 @@ public sealed class EmbeddingHardwareService(
         if (!environment.GpuSelectable) throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingGpuUnavailable, EmbeddingHardwareReasons.Describe(UnavailableReason(environment))));
         throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingDeviceNotDetected, id));
     }
+
+    internal static bool NeedsVulkanDriver(bool linux, bool hasVulkanGpu) => linux && !hasVulkanGpu;
 
     private static string? UnavailableReason(EmbeddingHardwareEnvironment environment) =>
         environment.GpuUnsupported ?? (environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu

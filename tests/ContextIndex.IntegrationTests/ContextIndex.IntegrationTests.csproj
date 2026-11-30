@@ -50,4 +50,8 @@
   <ItemGroup>
     <None Include="../fixtures/build-attestation/official.json" Link="fixtures/build-attestation/official.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup Condition="'$(ContextIndexTestWebGpu)' == 'true' and $([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" GeneratePathProperty="true" ExcludeAssets="native;build;buildTransitive" />
+    <Content Include="$(PkgMicrosoft_ML_OnnxRuntime_EP_WebGpu)/runtimes/win-x64/native/onnxruntime_providers_webgpu.dll;$(PkgMicrosoft_ML_OnnxRuntime_EP_WebGpu)/runtimes/win-x64/native/dxcompiler.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

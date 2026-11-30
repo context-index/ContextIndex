@@ -2,16 +2,17 @@
 title: "İşletim sistemine göre GPU desteği"
 ---
 
-DirectML, CoreML, Vulkan ve Metal yerleşiktir. Satırdaki diğer sağlayıcıları üretici paketi sunar. CPU tüm platformlarda kullanılabilir. Bu sürümlerde Intel işlemcili Mac ve Linux ARM64 sistemleri CPU kullanır.
+Windows, macOS ve Linux için temel GPU desteği çekirdeğe dahildir. Üreticiye özgü hızlandırıcılar isteğe bağlı eklentilerdir. Linux, ONNX gömmelerini Vulkan üzerinden yerel WebGPU ile hesaplar. Tüm platformlarda CPU kullanılabilir. Intel işlemcili Mac bilgisayarlar CPU kullanır.
 
 | Donanım | Üretici paketi | Vektör temsilleri | Yerel sohbet |
 |---|---|---|---|
 | Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
 | Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
 | Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
-| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
-| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
-| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | WebGPU (Vulkan) / CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | WebGPU (Vulkan) / MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | WebGPU (Vulkan) / OpenVINO | Vulkan |
+| Linux ARM64 | — | WebGPU (Vulkan) | CPU |
 | macOS · Apple Silicon · Apple | — | CoreML | Metal |
 
 ## Ana makine kurulumu
@@ -20,11 +21,18 @@ DirectML, CoreML, Vulkan ve Metal yerleşiktir. Satırdaki diğer sağlayıcıla
 
 Yerel Linux x64 sisteminde dağıtımınızın sürücüsünü kurun. Lisansı kabul ettiğinizde NVIDIA paketi vektörler için CUDA 13, sohbet için ayrı bir CUDA 12 çalışma ortamı kurar. AMD için ROCm, Intel için OpenVINO ve ONNX Runtime ile uyumlu bir sağlayıcı eklentisi gerekir.
 
-Linux üzerinde Docker’ı NVIDIA Container Toolkit ile yapılandırın. AMD için RENDER_GID ve VIDEO_GID değerlerini `/dev/dri/renderD*` ve `/dev/kfd` aygıtlarının sahibi olan grup kimliklerine ayarlayın.
+**`gpu-nvidia` / `gpu-amd` (ROCm)** — Linux üzerinde Docker’ı NVIDIA Container Toolkit ile yapılandırın. AMD için RENDER_GID ve VIDEO_GID değerlerini `/dev/dri/renderD*` ve `/dev/kfd` aygıtlarının sahibi olan grup kimliklerine ayarlayın.
 
 AMD profili ana makinedeki ROCm dizinini `/opt/rocm` yoluna salt okunur bağlar. Farklı konumlar için `ROCM_PATH` değerini ayarlayın. Kitaplıklar kapsayıcı dağıtımıyla uyumlu olmalıdır. Uyumlu MIGraphX eklentisini `/opt/rocm/lib` altına yerleştirin veya kapsayıcı içindeki mutlak yolunu belirtin.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+Varsayılan konteyner CPU kullanır. AMD veya Intel için aşağıdaki komutla işleme aygıtına erişim verin. NVIDIA için gpu-nvidia profilini NVIDIA Container Toolkit ve ana sistemin Vulkan ICD sürücüsüyle kullanın. Her iki profil de üretici paketi olmadan gömme hesaplar.
+
+```sh
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+docker compose -f compose.gpu.yaml --profile gpu-vulkan up --build -d
+```
 
 ```sh
 docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
@@ -37,6 +45,8 @@ docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
 Modeli yükledikten sonra donanım tanılamasında etkin sağlayıcıyı ve GPU’ya aktarılan katman sayısını kontrol edin. WSL 2 NVIDIA aygıtını gösterse bile ONNX Runtime kullanılabilir GPU bulamayabilir. CPU’ya geçiş her model için ayrı gösterilir.
 
 ```sh
+curl -fsS "http://127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}/api/v1/health" | jq .embeddingDevices
+contextindex embedding hardware show
 contextindex extensions acceleration
 contextindex chat models health
 ```

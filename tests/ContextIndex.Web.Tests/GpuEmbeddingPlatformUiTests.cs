@@ -22,6 +22,26 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 
+    [Theory]
+    [InlineData(false, false, "en")]
+    [InlineData(true, false, "ar")]
+    [InlineData(false, true, "en")]
+    [InlineData(true, true, "ar")]
+    public void Device_hints_follow_detection_and_available_offers(bool needsDriver, bool hasOffers, string language)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var cut = this.context.Render<AcceleratorHints>(p => p.Add(c => c.NeedsDriver, needsDriver)
+            .Add(c => c.Offers, hasOffers ? [new ContextIndex.Infrastructure.Cloud.PluginOffer("demo", "Demo", "/admin/plugins/store?plugin=demo")] : []));
+        Assert.Equal(needsDriver, cut.FindAll("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").Count == 1);
+        Assert.Equal(hasOffers, cut.FindAll("a[href*='plugin=demo']").Count == 1);
+        if (needsDriver)
+        {
+            Assert.Contains("vulkaninfo --summary", cut.Markup);
+            Assert.Contains("openSUSE", cut.Markup);
+            if (language == "ar") Assert.Contains("بطاقة", cut.Markup);
+        }
+    }
+
     private static DirectMlStatus Windows10(bool canInstall = true) => new()
     {
         Library = new DirectMlLibrary { Source = DirectMlSource.System, Path = @"C:\Windows\System32\DirectML.dll", FileVersion = "10.0.19041.5794", Sufficient = false },
@@ -116,6 +136,24 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
         var gpuOption = One(cut, "[data-testid=embedding-default-device]").QuerySelectorAll("option")[2];
         Assert.True(gpuOption.HasAttribute("disabled"));
         Assert.EndsWith("Needs DirectML 1.14.0 or newer (Windows 11 or the DirectML redistributable).", gpuOption.TextContent.Trim(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Linux_lists_the_core_provider_and_uses_the_same_device_selector()
+    {
+        var gpu = new EmbeddingGpu { Name = "Intel Graphics", StableId = "pci:0000:00:02.0", Backend = EmbeddingGpuBackend.WebGPU, VulkanIndex = 1, AdapterIndex = 1 };
+        var environment = new EmbeddingHardwareEnvironment { Gpus = [gpu], Backend = gpu.Backend };
+        var overview = new EmbeddingHardwareOverview
+        {
+            Default = EmbeddingDeviceChoices.Auto, GpuSelectable = true, Gpus = [gpu], Backend = gpu.Backend,
+            DefaultOptions = EmbeddingHardwareResolver.Options(environment, null),
+        };
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview));
+        var row = One(cut, "[data-ui-id='admin.models.hardware-tab.gpus.gpu']");
+        Assert.Equal(gpu.StableId, row.GetAttribute("data-ui-key"));
+        Assert.Contains("WebGPU", row.TextContent);
+        Assert.DoesNotContain("DirectML", row.TextContent);
+        Assert.False(One(cut, "[data-testid=embedding-default-device] option[value='gpu:pci:0000:00:02.0']").HasAttribute("disabled"));
     }
 
     [Fact]

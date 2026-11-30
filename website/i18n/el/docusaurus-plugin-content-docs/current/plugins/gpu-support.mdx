@@ -2,16 +2,17 @@
 title: "Υποστήριξη GPU ανά λειτουργικό σύστημα"
 ---
 
-Τα DirectML, CoreML, Vulkan και Metal είναι ενσωματωμένα. Το πακέτο του κατασκευαστή παρέχει τους άλλους παρόχους της αντίστοιχης γραμμής. Η CPU είναι διαθέσιμη σε όλες τις πλατφόρμες. Σε αυτές τις εκδόσεις τα Mac με Intel και το Linux ARM64 χρησιμοποιούν τη CPU.
+Η βασική υποστήριξη GPU περιλαμβάνεται στον πυρήνα για Windows, macOS και Linux. Οι επιταχυντές των κατασκευαστών διατίθενται ως προαιρετικά πρόσθετα. Στο Linux τα διανύσματα ONNX υπολογίζονται με εγγενές WebGPU μέσω Vulkan. Η CPU είναι διαθέσιμη σε όλες τις πλατφόρμες και χρησιμοποιείται στα Mac με Intel.
 
 | Υλικό | Πακέτο κατασκευαστή | Διανυσματικές αναπαραστάσεις | Τοπική συνομιλία |
 |---|---|---|---|
 | Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
 | Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
 | Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
-| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
-| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
-| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | WebGPU (Vulkan) / CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | WebGPU (Vulkan) / MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | WebGPU (Vulkan) / OpenVINO | Vulkan |
+| Linux ARM64 | — | WebGPU (Vulkan) | CPU |
 | macOS · Apple Silicon · Apple | — | CoreML | Metal |
 
 ## Ρύθμιση κεντρικού υπολογιστή
@@ -20,11 +21,18 @@ title: "Υποστήριξη GPU ανά λειτουργικό σύστημα"
 
 Σε εγγενές Linux x64 εγκατάστησε το πρόγραμμα οδήγησης της διανομής σου. Μετά την αποδοχή της άδειας το πακέτο NVIDIA εγκαθιστά CUDA 13 για διανύσματα και ξεχωριστά CUDA 12 για συνομιλία. Για AMD απαιτείται ROCm και για Intel OpenVINO, μαζί με συμβατή προσθήκη παρόχου ONNX Runtime.
 
-Ρύθμισε το Docker σε Linux με το NVIDIA Container Toolkit. Για AMD όρισε τα RENDER_GID και VIDEO_GID στα αναγνωριστικά των ομάδων των `/dev/dri/renderD*` και `/dev/kfd`.
+**`gpu-nvidia` / `gpu-amd` (ROCm)** — Ρύθμισε το Docker σε Linux με το NVIDIA Container Toolkit. Για AMD όρισε τα RENDER_GID και VIDEO_GID στα αναγνωριστικά των ομάδων των `/dev/dri/renderD*` και `/dev/kfd`.
 
 Το προφίλ AMD προσαρτά τον φάκελο ROCm του συστήματος μόνο για ανάγνωση στο `/opt/rocm`. Όρισε το `ROCM_PATH` για άλλη τοποθεσία. Οι βιβλιοθήκες πρέπει να ταιριάζουν με τη διανομή του κοντέινερ. Τοποθέτησε τη συμβατή προσθήκη MIGraphX στο `/opt/rocm/lib` ή όρισε την απόλυτη διαδρομή της στο κοντέινερ.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+Το προεπιλεγμένο κοντέινερ εκτελείται στη CPU. Για AMD ή Intel, δώσε πρόσβαση στη συσκευή απόδοσης με την παρακάτω εντολή. Για NVIDIA, χρησιμοποίησε το προφίλ gpu-nvidia με το NVIDIA Container Toolkit και το Vulkan ICD του κεντρικού συστήματος. Και τα δύο προφίλ υπολογίζουν διανύσματα χωρίς πακέτο κατασκευαστή.
+
+```sh
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+docker compose -f compose.gpu.yaml --profile gpu-vulkan up --build -d
+```
 
 ```sh
 docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
@@ -37,6 +45,8 @@ docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
 Μετά τη φόρτωση έλεγξε στα διαγνωστικά υλικού τον ενεργό πάροχο και πόσα επίπεδα εκτελούνται στην GPU. Το WSL 2 ενδέχεται να εμφανίζει τη συσκευή NVIDIA ακόμα κι αν το ONNX Runtime δεν βρίσκει διαθέσιμη GPU. Η επιστροφή στη CPU εμφανίζεται ανά μοντέλο.
 
 ```sh
+curl -fsS "http://127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}/api/v1/health" | jq .embeddingDevices
+contextindex embedding hardware show
 contextindex extensions acceleration
 contextindex chat models health
 ```

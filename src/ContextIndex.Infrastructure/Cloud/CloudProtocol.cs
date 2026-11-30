@@ -216,6 +216,7 @@ public sealed record CloudCatalogIndex
 /// <summary>A plugin of the cloud catalog (the fields of the plugin catalog plus the store's additions).</summary>
 public sealed record CloudCatalogPlugin
 {
+    public ContextIndex.Core.Plugins.PluginRequirements? Requirements { get; init; }
     public string? Id { get; init; }
     public string? Name { get; init; }
     public string? Version { get; init; }

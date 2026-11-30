@@ -5837,7 +5837,7 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Άδεια {0}: διαβάστε την και αποδεχτείτε την πριν από τη λήψη.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Υλικό</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Τα τοπικά (ONNX) μοντέλα ενσωματώσεων εκτελούνται σε αυτό το μηχάνημα, στη CPU ή σε μια GPU. Επιλέξτε μια προεπιλογή για όλα τα μοντέλα και, όπου χρειάζεται, δικό του υλικό για ένα προφίλ. Οι επιλογές που δεν μπορούν να λειτουργήσουν εδώ είναι απενεργοποιημένες με την αιτία. Οι αλλαγές ισχύουν χωρίς επανεκκίνηση: ένα φορτωμένο μοντέλο φορτώνεται ξανά στο νέο υλικό στην επόμενη χρήση του και μια ευρετηρίαση σε εξέλιξη συνεχίζει εκεί.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU χρησιμοποιούν DirectML στα Windows και CoreML στους Mac με Apple Silicon. Σε αυτό το σύστημα τα τοπικά μοντέλα ενσωμάτωσης εκτελούνται στη CPU (στο Linux μια GPU θα χρειαζόταν CUDA, που απαιτεί πρόσθετες εγκαταστάσεις και δεν περιλαμβάνεται).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Τα τοπικά μοντέλα ενσωμάτωσης χρησιμοποιούν τη CPU σε αυτή την πλατφόρμα. Οι ενσωματώσεις σε GPU απαιτούν Windows με DirectML, Apple Silicon με CoreML ή Linux με Vulkan.</value></data>
   <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Αυτή η έκδοση υπολογίζει ενσωματώσεις μόνο στη CPU: μεταγλωττίστηκε χωρίς DirectML (-p:ContextIndexDirectML=false). Οι εκδόσεις στα Windows περιλαμβάνουν DirectML από προεπιλογή· μεταγλωττίστε ξανά χωρίς αυτή την επιλογή για να χρησιμοποιήσετε τις GPU που εμφανίζονται παρακάτω.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Η εγκατάσταση επιτρέπει μόνο τη CPU για ενσωματώσεις (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU που να μπορεί να χρησιμοποιήσει το DirectML, γι' αυτό τα τοπικά μοντέλα ενσωματώσεων εκτελούνται στη CPU.</value></data>
@@ -5851,7 +5851,7 @@
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Εντοπισμός ξανά</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Προεπιλογή για όλα τα μοντέλα</value></data>
   <data name="EmbHwDefaultHint" xml:space="preserve"><value>Η αυτόματη επιλογή χρησιμοποιεί την καλύτερη συσκευή: μια αποκλειστική GPU για κάθε μοντέλο που λειτουργεί καλά εκεί (μοντέλα fp32, fp16 και 4-bit) και την CPU για μοντέλα int8 και όταν καμία GPU δεν είναι χρησιμοποιήσιμη. Ένα προφίλ του οποίου τα διανύσματα δημιουργήθηκαν σε άλλη συσκευή κρατά εκείνη τη συσκευή. Με μια GPU ως προεπιλογή, τα μοντέλα που δεν μπορούν να τη χρησιμοποιήσουν εκτελούνται στην CPU.</value></data>
-  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>τώρα {0}</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>σύγκριση του {0} με τη CPU</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>τώρα η CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Αυτόματο</value></data>
   <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Αυτόματο ({0})</value></data>
@@ -5878,8 +5878,9 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Επιλέχθηκε η CPU.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Αυτό το μοντέλο int8 εκτελείται ταχύτερα στην CPU: σε GPU τα διανύσματά του θα εξαρτώνταν από τα άλλα κείμενα μιας παρτίδας, και ένα κείμενο ανά κλήση είναι πιο αργό. Η παραλλαγή του για GPU (αν υπάρχει στον κατάλογο) εκτελείται στην GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Η διαμόρφωση επιτρέπει μόνο τη CPU.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Απαιτεί Windows (DirectML) ή Mac με Apple Silicon (CoreML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Οι ενσωματώσεις σε GPU απαιτούν Windows με DirectML, Apple Silicon με CoreML ή Linux με Vulkan.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Μη διαθέσιμο σε αυτή την έκδοση (χωρίς DirectML).</value></data>
+  <data name="EmbHwNoWebGpu" xml:space="preserve"><value>Δεν βρέθηκε διαθέσιμος προσαρμογέας WebGPU. Έλεγξε τον φορτωτή Vulkan, το πρόγραμμα οδήγησης και την πρόσβαση στη συσκευή.</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>Δεν βρέθηκε GPU.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Η επιλεγμένη GPU δεν βρέθηκε.</value></data>
   <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Η φόρτωση στη GPU απέτυχε.</value></data>
@@ -7728,5 +7729,29 @@
   <data name="Tool_get_build_state" xml:space="preserve"><value>Δείχνει αν αυτή η έκδοση του ContextIndex είναι επίσημη, τροποποιημένη ή προορίζεται για ανάπτυξη.</value></data>
   <data name="UserMenuPerformanceReport" xml:space="preserve">
     <value>Αναφορά επιδόσεων</value>
+  </data>
+  <data name="EmbHwCalibration" xml:space="preserve">
+    <value>Η αυτόματη επιλογή συσκευής συνέκρινε τη συσκευή {0} με τη CPU. Η ταχύτητα ήταν {1} κείμενα/s στη CPU και {2} στη GPU.</value>
+  </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Βαθμονόμηση σε εξέλιξη…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>Ταχύτερη GPU (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>Ταχύτερη CPU</value>
+  </data>
+  <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
+    <value>Διατηρήθηκε η προεπιλεγμένη συσκευή (ασαφές αποτέλεσμα). Η μέτρηση θα επαναληφθεί αυτόματα.</value>
+  </data>
+  <data name="EmbHwVulkanInstall" xml:space="preserve">
+    <value>Η επιτάχυνση GPU στο Linux απαιτεί πρόγραμμα οδήγησης γραφικών Vulkan. Εγκαταστήστε τα πακέτα για τη διανομή και τη GPU σας, εκτελέστε την εντολή {0} και ελέγξτε αν εμφανίζεται η φυσική κάρτα γραφικών.</value>
+  </data>
+  <data name="EmbHwVulkanNvidia" xml:space="preserve">
+    <value>Για NVIDIA, εγκαταστήστε το πρόγραμμα οδήγησης γραφικών για τη GPU σας και το πακέτο vulkan-tools. Σε Fedora, RHEL και openSUSE, ενεργοποιήστε πρώτα το αποθετήριο NVIDIA για τη διανομή σας.</value>
+  </data>
+  <data name="EmbHwAccelerators" xml:space="preserve">
+    <value>Αυτά τα πρόσθετα επιτάχυνσης έχουν δημοσιευτεί στο κατάστημα της εγκατάστασης και υποστηρίζουν αυτό το υλικό.</value>
   </data>
 </root>

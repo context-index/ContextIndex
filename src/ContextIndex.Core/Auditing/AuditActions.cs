@@ -210,6 +210,7 @@ public static partial class AuditActions
         new("npu.model-preparation-started", "An embedding model's preparation for the NPU started (the NPU, its execution provider and the input shapes to compile)."),
         new("npu.model-prepared", "An embedding model's preparation for the NPU ended: supported, unsupported or failed, with the reason, the compile time, speed, share of the time on the NPU and the cosine against the CPU per shape."),
         new("npu.model-preparation-removed", "An embedding model's NPU preparation and its compiled shapes were removed (it runs on the GPU or the CPU again)."),
+        new("embedding-hardware.calibrated", "Automatic placement compared CPU and GPU indexing throughput and recorded the selected device."),
         new("embedding-hardware.fell-back", "A local embedding model could not use the GPU it was given (missing, too little memory, the chat models on it need its memory, loading or the GPU failed) and runs elsewhere."),
         new("embedding-hardware.consistency-changed", "The vector-space fallback policy (pause, continue-mark, switch-space) or the consistency threshold of local embedding models was changed (old → new)."),
         new("embedding-hardware.sessions-changed", "The ONNX Runtime sessions per GPU of local embedding models were changed (automatic or 1-4: old → new)."),

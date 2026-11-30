@@ -10,10 +10,9 @@ import Screenshot from '@site/src/components/Screenshot';
 وتكون أسرع من CPU؛ وفي جميع الحالات الأخرى، يعمل النموذج على CPU ويُعرض السبب. الإجابات هي نفسها في الحالتين، لكن توليدها يكون
 أبطأ على CPU. تشرح هذه الصفحة كل سبب وما يمكنك فعله بشأنه.
 
-:::info[محادثة الذكاء الاصطناعي وحدها تستخدم GPU]
+:::info[التضمينات على GPU]
 
-تعمل الفهرسة والبحث والتضمينات المستخدمة في البحث الدلالي على CPU في أرشيفات الإصدارات وصورة الحاوية. أما التضمينات على GPU باستخدام DirectML فتتوفر
-في إصدارات Windows: أرشيفات إصدار Windows وكل بناء من المصدر على Windows (ما لم يُبنَ باستخدام `-p:ContextIndexDirectML=false`)؛ راجع [التضمينات على GPU](#embeddings-on-the-gpu).
+[دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx)
 
 :::
 
@@ -77,13 +76,12 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | Windows x64، أرشيف الإصدار | **نعم** (Vulkan) |
 | Linux x64 (glibc)، أرشيف الإصدار | **نعم** (Vulkan) |
-| macOS (Apple Silicon) | لا: يعمل الإصدار المخصص لـ CPU (لا ينقل ContextIndex العمل إلى وحدات GPU إلا عبر Vulkan، لا عبر Metal) |
+| macOS (Apple Silicon) | Metal |
 | Linux ARM64، وWindows ARM64، وLinux musl (Alpine) | لا: لا يتوفر إصدار Vulkan من بيئة التشغيل لهذه الأنظمة |
-| صورة Docker | لا: لا تحتوي الصورة على محمّل Vulkan ولا برنامج تشغيل GPU؛ ولا يُدعم تمرير GPU إلى الحاوية |
+| صورة Docker | CPU / Vulkan (linux/amd64, `gpu-vulkan`, `gpu-nvidia`). [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) |
 | إصدار تبنيه بنفسك باستخدام `-p:ContextIndexLlamaVulkan=false` | لا |
 
-تعرض اللوحة على هذه الأنظمة <span class="ci-msg" data-key="AiGpuPlatformUnsupported">تسريع GPU غير متاح على هذا النظام: تعمل النماذج على CPU. وهو متاح على Windows وLinux في أجهزة x64.</span> أو السبب <span class="ci-msg" data-key="AiGpuReason_no_backend">لا تملك هذه المنصة واجهة GPU خلفية: يُسرَّع فقط Windows وLinux على x64؛ أما macOS وARM64 وصورة الحاوية فتعمل على CPU.</span> لا يمكنك تغيير ذلك على هذه الأنظمة: استخدم
-نموذجًا أصغر للحصول على إجابات أسرع.
+[دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx)
 
 متطلبات GPU نفسها: **Vulkan 1.2 أو أحدث** وبرنامج تشغيل حديث. تعمل وحدات GPU من NVIDIA وAMD وIntel، سواء كانت منفصلة أم مدمجة.
 لا تحتاج إلى CUDA أو ROCm أو SDK: يأتي Vulkan مع برنامج تشغيل GPU.
@@ -94,7 +92,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|
 | <span class="ci-msg" data-key="AiGpuReason_off">تسريع GPU متوقف في الإعدادات.</span> | <span class="ci-ui" data-key="AccelerationTitle">تسريع GPU</span> مضبوط على <span class="ci-ui" data-key="AiGpuModeOff">متوقف (CPU فقط)</span>. | اضبطه على <span class="ci-ui" data-key="AiGpuModeAuto">تلقائي (GPU عندما تفيد، وإلا CPU)</span> ضمن الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية ← الإعدادات. |
 | <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">مثبّت على CPU في إعدادات النموذج.</span> | إعداد <span class="ci-ui" data-key="AiGpuDeviceLabel">الجهاز</span> في النموذج مضبوط على <span class="ci-ui" data-key="AiPlCpuOnly">CPU فقط</span>. | اختر <span class="ci-ui" data-key="EmbHwOptionAuto">تلقائي</span> أو وحدة GPU في بطاقة النموذج. |
-| <span class="ci-msg">لا تملك هذه المنصة واجهة GPU خلفية: …</span> | macOS أو ARM64 أو musl أو صورة الحاوية أو إصدار مبني دون Vulkan. | هذا متوقع ([أعلاه](#is-gpu-acceleration-available-on-this-system)). |
+| <span class="ci-msg">لا تملك هذه المنصة واجهة GPU خلفية: …</span> | Linux musl, Linux ARM64, Windows ARM64, macOS Intel. | هذا متوقع ([أعلاه](#is-gpu-acceleration-available-on-this-system)). |
 | <span class="ci-msg" data-key="AiGpuReason_no_loader">لم يُعثر على برنامج تشغيل Vulkan: ثبّت برنامج تشغيل GPU أو حدّثه (يتضمن Vulkan).</span> | لم يُعثر على `vulkan-1.dll` (Windows) أو `libvulkan.so.1` (Linux). | [ثبّت برنامج التشغيل](#install-or-update-the-driver)، ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_failed">تعذّرت تهيئة برنامج تشغيل Vulkan (مشكلة في برنامج التشغيل أو جلسة سطح مكتب بعيد أو حساب خدمة بلا وصول إلى GPU).</span> | محمّل Vulkan موجود، لكن إنشاء مثيل Vulkan فشل. | راجع [الجلسات البعيدة والخدمات والحاويات](#remote-sessions-services-and-containers)؛ وحدّث برنامج التشغيل؛ ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_timeout">لم يستجب برنامج تشغيل Vulkan في الوقت المناسب.</span> | لم يستجب برنامج التشغيل خلال 10 ثوانٍ. | حدّث برنامج التشغيل؛ وأعد تشغيل الجهاز بعد تحديثه؛ ثم اختر <span class="ci-ui" data-key="AiGpuRetry">إعادة محاولة GPU</span>. |
@@ -178,7 +176,7 @@ vulkaninfo --summary          # lists the devices: deviceName, deviceType, apiVe
 
 ## التضمينات على GPU {#embeddings-on-the-gpu}
 
-تحسب بيئة تشغيل ONNX تضمينات البحث الدلالي. وفي أرشيفات الإصدار والصورة، يجري حسابها **على CPU** في جميع المنصات؛ فالنموذج الافتراضي (multilingual-e5-small، int8) يعمل بأعلى سرعة عليه أصلًا (نحو 56 مقطعًا في الثانية على حاسوب محمول مزوّد بمعالج ذي 12 نواة).
+يتضمن التطبيق دعمًا أساسيًا لوحدات معالجة الرسومات على Windows وmacOS وLinux. ويمكن إضافة مسرّعات الشركات المصنّعة عبر إضافات اختيارية. يستخدم Linux واجهة WebGPU الأصلية عبر Vulkan لحساب تضمينات ONNX. ويتاح المعالج المركزي على جميع المنصات، وهو المستخدم على أجهزة Mac بمعالجات Intel.
 
 تستخدم أرشيفات إصدار Windows والبنى المُنشأة من الشيفرة المصدرية على Windows وحدة GPU عبر DirectML: يضع الوضع *تلقائي* كل نموذج fp32 وfp16 و4-bit على وحدة GPU منفصلة، مثل `multilingual-e5-small-fp16` و`embeddinggemma-300m-fp32`، وهما نسختا GPU من النموذج الافتراضي ومن EmbeddingGemma (نحو 450 و74 مقطعًا في الثانية على وحدة GPU للحاسوب المحمول RTX 5080)، ويُبقي نماذج int8 على وحدة المعالجة المركزية. ويحتفظ النموذج الذي أُنشئت متجهاته على جهاز آخر بذلك الجهاز ([اتساق المتجهات](../user-guide/models-and-embeddings#vector-consistency)). الإعدادات:
 
