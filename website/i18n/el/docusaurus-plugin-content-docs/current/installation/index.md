@@ -54,7 +54,6 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 | `SHA256SUMS.txt.sigstore.json` | Η υπογραφή Sigstore χωρίς κλειδί του `SHA256SUMS.txt` |
 | `*.spdx.json` | Κατάλογοι συστατικών λογισμικού (SPDX 2.3) |
 | `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | Το CLI ως εργαλείο .NET: ένα πακέτο παραπομπής και ένα πακέτο ανά πλατφόρμα (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Προαιρετικό, για συστήματα με το .NET 11 SDK· δείτε [Αναφορά CLI](../cli/index.md#net-tool) |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Το SDK προσθέτων (μόνο για προγραμματιστές προσθέτων) |
 
 Ένα συμπιεσμένο αρχείο περιέχει έναν φάκελο:
 

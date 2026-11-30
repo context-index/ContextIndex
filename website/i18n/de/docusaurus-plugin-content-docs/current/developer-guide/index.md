@@ -3,7 +3,7 @@ title: "Entwicklerhandbuch"
 description: "ContextIndex bauen, ausführen, testen und erweitern: der Einstieg für neue Entwickler, die Seiten dieses Handbuchs und der neue Ort der früheren Entwicklernotizen aus docs/."
 ---
 
-Das Entwicklerhandbuch richtet sich an alle, die ContextIndex bauen, ändern, testen oder veröffentlichen, sowie an autorisierte Plugin-Entwickler. Benutzer und
+Das Entwicklerhandbuch richtet sich an alle, die ContextIndex bauen, ändern, testen oder veröffentlichen. Benutzer und
 Administratoren finden ihre Themen im [Benutzerhandbuch](../user-guide/index.md) und unter [Administration](../administration/index.md); die Referenzabschnitte
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [HTTP-API](../http-api/index.md)) dienen beiden Gruppen.
 
@@ -27,7 +27,6 @@ Administratoren finden ihre Themen im [Benutzerhandbuch](../user-guide/index.md)
 | [Datenbankmigrationen](./database-migrations.md) | das Verwaltungsschema (EF Core, beide Anbieter) oder das Wissensschema änderst. |
 | [Lokalisierung](./localization.md) | einen UI-Text, eine Sprache oder das Verhalten bei der Schreibrichtung von rechts nach links hinzufügst oder änderst. |
 | [Designsystem](./design-system.md) | UI-Komponenten erstellst oder änderst: Tokens, Komponenten, Themes, die Content-Security-Policy. |
-| [Plugin-SDK](./plugin-sdk.md) | ein Plugin schreibst (nur für autorisierte Plugin-Entwickler, CISAL Abschnitt 7). |
 | [Dokumentation und Screenshots](./documentation.md) | Seiten dieser Website schreibst oder ihre Screenshots und die README-Bilder neu erzeugst. |
 | [Mitwirken und Releases](./contributing.md) | einen Pull Request eröffnest, die Vereinbarung für Mitwirkende unterzeichnest oder ein Beta- oder stabiles Release erstellst. |
 
@@ -40,7 +39,6 @@ Produkttexten noch genannt werden, bleiben als einzeilige Verweise erhalten; die
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (interne Details) | [Architektur](./architecture.md) |
 | `ANALYZERS.md` | [Analyzer und Sprachen](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, die Entwicklerabschnitte von `PLUGINS.md` | [Plugin-SDK](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Lokalisierung](./localization.md) |
 | `design-system.md` | [Designsystem](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Mitwirken und Releases](./contributing.md) |

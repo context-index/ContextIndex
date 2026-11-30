@@ -14,7 +14,7 @@ Bu sayfa, yeni bir geliştirici için yol haritasıdır. Ekranlar [kullanıcı k
 
 Her uygulama projesi **.NET 11** sürümünü hedefler (`net11.0`, `Directory.Build.props`; SDK sürümü `global.json` dosyasında sabitlenir). Eklenti SDK'sı,
 lisanslama yardımcıları, eklenti geliştirici aracı ve örnek eklentiler ayrıca `net10.0` için de derlenir; böylece önceki .NET
-sürümü için geliştirilen eklentiler derlenmeye devam eder ([Eklenti SDK'sı](./plugin-sdk.md)).
+sürümü için geliştirilen eklentiler derlenmeye devam eder.
 
 | Proje | Katman | Sorumluluk |
 |---|---|---|
@@ -334,7 +334,7 @@ flowchart LR
   yükleme, izin verildiğinde boşta olan ve en uzun süredir kullanılmayan modelin bellekten kaldırılması, enerji tasarrufu, yükleme
   ilerlemesi ve model olay günlüğü. Her yüklemeden önce yerleşim belirlenir (`ModelPlacementResolver`): sabitlenmiş GPU veya CPU,
   aksi hâlde otomatik seçim; bir `model-placement` eklentisi katmanların bölünmesini veya birden çok replikayı planlayabilir
-  ([Eklenti SDK'sı](./plugin-sdk.md)).
+ .
 - **Arka uçlar**, `IChatBackend` arayüzünü uygular: `LlamaCppChatBackend` (`ContextIndex.Infrastructure.LlamaCpp`, süreç içinde GGUF
   dosyaları, CPU veya llama.cpp'nin Vulkan arka ucu, cihaz başına bir GPU öz sınaması) ve `OllamaChatBackend` ile
   `OpenAiCompatibleChatBackend` uç nokta arka uçları (`ContextIndex.Infrastructure/Chat`). LLamaSharp derlemesi ve yerel kitaplık,
@@ -378,9 +378,7 @@ Eklentiler varsayılan olarak devre dışıdır. Barındırıcı tarafı `Contex
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Paketlerin kurulması, güncellenmesi ve kaldırılması, lisanslı eklentilerin lisansları, yönetim API'si. |
 | `PluginPlacementStrategySource` | Etkin eklentilerin sohbet çalışma zamanı için model yerleşim stratejileri. |
 
-Eklenti çalışmaları zaman aşımları ve devre kesicilerle yalıtılır; eklentiler yine de ContextIndex'in izinleriyle çalışır, bu nedenle
-yalnızca güvenilir kod onaylanmalıdır. Eklenti yazma: [Eklenti SDK'sı](./plugin-sdk.md) (yalnızca yetkili geliştiriciler).
-Onaylama: [Eklentiler](../administration/plugins.mdx).
+ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder. Yönetici, eklenti çalıştırılmadan önce istenen izinleri inceler ve kurulumu veya güncellemeyi onaylar.
 
 ## Geliştiriciler için bildirimler {#notifications-for-developers}
 
@@ -418,5 +416,4 @@ Kanallar, izinler ve teslim ayarları yönetim konularıdır: [Bildirimler](../a
 - [Veritabanı geçişleri](./database-migrations.md)
 - [Testler](./testing.md)
 - [Visual Studio'dan çalıştırma](./visual-studio)
-- [Eklenti SDK'sı](./plugin-sdk.md)
 - [MCP araç başvurusu](../mcp/tools.md) ve [HTTP API](../http-api/index.md)

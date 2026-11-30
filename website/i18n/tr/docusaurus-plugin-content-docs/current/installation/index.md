@@ -54,7 +54,6 @@ Her sürüm şu dosyaları içerir:
 | `SHA256SUMS.txt.sigstore.json` | `SHA256SUMS.txt` dosyasının anahtarsız Sigstore imzası |
 | `*.spdx.json` | Yazılım bileşen listeleri (SPDX 2.3) |
 | `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI: bir yönlendirme paketi ve her platform için bir paket (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). İsteğe bağlıdır, .NET 11 SDK bulunan makineler içindir; bkz. [CLI başvurusu](../cli/index.md#net-tool) |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Eklenti SDK'sı (yalnızca eklenti geliştiricileri için) |
 
 Bir arşiv tek bir klasör içerir:
 

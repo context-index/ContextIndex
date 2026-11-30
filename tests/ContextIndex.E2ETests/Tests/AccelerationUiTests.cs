@@ -32,14 +32,6 @@ public sealed class AccelerationUiTests(PackageServerFixture fixture, Playwright
     public async Task A_free_plugin_that_may_become_paid_is_installed_only_after_its_terms_are_confirmed()
     {
         Directory.CreateDirectory(work);
-        await GotoAsync("/admin/plugins/settings");
-        var policy = Page.GetByTestId("plugin-policy-unverified");
-        if (!await policy.IsCheckedAsync())
-        {
-            await policy.CheckAsync();
-            await ConfirmDialogAsync("Allow");
-            await ExpectSnackbarAsync("The package policy was saved.");
-        }
         var manifest = """
             { "schemaVersion": 1, "id": "acme.free", "name": "Acme free analyzer", "version": "1.0.0", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
               "pluginApiVersion": 1, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer" ],

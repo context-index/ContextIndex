@@ -126,14 +126,13 @@ public static class SystemCommands
             });
         yield return new("plugins list", "", "List plugin packages with status and publisher verification.", CliModes.Both, [], "GET /api/v1/admin/plugins", [], PluginsListAsync);
         yield return new("plugins install", "<package.cipkg>", "Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).",
-            CliModes.Both, [CliOption.Flag("allow-unverified", "Local: accept a package without a trusted publisher signature."),
-                CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that may become paid): " + ExtensionPointCommands.FreeTermsText)],
+            CliModes.Both, [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that may become paid): " + ExtensionPointCommands.FreeTermsText)],
             "POST /api/v1/admin/plugins/packages",
             ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync);
         yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
             ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
         yield return new("plugins approve", "<plugin-id>", "Approve an installed plugin.", CliModes.Remote,
-            [CliOption.Flag("reviewed", "Confirm review of a package signed by a trusted publisher."),
+            [CliOption.Flag("reviewed", "Confirm review of a package signed by ContextIndex."),
              CliOption.Text("note", "text", "A note recorded with the approval."),
              CliOption.Text("grant", "ids", "Grant these declared permissions with the approval (comma separated, or all; plugin API 1.6)."),
              CliOption.Text("deny", "ids", "Deny these declared permissions (comma separated; a denied required permission keeps the plugin disabled)."),
@@ -146,24 +145,6 @@ public static class SystemCommands
         yield return Api.Send("plugins reindex", "", "Re-index every project after a plugin change.", "POST /api/v1/admin/plugins/reindex", ["plugin.reindex-requested"],
             _ => "api/v1/admin/plugins/reindex", c => new JsonObject { ["fullRebuild"] = c.Has("full") }, [CliOption.Flag("full", "Full rebuild.")],
             confirm: _ => "Re-index every project?");
-        yield return Api.Get("plugins publishers", "", "Trusted publisher keys.", "GET /api/v1/admin/plugins/publishers", _ => "api/v1/admin/plugins/publishers");
-        yield return Api.Send("plugins publisher-preview", "<key-file>", "Show a publisher key's fingerprint before trusting it.", "POST /api/v1/admin/plugins/publishers/preview", [],
-            _ => "api/v1/admin/plugins/publishers/preview", c => new JsonObject { ["publicKey"] = File.ReadAllText(c.Argument(0, "key file")) });
-        yield return Api.Send("plugins publisher-add", "<name> <key-file>", "Trust a publisher key (the expected fingerprint must match).", "POST /api/v1/admin/plugins/publishers",
-            ["plugin.publisher-key.added"], _ => "api/v1/admin/plugins/publishers",
-            c => new JsonObject
-            {
-                ["name"] = c.Argument(0, "name"), ["publicKey"] = File.ReadAllText(c.Argument(1, "key file")),
-                ["expectedFingerprint"] = c.Value("fingerprint") ?? throw new CliException("--fingerprint is required (from the publisher, compared with the key)."),
-                ["note"] = c.Value("note"),
-            },
-            [CliOption.Text("fingerprint", "fingerprint", "The fingerprint the publisher gave you (required)."), CliOption.Text("note", "text", "A note.")]);
-        yield return Api.Send("plugins publisher-remove", "<fingerprint>", "Stop trusting a publisher key.", "DELETE /api/v1/admin/plugins/publishers/{fingerprint}",
-            ["plugin.publisher-key.removed"], c => $"api/v1/admin/plugins/publishers/{E(c.Argument(0, "fingerprint"))}", confirm: c => $"Remove the publisher key {c.Argument(0, "fingerprint")}?");
-        yield return Api.Send("plugins policy", "<allow-unverified|verified-only>", "Whether packages without a trusted signature may be installed.", "PUT /api/v1/admin/plugins/package-policy",
-            ["plugin.package-policy.changed"], _ => "api/v1/admin/plugins/package-policy",
-            c => new JsonObject { ["allowUnverified"] = c.Argument(0, "policy") switch { "allow-unverified" => true, "verified-only" => false, _ => throw new CliException("Give allow-unverified or verified-only.") } },
-            confirm: c => c.Argument(0, "policy") == "allow-unverified" ? "Allow packages without a trusted publisher signature?" : "Allow only verified packages?");
 
         yield return Api.Get("database show", "", "The management database and a pending selection.", "GET /api/v1/admin/database", _ => "api/v1/admin/database");
         yield return Api.Send("database test", "", "Test a management database (SQLite or PostgreSQL).", "POST /api/v1/admin/database/test", ["database.connection-tested"],
@@ -296,7 +277,6 @@ public static class SystemCommands
     private static async Task<int> PluginsInstallAsync(CliContext c)
     {
         if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "install"));
-        if (c.Has("allow-unverified")) throw new CliException("--allow-unverified is a local option; the server follows its package policy (contextindex plugins policy).");
         return await UploadAsync(c, HttpMethod.Post, RemoteApi.Query("api/v1/admin/plugins/packages", ("fileName", Path.GetFileName(c.Argument(0, "package"))),
                 ("acceptFreeTerms", c.Has("accept-free-terms") ? ExtensionPointCommands.FreeTermsVersion : null)),
             c.Argument(0, "package"));

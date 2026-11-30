@@ -342,7 +342,7 @@ public sealed class PluginSdkTests : IDisposable
             PluginId = "acme.lines", RelativePath = scanned.RelativePath, Sha256 = scanned.Sha256, ManifestSha256 = scanned.ManifestSha256,
             Dependencies = scanned.Dependencies, ApprovedBy = "admin",
         };
-        var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, Plugins, Path.Combine(root, "native"), NullLogger.Instance);
+        var runtime = new PluginRuntime(new PluginOptions { Enabled = true }, Plugins, Path.Combine(root, "native"), NullLogger.Instance, isDevelopment: true);
         Assert.True(runtime.Evaluate(scanned, [approval]).IsApproved);
 
         // Tampering after the approval: a new scan no longer matches it.

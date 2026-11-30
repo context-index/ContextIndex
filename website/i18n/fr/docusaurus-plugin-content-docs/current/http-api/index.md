@@ -103,7 +103,7 @@ d'API ou jeton OAuth) ; « Session » désigne une session de navigateur conn
 | [Administration des notifications](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Session administrateur | Canaux, webhooks, envois |
 | [Connecteurs de bases de données](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Session administrateur | Connexion PostgreSQL pour les bases de données des projets |
 | [Base de données de gestion](./http-api/reference/management-database) | `/api/v1/admin/database…` | Session administrateur | Base de données des utilisateurs, des paramètres et des projets |
-| [Plugins](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Lecture, Session | Pages, sections, cartes, éléments de la barre supérieure, paramètres et thèmes des plugins : contenu, boutons et paramètres ([Points de contribution à l'interface](../developer-guide/ui-contributions.md)) |
+| [Plugins](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Lecture, Session | Pages, sections, cartes, éléments de la barre supérieure, paramètres et thèmes des plugins : contenu, boutons et paramètres |
 
 Les points de terminaison OAuth 2.1 (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`) sont destinés aux clients
 MCP ; ils sont décrits dans [MCP distant via HTTP](../mcp/remote-mcp.md).

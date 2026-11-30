@@ -28,7 +28,6 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
             "Marks the caller's own conversation as read: an unread marker of the user interface, no data or permission changes.",
         ["POST /api/v1/admin/project-embeddings/preview"] = "Read-only preview of an embedding change (applying it is audited as project.embedding-*).",
         ["POST /api/v1/admin/chat/downloads/resolve"] = "Read-only: resolves a model reference to commit, size and license (the download is audited).",
-        ["POST /api/v1/admin/plugins/publishers/preview"] = "Read-only: shows a key's fingerprint before it is trusted (trusting it is audited).",
         ["POST /api/v1/manage/projects/{projectId}/storage/check"] = "Read-only connection check of the project's database.",
         ["POST /api/v1/manage/projects/{projectId}/storage/plan"] = "Read-only plan of a storage change (starting the change is audited).",
         ["GET, POST /connect/authorize"] =

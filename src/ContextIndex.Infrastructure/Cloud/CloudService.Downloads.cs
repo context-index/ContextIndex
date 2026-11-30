@@ -310,7 +310,7 @@ public sealed partial class CloudService
         if (current.Status != "completed" || current.FileName is null || !File.Exists(Path.Combine(DownloadsDirectory, id, current.FileName)))
             throw ValidationException.For("download", ServiceMessages.CloudDownloadNotFinished);
         await using var file = File.OpenRead(Path.Combine(DownloadsDirectory, id, current.FileName));
-        var result = await services.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, file, current.FileName, false, cancellationToken, source: "cloud");
+        var result = await services.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, file, current.FileName, cancellationToken, source: "cloud");
         await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Installed = true }, cancellationToken);
         Count("commerce.download.installed");
         return result;

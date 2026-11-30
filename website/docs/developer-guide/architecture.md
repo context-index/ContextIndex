@@ -14,7 +14,7 @@ This page is the map for a new developer. The screens are described in the [user
 
 Every application project targets **.NET 11** (`net11.0`, `Directory.Build.props`; SDK pinned by `global.json`). The plugin SDK, the
 licensing helpers, the plugin developer tool and the sample plugins also build for `net10.0`, so that plugins for the previous .NET
-still compile ([Plugin SDK](./plugin-sdk.md)).
+still compile.
 
 | Project | Layer | Responsibility |
 |---|---|---|
@@ -330,7 +330,7 @@ flowchart LR
   and a server-wide limit, a queue per model, several resident models within a memory budget, automatic loading, unloading of the least
   recently used idle model when allowed, energy saving, load progress and the model event log. Before every load the placement is
   resolved (`ModelPlacementResolver`): the pinned GPU or the CPU, otherwise the automatic choice; a `model-placement` plugin may plan a
-  layer split or several replicas ([Plugin SDK](./plugin-sdk.md)).
+  layer split or several replicas.
 - **Backends** implement `IChatBackend`: `LlamaCppChatBackend` (`ContextIndex.Infrastructure.LlamaCpp`, GGUF files in-process, CPU or
   llama.cpp's Vulkan backend, a GPU self-test per device) and the endpoint backends `OllamaChatBackend` and
   `OpenAiCompatibleChatBackend` (`ContextIndex.Infrastructure/Chat`). The LLamaSharp assembly and the native library are loaded on the
@@ -373,8 +373,7 @@ Plugins are disabled by default. The host side lives in `ContextIndex.Infrastruc
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installing, updating and removing packages, licenses of licensed plugins, the administration API. |
 | `PluginPlacementStrategySource` | Model-placement strategies of active plugins for the chat runtime. |
 
-Plugin runs are isolated by timeouts and circuit breakers; plugins still run with ContextIndex's permissions, so only trusted code may
-be approved. Writing plugins: [Plugin SDK](./plugin-sdk.md) (authorized developers only). Approving them: [Plugins](../administration/plugins.mdx).
+ContextIndex only accepts plugins signed by ContextIndex. An administrator reviews the requested permissions and approves the installation or update before the plugin runs.
 
 ## Notifications for developers {#notifications-for-developers}
 
@@ -410,5 +409,4 @@ The channels, permissions and delivery settings are administration topics: [Noti
 - [Database migrations](./database-migrations.md)
 - [Tests](./testing.md)
 - [Run from Visual Studio](./visual-studio)
-- [Plugin SDK](./plugin-sdk.md)
 - [MCP tool reference](../mcp/tools.md) and [HTTP API](../http-api/index.md)

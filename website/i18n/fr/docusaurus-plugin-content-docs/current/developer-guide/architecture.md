@@ -14,7 +14,7 @@ Cette page sert de guide aux nouveaux développeurs. Les écrans sont décrits d
 
 Chaque projet applicatif cible **.NET 11** (`net11.0`, `Directory.Build.props` ; version du SDK fixée par `global.json`). Le SDK de plugins, les
 utilitaires de licence, l'outil de développement de plugins et les exemples de plugins se compilent aussi pour `net10.0`, afin que les plugins destinés à la version précédente de .NET
-continuent à se compiler ([SDK de plugins](./plugin-sdk.md)).
+continuent à se compiler.
 
 | Projet | Couche | Responsabilité |
 |---|---|---|
@@ -330,7 +330,7 @@ flowchart LR
   et limite globale du serveur, file d'attente par modèle, plusieurs modèles résidents dans un budget mémoire, chargement automatique, déchargement du modèle inactif
   utilisé le moins récemment lorsque cela est autorisé, économie d'énergie, progression du chargement et journal des événements du modèle. Avant chaque chargement, le placement est
   résolu (`ModelPlacementResolver`) : le GPU fixé ou le CPU, sinon le choix automatique ; un plugin `model-placement` peut planifier une
-  répartition des couches ou plusieurs réplicas ([SDK de plugins](./plugin-sdk.md)).
+  répartition des couches ou plusieurs réplicas.
 - **Les backends** implémentent `IChatBackend` : `LlamaCppChatBackend` (`ContextIndex.Infrastructure.LlamaCpp`, fichiers GGUF dans le processus, CPU ou
   backend Vulkan de llama.cpp, autotest du GPU pour chaque périphérique) et les backends de points de terminaison `OllamaChatBackend` et
   `OpenAiCompatibleChatBackend` (`ContextIndex.Infrastructure/Chat`). L'assembly LLamaSharp et la bibliothèque native sont chargés lors de la
@@ -373,8 +373,7 @@ Les plugins sont désactivés par défaut. Le code de l'hôte se trouve dans `Co
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installation, mise à jour et retrait des paquets, licences des plugins soumis à licence, API d'administration. |
 | `PluginPlacementStrategySource` | Stratégies de placement des modèles fournies par les plugins actifs pour l'environnement d'exécution du chat. |
 
-Les exécutions des plugins sont isolées par des délais d'expiration et des disjoncteurs ; les plugins s'exécutent toutefois avec les autorisations de ContextIndex, de sorte que seul du code de confiance peut
-être approuvé. Création de plugins : [SDK de plugins](./plugin-sdk.md) (développeurs autorisés uniquement). Approbation : [Plugins](../administration/plugins.mdx).
+ContextIndex accepte uniquement les extensions signées par ContextIndex. Un administrateur vérifie les autorisations demandées et approuve l’installation ou la mise à jour avant l’exécution de l’extension.
 
 ## Notifications pour les développeurs {#notifications-for-developers}
 
@@ -410,5 +409,4 @@ Les canaux, les autorisations et les paramètres de distribution relèvent de l'
 - [Migrations des bases de données](./database-migrations.md)
 - [Tests](./testing.md)
 - [Exécuter depuis Visual Studio](./visual-studio)
-- [SDK de plugins](./plugin-sdk.md)
 - [Référence des outils MCP](../mcp/tools.md) et [API HTTP](../http-api/index.md)

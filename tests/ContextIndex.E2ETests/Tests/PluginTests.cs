@@ -16,7 +16,8 @@ public sealed class PluginServerFixture : ServerFixture
 {
     public const string Project = "contracts";
 
-    protected override AppServerOptions Options => new() { ConfigureServices = services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()), Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
+    protected override AppServerOptions Options => new() {
+        EnvironmentName = "Development", ConfigureServices = services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()), Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "true" } };
 
     protected override async Task SeedAsync(AppServer app)
     {
@@ -338,7 +339,7 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Blocked by configuration");
         await Expect(Card.GetByTestId("plugin-approve")).ToHaveCountAsync(0);
 
-        // Approved by configuration: loaded at startup, shown as such, no revoke action.
+        // The hash approval is read-only and cannot authorize unsigned code in production.
         await Page.GotoAsync("about:blank"); // leave the circuit before the server stops
         await Fixture.RestartAsync(new Dictionary<string, string?>
         {
@@ -348,11 +349,11 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
         await GotoAsync("/admin/plugins/settings");
         await Expect(Page.GetByText("1 hash approved by configuration")).ToBeVisibleAsync();
         await GotoAsync("/admin/plugins");
-        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("In use");
+        await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Failed");
         await Card.GetByTestId("plugin-expand").ClickAsync();
         await Page.Locator("#plugin-tab-technical").ClickAsync();
         await Expect(Page.GetByTestId("plugin-details")).ToContainTextAsync("Approved by configuration");
-        await Expect(Page.GetByTestId("plugin-details")).ToContainTextAsync("Loaded at startup.");
+        await Expect(Page.GetByTestId("plugin-details")).ToContainTextAsync(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
         await GotoAsync("/admin/plugins");
         await Expect(Card.GetByRole(AriaRole.Button, new() { Name = "Revoke plugin sample-proto" })).ToHaveCountAsync(0);
         await GotoAsync("/admin/plugins/settings");
@@ -361,7 +362,7 @@ public sealed class PluginConfigurationTests(PluginConfigurationFixture fixture,
         await Expect(approval).ToContainTextAsync("Read-only here");
         await Expect(approval.GetByRole(AriaRole.Button, new() { Name = "Revoke" })).ToHaveCountAsync(0);
         await GotoAsync("/admin/settings?tab=code-extensions");
-        await Expect(Page.Locator("[data-testid=analyzer-registry] tbody tr").Filter(new() { HasText = "Protocol Buffers" })).ToContainTextAsync("plugin:sample-proto");
+        await Expect(Page.Locator("[data-testid=analyzer-registry] tbody tr").Filter(new() { HasText = "Protocol Buffers" })).ToHaveCountAsync(0);
         await AssertHealthyAsync();
     }
 }

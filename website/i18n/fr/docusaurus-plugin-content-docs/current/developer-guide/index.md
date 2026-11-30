@@ -3,7 +3,7 @@ title: "Guide du développeur"
 description: "Compilez, exécutez, testez et étendez ContextIndex : par où commencer en tant que nouveau développeur, les pages de ce guide et où trouver les anciennes notes destinées aux développeurs dans docs/."
 ---
 
-Le guide du développeur s'adresse aux personnes qui compilent, modifient, testent ou publient ContextIndex, ainsi qu'aux développeurs de plugins autorisés. Les utilisateurs et les
+Le guide du développeur s'adresse aux personnes qui compilent, modifient, testent ou publient ContextIndex. Les utilisateurs et les
 administrateurs trouveront les sujets qui les concernent dans le [guide de l'utilisateur](../user-guide/index.md) et dans [Administration](../administration/index.md) ; les sections de référence
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [API HTTP](../http-api/index.md)) s'adressent aux deux publics.
 
@@ -28,7 +28,6 @@ administrateurs trouveront les sujets qui les concernent dans le [guide de l'uti
 | [Migrations de base de données](./database-migrations.md) | modifiez le schéma de gestion (EF Core, les deux fournisseurs) ou le schéma de connaissances. |
 | [Localisation](./localization.md) | ajoutez ou modifiez un texte de l'interface, une langue ou le comportement de droite à gauche. |
 | [Système de conception](./design-system.md) | créez ou modifiez des composants d'interface : tokens, composants, thèmes, Content Security Policy. |
-| [SDK de plugins](./plugin-sdk.md) | écrivez un plugin (développeurs de plugins autorisés uniquement, section 7 de la CISAL). |
 | [Documentation et captures d'écran](./documentation.md) | rédigez des pages de ce site ou régénérez ses captures d'écran et les images du README. |
 | [Contributions et versions](./contributing.md) | ouvrez une pull request, signez l'accord de contribution ou publiez une version bêta ou stable. |
 
@@ -41,7 +40,6 @@ les textes du produit sont conservés sous forme de renvois d'une ligne ; les a
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (fonctionnement interne) | [Architecture](./architecture.md) |
 | `ANALYZERS.md` | [Analyseurs et langages](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, les parties de `PLUGINS.md` destinées aux développeurs | [SDK de plugins](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Localisation](./localization.md) |
 | `design-system.md` | [Système de conception](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Contributions et versions](./contributing.md) |

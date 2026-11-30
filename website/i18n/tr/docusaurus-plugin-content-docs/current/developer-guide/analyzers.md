@@ -59,7 +59,7 @@ dosyanın adına ve uzantısına bağlıdır; belge türü (arama, MCP ve API'de
 Algılama sırası: bilinen dosya adı (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), ardından uzantı, ardından —
 `scripts/`, `script/` ve Git kancası klasörlerindeki uzantısız dosyalar için — shebang (`#!/usr/bin/env python3`).
 
-Eklentiler başka diller için analizciler ekleyebilir ([Eklenti SDK'sı](./plugin-sdk.md)); Protocol Buffers (`.proto`) örnek
+Eklentiler başka diller için analizciler ekleyebilir; Protocol Buffers (`.proto`) örnek
 eklentidir (`samples/ContextIndex.Samples.ProtoAnalyzer`, [Eklentiler](../administration/plugins.mdx)) ve yerleşik bir analizci tarafından analiz edilmez. Yerleşik genel analizciden (50) daha yüksek önceliğe sahip bir
 eklenti analizcisi, dosyanın başlığını, bölümlerini ve parçalarını sağlar; uygulanabilir tüm
 analizcilerin varlıkları ve ilişkileri birleştirilir.
@@ -325,6 +325,5 @@ değiştirdiğinizde, mevcut belgelerin yeniden analiz edilmesi için `Version` 
 ## İlgili sayfalar {#related-pages}
 
 - [Mimari: dizinleme işlem hattı](./architecture.md#the-indexing-pipeline)
-- [Eklenti SDK'sı](./plugin-sdk.md): ek diller için analizciler
 - [MCP araç başvurusu](../mcp/tools.md)
 - [Arama](../user-guide/search.mdx)

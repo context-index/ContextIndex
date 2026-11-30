@@ -102,7 +102,7 @@
                 lastRender = now;
                 _ = InvokeAsync(StateHasChanged);
             });
-            result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().InstallAsync(scope, counted, file.Name, allowUnverifiedOverride: false, ct,
+            result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().InstallAsync(scope, counted, file.Name, ct,
                 acceptedTerms));
         });
         busy = false;

@@ -26,6 +26,8 @@ namespace ContextIndex.E2ETests.Infrastructure;
 /// <summary>Options for a hosted ContextIndex web application.</summary>
 public sealed class AppServerOptions
 {
+    public string EnvironmentName { get; init; } = "Production";
+
     /// <summary>Create the administrator account (otherwise the app starts in first-run setup mode).</summary>
     public bool SeedAdministrator { get; init; } = true;
     /// <summary>Replace the default embedding profile with deterministic test embeddings.</summary>
@@ -253,7 +255,7 @@ public sealed partial class AppServer : IAsyncDisposable
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             // Production behavior (exception handler, no hot reload) with the static web assets of the build output.
-            builder.UseEnvironment("Production");
+            builder.UseEnvironment(options.EnvironmentName);
             builder.UseStaticWebAssets();
             builder.UseSetting("ContextIndex:Commerce:Enabled", "false");
             builder.UseSetting("ContextIndex:DataDirectory", DataDirectory);

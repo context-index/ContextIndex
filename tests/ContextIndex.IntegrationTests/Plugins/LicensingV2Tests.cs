@@ -28,7 +28,7 @@ public sealed class LicensingV2Tests : IAsyncLifetime
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private PackageWebFactory factory = null!;
     private HttpClient admin = null!;
-    private readonly PublisherKeyPair publisher = PublisherKeys.Generate();
+    private readonly PublisherKeyPair publisher = PackageWebFactory.DevelopmentPublisher;
 
     public async ValueTask InitializeAsync()
     {
@@ -55,14 +55,12 @@ public sealed class LicensingV2Tests : IAsyncLifetime
 
     private async Task<string> InstallSampleAsync()
     {
-        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers",
-            new { name = "Sample publisher", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct)).StatusCode);
         var root = PluginLoaderTests.FindRepositoryRoot()!;
         var sample = Path.Combine(root, "samples", "ContextIndex.Samples.LicensedAnalyzer");
         var source = File.ReadAllText(Path.Combine(sample, "LicensedGherkinPlugin.cs"))
             .Replace("internal const string PublisherPublicKey = \"\";", $"internal const string PublisherPublicKey = \"{publisher.PublicKey}\";", StringComparison.Ordinal);
         var licensing = typeof(LicenseGuard).Assembly.Location;
-        var package = TestPackages.Pack(new Dictionary<string, byte[]>
+        var package = TestPackages.PackForCurrentHost(new Dictionary<string, byte[]>
         {
             ["ContextIndex.Samples.LicensedAnalyzer.dll"] = TestPackages.Compile("ContextIndex.Samples.LicensedAnalyzer", source, licensing),
             ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),

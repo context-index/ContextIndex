@@ -8,27 +8,14 @@
          compiled against ContextIndex.Core before the SDK existed keep loading (see docs/PLUGIN-SDK.md). -->
     <RootNamespace>ContextIndex.Core</RootNamespace>
     <AssemblyName>ContextIndex.Plugins.Sdk</AssemblyName>
-    <Description>ContextIndex plugin SDK: the public contracts plugins implement (analyzers, diagram parsers, source connectors, embedding providers), the analysis model and the plugin manifest. No dependencies besides .NET.</Description>
+    <Description>Internal contracts shared by ContextIndex and its first-party plugins.</Description>
     <!-- Binding identity follows the plugin API major version, not the product version (see Directory.Build.props). -->
     <AssemblyVersion>$(ContextIndexPluginApiVersion).0.0.0</AssemblyVersion>
-    <IsPackable>true</IsPackable>
-    <PackageId>ContextIndex.Plugins.Sdk</PackageId>
-    <Authors>Husam Ebish</Authors>
-    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <!-- Brand app icon (docs/brand). -->
-    <PackageIcon>contextindex-icon-128.png</PackageIcon>
-    <PackageTags>contextindex;plugin;sdk;mcp;knowledge;analyzer</PackageTags>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- Not every contract member carries an XML comment yet. -->
     <NoWarn>$(NoWarn);CS1591;CS1573;CS1587</NoWarn>
   </PropertyGroup>
-  <ItemGroup>
-    <None Include="README.md" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
-    <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
-  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
   </ItemGroup>

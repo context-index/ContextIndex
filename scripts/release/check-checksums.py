@@ -27,7 +27,7 @@ RIDS = ["win-x64", "linux-x64", "linux-arm64", "osx-arm64"]
 def expected_assets(version):
     """The release assets of a version (docs/RELEASING.md, "Artifacts and verification"), without the checksum file and its bundle."""
     built = [f"contextindex-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
-    built += [f"ContextIndex.Plugins.Sdk.{version}.nupkg", f"ContextIndex.Cli.{version}.nupkg"]
+    built += [f"ContextIndex.Cli.{version}.nupkg"]
     built += [f"ContextIndex.Cli.{rid}.{version}.nupkg" for rid in RIDS]
     return set(built) | {name + ".spdx.json" for name in built}
 
