@@ -69,8 +69,8 @@ Every command that writes something has `--dry-run`.
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
 troubleshooting steps need the models step's installation in it), `--cache` the model cache (shared read-only), `--target` the checkout
-of the screenshot branch (default `website/screenshots`, made by `npm run fetch-screenshots -- --worktree` in `website/`), `--metadata`
-the site metadata (default `website/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
+of the screenshot branch (default `docs-site/screenshots`, made by `npm run fetch-screenshots -- --worktree` in `docs-site/`), `--metadata`
+the site metadata (default `docs-site/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
 
 ## How it works
 
@@ -152,7 +152,7 @@ the pixels may differ). Then:
   with the reason; the next `--outdated` run retries it;
 - the rest is `skipped` (counted in the report).
 
-The site metadata (`website/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
+The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
 screenshot branch and the registry, index and metadata on the working branch (see *Storage*).
 
 ### Determinism
@@ -272,7 +272,7 @@ them. The data comes from the database; besides it the viewer reads the `data-ui
 database keeps only hashes of the translations; `--no-strings` skips them, and with them the glossary findings).
 
 **Screenshot thumbnails** come from the `docs-screenshots` branch: `--images <dir>` (a checkout, as made by
-`npm run fetch-screenshots -- --worktree` in `website/`; default `website/screenshots` when it exists), `--images-ref <rev>`, or else the
+`npm run fetch-screenshots -- --worktree` in `docs-site/`; default `docs-site/screenshots` when it exists), `--images-ref <rev>`, or else the
 local or `origin/` branch `docs-screenshots`, read with Git without a checkout (served mode only; `--no-images` turns it off). A static
 report links the images relative to its own folder (`--images`), so keep it next to the checkout; without images the viewer shows a
 placeholder. The image picker in the header chooses the language and theme of the thumbnails (by default the page's theme).

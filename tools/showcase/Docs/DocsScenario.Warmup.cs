@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Showcase.Docs;
 
-// The AI chat while the model loads (website/docs/user-guide/ai-chat.mdx#model-warm-up): chat/warmup.
+// The AI chat while the model loads (docs-site/docs/user-guide/ai-chat.mdx#model-warm-up): chat/warmup.
 public sealed partial class DocsScenario
 {
     private static readonly Dictionary<string, string> WarmupQuestions = new(StringComparer.Ordinal)

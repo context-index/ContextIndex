@@ -1,0 +1,228 @@
+---
+title: "Le GPU n'est pas utilisé"
+description: "Le chat IA local s'exécute sur le CPU alors qu'un GPU est installé : comment en connaître la raison et que faire dans chaque cas : plateforme, pilote Vulkan, sessions distantes et services, GPU intégrés, mémoire vidéo, épinglage, autotest et replis."
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Le chat IA local exécute ses modèles avec llama.cpp, sur un GPU via **Vulkan** ou sur le CPU. Dans le mode par défaut
+(<span class="ci-ui" data-key="AiGpuModeAuto">Auto (GPU quand il aide, sinon CPU)</span>), ContextIndex utilise un GPU uniquement s'il est présent, utilisable, dispose de suffisamment de mémoire
+et est plus rapide que le CPU ; dans tous les autres cas, le modèle s'exécute sur le CPU et la raison est affichée. Les réponses sont identiques dans les deux cas, seule
+leur génération est plus lente sur le CPU. Cette page explique chaque raison et les mesures à prendre.
+
+:::info[Seul le chat IA utilise le GPU]
+
+L'indexation, la recherche et les embeddings pour la recherche sémantique s'exécutent sur le CPU dans les archives de version et l'image conteneur. Les
+embeddings sur GPU (DirectML) existent dans les builds Windows : les archives de version Windows et tout build compilé depuis les sources
+sous Windows (sauf s'il a été réalisé avec `-p:ContextIndexDirectML=false`) ; consultez [Embeddings sur le GPU](#embeddings-on-the-gpu).
+
+:::
+
+## Où regarder {#where-to-look}
+
+Ouvrez **IA → Modèles d'IA locaux**. La section d'état contient le panneau GPU :
+
+<Screenshot
+  name="ai-models/gpu-panel"
+  alt="Le panneau GPU pendant qu'un modèle s'exécute sur un GPU dédié : backend, appareil, couches, mémoire vidéo, threads, autotest et GPU détectés"
+  marks={[
+    {n: 1, region: 'backend'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'layers'},
+    {n: 4, region: 'vram'},
+    {n: 5, region: 'threads'},
+    {n: 6, region: 'selftest'},
+    {n: 7, region: 'devices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AiGpuBackendGpu">GPU (Vulkan)</span> ou <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> : où s'exécute le modèle chargé
+   (<span class="ci-ui" data-key="AiGpuEffective">utilisé par le modèle chargé</span>), ou où il s'exécuterait au prochain chargement (<span class="ci-ui" data-key="AiGpuPlanned">prévu pour le prochain chargement</span>).
+2. Le GPU et son type : dédié, intégré (mémoire partagée), virtuel ou moteur de rendu logiciel.
+3. Le nombre de couches du modèle exécutées sur le GPU. Si toutes les couches n'y sont pas, une partie du modèle s'exécute sur le CPU.
+4. La mémoire vidéo utilisée et libre.
+5. Les threads CPU utilisés par llama.cpp.
+6. L'autotest : la vitesse du GPU et du CPU pour la même réponse courte.
+7. Tous les GPU signalés par Vulkan et leur utilisabilité.
+
+Lorsque le GPU **n'est pas** utilisé, un encadré sous ces informations indique la raison et, en plus petits caractères, un détail technique. Exemple : l'accélération GPU
+est désactivée dans les paramètres.
+
+<Screenshot
+  name="troubleshooting/gpu-off"
+  alt="Le panneau GPU avec l'accélération GPU désactivée : le backend est CPU et la raison indique que l'accélération GPU est désactivée dans les paramètres"
+  marks={[
+    {n: 1, region: 'backend'},
+    {n: 2, region: 'reason'},
+  ]}
+/>
+
+1. Le backend est <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>.
+2. La raison : <span class="ci-msg" data-key="AiGpuReason_off">L'accélération GPU est désactivée dans les paramètres.</span>
+
+Autres endroits où l'appareil est indiqué :
+
+- **Fiches des modèles** (Modèles chargés) : la ligne de l'appareil (par exemple `RTX 5080 · 25/25 layers` ou `CPU` avec une icône d'avertissement dont l'infobulle indique
+  la raison), la ligne de la mémoire (`RAM ≈ …`, `VRAM … (measured)`) et une bannière lorsqu'un GPU épinglé n'est pas utilisé.
+- **Réponses du chat** : les métriques d'une réponse affichent <span class="ci-ui">GPU · …</span> ou <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>.
+- **Événements des modèles** (IA → Modèles d'IA locaux → événements) : chaque chargement enregistre le placement, par exemple `GPU RTX 5080, 25/25 layers` ou
+  `CPU (no-loader)`.
+- **Notifications** : <span class="ci-ui">Le modèle s'exécute sur ….</span> lorsqu'un modèle a été chargé.
+
+Les GPU ne sont détectés que lorsque le chat est activé et qu'un modèle est chargé ou que la page Modèles d'IA locaux est ouverte, jamais au démarrage. Avant
+cela, le panneau indique <span class="ci-ui" data-key="AiGpuNotProbed">Les GPU sont détectés lorsque le chat est activé et qu'un modèle est chargé.</span>
+
+## L'accélération GPU est-elle disponible sur ce système ? {#is-gpu-acceleration-available-on-this-system}
+
+| Système | Accélération GPU |
+|---|---|
+| Windows x64, archive de version | **oui** (Vulkan) |
+| Linux x64 (glibc), archive de version | **oui** (Vulkan) |
+| macOS (Apple Silicon) | non : la version CPU s'exécute (ContextIndex ne déporte les calculs vers les GPU que via Vulkan, pas Metal) |
+| Linux ARM64, Windows ARM64, Linux musl (Alpine) | non : il n'existe pas de version Vulkan du runtime pour ces systèmes |
+| L'image Docker | non : l'image ne contient ni chargeur Vulkan ni pilote GPU ; le transfert direct du GPU n'est pas pris en charge |
+| Votre propre build avec `-p:ContextIndexLlamaVulkan=false` | non |
+
+Sur ces systèmes, le panneau affiche <span class="ci-msg" data-key="AiGpuPlatformUnsupported">L'accélération GPU n'est pas disponible sur ce système : les modèles tournent sur le CPU. Elle est disponible sous Windows et Linux sur les ordinateurs x64.</span> ou la raison <span class="ci-msg" data-key="AiGpuReason_no_backend">Cette plateforme n'a pas de backend GPU : seuls Windows et Linux sur x64 sont accélérés ; macOS, ARM64 et l'image conteneur s'exécutent sur le CPU.</span> Vous ne pouvez rien y changer : utilisez un
+modèle plus petit pour obtenir des réponses plus rapides.
+
+Conditions requises pour le GPU lui-même : **Vulkan 1.2 ou ultérieur** et un pilote à jour. Les GPU NVIDIA, AMD et Intel fonctionnent, qu'ils soient dédiés ou intégrés.
+CUDA, ROCm ou un SDK ne sont pas nécessaires : Vulkan est fourni avec le pilote GPU.
+
+## Chaque raison et les mesures à prendre {#every-reason-and-what-to-do}
+
+| Raison affichée | Cause | Mesures à prendre |
+|---|---|---|
+| <span class="ci-msg" data-key="AiGpuReason_off">L'accélération GPU est désactivée dans les paramètres.</span> | <span class="ci-ui" data-key="AccelerationTitle">Accélération GPU</span> est réglée sur <span class="ci-ui" data-key="AiGpuModeOff">Désactivée (CPU uniquement)</span>. | Réglez-la sur <span class="ci-ui" data-key="AiGpuModeAuto">Auto (GPU quand il aide, sinon CPU)</span> sous IA → Modèles d'IA locaux → Paramètres. |
+| <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">Épinglé sur le CPU dans les paramètres du modèle.</span> | Le champ <span class="ci-ui" data-key="AiGpuDeviceLabel">Appareil</span> du modèle est réglé sur <span class="ci-ui" data-key="AiPlCpuOnly">CPU uniquement</span>. | Choisissez <span class="ci-ui" data-key="EmbHwOptionAuto">Automatique</span> ou un GPU sur la fiche du modèle. |
+| <span class="ci-msg">Cette plateforme n'a pas de backend GPU : …</span> | macOS, ARM64, musl, l'image conteneur ou un build sans Vulkan. | Ce comportement est attendu ([ci-dessus](#is-gpu-acceleration-available-on-this-system)). |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">Aucun pilote Vulkan trouvé : installez ou mettez à jour le pilote du GPU (il inclut Vulkan).</span> | `vulkan-1.dll` (Windows) ou `libvulkan.so.1` (Linux) est introuvable. | [Installez le pilote](#install-or-update-the-driver), puis sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_failed">Le pilote Vulkan n'a pas pu être initialisé (problème de pilote, session Bureau à distance ou compte de service sans accès au GPU).</span> | Le chargeur Vulkan est présent, mais la création d'une instance Vulkan a échoué. | Consultez [Sessions distantes, services et conteneurs](#remote-sessions-services-and-containers) ; mettez à jour le pilote ; sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_probe_timeout">Le pilote Vulkan n'a pas répondu à temps.</span> | Le pilote n'a pas répondu dans les 10 secondes. | Mettez à jour le pilote ; redémarrez la machine après une mise à jour du pilote ; sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_device">Aucun GPU utilisable par llama.cpp (aucun, un rendu logiciel ou antérieur à Vulkan 1.2).</span> | Vulkan ne répertorie aucun appareil, uniquement un moteur de rendu logiciel (llvmpipe, SwiftShader), ou uniquement des GPU antérieurs à Vulkan 1.2 (par exemple d'anciens Intel HD Graphics). | Un GPU compatible avec Vulkan 1.2 est requis. Sous Linux, vérifiez que le véritable pilote est installé et pas seulement le moteur de rendu logiciel de Mesa (`vulkaninfo --summary`). |
+| <span class="ci-msg" data-key="AiGpuReason_device_missing">Le GPU choisi est introuvable ; le choix automatique est utilisé.</span> | Le champ <span class="ci-ui" data-key="AiGpuDefaultDevice">GPU par défaut des modèles réglés sur Automatique</span> désigne un GPU qui n'est pas détecté actuellement (retiré, renommé par un pilote, eGPU débranché). | Choisissez un autre GPU ou <span class="ci-ui" data-key="AiGpuDeviceAuto">Automatique (d'abord un GPU dédié, puis le plus de mémoire libre)</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_no_memory">Pas une seule couche ne tient dans la mémoire vidéo libre.</span> | D'autres programmes utilisent la mémoire vidéo, ou le modèle et son contexte sont trop volumineux. | Fermez les programmes qui sollicitent fortement le GPU (jeux, autres outils d'IA, navigateurs avec de nombreux onglets), choisissez un modèle plus petit ou une longueur de contexte plus courte. |
+| <span class="ci-msg" data-key="AiGpuReason_few_layers">Moins de la moitié du modèle tient dans la mémoire vidéo libre ; c'est rarement plus rapide que le CPU.</span> | Seules quelques couches tiendraient en mémoire ; ContextIndex exige au moins la moitié des couches pour un déport partiel. | Procédez comme ci-dessus, ou imposez un nombre avec <span class="ci-ui" data-key="AiGpuLayers">Couches GPU</span> et comparez la vitesse. |
+| <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU intégré : trop peu de mémoire système libre (il utilise la mémoire du système ; la limite est la mémoire système libre, pas la mémoire visible par le GPU).</span> | Un GPU intégré partage la mémoire système. ContextIndex réserve 20 % de la mémoire (au moins 2 Go) au système et n'utilise que le reste de la mémoire **libre**. | Fermez des programmes pour libérer de la mémoire, utilisez un modèle plus petit ou utilisez le GPU dédié. |
+| <span class="ci-msg" data-key="AiGpuReason_library_failed">La version Vulkan de llama.cpp n'a pas pu être chargée ; la version CPU s'exécute à la place.</span> | Les fichiers Vulkan du runtime sont absents (`runtimes/<rid>/native/vulkan/` à côté du programme), ou l'une de leurs dépendances (le chargeur Vulkan) est absente. | Réinstallez intégralement l'archive de version ; installez le pilote. |
+| <span class="ci-msg" data-key="AiGpuReason_device_init_failed">Le backend Vulkan de llama.cpp n'a pas pu initialiser le GPU.</span> | Vulkan voit le GPU, mais llama.cpp ne le voit pas, par exemple parce que `GGML_VK_VISIBLE_DEVICES` le masque. | Supprimez ou corrigez `GGML_VK_VISIBLE_DEVICES` ; mettez à jour le pilote. |
+| <span class="ci-msg" data-key="AiGpuReason_load_failed">Le chargement du modèle sur le GPU a échoué (souvent trop peu de mémoire vidéo) ; il s'exécute sur le CPU.</span> | Le chargement sur le GPU a échoué. Cet échec est mémorisé pour ce GPU, que llama.cpp ne voit ensuite plus dans ce processus. | Libérez de la mémoire vidéo ou mettez à jour le pilote, puis sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. Certains GPU intégrés échouent avec leur pilote (mesuré : un AMD Radeon 890M avec `ErrorExtensionNotPresent`). |
+| <span class="ci-msg" data-key="AiGpuReason_self_test_failed">L'autotest GPU a échoué sur cet appareil.</span> | La courte réponse de test sur le GPU a échoué. | Mettez à jour le pilote, puis sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_slower_than_cpu">Le GPU était nettement plus lent que le CPU lors de l'autotest.</span> | Le GPU a atteint moins de 90 % de la vitesse du CPU (cas typique des GPU intégrés peu puissants). | Ne faites rien : le CPU est plus rapide ici. Après une mise à jour du pilote, <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span> effectue une nouvelle mesure. |
+| <span class="ci-msg" data-key="AiGpuReason_device_lost">Le GPU a échoué pendant une réponse (réinitialisation du pilote ou appareil retiré) ; le CPU est utilisé jusqu'à ce que vous réessayiez.</span> | Le pilote s'est réinitialisé, la machine s'est mise en veille ou un eGPU a été débranché pendant une réponse. | Vérifiez le pilote, puis sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_previous_attempt_failed">Une étape GPU antérieure ne s'est pas terminée (le processus s'est arrêté pendant celle-ci). Le GPU reste désactivé jusqu'à ce que vous réessayiez.</span> | ContextIndex s'est arrêté pendant une étape GPU (plantage du pilote ou arrêt forcé du processus). Il ne réessaie pas de lui-même, afin qu'un pilote défaillant ne puisse pas le faire planter à chaque démarrage. | Corrigez la cause (mettez à jour le pilote), puis sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>. |
+| <span class="ci-msg" data-key="AiGpuReason_restart_required">ContextIndex a démarré sans GPU utilisable et exécute la version CPU de llama.cpp. Redémarrez ContextIndex pour utiliser le GPU.</span> | La version CPU a été chargée dans ce processus (l'accélération GPU était désactivée ou aucun GPU n'était utilisable à ce moment-là). Le runtime ne peut pas être changé sans redémarrage. | Redémarrez ContextIndex. |
+
+### Réessayer le GPU {#retry-gpu}
+
+<span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span> apparaît dans le panneau lorsqu'une nouvelle tentative peut être utile (après des échecs, un autotest plus lent, la perte d'un
+appareil ou l'absence d'un pilote). Cette action efface les échecs et les résultats d'autotest mémorisés, détecte à nouveau les GPU et affiche
+<span class="ci-ui" data-key="AiGpuRetried">Le GPU a été de nouveau détecté ; le prochain chargement d'un modèle l'utilisera s'il fonctionne.</span> Les modèles chargés continuent de s'exécuter ; ils utilisent le
+GPU à leur prochain chargement (<span class="ci-ui" data-key="AiDevReloadNow">Recharger</span> sur la fiche du modèle applique le changement immédiatement).
+
+## Installer ou mettre à jour le pilote {#install-or-update-the-driver}
+
+**Windows.** Installez le pilote à jour de NVIDIA, AMD ou Intel (pas seulement le pilote installé par Windows Update). Il inclut Vulkan
+(`C:\Windows\System32\vulkan-1.dll`). Redémarrez la machine, puis sélectionnez <span class="ci-ui" data-key="AiGpuRetry">Réessayer le GPU</span>.
+
+**Linux (x64).**
+
+```bash
+# AMD and Intel: Mesa's Vulkan drivers and the loader
+sudo apt install libvulkan1 mesa-vulkan-drivers vulkan-tools
+# NVIDIA: the proprietary driver of your distribution (it includes its Vulkan driver), plus the loader
+sudo apt install libvulkan1 vulkan-tools
+vulkaninfo --summary          # lists the devices: deviceName, deviceType, apiVersion, driverVersion
+```
+
+`vulkaninfo` doit afficher votre GPU avec `deviceType = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU` ou `…_INTEGRATED_GPU` et une `apiVersion` de 1.2
+ou ultérieure. S'il n'affiche que `llvmpipe` (un moteur de rendu logiciel), le pilote GPU est absent.
+
+## Sessions distantes, services et conteneurs {#remote-sessions-services-and-containers}
+
+Le GPU doit être accessible depuis le processus qui exécute ContextIndex :
+
+| Situation | Ce qui se passe | Solution |
+|---|---|---|
+| Session Bureau à distance Windows | Vulkan n'est souvent pas disponible dans la session distante (*n'a pas pu être initialisé*). | Démarrez ContextIndex dans la session de console locale (par exemple avec une [tâche planifiée à la connexion](../installation/windows#5-start-automatically-at-sign-in)) et connectez-vous avec le navigateur depuis n'importe où. |
+| Service Windows (avec un wrapper) ou *Exécuter même si l'utilisateur n'est pas connecté* | Les services s'exécutent sans session de bureau ; le pilote GPU n'est généralement pas accessible. | Exécutez ContextIndex comme tâche dans votre session, ou acceptez l'utilisation du CPU. |
+| Service système Linux | L'utilisateur du service n'a pas accès aux nœuds de périphérique GPU (`/dev/dri/*`). | Ajoutez l'utilisateur aux groupes `render` et `video` (`SupplementaryGroups=render video` dans l'unité). |
+| Linux via SSH sans affichage | Vulkan fonctionne sans affichage ; l'utilisateur doit avoir accès à `/dev/dri`. | Procédez comme ci-dessus. |
+| Machines virtuelles | Une machine virtuelle ne dispose généralement que d'un GPU virtuel ou logiciel. | Utilisez le transfert direct du GPU vers la machine virtuelle, ou le CPU. |
+| Docker | Aucun GPU dans l'image. | Utilisez une archive de version sur l'hôte pour bénéficier de l'accélération GPU. |
+
+## Ordinateurs portables avec deux GPU, plusieurs GPU {#laptops-with-two-gpus-several-gpus}
+
+- **Automatique** choisit un GPU dédié avant un GPU intégré, puis le GPU disposant du plus de mémoire libre. Les noms ne sont jamais interprétés.
+- **Optimus et graphiques commutables :** le GPU dédié doit être visible par Vulkan. Sous Windows, les paramètres graphiques du système
+  d'exploitation ou du pilote peuvent affecter `ContextIndex.Web.exe` au GPU à économie d'énergie ; choisissez *Performances élevées*.
+- **Un appareil par modèle.** Pour utiliser deux GPU, épinglez chaque modèle sur son propre GPU (fiche du modèle → <span class="ci-ui" data-key="AiGpuDeviceLabel">Appareil</span>). L'épinglage est
+  enregistré selon l'identité du GPU, et non sa position, et persiste après les mises à jour du pilote.
+- **Un GPU épinglé inutilisable** ne bloque jamais le modèle : celui-ci se replie sur le placement automatique, la fiche affiche
+  <span class="ci-ui">Épinglé sur …, s'exécute sur …</span> ou <span class="ci-ui">Épinglé sur …, mais inutilisable pour le moment</span> avec la
+  raison, et les événements des modèles enregistrent <span class="ci-ui" data-key="AiEvtKind_device_pin_fallback">Appareil épinglé non utilisé</span>. Consultez
+  [Appareil](../user-guide/local-ai-models#device).
+- **Masquez un GPU** à llama.cpp avec la variable d'environnement standard `GGML_VK_VISIBLE_DEVICES` (indices des appareils Vulkan, séparés
+  par des virgules). ContextIndex ne définit alors pas sa propre valeur.
+
+## Lenteur malgré l'utilisation du GPU {#slow-although-the-gpu-is-used}
+
+| Observation | Explication |
+|---|---|
+| La première réponse après l'installation de ContextIndex ou d'un nouveau pilote prend environ 13 s de plus | Le pilote compile les shaders de llama.cpp une fois par type de quantification et les met en cache. |
+| <span class="ci-ui" data-key="AiGpuLayersLabel">Couches sur le GPU</span> indique que toutes les couches n'y sont pas | Le reste s'exécute sur le CPU. Libérez de la mémoire vidéo, utilisez un modèle plus petit ou un contexte plus court. |
+| Un GPU intégré est à peine plus rapide que le CPU | Les GPU intégrés partagent la bande passante mémoire avec le CPU. L'autotest ne conserve le GPU que s'il atteint 90 % de la vitesse du CPU. |
+| Les prompts très courts démarrent légèrement plus tard sur le GPU | Chaque réponse crée son propre contexte, ce qui prend environ 0,2 à 0,3 s de plus sur le GPU. |
+| Plusieurs chats simultanés sont chacun plus lents | Les chats parallèles partagent le GPU ; au total, ils produisent davantage de jetons par seconde (mesuré : environ 13 % de plus pour deux chats parallèles). |
+
+Chiffres de référence : [Configuration requise → GPU](../getting-started/system-requirements#gpu-optional).
+
+## Embeddings sur le GPU {#embeddings-on-the-gpu}
+
+Les embeddings pour la recherche sémantique sont calculés par le runtime ONNX. Dans les archives de version et l'image, ils s'exécutent **sur le CPU** sur
+toutes les plateformes ; le modèle par défaut (multilingual-e5-small, int8) y est de toute façon le plus rapide (environ 56 fragments par seconde sur un ordinateur
+portable à 12 cœurs).
+
+Les archives de version Windows et les builds compilés depuis les sources sous Windows utilisent un GPU via DirectML : *Automatique* place chaque modèle fp32, fp16 et 4 bits sur un GPU dédié, par exemple `multilingual-e5-small-fp16` et `embeddinggemma-300m-fp32`, les variantes GPU du modèle par défaut et d’EmbeddingGemma (environ 450 et 74 fragments par seconde sur un GPU d’ordinateur portable RTX 5080), et garde les modèles int8 sur le CPU. Un modèle dont les vecteurs ont été produits sur un autre appareil garde cet appareil ([cohérence des vecteurs](../user-guide/models-and-embeddings#vector-consistency)). Paramètres :
+
+| Clé | Valeur par défaut | Signification |
+|---|---|---|
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | La valeur par défaut et la limite du déploiement. `Auto` : *Automatique* utilise un GPU dédié pour chaque modèle fp32, fp16 et 4 bits et le CPU pour les modèles int8 (un profil dont les vecteurs ont été produits sur un autre appareil garde cet appareil). `Cpu` : uniquement le CPU (les options GPU de l'onglet Matériel sont désactivées). `DirectML` : *Automatique* utilise le GPU pour tous les modèles. Se replie toujours sur le CPU. |
+| `ContextIndex:Embeddings:DeviceId` | vide | L'adaptateur DirectML utilisé par *Automatique* ; vide : le GPU dédié disposant du plus de mémoire vidéo. *Automatique* n'utilise jamais de GPU intégré (mesuré : Radeon 890M ≈ 12–17 fragments/s, plus lent que le CPU) ; vous pouvez le choisir explicitement. |
+
+Le matériel de chaque modèle d'embedding local se choisit sous [Modèles et embeddings → Matériel](../user-guide/models-and-embeddings#hardware), où s'affiche également la raison pour laquelle il ne s'exécute pas sur un GPU.
+
+Sous Windows 10, la version de DirectML du système est trop ancienne (1.14.0 ou ultérieure est nécessaire) : installez le redistribuable DirectML de Microsoft depuis l'onglet Matériel ([DirectML sous Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10)) ou passez à la version actuelle de Windows 11. Les modèles en demi-précision (fp16) ne s'exécutent jamais sur un GPU intégré (risque de réinitialisation du GPU) ; les modèles int8 le peuvent.
+
+Lorsque DirectML ne peut pas être utilisé, l'état des embeddings indique `CPU (… threads); GPU unavailable: …` avec la raison, par exemple
+`DirectML is only available on Windows` ou `this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)`.
+Dans un tel build, l'onglet Matériel liste quand même les GPU de la machine, chacun avec la raison pour laquelle il ne peut pas être utilisé
+pour les embeddings.
+
+### Le modèle d'embedding a laissé le GPU à un modèle de chat {#embeddings-and-chat-share-a-gpu}
+
+Les modèles d'embedding locaux et les modèles de chat locaux partagent un GPU, et les modèles de chat sont prioritaires
+([GPU partagés avec les modèles de chat](../user-guide/models-and-embeddings#idle-unload)) :
+
+| Ce que vous voyez | Cause | Que faire |
+|---|---|---|
+| Le modèle d'embedding s'exécute sur le CPU avec <span class="ci-ui">Les modèles de chat chargés sur ce GPU ont besoin de sa mémoire : …</span> (ligne en direct : <span class="ci-ui" data-key="LuCpuForChat">Sur le CPU : les modèles de chat ont besoin du GPU</span>) | Lors de son chargement, les modèles de chat de son GPU lui laissaient trop peu de mémoire vidéo. | Rien, si le CPU est assez rapide (c'est le cas des modèles int8). Sinon, déchargez le modèle de chat ou donnez-lui un autre GPU ; le modèle d'embedding passe sur le GPU à son prochain chargement (après son déchargement pour inactivité ou <span class="ci-ui" data-key="AiUnload">Décharger</span>). |
+| Les événements d'un modèle de chat affichent <span class="ci-ui">GPU libéré : le modèle d'embedding inactif … a été déchargé</span> ; le modèle d'embedding indique <span class="ci-ui">Déchargé pour libérer le GPU pour …</span> | Le modèle de chat ne tenait pas dans la mémoire libre du GPU à côté du modèle d'embedding inactif. | Rien : le modèle d'embedding se recharge à sa prochaine utilisation, sur le CPU tant que le modèle de chat a besoin du GPU. |
+| Un modèle d'embedding n'est pas chargé : <span class="ci-ui">Déchargé après 15 min d'inactivité</span> | Il n'a pas été utilisé pendant son délai d'inactivité. | Rien ; pour qu'il reste chargé plus longtemps, augmentez <span class="ci-ui" data-key="EmbHwIdleLabel">Décharger après</span> dans l'onglet Matériel (`0` : jamais). |
+
+`ContextIndex:Embeddings:ShareGpuWithChat = false` désactive le partage : les deux utilisent alors le GPU sans tenir compte l'un de l'autre,
+et la mémoire vidéo peut déborder dans la mémoire système partagée, beaucoup plus lente.
+
+## Recueillir des informations avant de demander de l'aide {#collect-information-before-asking-for-help}
+
+- La raison affichée dans le panneau et son détail technique (copiez le petit texte sous la raison).
+- La liste des <span class="ci-ui" data-key="EmbHwGpus">GPU détectés</span> avec leurs versions de Vulkan.
+- La sortie de `vulkaninfo --summary`.
+- Le journal du serveur au moment du chargement du modèle : il indique le runtime natif (`llama.cpp Vulkan` ou `llama.cpp CPU (AVX512)`) et chaque repli.
+- Les événements du modèle concerné.
+
+## Pages connexes {#related-pages}
+
+- [Modèles d'IA locaux](../user-guide/local-ai-models) : le panneau GPU, les fiches des modèles et l'épinglage des appareils.
+- [Configuration requise](../getting-started/system-requirements#gpu-optional)
+- [Installer sous Windows](../installation/windows#gpu-drivers), [Installer sous Linux](../installation/linux#gpu-acceleration)

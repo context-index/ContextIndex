@@ -8,7 +8,7 @@ namespace ContextIndex.Showcase
     // README showcase generator: see tools/showcase/README.md.
     //   dotnet run --project tools/showcase -c Release -- [--work <dir>] [--out <dir>] [--cache <dir>] [--reuse-data]
     //       [--steps dashboard,search,graph,developers,models,chat,arabic] [--compose-only] [--only hero,bento] [--hash-embeddings]
-    // Documentation screenshots (website/):
+    // Documentation screenshots (docs-site/):
     //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>] [--screenshots <dir>]
     //       [--langs en,de,fr,es,it,pt,tr,el,ar] [--themes light,dark] [--compare-with <dir of the previous images>]
     //       [--postgres-admin <connection string>] [--chat-models id,id] [--docs-steps setup,models,troubleshooting] [--hash-embeddings]
@@ -77,11 +77,11 @@ namespace ContextIndex.Showcase
         public IReadOnlySet<string>? Steps { get; init; }
         /// <summary><c>readme</c> (default): the README compositions; <c>docs</c>: the documentation screenshots (Docs/DocsScenario.cs).</summary>
         public string Scenario { get; init; } = "readme";
-        /// <summary>The documentation site (default <c>website</c>): metadata to src/data/screenshots.json.</summary>
+        /// <summary>The documentation site (default <c>docs-site</c>): metadata to src/data/screenshots.json.</summary>
         public string SiteDirectory { get; init; } = "";
         /// <summary>
         /// The checkout of the screenshot branch <c>docs-screenshots</c> (default <c>&lt;site&gt;/screenshots</c>, made by
-        /// website/scripts/fetch-screenshots.mjs --worktree): images to its <c>img/docs</c>.
+        /// docs-site/scripts/fetch-screenshots.mjs --worktree): images to its <c>img/docs</c>.
         /// </summary>
         public string ScreenshotsDirectory { get; init; } = "";
         /// <summary>Docs scenario: the UI languages of this run (<c>--langs de,fr</c>); null: all nine. Other languages' images are kept.</summary>
@@ -138,8 +138,8 @@ namespace ContextIndex.Showcase
                 Only = Value("--only"),
                 Steps = Value("--steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),
                 Scenario = scenario,
-                SiteDirectory = Path.GetFullPath(Value("--site") ?? Path.Combine(repo, "website")),
-                ScreenshotsDirectory = Path.GetFullPath(Value("--screenshots") ?? Path.Combine(Value("--site") ?? Path.Combine(repo, "website"), "screenshots")),
+                SiteDirectory = Path.GetFullPath(Value("--site") ?? Path.Combine(repo, "docs-site")),
+                ScreenshotsDirectory = Path.GetFullPath(Value("--screenshots") ?? Path.Combine(Value("--site") ?? Path.Combine(repo, "docs-site"), "screenshots")),
                 Languages = Value("--langs")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 Themes = Value("--themes")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 CompareWith = Value("--compare-with") is { } compare ? Path.GetFullPath(compare) : null,

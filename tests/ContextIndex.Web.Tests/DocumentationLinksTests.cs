@@ -15,7 +15,7 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// The Help icon of the top bar and the Documentation entry of the user menu (<see cref="DocumentationLinks"/>): every mapped docs page
-/// exists in <c>website/docs</c>, every screen with the top bar has a page, the address follows the screen and the UI language, and an
+/// exists in <c>docs-site/docs</c>, every screen with the top bar has a page, the address follows the screen and the UI language, and an
 /// empty <c>ContextIndex:Documentation:BaseUrl</c> hides both.
 /// </summary>
 public sealed class DocumentationLinksTests : IAsyncDisposable
@@ -26,7 +26,7 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     private readonly CultureInfo previousUi = CultureInfo.CurrentUICulture;
     private readonly CultureInfo previous = CultureInfo.CurrentCulture;
 
-    private static string DocsRoot => Path.Combine(TestHost.RepositoryRoot(), "website", "docs");
+    private static string DocsRoot => Path.Combine(TestHost.RepositoryRoot(), "docs-site", "docs");
 
     /// <summary>Screens with the top bar that have no page of their own: the help opens the start page of the site.</summary>
     private static readonly string[] WithoutPage = ["/ui-kit"];

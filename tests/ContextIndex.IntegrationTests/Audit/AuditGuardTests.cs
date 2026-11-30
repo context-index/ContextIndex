@@ -207,13 +207,13 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
     }
 
     /// <summary>
-    /// The audit page of the documentation site (website/docs/administration/security-and-audit.mdx) lists every action (generated from the
+    /// The audit page of the documentation site (docs-site/docs/administration/security-and-audit.mdx) lists every action (generated from the
     /// catalog: CONTEXTINDEX_UPDATE_AUDIT_DOCS=1 rewrites the list between the MDX comment markers).
     /// </summary>
     [Fact]
     public void Security_documentation_lists_every_audited_action()
     {
-        var path = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "website", "docs", "administration", "security-and-audit.mdx");
+        var path = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs-site", "docs", "administration", "security-and-audit.mdx");
         var text = File.ReadAllText(path).ReplaceLineEndings("\n");
         const string start = "{/* audit-actions:start */}", end = "{/* audit-actions:end */}";
         var from = text.IndexOf(start, StringComparison.Ordinal);

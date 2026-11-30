@@ -56,14 +56,14 @@ and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `da
 
 ## Documentation screenshots (`--scenario docs`)
 
-The screenshots of the documentation site (`website/`) come from the same real application, with real public example projects, real
+The screenshots of the documentation site (`docs-site/`) come from the same real application, with real public example projects, real
 local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar), in the
 light theme (ContextIndex's only theme: the dark theme is the Dark Mode plugin's), as `img/docs/<name>.<lang>.<theme>.webp` on the
 orphan branch `docs-screenshots`; only the screenshots of the Dark Mode page (`dark-mode/*`) also exist in the dark theme, taken with the
 plugin's documentation stand-in `Docs/DocsDarkModePlugin.cs` (the same theme id, title and colour tokens, offered to the host only during
 those captures, like the UI-contribution stand-in `Docs/DocsUiPlugin.cs`). The images are WebP quality 0.80, rendered at device scale
-factor 2; not in main), with its size and numbered marks in `website/src/data/screenshots.json` on main. The generator writes the images
-into a worktree of that branch, `website/screenshots` by default (`npm run fetch-screenshots -- --worktree` in `website/`;
+factor 2; not in main), with its size and numbered marks in `docs-site/src/data/screenshots.json` on main. The generator writes the images
+into a worktree of that branch, `docs-site/screenshots` by default (`npm run fetch-screenshots -- --worktree` in `docs-site/`;
 `--screenshots <dir>` for another one); commit them there, push the branch, then commit `screenshots.json` in main.
 
 **Prerequisites:** the .NET SDK of `global.json`; Playwright's Chromium (installed on the first capture run); a model cache for the
@@ -72,7 +72,7 @@ clones, data directories and the raw captures in `<work>/docs-captures`). `--pos
 failure screenshots.
 
 ```bash
-# all screenshots (all nine languages) into website/screenshots and website/src/data/screenshots.json
+# all screenshots (all nine languages) into docs-site/screenshots and docs-site/src/data/screenshots.json
 dotnet run --project tools/showcase -c Release -- --scenario docs --work <work> --cache <cache>
 # only some languages; the images and entries of the others are kept
 dotnet run --project tools/showcase -c Release -- --scenario docs --langs de --work <work-de> --cache <cache>

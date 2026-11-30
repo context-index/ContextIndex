@@ -1,0 +1,277 @@
+---
+title: "Documentación y capturas de pantalla"
+description: "Cómo se compila, redacta y traduce este sitio de documentación, cómo comprueba el componente Screenshot su numeración y cómo crea el generador de capturas de pantalla las imágenes del sitio y del README a partir de la aplicación real."
+---
+
+Este sitio forma parte del repositorio: las páginas, las capturas de pantalla y el generador que las crea se versionan junto con el código, de modo que
+un cambio en una pantalla y el cambio en su documentación pueden incluirse en una sola solicitud de incorporación de cambios. Esta página explica cómo funcionan los distintos elementos. La versión
+breve para quienes redactan la documentación está en `docs-site/README.md`.
+
+## El sitio {#the-site}
+
+| Qué | Detalles |
+|---|---|
+| Generador | [Docusaurus](https://docusaurus.io/) 3 con TypeScript, en `docs-site/`. Las versiones se fijan de forma exacta (`.npmrc` contiene `save-exact=true`) y se incluyen en el repositorio junto con `package-lock.json`. |
+| Node.js | 20 o posterior (`engines` en `package.json`; se utiliza Node 24 para el desarrollo). El sitio es la única parte del repositorio que necesita Node. |
+| Idiomas | Los nueve idiomas del producto (`LOCALES` en `docusaurus.config.ts`): el inglés es el idioma de origen y el árabe se escribe de derecha a izquierda. |
+| Sin conexión | El sitio no carga nada de terceros: las fuentes son los propios archivos del producto (incluidos durante la compilación desde `src/ContextIndex.Web/wwwroot/fonts`), la búsqueda utiliza un índice local que se genera junto con el sitio ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)) y no hay analítica. |
+| Indexación | `noIndex: true` mientras el sitio sea una versión preliminar: se pide a los motores de búsqueda que no lo indexen. |
+| Comprobaciones estrictas | `onBrokenLinks`, `onBrokenAnchors`, `onDuplicateRoutes` y los hooks de enlaces e imágenes de Markdown están todos configurados como `throw`: un enlace o un ancla rotos hacen que falle la compilación. |
+
+### Comandos {#commands}
+
+```bash
+cd docs-site
+npm ci                            # once, and after package-lock.json changes
+npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
+npm run build -- --locale en      # build English only: fast, and checks every link
+npm run build                     # all nine languages into docs-site/build
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
+npm run typecheck                 # TypeScript check of the configuration and components
+```
+
+El servidor de desarrollo muestra un solo idioma a la vez; el sitio compilado los incluye todos (alemán en `/de/`, árabe en `/ar/` …). Ejecute
+`npm run build -- --locale en` antes de cada commit y la compilación completa con `npm run build` antes de una solicitud de incorporación de cambios.
+
+### Configuración {#configuration}
+
+Al principio de `docs-site/docusaurus.config.ts`:
+
+| Ajuste | Significado |
+|---|---|
+| `LICENSE_URL` | El destino del enlace **Licencia** en el encabezado y el pie de página: el texto publicado de la licencia, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `SITE_URL` | La URL pública del sitio, `https://context-index.github.io` (GitHub Pages); variable de entorno `DOCS_URL` para otro despliegue. |
+| `BASE_URL` | La ruta base, `/ContextIndex/` (el sitio es `https://context-index.github.io/ContextIndex/`); variable de entorno `DOCS_BASE_URL`. |
+| `LOCALES` | Los idiomas; `localeConfigs` establece sus etiquetas, el idioma del HTML (`de-CH` para alemán) y la dirección (`rtl` para árabe). |
+
+### Estructura {#structure}
+
+| Ruta | Contenido |
+|---|---|
+| `docs/` | Las páginas en inglés, con una carpeta por sección: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
+| `sidebars.ts` | La arquitectura de la información: todas las secciones y páginas en orden de lectura. Cada página nueva debe añadirse aquí. |
+| `i18n/<locale>/` | Traducciones (véase [Traducir páginas](#translating-pages)) |
+| `src/css/custom.css` | El tema: los tokens de color del producto (claro y oscuro), las fuentes, la navegación, las tablas, los avisos y los estilos `ci-ui` y `ci-msg` |
+| `src/components/` | `Screenshot` (capturas de pantalla que se adaptan al tema y al idioma y comprueban sus marcas numeradas) y `MadeInSwitzerland` (la línea del pie de página) |
+| `src/theme/` | Una pequeña extensión del tema: la línea inferior del pie de página |
+| `src/pages/` | La página de inicio |
+| `src/data/screenshots.json` | Lo escribe el generador de capturas de pantalla: tamaño, tipo y marcas numeradas de cada captura. Nunca lo edite a mano. |
+| `screenshots/` | No está en main (ignorada por Git): las capturas de pantalla, `img/docs/<name>.<lang>.<theme>.webp`, obtenidas de la rama `docs-screenshots` (véase [Dónde se guardan las imágenes](#where-the-images-live)) |
+| `scripts/` | `fetch-screenshots.mjs` y `check-screenshots.mjs` (véase [Dónde se guardan las imágenes](#where-the-images-live)) |
+| `static/img/brand/` | Copias de los logotipos de `docs/brand` |
+
+## Redactar páginas {#writing-pages}
+
+La documentación se redacta como el manual de un dispositivo: cada pantalla, cada control, cada ajuste y cada mensaje, con su
+causa y su solución, de forma comprensible para los usuarios y para los nuevos desarrolladores.
+
+- **Metadatos iniciales**: `title` y `description`. La descripción consta de una sola frase; también se utiliza como fragmento en los resultados de búsqueda. Utilice `.mdx` cuando la
+  página importe componentes (las capturas de pantalla) y `.md` en los demás casos.
+- **Una página por pantalla** en la guía del usuario, siguiendo el orden de navegación del producto: para qué sirve la pantalla y dónde encontrarla, una
+  captura con marcas numeradas, una lista numerada que explique cada número y, a continuación, detalles, ajustes, mensajes y soluciones, casos de
+  uso y páginas relacionadas. Las páginas de referencia (CLI, MCP, API HTTP) siguen el código: cada comando, opción, herramienta y error.
+- **Cite el producto con exactitud.** Las etiquetas proceden de `src/ContextIndex.Web/Resources/SharedResource.resx` (los textos en inglés) y los mensajes,
+  del código (`ServiceMessages.cs`, los archivos de recursos y las excepciones). Marque las etiquetas de la interfaz con `<span class="ci-ui">…</span>`
+  y los mensajes citados con `<span class="ci-msg">…</span>`. Nunca invente comportamientos, límites, valores predeterminados ni mensajes: compruebe cada uno en
+  `src/` y `tests/`.
+- **Avisos**: `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger`, con un título entre corchetes: `:::warning[Choose now]`.
+- **Encabezados** con anclas explícitas, `## The data directory {#the-data-directory}`, para que los enlaces sigan funcionando cuando un encabezado se
+  reformule o se traduzca.
+- **Enlaces** entre páginas mediante enlaces relativos de Markdown (`../troubleshooting/pgvector-not-available`, `./testing#tests`). La compilación falla
+  si hay enlaces o anclas rotos.
+- **Páginas sin redactar**: conservan el recuadro informativo «Esta página se está redactando» y la lista de los temas que abarcarán, para que la barra lateral muestre
+  el plan completo.
+- **MDX**: las páginas son MDX, por lo que `{` y `<` fuera del código se interpretan como expresiones de JavaScript y etiquetas. Ponga los marcadores de posición como `{0}`,
+  `<path>` o `<plugin>` en fragmentos de código en línea.
+
+## El componente Screenshot {#the-screenshot-component}
+
+```mdx
+import Screenshot from '@site/src/components/Screenshot';
+
+<Screenshot
+  name="ai-models/card-pinned"
+  alt="A second model pinned to the integrated GPU"
+  marks={[{n: 1, region: 'pinned'}, {n: 2, region: 'pin-fallback'}, {n: 3, region: 'device'}, {n: 4, region: 'one-slot'}]}
+/>
+```
+
+| Propiedad | Significado |
+|---|---|
+| `name` | Una captura de pantalla del generador, por ejemplo `setup/page`. Debe existir en `src/data/screenshots.json`. |
+| `alt` | El texto alternativo (traducido junto con la página). |
+| `marks` | Las marcas numeradas dibujadas en la imagen, con `n` a partir de 1 en orden, cada una con el nombre de su región. |
+| `caption` | Pie de imagen opcional debajo de la imagen. |
+| `width` | Anchura máxima de visualización opcional en píxeles CSS (valor predeterminado: la anchura de la propia imagen, limitada por la columna). |
+
+Qué hace:
+
+- Renderiza ambas variantes del tema y deja que CSS muestre la que coincide con el modo de color del sitio (`ci-only-light`, `ci-only-dark`).
+- Cada página muestra la captura en su propio idioma. Un idioma que no tenga esta captura de pantalla (o alguno de sus temas) muestra la
+  captura en inglés; el inglés es obligatorio para cada captura de pantalla.
+- **Comprueba las marcas.** El generador dibuja los números en la imagen y también decide qué regiones se numeran. El
+  componente compara las `marks` de la página con las `marks` de cada variante de `screenshots.json` y hace que falle la compilación si difieren,
+  de modo que la lista numerada situada debajo de una imagen siempre coincida con ella. El error indica ambas listas, por ejemplo
+  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
+- La ausencia de una captura de pantalla también hace que falle la compilación: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- Cada imagen enlaza a su archivo a tamaño completo.
+
+## El generador de capturas de pantalla {#the-screenshot-generator}
+
+Todas las capturas de pantalla proceden de la **aplicación real**: `tools/showcase` (que no forma parte de la solución) aloja la aplicación web real de la
+compilación de este repositorio en un puerto de bucle local libre, con directorios de datos nuevos, la controla con Playwright (Chromium) y compone las imágenes.
+Tiene dos escenarios.
+
+### Capturas de pantalla de la documentación (`--scenario docs`) {#documentation-screenshots}
+
+```bash
+dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-admin "Host=127.0.0.1;Port=5432;Username=postgres"
+```
+
+| Opción | Efecto |
+|---|---|
+| `--work <dir>` | Carpeta de trabajo: directorios de datos, clones de los proyectos de ejemplo y capturas sin procesar (`docs-captures`). Valor predeterminado: `artifacts/docs-screenshots` (ignorado por Git). |
+| `--cache <dir>` | Caché de modelos (el modelo de embeddings y los modelos de chat, que se conservan entre ejecuciones). Valor predeterminado: `<work>/cache`. |
+| `--site <dir>` | El sitio de documentación. Valor predeterminado: `docs-site`: los tamaños y las marcas se guardan en `src/data/screenshots.json`. |
+| `--screenshots <dir>` | La copia de trabajo de la rama `docs-screenshots` en la que se escriben las imágenes (`<dir>/img/docs`). Valor predeterminado: `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--langs a,b` | Solo algunos de los nueve idiomas (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). Se conservan las imágenes y las entradas JSON de los demás idiomas. Sin esta opción se ejecutan todos los idiomas. |
+| `--docs-steps a,b` | Solo algunos pasos, ejecutados en este orden: `setup`, `models`, `admin` (el resto de la guía del usuario y la administración, sobre una copia de los datos de `models`), `workspace` (la parte de Área de trabajo de la guía del usuario, sobre los datos de `models`), `troubleshooting`. `admin` y `workspace` necesitan una carpeta de trabajo en la que se haya ejecutado `models`. Sin esta opción se ejecutan todos los pasos. Se conservan las capturas y las entradas JSON de los demás pasos. |
+| `--reuse-data` | Conserva los proyectos de ejemplo indexados de la ejecución anterior en lugar de volver a indexarlos (para trabajar en las capturas y las plantillas). |
+| `--compose-only` | No inicia la aplicación: vuelve a renderizar las imágenes a partir de las últimas capturas. `--only setup/,ai-models/card` limita la operación a los nombres que empiecen por esos prefijos. |
+| `--postgres-admin <connection string>` | Una conexión de superusuario de PostgreSQL con pgvector instalado. Sin ella, se omiten las capturas de pantalla de los fallos de PostgreSQL. |
+| `--chat-models id,id` | Identificadores de catálogo de los modelos de chat. Valores predeterminados: `granite-3.3-2b-instruct-q4km` y `qwen2.5-0.5b-instruct-q4km`. |
+| `--hash-embeddings` | Alternativa sin conexión para el modelo de embeddings (determinista, no semántica). |
+
+Qué es real:
+
+- Los datos son **proyectos públicos reales** (eShop, OpenIddict, MudBlazor, Spring PetClinic, FastAPI y Gin), clonados con un historial reducido en
+  commits fijados (`Docs/RealRepositories.cs`) e indexados con el modelo de embeddings real; los modelos de chat son modelos locales reales; los
+  estados de fallo son reales (por ejemplo, un rol de PostgreSQL sin CREATEDB). Véase [Proyectos de ejemplo](../about/example-projects.md).
+- Los fallos de PostgreSQL utilizan **roles temporales** (`Docs/PostgresFixtures.cs`): no se desinstala nada, nunca se modifican los roles con el mismo nombre que la herramienta
+  no haya creado, todo lo que crea se elimina después y el servidor nunca se detiene ni se reconfigura.
+- Cada captura de pantalla se toma en los nueve idiomas del producto, en modo claro y oscuro, en una ventana de 1200 × 900 con un factor de escala del dispositivo de 2.
+  El idioma de la interfaz se cambia con la cookie de referencia cultural, igual que hace el selector de idioma; el árabe se escribe de derecha a izquierda y sus marcadores
+  se reflejan.
+- Pueden ejecutarse varios procesos del generador a la vez, cada uno con su propia carpeta `--work` (y, por tanto, sus propios directorios de datos) y sus
+  propios `--langs`: los hosts toman puertos de bucle local libres, cada proceso tiene su propio navegador, la caché de modelos puede compartirse, los roles de
+  PostgreSQL llevan un sufijo de la carpeta de trabajo (se muestran sin él) y `screenshots.json` se combina bajo un archivo de bloqueo. Compile la herramienta una vez
+  (`dotnet build tools/showcase -c Release`) e inicie los procesos desde su salida, para que no se compilen al mismo tiempo.
+- Una captura de pantalla que fuera a mostrar el nombre de usuario de Windows, la ruta del perfil del usuario o la carpeta de trabajo se **rechaza**
+  (`Screenshot … would show '…' (a local path or the user name).`). El administrador es `admin` / *Administrator*, como sugiere la configuración
+  inicial; no aparecen personas inventadas.
+
+### Dónde se guardan las imágenes {#where-the-images-live}
+
+Las imágenes **no están en main**: unos 2000 archivos (nueve idiomas, dos temas) que cambian con cada cambio de la interfaz harían más pesado cada
+clon. Se guardan en la rama huérfana `docs-screenshots`, que solo contiene `img/docs/<name>.<lang>.<theme>.webp` y un README;
+main conserva `src/data/screenshots.json` (tamaños y marcas). `docs-site/screenshots/` (ignorada por Git) las guarda localmente:
+
+| Comando (en `docs-site/`) | Uso |
+|---|---|
+| `npm run fetch-screenshots` | Una copia de `img/docs` de la rama, para compilar y previsualizar el sitio. Obtiene la rama de `origin`; utiliza la rama local cuando va por delante. Opciones: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
+| `npm run fetch-screenshots -- --worktree` | Un worktree de Git de la rama, para el generador: haga allí el commit de las imágenes nuevas. |
+| `npm run check-screenshots` | Comprueba que existe cada imagen que figura en `screenshots.json` y que cada captura de pantalla tiene sus imágenes en inglés. Se ejecuta antes de cada `npm run build`. |
+
+Una compilación de producción copia las imágenes una sola vez en `build/img/docs` y todos los idiomas las enlazan allí (la carpeta estática se copiaría
+en la parte de la compilación de cada idioma, nueve veces). El servidor de desarrollo sirve `screenshots/` como carpeta estática. El flujo de trabajo
+`.github/workflows/docs-site.yml` obtiene la rama con una profundidad de un commit, compila todos los idiomas y despliega el sitio en GitHub Pages mientras el
+repositorio sea público.
+
+### Tipos de imagen {#image-types}
+
+| Tipo | Capturada con | Composición |
+|---|---|---|
+| Vista de página | `shots.PageAsync(page, variant, name, url, regions, marks, until, below, fade)`: la ventana desde el principio de la página hasta el final de la página o del elemento `until` | La página en una ventana de navegador (barra de título con la dirección, borde fino y sombra suave) sobre el fondo de las imágenes del README, con una anchura de 1100 píxeles CSS. `fade`: la ventana se prolonga más allá del borde inferior y se desvanece donde la página continúa. |
+| Vista de detalle | `shots.DetailAsync(page, variant, name, selector, regions, marks, pad, focus)`: un elemento, recortado con exactitud | Se presenta sobre el fondo al tamaño propio de la aplicación, con un amplio espacio alrededor. `pad`: el elemento forma parte de una superficie mayor y se le añade un panel del color de esa superficie; `focus`: solo se muestra la parte que rodea las regiones marcadas y los bordes recortados se desvanecen. |
+| Con anotaciones | `regions` y `marks` de cualquiera de las dos | Hasta cinco marcas: un contorno separado del texto y los controles de la región, una insignia numérica al principio y un velo claro sobre el resto. Seis o más: solo insignias, junto al principio de cada región. Las insignias nunca tapan texto, controles ni otras insignias. |
+
+`regions` es una lista de nombres de regiones y selectores CSS dentro de la página o del elemento. `marks` es la lista de nombres de las regiones que se deben numerar, en
+orden; sin ella, se numeran todas las regiones en el orden indicado.
+
+### Añadir una captura de pantalla {#adding-a-screenshot}
+
+1. Ponga el código de captura en el escenario: un método de paso en `Docs/DocsScenario.cs` o en un archivo propio en `tools/showcase/Docs/`
+   (un archivo por área permite mantener separado el trabajo en paralelo), y registre el paso con una línea en `RunAsync`:
+   `if (Runs("<step>")) await MyAreaAsync(browser);`.
+2. En el paso, inicie un host, recorra `DocsVariant.All` (los idiomas de la ejecución, claro y oscuro), abra la página y llame a `PageAsync` o
+   `DetailAsync` con un nombre `<area>/<shot>`, las regiones y las marcas. Utilice atributos `data-testid` o selectores estables para las
+   regiones.
+3. Ejecute solo su paso: `--docs-steps <step>`. El generador incorpora sus entradas a `src/data/screenshots.json` y deja las demás
+   intactas.
+4. Utilice la imagen con `<Screenshot name="<area>/<shot>" marks={…} />` y explique cada número en una lista numerada debajo de ella.
+5. Revise las variantes de cada imagen (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) antes de incluirlas en un commit: las imágenes, en
+   `docs-site/screenshots` (rama `docs-screenshots`), y `screenshots.json`, en main; haga primero push de la rama.
+
+Para trabajar en las plantillas, `--compose-only --only <area>/` vuelve a renderizar las imágenes a partir de las capturas en segundos. La plantilla de composición es
+`tools/showcase/templates/docs/shot.html`, renderizada por `Docs/DocsComposer.cs` y codificada como WebP
+(calidad 80, a todo color: un PNG con paleta produciría bandas en el fondo y las sombras).
+
+### Imágenes de presentación del README (escenario predeterminado) {#readme-showcase-images}
+
+Sin `--scenario`, el generador crea las imágenes promocionales del README del repositorio en `docs/images/showcase`:
+
+```bash
+dotnet run --project tools/showcase -c Release
+```
+
+Carga siete proyectos de demostración **inventados** (`Corpus/`, `demo-content/`: archivos fuente generados para cada pila tecnológica, además de ADR, manuales de operaciones y
+código escritos a mano), los indexa, realiza búsquedas REST y llamadas MCP reales y captura el panel, la búsqueda, el grafo, la página Desarrolladores, los modelos, el chat
+y una página en árabe. El chat de IA de estas imágenes sigue un guion (`ShowcaseChatBackend.cs`, etiqueta del modelo «Scripted demo answers»); sus
+citas apuntan a los pasajes que devolvió la recuperación real.
+
+| Opción | Efecto |
+|---|---|
+| `--work <dir>` | Valor predeterminado: `artifacts/showcase` |
+| `--out <dir>` | Carpeta de salida de los PNG. Valor predeterminado: `docs/images/showcase` |
+| `--reuse-data` | Inicia la aplicación con el directorio de datos existente de la carpeta de trabajo |
+| `--steps a,b` | Captura solo algunos pasos (`dashboard`, `search`, `graph`, `developers`, `models`, `chat`, `arabic`) |
+| `--compose-only`, `--only hero,bento` | Renderiza solo las composiciones, o solo algunas de ellas |
+| `--hash-embeddings`, `--cache <dir>` | Como en el escenario de documentación |
+
+Las composiciones son `hero`, `devices`, `perspective`, `floating`, `highlight` y `bento`, cada una como `<name>-light.png` y
+`<name>-dark.png`; `tools/showcase/README.example.md` muestra cómo un README las incorpora con `<picture>` y fuentes para los modos claro y oscuro. Las
+plantillas utilizan los colores de la marca, las fuentes del producto y las composiciones de logotipo de `docs/brand`.
+
+## Traducir páginas {#translating-pages}
+
+El inglés es el idioma de origen. Una traducción es una copia del archivo en inglés en la misma ruta dentro de `i18n/<locale>/`:
+
+```text
+docs-site/docs/getting-started/first-run-setup.mdx
+docs-site/i18n/de/docusaurus-plugin-content-docs/current/getting-started/first-run-setup.mdx
+```
+
+| Archivo | Traduce |
+|---|---|
+| `i18n/<locale>/docusaurus-plugin-content-docs/current/…` | Las páginas |
+| `i18n/<locale>/docusaurus-plugin-content-docs/current.json` | Las etiquetas de la barra lateral |
+| `i18n/<locale>/docusaurus-theme-classic/navbar.json`, `footer.json` | El encabezado y el pie de página |
+| `i18n/<locale>/code.json` | Los textos de los componentes y las páginas de React |
+
+Una página sin traducción se muestra en inglés en ese idioma, de modo que se puede completar un idioma página a página. Después de cambiar los
+textos de los componentes, la barra de navegación o el pie de página, actualice los archivos JSON con `npm run write-translations -- --locale de` (conserva
+las traducciones existentes y añade las claves nuevas con el texto en inglés).
+
+Convenciones:
+
+- **Alemán**: tratamiento informal «du» y ortografía suiza (sin «ß»). **Árabe**: árabe estándar moderno. Los demás idiomas siguen el tono de la
+  propia traducción del producto (véase [Localización](./localization.md#translation-rules)).
+- **Etiquetas de la interfaz**: se escriben exactamente como las muestra el producto en ese idioma; tómelas de
+  `SharedResource.<lang>.resx`, para que la documentación coincida con la pantalla.
+- Mantenga sin cambios el código, los comandos, los identificadores, las claves de configuración, los nombres de archivo, las URL, las claves de los metadatos iniciales, las propiedades de los componentes (`name`, `region`),
+  las anclas de los encabezados, los tipos de aviso y la estructura de Markdown. Traduzca `title`, `description`, `alt`, `caption`, los
+  títulos de los avisos y el texto.
+- Revise cada traducción: estructura intacta, enlaces y anclas que funcionen (`npm run build` los comprueba), sin añadir ni omitir nada.
+
+## Actualizar Docusaurus {#upgrading-docusaurus}
+
+Actualice de forma deliberada: elija versiones que tengan al menos dos semanas de antigüedad, modifique `package.json`, ejecute `npm install`, `npm run build` y
+compruebe las páginas en modo claro, oscuro y en árabe.
+
+## Páginas relacionadas {#related-pages}
+
+- [Sistema de diseño](./design-system.md): los tokens, las fuentes y la marca del producto que reutiliza el sitio.
+- [Localización](./localization.md): las traducciones del producto.
+- [Contribuciones y versiones](./contributing.md).
+- [Proyectos de ejemplo](../about/example-projects.md).

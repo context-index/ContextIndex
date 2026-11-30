@@ -4,8 +4,8 @@ import {Caption, Reveal} from '../../../shared/components/Caption';
 import {C, FONT} from '../../../shared/theme';
 import {Card, ProductWindow, Stage, useTour} from '../components/Tour';
 
-// The clients the narration names (website/docs/getting-started/what-is-contextindex.md), the three ways into the same index, and what a
-// central server adds for a team (website/docs/administration/users-and-access.mdx, security-and-audit.mdx).
+// The clients the narration names (docs-site/docs/getting-started/what-is-contextindex.md), the three ways into the same index, and what a
+// central server adds for a team (docs-site/docs/administration/users-and-access.mdx, security-and-audit.mdx).
 const CLIENTS = ['Claude Code', 'VS Code', 'Cursor'];
 const DOORS = ['MCP', 'HTTP API', 'CLI'];
 const TEAM = ['Sign-in', 'Roles', 'Permissions', 'Audit log'];

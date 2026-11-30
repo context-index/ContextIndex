@@ -414,7 +414,7 @@ public sealed partial class MediaCli
             WorkDirectory = Path.GetFullPath(work),
             CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
-            TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "website", "screenshots")),
+            TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "docs-site", "screenshots")),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
             PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
         };

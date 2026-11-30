@@ -55,7 +55,7 @@ and gets a grouped answer with dependency paths, certainty and exact citations.
        alt="How ContextIndex works: your code, documentation and database schemas are analyzed, embedded and indexed into a knowledge graph on your machine; you and AI coding agents (through MCP and the HTTP API) get answers with sources cited to file and line.">
 </picture>
 
-More detail: [Architecture](website/docs/developer-guide/architecture.md).
+More detail: [Architecture](docs-site/docs/developer-guide/architecture.md).
 
 ## Key features
 
@@ -109,7 +109,7 @@ The archives are self-contained (no .NET installation needed). The web host list
 first-run setup. The CLI and the local MCP server are in `cli/` (`cli/contextindex mcp`).
 
 **CLI as a .NET tool** (needs the .NET 11 SDK): check the downloads with the release's `SHA256SUMS.txt` and its signature first
-([Verify a download](website/docs/installation/verify-download.md); it also explains the Windows SmartScreen and macOS Gatekeeper
+([Verify a download](docs-site/docs/installation/verify-download.md); it also explains the Windows SmartScreen and macOS Gatekeeper
 warnings for the unsigned archives), then download the release's `ContextIndex.Cli*.nupkg` files into one folder, then
 
 ```bash
@@ -118,7 +118,7 @@ dotnet tool update -g ContextIndex.Cli --version <new-version> --source <folder>
 ```
 
 `--add-source <folder>` also works but queries nuget.org as well; the packages are not published there. Details:
-[CLI installation](website/docs/cli/index.md).
+[CLI installation](docs-site/docs/cli/index.md).
 
 > [!TIP]
 > Connect a coding agent after the first indexing run: the *Integrations & MCP* page of your instance generates the configuration for
@@ -126,19 +126,19 @@ dotnet tool update -g ContextIndex.Cli --version <new-version> --source <folder>
 
 ## Documentation
 
-The documentation is a Docusaurus site in [`website/`](website/README.md), in English first and translated into the product's
+The documentation is a Docusaurus site in [`docs-site/`](docs-site/README.md), in English first and translated into the product's
 languages. Until it is published, the links below open its source pages.
 
 | | |
 |---|---|
-| [Getting started](website/docs/getting-started/index.md) | What ContextIndex is, system requirements, quick start, the first-run setup. |
-| [Installation](website/docs/installation/index.md) | Windows, Linux, macOS, Docker, SQLite or PostgreSQL, upgrading, backup and restore. |
-| [User guide](website/docs/user-guide/index.md) | Every screen: projects, search, knowledge and graph explorer, AI chat, models, monitoring. |
-| [Administration](website/docs/administration/index.md) | Deployment modes, users and single sign-on, security, databases, plugins, the configuration reference. |
-| [MCP](website/docs/mcp/index.md) | Connecting coding agents, remote MCP with OAuth or API keys, the tool reference. |
-| [HTTP API](website/docs/http-api/index.md) and [CLI](website/docs/cli/index.md) | Authentication, errors, limits; every command. |
-| [Developer guide](website/docs/developer-guide/index.md) | Run from Visual Studio, architecture, tests, migrations, localization, contributing and releases. |
-| [Troubleshooting](website/docs/troubleshooting/index.md) | Problems with their causes and solutions. |
+| [Getting started](docs-site/docs/getting-started/index.md) | What ContextIndex is, system requirements, quick start, the first-run setup. |
+| [Installation](docs-site/docs/installation/index.md) | Windows, Linux, macOS, Docker, SQLite or PostgreSQL, upgrading, backup and restore. |
+| [User guide](docs-site/docs/user-guide/index.md) | Every screen: projects, search, knowledge and graph explorer, AI chat, models, monitoring. |
+| [Administration](docs-site/docs/administration/index.md) | Deployment modes, users and single sign-on, security, databases, plugins, the configuration reference. |
+| [MCP](docs-site/docs/mcp/index.md) | Connecting coding agents, remote MCP with OAuth or API keys, the tool reference. |
+| [HTTP API](docs-site/docs/http-api/index.md) and [CLI](docs-site/docs/cli/index.md) | Authentication, errors, limits; every command. |
+| [Developer guide](docs-site/docs/developer-guide/index.md) | Run from Visual Studio, architecture, tests, migrations, localization, contributing and releases. |
+| [Troubleshooting](docs-site/docs/troubleshooting/index.md) | Problems with their causes and solutions. |
 
 Release notes: [CHANGELOG.md](CHANGELOG.md).
 

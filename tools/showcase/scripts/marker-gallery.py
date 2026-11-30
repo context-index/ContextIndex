@@ -1,6 +1,6 @@
 # Builds a side-by-side HTML gallery of documentation screenshots from several image roots (review of marker placement).
 # Usage: python marker-gallery.py <out.html> <label>=<root> [<label>=<root> ...] [--names a/b.en.light,c/d.ar.dark]
-# Each root holds <name>.<lang>.<theme>.webp files (website/static/img/docs, or static/img/docs of a --site sample); without
+# Each root holds <name>.<lang>.<theme>.webp files (docs-site/static/img/docs, or static/img/docs of a --site sample); without
 # --names, every image of the first root is shown. Image paths are written relative to the HTML file. Never commit the output.
 import html
 import os
