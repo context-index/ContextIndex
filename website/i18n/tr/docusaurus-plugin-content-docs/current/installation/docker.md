@@ -32,8 +32,7 @@ klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konum
 | Sağlık kontrolü | Her 30 saniyede bir `curl -fsS http://localhost:8080/health` |
 | CLI | Aynı veri dizinini kullanan `contextindex` (`/usr/local/bin/contextindex`) |
 
-Yerel yapay zekâ sohbeti kapsayıcıda **CPU üzerinde** çalışır: görüntüde Vulkan yükleyicisi ve GPU sürücüsü bulunmaz; GPU'nun
-kapsayıcıya doğrudan aktarılması desteklenmez. Embedding'ler de CPU üzerinde çalışır.
+Varsayılan kapsayıcıda embedding ve yerel sohbet CPU üzerinde çalışır. Fiziksel AMD veya Intel GPU için `gpu-vulkan` profilini seçin. NVIDIA için NVIDIA Container Toolkit ve Vulkan ICD ile `gpu-nvidia` profilini kullanın.
 
 Yayımlanmış bir görüntüyü kullanmadan önce doğrulayın (isteğe bağlı):
 

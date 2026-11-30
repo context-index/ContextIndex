@@ -42,7 +42,7 @@ En Linux se utilizan algunas bibliotecas del sistema:
 | Biblioteca | Necesaria para | Paquete (Debian/Ubuntu) |
 |---|---|---|
 | ICU | Globalización de .NET (siempre) | `libicu*` (instalado en casi todas las distribuciones) |
-| Entorno de ejecución de OpenMP | El chat de IA local (llama.cpp) | `libgomp1` |
+| Entorno de ejecución de OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
 | Cargador de Vulkan y un controlador de GPU | Aceleración por GPU del chat de IA local (opcional) | `libvulkan1` y Mesa o el controlador de NVIDIA |
 | Git | Indexación con reconocimiento de Git: ramas, commits, cambios sin confirmar, referencias de Git y réplicas remotas (opcional, recomendado) | `git` |
 
@@ -114,8 +114,8 @@ Un modelo de lenguaje necesita memoria para su archivo y su caché de contexto, 
 
 | Componente | Compatibilidad con GPU | Sin GPU |
 |---|---|---|
-| **Chat de IA local** (llama.cpp) | Vulkan en **Windows x64 y Linux x64**: GPU de NVIDIA, AMD e Intel, dedicadas o integradas, con Vulkan 1.2 o posterior y un controlador actualizado. Vulkan se incluye con el controlador de la GPU; no se necesitan CUDA ni ROCm. | Se ejecuta la compilación para CPU. macOS, ARM64, Linux con musl y la imagen del contenedor siempre utilizan la CPU. |
-| **Embeddings** (ONNX) | DirectML en Windows (los archivos de versión para Windows, cualquier GPU con DirectX 12; Windows 10 necesita el paquete redistribuible de DirectML de Microsoft, que se puede instalar desde la pestaña Hardware de *Modelos y embeddings*). CoreML en Mac con Apple Silicon, aún sin verificar en hardware real. Linux, Mac con Intel y la imagen del contenedor: solo CPU. | La CPU. El modelo de embeddings predeterminado (int8) es rápido en la CPU; *Automático* utiliza una GPU dedicada solo para los modelos diseñados para ella. |
+| **Chat de IA local** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
 
 Mediciones con un portátil de referencia (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU con 16 GB):
 

@@ -21,6 +21,15 @@ services:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
     volumes:
       - nvidia-data:/data
+  vulkan:
+    <<: *gpu
+    profiles: [gpu-vulkan]
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-109}"
+    volumes:
+      - vulkan-data:/data
   amd:
     <<: *gpu
     profiles: [gpu-amd]
@@ -44,3 +53,4 @@ services:
 volumes:
   nvidia-data:
   amd-data:
+  vulkan-data:

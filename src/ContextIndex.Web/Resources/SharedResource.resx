@@ -5889,7 +5889,7 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>License {0}: read it and accept it before the download.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Hardware</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Local (ONNX) embedding models run on this machine, on the CPU or on a GPU. Choose a default for all models and, where needed, a profile's own hardware. Options that cannot work here are disabled with the reason. Changes apply without a restart: a loaded model is loaded again on the new hardware at its next use, and a running indexing run continues there.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embeddings use DirectML on Windows and CoreML on Macs with Apple Silicon. On this system local embedding models run on the CPU (on Linux a GPU would need CUDA, which needs extra installations and is not included).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Local embedding models use the CPU on this platform. GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.</value></data>
   <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>This build embeds on the CPU only: it was built without DirectML (-p:ContextIndexDirectML=false). Builds on Windows include DirectML by default; build again without that option to use the GPUs listed below.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>The deployment allows only the CPU for embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>No GPU was found that DirectML can use, so local embedding models run on the CPU.</value></data>
@@ -5930,8 +5930,9 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>The CPU was chosen.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>This int8 model runs fastest on the CPU: on a GPU its vectors would depend on the other texts of a batch, and one text per call is slower. Its GPU variant (if the catalog has one) runs on the GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>The configuration allows only the CPU.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Not available in this build (no DirectML).</value></data>
+  <data name="EmbHwNoWebGpu" xml:space="preserve"><value>No usable WebGPU adapter. Check the Vulkan loader, driver and device access.</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>No GPU found.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>The chosen GPU was not found.</value></data>
   <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Loading on the GPU failed.</value></data>

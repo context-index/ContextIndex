@@ -42,7 +42,7 @@ On Linux, a few system libraries are used:
 | Library | Needed for | Package (Debian/Ubuntu) |
 |---|---|---|
 | ICU | .NET globalization (always) | `libicu*` (installed on almost every distribution) |
-| OpenMP runtime | The local AI chat (llama.cpp) | `libgomp1` |
+| OpenMP runtime | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
 | Vulkan loader and a GPU driver | GPU acceleration of the local AI chat (optional) | `libvulkan1` and Mesa or the NVIDIA driver |
 | Git | Git-aware indexing: branches, commits, uncommitted changes, Git refs and remote mirrors (optional, recommended) | `git` |
 
@@ -114,8 +114,8 @@ A GPU is **never required**. ContextIndex uses one in two places:
 
 | Part | GPU support | Without a GPU |
 |---|---|---|
-| **Local AI chat** (llama.cpp) | Vulkan on **Windows x64 and Linux x64**: NVIDIA, AMD and Intel GPUs, discrete or integrated, with Vulkan 1.2 or later and a current driver. Vulkan comes with the GPU driver; CUDA and ROCm are not needed. | The CPU build runs. macOS, ARM64, Linux musl and the container image always use the CPU. |
-| **Embeddings** (ONNX) | DirectML on Windows (the Windows release archives, any DirectX 12 GPU; Windows 10 needs Microsoft's DirectML redistributable, installable from the Hardware tab of *Models & Embeddings*). CoreML on Macs with Apple Silicon, not verified on real hardware yet. Linux, Intel Macs and the container image: CPU only. | The CPU. The default embedding model (int8) is fast on the CPU; *Automatic* uses a discrete GPU only for models made for it. |
+| **Local AI chat** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
 
 Measured with a reference laptop (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU with 16 GB):
 

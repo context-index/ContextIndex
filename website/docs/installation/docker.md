@@ -32,8 +32,7 @@ clone of the repository at the release tag).
 | Health check | `curl -fsS http://localhost:8080/health` every 30 s |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), with the same data directory |
 
-The local AI chat runs **on the CPU** in the container: the image has no Vulkan loader and no GPU driver, and GPU passthrough is not
-supported. Embeddings run on the CPU as well.
+The default container runs embeddings and local chat on the CPU. To use a physical GPU, select the `gpu-vulkan` profile for AMD or Intel, or `gpu-nvidia` with the NVIDIA Container Toolkit and a Vulkan ICD.
 
 Verify a published image before you use it (optional):
 

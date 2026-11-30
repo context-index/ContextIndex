@@ -42,7 +42,7 @@ Unter Linux werden einige Systembibliotheken verwendet:
 | Bibliothek | Benötigt für | Paket (Debian/Ubuntu) |
 |---|---|---|
 | ICU | .NET-Globalisierung (immer) | `libicu*` (auf fast jeder Distribution installiert) |
-| OpenMP-Laufzeit | Den lokalen KI-Chat (llama.cpp) | `libgomp1` |
+| OpenMP-Laufzeit | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU-Unterstützung nach Betriebssystem](../plugins/gpu-support.mdx) | CPU |
 | Vulkan-Loader und ein GPU-Treiber | GPU-Beschleunigung des lokalen KI-Chats (optional) | `libvulkan1` und Mesa oder der NVIDIA-Treiber |
 | Git | Indizierung mit Git-Unterstützung: Branches, Commits, nicht committete Änderungen, Git-Referenzen und Remote-Spiegel (optional, empfohlen) | `git` |
 
@@ -114,8 +114,8 @@ Eine GPU ist **nie erforderlich**. ContextIndex nutzt eine GPU an zwei Stellen:
 
 | Komponente | GPU-Unterstützung | Ohne GPU |
 |---|---|---|
-| **Lokaler KI-Chat** (llama.cpp) | Vulkan auf **Windows x64 und Linux x64**: dedizierte oder integrierte GPUs von NVIDIA, AMD und Intel mit Vulkan 1.2 oder neuer und einem aktuellen Treiber. Vulkan wird mit dem GPU-Treiber geliefert; CUDA und ROCm sind nicht erforderlich. | Der CPU-Build wird ausgeführt. macOS, ARM64, Linux musl und das Container-Image nutzen immer die CPU. |
-| **Embeddings** (ONNX) | DirectML unter Windows (die Windows-Release-Archive, jede DirectX-12-GPU; Windows 10 benötigt Microsofts DirectML-Redistributable, das sich über den Tab Hardware unter *Modelle & Embeddings* installieren lässt). CoreML auf Macs mit Apple Silicon, bisher nicht auf echter Hardware verifiziert. Linux, Intel-Macs und das Container-Image: nur CPU. | Die CPU. Das standardmässige Embedding-Modell (int8) ist auf der CPU schnell; *Automatisch* nutzt eine dedizierte GPU nur für Modelle, die dafür ausgelegt sind. |
+| **Lokaler KI-Chat** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU-Unterstützung nach Betriebssystem](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [GPU-Unterstützung nach Betriebssystem](../plugins/gpu-support.mdx) | CPU |
 
 Gemessen mit einem Referenz-Laptop (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU mit 16 GB):
 

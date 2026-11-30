@@ -328,7 +328,7 @@ public static class OnnxGraphAdapter
         }
     }
 
-    private sealed class ProtoWriter
+    internal sealed class ProtoWriter
     {
         private readonly MemoryStream stream = new();
 

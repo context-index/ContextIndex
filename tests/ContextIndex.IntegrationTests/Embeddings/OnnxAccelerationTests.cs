@@ -255,6 +255,96 @@ public sealed class OnnxAccelerationTests
     }
 
     /// <summary>A planner whose plan the test changes (a new version each time).</summary>
+    [Fact]
+    public async Task Native_vulkan_runs_the_catalog_model_on_the_requested_adapter()
+    {
+        var requested = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_WEBGPU_DEVICE");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(requested), "Requires a named physical Vulkan GPU and the catalog FP16 fixture.");
+        var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
+        Assert.True(File.Exists(Path.Combine(root ?? "", ModelCatalog.Fp16ModelId, ModelCatalog.ModelFileName)), "Missing catalog FP16 fixture.");
+
+        var probe = new ContextIndex.Infrastructure.LlamaCpp.VulkanGpuProbe(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ContextIndex.Infrastructure.LlamaCpp.VulkanGpuProbe>.Instance);
+        var vulkan = (await probe.ProbeAsync(cancellationToken: Ct)).Devices;
+        var hardware = EmbeddingHardwareResolver.FromVulkan(vulkan);
+        var available = WebGpuRuntime.Detect(hardware, out var reason);
+        var gpu = available.SingleOrDefault(d => d.Name == requested);
+        Assert.True(gpu is not null, $"{requested}: {reason ?? string.Join(", ", available.Select(d => d.Name))}");
+
+        const string model = ModelCatalog.Fp16ModelId;
+        var targets = new List<EmbeddingGpu?> { null };
+        if (OperatingSystem.IsWindows() && DirectMLBuild)
+            targets.Add(EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), vulkan).Single(d => d.StableId == gpu.StableId));
+        targets.Add(gpu);
+        IReadOnlyList<float[]>? reference = null;
+        var texts = EmbeddingConsistency.ProbeTexts;
+        foreach (var target in targets)
+        {
+            var planner = new SwitchingPlanner();
+            planner.Set(new EmbeddingDevicePlan { Choice = target is null ? EmbeddingDeviceChoices.Cpu : EmbeddingDeviceChoices.Gpu(target), Gpu = target, Sessions = 1 });
+            using var provider = new OnnxEmbeddingProvider(ModelCatalog.CreateProfile(ModelCatalog.Find(model)!, "measure", model),
+                root!, OnnxEmbeddingProvider.DefaultParallelism, new EmbeddingOptions(), planner: planner);
+            await provider.EmbedAsync(texts, EmbeddingPurpose.Passage, Ct);
+            Assert.True(provider.UsesGpu == (target is not null), provider.ExecutionStatus);
+            var times = new List<double>();
+            IReadOnlyList<float[]> vectors = [];
+            for (var sample = 0; sample < 5; sample++)
+            {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                vectors = await provider.EmbedAsync(texts, EmbeddingPurpose.Passage, Ct);
+                times.Add(timer.Elapsed.TotalSeconds);
+            }
+            times.Sort();
+            reference ??= vectors;
+            var minimum = vectors.Zip(reference, (a, b) => EmbeddingConsistency.Cosine(a, b)).Min();
+            Assert.Equal(texts.Count, vectors.Count);
+            TestContext.Current.TestOutputHelper!.WriteLine($"{target?.Backend.ToString() ?? "CPU"} | {texts.Count} texts | {texts.Count / times[2]:F2} texts/s (median of 5) | min cosine {minimum:F8} | {provider.ExecutionStatus}");
+            Assert.True(minimum >= EmbeddingConsistency.DefaultThreshold, $"Minimum cosine {minimum:F8} on {target?.Name ?? "CPU"}.");
+        }
+
+        // Verify the catalog graph itself placed matrix computation on WebGPU. A session
+        // with an attached GPU provider can still assign unsupported operators to the CPU.
+        var trace = Directory.CreateTempSubdirectory("ci-webgpu-profile-");
+        try
+        {
+            using var options = new SessionOptions { EnableProfiling = true, ProfileOutputPathPrefix = Path.Combine(trace.FullName, "e5") };
+            Assert.Null(WebGpuRuntime.TryAppend(options, gpu));
+            using var session = WebGpuRuntime.OpenE5Session(Path.Combine(root!, model, ModelCatalog.ModelFileName), options);
+            using var memory = new OrtMemoryInfo("Cpu", OrtAllocatorType.DeviceAllocator, 0, OrtMemType.Default);
+            using var ids = OrtValue.CreateTensorValueFromMemory(memory, new long[] { 0, 400, 2 }.AsMemory(), [1, 3]);
+            using var mask = OrtValue.CreateTensorValueFromMemory(memory, new long[] { 1, 1, 1 }.AsMemory(), [1, 3]);
+            using var types = OrtValue.CreateTensorValueFromMemory(memory, new long[3].AsMemory(), [1, 3]);
+            var inputs = new Dictionary<string, OrtValue> { ["input_ids"] = ids, ["attention_mask"] = mask };
+            if (session.InputMetadata.ContainsKey("token_type_ids")) inputs.Add("token_type_ids", types);
+            using var run = new RunOptions();
+            using var outputs = session.Run(run, inputs, session.OutputMetadata.Keys.ToArray());
+            using var profile = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(session.EndProfiling()));
+            var matrixKernels = profile.RootElement.EnumerateArray().Count(e =>
+                e.TryGetProperty("args", out var args) && args.TryGetProperty("provider", out var ep) &&
+                ep.GetString() == "WebGpuExecutionProvider" && args.TryGetProperty("op_name", out var op) &&
+                op.GetString() is "MatMul" or "FusedMatMul" or "Gemm" or "Attention" or "MultiHeadAttention");
+            Assert.True(matrixKernels > 0, "The catalog trace contained no WebGPU matrix kernels.");
+            TestContext.Current.TestOutputHelper!.WriteLine($"Catalog profile recorded {matrixKernels} WebGPU matrix kernels.");
+        }
+        finally
+        {
+            trace.Delete(recursive: true);
+        }
+
+        // This graph must run on the provider, even on systems with a working CPU fallback.
+        using (var options = new SessionOptions())
+        {
+            Assert.Null(WebGpuRuntime.TryAppend(options, gpu));
+            options.AddSessionConfigEntry("session.disable_cpu_ep_fallback", "1");
+            using var projection = new InferenceSession(HuggingFace.TinyOnnx.Projection(), options);
+            using var memory = new OrtMemoryInfo("Cpu", OrtAllocatorType.DeviceAllocator, 0, OrtMemType.Default);
+            using var input = OrtValue.CreateTensorValueFromMemory(memory, new float[] { 3, 4 }.AsMemory(), [1, 2]);
+            using var run = new RunOptions();
+            using var outputs = projection.Run(run, new Dictionary<string, OrtValue> { ["x"] = input }, ["y"]);
+            Assert.Equal(new float[] { 10, 0 }, outputs[0].GetTensorDataAsSpan<float>().ToArray());
+        }
+    }
+
     private sealed class SwitchingPlanner : IEmbeddingDevicePlanner
     {
         private long version;

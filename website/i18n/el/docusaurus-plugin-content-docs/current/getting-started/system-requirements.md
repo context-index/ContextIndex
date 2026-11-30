@@ -42,7 +42,7 @@ description: "Λειτουργικά συστήματα, επεξεργαστή�
 | Βιβλιοθήκη | Απαιτείται για | Πακέτο (Debian/Ubuntu) |
 |---|---|---|
 | ICU | Υποστήριξη διεθνοποίησης του .NET (πάντα) | `libicu*` (εγκατεστημένο σε σχεδόν κάθε διανομή) |
-| Περιβάλλον εκτέλεσης OpenMP | Την τοπική Συνομιλία AI (llama.cpp) | `libgomp1` |
+| Περιβάλλον εκτέλεσης OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Υποστήριξη GPU ανά λειτουργικό σύστημα](../plugins/gpu-support.mdx) | CPU |
 | Φορτωτής Vulkan και πρόγραμμα οδήγησης GPU | Επιτάχυνση GPU της τοπικής Συνομιλίας AI (προαιρετικά) | `libvulkan1` και Mesa ή το πρόγραμμα οδήγησης NVIDIA |
 | Git | Ευρετηρίαση με υποστήριξη Git: κλάδοι, commit, αλλαγές χωρίς commit, Git refs και απομακρυσμένα κατοπτρικά αντίγραφα (προαιρετικά, συνιστάται) | `git` |
 
@@ -113,8 +113,8 @@ description: "Λειτουργικά συστήματα, επεξεργαστή�
 
 | Μέρος | Υποστήριξη GPU | Χωρίς GPU |
 |---|---|---|
-| **Τοπική Συνομιλία AI** (llama.cpp) | Vulkan σε **Windows x64 και Linux x64**: GPU NVIDIA, AMD και Intel, διακριτές ή ενσωματωμένες, με Vulkan 1.2 ή νεότερο και ενημερωμένο πρόγραμμα οδήγησης. Το Vulkan περιλαμβάνεται στο πρόγραμμα οδήγησης της GPU· δεν χρειάζονται CUDA και ROCm. | Εκτελείται η δόμηση για CPU. Το macOS, το ARM64, το Linux musl και η εικόνα κοντέινερ χρησιμοποιούν πάντα τη CPU. |
-| **Ενσωματώσεις** (ONNX) | DirectML στα Windows (τα αρχεία έκδοσης για Windows, οποιαδήποτε GPU DirectX 12· τα Windows 10 χρειάζονται το αναδιανεμήσιμο πακέτο DirectML της Microsoft, το οποίο μπορείτε να εγκαταστήσετε από την καρτέλα Υλικό στη σελίδα *Μοντέλα & ενσωματώσεις*). CoreML σε Mac με Apple Silicon, χωρίς ακόμη επαλήθευση σε πραγματικό υλικό. Linux, Mac με Intel και η εικόνα κοντέινερ: μόνο CPU. | Η CPU. Το προεπιλεγμένο μοντέλο ενσωματώσεων (int8) είναι γρήγορο στη CPU· η επιλογή *Αυτόματα* χρησιμοποιεί διακριτή GPU μόνο για μοντέλα που έχουν σχεδιαστεί γι' αυτήν. |
+| **Τοπική Συνομιλία AI** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Υποστήριξη GPU ανά λειτουργικό σύστημα](../plugins/gpu-support.mdx) | CPU |
+| **Ενσωματώσεις** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Υποστήριξη GPU ανά λειτουργικό σύστημα](../plugins/gpu-support.mdx) | CPU |
 
 Μετρήσεις με φορητό υπολογιστή αναφοράς (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU με 16 GB):
 

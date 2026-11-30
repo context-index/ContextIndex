@@ -119,6 +119,24 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Linux_lists_the_core_provider_and_uses_the_same_device_selector()
+    {
+        var gpu = new EmbeddingGpu { Name = "Intel Graphics", StableId = "pci:0000:00:02.0", Backend = EmbeddingGpuBackend.WebGPU, VulkanIndex = 1, AdapterIndex = 1 };
+        var environment = new EmbeddingHardwareEnvironment { Gpus = [gpu], Backend = gpu.Backend };
+        var overview = new EmbeddingHardwareOverview
+        {
+            Default = EmbeddingDeviceChoices.Auto, GpuSelectable = true, Gpus = [gpu], Backend = gpu.Backend,
+            DefaultOptions = EmbeddingHardwareResolver.Options(environment, null),
+        };
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview));
+        var row = One(cut, "[data-ui-id='admin.models.hardware-tab.gpus.gpu']");
+        Assert.Equal(gpu.StableId, row.GetAttribute("data-ui-key"));
+        Assert.Contains("WebGPU", row.TextContent);
+        Assert.DoesNotContain("DirectML", row.TextContent);
+        Assert.False(One(cut, "[data-testid=embedding-default-device] option[value='gpu:pci:0000:00:02.0']").HasAttribute("disabled"));
+    }
+
+    [Fact]
     public void A_mac_offers_its_coreml_device_marked_as_not_verified()
     {
         var mac = new EmbeddingHardwareEnvironment { Gpus = [EmbeddingGpu.CoreMl], Backend = EmbeddingGpuBackend.CoreML, CpuThreads = 10 };

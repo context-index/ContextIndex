@@ -166,7 +166,7 @@ public sealed partial class DocsPartC
                     await SettleAsync(live);
                     await PageAsync(live, variant, "embeddings/hardware", "/admin/models?tab=hardware", new Regions
                     {
-                        { "gpus", "section:has([data-testid=embedding-hardware-refresh])" },
+                        { "gpus", "[data-ui-id='admin.models.hardware-tab.gpus']" },
                         { "default", "[data-testid=embedding-default-device]" },
                         { "profiles", "[data-testid=embedding-hardware-profiles]" },
                         { "live", "[data-testid=embedding-live-usage]" },

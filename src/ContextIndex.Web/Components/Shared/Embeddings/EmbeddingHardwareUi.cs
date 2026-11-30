@@ -16,6 +16,7 @@ public static class EmbeddingHardwareUi
         EmbeddingHardwareReasons.ConfigurationCpu => localizer["EmbHwReasonConfigurationCpu"],
         EmbeddingHardwareReasons.UnsupportedOs => localizer["EmbHwReasonUnsupportedOs"],
         EmbeddingHardwareReasons.NoDirectMl => localizer["EmbHwReasonNoDirectMl"],
+        EmbeddingHardwareReasons.NoWebGpu => localizer["EmbHwNoWebGpu"],
         EmbeddingHardwareReasons.NoDevice => localizer["EmbHwReasonNoDevice"],
         EmbeddingHardwareReasons.DeviceMissing => localizer["EmbHwReasonDeviceMissing"],
         EmbeddingHardwareReasons.LoadFailed => localizer["EmbHwReasonLoadFailed"],

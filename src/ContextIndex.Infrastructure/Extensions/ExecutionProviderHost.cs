@@ -215,7 +215,7 @@ public sealed class ExecutionProviderHost
     public static ExecutionDevice DeviceOf(EmbeddingGpu gpu) =>
         new(gpu.StableId, gpu.Name, Vendor(gpu.VendorId), gpu.AdapterIndex, gpu.DedicatedMemoryBytes, gpu.Kind == GpuDeviceKind.Integrated)
         {
-            VendorId = gpu.VendorId, Luid = gpu.Luid, DriverVersion = gpu.DriverVersion,
+            VendorId = gpu.VendorId, DeviceId = gpu.DeviceId, Luid = gpu.Luid, DriverVersion = gpu.DriverVersion,
         };
 
     /// <summary>The active packs, in the order of the selection.</summary>
