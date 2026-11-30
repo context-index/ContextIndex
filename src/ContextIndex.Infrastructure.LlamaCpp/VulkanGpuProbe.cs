@@ -52,7 +52,14 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
         var completion = new TaskCompletionSource<GpuProbeResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
-            try { completion.TrySetResult(VulkanNative.Probe()); }
+            try
+            {
+                var result = OperatingSystem.IsMacOS() ? MetalGpuProbe.Probe() : VulkanNative.Probe();
+                if (!OperatingSystem.IsMacOS() && !result.Devices.Any(d => d.Supported)
+                    && ChatNativeBackendHook.Devices() is { Count: > 0 } devices)
+                    result = new GpuProbeResult { LoaderFound = true, Devices = devices };
+                completion.TrySetResult(result);
+            }
             catch (Exception ex) { completion.TrySetResult(GpuProbeResult.Unavailable(GpuFallbackReasons.ProbeFailed, ex.GetBaseException().Message)); }
         }) { IsBackground = true, Name = "vulkan-probe" };
         thread.Start();

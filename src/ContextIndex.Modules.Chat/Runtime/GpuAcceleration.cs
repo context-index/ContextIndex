@@ -20,6 +20,10 @@ public static class GpuAccelerationModes
 /// <summary>The compute backend of the local runtime.</summary>
 public static class GpuBackends
 {
+    public const string Metal = "metal";
+    public const string Cuda = "cuda";
+    public static bool IsGpu(string? backend) => backend is Vulkan or Metal or Cuda;
+
     public const string Vulkan = "vulkan";
     public const string Cpu = "cpu";
 }
@@ -38,6 +42,7 @@ public enum GpuDeviceKind
 public sealed record GpuDevice
 {
     /// <summary>Position in the Vulkan loader's device list (the index llama.cpp's <c>GGML_VK_VISIBLE_DEVICES</c> uses).</summary>
+    public string Backend { get; init; } = GpuBackends.Vulkan;
     public required int Index { get; init; }
     public required string Name { get; init; }
     public GpuDeviceKind Kind { get; init; }
@@ -344,7 +349,7 @@ public sealed record GpuPlan
     public string? Reason { get; init; }
     public string? Detail { get; init; }
 
-    public bool UsesGpu => Backend == GpuBackends.Vulkan && GpuLayers > 0;
+    public bool UsesGpu => GpuBackends.IsGpu(Backend) && GpuLayers > 0;
 }
 
 /// <summary>
@@ -483,7 +488,7 @@ public static class GpuPlanner
         var offloaded = shape.Layers <= 0 ? shape.AllBytes : all ? shape.AllBytes : shape.LayerBytes * layers;
         return new GpuPlan
         {
-            Backend = GpuBackends.Vulkan, Device = device, GpuLayers = layers, TotalLayers = shape.Layers, AllLayers = all,
+            Backend = device.Backend, Device = device, GpuLayers = layers, TotalLayers = shape.Layers, AllLayers = all,
             EstimatedGpuBytes = offloaded + ComputeBytes, Threads = Threads(settings.Threads, physicalCores, all),
             Reason = missing ? GpuFallbackReasons.DeviceMissing : null, Detail = missing ? missingDetail : null,
         };
@@ -526,7 +531,7 @@ public sealed record AccelerationStatus
     /// <summary>"Retry GPU" can help: a remembered failure (crash, self-test, device lost) keeps the CPU.</summary>
     public bool CanRetry { get; init; }
 
-    public bool UsesGpu => Backend == GpuBackends.Vulkan && LayersOffloaded > 0;
+    public bool UsesGpu => GpuBackends.IsGpu(Backend) && LayersOffloaded > 0;
 }
 
 /// <summary>Display names of GPUs ("NVIDIA GeForce RTX 5080 Laptop GPU" → "RTX 5080") and the accelerator label of an answer.</summary>
@@ -534,11 +539,12 @@ public static partial class GpuNames
 {
     /// <summary>Stored with an answer: <c>vulkan:&lt;device&gt;</c> or <c>cpu</c>.</summary>
     public static string Accelerator(string backend, string? device) =>
-        backend == GpuBackends.Vulkan && !string.IsNullOrWhiteSpace(device) ? "vulkan:" + device : GpuBackends.Cpu;
+        GpuBackends.IsGpu(backend) && !string.IsNullOrWhiteSpace(device) ? backend + ":" + device : GpuBackends.Cpu;
 
     /// <summary>The device of an accelerator label, or null for the CPU.</summary>
     public static string? DeviceOf(string? accelerator) =>
-        accelerator is { Length: > 7 } a && a.StartsWith("vulkan:", StringComparison.Ordinal) ? a[7..] : null;
+        accelerator?.IndexOf(':') is > 0 and var separator && separator + 1 < accelerator.Length && GpuBackends.IsGpu(accelerator[..separator])
+            ? accelerator[(separator + 1)..] : null;
 
     /// <summary>Vendor and marketing words removed: "RTX 5080", "Radeon 890M", "Arc A770".</summary>
     public static string Short(string? name)

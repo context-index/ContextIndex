@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices;
+using ContextIndex.IntegrationTests.Embeddings.HuggingFace;
+using Microsoft.ML.OnnxRuntime;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat.Runtime;
@@ -22,6 +24,21 @@ public sealed class EmbeddingGpuSupportTests
 
     private static EmbeddingPlatform Windows(bool directMlBuild, DirectMlLibrary? library) =>
         new(Windows: true, MacOs: false, Architecture.X64, directMlBuild, CoreMlProvider: false, library);
+
+    [Fact]
+    public void Apple_silicon_runs_a_projection_with_CoreML()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS() && RuntimeInformation.ProcessArchitecture == Architecture.Arm64,
+            "Requires macOS on Apple Silicon.");
+        using var options = new SessionOptions();
+        Assert.Null(OnnxEmbeddingProvider.TryAddCoreMl(options));
+        options.AddSessionConfigEntry("session.disable_cpu_ep_fallback", "1");
+        using var session = new InferenceSession(TinyOnnx.Projection(), options);
+        using var input = OrtValue.CreateTensorValueFromMemory(new float[] { 3, 4 }, [1, 2]);
+        using var run = new RunOptions();
+        using var outputs = session.Run(run, new Dictionary<string, OrtValue> { ["x"] = input }, ["y"]);
+        Assert.Equal(new float[] { 10, 0 }, outputs[0].GetTensorDataAsSpan<float>().ToArray());
+    }
 
     [Fact]
     public void Windows_11_uses_its_own_directml()

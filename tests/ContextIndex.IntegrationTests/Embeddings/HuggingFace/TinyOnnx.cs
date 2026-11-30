@@ -78,6 +78,30 @@ public static class TinyOnnx
         return (model.ToArray(), options.ExternalDataFile is null ? null : table);
     }
 
+    // Fixed shapes let the CoreML MLProgram provider compile the complete graph.
+    public static byte[] Projection()
+    {
+        var graph = new Writer();
+        graph.String(2, "projection");
+        graph.Message(1, Node(["x", "weights"], ["scores"], "MatMul", null));
+        graph.Message(1, Node(["scores"], ["y"], "Relu", null));
+        graph.Message(5, tensor =>
+        {
+            tensor.Varint(1, 2);
+            tensor.Varint(1, 2);
+            tensor.Varint(2, 1);
+            tensor.String(8, "weights");
+            tensor.Bytes(9, new float[] { 2, -1, 1, 0 }.SelectMany(BitConverter.GetBytes).ToArray());
+        });
+        graph.Message(11, ValueInfo("x", 1, "#1", "#2"));
+        graph.Message(12, ValueInfo("y", 1, "#1", "#2"));
+        var model = new Writer();
+        model.Varint(1, 8);
+        model.Message(7, graph);
+        model.Message(8, op => op.Varint(2, 13));
+        return model.ToArray();
+    }
+
     private static Action<Writer> Node(string[] inputs, string[] outputs, string op, Action<Writer>? attributes) => w =>
     {
         foreach (var input in inputs) w.String(1, input);
