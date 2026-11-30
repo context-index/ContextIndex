@@ -7,7 +7,7 @@ are SHA256SUMS.txt itself and its Sigstore bundle SHA256SUMS.txt.sigstore.json (
 
 Options:
   --signed             the Sigstore bundle must be present (and look like a Sigstore bundle; cosign verifies it cryptographically)
-  --version <version>  the folder must hold exactly the assets of that release: the archives of every platform, the plugin SDK package,
+  --version <version>  the folder must hold exactly the assets of that release: the archives of every platform,
                        the CLI tool packages and one SPDX SBOM per archive and package
 Usage: python3 scripts/release/check-checksums.py <directory> [--signed] [--version <version>]"""
 import argparse
