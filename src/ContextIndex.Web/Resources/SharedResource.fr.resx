@@ -7718,4 +7718,11 @@
   <data name="HfEmbNoExport" xml:space="preserve"><value>Aucun export ONNX</value></data>
   <data name="HfEmbEncoderDecoder" xml:space="preserve"><value>Export encodeur/décodeur</value></data>
   <data name="HfEmbOtherExport" xml:space="preserve"><value>Aucun export compatible pour les embeddings de phrases</value></data>
+  <data name="HostBuildState" xml:space="preserve"><value>État de la compilation</value></data>
+  <data name="HostBuild_official" xml:space="preserve"><value>Version officielle</value></data>
+  <data name="HostBuild_modified" xml:space="preserve"><value>Version modifiée</value></data>
+  <data name="HostBuild_development" xml:space="preserve"><value>Version de développement</value></data>
+  <data name="PluginBuildOfficial" xml:space="preserve"><value>Fonctionne sur les versions officielles</value></data>
+  <data name="PluginBuildAny" xml:space="preserve"><value>Fonctionne sur toutes les versions</value></data>
+  <data name="Svc_PluginBuildRefused" xml:space="preserve"><value>Ce plugin fonctionne uniquement sur les versions officielles de ContextIndex.</value></data>
 </root>

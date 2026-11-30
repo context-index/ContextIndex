@@ -315,6 +315,7 @@ public sealed partial class DocsPartC
         await AdminHideMachineNameAsync(page);
         await PageAsync(page, variant, "diagnostics/page", "/admin/diagnostics", new Regions
         {
+            { "build", "[data-ui-id='admin.diagnostics.build-state']" },
             { "tiles", ".ci-page > .ci-grid" },
             { "system", ".ci-grid-2 > section:nth-child(1)" },
             { "storage", ".ci-grid-2 > section:nth-child(2)" },

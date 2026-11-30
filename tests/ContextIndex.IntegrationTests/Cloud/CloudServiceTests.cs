@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Plugins;
@@ -232,7 +233,8 @@ public sealed class CloudServiceTests
     [InlineData(TestDatabase.PostgreSql)]
     public async Task A_free_personal_licence_needs_the_non_commercial_confirmation_and_activates_a_hardware_bound_seat(TestDatabase database)
     {
-        await using var setup = await CreateAsync(database);
+        var proof = new ContextIndex.Plugins.Signing.BuildProof("build-id", "1.0.0", "abcdef0", "signature");
+        await using var setup = await CreateAsync(database, configure: services => services.AddSingleton(new HostBuildState("development", proof)));
         await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
         var terms = await setup.RunAsync(s => s.GetTermsAsync(TestEnvironment.Admin, Ct));
         Assert.Equal("2026-11", terms.Version);
@@ -262,6 +264,11 @@ public sealed class CloudServiceTests
         Assert.Equal("certificate", license.Details.Seats.ThisSeat!.Source);
         // The request carried the confirmation; no hardware value left the installation (component hashes in the seat request only).
         var sent = setup.Cloud.Calls.Last(c => c.Path == "/api/v1/free-licenses").Text;
+        using var body = JsonDocument.Parse(sent);
+        Assert.Equal(proof, body.RootElement.GetProperty("buildAttestation").Deserialize<ContextIndex.Plugins.Signing.BuildProof>(CloudProtocol.Json));
+        var activation = setup.Cloud.Calls.Last(c => c.Path == "/license/v1/activations");
+        Assert.Equal(proof, JsonSerializer.Deserialize<ContextIndex.Plugins.Signing.BuildProof>(
+            Convert.FromBase64String(activation.Headers["ContextIndex-Build-Attestation"]), CloudProtocol.Json));
         Assert.Contains("\"nonCommercial\":true", sent, StringComparison.Ordinal);
         Assert.Contains("\"termsVersion\":\"2026-11\"", sent, StringComparison.Ordinal);
         var audit = (await setup.AuditAsync("cloud.free-license.requested")).Last();

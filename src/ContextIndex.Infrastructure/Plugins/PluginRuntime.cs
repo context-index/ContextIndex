@@ -126,22 +126,38 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         public DateTimeOffset ChangedAt { get; set; } = DateTimeOffset.UtcNow;
     }
 
+    private readonly string? officialPublisherFingerprint;
+    public HostBuildState Build { get; }
     public bool IsDevelopment { get; }
-    internal bool AllowsUnsigned => this.IsDevelopment && !this.Options.Signing.RequireTrustedSignature;
+    internal bool AllowsUnsigned => this.IsDevelopment && this.Build is { State: "development", Attestation: null } && !this.Options.Signing.RequireTrustedSignature;
+
+    private bool IsOwnerSigner(PluginPackageVerificationInfo? verification) =>
+        this.IsDevelopment && this.Build.State != "official" ? new PluginCompatibility(this.Options).IsFirstParty(verification) :
+        verification is { State: PluginPackageVerificationInfo.Trusted or PluginPackageVerificationInfo.Untrusted } &&
+        this.officialPublisherFingerprint is { } owner && owner == verification.Fingerprint;
 
     internal PluginPackageVerificationInfo? IdentifyPublisher(PluginPackageVerificationInfo? verification) =>
-        verification is { State: PluginPackageVerificationInfo.Untrusted } && new PluginCompatibility(this.Options).IsFirstParty(verification)
+        verification is { State: PluginPackageVerificationInfo.Untrusted } && this.IsOwnerSigner(verification)
             ? verification with { State = PluginPackageVerificationInfo.Trusted, Publisher = "ContextIndex", Detail = "The package signature verifies with a ContextIndex signing key." }
             : verification;
 
     internal bool AcceptsSigner(PluginPackageVerificationInfo? verification) =>
-        new PluginCompatibility(this.Options).IsFirstParty(verification) ||
-        (this.AllowsUnsigned && verification?.State is null or PluginPackageVerificationInfo.Unsigned);
+        this.IsOwnerSigner(verification) || (this.AllowsUnsigned && verification?.State is null or PluginPackageVerificationInfo.Unsigned);
 
     public PluginRuntime(PluginOptions options, string pluginsDirectory, string nativeCacheDirectory, ILogger logger, bool isDevelopment = false)
+        : this(options, pluginsDirectory, nativeCacheDirectory, logger, isDevelopment, null, PluginTrustStore.OfficialKey?.Fingerprint)
     {
+    }
+
+    internal PluginRuntime(PluginOptions options, string pluginsDirectory, string nativeCacheDirectory, ILogger logger, bool isDevelopment,
+        HostBuildState? build, string? officialPublisherFingerprint)
+    {
+        this.officialPublisherFingerprint = officialPublisherFingerprint;
         Options = options;
-        this.IsDevelopment = isDevelopment;
+        this.IsDevelopment = isDevelopment && Core.Versioning.ProductInfo.Current.IsDevelopmentBuild;
+        this.Build = build ?? HostBuildState.Inspect(AppContext.BaseDirectory, this.IsDevelopment, options.BuildAttestation.VerifierKeys);
+        if (this.Build.State == "modified")
+            this.QueueEvent(new("plugins.host.build-unofficial", "host", false, "startup -> modified", DateTimeOffset.UtcNow));
         PluginsDirectory = Path.GetFullPath(pluginsDirectory);
         NativeCacheDirectory = nativeCacheDirectory;
         this.logger = logger;
@@ -343,6 +359,13 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
                 if (!this.AcceptsSigner(verification))
                     throw new PluginLoadException(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
                 var firstParty = new PluginCompatibility(this.Options).IsFirstParty(verification);
+                if (!this.Build.Allows(package.Manifest?.Builds))
+                {
+                    const string reason = Core.Text.ServiceMessages.PluginBuildRefused;
+                    Event("plugin.refused-unofficial-build", package, false, "installed -> inactive: " + reason);
+                    var refused = Record(package, PluginRuntimeState.Failed, null, reason);
+                    return new(PluginActivationOutcome.Failed, reason, Describe(refused));
+                }
                 if (firstParty && PluginCompatibility.FirstParty(package.Manifest?.HostVersion) is { Compatible: false } mismatch)
                     throw new PluginLoadException(mismatch.Message!);
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, forwardingLogger,

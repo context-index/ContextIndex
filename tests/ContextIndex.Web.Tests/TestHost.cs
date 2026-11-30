@@ -20,6 +20,7 @@ internal static class TestHost
         BunitContext.DefaultWaitTimeout = Wait;
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
+        context.Services.AddSingleton(new Infrastructure.Plugins.HostBuildState("development"));
         context.Services.AddUiLocalization();
         context.Services.AddScoped<ToastService>();
         context.Services.AddScoped<ConfirmService>();

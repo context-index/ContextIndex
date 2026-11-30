@@ -1,3 +1,4 @@
+@inject ContextIndex.Infrastructure.Plugins.HostBuildState Build
 @inject IStringLocalizer<SharedResource> L
 @* One plugin of the store's browse grid: the logo (the generic plug icon until a verified logo is loaded, or without one), the name and the
    version (the button that opens the detail view; it covers the whole card), the short description, the publisher with the first-party
@@ -44,6 +45,12 @@
         }
     </p>
     <div class="ci-store-card-badges" data-testid="plugin-store-card-badges">
+        <span data-ui-id="admin.plugins.store.card.builds" data-ui-key="@Listing.Id">@L[Listing.Builds == "any" ? "PluginBuildAny" : "PluginBuildOfficial"]
+            @if (!Build.Allows(Listing.Builds))
+            {
+                <strong class="ci-error-text">@L["Svc_PluginBuildRefused"]</strong>
+            }
+        </span>
         <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" data-testid="plugin-store-category-badge" data-category="@Listing.Category">@L["PluginStoreCategory_" + Listing.Category]</Badge>
         @if (PriceLabel(L, Listing) is { } price)
         {

@@ -76,7 +76,7 @@ public sealed partial class CloudService
         var instance = await identity.GetAsync(cancellationToken);
         var device = await DeviceFingerprintAsync(cancellationToken);
         var result = await client.PostAsync<CloudPurchaseStart>("api/v1/purchases",
-            new { planId = price.PlanId, seats, userSeats, instanceName = InstanceName(), instanceId = instance, email, currency, device }, token, cancellationToken);
+            new { buildAttestation = build?.Attestation, planId = price.PlanId, seats, userSeats, instanceName = InstanceName(), instanceId = instance, email, currency, device }, token, cancellationToken);
         await RecordContactAsync(result, cancellationToken);
         var what = $"{edition} of {pluginId}: {seats} device seat(s)" + (userSeats is { } u ? $", {u} user seat(s)" : "") + $", plan {price.PlanId} (billed every {period}), currency {currency ?? "chosen at checkout"}, " +
                    $"licence e-mail {email} (confirmed)";
@@ -126,7 +126,7 @@ public sealed partial class CloudService
         if (pending.NextPollAt is { } next && next > now) return await StillPendingAsync(pending, cancellationToken);
         var pollToken = store.Unprotect(pending.ProtectedPollToken);
         if (pollToken is null) return await EndPurchaseAsync(scope, pending, "unreadable", cancellationToken);
-        var result = await client.PostAsync<CloudPurchaseToken>("api/v1/purchases/token", new { poll_token = pollToken }, null, cancellationToken);
+        var result = await client.PostAsync<CloudPurchaseToken>("api/v1/purchases/token", new { poll_token = pollToken, buildAttestation = build?.Attestation }, null, cancellationToken);
         if (result.Succeeded && result.Value is { AccessToken.Length: > 0 } paid)
         {
             var before = state.Linked ? $"linked to {state.AccountEmail ?? "(no e-mail)"}" : "not linked";

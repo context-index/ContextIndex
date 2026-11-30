@@ -20,6 +20,7 @@ public sealed record PluginManifest
     public string? Name { get; init; }
     /// <summary>Plugin version (SemVer).</summary>
     public string? Version { get; init; }
+    public string Builds { get; init; } = "official";
     public string? Description { get; init; }
     public PluginPublisher? Publisher { get; init; }
     /// <summary>SPDX license expression, e.g. <c>MIT</c> or <c>Apache-2.0 OR MIT</c>.</summary>
@@ -168,6 +169,7 @@ public static partial class PluginManifestReader
     public static IReadOnlyList<string> Validate(PluginManifest manifest)
     {
         var errors = new List<string>();
+        if (manifest.Builds is not ("official" or "any")) errors.Add("builds must be official or any.");
         if (manifest.SchemaVersion != PluginSdk.ManifestSchemaVersion)
             errors.Add($"schemaVersion must be {PluginSdk.ManifestSchemaVersion} (found {manifest.SchemaVersion}).");
         if (manifest.Id is null || manifest.Id.Length > 100 || !IdPattern().IsMatch(manifest.Id))

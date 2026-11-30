@@ -1,3 +1,4 @@
+@inject ContextIndex.Infrastructure.Plugins.HostBuildState Build
 @inherits AppComponentBase
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Extensions
@@ -72,6 +73,12 @@
                                 <span class="ci-mono ci-xs ci-muted ci-installed-id" dir="ltr">@id @plugin.Version</span>
                             </div>
                             <div class="ci-installed-chips">
+                                <span data-ui-id="admin.plugins.assemblies.card.builds" data-ui-key="@id">@L[plugin.Builds == "any" ? "PluginBuildAny" : "PluginBuildOfficial"]
+                                    @if (!Build.Allows(plugin.Builds))
+                                    {
+                                        <strong class="ci-error-text">@L["Svc_PluginBuildRefused"]</strong>
+                                    }
+                                </span>
                                 <PluginStatusChip Plugin="plugin" UiId="admin.plugins.assemblies.card.status" />
                                 @if (plugin.Verification is { } verification)
                                 {

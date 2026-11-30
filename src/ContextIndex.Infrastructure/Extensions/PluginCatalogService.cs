@@ -19,6 +19,7 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
     public bool Compatible => PluginApi is null || (System.Version.TryParse(PluginApi, out var api) && api.Major == PluginSdk.ApiVersion && api.Minor <= PluginSdk.ApiMinorVersion);
 
     /// <summary>Where the plugin runs (copied from its manifest by the catalog's publisher); null: not declared.</summary>
+    public string Builds { get; init; } = "official";
     public PluginRequirements? Requirements { get; init; }
     /// <summary>Free or paid; a free plugin that may become paid needs the free-plugin terms accepted before the download.</summary>
     public PluginPricing? Pricing { get; init; }
@@ -701,6 +702,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 PublishedAt = p.PublishedAt is { ValueKind: JsonValueKind.String } published && published.TryGetDateTimeOffset(out var date) ? date : null,
                 SizeBytes = p.Size is > 0 ? p.Size : null,
                 Category = PluginStoreCategories.Normalize(p.StoreCategory) ?? PluginStoreCategories.Resolve(p.Category, p.Capabilities),
+                Builds = p.Builds == "any" ? "any" : "official",
                 LongDescription = p.LongDescription is { Length: > 0 } longText ? Clip(longText, 8000) : null,
                 License = p.License is { Length: > 0 } license ? Clip(license, 100) : null,
                 Permissions = p.Permissions is { IsEmpty: false } permissions && PluginPermissionRules.Validate(permissions).Count == 0 ? permissions : null,
@@ -758,5 +760,5 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     private sealed record CatalogPlugin(string? Id, string? Name, string? Version, string? Description, string? Publisher, string? Url, string? Download, string? Sha256,
         List<string>? Capabilities, string? PluginApi, string? HostMinVersion, bool Premium, PluginRequirements? Requirements = null, PluginPricing? Pricing = null,
         long? Size = null, string? Category = null, string? StoreCategory = null, string? LongDescription = null, string? License = null, PluginPermissionDeclarations? Permissions = null,
-        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null);
+        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null, string? Builds = null);
 }

@@ -64,6 +64,7 @@ public sealed partial class DocsPartC
         await SettleAsync(page);
         await DetailAsync(page, variant, "plugin-store/card-states", "[data-ui-id='admin.plugins.store.grid']", new Regions
         {
+            { "build", "[data-ui-id='admin.plugins.store.card.builds']" },
             { "status", "[data-ui-id='admin.plugins.store.card.status']" },
             { "action", "[data-ui-id='admin.plugins.store.card.next-action']" },
         });

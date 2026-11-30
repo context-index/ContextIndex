@@ -94,7 +94,8 @@ public sealed record LicenseServiceResult<T>(LicenseServiceOutcome Outcome, T? V
 /// connection failures, time-outs and 408/429/500/502/503/504 (honouring Retry-After up to 30 s), the request id as idempotency key (a retry
 /// gets the first answer), bounded answers (64 KB). Logs carry the host, the attempt, the status and the error code - never a body.
 /// </summary>
-public sealed class LicenseServiceClient(IHttpClientFactory httpClients, PluginOptions options, ILogger<LicenseServiceClient> logger, TimeProvider? time = null)
+public sealed class LicenseServiceClient(IHttpClientFactory httpClients, PluginOptions options, ILogger<LicenseServiceClient> logger, TimeProvider? time = null, HostBuildState? build = null,
+    ContextIndexOptions? hostOptions = null)
 {
     /// <summary>Named HTTP client (no automatic redirects).</summary>
     public const string HttpClientName = "plugin-license-service";
@@ -117,7 +118,7 @@ public sealed class LicenseServiceClient(IHttpClientFactory httpClients, PluginO
         var delay = TimeSpan.FromMilliseconds(Math.Clamp(settings.ServiceRetryDelayMilliseconds, 0, 10_000));
         var endpoint = LicenseServiceProtocol.Endpoint(serviceUrl, path);
         var host = endpoint.Host;
-        if (endpoint.Scheme != Uri.UriSchemeHttps)
+        if (endpoint.Scheme != Uri.UriSchemeHttps && hostOptions?.Commerce.AllowsEndpoint(endpoint) != true)
             return new(LicenseServiceOutcome.InvalidAnswer, null, null, 0, null, host, "The license service address is not HTTPS.");
         var client = httpClients.CreateClient(HttpClientName);
         string? lastError = null;
@@ -136,6 +137,8 @@ public sealed class LicenseServiceClient(IHttpClientFactory httpClients, PluginO
                 message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(LicenseServiceProtocol.ProblemContentType));
                 message.Headers.TryAddWithoutValidation(LicenseServiceProtocol.ProtocolHeader, LicenseServiceProtocol.Version);
                 message.Headers.TryAddWithoutValidation(LicenseServiceProtocol.IdempotencyHeader, idempotencyKey);
+                if (path == LicenseServiceProtocol.ActivationsPath && build?.Attestation is { } proof)
+                    message.Headers.Add("ContextIndex-Build-Attestation", proof.HeaderValue());
                 message.Headers.UserAgent.Add(new ProductInfoHeaderValue("ContextIndex", UserAgentVersion()));
                 using var response = await client.SendAsync(message, HttpCompletionOption.ResponseHeadersRead, limit.Token);
                 var status = (int)response.StatusCode;

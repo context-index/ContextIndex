@@ -31,7 +31,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// </summary>
 public sealed partial class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
     InstanceIdentity identity, PluginLicenseService licenses, ILicenseAccountProvider accounts, IServiceProvider services, IAuditLog audit,
-    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null) : ICloudOverviewReader
+    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader
 {
     /// <summary>The actor of the background service's renewals.</summary>
     public static readonly AccessScope SystemScope = new()
@@ -156,8 +156,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var now = Now;
         var pending = new CloudPendingLinkState
         {
-            ProtectedDeviceCode = store.Protect(code.DeviceCode), UserCode = Clip(code.UserCode, 20) ?? "", VerificationUri = HttpsOrEmpty(code.VerificationUri),
-            VerificationUriComplete = HttpsOrNull(code.VerificationUriComplete), StartedAt = now, StartedBy = scope.DisplayName,
+            ProtectedDeviceCode = store.Protect(code.DeviceCode), UserCode = Clip(code.UserCode, 20) ?? "", VerificationUri = DeviceVerificationUrl(code.VerificationUri) ?? "",
+            VerificationUriComplete = DeviceVerificationUrl(code.VerificationUriComplete), StartedAt = now, StartedBy = scope.DisplayName,
             ExpiresAt = now.AddSeconds(Math.Clamp(code.ExpiresIn, 60, 3600)), Interval = Math.Clamp(code.Interval, 1, 60), NextPollAt = now.AddSeconds(Math.Clamp(code.Interval, 1, 60)),
         };
         await RecordContactAsync(result, cancellationToken, s => s with { PendingLink = pending });
@@ -419,6 +419,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 Compatibility = compatibility,
                 Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
                 Purchasable = !retired && p.ForSale && commerce?.SalesOpen != false && compatibility.Compatible,
+                Builds = p.Builds == "any" ? "any" : "official",
                 PublishedAt = p.PublishedAt,
                 StoreCategory = Extensions.PluginStoreCategories.Normalize(p.StoreCategory),
                 LongDescription = Clip(p.LongDescription, 8000),
@@ -501,7 +502,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var token = store.Unprotect(state.ProtectedToken);
         var action = automatic ? "cloud.free-license.renewed" : "cloud.free-license.requested";
         var result = await client.PostAsync<CloudFreeLicense>("api/v1/free-licenses",
-            new { pluginId, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null }, token, cancellationToken);
+            new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, nonCommercial = true, termsVersion, email = token is null ? email : null }, token, cancellationToken);
         var now = Now;
         await RecordContactAsync(result, cancellationToken, s =>
         {
@@ -608,7 +609,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var trialMachine = identityHere.IndependentFingerprint(MachineFingerprint.TrialTag, hardware.Salt, hardware.Iterations);
         var device = await DeviceFingerprintAsync(cancellationToken);
         var result = await client.PostAsync<CloudTrialLicense>("api/v1/trials",
-            new { pluginId, instanceId = instance, machine = machineHashes, trialMachine, device, email = token is null ? email : null }, token, cancellationToken);
+            new { pluginId, buildAttestation = build?.Attestation, instanceId = instance, machine = machineHashes, trialMachine, device, email = token is null ? email : null }, token, cancellationToken);
         await RecordContactAsync(result, cancellationToken);
         var components = string.Join(", ", machineHashes.Keys.Order(StringComparer.Ordinal));
         if (!result.Succeeded || result.Value is not { File.Length: > 0 } trial)
@@ -1048,7 +1049,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     private static string? HttpsOrNull(string? url) =>
         url is { Length: <= 500 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
 
-    private static string HttpsOrEmpty(string? url) => HttpsOrNull(url) ?? "";
+    private string? DeviceVerificationUrl(string? url) =>
+        url is { Length: <= 500 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && options.Commerce.AllowsEndpoint(uri) ? url : null;
 
     private static string Safe(string value)
     {
