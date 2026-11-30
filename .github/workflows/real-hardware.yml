@@ -1,0 +1,119 @@
+name: Real hardware release tests
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to test
+        required: true
+        type: string
+      previous_tag:
+        description: Previous build for the upgrade (defaults to the preceding published release)
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      benchmark:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  archive:
+    name: ${{ matrix.rid }} archive
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: windows-latest, rid: win-x64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install release and exercise real repositories
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          PREVIOUS: ${{ inputs.previous_tag }}
+          BENCHMARK: ${{ inputs.benchmark }}
+          RID: ${{ matrix.rid }}
+        run: |
+          set -euo pipefail
+          py=python3
+          if [[ "$RID" == win-* ]]; then py=python; fi
+          "$py" -m venv .bench-venv
+          py=.bench-venv/bin/python
+          if [[ "$RID" == win-* ]]; then py=.bench-venv/Scripts/python.exe; fi
+          "$py" -m pip install 'psutil==7.2.2'
+          tool=tools/benchmarks/realhw
+          release=$("$py" "$tool/release.py" "$RID" current --tag "$TAG" | tr -d '\r')
+          args=(--release "$release" --label 'CI runner (shared)')
+          visibility=private
+          corpora=(petclinic)
+          if [[ "$BENCHMARK" == true ]]; then
+            corpora+=(runtime efcore)
+            visibility=public
+            args+=(--visibility "$visibility")
+          else
+            if [[ -n "$PREVIOUS" ]]; then
+              previous=$("$py" "$tool/release.py" "$RID" previous --tag "$PREVIOUS" | tr -d '\r')
+            else
+              previous=$("$py" "$tool/release.py" "$RID" previous --tag "$TAG" --previous | tr -d '\r')
+            fi
+            args+=(--previous "$previous" --restore)
+          fi
+          for corpus in "${corpora[@]}"; do
+            "$py" "$tool/benchmark.py" run "${args[@]}" --corpus "$corpus" --output "measurements/$corpus-cpu"
+          done
+          if [[ "$RID" == osx-arm64 ]]; then
+            "$py" "$tool/benchmark.py" run --release "$release" --device metal --visibility "$visibility" --label 'CI runner (shared)' --corpus petclinic --output measurements/petclinic-metal
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: measurements-${{ matrix.rid }}
+          path: measurements/*/*.json
+          if-no-files-found: warn
+
+  compose:
+    if: ${{ !inputs.benchmark }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the published image with production Compose
+        env:
+          TAG: ${{ inputs.tag }}
+          PACKAGE_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -m venv .bench-venv
+          py=.bench-venv/bin/python
+          "$py" -m pip install 'psutil==7.2.2' 'docker==7.1.0'
+          export BENCH_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${TAG#v}"
+          "$py" - <<'PY'
+          import docker, os
+          client = docker.from_env()
+          try:
+              client.images.pull(os.environ["BENCH_IMAGE"], auth_config={
+                  "username": os.environ["GITHUB_ACTOR"], "password": os.environ["PACKAGE_TOKEN"]})
+          finally:
+              client.close()
+          PY
+          "$py" tools/benchmarks/realhw/benchmark.py run --image "$BENCH_IMAGE" --compose compose.release.yaml --label 'CI runner (shared)' --output measurements/compose
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measurements-compose
+          path: measurements/compose/*.json

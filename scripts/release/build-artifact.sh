@@ -31,6 +31,9 @@ if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); else PR
 echo "building $RID with the $FLAVOR build of ONNX Runtime"
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
+mkdir -p "$STAGE/benchmark"
+cp "$ROOT"/tools/benchmarks/realhw/{benchmark,client,corpus,hardware,host}.py "$STAGE/benchmark/"
+cp "$ROOT"/tools/benchmarks/realhw/{README.md,kaggle.ipynb} "$ROOT/compose.release.yaml" "$STAGE/benchmark/"
 cp "$ROOT/LICENSE.md" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
 case "$RID" in
   linux-*) mkdir -p "$STAGE/contrib/systemd" && cp "$ROOT/contrib/systemd/contextindex.service" "$STAGE/contrib/systemd/" ;;
