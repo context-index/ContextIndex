@@ -7718,4 +7718,10 @@
   <data name="TableTabRelationships" xml:space="preserve"><value>Keys &amp; relationships</value></data>
   <data name="ReportTabKnowledge" xml:space="preserve"><value>Knowledge</value></data>
   <data name="ReportTabApiMcp" xml:space="preserve"><value>API &amp; MCP</value></data>
+  <data name="MailLogSubject" xml:space="preserve"><value>ContextIndex logs · {0}</value><comment>Log export email subject. {0} is the UTC date and time.</comment></data>
+  <data name="MailLogTitle" xml:space="preserve"><value>Log export attached</value><comment>Heading of the log export email.</comment></data>
+  <data name="MailLogBody" xml:space="preserve"><value>The attached ZIP archive contains the requested logs in JSON Lines format.</value><comment>Explains the format of the attached logs.</comment></data>
+  <data name="MailLogRequestedBy" xml:space="preserve"><value>Requested by</value><comment>Label for the operator who sent the export.</comment></data>
+  <data name="MailLogAttachment" xml:space="preserve"><value>Attachment (KiB)</value><comment>Label for the ZIP size in kibibytes.</comment></data>
+  <data name="MailLogNote" xml:space="preserve"><value>Treat these logs as confidential. Redacted entries may still contain file paths and user IDs.</value><comment>Confidentiality note for the log export recipient.</comment></data>
 </root>
