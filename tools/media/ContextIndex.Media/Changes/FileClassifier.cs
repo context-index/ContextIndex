@@ -50,7 +50,7 @@ public sealed class FileClassifier(MediaConfig config)
         new() { Pattern = "samples/**", Kind = "none", Reason = "plugin samples" },
         new() { Pattern = "examples/**", Kind = "none", Reason = "examples" },
         new() { Pattern = "contrib/**", Kind = "none", Reason = "contributor files" },
-        new() { Pattern = "tools/ContextIndex.PluginDevTool/**", Kind = "none", Reason = "plugin developer tool" },
+        new() { Pattern = "tools/release/**", Kind = "none", Reason = "release tool" },
         new() { Pattern = "*.yaml", Kind = "none", Reason = "compose files" },
         new() { Pattern = "*.sln", Kind = "none", Reason = "solution" },
         new() { Pattern = "*.slnLaunch", Kind = "none", Reason = "solution" },

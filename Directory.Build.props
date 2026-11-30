@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!-- The plugin SDK, the licensing helpers and the plugin developer tool also build for the previous .NET major, so that third-party
-         plugins targeting net10.0 still compile and pack (docs/PLUGIN-SDK.md, "Target frameworks"). The host itself runs on net11.0. -->
+         plugins targeting net10.0 still compile and pack (docs/PLUGINS.md, "Target frameworks"). The host itself runs on net11.0. -->
     <ContextIndexPluginTargetFrameworks>net10.0;net11.0</ContextIndexPluginTargetFrameworks>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>

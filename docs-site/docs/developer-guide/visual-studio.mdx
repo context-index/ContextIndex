@@ -26,7 +26,7 @@ Open **`ContextIndex.sln`** at the repository root. Its solution folders:
 |---|---|
 | `src` | The application: `ContextIndex.Web` (the host), `ContextIndex.Core`, `ContextIndex.Analyzers`, the modules `ContextIndex.Modules.*` (Projects, Indexing, Knowledge, Identity, Reports, Monitoring, Chat, Notifications), the infrastructure `ContextIndex.Infrastructure`, `.Sqlite`, `.PostgreSql`, `.LlamaCpp`, `ContextIndex.Mcp`, `ContextIndex.Api`, `ContextIndex.Cli`, `ContextIndex.AppHost`, `ContextIndex.Plugins.Sdk`, `ContextIndex.Plugins.Licensing` |
 | `tests` | `ContextIndex.UnitTests`, `ContextIndex.IntegrationTests`, `ContextIndex.Web.Tests`, `ContextIndex.E2ETests`, and `ContextIndex.TestIdentityProvider` (a test helper, not a test suite) |
-| `tools` | `ContextIndex.PluginDevTool` (the plugin developer tool `contextindex-plugin-dev`) |
+| `tools` | `ContextIndex.ReleaseTool` (Build attestation) |
 | `samples` | `ContextIndex.Samples.ProtoAnalyzer`, `ContextIndex.Samples.LicensedAnalyzer` (example plugins) |
 
 The screenshot generator `tools/showcase` is deliberately **not** in the solution; it runs with `dotnet run --project tools/showcase`.

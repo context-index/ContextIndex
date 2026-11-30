@@ -70,11 +70,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
         DemoHost.AfterStart = QuietResourceAlerts.For(log);
         log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
-        if (options.DocsHighlights is not null)
-        {
-            await new DocsHighlights(options, captures, log).RunAsync();
-            return;
-        }
         if (options.ComposeOnly || options.CheckMarkers)
         {
             await new DocsComposer(options, captures, log).RunAsync();

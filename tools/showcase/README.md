@@ -1,60 +1,4 @@
-# README showcase generator
-
-Generates the marketing images of the README and the documentation site from the **real, running product**: it starts the web
-application with a fresh SQLite data directory, seeds demo projects, takes screenshots with Playwright and renders six composition
-styles, each in a light and a dark variant, to `docs/images/showcase`. Run it again whenever the UI changes.
-
-```bash
-dotnet run --project tools/showcase -c Release
-```
-
-or `pwsh tools/showcase/generate.ps1` / `bash tools/showcase/generate.sh` (same thing; arguments are passed on).
-
-The first run downloads the default embedding model (multilingual-e5-small, 135 MB, SHA-256 verified) into the work folder's cache and
-installs Chromium for Playwright if it is missing. A run takes about two to three minutes.
-
-## Options
-
-| Option | Effect |
-|---|---|
-| `--work <dir>` | Work folder: data directory, demo repositories, captures, model cache. Default `artifacts/showcase` (ignored by Git). |
-| `--out <dir>` | Output folder of the PNGs. Default `docs/images/showcase`. |
-| `--reuse-data` | Start the app on the existing data directory of the work folder instead of seeding a fresh one. |
-| `--steps a,b` | Capture only some steps (`dashboard`, `search`, `graph`, `developers`, `models`, `chat`, `arabic`); keeps the other captures. |
-| `--compose-only` | Do not start the app: render the compositions from the existing captures (for template work). |
-| `--only hero,bento` | Render only these compositions. |
-| `--hash-embeddings` | Offline fallback: deterministic hash vectors instead of the embedding model (no download; not semantic). |
-| `--cache <dir>` | Model cache. Default `<work>/cache`. |
-
-Typical template iteration: one full run, then `--compose-only --only <name>` after each template change.
-
-## How it works
-
-| Step | Code |
-|---|---|
-| Host the real web app (`Program` of ContextIndex.Web, production environment) on a free loopback port with a fresh SQLite data directory | `DemoHost.cs` |
-| Write seven demo Git repositories: generated sources per stack (C#/EF Core, SQL, React/TypeScript, Go, Python, Flutter, Markdown) plus handwritten ADRs, runbooks and code (`demo-content/`) | `Corpus/`, `demo-content/` |
-| Create the projects with links, install the embedding model, index, commit two small rounds of changes and index again (throughput history) | `DemoSeeder.cs` |
-| Real usage: REST searches and MCP tool calls with an API key (search latency, MCP requests on the dashboard) | `DemoSeeder.cs` |
-| Screenshots with Playwright (Chromium, 1440 × 900, device scale factor 2), light and dark, English and Arabic; element crops and region boxes in `captures/manifest.json` | `Capture.cs` |
-| Compositions: HTML/CSS templates rendered at 2x, then reduced to a 256-colour palette (median cut + k-means, light dithering) | `templates/`, `Composer.cs`, `PngOptimizer.cs` |
-
-The templates use the brand colours and the product's self-hosted fonts (Space Grotesk, Inter, JetBrains Mono, Noto Sans Arabic; SIL
-Open Font License) and the lockups from `docs/brand`. Shared parts: `templates/_showcase.css` and `templates/_showcase.js` (theme, capture
-and magnifier bindings: `<img data-shot="dashboard">`, `data-theme="other"`, `data-zoom`).
-
-| Composition | Template | Output |
-|---|---|---|
-| SaaS product hero | `hero.html` | `hero-light.png`, `hero-dark.png` |
-| Device mockup (monitor and laptop) | `devices.html` | `devices-light.png`, `devices-dark.png` |
-| 3D perspective stack (light, dark, Arabic) | `perspective.html` | `perspective-light.png`, `perspective-dark.png` |
-| Floating UI pieces over the dashboard | `floating.html` | `floating-light.png`, `floating-dark.png` |
-| Feature highlight with magnified callouts, paired with the regions by numbered badges in reading order (no connector lines across the screenshot; side-by-side tiles get their badge above the middle) | `highlight.html` | `highlight-light.png`, `highlight-dark.png` |
-| Bento grid of features | `bento.html` | `bento-light.png`, `bento-dark.png` |
-
-`README.example.md` shows them in a README section with `<picture>` light/dark sources.
-
-## Documentation screenshots (`--scenario docs`)
+# Documentation screenshots (`--scenario docs`)
 
 The screenshots of the documentation site (`docs-site/`) come from the same real application, with real public example projects, real
 local chat models and real failure states. Every screenshot exists in the nine UI languages (en, de, fr, es, it, pt, tr, el, ar), in the
@@ -137,24 +81,5 @@ Every capture also records the test ids, classes, data attributes and visible te
 `docs-captures/manifest.json`), which `media ingest` turns into the screenshot's runtime dependencies. `dotnet run --project
 tools/showcase -- media <command>` runs the media tool.
 
-**Highlights for explainer videos** (`--docs-highlights <file.json> --out <dir>`, `Docs/DocsHighlights.cs`, `templates/docs/highlight.html`):
-one element of a capture emphasised by a spotlight, a drawn ring, pulsing rings, a glow, a clicking cursor, a camera zoom and its
-number, as 1920 × 1080 frames rendered deterministically (the template draws the frame for a given time; the generator steps the time)
-and encoded with ffmpeg to MP4 (H.264) and WebM (VP9), optionally GIF, plus key frames as PNG. The file format is in the class
-comment of `DocsHighlights`.
-
 `scripts/` holds review helpers (side-by-side gallery, WebP to PNG, crop sheets, region geometry, the text-box test); each file starts
 with its usage. Their output is never committed. The marker geometry tests run with `node --test tools/showcase/tests/markers.test.mjs`.
-
-## What is real and what is staged
-
-- Every screenshot is the real UI of this repository's build, with data the app computed from the demo repositories: index statistics,
-  search results, the knowledge graph, run history, usage figures.
-- The demo projects, people and code are invented (`Corpus/DemoProjects.cs`, `demo-content/`).
-- **AI chat:** no language model is downloaded. A chat provider registered only by this tool (`ShowcaseChatBackend.cs`, model chip
-  "Scripted demo answers") streams a fixed answer to the demo question; its citations point at the passages the real retrieval returned.
-  For final marketing images, replace it with a real local model.
-- The top bar's live resource indicator (CPU, RAM, GPU of the machine running the generator) is hidden in the screenshots, and open
-  alerts (resource alerts of that machine, setup notices) are acknowledged before capturing. Support links are disabled.
-- Pages that show local paths or this machine's hardware (the MCP setup card, the AI models status card) are only used as crops that
-  exclude them.
