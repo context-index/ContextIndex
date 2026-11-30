@@ -111,6 +111,11 @@ public sealed class ChatGpuRealTests : IAsyncLifetime
         load.Stop();
         var status = backend.GetStatus();
         var acceleration = status.Acceleration!;
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_GPU_EXPECT_BACKEND") is { Length: > 0 } expected)
+        {
+            Assert.Equal(expected, acceleration.Backend);
+            Assert.True(acceleration.LayersOffloaded > 0, acceleration.ReasonDetail);
+        }
         if (Mode == "off") Assert.Equal(GpuBackends.Cpu, acceleration.Backend);
         // Warm-up (shader compilation, caches), then the measured prompts.
         await AskAsync(backend, "warm-up", "Say hello.", 8);
@@ -135,7 +140,7 @@ public sealed class ChatGpuRealTests : IAsyncLifetime
         Console.WriteLine("[gpu] " + json);
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_GPU_RESULTS") is { Length: > 0 } file) await File.AppendAllTextAsync(file, json + "\n");
         Assert.All(results, r => Assert.False(string.IsNullOrWhiteSpace((string?)r["answer"])));
-        if (acceleration.UsesGpu) Assert.All(results, r => Assert.StartsWith("vulkan:", (string?)r["accelerator"], StringComparison.Ordinal));
+        if (acceleration.UsesGpu) Assert.All(results, r => Assert.StartsWith(acceleration.Backend + ":", (string?)r["accelerator"], StringComparison.Ordinal));
         await backend.UnloadAsync();
     }
 }

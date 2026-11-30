@@ -9,6 +9,7 @@
 
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS build
 ARG TARGETARCH
+ARG CONTEXTINDEX_LLAMA_VULKAN=false
 # Empty = development build "<prefix>-dev+<commit>".
 ARG CONTEXTINDEX_RELEASE_VERSION=
 ARG CONTEXTINDEX_COMMIT=
@@ -20,7 +21,7 @@ COPY . .
 # CPU-only chat runtime: the image has no Vulkan loader (libvulkan1) and no GPU driver, so llama.cpp's Vulkan backend (55 MB) could never
 # load there; it is left out (docs/CHAT.md, "GPU acceleration").
 RUN case "$TARGETARCH" in amd64) RID=linux-x64 ;; arm64) RID=linux-arm64 ;; *) echo "unsupported architecture $TARGETARCH" >&2; exit 1 ;; esac \
- && set -- -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexLlamaVulkan=false \
+ && set -- -m:2 -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexLlamaVulkan="$CONTEXTINDEX_LLAMA_VULKAN" \
       -p:ContextIndexReleaseVersion="$CONTEXTINDEX_RELEASE_VERSION" -p:ContextIndexBuildTimestamp="$CONTEXTINDEX_BUILD_TIMESTAMP" \
       -p:ContextIndexRepository="$CONTEXTINDEX_REPOSITORY" -p:SourceRevisionId="$CONTEXTINDEX_COMMIT" \
  && dotnet publish src/ContextIndex.Web/ContextIndex.Web.csproj "$@" -o /out/web \
@@ -65,3 +66,15 @@ EXPOSE 8080
 USER $APP_UID
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 CMD curl -fsS http://localhost:8080/health || exit 1
 ENTRYPOINT ["dotnet", "ContextIndex.Web.dll"]
+
+# The NVIDIA plugin installs its pinned CUDA userspace libraries under /data.
+# Toolkit injects the host driver. Mesa supplies Vulkan for AMD and Intel on Linux.
+FROM runtime AS gpu
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers libgomp1 \
+ && rm -rf /var/lib/apt/lists/*
+USER $APP_UID
+
+# Preserve the default multi-architecture image.
+FROM runtime AS final

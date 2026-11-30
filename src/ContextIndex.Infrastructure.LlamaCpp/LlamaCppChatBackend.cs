@@ -149,7 +149,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 var threadCount = ResourceLimits.CpuThreads(ResourceFeature.Chat, request.Settings.Threads > 0 ? request.Settings.Threads : SharedThreads(entry), model.Ref);
                 threads = threadCount;
                 contextLength = request.Settings.ContextLength;
-                stats.Accelerator = GpuNames.Accelerator(gpu ? GpuBackends.Vulkan : GpuBackends.Cpu, entry.DeviceName);
+                stats.Accelerator = GpuNames.Accelerator(gpu ? entry.Acceleration!.Backend : GpuBackends.Cpu, entry.DeviceName);
                 var tokens = current.GenerateAsync(prompt, new LlamaGenerateOptions(request.Settings.ContextLength, threadCount, gpu), request, stats, cancellationToken)
                     .GetAsyncEnumerator(cancellationToken);
                 var retryOnCpu = false;
@@ -387,7 +387,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             if (preferVulkan) guard.Begin("native");
             try { native = runtime.Initialize(preferVulkan, usable, logger); }
             finally { if (preferVulkan) guard.Complete(); }
-            if (preferVulkan && !native.Vulkan) logger.LogWarning("The Vulkan build of llama.cpp could not be loaded; the CPU build is used ({Native})", native.Description);
+            if (preferVulkan && !native.HasGpuBackend) logger.LogWarning("The GPU backend of llama.cpp could not be loaded; the CPU build is used ({Native})", native.Description);
             return native;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -406,11 +406,11 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         long? free = null;
         if (next.UsesGpu)
         {
-            if (!native.Vulkan)
-                next = Cpu(next, settings, GpuFallbackReasons.LibraryFailed, $"The Vulkan build could not be loaded; native runtime: {native.Description}.");
+            if (!native.HasGpuBackend)
+                next = Cpu(next, settings, GpuFallbackReasons.LibraryFailed, $"The GPU backend could not be loaded; native runtime: {native.Description}.");
             else if ((target = MapDevice(native, next.Device!)) is null)
                 next = Cpu(next, settings, GpuFallbackReasons.DeviceInitFailed,
-                    $"llama.cpp's Vulkan backend lists {string.Join(", ", native.Devices.Where(d => d.IsVulkan).Select(d => $"{d.Name} ({d.Description})").DefaultIfEmpty("no GPU"))}.");
+                    $"llama.cpp lists {string.Join(", ", native.Devices.Where(d => GpuBackends.IsGpu(d.Backend)).Select(d => $"{d.Name} ({d.Description})").DefaultIfEmpty("no GPU"))}.");
             else
             {
                 // The device's free memory now (other models took some), minus the cache the other models' parallel chats still need there.
@@ -513,11 +513,11 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         var probed = WithoutBlocked(await ProbeGuardedAsync(false, cancellationToken), settings);
         var plan = new GpuPlan
         {
-            Backend = GpuBackends.Vulkan, Device = target.Main, GpuLayers = shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue, TotalLayers = shape.Layers, AllLayers = true,
+            Backend = target.Main?.Backend ?? GpuBackends.Vulkan, Device = target.Main, GpuLayers = shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue, TotalLayers = shape.Layers, AllLayers = true,
             EstimatedGpuBytes = shape.AllBytes + GpuPlanner.ComputeBytes * target.Shares.Count, Threads = GpuPlanner.Threads(settings.Threads, PhysicalCores(), true),
         };
         var native = EnsureNative(model, plan, probed);
-        if (!native.Vulkan)
+        if (!native.HasGpuBackend)
             throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
                 $"a split across GPUs needs the Vulkan build ({native.Description})"));
         var parts = new List<SplitPart>();
@@ -527,7 +527,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref, $"{share.Device.Name}: {blocked.Detail ?? blocked.Reason}"));
             var device = MapDevice(native, share.Device)
                          ?? throw new ChatModelUnavailableException(ServiceMessages.Format(ServiceMessages.ChatModelUnavailable, model.Ref,
-                             $"llama.cpp's Vulkan backend did not initialize {share.Device.Name}"));
+                             $"llama.cpp did not initialize {share.Device.Name}"));
             parts.Add(new SplitPart(share.Device, share.Ratio, device));
         }
         var main = Math.Max(0, parts.FindIndex(p => p.Device.StableId == target.Main?.StableId));
@@ -617,7 +617,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// </summary>
     public async Task<IReadOnlyList<DeviceBudget>> DeviceBudgetsAsync(ChatSettings settings, CancellationToken cancellationToken)
     {
-        if (settings.GpuAcceleration == GpuAccelerationModes.Off || !runtime.VulkanBuildAvailable) return [];
+        if (settings.GpuAcceleration == GpuAccelerationModes.Off || !runtime.GpuBuildAvailable) return [];
         if (ShortCircuit(settings) is { } blocked)
             return probe.Last is { } last
                 ? last.Devices.Select(d => new DeviceBudget(d, 0, GpuPlanner.Free(d), false, blocked.Detail ?? blocked.Reason, blocked.Reason)).ToList()
@@ -631,10 +631,10 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             var failed = selfTests.Blocked(d);
             var reason = !d.Supported ? GpuFallbackReasons.NoDevice
                 : failed is not null ? failed.Reason ?? GpuFallbackReasons.LoadFailed
-                : native is { Vulkan: true } && MapDevice(native, d) is null ? GpuFallbackReasons.DeviceInitFailed : null;
+                : native is { HasGpuBackend: true } && MapDevice(native, d) is null ? GpuFallbackReasons.DeviceInitFailed : null;
             var note = !d.Supported ? $"{d.Name} cannot run llama.cpp's Vulkan backend (it needs Vulkan 1.2 or later and a real GPU)."
                 : failed is not null ? failed.Detail
-                : reason == GpuFallbackReasons.DeviceInitFailed ? $"llama.cpp's Vulkan backend did not initialize {d.Name}." : null;
+                : reason == GpuFallbackReasons.DeviceInitFailed ? $"llama.cpp did not initialize {d.Name}." : null;
             return new DeviceBudget(d, bytes, Math.Max(0, GpuPlanner.Free(d) - bytes), reason is null, note, reason, result.At);
         }).ToList();
     }
@@ -764,15 +764,15 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     private (string Reason, string? Detail)? ShortCircuit(ChatSettings settings)
     {
         if (settings.GpuAcceleration == GpuAccelerationModes.Off) return (GpuFallbackReasons.Off, null);
-        if (!runtime.VulkanBuildAvailable) return (GpuFallbackReasons.NoBackend, $"This build contains no Vulkan backend for {LlamaNativeRuntime.NativeRid}.");
+        if (!runtime.GpuBuildAvailable) return (GpuFallbackReasons.NoBackend, $"This build contains no GPU backend for {LlamaNativeRuntime.NativeRid}.");
         if (gpuFailure is { } failure) return (failure.Reason, failure.Detail);
         if (guard.PreviousAttemptFailed) return (GpuFallbackReasons.PreviousAttemptFailed, $"An earlier GPU step ({guard.PreviousStage ?? "unknown"}) did not complete: the process ended during it.");
-        if (runtime.Native is { Vulkan: false } cpuOnly)
+        if (runtime.Native is { HasGpuBackend: false } cpuOnly)
         {
             // The Vulkan build was asked for and could not be loaded: a restart does not help. Otherwise the process started without a usable
             // GPU (acceleration off, no GPU found, every GPU failed before): a restart loads the Vulkan build.
             return vulkanRequested
-                ? (GpuFallbackReasons.LibraryFailed, $"The Vulkan build of llama.cpp could not be loaded; this process runs the CPU build ({cpuOnly.Description}).")
+                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded; this process runs the CPU build ({cpuOnly.Description}).")
                 : (GpuFallbackReasons.RestartRequired, $"This process started without a usable GPU and runs the CPU build ({cpuOnly.Description}).");
         }
         return null;
@@ -842,12 +842,13 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// <summary>The ggml device of a probed GPU: by its position among the visible devices, confirmed by name; else by name alone.</summary>
     internal static LlamaDevice? MapDevice(LlamaNativeInfo native, GpuDevice device)
     {
-        var vulkan = native.Devices.Where(d => d.IsVulkan).ToList();
+        var candidates = native.Devices.Where(d => GpuBackends.IsGpu(d.Backend)).ToList();
         bool SameName(LlamaDevice d) => string.Equals(d.Description.Trim(), device.Name.Trim(), StringComparison.OrdinalIgnoreCase);
         var position = native.VisibleVulkanDevices.ToList().IndexOf(device.Index);
-        if (position >= 0 && vulkan.FirstOrDefault(d => d.Name.Equals("Vulkan" + position, StringComparison.OrdinalIgnoreCase)) is { } byPosition && SameName(byPosition))
+        if (position >= 0 && candidates.FirstOrDefault(d => d.Name.Equals("Vulkan" + position, StringComparison.OrdinalIgnoreCase)) is { } byPosition && SameName(byPosition))
             return byPosition;
-        return vulkan.FirstOrDefault(SameName);
+        var matches = candidates.Where(SameName).Take(2).ToList();
+        return matches.Count == 1 ? matches[0] : null;
     }
 
     /// <summary>Records the effective state of a loaded model.</summary>
@@ -864,7 +865,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         entry.VramAtLoad = used;
         entry.Acceleration = new AccelerationStatus
         {
-            Mode = settings.GpuAcceleration, Backend = next.UsesGpu ? GpuBackends.Vulkan : GpuBackends.Cpu, Effective = true, DeviceName = entry.DeviceName ?? next.Device?.Name,
+            Mode = settings.GpuAcceleration, Backend = next.UsesGpu ? target?.Backend ?? next.Backend : GpuBackends.Cpu, Effective = true, DeviceName = entry.DeviceName ?? next.Device?.Name,
             DeviceKind = next.Device?.Kind,
             LayersOffloaded = next.UsesGpu ? total > 0 ? Math.Min(next.GpuLayers, total) : next.GpuLayers : 0, TotalLayers = total,
             VramTotalBytes = target?.TotalBytes is > 0 ? target.TotalBytes : next.Device?.MemoryBytes,
@@ -889,7 +890,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         {
             if (entry.Acceleration is not { UsesGpu: true } current || entry.FreeBeforeLoad is not { } before) return;
             if (Interlocked.Read(ref loadSequence) != entry.LoadSequence) return;
-            var target = runtime.Devices().FirstOrDefault(d => d.IsVulkan && string.Equals(d.Description, entry.DeviceName, StringComparison.OrdinalIgnoreCase));
+            var target = runtime.Devices().FirstOrDefault(d => GpuBackends.IsGpu(d.Backend) && string.Equals(d.Description, entry.DeviceName, StringComparison.OrdinalIgnoreCase));
             if (target is not { FreeBytes: > 0 }) return;
             entry.Acceleration = current with { VramUsedBytes = Math.Max(current.VramUsedBytes ?? 0, before - target.FreeBytes), VramFreeBytes = target.FreeBytes };
         }
@@ -1063,7 +1064,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         var plan = target.IsSplit
             ? new GpuPlan
             {
-                Backend = GpuBackends.Vulkan, Device = target.Main, GpuLayers = shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue, TotalLayers = shape.Layers, AllLayers = true,
+                Backend = target.Main?.Backend ?? GpuBackends.Vulkan, Device = target.Main, GpuLayers = shape.Layers > 0 ? shape.Layers + 1 : int.MaxValue, TotalLayers = shape.Layers, AllLayers = true,
                 EstimatedGpuBytes = shape.AllBytes + GpuPlanner.ComputeBytes * target.Shares.Count,
             }
             : PlanFor(settings, shape, target.Choice, installed.Id);
@@ -1143,7 +1144,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
         return new AccelerationStatus
         {
-            Mode = settings.GpuAcceleration, Backend = next.UsesGpu ? GpuBackends.Vulkan : GpuBackends.Cpu, Effective = false,
+            Mode = settings.GpuAcceleration, Backend = next.Backend, Effective = false,
             DeviceName = next.Device?.Name, DeviceKind = next.Device?.Kind,
             LayersOffloaded = next.UsesGpu ? shape.Layers > 0 ? Math.Min(next.GpuLayers, shape.Layers + 1) : next.GpuLayers : 0, TotalLayers = shape.Layers > 0 ? shape.Layers + 1 : 0,
             VramTotalBytes = next.Device?.MemoryBytes, VramFreeBytes = next.Device?.FreeMemoryBytes,
@@ -1164,7 +1165,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         {
             foreach (var entry in loaded.Values) entry.SettingsKey = "retry";
         }
-        if (settings.GpuAcceleration == GpuAccelerationModes.Auto && runtime.VulkanBuildAvailable) await ProbeGuardedAsync(true, cancellationToken);
+        if (settings.GpuAcceleration == GpuAccelerationModes.Auto && runtime.GpuBuildAvailable) await ProbeGuardedAsync(true, cancellationToken);
         return await DescribeAsync(settings, null, false, includeLoaded: false, cancellationToken);
     }
 

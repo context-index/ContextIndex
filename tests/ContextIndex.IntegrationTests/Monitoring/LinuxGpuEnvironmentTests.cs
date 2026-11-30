@@ -34,6 +34,19 @@ public sealed class LinuxGpuEnvironmentTests : IDisposable
         return smi;
     });
 
+    [Theory]
+    [InlineData("1002", "150e", "amdgpu", "amd")]
+    [InlineData("8086", "56a0", "xe", "intel")]
+    [InlineData("10de", "2c59", "nvidia", "nvidia")]
+    public void Native_DRM_cards_supply_the_store_inventory_before_monitoring(string vendor, string device, string driver, string expected)
+    {
+        this.File("sys/class/drm/card0/device/uevent", $"DRIVER={driver}\nPCI_ID={vendor}:{device}\nPCI_SLOT_NAME=0000:01:00.0\n");
+        var card = Assert.Single(this.Probe(null).Cards());
+        Assert.Equal(expected, card.Vendor);
+        Assert.Equal("pci:0000:01:00.0", card.Id);
+        Assert.Empty(this.runs);
+    }
+
     [Fact]
     public void WSL_2_with_an_NVIDIA_GPU_is_found_through_dxg_libcuda_and_nvidia_smi()
     {

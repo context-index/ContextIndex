@@ -1,0 +1,44 @@
+---
+title: "دعم الرسوميات حسب نظام التشغيل"
+---
+
+يدعم التطبيق DirectML وCoreML وVulkan وMetal مباشرةً. وتوفّر حزمة المورّد الموفّرات الأخرى الواردة في صفّها. يتاح المعالج المركزي على جميع المنصات. تستخدم أجهزة Mac بمعالجات Intel وأنظمة Linux ARM64 المعالج المركزي في هذه الإصدارات.
+
+| العتاد | حزمة المورّد | التضمينات | الدردشة المحلية |
+|---|---|---|---|
+| Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
+| Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
+| Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| macOS · Apple Silicon · Apple | — | CoreML | Metal |
+
+## إعداد المضيف
+
+لاستخدام موفّر من الشركة المصنّعة، ثبّت الحزمة المطابقة من متجر الإضافات ثم ثبّت بيئة التشغيل أو اضبطها. اختر معالج الرسوميات أو CoreML في [تبويب العتاد](../user-guide/models-and-embeddings.mdx#hardware) لنموذج التضمينات. اضبط تسريع الدردشة المحلية على الوضع التلقائي وأعد تحميل النموذج. أعد تشغيل المضيف بعد تثبيت محرّك أصلي آخر للدردشة.
+
+على Linux x64 الأصلي، ثبّت برنامج التشغيل المتوافق مع التوزيعة. بعد قبول الترخيص تثبّت حزمة NVIDIA بيئة CUDA 13 للتضمينات وبيئة CUDA 12 منفصلة للدردشة. تتطلب AMD بيئة ROCm وتتطلب Intel بيئة OpenVINO، مع إضافة موفّر متوافقة مع ONNX Runtime.
+
+على Linux اضبط Docker لاستخدام NVIDIA Container Toolkit. لبطاقات AMD اضبط RENDER_GID وVIDEO_GID على معرّفي المجموعتين المالكتين للأجهزة ‎`/dev/dri/renderD*`‎ و‎`/dev/kfd`‎.
+
+يربط ملف تعريف AMD مجلد ROCm للقراءة فقط داخل الحاوية عند ‎`/opt/rocm`‎. اضبط `ROCM_PATH` إذا كان موقع التثبيت مختلفًا. يجب أن تتوافق المكتبات مع توزيعة الحاوية. ضع إضافة MIGraphX المتوافقة في ‎`/opt/rocm/lib`‎ أو حدّد مسارها المطلق داخل الحاوية.
+
+`/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+```sh
+docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
+# AMD
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+export VIDEO_GID=$(stat -c %g /dev/kfd)
+docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
+```
+
+بعد تحميل النموذج، تحقّق من الموفّر النشط وعدد الطبقات المنقولة إلى معالج الرسوميات في تشخيص العتاد. قد يظهر جهاز NVIDIA في WSL 2 من دون أن يجد ONNX Runtime معالج رسوميات صالحًا للاستخدام. توضح حالة كل نموذج ما إذا عاد التنفيذ إلى المعالج المركزي.
+
+```sh
+contextindex extensions acceleration
+contextindex chat models health
+```
+
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) · [ROCm](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/) · [OpenVINO](https://docs.openvino.ai/)
