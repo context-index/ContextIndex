@@ -3,7 +3,8 @@
 //  - "postgres" profile (ContextIndex:UsePostgres=true): adds a PostgreSQL + pgvector container (requires Docker/Podman).
 //  - MailDev (https://github.com/maildev/maildev): a development mail server started with npx (requires Node.js; no Docker). Its SMTP
 //    port (1025) and web UI (1080) are endpoints in the dashboard; the web host sends e-mail to it (ContextIndex:DevMail, development only).
-//    Turn it off with ContextIndex:DevMail=false.
+//    Debug builds default to --DevMail capture. Choose --DevMail saved to deliver through the saved SMTP server,
+//    or --DevMail off to disable e-mail. This can be combined with --DevelopmentCloud.
 using System.Globalization;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -19,7 +20,14 @@ var web = builder.AddDotnetProject("contextindex", Path.Combine(builder.AppHostD
     // Administration → Observability override this.
     .WithEnvironment("ContextIndex__Observability__LogsEnabled", "true");
 
-if (!string.Equals(builder.Configuration["ContextIndex:DevMail"], "false", StringComparison.OrdinalIgnoreCase))
+#if DEBUG
+var devMail = (builder.Configuration["DevMail"] ?? builder.Configuration["ContextIndex:DevMail:Mode"] ??
+    (string.Equals(builder.Configuration["ContextIndex:DevMail"], "false", StringComparison.OrdinalIgnoreCase) ? "off" : "capture")).Trim().ToLowerInvariant();
+if (devMail is not ("capture" or "saved" or "off"))
+    throw new InvalidOperationException("--DevMail accepts capture, saved or off.");
+web.WithEnvironment("ContextIndex__DevMail__Mode", devMail)
+    .WithEnvironment("ContextIndex__DevMail__AutoStart", "false");
+if (devMail == "capture")
 {
     const int smtpPort = 1025;
     const int webPort = 1080;
@@ -27,6 +35,10 @@ if (!string.Equals(builder.Configuration["ContextIndex:DevMail"], "false", Strin
     var maildev = builder.AddExecutable("maildev", OperatingSystem.IsWindows() ? "npx.cmd" : "npx", builder.AppHostDirectory,
             "--yes", "maildev@2.2.1", "--smtp", smtpPort.ToString(CultureInfo.InvariantCulture), "--web", webPort.ToString(CultureInfo.InvariantCulture),
             "--ip", "127.0.0.1", "--web-ip", "127.0.0.1")
+        // MailDev also accepts relay settings from its parent process.
+        .WithEnvironment("MAILDEV_AUTO_RELAY", "")
+        .WithEnvironment("MAILDEV_AUTO_RELAY_RULES", "")
+        .WithEnvironment("MAILDEV_OUTGOING_HOST", "")
         .WithEndpoint(port: smtpPort, targetPort: smtpPort, scheme: "tcp", name: "smtp", isProxied: false)
         .WithHttpEndpoint(port: webPort, targetPort: webPort, name: "web", isProxied: false)
         .ExcludeFromManifest();
@@ -35,6 +47,8 @@ if (!string.Equals(builder.Configuration["ContextIndex:DevMail"], "false", Strin
         .WithEnvironment("ContextIndex__DevMail__WebUrl", "http://127.0.0.1:" + webPort.ToString(CultureInfo.InvariantCulture))
         .WaitFor(maildev);
 }
+
+#endif
 
 if (string.Equals(builder.Configuration["ContextIndex:UsePostgres"], "true", StringComparison.OrdinalIgnoreCase))
 {

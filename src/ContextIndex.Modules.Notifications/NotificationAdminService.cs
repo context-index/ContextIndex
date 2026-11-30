@@ -161,7 +161,7 @@ public sealed class NotificationAdminService(
     public async Task<NotificationTestResult> TestEmailAsync(AccessScope scope, string? to, CancellationToken cancellationToken)
     {
         Require(scope);
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         if (!settings.Email.Enabled) throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.NtfChannelNotConfigured, "e-mail"));
         var address = string.IsNullOrWhiteSpace(to) ? await identity.Users.AsNoTracking().Where(u => u.Id == scope.UserId).Select(u => u.Email).FirstOrDefaultAsync(cancellationToken) : to.Trim();
         if (string.IsNullOrWhiteSpace(address)) throw new InvalidOperationException(ServiceMessages.NtfNoEmailAddress);

@@ -1,60 +1,34 @@
+using System.Net;
 using ContextIndex.Modules.Notifications;
 
 namespace ContextIndex.Web;
 
-/// <summary>
-/// Development only (the Aspire AppHost sets <c>ContextIndex:DevMail:SmtpHost</c> and <c>:SmtpPort</c> for its MailDev server): when the
-/// e-mail settings of Administration → Notifications have no SMTP server yet, they are set to the development mail server so that
-/// notifications, password e-mails and log e-mails can be tried without a real mail server. Settings that name a server are never
-/// changed. Uses the notification settings as they are (no change to the mail sender).
-/// </summary>
-public sealed class DevelopmentMail(IConfiguration configuration, NotificationSettingsStore settings, ILogger<DevelopmentMail> logger) : BackgroundService
+internal static class DevelopmentMail
 {
-    public const string FromAddress = "contextindex@example.test";
-
-    public static bool Configured(IConfiguration configuration, IHostEnvironment environment) =>
-        environment.IsDevelopment() && !string.IsNullOrWhiteSpace(configuration["ContextIndex:DevMail:SmtpHost"]);
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public static MailDeliveryRoute Route(IConfiguration configuration, IHostEnvironment environment)
     {
-        // The database may still be set up (first run): a few attempts.
-        for (var attempt = 0; attempt < 20 && !stoppingToken.IsCancellationRequested; attempt++)
+#if DEBUG
+        if (environment.IsDevelopment())
         {
-            try
+            var section = configuration.GetSection("ContextIndex:DevMail");
+            var mode = section["Mode"]?.Trim().ToLowerInvariant() ?? (section.Exists() ? "capture" : "saved");
+            if (mode == "off") return new MailDeliveryRoute("off");
+            if (mode == "capture")
             {
-                await ApplyAsync(stoppingToken);
-                return;
+                var host = section["SmtpHost"] ?? "127.0.0.1";
+                if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase)) host = "127.0.0.1";
+                if (!IPAddress.TryParse(host, out var address) || !IPAddress.IsLoopback(address))
+                    throw new InvalidOperationException("DevMail capture requires a loopback SMTP host.");
+                var port = section.GetValue("SmtpPort", 1025);
+                if (port is < 1 or > 65535) throw new InvalidOperationException("Invalid DevMail SMTP port.");
+                if (!Uri.TryCreate(section["WebUrl"] ?? "http://127.0.0.1:1080", UriKind.Absolute, out var inbox)
+                    || inbox.Scheme is not ("http" or "https") || !inbox.IsLoopback || inbox.UserInfo.Length != 0)
+                    throw new InvalidOperationException("DevMail requires a local HTTP or HTTPS inbox URL.");
+                return new MailDeliveryRoute(mode, address.ToString(), port, inbox);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger.LogDebug(ex, "The development mail server could not be configured yet");
-            }
-            try { await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken); }
-            catch (OperationCanceledException) { return; }
+            if (mode != "saved") throw new InvalidOperationException("DevMail Mode accepts capture, saved or off.");
         }
-    }
-
-    internal async Task<bool> ApplyAsync(CancellationToken cancellationToken)
-    {
-        var host = configuration["ContextIndex:DevMail:SmtpHost"]!.Trim();
-        var port = int.TryParse(configuration["ContextIndex:DevMail:SmtpPort"], out var value) && value is > 0 and <= 65535 ? value : 1025;
-        settings.Invalidate();
-        var current = await settings.GetAsync(cancellationToken);
-        if (!string.IsNullOrWhiteSpace(current.Email.Host))
-        {
-            logger.LogInformation("E-mail uses {Host}:{Port} (saved settings; the development mail server is not applied)", current.Email.Host, current.Email.Port);
-            return false;
-        }
-        var next = current.Clone();
-        next.Email.Enabled = true;
-        next.Email.Host = host;
-        next.Email.Port = port;
-        next.Email.Security = SmtpSecurityModes.None;
-        next.Email.UserName = null;
-        next.Email.FromAddress ??= FromAddress;
-        await settings.SaveAsync(next, "development", null, cancellationToken);
-        logger.LogInformation("E-mail goes to the development mail server {Host}:{Port}; read it at {WebUrl}", host, port,
-            configuration["ContextIndex:DevMail:WebUrl"] ?? "(MailDev web UI)");
-        return true;
+#endif
+        return MailDeliveryRoute.Saved;
     }
 }

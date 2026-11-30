@@ -47,6 +47,7 @@ public sealed partial class DocsPartC
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
+            services.AddSingleton(new MailDeliveryRoute("capture", "127.0.0.1", mailbox.Port, new Uri("http://127.0.0.1:1080")));
             services.RemoveAll<ReauthenticationTokens>();
             services.AddSingleton(new ReauthenticationTokens(clock));
         }, new Dictionary<string, string>
@@ -198,6 +199,8 @@ public sealed partial class DocsPartC
             {
                 await using var context = await SignInContextAsync(browser, baseUrl, variant, adminState);
                 var page = await context.NewPageAsync();
+                await GotoAsync(page, "/admin/notifications");
+                await DetailAsync(page, variant, "notifications/mail-capture", "[data-ui-id='admin.notifications.mail-capture']");
                 await GotoAsync(page, "/admin/sign-in");
                 await page.Locator("[data-testid=sign-in-sms-provider]").WaitForAsync();
                 await SettleAsync(page);

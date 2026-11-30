@@ -1,63 +1,64 @@
 using ContextIndex.Infrastructure.Logging;
-using ContextIndex.IntegrationTests.Notifications;
 using ContextIndex.Modules.Notifications;
-using ContextIndex.Web;
-using Microsoft.Extensions.Configuration;
+using ContextIndex.Modules.Notifications.Channels;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ContextIndex.IntegrationTests.Observability;
 
-/// <summary>A development host started by the Aspire AppHost (ContextIndex:DevMail set) with a fake SMTP server standing in for MailDev.</summary>
-public sealed class DevelopmentMailFactory : WebTestFactory
+public sealed class DevelopmentMailTests
 {
-    public FakeSmtpServer Smtp { get; } = new();
-
-    protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+    [Theory]
+    [InlineData(null, "Development", "capture")]
+    [InlineData("capture", "Development", "capture")]
+    [InlineData("saved", "Development", "saved")]
+    [InlineData("off", "Development", "off")]
+    [InlineData("capture", "Production", "saved")]
+    public async Task Routes_messages_and_log_attachments_without_changing_saved_smtp(string? mode, string environment, string debugRoute)
     {
-        ["ContextIndex:DevMail:SmtpHost"] = "127.0.0.1",
-        ["ContextIndex:DevMail:SmtpPort"] = Smtp.Port.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        ["ContextIndex:DevMail:WebUrl"] = "http://127.0.0.1:1080",
-    };
-
-    public override async ValueTask DisposeAsync()
-    {
-        await base.DisposeAsync();
-        await Smtp.DisposeAsync();
-    }
-}
-
-public sealed class DevelopmentMailTests(DevelopmentMailFactory factory) : IClassFixture<DevelopmentMailFactory>
-{
-    [Fact]
-    public async Task Empty_smtp_settings_get_the_development_mail_server_and_mail_works_out_of_the_box()
-    {
+        await using var factory = new DevelopmentMailFactory(mode, environment);
         await factory.EnsureAdminAsync();
-        var store = factory.Services.GetRequiredService<NotificationSettingsStore>();
-        var mail = new DevelopmentMail(factory.Services.GetRequiredService<IConfiguration>(), store, NullLogger<DevelopmentMail>.Instance);
-        // The hosted service may have applied it already; either way the settings now name the development server.
-        await mail.ApplyAsync(CancellationToken.None);
-        store.Invalidate();
-        var email = (await store.GetAsync()).Email;
-        Assert.Equal(("127.0.0.1", factory.Smtp.Port, SmtpSecurityModes.None, true), (email.Host, email.Port, email.Security, email.Enabled));
-        Assert.Equal(DevelopmentMail.FromAddress, email.FromAddress);
-
-        using (var scope = factory.Services.CreateScope())
-        {
-            var result = await scope.ServiceProvider.GetRequiredService<LogStoreService>().EmailAsync(WebTestFactory.Admin,
-                new LogMailRequest { To = "dev@example.org", Query = new LogQuery() }, CancellationToken.None);
-            Assert.True(result.Sent, result.Error);
-        }
-        Assert.Single(factory.Smtp.Messages);
-
-        // Saved settings that name a server are never overwritten.
+        using var scope = factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var store = services.GetRequiredService<NotificationSettingsStore>();
+        var expected = debugRoute;
+#if !DEBUG
+        expected = "saved";
+#endif
+        Assert.Equal(expected, services.GetRequiredService<MailDeliveryRoute>().Mode);
         var saved = (await store.GetAsync()).Clone();
-        saved.Email.Host = "smtp.example.org";
-        saved.Email.Port = 587;
-        saved.Email.Security = SmtpSecurityModes.StartTls;
+        Assert.Null(saved.Email.Host);
+        Assert.Equal(expected == "capture", (await store.GetDeliverySettingsAsync()).Email.Enabled);
+        saved.Email = new EmailChannelSettings
+        {
+            Enabled = true, Host = "127.0.0.1", Port = factory.Saved.Port, Security = SmtpSecurityModes.None,
+            FromAddress = "admin@example.test", UserName = "developer",
+        };
         await store.SaveAsync(saved, "admin", null);
-        Assert.False(await mail.ApplyAsync(CancellationToken.None));
+        var password = Guid.NewGuid().ToString("N");
+        await store.SetSecretAsync(NotificationSecrets.SmtpPassword, password, "admin", null);
+        var result = await services.GetRequiredService<EmailSender>().SendAsync(saved.Email, password, "dev@example.test",
+            new EmailContent { Culture = "en", Subject = "Route test", Title = "Route test" }, "test", CancellationToken.None);
+        var logs = await services.GetRequiredService<LogStoreService>().EmailAsync(WebTestFactory.Admin,
+            new LogMailRequest { To = "dev@example.test", Query = new LogQuery() }, CancellationToken.None);
+        Assert.Equal(expected != "off", result.Success);
+        Assert.Equal(expected != "off", logs.Sent);
+        Assert.Equal(expected == "capture" ? 2 : 0, factory.Capture.Messages.Count);
+        Assert.Equal(expected == "saved" ? 2 : 0, factory.Saved.Messages.Count);
+        Assert.All(factory.Capture.Messages, message => Assert.Null(message.User));
+        Assert.All(factory.Saved.Messages, message => Assert.Equal("developer", message.User));
         store.Invalidate();
-        Assert.Equal("smtp.example.org", (await store.GetAsync()).Email.Host);
+        var persisted = (await store.GetAsync()).Email;
+        Assert.Equal(EmailTestRecord.FingerprintOf(saved.Email), EmailTestRecord.FingerprintOf(persisted));
+        Assert.True(persisted.Enabled);
+        if (expected == "capture")
+        {
+            var savedStore = ActivatorUtilities.CreateInstance<NotificationSettingsStore>(services, MailDeliveryRoute.Saved);
+            await savedStore.RecordEmailTestAsync(saved.Email, true, null);
+            var captured = (await store.GetDeliverySettingsAsync()).Email;
+            await store.RecordEmailTestAsync(captured, true, null);
+            Assert.True((await store.GetEmailTestAsync())?.Proves(captured));
+            Assert.True((await savedStore.GetEmailTestAsync())?.Proves(saved.Email));
+        }
+        Assert.Equal(password, await store.GetSecretAsync(NotificationSecrets.SmtpPassword));
     }
 }

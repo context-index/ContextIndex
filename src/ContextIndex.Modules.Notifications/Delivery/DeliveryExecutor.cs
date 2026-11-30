@@ -20,7 +20,7 @@ public sealed class DeliveryExecutor(
 {
     public async Task<DeliveryResult> ExecuteAsync(NotificationDelivery delivery, CancellationToken cancellationToken)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         // A plugin's type is no longer delivered once its plugin is not usable (also deliveries already queued or waiting for a retry).
         PluginNotificationTypeState? plugin = null;
         if (NotificationCatalog.IsPluginType(delivery.EventType) && availability is not null)
@@ -39,7 +39,7 @@ public sealed class DeliveryExecutor(
             {
                 if (!settings.Email.Enabled) return DeliveryResult.Fatal("The e-mail channel is turned off.");
                 var to = delivery.UserId is null ? delivery.Target : await CurrentEmailAsync(scope.ServiceProvider, delivery.UserId, cancellationToken) ?? delivery.Target;
-                var password = await settingsStore.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
+                var password = string.IsNullOrEmpty(settings.Email.UserName) ? null : await settingsStore.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
                 return await email.SendAsync(settings.Email, password, to, message, cancellationToken);
             }
             case NotificationChannels.Telegram:

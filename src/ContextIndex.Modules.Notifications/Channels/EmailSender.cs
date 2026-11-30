@@ -8,7 +8,7 @@ using MimeKit;
 namespace ContextIndex.Modules.Notifications.Channels;
 
 /// <summary>Sends e-mail over SMTP with MailKit (MIT): plain, STARTTLS (required) or implicit TLS; HTML and plain-text parts.</summary>
-public sealed class EmailSender
+public sealed class EmailSender(MailDeliveryRoute? route = null)
 {
     public Task<DeliveryResult> SendAsync(EmailChannelSettings settings, string? password, string to, NotificationMessage message,
         CancellationToken cancellationToken) =>
@@ -18,6 +18,7 @@ public sealed class EmailSender
     public async Task<DeliveryResult> SendAsync(EmailChannelSettings settings, string? password, string to, EmailContent content, string eventType,
         CancellationToken cancellationToken)
     {
+        settings = (route ?? MailDeliveryRoute.Saved).Resolve(settings);
         if (string.IsNullOrEmpty(settings.Host) || string.IsNullOrEmpty(settings.FromAddress)) return DeliveryResult.Fatal("The e-mail channel is not configured.");
         MimeMessage mail;
         try

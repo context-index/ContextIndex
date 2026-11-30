@@ -43,8 +43,8 @@ description: الحل البرمجي، والمشاريع التي ينبغي ب
 
 | الهدف | مشروع بدء التشغيل | ملف تعريف التشغيل | ما يبدأ تشغيله |
 |---|---|---|---|
-| العمل على التطبيق | **ContextIndex.Web** (الافتراضي) | `ContextIndex (local)` | تطبيق الويب على `http://127.0.0.1:5184`، مع فتح المتصفح |
-| الأمر نفسه مع HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` و`http://127.0.0.1:5184` |
+| العمل على التطبيق | **ContextIndex.Web** (الافتراضي) | `ContextIndex (local, mail capture)` | تطبيق الويب على `http://127.0.0.1:5184`، مع فتح المتصفح |
+| الأمر نفسه مع HTTPS | ContextIndex.Web | `ContextIndex (local, mail capture, https)` | `https://localhost:7184` و`http://127.0.0.1:5184` |
 | عرض السجلات والتتبّعات والمقاييس في لوحة معلومات؛ واستقبال البريد الإلكتروني في صندوق وارد محلي | **ContextIndex.AppHost** | `Aspire (SQLite)` | لوحة معلومات Aspire وMailDev وتطبيق الويب |
 | الأمر نفسه على PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | بالإضافة إلى حاوية PostgreSQL مع pgvector |
 | أداة سطر الأوامر | **ContextIndex.Cli** | – (بلا ملف تعريفي) | `contextindex` مع الوسيطات التي تُدخلها |
@@ -56,7 +56,7 @@ description: الحل البرمجي، والمشاريع التي ينبغي ب
 :::tip[تكوينان جاهزان لبدء التشغيل]
 
 يحدّد `ContextIndex.slnLaunch` ملفّي تعريف تشغيل متعددَي المشاريع يظهران في قائمة البدء المنسدلة:
-**ContextIndex (web, SQLite)** (تطبيق الويب مع ملفه التعريفي `ContextIndex (local)`) و**ContextIndex (Aspire)** (AppHost مع
+**ContextIndex (web, SQLite)** (تطبيق الويب مع ملفه التعريفي `ContextIndex (local, mail capture)`) و**ContextIndex (Aspire)** (AppHost مع
 `Aspire (SQLite)`).
 
 :::
@@ -101,22 +101,19 @@ dotnet run --project src/ContextIndex.Web
 dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 ```
 
-#### خادم بريد التطوير (MailDev) {#development-mail-server-maildev}
+#### البريد الإلكتروني أثناء التطوير {#development-mail-server-maildev}
 
-يبدأ AppHost تشغيل [MailDev](https://github.com/maildev/maildev) بوصفه موردًا قابلًا للتنفيذ (`npx --yes maildev@2.2.1`، من دون Docker)، فيعمل البريد الإلكتروني مباشرة أثناء التطوير: تصل الإشعارات، ورسالة الاختبار، ورسائل إعادة تعيين كلمة المرور وتسجيل الدخول، ورسائل السجلات كلها إلى صندوق وارد محلي واحد بدلًا من صندوق بريد فعلي.
+عند تشغيل نسخة Debug في بيئة Development، يوجّه الوضع `capture` كل رسالة صادرة إلى MailDev وقت الإرسال. تبقى إعدادات SMTP وكلمة المرور محفوظة. اختر `saved` للإرسال عبر خادم SMTP المحفوظ أو `off` لإيقاف الإرسال. تتجاهل نسخ Release إعدادات DevMail.
 
-- يتطلب **Node.js** (مع `npx`) على `PATH`. ينزّل بدء التشغيل الأول MailDev إلى ذاكرة npm المؤقتة.
-- تعرض لوحة المعلومات نقطتَي النهاية الخاصتين به: **smtp** (`127.0.0.1:1025`) و**web** (`http://127.0.0.1:1080`، صندوق الوارد). وتستمع كلتاهما على عنوان الاسترجاع المحلي فقط.
-- يمرّر AppHost المتغيرات `ContextIndex__DevMail__SmtpHost` و`ContextIndex__DevMail__SmtpPort` و`ContextIndex__DevMail__WebUrl` إلى مضيف الويب، الذي ينتظر بدء تشغيل MailDev. وفي بيئة **تطوير**، يوجّه مضيف الويب بعد ذلك إعدادات البريد الإلكتروني ضمن
-  [الإدارة ← الإشعارات](../administration/notifications) إلى MailDev (SMTP عادي، والمرسل `contextindex@example.test`) **فقط ما دام لم يُحفَظ خادم SMTP**: لا تُغيَّر أبدًا الإعدادات التي تحدّد خادمًا. ويوضح السجل الخادم الذي يستخدمه البريد الإلكتروني.
-- من دون Node.js، يفشل بدء تشغيل المورد `maildev` ويظل مضيف الويب ينتظره. استبعد MailDev باستخدام
-  `ContextIndex:DevMail=false`:
+```shell
+dotnet run --project src/ContextIndex.AppHost -- --DevMail capture
+```
 
-  ```bash
-  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
-  ```
+في Visual Studio أو Rider أو VS Code، اختر ملف تشغيل الويب `ContextIndex (local, mail capture)` أو `ContextIndex (local, saved SMTP)`. يتوفر كلا الملفين أيضًا مع HTTPS.
 
-خارج بيئة التطوير، لا يكون للمفاتيح `ContextIndex:DevMail:*` أي تأثير.
+تضبط ملفات الالتقاط المحلي `AutoStart` على `true`. إذا توفّر Node.js و`npx` في PATH وكانت المنافذ متاحة، يشغّل مضيف الويب MailDev ويوقف العملية التي بدأها عند إغلاقه. ويستمر أي خادم SMTP يعمل مسبقًا في العمل.
+
+SMTP `127.0.0.1:1025` · [MailDev](http://127.0.0.1:1080)
 
 ### ContextIndex.Cli وخادم MCP عبر stdio {#contextindexcli-and-the-mcp-stdio-server}
 
@@ -161,7 +158,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`، وعنوان الجهة ال�
 | المنفذ | يستخدمه | معرَّف في |
 |---|---|---|
 | `127.0.0.1:5184` | تطبيق الويب (HTTP) | ملفات تعريف تشغيل الويب؛ وهو أيضًا الافتراضي المدمج في الوضع المحلي |
-| `localhost:7184` | تطبيق الويب (HTTPS) | الملف التعريفي `ContextIndex (local, https)` |
+| `localhost:7184` | تطبيق الويب (HTTPS) | الملف التعريفي `ContextIndex (local, mail capture, https)` |
 | `localhost:17184` / `15184` | لوحة معلومات Aspire (HTTPS / HTTP) | ملفات تعريف تشغيل AppHost |
 | `21184`، `22184` | نقطة نهاية OTLP وخدمة الموارد في Aspire | ملفات تعريف تشغيل AppHost |
 | `127.0.0.1:1025`، `127.0.0.1:1080` | SMTP وصندوق الوارد في MailDev (خادم بريد التطوير) | `src/ContextIndex.AppHost/Program.cs` |
@@ -276,8 +273,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 | يعرض المتصفح تحذيرًا بشأن الشهادة على `https://localhost:7184` أو لوحة معلومات Aspire | شغّل `dotnet dev-certs https --trust` مرة واحدة. |
 | يفشل ملف تعريف PostgreSQL في Aspire | يجب أن يكون Docker (أو Podman) قيد التشغيل. لا يحتاج ملف تعريف SQLite إلى أيٍّ منهما. |
 | يتوقف تشغيل Aspire الأول عن الاستجابة | يُنزّل Aspire CLI مرة واحدة؛ ويحتاج إلى الوصول إلى الشبكة. |
-| يفشل المورد `maildev` ولا يبدأ مضيف الويب | يحتاج MailDev إلى Node.js مع توفّر `npx` على `PATH`. ثبّت Node.js، أو شغّل AppHost باستخدام `--ContextIndex:DevMail=false`. |
-| لا يصل البريد الإلكتروني إلى MailDev | يوجد خادم SMTP محفوظ بالفعل ضمن *الإدارة ← الإشعارات*؛ ولا يملأ MailDev إلا الإعدادات الفارغة. امسح الخادم من هناك (أو استخدم صندوق البريد الخاص بالخادم المحفوظ). |
+| لا يصل البريد الإلكتروني إلى MailDev | اختر `capture` لصندوق الوارد المحلي أو `saved` لخادم SMTP المحفوظ أو `off` لإيقاف الإرسال. |
 | تفشل اختبارات E2E مع الرسالة "Executable doesn't exist" | ثبّت Chromium باستخدام أمر `playwright.ps1` أعلاه (للتكوين الذي بنيته). |
 | تُتجاوز اختبارات PostgreSQL | هذا متوقع في غياب `CONTEXTINDEX_TEST_POSTGRES`. |
 | الفهرسة بطيئة جدًا عند تشغيلها تحت مصحّح الأخطاء | استخدم Release أو Ctrl+F5 (دون مصحّح أخطاء). |
