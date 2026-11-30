@@ -9,6 +9,7 @@ using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Plugins.Licensing;
+using ContextIndex.Plugins.Signing;
 using ContextIndex.Tests.Shared;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -28,6 +29,20 @@ public sealed class CloudServiceTests
 {
     internal const string Admin = "admin@example.org";
     internal const string PluginId = "contextindex.npu-acceleration";
+    internal static BuildAttestation ReleaseEnvelope => JsonSerializer.Deserialize<BuildAttestation>(
+        File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "fixtures", "build-attestation", "official.json")), BuildAttestation.Json)!;
+
+    internal static void AssertReleaseEnvelope(Setup setup, string path)
+    {
+        var calls = setup.Cloud.Calls.Where(c => c.Path == path && c.Method == "POST").ToList();
+        Assert.NotEmpty(calls);
+        foreach (var call in calls)
+        {
+            using var body = JsonDocument.Parse(call.Body);
+            Assert.Equal(ReleaseEnvelope, body.RootElement.GetProperty("buildAttestation").Deserialize<BuildAttestation>(BuildAttestation.Json));
+        }
+    }
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     /// <summary>A clock the test moves (the fake cloud and the server share it).</summary>
@@ -67,7 +82,7 @@ public sealed class CloudServiceTests
         }
     }
 
-    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true, Action<IServiceCollection>? configure = null)
+    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true, Action<IServiceCollection>? configure = null, bool attested = false)
     {
         var time = new ManualTime(DateTimeOffset.UtcNow);
         var cloud = new FakeCloud(CloudClient.HostVersion, time);
@@ -81,6 +96,7 @@ public sealed class CloudServiceTests
             services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(CloudDownloadManager.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
+            if (attested) services.AddSingleton(new HostBuildState("development", ReleaseEnvelope));
             configure?.Invoke(services);
         }, settingsOverrides: new Dictionary<string, string?>
         {
@@ -125,7 +141,7 @@ public sealed class CloudServiceTests
     [InlineData(TestDatabase.PostgreSql)]
     public async Task The_device_flow_links_the_installation_and_stores_the_token_encrypted(TestDatabase database)
     {
-        await using var setup = await CreateAsync(database);
+        await using var setup = await CreateAsync(database, attested: true);
         var started = await setup.RunAsync(s => s.StartLinkAsync(TestEnvironment.Admin, Ct));
         Assert.Equal("BCDF-GHJK", started.PendingLink!.UserCode);
         Assert.StartsWith(FakeCloud.Origin, started.PendingLink.VerificationUriComplete, StringComparison.Ordinal);
@@ -149,6 +165,12 @@ public sealed class CloudServiceTests
         Assert.Null(linked.PendingLink);
         Assert.Equal(setup.Cloud.AccountEmail, linked.AccountEmail);
         Assert.Contains("licenses", linked.Scopes);
+
+        AssertReleaseEnvelope(setup, "/api/v1/licenses");
+        var client = setup.Env.Services.GetRequiredService<CloudClient>();
+        await client.GetAsync<CloudLicenses>("api/v1/licenses", setup.Cloud.Token, Ct);
+        var get = setup.Cloud.Calls.Last(c => c.Path == "/api/v1/licenses" && c.Method == "GET");
+        Assert.Equal(ReleaseEnvelope.HeaderValue(), get.Headers["ContextIndex-Build-Attestation"]);
 
         // The instance token is stored encrypted (never in clear text) and sent as a bearer token.
         var stored = await setup.SettingAsync(CloudStateStore.ConnectionKey);
@@ -233,8 +255,8 @@ public sealed class CloudServiceTests
     [InlineData(TestDatabase.PostgreSql)]
     public async Task A_free_personal_licence_needs_the_non_commercial_confirmation_and_activates_a_hardware_bound_seat(TestDatabase database)
     {
-        var proof = new ContextIndex.Plugins.Signing.BuildProof("build-id", "1.0.0", "abcdef0", "signature");
-        await using var setup = await CreateAsync(database, configure: services => services.AddSingleton(new HostBuildState("development", proof)));
+        var proof = ReleaseEnvelope;
+        await using var setup = await CreateAsync(database, attested: true);
         await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
         var terms = await setup.RunAsync(s => s.GetTermsAsync(TestEnvironment.Admin, Ct));
         Assert.Equal("2026-11", terms.Version);
@@ -265,10 +287,13 @@ public sealed class CloudServiceTests
         // The request carried the confirmation; no hardware value left the installation (component hashes in the seat request only).
         var sent = setup.Cloud.Calls.Last(c => c.Path == "/api/v1/free-licenses").Text;
         using var body = JsonDocument.Parse(sent);
-        Assert.Equal(proof, body.RootElement.GetProperty("buildAttestation").Deserialize<ContextIndex.Plugins.Signing.BuildProof>(CloudProtocol.Json));
+        Assert.Equal(proof, body.RootElement.GetProperty("buildAttestation").Deserialize<ContextIndex.Plugins.Signing.BuildAttestation>(CloudProtocol.Json));
         var activation = setup.Cloud.Calls.Last(c => c.Path == "/license/v1/activations");
-        Assert.Equal(proof, JsonSerializer.Deserialize<ContextIndex.Plugins.Signing.BuildProof>(
-            Convert.FromBase64String(activation.Headers["ContextIndex-Build-Attestation"]), CloudProtocol.Json));
+        var seat = SeatFiles.ReadRequest(activation.Body);
+        Assert.True(seat.Valid);
+        Assert.Equal("installation", seat.Integrity);
+        Assert.Equal(proof, seat.Payload!.BuildAttestation);
+        Assert.False(activation.Headers.ContainsKey("ContextIndex-Build-Attestation"));
         Assert.Contains("\"nonCommercial\":true", sent, StringComparison.Ordinal);
         Assert.Contains("\"termsVersion\":\"2026-11\"", sent, StringComparison.Ordinal);
         var audit = (await setup.AuditAsync("cloud.free-license.requested")).Last();
@@ -361,9 +386,10 @@ public sealed class CloudServiceTests
     [Fact]
     public async Task A_trial_sends_hardware_hashes_without_values_and_installs_the_trial_licence()
     {
-        await using var setup = await CreateAsync();
+        await using var setup = await CreateAsync(attested: true);
         await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
         var trial = await setup.RunAsync(s => s.StartTrialAsync(TestEnvironment.Admin, "contextindex.dark-mode", new CloudTrialRequest(), Ct));
+        AssertReleaseEnvelope(setup, "/api/v1/trials");
         Assert.Equal(LicenseEditions.Trial, trial.Edition);
         Assert.Equal(setup.Time.Now.AddDays(30).Date, trial.ExpiresAt!.Value.Date);
         var license = await setup.LicenseAsync("contextindex.dark-mode");

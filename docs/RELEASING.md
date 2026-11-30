@@ -6,7 +6,7 @@ Before publishing, provision the protected release secret `CONTEXTINDEX_BUILD_AT
 
 The archive build signs each final web and CLI publish directory before packing. Service installations use those same files. Publishing the Docker image signs both directories with a BuildKit secret mount. Without the secret, builds produce no attestation and the release host reports `modified`. The coordinator should verify an extracted archive and a running image before distribution.
 
-The JSON identity contains `buildId`, `version`, `commit` and `signature`. The id is SHA-256 over the canonical build time and sorted inventory. The signature is ECDSA P-256/SHA-256 in IEEE P1363 format over the UTF-8 compact JSON array `["contextindex-build/1",buildId,version,commit]` (System.Text.Json default escaping). Cloud free-licence, trial and purchase requests carry the identity as `buildAttestation`. Licence retrieval and seat activation preserve their existing request bodies and send the identity as Base64 JSON in `ContextIndex-Build-Attestation`. A locally modified installation sends no verified identity.
+The wire format and host inventory are specified in [Build attestations](LICENSE-SERVICE.md#build-attestations).
 
 ### Exercise the policy on Windows
 
@@ -25,3 +25,5 @@ In Administration → Plugins, upload and approve the owner's DEV-signed Dark Mo
 The script changes one byte in the published core assembly after signing and reuses the data directory. Diagnostics now reports a modified build. Dark Mode remains installed and inactive. The signed Protocol Buffers sample declares `any` and stays active. Start again without `-Tamper` to restore the intact build. Keys are created once under `D:/ContextIndex-dev-keys/build-attestation` and `D:/ContextIndex-dev-keys/publisher`. The script prints their public SPKIs and fingerprints.
 
 For Aspire, run `dotnet run --project src/ContextIndex.AppHost -- --DevelopmentCloud staging`. For a direct source start, run `dotnet run --project src/ContextIndex.Web -- --DevelopmentCloud staging`. Both accept `off`, `local`, `dev` or `staging`. The configuration reference lists the public key locations.
+
+Run `scripts/dev/attestation-e2e.ps1` for the local licence matrix. It starts the Worker on port 8790, starts intact and modified copies of the web app on port 15184, and exercises both plugin policies. Pass `-CloudRoot` to select the Cloud checkout and `-Port` to select the app port. Install the Cloud dependencies with `npm ci` first. Windows PowerShell 5 requires Python with psutil for child-process cleanup. PowerShell 7 uses the .NET process API.

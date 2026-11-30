@@ -8,7 +8,7 @@ public sealed class DevelopmentCloudTests
 {
     [Theory]
     [InlineData("off", "")]
-    [InlineData("local", "http://127.0.0.1:8790")]
+    [InlineData("local", "https://127.0.0.1:8790")]
     [InlineData("dev", "https://account-dev.contextindex.ch")]
     [InlineData("staging", "https://account-staging.contextindex.ch")]
     public void Startup_replaces_production_settings(string choice, string url)
@@ -22,7 +22,6 @@ public sealed class DevelopmentCloudTests
         DevelopmentCloud.Apply(options, configuration, choice);
         Assert.Equal(url, options.CloudUrl);
         Assert.Equal(choice != "off", options.Enabled);
-        Assert.Equal(choice == "local", options.AllowLocalDevelopment);
         if (choice == "off") Assert.Empty(options.LicenseKeys);
         else Assert.Equal(choice == "staging" ? DevelopmentCloud.StagingVerifier : publicKey, Assert.Single(options.LicenseKeys));
         Assert.Throws<ArgumentException>(() => DevelopmentCloud.Apply(options, configuration, "production"));

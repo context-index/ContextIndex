@@ -55,6 +55,7 @@ public static class SeatActivationPurposes
 /// <summary>An installation asks the publisher for a seat (<c>.ciseatreq</c>, signed with the installation key).</summary>
 public sealed record SeatActivationRequest
 {
+    public BuildAttestation? BuildAttestation { get; init; }
     public string RequestId { get; init; } = "";
     public string LicenseId { get; init; } = "";
     public string SubscriptionId { get; init; } = "";
@@ -137,6 +138,7 @@ public static class SeatFiles
     /// <summary>Integrity hash without a key (an installation without a key of its own).</summary>
     public const string HashOnly = "SHA-256";
     public const int MaxBytes = 16 * 1024;
+    private const int MaxRequestBytes = 128 * 1024;
 
     /// <summary>The format name of a seat file, a license (<c>contextindex-license</c>), a bundle, or null.</summary>
     public static string? DetectFormat(byte[] file)
@@ -253,13 +255,13 @@ public static class SeatFiles
             };
         }
         var bytes = JsonSerializer.SerializeToUtf8Bytes(document, LicensingJson.Default.SignedSeatDocument);
-        if (bytes.Length > MaxBytes) throw new ArgumentException("The seat file is larger than 16 KB.");
+        if (bytes.Length > (format == RequestFormat ? MaxRequestBytes : MaxBytes)) throw new ArgumentException("The seat file exceeds its size limit.");
         return bytes;
     }
 
-    private static SignedSeatDocument? ReadDocument(byte[] file)
+    private static SignedSeatDocument? ReadDocument(byte[] file, int limit = MaxBytes)
     {
-        if (file.Length is 0 or > MaxBytes) return null;
+        if (file.Length == 0 || file.Length > limit) return null;
         try { return JsonSerializer.Deserialize(file, LicensingJson.Default.SignedSeatDocument); }
         catch (JsonException) { return null; }
     }
@@ -268,8 +270,8 @@ public static class SeatFiles
     private static (SignedSeatDocument? Document, byte[]? Payload, string Integrity, string? Fingerprint, string Message) Open(byte[] file, string format,
         Func<string, byte[]?>? publisherKey)
     {
-        var document = ReadDocument(file);
-        if (document is null || document.Format != format) return (null, null, "none", null, $"This is not a {Describe(format)} (or it is larger than 16 KB).");
+        var document = ReadDocument(file, format == RequestFormat ? MaxRequestBytes : MaxBytes);
+        if (document is null || document.Format != format) return (null, null, "none", null, $"This is not a {Describe(format)} (or it exceeds the size limit).");
         if (document.FormatVersion != 1) return (null, null, "none", null, $"The {Describe(format)} has an unsupported format version.");
         byte[] signature, payload;
         try
