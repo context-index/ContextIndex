@@ -5851,7 +5851,7 @@
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Yeniden algıla</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Tüm modeller için varsayılan</value></data>
   <data name="EmbHwDefaultHint" xml:space="preserve"><value>Otomatik seçim en iyi cihazı kullanır: iyi çalıştığı her model (fp32, fp16 ve 4 bit modeller) için ayrık bir GPU, int8 modeller için ve hiçbir GPU kullanılamadığında CPU. Vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur. Varsayılan olarak bir GPU seçildiğinde, onu kullanamayan modeller CPU'da çalışır.</value></data>
-  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>şu an {0}</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>{0} ile CPU karşılaştırılır</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>şu an CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Otomatik</value></data>
   <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Otomatik ({0})</value></data>
@@ -7719,4 +7719,19 @@
   <data name="HfEmbNoExport" xml:space="preserve"><value>ONNX dışa aktarımı yok</value></data>
   <data name="HfEmbEncoderDecoder" xml:space="preserve"><value>Kodlayıcı/kod çözücü dışa aktarımı</value></data>
   <data name="HfEmbOtherExport" xml:space="preserve"><value>Cümle embedding’leri için desteklenen dışa aktarım yok</value></data>
+  <data name="EmbHwCalibration" xml:space="preserve">
+    <value>Otomatik cihaz seçimi {0} ile CPU’yu karşılaştırdı. İşleme hızı CPU’da {1} metin/sn, GPU’da {2} metin/sn olarak ölçüldü.</value>
+  </data>
+  <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
+    <value>Karşılaştırma tamamlanamadı. Otomatik seçim CPU’yu seçti.</value>
+  </data>
+  <data name="EmbHwVulkanInstall" xml:space="preserve">
+    <value>Linux’ta GPU hızlandırması için Vulkan destekli bir grafik sürücüsü gerekir. Dağıtımınıza ve GPU’nuza uygun paketleri kurun, ardından {0} komutunu çalıştırıp fiziksel ekran kartının listelendiğini doğrulayın.</value>
+  </data>
+  <data name="EmbHwVulkanNvidia" xml:space="preserve">
+    <value>NVIDIA için GPU’nuza uygun grafik sürücüsünü ve vulkan-tools paketini kurun. Fedora, RHEL ve openSUSE kullanıyorsanız önce dağıtımınıza uygun NVIDIA deposunu etkinleştirin.</value>
+  </data>
+  <data name="EmbHwAccelerators" xml:space="preserve">
+    <value>Bu hızlandırma eklentileri, kullandığınız mağazada yayımlanmıştır ve bu donanımı destekler.</value>
+  </data>
 </root>

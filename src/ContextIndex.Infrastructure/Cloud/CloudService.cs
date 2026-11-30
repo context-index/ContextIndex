@@ -102,7 +102,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     private async Task<bool> RefreshStatusAsync(CancellationToken cancellationToken)
     {
         var result = await client.GetAsync<CloudStatus>("api/v1/status", null, cancellationToken);
-        await RecordContactAsync(result, cancellationToken, state => result.Succeeded ? state with { Status = result.Value, StatusAt = Now } : state);
+        await RecordContactAsync(result, cancellationToken, state => result.Succeeded ? state with { Status = result.Value, StatusAt = Now, StatusSource = client.BaseUri.AbsoluteUri } : state);
         return result.Succeeded;
     }
 
@@ -326,7 +326,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var plugins = (parsed!.Plugins ?? []).Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 }).Take(500).ToList();
             await store.WriteCatalogAsync(db, new CloudCatalogState
             {
-                HostVersion = version, CatalogVersion = parsed.Version, FetchedAt = now, GeneratedAt = parsed.GeneratedAt, Fingerprint = fingerprint, Commerce = parsed.Commerce,
+                Source = client.BaseUri.AbsoluteUri, HostVersion = version, CatalogVersion = parsed.Version, FetchedAt = now, GeneratedAt = parsed.GeneratedAt, Fingerprint = fingerprint, Commerce = parsed.Commerce,
                 Plugins = plugins,
             }, scope.DisplayName, cancellationToken);
             if (parsed.Commerce is { } commerce)

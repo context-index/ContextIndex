@@ -26,6 +26,9 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
     public long? SizeBytes { get; init; }
     public DateTimeOffset? PublishedAt { get; init; }
 
+    /// <summary>The signed production catalog lists this package as active or live.</summary>
+    public bool ProductionRelease { get; init; }
+
     /// <summary>A free plugin that may become paid (<see cref="FreePluginTerms"/>).</summary>
     public bool FreeTermsRequired => FreePluginTerms.Required(Pricing);
 
@@ -696,6 +699,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 Allowed(p.Download), p.Sha256 is { Length: 64 } hash && hash.All(Uri.IsHexDigit) ? hash.ToLowerInvariant() : null,
                 (p.Capabilities ?? []).Where(PluginCapabilities.IsKnown).ToList(), p.PluginApi, p.HostMinVersion, p.Premium)
             {
+                ProductionRelease = parsed.Deployment == "production" && p.State is "active" or "live",
                 Requirements = PluginPlatformCompatibility.Validate(p.Requirements).Count == 0 ? p.Requirements : null,
                 Pricing = p.Pricing is { Model: PluginPricingModels.Free or PluginPricingModels.Paid } ? p.Pricing : null,
                 PublishedAt = p.PublishedAt is { ValueKind: JsonValueKind.String } published && published.TryGetDateTimeOffset(out var date) ? date : null,
@@ -748,7 +752,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     private string? Allowed(string? url) => url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && IsAllowedAddress(uri) ? url : null;
     private static string Clip(string text, int max = 300) => text.Length > max ? text[..max] : text;
 
-    private sealed record CatalogIndex(string? Format, int FormatVersion, string? Version, List<CatalogPlugin>? Plugins);
+    private sealed record CatalogIndex(string? Format, int FormatVersion, string? Version, List<CatalogPlugin>? Plugins, string? Deployment = null);
 
     /// <summary>
     /// One plugin of the index. Unknown fields are ignored (an older ContextIndex reads a newer catalog); an invalid optional field is dropped,
@@ -758,5 +762,5 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     private sealed record CatalogPlugin(string? Id, string? Name, string? Version, string? Description, string? Publisher, string? Url, string? Download, string? Sha256,
         List<string>? Capabilities, string? PluginApi, string? HostMinVersion, bool Premium, PluginRequirements? Requirements = null, PluginPricing? Pricing = null,
         long? Size = null, string? Category = null, string? StoreCategory = null, string? LongDescription = null, string? License = null, PluginPermissionDeclarations? Permissions = null,
-        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null);
+        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null, string? State = null);
 }

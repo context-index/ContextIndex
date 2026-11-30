@@ -614,6 +614,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 {
                     { "tab", "[data-ui-id='admin.ai-models.tab.settings']" },
                 }, until: "[role=tablist]", below: 520, fade: true);
+                if (await page.Locator("[data-ui-id='admin.ai-models.settings.vulkan-driver']").CountAsync() > 0)
+                    await shots.DetailAsync(page, variant, "ai-models/vulkan-driver", "[data-ui-id='admin.ai-models.settings.vulkan-driver']");
+                if (await page.Locator("[data-ui-id='admin.ai-models.settings.accelerators']").CountAsync() > 0)
+                    await shots.DetailAsync(page, variant, "ai-models/accelerators", "[data-ui-id='admin.ai-models.settings.accelerators']");
                 if (await page.Locator("[data-ui-id='admin.ai-models.installed-licences']").CountAsync() > 0)
                 {
                     await page.Locator("[data-ui-id='admin.ai-models.installed-licences'] summary").ClickAsync();

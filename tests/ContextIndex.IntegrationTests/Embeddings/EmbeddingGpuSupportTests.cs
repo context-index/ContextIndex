@@ -14,6 +14,14 @@ namespace ContextIndex.IntegrationTests.Embeddings;
 /// </summary>
 public sealed class EmbeddingGpuSupportTests
 {
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Driver_help_is_only_for_linux_without_a_vulkan_adapter(bool linux, bool hasVulkanGpu, bool expected) =>
+        Assert.Equal(expected, EmbeddingHardwareService.NeedsVulkanDriver(linux, hasVulkanGpu));
+
     private static DirectMlLibrary Library(string? version, DirectMlSource source = DirectMlSource.System) => new()
     {
         Source = version is null ? DirectMlSource.Missing : source, Version = version,

@@ -5903,7 +5903,7 @@
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Detect again</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Default for all models</value></data>
   <data name="EmbHwDefaultHint" xml:space="preserve"><value>Automatic uses the best device: a discrete GPU for every model that runs well there (fp32, fp16 and 4-bit models) and the CPU for int8 models and when no GPU can be used. A profile whose vectors were made on another device keeps that device. With a GPU as the default, models that cannot use it run on the CPU.</value></data>
-  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>now {0}</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>compares {0} with CPU</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>now the CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automatic</value></data>
   <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Automatic ({0})</value></data>
@@ -7732,4 +7732,19 @@
   <data name="HfEmbNoExport" xml:space="preserve"><value>No ONNX export</value></data>
   <data name="HfEmbEncoderDecoder" xml:space="preserve"><value>Encoder/decoder export</value></data>
   <data name="HfEmbOtherExport" xml:space="preserve"><value>No supported sentence embedding export</value></data>
+  <data name="EmbHwCalibration" xml:space="preserve">
+    <value>Automatic placement compared {0} with the CPU. Throughput in texts/s was {1} on CPU and {2} on GPU.</value>
+  </data>
+  <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
+    <value>The comparison did not finish. Automatic selected the CPU.</value>
+  </data>
+  <data name="EmbHwVulkanInstall" xml:space="preserve">
+    <value>GPU acceleration on Linux requires a Vulkan graphics driver. Install the packages for your distribution and GPU, then run {0} and check that it lists your physical adapter.</value>
+  </data>
+  <data name="EmbHwVulkanNvidia" xml:space="preserve">
+    <value>For NVIDIA, install the graphics driver for your GPU and the vulkan-tools package. On Fedora, RHEL and openSUSE, enable the NVIDIA repository for your distribution first.</value>
+  </data>
+  <data name="EmbHwAccelerators" xml:space="preserve">
+    <value>These accelerator plugins are published in your store and support this hardware.</value>
+  </data>
 </root>

@@ -99,7 +99,7 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "Not available in this build (no DirectML).")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.")]
     [InlineData(EmbeddingHardwareReasons.DirectMlOutdated, "Needs DirectML 1.14.0 or newer (Windows 11 or the DirectML redistributable).")]
     public void Without_gpu_support_only_automatic_and_the_cpu_can_be_chosen(string unsupported, string reason)
     {
@@ -162,14 +162,14 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.Contains("Runs on its server (http://localhost:11434)", One(cut, "[data-testid=embedding-hardware-server]").TextContent, StringComparison.Ordinal);
         // The default's select: the GPUs can be chosen (models that cannot use one run on the CPU).
         var defaults = One(cut, "[data-testid=embedding-default-device]").QuerySelectorAll("option");
-        Assert.Equal("Automatic (now RTX 5080)", defaults[0].TextContent.Trim());
+        Assert.Equal("Automatic (compares RTX 5080 with CPU)", defaults[0].TextContent.Trim());
         Assert.All(defaults, o => Assert.False(o.HasAttribute("disabled")));
-        Assert.All(cut.FindAll("[data-testid=embedding-profile-device] option:first-child"), o => Assert.Equal("Default: Automatic (now RTX 5080)", o.TextContent.Trim()));
+        Assert.All(cut.FindAll("[data-testid=embedding-profile-device] option:first-child"), o => Assert.Equal("Default: Automatic (compares RTX 5080 with CPU)", o.TextContent.Trim()));
     }
 
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "This build embeds on the CPU only")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "on Linux a GPU would need CUDA, which needs extra installations and is not included")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.")]
     [InlineData(EmbeddingHardwareReasons.DirectMlOutdated, "update to the current Windows 11 or install the DirectML redistributable below")]
     [InlineData(EmbeddingHardwareReasons.ConfigurationCpu, "ContextIndex:Embeddings:Acceleration = Cpu")]
     public void The_hardware_tab_says_honestly_why_no_gpu_can_be_used(string reason, string text)
@@ -185,7 +185,7 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
     /// <summary>A build or system that cannot embed on a GPU still lists the machine's GPUs, each with the reason: never "No GPU detected".</summary>
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "Embeddings: Not available in this build (no DirectML).")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Embeddings: Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Embeddings: GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.")]
     public void Gpus_this_build_cannot_use_are_listed_with_the_reason(string reason, string text)
     {
         var vulkanOnly = Rtx with { AdapterIndex = -1 };

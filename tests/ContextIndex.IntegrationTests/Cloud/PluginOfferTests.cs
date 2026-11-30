@@ -1,3 +1,4 @@
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Extensions;
@@ -15,6 +16,35 @@ namespace ContextIndex.IntegrationTests.Cloud;
 public sealed class PluginOfferTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [Theory]
+    [InlineData("active", "artifact", true)]
+    [InlineData("live", "artifact", true)]
+    [InlineData("active", null, false)]
+    [InlineData("draft", "artifact", false)]
+    [InlineData("test", "artifact", false)]
+    [InlineData("retired", "artifact", false)]
+    public void Suggestions_require_a_released_package(string state, string? artifact, bool expected)
+    {
+        var plugin = new CloudCatalogPlugin { Id = "tool.accelerator", Name = "Tool", State = state, Version = CloudClient.HostVersion,
+            Package = new CloudCatalogPackage(artifact, CloudClient.HostVersion, 100, null) };
+        Assert.Equal(expected, CloudPluginOffers.IsPublishedAcceleratorCandidate(plugin));
+    }
+
+    [Theory]
+    [InlineData("amd", "gpu", "linux", true)]
+    [InlineData("amd", "npu", "linux", false)]
+    [InlineData("nvidia", "gpu", "linux", false)]
+    [InlineData("amd", "gpu", "windows", false)]
+    public void Suggestions_require_matching_hardware_on_this_platform(string vendor, string kind, string os, bool expected)
+    {
+        var host = new PluginHostPlatform(os, "x64", 0, [new PluginHostDevice(kind, vendor, "adapter")]);
+        var requirements = new PluginRequirements(null, null, null, [new PluginHardwareRequirement("gpu", ["amd"], ["linux"])], null);
+        Assert.Equal(expected, CloudPluginOffers.MatchesAccelerator("acceleration", requirements, host));
+        Assert.Equal(expected, CloudPluginOffers.MatchesAccelerator("indexing", requirements, host, ["execution-providers"]));
+        Assert.False(CloudPluginOffers.MatchesAccelerator("acceleration", null, host));
+        Assert.False(CloudPluginOffers.MatchesAccelerator("search", requirements, host));
+    }
 
     private const string PluginId = "example.search-backend";
 

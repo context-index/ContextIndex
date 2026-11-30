@@ -40,6 +40,7 @@
             <Callout Tone="@(unavailable == EmbeddingHardwareReasons.NoDevice ? Tone.Info : Tone.Warning)" Dense="true"
                      data-testid="embedding-hardware-unavailable" data-reason="@unavailable">@EmbeddingHardwareUi.Unavailable(L, unavailable)</Callout>
         }
+        <AcceleratorHints Offers="overview.AcceleratorOffers" NeedsDriver="overview.NeedsVulkanDriver" />
         @if (overview.DirectMl is { } directMl)
         {
             <DirectMlRedistributablePanel Status="directMl" Download="DirectMlDownload" Busy="DirectMlBusy" OnDownload="() => OnDirectMlDownload.InvokeAsync()"
@@ -259,6 +260,13 @@
                             @if (context.Running is { } running)
                             {
                                 <EmbeddingPlacement Execution="running" Threads="overview.CpuThreads" TestId="embedding-running" />
+                                @if (running.Calibration is { } calibration)
+                                {
+                                    <p class="ci-muted ci-xs" data-ui-id="admin.models.hardware-tab.calibration" data-ui-key="@context.ProfileId">
+                                        @L["EmbHwCalibration", calibration.Device, calibration.CpuTextsPerSecond?.ToString("N1") ?? "—", calibration.GpuTextsPerSecond?.ToString("N1") ?? "—"]
+                                        @if (!calibration.Complete) { @L["EmbHwCalibrationIncomplete"] }
+                                    </p>
+                                }
                                 @if (context.UnloadsAt is { } unloadsAt)
                                 {
                                     <div class="ci-muted ci-xs" data-testid="embedding-unloads-at">
