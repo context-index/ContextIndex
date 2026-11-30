@@ -65,6 +65,40 @@ public sealed class HfEmbeddingUiTests : IAsyncDisposable
         new() { Repository = "acme/x", Commit = new string('1', 40), Path = "onnx/model.onnx", Precision = "fp32", Checks = checks };
 
     [Fact]
+    public void Format_failures_prefill_the_selected_file_and_all_blocking_codes()
+    {
+        var check = Compatibility(new("outputs", HfCheckLevel.Blocked, ["logits"], "outputs"), new("disk", HfCheckLevel.Blocked, ["10 GB", "2 GB"], "disk"));
+        var cut = context.Render<HfEmbeddingChecks>(p => p.Add(c => c.Check, check));
+        var link = new Uri(One(cut, "a").GetAttribute("href")!);
+        Assert.Equal("https://github.com/context-index/ContextIndex/issues/new", link.GetLeftPart(UriPartial.Path));
+        var fields = System.Web.HttpUtility.ParseQueryString(link.Query);
+        Assert.Equal("model-support.yml", fields["template"]);
+        Assert.Equal(check.Repository, fields["repository"]);
+        Assert.Equal(check.Commit, fields["revision"]);
+        Assert.Equal(check.Path, fields["file"]);
+        Assert.Equal("outputs, disk", fields["checks"]);
+        foreach (var code in new[] { "size", "disk", "memory", "access", "checksum" })
+        {
+            cut.Render(p => p.Add(c => c.Check, Compatibility(new HfCheck(code, HfCheckLevel.Blocked, ["10 GB", "2 GB"], code))));
+            Assert.Empty(cut.FindAll("a"));
+        }
+    }
+
+    [Fact]
+    public void An_unusable_result_in_Arabic_explains_the_reason_and_links_to_the_configured_contact()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var hit = MiniLm with { OnnxFiles = [], Revision = new string('b', 40) };
+        var cut = context.Render<HfEmbeddingHitCard>(p => p.Add(c => c.Hit, hit).Add(c => c.SupportTarget, "https://example.org/contact"));
+        var reason = One(cut, "[data-ui-id$='unusable-reason']");
+        Assert.Equal(Resources("ar")["HfEmbNoExport"], reason.TextContent.Trim());
+        var link = One(cut, "[data-ui-id$='support-request']");
+        Assert.Equal(Resources("ar")["HfEmbRequestSupport"], link.TextContent.Trim());
+        Assert.StartsWith("https://example.org/contact?", link.GetAttribute("href"), StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=hf-emb-check-button]"));
+    }
+
+    [Fact]
     public void The_search_start_offers_suggestions_that_search_and_the_most_downloaded()
     {
         string? picked = null;

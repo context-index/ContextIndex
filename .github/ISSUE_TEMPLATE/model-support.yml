@@ -1,0 +1,24 @@
+name: Embedding model support
+description: Request support for an embedding model export from Hugging Face.
+title: "[Model support] "
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Hugging Face repository
+      placeholder: organization/model
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Revision
+  - type: input
+    id: file
+    attributes:
+      label: Selected model file
+      description: Leave blank if the repository has no ONNX export.
+  - type: textarea
+    id: checks
+    attributes:
+      label: Blocking check codes
