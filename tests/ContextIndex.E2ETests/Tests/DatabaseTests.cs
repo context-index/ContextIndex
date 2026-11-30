@@ -42,6 +42,7 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
     public async Task Saving_a_selection_warns_that_a_restart_and_reindex_are_needed()
     {
         await GotoAsync("/admin/database");
+        await Page.GetByLabel("Connection string", new() { Exact = true }).FillAsync("Data Source=management-test.db");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" }).ClickAsync();
         await ConfirmDialogAsync("Save selection");
         await Expect(Page.GetByText("Selection saved. Restart ContextIndex, then re-index all projects – existing data is not migrated.").First).ToBeVisibleAsync();
@@ -299,7 +300,7 @@ public sealed class LockedDatabaseTests(LockedDatabaseServerFixture fixture, Pla
         await GotoAsync("/admin/database");
         await Expect(Page.GetByText("The database is set by configuration (appsettings or environment variables) and cannot be changed here.")).ToBeVisibleAsync();
         await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Test connection" })).ToBeDisabledAsync();
-        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" })).ToBeDisabledAsync();
+        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Save selection" })).ToHaveCountAsync(0);
         await Expect(Page.GetByLabel("Connection string")).ToBeDisabledAsync();
         await AssertHealthyAsync();
     }

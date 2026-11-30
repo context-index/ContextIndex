@@ -61,7 +61,7 @@
                                 }
                                 else
                                 {
-                                    <Checkbox Value="@(Pending.TryGetValue(key, out var chosen) ? chosen : cell.Subscribed)" ValueChanged="v => OnChange.InvokeAsync((row.Type, cell.Channel, v))"
+                                    <Checkbox data-ui-key="@($"{row.Type}.{cell.Channel}")" data-ui-id="account.notifications.subscriptions.matrix.cell" Value="@(Pending.TryGetValue(key, out var chosen) ? chosen : cell.Subscribed)" ValueChanged="v => OnChange.InvokeAsync((row.Type, cell.Channel, v))"
                                               Disabled="@(cell.Lock is SubscriptionLocks.Mandatory or SubscriptionLocks.PluginUnavailable)" HideLabel="true"
                                               Label="@L["NtfSubscribeNamed", name, NotificationUi.ChannelName(L, cell.Channel)]"
                                               data-testid="@($"myntf-cell-{cell.Channel}")" />

@@ -177,6 +177,10 @@ public sealed partial class DocsPartC
         await PageAsync(page, variant, "observability/tab-status", "/admin/observability?tab=status");
         await GotoAsync(page, "/admin/observability?tab=export");
         await page.Locator("[data-ui-id='admin.observability.tab.export'][aria-selected=true]").WaitForAsync();
+        await page.Locator("[data-ui-id='admin.observability.export.enabled']").ClickAsync();
+        await DetailAsync(page, variant, "observability/save-bar", "[data-ui-id='admin.observability.save-bar']");
+        await page.Locator("[data-ui-id='admin.observability.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.observability.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await PageAsync(page, variant, "observability/tab-export", "/admin/observability?tab=export");
         await GotoAsync(page, "/admin/observability?tab=exported");
         await page.Locator("[data-ui-id='admin.observability.tab.exported'][aria-selected=true]").WaitForAsync();

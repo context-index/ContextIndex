@@ -95,8 +95,8 @@
                         <TextField @bind-Value="licenseEmail" Immediate="true" Type="email" Label="@L["CloudLicenseEmail"]" HelperText="@L["CloudLicenseEmailHint"]"
                                    Id="plugin-cloud-license-email" MaxLength="254" Error="@ErrorFor("licenseEmail")" data-testid="plugin-cloud-license-email"
                                    data-ui-id="admin.plugins.cloud.license-email" />
-                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="SaveSettingsAsync" Disabled="busy" data-testid="plugin-cloud-save-settings"
-                                data-ui-id="admin.plugins.cloud.save-settings">@L["Save"]</Button>
+                        <SettingsSaveBar UiId="admin.plugins.cloud.save-bar" Dirty="@(licenseEmail != overview?.LicenseEmail)" Busy="busy" Save="SaveSettingsAsync" Discard="DiscardEmail"
+                         SaveTestId="plugin-cloud-save-settings" SaveId="admin.plugins.cloud.save-settings" ErrorCount="@(ErrorFor("licenseEmail") is null ? 0 : 1)" SummaryId="plugin-cloud-license-email" />
                     </div>
                     @if (ErrorFor("cloud") is { } cloudError)
                     {

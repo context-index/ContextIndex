@@ -30,13 +30,13 @@ public sealed partial class DocsPartC
         {
             { "enable", "label:has([data-testid=plugin-catalog-enabled])" },
             { "url", ".ci-field:has(#plugin-catalog-url)" },
-            { "save", "[data-testid=plugin-catalog-save]" },
         });
 
         // The server cannot reach the catalog: switch it on for an address that never resolves (Save loads it and fails), capture the store's
         // notice, switch it off again.
         await page.Locator("label:has([data-testid=plugin-catalog-enabled])").ClickAsync();
         await page.Locator("#plugin-catalog-url").FillAsync("https://catalog.invalid/index.json");
+        await DetailAsync(page, variant, "plugins/catalog-save-bar", "[data-ui-id='admin.plugins.catalog.save-bar']");
         await page.Locator("[data-testid=plugin-catalog-save]").ClickAsync();
         await page.Locator($"{source} [data-testid=plugin-catalog-error]").WaitForAsync(new() { Timeout = 60_000 });
         await GotoAsync(page, "/admin/plugins/store");

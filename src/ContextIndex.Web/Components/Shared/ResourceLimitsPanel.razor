@@ -18,7 +18,7 @@
     <h3 class="ci-settings-sub">@L["ResLimHardware"]</h3>
     <p class="ci-help">@L["ResLimHardwareHint"]</p>
     <div class="ci-form-grid" style="--ci-min:200px">
-        <NumberField TValue="int" @bind-Value="Settings.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" HelperText="@L["ResLimGpuDefaultHint"]"
+        <NumberField Immediate="true" TValue="int" @bind-Value="Settings.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" HelperText="@L["ResLimGpuDefaultHint"]"
                      Error="@FieldError("GpuLimitPercent")" Id="settings-gpu-limit" data-ui-id="admin.settings.resource-limits.gpu-limit" />
     </div>
     <div class="ci-reslim-devices" data-testid="resource-limits-devices" data-ui-id="admin.settings.resource-limits.devices">
@@ -29,7 +29,7 @@
                 <Badge Variant="BadgeVariant.Outline">@L["ResLimThreads", Environment.ProcessorCount]</Badge>
             </header>
             <div class="ci-reslim-device-body">
-                <NumberField TValue="int" @bind-Value="Settings.CpuLimitPercent" Label="@L["ResLimDeviceLimit"]" Min="10" Max="100" Step="5" Suffix="%"
+                <NumberField Immediate="true" TValue="int" @bind-Value="Settings.CpuLimitPercent" Label="@L["ResLimDeviceLimit"]" Min="10" Max="100" Step="5" Suffix="%"
                              HelperText="@CpuHint(Settings.CpuLimitPercent)" Error="@FieldError("CpuLimitPercent")" Id="settings-cpu-limit"
                              data-ui-id="admin.settings.resource-limits.cpu-limit" />
             </div>
@@ -53,7 +53,7 @@
                     }
                 </header>
                 <div class="ci-reslim-device-body">
-                    <NumberField TValue="int?" Value="@DeviceLimit(row.Key)" ValueChanged="@(v => SetDeviceLimit(row.Key, row.Name, v))" Label="@L["ResLimDeviceLimit"]"
+                    <NumberField Immediate="true" TValue="int?" Value="@DeviceLimit(row.Key)" ValueChanged="@(v => SetDeviceLimit(row.Key, row.Name, v))" Label="@L["ResLimDeviceLimit"]"
                                  Min="10" Max="100" Step="5" Suffix="%" Placeholder="@Inherited(Settings.GpuLimitPercent)" Id="@("device-limit-" + row.Index)"
                                  data-testid="resource-limit-device-limit" data-ui-id="admin.settings.resource-limits.device.limit" data-ui-key="@row.Key" />
                     @if (row.Status is { } now)
@@ -112,16 +112,16 @@
         @L["ResLimIndexingCpu", Settings.IndexingMaxCpuPercent + " %"]
     </p>
     <div class="ci-form-grid" style="--ci-min:200px" data-testid="resource-limits-features">
-        <NumberField TValue="int?" @bind-Value="Settings.EmbeddingGpuLimitPercent" Label="@L["ResLimEmbeddingGpu"]" Min="10" Max="100" Step="5" Suffix="%"
+        <NumberField Immediate="true" TValue="int?" @bind-Value="Settings.EmbeddingGpuLimitPercent" Label="@L["ResLimEmbeddingGpu"]" Min="10" Max="100" Step="5" Suffix="%"
                      Placeholder="@Inherited(Settings.GpuLimitPercent)" HelperText="@L["ResLimEmbeddingGpuHint"]" Error="@FieldError("EmbeddingGpuLimitPercent")"
                      Id="settings-embedding-gpu-limit" data-ui-id="admin.settings.resource-limits.embedding-gpu" />
-        <NumberField TValue="int?" @bind-Value="Settings.EmbeddingCpuLimitPercent" Label="@L["ResLimEmbeddingCpu"]" Min="10" Max="100" Step="5" Suffix="%"
+        <NumberField Immediate="true" TValue="int?" @bind-Value="Settings.EmbeddingCpuLimitPercent" Label="@L["ResLimEmbeddingCpu"]" Min="10" Max="100" Step="5" Suffix="%"
                      Placeholder="@Inherited(Settings.CpuLimitPercent)" HelperText="@L["ResLimEmbeddingCpuHint"]" Error="@FieldError("EmbeddingCpuLimitPercent")"
                      Id="settings-embedding-cpu-limit" data-ui-id="admin.settings.resource-limits.embedding-cpu" />
-        <NumberField TValue="int?" @bind-Value="Settings.ChatGpuLimitPercent" Label="@L["ResLimChatGpu"]" Min="10" Max="100" Step="5" Suffix="%"
+        <NumberField Immediate="true" TValue="int?" @bind-Value="Settings.ChatGpuLimitPercent" Label="@L["ResLimChatGpu"]" Min="10" Max="100" Step="5" Suffix="%"
                      Placeholder="@Inherited(Settings.GpuLimitPercent)" HelperText="@L["ResLimChatGpuHint"]" Error="@FieldError("ChatGpuLimitPercent")"
                      Id="settings-chat-gpu-limit" data-ui-id="admin.settings.resource-limits.chat-gpu" />
-        <NumberField TValue="int?" @bind-Value="Settings.ChatCpuLimitPercent" Label="@L["ResLimChatCpu"]" Min="10" Max="100" Step="5" Suffix="%"
+        <NumberField Immediate="true" TValue="int?" @bind-Value="Settings.ChatCpuLimitPercent" Label="@L["ResLimChatCpu"]" Min="10" Max="100" Step="5" Suffix="%"
                      Placeholder="@Inherited(Settings.CpuLimitPercent)" HelperText="@L["ResLimChatCpuHint"]" Error="@FieldError("ChatCpuLimitPercent")"
                      Id="settings-chat-cpu-limit" data-ui-id="admin.settings.resource-limits.chat-cpu" />
     </div>

@@ -1,0 +1,15 @@
+.ci-savebar {
+    position: sticky;
+    inset-block-end: 12px;
+    z-index: 15;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: var(--ci-radius-lg);
+    border: 1px solid var(--ci-warning-strong-border);
+    box-shadow: var(--ci-shadow-overlay);
+    background: color-mix(in srgb, var(--ci-surface) 94%, transparent);
+    backdrop-filter: blur(6px);
+}

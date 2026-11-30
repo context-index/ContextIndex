@@ -9,12 +9,12 @@
     <p class="ci-help">@L["AiGpuHint"]</p>
     <p class="ci-help" data-testid="ai-gpu-per-model-hint">@L["AiGpuDefaultDeviceHint"]</p>
     <div class="ci-form-grid" style="--ci-min:220px">
-        <Select TValue="string" Label="@L["AiGpuMode"]" Value="@Settings.GpuAcceleration" ValueChanged="v => Change(Settings with { GpuAcceleration = v ?? GpuAccelerationModes.Auto })"
+        <Select data-ui-id="admin.ai-models.settings.gpu.mode" TValue="string" Label="@L["AiGpuMode"]" Value="@Settings.GpuAcceleration" ValueChanged="v => Change(Settings with { GpuAcceleration = v ?? GpuAccelerationModes.Auto })"
                 Error="@Error?.Invoke("GpuAcceleration")" data-testid="ai-gpu-mode">
             <SelectOption Value="@GpuAccelerationModes.Auto">@L["AiGpuModeAuto"]</SelectOption>
             <SelectOption Value="@GpuAccelerationModes.Off">@L["AiGpuModeOff"]</SelectOption>
         </Select>
-        <Select TValue="string" Label="@L["AiGpuDefaultDevice"]" Value="@(Settings.GpuDevice ?? "")" Disabled="@(Settings.GpuAcceleration == GpuAccelerationModes.Off)"
+        <Select data-ui-id="admin.ai-models.settings.gpu.default-device" TValue="string" Label="@L["AiGpuDefaultDevice"]" Value="@(Settings.GpuDevice ?? "")" Disabled="@(Settings.GpuAcceleration == GpuAccelerationModes.Off)"
                 ValueChanged="v => Change(Settings with { GpuDevice = string.IsNullOrEmpty(v) ? null : v })" Error="@Error?.Invoke("GpuDevice")" data-testid="ai-gpu-device">
             <SelectOption Value="@("")">@L["AiGpuDeviceAuto"]</SelectOption>
             @foreach (var device in Devices.Where(d => d.Supported))
@@ -26,7 +26,7 @@
                 <SelectOption Value="@saved">@L["AiGpuDeviceNotDetected", saved]</SelectOption>
             }
         </Select>
-        <NumberField TValue="int" Label="@L["AiGpuLayers"]" Value="Settings.GpuLayers" ValueChanged="v => Change(Settings with { GpuLayers = v })" Min="0" Max="1000"
+        <NumberField data-ui-id="admin.ai-models.settings.gpu.layers" TValue="int" Label="@L["AiGpuLayers"]" Value="Settings.GpuLayers" ValueChanged="v => Change(Settings with { GpuLayers = v })" Min="0" Max="1000"
                      Disabled="@(Settings.GpuAcceleration == GpuAccelerationModes.Off)" HelperText="@L["AiGpuLayersAutoHint"]" Error="@Error?.Invoke("GpuLayers")"
                      data-testid="ai-gpu-layers" />
     </div>

@@ -78,19 +78,17 @@
                     </Section>
                 <Section Title="@L["UpdSettings"]" Description="@L["UpdSettingsHint"]">
                     <div class="ci-form-grid" style="--ci-min:220px">
-                        <Checkbox Switch="true" @bind-Value="enabled" Label="@L["UpdEnable"]" Description="@L["UpdEnableHint"]" Disabled="@(!status.AllowedByConfiguration)"
+                        <Checkbox data-ui-id="admin.updates.settings.enabled" Switch="true" @bind-Value="enabled" Label="@L["UpdEnable"]" Description="@L["UpdEnableHint"]" Disabled="@(!status.AllowedByConfiguration)"
                                   data-testid="update-enabled" />
-                        <Checkbox Switch="true" @bind-Value="notify" Label="@L["UpdNotify"]" Description="@L["UpdNotifyHint"]" />
-                        <Select TValue="string" @bind-Value="channel" Label="@L["UpdChannelSetting"]" HelperText="@L["UpdChannelHint"]" data-testid="update-channel">
+                        <Checkbox data-ui-id="admin.updates.settings.notify" Switch="true" @bind-Value="notify" Label="@L["UpdNotify"]" Description="@L["UpdNotifyHint"]" />
+                        <Select data-ui-id="admin.updates.settings.channel" TValue="string" @bind-Value="channel" Label="@L["UpdChannelSetting"]" HelperText="@L["UpdChannelHint"]" data-testid="update-channel">
                             <SelectOption Value="@UpdateChannels.Stable">@L["UpdChannelStable"]</SelectOption>
                             <SelectOption Value="@UpdateChannels.Prerelease">@L["UpdChannelPrerelease"]</SelectOption>
                         </Select>
-                        <NumberField TValue="int" @bind-Value="intervalHours" Label="@L["UpdInterval"]" Min="6" Max="168"
+                        <NumberField Immediate="true" data-ui-id="admin.updates.settings.interval" TValue="int" @bind-Value="intervalHours" Label="@L["UpdInterval"]" Min="6" Max="168"
                                      Suffix="@L["UpdHoursShort"]" />
                     </div>
-                    <div class="ci-cluster">
-                        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" data-testid="update-save">@L["Save"]</Button>
-                    </div>
+                    <SettingsSaveBar UiId="admin.updates.settings.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="DiscardDraft" SaveId="admin.updates.settings.save" SaveTestId="update-save" />
                 </Section>
             }
             @if (panel == "available")
@@ -226,7 +224,7 @@
             @if (panel == "history")
             {
                 <Section Title="@L["UpdReleaseNotes"]" data-testid="update-release-notes">
-                    <TextField Immediate="true" @bind-Value="releaseSearch" Label="@L["Search"]" />
+                    <TextField data-ui-id="admin.updates.release-search" Immediate="true" @bind-Value="releaseSearch" Label="@L["Search"]" />
                     <ReleaseTimeline Releases="FilteredTimeline" InstalledVersion="@status.Installed.Semantic.Core" LatestVersion="@status.Latest?.Version" />
                 </Section>
             }

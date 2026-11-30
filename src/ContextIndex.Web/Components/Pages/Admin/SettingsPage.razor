@@ -14,11 +14,9 @@
 
 <BrandedPageTitle>@L["Settings"]</BrandedPageTitle>
 
-<div class="ci-page" data-ui-id="admin.settings">
+<div @oninput="StateHasChanged" @onchange="StateHasChanged" class="ci-page" data-ui-id="admin.settings">
     <PageHeader Title="@L["Settings"]" Subtitle="@L["SettingsSubtitle"]">
-        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.History" OnClick="ResetToDefaultsAsync" Disabled="@(settings is null)">@L["RestoreDefaults"]</Button>
-        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Disabled="saving">@L["DiscardChanges"]</Button>
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(settings is null)">@L["Save"]</Button>
+        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.History" data-ui-id="admin.settings.restore-defaults" OnClick="ResetToDefaultsAsync" Disabled="@(settings is null)">@L["RestoreDefaults"]</Button>
     </PageHeader>
 
     @if (settings is null)
@@ -27,27 +25,27 @@
     }
     else
     {
-        <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+        <ErrorSummary Id="settings-errors" Issues="Issues" Attempt="ValidationAttempt" />
         <div class="ci-tabset">
         <PageTabs PageId="admin.settings" Label="@L["Settings"]" Items="Views" KeepMounted="true" Context="panel">
             @if (panel == "general")
             {
                     <Section Title="@L["IndexingDefaults"]" ErrorCount="@ErrorCountFor("DefaultIntervalMinutes", "WatchDebounceSeconds", "MaxRetryAttempts", "MaxFileSizeKb")">
                         <div class="ci-form-grid" style="--ci-min:200px">
-                            <Select TValue="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]" Id="settings-default-indexing-mode">
+                            <Select data-ui-id="admin.settings.indexing-defaults.default-indexing-mode" TValue="IndexingMode" @bind-Value="settings.DefaultIndexingMode" Label="@L["DefaultIndexingMode"]" Id="settings-default-indexing-mode">
                                 <SelectOption Value="IndexingMode.Manual">@L["IndexingModeManual"]</SelectOption>
                                 <SelectOption Value="IndexingMode.Interval">@L["IndexingModeInterval"]</SelectOption>
                                 <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
                             </Select>
-                            <NumberField TValue="int" @bind-Value="settings.DefaultIntervalMinutes" Id="settings-default-interval-minutes" Error="@ErrorFor("DefaultIntervalMinutes")" Label="@L["IntervalMinutes"]" Min="1" Max="10080" />
-                            <NumberField TValue="int" @bind-Value="settings.WatchDebounceSeconds" Id="settings-watch-debounce-seconds" Error="@ErrorFor("WatchDebounceSeconds")" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
-                            <NumberField TValue="int" @bind-Value="settings.MaxRetryAttempts" Id="settings-max-retry-attempts" Error="@ErrorFor("MaxRetryAttempts")" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
-                            <NumberField TValue="int" @bind-Value="settings.MaxFileSizeKb" Id="settings-max-file-size-kb" Error="@ErrorFor("MaxFileSizeKb")" Label="@L["MaxFileSizeKb"]"
+                            <NumberField Immediate="true" data-ui-id="admin.settings.indexing-defaults.interval" TValue="int" @bind-Value="settings.DefaultIntervalMinutes" Id="settings-default-interval-minutes" Error="@ErrorFor("DefaultIntervalMinutes")" Label="@L["IntervalMinutes"]" Min="1" Max="10080" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.indexing-defaults.watch-debounce" TValue="int" @bind-Value="settings.WatchDebounceSeconds" Id="settings-watch-debounce-seconds" Error="@ErrorFor("WatchDebounceSeconds")" Label="@L["WatchDebounceSeconds"]" Min="1" Max="600" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.indexing-defaults.retry-attempts" TValue="int" @bind-Value="settings.MaxRetryAttempts" Id="settings-max-retry-attempts" Error="@ErrorFor("MaxRetryAttempts")" Label="@L["MaxRetryAttempts"]" Min="1" Max="10" />
+                            <NumberField Immediate="true" TValue="int" @bind-Value="settings.MaxFileSizeKb" Id="settings-max-file-size-kb" Error="@ErrorFor("MaxFileSizeKb")" Label="@L["MaxFileSizeKb"]"
                                          Min="1" Max="4194304" Suffix="KB" HelperText="@MaxFileSizeHint(settings.MaxFileSizeKb)"
                                          data-ui-id="admin.settings.indexing-defaults.max-file-size" />
-                            <NumberField TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
+                            <NumberField Immediate="true" data-ui-id="admin.settings.indexing-defaults.cpu-limit" TValue="int" @bind-Value="settings.IndexingMaxCpuPercent" Label="@L["IndexingMaxCpuPercent"]" Min="10" Max="100" Step="5"
                                          Suffix="%" HelperText="@CpuLimitHint" Id="indexing-max-cpu" />
-                            <Checkbox Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" Id="settings-index-on-startup" />
+                            <Checkbox data-ui-id="admin.settings.indexing-defaults.index-on-startup" Switch="true" @bind-Value="settings.IndexOnStartup" Label="@L["IndexOnStartup"]" Class="ci-settings-switch" Id="settings-index-on-startup" />
                         </div>
                         @if (settings.MaxFileSizeKb > ContextIndex.Core.Indexing.FileSizeLimits.WarningKb)
                         {
@@ -55,9 +53,9 @@
                                 @L["MaxFileSizeWarning"]
                             </Callout>
                         }
-                        <Checkbox Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"
+                        <Checkbox data-ui-id="admin.settings.indexing-defaults.auto-index-after-model-download" Switch="true" @bind-Value="settings.AutoIndexAfterModelDownload" Label="@L["AutoIndexAfterModelDownload"]"
                                   Description="@L["AutoIndexAfterModelDownloadHint"]" Id="settings-auto-index-after-model-download" />
-                        <Select TValue="WorktreeMixingPolicy" @bind-Value="settings.WorktreeMixing" Label="@L["WorktreeMixingPolicy"]" HelperText="@L["WorktreeMixingPolicyHint"]"
+                        <Select data-ui-id="admin.settings.indexing-defaults.worktree-mixing" TValue="WorktreeMixingPolicy" @bind-Value="settings.WorktreeMixing" Label="@L["WorktreeMixingPolicy"]" HelperText="@L["WorktreeMixingPolicyHint"]"
                                 data-testid="worktree-mixing-policy" Id="settings-worktree-mixing">
                             <SelectOption Value="WorktreeMixingPolicy.Automatic">
                                 @L["WorktreeMixingAutomatic", WorktreeMixingGuard.Effective(WorktreeMixingPolicy.Automatic, PathPolicy.Options.DeploymentMode) == WorktreeMixingPolicy.Block ? L["WorktreeMixingBlock"] : L["WorktreeMixingWarn"]]
@@ -72,37 +70,37 @@
                               Id="settings-attachments-enabled" data-ui-id="admin.settings.attachments.enabled" />
                     <div class="ci-form-grid" style="--ci-min:220px">
                         <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.pdf">
-                            <Checkbox Switch="true" @bind-Value="settings.AttachmentPdfEnabled" Label="@L["AttachmentTypePdf"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-pdf" />
-                            <NumberField TValue="int" @bind-Value="settings.AttachmentPdfMaxMb" Id="settings-attachments-pdf-max" Error="@ErrorFor("AttachmentPdfMaxMb")" Label="@L["AttachmentMaxSize"]"
+                            <Checkbox data-ui-id="admin.settings.attachments.pdf" Switch="true" @bind-Value="settings.AttachmentPdfEnabled" Label="@L["AttachmentTypePdf"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-pdf" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.attachments.pdf.max" TValue="int" @bind-Value="settings.AttachmentPdfMaxMb" Id="settings-attachments-pdf-max" Error="@ErrorFor("AttachmentPdfMaxMb")" Label="@L["AttachmentMaxSize"]"
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPdfEnabled)" />
                         </div>
                         <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.word">
-                            <Checkbox Switch="true" @bind-Value="settings.AttachmentWordEnabled" Label="@L["AttachmentTypeWord"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-word" />
-                            <NumberField TValue="int" @bind-Value="settings.AttachmentWordMaxMb" Id="settings-attachments-word-max" Error="@ErrorFor("AttachmentWordMaxMb")" Label="@L["AttachmentMaxSize"]"
+                            <Checkbox data-ui-id="admin.settings.attachments.word" Switch="true" @bind-Value="settings.AttachmentWordEnabled" Label="@L["AttachmentTypeWord"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-word" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.attachments.word.max" TValue="int" @bind-Value="settings.AttachmentWordMaxMb" Id="settings-attachments-word-max" Error="@ErrorFor("AttachmentWordMaxMb")" Label="@L["AttachmentMaxSize"]"
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentWordEnabled)" />
                         </div>
                         <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.powerpoint">
-                            <Checkbox Switch="true" @bind-Value="settings.AttachmentPowerPointEnabled" Label="@L["AttachmentTypePowerPoint"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-powerpoint" />
-                            <NumberField TValue="int" @bind-Value="settings.AttachmentPowerPointMaxMb" Id="settings-attachments-powerpoint-max" Error="@ErrorFor("AttachmentPowerPointMaxMb")" Label="@L["AttachmentMaxSize"]"
+                            <Checkbox data-ui-id="admin.settings.attachments.powerpoint" Switch="true" @bind-Value="settings.AttachmentPowerPointEnabled" Label="@L["AttachmentTypePowerPoint"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-powerpoint" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.attachments.powerpoint.max" TValue="int" @bind-Value="settings.AttachmentPowerPointMaxMb" Id="settings-attachments-powerpoint-max" Error="@ErrorFor("AttachmentPowerPointMaxMb")" Label="@L["AttachmentMaxSize"]"
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentPowerPointEnabled)" />
                         </div>
                         <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.excel">
-                            <Checkbox Switch="true" @bind-Value="settings.AttachmentExcelEnabled" Label="@L["AttachmentTypeExcel"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-excel" />
-                            <NumberField TValue="int" @bind-Value="settings.AttachmentExcelMaxMb" Id="settings-attachments-excel-max" Error="@ErrorFor("AttachmentExcelMaxMb")" Label="@L["AttachmentMaxSize"]"
+                            <Checkbox data-ui-id="admin.settings.attachments.excel" Switch="true" @bind-Value="settings.AttachmentExcelEnabled" Label="@L["AttachmentTypeExcel"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-excel" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.attachments.excel.max" TValue="int" @bind-Value="settings.AttachmentExcelMaxMb" Id="settings-attachments-excel-max" Error="@ErrorFor("AttachmentExcelMaxMb")" Label="@L["AttachmentMaxSize"]"
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentExcelEnabled)" />
                         </div>
                         <div class="ci-stack-sm" data-ui-id="admin.settings.attachments.images">
-                            <Checkbox Switch="true" @bind-Value="settings.AttachmentImagesEnabled" Label="@L["AttachmentTypeImages"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-images" />
-                            <NumberField TValue="int" @bind-Value="settings.AttachmentImageMaxMb" Id="settings-attachments-images-max" Error="@ErrorFor("AttachmentImageMaxMb")" Label="@L["AttachmentMaxSize"]"
+                            <Checkbox data-ui-id="admin.settings.attachments.images" Switch="true" @bind-Value="settings.AttachmentImagesEnabled" Label="@L["AttachmentTypeImages"]" Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-images" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.attachments.images.max" TValue="int" @bind-Value="settings.AttachmentImageMaxMb" Id="settings-attachments-images-max" Error="@ErrorFor("AttachmentImageMaxMb")" Label="@L["AttachmentMaxSize"]"
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentImagesEnabled)" />
                         </div>
                     </div>
                     <Checkbox Switch="true" @bind-Value="settings.AttachmentsInCodeFolders" Label="@L["AttachmentsInCodeFolders"]" Description="@L["AttachmentsInCodeFoldersHint"]"
                               Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-code-folders" data-ui-id="admin.settings.attachments.in-code-folders" />
                     <div class="ci-form-grid" style="--ci-min:220px">
-                        <NumberField TValue="int" @bind-Value="settings.AttachmentTimeoutSeconds" Id="settings-attachments-timeout" Error="@ErrorFor("AttachmentTimeoutSeconds")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.AttachmentTimeoutSeconds" Id="settings-attachments-timeout" Error="@ErrorFor("AttachmentTimeoutSeconds")"
                                      Label="@L["AttachmentTimeout"]" HelperText="@L["AttachmentTimeoutHint"]" Min="10" Max="1800" Suffix="s" data-ui-id="admin.settings.attachments.timeout" />
-                        <NumberField TValue="int" @bind-Value="settings.AttachmentLinkMinutes" Id="settings-attachments-link-minutes" Error="@ErrorFor("AttachmentLinkMinutes")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.AttachmentLinkMinutes" Id="settings-attachments-link-minutes" Error="@ErrorFor("AttachmentLinkMinutes")"
                                      Label="@L["AttachmentLinkMinutes"]" HelperText="@L["AttachmentLinkMinutesHint"]" Min="1" Max="60" Suffix="min" data-ui-id="admin.settings.attachments.link-minutes" />
                     </div>
                 </Section>
@@ -113,20 +111,20 @@
             {
                     <Section Title="@L["SearchDefaults"]" ErrorCount="@ErrorCountFor("DefaultSearchMode", "SearchDefaultPageSize", "SearchMaxPageSize", "SearchTestFilePenaltyPercent", "ChunkTargetCharacters", "ChunkMaxCharacters")">
                         <div class="ci-form-grid" style="--ci-min:160px">
-                            <Select TValue="string" @bind-Value="settings.DefaultSearchMode" Id="settings-default-search-mode" Error="@ErrorFor("DefaultSearchMode")" Label="@L["DefaultSearchMode"]">
+                            <Select data-ui-id="admin.settings.search-defaults.default-search-mode" TValue="string" @bind-Value="settings.DefaultSearchMode" Id="settings-default-search-mode" Error="@ErrorFor("DefaultSearchMode")" Label="@L["DefaultSearchMode"]">
                                 <SelectOption Value="@SearchModes.Hybrid">@L["ModeHybrid"]</SelectOption>
                                 <SelectOption Value="@SearchModes.Keyword">@L["ModeKeyword"]</SelectOption>
                                 <SelectOption Value="@SearchModes.Semantic">@L["ModeSemantic"]</SelectOption>
                             </Select>
-                            <NumberField TValue="int" @bind-Value="settings.SearchDefaultPageSize" Id="settings-search-default-page-size" Error="@ErrorFor("SearchDefaultPageSize")" Label="@L["DefaultPageSize"]" Min="1" Max="50" />
-                            <NumberField TValue="int" @bind-Value="settings.SearchMaxPageSize" Id="settings-search-max-page-size" Error="@ErrorFor("SearchMaxPageSize")" Label="@L["MaxPageSize"]" Min="1" Max="50" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.search-defaults.default-page-size" TValue="int" @bind-Value="settings.SearchDefaultPageSize" Id="settings-search-default-page-size" Error="@ErrorFor("SearchDefaultPageSize")" Label="@L["DefaultPageSize"]" Min="1" Max="50" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.search-defaults.max-page-size" TValue="int" @bind-Value="settings.SearchMaxPageSize" Id="settings-search-max-page-size" Error="@ErrorFor("SearchMaxPageSize")" Label="@L["MaxPageSize"]" Min="1" Max="50" />
                         </div>
-                        <NumberField TValue="int" @bind-Value="settings.SearchTestFilePenaltyPercent" Id="settings-search-test-file-penalty" Error="@ErrorFor("SearchTestFilePenaltyPercent")"
+                        <NumberField Immediate="true" data-ui-id="admin.settings.search-defaults.test-file-penalty" TValue="int" @bind-Value="settings.SearchTestFilePenaltyPercent" Id="settings-search-test-file-penalty" Error="@ErrorFor("SearchTestFilePenaltyPercent")"
                                      Label="@L["TestFilePenalty"]" HelperText="@L["TestFilePenaltyHint"]" Suffix="%" Min="0" Max="50" />
                         <h3 class="ci-settings-sub">@L["Chunking"]</h3>
                         <div class="ci-form-grid" style="--ci-min:180px">
-                            <NumberField TValue="int" @bind-Value="settings.ChunkTargetCharacters" Id="settings-chunk-target-characters" Error="@ErrorFor("ChunkTargetCharacters")" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" />
-                            <NumberField TValue="int" @bind-Value="settings.ChunkMaxCharacters" Id="settings-chunk-max-characters" Error="@ErrorFor("ChunkMaxCharacters")" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.search-defaults.chunking.target" TValue="int" @bind-Value="settings.ChunkTargetCharacters" Id="settings-chunk-target-characters" Error="@ErrorFor("ChunkTargetCharacters")" Label="@L["ChunkTargetCharacters"]" Min="200" Max="8000" Step="100" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.search-defaults.chunking.max" TValue="int" @bind-Value="settings.ChunkMaxCharacters" Id="settings-chunk-max-characters" Error="@ErrorFor("ChunkMaxCharacters")" Label="@L["ChunkMaxCharacters"]" Min="200" Max="16000" Step="100" />
                         </div>
                         <p class="ci-help">@L["ChunkingHint"]</p>
                     </Section>
@@ -138,11 +136,11 @@
                 <Section Title="@L["IndexingPerformance"]" Description="@L["IndexingPerformanceHint"]" data-testid="settings-indexing-performance" data-ui-id="admin.settings.indexing-performance"
                          ErrorCount="@ErrorCountFor("IndexingParseWorkers", "IndexingWriteBatchSize", "IndexingProgressPersistSeconds", "EmbeddingBatchSize", "EmbeddingQueueDepth", "EmbeddingSessionsPerDevice", "EmbeddingSessionsMin", "EmbeddingSessionsMax", "EmbeddingScheduler", "EmbeddingSkipMinChunks", "EmbeddingSkipFolders", "EmbeddingMaxChunksPerFile", "VectorIndexDeferMinVectors", "VectorIndexBuildMemoryMb")">
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" @bind-Value="settings.IndexingParseWorkers" Id="settings-indexing-parse-workers" data-ui-id="admin.settings.indexing-performance.parse-workers" Error="@ErrorFor("IndexingParseWorkers")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.IndexingParseWorkers" Id="settings-indexing-parse-workers" data-ui-id="admin.settings.indexing-performance.parse-workers" Error="@ErrorFor("IndexingParseWorkers")"
                                      Label="@L["IndexingParseWorkers"]" Min="0" Max="64" HelperText="@ParseWorkersHint" />
-                        <NumberField TValue="int" @bind-Value="settings.IndexingWriteBatchSize" Id="settings-indexing-write-batch" data-ui-id="admin.settings.indexing-performance.write-batch-size" Error="@ErrorFor("IndexingWriteBatchSize")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.IndexingWriteBatchSize" Id="settings-indexing-write-batch" data-ui-id="admin.settings.indexing-performance.write-batch-size" Error="@ErrorFor("IndexingWriteBatchSize")"
                                      Label="@L["IndexingWriteBatchSize"]" Min="0" Max="1000" HelperText="@L["IndexingWriteBatchSizeHint"]" />
-                        <NumberField TValue="int" @bind-Value="settings.IndexingProgressPersistSeconds" Id="settings-indexing-progress-seconds" data-ui-id="admin.settings.indexing-performance.progress-persist-seconds" Error="@ErrorFor("IndexingProgressPersistSeconds")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.IndexingProgressPersistSeconds" Id="settings-indexing-progress-seconds" data-ui-id="admin.settings.indexing-performance.progress-persist-seconds" Error="@ErrorFor("IndexingProgressPersistSeconds")"
                                      Label="@L["IndexingProgressPersistSeconds"]" Min="2" Max="300" HelperText="@L["IndexingProgressPersistSecondsHint"]" />
                         <Select TValue="EmbeddingOverlapMode" @bind-Value="settings.EmbeddingOverlap" Label="@L["EmbeddingOverlap"]" HelperText="@L["EmbeddingOverlapHint"]"
                                 Id="settings-embedding-overlap" data-ui-id="admin.settings.indexing-performance.embedding-overlap">
@@ -150,17 +148,17 @@
                             <SelectOption Value="EmbeddingOverlapMode.Overlap">@L["EmbeddingOverlapOverlap"]</SelectOption>
                             <SelectOption Value="EmbeddingOverlapMode.AfterFiles">@L["EmbeddingOverlapAfterFiles"]</SelectOption>
                         </Select>
-                        <NumberField TValue="int" @bind-Value="settings.EmbeddingBatchSize" Id="settings-embedding-batch-size" data-ui-id="admin.settings.indexing-performance.embedding-batch-size" Error="@ErrorFor("EmbeddingBatchSize")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingBatchSize" Id="settings-embedding-batch-size" data-ui-id="admin.settings.indexing-performance.embedding-batch-size" Error="@ErrorFor("EmbeddingBatchSize")"
                                      Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" HelperText="@(L["EmbeddingBatchSizeHint"] + " " + L["AutomaticValue", L["AutomaticModelBatch"]])" />
-                        <NumberField TValue="int" @bind-Value="settings.EmbeddingQueueDepth" Id="settings-embedding-queue-depth" data-ui-id="admin.settings.indexing-performance.embedding-queue-depth" Error="@ErrorFor("EmbeddingQueueDepth")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingQueueDepth" Id="settings-embedding-queue-depth" data-ui-id="admin.settings.indexing-performance.embedding-queue-depth" Error="@ErrorFor("EmbeddingQueueDepth")"
                                      Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" HelperText="@L["EmbeddingQueueDepthHint"]" />
-                        <NumberField TValue="int" @bind-Value="settings.EmbeddingSessionsPerDevice" Id="settings-embedding-sessions" data-ui-id="admin.settings.indexing-performance.embedding-sessions" Error="@ErrorFor("EmbeddingSessionsPerDevice")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingSessionsPerDevice" Id="settings-embedding-sessions" data-ui-id="admin.settings.indexing-performance.embedding-sessions" Error="@ErrorFor("EmbeddingSessionsPerDevice")"
                                      Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" HelperText="@SessionsHint" />
-                        <NumberField TValue="int" @bind-Value="settings.EmbeddingSessionsMin" Id="settings-embedding-sessions-min" data-ui-id="admin.settings.indexing-performance.embedding-sessions-min" Error="@ErrorFor("EmbeddingSessionsMin")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingSessionsMin" Id="settings-embedding-sessions-min" data-ui-id="admin.settings.indexing-performance.embedding-sessions-min" Error="@ErrorFor("EmbeddingSessionsMin")"
                                      Label="@L["EmbeddingSessionsMin"]" Min="1" Max="16" />
-                        <NumberField TValue="int" @bind-Value="settings.EmbeddingSessionsMax" Id="settings-embedding-sessions-max" data-ui-id="admin.settings.indexing-performance.embedding-sessions-max" Error="@ErrorFor("EmbeddingSessionsMax")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingSessionsMax" Id="settings-embedding-sessions-max" data-ui-id="admin.settings.indexing-performance.embedding-sessions-max" Error="@ErrorFor("EmbeddingSessionsMax")"
                                      Label="@L["EmbeddingSessionsMax"]" Min="1" Max="16" />
-                        <TextField @bind-Value="settings.EmbeddingScheduler" Id="settings-embedding-scheduler" data-ui-id="admin.settings.indexing-performance.embedding-scheduler" Error="@ErrorFor("EmbeddingScheduler")"
+                        <TextField Immediate="true" @bind-Value="settings.EmbeddingScheduler" Id="settings-embedding-scheduler" data-ui-id="admin.settings.indexing-performance.embedding-scheduler" Error="@ErrorFor("EmbeddingScheduler")"
                                    Label="@L["EmbeddingScheduler"]" HelperText="@L["EmbeddingSchedulerHint"]" Mono="true" />
                     </div>
                     @if (settings.EmbeddingSessionsPerDevice > ModelSessions)
@@ -172,13 +170,13 @@
                     <Checkbox Switch="true" @bind-Value="settings.VectorIndexDeferredBuild" Label="@L["VectorIndexDeferredBuild"]" Description="@L["VectorIndexDeferredBuildHint"]"
                               Id="settings-vector-index-deferred" data-ui-id="admin.settings.indexing-performance.vector-index-deferred-build" />
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" @bind-Value="settings.VectorIndexDeferMinVectors" Id="settings-vector-index-defer-min" data-ui-id="admin.settings.indexing-performance.vector-index-defer-min-vectors" Error="@ErrorFor("VectorIndexDeferMinVectors")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.VectorIndexDeferMinVectors" Id="settings-vector-index-defer-min" data-ui-id="admin.settings.indexing-performance.vector-index-defer-min-vectors" Error="@ErrorFor("VectorIndexDeferMinVectors")"
                                      Label="@L["VectorIndexDeferMinVectors"]" Min="0" Max="10000000" />
-                        <NumberField TValue="int" @bind-Value="settings.VectorIndexBuildMemoryMb" Id="settings-vector-index-memory" data-ui-id="admin.settings.indexing-performance.vector-index-build-memory" Error="@ErrorFor("VectorIndexBuildMemoryMb")"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.VectorIndexBuildMemoryMb" Id="settings-vector-index-memory" data-ui-id="admin.settings.indexing-performance.vector-index-build-memory" Error="@ErrorFor("VectorIndexBuildMemoryMb")"
                                      Label="@L["VectorIndexBuildMemoryMb"]" Min="64" Max="65536" Suffix="MB" />
                     </div>
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" @bind-Value="settings.EmbeddingMaxChunksPerFile" Id="settings-embedding-max-chunks-per-file" data-ui-id="admin.settings.indexing-performance.embedding-max-chunks-per-file"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingMaxChunksPerFile" Id="settings-embedding-max-chunks-per-file" data-ui-id="admin.settings.indexing-performance.embedding-max-chunks-per-file"
                                      Error="@ErrorFor("EmbeddingMaxChunksPerFile")" Label="@L["EmbeddingMaxChunksPerFile"]" Min="0" Max="10000000" HelperText="@L["EmbeddingMaxChunksPerFileHint"]" />
                     </div>
                     <Checkbox Switch="true" @bind-Value="settings.EmbeddingSkipTestAndGeneratedFolders" Label="@L["EmbeddingSkipTestAndGeneratedFolders"]"
@@ -190,7 +188,7 @@
                     @if (settings.EmbeddingSkipTestAndGeneratedFolders)
                     {
                         <div class="ci-form-grid" style="--ci-min:200px">
-                            <NumberField TValue="int" @bind-Value="settings.EmbeddingSkipMinChunks" Id="settings-embedding-skip-min-chunks" data-ui-id="admin.settings.indexing-performance.skip-min-chunks" Error="@ErrorFor("EmbeddingSkipMinChunks")"
+                            <NumberField Immediate="true" TValue="int" @bind-Value="settings.EmbeddingSkipMinChunks" Id="settings-embedding-skip-min-chunks" data-ui-id="admin.settings.indexing-performance.skip-min-chunks" Error="@ErrorFor("EmbeddingSkipMinChunks")"
                                          Label="@L["EmbeddingSkipMinChunks"]" Min="0" Max="100000000" HelperText="@L["EmbeddingSkipMinChunksHint"]" />
                         </div>
                         <TextField Immediate="true" @bind-Value="skipFolders" Id="settings-embedding-skip-folders" data-ui-id="admin.settings.indexing-performance.skip-folders" Error="@ErrorFor("EmbeddingSkipFolders")"
@@ -199,10 +197,10 @@
                 </Section>
                     <Section Title="@L["GraphLimits"]" ErrorCount="@ErrorCountFor("GraphDefaultDepth", "GraphMaxDepth", "GraphDefaultNodeLimit", "GraphMaxNodeLimit")">
                         <div class="ci-form-grid" style="--ci-min:180px">
-                            <NumberField TValue="int" @bind-Value="settings.GraphDefaultDepth" Id="settings-graph-default-depth" Error="@ErrorFor("GraphDefaultDepth")" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" />
-                            <NumberField TValue="int" @bind-Value="settings.GraphMaxDepth" Id="settings-graph-max-depth" Error="@ErrorFor("GraphMaxDepth")" Label="@L["GraphMaxDepth"]" Min="1" Max="20" />
-                            <NumberField TValue="int" @bind-Value="settings.GraphDefaultNodeLimit" Id="settings-graph-default-node-limit" Error="@ErrorFor("GraphDefaultNodeLimit")" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" />
-                            <NumberField TValue="int" @bind-Value="settings.GraphMaxNodeLimit" Id="settings-graph-max-node-limit" Error="@ErrorFor("GraphMaxNodeLimit")" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.graph-limits.default-depth" TValue="int" @bind-Value="settings.GraphDefaultDepth" Id="settings-graph-default-depth" Error="@ErrorFor("GraphDefaultDepth")" Label="@L["GraphDefaultDepth"]" Min="1" Max="20" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.graph-limits.max-depth" TValue="int" @bind-Value="settings.GraphMaxDepth" Id="settings-graph-max-depth" Error="@ErrorFor("GraphMaxDepth")" Label="@L["GraphMaxDepth"]" Min="1" Max="20" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.graph-limits.default-node-limit" TValue="int" @bind-Value="settings.GraphDefaultNodeLimit" Id="settings-graph-default-node-limit" Error="@ErrorFor("GraphDefaultNodeLimit")" Label="@L["GraphDefaultNodeLimit"]" Min="1" Max="5000" />
+                            <NumberField Immediate="true" data-ui-id="admin.settings.graph-limits.max-node-limit" TValue="int" @bind-Value="settings.GraphMaxNodeLimit" Id="settings-graph-max-node-limit" Error="@ErrorFor("GraphMaxNodeLimit")" Label="@L["GraphMaxNodeLimit"]" Min="1" Max="5000" />
                         </div>
                     </Section>
             }
@@ -212,21 +210,21 @@
                          data-testid="settings-privacy-retention" data-ui-id="admin.settings.privacy-retention">
                     @* What this section covers (records kept on this server) and what it does not (the anonymous usage statistics). *@
                     <PrivacyScopeNotice />
-                    <Checkbox Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" Id="settings-record-query-text" />
+                    <Checkbox data-ui-id="admin.settings.privacy-retention.record-query-text" Switch="true" @bind-Value="settings.RecordQueryText" Label="@L["RecordQueryText"]" Description="@L["RecordQueryTextHint"]" Id="settings-record-query-text" />
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" HelperText="@L["UsageRetentionHint"]" Min="1" Max="3650"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.UsageRetentionDays" Id="settings-usage-retention-days" Error="@ErrorFor("UsageRetentionDays")" Label="@L["UsageRetentionDays"]" HelperText="@L["UsageRetentionHint"]" Min="1" Max="3650"
                                      data-ui-id="admin.settings.privacy-retention.usage-retention" />
-                        <NumberField TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" HelperText="@L["AuditRetentionHint"]" Min="0" Max="3650"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.AuditRetentionDays" Id="settings-audit-retention-days" Error="@ErrorFor("AuditRetentionDays")" Label="@L["AuditRetentionDays"]" HelperText="@L["AuditRetentionHint"]" Min="0" Max="3650"
                                      data-ui-id="admin.settings.privacy-retention.audit-retention" />
-                        <NumberField TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" HelperText="@L["DiagnosticsRetentionHint"]" Min="1" Max="3650"
+                        <NumberField Immediate="true" TValue="int" @bind-Value="settings.DiagnosticsRetentionDays" Id="settings-diagnostics-retention-days" Error="@ErrorFor("DiagnosticsRetentionDays")" Label="@L["DiagnosticsRetentionDays"]" HelperText="@L["DiagnosticsRetentionHint"]" Min="1" Max="3650"
                                      data-ui-id="admin.settings.privacy-retention.diagnostics-retention" />
                     </div>
                     @* Token analytics (free core, counts only): collection on by default; the raw records' retention (their daily totals stay). *@
                     <div class="ci-stack ci-stack-xs" data-testid="settings-token-analytics" data-ui-id="admin.settings.privacy-retention.token-analytics">
-                        <Checkbox Switch="true" @bind-Value="settings.TokenAnalyticsEnabled" Label="@L["TokenAnalyticsEnabled"]" Description="@L["TokenAnalyticsEnabledHint"]"
+                        <Checkbox data-ui-id="admin.settings.privacy-retention.token-analytics" Switch="true" @bind-Value="settings.TokenAnalyticsEnabled" Label="@L["TokenAnalyticsEnabled"]" Description="@L["TokenAnalyticsEnabledHint"]"
                                   Id="settings-token-analytics-enabled" />
                         <div class="ci-form-grid" style="--ci-min:150px">
-                            <NumberField TValue="int" @bind-Value="settings.TokenAnalyticsRawRetentionDays" Id="settings-token-analytics-retention" Error="@ErrorFor("TokenAnalyticsRawRetentionDays")"
+                            <NumberField Immediate="true" TValue="int" @bind-Value="settings.TokenAnalyticsRawRetentionDays" Id="settings-token-analytics-retention" Error="@ErrorFor("TokenAnalyticsRawRetentionDays")"
                                          Label="@L["TokenAnalyticsRawRetentionDays"]" HelperText="@L["TokenAnalyticsRawRetentionHint"]" Min="7" Max="3650"
                                          data-ui-id="admin.settings.privacy-retention.token-analytics-retention" />
                         </div>
@@ -244,16 +242,17 @@
             {
                 <Section Title="@L["FileTypes"]" ErrorCount="@ErrorCountFor("DocumentationExtensions", "CodeExtensions", "GlobalExcludePatterns")">
                     <div class="ci-form-grid" style="--ci-min:280px">
-                        <TextField Immediate="true" @bind-Value="documentationExtensions" Id="settings-documentation-extensions" Error="@ErrorFor("DocumentationExtensions")" Label="@L["DocumentationExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
-                        <TextField Immediate="true" @bind-Value="codeExtensions" Id="settings-code-extensions" Error="@ErrorFor("CodeExtensions")" Label="@L["CodeExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
+                        <TextField data-ui-id="admin.settings.file-types.documentation-extensions" Immediate="true" @bind-Value="documentationExtensions" Id="settings-documentation-extensions" Error="@ErrorFor("DocumentationExtensions")" Label="@L["DocumentationExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
+                        <TextField data-ui-id="admin.settings.file-types.code-extensions" Immediate="true" @bind-Value="codeExtensions" Id="settings-code-extensions" Error="@ErrorFor("CodeExtensions")" Label="@L["CodeExtensions"]" HelperText="@L["ExtensionsListHint"]" Mono="true" />
                     </div>
-                    <TextField Immediate="true" @bind-Value="excludePatterns" Id="settings-global-exclude-patterns" Error="@ErrorFor("GlobalExcludePatterns")" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
+                    <TextField data-ui-id="admin.settings.file-types.global-exclude-patterns" Immediate="true" @bind-Value="excludePatterns" Id="settings-global-exclude-patterns" Error="@ErrorFor("GlobalExcludePatterns")" Label="@L["GlobalExcludePatterns"]" Lines="8" HelperText="@L["ExcludePatternsHint"]" Mono="true" />
                 </Section>
                 <CodeExtensionRegistries />
             }
         </PageTabs>
         </div>
         <Callout Tone="Tone.Neutral" Dense="true" Icon="@Icons.Info">@L["SettingsApplyHint"]</Callout>
+        <SettingsSaveBar UiId="admin.settings.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="LoadAsync" ErrorCount="@Issues.Count" SaveId="admin.settings.save" DiscardId="admin.settings.discard-changes" />
     }
 </div>
 
@@ -344,6 +343,7 @@
         {
             await RequireAdministratorAsync();
             Bind(await InBackgroundAsync(ct => SettingsStore.GetAsync(ct)));
+            this.savedDraft = this.Draft;
             storedAuditRetentionDays = settings!.AuditRetentionDays;
         });
         try
@@ -401,6 +401,7 @@
             }, L["SettingsSaved"]))
         {
             Bind(value);
+            this.savedDraft = this.Draft;
             storedAuditRetentionDays = value.AuditRetentionDays;
         }
         saving = false;

@@ -90,6 +90,10 @@ public sealed partial class DocsPartC
                     { "prices", "[data-testid=plugin-cloud-prices]" },
                     { "actions", "[data-testid=plugin-cloud-free]" },
                 });
+                await page.Locator("#plugin-cloud-license-email").FillAsync("docs@example.org");
+                await DetailAsync(page, variant, "plugins/cloud-settings-save-bar", "[data-ui-id='admin.plugins.cloud.save-bar']");
+                await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar.discard']").ClickAsync();
+                await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
                 await CaptureCloudStoreAsync(page, variant);
 
                 // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed).

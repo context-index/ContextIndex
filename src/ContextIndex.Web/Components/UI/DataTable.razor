@@ -70,13 +70,16 @@
         </div>
         @if (ShowPagination)
         {
-            <Pagination Page="page" PageCount="PageCount" TotalItems="Items.Count" PageSize="pageSize" PageChanged="GoTo" PageSizeChanged="ChangePageSize"
+            <Pagination PageSizeUiId="@PageSizeUiId" Page="page" PageCount="PageCount" TotalItems="Items.Count" PageSize="pageSize" PageChanged="GoTo" PageSizeChanged="ChangePageSize"
                         PageSizeOptions="PageSizeOptions" Class="ci-table-pager" />
         }
     }
 </div>
 
 @code {
+    [Parameter]
+    public string? PageSizeUiId { get; set; }
+
     private int page = 1;
     private int pageSize;
     private Func<TItem, object?>? sortKey;

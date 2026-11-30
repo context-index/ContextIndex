@@ -5,11 +5,11 @@
 @inject ContextIndex.Infrastructure.Embeddings.EmbeddingService Embeddings
 
 <div class="ci-page-grid" data-ui-id="admin.settings.code-extensions" id="code-extensions">
-    <TextField Immediate="true" @bind-Value="query" Label="@L["Search"]" />
+    <TextField data-ui-id="admin.settings.code-extensions.query-search" Immediate="true" @bind-Value="query" Label="@L["Search"]" />
     <Section Flush="true" data-testid="analyzer-registry" Id="analyzer-registry" data-ui-id="admin.settings.code-extensions.analyzers">
         <TitleContent>@L["AnalyzerRegistry"] <Badge>@analyzers.Count</Badge></TitleContent>
         <ChildContent>
-            <DataTable Items="FilteredAnalyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
+            <DataTable PageSizeUiId="admin.settings.code-extensions.analyzers.page-size" Items="FilteredAnalyzers" Caption="@L["AnalyzerRegistry"]" MinWidth="320px">
                 <HeaderContent>
                     <SortHeader Title="@L["Analyzer"]" SortBy="a => a.DisplayName" />
                     <SortHeader Title="@L["Type"]" SortBy="a => a.Type" Class="ci-col-sm" />

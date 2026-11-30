@@ -250,6 +250,7 @@ public sealed class UiContributionUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-field]"), TestHost.Wait);
         Assert.Equal("plugins.example.insights.preferences", One(cut, "[data-testid=plugin-settings-section]").GetAttribute("data-ui-id"));
         One(cut, "input[type=radio][id$='-30d']").Change(true);
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-save]"), TestHost.Wait);
         One(cut, "[data-testid=plugin-settings-save]").Click();
         cut.WaitForAssertion(() => Assert.Single(ui.Saved), TestHost.Wait);
         Assert.Equal(["30d"], ui.Saved[0].Values!["period"]);
@@ -320,6 +321,7 @@ public sealed class UiContributionUiTests : IAsyncDisposable
 
         number.Change("500000");
         text.Change("Weekly report");
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-save]"), TestHost.Wait);
         One(cut, "[data-testid=plugin-settings-save]").Click();
         cut.WaitForAssertion(() => Assert.Single(ui.Saved), TestHost.Wait);
         Assert.Equal(["500000"], ui.Saved[0].Values!["budget"]);
@@ -335,6 +337,7 @@ public sealed class UiContributionUiTests : IAsyncDisposable
         var cut = context.Render<PluginSettingsSlot>(p => p.Add(c => c.Scope, UiSettingsScopes.User).Add(c => c.UiId, "account.profile.plugin-settings"));
         cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-number]"), TestHost.Wait);
         One(cut, "[data-testid=plugin-settings-number]").Change("5");
+        cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-save]"), TestHost.Wait);
         One(cut, "[data-testid=plugin-settings-save]").Click();
         cut.WaitForAssertion(() => One(cut, "[data-testid=plugin-settings-error]"), TestHost.Wait);
         var error = One(cut, "[data-testid=plugin-settings-error]");
