@@ -119,7 +119,7 @@ public static class DependencyInjection
                 return new Cloud.LocalCloudRelayHandler(port, new HttpClientHandler { AllowAutoRedirect = false });
             }
             using var cert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(
-                File.ReadAllText("D:/ContextIndex-dev-keys/cloud-local/localhost-cert.pem"));
+                File.ReadAllText(Path.Combine(Cloud.DevelopmentCloud.KeyDirectory, "cloud-local", "localhost-cert.pem")));
             var pin = cert.RawData;
             return new HttpClientHandler
             {

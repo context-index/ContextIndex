@@ -9,7 +9,7 @@ on:
     # a workflow skipped by a path filter leaves its required status checks pending and would block the pull request. The release gate
     # (workflow_call from release.yml) and manual runs have no path filter and always run everything.
     paths-ignore:
-      - "website/**"
+      - "docs-site/**"
       - "docs/**"
       - "**/*.md"
   pull_request:

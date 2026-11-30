@@ -20,7 +20,7 @@ public sealed class UpdateOptions
     /// <summary>
     /// False: administrators cannot install a release from the application (centrally managed or air-gapped installations; the check and the
     /// download stay as <see cref="Allowed"/> says). True (default): an archive installation can install a verified release and restart itself
-    /// when its folder, service manager and database policy allow it (website/docs/administration/updates.mdx, "Installing an update").
+    /// when its folder, service manager and database policy allow it (docs-site/docs/administration/updates.mdx, "Installing an update").
     /// </summary>
     public bool InAppInstall { get; set; } = true;
 }

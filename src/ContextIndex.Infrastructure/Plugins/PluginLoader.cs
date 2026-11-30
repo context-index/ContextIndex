@@ -125,7 +125,7 @@ public static partial class PluginLoader
                 var registration = new Registration(loaded, host);
                 // Plugin code (constructor, Register, the identity getters) runs on its own thread with a deadline so that a plugin that
                 // hangs cannot block the host's startup. A timed-out plugin is NOT stopped - in-process code cannot be aborted safely - it
-                // is only not activated; its thread may keep running until the process restarts (docs/PLUGIN-SDK.md, "Limits").
+                // is only not activated; its thread may keep running until the process restarts (docs/PLUGINS.md, "Limits").
                 var run = Task.Factory.StartNew(() =>
                 {
                     var plugin = (IContextIndexPlugin)Activator.CreateInstance(type)!;

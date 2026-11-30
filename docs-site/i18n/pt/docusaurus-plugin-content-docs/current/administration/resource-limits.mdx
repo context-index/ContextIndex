@@ -1,0 +1,174 @@
+---
+title: Limites de recursos
+description: Quanto do processador, das GPU e das NPU o ContextIndex pode usar. As definições gerais de hardware (um limite por dispositivo, 80 % por predefinição), a opção NPU, os limites por funcionalidade, por modelo e por projeto, o aviso acima de 80 %, o que um limite pode e não pode fazer, quanto custa e como verificá-lo com a interface, a API HTTP e a CLI.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+O ContextIndex calcula muito: a indexação lê e analisa cada ficheiro alterado, os embeddings transformam cada fragmento num vetor na GPU (ou no
+processador) e um modelo de chat local gera as suas respostas token a token. Sem um limite, uma indexação grande pode manter uma GPU perto de
+100 %, e o resto do computador (outras aplicações, o ambiente de trabalho, até esta interface web) fica lento ou com cortes. Os
+**limites de recursos** decidem quanto da máquina o ContextIndex pode usar, para que o computador continue a responder enquanto trabalha.
+
+Abra-os em **Administração → Definições → Limites de recursos** (endereço `/admin/settings#resource-limits`). Só os administradores os veem.
+Cada modelo tem o seu próprio botão **Limites de hardware** na sua página, e cada projeto tem os seus limites na página do projeto.
+
+## O que significa um limite {#meaning}
+
+**Limite de GPU** (também para NPU). A fração do tempo em que o **próprio** trabalho do ContextIndex pode manter um dispositivo ocupado. O ContextIndex regista cada chamada que
+envia a um dispositivo (um lote de embeddings, um token do chat) e faz uma pausa antes da seguinte para que, em cada período recente, o dispositivo tenha estado ocupado
+com o seu trabalho no máximo durante o limite: após uma chamada de 100 ms a 80 %, o dispositivo descansa 25 ms. Assim, 80 % deixa pelo menos um quinto do
+tempo do dispositivo para o ambiente de trabalho e outras aplicações, em qualquer fabricante (NVIDIA, AMD, Intel, Apple, Qualcomm) e em qualquer sistema operativo.
+
+- É o próprio ContextIndex que o respeita. Nenhum controlador oferece um limite que funcione para todos os fabricantes, e o ContextIndex nunca altera as definições do controlador.
+- Não pode limitar **outras** aplicações: um jogo ou uma exportação de vídeo a 100 % fica a 100 %. O ContextIndex só limita a sua própria parte.
+- Onde o sistema operativo indica a utilização da GPU, o ContextIndex verifica-se a si próprio com base na medição: no Windows, lê a sua própria parte dos
+  mesmos contadores de GPU que o Gestor de Tarefas mostra. Quando a sua própria parte medida está acima do limite, faz de imediato pausas mais longas; nunca deixa passar
+  mais do que a sua própria temporização permite.
+- 100 % significa **sem limite**: nenhuma pausa.
+
+**Limite de CPU.** A fração dos threads do processador que os threads de trabalho de uma funcionalidade podem manter ocupados. Abaixo de 100 % fica sempre um thread livre, para que
+a interface web e o resto do sistema encontrem sempre um processador.
+
+**Prioridade em segundo plano** (ativada por predefinição). A indexação e os embeddings correm com prioridade de CPU abaixo do normal, para que o sistema operativo sirva primeiro a interface
+web, os pedidos de pesquisa e outras aplicações; os processadores inativos continuam a ser totalmente usados. No Windows, o trabalho de GPU do ContextIndex é
+também agendado abaixo do normal (a classe de prioridade de agendamento de GPU do processo), para que o ambiente de trabalho obtenha primeiro a GPU quando precisa dela.
+
+As pesquisas, a interface web e as ferramentas MCP nunca são limitadas: são curtas e interativas.
+
+## Definições gerais de hardware {#general}
+
+A secção lista todos os dispositivos do computador, encontrados quando o ContextIndex arranca e mantidos atualizados pelo
+[Monitor do sistema](../user-guide/system-monitor): o **processador**, cada **GPU** (integrada ou dedicada, de qualquer fabricante) e cada
+**NPU**. Cada dispositivo tem um limite, **80 % por predefinição**:
+
+- <span class="ci-ui" data-key="ResLimCpuDevice">Processador (CPU)</span>: o limite de CPU de cada funcionalidade e modelo sem limite próprio (predefinição 80 %).
+- <span class="ci-ui" data-key="ResLimGpu">Limite de GPU</span> (no topo): a predefinição de cada GPU e NPU. O campo próprio de um dispositivo substitui-a para esse dispositivo, por
+  exemplo 50 % para uma GPU integrada que também controla o ecrã. Um campo vazio mostra o valor herdado.
+- Cada dispositivo mostra também o que faz agora, atualizado a cada poucos segundos: <span class="ci-ui" data-key="ResLimUtilization">Utilização (todas as aplicações)</span>,
+  <span class="ci-ui" data-key="ResLimOwnShare">Parte do ContextIndex</span> (a sua própria utilização medida onde o sistema operativo a indica por processo, no Windows; caso contrário, a
+  fração do tempo em que as suas chamadas correram, marcada *cronometrado*) e <span class="ci-ui" data-key="ResLimWaited">Espera devido ao limite (último minuto)</span>. Um dispositivo em que o trabalho esperou
+  mostra o distintivo <span class="ci-ui" data-key="PluginPermissionSummary_limited">Limitado</span>.
+
+O limite do processador é o campo <span class="ci-ui" data-key="ResLimCpu">Limite de CPU</span> (<span class="ci-ui" data-key="ResLimCpuHint">Para cada funcionalidade sem valor próprio.</span>): 80 % por predefinição, de 10 a 100 % em passos de 5. Abaixo de 100 %, fica livre um thread do processador, e a indicação mostra os threads deste servidor (<span class="ci-ui" data-key="IndexingMaxCpuThreads">Neste servidor: … de … threads do processador.</span>). Se <span class="ci-ui" data-key="ResLimDeviceLimit">Limite do dispositivo</span> de uma GPU ou NPU ficar vazio, herda o limite de GPU predefinido do sistema, apresentado no texto de marcador (<span class="ci-ui" data-key="ResLimInherited">Herdado: …</span>); um limite de projeto, modelo ou funcionalidade tem prioridade.
+
+<Screenshot
+  name="settings/resource-limits"
+  pending
+  alt="As definições gerais de hardware: o limite de CPU e o limite de cada dispositivo"
+/>
+
+Os limites dos dispositivos são guardados com a identidade estável do dispositivo (o seu endereço PCI, senão o seu UUID, senão o seu nome), nunca com o LUID do adaptador
+do Windows, que muda a cada reinício. Um dispositivo que não está presente agora (uma GPU externa desligada) mantém o seu limite e é mostrado como
+<span class="ci-ui" data-key="ResLimDeviceMissing">Não presente</span>; esvazie o campo para remover o limite.
+
+### Usar a NPU {#npu}
+
+<span class="ci-ui" data-key="ResLimNpu">Usar a NPU</span> (desativada por predefinição) permite que os modelos que podem ser executados na NPU a usem por predefinição, o que deixa a GPU e o
+processador livres. A opção é sempre mostrada; num computador sem NPU está desativada com a nota
+<span class="ci-ui" data-key="ResLimNpuNoNpu">Indisponível: este computador não tem NPU.</span> Com uma NPU, a nota indica, para os modelos de embedding e os modelos de chat, se
+o seu runtime a pode usar. As definições próprias de um modelo podem desativar (ou ativar) a NPU para esse modelo.
+
+**O que os runtimes conseguem fazer hoje** (decidido a partir do próprio runtime, nunca adivinhado):
+
+| Modelos | Runtime | NPU |
+|---|---|---|
+| Modelos de embedding locais | ONNX Runtime com os fornecedores de execução CPU e DirectML (Windows) ou CoreML (macOS) | **Ainda não.** As NPU precisam de um fornecedor de execução NPU: Qualcomm (QNN), Intel (OpenVINO) ou AMD XDNA (VitisAI, Ryzen AI). Esta build não tem nenhum; o DirectML é usado com adaptadores DXGI, que são apenas GPU. Se uma build ou um plugin trouxer um fornecedor assim, a nota indica-o, mas os modelos não são colocados nele até o ContextIndex conseguir configurar uma sessão desse tipo. |
+| Modelos de chat locais | llama.cpp (CPU, Vulkan; CUDA com um plugin) | **Não é possível:** o llama.cpp não tem backend para estas NPU. |
+| Servidores de embeddings e de chat (Ollama, compatíveis com OpenAI) | o outro servidor | Não é a NPU deste computador. |
+
+Assim, a opção e as escolhas dos modelos são guardadas e mostradas com honestidade, mas nenhum modelo é executado numa NPU nesta versão. O limite próprio de uma NPU (acima)
+aplica-se assim que um runtime a usa.
+
+## Por funcionalidade, por modelo, por projeto {#scopes}
+
+Prevalece o limite mais específico:
+
+1. **Projeto**: na página de um projeto, <span class="ci-ui" data-key="ResLimProjectTitle">Limites de recursos (este projeto)</span> define o limite de GPU e de CPU das
+   indexações desse projeto. O limite de CPU de um projeto reduz os seus próprios processos de trabalho; o limite de CPU da indexação partilhado por todas as execuções continua a aplicar-se.
+2. **Modelo**: o botão <span class="ci-ui" data-key="ResLimModelButton">Limites de hardware</span> de um modelo de chat (*Administração → Modelos de IA locais*) ou de um modelo de embedding
+   (*Administração → Modelos de embedding → Hardware*, na linha do modelo) mostra as definições gerais que este modelo usa, com os seus valores, e
+   <span class="ci-ui" data-key="ResLimModelCustom">Definições personalizadas para este modelo</span>: um limite por dispositivo (o processador, cada GPU e NPU) e
+   <span class="ci-ui" data-key="ResLimModelNpu">Usar a NPU para este modelo</span> (como nas definições gerais, ativado ou desativado; só disponível quando o runtime do modelo consegue usar
+   a NPU, caso contrário uma nota explica porquê). Os dispositivos deixados vazios mantêm o valor geral. O botão mostra
+   <span class="ci-ui" data-key="ResLimModelButtonCustom">Limites de hardware: personalizados</span> quando um modelo tem definições próprias.
+3. **Funcionalidade**: <span class="ci-ui" data-key="ResLimFeatures">Por funcionalidade</span> define o limite de GPU e de CPU dos embeddings e do chat. A indexação tem o seu próprio limite de CPU,
+   com a sua própria predefinição de 50 %, definido em <span class="ci-ui" data-key="IndexingDefaults">Predefinições de indexação</span>; a secção indica-o.
+4. **Dispositivo**: as definições gerais de hardware acima.
+5. **Predefinição do sistema**: o <span class="ci-ui" data-key="ResLimGpu">Limite de GPU</span> (cada GPU e NPU) e o limite do processador.
+
+| Limite | Predefinição | Intervalo | O que limita |
+|---|---|---|---|
+| <span class="ci-ui" data-key="ResLimGpu">Limite de GPU</span> (predefinição do sistema) | **80 %** | 10–100 % | Cada GPU e NPU sem limite próprio. |
+| Limite do dispositivo (por GPU ou NPU) | vazio (o limite de GPU) | 10–100 % | Cada funcionalidade e modelo nesse dispositivo sem um limite mais específico. |
+| <span class="ci-ui" data-key="ResLimCpuDevice">Processador (CPU)</span> | **80 %** | 10–100 % | Cada funcionalidade e modelo sem limite de CPU próprio (fica sempre um thread do processador livre). |
+| <span class="ci-ui" data-key="IndexingMaxCpuPercent">Limite de CPU da indexação</span> (em <span class="ci-ui" data-key="IndexingDefaults">Predefinições de indexação</span>) | 50 % | 10–100 % | Leitura, análise e divisão de ficheiros em fragmentos, análise de código, ligação, cálculo de hashes das árvores de trabalho e embeddings no processador, todas as indexações em conjunto ([Definições](./settings#indexing-defaults)). |
+| <span class="ci-ui" data-key="ResLimEmbeddingGpu">Limite de GPU dos embeddings</span> / <span class="ci-ui" data-key="ResLimEmbeddingCpu">Limite de CPU dos embeddings</span> | vazio | 10–100 % | Embeddings das indexações e da construção de espaços vetoriais; processos de embedding no processador. |
+| <span class="ci-ui" data-key="ResLimChatGpu">Limite de GPU do chat</span> / <span class="ci-ui" data-key="ResLimChatCpu">Limite de CPU do chat</span> | vazio | 10–100 % | Respostas dos modelos de chat locais (um limite mais baixo faz as respostas aparecerem mais devagar); os seus threads de geração. |
+| As definições personalizadas de um modelo | nenhuma | 10–100 % por dispositivo | Apenas esse modelo. |
+| Os limites de um projeto | vazio | 10–100 % | As indexações desse projeto. |
+| <span class="ci-ui" data-key="ResLimNpu">Usar a NPU</span> | desativada | ativada / desativada | Ver [acima](#npu). |
+| <span class="ci-ui" data-key="ResLimBackgroundPriority">Executar o trabalho em segundo plano com prioridade baixa</span> | ativada | ativada / desativada | Ver [acima](#meaning). |
+
+Na caixa de diálogo de um modelo, um campo de dispositivo vazio mostra o valor herdado (<span class="ci-ui" data-key="ResLimModelInheritedValue">Geral: …</span>). Ao guardar é confirmado com <span class="ci-ui" data-key="ResLimModelSaved">Limites de hardware guardados.</span> Quando uma caixa de diálogo de NPU oferece um plugin, <span class="ci-ui" data-key="NpuPluginOpen">Abrir na loja de plugins</span> mostra esse plugin na loja de plugins (*Administração → Plugins*).
+
+## O aviso acima de 80 % {#warning}
+
+Qualquer limite acima dos 80 % recomendados é permitido, mas mostrado a vermelho: <span class="ci-ui" data-key="ResLimWarningTitle">Acima dos 80 % recomendados</span>, com os limites
+em causa e o que podem provocar (<span class="ci-ui" data-key="ResLimWarningText">Enquanto o ContextIndex trabalha com estes limites, outras aplicações, o ambiente de trabalho e esta
+página podem ficar lentos ou com cortes.</span>). As definições de um modelo e de um projeto mostram o mesmo aviso. A CLI escreve uma linha `warning:`, e a
+API HTTP lista os limites em `warnings` (ver [abaixo](#api)).
+
+## Quanto custa {#cost}
+
+Um limite torna o trabalho limitado mais lento, no máximo na medida do que deixa ao resto do computador: a 80 %, a etapa de embeddings de uma indexação
+numa GPU demora até um quarto mais; a leitura, a análise, a escrita e a ligação não são afetadas pelo limite de GPU. Medido num portátil
+(GPU NVIDIA GeForce RTX 5080 Laptop e AMD Radeon 890M, 24 threads de processador, Windows), indexando de raiz esta documentação e o código-fonte do
+ContextIndex (1 412 ficheiros, 19 097 fragmentos, multilingual-e5-small em DirectML), com a utilização da GPU amostrada uma vez por segundo dos mesmos
+contadores que o Gestor de Tarefas lê (a própria parte do ContextIndex na RTX 5080 enquanto gerava embeddings):
+
+| Limite de GPU | Média | Percentil 90 | Segundo mais alto | Segundos acima de 85 % | Embeddings na GPU | Execução completa |
+|---|---|---|---|---|---|---|
+| 80 % (predefinição) | 47–48 % | 65–67 % | 72–73 % | 0 | 55–57 s | 71 s (cache quente) |
+| 100 % (sem limite) | 61–63 % | 86–88 % | 94–97 % | 5–8 | 44–45 s | 57–68 s |
+
+Com o limite, a parte do ContextIndex na GPU nunca chegou a 80 % em nenhum segundo, enquanto sem ele a GPU trabalhou até 97 %. A etapa de embeddings
+demorou cerca de um quarto mais, e a execução completa 4–24 % mais (as outras etapas não usam a GPU).
+
+## Cada consumidor e o seu limite {#consumers}
+
+| Trabalho | Onde é executado | Limitado por |
+|---|---|---|
+| Leitura, descodificação, análise e divisão de ficheiros em fragmentos (processos de análise) | Processador | Limite de CPU da indexação (número de processos e vagas), limite de CPU do projeto, prioridade em segundo plano |
+| Análise de código (modelo semântico de C#, grafos de chamadas), ligação, cálculo de hashes das árvores de trabalho Git | Processador | Limite de CPU da indexação, prioridade em segundo plano |
+| Embeddings das indexações e da construção de espaços vetoriais | GPU | Limite de GPU do projeto, do modelo, da funcionalidade Embeddings ou do dispositivo (uma pausa antes de cada lote), prioridade de agendamento de GPU (Windows) |
+| Embeddings no processador, tokenização | Processador | Limite de CPU da indexação, limite de CPU do projeto, do modelo, da funcionalidade Embeddings ou do processador, prioridade em segundo plano |
+| Respostas do chat de modelos locais (llama.cpp) | GPU e processador | Limite de GPU do modelo, da funcionalidade Chat ou do dispositivo (uma pausa antes de cada token), limite de CPU (threads de geração) |
+| Pesquisas, embeddings das consultas, a interface web, ferramentas MCP | Processador, GPU | Nunca limitados (interativos); o seu tempo de GPU conta para a parte do ContextIndex |
+| Um plugin reordenador de pesquisa ([Reordenação da pesquisa](./settings#search-reranking)) | GPU, NPU ou processador | Os limites de GPU e CPU da funcionalidade Embeddings ou do dispositivo (uma espera antes de cada chamada; contada como a funcionalidade `reranking`), prioridade em segundo plano e o seu próprio limite de tempo |
+| Carregamento de modelos, aquecimento, o autoteste de um modelo de chat, a verificação por amostragem do espaço vetorial | GPU / processador | Não limitados (alguns segundos) |
+| Servidores de embeddings e de chat (Ollama, compatíveis com OpenAI) | O outro servidor | Não é a máquina do ContextIndex |
+| Construção do índice vetorial do PostgreSQL | O servidor de base de dados | `maintenance_work_mem` ([Desempenho da indexação](./indexing-performance#postgresql-vector-index)) |
+
+## API HTTP, CLI e auditoria {#api}
+
+- `GET /api/v1/admin/monitoring/resources/limits` devolve o limite efetivo de cada funcionalidade (com a sua origem), cada dispositivo com
+  o seu limite, a utilização medida, a parte do ContextIndex e o tempo que o trabalho esperou, a prioridade de agendamento de GPU, os `warnings` acima de 80 %, `useNpu`,
+  `npuDetected`, `npuSupport` (por tipo de modelo: `supported`, `reason`, `detail`) e os modelos com definições personalizadas. CLI:
+  `contextindex monitoring limits`.
+- As definições gerais e por modelo são definições do sistema: `PUT /api/v1/admin/settings` com `gpuLimitPercent`, `cpuLimitPercent`,
+  `backgroundPriority`, `useNpu`, `indexingMaxCpuPercent`, `embeddingGpuLimitPercent`, `embeddingCpuLimitPercent`, `chatGpuLimitPercent`,
+  `chatCpuLimitPercent` (`null` = herdar), `gpuDeviceLimits` (uma lista de `{deviceKey, name, percent}`) e `modelResourceLimits` (uma lista de
+  `{kind: "embedding"|"chat", model, useNpu, devices: [{deviceKey, name, percent}]}`; a chave do processador é `cpu`). CLI:
+  `contextindex settings set --set gpuLimitPercent=70` ou `--file settings.json`.
+- Os limites de um projeto são campos do projeto: `PUT /api/v1/manage/projects/{id}` com `gpuLimitPercent` e `cpuLimitPercent`. CLI:
+  `contextindex projects update <id> --gpu-limit 60 --cpu-limit inherit`.
+- Cada alteração é escrita no registo de auditoria com o valor antigo e o novo: `settings.updated` (por exemplo `GpuLimitPercent: 80 → 95`,
+  `UseNpu: false → true`, `ModelResourceLimits: +chat:local:qwen [cpu=40%, RTX=70%; npu off]`) e `project.updated`
+  (`GpuLimitPercent: (global) → 60 %`).
+
+As definições não estão expostas como ferramentas MCP (as ferramentas MCP são só de leitura e não alteram a instalação).

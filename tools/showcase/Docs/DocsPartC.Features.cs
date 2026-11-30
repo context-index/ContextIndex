@@ -332,7 +332,7 @@ public sealed partial class DocsPartC
             { "latest", "[data-testid=update-latest]" },
             { "installed", "[data-ui-id='admin.updates.tab.current']" },
         }, until: "section:has([data-testid=update-check])", below: 40, fade: true);
-        // "Install from the application" (website/docs/administration/updates.mdx, "When a server cannot install by itself"): the showcase runs
+        // "Install from the application" (docs-site/docs/administration/updates.mdx, "When a server cannot install by itself"): the showcase runs
         // from a build output, so the panel shows why this server cannot install the release itself and the manual commands.
         if (await page.Locator("[data-ui-id='admin.updates.upgrade.install']").CountAsync() > 0)
             await DetailAsync(page, variant, "updates/install", "[data-ui-id='admin.updates.upgrade.install']", new Regions
@@ -344,7 +344,7 @@ public sealed partial class DocsPartC
     }
 
     /// <summary>
-    /// The same section in a container ("Updating a container" of website/docs/administration/updates.mdx): the Compose and docker commands
+    /// The same section in a container ("Updating a container" of docs-site/docs/administration/updates.mdx): the Compose and docker commands
     /// and the downgrade warning. The showcase runs from a build output, so this process reads as a container (DOTNET_RUNNING_IN_CONTAINER,
     /// evaluated on every status read) for this one page load only.
     /// </summary>

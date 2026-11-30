@@ -1,0 +1,880 @@
+---
+title: Models & Embeddings
+description: The embedding models of semantic search. The model catalog, downloads, license acceptance, offline installation, embedding profiles, server-based models and the embedding model of every project.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Models & Embeddings** is where an administrator chooses the **embedding models**: the models that turn every chunk of text and code
+into a vector, so that [search](./search) and the [AI chat](./ai-chat) find passages by meaning, not only by words. The models run
+inside ContextIndex on the CPU or, where supported, on a GPU ([Hardware](#hardware)), offline once downloaded; server-based models (Ollama, LM Studio and other OpenAI-compatible servers)
+can be added as well.
+
+Open it in the sidebar under **AI → Models & Embeddings** (address `/admin/models`). Only administrators see it. The language
+models of the chat are on a separate page, [Local AI models](./local-ai-models).
+
+In <span class="ci-ui" data-key="EmbeddingModels">Embedding models</span>, download models and edit profiles. <span class="ci-ui" data-key="ModelTabsProviders">Providers</span> lists the built-in and plugin embedding providers. Use <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Acceleration</span> to select devices and manage acceleration packs. <span class="ci-ui" data-key="VectorSpacesTitle">Vector spaces</span> contains consistency checks and the model assignment for each project.
+
+:::info[Models, profiles and vector spaces]
+
+A **catalog model** is a set of files on disk (an ONNX model and its tokenizer). An **embedding profile** says how a model is used:
+provider, model, vector size, input length, batch size and the prefixes the model expects. The **default profile** is used by every
+project that has no profile of its own. Each model, revision and vector size forms its own **vector space**: vectors of different
+spaces are never compared, so a change of the model means the affected projects are **re-embedded**.
+
+:::
+
+- [Embedding models](#the-models-tab) · `/admin/models?tab=models`
+- [Acceleration](#hardware) · `/admin/models?tab=acceleration`
+- [Vector spaces](#the-projects-tab) · `/admin/models?tab=vector-spaces`
+
+## Embedding models {#the-models-tab}
+
+<Screenshot
+  name="embeddings/page"
+  alt="Models & Embeddings: the New profile button, the tabs, the note about model changes and the default model at the top of the catalog"
+  marks={[
+    {n: 1, region: 'new-profile'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'hint'},
+    {n: 4, region: 'default-model'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NewProfile">New profile</span> opens the [profile editor](#the-profile-editor).
+2. <span class="ci-ui" data-key="EmbeddingModels">Embedding models</span> · <span class="ci-ui" data-key="ModelTabsProviders">Providers</span> · <span class="ci-ui" data-key="PluginStoreCategory_acceleration">Acceleration</span> · <span class="ci-ui" data-key="VectorSpacesTitle">Vector spaces</span>.
+3. <span class="ci-ui" data-key="ModelChangeHint">Changing a profile's model or provider requires new embeddings. This happens automatically on the next indexing
+   run; vectors of different models are never mixed.</span>
+4. The <span class="ci-ui" data-key="ModelCatalog">Model catalog</span>, starting with the model in use (highlighted). The section says <span class="ci-ui">Models
+   are downloaded on request only, verified by SHA-256 and stored in …</span> (the `models` folder of the
+   [data directory](../administration/data-directory)), and: <span class="ci-ui">All catalog models run locally with the built-in ONNX
+   runtime on the CPU – no Ollama or LM Studio needed. Larger models find more, especially in source code, but embed more slowly.</span>
+
+Below the catalog: the [embedding profiles](#embedding-profiles).
+
+## The catalog {#the-catalog}
+
+| Model | Vector size | Input | Download | License | Recommendation |
+|---|---|---|---|---|---|
+| multilingual-e5-small (int8) | 384 | 512 tokens | about 135 MB | MIT | <span class="ci-ui" data-key="EmbSpeedFastest">Fastest</span>. The default. |
+| multilingual-e5-small (fp16, GPU) | 384 | 512 tokens | about 252 MB | MIT | Only for GPU acceleration (DirectML); on the CPU the int8 model is faster. |
+| EmbeddingGemma 300M (4-bit) | 768 (also 512, 256, 128) | 2,048 tokens | about 217 MB | Gemma Terms of Use (to accept) | <span class="ci-ui" data-key="ModelBadgeBest">Best quality, also for code</span> |
+| Qwen3-Embedding 0.6B (fp32) | 1,024 (also 768, 512, 256, 128) | 32,768 tokens | about 2.4 GB | Apache-2.0 | <span class="ci-ui" data-key="ModelBadgeLarge">High quality, large</span> |
+| BGE-M3 (fp32) | 1,024 | 8,192 tokens | about 2.3 GB | MIT | <span class="ci-ui" data-key="ModelBadgeLarge">High quality, large</span> |
+| Snowflake Arctic Embed L v2.0 (int8) | 1,024 (also 256) | 8,192 tokens | about 590 MB | Apache-2.0 | <span class="ci-ui" data-key="ModelBadgeLarge">High quality, large</span> |
+
+The quality figures on the cards come from a measured comparison on an evaluation set (hybrid search). The speed is an estimate for
+this machine, derived from a reference CPU; the real speed depends on the CPU and the length of the texts.
+
+### A model card {#a-model-card}
+
+<Screenshot
+  name="embeddings/model-card"
+  alt="The card of the default model: name, badges, advice, facts, measured quality, the buttons and the offline installation path"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'badges'},
+    {n: 3, region: 'advice'},
+    {n: 4, region: 'facts'},
+    {n: 5, region: 'measured'},
+    {n: 6, region: 'actions'},
+    {n: 7, region: 'manual'},
+  ]}
+/>
+
+At a glance a card shows the name and badges, the description, the state and the buttons, one live line of the profiles that use the
+model ([below](#live-usage)), where it can run on this machine ([below](#catalog-compatibility)) and the fastest expected speed. The rest
+is behind <span class="ci-ui" data-key="Details">Details</span> (the picture shows it opened):
+
+1. The name, with precision and vector size.
+2. Badges: <span class="ci-ui" data-key="AiDefaultModel">Default model</span> (the default profile uses it) or <span class="ci-ui" data-key="AccelerationInEffect">In use</span> (another profile
+   uses it), the recommendation (<span class="ci-ui" data-key="EmbSpeedFastest">Fastest</span>, <span class="ci-ui" data-key="ModelBadgeBest">Best quality, also for code</span>,
+   <span class="ci-ui" data-key="ModelBadgeLarge">High quality, large</span>) and <span class="ci-ui" data-key="LicenseAcceptanceRequired">License acceptance required</span>.
+3. The advice (in <span class="ci-ui" data-key="Details">Details</span>): what the model is good for, measured against the default.
+4. The facts: <span class="ci-ui">… dimensions · up to … tokens · … · …</span> (languages and variant), <span class="ci-ui">smaller
+   vector sizes: …</span> for models trained for them, then <span class="ci-ui">download … · on disk …</span>, the license and the
+   source repository.
+5. <span class="ci-ui">measured: Recall@10 … · MRR@10 … (hybrid search, evaluation set)</span> and the estimated speed
+   <span class="ci-ui">≈ … chunks/s on this machine</span>. Below it <span class="ci-ui">Used by the profiles: …</span>.
+6. The state and the buttons: <span class="ci-ui" data-key="AccelerationState_installed">Installed</span> or <span class="ci-ui" data-key="AccelerationState_not-installed">Not installed</span>;
+   <span class="ci-ui" data-key="AiVerify">Verify</span>, <span class="ci-ui" data-key="DeleteModel">Delete files</span>, <span class="ci-ui" data-key="AiDownload">Download</span> or
+   <span class="ci-ui" data-key="Redownload">Download again</span>, and <span class="ci-ui" data-key="UseThisModel">Use this model</span> (not on the default model, whose profile is
+   edited in the table).
+7. <span class="ci-ui">Offline installation: copy the files into … (…) and use Verify.</span> See [Offline
+   installation](#offline-installation).
+
+| Button | What it does |
+|---|---|
+| <span class="ci-ui" data-key="AiDownload">Download</span> | Downloads the model's files and checks every file's SHA-256. <span class="ci-ui">Download of … started.</span>, and at the end <span class="ci-ui" data-key="DownloadFinished">Model download finished.</span> A model that requires license acceptance first opens the [license dialog](#license-acceptance). |
+| <span class="ci-ui" data-key="Redownload">Download again</span> | Asks <span class="ci-ui">… is already installed. Download and verify it again?</span> |
+| <span class="ci-ui" data-key="AiVerify">Verify</span> | Checks that all files are present and unchanged: <span class="ci-msg">All model files are present and verified.</span>, <span class="ci-msg">… is missing in ….</span> or <span class="ci-msg">… has an unexpected checksum.</span> |
+| <span class="ci-ui" data-key="DeleteModel">Delete files</span> | Asks <span class="ci-ui">Delete the files of … (…)? Profiles that use it (…) stop embedding until it is downloaded again; stored vectors are kept until the maintenance removes vectors that no profile uses.</span> Then <span class="ci-ui">Model … deleted.</span> |
+| <span class="ci-ui" data-key="UseThisModel">Use this model</span> | Opens [Use this model](#use-this-model). |
+
+Downloads, deletions and license acceptances are written to the [audit log](../administration/security-and-audit).
+
+### A running download {#a-running-download}
+
+<Screenshot
+  name="embeddings/downloading"
+  alt="The card of a model while it is downloaded: Downloading with the percentage and the progress bar"
+  marks={[
+    {n: 1, region: 'state'},
+    {n: 2, region: 'progress'},
+  ]}
+/>
+
+1. <span class="ci-ui">Downloading … %</span>; the buttons wait until it ends.
+2. The progress bar with the bytes downloaded of the total.
+
+The page follows the download every second. When <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Index automatically after a model download</span> is on in the
+[settings](../administration/settings) (default), the projects that use the model and still have chunks without vectors are queued for
+indexing afterwards (not projects in manual mode). A finished or failed download also creates the notifications *Model download
+finished* or *Model download failed* (see [My notifications](./my-notifications)).
+
+| Message | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg" data-key="DownloadAlreadyRunning">A download of this model is already running.</span> | A second start. | Wait. |
+| *Checksum mismatch for …: expected …, got ….* | The file was changed or damaged on the way. | Download again; check a proxy or mirror. |
+| *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | The download server redirected to a host that is not allowed. | Add the host to `ContextIndex:Chat:AllowedDownloadHosts`, or use a mirror. |
+| *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | A redirect into a private network. | Use `ContextIndex:Models:DownloadBaseUrl` for an internal mirror. |
+| *Downloading '…' requires accepting its license (…).* | A download of a model with a license to accept, without acceptance. | Use the license dialog. |
+
+### License acceptance {#license-acceptance}
+
+<Screenshot
+  name="embeddings/license"
+  alt="The license dialog of EmbeddingGemma: the link to the terms, the acceptance checkbox and Accept and download"
+  marks={[
+    {n: 1, region: 'terms'},
+    {n: 2, region: 'accept'},
+    {n: 3, region: 'download'},
+  ]}
+/>
+
+<span class="ci-ui">License of …</span>: <span class="ci-ui">… is provided under the …. ContextIndex does not include the model: it
+downloads it from … on your request, and its use is subject to these terms. Read them before downloading.</span>
+
+1. <span class="ci-ui">Read the …</span> opens the license.
+2. <span class="ci-ui">I have read and accept the ….</span>
+3. <span class="ci-ui" data-key="AiAcceptAndDownload">Accept and download</span> (enabled once the box is checked) or <span class="ci-ui" data-key="Cancel">Cancel</span>.
+
+The acceptance is recorded in the audit log with the license and its address.
+
+### Use this model {#use-this-model}
+
+<Screenshot
+  name="embeddings/use-model"
+  alt="Use Snowflake Arctic Embed: vector size, Make it the system default, the affected projects, the re-embedding estimate and Re-embed now"
+  marks={[
+    {n: 1, region: 'size'},
+    {n: 2, region: 'default'},
+    {n: 3, region: 'affected'},
+    {n: 4, region: 'estimate'},
+    {n: 5, region: 'reembed'},
+  ]}
+/>
+
+<span class="ci-ui">Use …</span>: <span class="ci-ui">Creates or updates the embedding profile "…" with the model's settings (task
+prompts, pooling, input length). Projects use it when it is the default or when it is selected on the project page.</span>
+
+1. <span class="ci-ui" data-key="UseModelDimensions">Vector size</span> (for models with smaller sizes): <span class="ci-ui" data-key="UseModelDimensionsHint">Smaller vectors need less storage and
+   search faster at slightly lower quality; each size is a vector space of its own.</span> The profile id then ends in `-d<size>`.
+2. <span class="ci-ui" data-key="UseModelSetDefault">Make it the system default (all projects without an own profile)</span>.
+3. <span class="ci-ui">… projects will use this model: …</span>, or <span class="ci-ui" data-key="UseModelNoProjects">No project uses this profile yet. Make it the
+   default or select it on a project page.</span>
+4. <span class="ci-ui">… chunks need new vectors – estimated time ≈ … on this machine (a rough estimate from the measured reference
+   speeds).</span>, or <span class="ci-ui" data-key="EmbeddingChoiceUpToDate">All chunks already have vectors of this model.</span> Below it: <span class="ci-ui" data-key="UseModelVectorsKept">Switching
+   the model creates a new vector space, so the affected projects must be re-embedded. Vectors of the previous model are kept until the
+   daily maintenance removes vectors that no profile uses – switching back before then needs no re-embedding. Until the new vectors
+   exist, semantic search of these projects finds only re-embedded chunks; keyword search keeps working.</span>
+5. <span class="ci-ui" data-key="ReembedNow">Re-embed now (queue indexing runs for the affected projects)</span>. Without it, the projects are re-embedded on
+   their next run.
+
+A model that is not downloaded yet adds: <span class="ci-ui" data-key="UseModelNotInstalled">The model is not installed yet. Download it in the catalog; afterwards the
+affected projects are embedded automatically (setting "Index automatically after a model download").</span>
+<span class="ci-ui" data-key="RangeApply">Apply</span> saves the profile (<span class="ci-ui" data-key="ProfileSaved">Embedding profile saved.</span>) and, with re-embedding,
+<span class="ci-ui">… indexing runs queued.</span>
+
+## Embedding profiles {#embedding-profiles}
+
+<Screenshot
+  name="embeddings/profiles"
+  alt="The embedding profiles: the default ONNX profile with its progress and buttons, and a disabled Ollama profile"
+  marks={[
+    {n: 1, region: 'profile'},
+    {n: 2, region: 'status'},
+    {n: 3, region: 'progress'},
+    {n: 4, region: 'actions'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="DiagRptName">Name</span>: the display name, below the id and the vector space (*model key*, for example
+   `onnx:multilingual-e5-small@…`). The columns <span class="ci-ui" data-key="AiProvider">Provider</span>, <span class="ci-ui" data-key="AiRtModelColumn">Model</span> (with
+   <span class="ci-ui">… dimensions · … tokens · batch …</span>; <span class="ci-ui" data-key="AutoDetect">auto</span> while the size is detected) and
+   <span class="ci-ui" data-key="Endpoint">Endpoint</span> (with <span class="ci-ui" data-key="RemoteAllowed">remote allowed</span> when a non-local server may be used) follow.
+2. <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="AiIsDefault">Default</span>, <span class="ci-ui" data-key="Enabled">Enabled</span> or
+   <span class="ci-ui" data-key="Disabled">Disabled</span>, and the result of the last test.
+3. <span class="ci-ui" data-key="EmbeddingProgress">Embedding progress</span>: <span class="ci-ui">… / … chunks embedded · … projects</span>, with
+   <span class="ci-ui">… pending · ≈ …</span> while chunks wait; or <span class="ci-ui" data-key="NoProjectsUseProfile">No project uses this profile.</span> It
+   refreshes every 10 seconds while chunks wait.
+4. The buttons: <span class="ci-ui" data-key="ReembedProfile">Re-embed now</span> (queues runs for the projects of the profile; <span class="ci-ui">… indexing
+   runs queued.</span>), <span class="ci-ui" data-key="NtfTest">Test</span>, <span class="ci-ui" data-key="Edit">Edit</span> and <span class="ci-ui" data-key="Delete">Delete</span>
+   (not for the default profile; it asks <span class="ci-ui">Delete the embedding profile "…"? Its vectors are removed on the next indexing
+   run.</span>).
+
+<span class="ci-ui" data-key="NtfTest">Test</span> embeds a short sample text and shows <span class="ci-ui">… · sample embedding with … dimensions</span>,
+the provider's message on failure, or <span class="ci-ui" data-key="ProfileDisabledOrMissing">The profile is disabled or does not exist.</span> The test gives up after 60
+seconds.
+
+The screenshot shows a second, disabled profile for an Ollama server: a typical way to use a GPU server for embedding.
+
+### The profile editor {#the-profile-editor}
+
+<Screenshot
+  name="embeddings/profile-editor"
+  alt="The profile editor with id, display name, provider, model, dimensions, input tokens, batch size, revision, prefixes and the switches"
+  marks={[
+    {n: 1, region: 'id'},
+    {n: 2, region: 'name'},
+    {n: 3, region: 'provider'},
+    {n: 4, region: 'model'},
+    {n: 5, region: 'dimensions'},
+    {n: 6, region: 'tokens'},
+    {n: 7, region: 'batch'},
+    {n: 8, region: 'revision'},
+    {n: 9, region: 'prefixes'},
+    {n: 10, region: 'switches'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="NewProfile">New profile</span> and <span class="ci-ui" data-key="Edit">Edit</span> open <span class="ci-ui" data-key="NewProfile">New profile</span> or
+<span class="ci-ui" data-key="EditProfile">Edit embedding profile</span>:
+
+| # | Field | Values | Effect |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="ProfileId">Profile id</span> | <span class="ci-ui" data-key="ProfileIdHint">Lowercase letters, digits, '-', '_' or '.'</span>, up to 64 characters | Fixed after creation. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Display name</span> | up to 120 characters | Shown everywhere; empty = the id. |
+| 3 | <span class="ci-ui" data-key="AiProvider">Provider</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Built in</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Built in</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Built in</span>, and providers of plugins | |
+| 4 | <span class="ci-ui" data-key="AiRtModelColumn">Model</span> | ONNX: a catalog model (<span class="ci-ui" data-key="OnnxModelHint">Runs fully offline once downloaded.</span>), which fills the other fields. Other providers: the server's model name, for example `bge-m3` (Ollama) or `text-embedding-nomic-embed-text-v1.5`. | |
+| | <span class="ci-ui" data-key="Endpoint">Endpoint</span> (servers only) | for example `http://localhost:11434` (Ollama) or `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Loopback addresses only, unless remote endpoints are allowed.</span> |
+| | <span class="ci-ui" data-key="AllowRemoteEndpoint">Allow remote endpoint</span> (servers only) | on / off | Warns <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Source text will be sent to this endpoint for embedding. Only enable this for servers you trust.</span> |
+| 5 | <span class="ci-ui" data-key="Dimensions">Dimensions</span> | 0–16384 | <span class="ci-ui" data-key="DimensionsHint">0 = detect on first use</span> |
+| 6 | <span class="ci-ui" data-key="MaxInputTokens">Maximum input tokens</span> | 16–8192 | The longest input embedded at once (for catalog models at most the model's own limit). |
+| 7 | <span class="ci-ui" data-key="BatchSize">Batch size</span> | 1–256 | Chunks per embedding call. |
+| 8 | <span class="ci-ui" data-key="AiRevision">Revision</span> | up to 64 characters | <span class="ci-ui" data-key="RevisionHint">Part of the vector-space identity</span> |
+| 9 | <span class="ci-ui" data-key="QueryPrefix">Query prefix</span>, <span class="ci-ui" data-key="PassagePrefix">Passage prefix</span> | up to 100 characters, for example `query: ` and `passage: ` | Text put before searches and before passages; the model expects it. |
+| 10 | <span class="ci-ui" data-key="Enabled">Enabled</span>, <span class="ci-ui" data-key="DefaultProfile">Default profile</span> | on / off | A disabled profile embeds nothing. There is one default profile: making a profile the default removes the mark from the previous one. |
+
+When an edit changes the vector space: <span class="ci-ui">The vector space changes from … to …. Affected projects are re-embedded on
+their next indexing run.</span> <span class="ci-ui" data-key="PluginCredentialSave">Save</span> confirms <span class="ci-ui" data-key="ProfileSaved">Embedding profile saved.</span>
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg">A profile with the id "…" already exists.</span> | Choose another id. |
+| <span class="ci-msg" data-key="ProfileIdInvalid">The profile id may only contain letters, digits, '-', '_' and '.'.</span> | Correct the id. |
+| <span class="ci-msg" data-key="EndpointRequired">An endpoint URL is required for this provider.</span> | Enter the server's address. |
+| <span class="ci-msg" data-key="Svc_ProfileIdRequired">A profile id of 1-64 characters is required.</span> | Enter an id. |
+| <span class="ci-msg" data-key="Svc_ProfileProviderModelRequired">Provider and model are required.</span> | Choose a provider and enter the model. |
+| <span class="ci-msg" data-key="Svc_ProfileBatchSizeRange">The batch size must be between 1 and 256.</span> | Correct the batch size. |
+| <span class="ci-msg" data-key="Svc_ProfileMaxTokensRange">The maximum input tokens must be between 16 and 8192.</span> | Correct the input length. |
+| <span class="ci-msg" data-key="Svc_ProfileInUse">The profile is used by at least one project.</span> | A profile chosen by a project cannot be deleted: change those projects first on the [Projects tab](#the-projects-tab). |
+
+## Vector spaces {#the-projects-tab}
+
+<Screenshot
+  name="embeddings/projects"
+  alt="The Projects tab: search, model filter, the change buttons, the model and the embedding progress of every project"
+  marks={[
+    {n: 1, region: 'search'},
+    {n: 2, region: 'filter'},
+    {n: 3, region: 'actions'},
+    {n: 4, region: 'model'},
+    {n: 5, region: 'progress'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="ProjectEmbeddingsTable">Embedding models of the projects</span>: <span class="ci-ui" data-key="ProjectEmbeddingsHint">Which model each project uses, how far its embedding
+is, and changes for one, several or all projects.</span>
+
+1. <span class="ci-ui" data-key="ProjectEmbeddingsSearch">Search projects</span> (<span class="ci-ui" data-key="ProjectEmbeddingsSearchPlaceholder">Name, id or model</span>).
+2. <span class="ci-ui" data-key="AiRtModelColumn">Model</span>: <span class="ci-ui" data-key="ChatUsageAllModels">All models</span>, <span class="ci-ui" data-key="ProjectEmbeddingsFollowsDefault">Following the default</span> or one
+   model.
+3. <span class="ci-ui">Change selected (…)</span> for the projects checked in the first column, and <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Change all
+   projects</span>. Above the table: <span class="ci-ui">… of … projects</span>, <span class="ci-ui">… selected</span> and
+   <span class="ci-ui" data-key="ProjectEmbeddingsClearSelection">Clear selection</span>.
+4. <span class="ci-ui" data-key="EmbeddingModel">Embedding model</span>: the profile's name, <span class="ci-ui" data-key="AiIsDefault">Default</span> when the project follows the
+   default, <span class="ci-ui" data-key="AccelerationState_not-installed">Not installed</span> or <span class="ci-ui" data-key="Disabled">Disabled</span>, and below provider and model.
+   <span class="ci-ui" data-key="ProjectEmbeddingsNoModel">No model (semantic search disabled)</span> when no profile applies. The next column shows the
+   <span class="ci-ui" data-key="Dimensions">Dimensions</span>.
+5. <span class="ci-ui" data-key="EmbeddingProgress">Embedding progress</span>: <span class="ci-ui">… / … chunks with vectors</span>, <span class="ci-ui">… pending ·
+   ≈ …</span>, or <span class="ci-ui" data-key="GsNotIndexed">Not indexed yet</span>. The column <span class="ci-ui" data-key="ProjectEmbeddingsLastIndexing">Last indexing</span> follows, with
+   <span class="ci-ui" data-key="ProjectEmbeddingsIndexingQueued">Indexing queued</span> while a run waits, and <span class="ci-ui" data-key="ProjectEmbeddingsApply">Change model</span> per row.
+
+### Changing the model of projects {#changing-the-model-of-projects}
+
+<Screenshot name="embeddings/change-model" alt="The dialog that changes the embedding model of one project, before a model is chosen" />
+
+<span class="ci-ui" data-key="ProjectEmbeddingsApply">Change model</span>, <span class="ci-ui">Change selected</span> and <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Change all projects</span>
+open the dialog <span class="ci-ui">Change the embedding model of …</span>:
+
+- <span class="ci-ui" data-key="ProjectEmbeddingsTarget">New embedding model</span>: the profiles and catalog models to choose from. Until one is chosen:
+  <span class="ci-ui" data-key="ProjectEmbeddingsChooseModel">Choose a model to see which projects change and how much has to be re-embedded.</span>
+- The preview: <span class="ci-ui">… projects change · … already use this model · … keep their own profile.</span> and
+  <span class="ci-ui">… chunks need new vectors – estimated ≈ … on this machine, about … of additional vector storage.</span> (or
+  <span class="ci-ui" data-key="ProjectEmbeddingsNothingChanges">Nothing changes: the projects already use this model.</span>). A catalog model without a profile:
+  <span class="ci-ui">The profile "…" is created from the model's preset.</span>
+- <span class="ci-ui" data-key="ReembedNow">Re-embed now (queue indexing runs for the affected projects)</span>.
+- <span class="ci-ui" data-key="ProjectEmbeddingsApply">Change model</span> applies: <span class="ci-ui">Embedding model changed for … projects.</span>
+
+For all projects the dialog first asks <span class="ci-ui" data-key="ProjectEmbeddingsScope">Projects to change</span>: <span class="ci-ui" data-key="AllProjects">All projects</span>
+(<span class="ci-ui" data-key="ProjectEmbeddingsScopeAllHint">Projects with an own profile switch too.</span>) or <span class="ci-ui" data-key="ProjectEmbeddingsScopeKeep">Keep own profiles</span>
+(<span class="ci-ui" data-key="ProjectEmbeddingsScopeKeepHint">Only projects that follow the default switch; projects with an own profile keep it.</span>). <span class="ci-ui" data-key="Continue">Continue</span>
+then asks for a confirmation, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitle">Confirm: change all projects</span>: <span class="ci-ui">… projects switch to …. …
+chunks are re-embedded (≈ …). Semantic search of these projects is incomplete until then.</span> Type `CHANGE ALL`
+(<span class="ci-ui">Type CHANGE ALL to confirm</span>) and select <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Change all projects</span>.
+
+## Acceleration {#hardware}
+
+Local (ONNX) embedding models run inside ContextIndex, on the CPU or on a GPU where supported. The tab
+<span class="ci-ui" data-key="PluginStoreCategory_acceleration">Acceleration</span> (address `/admin/models?tab=acceleration`) chooses where:
+<span class="ci-ui">Local (ONNX) embedding models run on this machine, on the CPU or on a GPU. Choose a default for all models and, where
+needed, a profile's own hardware. Options that cannot work here are disabled with the reason.</span>
+
+:::info[Where a GPU can be used]
+
+GPU embeddings use an execution provider of ONNX Runtime that needs no extra installation:
+
+| System | GPU embeddings |
+|---|---|
+| Windows 11 | DirectML (the Windows release archives and builds from source on Windows), on any DirectX 12 GPU, with the DirectML of Windows. |
+| Windows 10 (and Windows 11 versions with a DirectML older than 1.14.0) | DirectML after installing Microsoft's DirectML redistributable from this tab ([below](#directml-on-windows-10)); until then the CPU. |
+| macOS on Apple Silicon | CoreML (<span class="ci-ui">Apple GPU / Neural Engine</span>), only when an administrator chooses it. **Not verified on real hardware yet**: <span class="ci-ui" data-key="EmbHwWarningCoreMlUnverified">CoreML is not verified on real hardware yet: if loading or embedding fails, the model runs on the CPU.</span> |
+| Linux / Docker | [WebGPU (Vulkan)](../plugins/gpu-support.mdx) |
+| Intel Macs | CPU |
+
+A Windows build made without DirectML (`-p:ContextIndexDirectML=false`) says <span class="ci-msg">This build embeds on the CPU only: its
+ONNX Runtime has no DirectML.</span> and disables the GPU options; the machine's GPUs are still listed, each with the reason it is not
+used for embeddings. The int8 default model is fast on the CPU on every platform, so a machine without a usable GPU loses
+little with it.
+
+:::
+
+<Screenshot
+  name="embeddings/hardware"
+  alt="The Hardware tab of Embedding models: the GPUs, the default hardware, the hardware per profile, the live usage during indexing and the expected speed"
+  marks={[
+    {n: 1, region: 'gpus'},
+    {n: 2, region: 'default'},
+    {n: 3, region: 'profiles'},
+    {n: 4, region: 'live'},
+    {n: 5, region: 'speeds'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="EmbHwGpus">Detected GPUs</span>: every graphics adapter with its name, memory and adapter numbers, and
+   <span class="ci-ui" data-key="AccelerationRefresh">Detect again</span>.
+2. <span class="ci-ui" data-key="EmbHwDefault">Default for all models</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Automatic</span>, <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> or a GPU.
+   Options that cannot be used here are disabled and say why.
+3. <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Embedding profiles</span>: per profile its hardware (or the default), where its model is
+   <span class="ci-ui" data-key="EmbHwColPlanned">Planned</span> to run and where it <span class="ci-ui" data-key="EmbHwColRunning">Runs now</span> (chips; the reason is their (i)); the "⋯" menu
+   has <span class="ci-ui" data-key="EmbHwLoadNow">Load now</span> and <span class="ci-ui" data-key="AiUnload">Unload</span>.
+4. <span class="ci-ui" data-key="LiveUsage">Live usage</span>: all running indexing and, per profile, what it does now and on which device
+   ([below](#live-usage)). The picture was taken while a project was indexed.
+5. <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Indexing speed</span>: the expected speed of each profile (measured or estimated) and which hardware would be
+   faster ([below](#expected-indexing-speed)).
+
+What the tab holds, from the top:
+
+- <span class="ci-ui" data-key="EmbHwGpus">Detected GPUs</span>: every GPU with its <span class="ci-ui">DirectML adapter</span> number and its
+  <span class="ci-ui">chat device</span> (Vulkan) number (on a Mac the CoreML device), and the DirectML library in use
+  (<span class="ci-ui">DirectML in use: … (…)</span>: from Windows, or the redistributable in the data directory). <span class="ci-ui" data-key="EmbHwGpusHint">DirectML numbers the GPUs in Windows' adapter order, which can
+  differ from the order of the chat runtime (Vulkan); both are shown.</span> ContextIndex matches the two lists by the adapter's id and
+  stores a choice by the GPU's stable id, never by its position. <span class="ci-ui" data-key="AccelerationRefresh">Detect again</span> looks for GPUs once more.
+- <span class="ci-ui" data-key="EmbHwDefault">Default for all models</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Automatic</span>, <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> or one GPU.
+  <span class="ci-ui" data-key="EmbHwDefaultHint">Automatic uses the best device: a discrete GPU for every model that runs well there (fp32, fp16 and 4-bit models) and the CPU for int8 models and when no GPU can be used. A profile whose vectors were made on another device keeps that device. With a GPU as the default, models that cannot use it run on the CPU.</span> Automatic never picks an integrated GPU: measured, it is several times slower
+  than the CPU. It can be chosen explicitly.
+- <span class="ci-ui" data-key="EmbHwIdle">Unload when idle</span>: <span class="ci-ui" data-key="EmbHwIdleLabel">Unload after</span> how many minutes without use a loaded local model
+  is unloaded ([below](#idle-unload)).
+- <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Embedding profiles</span>: each local profile follows the default, or has its own choice. The columns
+  <span class="ci-ui" data-key="EmbHwColPlanned">Planned</span> (where its model will run, with the reason when not on a GPU) and <span class="ci-ui" data-key="EmbHwColRunning">Runs now</span>
+  (where the loaded model runs), as chips whose (i) gives the reason. The row's "⋯" menu: <span class="ci-ui" data-key="EmbHwLoadNow">Load now</span> loads it;
+  <span class="ci-ui" data-key="AiUnload">Unload</span> frees its memory (calls that run finish first; the next use loads it again; audited as
+  `embedding-profile.model-unloaded`, also `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). While a model loads,
+  <span class="ci-ui" data-key="EmbHwColRunning">Runs now</span> says <span class="ci-ui" data-key="EmbHwLoading">Loading…</span> with <span class="ci-ui" data-key="AiRtCancelLoad">Cancel loading</span>: the calls
+  waiting for it stop at once, and the sessions it created are released as soon as ONNX Runtime has created the current one (audited as
+  `embedding-profile.model-load-cancelled`, also `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`); the next use loads
+  it again. A loaded model that is not used
+  is unloaded automatically after its idle time ([below](#idle-unload)): <span class="ci-ui" data-key="EmbHwColRunning">Runs now</span> then says why it is not
+  loaded, for example <span class="ci-ui">Unloaded after 15 min idle</span>, and a loaded, unused model shows
+  <span class="ci-ui">Unloads in … if idle (after … min)</span>. Profiles of embedding servers say
+  <span class="ci-ui">Runs on its server (…); its hardware is chosen there.</span>
+- <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Indexing speed</span> ([below](#expected-indexing-speed)) and <span class="ci-ui" data-key="LiveUsage">Live usage</span>
+  ([below](#live-usage)).
+
+**Options that cannot work are disabled, with the reason.** For example <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Not available in this build (no DirectML).</span>, <span class="ci-ui">Needs
+DirectML … or newer (Windows 11 or the DirectML redistributable).</span>, <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">The configuration allows only the
+CPU.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) or <span class="ci-ui" data-key="EmbHwReasonGpuMemory">Not enough GPU memory for this model.</span>
+
+**Half-precision models never run on an integrated GPU.** <span class="ci-ui" data-key="EmbHwIntegratedFp16Note">Integrated GPUs are disabled for half-precision (fp16)
+models: one batch can take longer than Windows lets a GPU work without a pause, and Windows then resets the GPU (measured on a Radeon
+890M; the model then falls back to the CPU). int8 models can still use an integrated GPU.</span> The option reads
+<span class="ci-ui" data-key="EmbHwReasonIntegratedFp16">Disabled for half-precision (fp16) models on an integrated GPU: risk of a GPU reset.</span>, and a choice stored
+before runs on the CPU.
+
+Options that work but are usually slower or not verified carry a warning: <span class="ci-ui" data-key="EmbHwWarningIntegratedGpu">Integrated GPU: it shares the system memory
+and is usually slower than the CPU. Half-precision (fp16) models never run on it.</span>, <span class="ci-ui" data-key="EmbHwWarningCpuModel">This model is made for the
+CPU (int8): a fast discrete GPU can still be faster, a small one is slower.</span> or the CoreML warning. *Automatic* never chooses an
+integrated GPU or the CoreML device; both can be chosen explicitly.
+
+**Changes apply without a restart.** <span class="ci-ui" data-key="EmbHwAppliesReload">Saved. The loaded model moves at its next use; a running indexing run continues
+on the new hardware.</span> Calls that are running finish on the old hardware. If a model cannot use the GPU it was given (the GPU is
+missing, has too little memory, loading or the GPU itself fails), it runs on the CPU, the tab shows why, and the GPU is not used again for
+that model until its hardware choice changes. A fallback never mixes vectors of devices that differ: see [vector consistency](#vector-consistency). Every change is audited (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
+`embedding-hardware.fell-back`).
+
+### Vector consistency, GPU variants and GPU sessions {#vector-consistency}
+
+**Automatic uses the GPU for every model that runs well there.** With a usable discrete GPU, *Automatic* puts fp32, fp16 and 4-bit
+models on it (EmbeddingGemma, Qwen3-Embedding, BGE-M3 and the GPU variants). int8 models (multilingual-e5-small, Snowflake Arctic Embed)
+stay on the CPU: <span class="ci-ui" data-key="EmbHwReasonAutoCpu">This int8 model runs fastest on the CPU: on a GPU its vectors would depend on the other texts of a
+batch, and one text per call is slower. Its GPU variant (if the catalog has one) runs on the GPU.</span>
+
+**GPU variants.** *multilingual-e5-small (fp16)* and *EmbeddingGemma 300M (fp32, GPU)* are the GPU variants of the default model and of
+EmbeddingGemma. The fp32 variant needs the Gemma licence to be accepted, like the 4-bit model, and downloads about 1.2 GB. A variant is
+another vector space: switching a profile to it embeds its projects again.
+
+**Vector consistency.** <span class="ci-ui">Every local model is checked with fixed probe texts on each device it loads on.</span>
+ContextIndex embeds 16 probe texts there once per model, device and ONNX Runtime version (a GPU load also measures the CPU) and compares
+them with the device that made the profile's vectors. Devices whose minimum cosine reaches the threshold (default 0.999) stand in for each
+other seamlessly; measured CPU against the RTX 5080: fp32 1.000000, fp16 0.999999, 4-bit 0.99952, int8 0.99809. For other devices
+*Automatic* keeps the device that made the vectors, and a fallback (the GPU failed, a chat model needs it, it is missing) follows
+<span class="ci-ui" data-key="EmbHwPolicy">When the device that made the vectors is unavailable</span>:
+
+- <span class="ci-ui" data-key="EmbHwPolicyPause">Pause embedding and notify; resume when the device is back</span> (default): the chunks stay pending, search keeps
+  working, administrators get the notification *Embedding paused*, and an indexing run is queued when the device is back.
+- <span class="ci-ui" data-key="EmbHwPolicyMark">Continue on the device at hand and embed those vectors again later</span>: the vectors made there are remembered and
+  embedded again on the original device when it is back.
+- <span class="ci-ui" data-key="EmbHwPolicySwitch">Switch the vector space and embed everything again</span>: the profile moves to a vector space of the device at hand;
+  the previous vectors are kept for 30 days, so moving back reuses them.
+
+**The threshold.** The default 0.999 treats devices whose vectors agree to at least 0.999 (minimum cosine over the probe texts) as the same: fp32 and fp16 models reach 0.99999 and more, and 4-bit EmbeddingGemma reaches about 0.9995 on real text (on the RTX 5080), so with the default it moves between the CPU and the GPU seamlessly; int8 models (about 0.998) do not. For strict separation, raise <span class="ci-ui" data-key="EmbHwThreshold">Consistency threshold (minimum cosine)</span> to **0.9999**: then only fp32 and fp16 models count as consistent, and 4-bit and int8 models keep the device that made their vectors (or follow the policy above). Lower values than 0.999 accept more difference between the vectors; the allowed range is 0.9 to 0.999999. API: `PUT /api/v1/admin/embedding-hardware/consistency` with `{"threshold": 0.9999}`.
+
+Vectors of different devices are never mixed. Each profile row shows where its vectors were made, every device's measured consistency
+and the state (paused, marking, switching); <span class="ci-ui">Re-embed on …</span> in its "⋯" menu moves a vector space deliberately.
+The indexing run page shows <span class="ci-ui" data-key="EmbRunPausedTitle">Embedding paused to keep the vectors consistent</span>. API:
+`PUT /api/v1/admin/embedding-hardware/consistency` (`fallbackPolicy`: `pause`, `continue-mark`, `switch-space`; `threshold`: 0.9–0.999999)
+and `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space`. Audited: `embedding-hardware.consistency-changed`,
+`embedding-hardware.vector-fallback`, `embedding-hardware.resumed`, `embedding-hardware.vectors-repaired`,
+`embedding-profile.vector-space-switched`.
+
+**Batch independence.** A text's vector never depends on the texts it shares a batch with: the probe also embeds the texts as one padded
+batch, and a device where that changes a vector (int8 models on DirectML: minimum cosine 0.9945) embeds one text per call.
+
+**GPU sessions.** <span class="ci-ui" data-key="EmbHwSessionsLabel">Sessions per GPU</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Automatic</span> (1 on integrated GPUs; 4 for models up to
+512 MB when memory allows; 2 for larger models, which saturate the GPU with two) or 1 to 4. Each session holds a copy of the weights in
+video memory; chat models keep priority on a shared GPU. API `PUT /api/v1/admin/embedding-hardware/sessions`, audited
+`embedding-hardware.sessions-changed`.
+
+**Placement plugins.** With an `embedding-placement` plugin (plugin API 1.2) a profile's model can run on several GPUs at once
+(<span class="ci-ui" data-key="EmbHwPlacement">Placement plugins</span>, `PUT /api/v1/admin/embedding-hardware/profiles/{id}/placement`). Without a valid licence, or
+when the plugin fails, the built-in placement is used (`embedding-hardware.placement-fell-back`).
+
+### When vectors are embedded again {#vector-checks}
+
+<span class="ci-ui" data-key="EmbHwWhenReembed">When are vectors embedded again?</span> (Hardware tab, *Vector consistency*):
+
+- Another model, variant, precision or vector size is a new vector space: every chunk is embedded again.
+- A new GPU driver, ONNX Runtime, operating system or another machine only runs the probe texts again: nothing is embedded again while the vectors match.
+- If they differ (below the threshold), the fallback policy decides: pause, continue and mark, or switch the vector space.
+- If the device that made the vectors is missing for the configured days or is not on this machine, you choose: re-embed here, continue and mark, or keep waiting.
+- Vectors of devices that differ are never mixed in one vector space; a vector space you leave keeps its vectors for 30 days.
+
+**What the vectors were made with.** Every probe records the GPU driver (DirectML: the adapter's user-mode driver; CoreML: the macOS
+version), the operating system and a hashed fingerprint of the machine, and every vector space keeps the probe of the device that made its
+vectors. Every later comparison (another device, a new driver, a spot check) is made against these vectors as they were made. Each profile row
+of the Hardware tab has <span class="ci-ui" data-key="EmbHwSpaceDetails">Vector space details</span>: model and precision, model key, the device that made the vectors with its driver, ONNX Runtime
+and operating system, the last check (<span class="ci-ui" data-key="EmbHwTriggerLoad">when loading</span>, <span class="ci-ui" data-key="EmbHwTriggerReprobe">after a change</span>, <span class="ci-ui" data-key="EmbHwTriggerSpotCheck">spot check</span>,
+<span class="ci-ui" data-key="EmbHwTriggerManual">checked by an administrator</span>) and the next spot check, the threshold and the fallback policy in use, and every device compared with these vectors.
+The profiles table of the Models tab shows one line per local profile (<span class="ci-ui">Vectors: …</span>), and a paused indexing run links to
+<span class="ci-ui" data-key="EmbRunPausedLink">Show the vector space</span>.
+
+**Driver updates and spot checks.** A new driver re-runs the probe texts the next time the model loads; a model that is loaded while its GPU
+driver changes is reloaded (checked hourly). <span class="ci-ui" data-key="EmbHwSpotCheck">Spot check every</span> (default 168 hours; 0 turns it off) embeds the probe texts again on the
+device a loaded model runs on; <span class="ci-ui" data-key="EmbHwCheckNow">Check vectors now</span> in the row's "⋯" menu does it at once. If the device's own vectors drifted below the
+threshold, the fallback policy applies and administrators get the notification *Vectors changed on a device*. *Re-embed on …* then moves the
+profile to a fresh vector space of that device (its model key gets a new marker; the old vectors are kept for 30 days).
+
+**A device gone for good, or the data folder on another machine.** If the device that made a profile's vectors is missing for
+<span class="ci-ui" data-key="EmbHwDeviceGone">Ask when a device is missing for</span> (default 7 days), or the data folder runs on another machine whose devices do not make the same vectors, the row asks
+<span class="ci-ui" data-key="EmbHwDecisionTitle">The device that made these vectors is not available on this machine</span> and administrators get the notification *Vector space needs a decision*:
+
+- <span class="ci-ui">Re-embed here on …</span>: every chunk is embedded again on the device the model is planned on now; the old vectors are kept for 30 days.
+- <span class="ci-ui" data-key="EmbHwDecideMark">Continue and mark</span>: the vector space gets the policy *continue and mark*: embed on the device at hand and embed those vectors again if the original device returns.
+- <span class="ci-ui" data-key="EmbHwDecideWait">Keep waiting</span>: you are asked again after the same number of days.
+
+On another machine whose device makes the same vectors (an fp32 model on another processor, for example) that device takes over the vector
+space without asking. Nothing is mixed meanwhile. API: `PUT /api/v1/admin/embedding-hardware/vector-checks` (`spotCheckHours` 0–8760, `deviceGoneDays` 1–365), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/decision` (`re-embed-here`, `continue-mark`, `keep-waiting`), `POST /api/v1/admin/embedding-hardware/profiles/{id}/vector-space/check`; the overview lists each profile's `vectorSpace` identity. Audited: `embedding-hardware.vector-checks-changed`, `embedding-hardware.reprobed`, `embedding-hardware.spot-checked`, `embedding-hardware.machine-changed`, `embedding-hardware.device-gone`, `embedding-profile.vector-space-decided`.
+
+### Unload when idle, and GPUs shared with chat models {#idle-unload}
+
+A loaded local model holds its memory (on the CPU about twice its files, on a GPU its video memory) until it is unloaded. ContextIndex
+unloads it automatically after <span class="ci-ui" data-key="EmbHwIdleLabel">Unload after</span> minutes without an embedding call: default **15**, `0` never, at
+most 10080 (a week); an empty field uses `ContextIndex:Embeddings:IdleUnloadMinutes`. Calls that run finish first, a model a call runs on
+is never unloaded, and the next search or indexing run loads it again (a few seconds). The check runs every 30 seconds in the web host and
+in the stdio MCP server. Every automatic unload is audited as `embedding-profile.model-unloaded` with the actor `system` and the reason in
+the details (`… → not loaded; reason: idle (15 min without use)`); a change of the idle time as
+`embedding-hardware.idle-unload-changed` (old → new; also `PUT /api/v1/admin/embedding-hardware/idle-unload`).
+
+**A GPU is shared with the local chat models.** The chat models have priority on a GPU: they are large, slow to load and much slower on
+the CPU, while an embedding model loads in seconds and the int8 models are fast on the CPU.
+
+- Before a chat model loads on a GPU (its pinned GPU, a placement plugin's GPU, or the GPU the automatic placement will use) whose free
+  memory is too small for it, an **idle** embedding model on that GPU is unloaded first; never one a call runs on. The chat model's
+  events show <span class="ci-ui">Freed the GPU: the idle embedding model … was unloaded</span>, the embedding model's live line
+  <span class="ci-ui">Unloaded to free the GPU for …</span>, and the audit log `embedding-profile.model-unloaded` with the reason
+  `GPU memory for the chat model …`. This does not depend on the chat setting that unloads idle chat models to make room.
+- An embedding model never pushes a chat model off the GPU. When the chat models loaded on its GPU leave too little room for it, it loads
+  on the CPU: <span class="ci-ui" data-key="EmbHwReasonGpuChatMemory">The chat models loaded on this GPU need its memory: the model runs on the CPU and moves to the GPU when it
+  loads again with room there.</span> Its live line says <span class="ci-ui" data-key="LuCpuForChat">On the CPU: the chat models need the GPU</span>. This is
+  decided when the model loads, so it moves to the GPU at a later load (after its idle unload or an Unload) when there is room.
+
+Both directions use the same estimates (the video memory the chat models reserve, the memory the embedding model needs), so they cannot
+undo each other. The two runtimes match a GPU by its stable id (on Windows by the adapter's LUID). Machines with only a CPU, a GPU that
+the chat runtime does not list and the CoreML device of a Mac are never affected. `ContextIndex:Embeddings:ShareGpuWithChat = false` turns
+the sharing off; the Hardware tab then says so.
+
+### DirectML on Windows 10 {#directml-on-windows-10}
+
+ContextIndex never ships `DirectML.dll`: ONNX Runtime uses the one of Windows, which must be DirectML 1.14.0 or newer. Windows 11 brings
+1.15; Windows 10 brings 1.0 or 1.1. The Hardware tab shows the version in use. When it is too old, the GPUs are listed but cannot be chosen,
+the models run on the CPU, and the tab says <span class="ci-ui">This Windows provides DirectML …; GPU embeddings need … or newer. Update to
+the current Windows 11, or install Microsoft's DirectML redistributable.</span>
+
+Installing the redistributable from the tab:
+
+1. <span class="ci-ui" data-key="EmbHwDirectMlDownload">Download DirectML…</span> downloads the official NuGet package `Microsoft.AI.DirectML` 1.15.4 (about 193 MB) from
+   nuget.org (or the mirror in `ContextIndex:Embeddings:DirectMlFeed`) and checks it against the SHA-512 of the NuGet catalog. A package
+   that does not match is deleted.
+2. <span class="ci-ui" data-key="EmbHwDirectMlLicenseTitle">License of the DirectML redistributable</span>: the license is read from the verified package and shown. Tick
+   <span class="ci-ui" data-key="EmbHwDirectMlLicenseAccept">I accept the license terms of Microsoft DirectML</span> and select <span class="ci-ui" data-key="EmbHwDirectMlInstall">Accept and install</span>.
+   Until then the download waits (<span class="ci-ui" data-key="EmbHwDirectMlWaiting">A verified download waits for its license to be accepted.</span>;
+   <span class="ci-ui" data-key="EmbHwDirectMlDiscard">Discard download</span> removes it).
+3. Only `DirectML.dll` of this processor and the license are kept, in `<data>/native/directml/1.15.4` (about 18 MB); nothing outside the
+   data directory changes. The tab then says <span class="ci-ui">The DirectML redistributable … is installed in the data directory and
+   used for GPU embeddings.</span> It takes effect without a restart, unless another DirectML was loaded before
+   (<span class="ci-ui" data-key="EmbHwDirectMlRestart">Restart ContextIndex for the change to take effect.</span>).
+
+<span class="ci-ui" data-key="EmbHwDirectMlRemove">Remove DirectML</span> deletes it (when it is in use, at the next start). With the feed set to `off`, or without a
+package for this processor, the tab says <span class="ci-ui" data-key="EmbHwDirectMlCannotInstall">The redistributable cannot be installed here (its download is turned off or
+there is no package for this processor). GPU embeddings need the current Windows 11.</span> The download needs outgoing HTTPS to
+`api.nuget.org` (or the mirror). Every step is audited (`embedding-hardware.directml-downloaded`, `-installed`, `-removed`); the same
+steps exist in the HTTP API (`/api/v1/admin/embedding-hardware/directml/...`).
+
+### Before the download: compatibility on the catalog card {#catalog-compatibility}
+
+Every catalog card says, before the download, where the model could run on this machine: <span class="ci-ui" data-key="EmbHwCompatTitle">On this machine</span> and
+one chip per device, ✓ where it runs (with the memory it needs there), ⚠ where it runs but is usually slower, ✗ where it cannot run here.
+The (i) of a chip explains it (<span class="ci-ui">CPU: about … of memory</span>, the GPU memory, the warning or the reason), and
+<span class="ci-ui">With the default: …</span> closes the row. Below it one line with the fastest device
+(<span class="ci-ui">Fastest here: …</span>, its speed, the time for a typical project and the confidence); <span class="ci-ui" data-key="EmbSpeedShowAll">Show all
+devices</span> opens the [expected indexing speed](#expected-indexing-speed) of every device.
+
+<Screenshot
+  name="embeddings/catalog-compatibility"
+  alt="A catalog model card: CPU and GPU compatibility, the hardware it uses with the default setting, the expected speed and its confidence"
+  marks={[
+    {n: 1, region: 'cpu'},
+    {n: 2, region: 'gpu'},
+    {n: 3, region: 'default'},
+    {n: 4, region: 'speed'},
+    {n: 5, region: 'confidence'},
+  ]}
+/>
+
+1. The CPU: the model runs there, with the memory it needs.
+2. Each GPU: the GPU memory it needs, or (✗) why it cannot run there on this machine; the reason is behind the chip's (i).
+3. <span class="ci-ui">With the default: …</span>
+4. <span class="ci-ui">Fastest here: …</span>: the speed on the fastest device and the time for a typical project.
+5. The confidence of the figures: <span class="ci-ui" data-key="EmbSpeedColMeasured">Measured here</span>, <span class="ci-ui" data-key="EmbSpeedConfEstimated">Estimated</span> or
+   <span class="ci-ui" data-key="EmbSpeedConfRough">Rough estimate</span> ([below](#expected-indexing-speed)).
+
+Measured on one laptop (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 774 passages of 1,000 characters; other programs were
+running, so expect ±20 % between runs):
+
+| Model | CPU | RTX 5080 (DirectML) | Radeon 890M (DirectML) |
+|---|---|---|---|
+| multilingual-e5-small int8 | 46–57 chunks/s | 146–160 chunks/s | 12–13 chunks/s |
+| multilingual-e5-small fp16 | 25–32 chunks/s | 320–470 chunks/s | the GPU resets on full batches; therefore not allowed |
+
+The int8 models are made for the CPU: on a GPU their vectors would depend on the other texts of a batch, so there they run one text per call (14 chunks/s with multilingual-e5-small on the RTX 5080). *Automatic* puts every other model on a discrete GPU (fp16, fp32 and 4-bit). Measured on the RTX 5080 Laptop GPU through ContextIndex (inference, two concurrent callers): multilingual-e5-small fp16 229 / 451 chunks/s with 2 / 4 sessions, EmbeddingGemma fp32 37 / 74 / 73 chunks/s with 1 / 2 / 4 sessions (the 4-bit model on the CPU: 6–8 chunks/s).
+
+## Expected indexing speed {#expected-indexing-speed}
+
+Every catalog card and the Hardware tab show how fast a local model is expected to embed on this machine
+(<span class="ci-ui" data-key="EmbSpeedTitle">Expected indexing speed</span>): chunks per second on the CPU and on each GPU, the time for a typical project
+(<span class="ci-ui">Times for … chunks: the average of … indexed projects here</span>, or an example of 10,000 chunks when no project is
+indexed yet) and the <span class="ci-ui" data-key="EmbSpeedFastest">Fastest</span> device. A GPU that cannot run the model here (no DirectML or CoreML in the
+build, Linux, a DirectML older than 1.14.0, `Embeddings:Acceleration = Cpu`, too little GPU memory, an fp16 model on an integrated GPU)
+shows <span class="ci-ui">not available: …</span> with the reason instead of a speed.
+
+Every number carries its confidence; estimates are marked "≈" and are never shown as measurements:
+
+| Confidence | Meaning |
+|---|---|
+| <span class="ci-ui" data-key="EmbSpeedColMeasured">Measured here</span> | Measured on this machine with this model on this device while indexing (at least 200 chunks; on the CPU with the current thread count). |
+| <span class="ci-ui" data-key="EmbSpeedConfEstimated">Estimated</span> | From a reference measurement of this model on the same kind of device, scaled to this machine; or corrected by models of the same precision measured on this device here. |
+| <span class="ci-ui" data-key="EmbSpeedConfRough">Rough estimate</span> | From the model's size and the kind of device: a model nobody measured (a model from Hugging Face) or a GPU class without a reference measurement. |
+
+The table <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Indexing speed</span> on the Hardware tab lists every local profile: <span class="ci-ui" data-key="EmbSpeedColDevice">Runs on</span>,
+<span class="ci-ui" data-key="EmbSpeedColExpected">Expected</span>, <span class="ci-ui" data-key="EmbSpeedColMeasured">Measured here</span> (<span class="ci-ui" data-key="EmbSpeedNotMeasured">Not measured yet</span> until enough
+chunks were embedded), <span class="ci-ui" data-key="EmbSpeedColTypical">Typical project</span> and, when there is one, <span class="ci-ui">Faster on …: …</span>.
+
+**How the estimate is made.** On the CPU from the catalog's measured throughput, scaled by the CPU threads that embed while indexing and
+the processor's instruction set (AVX-512, AVX2, ARM64). On a GPU from a reference measurement of the fp16 model on a discrete GPU, scaled by
+the vendor and video memory class of the GPU (integrated GPUs much lower) and by the model's precision and size. These classes are coarse:
+Windows reports no compute performance, so two GPUs with the same memory can differ a lot.
+
+**Measurements correct the estimate.** While indexing, the built-in provider times its calls (texts, tokens, device, wall time; queries are
+not measured). The sums are stored every five minutes, per machine; recent calls count more. A model measured on a device shows the
+measurement, and the models measured on a device also correct the estimates of the other models there. The time includes everything an
+indexing run waits for while embedding, so it is the speed indexing really reaches, not the model's peak. An installed model from Hugging
+Face stays a rough estimate until indexing measures it here.
+
+The same figures: `GET /api/v1/admin/embedding-speed` and `GET /api/v1/admin/embedding-speed/estimate?model=…`
+([HTTP API reference](../http-api/reference/administration)). Nothing is downloaded or contacted for them.
+
+## Live usage {#live-usage}
+
+What a model does **right now** is shown in the section <span class="ci-ui" data-key="LiveUsage">Live usage</span> of the Hardware tab, on every catalog card of
+a model that a profile uses (one line: what it does, where it runs, <span class="ci-ui" data-key="LuOpenHardware">Details on the Hardware tab</span>, and Unload in its
+"⋯" menu while it is loaded), on the <span class="ci-ui" data-key="AiRtLoadedModels">Loaded models</span> cards of [Local AI models](./local-ai-models#loaded-models),
+and as <span class="ci-ui" data-key="LuOverall">All running indexing</span> on the [Indexing jobs](./indexing-jobs) page.
+
+When a local model is not loaded, its line says why: <span class="ci-ui">Unloaded after 15 min idle</span>,
+<span class="ci-ui">Unloaded to free the GPU for …</span> or <span class="ci-ui">Unloaded by …</span>. A model that left its GPU to the
+chat models says <span class="ci-ui" data-key="LuCpuForChat">On the CPU: the chat models need the GPU</span> ([GPUs shared with chat models](#idle-unload)).
+
+While everything is idle the section is one closed summary row (<span class="ci-ui">Idle: … · No indexing right now</span>) and each
+profile one line (<span class="ci-ui" data-key="LuIdle">Idle</span>, where it runs, <span class="ci-ui">model ≈ … (estimate)</span> or
+<span class="ci-ui" data-key="AiNativeNotLoaded">not loaded</span>). When a profile starts working the section opens by itself, and that profile shows the full block below.
+
+<Screenshot
+  name="embeddings/live-usage"
+  alt="Live usage on an embedding model card while a project is indexed: activity, device load, memory, projects and progress"
+  marks={[
+    {n: 1, region: 'activity'},
+    {n: 2, region: 'device'},
+    {n: 3, region: 'memory'},
+    {n: 4, region: 'projects'},
+    {n: 5, region: 'progress'},
+  ]}
+/>
+
+1. What the model does now: <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexing</span> (with the animated mark), <span class="ci-ui" data-key="LuSearching">Answering search
+   queries</span> or <span class="ci-ui" data-key="LuIdle">Idle</span>.
+2. <span class="ci-ui" data-key="EmbSpeedColDevice">Runs on</span>: where it runs and how busy that device is (<span class="ci-ui" data-key="LuGpuLoad">GPU load</span>, or the CPU with
+   its threads).
+3. <span class="ci-ui" data-key="AiMemorySettings">Memory</span>: the model's estimate and the process's working set.
+4. <span class="ci-ui" data-key="LuProjects">Projects indexing with it</span>.
+5. Their combined progress and the time left.
+
+| Row | Embedding model | Chat model |
+|---|---|---|
+| Activity | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexing</span> (animated) while a project that uses the profile is indexed; <span class="ci-ui" data-key="LuEmbedding">Embedding</span> while vectors are computed outside a run; <span class="ci-ui" data-key="LuSearching">Answering search queries</span> for 10 s after a search query was embedded; <span class="ci-ui" data-key="LuIdle">Idle</span>; <span class="ci-ui" data-key="LuDisabled">Profile switched off</span>. | <span class="ci-ui" data-key="LuAnswering">Answering chats</span> while an answer streams; <span class="ci-ui" data-key="LuReady">Loaded, idle</span>; <span class="ci-ui" data-key="LuIdle">Idle</span>. |
+| <span class="ci-ui" data-key="EmbSpeedColDevice">Runs on</span> | The GPU with its vendor's name, the CPU with its threads, or <span class="ci-ui">Its own server (…)</span>. <span class="ci-ui" data-key="LuNextLoad">when next loaded</span> marks a placement that is planned but not loaded yet. | The GPU of the placement, the CPU, or the model's own server. |
+| <span class="ci-ui" data-key="LuGpuLoad">GPU load</span> | Busy % and memory used **of that GPU** (only when the model runs on a GPU). | The same, per GPU of the placement. |
+| <span class="ci-ui" data-key="LuProcessCpu">CPU (process)</span> | The whole ContextIndex process: all models, indexing and requests together. A model has no CPU figure of its own. | Same. |
+| <span class="ci-ui" data-key="AiMemorySettings">Memory</span> | <span class="ci-ui">model ≈ … (estimate)</span> from its files and <span class="ci-ui">process … (working set)</span>, measured. The two are never mixed. | The runtime's estimate and the process's working set. |
+| <span class="ci-ui" data-key="LuDbWrites">Database writes</span> | Rows per second written into the databases of the projects indexing with this model, and the estimated payload; <span class="ci-ui" data-key="LuDbWritesNone">None right now</span> otherwise. | – |
+| <span class="ci-ui" data-key="LuProjects">Projects indexing with it</span> | How many and which projects, their combined progress and time left. | – |
+
+A missing value is said in words, never shown as 0: <span class="ci-ui" data-key="LuNotAvailable">Not available on this system</span> (macOS, a container without
+GPU access, a GPU without counters, or a GPU that cannot be told apart from the others), <span class="ci-ui" data-key="LuMonitoringOff">System monitoring is
+off</span>, or <span class="ci-ui" data-key="LuRemoteHint">Its hardware is not visible from here.</span> for a model on another server. Every row is always shown,
+so nothing jumps when a run starts or ends.
+
+**Combined progress and time left.** All running indexing (or the runs of one model) is taken together: each run's whole-run percentage,
+weighted by the work the run really takes (its time so far plus its time left), so a run with hours of embedding left keeps the bar low
+however many small runs finish. The time left is each run's own estimate; the slowest run decides. It is
+<span class="ci-ui" data-key="LuRemainingUnknown">time left not known yet</span> while a run is still estimating and <span class="ci-ui" data-key="LuRemainingUnderMinute">less than a minute left</span>
+below one minute.
+
+**Where the figures come from.** Nothing new is probed: the cards read the [system monitor](./system-monitor)'s latest sample and
+in-memory counters. GPU load and memory come from the operating system's counters (Windows, any vendor), NVML (NVIDIA) or the Linux
+DRM interface (AMD, some Intel); macOS reports none. A model's GPU is found by the adapter's id, never by its position. The cards update
+once per second while something is in use and the tab is visible, and stop while everything is idle.
+
+**Vendor names, no logos.** The cards show a neutral chip icon and the vendor's name as text (NVIDIA, AMD, Intel, Apple, Qualcomm).
+
+## Embedding models from Hugging Face {#models-from-hugging-face}
+
+Beyond the catalog, the section <span class="ci-ui" data-key="HfEmbTitle">Embedding models from Hugging Face</span> finds embedding models on Hugging Face that
+the built-in provider can run, checks them on this server and installs them like catalog models. <span class="ci-ui">Hugging Face is
+contacted only when you search.</span>
+
+### Search {#hf-search}
+
+<span class="ci-ui" data-key="AiHfOpenSearch">Find a model on Hugging Face</span> opens the search. It asks the public Hub API (no token needed) for repositories
+with an ONNX export of the pipelines `feature-extraction` and `sentence-similarity`. Filters: language, <span class="ci-ui" data-key="HfEmbMultilingual">Multilingual
+models only</span>, permissive license, <span class="ci-ui" data-key="HfEmbMaxSize">Largest file (estimated)</span> and <span class="ci-ui" data-key="HfEmbPrecision">Precision</span>
+(int8 for the CPU, fp32, fp16 for the GPU, 4-bit). Sort by downloads, likes or last update. A result shows license, gating, languages,
+popularity, the ONNX exports by precision and a one-line rough speed estimate; a repository without `tokenizer.json` is marked
+<span class="ci-ui" data-key="HfEmbNoTokenizer">No tokenizer.json</span> already in the list. Before the first search the dialog offers suggested searches (multilingual-e5,
+bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) and <span class="ci-ui" data-key="HfShowMostDownloaded">Show the most downloaded</span>; nothing is contacted
+until you choose one. Escape or a click outside the dialog closes it (not while a download is being started or after its license was accepted).
+
+Enable <span class="ci-ui" data-key="HfEmbShowUnusable">Show models ContextIndex cannot use</span> to include repositories without a usable ONNX export. The greyed results explain which format is missing or unsupported. <span class="ci-ui" data-key="HfEmbRequestSupport">Request support for this model</span> opens a request with the repository, revision, selected file (if any) and blocking check codes. It appears for format problems. Size, disk, memory and gated access alone do not qualify. Administrators can set `ContextIndex:Models:ModelSupportUrl` to an HTTPS contact page or a mailto address. The default opens a new ContextIndex issue on GitHub.
+
+<Screenshot name="embeddings/hf-unusable" alt="Unavailable Hugging Face model with its format warning and support link" />
+
+<Screenshot
+  name="embeddings/hf-search"
+  alt="Hugging Face search for embedding models: the query, the filters, the number of results and a result with its Check button"
+  marks={[
+    {n: 1, region: 'query'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'count'},
+    {n: 4, region: 'hit'},
+    {n: 5, region: 'check'},
+  ]}
+/>
+
+1. The search field and <span class="ci-ui" data-key="ObsGroup_search">Search</span>.
+2. The filters: sort, language, precision, largest file, multilingual models only, permissive licenses.
+3. How many models were found.
+4. A result: the repository with its badges (license, ONNX files, tokenizer, languages) and its size.
+5. <span class="ci-ui" data-key="HfEmbCheckButton">Check compatibility</span> of that result.
+
+### Check {#hf-check}
+
+<span class="ci-ui" data-key="HfEmbCheckButton">Check compatibility</span> pins the repository to its current commit and reads, without downloading the weights, its
+file list (sizes, checksums), the sentence-transformers configuration (pooling, vector size, length, prompts; for conversions without them,
+the base model's files), the tokenizer type and the ONNX graph's inputs, outputs and operator sets. The recommended file follows this CPU
+(an int8 export first, then fp32). The result is one of:
+
+- <span class="ci-ui" data-key="HfEmbCompatible">Compatible: the built-in provider can run this file.</span>
+- <span class="ci-ui" data-key="HfEmbCompatibleWithWarnings">Compatible, with warnings: read them before the download. What is still unknown is settled by the trial inference
+  after the installation.</span>
+- <span class="ci-ui" data-key="HfEmbIncompatible">Not compatible: this file cannot run with the built-in provider (reasons below).</span>
+
+<Screenshot
+  name="embeddings/hf-check-ok"
+  alt="The compatibility check of a Hugging Face model: its facts, the ONNX file, the verdict Compatible, the individual checks and Download"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'file'},
+    {n: 3, region: 'verdict'},
+    {n: 4, region: 'checks'},
+    {n: 5, region: 'download'},
+  ]}
+/>
+
+1. The repository's facts: license, model type, <span class="ci-ui" data-key="Dimensions">Dimensions</span>, <span class="ci-ui" data-key="HfEmbMaxTokens">Max. input tokens</span>,
+   <span class="ci-ui" data-key="HfEmbPooling">Pooling</span>, <span class="ci-ui" data-key="HfEmbPrefixes">Prefixes</span>.
+2. The <span class="ci-ui" data-key="HfEmbFiles">ONNX file</span> to download; the recommended one is preselected.
+3. The verdict: <span class="ci-ui" data-key="HfEmbCompatible">Compatible: the built-in provider can run this file.</span> (or compatible with warnings).
+4. The individual checks: checksums, inputs, outputs, operator sets, tokenizer, pooling, size, memory.
+5. The download and installation.
+
+A file that cannot be used, here an example repository without a tokenizer:
+
+<Screenshot
+  name="embeddings/hf-check-incompatible"
+  alt="The check of a repository that cannot be used: the verdict Not compatible and the failed check (no tokenizer)"
+  marks={[
+    {n: 1, region: 'facts'},
+    {n: 2, region: 'file'},
+    {n: 3, region: 'verdict'},
+    {n: 4, region: 'checks'},
+    {n: 5, region: 'download'},
+  ]}
+/>
+
+1. The repository's facts.
+2. The ONNX file.
+3. The verdict: <span class="ci-ui" data-key="HfEmbIncompatible">Not compatible: this file cannot run with the built-in provider (reasons below).</span>
+4. The failed check: the repository has no `tokenizer.json`.
+5. The download is disabled.
+
+Every check says what it found and where (<span class="ci-ui" data-key="HfEmbLevelOk">OK</span>, <span class="ci-ui" data-key="HfEmbLevelInfo">Note</span>, <span class="ci-ui" data-key="HfEmbLevelUnknown">Not known
+yet</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Warning</span>). A file is **blocked** for example when it needs inputs other than token ids, attention
+mask, token types and positions; has no token-state or sentence-embedding output; needs ONNX Runtime extensions; has a tokenizer other than
+Unigram, BPE or WordPiece or no `tokenizer.json`; uses a pooling the provider does not have; has a Dense projection outside the graph; misses
+weight files or checksums; or does not fit the download limit, the free disk space or the memory. Below the checks, the same
+[compatibility block](#catalog-compatibility) as for catalog models says where the file can run on this machine, and the full
+[expected speed](#expected-indexing-speed) block (a rough estimate).
+
+### Download and installation {#hf-download}
+
+An incompatible file cannot be downloaded. A license that is not a standard permissive one must be accepted first (audited). The ONNX file,
+its external weights and `tokenizer.json` are downloaded from the pinned commit with the same rules as other model downloads: HTTPS to the
+allowed download hosts, public addresses only, the Hugging Face access token (for gated repositories, stored under
+[Local AI models](./local-ai-models)) only to huggingface.co. Sizes and checksums are verified; <span class="ci-ui" data-key="Cancel">Cancel</span> keeps
+verified and partial files, <span class="ci-ui" data-key="AiResume">Resume</span> continues. After the installation a **trial inference** on the CPU must
+succeed (<span class="ci-ui">Trial inference passed · …</span>); otherwise the model is removed again and the reason is shown.
+
+### Like a catalog model {#hf-installed}
+
+<span class="ci-ui" data-key="HfEmbInstalledTitle">Installed from Hugging Face</span> lists the installed models with their facts (<span class="ci-ui">… dimensions · up to
+… input tokens · pooling … · …</span>) and prefixes. They are offered by *Use this model*, the profile editor and the projects' model choice;
+<span class="ci-ui" data-key="AiVerify">Verify</span> recomputes the checksums, *Delete files* removes them. The model key names repository, file and commit,
+so a newer commit or another file is another model, and switching to it re-embeds like any model change. The Hardware tab treats them like
+catalog models: half-precision files are made for the GPU.
+
+<Screenshot
+  name="embeddings/hf-installed"
+  alt="An embedding model installed from Hugging Face with its facts, Use this model, Delete files and the search button"
+  marks={[
+    {n: 1, region: 'model'},
+    {n: 2, region: 'facts'},
+    {n: 3, region: 'use'},
+    {n: 4, region: 'delete'},
+    {n: 5, region: 'search'},
+  ]}
+/>
+
+1. The installed model's name.
+2. Its facts: dimensions, maximum input tokens, pooling, size and where it came from.
+3. <span class="ci-ui" data-key="UseThisModel">Use this model</span> opens the profile editor.
+4. <span class="ci-ui" data-key="DeleteModel">Delete files</span>.
+5. <span class="ci-ui" data-key="AiHfOpenSearch">Find a model on Hugging Face</span> for another model.
+
+The HTTP API offers the same to administrators (`/api/v1/admin/models/huggingface/...`, see the
+[HTTP API reference](../http-api/reference/administration)); `contextindex models list` lists the installed models.
+
+## Offline installation {#offline-installation}
+
+Without internet access, copy the model files to the folder the card names, `<data>/models/<model id>/`, with the file names listed
+there, and select <span class="ci-ui" data-key="AiVerify">Verify</span>. A Hugging Face compatible mirror (for example an internal artifact proxy) can be
+set with `ContextIndex:Models:DownloadBaseUrl`; the files are verified by SHA-256 either way.
+
+## Configuration {#configuration}
+
+| Key | Default | Effect |
+|---|---|---|
+| `ContextIndex:Models:DownloadBaseUrl` | the upstream repository | Mirror for catalog downloads (same path layout as Hugging Face). |
+| `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | Hosts that downloads and their redirects may use (HTTPS only). |
+| `ContextIndex:Embeddings:Acceleration` | `Auto` | The deployment's default and limit; the hardware per model is chosen on the [Hardware](#hardware) tab. `Auto`: *Automatic* uses a discrete GPU for every fp32, fp16 and 4-bit model and the CPU for int8 models (a profile whose vectors were made on another device keeps that device). `Cpu`: only the CPU, whatever is chosen in the UI (the GPU options are disabled). `DirectML`: *Automatic* uses the GPU for every model (on a Mac with Apple Silicon the CoreML device). Always falls back to the CPU. |
+| `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | NuGet v3 feed (service index URL) the [DirectML redistributable](#directml-on-windows-10) is downloaded from on Windows 10: empty for nuget.org, an internal mirror's URL, or `off` to offer no download. The package must match the SHA-512 of the feed's catalog. |
+| `ContextIndex:Embeddings:DeviceId` | empty | The DirectML adapter *Automatic* uses (`0` = the adapter of the main display); empty: the discrete GPU with the most video memory. A GPU chosen in the UI wins. |
+| `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | Minutes without use after which a loaded local model is unloaded ([Unload when idle](#idle-unload)); `0`: never, at most 10080. A value set on the Hardware tab wins. |
+| `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Idle embedding models make room for chat models on a shared GPU, and embedding models load on the CPU while the chat models need the GPU's memory. `false`: neither. |
+
+All keys: [Configuration reference](../administration/configuration-reference).
+
+## Use cases {#use-cases}
+
+- **Better results in source code.** Download EmbeddingGemma (accept its terms), <span class="ci-ui" data-key="UseThisModel">Use this model</span> with
+  *Make it the system default* and *Re-embed now*. Watch the progress in the profile table or in [Indexing jobs](./indexing-jobs).
+- **Less storage for a very large repository.** Use a model with smaller vector sizes and choose 256.
+- **An embedding server with a GPU.** <span class="ci-ui" data-key="NewProfile">New profile</span> with the provider Ollama or OpenAI-compatible, the server's
+  address and *Allow remote endpoint*; then assign it on the Projects tab.
+- **One project with its own model.** <span class="ci-ui" data-key="ProjectEmbeddingsApply">Change model</span> on its row; the other projects keep the default.
+
+## Related pages {#related-pages}
+
+- [Model performance](./model-performance): coverage, throughput and query latency of the profiles.
+- [The GPU is not used](../troubleshooting/gpu-not-used): the chat's GPU (Vulkan); embedding models give their reason on the [Hardware](#hardware) tab.
+- [Local AI models](./local-ai-models): the language models of the chat, with their [model events](./local-ai-models#model-events).
+- [Search](./search): how semantic and hybrid search use the vectors.

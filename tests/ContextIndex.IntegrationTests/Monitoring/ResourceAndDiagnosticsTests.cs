@@ -284,11 +284,11 @@ public sealed class PathRedactorTests
     public void Folder_roots_and_absolute_paths_are_replaced()
     {
         var root = OperatingSystem.IsWindows() ? @"C:\work\shop" : "/home/dev/shop";
-        var text = $"Could not read '{root}{Path.DirectorySeparatorChar}docs{Path.DirectorySeparatorChar}a.md': denied. Also D:\\secret\\x.txt and /Users/me/key.pem, see https://example.org/a/b and /api/v1/search.";
+        var text = $"Could not read '{root}{Path.DirectorySeparatorChar}docs{Path.DirectorySeparatorChar}a.md': denied. Also C:\\secret\\x.txt and /Users/me/key.pem, see https://example.org/a/b and /api/v1/search.";
         var redacted = PathRedactor.Redact(text, [(root, "<shop/docs>")]);
         Assert.DoesNotContain(root, redacted, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<shop/docs>", redacted, StringComparison.Ordinal);
-        Assert.DoesNotContain(@"D:\secret", redacted, StringComparison.Ordinal);
+        Assert.DoesNotContain(@"C:\secret", redacted, StringComparison.Ordinal);
         Assert.DoesNotContain("/Users/me", redacted, StringComparison.Ordinal);
         Assert.Contains("https://example.org/a/b", redacted, StringComparison.Ordinal);
         Assert.Contains("/api/v1/search", redacted, StringComparison.Ordinal);

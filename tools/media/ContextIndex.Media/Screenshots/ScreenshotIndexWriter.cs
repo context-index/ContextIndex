@@ -43,7 +43,7 @@ public static class ScreenshotIndexWriter
             foreach (var s in area.OrderBy(s => s.Id, StringComparer.Ordinal))
             {
                 var valid = s.Variants.Values.Count(v => v.Status == Statuses.Valid);
-                var docs = string.Join(", ", s.Docs.Select(d => d.Replace("website/docs/", "", StringComparison.Ordinal)));
+                var docs = string.Join(", ", s.Docs.Select(d => d.Replace("docs-site/docs/", "", StringComparison.Ordinal)));
                 var primary = s.Components.Primary.Count > 4 ? string.Join(", ", s.Components.Primary.Take(4)) + $" +{s.Components.Primary.Count - 4}" : string.Join(", ", s.Components.Primary);
                 b.AppendLine($"| `{s.Id}` | {s.Kind} | {Code(s.Route)} | {Escape(primary)}{(s.SelectorKind is "unresolved" ? " (unresolved)" : "")} | {s.Components.All.Count} | "
                              + $"{s.Dependencies.ResourceKeys} | {s.Step} | {valid}/{s.Variants.Count} | {Escape(docs)} |");

@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
-/// <c>--scenario docs</c>: the screenshots of the documentation site (website/), taken from the real application in light and dark,
+/// <c>--scenario docs</c>: the screenshots of the documentation site (docs-site/), taken from the real application in light and dark,
 /// in the nine UI languages (<see cref="DocsVariant.Languages"/>; <c>--langs</c> limits a run to some of them). Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
 /// <list type="number">
 /// <item>First-run setup (no user yet): the database step with SQLite and, with <c>--postgres-admin</c>, PostgreSQL attempts that fail
@@ -70,11 +70,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
         DemoHost.AfterStart = QuietResourceAlerts.For(log);
         log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
-        if (options.DocsHighlights is not null)
-        {
-            await new DocsHighlights(options, captures, log).RunAsync();
-            return;
-        }
         if (options.ComposeOnly || options.CheckMarkers)
         {
             await new DocsComposer(options, captures, log).RunAsync();

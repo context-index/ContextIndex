@@ -61,7 +61,7 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
 }
 V=1.2.3-beta.1; REL="$TMP/release"
 release_folder "$REL" "$V"
-[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 20 ] || fail "checksums: 10 assets and 10 SBOMs listed"
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 18 ] || fail "checksums: 9 assets and 9 SBOMs listed"
 checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
 must_fail_checksums "a missing signature bundle" "$REL" --signed
 must_fail_checksums "another version" "$REL" --version 1.2.3
@@ -317,7 +317,7 @@ release_folder "$TMP/rel" 0.9.0-beta.1; printf '%s' "$BUNDLE_JSON" > "$TMP/rel/S
 stub; run_stub scripts/release/github-release.sh v0.9.0-beta.1 "ContextIndex 0.9.0-beta.1" "$TMP/notes.md" true false "$TMP/rel" >/dev/null || fail "github-release: prerelease"
 grep -q "gh release create v0.9.0-beta.1 $TMP/rel/.* --verify-tag --draft .* --prerelease" "$STUB/state/log" || fail "github-release: draft prerelease"
 grep -q "gh release download v0.9.0-beta.1 --dir " "$STUB/state/log" || fail "github-release: the draft's assets are checked before publishing"
-[ "$(find "$STUB/state/assets" -type f | wc -l)" -eq 22 ] || fail "github-release: every asset, SHA256SUMS.txt and its signature are attached"
+diff -qr "$TMP/rel" "$STUB/state/assets" >/dev/null || fail "github-release: every asset, SHA256SUMS.txt and its signature are attached"
 grep -q "gh release edit v0.9.0-beta.1 --draft=false --latest=false" "$STUB/state/log" || fail "github-release: a prerelease is never latest"
 stub; echo true > "$STUB/state/draft"
 run_stub scripts/release/github-release.sh v0.9.0 "ContextIndex 0.9.0" "$TMP/notes.md" false true "$TMP/rel" >/dev/null || fail "github-release: stable over a stale draft"

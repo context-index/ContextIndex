@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace ContextIndex.Core.Plugins;
 
 /// <summary>
-/// Version and limits of the <c>indexing-engine</c> extension point (docs/PLUGIN-SDK.md, "Indexing engine"). A contribution declares the
+/// Version and limits of the <c>indexing-engine</c> extension point (docs/PLUGINS.md, "Indexing engine"). A contribution declares the
 /// contract version it was built for (<see cref="IEmbeddingWorkScheduler.ContractVersion"/>, <see cref="IIndexingProgressObserver.ContractVersion"/>);
 /// the host accepts 1 up to <see cref="Version"/>. The contract only grows by new optional members within a version.
 /// </summary>

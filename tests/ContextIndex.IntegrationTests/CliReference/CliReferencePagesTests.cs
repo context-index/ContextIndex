@@ -7,7 +7,7 @@ using ContextIndex.Web;
 namespace ContextIndex.IntegrationTests.CliReference;
 
 /// <summary>
-/// The CLI reference of the documentation site (website/docs/cli/reference.mdx and its translations) is generated from the command definitions
+/// The CLI reference of the documentation site (docs-site/docs/cli/reference.mdx and its translations) is generated from the command definitions
 /// (<see cref="CliCatalog"/>), so it cannot drift from the tool. The English texts of the commands and the page are translated in
 /// <c>CliReference/Translations/&lt;code&gt;.json</c> (English text → translation): every text needs a translation in every language (a missing one is
 /// pending: the page of the language shows the English text, see <see cref="PendingTranslations"/>), and no translation may be left over.
@@ -47,8 +47,8 @@ public sealed class CliReferencePagesTests
             : [];
 
     private static string PagePath(string root, string code) => code == UiLanguages.DefaultCode
-        ? Path.Combine(root, "website", "docs", "cli", "reference.mdx")
-        : Path.Combine(root, "website", "i18n", code, "docusaurus-plugin-content-docs", "current", "cli", "reference.mdx");
+        ? Path.Combine(root, "docs-site", "docs", "cli", "reference.mdx")
+        : Path.Combine(root, "docs-site", "i18n", code, "docusaurus-plugin-content-docs", "current", "cli", "reference.mdx");
 
     [Fact]
     public void Every_text_of_the_reference_is_translated_in_every_language()
@@ -109,7 +109,7 @@ public sealed class CliReferencePagesTests
         }
         Assert.True(stale.Count == 0, $"Out of date (run with {UpdateVariable}=1): " + string.Join(", ", stale));
         PendingTranslations.Report("CLI reference pages", pending);
-        Assert.Contains("'cli/reference'", File.ReadAllText(Path.Combine(root, "website", "sidebars.ts")), StringComparison.Ordinal);
+        Assert.Contains("'cli/reference'", File.ReadAllText(Path.Combine(root, "docs-site", "sidebars.ts")), StringComparison.Ordinal);
     }
 
     /// <summary>The Markdown of the reference in one language (<paramref name="t"/> translates an English text).</summary>

@@ -1,8 +1,8 @@
 name: Release pipeline
 
 # Staged release pipeline (docs/RELEASING.md). Three stages, each a GitHub environment:
-#   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID, plugin SDK
-#               package, CLI .NET tool packages, SBOMs, SHA256SUMS.txt with its keyless Sigstore signature (verified), multi-arch
+#   test        automatic: plan (version, commit, branch, release notes), full CI on the commit, archives of every RID,
+#               CLI .NET tool packages, SBOMs, SHA256SUMS.txt with its keyless Sigstore signature (verified), multi-arch
 #               image (built, version and non-root checks, Trivy scan; not pushed). A promotion runs the same builds again on the beta's
 #               commit with the stable version, and first verifies the published beta (checksums, signatures, attestations).
 #   prerelease  required reviewers: tag vX.Y.Z-PRE on the tested commit, GitHub prerelease with the tested and signed artifacts, image

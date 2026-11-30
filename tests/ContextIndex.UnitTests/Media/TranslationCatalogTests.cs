@@ -185,7 +185,7 @@ public sealed class TranslationCatalogTests
     [Fact]
     public void The_context_lists_components_ui_ids_features_screenshots_docs_placeholders_plurals_and_terms()
     {
-        var files = WithUiIds(Repo()).With("website/docs/guide/overview.mdx", """<span class="ci-ui" data-key="StatsTitle">Statistics</span>""");
+        var files = WithUiIds(Repo()).With("docs-site/docs/guide/overview.mdx", """<span class="ci-ui" data-key="StatsTitle">Statistics</span>""");
         files = SetValue(files, "en", "ProjectCount", "{0, plural, one {# project} other {# projects}} in {1}");
         var set = Catalog(files);
         var registry = Registry(files);
@@ -377,7 +377,7 @@ public sealed class TranslationCatalogTests
             wraps a line</span>, then <span class="other">no quote</span> and
             <span class="ci-ui" data-quote="partial" data-key="Save">Sa</span>.
             """;
-        var quotes = DocsQuotes.Parse(page, "de", "guide/overview", "website/i18n/de/x/guide/overview.mdx").ToList();
+        var quotes = DocsQuotes.Parse(page, "de", "guide/overview", "docs-site/i18n/de/x/guide/overview.mdx").ToList();
         Assert.Equal(3, quotes.Count);
         Assert.Equal(("ci-ui", "Overview", "Overview", 4, false), (quotes[0].Class, quotes[0].Key, quotes[0].Text, quotes[0].Line, quotes[0].Partial));
         Assert.Equal(("ci-msg", (string?)null, "A long message that wraps a line", 5), (quotes[1].Class, quotes[1].Key, quotes[1].Text, quotes[1].Line));
@@ -406,8 +406,8 @@ public sealed class TranslationCatalogTests
     public void A_keyed_quote_that_drifted_from_its_resource_text_is_an_error_and_an_unknown_key_too()
     {
         var files = Repo()
-            .With("website/docs/guide/a.mdx", """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Nope">X</span>""")
-            .With("website/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx",
+            .With("docs-site/docs/guide/a.mdx", """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Nope">X</span>""")
+            .With("docs-site/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx",
                 """<span class="ci-ui" data-key="Save">Sichern</span> <span class="ci-ui">Speichern</span>""");
         var strings = Strings(files);
         var quotes = DocsQuotes.Scan(files, Config().Translations, strings.Languages);
@@ -429,25 +429,25 @@ public sealed class TranslationCatalogTests
         var files = Repo()
             .With(Resx + ".resx", Resx2(("Save", "Save"), ("SaveButton", "Save"), ("Open", "Open"), ("OpenFile", "Open file"), ("Count", "{0} files")))
             .With(Resx + ".de.resx", Resx2(("Save", "Speichern"), ("SaveButton", "Speichern"), ("Open", "Öffnen"), ("OpenFile", "Öffnen"), ("Count", "{0} Dateien")))
-            .With("website/docs/a.md", "<span class=\"ci-ui\">Save</span>, <span class=\"ci-ui\">Open file</span>,\r\n<span class=\"ci-ui\">3 files</span> <span class=\"ci-ui\" data-key=\"Open\">Open</span>\r\n")
-            .With("website/i18n/de/docusaurus-plugin-content-docs/current/a.md", "﻿<span class=\"ci-ui\">Speichern</span> <span class=\"ci-ui\">Öffnen</span>\n");
+            .With("docs-site/docs/a.md", "<span class=\"ci-ui\">Save</span>, <span class=\"ci-ui\">Open file</span>,\r\n<span class=\"ci-ui\">3 files</span> <span class=\"ci-ui\" data-key=\"Open\">Open</span>\r\n")
+            .With("docs-site/i18n/de/docusaurus-plugin-content-docs/current/a.md", "﻿<span class=\"ci-ui\">Speichern</span> <span class=\"ci-ui\">Öffnen</span>\n");
         var strings = Strings(files);
         var quotes = DocsQuotes.Scan(files, Config().Translations, strings.Languages);
         var result = DocsQuotes.Annotate(files, quotes, strings).ToDictionary(a => a.File);
         // English: Save and SaveButton have the same English text (the first set's first key wins); "Open file" is unique; texts with
         // placeholders are not annotated; a keyed quote stays as it is. CRLF stays CRLF.
         Assert.Equal("<span class=\"ci-ui\" data-key=\"Save\">Save</span>, <span class=\"ci-ui\" data-key=\"OpenFile\">Open file</span>,\r\n"
-                     + "<span class=\"ci-ui\">3 files</span> <span class=\"ci-ui\" data-key=\"Open\">Open</span>\r\n", result["website/docs/a.md"].Text);
-        Assert.False(result["website/docs/a.md"].ByteOrderMark);
+                     + "<span class=\"ci-ui\">3 files</span> <span class=\"ci-ui\" data-key=\"Open\">Open</span>\r\n", result["docs-site/docs/a.md"].Text);
+        Assert.False(result["docs-site/docs/a.md"].ByteOrderMark);
         // German: "Öffnen" is the text of Open and OpenFile, whose English texts differ: the key the English page quotes wins (both are
         // quoted there, so the first by name).
-        var german = result["website/i18n/de/docusaurus-plugin-content-docs/current/a.md"];
+        var german = result["docs-site/i18n/de/docusaurus-plugin-content-docs/current/a.md"];
         Assert.Equal("<span class=\"ci-ui\" data-key=\"Save\">Speichern</span> <span class=\"ci-ui\" data-key=\"Open\">Öffnen</span>\n", german.Text);
         Assert.True(german.ByteOrderMark);
         Assert.Equal(2, german.Added);
 
         // Without an English page that decides, an ambiguous translation stays unkeyed.
-        var alone = files.With("website/docs/a.md", "nothing quoted\n");
+        var alone = files.With("docs-site/docs/a.md", "nothing quoted\n");
         var again = DocsQuotes.Annotate(alone, DocsQuotes.Scan(alone, Config().Translations, strings.Languages), strings).Single();
         Assert.Equal("<span class=\"ci-ui\" data-key=\"Save\">Speichern</span> <span class=\"ci-ui\">Öffnen</span>\n", again.Text);
     }
@@ -459,18 +459,18 @@ public sealed class TranslationCatalogTests
             .With(Resx + ".resx", Resx2(("Save", "Save"), ("Open", "Open"), ("Range", "Custom"), ("Value", "Custom"), ("Hint", "By exact identifiers."), ("Done", "Done")))
             .With(Resx + ".de.resx", Resx2(("Save", "Speichern"), ("Open", "Öffnen"), ("Range", "Eigener Zeitraum"), ("Value", "Eigener Wert"), ("Hint", "Nach exakten Bezeichnern."), ("Done", "Fertig")))
             .With(Resx + ".ar.resx", Resx2(("Save", "حفظ"), ("Open", "فتح"), ("Range", "نطاق مخصص"), ("Value", "قيمة مخصصة"), ("Hint", "بالمعرّفات المطابقة."), ("Done", "تم")))
-            .With("website/docs/guide/a.mdx",
+            .With("docs-site/docs/guide/a.mdx",
                 """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Value">Custom</span> <span class="ci-ui" data-key="Open">Open</span> <span class="ci-ui" data-key="Hint">By exact identifiers.</span> <span class="ci-ui" data-key="Done">Done</span>""")
             // German: Save is right without a key, "Custom" means the time range (the other key with the same English text), Open drifted,
             // the hint is right, "Projekte auflisten" is another text of the product.
-            .With("website/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx",
+            .With("docs-site/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx",
                 """<span class="ci-ui">Speichern</span> <span class="ci-ui">Eigener Zeitraum</span> <span class="ci-ui">Aufmachen</span> <span class="ci-ui" data-key="Hint">Nach exakten Bezeichnern.</span> <span class="ci-ui">Projekte auflisten</span>""")
             // Arabic: the hint is quoted without its preposition (a part of the text).
-            .With("website/i18n/ar/docusaurus-plugin-content-docs/current/guide/a.mdx",
+            .With("docs-site/i18n/ar/docusaurus-plugin-content-docs/current/guide/a.mdx",
                 """<span class="ci-ui">حفظ</span> <span class="ci-ui">نطاق مخصص</span> <span class="ci-ui">فتح</span> <span class="ci-ui">المعرّفات المطابقة.</span> <span class="ci-ui">تم</span>""")
             // A page with fewer quotes than the English one: nothing pairs by position.
-            .With("website/docs/guide/c.mdx", """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Open">Open</span>""")
-            .With("website/i18n/ar/docusaurus-plugin-content-docs/current/guide/c.mdx", """<span class="ci-ui">X</span>""");
+            .With("docs-site/docs/guide/c.mdx", """<span class="ci-ui" data-key="Save">Save</span> <span class="ci-ui" data-key="Open">Open</span>""")
+            .With("docs-site/i18n/ar/docusaurus-plugin-content-docs/current/guide/c.mdx", """<span class="ci-ui">X</span>""");
         var strings = Strings(files);
         var quotes = DocsQuotes.Scan(files, Config().Translations, strings.Languages);
         // Every translated language is scanned, not only English.
@@ -502,9 +502,9 @@ public sealed class TranslationCatalogTests
         // Annotation keys the matching quotes and, with fix, rewrites the drifted ones (never the one that quotes another text).
         var written = DocsQuotes.AnnotateAligned(files, alignment.Quotes, fix: true).ToDictionary(a => a.File);
         Assert.Equal("""<span class="ci-ui" data-key="Save">Speichern</span> <span class="ci-ui" data-key="Range">Eigener Zeitraum</span> <span class="ci-ui" data-key="Open">Öffnen</span> <span class="ci-ui" data-key="Hint">Nach exakten Bezeichnern.</span> <span class="ci-ui">Projekte auflisten</span>""",
-            written["website/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx"].Text);
+            written["docs-site/i18n/de/docusaurus-plugin-content-docs/current/guide/a.mdx"].Text);
         Assert.Equal("""<span class="ci-ui" data-key="Save">حفظ</span> <span class="ci-ui" data-key="Range">نطاق مخصص</span> <span class="ci-ui" data-key="Open">فتح</span> <span class="ci-ui" data-key="Hint" data-quote="partial">المعرّفات المطابقة.</span> <span class="ci-ui" data-key="Done">تم</span>""",
-            written["website/i18n/ar/docusaurus-plugin-content-docs/current/guide/a.mdx"].Text);
+            written["docs-site/i18n/ar/docusaurus-plugin-content-docs/current/guide/a.mdx"].Text);
         var fixedFiles = written.Values.Aggregate(files, (f, a) => f.With(a.File, a.Text));
         var after = DocsQuotes.Scan(fixedFiles, Config().Translations, strings.Languages);
         Assert.Empty(DocsQuotes.Check(after, strings));
@@ -629,11 +629,11 @@ public sealed class TranslationCatalogTests
     public void Documentation_pages_only_english_has_are_pending_per_language()
     {
         var files = Repo()
-            .With("website/docs/intro.md", "# Intro")
-            .With("website/docs/guide/new-feature.mdx", "# New feature")
-            .With("website/i18n/de/docusaurus-plugin-content-docs/current/intro.md", "# Einführung")
-            .With("website/i18n/de/docusaurus-plugin-content-docs/current/guide/new-feature.md", "# Neue Funktion")
-            .With("website/i18n/ar/docusaurus-plugin-content-docs/current/intro.mdx", "# مقدمة");
+            .With("docs-site/docs/intro.md", "# Intro")
+            .With("docs-site/docs/guide/new-feature.mdx", "# New feature")
+            .With("docs-site/i18n/de/docusaurus-plugin-content-docs/current/intro.md", "# Einführung")
+            .With("docs-site/i18n/de/docusaurus-plugin-content-docs/current/guide/new-feature.md", "# Neue Funktion")
+            .With("docs-site/i18n/ar/docusaurus-plugin-content-docs/current/intro.mdx", "# مقدمة");
         var pending = PendingWork.PendingDocsPages(files, Config().Translations, ["en", "de", "ar"]);
         Assert.Equal(["ar", "de"], pending.Keys);
         Assert.Empty(pending["de"]);

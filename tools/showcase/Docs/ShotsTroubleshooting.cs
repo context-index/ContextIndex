@@ -7,7 +7,7 @@ using Npgsql;
 namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
-/// <c>--docs-steps troubleshooting</c>: the screenshots of the troubleshooting pages (website/docs/troubleshooting), taken in a host of
+/// <c>--docs-steps troubleshooting</c>: the screenshots of the troubleshooting pages (docs-site/docs/troubleshooting), taken in a host of
 /// their own with a fresh SQLite data directory:
 /// <list type="bullet">
 /// <item>the sign-in page with the lockout message and the company sign-in button (OIDC configured, never contacted);</item>

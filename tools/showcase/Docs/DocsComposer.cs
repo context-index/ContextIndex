@@ -7,8 +7,8 @@ namespace ContextIndex.Showcase.Docs;
 /// Turns the raw documentation captures (<see cref="DocsShots"/>) into the published images: renders <c>templates/docs/shot.html</c>
 /// for every capture (page view, detail view, numbered highlights; see the template) with Chromium at device scale factor 2, encodes
 /// the full-colour result as WebP and writes it to <c>&lt;screenshots&gt;/img/docs/&lt;name&gt;.&lt;lang&gt;.&lt;theme&gt;.webp</c>, the
-/// checkout of the screenshot branch <c>docs-screenshots</c> (default <c>website/screenshots</c>; the images are not in main). The site's
-/// metadata, <c>website/src/data/screenshots.json</c>, gets the CSS size of every image and its numbered marks (region names in
+/// checkout of the screenshot branch <c>docs-screenshots</c> (default <c>docs-site/screenshots</c>; the images are not in main). The site's
+/// metadata, <c>docs-site/src/data/screenshots.json</c>, gets the CSS size of every image and its numbered marks (region names in
 /// numbering order), which the site's &lt;Screenshot&gt; component checks against the numbers of the page. Images of screenshots that
 /// are no longer captured are removed.
 /// <para>
@@ -25,7 +25,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         if (manifest.Count == 0) throw new InvalidOperationException($"No documentation captures in {captureDirectory}: run without --compose-only first.");
         var imageRoot = Path.Combine(options.ScreenshotsDirectory, "img", "docs");
         if (!options.CheckMarkers && !File.Exists(Path.Combine(options.ScreenshotsDirectory, ".git")) && !Directory.Exists(Path.Combine(options.ScreenshotsDirectory, ".git")))
-            log($"  warning: {options.ScreenshotsDirectory} is not a checkout of the screenshot branch (website/scripts/fetch-screenshots.mjs --worktree); the images cannot be committed from there");
+            log($"  warning: {options.ScreenshotsDirectory} is not a checkout of the screenshot branch (docs-site/scripts/fetch-screenshots.mjs --worktree); the images cannot be committed from there");
         var languages = (options.Languages ?? manifest.Select(p => p.Value!["language"]!.GetValue<string>()).Distinct().ToList())
             .ToHashSet(StringComparer.Ordinal);
         log($"  languages: {string.Join(", ", languages.Order(StringComparer.Ordinal))}");

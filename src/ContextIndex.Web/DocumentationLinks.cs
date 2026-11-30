@@ -15,9 +15,9 @@ public sealed record DocumentationPage(string Route, string Page)
 }
 
 /// <summary>
-/// The links of the Help icon (top bar) and the Documentation entry (user menu) into the documentation site (<c>website/</c>, Docusaurus,
+/// The links of the Help icon (top bar) and the Documentation entry (user menu) into the documentation site (<c>docs-site/</c>, Docusaurus,
 /// <c>ContextIndex:Documentation:BaseUrl</c>). The one place that maps the screens to their docs pages: DocumentationLinksTests checks
-/// that every page exists in <c>website/docs</c> and that every entry of the side navigation has one. The site is in the nine UI
+/// that every page exists in <c>docs-site/docs</c> and that every entry of the side navigation has one. The site is in the nine UI
 /// languages: English at <c>&lt;base&gt;docs/…</c>, the others at <c>&lt;base&gt;&lt;code&gt;/docs/…</c>.
 /// </summary>
 public static class DocumentationLinks

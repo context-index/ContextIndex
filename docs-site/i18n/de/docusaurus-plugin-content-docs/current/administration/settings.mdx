@@ -1,0 +1,419 @@
+---
+title: Einstellungen
+description: Die installationsweiten Standards für Indizierung, Suche, Chunking, Dateitypen, Graphen, Datenschutz und Aufbewahrung. Jedes Feld mit Standardwert, Bereich, Wirkung und Validierungsmeldung.
+---
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Unter **Allgemein** findest du die Indexierungsvorgaben, Anhänge und Plugin-Einstellungen. Unter **Indexierung und Suche** stellst du Leistung, Rangfolge und Graphgrenzen ein. Die Datenerfassung findest du unter **Datenschutz und Aufbewahrung**, Dateitypen, Analysatoren, Sprachen und Embedding-Anbieter unter **Code-Erweiterungen**.
+
+**Einstellungen** enthält die Standards für die gesamte Installation: wie Projekte indiziert werden, wenn sie keine eigenen
+Einstellungen festlegen, wie sich Suche und Graphen verhalten, welche Dateien gelesen werden und wie lange Nutzungs-, Audit- und Diagnosedaten aufbewahrt werden.
+
+Öffne die Seite in der Seitenleiste unter **Administration → Einstellungen** (Adresse `/admin/settings`). Nur Administratoren sehen sie. Die Werte werden
+in der Verwaltungsdatenbank gespeichert (nicht in `appsettings.json`) und sind deshalb für jeden Prozess gleich, der diese Datenbank verwendet:
+Webserver, CLI und MCP-Server. Die Konfigurationsschlüssel des Servers sind davon getrennt: siehe die
+[Konfigurationsreferenz](./configuration-reference).
+
+<Screenshot
+  name="settings/page"
+  alt="Die Einstellungsseite: Schaltflächen, Indizierungsstandards, Suchstandards, Dateitypen, Graph-Grenzen sowie Datenschutz und Aufbewahrung"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'indexing'},
+    {n: 3, region: 'search'},
+    {n: 4, region: 'file-types'},
+    {n: 5, region: 'graph'},
+    {n: 6, region: 'privacy'},
+  ]}
+/>
+
+1. Die Schaltflächen: <span class="ci-ui" data-key="RestoreDefaults">Standardwerte</span>, <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span> und
+   <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span> (siehe [Speichern](#saving)).
+2. <span class="ci-ui" data-key="IndexingDefaults">Indizierungsstandards</span>: [wie und wann Projekte indiziert werden](#indexing-defaults).
+3. <span class="ci-ui" data-key="SearchDefaults">Suchstandards</span> mit <span class="ci-ui" data-key="Chunking">Chunking</span>: [Suche und Grösse der Textabschnitte](#search-defaults).
+4. <span class="ci-ui" data-key="FileTypes">Dateitypen</span>: [welche Dateien gelesen und welche übersprungen werden](#file-types).
+5. <span class="ci-ui" data-key="GraphLimits">Graph-Grenzen</span>: [die Grösse von Graph-Antworten](#graph-limits).
+6. <span class="ci-ui" data-key="PrivacyRetention">Datenschutz &amp; Aufbewahrung</span>: [Suchanfragetexte, Aufbewahrung und Nutzungsstatistik](#privacy-and-retention).
+
+Der Untertitel lautet <span class="ci-ui" data-key="SettingsSubtitle">Systemweite Standards für Indizierung, Suche, Graphen und Datenschutz.</span> Unter dem Formular steht der Hinweis
+<span class="ci-ui" data-key="SettingsApplyHint">Änderungen gelten für den nächsten Indizierungslauf und neue Suchanfragen.</span>
+
+## Speichern {#saving}
+
+| Schaltfläche | Wirkung |
+|---|---|
+| <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span> | Prüft jeden Wert und speichert das gesamte Formular. Danach erscheint: <span class="ci-ui" data-key="AiSettingsSaved">Einstellungen gespeichert.</span> Die Änderung wird mit deinem Namen im Audit-Protokoll erfasst. |
+| <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span> | Liest die gespeicherten Werte erneut ein; deine ungespeicherten Änderungen gehen verloren. |
+| <span class="ci-ui" data-key="RestoreDefaults">Standardwerte</span> | Fragt <span class="ci-ui" data-key="RestoreDefaultsConfirm">Standardwerte in das Formular laden? Gespeichert wird erst, wenn du auf Speichern klickst.</span> und füllt das Formular mit den integrierten Standardwerten aus den folgenden Tabellen. Klicke auf <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span>, um sie zu übernehmen. |
+
+Die Werte werden beim Speichern geprüft. Bei einem Feld mit einem Problem steht die Meldung darunter, der Abschnitt zeigt die Anzahl der Probleme im
+Titel und eine Zusammenfassung oben auf der Seite listet alle Probleme auf; ein Klick auf einen Eintrag der Zusammenfassung setzt den Fokus auf das Feld.
+
+<Screenshot
+  name="settings/validation"
+  alt="Ein abgelehnter Wert: Der Abschnittstitel zählt das Problem und das Feld zeigt die Meldung"
+  marks={[
+    {n: 1, region: 'invalid'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. Der Abschnittstitel mit der Anzahl der Probleme.
+2. Das Feld mit der Meldung: hier eine <span class="ci-ui" data-key="DefaultPageSize">Standard-Seitengrösse</span> von 20, die über einer <span class="ci-ui" data-key="MaxPageSize">Maximale Seitengrösse</span>
+   von 10 liegt.
+
+<Screenshot name="settings/validation-summary" alt="Die Zusammenfassung aller Probleme oben auf der Seite" />
+
+## Indizierungsstandards {#indexing-defaults}
+
+<Screenshot
+  name="settings/indexing"
+  alt="Die Indizierungsstandards: Modus, Intervall, Überwachungsverzögerung, Wiederholungen, Dateigrösse, CPU-Limit, Start, automatische Indizierung nach Downloads und Mischen von Worktrees"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'interval'},
+    {n: 3, region: 'debounce'},
+    {n: 4, region: 'retries'},
+    {n: 5, region: 'file-size'},
+    {n: 6, region: 'cpu'},
+    {n: 7, region: 'startup'},
+    {n: 8, region: 'after-download'},
+    {n: 9, region: 'worktrees'},
+  ]}
+/>
+
+| # | Einstellung | Standardwert | Bereich | Wirkung |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DefaultIndexingMode">Standard-Indizierungsmodus</span> | <span class="ci-ui" data-key="IndexingModeInterval">Intervall</span> | <span class="ci-ui" data-key="IndexingModeManual">Manuell</span>, <span class="ci-ui" data-key="IndexingModeInterval">Intervall</span>, <span class="ci-ui" data-key="IndexingModeWatch">Überwachen</span> | Der Modus jedes Projekts, dessen eigener Modus auf *Systemstandard* steht. *Manuell*: nur wenn jemand einen Lauf startet. *Intervall*: jeweils nach Ablauf von *Intervall (Minuten)*. *Überwachen*: kurz nach Dateiänderungen (siehe *Verzögerung bei Überwachung*). |
+| 2 | <span class="ci-ui" data-key="IntervalMinutes">Intervall (Minuten)</span> | 30 | 1–10080 | Das Intervall für Projekte im Intervallmodus, die kein eigenes Intervall festgelegt haben. |
+| 3 | <span class="ci-ui" data-key="WatchDebounceSeconds">Verzögerung bei Überwachung (Sekunden)</span> | 5 | 1–600 | Wie lange ContextIndex im Überwachungsmodus nach der letzten Dateiänderung wartet, bevor ein Lauf startet, damit eine Folge von Änderungen (ein Checkout, ein Build) nur einen Lauf auslöst. |
+| 4 | <span class="ci-ui" data-key="MaxRetryAttempts">Wiederholungsversuche</span> | 3 | 1–10 | Wie oft das Lesen oder Verarbeiten einer Datei versucht wird, wenn ein vorübergehender Fehler auftritt (eine durch ein anderes Programm gesperrte Datei, ein kurzer E/A-Fehler). Die Wartezeiten steigen: 0.2, 0.6, 1.8 Sekunden, … Eine Datei, bei der weiterhin Fehler auftreten, wird in den Diagnosen des Laufs aufgeführt. |
+| 5 | <span class="ci-ui" data-key="MaxFileSizeKb">Maximale Dateigrösse (KB)</span> | 262144 (256 MB) | 1–4194304 (4 GB) | Der Serverstandard für die grösste indizierte Datei. Ein Projekt kann ein eigenes Limit festlegen (Projektseite, *Grosse Dateien*) und ein Ordner ebenfalls (Ordnereinstellungen; 0 übernimmt das übergeordnete); das spezifischste gilt. Grössere Dateien werden übersprungen und auf der Seite des Laufs mit einer Schaltfläche aufgelistet, die das Limit des Ordners erhöht, nie stillschweigend. Über 50 MB erklärt eine Warnung den Aufwand (Indizierungszeit, Speicherplatz, Embedding). Siehe [Grosse Dateien](../user-guide/large-files.md). |
+| 6 | <span class="ci-ui" data-key="IndexingMaxCpuPercent">CPU-Limit für die Indizierung</span> | 50 % | 10–100 %, in Schritten von 5 | <span class="ci-ui" data-key="IndexingMaxCpuPercentHint">Anteil aller Prozessor-Threads, den die Indizierung insgesamt nutzen darf (alle Projekte). Suche, Chat und Oberfläche sind nicht begrenzt. Standard: 50 %.</span> Das Feld ergänzt, was das auf diesem Server bedeutet, zum Beispiel <span class="ci-ui">Auf diesem Server: 12 von 24 Prozessor-Threads.</span> Die Einstellung gilt sofort, auch für laufende Indizierungsläufe. |
+| 7 | <span class="ci-ui" data-key="IndexOnStartup">Beim Start indizieren</span> | ein | ein / aus | Beim Serverstart erhält jedes aktivierte Projekt, das nicht im manuellen Modus ist, einen Lauf (Auslöser *Start*). Läufe, die vor dem Neustart eingereiht waren, werden in jedem Fall ausgeführt. |
+| 8 | <span class="ci-ui" data-key="AutoIndexAfterModelDownload">Nach einem Modell-Download automatisch indizieren</span> | ein | ein / aus | <span class="ci-ui" data-key="AutoIndexAfterModelDownloadHint">Reiht Indizierungsläufe für Projekte ein, die das heruntergeladene Modell verwenden und noch Chunks ohne Vektoren haben (nicht für Projekte im manuellen Modus).</span> |
+| 9 | <span class="ci-ui" data-key="WorktreeMixingPolicy">Worktrees/Branches eines Repositorys in einem Projekt mischen</span> | <span class="ci-ui">Automatisch (derzeit: …)</span> | Automatisch, <span class="ci-ui" data-key="WorktreeMixingWarn">Erlauben und warnen</span>, <span class="ci-ui" data-key="WorktreeMixingBlock">Blockieren</span> | <span class="ci-ui" data-key="WorktreeMixingPolicyHint">Automatisch warnt im lokalen Modus und blockiert im zentralen Modus. Blockieren verhindert das Speichern solcher Projekte und überspringt die Indizierung bestehender.</span> Die Option zeigt, was *Automatisch* auf dieser Installation bedeutet. |
+
+:::info[So funktioniert das CPU-Limit]
+
+Das Limit gibt an, wie viele Indizierungs-Threads gleichzeitig rechnen dürfen: der Anteil multipliziert mit der Anzahl logischer Prozessoren, mindestens einer.
+Jeder rechenintensive Teil der Indizierung (Lesen und Analysieren von Dateien, Hashen von Arbeitsverzeichnissen, Tokenisierung und Erstellen von Embeddings für Textabschnitte) belegt während
+der Berechnung einen dieser Plätze, für alle Projekte zusammen, und läuft mit einer Priorität unterhalb der normalen Priorität. Suchanfragen, der Chat und die Weboberfläche
+müssen nie darauf warten. Um auch den gesamten Prozess zu begrenzen, verwende die Ressourcenbudgets der Konfiguration
+(`ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent`, `…:MaxConcurrentIndexingRuns`, siehe die
+[Konfigurationsreferenz](./configuration-reference)).
+
+:::
+
+## Indizierungsleistung {#indexing-performance}
+
+Der Abschnitt <span class="ci-ui" data-key="IndexingPerformance">Indizierungsleistung</span> steuert, wie ein Lauf die Maschine nutzt: Analyse-Worker, die Batchgrösse des
+Schreibers, wie oft der Fortschritt gespeichert wird, wann das Einbetten beginnt, Einbettungs-Batches, Vorausladen und gleichzeitige Batches, den
+Einbettungs-Scheduler, den Aufbau des PostgreSQL-Vektorindex und den optionalen Einbettungsumfang für sehr grosse Repositorys. `0` bedeutet automatisch; jedes
+Feld zeigt, was „automatisch“ auf diesem Server wählt. Jede Einstellung, ihr Bereich und ihre Wirkung: [Indizierungsleistung](./indexing-performance).
+
+## Suchstandards {#search-defaults}
+
+<Screenshot
+  name="settings/search"
+  alt="Die Suchstandards: Suchmodus, standardmässige und maximale Seitengrösse, Zielgrösse und maximale Grösse der Chunks"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'page-size'},
+    {n: 3, region: 'max-page-size'},
+    {n: 4, region: 'chunk-target'},
+    {n: 5, region: 'chunk-max'},
+  ]}
+/>
+
+| # | Einstellung | Standardwert | Bereich | Wirkung |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DefaultSearchMode">Standard-Suchmodus</span> | <span class="ci-ui" data-key="ModeHybrid">Hybrid</span> | <span class="ci-ui" data-key="ModeHybrid">Hybrid</span>, <span class="ci-ui" data-key="ModeKeyword">Stichwort</span>, <span class="ci-ui" data-key="ModeSemantic">Semantisch</span> | Der Modus, mit dem die Seite [Suche](../user-guide/search) startet. |
+| 2 | <span class="ci-ui" data-key="DefaultPageSize">Standard-Seitengrösse</span> | 10 | 1–50, höchstens das Maximum | Ergebnisse pro Seite, wenn eine Suchanfrage keine Anzahl angibt (Suchseite, HTTP-API, MCP). |
+| 3 | <span class="ci-ui" data-key="MaxPageSize">Maximale Seitengrösse</span> | 50 | 1–50 | Die maximale Anzahl Ergebnisse auf einer Seite; Anfragen mit einer grösseren Anzahl erhalten so viele. |
+| – | <span class="ci-ui" data-key="TestFilePenalty">Abwertung von Testdateien</span> | 10 % | 0–50 %, 0 schaltet die Abwertung aus | <span class="ci-ui" data-key="TestFilePenaltyHint">Nennt eine Suche ein Symbol, das eine Quelldatei definiert, erhalten Treffer in Testdateien (tests/, *Tests.cs, *_test.go, test_*.py, *.spec.ts …) einen um diesen Anteil tieferen Wert, damit die Definition zuerst erscheint. Suchen nach Tests sind nicht betroffen. 0 schaltet die Abwertung aus.</span> Einstellung `SearchTestFilePenaltyPercent` (`searchTestFilePenaltyPercent` in `PUT /api/v1/admin/settings`). Siehe [Definitionen vor ihren Tests](../user-guide/search#definitions-before-tests). |
+| 4 | <span class="ci-ui" data-key="ChunkTargetCharacters">Ziel-Chunk-Grösse (Zeichen)</span> | 1200 | 200–8000, in Schritten von 100 | Die Grösse, die die Analyzer beim Aufteilen von Dokumenten und Code in Abschnitte (Chunks) anstreben. Jeder Abschnitt erhält einen Vektor. |
+| 5 | <span class="ci-ui" data-key="ChunkMaxCharacters">Maximale Chunk-Grösse (Zeichen)</span> | 2400 | mindestens die Zielgrösse, höchstens 16000 | Kein Abschnitt ist länger. |
+
+<span class="ci-ui" data-key="ChunkingHint">Geänderte Chunk-Grössen werden beim nächsten vollständigen Neuaufbau angewendet (Neuaufteilung und neue Embeddings).</span> Kleinere Abschnitte machen
+Ergebnisse präziser und den Index grösser; grössere Abschnitte liefern mehr Kontext pro Treffer. Unveränderte Dateien behalten ihre Abschnitte bis zu einem vollständigen
+Neuaufbau (Projektseite, <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span>).
+
+## Neuordnung der Suchergebnisse {#search-reranking}
+
+Der Abschnitt <span class="ci-ui" data-key="RerankTitle">Neuordnung der Suchergebnisse</span> wählt ein Reranker-Plugin, das die vorderen Suchergebnisse nach der
+fusionierten Rangfolge neu ordnet (Erweiterungspunkt `search-reranker`, Plugin-API 1.6), zum Beispiel mit einem Cross-Encoder-Modell.
+ContextIndex bringt keinen eigenen Reranker mit: <span class="ci-ui" data-key="RerankNoPlugins">Kein aktives Plugin stellt einen Reranker bereit. Die Suchergebnisse behalten die fusionierte Reihenfolge.</span>
+
+<Screenshot
+  name="settings/search-reranking"
+  alt="Der Abschnitt zur Neuordnung der Suchergebnisse: der Reranker, die neu zu ordnenden Ergebnisse, das Zeitlimit und die Erklärung des Rückfalls"
+  marks={[
+    {n: 1, region: 'no-plugins'},
+    {n: 2, region: 'reranker'},
+    {n: 3, region: 'top-k'},
+    {n: 4, region: 'time-limit'},
+    {n: 5, region: 'explanation'},
+  ]}
+/>
+
+| # | Einstellung | Standardwert | Bereich | Wirkung |
+|---|---|---|---|---|
+| 1 | – | – | – | Erscheint, solange kein aktives Plugin einen Reranker beiträgt; die Liste der Reranker ist dann deaktiviert. |
+| 2 | <span class="ci-ui" data-key="RerankReranker">Reranker</span> | <span class="ci-ui" data-key="RerankNone">Keiner (fusionierte Reihenfolge)</span> | die Reranker der aktiven Plugins | <span class="ci-ui" data-key="RerankRerankerHint">Gilt für jedes Projekt ohne eigene Wahl. Die Wahl gilt sofort; Top-k und Zeitlimit gelten, sobald du speicherst.</span> Die Änderung wird als `extension-point.selection-changed` protokolliert. |
+| 3 | <span class="ci-ui" data-key="RerankTopK">Neu zu ordnende Ergebnisse (Top-k)</span> | 50 | 2–200 | <span class="ci-ui" data-key="RerankTopKHint">Die vorderen Ergebnisse, die der Reranker neu ordnet (2-200); die Ergebnisse danach behalten die fusionierte Reihenfolge.</span> Einstellung `SearchRerankTopK` (`searchRerankTopK` in `PUT /api/v1/admin/settings`). |
+| 4 | <span class="ci-ui" data-key="RerankTimeLimit">Zeitlimit</span> | 1500 ms | 50–30000 ms | <span class="ci-ui" data-key="RerankTimeLimitHint">Braucht der Reranker länger (50-30000 ms), antwortet die Suche in der fusionierten Reihenfolge.</span> Einstellung `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
+| 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Ist der Reranker zu langsam, schlägt er fehl oder antwortet er ungültig, behält die Suche still die fusionierte Reihenfolge, und das Audit-Protokoll hält den Rückfall fest (höchstens einmal pro Stunde). Der Reranker verwendet die CPU- und GPU-Limits für Embeddings und die Hintergrundpriorität (Ressourcenlimits).</span> |
+
+Solange ein Plugin einen Reranker bereitstellt, lässt <span class="ci-ui" data-key="ObsSet_knowledge_size">Pro Projekt</span> ein Projekt einen anderen verwenden: Wähle das
+<span class="ci-ui" data-key="GroupBy_project">Projekt</span> und seinen <span class="ci-ui" data-key="RerankProjectReranker">Reranker dieses Projekts</span> oder <span class="ci-ui" data-quote="partial">Wie alle Projekte</span>,
+um der Wahl oben zu folgen. <span class="ci-ui" data-key="RerankProjectOverrideHint">Ein Projekt kann einen anderen Reranker verwenden. Eine Suche über mehrere Projekte wird nur neu geordnet, wenn alle denselben Reranker verwenden.</span>
+Dieselbe Auswahl triffst du unter **Administration → Plugins → Erweiterungspunkte**, mit
+`PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) oder `contextindex extensions select search-reranker <key> [--project <id>]`.
+Wie eine neu geordnete Suche aussieht: [Neuordnung](../user-guide/search#reranking).
+
+## Dateitypen {#file-types}
+
+<Screenshot
+  name="settings/file-types"
+  alt="Die Dateitypen: Dateiendungen für Dokumentation, Dateiendungen für Code und globale Ausschlussmuster"
+  marks={[
+    {n: 1, region: 'documentation'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'exclude'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="DocumentationExtensions">Dateiendungen für Dokumentation</span>: werden in Dokumentationsordnern gelesen. Standard:
+   `.md, .markdown, .txt, .html, .htm, .mmd, .mermaid, .svg` (und `.sql`, das als dokumentierte Tabellendefinitionen behandelt wird).
+2. <span class="ci-ui" data-key="CodeExtensions">Dateiendungen für Code</span>: werden in Codeordnern gelesen, zusammen mit Readme-Dateien in Markdown und Text. Der Standard
+   deckt alle Sprachen ab, die ContextIndex analysiert (C#, SQL, Dart, TypeScript und JavaScript, Python, Go, Java, Kotlin und die anderen
+   unterstützten Sprachen, Konfigurationsdateien und Build-Manifeste wie `.csproj`, `.sln` und `.props`). Zusätzlich zu diesen Dateiendungen
+   lesen Codeordner ohne eigene Liste von Dateiendungen bekannte Build-Dateien ohne Dateiendung (`Dockerfile`, `Makefile`, …) und
+   Skripte ohne Dateiendung in `scripts/`-Ordnern.
+3. <span class="ci-ui" data-key="GlobalExcludePatterns">Globale Ausschlussmuster</span>: werden in jedem Ordner jedes Projekts übersprungen. <span class="ci-ui" data-key="ExcludePatternsHint">Ein Muster im gitignore-Stil
+   pro Zeile, z. B. drafts/ oder *.tmp</span>. Der Standard überspringt Versionsverwaltungs- und IDE-Ordner (`.git/`, `.vs/`,
+   `.idea/`, `.vscode/`), Build-Ausgaben (`bin/`, `obj/`, `build/`, `dist/`, `out/`, `target/`), Abhängigkeiten (`node_modules/`,
+   `vendor/`, `Pods/`, die älteren NuGet-Paketordner `**/packages/*.[0-9]*.[0-9]*/`, virtuelle Python-Umgebungen und Caches),
+   generierten Code (`*.g.cs`, `*.designer.cs`, `*.pb.go`, `*_pb2.py`, …), minifizierte und gebündelte Dateien, Source Maps und Lockdateien.
+
+Für Dateiendungen gilt <span class="ci-ui" data-key="ExtensionsListHint">Kommagetrennt, z. B. .md, .txt</span>. Beim Speichern wird ein fehlender Punkt ergänzt und die Liste in Kleinbuchstaben
+umgewandelt. Jeder Quellordner kann die Auswahl mit eigenen Dateiendungen und Mustern weiter einschränken. `.gitignore`-Dateien werden berücksichtigt, wenn der
+Ordner entsprechend eingestellt ist (Projektseite, Ordnereinstellungen).
+
+:::note[Standards, die mit neuen Versionen wachsen]
+
+Wenn eine neue Version weitere Sprachen unterstützt, ergänzt sie deren Dateiendungen und Ausschlussmuster einmalig in den gespeicherten Listen (keine deiner
+Ergänzungen wird entfernt). Eine Liste, die du auf irgendeine Weise geändert hast, bleibt ansonsten unverändert.
+
+:::
+
+## Anhänge {#attachments}
+
+<span class="ci-ui" data-key="Attachments">Anhänge</span>: PDF-, Word-, PowerPoint-, Excel- und Bilddateien in Dokumentations- und gemischten
+Ordnern, jeder Typ ein- oder ausschaltbar mit eigener maximaler Grösse (Standard 100, 50, 200, 50 und 25 MB; 1 MB bis 4 GB), ob auch Codeordner
+sie indizieren (aus), das Zeitlimit der Textextraktion pro Datei (120 s) und wie lange Download-Links gültig bleiben (10 Minuten). Siehe
+[Anhänge](../user-guide/attachments.md#settings).
+
+## Graph-Grenzen {#graph-limits}
+
+<Screenshot
+  name="settings/graph"
+  alt="Die Graph-Grenzen: standardmässige und maximale Tiefe, standardmässige und maximale Knotengrenze"
+  marks={[
+    {n: 1, region: 'depth'},
+    {n: 2, region: 'max-depth'},
+    {n: 3, region: 'nodes'},
+    {n: 4, region: 'max-nodes'},
+  ]}
+/>
+
+| # | Einstellung | Standardwert | Bereich | Wirkung |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="GraphDefaultDepth">Standardtiefe</span> | 3 | 1 bis zur maximalen Tiefe | Wie vielen Beziehungsschritten eine Graph-Antwort von ihrem Ausgangspunkt aus folgt, wenn die Anfrage keine Tiefe angibt (Graph-API, MCP-Graph-Tools). Der [Architektur- & Graph-Explorer](../user-guide/graph-explorer) startet mit höchstens 2 Schritten in der Wissensansicht und 1 in den anderen Ansichten. |
+| 2 | <span class="ci-ui" data-key="GraphMaxDepth">Maximale Tiefe</span> | 8 | 1–20 | Grössere angefragte Tiefen werden auf diesen Wert reduziert. |
+| 3 | <span class="ci-ui" data-key="GraphDefaultNodeLimit">Standard-Knotengrenze</span> | 100 | 1 bis zur maximalen Knotengrenze | Knoten in einer Graph-Antwort, wenn die Anfrage keine Grenze angibt. |
+| 4 | <span class="ci-ui" data-key="GraphMaxNodeLimit">Maximale Knotengrenze</span> | 1000 | 1–5000 | Die maximale Anzahl Knoten in einer Antwort (und viermal so viele Kanten im Architektur- & Graph-Explorer). |
+
+Höhere Grenzen liefern vollständigere Graphen und langsamere, aufwendigere Antworten; KI-Clients über MCP arbeiten meist besser mit kleineren Graphen.
+
+## Datenschutz &amp; Aufbewahrung {#privacy-and-retention}
+
+Ein Hinweis oben in diesem Abschnitt sagt in klaren Worten, worum es geht, weil Administratoren ihn mit der an den Entwickler geteilten
+Nutzungsstatistik verwechselt haben. Beides ist nicht dasselbe.
+
+<Screenshot
+  name="settings/privacy-scope"
+  pending
+  alt="Der Hinweis oben in Datenschutz & Aufbewahrung: was dieser Server lokal aufbewahrt, wer es sieht und die eigene Nutzungsstatistik"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'who'},
+    {n: 3, region: 'shared'},
+    {n: 4, region: 'usage-statistics'},
+  ]}
+/>
+
+- **<span class="ci-ui">Aufzeichnungen auf diesem Server</span>.** <span class="ci-ui">Dieser Abschnitt legt fest, wie lange dieser Server seine eigenen Aufzeichnungen aufbewahrt: Nutzungsereignisse, Token-Analyse, Indexierungsdiagnosen und das Audit-Protokoll. Chatverlauf und Protokolldateien haben eine eigene Aufbewahrung (siehe unten). Alles bleibt in der Datenbank und im Protokollordner dieser Installation.</span> Nichts davon wird irgendwohin gesendet.
+- **Wer sie sieht.** <span class="ci-ui">Wer sie sieht: Administratoren sehen das Audit-Protokoll, die Protokolle, die Diagnosen und die Nutzung aller; jeder Benutzer sieht seine eigenen Chats und seine eigene Nutzung unter Meine Nutzung.</span>
+- **Was den Server verlässt.** <span class="ci-ui">Was anonym mit dem Entwickler geteilt wird, wenn du es erlaubst, ist eine eigene Einstellung: Nutzungsstatistik.</span> Der Hinweis verlinkt direkt dorthin, auf die [Chat-Aufbewahrung](../user-guide/ai-chat) und
+  auf die [Protokoll-Aufbewahrung](./observability#local-log-store), sodass die richtige Seite einen Klick entfernt ist.
+
+Jedes Aufbewahrungsfeld unten trägt zudem einen einzeiligen Hinweis, der genau sagt, was wann gelöscht wird.
+
+<Screenshot
+  name="settings/privacy"
+  alt="Datenschutz und Aufbewahrung: Speichern von Suchanfragetexten, die drei Aufbewahrungsfristen und der Link zur Nutzungsstatistik"
+  marks={[
+    {n: 1, region: 'query-text'},
+    {n: 2, region: 'usage'},
+    {n: 3, region: 'audit'},
+    {n: 4, region: 'diagnostics'},
+    {n: 5, region: 'statistics'},
+  ]}
+/>
+
+| # | Einstellung | Standardwert | Bereich | Wirkung |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="RecordQueryText">Text von Suchanfragen speichern</span> | aus | ein / aus | <span class="ci-ui" data-key="RecordQueryTextHint">Standardmässig aus: Es werden nur Anzahl und Dauer gespeichert.</span> Ein: Der Text jeder Suchanfrage wird mit ihrem Nutzungsdatensatz gespeichert, damit [Suchqualität](../user-guide/search-quality) die häufigsten Suchanfragen ohne Ergebnisse auflisten kann. |
+| 2 | <span class="ci-ui" data-key="UsageRetentionDays">Aufbewahrung Nutzung (Tage)</span> | 90 | 1–3650 | Nutzungsdatensätze zu Suchen und Anfragen sowie Chat-Analysedaten, die älter sind, werden gelöscht. |
+| 3 | <span class="ci-ui" data-key="AuditRetentionDays">Audit-Einträge löschen nach (Tagen)</span> | 0 | 0 oder 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">Audit-Einträge, die älter sind, werden täglich endgültig gelöscht. 0 behält sie für immer (Standard); das Löschen einzuschalten braucht eine zweite Bestätigung.</span> Das gilt für die Einträge des [Audit-Protokolls](./security-and-audit#how-long-entries-are-kept). Beim Einschalten oder Verkürzen wird vor dem Speichern die Bestätigung <span class="ci-ui" data-key="AuditCleanupConfirmTitle">Audit-Einträge automatisch löschen</span> verlangt; die Änderung und jede Bereinigung werden im Audit-Protokoll erfasst. |
+| 4 | <span class="ci-ui" data-key="DiagnosticsRetentionDays">Aufbewahrung Diagnosen (Tage)</span> | 30 | 1–3650 | Diagnosen von Indizierungsläufen (übersprungene Dateien, Dateien mit Fehlern, Warnungen), die älter sind, werden gelöscht. |
+| 5 | <span class="ci-ui" data-key="UsageStatsTitle">Anonyme Nutzungsstatistik</span> | | | <span class="ci-ui" data-key="UsageStatsSettingsHint">Anonyme Zählungen, die helfen, ContextIndex zu verbessern: genau sehen, was gesendet wird, jetzt senden oder ausschalten.</span> Die Schaltfläche <span class="ci-ui" data-key="NavUsageStatistics">Nutzungsstatistik</span> öffnet [die zugehörige Seite](./usage-statistics). |
+
+Die Löschungen erfolgen in einem Wartungsjob fünf Minuten nach dem Serverstart und danach einmal täglich. Derselbe Job entfernt Vektoren von
+Embedding-Modellen, die kein Projekt mehr verwendet. Die Aufbewahrung des Ressourcen- und Anfrageverlaufs, von Benachrichtigungen und von Indizierungsläufen
+wird unter [Überwachungseinstellungen](./monitoring) festgelegt; die Aufbewahrung von Chat-Unterhaltungen in den KI-Chat-Einstellungen.
+
+### Token-Analyse {#token-analytics}
+
+<Screenshot
+  name="settings/token-analytics"
+  pending
+  alt="Token-Analyse in den Einstellungen: der Schalter, die Aufbewahrung der einzelnen Einträge und die Schaltfläche zur Seite"
+  marks={[
+    {n: 1, region: 'switch'},
+    {n: 2, region: 'retention'},
+    {n: 3, region: 'open'},
+  ]}
+/>
+
+| # | Einstellung | Standard | Bereich | Wirkung |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="TokenAnalyticsEnabled">Token-Analyse erfassen</span> | ein | ein / aus | Erfasst die Zahlen jeder Suche, jedes MCP-Tool-Aufrufs, jeder Chat-Antwort und jeder API-Abfrage, die Kontext zurückgibt: zurückgegebene Tokens, die Schätzung ohne den Index, Ergebnisse, Dauer, Projekt, Benutzer und Client, nie eine Anfrage, eine Passage oder einen Dateinamen ([was gespeichert wird](../user-guide/token-analytics#what-is-stored)). Aus beendet neue Einträge sofort; die bisher erfassten Daten bleiben, bis du sie löschst. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Einzelne Einträge der Token-Analyse (Tage)</span> | 90 | 7–3650 | Ältere einzelne Einträge der Token-Analyse werden gelöscht; ihre Tagessummen bleiben, bis ein Administrator sie löscht. |
+
+<span class="ci-ui" data-key="TokenAnalyticsOpen">Token-Analyse öffnen</span> (3) öffnet die [Token-Analyse](../user-guide/token-analytics). Beide Änderungen werden
+auditiert (`settings.updated`).
+
+## Meldungen {#messages}
+
+| Meldung | Feld | Lösung |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_SettingsIntervalRange">Das Standardintervall muss zwischen 1 und 10080 Minuten liegen.</span> | *Intervall (Minuten)* | Gib 1 bis 10080 ein (eine Woche). |
+| <span class="ci-msg" data-key="Svc_SettingsDebounceRange">Die Verzögerung für die Ordnerüberwachung muss zwischen 1 und 600 Sekunden liegen.</span> | *Verzögerung bei Überwachung* | Gib 1 bis 600 ein. |
+| <span class="ci-msg" data-key="Svc_SettingsRetryRange">Die Anzahl der Wiederholungen muss zwischen 1 und 10 liegen.</span> | *Wiederholungsversuche* | Gib 1 bis 10 ein. |
+| <span class="ci-msg" data-key="Svc_MaxFileSizeRange">Die maximale Dateigrösse muss zwischen 1 KB und 4 GB liegen.</span> | *Maximale Dateigrösse* | Gib 1 bis 4194304 ein. |
+| <span class="ci-msg" data-key="EmbeddingMaxChunksPerFile">Embedding-Limit pro Datei (Chunks)</span> ausserhalb von 0 bis 10,000,000 | *Embedding-Limit pro Datei* | Gib 0 (kein Limit) bis 10000000 ein. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkTargetRange">Die Zielgrösse der Chunks muss zwischen 200 und 8000 Zeichen liegen.</span> | *Ziel-Chunk-Grösse* | Gib 200 bis 8000 ein. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkMaxRange">Die maximale Chunk-Grösse muss mindestens der Zielgrösse entsprechen und darf höchstens 16000 betragen.</span> | *Maximale Chunk-Grösse* | Erhöhe den Wert mindestens auf die Zielgrösse, höchstens auf 16000. |
+| <span class="ci-msg" data-key="Svc_SettingsPageSizeRange">Die Seitengrössen der Suche müssen zwischen 1 und 50 liegen (Standard ≤ Maximum).</span> | *Standard-Seitengrösse* oder *Maximale Seitengrösse* | Halte beide Werte innerhalb von 1–50 und den Standardwert höchstens auf dem Maximum. |
+| <span class="ci-msg" data-key="Svc_SettingsSearchModeInvalid">Der Standard-Suchmodus muss hybrid, keyword oder semantic sein.</span> | *Standard-Suchmodus* | Nur über die HTTP-API: Wähle einen der drei Modi. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphDepthInvalid">Die Tiefenlimits des Graphen sind ungültig.</span> | *Standardtiefe* oder *Maximale Tiefe* | Maximum 1–20; Standardwert 1 bis zum Maximum. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphNodesInvalid">Die Knotenlimits des Graphen sind ungültig.</span> | *Standard-Knotengrenze* oder *Maximale Knotengrenze* | Maximum 1–5000; Standardwert 1 bis zum Maximum. |
+| <span class="ci-msg" data-key="Svc_SettingsRetentionRange">Die Aufbewahrungsfristen liegen ausserhalb des zulässigen Bereichs.</span> | Ein Aufbewahrungsfeld | Nutzung und Diagnosen 1–3650 Tage, Audit 0 (für immer) oder 30–3650 Tage. |
+| <span class="ci-msg">'…' ist keine gültige Dateiendung.</span> | Eine Liste von Dateiendungen | Eine Dateiendung besteht aus einem Punkt und bis zu 15 Buchstaben oder Ziffern, zum Beispiel `.md`. |
+| <span class="ci-msg" data-key="Svc_SettingsTooManyExcludes">Zu viele Ausschlussmuster.</span> | *Globale Ausschlussmuster* | Höchstens 500 Muster. |
+
+Das *CPU-Limit für die Indizierung* wird nicht abgelehnt: Ein Wert ausserhalb von 10–100 % wird auf die nächstgelegene Grenze gesetzt.
+
+## Anwendungsfälle {#use-cases}
+
+- **Ein Laptop, der leise bleiben soll.** Senke das *CPU-Limit für die Indizierung* auf 25 % und wähle *Intervall* mit 60 Minuten: Die Indizierung läuft
+  im Hintergrund, ohne die Lüfter hochzudrehen; die Suche bleibt schnell.
+- **Ein Teamserver, der dem Repository zeitnah folgt.** Wähle *Überwachen*: Änderungen werden Sekunden nach einem Pull indiziert. Eine höhere *Verzögerung
+  bei Überwachung* (30 Sekunden) vermeidet mehrere Läufe während eines langen Checkouts.
+- **Herausfinden, was Benutzer nicht finden.** Schalte *Text von Suchanfragen speichern* für einige Wochen ein und sieh dir die Suchanfragen ohne Ergebnisse unter
+  [Suchqualität](../user-guide/search-quality) an; schalte die Einstellung danach wieder aus, wenn die Texte sensibel sind.
+- **Das Audit-Protokoll für ein Audit aufbewahren.** Belasse *Audit-Einträge löschen nach (Tagen)* auf `0` (für immer, der Standardwert); siehe die Schätzung des Speicherbedarfs
+  unter [Überwachungseinstellungen](./monitoring).
+- **Generierten oder eingebundenen Fremdcode überspringen.** Füge unter *Globale Ausschlussmuster* eine Zeile wie `third_party/` oder `*.generated.ts` hinzu und führe einen
+  vollständigen Neuaufbau der betroffenen Projekte aus.
+
+## Verwandte Seiten {#related-pages}
+
+- [Konfigurationsreferenz](./configuration-reference): die Serverkonfiguration (`appsettings.json`, Umgebungsvariablen).
+- [Indizierungsjobs](../user-guide/indexing-jobs): die Läufe, die diese Standards starten.
+- [Anonyme Nutzungsstatistik](./usage-statistics).
+- [Überwachungseinstellungen](./monitoring): Aufbewahrung der Überwachungsdaten und Ressourcenbudgets.
+
+## Analyzer-Verzeichnis {#analyzer-registry}
+
+<Screenshot
+  name="plugins/analyzers"
+  alt="Das Analyzer-Verzeichnis: jeder Analyzer mit Typ, Version, Herkunft und Status"
+/>
+
+Alle Analyzer, die ContextIndex verwendet, eingebaut oder aus einem Plugin: <span class="ci-ui" data-key="Analyzer">Analyzer</span> (Name und ID),
+<span class="ci-ui" data-key="Type">Typ</span>, <span class="ci-ui" data-key="DiagRptVersion">Version</span>, <span class="ci-ui" data-key="AiSource">Herkunft</span> und <span class="ci-ui" data-key="AiStatus">Status</span>:
+<span class="ci-ui" data-key="Active">Aktiv</span> oder <span class="ci-ui" data-key="CircuitOpen">Pausiert (wiederholte Fehler)</span>.
+
+<span class="ci-ui" data-key="DiagRptEmbeddingProviders">Embedding-Anbieter</span> am Ende der Seite führt die Anbieter auf, die Embeddings berechnen können (Name und
+Anbieter-ID).
+
+## Unterstützte Sprachen {#supported-languages}
+
+<span class="ci-ui" data-key="SupportedLanguages">Unterstützte Sprachen</span> (mit der Anzahl der Sprachen) zeigt <span class="ci-ui" data-key="SupportedLanguagesHint">Alle Sprachen, die ContextIndex
+erkennt, und wie genau es sie analysiert. Welche Dateitypen indiziert werden, legst du in den Einstellungen fest:</span> Der Link
+<span class="ci-ui" data-key="SupportedLanguagesSettingsLink">Dateitypen in den Einstellungen</span> öffnet die Code-Dateiendungen in den [Einstellungen](#file-types). Die Tabelle zeigt
+die integrierte Analyse **so, wie sie auf diesem Rechner erfolgt**; Plugins können weitere Sprachen analysieren.
+
+<Screenshot
+  name="plugins/languages"
+  alt="Unterstützte Sprachen: der Tree-sitter-Status und die Tabelle mit Sprache, Analyseebene, Analyzer, erfassten Fakten und Dateiendungen"
+  marks={[
+    {n: 1, region: 'tree-sitter-status'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'analyzer'},
+    {n: 4, region: 'features'},
+    {n: 5, region: 'extensions'},
+  ]}
+/>
+
+1. Der **Tree-sitter-Status** dieses Rechners:
+
+   | Status | Text | Bedeutung |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TreeSitterActive">Tree-sitter aktiv</span> | <span class="ci-ui">Die native Bibliothek und ihre … Grammatiken sind auf diesem Rechner geladen: Die Sprachen auf Syntax-Ebene werden mit Syntaxbäumen analysiert.</span> | Normalfall. |
+   | <span class="ci-ui" data-key="TreeSitterUnavailable">Tree-sitter teilweise nicht verfügbar</span> | <span class="ci-ui">… von … Grammatiken sind auf diesem Rechner geladen; Sprachen, deren Grammatik nicht geladen wurde, werden strukturell analysiert (den Grund siehst du in ihrer Zeile).</span> | Die native Laufzeitumgebung oder eine Grammatik wurde auf dieser Plattform nicht geladen. |
+   | <span class="ci-ui" data-key="TreeSitterOff">Tree-sitter aus</span> | <span class="ci-ui">CONTEXTINDEX_TREE_SITTER=0 ist gesetzt: Die Sprachen mit Tree-sitter-Unterstützung werden strukturell analysiert.</span> | Der unten beschriebene Schalter ist gesetzt. |
+
+2. <span class="ci-ui" data-key="AnalysisDepth">Analyse</span>: die Analyseebene der Sprache (sortierbar; der Tooltip erklärt sie):
+
+   | Ebene | Bedeutung | Sprachen |
+   |---|---|---|
+   | <span class="ci-ui" data-key="CodeLevel_Compiler">Compiler (Roslyn/ScriptDom)</span> | <span class="ci-ui" data-key="CodeLevelHint_Compiler">Compiler-Frontend (Roslyn für C#, ScriptDom für T-SQL): Typen, Member, Referenzen und Aufrufe.</span> | C#, SQL |
+   | <span class="ci-ui" data-key="CodeLevel_Parser">Sprachparser</span> | <span class="ci-ui" data-key="CodeLevelHint_Parser">Eigener Lexer und Parser der Sprache: Typen, Member, Importe und Vererbung.</span> | Dart / Flutter |
+   | <span class="ci-ui" data-key="CodeLevel_Syntax">Syntax (Tree-sitter)</span> | <span class="ci-ui" data-key="CodeLevelHint_Syntax">Syntaxbäume: Deklarationen mit ihren genauen Bereichen, Importe sowie Aufrufe innerhalb von Dateien und zwischen Dateien.</span> | TypeScript, JavaScript, Vue, Svelte (deren `<script>`-Blöcke), Python, Java, Scala, Go, Rust, PHP, Ruby, C, C++, Shell (sh, Bash, Zsh), Haskell, Julia |
+   | <span class="ci-ui" data-key="CodeLevel_Structural">Strukturell</span> | <span class="ci-ui" data-key="CodeLevelHint_Structural">Deklarationen mit genauen Zeilen, Importe und Vererbung; Chunks entlang der Deklarationen.</span> | Kotlin, Groovy / Gradle, Swift, C#-Skript, PowerShell, Lua, Perl, GraphQL, Terraform / HCL, Dockerfile, Makefile, CMake; und jede Sprache der Syntax-Ebene, für die Tree-sitter ausgeschaltet ist oder nicht geladen wurde |
+   | <span class="ci-ui" data-key="CodeLevel_Configuration">Konfiguration</span> | <span class="ci-ui" data-key="CodeLevelHint_Configuration">Chunks entlang der Schlüsselpfade (z. B. services > web).</span> | YAML, JSON, TOML, INI / properties, .env-Vorlagen, MSBuild-Projekte, Visual-Studio-Projektmappen, Go-Module, Maven POM |
+   | <span class="ci-ui" data-key="CodeLevel_Text">Text</span> | <span class="ci-ui" data-key="CodeLevelHint_Text">Chunks nach Absätzen und Überschriften.</span> | Windows-Batch |
+
+   Wenn eine Sprache der Syntax-Ebene auf den strukturellen Analyzer zurückfällt, steht der Grund in ihrer Zeile: <span class="ci-ui" data-key="TreeSitterFallbackOff">Tree-sitter ist ausgeschaltet</span>
+   (mit `CONTEXTINDEX_TREE_SITTER=0`) oder <span class="ci-ui" data-key="TreeSitterFallbackUnavailable">Tree-sitter wurde nicht geladen</span> (mit der Grammatik und ihrem Fehler, zum
+   Beispiel `tree-sitter-rust: …`).
+3. <span class="ci-ui" data-key="Analyzer">Analyzer</span>: die IDs der integrierten Analyzer, die die Dateien lesen (zum Beispiel `tree-sitter, tree-sitter-calls`
+   oder `code`), und, solange Tree-sitter aktiv ist, die Grammatiken (`tree-sitter-typescript`, `tree-sitter-tsx`, …). Eine Sprache benötigt alle ihre
+   Grammatiken: Vue und Svelte die TypeScript-, TSX- und JavaScript-Grammatiken, C die C- und C++-Grammatiken (eine `.h`-Datei mit C++-Code wird als C++ geparst).
+4. <span class="ci-ui" data-key="LanguageFeatures">Erfasst</span>: <span class="ci-ui" data-key="LanguageFeatureDeclarations">Deklarationen</span>, <span class="ci-ui" data-key="LanguageFeatureImports">Importe</span>,
+   <span class="ci-ui" data-key="LanguageFeatureCalls">Aufrufe</span> und <span class="ci-ui" data-key="LanguageFeatureCrossFileCalls">Aufrufe zwischen Dateien</span> oder <span class="ci-ui" data-key="LanguageFeatureChunksOnly">Nur Chunks</span>.
+5. <span class="ci-ui" data-key="FileExtensionsAndNames">Endungen und Dateinamen</span>, anhand derer die Sprache ausgewählt wird (zum Beispiel `.ts`, `.tsx`, `Dockerfile`, `go.mod`).
+   Dokumentationsformate (Markdown, Text, HTML/SVG, Mermaid) sind in dieser Tabelle nicht enthalten; siehe [Analyzer und Sprachen](../developer-guide/analyzers).
+
+**Tree-sitter ausschalten.** Setze die Umgebungsvariable `CONTEXTINDEX_TREE_SITTER=0` (auch `false`, `off`, `no`) für den Webhost und
+die CLI und starte sie neu: Die Sprachen der Syntax-Ebene werden dann strukturell und ohne Aufrufbeziehungen analysiert, und der nächste Indizierungslauf analysiert ihre
+Dateien erneut. Entferne die Variable, um zurückzuwechseln. Verwende sie nur zum Vergleichen von Ergebnissen oder wenn die native Bibliothek auf einer Plattform Probleme verursacht.
+
+Die Analysetiefe jeder Sprache, die Änderungen durch Tree-sitter gegenüber der strukturellen Analyse, die Messungen und die Sprachen, die
+strukturell bleiben (und warum), findest du unter [Analyzer und Sprachen: Tree-sitter](../developer-guide/analyzers#tree-sitter).
