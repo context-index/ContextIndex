@@ -77,10 +77,8 @@
         }
     </div>
     <p class="ci-help" data-testid="plugin-license-settings-hint">@L["PluginLicenseAccountsHint"]</p>
-    <div class="ci-cluster">
-        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="busy" data-testid="plugin-license-settings-save"
-                data-ui-id="admin.plugins.licenses.settings.save">@L["Save"]</Button>
-    </div>
+    <SettingsSaveBar UiId="admin.plugins.licenses.settings.save-bar" Dirty="IsDirty" Busy="busy" Save="SaveAsync" Discard="Discard"
+                         SaveTestId="plugin-license-settings-save" SaveId="admin.plugins.licenses.settings.save" ErrorCount="@FieldErrors.Count" SummaryId="@(ErrorFor("userId") is null ? "plugin-license-warning-days" : "plugin-license-email-user")" />
 </Section>
 
 @code {

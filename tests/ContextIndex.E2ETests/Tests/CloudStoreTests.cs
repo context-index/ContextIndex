@@ -78,6 +78,15 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(cloud).ToBeVisibleAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Not linked");
 
+        var email = cloud.GetByTestId("plugin-cloud-license-email");
+        var originalEmail = await email.InputValueAsync();
+        await email.FillAsync("draft@example.test");
+        var saveBar = cloud.Locator("[data-ui-id='admin.plugins.cloud.save-bar']");
+        await Expect(saveBar).ToBeVisibleAsync();
+        await saveBar.Locator("[data-ui-id$='.discard']").ClickAsync();
+        await Expect(saveBar).ToHaveCountAsync(0);
+        await Expect(email).ToHaveValueAsync(originalEmail);
+
         // Bookmarks from before the store moved still reach the same account controls.
         await GotoAsync("/admin/plugins#plugin-cloud");
         await Expect(Page).ToHaveURLAsync(new Regex(@"/admin/plugins/store#plugin-cloud$"));

@@ -82,6 +82,8 @@
       "/ui-kit"
     ],
     "feature": [
+      "settings.draft.discard",
+      "settings.draft.show-errors",
       "accelerators.store.opened",
       "accelerators.suggestions.shown",
       "accelerators.vulkan-hint.shown",
@@ -1919,7 +1921,12 @@
       "plugins.permission-grant.local",
       "plugins.permission-grant.remote",
       "plugins.permissions.local",
-      "plugins.permissions.remote",
+      "plugins.permissions.remote",
+
+
+
+
+
       "plugins.reindex.remote",
       "plugins.rescan.remote",
       "plugins.revoke.remote",

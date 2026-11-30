@@ -20,9 +20,7 @@
 
 <BrandedPageTitle>@(original?.Name ?? L["Project"])</BrandedPageTitle>
 
-<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@(canManage && IsDirty && !leaving)" />
-
-<div class="ci-page">
+<div @onchange="StateHasChanged" class="ci-page" data-ui-id="projects.id">
 @if (loading && original is null)
 {
     <PageHeader Title="@L["Project"]" />
@@ -77,7 +75,7 @@ else
         <Callout Tone="Tone.Info">@L["ProjectReadOnly"]</Callout>
     }
 
-    <ErrorSummary Issues="DetailIssues" Attempt="ValidationAttempt" RevealTarget="RevealIssue" />
+    <ErrorSummary Id="settings-errors" Issues="DetailIssues" Attempt="ValidationAttempt" RevealTarget="RevealIssue" />
 
     <PageTabs PageId="projects.id" Label="@L["Project"]" Items="Views" Context="selected">
         @switch (selected)
@@ -178,7 +176,7 @@ else
                         }
                         @if (ListSearch.Searchable(edit.Folders.Count))
                             {
-                                <TextField @bind-Value="folderQuery" Immediate="true" Label="@L["Search"]" />
+                                <TextField data-ui-id="projects.id.folder-search" @bind-Value="folderQuery" Immediate="true" Label="@L["Search"]" />
                             }
                             @foreach (var folder in edit.Folders.Where(f => !ListSearch.Searchable(edit.Folders.Count) || MatchesFolder(f)))
                         {
@@ -208,20 +206,20 @@ else
                         }
                         @if (ListSearch.Searchable(edit.Links.Count))
                         {
-                            <TextField @bind-Value="linkQuery" Immediate="true" Label="@L["Search"]" />
+                            <TextField data-ui-id="projects.id.link-search" @bind-Value="linkQuery" Immediate="true" Label="@L["Search"]" />
                         }
                         @for (var i = 0; i < edit.Links.Count; i++)
                         {
                             var link = edit.Links[i];
                             if (ListSearch.Searchable(edit.Links.Count) && !ListSearch.Matches(linkQuery, link.LinkedProjectId, allProjects.FirstOrDefault(p => p.Id == link.LinkedProjectId)?.Name)) continue;
                             <div class="ci-link-row" @key="link">
-                                <Select TValue="string" @bind-Value="link.LinkedProjectId" Label="@L["Project"]" ReadOnly="@(!canManage)">
+                                <Select data-ui-id="projects.id.links.project" TValue="string" @bind-Value="link.LinkedProjectId" Label="@L["Project"]" ReadOnly="@(!canManage)">
                                     @foreach (var other in OtherProjects)
                                     {
                                         <SelectOption Value="@other.Id">@other.Name (@other.Id)</SelectOption>
                                     }
                                 </Select>
-                                <Select TValue="ProjectLinkKind" @bind-Value="link.Kind" Label="@L["LinkKind"]" ReadOnly="@(!canManage)">
+                                <Select data-ui-id="projects.id.links.kind" TValue="ProjectLinkKind" @bind-Value="link.Kind" Label="@L["LinkKind"]" ReadOnly="@(!canManage)">
                                     <SelectOption Value="ProjectLinkKind.DependsOn">@L["LinkDependsOn"]</SelectOption>
                                     <SelectOption Value="ProjectLinkKind.SharesDatabase">@L["LinkSharesDatabase"]</SelectOption>
                                     <SelectOption Value="ProjectLinkKind.Related">@L["LinkRelated"]</SelectOption>
@@ -238,28 +236,28 @@ else
             case "indexing":
                 <Section Title="@L["IndexingMode"]" ErrorCount="@ErrorCountFor("IntervalMinutes")">
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <Select TValue="IndexingMode" @bind-Value="edit.IndexingMode" Label="@L["IndexingMode"]" ReadOnly="@(!canManage)" HelperText="@IndexingModeHint(edit.IndexingMode)">
+                        <Select data-ui-id="projects.id.general.indexing-mode" TValue="IndexingMode" @bind-Value="edit.IndexingMode" Label="@L["IndexingMode"]" ReadOnly="@(!canManage)" HelperText="@IndexingModeHint(edit.IndexingMode)">
                             <SelectOption Value="IndexingMode.Inherit">@L["IndexingModeInherit"]</SelectOption>
                             <SelectOption Value="IndexingMode.Manual">@L["IndexingModeManual"]</SelectOption>
                             <SelectOption Value="IndexingMode.Interval">@L["IndexingModeInterval"]</SelectOption>
                             <SelectOption Value="IndexingMode.Watch">@L["IndexingModeWatch"]</SelectOption>
                         </Select>
-                        <NumberField TValue="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Disabled="@(edit.IndexingMode != IndexingMode.Interval)"
+                        <NumberField Immediate="true" data-ui-id="projects.id.general.interval" TValue="int?" @bind-Value="edit.IntervalMinutes" Label="@L["IntervalMinutes"]" Min="1" Max="10080" Disabled="@(edit.IndexingMode != IndexingMode.Interval)"
                                      ReadOnly="@(!canManage)" HelperText="@L["IntervalMinutesHint"]" Error="@ErrorFor("IntervalMinutes")" Id="project-interval" />
                     </div>
                 </Section>
                 <Section Title="@L["ProjectIndexingPerformance"]" Description="@L["ProjectIndexingPerformanceHint"]" Id="project-indexing-performance" data-ui-id="projects.id.indexing-performance"
                          ErrorCount="@ErrorCountFor("IndexingParseWorkers", "EmbeddingSessionsPerDevice", "EmbeddingBatchSize", "EmbeddingQueueDepth", "GpuLimitPercent", "CpuLimitPercent", "MaxFileSizeKb")">
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.IndexingParseWorkers" Label="@L["IndexingParseWorkers"]" Min="0" Max="64" ReadOnly="@(!canManage)"
                                      HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Pipeline.PipelineConfig.AutomaticParseWorkers.ToString(System.Globalization.CultureInfo.CurrentCulture))"
                                      Error="@ErrorFor("IndexingParseWorkers")" Id="project-parse-workers" data-ui-id="projects.id.indexing-performance.parse-workers" />
-                        <NumberField TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.EmbeddingSessionsPerDevice" Label="@L["EmbeddingSessionsPerDevice"]" Min="0" Max="16" ReadOnly="@(!canManage)"
                                      HelperText="@OverrideHint(ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.AutomaticBatches(projectProvider).ToString(System.Globalization.CultureInfo.CurrentCulture))"
                                      Error="@ErrorFor("EmbeddingSessionsPerDevice")" Id="project-embedding-sessions" data-ui-id="projects.id.indexing-performance.embedding-sessions" />
-                        <NumberField TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.EmbeddingBatchSize" Label="@L["EmbeddingBatchSize"]" Min="0" Max="1024" ReadOnly="@(!canManage)"
                                      HelperText="@OverrideHint(L["AutomaticModelBatch"])" Error="@ErrorFor("EmbeddingBatchSize")" Id="project-embedding-batch" data-ui-id="projects.id.indexing-performance.embedding-batch-size" />
-                        <NumberField TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.EmbeddingQueueDepth" Label="@L["EmbeddingQueueDepth"]" Min="0" Max="64" ReadOnly="@(!canManage)"
                                      HelperText="@OverrideHint("4")" Error="@ErrorFor("EmbeddingQueueDepth")" Id="project-embedding-queue" data-ui-id="projects.id.indexing-performance.embedding-queue-depth" />
                     </div>
                     @if (edit.EmbeddingSessionsPerDevice is > 0 and var sessions && sessions > ContextIndex.Modules.Indexing.Engine.ProviderEmbeddingExecutorFactory.ModelSessions(projectProvider))
@@ -270,10 +268,10 @@ else
                     <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.resource-limits">@L["ResLimProjectTitle"]</h3>
                     <p class="ci-help">@L["ResLimProjectHint"]</p>
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int?" @bind-Value="edit.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.GpuLimitPercent" Label="@L["ResLimGpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
                                      Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.ResolveGpu(ContextIndex.Core.Resources.ResourceFeature.Embedding, null, null).Percent)"
                                      HelperText="@L["ResLimProjectGpuHint2"]" Error="@ErrorFor("GpuLimitPercent")" Id="project-gpu-limit" data-ui-id="projects.id.indexing-performance.gpu-limit" />
-                        <NumberField TValue="int?" @bind-Value="edit.CpuLimitPercent" Label="@L["ResLimCpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.CpuLimitPercent" Label="@L["ResLimCpu"]" Min="10" Max="100" Step="5" Suffix="%" ReadOnly="@(!canManage)"
                                      Placeholder="@InheritedLimit(ContextIndex.Core.Resources.ResourceLimits.Policy.IndexingCpuPercent)"
                                      HelperText="@L["ResLimProjectCpuHint"]" Error="@ErrorFor("CpuLimitPercent")" Id="project-cpu-limit" data-ui-id="projects.id.indexing-performance.cpu-limit" />
                     </div>
@@ -285,7 +283,7 @@ else
                     @* Large files: the project's maximum file size (a folder's own limit wins; empty inherits the server default). *@
                     <h3 class="ci-settings-sub" data-ui-id="projects.id.indexing-performance.large-files">@L["LargeFilesTitle"]</h3>
                     <div class="ci-form-grid" style="--ci-min:200px">
-                        <NumberField TValue="int?" @bind-Value="edit.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="4194304" Suffix="KB"
+                        <NumberField Immediate="true" TValue="int?" @bind-Value="edit.MaxFileSizeKb" Label="@L["MaxFileSizeKb"]" Min="1" Max="4194304" Suffix="KB"
                                      ReadOnly="@(!canManage)" Placeholder="@(fileLimits is { } limits ? ContextIndex.Core.Indexing.FileSizeLimits.Format(limits.ServerLimitKb) : null)"
                                      HelperText="@L["MaxFileSizeProjectHint"]" Error="@ErrorFor("MaxFileSizeKb")" Id="project-max-file-size" data-ui-id="projects.id.indexing-performance.max-file-size" />
                     </div>
@@ -307,7 +305,7 @@ else
                     <ChildContent>
                         @if (ListSearch.Searchable(runs.Count))
                         {
-                            <TextField @bind-Value="runQuery" Immediate="true" Label="@L["Search"]" />
+                            <TextField data-ui-id="projects.id.run-search" @bind-Value="runQuery" Immediate="true" Label="@L["Search"]" />
                         }
 
                         @if (canManage)
@@ -323,7 +321,7 @@ else
                 break;
             case "search":
                 <Section Title="@L["EmbeddingModel"]" ErrorCount="@ErrorCountFor("EmbeddingProfileId")">
-                    <EmbeddingModelPicker Label="@L["EmbeddingModelOverride"]" HelperText="@L["EmbeddingProfileHint"]" Choices="choices" Value="@SelectedChoiceKey"
+                    <EmbeddingModelPicker UiId="projects.id.general.embedding-model" Label="@L["EmbeddingModelOverride"]" HelperText="@L["EmbeddingProfileHint"]" Choices="choices" Value="@SelectedChoiceKey"
                                           ValueChanged="ProfileChanged" CurrentKey="@OriginalChoiceKey" Pending="pendingByChoice" ReadOnly="@(!canManage)" Id="project-embedding" />
                     @if (profileSwitch is { } change)
                     {
@@ -345,11 +343,11 @@ else
             case "settings":
                 <Section Title="@L["General"]" ErrorCount="@ErrorCountFor("Name", "Description")">
                     <div class="ci-form-grid" style="--ci-min:260px">
-                        <TextField @bind-Value="edit.Name" Label="@L["Name"]" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true" Error="@ErrorFor("Name")" Required="true" Id="project-name" />
-                        <TextField Value="@edit.Id" Label="@L["ProjectId"]" ReadOnly="true" Mono="true" HelperText="@L["ProjectIdImmutable"]" />
+                        <TextField data-ui-id="projects.id.general.name" @bind-Value="edit.Name" Label="@L["Name"]" MaxLength="120" ReadOnly="@(!canManage)" Immediate="true" Error="@ErrorFor("Name")" Required="true" Id="project-name" />
+                        <TextField data-ui-id="projects.id.general.project-id" Value="@edit.Id" Label="@L["ProjectId"]" ReadOnly="true" Mono="true" HelperText="@L["ProjectIdImmutable"]" />
                     </div>
-                    <TextField @bind-Value="edit.Description" Label="@L["Description"]" Lines="2" MaxLength="2000" Immediate="true" ReadOnly="@(!canManage)" Error="@ErrorFor("Description")" Id="project-description" />
-                        <Checkbox Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
+                    <TextField data-ui-id="projects.id.general.description" @bind-Value="edit.Description" Label="@L["Description"]" Lines="2" MaxLength="2000" Immediate="true" ReadOnly="@(!canManage)" Error="@ErrorFor("Description")" Id="project-description" />
+                        <Checkbox data-ui-id="projects.id.general.enabled" Switch="true" @bind-Value="edit.Enabled" Label="@L["Enabled"]" Disabled="@(!canManage)" Class="ci-project-enabled" />
                 </Section>
                 @if (canManage)
                 {
@@ -369,18 +367,7 @@ else
     </PageTabs>
     @if (canManage)
     {
-        <div class="ci-savebar ci-project-savebar @(IsDirty ? "ci-savebar-dirty" : "")" role="region" aria-label="@L["SaveChanges"]">
-            @if (IsDirty)
-            {
-                <Badge Tone="Tone.Warning" Icon="@Icons.Edit">@L["UnsavedChanges"]</Badge>
-            }
-            else
-            {
-                <span class="ci-muted ci-small">@L["NoUnsavedChanges"]</span>
-            }
-            <Button Variant="ButtonVariant.Ghost" OnClick="Reset" Disabled="@(!IsDirty || saving)" Class="ci-push">@L["DiscardChanges"]</Button>
-            <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(!IsDirty)">@L["Save"]</Button>
-        </div>
+        <SettingsSaveBar UiId="projects.id.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="Reset" ErrorCount="@DetailIssues.Count" AllowLeave="@(() => leaving)" />
     }
 }
 </div>
@@ -776,14 +763,6 @@ else
             if (!await InBackgroundAsync(ct => Coordinator.PauseAsync(runId, ct))) throw new InvalidOperationException(L["RunNotPausable"]);
         }, L["RunPauseRequested"]);
         if (ok) await ReloadStatusAsync();
-    }
-
-    /// <summary>Asks before in-app navigation discards unsaved changes (reloads/closing the tab use the browser prompt).</summary>
-    private async Task ConfirmLeaveAsync(LocationChangingContext context)
-    {
-        if (!canManage || !IsDirty || leaving || new Uri(context.TargetLocation).AbsolutePath == new Uri(Navigation.Uri).AbsolutePath) return;
-        var leave = await Confirm.AskAsync(L["UnsavedChanges"], L["LeaveWithUnsavedChanges"], L["LeaveWithoutSaving"], L["StayOnPage"]);
-        if (leave != true) context.PreventNavigation();
     }
 
     private async Task DeleteAsync()

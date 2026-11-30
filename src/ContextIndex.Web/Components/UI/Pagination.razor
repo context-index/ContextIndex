@@ -6,7 +6,7 @@
     {
         <label class="ci-pagination-size">
             <span>@L["RowsPerPage"]</span>
-            <select class="ci-select" value="@PageSize" @onchange="ChangeSize">
+            <select data-ui-id="@PageSizeUiId" class="ci-select" value="@PageSize" @onchange="ChangeSize">
                 @foreach (var size in PageSizeOptions)
                 {
                     <option value="@size" selected="@(size == PageSize)">@size</option>
@@ -36,6 +36,9 @@
 </nav>
 
 @code {
+    [Parameter]
+    public string? PageSizeUiId { get; set; }
+
     [Parameter] public int Page { get; set; } = 1;
     [Parameter] public int PageCount { get; set; } = 1;
     [Parameter] public EventCallback<int> PageChanged { get; set; }

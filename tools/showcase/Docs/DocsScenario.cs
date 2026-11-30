@@ -594,7 +594,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 // The page in a desktop window, from the top bar down into the first model card (faded out there).
                 await shots.PageAsync(page, variant, "ai-models/status", "/admin/ai-models", new Regions
                 {
-                    { "enable", ".ci-ai-status > :first-child" },
+                    { "enable", "[data-ui-id='admin.ai-models.status.enable-chat']" },
                     { "facts", ".ci-ai-facts" },
                     { "gpu", "[data-testid=gpu-status]" },
                     { "panel", "[data-testid=runtime-panel]" },
@@ -609,6 +609,12 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 {
                     { "tab", "[data-ui-id='admin.ai-models.tab.settings']" },
                 }, until: "[role=tablist]", below: 520, fade: true);
+                var history = page.Locator("[data-ui-id='admin.ai-models.settings.history-turns']");
+                await history.FillAsync(await history.InputValueAsync() == "7" ? "8" : "7");
+                await history.BlurAsync();
+                await shots.DetailAsync(page, variant, "ai-models/settings-save-bar", "[data-ui-id='admin.ai-models.settings.save-bar']");
+                await page.Locator("[data-ui-id='admin.ai-models.settings.reset']").ClickAsync();
+                await page.Locator("[data-ui-id='admin.ai-models.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
                 if (await page.Locator("[data-ui-id='admin.ai-models.settings.vulkan-driver']").CountAsync() > 0)
                     await shots.DetailAsync(page, variant, "ai-models/vulkan-driver", "[data-ui-id='admin.ai-models.settings.vulkan-driver']");
                 if (await page.Locator("[data-ui-id='admin.ai-models.settings.accelerators']").CountAsync() > 0)
@@ -628,6 +634,16 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 {
                     { "tab", "[data-ui-id='admin.ai-models.tab.find']" },
                 }, until: "[role=tablist]", below: 520, fade: true);
+                var modelFilters = page.GetByTestId("ai-hf-filters");
+                if (await modelFilters.CountAsync() > 0)
+                {
+                    await modelFilters.EvaluateAsync("node => { for (let e = node; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; }");
+                    await shots.DetailAsync(page, variant, "ai-models/search-filters", "[data-testid=ai-hf-filters]", new Regions
+                    {
+                        { "minimum", "[data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.minimum']" },
+                        { "maximum", "[data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.maximum']" },
+                    });
+                }
                 // The catalog card of the installed default model: its badges, the compatibility with this machine and the installed version.
                 const string entry = "[data-testid=ai-catalog-entry].ci-ai-installed:has([data-testid=ai-default-badge])";
                 await page.Locator(entry).First.WaitForAsync();

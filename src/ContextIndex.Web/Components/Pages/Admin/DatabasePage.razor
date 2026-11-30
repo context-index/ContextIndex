@@ -10,11 +10,11 @@
 
 <BrandedPageTitle>@L["Database"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="admin.database">
     <PageHeader Title="@L["Database"]" Subtitle="@L["DatabaseSubtitle"]" />
 
     <div class="ci-page-grid ci-page-grid-wide-aside">
-        <Section Title="@L["ChangeDatabase"]" data-testid="change-database">
+        <Section Title="@L["ChangeDatabase"]" data-ui-id="admin.database.change-database" data-testid="change-database">
             <Callout Tone="Tone.Warning" Title="@L["DatabaseSwitchIsMigration"]" data-testid="management-database-warning">
                 <p>@L["DatabaseSwitchWarning"]</p>
                 <p>@L["DatabaseSwitchProjectsHint"]</p>
@@ -23,7 +23,7 @@
             {
                 <Callout Tone="Tone.Info" Dense="true">@L["DatabaseLocked"]</Callout>
             }
-            <RadioCards TValue="DatabaseProvider" Label="@L["Provider"]" Options="ProviderOptions" Value="provider" ValueChanged="ProviderChanged" Columns="true"
+            <RadioCards TValue="DatabaseProvider" UiId="admin.database.change-database.provider" Label="@L["Provider"]" Options="ProviderOptions" Value="provider" ValueChanged="ProviderChanged" Columns="true"
                         Disabled="Database.LockedByConfiguration" />
             <ManagementMigrationOption Current="Database.Provider" Selected="provider" />
             @if (Providers.All(p => p.Provider != DatabaseProvider.PostgreSql))
@@ -48,19 +48,19 @@
                 else
                 {
                     <div data-testid="connection-source">
-                        <RadioCards TValue="string" Label="@L["DbConnectionSource"]" Options="SourceOptions" Value="source" ValueChanged="SourceChanged"
+                        <RadioCards TValue="string" UiId="admin.database.change-database.connection-source" Label="@L["DbConnectionSource"]" Options="SourceOptions" Value="source" ValueChanged="SourceChanged"
                                     Disabled="Database.LockedByConfiguration" />
                     </div>
                 }
             }
             @if (UsesSavedConnection)
             {
-                <TextField @bind-Value="databaseName" Label="@L["DbManagementDatabaseName"]" Immediate="true" Disabled="Database.LockedByConfiguration" Required="true"
+                <TextField @bind-Value="databaseName" data-ui-id="admin.database.change-database.database-name" Label="@L["DbManagementDatabaseName"]" Immediate="true" Disabled="Database.LockedByConfiguration" Required="true"
                            HelperText="@L["DbManagementDatabaseNameHint"]" Mono="true" MaxLength="63" AutoComplete="off" />
             }
             else
             {
-                <TextField @bind-Value="connectionString" Label="@L["ConnectionString"]" Immediate="true" Disabled="Database.LockedByConfiguration"
+                <TextField @bind-Value="connectionString" data-ui-id="admin.database.change-database.connection-string" Label="@L["ConnectionString"]" Immediate="true" Disabled="Database.LockedByConfiguration"
                            Type="@(showConnectionString ? "text" : "password")" HelperText="@ConnectionHint" Mono="true" MaxLength="2000" AutoComplete="off">
                     <Adornment>
                         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Eye" AriaLabel="@L["ToggleVisibility"]"
@@ -69,8 +69,7 @@
                 </TextField>
             }
             <div class="ci-cluster">
-                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" OnClick="TestAsync" Loading="testing" Disabled="Database.LockedByConfiguration">@L["TestConnection"]</Button>
-                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@SaveDisabled">@L["SaveSelection"]</Button>
+                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" data-ui-id="admin.database.change-database.test" OnClick="TestAsync" Loading="testing" Disabled="Database.LockedByConfiguration">@L["TestConnection"]</Button>
             </div>
             @if (testResult is { } result)
             {
@@ -94,8 +93,9 @@
             {
                 <Callout Tone="Tone.Info" Live="true">@L["DatabaseSelectionSaved"]</Callout>
             }
+            <SettingsSaveBar UiId="admin.database.change-database.save-bar" SaveId="admin.database.change-database.save" Dirty="DraftChanged" Save="SaveAsync" Discard="DiscardDraft" SaveLabel="@L["SaveSelection"]" Busy="saving" SaveDisabled="SaveDisabled" />
         </Section>
-        <Section Title="@L["CurrentDatabase"]">
+        <Section Title="@L["CurrentDatabase"]" data-ui-id="admin.database.current-database">
             <dl class="ci-db-facts">
                 <div><dt>@L["Provider"]</dt><dd>@ProviderName(Database.Provider)</dd></div>
                 <div><dt>@L["ConfigurationSource"]</dt><dd>@SourceLabel(Database.Source)</dd></div>
@@ -154,6 +154,7 @@
         });
         // With a saved connection, using it is the default; a manual connection string stays possible.
         source = savedConnection is null ? SourceManual : SourceSaved;
+        this.RememberSelection();
         try
         {
             pending = DatabaseBootstrap.ReadSelection(Paths);
@@ -240,6 +241,7 @@
         {
             saved = true;
             connectionString = null;
+            this.RememberSelection();
             pending = DatabaseBootstrap.ReadSelection(Paths);
             Toast.Info(L["DatabaseSelectionSaved"]);
         }

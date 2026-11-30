@@ -4,11 +4,11 @@
 
 <BrandedPageTitle>@L["Profile"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="account.profile">
     <PageHeader Title="@L["Profile"]" Subtitle="@L["ProfileSubtitle"]" />
 
     <div class="ci-grid-2">
-        <Section Title="@L["Account"]">
+        <Section data-ui-id="account.profile.account" Title="@L["Account"]">
             <ChildContent>
                 <div class="ci-cluster ci-cluster-lg">
                     <Avatar Name="@(userName ?? "?")" Size="48" />
@@ -49,14 +49,14 @@
                 <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Key" Href="/account/api-keys">@L["ApiKeys"]</Button>
             </Footer>
         </Section>
-        <Section Title="@L["ChangePassword"]" Description="@L["ChangePasswordHint"]">
+        <Section data-ui-id="account.profile.password" Title="@L["ChangePassword"]" Description="@L["ChangePasswordHint"]">
             <form @onsubmit="ChangePasswordAsync" class="ci-stack">
                 <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
-                <TextField Type="password" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Immediate="true" Required="true" MaxLength="256"
+                <TextField data-ui-id="account.profile.password.current-password" Type="password" @bind-Value="currentPassword" Label="@L["CurrentPassword"]" Immediate="true" Required="true" MaxLength="256"
                            Id="pwd-current-password" Error="@ErrorFor("currentPassword")" AutoComplete="current-password" />
-                <TextField Type="password" @bind-Value="newPassword" Label="@L["NewPassword"]" Immediate="true" Required="true" MaxLength="256"
+                <TextField data-ui-id="account.profile.password.password" Type="password" @bind-Value="newPassword" Label="@L["NewPassword"]" Immediate="true" Required="true" MaxLength="256"
                            HelperText="@L["PasswordRules"]" Id="pwd-password" Error="@ErrorFor("password")" AutoComplete="new-password" />
-                <TextField Type="password" @bind-Value="confirmPassword" Label="@L["ConfirmPassword"]" Immediate="true" Required="true" MaxLength="256"
+                <TextField data-ui-id="account.profile.password.confirm-password" Type="password" @bind-Value="confirmPassword" Label="@L["ConfirmPassword"]" Immediate="true" Required="true" MaxLength="256"
                            Error="@(Mismatch ? L["PasswordMismatch"].Value : null)" AutoComplete="new-password" />
                 <div>
                     <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Lock" Loading="saving"
@@ -64,7 +64,7 @@
                 </div>
             </form>
         </Section>
-        <Section Title="@L["RecoveryCodesTitle"]" Description="@L["RecoveryCodesProfileHint"]" data-testid="profile-recovery-codes">
+        <Section data-ui-id="account.profile.recovery-codes" Title="@L["RecoveryCodesTitle"]" Description="@L["RecoveryCodesProfileHint"]" data-testid="profile-recovery-codes">
             @if (recoveryStatus is null)
             {
                 <Skeleton Lines="2" />
@@ -90,7 +90,7 @@
                             <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="recovery-codes-low">@L["RecoveryCodesLow"]</Callout>
                         }
                         <form @onsubmit="RegenerateCodesAsync" class="ci-stack">
-                            <TextField Type="password" @bind-Value="recoveryPassword" Label="@L["RecoveryCodesPasswordLabel"]" Immediate="true" Required="true" MaxLength="256"
+                            <TextField data-ui-id="account.profile.recovery-codes.current-password" Type="password" @bind-Value="recoveryPassword" Label="@L["RecoveryCodesPasswordLabel"]" Immediate="true" Required="true" MaxLength="256"
                                        Id="recovery-current-password" Error="@ErrorFor("recoveryPassword")" AutoComplete="current-password" HelperText="@L["RecoveryCodesRegenerateHint"]" />
                             <div>
                                 <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" Loading="regenerating" Disabled="@string.IsNullOrEmpty(recoveryPassword)"

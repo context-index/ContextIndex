@@ -87,6 +87,9 @@
 </fieldset>
 
 @code {
+    [Parameter]
+    public string? UiId { get; set; }
+
     private readonly string name = UiIds.Next("emb");
     private Dictionary<string, int> index = new(StringComparer.Ordinal);
     private EmbeddingModelChoice? defaultChoice;
@@ -159,7 +162,7 @@
         <div class="ci-emb-choice @(defaultGroup ? "ci-emb-choice-default" : null) @(selected ? "ci-emb-choice-selected" : null) @(disabled ? "ci-emb-choice-disabled" : null) @(missing && !defaultGroup ? "ci-emb-choice-missing" : null)"
              data-testid="embedding-choice" data-key="@choice.Key" data-selected="@(selected ? "true" : "false")">
             <label class="ci-emb-choice-main" for="@id">
-                <input id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@disabled" aria-describedby="@describedBy"
+                <input data-ui-id="@UiId" data-ui-key="@choice.Key" id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@disabled" aria-describedby="@describedBy"
                        @onchange="() => ChooseAsync(choice)" />
                 <span class="ci-emb-choice-body">
                     <span class="ci-emb-choice-title">

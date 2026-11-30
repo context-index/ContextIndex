@@ -125,7 +125,7 @@ public sealed class LicenseUiTests : IAsyncDisposable
     [Fact]
     public void The_main_layout_renders_the_footer_card_of_the_sidebar()
     {
-        var layout = File.ReadAllText(Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "Components", "Layout", "MainLayout.razor"));
+        var layout = File.ReadAllText(Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "Components", "Layout", "ShellSidebar.razor"));
         Assert.Contains("<Footer>", layout, StringComparison.Ordinal);
         Assert.Contains("<InstanceCard RemoteMcpEnabled=\"@Options.RemoteMcp.Enabled\" OAuthEnabled=\"@Options.OAuth.Enabled\" />", layout, StringComparison.Ordinal);
     }

@@ -31,7 +31,7 @@
                 <div class="ci-security-confirm" data-testid="security-confirm">
                     <p class="ci-small">@L["SecurityConfirmIntro"]</p>
                     <form @onsubmit="ConfirmPasswordAsync" class="ci-security-confirm-row">
-                        <TextField Type="password" @bind-Value="confirmPassword" Label="@L["CurrentPassword"]" Immediate="true" MaxLength="256" AutoComplete="current-password"
+                        <TextField data-ui-id="account.profile.security.confirm-password" Type="password" @bind-Value="confirmPassword" Label="@L["CurrentPassword"]" Immediate="true" MaxLength="256" AutoComplete="current-password"
                                    Id="security-confirm-password" Error="@ErrorFor("confirmPassword")" />
                         <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Lock" Loading="busy" Disabled="@string.IsNullOrEmpty(confirmPassword)"
                                 data-testid="security-confirm-submit">@L["SecurityConfirm"]</Button>
@@ -92,7 +92,7 @@
                     <h3 class="ci-h4">@L["SignInKindPasskey"]</h3>
                     <p class="ci-small ci-text-2">@L["PasskeyExplanation"]</p>
                     <form @onsubmit="AddPasskeyAsync" class="ci-stack">
-                        <TextField @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["PasskeyNamePlaceholder"]" MaxLength="64" Immediate="true"
+                        <TextField data-ui-id="account.profile.security.passkey-name" @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["PasskeyNamePlaceholder"]" MaxLength="64" Immediate="true"
                                    Id="security-passkey-name" Error="@ErrorFor("name")" />
                         @if (passkeyError is not null)
                         {
@@ -115,7 +115,7 @@
                         <form @onsubmit="SendVerificationAsync" class="ci-stack">
                             @if (adding == SignInMethodKinds.Sms)
                             {
-                                <TextField @bind-Value="newPhone" Label="@L["SmsPhoneNumber"]" Placeholder="+41 79 123 45 67" MaxLength="40" Immediate="true" Type="tel"
+                                <TextField data-ui-id="account.profile.security.sms-phone" @bind-Value="newPhone" Label="@L["SmsPhoneNumber"]" Placeholder="+41 79 123 45 67" MaxLength="40" Immediate="true" Type="tel"
                                            AutoComplete="tel" Id="security-sms-phone" Error="@ErrorFor("phone")" HelperText="@L["SmsPhoneHint"]" />
                             }
                             else if (ErrorFor("email") is { } emailError)
@@ -135,10 +135,10 @@
                         <form @onsubmit="AddCodeMethodAsync" class="ci-stack">
                             @if (adding == SignInMethodKinds.Sms)
                             {
-                                <TextField @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["AuthenticatorNamePlaceholder"]" MaxLength="64" Immediate="true"
+                                <TextField data-ui-id="account.profile.security.sms-name" @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["AuthenticatorNamePlaceholder"]" MaxLength="64" Immediate="true"
                                            Id="security-sms-name" Error="@ErrorFor("name")" />
                             }
-                            <TextField @bind-Value="newCode" Label="@L["TwoFactorReceivedCode"]" MaxLength="7" Immediate="true" Mono="true" AutoComplete="one-time-code"
+                            <TextField data-ui-id="account.profile.security.code-input" @bind-Value="newCode" Label="@L["TwoFactorReceivedCode"]" MaxLength="7" Immediate="true" Mono="true" AutoComplete="one-time-code"
                                        Id="security-code-input" Error="@(ErrorFor("code") ?? ErrorFor("phone"))" inputmode="numeric" />
                             <div class="ci-cluster">
                                 <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="busy" Disabled="@string.IsNullOrWhiteSpace(newCode)"
@@ -155,9 +155,9 @@
                     <h3 class="ci-h4">@L["SignInKindAuthenticator"]</h3>
                     <AuthenticatorSetupView Uri="@AuthenticatorUri" FormattedKey="@authenticator.FormattedKey" />
                     <form @onsubmit="AddAuthenticatorAsync" class="ci-stack">
-                        <TextField @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["AuthenticatorNamePlaceholder"]" MaxLength="64" Immediate="true"
+                        <TextField data-ui-id="account.profile.security.authenticator-name" @bind-Value="newName" Label="@L["SignInMethodName"]" Placeholder="@L["AuthenticatorNamePlaceholder"]" MaxLength="64" Immediate="true"
                                    Id="security-authenticator-name" Error="@ErrorFor("name")" />
-                        <TextField @bind-Value="newCode" Label="@L["TwoFactorAuthenticatorCode"]" MaxLength="7" Immediate="true" Mono="true" AutoComplete="one-time-code"
+                        <TextField data-ui-id="account.profile.security.authenticator-code" @bind-Value="newCode" Label="@L["TwoFactorAuthenticatorCode"]" MaxLength="7" Immediate="true" Mono="true" AutoComplete="one-time-code"
                                    Id="security-authenticator-code" Error="@ErrorFor("code")" inputmode="numeric" />
                         <div class="ci-cluster">
                             <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="busy" Disabled="@string.IsNullOrWhiteSpace(newCode)"
@@ -214,7 +214,7 @@
 
 <Dialog @bind-Open="renameOpen" Title="@L["SecurityRename"]" Icon="@Icons.Edit" TestId="security-rename-dialog">
     <ChildContent>
-        <TextField @bind-Value="renameValue" Label="@L["SignInMethodName"]" MaxLength="64" Immediate="true" Required="true" Id="security-rename-name" Error="@ErrorFor("name")" />
+        <TextField data-ui-id="account.profile.security.rename-name" @bind-Value="renameValue" Label="@L["SignInMethodName"]" MaxLength="64" Immediate="true" Required="true" Id="security-rename-name" Error="@ErrorFor("name")" />
     </ChildContent>
     <Footer>
         <Button Variant="ButtonVariant.Ghost" OnClick="() => renameOpen = false">@L["Cancel"]</Button>

@@ -106,16 +106,16 @@
                         else
                         {
                             <ErrorSummary Issues="WebhookIssues" Attempt="ValidationAttempt" />
-                            <TextField @bind-Value="hookName" Label="@L["Name"]" MaxLength="100" Id="myntf-hook-name" Error="@ErrorFor("name")" />
-                            <TextField @bind-Value="hookUrl" Label="@L["NtfWebhookUrl"]" Type="url" Mono="true" AutoComplete="off" Id="myntf-hook-url" Error="@ErrorFor("url")"
+                            <TextField Immediate="true" data-ui-id="account.notifications.targets.personal-webhook.name" @bind-Value="hookName" Label="@L["Name"]" MaxLength="100" Id="myntf-hook-name" Error="@ErrorFor("name")" />
+                            <TextField Immediate="true" data-ui-id="account.notifications.targets.personal-webhook.url" @bind-Value="hookUrl" Label="@L["NtfWebhookUrl"]" Type="url" Mono="true" AutoComplete="off" Id="myntf-hook-url" Error="@ErrorFor("url")"
                                        Placeholder="@(view.Webhook is { } existing ? L["NtfWebhookUrlKeep", existing.Display].Value : "https://")" />
-                            <Select TValue="string" @bind-Value="hookFormat" Label="@L["NtfWebhookFormat"]" Id="myntf-hook-format">
+                            <Select data-ui-id="account.notifications.targets.personal-webhook.format" TValue="string" @bind-Value="hookFormat" Label="@L["NtfWebhookFormat"]" Id="myntf-hook-format">
                                 @foreach (var format in WebhookFormats.All)
                                 {
                                     <SelectOption Value="@format">@NotificationUi.FormatName(L, format)</SelectOption>
                                 }
                             </Select>
-                            <TextField @bind-Value="hookSigningKey" Type="password" Label="@L["NtfSigningKey"]" AutoComplete="new-password" HelperText="@L["NtfSigningKeyHint"]"
+                            <TextField Immediate="true" data-ui-id="account.notifications.targets.personal-webhook.signing-key" @bind-Value="hookSigningKey" Type="password" Label="@L["NtfSigningKey"]" AutoComplete="new-password" HelperText="@L["NtfSigningKeyHint"]"
                                        Placeholder="@(view.Webhook?.HasSigningKey == true ? L["NtfSecretStored"].Value : null)" Id="myntf-hook-key" Error="@ErrorFor("secret")" />
                             <div class="ci-cluster">
                                 <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Save" OnClick="SaveWebhookAsync" Loading="@(testing == "save-webhook")">@L["Save"]</Button>
@@ -142,40 +142,34 @@
                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Icon="@Icons.Refresh" OnClick="ResetAsync">@L["NtfResetDefaults"]</Button>
             </Actions>
             <ChildContent>
-                <ErrorSummary Issues="PreferenceIssues" Attempt="ValidationAttempt" />
+                <ErrorSummary Id="preference-errors" Issues="PreferenceIssues" Attempt="ValidationAttempt" />
                 <SubscriptionMatrix View="view" Pending="pending" OnChange="Change" />
-                <div class="ci-cluster">
-                    <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SavePreferencesAsync" Loading="saving" data-testid="myntf-save">@L["Save"]</Button>
-                    @if (pending.Count > 0)
-                    {
-                        <span class="ci-small ci-muted" data-testid="myntf-unsaved">@L["NtfUnsaved", pending.Count]</span>
-                    }
-                </div>
+                <SettingsSaveBar UiId="account.notifications.subscriptions.save-bar" Dirty="@(pending.Count > 0)" Save="SavePreferencesAsync" Discard="DiscardPreferences"
+                                 Busy="saving" SaveId="account.notifications.subscriptions.save" SaveTestId="myntf-save" ErrorCount="@PreferenceIssues.Count" SummaryId="preference-errors" />
             </ChildContent>
         </Section>
 
         <Section Title="@L["NtfQuietHours"]" Description="@L["NtfQuietHoursHint"]" ErrorCount="@ErrorCountFor("quietHours", "timeZone", "language")">
-            <ErrorSummary Issues="SettingsIssues" Attempt="ValidationAttempt" />
+            <ErrorSummary Id="quiet-errors" Issues="SettingsIssues" Attempt="ValidationAttempt" />
             <div class="ci-form-grid" style="--ci-min:180px">
-                <Checkbox Switch="true" @bind-Value="quietEnabled" Label="@L["NtfQuietHoursEnabled"]" />
-                <TextField @bind-Value="quietStart" Label="@L["NtfQuietFrom"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-start" Error="@ErrorFor("quietHours")" />
-                <TextField @bind-Value="quietEnd" Label="@L["NtfQuietUntil"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-end" />
-                <Select TValue="string" @bind-Value="timeZone" Label="@L["NtfTimeZone"]" HelperText="@NotificationUi.TimeZoneHint(L, view.TimeZoneId)" Id="myntf-zone" Error="@ErrorFor("timeZone")">
+                <Checkbox data-ui-id="account.notifications.quiet-hours.enabled" Switch="true" @bind-Value="quietEnabled" Label="@L["NtfQuietHoursEnabled"]" />
+                <TextField Immediate="true" data-ui-id="account.notifications.quiet-hours.from" @bind-Value="quietStart" Label="@L["NtfQuietFrom"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-start" Error="@ErrorFor("quietHours")" />
+                <TextField Immediate="true" data-ui-id="account.notifications.quiet-hours.until" @bind-Value="quietEnd" Label="@L["NtfQuietUntil"]" Type="time" Disabled="@(!quietEnabled)" Id="myntf-quiet-end" />
+                <Select data-ui-id="account.notifications.quiet-hours.time-zone" TValue="string" @bind-Value="timeZone" Label="@L["NtfTimeZone"]" HelperText="@NotificationUi.TimeZoneHint(L, view.TimeZoneId)" Id="myntf-zone" Error="@ErrorFor("timeZone")">
                     @foreach (var zone in TimeZones)
                     {
                         <SelectOption Value="@zone.Id">@zone.DisplayName</SelectOption>
                     }
                 </Select>
-                <Select TValue="string" @bind-Value="language" Label="@L["NtfMessageLanguage"]" HelperText="@L["NtfMessageLanguageHint"]" Id="myntf-language" Error="@ErrorFor("language")">
+                <Select data-ui-id="account.notifications.quiet-hours.language" TValue="string" @bind-Value="language" Label="@L["NtfMessageLanguage"]" HelperText="@L["NtfMessageLanguageHint"]" Id="myntf-language" Error="@ErrorFor("language")">
                     @foreach (var lang in UiLanguages.All)
                     {
                         <SelectOption Value="@lang.Code">@lang.NativeName</SelectOption>
                     }
                 </Select>
             </div>
-            <div class="ci-cluster">
-                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Save" OnClick="SaveSettingsAsync" Loading="@(testing == "settings")" data-testid="myntf-save-settings">@L["Save"]</Button>
-            </div>
+            <SettingsSaveBar UiId="account.notifications.quiet-hours.save-bar" Dirty="@(SettingsDraft != savedSettings)" Save="SaveSettingsAsync" Discard="DiscardSettings"
+                                 Busy="@(testing == "settings")" SaveId="account.notifications.quiet-hours.save" SaveTestId="myntf-save-settings" ErrorCount="@SettingsIssues.Count" SummaryId="quiet-errors" />
         </Section>
     }
 </div>
@@ -210,23 +204,34 @@
         loadFailed = !ok;
     }
 
-    private void Bind(MyNotificationsView value)
+    private void Bind(MyNotificationsView value, bool keepSettings = false, bool keepPreferences = false)
     {
         view = value;
-        pending.Clear();
+        if (!keepPreferences) pending.Clear();
+        if (!keepSettings) BindSettings(value);
+        if (value.Telegram.Connected) pendingCode = null;
+        hookName = value.Webhook?.Name ?? L["NtfPersonalWebhook"];
+        hookFormat = value.Webhook?.Format ?? WebhookFormats.Generic;
+        hookUrl = hookSigningKey = null;
+        editingWebhook = false;
+    }
+
+    private void BindSettings(MyNotificationsView value)
+    {
         quietEnabled = value.QuietHoursStart is not null && value.QuietHoursEnd is not null;
         if (quietEnabled)
         {
             quietStart = NotificationUi.Time(value.QuietHoursStart);
             quietEnd = NotificationUi.Time(value.QuietHoursEnd);
         }
+        else
+        {
+            quietStart = "22:00";
+            quietEnd = "07:00";
+        }
         timeZone = value.TimeZoneId ?? TimeZoneInfo.Local.Id;
         language = value.Language ?? UiLanguages.Current.Code;
-        if (value.Telegram.Connected) pendingCode = null;
-        hookName = value.Webhook?.Name ?? L["NtfPersonalWebhook"];
-        hookFormat = value.Webhook?.Format ?? WebhookFormats.Generic;
-        hookUrl = hookSigningKey = null;
-        editingWebhook = false;
+        this.savedSettings = this.SettingsDraft;
     }
 
     private MyChannelView Channel(string id) => view!.Channels.First(c => c.Channel == id);
@@ -257,7 +262,7 @@
     {
         saving = true;
         var changes = pending.Select(p => new PreferenceChange(p.Key.Type, p.Key.Channel, p.Value)).ToList();
-        if (await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SavePreferencesAsync(scope, changes, ct)))))
+        if (await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SavePreferencesAsync(scope, changes, ct)), keepSettings: true)))
         {
             Toast.Success(L["NtfSaved"]);
             announcement = L["NtfSaved"];
@@ -288,7 +293,7 @@
             }
         }
         var update = new MySettingsUpdate { QuietHoursStart = start, QuietHoursEnd = end, TimeZoneId = timeZone, Language = language };
-        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SaveSettingsAsync(scope, update, ct))), L["NtfSaved"]);
+        await TryAsync(async () => Bind(await QueryAsync((sp, scope, ct) => sp.Get<MyNotificationsService>().SaveSettingsAsync(scope, update, ct)), keepPreferences: true), L["NtfSaved"]);
         testing = null;
     }
 

@@ -31,7 +31,7 @@
     else
     {
         <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="obs-form">
-            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <ErrorSummary Id="settings-errors" Issues="Issues" Attempt="ValidationAttempt" />
         <div class="ci-tabset">
         <PageTabs PageId="admin.observability" Label="@L["NavObservability"]" Items="Views" KeepMounted="true" Context="panel">
             @if (panel == "status")
@@ -98,19 +98,19 @@
                 </div>
                     <Section Title="@L["ObsLogStoreTitle"]" Description="@L["ObsLogStoreHint"]" data-ui-id="admin.observability.log-store" ErrorCount="@ErrorCountFor(LogKeys)">
                         <div class="ci-stack">
-                            <Checkbox Switch="true" Label="@L["ObsLogStoreEnabled"]" Description="@L["ObsLogStoreEnabledHint"]" @bind-Value="edit.LocalLogs.Enabled" Id="obs-store-enabled" />
+                            <Checkbox data-ui-id="admin.observability.log-store.enabled" Switch="true" Label="@L["ObsLogStoreEnabled"]" Description="@L["ObsLogStoreEnabledHint"]" @bind-Value="edit.LocalLogs.Enabled" Id="obs-store-enabled" />
                             <div class="ci-form-grid" style="--ci-min:240px">
-                                <TextField Label="@L["ObsLogFolder"]" @bind-Value="edit.LocalLogs.Directory" Mono="true" Id="obs-store-folder" MaxLength="400" Placeholder="@view.DefaultLogFolder"
+                                <TextField Immediate="true" data-ui-id="admin.observability.log-store.folder" Label="@L["ObsLogFolder"]" @bind-Value="edit.LocalLogs.Directory" Mono="true" Id="obs-store-folder" MaxLength="400" Placeholder="@view.DefaultLogFolder"
                                            HelperText="@L["ObsLogFolderHint"]" Error="@ErrorFor("LocalLogs.Directory")" />
-                                <Select TValue="string" Label="@L["ObsMinimumLevel"]" @bind-Value="edit.LocalLogs.MinimumLevel" Id="obs-store-level" HelperText="@L["ObsStoreLevelHint"]">
+                                <Select data-ui-id="admin.observability.log-store.minimum-level" TValue="string" Label="@L["ObsMinimumLevel"]" @bind-Value="edit.LocalLogs.MinimumLevel" Id="obs-store-level" HelperText="@L["ObsStoreLevelHint"]">
                                     @foreach (var level in ObservabilityLogLevels.All)
                                     {
                                         <SelectOption TValue="string" Value="level">@LevelName(level)</SelectOption>
                                     }
                                 </Select>
-                                <NumberField TValue="int" Label="@L["ObsMaxFileSize"]" @bind-Value="edit.LocalLogs.MaxFileSizeMb" Min="1" Max="1024" Suffix="MB" Id="obs-store-file-size"
+                                <NumberField Immediate="true" data-ui-id="admin.observability.log-store.rotate-at" TValue="int" Label="@L["ObsMaxFileSize"]" @bind-Value="edit.LocalLogs.MaxFileSizeMb" Min="1" Max="1024" Suffix="MB" Id="obs-store-file-size"
                                              HelperText="@L["ObsMaxFileSizeHint"]" Error="@ErrorFor("LocalLogs.MaxFileSizeMb")" />
-                                <NumberField TValue="int" Label="@L["ObsDiskWarning"]" @bind-Value="edit.LocalLogs.DiskFreeWarningMb" Min="0" Max="10485760" Suffix="MB" Id="obs-store-disk-warning"
+                                <NumberField Immediate="true" data-ui-id="admin.observability.log-store.disk-warning" TValue="int" Label="@L["ObsDiskWarning"]" @bind-Value="edit.LocalLogs.DiskFreeWarningMb" Min="0" Max="10485760" Suffix="MB" Id="obs-store-disk-warning"
                                              HelperText="@L["ObsDiskWarningHint"]" Error="@ErrorFor("LocalLogs.DiskFreeWarningMb")" />
                             </div>
                             <div class="ci-cluster">
@@ -125,11 +125,11 @@
                             {
                                 <h3 class="ci-subheading">@(stream == LogStreams.Security ? L["ObsSecurityRetention"] : L["ObsAppRetention"])</h3>
                                 <div class="ci-form-grid" style="--ci-min:220px" data-testid="@("obs-retention-" + stream)">
-                                    <NumberField TValue="int" Label="@L["ObsRetentionDays"]" @bind-Value="retention.RetentionDays" Min="0" Max="36500" Suffix="@L["DaysUnit"]"
+                                    <NumberField Immediate="true" data-ui-id="admin.observability.log-store.retention.keep-for" data-ui-key="@stream" TValue="int" Label="@L["ObsRetentionDays"]" @bind-Value="retention.RetentionDays" Min="0" Max="36500" Suffix="@L["DaysUnit"]"
                                                  Id="@("obs-" + stream + "-retention")" HelperText="@L["ObsRetentionDaysHint"]" Error="@ErrorFor(prefix + ".RetentionDays")" />
-                                    <NumberField TValue="int" Label="@L["ObsSizeCap"]" @bind-Value="retention.MaxTotalSizeMb" Min="0" Max="1048576" Suffix="MB"
+                                    <NumberField Immediate="true" data-ui-id="admin.observability.log-store.retention.size-cap" data-ui-key="@stream" TValue="int" Label="@L["ObsSizeCap"]" @bind-Value="retention.MaxTotalSizeMb" Min="0" Max="1048576" Suffix="MB"
                                                  Id="@("obs-" + stream + "-cap")" HelperText="@L["ObsSizeCapHint"]" Error="@ErrorFor(prefix + ".MaxTotalSizeMb")" />
-                                    <Select TValue="string" Label="@L["ObsSizeCapAction"]" @bind-Value="retention.SizeCapAction" Id="@("obs-" + stream + "-cap-action")"
+                                    <Select data-ui-id="admin.observability.log-store.retention.cap-action" data-ui-key="@stream" TValue="string" Label="@L["ObsSizeCapAction"]" @bind-Value="retention.SizeCapAction" Id="@("obs-" + stream + "-cap-action")"
                                             Disabled="@(retention.MaxTotalSizeMb == 0)" HelperText="@L["ObsSizeCapActionHint"]">
                                         <SelectOption TValue="string" Value="@LogSizeCapActions.Stop">@L["ObsCapStop"]</SelectOption>
                                         <SelectOption TValue="string" Value="@LogSizeCapActions.DeleteOldest">@L["ObsCapDeleteOldest"]</SelectOption>
@@ -147,18 +147,18 @@
             {
                 <Section Title="@L["ObsExportTitle"]" Description="@L["ObsExportHint"]" data-ui-id="admin.observability.export" ErrorCount="@ErrorCountFor("Endpoint", "Protocol", "Headers", "ExportIntervalSeconds")">
                     <div class="ci-stack">
-                        <Checkbox Switch="true" Label="@L["ObsExportEnabled"]" Description="@L["ObsExportEnabledHint"]" @bind-Value="edit.ExportEnabled" Id="obs-export-enabled" />
+                        <Checkbox data-ui-id="admin.observability.export.enabled" Switch="true" Label="@L["ObsExportEnabled"]" Description="@L["ObsExportEnabledHint"]" @bind-Value="edit.ExportEnabled" Id="obs-export-enabled" />
                         <div class="ci-form-grid" style="--ci-min:260px">
-                            <TextField Label="@L["ObsEndpoint"]" @bind-Value="edit.Endpoint" Mono="true" Id="obs-endpoint" MaxLength="500" Error="@ErrorFor("Endpoint")"
+                            <TextField Immediate="true" data-ui-id="admin.observability.export.endpoint" Label="@L["ObsEndpoint"]" @bind-Value="edit.Endpoint" Mono="true" Id="obs-endpoint" MaxLength="500" Error="@ErrorFor("Endpoint")"
                                        Placeholder="@(view.EnvironmentEndpoint ?? "https://otlp-gateway-prod-eu-west-2.grafana.net/otlp")"
                                        HelperText="@(view.EnvironmentEndpoint is { } env ? L["ObsEndpointEnvHint", env].Value : L["ObsEndpointHint"].Value)" />
-                            <Select TValue="string" Label="@L["ObsProtocol"]" Value="@(edit.Protocol ?? "")" ValueChanged="@(v => edit.Protocol = string.IsNullOrEmpty(v) ? null : v)" Id="obs-protocol"
+                            <Select data-ui-id="admin.observability.export.protocol" TValue="string" Label="@L["ObsProtocol"]" Value="@(edit.Protocol ?? "")" ValueChanged="@(v => edit.Protocol = string.IsNullOrEmpty(v) ? null : v)" Id="obs-protocol"
                                     HelperText="@L["ObsProtocolHint"]" Error="@ErrorFor("Protocol")">
                                 <SelectOption TValue="string" Value="@("")">@L["ObsProtocolAutomatic"]</SelectOption>
                                 <SelectOption TValue="string" Value="@OtlpProtocols.Grpc">@L["ObsProtocolGrpc"]</SelectOption>
                                 <SelectOption TValue="string" Value="@OtlpProtocols.HttpProtobuf">@L["ObsProtocolHttp"]</SelectOption>
                             </Select>
-                            <NumberField TValue="int" Label="@L["ObsInterval"]" @bind-Value="edit.ExportIntervalSeconds" Min="1" Max="60" Suffix="@L["SecondsShort"]" Id="obs-interval" Immediate="true"
+                            <NumberField data-ui-id="admin.observability.export.interval" TValue="int" Label="@L["ObsInterval"]" @bind-Value="edit.ExportIntervalSeconds" Min="1" Max="60" Suffix="@L["SecondsShort"]" Id="obs-interval" Immediate="true"
                                          HelperText="@L["ObsIntervalHint"]" Error="@ErrorFor("ExportIntervalSeconds")" />
                         </div>
                         @if (edit.ExportIntervalSeconds < ObservabilitySettingsStore.ShortIntervalSeconds)
@@ -177,11 +177,11 @@
                                     }
                                 </div>
                             }
-                            <TextField Label="@L["ObsNewHeaders"]" @bind-Value="newHeaders" Lines="3" Mono="true" Id="obs-headers" AutoComplete="off" Error="@ErrorFor("Headers")"
+                            <TextField Immediate="true" data-ui-id="admin.observability.export.headers.new" Label="@L["ObsNewHeaders"]" @bind-Value="newHeaders" Lines="3" Mono="true" Id="obs-headers" AutoComplete="off" Error="@ErrorFor("Headers")"
                                        Placeholder="Authorization=Basic …" HelperText="@L["ObsNewHeadersHint"]" />
                             @if (edit.HeaderNames.Count > 0)
                             {
-                                <Checkbox Label="@L["ObsRemoveHeaders"]" @bind-Value="removeHeaders" Id="obs-remove-headers" />
+                                <Checkbox data-ui-id="admin.observability.export.headers.remove" Label="@L["ObsRemoveHeaders"]" @bind-Value="removeHeaders" Id="obs-remove-headers" />
                             }
                         </div>
                         <div class="ci-cluster">
@@ -208,7 +208,7 @@
 
                 <Section Title="@L["ObsMetricsTitle"]" Description="@L["ObsMetricsHint"]" data-ui-id="admin.observability.metrics">
                     <div class="ci-stack">
-                        <Checkbox Switch="true" Label="@L["ObsMetricsEnabled"]" @bind-Value="edit.MetricsEnabled" Id="obs-metrics-enabled" />
+                        <Checkbox data-ui-id="admin.observability.metrics.enabled" Switch="true" Label="@L["ObsMetricsEnabled"]" @bind-Value="edit.MetricsEnabled" Id="obs-metrics-enabled" />
                         <div class="obs-groups" data-testid="obs-metric-groups" data-ui-id="admin.observability.metrics.groups">
                             @foreach (var group in TelemetryCatalog.Groups)
                             {
@@ -218,7 +218,7 @@
                                    another (WCAG 4.1.2), which screen readers announce as one button. The disclosure ("2 of 3 selected") opens the sets. *@
                                 <div class="obs-group">
                                     <div class="obs-group-head">
-                                        <Checkbox Label="@L["ObsGroup_" + group.Id]" Description="@L["ObsGroupHint_" + group.Id]" Value="anyOn" Disabled="!edit.MetricsEnabled"
+                                        <Checkbox data-ui-id="admin.observability.metrics.groups.group" data-ui-key="@group.Id" Label="@L["ObsGroup_" + group.Id]" Description="@L["ObsGroupHint_" + group.Id]" Value="anyOn" Disabled="!edit.MetricsEnabled"
                                                   ValueChanged="@(v => SetGroup(group, v))" Id="@("obs-group-" + group.Id)" />
                                     </div>
                                     @if (group.Sets.Count > 1)
@@ -228,7 +228,7 @@
                                             <div class="obs-sets">
                                                 @foreach (var set in group.Sets)
                                                 {
-                                                    <Checkbox Label="@L["ObsSet_" + set.Id.Replace('.', '_')]" Description="@L["ObsSetHint_" + set.Id.Replace('.', '_')]" Value="SetOn(set)"
+                                                    <Checkbox data-ui-id="admin.observability.metrics.groups.set" data-ui-key="@set.Id" Label="@L["ObsSet_" + set.Id.Replace('.', '_')]" Description="@L["ObsSetHint_" + set.Id.Replace('.', '_')]" Value="SetOn(set)"
                                                               Disabled="!edit.MetricsEnabled" ValueChanged="@(v => edit.Metrics[set.Id] = v)" Id="@("obs-set-" + set.Id.Replace('.', '-'))" />
                                                 }
                                             </div>
@@ -243,15 +243,15 @@
                 <div class="ci-grid-2">
                     <Section Title="@L["ObsTracesTitle"]" Description="@L["ObsTracesHint"]" data-ui-id="admin.observability.traces" ErrorCount="@ErrorCountFor("TraceSampleRatio")">
                         <div class="ci-stack">
-                            <Checkbox Switch="true" Label="@L["ObsTracesEnabled"]" @bind-Value="edit.TracesEnabled" Id="obs-traces-enabled" />
-                            <NumberField TValue="int" Label="@L["ObsSampleRatio"]" Value="SamplePercent" ValueChanged="@(v => edit.TraceSampleRatio = Math.Clamp(v, 1, 100) / 100.0)" Min="1" Max="100" Suffix="%"
+                            <Checkbox data-ui-id="admin.observability.traces.enabled" Switch="true" Label="@L["ObsTracesEnabled"]" @bind-Value="edit.TracesEnabled" Id="obs-traces-enabled" />
+                            <NumberField Immediate="true" data-ui-id="admin.observability.traces.sample-ratio" TValue="int" Label="@L["ObsSampleRatio"]" Value="SamplePercent" ValueChanged="@(v => edit.TraceSampleRatio = Math.Clamp(v, 1, 100) / 100.0)" Min="1" Max="100" Suffix="%"
                                          Id="obs-sample-ratio" HelperText="@L["ObsSampleRatioHint"]" Error="@ErrorFor("TraceSampleRatio")" Disabled="!edit.TracesEnabled" />
                         </div>
                     </Section>
                     <Section Title="@L["ObsOtlpLogsTitle"]" Description="@L["ObsOtlpLogsHint"]" data-ui-id="admin.observability.otlp-logs">
                         <div class="ci-stack">
-                            <Checkbox Switch="true" Label="@L["ObsOtlpLogsEnabled"]" @bind-Value="edit.LogsEnabled" Id="obs-logs-enabled" />
-                            <Select TValue="string" Label="@L["ObsMinimumLevel"]" @bind-Value="edit.LogMinimumLevel" Id="obs-logs-level" Disabled="!edit.LogsEnabled" HelperText="@L["ObsMinimumLevelHint"]">
+                            <Checkbox data-ui-id="admin.observability.otlp-logs.enabled" Switch="true" Label="@L["ObsOtlpLogsEnabled"]" @bind-Value="edit.LogsEnabled" Id="obs-logs-enabled" />
+                            <Select data-ui-id="admin.observability.otlp-logs.minimum-level" TValue="string" Label="@L["ObsMinimumLevel"]" @bind-Value="edit.LogMinimumLevel" Id="obs-logs-level" Disabled="!edit.LogsEnabled" HelperText="@L["ObsMinimumLevelHint"]">
                                 @foreach (var level in ObservabilityLogLevels.All)
                                 {
                                     <SelectOption TValue="string" Value="level">@LevelName(level)</SelectOption>
@@ -264,7 +264,7 @@
             @if (panel == "exported")
             {
                         <Section Title="@L["ObsPrivacyTitle"]" Description="@L["ObsPrivacyHint"]" data-ui-id="admin.observability.privacy">
-                            <Checkbox Switch="true" Label="@L["ObsIncludeUserNames"]" Description="@L["ObsIncludeUserNamesHint"]" @bind-Value="edit.IncludeUserNames" Id="obs-user-names" />
+                            <Checkbox data-ui-id="admin.observability.privacy.user-names" Switch="true" Label="@L["ObsIncludeUserNames"]" Description="@L["ObsIncludeUserNamesHint"]" @bind-Value="edit.IncludeUserNames" Id="obs-user-names" />
                         </Section>
                 <ExportedSignalsSection Signals="exported" Failed="exportedFailed" />
             }
@@ -282,10 +282,7 @@
             }
         </PageTabs>
         </div>
-            <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">
-                <Button Variant="ButtonVariant.Ghost" OnClick="LoadAsync" Class="ci-push">@L["DiscardChanges"]</Button>
-                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="saving" data-testid="obs-save" data-ui-id="admin.observability.save-bar.save">@L["Save"]</Button>
-            </div>
+            <SettingsSaveBar Submit="true" UiId="admin.observability.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="LoadAsync" ErrorCount="@Issues.Count" SaveTestId="obs-save" />
         </form>
     }
 </div>
@@ -378,7 +375,7 @@
 
     private async Task SaveAsync()
     {
-        if (edit is null || saved is null) return;
+        if (saving || !IsDirty || edit is null || saved is null) return;
         FieldErrors.Clear();
         var candidate = edit.Clone();
         foreach (var (key, message) in candidate.Validate()) FieldErrors[key] = [Localize(key, message)];

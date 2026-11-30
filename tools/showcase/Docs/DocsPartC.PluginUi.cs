@@ -80,6 +80,8 @@ public sealed partial class DocsPartC
             await GotoAsync(page, "/account/profile");
             await page.Locator("[data-ui-id='account.profile.plugin-settings'] [data-testid=plugin-settings-field]").First.WaitForAsync();
             await SettleAsync(page);
+            await page.GetByTestId("plugin-settings-text").First.FillAsync("Weekly report draft");
+            await page.GetByTestId("plugin-settings-text").First.BlurAsync();
             await DetailAsync(page, variant, "plugin-ui/settings", "[data-ui-id='account.profile.plugin-settings']", new Regions
             {
                 { "fields", "[data-testid=plugin-settings-field]" },
@@ -87,6 +89,8 @@ public sealed partial class DocsPartC
                 { "text", "[data-testid=plugin-settings-field][data-kind=text]" },
                 { "save", "[data-testid=plugin-settings-save]" },
             });
+
+            await page.Locator("[data-testid=plugin-settings-section] .ci-savebar .ci-push").ClickAsync();
 
             // The plugin's notification type in the user's notification settings and in the administrators' event type matrix.
             await GotoAsync(page, "/account/notifications");

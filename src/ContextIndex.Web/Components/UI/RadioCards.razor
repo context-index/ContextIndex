@@ -1,13 +1,13 @@
 @typeparam TValue
 @* Radio group rendered as selectable cards (native radios: arrow keys move the selection). *@
-<fieldset class="ci-fieldset ci-radio-cards @(Columns ? "ci-radio-cards-grid" : "") @Class" disabled="@Disabled">
+<fieldset id="@Id" tabindex="@(Id is null ? null : "-1")" class="ci-fieldset ci-radio-cards @(Columns ? "ci-radio-cards-grid" : "") @Class" disabled="@Disabled">
     <legend class="@(HideLabel ? "visually-hidden" : null)">@Label</legend>
     @foreach (var option in Options)
     {
         var id = $"{name}-{Select<TValue>.KeyOf(option.Value)}";
         var selected = EqualityComparer<TValue?>.Default.Equals(option.Value, Value);
         <label class="ci-radio-card @(selected ? "ci-radio-card-selected" : "") @(option.Disabled ? "ci-radio-card-disabled" : "")" for="@id">
-            <input id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@option.Disabled"
+            <input data-ui-id="@UiId" data-ui-key="@(UiId is null ? null : Select<TValue>.KeyOf(option.Value))" id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@option.Disabled"
                    aria-describedby="@(string.IsNullOrEmpty(option.Description) ? null : id + "-desc")" @onchange="() => Choose(option.Value)" />
             <span class="ci-radio-card-text">
                 <span class="ci-radio-card-title">
@@ -27,6 +27,12 @@
 </fieldset>
 
 @code {
+    [Parameter]
+    public string? UiId { get; set; }
+
+    [Parameter]
+    public string? Id { get; set; }
+
     private readonly string name = UiIds.Next("rc");
 
     [Parameter, EditorRequired] public string Label { get; set; } = "";
