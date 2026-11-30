@@ -51,7 +51,7 @@ public sealed class TestEnvironment : IAsyncDisposable
 
     public static async Task<TestEnvironment> CreateAsync(bool fakeEmbeddings = true, string? modelsDirectory = null,
         TestDatabase database = TestDatabase.Sqlite, Action<IServiceCollection>? configureServices = null,
-        IReadOnlyDictionary<string, string?>? settingsOverrides = null)
+        IReadOnlyDictionary<string, string?>? settingsOverrides = null, string? environmentName = null)
     {
         SkipUnlessAvailable(database);
         var root = Path.Combine(Path.GetTempPath(), "contextindex-it-" + Guid.NewGuid().ToString("N")[..10]);
@@ -76,7 +76,8 @@ public sealed class TestEnvironment : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddLogging(b => b.SetMinimumLevel(LogLevel.Warning));
         services.AddIdentityCore<ApplicationUser>().AddRoles<IdentityRole>().AddEntityFrameworkStores<ContextIndexDbContext>();
-        services.AddContextIndex(configuration, [new SqliteProviderModule(), new Infrastructure.PostgreSql.PostgreSqlProviderModule()], ContextIndexHostKind.Cli);
+        services.AddContextIndex(configuration, [new SqliteProviderModule(), new Infrastructure.PostgreSql.PostgreSqlProviderModule()],
+            ContextIndexHostKind.Cli, environmentName: environmentName);
         services.AddBuiltInAnalyzers();
         if (fakeEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         configureServices?.Invoke(services);

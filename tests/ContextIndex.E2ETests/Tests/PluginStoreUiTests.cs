@@ -75,6 +75,7 @@ public sealed class PluginStoreUiTests(PluginUiServerFixture fixture, Playwright
     {
         await GotoAsync("/admin/plugins/features?point=vector-search");
         var card = Page.Locator("#plugin-extension-point-vector-search");
+        await Expect(card).ToBeFocusedAsync();
         await card.Locator("[data-ui-id='admin.plugins.features.approve']").PressAsync("Enter");
         await Expect(Page.GetByTestId("plugin-approve-confirm")).ToBeDisabledAsync();
         await Page.GetByTestId("plugin-confirm-id").FillAsync("sample-proto");

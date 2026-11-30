@@ -166,7 +166,7 @@ public sealed class PluginVersionLockstepTests
         var thirdParty = PublisherKeys.Generate();
         var time = new ManualTime(DateTimeOffset.UtcNow);
         var cloud = new FakeCloud(CloudClient.HostVersion, time);
-        var env = await TestEnvironment.CreateAsync(configureServices: services =>
+        var env = await TestEnvironment.CreateAsync(environmentName: "Development", configureServices: services =>
         {
             services.AddSingleton<TimeProvider>(time);
             services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());

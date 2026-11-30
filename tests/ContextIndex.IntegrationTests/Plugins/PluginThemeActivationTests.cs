@@ -247,7 +247,8 @@ public sealed class PluginThemeActivationTests : IAsyncLifetime
         var database = factory.Services.GetRequiredService<EffectiveDatabase>();
         var module = DatabaseBootstrap.Module(factory.Services.GetRequiredService<IReadOnlyList<IDatabaseProviderModule>>(), database.Provider);
         var paths = factory.Services.GetRequiredService<DataPaths>();
-        var runtime = new PluginRuntime(factory.Services.GetRequiredService<PluginOptions>(), paths.PluginsDirectory, Path.Combine(factory.Root, "native-restart"), NullLogger.Instance);
+        var runtime = new PluginRuntime(factory.Services.GetRequiredService<PluginOptions>(), paths.PluginsDirectory,
+            Path.Combine(factory.Root, "native-restart"), NullLogger.Instance, isDevelopment: this.Runtime.IsDevelopment);
         runtime.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, NullLogger.Instance));
         var state = factory.Services.GetRequiredService<ExtensionStateStore>();
         var scopes = factory.Services.GetRequiredService<IServiceScopeFactory>();
