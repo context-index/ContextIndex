@@ -318,6 +318,7 @@ public enum EmbeddingDeviceSource
 /// <summary>What the machine and this build offer for local embedding models (detected once per process; refreshed on request).</summary>
 public sealed record EmbeddingHardwareEnvironment
 {
+    public bool HasVulkanAdapter { get; init; }
     /// <summary>
     /// Why this build or operating system cannot run embeddings on a GPU at all (<see cref="EmbeddingHardwareReasons.IsPlatform"/>:
     /// unsupported-os, no-directml, directml-outdated, no-coreml); null when DirectML or CoreML is available.
@@ -575,6 +576,7 @@ public static class EmbeddingHardwareResolver
         {
             StableId = d.StableId, Name = d.Name, AdapterIndex = -1, VulkanIndex = d.Index, Kind = d.Kind, VendorId = d.VendorId, DeviceId = d.DeviceId,
             DedicatedMemoryBytes = d.MemoryBytes, Luid = d.Luid,
+            DriverVersion = d.DriverVersion == 0 ? null : d.DriverVersion.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }).ToList();
 }
 

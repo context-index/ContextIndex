@@ -254,7 +254,65 @@ public sealed class OnnxAccelerationTests
         }
     }
 
-    /// <summary>A planner whose plan the test changes (a new version each time).</summary>
+    [Fact]
+    public async Task Measure_indexing_batches_on_native_backends()
+    {
+        var requested = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_WEBGPU_DEVICE");
+        var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
+        Assert.SkipUnless(requested is not null && root is not null && Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MEASURE_HARDWARE") == "1",
+            "Set the named Vulkan device, catalog fixture and hardware measurement opt-in.");
+        var probe = new ContextIndex.Infrastructure.LlamaCpp.VulkanGpuProbe(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ContextIndex.Infrastructure.LlamaCpp.VulkanGpuProbe>.Instance);
+        var devices = (await probe.ProbeAsync(cancellationToken: Ct)).Devices;
+        var vulkan = WebGpuRuntime.Detect(EmbeddingHardwareResolver.FromVulkan(devices), out _).Single(g => g.Name == requested);
+        var targets = new List<EmbeddingGpu?> { null };
+        if (OperatingSystem.IsWindows())
+            targets.Add(EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), devices).Single(g => g.StableId == vulkan.StableId));
+        targets.Add(vulkan);
+        const int chars = 600;
+        var docs = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "website", "docs");
+        var files = Directory.EnumerateFiles(docs, "*.md*", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToArray();
+        var body = string.Join("\n", files.Select(File.ReadAllText));
+        var preferred = Math.Clamp(OnnxEmbeddingProvider.DefaultParallelism * 16, 16, 256);
+        var passages = Enumerable.Range(0, preferred).Select(i => body.Substring(i * ((body.Length - chars) / preferred), chars)).ToArray();
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_CHUNK_BUILDER") == "1")
+        {
+            var chunks = files.SelectMany(f => ContextIndex.Core.Text.ChunkBuilder.ByParagraphs(File.ReadAllLines(f))).ToArray();
+            passages = Enumerable.Range(0, preferred).Select(i => chunks[i * chunks.Length / preferred].Text).ToArray();
+        }
+        TestContext.Current.TestOutputHelper!.WriteLine($"Passages: {passages.Length}, characters min/mean/max {passages.Min(p => p.Length)}/{passages.Average(p => p.Length):F1}/{passages.Max(p => p.Length)}.");
+        var reference = new Dictionary<int, float[][]>();
+        foreach (var target in targets)
+        {
+            var planner = new SwitchingPlanner();
+            planner.Set(new EmbeddingDevicePlan { Choice = target is null ? EmbeddingDeviceChoices.Cpu : EmbeddingDeviceChoices.Gpu(target), Gpu = target });
+            const string model = ModelCatalog.Fp16ModelId;
+            using var provider = new OnnxEmbeddingProvider(ModelCatalog.CreateProfile(ModelCatalog.Find(model)!, "measure", model),
+                root!, OnnxEmbeddingProvider.DefaultParallelism, new EmbeddingOptions(), planner: planner);
+            foreach (var size in new[] { 16, 64, provider.PreferredBatchSize }.Distinct())
+            {
+                var batches = passages.Chunk(size).ToArray();
+                await provider.EmbedAsync(batches[0], EmbeddingPurpose.Passage, Ct);
+                Assert.True(target?.Backend == provider.Execution.Backend, provider.ExecutionStatus);
+                var times = new List<double>();
+                var vectors = new List<float[]>();
+                for (var sample = 0; sample < 3; sample++)
+                {
+                    vectors.Clear();
+                    var timer = System.Diagnostics.Stopwatch.StartNew();
+                    foreach (var batch in batches) vectors.AddRange(await provider.EmbedAsync(batch, EmbeddingPurpose.Passage, Ct));
+                    times.Add(timer.Elapsed.TotalSeconds);
+                }
+                Assert.Equal(passages.Length, vectors.Count);
+                if (target is null) reference[size] = vectors.ToArray();
+                var cosine = vectors.Zip(reference[size], (a, b) => EmbeddingConsistency.Cosine(a, b)).Min();
+                var rate = passages.Length / times.Order().ElementAt(1);
+                TestContext.Current.TestOutputHelper!.WriteLine($"{target?.Backend.ToString() ?? "CPU"} | batch {size} | {rate:F2} texts/s | min cosine {cosine:F8} | {provider.ExecutionStatus}");
+                Assert.True(cosine >= EmbeddingConsistency.DefaultThreshold, $"Minimum cosine {cosine:F8}.");
+            }
+        }
+    }
+
     [Fact]
     public async Task Native_vulkan_runs_the_catalog_model_on_the_requested_adapter()
     {
@@ -343,6 +401,98 @@ public sealed class OnnxAccelerationTests
             using var outputs = projection.Run(run, new Dictionary<string, OrtValue> { ["x"] = input }, ["y"]);
             Assert.Equal(new float[] { 10, 0 }, outputs[0].GetTensorDataAsSpan<float>().ToArray());
         }
+    }
+
+    [Fact]
+    public async Task Automatic_compares_real_sessions_then_honours_an_explicit_pin()
+    {
+        var requested = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_WEBGPU_DEVICE");
+        var root = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MODELS_ROOT");
+        Assert.SkipUnless(root is not null && requested is not null, "Requires a named physical Vulkan GPU and the catalog fixture.");
+        var probe = new ContextIndex.Infrastructure.LlamaCpp.VulkanGpuProbe(
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ContextIndex.Infrastructure.LlamaCpp.VulkanGpuProbe>.Instance);
+        var hardware = EmbeddingHardwareResolver.FromVulkan((await probe.ProbeAsync(cancellationToken: Ct)).Devices);
+        var gpu = WebGpuRuntime.Detect(hardware, out _).Single(d => d.Name == requested);
+        var planner = new SwitchingPlanner();
+        var automatic = new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Auto, Gpu = gpu, Sessions = 1 };
+        planner.Set(automatic);
+        const string id = ModelCatalog.Fp16ModelId;
+        var temporary = Directory.CreateTempSubdirectory();
+        try
+        {
+            var directory = Directory.CreateDirectory(Path.Combine(temporary.FullName, id));
+            foreach (var file in ModelCatalog.Find(id)!.Files)
+                File.Copy(Path.Combine(root!, id, file.LocalName), Path.Combine(directory.FullName, file.LocalName));
+            using var model = new OnnxEmbeddingProvider(ModelCatalog.CreateProfile(ModelCatalog.Find(id)!, "test", id),
+                temporary.FullName, OnnxEmbeddingProvider.DefaultParallelism, planner: planner);
+            await model.EmbedAsync(["A passage from the index."], EmbeddingPurpose.Passage, Ct);
+            var measured = Assert.IsType<EmbeddingCalibration>(model.Execution.Calibration);
+            Assert.Equal(measured.SelectGpu, model.UsesGpu);
+            TestContext.Current.TestOutputHelper!.WriteLine($"CPU {measured.CpuTextsPerSecond:F2}, GPU {measured.GpuTextsPerSecond:F2} texts/s, complete {measured.Complete}: {model.ExecutionStatus}");
+            if (gpu.DriverVersion is not null)
+            {
+                model.Unload();
+                await model.EmbedAsync(["Another passage."], EmbeddingPurpose.Passage, Ct);
+                Assert.Equal(measured with { Cached = true }, model.Execution.Calibration);
+            }
+            planner.Set(automatic with { Choice = EmbeddingDeviceChoices.Gpu(gpu) });
+            await model.EmbedAsync(["Pinned GPU."], EmbeddingPurpose.Passage, Ct);
+            Assert.True(model.UsesGpu, model.ExecutionStatus);
+            Assert.Null(model.Execution.Calibration);
+            planner.Set(new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Cpu });
+            await model.EmbedAsync(["Pinned CPU."], EmbeddingPurpose.Passage, Ct);
+            Assert.False(model.UsesGpu);
+            Assert.Null(model.Execution.Calibration);
+        }
+        finally { temporary.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData(100, 110, true, true)]
+    [InlineData(110, 100, true, false)]
+    [InlineData(100, 100, true, false)]
+    [InlineData(100, 110, false, false)]
+    public void Automatic_uses_only_a_completed_faster_candidate(double cpu, double gpu, bool complete, bool selected) =>
+        Assert.Equal(selected, new EmbeddingCalibration("device", cpu, gpu, complete).SelectGpu);
+
+    [Theory]
+    [InlineData("auto", EmbeddingAcceleration.Auto, true)]
+    [InlineData("cpu", EmbeddingAcceleration.Auto, false)]
+    [InlineData("gpu:uuid:1", EmbeddingAcceleration.Auto, false)]
+    [InlineData("auto", EmbeddingAcceleration.DirectML, false)]
+    [InlineData("auto", EmbeddingAcceleration.Cpu, false)]
+    public void Only_an_automatic_placement_calibrates(string choice, EmbeddingAcceleration acceleration, bool expected)
+    {
+        var device = new EmbeddingGpu { StableId = "uuid:1", Name = "GPU", AdapterIndex = 0 };
+        var plan = new EmbeddingDevicePlan { Choice = choice, Gpu = device };
+        Assert.Equal(expected, OnnxEmbeddingProvider.ShouldCalibrate(plan, new EmbeddingOptions { Acceleration = acceleration }));
+        Assert.False(OnnxEmbeddingProvider.ShouldCalibrate(plan, new EmbeddingOptions { DeviceId = 0 }));
+    }
+
+    [Fact]
+    public void Calibration_cache_survives_reload_and_invalidates_on_each_identity_change()
+    {
+        var dir = Directory.CreateTempSubdirectory();
+        try
+        {
+            string[] identity = ["model", "device", "driver", "product"];
+            var path = Path.Combine(dir.FullName, EmbeddingCalibrationCache.Key(identity));
+            var measured = new EmbeddingCalibration("GPU", 88, 62, true);
+            EmbeddingCalibrationCache.Write(path, measured);
+            Assert.Equal(measured with { Cached = true }, EmbeddingCalibrationCache.Read(path));
+            for (var i = 0; i < identity.Length; i++)
+            {
+                var changed = (string[])identity.Clone();
+                changed[i] += "-new";
+                Assert.Null(EmbeddingCalibrationCache.Read(Path.Combine(dir.FullName, EmbeddingCalibrationCache.Key(changed))));
+            }
+            var deadline = new EmbeddingCalibration("GPU", 27, null, false);
+            EmbeddingCalibrationCache.Write(path, deadline);
+            Assert.Equal(deadline with { Cached = true }, EmbeddingCalibrationCache.Read(path));
+            File.WriteAllText(path, "{");
+            Assert.Null(EmbeddingCalibrationCache.Read(path));
+        }
+        finally { dir.Delete(recursive: true); }
     }
 
     private sealed class SwitchingPlanner : IEmbeddingDevicePlanner

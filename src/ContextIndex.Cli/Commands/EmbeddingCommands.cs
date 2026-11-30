@@ -339,7 +339,15 @@ public static class EmbeddingCommands
         var overview = await c.Remote.GetAsync(RemoteApi.Query("api/v1/admin/embedding-hardware", ("refresh", c.Has("refresh") ? true : null)));
         c.PrintNode(overview);
         if (c.Json || overview is not JsonObject root) return 0;
-        var spaces = (root["profiles"] as JsonArray ?? []).OfType<JsonObject>().Where(p => p["vectorSpace"] is JsonObject).ToList();
+        var profiles = (root["profiles"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        foreach (var profile in profiles)
+        {
+            if (profile["running"] is not JsonObject running || running["calibration"] is not JsonObject sample) continue;
+            var cpu = sample["cpuTextsPerSecond"]?.GetValue<double>().ToString("N1") ?? "—";
+            var gpu = sample["gpuTextsPerSecond"]?.GetValue<double>().ToString("N1") ?? "—";
+            c.Line($"{Text(profile["profileId"])} · CPU {cpu}/s · {Text(sample["device"])} {gpu}/s → {Text(running["status"])}");
+        }
+        var spaces = profiles.Where(p => p["vectorSpace"] is JsonObject).ToList();
         if (spaces.Count == 0) return 0;
         c.Line();
         c.Line("Vector spaces:");

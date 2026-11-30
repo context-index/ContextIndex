@@ -1,4 +1,6 @@
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
@@ -16,7 +18,10 @@ public sealed record PluginOffer(string PluginId, string Name, string StoreLink)
 /// </summary>
 public interface IPluginOffers
 {
-    /// <summary>The offer for administrators, or null: not on sale, already installed, or not an administrator.</summary>
+    /// <summary>Published accelerators matching hardware detected on this host.</summary>
+    Task<IReadOnlyList<PluginOffer>> AcceleratorsAsync(AccessScope scope, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<PluginOffer>>([]);
+
+    /// <summary>The offer for administrators when the plugin is on sale and available for installation.</summary>
     Task<PluginOffer?> FindAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken);
 }
 
@@ -50,6 +55,57 @@ public sealed class CloudPluginOffers(ContextIndexDbContext db, CloudStateStore 
 
     /// <summary>A production deployment of the cloud (the status of a staging deployment says <c>"deployment": "staging"</c>).</summary>
     public static bool IsProduction(string? deployment) => deployment is null || string.Equals(deployment, "production", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<IReadOnlyList<PluginOffer>> AcceleratorsAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        if (!scope.IsAdministrator) return [];
+        var host = PluginHostPlatformProvider.Current();
+        var offers = new Dictionary<string, PluginOffer>(StringComparer.OrdinalIgnoreCase);
+        IReadOnlyList<PluginCatalogItem> local = [];
+        if (services.GetService<PluginCatalogService>() is { } signedCatalog)
+        {
+            var document = await signedCatalog.GetAsync(scope, cancellationToken);
+            if (document.Enabled && document.Fingerprint is { Length: > 0 })
+                local = await signedCatalog.ListAsync(scope, cancellationToken);
+        }
+        foreach (var item in local.Where(i => i.Entry.ProductionRelease && i.Entry.Download is not null && i.Entry.Sha256 is not null
+                     && i.InstalledVersion is null && i.Compatibility?.Compatible == true))
+        {
+            if (MatchesAccelerator(item.Entry.StoreCategory, item.Entry.Requirements, host, item.Entry.Capabilities))
+                offers[item.Entry.Id] = new PluginOffer(item.Entry.Id, item.Entry.Name, PluginStoreLinks.For(item.Entry.Id));
+        }
+
+        if (options.Commerce.Enabled)
+        {
+            var connection = await store.ReadConnectionAsync(db, cancellationToken);
+            var catalog = await store.ReadCatalogAsync(db, cancellationToken);
+            var source = services.GetService<CloudClient>()?.BaseUri.AbsoluteUri;
+            if (source is not null && catalog.Source == source && catalog.HostVersion == CloudClient.HostVersion &&
+                catalog.Fingerprint is { Length: > 0 } && connection.StatusSource == source && connection.Status is { } status && IsProduction(status.Deployment))
+            {
+                foreach (var plugin in catalog.Plugins.Where(IsPublishedAcceleratorCandidate))
+                {
+                    var manifest = local.FirstOrDefault(i => i.FirstParty && i.Entry.Id == plugin.Id && i.Entry.Version == plugin.Package!.Version)?.Entry;
+                    var capabilities = plugin.Capabilities ?? manifest?.Capabilities ?? [];
+                    var category = PluginStoreCategories.Resolve(plugin.StoreCategory ?? manifest?.Category, capabilities);
+                    if (MatchesAccelerator(category, plugin.Requirements ?? manifest?.Requirements, host, capabilities) && !Installed(plugin.Id!))
+                        offers[plugin.Id!] = new PluginOffer(plugin.Id!, plugin.Name!, PluginStoreLinks.For(plugin.Id!));
+                }
+            }
+        }
+        return offers.Values.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    internal static bool IsPublishedAcceleratorCandidate(CloudCatalogPlugin plugin) =>
+        plugin.State is "active" or "live" && plugin.Package?.ArtifactId is { Length: > 0 } &&
+        plugin.Id is { Length: > 0 } && plugin.Name is { Length: > 0 } && CloudService.CompatibilityOf(plugin).Compatible;
+
+    internal static bool MatchesAccelerator(string category, PluginRequirements? requirements, PluginHostPlatform host,
+        IEnumerable<string>? capabilities = null) =>
+        (category == PluginStoreCategories.Acceleration || PluginStoreCategories.FromCapabilities(capabilities) == PluginStoreCategories.Acceleration) && requirements?.Hardware is { Count: > 0 } hardware &&
+        PluginPlatformCompatibility.Validate(requirements).Count == 0 &&
+        hardware.Any(h => h.OperatingSystems is not { Count: > 0 } || h.OperatingSystems.Contains(host.OperatingSystem)) &&
+        PluginPlatformCompatibility.Evaluate(requirements, host).Compatible;
 
     private bool Installed(string pluginId)
     {

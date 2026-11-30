@@ -135,7 +135,7 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         await Expect(Page.GetByTestId("embedding-hardware-unavailable")).ToHaveCountAsync(0);
 
         var defaults = Page.GetByTestId("embedding-default-device").Locator("select");
-        await Expect(defaults.Locator("option").First).ToHaveTextAsync("Automatic (now RTX 5080)");
+        await Expect(defaults.Locator("option").First).ToHaveTextAsync("Automatic (compares RTX 5080 with CPU)");
         await defaults.SelectOptionAsync(Amd);
         await EventuallyAsync(async () => (await Fixture.Store.GetAsync()).Default, value => value == Amd, "the default GPU is saved");
 
@@ -379,9 +379,10 @@ public sealed class EmbeddingHardwareTests(EmbeddingHardwareServerFixture fixtur
         await input.PressAsync("Tab");
         await EventuallyAsync(async () => (await Fixture.Store.GetAsync()).IdleUnloadMinutes, value => value is null, "back to the default");
 
-        var audited = await Fixture.Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
+        var audited = await EventuallyAsync(() => Fixture.Server.WithScopeAsync(sp => Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync(
             sp.GetRequiredService<ContextIndex.Infrastructure.Persistence.ContextIndexDbContext>().AuditEvents
-                .Where(a => a.Action == "embedding-hardware.idle-unload-changed").OrderBy(a => a.Id).Select(a => a.Details)));
+                .Where(a => a.Action == "embedding-hardware.idle-unload-changed").OrderBy(a => a.Id).Select(a => a.Details))),
+            events => events.Count >= 3, "all three idle setting changes are audited");
         Assert.Equal(["default (15 min) → 5 min", "5 min → never", "never → default (15 min)"], audited);
         await AssertHealthyAsync();
     }

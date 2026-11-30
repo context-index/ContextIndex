@@ -5851,7 +5851,7 @@
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Detectar de nuevo</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Predeterminado para todos los modelos</value></data>
   <data name="EmbHwDefaultHint" xml:space="preserve"><value>El modo automático usa el mejor dispositivo: una GPU dedicada para cada modelo que funciona bien en ella (modelos fp32, fp16 y de 4 bits) y la CPU para los modelos int8 y cuando no se puede usar ninguna GPU. Un perfil cuyos vectores se crearon en otro dispositivo mantiene ese dispositivo. Con una GPU como predeterminada, los modelos que no pueden usarla se ejecutan en la CPU.</value></data>
-  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>ahora {0}</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>compara {0} con la CPU</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>ahora la CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automático</value></data>
   <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Automático ({0})</value></data>
@@ -7719,4 +7719,19 @@
   <data name="HfEmbNoExport" xml:space="preserve"><value>Sin exportación ONNX</value></data>
   <data name="HfEmbEncoderDecoder" xml:space="preserve"><value>Exportación de codificador y decodificador</value></data>
   <data name="HfEmbOtherExport" xml:space="preserve"><value>Sin exportación compatible para embeddings de oraciones</value></data>
+  <data name="EmbHwCalibration" xml:space="preserve">
+    <value>La selección automática comparó {0} con la CPU. La velocidad fue de {1} textos/s en la CPU y {2} en la GPU.</value>
+  </data>
+  <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
+    <value>La comparación no se completó. La selección automática eligió la CPU.</value>
+  </data>
+  <data name="EmbHwVulkanInstall" xml:space="preserve">
+    <value>La aceleración por GPU en Linux requiere un controlador gráfico Vulkan. Instale los paquetes para su distribución y GPU, ejecute {0} y compruebe que aparece la tarjeta gráfica física.</value>
+  </data>
+  <data name="EmbHwVulkanNvidia" xml:space="preserve">
+    <value>Para NVIDIA, instale el controlador gráfico de su GPU y el paquete vulkan-tools. En Fedora, RHEL y openSUSE, active primero el repositorio de NVIDIA para su distribución.</value>
+  </data>
+  <data name="EmbHwAccelerators" xml:space="preserve">
+    <value>Estos complementos de aceleración están publicados en la tienda de esta instancia y son compatibles con este hardware.</value>
+  </data>
 </root>

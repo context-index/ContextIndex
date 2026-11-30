@@ -164,6 +164,12 @@ public sealed partial class DocsPartC
                     await live.Locator("[data-testid=embedding-live-usage] [data-testid=live-usage-progress][data-running=true]").First
                         .WaitForAsync(new() { Timeout = 120_000 });
                     await SettleAsync(live);
+                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").CountAsync() > 0)
+                        await DetailAsync(live, variant, "embeddings/vulkan-driver", "[data-ui-id='admin.models.hardware-tab.vulkan-driver'] >> nth=0");
+                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.accelerators']").CountAsync() > 0)
+                        await DetailAsync(live, variant, "embeddings/accelerators", "[data-ui-id='admin.models.hardware-tab.accelerators'] >> nth=0");
+                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.calibration']").CountAsync() > 0)
+                        await DetailAsync(live, variant, "embeddings/calibration", "[data-ui-id='admin.models.hardware-tab.calibration'] >> nth=0");
                     await PageAsync(live, variant, "embeddings/hardware", "/admin/models?tab=hardware", new Regions
                     {
                         { "gpus", "[data-ui-id='admin.models.hardware-tab.gpus']" },
