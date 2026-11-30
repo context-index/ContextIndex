@@ -177,7 +177,7 @@ essere **indicizzato**: <span class="ci-ui" data-key="CreateOnly">Crea progetto<
    | <span class="ci-ui" data-key="PathDuplicate">Duplicata</span> | La stessa cartella inserita due volte: <span class="ci-ui">Stessa cartella di «…»: rimuovine una.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Rimuovi duplicato</span>) |
    | <span class="ci-ui" data-key="PathNested">Annidata</span> | All'interno di un'altra cartella del progetto: <span class="ci-ui">All'interno della cartella «…» (…): i suoi file sono già inclusi anche lì.</span> Consentita, ma i file vengono indicizzati due volte. |
 
-3. Il **messaggio** del server (tabella seguente). Quando una modifica alla configurazione consentirebbe di accettare la cartella, <span class="ci-ui" data-key="CopySettingsSnippet">Copia frammento di impostazioni</span> copia l'impostazione per l'amministratore, ad esempio `ContextIndex__AllowedSourceRoots__0=D:\repos`.
+3. Il **messaggio** del server (tabella seguente). Quando una modifica alla configurazione consentirebbe di accettare la cartella, <span class="ci-ui" data-key="CopySettingsSnippet">Copia frammento di impostazioni</span> copia l'impostazione per l'amministratore, ad esempio `ContextIndex__AllowedSourceRoots__0=C:\repos`.
 4. <span class="ci-ui" data-key="FolderName">Nome della cartella</span>: <span class="ci-ui" data-key="FolderNameHint">Slug breve usato nei percorsi, ad es. docs</span>. Viene suggerito a partire dall'ultima parte
    del percorso (`gin`, `docs`, `code-2` se già in uso), finché non lo modifichi. Compare nelle citazioni: `gin/code/tree.go:120`.
 
@@ -186,7 +186,7 @@ I messaggi dei criteri sulle sorgenti:
 | Messaggio | Cosa fare |
 |---|---|
 | <span class="ci-msg" data-key="SourcePathRequired">È richiesto un percorso di cartella assoluto.</span> | Inserisci il percorso completo. |
-| <span class="ci-msg" data-key="SourcePathRelative">Il percorso deve essere assoluto (come visto dal server).</span> | `src` o `..\repo` vengono rifiutati; inserisci `D:\repos\shop\src` o `/srv/repos/shop/src`. |
+| <span class="ci-msg" data-key="SourcePathRelative">Il percorso deve essere assoluto (come visto dal server).</span> | `src` o `..\repo` vengono rifiutati; inserisci `C:\repos\shop\src` o `/srv/repos/shop/src`. |
 | <span class="ci-msg" data-key="SourcePathInvalidCharacters">Il percorso contiene caratteri non validi.</span> | Rimuovi i caratteri non consentiti dal sistema operativo. |
 | <span class="ci-msg" data-key="SourcePathDoesNotExist">La cartella non esiste o non è accessibile al server.</span> | Verifica il percorso sul server e che l'account che esegue ContextIndex possa leggerlo. |
 | <span class="ci-msg" data-key="SourcePathUnresolvable">Il server non riesce a risolvere il percorso: un collegamento simbolico o una giunzione al suo interno è interrotto o non accessibile. Correggere il collegamento o registrare direttamente la cartella di destinazione.</span> | Correggi il collegamento o usa la cartella di destinazione. |

@@ -253,7 +253,7 @@ public static partial class ApiParameterCatalog
         new()
         {
             Name = "path", Routes = ["api/v1/admin/source-policy/check"], Description = "Folder path on the server to check against the source policy (nothing is saved).",
-            MaxLength = 1024, Examples = [new("linux", "A Linux path", "/srv/repos/shop-backend"), new("windows", "A Windows path", @"D:\repos\shop-backend")],
+            MaxLength = 1024, Examples = [new("linux", "A Linux path", "/srv/repos/shop-backend"), new("windows", "A Windows path", @"C:\repos\shop-backend")],
         },
         new()
         {

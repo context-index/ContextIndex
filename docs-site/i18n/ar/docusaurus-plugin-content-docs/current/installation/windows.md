@@ -126,7 +126,7 @@ contextindex service status
 | للخدمة **دليل بيانات خاص بها** | يتبع دليل البيانات الافتراضي الحساب الذي يشغّل العملية. تستخدم الخدمة `C:\ProgramData\ContextIndex`، وليس دليلك `%LOCALAPPDATA%\ContextIndex`، لذا يُعد تشغيلها الأول تثبيتًا جديدًا له إعداد تشغيل أول مستقل. لاستخدام تثبيتك الحالي، راجع [تثبيت موجود](../administration/running-as-a-service.md#existing-installation). |
 | حافظ على استخدام الحساب نفسه دائمًا | على Windows، تُحمى حلقة المفاتيح باستخدام DPAPI للحساب الذي يشغّل ContextIndex. لا يستطيع حساب آخر فك تشفيرها: سيحتاج المستخدمون إلى تسجيل الدخول مجددًا، ولن يمكن قراءة كلمات مرور قواعد البيانات المحفوظة أو اتصال PostgreSQL لقاعدة بيانات الإدارة. |
 | شغّل CLI باستخدام دليل بيانات الخدمة | `contextindex --data C:\ProgramData\ContextIndex …`. تحتاج الأوامر التي تتطلب أسرارًا مخزنة إلى حلقة مفاتيح حساب الخدمة؛ استخدم واجهة الويب لتنفيذها. |
-| يجب أن يتمكن حساب الخدمة من قراءة مجلدات المصادر | لا يستطيع *LocalService* قراءة ملف تعريف المستخدم، ويقرأ مشاركات الشبكة دون مصادقة. امنح إذن القراءة (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) أو استخدم `--account NetworkService`. |
+| يجب أن يتمكن حساب الخدمة من قراءة مجلدات المصادر | لا يستطيع *LocalService* قراءة ملف تعريف المستخدم، ويقرأ مشاركات الشبكة دون مصادقة. امنح إذن القراءة (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) أو استخدم `--account NetworkService`. |
 | توقّع تشغيل محادثة الذكاء الاصطناعي على CPU | تعمل الخدمات دون جلسة سطح مكتب؛ وغالبًا ما يتعذر استخدام محمّل Vulkan في برنامج تشغيل GPU في هذه الحالة (*The Vulkan driver could not be initialized*). |
 | السجلات | تظهر التحذيرات والأخطاء (بما فيها رمز الإعداد الذي يُستخدم مرة واحدة) في عارض الأحداث: *سجلات Windows ← التطبيق*، بالمصدر `ContextIndex`. |
 
@@ -166,7 +166,7 @@ GPU.
 `__` فاصلًا:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
 ```
 
 تبقى متغيرات البيئة بعد الترقيات، ويقرؤها مضيف الويب **وكذلك** CLI. يعمل `web\appsettings.json` أيضًا مع مضيف

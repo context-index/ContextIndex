@@ -136,7 +136,7 @@ into `web\appsettings.json`.
 - **Network shares.** *LocalService* reads the network anonymously; source folders on a network share need `--account NetworkService`
   (the computer account) or a user account.
 - **Local source folders** that are not readable by all users need read access for the service account:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Update:** extract the new version into its own folder, then
 
   ```powershell

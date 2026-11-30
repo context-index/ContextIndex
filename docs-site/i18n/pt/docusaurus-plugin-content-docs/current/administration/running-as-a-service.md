@@ -136,7 +136,7 @@ em `web\appsettings.json`.
 - **Partilhas de rede.** *LocalService* acede à rede anonimamente; as pastas de origem numa partilha de rede precisam de `--account NetworkService`
   (a conta do computador) ou de uma conta de utilizador.
 - **As pastas de origem locais** que não possam ser lidas por todos os utilizadores precisam de conceder acesso de leitura à conta do serviço:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Atualização:** extraia a nova versão para a sua própria pasta e depois execute
 
   ```powershell

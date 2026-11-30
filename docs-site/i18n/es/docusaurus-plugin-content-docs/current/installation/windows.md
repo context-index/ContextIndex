@@ -125,7 +125,7 @@ lo inicia. Para obtener detalles, opciones e información sobre actualizaciones,
 | El servicio tiene su **propio directorio de datos** | El directorio de datos predeterminado pertenece a la cuenta que ejecuta el proceso. El servicio utiliza `C:\ProgramData\ContextIndex`, en lugar de su `%LOCALAPPDATA%\ContextIndex`: su primer inicio constituye una nueva instalación con su propia configuración inicial. Para utilizar su instalación existente con el servicio, consulte [Instalación existente](../administration/running-as-a-service.md#existing-installation). |
 | Mantenga siempre la misma cuenta | En Windows, el anillo de claves se protege con DPAPI para la cuenta que ejecuta ContextIndex. Otra cuenta no puede descifrarlo: los usuarios deben volver a iniciar sesión y no se pueden leer las contraseñas de bases de datos guardadas ni la conexión PostgreSQL de la base de datos de gestión. |
 | Ejecute la CLI con el directorio de datos del servicio | `contextindex --data C:\ProgramData\ContextIndex …`. Los comandos que requieren secretos almacenados necesitan el anillo de claves de la cuenta del servicio; utilice la interfaz web para ellos. |
-| La cuenta del servicio debe poder leer las carpetas de origen | *LocalService* no puede leer su perfil de usuario y lee los recursos compartidos de red de forma anónima. Conceda acceso de lectura (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) o utilice `--account NetworkService`. |
+| La cuenta del servicio debe poder leer las carpetas de origen | *LocalService* no puede leer su perfil de usuario y lee los recursos compartidos de red de forma anónima. Conceda acceso de lectura (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) o utilice `--account NetworkService`. |
 | Tenga en cuenta que el chat de IA se ejecutará en la CPU | Los servicios se ejecutan sin una sesión de escritorio; a menudo, el cargador de Vulkan del controlador de GPU no se puede utilizar en ese entorno (*No se pudo inicializar el controlador Vulkan*). |
 | Registros | Advertencias y errores (incluido el token de configuración de un solo uso) en el Visor de eventos: *Registros de Windows → Aplicación*, origen `ContextIndex`. |
 
@@ -165,7 +165,7 @@ Los ajustes que no están en la interfaz web son claves de configuración (consu
 `__` como separador:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
 ```
 
 Las variables de entorno se conservan tras las actualizaciones y las leen **tanto** el host web **como** la CLI. `web\appsettings.json` también funciona para el host

@@ -136,7 +136,7 @@ in `web\appsettings.json`.
 - **Condivisioni di rete.** *LocalService* accede alla rete in modo anonimo; le cartelle sorgente su una condivisione di rete richiedono `--account NetworkService`
   (l'account del computer) oppure un account utente.
 - **Le cartelle sorgente locali** che non sono leggibili da tutti gli utenti richiedono l'accesso in lettura per l'account del servizio:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Aggiornamento:** estrai la nuova versione in una cartella dedicata, quindi
 
   ```powershell

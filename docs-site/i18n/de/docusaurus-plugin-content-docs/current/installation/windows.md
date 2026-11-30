@@ -125,7 +125,7 @@ startet ihn. Details, Optionen und Updates: [Als Dienst ausführen](../administr
 | Der Dienst hat ein **eigenes Datenverzeichnis** | Das standardmässige Datenverzeichnis gehört dem Konto, unter dem der Prozess läuft. Der Dienst verwendet `C:\ProgramData\ContextIndex`, nicht dein `%LOCALAPPDATA%\ContextIndex`: Sein erster Start ist eine neue Installation mit eigener Ersteinrichtung. Wie du deine bestehende Installation bereitstellst, erfährst du unter [Bestehende Installation](../administration/running-as-a-service.md#existing-installation). |
 | Behalte dauerhaft dasselbe Konto bei | Unter Windows wird der Schlüsselbund mit DPAPI für das Konto geschützt, unter dem ContextIndex läuft. Ein anderes Konto kann ihn nicht entschlüsseln: Benutzer müssen sich erneut anmelden, und die gespeicherten Datenbankpasswörter sowie die PostgreSQL-Verbindung der Verwaltungsdatenbank können nicht gelesen werden. |
 | Führe die CLI mit dem Datenverzeichnis des Dienstes aus | `contextindex --data C:\ProgramData\ContextIndex …`. Befehle, die gespeicherte Geheimnisse benötigen, brauchen den Schlüsselbund des Dienstkontos; verwende dafür die Weboberfläche. |
-| Quellordner müssen für das Dienstkonto lesbar sein | *LocalService* kann dein Benutzerprofil nicht lesen und greift anonym auf Netzwerkfreigaben zu. Gewähre Lesezugriff (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) oder verwende `--account NetworkService`. |
+| Quellordner müssen für das Dienstkonto lesbar sein | *LocalService* kann dein Benutzerprofil nicht lesen und greift anonym auf Netzwerkfreigaben zu. Gewähre Lesezugriff (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) oder verwende `--account NetworkService`. |
 | Rechne damit, dass der KI-Chat auf der CPU läuft | Dienste laufen ohne Desktopsitzung; der Vulkan-Loader des GPU-Treibers kann dort oft nicht verwendet werden (*The Vulkan driver could not be initialized*). |
 | Protokolle | Warnungen und Fehler (einschliesslich des einmaligen Einrichtungs-Tokens) findest du in der Ereignisanzeige unter *Windows-Protokolle → Anwendung*, Quelle `ContextIndex`. |
 
@@ -165,7 +165,7 @@ Einstellungen, die nicht in der Weboberfläche verfügbar sind, werden über Kon
 `__` als Trennzeichen:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
 ```
 
 Umgebungsvariablen bleiben bei Upgrades erhalten und werden vom Webhost **und** von der CLI gelesen. `web\appsettings.json` funktioniert ebenfalls für den

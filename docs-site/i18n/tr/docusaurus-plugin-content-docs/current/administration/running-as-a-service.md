@@ -140,7 +140,7 @@ Diğer ayarlar aynı `Environment` değerine (her satırda bir `NAME=value`, ör
 - **Ağ paylaşımları.** *LocalService* ağa anonim olarak erişir; ağ paylaşımındaki kaynak klasörler için `--account NetworkService`
   (bilgisayar hesabı) veya bir kullanıcı hesabı gerekir.
 - Tüm kullanıcılar tarafından okunamayan **yerel kaynak klasörler** için hizmet hesabına okuma erişimi verilmelidir:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Güncelleme:** yeni sürümü kendi klasörüne çıkarın, ardından
 
   ```powershell

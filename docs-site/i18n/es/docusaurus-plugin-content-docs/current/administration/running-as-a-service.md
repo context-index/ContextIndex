@@ -136,7 +136,7 @@ a `web\appsettings.json`.
 - **Recursos compartidos de red.** *LocalService* accede a la red de forma anónima; las carpetas de origen en un recurso compartido de red necesitan `--account NetworkService`
   (la cuenta del equipo) o una cuenta de usuario.
 - **Las carpetas de origen locales** que no sean legibles por todos los usuarios necesitan permisos de lectura para la cuenta del servicio:
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Actualización:** extraiga la nueva versión en su propia carpeta y, a continuación,
 
   ```powershell

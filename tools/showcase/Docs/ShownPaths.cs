@@ -13,10 +13,10 @@ namespace ContextIndex.Showcase.Docs;
 public sealed class ShownPaths(string workDirectory, string? repositoryRoot = null, string? cacheDirectory = null)
 {
     /// <summary>The data directory as the screenshots show it.</summary>
-    public const string DataDirectory = @"D:\ContextIndex\data";
+    public const string DataDirectory = @"E:\ContextIndex\data";
 
     /// <summary>The folder of the example projects' clones as the screenshots show it.</summary>
-    public const string SourcesRoot = @"D:\src";
+    public const string SourcesRoot = @"E:\src";
 
     /// <summary>The checkout's path in stack traces as a release build shows it: <c>/_/src/ContextIndex.Mcp/KnowledgeTools.cs</c>.</summary>
     public const string BuildRoot = "/_";

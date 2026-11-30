@@ -125,7 +125,7 @@ hizmeti başlatır. Ayrıntılar, seçenekler ve güncellemeler: [Hizmet olarak 
 | Hizmetin **kendi veri dizini** vardır | Varsayılan veri dizini, işlemi çalıştıran hesaba aittir. Hizmet, sizin `%LOCALAPPDATA%\ContextIndex` dizininiz yerine `C:\ProgramData\ContextIndex` dizinini kullanır: ilk başlatılması, kendi ilk çalıştırma kurulumu olan yeni bir kurulumdur. Mevcut kurulumunuzu hizmet üzerinden sunmak için [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bakın. |
 | Aynı hesabı kalıcı olarak kullanın | Windows'ta anahtar halkası, ContextIndex'i çalıştıran hesap için DPAPI ile korunur. Başka bir hesap bunun şifresini çözemez: kullanıcıların yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve yönetim veritabanının PostgreSQL bağlantısı okunamaz. |
 | CLI'yi hizmetin veri diziniyle çalıştırın | `contextindex --data C:\ProgramData\ContextIndex …`. Kayıtlı gizli bilgilere ihtiyaç duyan komutlar, hizmet hesabının anahtar halkasına ihtiyaç duyar; bunlar için web arayüzünü kullanın. |
-| Kaynak klasörler hizmet hesabı tarafından okunabilmelidir | *LocalService*, kullanıcı profilinizi okuyamaz ve ağ paylaşımlarını anonim olarak okur. Okuma erişimi verin (`icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) veya `--account NetworkService` seçeneğini kullanın. |
+| Kaynak klasörler hizmet hesabı tarafından okunabilmelidir | *LocalService*, kullanıcı profilinizi okuyamaz ve ağ paylaşımlarını anonim olarak okur. Okuma erişimi verin (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) veya `--account NetworkService` seçeneğini kullanın. |
 | Yapay zekâ sohbetinin CPU üzerinde çalışmasını bekleyin | Hizmetler masaüstü oturumu olmadan çalışır; GPU sürücüsünün Vulkan yükleyicisi bu ortamda çoğu zaman kullanılamaz (*The Vulkan driver could not be initialized*). |
 | Günlükler | Uyarılar ve hatalar (tek seferlik kurulum token'ı dahil) Olay Görüntüleyicisi'nde bulunur: *Windows Günlükleri → Uygulama*, kaynak `ContextIndex`. |
 
@@ -165,7 +165,7 @@ Web arayüzünde bulunmayan ayarlar, yapılandırma anahtarlarıdır (bkz.
 kullanarak **kullanıcı ortam değişkenleri** şeklinde ayarlayın:
 
 ```powershell
-[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'D:\ContextIndex\data', 'User')
+[Environment]::SetEnvironmentVariable('ContextIndex__DataDirectory', 'C:\ContextIndex\data', 'User')
 ```
 
 Ortam değişkenleri yükseltmelerden sonra korunur ve web sunucusu **ve** CLI tarafından okunur. `web\appsettings.json` dosyası da web

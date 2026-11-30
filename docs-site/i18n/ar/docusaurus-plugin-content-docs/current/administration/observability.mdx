@@ -332,7 +332,7 @@ alloy run deploy/grafana/alloy/config.alloy
 />
 
 1. <span class="ci-ui" data-key="ObsLogStoreEnabled">تخزين السجلات</span> (مفعَّل افتراضيًا). <span class="ci-ui" data-key="ObsLogStoreEnabledHint">تستمر وحدة التحكم وWindows Event Log وjournald في تلقي السجل كما من قبل في جميع الأحوال.</span>
-2. <span class="ci-ui" data-key="ObsLogFolder">مجلد السجلات</span>: <span class="ci-ui">إن تُرك فارغًا: مجلد السجلات في دليل البيانات. ويمكن أن يكون مجلدًا محليًا أو محرك أقراص معيَّنًا أو مشاركة UNC (`\\server\logs\contextindex`). إذا تعذّرت الكتابة فيه، يُستخدم المجلد الافتراضي ويظهر تحذير.</span> يجب أن يكون المسار مطلقًا: <span class="ci-msg">أدخل مسارًا مطلقًا (مثل `D:\logs`
+2. <span class="ci-ui" data-key="ObsLogFolder">مجلد السجلات</span>: <span class="ci-ui">إن تُرك فارغًا: مجلد السجلات في دليل البيانات. ويمكن أن يكون مجلدًا محليًا أو محرك أقراص معيَّنًا أو مشاركة UNC (`\\server\logs\contextindex`). إذا تعذّرت الكتابة فيه، يُستخدم المجلد الافتراضي ويظهر تحذير.</span> يجب أن يكون المسار مطلقًا: <span class="ci-msg">أدخل مسارًا مطلقًا (مثل `C:\logs`
    أو `/var/log/contextindex` أو `\\server\logs`).</span>
 3. <span class="ci-ui" data-key="MinimumLevel">الحد الأدنى للمستوى</span> (الافتراضي «معلومات»): <span class="ci-ui" data-key="ObsStoreLevelHint">لا تُخزَّن الإدخالات التي تقل عن هذا المستوى. تُخزَّن إدخالات الأمان دائمًا.</span>
 4. <span class="ci-ui" data-key="ObsMaxFileSize">التدوير عند</span> (1–1024 MB، الافتراضي 32): <span class="ci-ui" data-key="ObsMaxFileSizeHint">يُغلق الملف ويُضغط عند بلوغه هذا الحجم وعند منتصف الليل (UTC).</span>

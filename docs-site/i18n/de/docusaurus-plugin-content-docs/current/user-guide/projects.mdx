@@ -187,7 +187,7 @@ wenn es **indiziert** werden soll: <span class="ci-ui" data-key="CreateOnly">Pro
    | <span class="ci-ui" data-key="PathNested">Verschachtelt</span> | Innerhalb eines anderen Ordners des Projekts: <span class="ci-ui">Innerhalb des Ordners „…“ (…): Die Dateien werden dort ebenfalls erfasst.</span> Erlaubt, aber die Dateien werden zweimal indiziert. |
 
 3. Die **Meldung** des Servers (Tabelle unten). Wenn eine Konfigurationsänderung den Ordner erlauben würde, kopiert <span class="ci-ui" data-key="CopySettingsSnippet">Konfigurationszeile
-   kopieren</span> die Einstellung für den Administrator, zum Beispiel `ContextIndex__AllowedSourceRoots__0=D:\repos`.
+   kopieren</span> die Einstellung für den Administrator, zum Beispiel `ContextIndex__AllowedSourceRoots__0=C:\repos`.
 4. <span class="ci-ui" data-key="FolderName">Ordnername</span>: <span class="ci-ui" data-key="FolderNameHint">Kurzer Bezeichner für Pfade, z. B. docs</span>. Wird aus dem letzten Teil des
    Pfads vorgeschlagen (`gin`, `docs`, `code-2`, wenn bereits vergeben), bis du ihn bearbeitest. Er erscheint in Quellenangaben: `gin/code/tree.go:120`.
 
@@ -196,7 +196,7 @@ Die Meldungen der Quellrichtlinie:
 | Meldung | Was du tun kannst |
 |---|---|
 | <span class="ci-msg" data-key="SourcePathRequired">Ein absoluter Ordnerpfad ist erforderlich.</span> | Gib den vollständigen Pfad ein. |
-| <span class="ci-msg" data-key="SourcePathRelative">Der Pfad muss absolut sein (aus Sicht des Servers).</span> | `src` oder `..\repo` werden abgelehnt; gib `D:\repos\shop\src` oder `/srv/repos/shop/src` ein. |
+| <span class="ci-msg" data-key="SourcePathRelative">Der Pfad muss absolut sein (aus Sicht des Servers).</span> | `src` oder `..\repo` werden abgelehnt; gib `C:\repos\shop\src` oder `/srv/repos/shop/src` ein. |
 | <span class="ci-msg" data-key="SourcePathInvalidCharacters">Der Pfad enthält ungültige Zeichen.</span> | Entferne die Zeichen, die das Betriebssystem nicht erlaubt. |
 | <span class="ci-msg" data-key="SourcePathDoesNotExist">Der Ordner existiert nicht oder ist für den Server nicht zugänglich.</span> | Prüfe den Pfad auf dem Server und ob das Konto, unter dem ContextIndex läuft, ihn lesen darf. |
 | <span class="ci-msg" data-key="SourcePathUnresolvable">Der Server kann den Pfad nicht auflösen: Ein symbolischer Link oder eine Junction darin ist defekt oder nicht zugänglich. Repariere den Link oder registriere direkt den Zielordner.</span> | Repariere den Link oder verwende den Zielordner. |

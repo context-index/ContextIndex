@@ -28,7 +28,7 @@ public sealed class SourcePolicyUiTests : IAsyncDisposable
     private static SourcePathViolation Sample(SourcePathViolationReason reason) => new()
     {
         Reason = reason, Path = @"E:\elsewhere\docs", ResolvedPath = reason == SourcePathViolationReason.RemoteHostNotAllowed ? "evil.example.com" : @"F:\target",
-        AllowedRoots = reason == SourcePathViolationReason.RemoteHostNotAllowed ? ["git.example.org"] : [@"D:\docs", @"\\fileserver\handbook"],
+        AllowedRoots = reason == SourcePathViolationReason.RemoteHostNotAllowed ? ["git.example.org"] : [@"C:\docs", @"\\fileserver\handbook"],
         DeniedPath = @"C:\ProgramData\ContextIndex", SuggestedEntry = @"E:\elsewhere\docs",
     };
 

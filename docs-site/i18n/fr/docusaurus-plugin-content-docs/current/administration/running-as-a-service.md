@@ -136,7 +136,7 @@ dans `web\appsettings.json`.
 - **Partages réseau.** *LocalService* accède au réseau de manière anonyme ; les dossiers sources situés sur un partage réseau nécessitent `--account NetworkService`
   (le compte de l'ordinateur) ou un compte utilisateur.
 - **Les dossiers sources locaux** qui ne sont pas lisibles par tous les utilisateurs nécessitent un accès en lecture pour le compte du service :
-  `icacls D:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
+  `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
 - **Mise à jour :** extrayez la nouvelle version dans son propre dossier, puis
 
   ```powershell
