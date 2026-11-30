@@ -188,7 +188,7 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         foreach (var page in new[]
                  {
                      "/", "/search?q=orders", "/projects", "/projects/shop", "/indexing", "/chat", "/admin/settings", "/admin/users",
-                     "/admin/models", "/admin/ai-models", "/admin/plugins", "/admin/audit", "/monitoring/system", "/account/profile",
+                     "/admin/models", "/admin/ai-models", "/admin/plugins", "/admin/diagnostics", "/admin/audit", "/monitoring/system", "/account/profile",
                  })
         {
             await OpenAsync(page, language);

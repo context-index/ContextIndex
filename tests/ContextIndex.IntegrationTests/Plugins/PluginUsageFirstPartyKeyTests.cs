@@ -37,7 +37,7 @@ public sealed class PluginUsageFirstPartyKeyTests
     {
         var firstParty = PublisherKeys.Generate();
         var thirdParty = PublisherKeys.Generate();
-        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: new Dictionary<string, string?>
+        await using var env = await TestEnvironment.CreateAsync(environmentName: "Development", settingsOverrides: new Dictionary<string, string?>
         {
             ["ContextIndex:Plugins:Enabled"] = "true",
             ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
