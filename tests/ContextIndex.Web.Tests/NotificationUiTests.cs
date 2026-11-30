@@ -21,6 +21,23 @@ public sealed class NotificationUiTests : IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 
+    [Theory]
+    [InlineData("en", "E-mail is captured")]
+    [InlineData("ar", "يلتقط خادم بريد التطوير")]
+    public void Development_capture_notice_shows_the_local_inbox(string language, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var inbox = new Uri("http://127.0.0.1:21080");
+        var notice = this.context.Render<ContextIndex.Web.Components.Pages.Admin.DevelopmentMailNotice>(
+            parameters => parameters.Add(component => component.Inbox, inbox));
+        var banner = One(notice, "[data-ui-id='admin.notifications.mail-capture']");
+        Assert.Contains(expected, banner.TextContent, StringComparison.Ordinal);
+        Assert.Equal(inbox.AbsoluteUri, banner.QuerySelector("a")!.GetAttribute("href"));
+        var hidden = this.context.Render<ContextIndex.Web.Components.Pages.Admin.DevelopmentMailNotice>(
+            parameters => parameters.Add(component => component.Inbox, (Uri?)null));
+        Assert.Empty(All(hidden, "[data-ui-id='admin.notifications.mail-capture']"));
+    }
+
     private static MyNotificationsView View() => new()
     {
         UserId = "u1",

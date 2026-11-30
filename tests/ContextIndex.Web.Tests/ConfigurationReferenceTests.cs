@@ -63,9 +63,11 @@ public sealed class ConfigurationReferenceTests
         new("ContextIndex:Observability:LocalLogs:SecurityRetention:MaxTotalSizeMb", "integer", "0"),
         new("ContextIndex:Observability:LocalLogs:SecurityRetention:SizeCapAction", "one of `stop`, `delete-oldest`", "`stop`"),
         // The development mail server (MailDev) the Aspire AppHost passes to the web host (DevelopmentMail.cs).
-        new("ContextIndex:DevMail:SmtpHost", "text", "(none)"),
+        new("ContextIndex:DevMail:Mode", "text", "capture"),
+        new("ContextIndex:DevMail:AutoStart", "boolean", "`false`"),
+        new("ContextIndex:DevMail:SmtpHost", "text", "127.0.0.1"),
         new("ContextIndex:DevMail:SmtpPort", "integer", "1025"),
-        new("ContextIndex:DevMail:WebUrl", "text", "(none)"),
+        new("ContextIndex:DevMail:WebUrl", "text", "http://127.0.0.1:1080"),
     ];
 
     /// <summary>Every documented key: the bound options and <see cref="DirectKeys"/>.</summary>

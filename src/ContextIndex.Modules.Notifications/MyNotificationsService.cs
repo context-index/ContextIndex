@@ -32,7 +32,7 @@ public sealed class MyNotificationsService(
     public async Task<MyNotificationsView> GetAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         var userId = RequireUser(scope);
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         var recipient = NotificationRecipient.From(scope);
         var email = await identity.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.Email).FirstOrDefaultAsync(cancellationToken);
         var personal = await db.NotificationUserSettings.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken);
@@ -115,7 +115,7 @@ public sealed class MyNotificationsService(
     {
         var userId = RequireUser(scope);
         if (changes.Count > 1000) throw new ValidationException(new Dictionary<string, string[]> { ["preferences"] = [ServiceMessages.Format(ServiceMessages.ChatRange, 0, 1000)] });
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         var recipient = NotificationRecipient.From(scope);
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var change in changes)
@@ -298,7 +298,7 @@ public sealed class MyNotificationsService(
         if (!NotificationChannels.IsValid(channel))
             throw new ValidationException(new Dictionary<string, string[]> { ["channel"] = [ServiceMessages.Format(ServiceMessages.NtfUnknownChannel, channel)] });
         await RequireChannelAsync(scope, channel, cancellationToken);
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         var personal = await db.NotificationUserSettings.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken);
         var culture = personal?.Language ?? "en";
         switch (channel)
@@ -322,7 +322,7 @@ public sealed class MyNotificationsService(
 
     private async Task RequireChannelAsync(AccessScope scope, string channel, CancellationToken cancellationToken)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         if (!SubscriptionResolver.ChannelAllowed(settings, channel, NotificationRecipient.From(scope)))
             throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.NtfChannelNotAllowed, channel));
         var configured = channel switch
