@@ -304,23 +304,14 @@ public sealed class ChatAssistantTests(AssistantServerFixture fixture, Playwrigh
         await Expect(Page).ToHaveURLAsync(new Regex("/chat/[0-9a-f-]{36}$"));
         var conversation = new Uri(Page.Url).AbsolutePath;
         await Page.GetByTestId("chat-input").FillAsync("A draft question");
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-de").ClickAsync();
-        // The URL stays the same: wait for the new page in the chosen language, not for the URL.
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "de");
-        await Page.WaitForURLAsync(new Regex(Regex.Escape(conversation) + "$"));
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("de");
         Assert.Equal(conversation, new Uri(Page.Url).AbsolutePath);
         await Expect(Page.GetByTestId("chat-question")).ToHaveCountAsync(1);
         await Expect(Page.GetByTestId("chat-question")).ToContainTextAsync("What is a monad?");
         await Expect(Page.GetByTestId("chat-send")).ToHaveTextAsync(new Regex("Senden"));
         await Expect(Page.GetByTestId("chat-input")).ToHaveValueAsync("A draft question");
-        await Page.GetByTestId("language-picker-trigger").ClickAsync();
-        await Page.GetByTestId("language-option-en").ClickAsync();
-        // The URL stays the same: wait for the new page in the chosen language, not for the URL.
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "en");
-        await Page.WaitForURLAsync(new Regex(Regex.Escape(conversation) + "$"));
-        await WaitForInteractiveAsync();
+        await SwitchLanguageAsync("en");
+        Assert.Equal(conversation, new Uri(Page.Url).AbsolutePath);
         await Expect(Page.GetByTestId("chat-send")).ToHaveTextAsync(new Regex("Send"));
         await AssertHealthyAsync();
     }

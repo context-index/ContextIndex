@@ -253,36 +253,38 @@ public sealed class LicensingV2Tests : IAsyncLifetime
         Directory.CreateDirectory(work);
         try
         {
-            var settings = await CliRunner.RunAsync(data, null, "plugins", "license-settings", "--warning-days", "14");
+            var environment = new Dictionary<string, string>();
+            TestKeyProtection.Configure(work, (key, value) => environment[key.Replace(":", "__", StringComparison.Ordinal)] = value);
+            var settings = await CliRunner.RunAsync(data, environment, "plugins", "license-settings", "--warning-days", "14");
             Assert.True(settings.ExitCode == 0, settings.Error + settings.Output);
             Assert.Contains("Expiry warning: 14 day(s)", settings.Output, StringComparison.Ordinal);
-            Assert.Contains("No plugin licenses installed.", (await CliRunner.RunAsync(data, null, "plugins", "licenses")).Output, StringComparison.Ordinal);
+            Assert.Contains("No plugin licenses installed.", (await CliRunner.RunAsync(data, environment, "plugins", "licenses")).Output, StringComparison.Ordinal);
 
             // The installation id of the CLI's data directory (the license is bound to it with a seat).
-            var list = await CliRunner.RunAsync(data, new Dictionary<string, string> { ["ContextIndex__Plugins__Enabled"] = "true" }, "plugins", "list");
+            var list = await CliRunner.RunAsync(data, new Dictionary<string, string>(environment) { ["ContextIndex__Plugins__Enabled"] = "true" }, "plugins", "list");
             var instance = list.Output.Split('\n').First(l => l.StartsWith("Installation id:", StringComparison.Ordinal))["Installation id:".Length..].Trim();
             var file = Path.Combine(work, "license.cilic");
             await File.WriteAllBytesAsync(file, LicenseIssuer.Issue(Payload("LIC-C", instance), publisher.PrivateKeyPem), Ct);
-            var set = await CliRunner.RunAsync(data, null, "plugins", "license-set", Id, file);
+            var set = await CliRunner.RunAsync(data, environment, "plugins", "license-set", Id, file);
             Assert.True(set.ExitCode == 0, set.Error + set.Output);
             Assert.Contains("LIC-C (format 2)", set.Output, StringComparison.Ordinal);
             Assert.Contains("MISMATCH", set.Output, StringComparison.Ordinal); // no account with the buyer's e-mail in this data directory
             Assert.Contains("seat 1 for buyer@example.com (license)", set.Output, StringComparison.Ordinal);
 
             var receipt = Path.Combine(work, "receipt.ciseatrcpt");
-            var deactivated = await CliRunner.RunAsync(data, null, "plugins", "seat-deactivate", Id, "--out", receipt, "--reason", "replaced laptop", "--yes");
+            var deactivated = await CliRunner.RunAsync(data, environment, "plugins", "seat-deactivate", Id, "--out", receipt, "--reason", "replaced laptop", "--yes");
             Assert.True(deactivated.ExitCode == 0, deactivated.Error + deactivated.Output);
             var check = SeatFiles.ReadReceipt(await File.ReadAllBytesAsync(receipt, Ct));
             Assert.True(check.Valid, check.Message);
             Assert.Equal("replaced laptop", check.Payload!.Reason);
-            var shown = await CliRunner.RunAsync(data, null, "plugins", "license", Id);
+            var shown = await CliRunner.RunAsync(data, environment, "plugins", "license", Id);
             Assert.Contains("This seat: not activated", shown.Output, StringComparison.Ordinal);
             Assert.Contains($"receipt {check.Payload.ReceiptId}", shown.Output, StringComparison.Ordinal);
-            var refused = await CliRunner.RunAsync(data, null, "plugins", "seat-request", Id, "--email", Buyer, "--out", Path.Combine(work, "r.ciseatreq"));
+            var refused = await CliRunner.RunAsync(data, environment, "plugins", "seat-request", Id, "--email", Buyer, "--out", Path.Combine(work, "r.ciseatreq"));
             Assert.NotEqual(0, refused.ExitCode);
             // Offline activation is off on this data directory (the default): the activation request file is refused with the reason.
             Assert.Contains("Offline activation is switched off", refused.Error, StringComparison.Ordinal);
-            var online = await CliRunner.RunAsync(data, null, "plugins", "seat-activate-online", Id, "--email", Buyer);
+            var online = await CliRunner.RunAsync(data, environment, "plugins", "seat-activate-online", Id, "--email", Buyer);
             Assert.NotEqual(0, online.ExitCode);
             Assert.Contains("names no license service", online.Error, StringComparison.Ordinal);
         }

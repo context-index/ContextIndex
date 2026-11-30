@@ -1,11 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using ContextIndex.E2ETests.Infrastructure;
-using ContextIndex.Modules.Monitoring;
-using ContextIndex.Modules.Monitoring.SystemResources;
-using ContextIndex.Modules.Monitoring.Telemetry;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -16,49 +11,10 @@ namespace ContextIndex.E2ETests.Tests;
 /// the retention tiers with storage estimates, and the diagnostics package as HTML and PDF. With <c>CONTEXTINDEX_E2E_SCREENSHOTS</c>
 /// the views are captured in light and dark, in Arabic and on a phone.
 /// </summary>
-public sealed class MonitoringRangeTests(SeededServerFixture fixture, PlaywrightFixture playwright)
-    : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
+public sealed class MonitoringRangeTests(MonitoringHistoryFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<MonitoringHistoryFixture>(fixture, playwright), IClassFixture<MonitoringHistoryFixture>
 {
-    private static readonly string[] Metrics =
-    [
-        ResourceMetrics.HostCpuPercent, ResourceMetrics.ProcessCpuPercent, ResourceMetrics.HostMemoryUsedBytes, ResourceMetrics.DiskActivePercent,
-        ResourceMetrics.NetworkReceiveBytesPerSecond, ResourceMetrics.GpuUtilizationPercent,
-    ];
-
     private static string? Screenshots => Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory ? directory : null;
-
-    /// <summary>A year of daily and 60 days of hourly rollups for this server's instance (a smooth seasonal pattern).</summary>
-    private async Task SeedHistoryAsync()
-    {
-        var instance = Server.Services.GetRequiredService<MonitoringInstance>().Name;
-        await Server.WithScopeAsync(async sp =>
-        {
-            var db = sp.GetRequiredService<IMonitoringDb>();
-            var now = DateTimeOffset.UtcNow;
-            var today = Resolution.Floor(now, Resolution.Day);
-            // Seeded once per server (the running server writes today's daily rows itself, so only older days tell).
-            if (await db.MetricSamples.AnyAsync(m => m.ResolutionMinutes == Resolution.Day && m.Instance == instance && m.BucketStart < today.AddDays(-2))) return;
-            foreach (var metric in Metrics)
-            {
-                var scale = metric switch
-                {
-                    ResourceMetrics.HostMemoryUsedBytes => 16e9 / 100,
-                    ResourceMetrics.NetworkReceiveBytesPerSecond => 2e6 / 100,
-                    _ => 1.0,
-                };
-                for (var d = 1; d < 400; d++)
-                {
-                    var average = (35 + 20 * Math.Sin(d / 58.0) + (metric == ResourceMetrics.ProcessCpuPercent ? -25 : 0)) * scale;
-                    db.MetricSamples.Add(new MetricSample
-                    {
-                        ResolutionMinutes = Resolution.Day, BucketStart = today.AddDays(-d), Instance = instance, Metric = metric, Count = 86_400, Sum = Math.Max(1, average) * 86_400,
-                        Min = Math.Max(0, average - 20 * scale), Max = average + 30 * scale, P95 = average + 18 * scale,
-                    });
-                }
-            }
-            await db.SaveChangesAsync();
-        });
-    }
 
     private static string LocalInput(DateTimeOffset utc) =>
         TimeZoneInfo.ConvertTime(utc, TimeZoneInfo.Local).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
@@ -79,7 +35,6 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
     [Fact]
     public async Task A_custom_one_year_range_on_the_system_monitor_reads_daily_rollups_and_survives_a_reload()
     {
-        await SeedHistoryAsync();
         await Page.SetViewportSizeAsync(1600, 1000);
         await GotoAsync("/monitoring/system");
         await WaitForLoadedAsync();
@@ -133,7 +88,6 @@ public sealed class MonitoringRangeTests(SeededServerFixture fixture, Playwright
     [Fact]
     public async Task The_one_year_view_in_arabic_is_right_to_left()
     {
-        await SeedHistoryAsync();
         await Page.SetViewportSizeAsync(1600, 1000);
         await Page.GotoAsync("/culture/set?culture=ar&returnUrl=%2Fmonitoring%2Fsystem%3Frange%3D1y");
         await WaitForInteractiveAsync();

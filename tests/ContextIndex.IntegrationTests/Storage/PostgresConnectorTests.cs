@@ -68,13 +68,20 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
     public async Task Failures_are_classified_with_actionable_messages()
     {
         await using var env = await CreateEnvironmentAsync();
-        var wrongPassword = await TestAsync(env, server.Profile() with { Password = "wrong-password" });
+        // Trust authentication accepts any password for an existing role. Unknown credentials
+        // are rejected by PostgreSQL under both trust and password authentication.
+        var absentRole = "ci_absent_" + Guid.NewGuid().ToString("N");
+        var wrongPassword = await TestAsync(env, server.Profile() with { Username = absentRole, Password = "wrong-password" });
         Assert.Equal(CheckStatus.Verified, wrongPassword.Status(ConnectorCheckIds.Connectivity));
         Assert.Equal(CheckStatus.Failed, wrongPassword.Status(ConnectorCheckIds.Authentication));
         Assert.Contains("check the user name and password", wrongPassword.Checks.Single(c => c.Id == ConnectorCheckIds.Authentication).Message);
         Assert.False(wrongPassword.CanProvision);
 
-        var refused = await TestAsync(env, server.Profile() with { Host = "127.0.0.1", Port = 1 });
+        using var unusedEndpoint = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork,
+            System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+        unusedEndpoint.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
+        var port = ((System.Net.IPEndPoint)unusedEndpoint.LocalEndPoint!).Port;
+        var refused = await TestAsync(env, server.Profile() with { Host = "127.0.0.1", Port = port });
         Assert.Equal(CheckStatus.Failed, refused.Status(ConnectorCheckIds.Connectivity));
         Assert.Equal(CheckStatus.Unknown, refused.Status(ConnectorCheckIds.Authentication));
         Assert.Matches("refused|did not respond|timed out", refused.Checks.Single(c => c.Id == ConnectorCheckIds.Connectivity).Message);
@@ -86,7 +93,7 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
         Assert.Equal(CheckStatus.Unknown, noCreate.Status(ConnectorCheckIds.RuntimeRole));
         Assert.False(noCreate.CanProvision);
 
-        var badRuntime = await TestAsync(env, server.Profile() with { RuntimePassword = "wrong" });
+        var badRuntime = await TestAsync(env, server.Profile() with { RuntimeUsername = absentRole, RuntimePassword = "wrong" });
         Assert.Equal(CheckStatus.Failed, badRuntime.Status(ConnectorCheckIds.RuntimeRole));
         Assert.False(badRuntime.CanProvision);
     }
@@ -149,7 +156,8 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
             return true;
         }));
         var connectorTest = await TestAsync(env);
-        Assert.Equal(CheckStatus.Verified, connectorTest.Status(ConnectorCheckIds.ProjectDatabases));
+        Assert.True(connectorTest.Status(ConnectorCheckIds.ProjectDatabases) == CheckStatus.Verified,
+            string.Join("; ", connectorTest.Checks.Select(check => $"{check.Id}={check.Status}: {check.Message}")));
     }
 
     [Fact]

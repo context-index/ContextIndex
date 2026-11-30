@@ -276,7 +276,9 @@ public sealed class UiPolishTests(UiPolishFixture fixture, PlaywrightFixture pla
         await OpenAsync("/projects/" + UiPolishFixture.DetachedProject, culture);
         await OpenTabAsync("projects.id", "sources");
         var folder = Page.GetByTestId("folder-editor").First;
-        await Expect(folder.GetByText(counts)).ToBeVisibleAsync();
+        // Repository inspection runs after the first interactive render and invokes several git commands.
+        var git = folder.GetByTestId("git-info");
+        await Expect(git.GetByText(counts, new() { Exact = true })).ToBeVisibleAsync(new() { Timeout = 60_000 });
         await Expect(folder).ToContainTextAsync(detached);
         await Expect(folder).Not.ToContainTextAsync("(detached)");
         await Expect(Page.Locator(".ci-switcher-branch")).ToContainTextAsync(detached);

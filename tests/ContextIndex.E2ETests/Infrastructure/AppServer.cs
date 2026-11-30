@@ -265,6 +265,8 @@ public sealed partial class AppServer : IAsyncDisposable
             // Browser tests never send usage statistics to a real receiver.
             builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
             foreach (var (key, value) in options.Settings) builder.UseSetting(key, value);
+            if (string.IsNullOrWhiteSpace(builder.GetSetting("ContextIndex:DataProtection:CertificatePath")))
+                TestKeyProtection.Configure(this.DataDirectory, (key, value) => builder.UseSetting(key, value));
             builder.ConfigureServices(services =>
             {
                 // No Windows event log (WebApplication.CreateBuilder adds it on Windows): the test servers must not write into the machine's
