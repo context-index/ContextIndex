@@ -120,7 +120,7 @@ public sealed class EmbeddingSpeedUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData(EmbeddingHardwareReasons.NoDirectMl, "Not available in this build (no DirectML).")]
-    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "Needs Windows (DirectML) or a Mac with Apple Silicon (CoreML).")]
+    [InlineData(EmbeddingHardwareReasons.UnsupportedOs, "GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan.")]
     public void Without_gpu_support_the_cpu_is_the_only_speed_and_the_gpu_says_why(string unsupported, string reason)
     {
         var cut = context.Render<EmbeddingSpeedBlock>(p => p.Add(s => s.Speed, Speed(ModelCatalog.Fp16ModelId, machine: Machine(unsupported: unsupported))));
