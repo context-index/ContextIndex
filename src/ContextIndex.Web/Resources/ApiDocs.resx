@@ -73,7 +73,6 @@
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>All diagnostics.</value></data>
   <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Allow (allow=true; projectIds: some of the listed projects, null or empty = all readable projects; once=true: for this answer only, not remembered) or decline an open access request ('consent-required'). Allowing re-checks the permissions and switches the conversation to 'My projects' with that scope (allowing once leaves the conversation's scope unchanged); then answer the question again with consentMessageId on POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Allow non-loopback endpoints. Off by default so that source text never leaves the machine unintentionally.</value></data>
-  <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>Allow or refuse the installation of unsigned packages and packages of untrusted publishers.</value></data>
   <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Allow once (this answer only)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>Allow searching two projects</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>Allow web search</value></data>
@@ -86,7 +85,6 @@
   <data name="Also_return_resolved_notifications_66f134c5" xml:space="preserve"><value>Also return resolved notifications.</value></data>
   <data name="Also_search_the_projects_1890e8cb" xml:space="preserve"><value>Also search the projects linked from the requested projects (documented project dependencies).</value></data>
   <data name="Also_test_that_each_0477b614" xml:space="preserve"><value>Also test that each model can be loaded and embeds a sample text.</value></data>
-  <data name="Also_unsigned_packages_395369f6" xml:space="preserve"><value>Also unsigned packages</value></data>
   <data name="Also_use_inferred_facts_24fccd27" xml:space="preserve"><value>Also use inferred facts (naming conventions, unresolved matches). Same as minimumCertainty=inferred.</value></data>
   <data name="An_HTTP_endpoint_78a444eb" xml:space="preserve"><value>An HTTP endpoint</value></data>
   <data name="An_MCP_client_with_175c02b3" xml:space="preserve"><value>An MCP client with a loopback redirect</value></data>
@@ -164,7 +162,6 @@
   <data name="Compact_live_resource_indicator_5b117214" xml:space="preserve"><value>Compact live resource indicator (CPU, RAM, GPU when available) for the navigation bar.</value></data>
   <data name="Components_grouped_by_project_f16f7dc3" xml:space="preserve"><value>Components grouped by project and module (top-level folder), with roles that are verified (resolved framework base type), documented or inferred (naming convention), and the communication between them aggregated from their members' relations. crossBoundary marks edges between modules or projects. Large modules are collapsed (expand them by id). Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).</value></data>
   <data name="Compute_the_SHA_256_d8ee8ef5" xml:space="preserve"><value>Compute the SHA-256 of an installed model; a manually copied catalog file becomes a verified installation.</value></data>
-  <data name="Compute_the_fingerprint_and_f49819a3" xml:space="preserve"><value>Compute the fingerprint and algorithm of a publisher public key before trusting it.</value></data>
   <data name="Confirm_with_the_project_fefcd279" xml:space="preserve"><value>Confirm with the project name</value></data>
   <data name="Conflict_014659ab" xml:space="preserve"><value>Conflict</value></data>
   <data name="Connector_type_43d07ec5" xml:space="preserve"><value>Connector type.</value></data>
@@ -319,7 +316,6 @@ Larger files are skipped and reported (never silently); binary files are exclude
   <data name="File_watcher_f4edb74e" xml:space="preserve"><value>File watcher</value></data>
   <data name="Filter_by_project_name_00e0507d" xml:space="preserve"><value>Filter by project name or id, profile, provider or model.</value></data>
   <data name="Find_entities_by_name_acd793ef" xml:space="preserve"><value>Find entities by name and kind.</value></data>
-  <data name="Fingerprint_of_the_publisher_ecf5e2d1" xml:space="preserve"><value>Fingerprint of the publisher key (SHA-256 hex, as listed by GET /api/v1/admin/plugins/publishers).</value></data>
   <data name="Finished_7804f7a7" xml:space="preserve"><value>Finished</value></data>
   <data name="Finished_with_file_errors_f5b58f8b" xml:space="preserve"><value>Finished with file errors</value></data>
   <data name="First_line_to_return_1391623b" xml:space="preserve"><value>First line to return (1-based).</value></data>
@@ -500,7 +496,6 @@ Larger files are skipped and reported (never silently); binary files are exclude
   <data name="Only_runs_started_this_aee0f7b9" xml:space="preserve"><value>Only runs started this way.</value></data>
   <data name="Only_runs_with_this_5ab64e86" xml:space="preserve"><value>Only runs with this status.</value></data>
   <data name="Only_sections_whose_numbering_ab6c3e26" xml:space="preserve"><value>Only sections whose numbering starts with this prefix (for example 3.2 for chapter 3.2 and below).</value></data>
-  <data name="Only_signed_packages_recommended_db09a5e4" xml:space="preserve"><value>Only signed packages (recommended)</value></data>
   <data name="Only_the_hierarchy_below_0f0b80c9" xml:space="preserve"><value>Only the hierarchy below this document.</value></data>
   <data name="Only_this_API_key_1695cf29" xml:space="preserve"><value>Only this API key (key id).</value></data>
   <data name="Only_this_OAuth_MCP_86bc2664" xml:space="preserve"><value>Only this OAuth/MCP client (client id).</value></data>
@@ -609,7 +604,6 @@ server and answered with a generic **500**.</value></data>
   <data name="Recently_updated_first_9d5af88b" xml:space="preserve"><value>Recently updated first</value></data>
   <data name="Reference_queries_of_the_4d6ca07e" xml:space="preserve"><value>Reference queries of the search quality check.</value></data>
   <data name="Reference_query_id_ba7ba58d" xml:space="preserve"><value>Reference query id.</value></data>
-  <data name="Refused_409_when_the_b0c872fd" xml:space="preserve"><value>Refused (409) when the deployment requires trusted signatures (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
   <data name="Register_a_public_OAuth_3b3f530b" xml:space="preserve"><value>Register a public OAuth client (PKCE, authorization code + refresh token, read-only scope).</value></data>
   <data name="Registered_OAuth_clients_4d9b1245" xml:space="preserve"><value>Registered OAuth clients.</value></data>
   <data name="Relationship_levels_to_follow_2cd077a1" xml:space="preserve"><value>Relationship levels to follow from the start (default 3 for traces, 1-2 in the explorer). The server limit (system settings) applies; larger values are reduced to it.</value></data>
@@ -675,7 +669,6 @@ server and answered with a generic **500**.</value></data>
   <data name="Several_projects_a030b6c1" xml:space="preserve"><value>Several projects</value></data>
   <data name="Shared_runtime_running_and_2939ffd1" xml:space="preserve"><value>Shared runtime: running and queued generations, loaded model, native library, last throughput and errors per provider.</value></data>
   <data name="Short_unique_per_project_47bf99ed" xml:space="preserve"><value>Short, unique (per project) slug used in document paths, e.g. "docs" or "backend".</value></data>
-  <data name="Show_the_fingerprint_of_5bd740b7" xml:space="preserve"><value>Show the fingerprint of a key</value></data>
   <data name="Six_levels_6fcff542" xml:space="preserve"><value>Six levels</value></data>
   <data name="Smallest_model_size_in_6741a1fb" xml:space="preserve"><value>Smallest model size in billions of parameters.</value></data>
   <data name="Source_folders_and_directories_6a0be129" xml:space="preserve"><value>Source folders and directories (groups, opened lazily via expand), files, and file-level dependencies derived from the relations of the entities a file defines (imports, references, calls, inheritance, EF mappings, documentation links), plus the database objects files read or write. focus shows a file's outgoing and incoming dependencies. Bounded: depth, maxNodes and maxEdges are capped by the server's graph limits; completeness reports truncation, omitted nodes and edges, scan limits, unresolved references, excluded inferred relations and cycles. Nodes have stable, project-qualified ids (entities of different projects are never merged); pass node ids in expand to load more lazily. Edges aggregate relations (count) and carry their strongest evidence (document, lines, certainty, resolution, provenance). Projects whose database fails are listed in failedProjects (partial result).</value></data>
@@ -686,7 +679,6 @@ server and answered with a generic **500**.</value></data>
   <data name="State_of_the_archive_35a62bb3" xml:space="preserve"><value>State of the archive download.</value></data>
   <data name="Statuses_blocked_by_configuration_daf9783a" xml:space="preserve"><value>Statuses: blocked-by-configuration, not-approved, changed (a file differs from the approved one), approved, active, failed, requires-restart. Approvals come from the database (revocable) or from ContextIndex:Plugins:ApprovedSha256 (read-only).</value></data>
   <data name="Stop_the_answer_that_f79ed679" xml:space="preserve"><value>Stop the answer that is being generated (the partial answer is stored with status stopped).</value></data>
-  <data name="Stop_trusting_a_publisher_5448aef1" xml:space="preserve"><value>Stop trusting a publisher key added by an administrator (configured and built-in keys are read-only: 409).</value></data>
   <data name="Storage_job_id_database_9d6e3ac9" xml:space="preserve"><value>Storage job id (database change or reindexing).</value></data>
   <data name="Store_a_secret_huggingface_6fa6e7ab" xml:space="preserve"><value>Store a secret (huggingface-token for gated repositories; openai-api-key for the OpenAI-compatible endpoint), encrypted; audited without the value.</value></data>
   <data name="Store_a_token_319ada7c" xml:space="preserve"><value>Store a token</value></data>
@@ -747,9 +739,6 @@ server and answered with a generic **500**.</value></data>
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Time window ending now (or pass from and to instead).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Too Many Requests</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>Top ten</value></data>
-  <data name="Trust_a_publisher_key_01e4ca57" xml:space="preserve"><value>Trust a publisher key</value></data>
-  <data name="Trust_a_publisher_key_2d56c30b" xml:space="preserve"><value>Trust a publisher key. expectedFingerprint must equal the key's SHA-256 fingerprint as communicated by the publisher.</value></data>
-  <data name="Trusted_publisher_keys_for_3798b53d" xml:space="preserve"><value>Trusted publisher keys for package signatures (built-in, configuration and administrator-added).</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Trusted root certificate files that a profile can reference (from the data directory's certificates folder).</value></data>
   <data name="Turn_event_types_on_5d7da3f9" xml:space="preserve"><value>Turn event types on or off per channel. 403 for types reserved for administrators; 400 for unavailable or mandatory channels.</value></data>
   <data name="Twenty_five_results_870028ac" xml:space="preserve"><value>Twenty-five results</value></data>
