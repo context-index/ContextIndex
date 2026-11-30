@@ -213,12 +213,9 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
     private async Task OpenAsync(string template, string language)
     {
         var path = await FillAsync(template);
-        if (language == "en" && !await IsCultureAsync("en")) await Page.GotoAsync("/culture/set?culture=en&returnUrl=%2F");
-        if (language != "en" && !await IsCultureAsync(language))
-            await Page.GotoAsync($"/culture/set?culture={language}&returnUrl={Uri.EscapeDataString(path)}");
-        else
-            await Page.GotoAsync(path);
-        await WaitForInteractiveAsync();
+        // Set the language and open the requested route in one navigation, including for a fresh page.
+        var target = await IsCultureAsync(language) ? path : $"/culture/set?culture={language}&returnUrl={Uri.EscapeDataString(path)}";
+        await GotoAsync(target);
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", language);
         await Expect(Page.Locator("main").First).ToBeVisibleAsync();
         // The component gallery shows the loading skeletons on purpose.

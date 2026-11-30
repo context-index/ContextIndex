@@ -35,22 +35,23 @@ internal static class PostgresTestServer
 
     private static async Task ExecuteAsync(string server, string sql, CancellationToken cancellationToken)
     {
-        await using var connection = await OpenAsync(new NpgsqlConnectionStringBuilder(server) { Pooling = false }.ConnectionString, cancellationToken);
+        await using var connection = await OpenAdminAsync(server, cancellationToken);
         await using var command = new NpgsqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    private static async Task<NpgsqlConnection> OpenAsync(string connectionString, CancellationToken cancellationToken)
+    internal static async Task<NpgsqlConnection> OpenAdminAsync(string connectionString, CancellationToken cancellationToken = default)
     {
         for (var attempt = 1; ; attempt++)
         {
-            var connection = new NpgsqlConnection(connectionString);
+            var settings = new NpgsqlConnectionStringBuilder(connectionString) { Pooling = false };
+            var connection = new NpgsqlConnection(settings.ConnectionString);
             try
             {
                 await connection.OpenAsync(cancellationToken);
                 return connection;
             }
-            catch (NpgsqlException ex) when (ex.IsTransient && attempt < OpenAttempts)
+            catch (Exception ex) when (attempt < OpenAttempts && ex is TimeoutException or NpgsqlException { IsTransient: true })
             {
                 await connection.DisposeAsync();
                 TestContext.Current.SendDiagnosticMessage($"PostgreSQL connection attempt {attempt} failed ({ex.Message}); retrying.");

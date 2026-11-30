@@ -3,7 +3,11 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.XmlEncryption;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests;
@@ -49,10 +53,23 @@ public sealed class DataProtectionKeyTests
     }
 
     [Fact]
-    public async Task Web_host_keys_are_encrypted_with_dpapi_on_windows()
+    public async Task Windows_host_uses_dpapi_and_fails_closed_if_the_profile_is_unavailable()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "DPAPI is only used on Windows (other platforms use the certificate option).");
-        await using var factory = new WebTestFactory();
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Skip("DPAPI is only used on Windows (other platforms use the certificate option).");
+            return;
+        }
+        await using var factory = new WebTestFactory { UsePlatformKeyProtection = true };
+        var options = factory.Services.GetRequiredService<IOptions<KeyManagementOptions>>().Value;
+        Assert.IsType<DpapiXmlEncryptor>(options.XmlEncryptor);
+        if (TestKeyProtection.NeedsWindowsFallback)
+        {
+            var protector = factory.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("test");
+            Assert.Throws<CryptographicException>(() => protector.Protect("probe"));
+            Assert.Empty(KeyFiles(factory.DataDirectory));
+            return;
+        }
         await factory.EnsureAdminAsync();
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/account/login")).StatusCode); // antiforgery token => key ring
@@ -74,7 +91,7 @@ public sealed class DataProtectionKeyTests
                 using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
                 await File.WriteAllBytesAsync(certificatePath, certificate.Export(X509ContentType.Pfx, "test-password"));
             }
-            var protection = new DataProtectionOptions { CertificatePath = certificatePath, CertificatePassword = "test-password" };
+            var protection = new Infrastructure.Configuration.DataProtectionOptions { CertificatePath = certificatePath, CertificatePassword = "test-password" };
 
             await using (var factory = new CertificateFactory(certificatePath))
             {

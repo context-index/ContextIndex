@@ -109,18 +109,13 @@ public sealed class DatabaseConnectionsTests
     {
         var server = PostgresTestDatabase.ServerConnectionString!;
         var database = "ci_conn_" + Guid.NewGuid().ToString("N")[..10];
-        await using (var admin = new Npgsql.NpgsqlConnection(server))
+        var connectionString = new Npgsql.NpgsqlConnectionStringBuilder(server)
         {
-            await admin.OpenAsync(Ct);
-            await using var create = new Npgsql.NpgsqlCommand($"CREATE DATABASE \"{database}\"", admin);
-            await create.ExecuteNonQueryAsync(Ct);
-        }
+            Database = database, MaxPoolSize = 7, MinPoolSize = 1, Timeout = 60, CommandTimeout = 45, ApplicationName = database,
+        }.ToString();
+        await PostgresTestServer.CreateDatabaseAsync(server, database, Ct);
         try
         {
-            var connectionString = new Npgsql.NpgsqlConnectionStringBuilder(server)
-            {
-                Database = database, MaxPoolSize = 7, MinPoolSize = 1, Timeout = 9, CommandTimeout = 45, ApplicationName = "ContextIndex-test",
-            }.ToString();
             await using var env = await TestEnvironment.CreateAsync(settingsOverrides: new Dictionary<string, string?>
             {
                 ["ContextIndex:Database:Provider"] = "PostgreSql", ["ContextIndex:Database:ConnectionString"] = connectionString,
@@ -130,24 +125,20 @@ public sealed class DatabaseConnectionsTests
             var management = connections.Pools.Single(p => p.Kind == ConnectionPoolKinds.Management);
             Assert.Equal(new PoolSettingsView
             {
-                Pooling = true, MaxPoolSize = 7, MinPoolSize = 1, ConnectionTimeoutSeconds = 9, CommandTimeoutSeconds = 45,
+                Pooling = true, MaxPoolSize = 7, MinPoolSize = 1, ConnectionTimeoutSeconds = 60, CommandTimeoutSeconds = 45,
                 ConnectionIdleLifetimeSeconds = management.Settings.ConnectionIdleLifetimeSeconds, ConnectionLifetimeSeconds = management.Settings.ConnectionLifetimeSeconds,
-                ApplicationName = "ContextIndex-test",
+                ApplicationName = database,
             }, management.Settings);
             // The EF Core pool is named after its Application Name by Npgsql; its connections are still attributed to it.
             Assert.True(management.InUse + management.Idle >= 1, $"in use {management.InUse}, idle {management.Idle}");
             Assert.Equal(14, connections.WorstCasePerProcess);
             Assert.False(connections.Assess(2).CanExceed);
-            Assert.Contains(connections.Facts!.Activity, a => a.Database == database && a.ApplicationName == "ContextIndex-test");
+            Assert.Contains(connections.Facts!.Activity, a => a.Database == database && a.ApplicationName == database);
             AssertNoSecrets(report);
         }
         finally
         {
-            Npgsql.NpgsqlConnection.ClearAllPools();
-            await using var admin = new Npgsql.NpgsqlConnection(server);
-            await admin.OpenAsync(Ct);
-            await using var drop = new Npgsql.NpgsqlCommand($"DROP DATABASE IF EXISTS \"{database}\" WITH (FORCE)", admin);
-            await drop.ExecuteNonQueryAsync(Ct);
+            await PostgresTestServer.DropDatabaseAsync(server, database, connectionString);
         }
     }
 
@@ -193,14 +184,8 @@ public sealed class DatabaseConnectionsTests
                     return true;
                 });
             // Deleting a project retires its database; the test drops them so nothing is left on the shared test server.
-            Npgsql.NpgsqlConnection.ClearAllPools();
-            await using var admin = new Npgsql.NpgsqlConnection(PostgresTestDatabase.ServerConnectionString);
-            await admin.OpenAsync(Ct);
             foreach (var name in created)
-            {
-                await using var drop = new Npgsql.NpgsqlCommand($"DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)", admin);
-                await drop.ExecuteNonQueryAsync(Ct);
-            }
+                await PostgresTestServer.DropDatabaseAsync(PostgresTestDatabase.ServerConnectionString!, name);
         }
     }
 }
