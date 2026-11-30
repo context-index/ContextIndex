@@ -1,5 +1,19 @@
 # Instructions for AI agents
 
+## UI rules (mandatory, owner decision 2026-11-30)
+
+- **The app shell is never reloaded on navigation.** The top bar and the side navigation stay mounted while the page changes: their scroll
+  position, collapsed groups and selection persist, and new pages render only inside the main area (no full page reload, no remount of the
+  layout, no jump of the menu). Keep it that way in every change.
+- Reuse the existing components in `src/ContextIndex.Web/Components/UI` (tabs, callouts, dialogs, loaders, language picker, theme toggle)
+  and the `--ci-*` design tokens; never introduce a new visual style. Surfaces outside the dashboard (performance report, ContextIndex Cloud
+  pages, e-mails) copy the dashboard component 1:1.
+- Every page, section, setting, dialog and action carries its `data-ui-id` (see below); settings pages keep save, discard and field errors
+  reachable; loaders follow the motion rules of the design system page.
+- The full handbook with HTML and CSS examples (shell, page anatomy, settings pages, motion, sizes, RTL, accessibility, colours) is kept in
+  the maintainers' design repository (`docs/UI-CONCEPTS.md`, `docs/UI-STYLE.md`, `docs/EXAMPLES.md`); the public summary is the design
+  system page of the documentation site.
+
 ## Translate every ticket immediately (owner decision 2026-11-27)
 
 Every new or changed text is translated **in the same ticket**, into all eight other languages (ar, de, el, es, fr, it, pt, tr):
