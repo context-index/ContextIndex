@@ -25,7 +25,7 @@ public static class SystemCommands
                 JsonNode current = c.IsRemote
                     ? await c.Remote.GetAsync("api/v1/admin/settings") ?? new JsonObject()
                     : JsonSerializer.SerializeToNode(await c.Services.GetRequiredService<ISettingsStore>().GetAsync(), CliOutput.Web)!;
-                c.PrintNode(Keys(current), "name", "type", "value");
+                c.PrintNode(Keys(current, settingsType: typeof(SystemSettings)), "name", "type", "value");
                 return 0;
             },
             Details: "Generated from the settings themselves: a setting added in a new version is listed and settable without a change of the CLI.");
@@ -73,7 +73,7 @@ public static class SystemCommands
         yield return Api.Send("updates check", "", "Check for a new release now.", "POST /api/v1/admin/updates/check", ["updates.checked"], _ => "api/v1/admin/updates/check");
         yield return new("updates settings", "", "Change the update check (--set enabled=true, channel=prerelease, ... or --file).", CliModes.Remote, SetOptions,
             "PUT /api/v1/admin/updates/settings", ["updates.settings-changed"],
-            c => AccountCommands.SetAsync(c, "api/v1/admin/updates", n => n?["settings"], "api/v1/admin/updates/settings"));
+            c => AccountCommands.SetAsync<Infrastructure.Updates.UpdateSettings>(c, "api/v1/admin/updates", n => n?["settings"], "api/v1/admin/updates/settings"));
         yield return Api.Send("updates download", "<version>", "Download and verify the release archive of this platform (installs nothing).", "POST /api/v1/admin/updates/download",
             ["updates.download-started", "updates.download-verified"], _ => "api/v1/admin/updates/download", c => new JsonObject { ["version"] = c.Argument(0, "version") });
         yield return Api.Get("updates download-status", "", "Progress of the release download.", "GET /api/v1/admin/updates/download", _ => "api/v1/admin/updates/download");
@@ -244,7 +244,7 @@ public static class SystemCommands
         JsonNode current = c.IsRemote
             ? await c.Remote.GetAsync("api/v1/admin/settings") ?? new JsonObject()
             : JsonSerializer.SerializeToNode(await c.Services.GetRequiredService<ISettingsStore>().GetAsync(), CliOutput.Web)!;
-        var next = Patch(c, current);
+        var next = Patch<SystemSettings>(c, current);
         var changes = Changes(current, next);
         // The second confirmation of the page: turning on the automatic deletion of audit entries, or shortening it.
         var before = current["auditRetentionDays"]?.GetValue<int>() ?? 0;
@@ -270,7 +270,7 @@ public static class SystemCommands
     {
         var view = await c.Remote.GetAsync("api/v1/admin/notifications");
         var current = view?["settings"] ?? new JsonObject();
-        var next = c.Has("set") || c.Has("file") ? Patch(c, current) : current.DeepClone();
+        var next = c.Has("set") || c.Has("file") ? Patch<Modules.Notifications.NotificationSettings>(c, current) : current.DeepClone();
         var body = new JsonObject
         {
             ["settings"] = next,

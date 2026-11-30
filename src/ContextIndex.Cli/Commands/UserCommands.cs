@@ -64,7 +64,7 @@ public static class UserCommands
         yield return Api.Get("sign-in show", "", "The sign-in policy (second factor, allowed methods, remembered devices, SMS provider) and its coverage.",
             "GET /api/v1/admin/sign-in-policy", _ => "api/v1/admin/sign-in-policy");
         yield return new("sign-in set", "", "Change the sign-in policy (--set name=value or --file policy.json).", CliModes.Remote, SetOptions, "PUT /api/v1/admin/sign-in-policy",
-            ["sign-in.policy-updated"], c => AccountCommands.SetAsync(c, "api/v1/admin/sign-in-policy", n => n?["policy"], "api/v1/admin/sign-in-policy"));
+            ["sign-in.policy-updated"], c => AccountCommands.SetAsync<Modules.Identity.SignIn.SignInPolicy>(c, "api/v1/admin/sign-in-policy", n => n?["policy"], "api/v1/admin/sign-in-policy"));
         yield return Api.Send("sign-in secret-set", "<name>", "Store an SMS provider secret (sms-twilio-auth-token or sms-http-auth-value; value: prompt or CONTEXTINDEX_SECRET).",
             "PUT /api/v1/admin/sign-in-policy/secrets/{name}", ["sign-in.secret-stored"], c => $"api/v1/admin/sign-in-policy/secrets/{E(c.Argument(0, "secret name"))}",
             c => new JsonObject { ["value"] = c.ReadSecret("Secret value: ", "CONTEXTINDEX_SECRET") });
