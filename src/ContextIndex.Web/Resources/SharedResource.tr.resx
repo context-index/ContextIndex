@@ -5837,7 +5837,7 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Lisans {0}: indirmeden önce okuyun ve kabul edin.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Donanım</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır. Değişiklikler yeniden başlatmadan geçerli olur: yüklü bir model bir sonraki kullanımında yeni donanıma yeniden yüklenir ve süren bir dizinleme orada devam eder.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embedding'leri Windows'ta DirectML'i, Apple Silicon işlemcili Mac'lerde CoreML'i kullanır. Bu sistemde yerel embedding modelleri CPU üzerinde çalışır (Linux'ta bir GPU, ek kurulum gerektiren ve dahil olmayan CUDA'ya ihtiyaç duyardı).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Bu platformda yerel gömme modelleri CPU kullanır. GPU üzerinde gömme için DirectML destekli Windows, CoreML destekli Apple Silicon veya Vulkan destekli Linux gerekir.</value></data>
   <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: DirectML olmadan derlendi (-p:ContextIndexDirectML=false). Windows'ta yapılan derlemeler varsayılan olarak DirectML içerir; aşağıda listelenen GPU'ları kullanmak için bu seçenek olmadan yeniden derleyin.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Kurulum embedding'ler için yalnızca CPU'ya izin veriyor (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>DirectML'in kullanabileceği bir GPU bulunamadı, bu nedenle yerel embedding modelleri CPU'da çalışıyor.</value></data>
@@ -5851,7 +5851,7 @@
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Yeniden algıla</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Tüm modeller için varsayılan</value></data>
   <data name="EmbHwDefaultHint" xml:space="preserve"><value>Otomatik seçim en iyi cihazı kullanır: iyi çalıştığı her model (fp32, fp16 ve 4 bit modeller) için ayrık bir GPU, int8 modeller için ve hiçbir GPU kullanılamadığında CPU. Vektörleri başka bir cihazda üretilmiş bir profil o cihazı korur. Varsayılan olarak bir GPU seçildiğinde, onu kullanamayan modeller CPU'da çalışır.</value></data>
-  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>şu an {0}</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>{0} ile CPU karşılaştırılır</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>şu an CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Otomatik</value></data>
   <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Otomatik ({0})</value></data>
@@ -5878,8 +5878,9 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>CPU seçildi.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Bu int8 model en hızlı CPU'da çalışır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu ve çağrı başına bir metin daha yavaştır. GPU varyantı (katalogda varsa) GPU'da çalışır.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Yapılandırma yalnızca CPU'ya izin veriyor.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Windows (DirectML) veya Apple Silicon işlemcili bir Mac (CoreML) gerektirir.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>GPU üzerinde gömme için DirectML destekli Windows, CoreML destekli Apple Silicon veya Vulkan destekli Linux gerekir.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Bu derlemede kullanılamaz (DirectML yok).</value></data>
+  <data name="EmbHwNoWebGpu" xml:space="preserve"><value>Kullanılabilir WebGPU bağdaştırıcısı bulunamadı. Vulkan yükleyicisini, sürücüyü ve aygıta erişim izinlerini kontrol edin.</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>GPU bulunamadı.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Seçilen GPU bulunamadı.</value></data>
   <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>GPU'ya yükleme başarısız oldu.</value></data>
@@ -7728,5 +7729,29 @@
   <data name="Tool_get_build_state" xml:space="preserve"><value>Bu ContextIndex derlemesinin resmî, değiştirilmiş veya geliştirme amaçlı olduğunu gösterir.</value></data>
   <data name="UserMenuPerformanceReport" xml:space="preserve">
     <value>Performans raporu</value>
+  </data>
+  <data name="EmbHwCalibration" xml:space="preserve">
+    <value>Otomatik cihaz seçimi {0} ile CPU’yu karşılaştırdı. İşleme hızı CPU’da {1} metin/sn, GPU’da {2} metin/sn olarak ölçüldü.</value>
+  </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Kalibrasyon sürüyor…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>GPU daha hızlı (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>CPU daha hızlı</value>
+  </data>
+  <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
+    <value>Sonuç kesin olmadığı için varsayılan cihaz kullanılmaya devam ediyor. Ölçüm otomatik olarak tekrarlanacak.</value>
+  </data>
+  <data name="EmbHwVulkanInstall" xml:space="preserve">
+    <value>Linux’ta GPU hızlandırması için Vulkan destekli bir grafik sürücüsü gerekir. Dağıtımınıza ve GPU’nuza uygun paketleri kurun, ardından {0} komutunu çalıştırıp fiziksel ekran kartının listelendiğini doğrulayın.</value>
+  </data>
+  <data name="EmbHwVulkanNvidia" xml:space="preserve">
+    <value>NVIDIA için GPU’nuza uygun grafik sürücüsünü ve vulkan-tools paketini kurun. Fedora, RHEL ve openSUSE kullanıyorsanız önce dağıtımınıza uygun NVIDIA deposunu etkinleştirin.</value>
+  </data>
+  <data name="EmbHwAccelerators" xml:space="preserve">
+    <value>Bu hızlandırma eklentileri, kullandığınız mağazada yayımlanmıştır ve bu donanımı destekler.</value>
   </data>
 </root>

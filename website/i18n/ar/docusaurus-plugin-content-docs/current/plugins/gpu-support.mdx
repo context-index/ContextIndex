@@ -2,16 +2,17 @@
 title: "دعم الرسوميات حسب نظام التشغيل"
 ---
 
-يدعم التطبيق DirectML وCoreML وVulkan وMetal مباشرةً. وتوفّر حزمة المورّد الموفّرات الأخرى الواردة في صفّها. يتاح المعالج المركزي على جميع المنصات. تستخدم أجهزة Mac بمعالجات Intel وأنظمة Linux ARM64 المعالج المركزي في هذه الإصدارات.
+يتضمن التطبيق دعمًا أساسيًا لوحدات معالجة الرسومات على Windows وmacOS وLinux. ويمكن إضافة مسرّعات الشركات المصنّعة عبر إضافات اختيارية. يستخدم Linux واجهة WebGPU الأصلية عبر Vulkan لحساب تضمينات ONNX. ويتاح المعالج المركزي على جميع المنصات، وهو المستخدم على أجهزة Mac بمعالجات Intel.
 
 | العتاد | حزمة المورّد | التضمينات | الدردشة المحلية |
 |---|---|---|---|
 | Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
 | Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
 | Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
-| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
-| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
-| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | WebGPU (Vulkan) / CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | WebGPU (Vulkan) / MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | WebGPU (Vulkan) / OpenVINO | Vulkan |
+| Linux ARM64 | — | WebGPU (Vulkan) | CPU |
 | macOS · Apple Silicon · Apple | — | CoreML | Metal |
 
 ## إعداد المضيف
@@ -20,11 +21,18 @@ title: "دعم الرسوميات حسب نظام التشغيل"
 
 على Linux x64 الأصلي، ثبّت برنامج التشغيل المتوافق مع التوزيعة. بعد قبول الترخيص تثبّت حزمة NVIDIA بيئة CUDA 13 للتضمينات وبيئة CUDA 12 منفصلة للدردشة. تتطلب AMD بيئة ROCm وتتطلب Intel بيئة OpenVINO، مع إضافة موفّر متوافقة مع ONNX Runtime.
 
-على Linux اضبط Docker لاستخدام NVIDIA Container Toolkit. لبطاقات AMD اضبط RENDER_GID وVIDEO_GID على معرّفي المجموعتين المالكتين للأجهزة ‎`/dev/dri/renderD*`‎ و‎`/dev/kfd`‎.
+**`gpu-nvidia` / `gpu-amd` (ROCm)** — على Linux اضبط Docker لاستخدام NVIDIA Container Toolkit. لبطاقات AMD اضبط RENDER_GID وVIDEO_GID على معرّفي المجموعتين المالكتين للأجهزة ‎`/dev/dri/renderD*`‎ و‎`/dev/kfd`‎.
 
 يربط ملف تعريف AMD مجلد ROCm للقراءة فقط داخل الحاوية عند ‎`/opt/rocm`‎. اضبط `ROCM_PATH` إذا كان موقع التثبيت مختلفًا. يجب أن تتوافق المكتبات مع توزيعة الحاوية. ضع إضافة MIGraphX المتوافقة في ‎`/opt/rocm/lib`‎ أو حدّد مسارها المطلق داخل الحاوية.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+تستخدم الحاوية الافتراضية المعالج المركزي. لبطاقات AMD أو Intel، مرّر جهاز التصيير بالأمر التالي. لبطاقات NVIDIA، استخدم ملف التعريف gpu-nvidia مع NVIDIA Container Toolkit وبرنامج تشغيل Vulkan ICD على المضيف. يتيح كلا الملفين حساب التضمينات دون حزمة من الشركة المصنّعة.
+
+```sh
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+docker compose -f compose.gpu.yaml --profile gpu-vulkan up --build -d
+```
 
 ```sh
 docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
@@ -37,6 +45,8 @@ docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
 بعد تحميل النموذج، تحقّق من الموفّر النشط وعدد الطبقات المنقولة إلى معالج الرسوميات في تشخيص العتاد. قد يظهر جهاز NVIDIA في WSL 2 من دون أن يجد ONNX Runtime معالج رسوميات صالحًا للاستخدام. توضح حالة كل نموذج ما إذا عاد التنفيذ إلى المعالج المركزي.
 
 ```sh
+curl -fsS "http://127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}/api/v1/health" | jq .embeddingDevices
+contextindex embedding hardware show
 contextindex extensions acceleration
 contextindex chat models health
 ```

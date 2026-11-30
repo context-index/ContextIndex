@@ -2,16 +2,17 @@
 title: "GPU support by operating system"
 ---
 
-DirectML, CoreML, Vulkan and Metal are built in. The vendor pack supplies the other providers in its row. The CPU is available on every platform. Intel Macs and Linux ARM64 use the CPU in these releases.
+Basic GPU support is built into the core on Windows, macOS and Linux. Vendor accelerators are optional plugins. Linux uses native WebGPU over Vulkan for ONNX embeddings. Every platform can use the CPU. Intel Macs use CPU inference.
 
 | Hardware | Vendor pack | Embeddings | Local chat |
 |---|---|---|---|
 | Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
 | Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
 | Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
-| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
-| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
-| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | WebGPU (Vulkan) / CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | WebGPU (Vulkan) / MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | WebGPU (Vulkan) / OpenVINO | Vulkan |
+| Linux ARM64 | — | WebGPU (Vulkan) | CPU |
 | macOS · Apple Silicon · Apple | — | CoreML | Metal |
 
 ## Host setup
@@ -20,11 +21,18 @@ For a vendor provider, install the matching pack from the plugin store and insta
 
 On native Linux x64, install the driver for your distribution. The NVIDIA pack installs its pinned CUDA 13 embedding runtime and separate CUDA 12 chat runtime after license acceptance. AMD needs ROCm and Intel needs OpenVINO with a compatible ONNX Runtime provider plugin.
 
-On Linux, configure Docker with the NVIDIA Container Toolkit. For AMD, set RENDER_GID and VIDEO_GID to the groups that own `/dev/dri/renderD*` and `/dev/kfd`.
+**`gpu-nvidia` / `gpu-amd` (ROCm)** — On Linux, configure Docker with the NVIDIA Container Toolkit. For AMD, set RENDER_GID and VIDEO_GID to the groups that own `/dev/dri/renderD*` and `/dev/kfd`.
 
 The AMD profile mounts the host ROCm directory read-only at `/opt/rocm`. Set `ROCM_PATH` if ROCm is installed elsewhere. The userspace libraries must match the container distribution. Place the matching MIGraphX plugin under `/opt/rocm/lib` or configure its absolute container path.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+The default container runs on CPU. On AMD or Intel, pass the render device with the command below. On NVIDIA, use the gpu-nvidia profile with NVIDIA Container Toolkit and the host Vulkan ICD. Both profiles run core embeddings without a vendor pack.
+
+```sh
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+docker compose -f compose.gpu.yaml --profile gpu-vulkan up --build -d
+```
 
 ```sh
 docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
@@ -37,6 +45,8 @@ docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
 After loading a model, check its active provider and offloaded layers in the hardware diagnostics. WSL 2 can expose the NVIDIA device while ONNX Runtime finds no usable GPU. CPU fallback is reported per model.
 
 ```sh
+curl -fsS "http://127.0.0.1:${CONTEXTINDEX_GPU_PORT:-5184}/api/v1/health" | jq .embeddingDevices
+contextindex embedding hardware show
 contextindex extensions acceleration
 contextindex chat models health
 ```

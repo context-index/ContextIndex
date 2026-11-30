@@ -334,7 +334,8 @@ import Screenshot from '@site/src/components/Screenshot';
 | Windows 11 | DirectML (τα αρχεία διανομής της έκδοσης για Windows και τα builds από τον πηγαίο κώδικα στα Windows), σε οποιαδήποτε GPU DirectX 12, με το DirectML των Windows. |
 | Windows 10 (και εκδόσεις των Windows 11 με DirectML παλαιότερο από το 1.14.0) | DirectML μετά την εγκατάσταση του αναδιανεμόμενου πακέτου DirectML της Microsoft από αυτή την καρτέλα ([παρακάτω](#directml-on-windows-10))· μέχρι τότε, η CPU. |
 | macOS σε Apple Silicon | CoreML (<span class="ci-ui">Apple GPU / Neural Engine</span>), μόνο όταν το επιλέξει διαχειριστής. **Δεν έχει ακόμη επαληθευτεί σε πραγματικό υλικό**: <span class="ci-ui" data-key="EmbHwWarningCoreMlUnverified">Το CoreML δεν έχει ακόμη επαληθευτεί σε πραγματικό υλικό: αν αποτύχει η φόρτωση ή η ενσωμάτωση, το μοντέλο εκτελείται στη CPU.</span> |
-| Linux, Intel Mac, το κοντέινερ | Μόνο η CPU. Μια GPU θα απαιτούσε CUDA, το οποίο χρειάζεται πρόσθετες εγκαταστάσεις και δεν περιλαμβάνεται. |
+| Linux / Docker | [WebGPU (Vulkan)](../plugins/gpu-support.mdx) |
+| Mac με Intel | CPU |
 
 Ένα build για Windows χωρίς DirectML (`-p:ContextIndexDirectML=false`) αναφέρει <span class="ci-msg">Αυτό το build δημιουργεί ενσωματώσεις μόνο στη CPU: το ONNX Runtime του δεν διαθέτει DirectML.</span>
 και απενεργοποιεί τις επιλογές GPU· οι GPU του μηχανήματος εξακολουθούν να εμφανίζονται, η καθεμία με την αιτία για την οποία δεν χρησιμοποιείται για
@@ -391,7 +392,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Ταχύτητα ευρετηρίασης</span> ([παρακάτω](#expected-indexing-speed)) και <span class="ci-ui" data-key="LiveUsage">Χρήση σε πραγματικό χρόνο</span>
   ([παρακάτω](#live-usage)).
 
-**Οι επιλογές που δεν μπορούν να λειτουργήσουν είναι απενεργοποιημένες και συνοδεύονται από την αιτία.** Για παράδειγμα, <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">Απαιτεί Windows (DirectML) ή Mac με Apple Silicon (CoreML).</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Μη διαθέσιμο σε αυτή την έκδοση (χωρίς DirectML).</span>, <span class="ci-ui">Απαιτεί DirectML … ή νεότερο (Windows 11 ή το αναδιανεμόμενο πακέτο DirectML).</span>, <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">Η διαμόρφωση επιτρέπει μόνο τη
+**Οι επιλογές που δεν μπορούν να λειτουργήσουν είναι απενεργοποιημένες και συνοδεύονται από την αιτία.** Για παράδειγμα, <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">Οι ενσωματώσεις σε GPU απαιτούν Windows με DirectML, Apple Silicon με CoreML ή Linux με Vulkan.</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Μη διαθέσιμο σε αυτή την έκδοση (χωρίς DirectML).</span>, <span class="ci-ui">Απαιτεί DirectML … ή νεότερο (Windows 11 ή το αναδιανεμόμενο πακέτο DirectML).</span>, <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">Η διαμόρφωση επιτρέπει μόνο τη
 CPU.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) ή <span class="ci-ui" data-key="EmbHwReasonGpuMemory">Ανεπαρκής μνήμη GPU για αυτό το μοντέλο.</span>
 
 **Τα μοντέλα μισής ακρίβειας δεν εκτελούνται ποτέ σε ενσωματωμένη GPU.** <span class="ci-ui" data-key="EmbHwIntegratedFp16Note">Οι ενσωματωμένες GPU είναι απενεργοποιημένες για μοντέλα μισής ακρίβειας (fp16): μια παρτίδα μπορεί να διαρκέσει περισσότερο από όσο τα Windows αφήνουν μια GPU να δουλεύει χωρίς παύση, και τότε τα Windows επαναφέρουν τη GPU (μετρήθηκε σε Radeon 890M· στη συνέχεια το μοντέλο επιστρέφει στη CPU). Τα μοντέλα int8 μπορούν να χρησιμοποιούν ακόμη ενσωματωμένη GPU.</span> Η επιλογή αναφέρει

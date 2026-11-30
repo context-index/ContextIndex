@@ -10,6 +10,10 @@ on:
         description: Expected chat backend (vulkan or metal)
         type: string
         required: true
+      verify_linux_embeddings:
+        description: Run the Vulkan embedding comparison on this Linux GPU runner
+        type: boolean
+        default: false
       device:
         description: Exact GPU name on that runner
         type: string
@@ -45,8 +49,34 @@ jobs:
       - run: dotnet tests/ContextIndex.IntegrationTests/bin/Release/net11.0/ContextIndex.IntegrationTests.dll -class '*.EmbeddingGpuSupportTests' -class '*.LinuxGpuEnvironmentTests'
       - if: runner.os == 'Linux'
         run: |
+          out=tests/ContextIndex.IntegrationTests/bin/Release/net11.0
+          test -s "$out/libonnxruntime_providers_webgpu.so"
+          test -s "$out/licenses/webgpu/ThirdPartyNotices.txt"
+          dotnet "$out/ContextIndex.IntegrationTests.dll" -method '*.OnnxAccelerationTests.Native_vulkan_runs_the_catalog_model_on_the_requested_adapter'
+          docker compose -f compose.yaml config --quiet
           docker compose -f compose.gpu.yaml --profile gpu-nvidia config --quiet
           docker compose -f compose.gpu.yaml --profile gpu-amd config --quiet
+          docker compose -f compose.gpu.yaml --profile gpu-vulkan config --quiet
+  hardware-embeddings:
+    if: github.event_name == 'workflow_call' && inputs.verify_linux_embeddings
+    runs-on: [self-hosted, linux, "${{ inputs.gpu_runner }}"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: dotnet build tests/ContextIndex.IntegrationTests -m:2 -c Release
+      - name: Verify Vulkan inference and catalog cosine on the named GPU
+        env:
+          CONTEXTINDEX_TEST_WEBGPU_DEVICE: ${{ inputs.device }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CONTEXTINDEX_TEST_WEBGPU_DEVICE"
+          test -f "$CONTEXTINDEX_TEST_MODELS_ROOT/multilingual-e5-small-fp16/model.onnx"
+          dotnet tests/ContextIndex.IntegrationTests/bin/Release/net11.0/ContextIndex.IntegrationTests.dll \
+            -method '*.OnnxAccelerationTests.Native_vulkan_runs_the_catalog_model_on_the_requested_adapter' -showLiveOutput | tee "$RUNNER_TEMP/webgpu-test.log"
+          grep -Eq 'Total:[[:space:]]*1, Errors:[[:space:]]*0, Failed:[[:space:]]*0, Skipped:[[:space:]]*0' "$RUNNER_TEMP/webgpu-test.log"
+
   hardware-chat:
     if: github.event_name != 'pull_request' && inputs.gpu_runner != ''
     runs-on: [self-hosted, "${{ inputs.gpu_runner }}"]

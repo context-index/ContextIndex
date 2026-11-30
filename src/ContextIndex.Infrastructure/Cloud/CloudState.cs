@@ -120,6 +120,7 @@ public sealed record CloudConnectionState
     public string? LicenseEmail { get; init; }
     public CloudPendingLinkState? PendingLink { get; init; }
     public CloudStatus? Status { get; init; }
+    public string? StatusSource { get; init; }
     public DateTimeOffset? StatusAt { get; init; }
     public DateTimeOffset? LastContactAt { get; init; }
     public DateTimeOffset? LastFailureAt { get; init; }
@@ -143,6 +144,7 @@ public sealed record CloudConnectionState
 /// <summary>The last verified catalog of the cloud for this host version (ci_settings key <c>cloud.catalog</c>).</summary>
 public sealed record CloudCatalogState
 {
+    public string? Source { get; init; }
     public string? HostVersion { get; init; }
     public string? CatalogVersion { get; init; }
     public DateTimeOffset? FetchedAt { get; init; }

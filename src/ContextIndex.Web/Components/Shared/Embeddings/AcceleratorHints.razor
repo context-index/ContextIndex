@@ -1,0 +1,53 @@
+@inject IStringLocalizer<SharedResource> L
+
+@if (NeedsDriver)
+{
+    RenderFragment instructions = @<div>
+        <p>@L["EmbHwVulkanInstall", "vulkaninfo --summary"]</p>
+        <ul dir="auto">
+            @foreach (var row in VulkanMesaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
+        </ul>
+        <p>@L["EmbHwVulkanNvidia"]</p>
+        <ul dir="auto">
+            @foreach (var row in VulkanNvidiaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
+        </ul>
+    </div>;
+    @if (Chat)
+    {
+        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.ai-models.settings.vulkan-driver">@instructions</Callout>
+    }
+    else
+    {
+        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.models.hardware-tab.vulkan-driver">@instructions</Callout>
+    }
+}
+
+@if (Offers.Count > 0)
+{
+    RenderFragment suggestions = @<div>
+        <p>@L["EmbHwAccelerators"]</p>
+        <ul>
+            @foreach (var offer in Offers)
+            {
+                <li>
+                    @if (Chat)
+                    {
+                        <a href="@offer.StoreLink" data-ui-id="admin.ai-models.settings.accelerators.open" data-ui-key="@offer.PluginId" @onclick="CountClick">@offer.Name</a>
+                    }
+                    else
+                    {
+                        <a href="@offer.StoreLink" data-ui-id="admin.models.hardware-tab.accelerators.open" data-ui-key="@offer.PluginId" @onclick="CountClick">@offer.Name</a>
+                    }
+                </li>
+            }
+        </ul>
+    </div>;
+    @if (Chat)
+    {
+        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.ai-models.settings.accelerators">@suggestions</Callout>
+    }
+    else
+    {
+        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.models.hardware-tab.accelerators">@suggestions</Callout>
+    }
+}

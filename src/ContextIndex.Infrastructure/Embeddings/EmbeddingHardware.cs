@@ -147,6 +147,8 @@ public enum EmbeddingGpuBackend
     /// or OpenVINO from the pack, never a built-in fallback on the GPU (the CPU instead).
     /// </summary>
     ExecutionProvider = 3,
+    /// <summary>Native ONNX Runtime WebGPU via Dawn and Vulkan.</summary>
+    WebGPU = 4,
 }
 
 /// <summary>
@@ -178,6 +180,7 @@ public sealed record EmbeddingGpu
     public int? VulkanIndex { get; init; }
     public GpuDeviceKind Kind { get; init; }
     public uint VendorId { get; init; }
+    public uint DeviceId { get; init; }
     /// <summary>Dedicated video memory (DXGI): a discrete GPU's VRAM, an integrated GPU's carve-out of the system memory.</summary>
     public long DedicatedMemoryBytes { get; init; }
     public long SharedMemoryBytes { get; init; }
@@ -234,6 +237,7 @@ public static class EmbeddingHardwareReasons
     /// <summary>This build of ContextIndex has no GPU support for embeddings (ONNX Runtime without DirectML).</summary>
     public const string NoDirectMl = "no-directml";
     /// <summary>DirectML is available, but there is no GPU adapter (only the software renderer).</summary>
+    public const string NoWebGpu = "no-webgpu";
     public const string NoDevice = "no-device";
     /// <summary>The chosen GPU was not found; the automatic GPU is used instead.</summary>
     public const string DeviceMissing = "device-missing";
@@ -265,17 +269,17 @@ public static class EmbeddingHardwareReasons
 
     public static readonly IReadOnlyList<string> All =
     [
-        ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete,
+        ChosenCpu, AutoCpu, ConfigurationCpu, UnsupportedOs, NoWebGpu, NoDirectMl, NoDevice, DeviceMissing, LoadFailed, DeviceLost, GpuMemory, AutoNoDiscrete,
         DirectMlOutdated, NoCoreMl, IntegratedFp16, GpuChatMemory, VectorSpace,
     ];
 
     /// <summary>The reasons that mean "a GPU was wanted but is not used" (a fallback), as opposed to a CPU that was chosen or is the better choice.</summary>
     public static bool IsFallback(string? reason) =>
-        reason is UnsupportedOs or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory or DirectMlOutdated or NoCoreMl or IntegratedFp16
+        reason is UnsupportedOs or NoWebGpu or NoDirectMl or NoDevice or DeviceMissing or LoadFailed or DeviceLost or GpuMemory or DirectMlOutdated or NoCoreMl or IntegratedFp16
             or GpuChatMemory;
 
     /// <summary>The reasons the whole machine or build cannot embed on a GPU (no GPU option can be chosen).</summary>
-    public static bool IsPlatform(string? reason) => reason is UnsupportedOs or NoDirectMl or DirectMlOutdated or NoCoreMl;
+    public static bool IsPlatform(string? reason) => reason is UnsupportedOs or NoDirectMl or DirectMlOutdated or NoCoreMl or NoWebGpu;
 
     /// <summary>The English text of a code (logs and the provider's status line; the UI shows its own translation).</summary>
     public static string Describe(string? reason) => reason switch
@@ -284,11 +288,12 @@ public static class EmbeddingHardwareReasons
         AutoCpu => "this model runs fastest on the CPU",
         VectorSpace => "the vectors of this vector space were made on another device, whose vectors differ from this one's",
         ConfigurationCpu => "the configuration allows only the CPU (ContextIndex:Embeddings:Acceleration = Cpu)",
-        UnsupportedOs => "GPU embeddings need Windows (DirectML) or macOS on Apple Silicon (CoreML); this system embeds on the CPU",
+        UnsupportedOs => "GPU embeddings require Windows with DirectML, Apple Silicon with CoreML, or Linux with Vulkan",
         NoDirectMl => "this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)",
         DirectMlOutdated => $"the DirectML of this Windows is missing or older than {DirectMlRuntime.MinimumVersion.ToString(3)} (Windows 11 or the DirectML redistributable needed)",
         NoCoreMl => "this build's ONNX Runtime has no CoreML execution provider",
         IntegratedFp16 => "half-precision (fp16) models are not run on integrated GPUs (risk of a GPU reset)",
+        NoWebGpu => "no usable WebGPU adapter; check the Vulkan loader, driver and device access",
         NoDevice => "no GPU adapter was found",
         DeviceMissing => "the chosen GPU was not found; the automatic GPU is used",
         LoadFailed => "loading the model on the GPU failed",
@@ -313,6 +318,7 @@ public enum EmbeddingDeviceSource
 /// <summary>What the machine and this build offer for local embedding models (detected once per process; refreshed on request).</summary>
 public sealed record EmbeddingHardwareEnvironment
 {
+    public bool HasVulkanAdapter { get; init; }
     /// <summary>
     /// Why this build or operating system cannot run embeddings on a GPU at all (<see cref="EmbeddingHardwareReasons.IsPlatform"/>:
     /// unsupported-os, no-directml, directml-outdated, no-coreml); null when DirectML or CoreML is available.
@@ -350,7 +356,7 @@ public sealed record EmbeddingHardwareEnvironment
     public IEnumerable<EmbeddingGpu> AutomaticCandidates =>
         ConfiguredAdapter is { } adapter && Gpus.FirstOrDefault(g => g.AdapterIndex == adapter) is { } configured
             ? [configured]
-            : Gpus.Where(g => g.DiscreteLike).OrderByDescending(g => g.DedicatedMemoryBytes).ThenBy(g => g.AdapterIndex);
+            : Gpus.Where(g => g.DiscreteLike || g.Backend == EmbeddingGpuBackend.WebGPU).OrderByDescending(g => g.DiscreteLike).ThenByDescending(g => g.DedicatedMemoryBytes).ThenBy(g => g.AdapterIndex);
 
     /// <summary>The GPU of the automatic choice (ignoring the model's size).</summary>
     public EmbeddingGpu? AutomaticGpu => AutomaticCandidates.FirstOrDefault();
@@ -389,9 +395,17 @@ public sealed record EmbeddingDevicePlan
     /// Identifies the placement: a session loaded for one key is reloaded when the key changes ("cpu", "gpu:&lt;adapter&gt;" or "coreml", with
     /// a session count other than the usual one - 2 on a discrete GPU, 1 on an integrated one - and the replicas).
     /// </summary>
-    public string PlacementKey => (Gpu is { } gpu ? gpu.Backend == EmbeddingGpuBackend.CoreML ? "coreml" : gpu.Backend == EmbeddingGpuBackend.Npu ? gpu.StableId : $"gpu:{gpu.AdapterIndex}" : "cpu")
+    public string PlacementKey => (Gpu is { } gpu ? PlacementDevice(gpu) : "cpu")
                                   + (Gpu is { } device && Sessions != (device.DiscreteLike ? EmbeddingSessionPolicy.DefaultSessions : 1) ? $"x{Sessions}" : "")
-                                  + string.Concat(Replicas.Select(r => $"+gpu:{r.Gpu.AdapterIndex}x{r.Sessions}"));
+                                  + string.Concat(Replicas.Select(r => $"+{PlacementDevice(r.Gpu)}x{r.Sessions}"));
+
+    private static string PlacementDevice(EmbeddingGpu gpu) => gpu.Backend switch
+    {
+        EmbeddingGpuBackend.CoreML => "coreml",
+        EmbeddingGpuBackend.Npu => gpu.StableId,
+        EmbeddingGpuBackend.WebGPU => $"webgpu:{gpu.StableId}:{gpu.AdapterIndex}",
+        _ => $"gpu:{gpu.AdapterIndex}",
+    };
 
     /// <summary>The device the vectors come from (<see cref="EmbeddingDevices"/>): the GPU, or the CPU.</summary>
     public string Device => EmbeddingDevices.Of(Gpu);
@@ -544,7 +558,7 @@ public static class EmbeddingHardwareResolver
             result.Add(new EmbeddingGpu
             {
                 StableId = stableId, Name = adapter.Name, AdapterIndex = adapter.Index, VulkanIndex = device?.Index,
-                Kind = device?.Kind ?? GpuDeviceKind.Other, VendorId = adapter.VendorId,
+                Kind = device?.Kind ?? GpuDeviceKind.Other, VendorId = adapter.VendorId, DeviceId = adapter.DeviceId,
                 DedicatedMemoryBytes = adapter.DedicatedVideoMemory, SharedMemoryBytes = adapter.SharedSystemMemory, Luid = adapter.Luid,
                 DriverVersion = adapter.DriverVersion,
             });
@@ -560,8 +574,9 @@ public static class EmbeddingHardwareResolver
     public static IReadOnlyList<EmbeddingGpu> FromVulkan(IReadOnlyList<GpuDevice> vulkan) =>
         vulkan.Where(d => d.Kind != GpuDeviceKind.Cpu && d.Supported).Select(d => new EmbeddingGpu
         {
-            StableId = d.StableId, Name = d.Name, AdapterIndex = -1, VulkanIndex = d.Index, Kind = d.Kind, VendorId = d.VendorId,
+            StableId = d.StableId, Name = d.Name, AdapterIndex = -1, VulkanIndex = d.Index, Kind = d.Kind, VendorId = d.VendorId, DeviceId = d.DeviceId,
             DedicatedMemoryBytes = d.MemoryBytes, Luid = d.Luid,
+            DriverVersion = d.DriverVersion == 0 ? null : d.DriverVersion.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }).ToList();
 }
 

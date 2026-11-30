@@ -5837,7 +5837,7 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Licencia {0}: léala y acéptela antes de la descarga.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Hardware</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Los modelos de embeddings locales (ONNX) se ejecutan en esta máquina, en la CPU o en una GPU. Elija un valor predeterminado para todos los modelos y, cuando haga falta, un hardware propio para un perfil. Las opciones que aquí no pueden funcionar aparecen deshabilitadas con el motivo. Los cambios se aplican sin reiniciar: un modelo cargado se vuelve a cargar en el nuevo hardware en su próximo uso y una indexación en curso continúa allí.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Los embeddings en GPU usan DirectML en Windows y CoreML en los Mac con Apple Silicon. En este sistema los modelos de embedding locales se ejecutan en la CPU (en Linux una GPU necesitaría CUDA, que requiere instalaciones adicionales y no está incluido).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>En esta plataforma, los modelos de embedding locales usan la CPU. Los embeddings en GPU requieren Windows con DirectML, Apple Silicon con CoreML o Linux con Vulkan.</value></data>
   <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Esta compilación calcula los embeddings solo en la CPU: se compiló sin DirectML (-p:ContextIndexDirectML=false). Las compilaciones en Windows incluyen DirectML de forma predeterminada; vuelve a compilar sin esa opción para usar las GPU que aparecen abajo.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>La instalación solo permite la CPU para los embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>No se encontró ninguna GPU que DirectML pueda usar, por lo que los modelos de embeddings locales se ejecutan en la CPU.</value></data>
@@ -5851,7 +5851,7 @@
   <data name="EmbHwDetectAgain" xml:space="preserve"><value>Detectar de nuevo</value></data>
   <data name="EmbHwDefault" xml:space="preserve"><value>Predeterminado para todos los modelos</value></data>
   <data name="EmbHwDefaultHint" xml:space="preserve"><value>El modo automático usa el mejor dispositivo: una GPU dedicada para cada modelo que funciona bien en ella (modelos fp32, fp16 y de 4 bits) y la CPU para los modelos int8 y cuando no se puede usar ninguna GPU. Un perfil cuyos vectores se crearon en otro dispositivo mantiene ese dispositivo. Con una GPU como predeterminada, los modelos que no pueden usarla se ejecutan en la CPU.</value></data>
-  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>ahora {0}</value></data>
+  <data name="EmbHwAutomaticGpu" xml:space="preserve"><value>compara {0} con la CPU</value></data>
   <data name="EmbHwAutomaticCpu" xml:space="preserve"><value>ahora la CPU</value></data>
   <data name="EmbHwOptionAuto" xml:space="preserve"><value>Automático</value></data>
   <data name="EmbHwOptionAutoGives" xml:space="preserve"><value>Automático ({0})</value></data>
@@ -5878,8 +5878,9 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Se eligió la CPU.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Este modelo int8 es más rápido en la CPU: en una GPU sus vectores dependerían de los demás textos de un lote, y un texto por llamada es más lento. Su variante para GPU (si el catálogo tiene una) se ejecuta en la GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>La configuración solo permite la CPU.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Requiere Windows (DirectML) o un Mac con Apple Silicon (CoreML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Los embeddings en GPU requieren Windows con DirectML, Apple Silicon con CoreML o Linux con Vulkan.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>No disponible en esta compilación (sin DirectML).</value></data>
+  <data name="EmbHwNoWebGpu" xml:space="preserve"><value>No hay ningún adaptador WebGPU disponible. Comprueba el cargador de Vulkan, el controlador y el acceso al dispositivo.</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>No se encontró ninguna GPU.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>No se encontró la GPU elegida.</value></data>
   <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Falló la carga en la GPU.</value></data>
@@ -7728,5 +7729,29 @@
   <data name="Tool_get_build_state" xml:space="preserve"><value>Indica si esta compilación de ContextIndex es oficial, está modificada o es de desarrollo.</value></data>
   <data name="UserMenuPerformanceReport" xml:space="preserve">
     <value>Informe de rendimiento</value>
+  </data>
+  <data name="EmbHwCalibration" xml:space="preserve">
+    <value>La selección automática comparó {0} con la CPU. La velocidad fue de {1} textos/s en la CPU y {2} en la GPU.</value>
+  </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Calibrando…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>GPU más rápida (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>CPU más rápida</value>
+  </data>
+  <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
+    <value>Se mantiene el dispositivo predeterminado porque el resultado no es concluyente. La medición se repetirá automáticamente.</value>
+  </data>
+  <data name="EmbHwVulkanInstall" xml:space="preserve">
+    <value>La aceleración por GPU en Linux requiere un controlador gráfico Vulkan. Instale los paquetes para su distribución y GPU, ejecute {0} y compruebe que aparece la tarjeta gráfica física.</value>
+  </data>
+  <data name="EmbHwVulkanNvidia" xml:space="preserve">
+    <value>Para NVIDIA, instale el controlador gráfico de su GPU y el paquete vulkan-tools. En Fedora, RHEL y openSUSE, active primero el repositorio de NVIDIA para su distribución.</value>
+  </data>
+  <data name="EmbHwAccelerators" xml:space="preserve">
+    <value>Estos complementos de aceleración están publicados en la tienda de esta instancia y son compatibles con este hardware.</value>
   </data>
 </root>

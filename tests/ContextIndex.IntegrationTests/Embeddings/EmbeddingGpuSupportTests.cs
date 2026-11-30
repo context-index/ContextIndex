@@ -14,6 +14,14 @@ namespace ContextIndex.IntegrationTests.Embeddings;
 /// </summary>
 public sealed class EmbeddingGpuSupportTests
 {
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    public void Driver_help_is_only_for_linux_without_a_vulkan_adapter(bool linux, bool hasVulkanGpu, bool expected) =>
+        Assert.Equal(expected, EmbeddingHardwareService.NeedsVulkanDriver(linux, hasVulkanGpu));
+
     private static DirectMlLibrary Library(string? version, DirectMlSource source = DirectMlSource.System) => new()
     {
         Source = version is null ? DirectMlSource.Missing : source, Version = version,
@@ -79,11 +87,44 @@ public sealed class EmbeddingGpuSupportTests
     [Theory]
     [InlineData(Architecture.X64)]
     [InlineData(Architecture.Arm64)]
-    public void Linux_embeds_on_the_cpu(Architecture architecture)
+    public void Linux_uses_the_native_WebGPU_provider(Architecture architecture)
     {
-        // Even a runtime that names the CoreML provider (the Linux package lists it) does not make Linux a GPU platform.
-        var linux = new EmbeddingPlatform(Windows: false, MacOs: false, architecture, DirectMlProvider: false, CoreMlProvider: true, DirectMl: null);
-        Assert.Equal(Expect(EmbeddingHardwareReasons.UnsupportedOs, null), EmbeddingGpuSupport.Evaluate(linux));
+        // Hardware discovery subsequently verifies the Vulkan device against the provider.
+        var linux = new EmbeddingPlatform(Windows: false, MacOs: false, architecture, DirectMlProvider: false, CoreMlProvider: true, DirectMl: null) { Linux = true };
+        Assert.Equal(Expect(null, EmbeddingGpuBackend.WebGPU), EmbeddingGpuSupport.Evaluate(linux));
+    }
+
+    [Fact]
+    public void Webgpu_rejects_replaced_catalog_weights_before_opening_external_initializers()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            using var options = new Microsoft.ML.OnnxRuntime.SessionOptions();
+            Assert.Throws<InvalidDataException>(() => WebGpuRuntime.OpenE5Session(file, options));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void Vulkan_device_identity_survives_provider_reordering_and_rejects_ambiguous_adapters()
+    {
+        var intel = new EmbeddingGpu { StableId = "pci:0000:00:02.0", VendorId = 0x8086, DeviceId = 2,
+            Name = "Intel", Kind = GpuDeviceKind.Integrated, VulkanIndex = 1 };
+        var amd = intel with { StableId = "pci:0000:05:00.0", VendorId = 0x1002, DeviceId = 3, Name = "AMD", Kind = GpuDeviceKind.Discrete, VulkanIndex = 0 };
+        static Infrastructure.Npu.OrtEpDeviceInfo Ep(EmbeddingGpu gpu) =>
+            new("WebGpuExecutionProvider", "Microsoft", "GPU", gpu.VendorId, gpu.DeviceId, null, new Dictionary<string, string>());
+        var matched = WebGpuRuntime.Match([intel, amd], [Ep(amd), Ep(intel)]);
+        Assert.Equal(new[] { 1, 0 }, matched.Select(d => d.AdapterIndex));
+        Assert.All(matched, d => Assert.Equal(EmbeddingGpuBackend.WebGPU, d.Backend));
+        Assert.Empty(WebGpuRuntime.Match([intel, amd with { Kind = GpuDeviceKind.Integrated }], [Ep(amd), Ep(intel)]));
+        var integrated = Assert.Single(WebGpuRuntime.Match([intel, amd], [Ep(intel), Ep(amd), Ep(amd)]));
+        var environment = EmbeddingHardwareProbe.Environment(new EmbeddingOptions(), null, [integrated]);
+        Assert.Equal(intel.StableId, environment.AutomaticGpu?.StableId);
+        Assert.Null(EmbeddingHardwareResolver.Resolve(environment, EmbeddingDeviceChoices.Cpu, EmbeddingDeviceSource.Profile, ModelCatalog.Fp16ModelId).Gpu);
     }
 
     [Theory]

@@ -42,7 +42,7 @@ Sous Linux, quelques bibliothèques système sont utilisées :
 | Bibliothèque | Nécessaire pour | Paquet (Debian/Ubuntu) |
 |---|---|---|
 | ICU | Prise en charge des langues et des cultures dans .NET (toujours) | `libicu*` (installé sur presque toutes les distributions) |
-| Environnement d'exécution OpenMP | Le chat IA local (llama.cpp) | `libgomp1` |
+| Environnement d'exécution OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Prise en charge des GPU par système](../plugins/gpu-support.mdx) | CPU |
 | Chargeur Vulkan et pilote GPU | Accélération GPU du chat IA local (facultatif) | `libvulkan1` et Mesa ou le pilote NVIDIA |
 | Git | Indexation tenant compte de Git : branches, commits, modifications non commitées, refs Git et miroirs distants (facultatif, recommandé) | `git` |
 
@@ -114,8 +114,8 @@ Un GPU n'est **jamais requis**. ContextIndex l'utilise à deux endroits :
 
 | Composant | Prise en charge du GPU | Sans GPU |
 |---|---|---|
-| **Chat IA local** (llama.cpp) | Vulkan sous **Windows x64 et Linux x64** : GPU NVIDIA, AMD et Intel, dédiés ou intégrés, avec Vulkan 1.2 ou version ultérieure et un pilote récent. Vulkan est fourni avec le pilote GPU ; CUDA et ROCm ne sont pas nécessaires. | La version CPU s'exécute. macOS, ARM64, Linux musl et l'image de conteneur utilisent toujours le CPU. |
-| **Embeddings** (ONNX) | DirectML sous Windows (les archives de version Windows, tout GPU DirectX 12 ; Windows 10 nécessite le redistribuable DirectML de Microsoft, installable depuis l'onglet Matériel de *Modèles et embeddings*). CoreML sur les Mac avec Apple Silicon, pas encore vérifié sur du matériel réel. Linux, les Mac Intel et l'image de conteneur : CPU uniquement. | Le CPU. Le modèle d'embedding par défaut (int8) est rapide sur le CPU ; *Automatique* utilise un GPU dédié uniquement pour les modèles conçus pour cela. |
+| **Chat IA local** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Prise en charge des GPU par système](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Prise en charge des GPU par système](../plugins/gpu-support.mdx) | CPU |
 
 Mesures réalisées avec un ordinateur portable de référence (AMD Ryzen AI 9 HX 370, 32 Go, NVIDIA GeForce RTX 5080 Laptop GPU avec 16 Go) :
 

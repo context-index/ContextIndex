@@ -718,6 +718,7 @@ public static class ParityCatalog
         ["audit.purged"] = "Written by the daily maintenance (audit retention of settings set).",
         ["database.schema-upgraded"] = "Written at startup or by migrate.",
         ["backup.created"] = "Written by backup, migrate and the upgrade at startup.",
+        ["embedding-hardware.calibrated"] = "System throughput measurement on first automatic model load.",
         ["embedding-hardware.fell-back"] = "Written when a model cannot use its device.",
         ["embedding-hardware.placement-fell-back"] = "Written when a placement plugin cannot be used for a profile.",
         ["embedding-hardware.vector-spaces-recorded"] = "Written once when the existing vector spaces are first recorded.",
