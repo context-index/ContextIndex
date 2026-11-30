@@ -435,7 +435,8 @@ public static class ApiEndpoints
                              "directml-outdated, no-coreml, configuration-cpu, gpu-memory, integrated-fp16), a warning where it works but is usually slower or not " +
                              "verified (integrated-gpu, cpu-model, untested-model, coreml-unverified) and the placement it gives the model. GPU ids are stable ids " +
                              "(gpu:<id>), the same as for chat models; adapterIndex is DirectML's device id; backend is DirectML (Windows) or CoreML (macOS on Apple " +
-                             "Silicon, a single device gpu:coreml). directMl tells which DirectML library is used and whether the redistributable is needed (Windows 10).")
+                             "Silicon, a single device gpu:coreml). directMl tells which DirectML library is used and whether the redistributable is needed (Windows 10). " +
+                             "Automatic placement reports the calibration state and the measured GPU speedup.")
             .Produces<EmbeddingHardwareOverview>();
         admin.MapPut("/embedding-hardware/default", async (HttpContext http, EmbeddingHardwareService service, SetEmbeddingDeviceRequest request) =>
                 Results.Ok(await service.SetDefaultAsync(await http.GetAccessScopeAsync(), request.Device, http.RequestAborted)))

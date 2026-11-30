@@ -7722,8 +7722,17 @@
   <data name="EmbHwCalibration" xml:space="preserve">
     <value>Die automatische Gerätewahl hat {0} mit der CPU verglichen. Der Durchsatz lag bei {1} Texten/s auf der CPU und {2} auf der GPU.</value>
   </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Kalibrierung läuft…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>GPU schneller (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>CPU schneller</value>
+  </data>
   <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
-    <value>Der Vergleich wurde nicht abgeschlossen. Die automatische Gerätewahl hat die CPU gewählt.</value>
+    <value>Das Standardgerät bleibt aktiv (Ergebnis nicht eindeutig). Die Messung wird wiederholt.</value>
   </data>
   <data name="EmbHwVulkanInstall" xml:space="preserve">
     <value>Für die GPU-Beschleunigung unter Linux brauchst du einen Vulkan-Grafiktreiber. Installiere die Pakete für deine Distribution und GPU. Führe danach {0} aus und prüfe, ob deine Grafikkarte aufgeführt ist.</value>

@@ -14,7 +14,7 @@ internal static class EmbeddingCalibrationCache
         try
         {
             var result = JsonSerializer.Deserialize<EmbeddingCalibration>(File.ReadAllBytes(path));
-            return result is { Device.Length: > 0 } && (!result.Complete || result is { CpuTextsPerSecond: > 0, GpuTextsPerSecond: > 0 })
+            return result is { Device.Length: > 0, Complete: true, CpuTextsPerSecond: > 0, GpuTextsPerSecond: > 0 }
                 ? result with { Cached = true } : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -25,7 +25,7 @@ internal static class EmbeddingCalibrationCache
 
     internal static void Write(string? path, EmbeddingCalibration result)
     {
-        if (path is null) return;
+        if (path is null || !result.Complete) return;
         var temporary = path + "." + Guid.NewGuid().ToString("N");
         try
         {
