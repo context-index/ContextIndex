@@ -110,8 +110,29 @@ public static class DependencyInjection
         services.AddSingleton<ILicenseMachine, LocalLicenseMachine>();
         services.AddSingleton<LicenseServiceClient>();
         // The license service client sets its own time limit per attempt; HTTPS redirects are not followed (contract: docs/LICENSE-SERVICE.md).
+        HttpMessageHandler CloudHandler()
+        {
+            if (target != "local") return new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) };
+            if (configuration.GetValue<int?>("DevelopmentCloudRelayPort") is int port)
+            {
+                if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+                return new Cloud.LocalCloudRelayHandler(port, new HttpClientHandler { AllowAutoRedirect = false });
+            }
+            using var cert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(
+                File.ReadAllText("D:/ContextIndex-dev-keys/cloud-local/localhost-cert.pem"));
+            var pin = cert.RawData;
+            return new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                ServerCertificateCustomValidationCallback = (request, peer, _, errors) =>
+                    request.RequestUri?.GetLeftPart(UriPartial.Authority) == Cloud.DevelopmentCloud.LocalUrl
+                        ? peer is not null && peer.RawData.AsSpan().SequenceEqual(pin) &&
+                            DateTime.UtcNow >= peer.NotBefore.ToUniversalTime() && DateTime.UtcNow <= peer.NotAfter.ToUniversalTime()
+                        : errors == System.Net.Security.SslPolicyErrors.None,
+            };
+        }
         services.AddHttpClient(LicenseServiceClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+            .ConfigurePrimaryHttpMessageHandler(CloudHandler);
         // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled): linking, signed catalog, free licences,
         // trials, automatic licence install and renewal. The first contact after being offline sends the pending usage statistics (if enabled).
         services.AddSingleton<Cloud.CloudStateStore>();
@@ -128,7 +149,7 @@ public static class DependencyInjection
         });
         services.AddSingleton<Cloud.CloudClient>();
         services.AddHttpClient(Cloud.CloudClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+            .ConfigurePrimaryHttpMessageHandler(CloudHandler);
         services.AddScoped<Cloud.CloudService>();
         services.AddScoped<Cloud.ICloudOverviewReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Extensions.IPluginFavoritesCloud>(sp => sp.GetRequiredService<Cloud.CloudService>());

@@ -21,7 +21,7 @@ public sealed class CloudPurchaseTests
 
     private static async Task<Setup> ForSaleAsync(TestDatabase database = TestDatabase.Sqlite)
     {
-        var setup = await CreateAsync(database);
+        var setup = await CreateAsync(database, attested: true);
         setup.Cloud.SalesOpen = true;
         setup.Cloud.Plugins[0] = setup.Cloud.Plugins[0] with { ForSale = true };
         setup.Cloud.Plugins.Add(new FakeCloud.Plugin(TeamPlugin, "Team insights", Personal: false, Audience: "business", ForSale: true, Licensing: "device+users"));
@@ -79,6 +79,8 @@ public sealed class CloudPurchaseTests
         var key = setup.Cloud.CompletePurchase();
         setup.Time.Now += TimeSpan.FromSeconds(2);
         var paid = await setup.RunAsync(s => s.PollPurchaseAsync(TestEnvironment.Admin, Ct));
+        AssertReleaseEnvelope(setup, "/api/v1/purchases");
+        AssertReleaseEnvelope(setup, "/api/v1/purchases/token");
         Assert.True(paid.Completed);
         Assert.Equal(key, paid.LicenceKey);
         Assert.Equal(1, paid.Licenses!.Installed);
@@ -155,6 +157,7 @@ public sealed class CloudPurchaseTests
         var wrong = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RecoverAsync(TestEnvironment.Admin, new CloudRecoverRequest(key, "other@example.org"), Ct)));
         Assert.Equal("No licence matches this key and e-mail address.", wrong.Errors["licenceKey"][0]);
         var recovered = await setup.RunAsync(s => s.RecoverAsync(TestEnvironment.Admin, new CloudRecoverRequest(key, Admin), Ct));
+        AssertReleaseEnvelope(setup, "/api/v1/instances/recover");
         Assert.True(recovered.Overview.Linked);
         Assert.Equal(Admin, recovered.Overview.AccountEmail);
         Assert.Equal(1, recovered.Licenses!.Installed);
