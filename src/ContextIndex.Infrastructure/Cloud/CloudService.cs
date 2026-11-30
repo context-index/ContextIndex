@@ -673,7 +673,9 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var token = Token(state, "licenses");
-        var result = await client.GetAsync<CloudLicenses>("api/v1/licenses", token, cancellationToken);
+        var result = build?.Attestation is { } attestation
+            ? await client.PostAsync<CloudLicenses>("api/v1/licenses", new { buildAttestation = attestation }, token, cancellationToken)
+            : await client.GetAsync<CloudLicenses>("api/v1/licenses", token, cancellationToken);
         var now = Now;
         if (!result.Succeeded)
         {
@@ -1050,7 +1052,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         url is { Length: <= 500 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
 
     private string? DeviceVerificationUrl(string? url) =>
-        url is { Length: <= 500 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && options.Commerce.AllowsEndpoint(uri) ? url : null;
+        url is { Length: <= 500 } && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? url : null;
 
     private static string Safe(string value)
     {

@@ -28,7 +28,7 @@ public static class DataProtectionSetup
         builder.PersistKeysToFileSystem(new DirectoryInfo(keysDirectory)).SetApplicationName(ApplicationName);
         if (!string.IsNullOrWhiteSpace(options?.CertificatePath))
         {
-            var certificate = X509CertificateLoader.LoadPkcs12FromFile(options.CertificatePath, options.CertificatePassword);
+            var certificate = X509CertificateLoader.LoadPkcs12FromFile(options.CertificatePath, options.CertificatePassword, X509KeyStorageFlags.EphemeralKeySet);
             builder.ProtectKeysWithCertificate(certificate);
         }
         else if (OperatingSystem.IsWindows())

@@ -1,50 +1,65 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace ContextIndex.Plugins.Signing;
 
-/// <summary>The build id commits to the build time and the complete, ordinally sorted inventory.
-/// The separate signature over the identity lets the cloud verify it without the full inventory.</summary>
-public sealed record BuildAttestation(BuildProof Identity, DateTimeOffset BuiltAt, SortedDictionary<string, string> Files)
+/// <summary>The release-signed envelope shared by the host and the cloud.</summary>
+public sealed record BuildAttestation(string Format, int FormatVersion, string Algorithm, string Payload, string Signature)
 {
     public const string FileName = "build-attestation.json";
-    public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    public const string WireFormat = "contextindex-build-attestation";
+    public static JsonSerializerOptions Json { get; } = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     public static BuildAttestation Sign(string folder, string version, string commit, DateTimeOffset builtAt, string pem, string? password = null)
     {
         using var key = PublisherKeys.ImportPrivateKey(pem, password);
         if (PublisherKeys.AlgorithmOf(key) != PublisherKeys.EcdsaP256)
             throw new ArgumentException("Build attestation requires a P-256 key.", nameof(pem));
-        var files = Inventory(folder);
-        var identity = new BuildProof(BuildId(files, builtAt), version, commit, "");
-        var signature = PublisherKeys.Sign(key, SignedBytes(identity)).Signature;
-        return new(identity with { Signature = Convert.ToBase64String(signature) }, builtAt, files);
+        var inventory = Inventory(folder);
+        // The full inventory may include thousands of web assets and native dependencies. Its digest
+        // commits to every path and hash while keeping the signed seat request and GET header small.
+        var hashes = inventory.Where(e => e.Key.StartsWith("ContextIndex.", StringComparison.Ordinal) &&
+            !e.Key.Contains('/') && e.Key.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToDictionary();
+        var inventoryHash = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(inventory)));
+        var id = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { builtAt = builtAt.ToUniversalTime(), inventoryHash })));
+        var release = new BuildAttestationPayload(id, version, commit, hashes, inventoryHash, builtAt.ToUniversalTime());
+        if (!release.IsValid()) throw new ArgumentException("Invalid build identity or file hashes.");
+        var payload = Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(release, Json));
+        if (payload.Length > 65536) throw new ArgumentException("Build attestation payload exceeds 64 KiB.");
+        return new(WireFormat, 1, PublisherKeys.EcdsaP256, payload, Convert.ToBase64String(PublisherKeys.Sign(key, SignedBytes(payload)).Signature));
     }
+
+    public string HeaderValue() => Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(this, Json));
 
     public bool VerifyIdentity(string verifier)
     {
-        if (this.Identity is not { BuildId.Length: 64, Version.Length: > 0, Commit.Length: > 0, Signature.Length: > 0 }) return false;
-        return PublisherKeys.Verify(PublisherKeys.ParsePublicKey(verifier), PublisherKeys.EcdsaP256,
-            SignedBytes(this.Identity), Convert.FromBase64String(this.Identity.Signature));
+        if (this.Format != WireFormat || this.FormatVersion != 1 || this.Algorithm != PublisherKeys.EcdsaP256 ||
+            this.Payload is not { Length: > 0 and <= 65536 } || this.Signature is not { Length: 88 }) return false;
+        try
+        {
+            var signature = Convert.FromBase64String(this.Signature);
+            if (signature.Length != 64 || Convert.ToBase64String(signature) != this.Signature ||
+                !PublisherKeys.Verify(PublisherKeys.ParsePublicKey(verifier), this.Algorithm, SignedBytes(this.Payload), signature)) return false;
+            var bytes = Convert.FromBase64String(this.Payload);
+            return Convert.ToBase64String(bytes) == this.Payload && JsonSerializer.Deserialize<BuildAttestationPayload>(bytes, Json)?.IsValid() == true;
+        }
+        catch (Exception ex) when (ex is JsonException or FormatException or CryptographicException or ArgumentException)
+        {
+            return false;
+        }
     }
 
     public bool Matches(string folder)
     {
-        if (this.Files is null) return false;
+        var release = JsonSerializer.Deserialize<BuildAttestationPayload>(Convert.FromBase64String(this.Payload), Json);
         var inventory = Inventory(folder);
-        return this.Identity.BuildId == BuildId(inventory, this.BuiltAt) && inventory.Count == this.Files.Count &&
-            inventory.All(entry => this.Files.TryGetValue(entry.Key, out var hash) && hash == entry.Value);
+        return release is not null && release.InventoryHash == Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(inventory))) &&
+            release.Hashes.All(e => inventory.TryGetValue(e.Key, out var actual) && actual == e.Value);
     }
 
-    private static byte[] SignedBytes(BuildProof identity) => JsonSerializer.SerializeToUtf8Bytes(
-        new[] { "contextindex-build/1", identity.BuildId, identity.Version, identity.Commit });
-
-    private static string BuildId(SortedDictionary<string, string> files, DateTimeOffset time)
-    {
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(new { builtAt = time.ToUniversalTime(), files });
-        return Convert.ToHexStringLower(SHA256.HashData(bytes));
-    }
+    private static byte[] SignedBytes(string payload) => Encoding.UTF8.GetBytes(WireFormat + "/1\n" + payload);
 
     private static SortedDictionary<string, string> Inventory(string folder)
     {

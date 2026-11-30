@@ -219,7 +219,7 @@ public sealed partial class CloudService
             throw ValidationException.For("licenceKey", ServiceMessages.CloudLicenceKeyRequired);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var instance = await identity.GetAsync(cancellationToken);
-        var result = await client.PostAsync<CloudRecovery>("api/v1/instances/recover", new { licenceKey = key, email, instanceName = InstanceName(), instanceId = instance }, null,
+        var result = await client.PostAsync<CloudRecovery>("api/v1/instances/recover", new { buildAttestation = build?.Attestation, licenceKey = key, email, instanceName = InstanceName(), instanceId = instance }, null,
             cancellationToken);
         await RecordContactAsync(result, cancellationToken);
         if (!result.Succeeded || result.Value is not { AccessToken.Length: > 0 } recovered)

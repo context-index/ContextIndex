@@ -10,11 +10,6 @@ namespace ContextIndex.Infrastructure.Cloud;
 public sealed class CommerceOptions
 {
     /// <summary>The build/release switch (<c>ContextIndex:Commerce:Enabled</c>; set to false for offline installations).</summary>
-    internal bool AllowLocalDevelopment { get; set; }
-
-    internal bool AllowsEndpoint(Uri uri) => uri.Scheme == Uri.UriSchemeHttps ||
-        (this.AllowLocalDevelopment && uri.GetLeftPart(UriPartial.Authority) == DevelopmentCloud.LocalUrl);
-
     public bool Enabled { get; set; }
 
     /// <summary>HTTPS base address of the ContextIndex Cloud (the client contract, docs/CLIENT-CONTRACT.md of the cloud).</summary>

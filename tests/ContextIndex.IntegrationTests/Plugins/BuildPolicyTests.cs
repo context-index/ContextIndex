@@ -24,7 +24,7 @@ public sealed class BuildPolicyTests : IDisposable
     {
         var core = Path.Combine(this.directory, "ContextIndex.Core.dll");
         File.WriteAllText(core, "core");
-        var signed = BuildAttestation.Sign(this.directory, "1.0.0", "abcdef0", DateTimeOffset.UtcNow, this.verifier.PrivateKeyPem);
+        var signed = BuildAttestation.Sign(this.directory, "1.0.0", new string('a', 40), DateTimeOffset.UtcNow, this.verifier.PrivateKeyPem);
         File.WriteAllBytes(Path.Combine(this.directory, BuildAttestation.FileName), JsonSerializer.SerializeToUtf8Bytes(signed, BuildAttestation.Json));
         if (expectedState == "modified") File.AppendAllText(core, "changed");
         var build = HostBuildState.Verify(this.directory, expectedState == "official" ? this.verifier.PublicKey : "", true, [this.verifier.PublicKey]);
@@ -63,7 +63,7 @@ public sealed class BuildPolicyTests : IDisposable
         Assert.SkipWhen(darkMode is null || any is null || key is null, "Supply the external DEV-signed packages and publisher public key.");
         var core = Path.Combine(this.directory, "ContextIndex.Core.dll");
         File.Copy(typeof(Core.Versioning.ProductInfo).Assembly.Location, core);
-        var identity = BuildAttestation.Sign(this.directory, Core.Versioning.ProductInfo.Current.Version, "abcdef0", DateTimeOffset.UtcNow, this.verifier.PrivateKeyPem);
+        var identity = BuildAttestation.Sign(this.directory, Core.Versioning.ProductInfo.Current.Version, new string('a', 40), DateTimeOffset.UtcNow, this.verifier.PrivateKeyPem);
         File.WriteAllBytes(Path.Combine(this.directory, BuildAttestation.FileName), JsonSerializer.SerializeToUtf8Bytes(identity, BuildAttestation.Json));
         var plugins = Path.Combine(this.directory, "plugins");
         ZipFile.ExtractToDirectory(darkMode!, Path.Combine(plugins, "dark-mode"));
@@ -99,13 +99,39 @@ public sealed class BuildPolicyTests : IDisposable
         Assert.Equal("modified", HostBuildState.Inspect(this.directory, false, []).State);
         Assert.Equal("development", HostBuildState.Inspect(this.directory, true, []).State);
         File.WriteAllText(Path.Combine(this.directory, "ContextIndex.Core.dll"), "core");
-        var signed = BuildAttestation.Sign(this.directory, "0.9.0", "abcdef0", DateTimeOffset.UtcNow, this.verifier.PrivateKeyPem);
+        var signed = BuildAttestation.Sign(this.directory, "0.9.0", new string('a', 40), DateTimeOffset.UtcNow, this.verifier.PrivateKeyPem);
         var path = Path.Combine(this.directory, BuildAttestation.FileName);
         File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(signed, BuildAttestation.Json));
         Assert.Equal("modified", HostBuildState.Inspect(this.directory, false, [this.verifier.PublicKey]).State);
         Assert.Equal("development", HostBuildState.Inspect(this.directory, true, [this.verifier.PublicKey]).State);
         File.WriteAllText(path, "{}");
         Assert.Equal("modified", HostBuildState.Inspect(this.directory, true, [this.verifier.PublicKey]).State);
+    }
+
+    [Theory]
+    [InlineData("local")]
+    [InlineData("dev")]
+    [InlineData("staging")]
+    [InlineData("production")]
+    public void Only_an_intact_host_forwards_a_release_accepted_by_the_target(string target)
+    {
+        var prod = PublisherKeys.Generate();
+        var core = Path.Combine(this.directory, "ContextIndex.Core.dll");
+        foreach (var development in new[] { true, false })
+        {
+            File.WriteAllText(core, "core");
+            var signer = development ? this.verifier : prod;
+            var release = BuildAttestation.Sign(this.directory, "1.0.0", new string('a', 40), DateTimeOffset.UtcNow, signer.PrivateKeyPem);
+            File.WriteAllBytes(Path.Combine(this.directory, BuildAttestation.FileName), JsonSerializer.SerializeToUtf8Bytes(release, BuildAttestation.Json));
+            foreach (var tampered in new[] { false, true })
+            {
+                if (tampered) File.AppendAllText(core, "changed");
+                var host = HostBuildState.Verify(this.directory, prod.PublicKey, development, [this.verifier.PublicKey]);
+                Assert.Equal(tampered ? "modified" : development ? "development" : "official", host.State);
+                var cloudVerifier = target == "production" ? prod.PublicKey : this.verifier.PublicKey;
+                Assert.Equal(!tampered && development == (target != "production"), host.Attestation?.VerifyIdentity(cloudVerifier) == true);
+            }
+        }
     }
 
     public void Dispose() => Directory.Delete(this.directory, recursive: true);

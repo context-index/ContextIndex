@@ -2,6 +2,7 @@
 param(
     [ValidateRange(1,65535)][int]$Port = 5184,
     [ValidateSet('off','local','dev','staging')][string]$Cloud = 'off',
+    [string]$DataDirectory,
     [switch]$Tamper,
     [switch]$PrepareOnly
 )
@@ -30,7 +31,7 @@ try {
         Invoke-Dotnet @runTool fingerprint $public
     }
 
-    $data = Join-Path $keyRoot "official-builds/data-$Cloud"
+    $data = if ($DataDirectory) { $DataDirectory } else { Join-Path $keyRoot "official-builds/data-$Cloud" }
     $work = Join-Path $root 'artifacts/official-builds'
     $stage = Join-Path $work ([guid]::NewGuid().ToString('N'))
     $publish = Join-Path $stage 'web'

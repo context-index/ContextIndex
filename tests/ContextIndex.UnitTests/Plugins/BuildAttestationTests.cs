@@ -16,12 +16,11 @@ public sealed class BuildAttestationTests : IDisposable
         var asset = Path.Combine(web, "site.css");
         File.WriteAllText(asset, "initial");
         var key = PublisherKeys.Generate();
-        var signed = BuildAttestation.Sign(this.directory, "1.0.0", "abcdef0", DateTimeOffset.UtcNow, key.PrivateKeyPem);
+        var signed = BuildAttestation.Sign(this.directory, "1.0.0", new string('a', 40), DateTimeOffset.UtcNow, key.PrivateKeyPem);
         var copy = JsonSerializer.Deserialize<BuildAttestation>(JsonSerializer.Serialize(signed, BuildAttestation.Json), BuildAttestation.Json)!;
         Assert.True(copy.VerifyIdentity(key.PublicKey));
         Assert.False(copy.VerifyIdentity(PublisherKeys.Generate().PublicKey));
-        Assert.False((copy with { Identity = copy.Identity with { Commit = "abcdef1" } }).VerifyIdentity(key.PublicKey));
-        Assert.False((copy with { BuiltAt = copy.BuiltAt.AddSeconds(1) }).Matches(this.directory));
+        Assert.False((copy with { Payload = copy.Payload + "AAAA" }).VerifyIdentity(key.PublicKey));
         var plugins = Directory.CreateDirectory(Path.Combine(this.directory, "plugins")).FullName;
         File.WriteAllText(Path.Combine(plugins, "plugin.dll"), "installed later");
         Assert.True(copy.Matches(this.directory));
@@ -41,6 +40,19 @@ public sealed class BuildAttestationTests : IDisposable
     {
         var exception = Assert.Throws<PluginPackageException>(() => PluginPackageBuilder.ParseManifest("""{ "builds": "sometimes" }"""u8.ToArray()));
         Assert.Contains("builds", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Both_verifiers_follow_the_shared_release_vectors()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "fixtures", "build-attestation");
+        var expectations = JsonSerializer.Deserialize<Dictionary<string, bool>>(File.ReadAllBytes(Path.Combine(folder, "expectations.json")))!;
+        var spki = File.ReadAllText(Path.Combine(folder, "public.spki")).Trim();
+        foreach (var (name, valid) in expectations)
+        {
+            var envelope = JsonSerializer.Deserialize<BuildAttestation>(File.ReadAllBytes(Path.Combine(folder, name + ".json")), BuildAttestation.Json)!;
+            Assert.Equal(valid, envelope.VerifyIdentity(spki));
+        }
     }
 
     public void Dispose() => Directory.Delete(this.directory, recursive: true);

@@ -182,7 +182,7 @@ public sealed record PluginLicenseAccountChoice(string UserId, string Name, stri
 public sealed partial class PluginLicenseService(ContextIndexDbContext db, PluginRuntime runtime, PluginTrustStore trust, IAuditLog audit,
     InstanceIdentity identity, InstallationKey installationKey, ILicenseAccountProvider accounts, LicenseServiceClient? licenseService = null,
     FeatureUsageCounters? usage = null, TimeProvider? time = null, PluginOptions? pluginOptions = null, ILicenseMachine? machine = null,
-    ContextIndexOptions? productOptions = null)
+    ContextIndexOptions? productOptions = null, HostBuildState? build = null)
 {
     /// <summary>The expiry warning of licences the ContextIndex Cloud renews automatically while online (they run 30 days or a billing period).</summary>
     public const int AutoRenewedWarningDays = 7;
@@ -1005,6 +1005,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
         var instance = await identity.GetAsync(cancellationToken);
         var request = new SeatActivationRequest
         {
+            BuildAttestation = (build ?? runtime.Build).Attestation,
             RequestId = "REQ-" + Guid.NewGuid().ToString("N")[..16].ToUpperInvariant(),
             LicenseId = payload.LicenseId,
             SubscriptionId = payload.Subscription,
