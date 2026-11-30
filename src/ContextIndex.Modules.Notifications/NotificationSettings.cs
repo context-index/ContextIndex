@@ -239,12 +239,13 @@ public static class NotificationSecrets
 }
 
 /// <summary>Reads and writes the notification settings (cached for 15 seconds) and the protected channel secrets.</summary>
-public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory, INotificationSecretProtector protector)
+public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory, INotificationSecretProtector protector, MailDeliveryRoute? route = null)
 {
     public const string Key = "notifications";
     private const string SecretPrefix = "notifications.secret.";
     internal const string TelegramOffsetKey = "notifications.telegram.offset";
     internal const string EmailTestKey = "notifications.email.last-test";
+    private string DeliveryTestKey => route?.Mode == "capture" ? "notifications.email.capture-test" : EmailTestKey;
     private readonly SemaphoreSlim gate = new(1, 1);
     private NotificationSettings current = new();
     private DateTimeOffset loadedAt = DateTimeOffset.MinValue;
@@ -297,6 +298,16 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
             await audit.WriteAsync(new AuditEvent { Actor = actor, ActorId = actorId, Action = "notifications.settings-updated", Target = Key, Details = changed },
                 cancellationToken);
         return current;
+    }
+
+    /// <summary>Delivery consumers use the host route; the settings editor reads the persisted configuration.</summary>
+    public async Task<NotificationSettings> GetDeliverySettingsAsync(CancellationToken cancellationToken = default)
+    {
+        var saved = await this.GetAsync(cancellationToken);
+        if (route is null || route.Mode == "saved") return saved;
+        var effective = saved.Clone();
+        effective.Email = route.Resolve(saved.Email);
+        return effective;
     }
 
     public void Invalidate() => loadedAt = DateTimeOffset.MinValue;
@@ -356,7 +367,7 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
     {
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
-        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == EmailTestKey, cancellationToken);
+        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == this.DeliveryTestKey, cancellationToken);
         if (row is null || string.IsNullOrWhiteSpace(row.Value)) return null;
         try
         {
@@ -373,7 +384,9 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
     {
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
-        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == EmailTestKey, cancellationToken);
+        // Clearing a saved password invalidates the saved transport proof even during capture.
+        var key = email is null ? EmailTestKey : this.DeliveryTestKey;
+        var row = await db.Settings.FirstOrDefaultAsync(s => s.Key == key, cancellationToken);
         if (email is null)
         {
             if (row is null) return;
@@ -382,7 +395,7 @@ public sealed class NotificationSettingsStore(IServiceScopeFactory scopeFactory,
         else
         {
             var value = JsonSerializer.Serialize(new EmailTestRecord(DateTimeOffset.UtcNow, succeeded, error, EmailTestRecord.FingerprintOf(email)), NotificationJson.Options);
-            if (row is null) db.Settings.Add(new SettingEntry { Key = EmailTestKey, Value = value, UpdatedBy = "notifications" });
+            if (row is null) db.Settings.Add(new SettingEntry { Key = key, Value = value, UpdatedBy = "notifications" });
             else
             {
                 row.Value = value;

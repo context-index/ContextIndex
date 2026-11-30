@@ -46,8 +46,8 @@ Ekran görüntüsü oluşturucusu `tools/showcase`, bilinçli olarak çözümde 
 
 | Amaç | Başlangıç projesi | Başlatma profili | Başlatılanlar |
 |---|---|---|---|
-| Uygulama üzerinde çalışmak | **ContextIndex.Web** (varsayılan) | `ContextIndex (local)` | Tarayıcıyla birlikte `http://127.0.0.1:5184` adresindeki web uygulaması |
-| Aynısını HTTPS ile yapmak | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` ve `http://127.0.0.1:5184` |
+| Uygulama üzerinde çalışmak | **ContextIndex.Web** (varsayılan) | `ContextIndex (local, mail capture)` | Tarayıcıyla birlikte `http://127.0.0.1:5184` adresindeki web uygulaması |
+| Aynısını HTTPS ile yapmak | ContextIndex.Web | `ContextIndex (local, mail capture, https)` | `https://localhost:7184` ve `http://127.0.0.1:5184` |
 | Bir panoda günlükler, izler ve metrikler; yerel gelen kutusunda e-posta | **ContextIndex.AppHost** | `Aspire (SQLite)` | Aspire panosu, MailDev ve web uygulaması |
 | Aynısını PostgreSQL üzerinde yapmak | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Ek olarak pgvector içeren bir PostgreSQL kapsayıcısı |
 | Komut satırı aracı | **ContextIndex.Cli** | – (profil yok) | Verdiğiniz bağımsız değişkenlerle `contextindex` |
@@ -59,7 +59,7 @@ Ekran görüntüsü oluşturucusu `tools/showcase`, bilinçli olarak çözümde 
 :::tip[İki hazır başlangıç yapılandırması]
 
 `ContextIndex.slnLaunch`, başlatma açılan listesinde görünen iki çok projeli başlatma profili tanımlar:
-**ContextIndex (web, SQLite)** (`ContextIndex (local)` profiliyle web uygulaması) ve **ContextIndex (Aspire)** (
+**ContextIndex (web, SQLite)** (`ContextIndex (local, mail capture)` profiliyle web uygulaması) ve **ContextIndex (Aspire)** (
 `Aspire (SQLite)` profiliyle AppHost).
 
 :::
@@ -110,26 +110,19 @@ Komut satırı:
 dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 ```
 
-#### Geliştirme posta sunucusu (MailDev) {#development-mail-server-maildev}
+#### Geliştirme sırasında e-posta {#development-mail-server-maildev}
 
-AppHost, [MailDev](https://github.com/maildev/maildev) sunucusunu yürütülebilir bir kaynak olarak başlatır (`npx --yes maildev@2.2.1`, Docker gerekmez); böylece
-geliştirme sırasında e-posta ek ayar gerektirmeden çalışır: bildirimler, test mesajı, parola sıfırlama ve oturum açma e-postaları ile günlük e-postalarının
-tümü gerçek bir posta kutusu yerine tek bir yerel gelen kutusuna ulaşır.
+Development ortamında çalışan bir Debug derlemesinde `capture`, her giden iletiyi gönderim anında MailDev’e yönlendirir. Kayıtlı SMTP ayarları ve parola korunur. Kayıtlı SMTP sunucusuyla göndermek için `saved`, gönderimi kapatmak için `off` seçin. Release derlemeleri DevMail ayarlarını yok sayar.
 
-- `PATH` üzerinde (`npx` ile birlikte) **Node.js** gerektirir. İlk başlatmada MailDev, npm önbelleğine indirilir.
-- Panoda iki uç noktası listelenir: **smtp** (`127.0.0.1:1025`) ve **web** (`http://127.0.0.1:1080`, gelen kutusu). Her ikisi de yalnızca
-  geri döngü adresini dinler.
-- AppHost, `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` ve `ContextIndex__DevMail__WebUrl` ayarlarını web barındırıcısına iletir; barındırıcı MailDev'in başlamasını bekler. **Development** ortamında web barındırıcısı daha sonra
-  [Yönetim → Bildirimler](../administration/notifications) altındaki e-posta ayarlarını **yalnızca kayıtlı bir SMTP sunucusu
-  yokken** MailDev'e yönlendirir (düz SMTP, gönderen `contextindex@example.test`): sunucu belirtilen ayarlar hiçbir zaman değiştirilmez. Günlük, e-postanın hangi sunucuyu kullandığını belirtir.
-- Node.js olmadan `maildev` kaynağı başlatılamaz ve web barındırıcısı onu beklemeye devam eder. MailDev'i
-  `ContextIndex:DevMail=false` ile devre dışı bırakın:
+```shell
+dotnet run --project src/ContextIndex.AppHost -- --DevMail capture
+```
 
-  ```bash
-  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
-  ```
+Visual Studio, Rider veya VS Code’da `ContextIndex (local, mail capture)` ya da `ContextIndex (local, saved SMTP)` web başlatma profilini seçin. Her iki profilin de HTTPS sürümü vardır.
 
-Development ortamı dışında `ContextIndex:DevMail:*` anahtarlarının etkisi yoktur.
+Yakalama profilleri `AutoStart` değerini `true` olarak ayarlar. Node.js ve `npx` PATH içinde ve bağlantı noktaları boşsa web ana bilgisayarı MailDev’i başlatır ve kapanırken kendi işlemini durdurur. Önceden çalışan bir SMTP sunucusu çalışmaya devam eder.
+
+SMTP `127.0.0.1:1025` · [MailDev](http://127.0.0.1:1080)
 
 ### ContextIndex.Cli ve MCP stdio sunucusu {#contextindexcli-and-the-mcp-stdio-server}
 
@@ -178,7 +171,7 @@ yapılması gereken ayarları (`ContextIndex__Oidc__Enabled=true`, yetkili sunuc
 | Port | Kullanan | Tanımlandığı yer |
 |---|---|---|
 | `127.0.0.1:5184` | Web uygulaması (HTTP) | Web başlatma profilleri; ayrıca Yerel moddaki yerleşik varsayılan |
-| `localhost:7184` | Web uygulaması (HTTPS) | `ContextIndex (local, https)` profili |
+| `localhost:7184` | Web uygulaması (HTTPS) | `ContextIndex (local, mail capture, https)` profili |
 | `localhost:17184` / `15184` | Aspire panosu (HTTPS / HTTP) | AppHost başlatma profilleri |
 | `21184`, `22184` | Aspire OTLP uç noktası ve kaynak hizmeti | AppHost başlatma profilleri |
 | `127.0.0.1:1025`, `127.0.0.1:1080` | MailDev SMTP ve gelen kutusu (geliştirme posta sunucusu) | `src/ContextIndex.AppHost/Program.cs` |
@@ -298,8 +291,7 @@ Performans testleri `Category=Performance` özelliğini taşır. Bunları `-- --
 | Tarayıcı, `https://localhost:7184` adresindeki veya Aspire panosundaki sertifika hakkında uyarı veriyor | `dotnet dev-certs https --trust` komutunu bir kez çalıştırın. |
 | Aspire PostgreSQL profili başarısız oluyor | Docker (veya Podman) çalışıyor olmalıdır. SQLite profili bunların hiçbirini gerektirmez. |
 | İlk Aspire başlatması takılıyor | Aspire CLI bir kez indirilir; ağ erişimi gerekir. |
-| `maildev` kaynağı başarısız oluyor ve web barındırıcısı başlamıyor | MailDev, `PATH` üzerinde `npx` ile birlikte Node.js gerektirir. Node.js yükleyin veya AppHost'u `--ContextIndex:DevMail=false` ile başlatın. |
-| E-posta MailDev'e ulaşmıyor | *Yönetim → Bildirimler* altında zaten bir SMTP sunucusu kayıtlıdır; MailDev yalnızca boş ayarları doldurur. Oradaki sunucuyu temizleyin (veya kayıtlı sunucunun posta kutusunu kullanın). |
+| E-posta MailDev'e ulaşmıyor | Yerel gelen kutusu için `capture`, kayıtlı SMTP sunucusu için `saved`, gönderimi kapatmak için `off` seçin. |
 | E2E testleri "Executable doesn't exist" hatasıyla başarısız oluyor | Yukarıdaki `playwright.ps1` komutuyla Chromium'u yükleyin (derlediğiniz yapılandırma için). |
 | PostgreSQL testleri atlanıyor | `CONTEXTINDEX_TEST_POSTGRES` olmadan beklenen davranıştır. |
 | Hata ayıklayıcı altında dizinleme çok yavaş | Release veya Ctrl+F5 (hata ayıklayıcı olmadan) kullanın. |

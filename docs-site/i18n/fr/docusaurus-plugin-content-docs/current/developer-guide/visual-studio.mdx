@@ -46,8 +46,8 @@ Le générateur de captures d'écran `tools/showcase` est délibérément **abse
 
 | Objectif | Projet de démarrage | Profil de lancement | Éléments démarrés |
 |---|---|---|---|
-| Travailler sur l'application | **ContextIndex.Web** (par défaut) | `ContextIndex (local)` | L'application web sur `http://127.0.0.1:5184`, avec le navigateur |
-| La même chose avec HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` et `http://127.0.0.1:5184` |
+| Travailler sur l'application | **ContextIndex.Web** (par défaut) | `ContextIndex (local, mail capture)` | L'application web sur `http://127.0.0.1:5184`, avec le navigateur |
+| La même chose avec HTTPS | ContextIndex.Web | `ContextIndex (local, mail capture, https)` | `https://localhost:7184` et `http://127.0.0.1:5184` |
 | Journaux, traces et métriques dans un tableau de bord ; e-mails dans une boîte de réception locale | **ContextIndex.AppHost** | `Aspire (SQLite)` | Le tableau de bord Aspire, MailDev et l'application web |
 | La même chose avec PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Également un conteneur PostgreSQL avec pgvector |
 | L'outil en ligne de commande | **ContextIndex.Cli** | – (aucun profil) | `contextindex` avec les arguments que vous fournissez |
@@ -59,7 +59,7 @@ Le générateur de captures d'écran `tools/showcase` est délibérément **abse
 :::tip[Deux configurations de démarrage prêtes à l'emploi]
 
 `ContextIndex.slnLaunch` définit deux profils de lancement de plusieurs projets qui apparaissent dans la liste déroulante de démarrage :
-**ContextIndex (web, SQLite)** (l'application web avec son profil `ContextIndex (local)`) et **ContextIndex (Aspire)** (l'AppHost avec
+**ContextIndex (web, SQLite)** (l'application web avec son profil `ContextIndex (local, mail capture)`) et **ContextIndex (Aspire)** (l'AppHost avec
 `Aspire (SQLite)`).
 
 :::
@@ -110,27 +110,19 @@ Ligne de commande :
 dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 ```
 
-#### Serveur de messagerie de développement (MailDev) {#development-mail-server-maildev}
+#### Courriel pendant le développement {#development-mail-server-maildev}
 
-L'AppHost démarre [MailDev](https://github.com/maildev/maildev) en tant que ressource exécutable (`npx --yes maildev@2.2.1`, sans Docker), pour que
-l'envoi d'e-mails fonctionne immédiatement pendant le développement : les notifications, le message de test, les e-mails de réinitialisation du mot de passe et de connexion, ainsi que les e-mails de journaux
-arrivent tous dans une même boîte de réception locale au lieu d'une véritable boîte aux lettres.
+Avec une version Debug exécutée dans l’environnement Development, `capture` achemine chaque message sortant vers MailDev au moment de l’envoi. Les paramètres SMTP et le mot de passe enregistrés sont conservés. Choisissez `saved` pour envoyer via le serveur SMTP enregistré ou `off` pour désactiver l’envoi. Les versions Release ignorent DevMail.
 
-- Il nécessite **Node.js** (avec `npx`) dans le `PATH`. Le premier démarrage télécharge MailDev dans le cache npm.
-- Le tableau de bord répertorie ses deux points de terminaison : **smtp** (`127.0.0.1:1025`) et **web** (`http://127.0.0.1:1080`, la boîte de réception). Tous deux écoutent
-  uniquement sur l'adresse de bouclage.
-- L'AppHost transmet `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` et `ContextIndex__DevMail__WebUrl` à l'hôte
-  web, qui attend le démarrage de MailDev. Dans l'environnement **Développement**, l'hôte web configure ensuite les paramètres de messagerie de
-  [Administration → Notifications](../administration/notifications) pour utiliser MailDev (SMTP sans chiffrement, expéditeur `contextindex@example.test`) **uniquement
-  tant qu'aucun serveur SMTP n'est enregistré** : les paramètres qui spécifient un serveur ne sont jamais modifiés. Le journal indique le serveur utilisé pour l'envoi d'e-mails.
-- Sans Node.js, la ressource `maildev` ne démarre pas et l'hôte web continue de l'attendre. Désactivez MailDev avec
-  `ContextIndex:DevMail=false` :
+```shell
+dotnet run --project src/ContextIndex.AppHost -- --DevMail capture
+```
 
-  ```bash
-  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
-  ```
+Dans Visual Studio, Rider ou VS Code, sélectionnez le profil de lancement web `ContextIndex (local, mail capture)` ou `ContextIndex (local, saved SMTP)`. Les deux existent aussi en version HTTPS.
 
-En dehors de l'environnement Développement, les clés `ContextIndex:DevMail:*` n'ont aucun effet.
+Les profils de capture définissent `AutoStart` sur `true`. Si Node.js et `npx` figurent dans le PATH et que les ports sont libres, l’hôte web lance MailDev et arrête son propre processus à la fermeture. Un serveur SMTP déjà en service reste actif.
+
+SMTP `127.0.0.1:1025` · [MailDev](http://127.0.0.1:1080)
 
 ### ContextIndex.Cli et le serveur MCP stdio {#contextindexcli-and-the-mcp-stdio-server}
 
@@ -179,7 +171,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`, autorité, identifiant et secr
 | Port | Utilisé par | Défini dans |
 |---|---|---|
 | `127.0.0.1:5184` | Application web (HTTP) | Profils de lancement web ; également la valeur par défaut intégrée en mode Local |
-| `localhost:7184` | Application web (HTTPS) | Profil `ContextIndex (local, https)` |
+| `localhost:7184` | Application web (HTTPS) | Profil `ContextIndex (local, mail capture, https)` |
 | `localhost:17184` / `15184` | Tableau de bord Aspire (HTTPS / HTTP) | Profils de lancement de l'AppHost |
 | `21184`, `22184` | Point de terminaison OTLP et service de ressources d'Aspire | Profils de lancement de l'AppHost |
 | `127.0.0.1:1025`, `127.0.0.1:1080` | SMTP et boîte de réception de MailDev (serveur de messagerie de développement) | `src/ContextIndex.AppHost/Program.cs` |
@@ -299,8 +291,7 @@ Les tests de performances portent le trait `Category=Performance`. Excluez-les a
 | Le navigateur affiche un avertissement concernant le certificat sur `https://localhost:7184` ou le tableau de bord Aspire | Exécutez `dotnet dev-certs https --trust` une seule fois. |
 | Le profil Aspire PostgreSQL échoue | Docker (ou Podman) doit être en cours d'exécution. Le profil SQLite ne nécessite aucun des deux. |
 | Le premier démarrage d'Aspire reste bloqué | Il télécharge la CLI Aspire une seule fois ; il nécessite un accès réseau. |
-| La ressource `maildev` échoue et l'hôte web ne démarre pas | MailDev nécessite Node.js avec `npx` dans le `PATH`. Installez Node.js, ou démarrez l'AppHost avec `--ContextIndex:DevMail=false`. |
-| Les e-mails n'arrivent pas dans MailDev | Un serveur SMTP est déjà enregistré sous *Administration → Notifications* ; MailDev ne renseigne que les paramètres vides. Effacez le serveur à cet endroit (ou utilisez la boîte aux lettres du serveur enregistré). |
+| Les e-mails n'arrivent pas dans MailDev | Choisissez `capture` pour la boîte locale, `saved` pour le serveur SMTP enregistré ou `off` pour désactiver l’envoi. |
 | Les tests E2E échouent avec « Executable doesn't exist » | Installez Chromium avec la commande `playwright.ps1` ci-dessus (pour la configuration que vous avez compilée). |
 | Les tests PostgreSQL sont ignorés | C'est le comportement attendu sans `CONTEXTINDEX_TEST_POSTGRES`. |
 | L'indexation est très lente sous le débogueur | Utilisez Release ou Ctrl+F5 (sans débogueur). |

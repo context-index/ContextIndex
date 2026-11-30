@@ -56,7 +56,7 @@ public sealed class PasswordResetMailer(
     /// <summary>Whether reset links can be sent; <paramref name="fallbackBaseUrl"/> is used when no public address is configured.</summary>
     public async Task<EmailResetAvailability> AvailabilityAsync(string? fallbackBaseUrl, CancellationToken cancellationToken = default)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         if (!settings.Email.Enabled || string.IsNullOrEmpty(settings.Email.Host) || string.IsNullOrEmpty(settings.Email.FromAddress))
             return EmailResetAvailability.EmailNotConfigured;
         if (!settings.Email.AllowPasswordReset) return EmailResetAvailability.TurnedOff;
@@ -72,7 +72,7 @@ public sealed class PasswordResetMailer(
         if (await AvailabilityAsync(fallbackBaseUrl, cancellationToken) != EmailResetAvailability.Available) return false;
         var value = (nameOrEmail ?? "").Trim();
         if (value.Length is 0 or > 256) return true;
-        var baseUrl = BaseUrl(await settingsStore.GetAsync(cancellationToken), fallbackBaseUrl)!;
+        var baseUrl = BaseUrl(await settingsStore.GetDeliverySettingsAsync(cancellationToken), fallbackBaseUrl)!;
         if (!queue.Writer.TryWrite(new PasswordResetRequest(value, culture, baseUrl, ipAddress)))
             logger.LogWarning("Password reset requests are arriving faster than they can be sent; a request was dropped");
         return true;
@@ -102,8 +102,8 @@ public sealed class PasswordResetMailer(
             }, cancellationToken);
             return;
         }
-        var settings = await settingsStore.GetAsync(cancellationToken);
-        var password = await settingsStore.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
+        var password = string.IsNullOrEmpty(settings.Email.UserName) ? null : await settingsStore.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
         var notifications = scope.ServiceProvider.GetRequiredService<INotificationsDb>();
         foreach (var user in recipients)
         {

@@ -15,6 +15,7 @@
     <PageHeader Title="@L["NavNotifications"]" Subtitle="@L["NtfAdminSubtitle"]">
         <Button Href="@NotificationUi.MyUrl" Variant="ButtonVariant.Ghost" Icon="@Icons.User">@L["NavMyNotifications"]</Button>
     </PageHeader>
+    <DevelopmentMailNotice Inbox="@(PageServices.GetService<MailDeliveryRoute>()?.Inbox)" />
     <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="ntf-announcer">@announcement</div>
 
     @if (view is null || form is null)
