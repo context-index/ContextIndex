@@ -25,7 +25,6 @@ public static class Program
               the exact ContextIndex version the package is built for (manifest hostVersion, plugin API 1.6) and --version the plugin
               version into the folder's manifest before packing (first-party plugins: both are the ContextIndex version).
           sign <plugin.cipkg> --out <signed.cipkg> (--key <private.pem> | --key-env VAR) --publisher <name> [--password-env VAR]
-          attest <publish-folder> --version <version> --commit <sha> (--key <private.pem> | --key-env VAR) [--built-at <UTC>]
           sign-catalog <index.json> --out <index.json.sig> (--key <private.pem> | --key-env VAR) --publisher <name> [--password-env VAR]
               Signs a plugin catalog index (format contextindex-plugin-catalog) with a detached signature, as ContextIndex verifies it.
           verify <plugin.cipkg> [--trust <public-key-file> ...]
@@ -59,7 +58,6 @@ public static class Program
                 "fingerprint" => Fingerprint(parsed),
                 "pack" => Pack(parsed),
                 "sign" => Sign(parsed),
-                "attest" => Attest(parsed),
                 "sign-catalog" => SignCatalog(parsed),
                 "verify" => Verify(parsed),
                 "issue-license" => IssueLicense(parsed),
@@ -152,18 +150,6 @@ public static class Program
     public const string CatalogId = "contextindex.plugin-catalog";
 
     /// <summary>Signs a catalog index (detached signature over the SHA-256 of <c>index.json</c>, the catalog id and its version), as ContextIndex verifies it.</summary>
-    private static int Attest(Arguments a)
-    {
-        var folder = Path.GetFullPath(a.Positional(0, "publish-folder"));
-        var key = SigningKey(a, optional: false)!;
-        var document = BuildAttestation.Sign(folder, a.Required("version"), a.Required("commit"), Date(a.Value("built-at")) ?? DateTimeOffset.UtcNow,
-            key.PrivateKeyPem, key.Password);
-        var path = Path.Combine(folder, BuildAttestation.FileName);
-        File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(document, BuildAttestation.Json));
-        Console.WriteLine(path);
-        return 0;
-    }
-
     private static int SignCatalog(Arguments a)
     {
         var input = Path.GetFullPath(a.Positional(0, "index.json"));
@@ -303,7 +289,7 @@ public static class Program
             : Environment.GetEnvironmentVariable(keyVariable!) is { Length: > 0 } fromEnvironment
                 ? fromEnvironment
                 : throw new ArgumentException($"The environment variable {keyVariable} is not set.");
-        return new PackageSigningKey(pem, a.Command == "attest" ? "ContextIndex" : a.Required("publisher"), Password(a));
+        return new PackageSigningKey(pem, a.Required("publisher"), Password(a));
     }
 
     private static string? Password(Arguments a) => a.Value("password-env") is { } variable

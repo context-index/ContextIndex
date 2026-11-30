@@ -38,7 +38,7 @@ try {
     Invoke-Dotnet publish src/ContextIndex.Web -c Release '-m:4' -o $publish "-p:SourceRevisionId=$commit"
     $web = Join-Path $publish 'ContextIndex.Web.dll'
     $version = (Invoke-Dotnet $web --version).Trim()
-    Invoke-Dotnet @runTool attest $publish --version $version --commit $commit --key "$keyRoot/build-attestation/publisher.private.pem"
+    Invoke-Dotnet run --project tools/release/ContextIndex.ReleaseTool -c Release -- attest $publish --version $version --commit $commit --key "$keyRoot/build-attestation/publisher.private.pem"
 
     $sample = Join-Path $stage 'fixture'
     Invoke-Dotnet publish samples/ContextIndex.Samples.ProtoAnalyzer -c Release -f net11.0 '-m:4' -o $sample
