@@ -1,11 +1,5 @@
 # Instructions for AI agents
 
-## Product intro review (owner decision 2026-11-29)
-
-Save the editable Remotion scenes, measured timing, script and input references for each intro. For a revision, reuse existing pictures and unchanged voice takes. Show the owner the actual composition with narration in a browser before rendering that revision. Give the working Studio link, source path and Windows restart command. Play back any reported audio boundary and check the corresponding samples in the mixed WAV.
-
-Frame ContextIndex product intros around how a coding assistant reaches indexed sources through MCP. Spell out Model Context Protocol on first use. Give it a dedicated early product interaction and show a real read-only tool call, its returned citation and the passage it opens. Local AI chat, search and graph scenes can then build on the same example. Use the website hero’s legible vector formulas beside indexing and the previously approved narrated tour as the reference for product-window motion. Order the tour by what the viewer uses ContextIndex for. Demonstrate MCP before explaining setup. Explain how embedding models retrieve evidence, which source material each example suits, and how to install an external ONNX model. Show the GGUF download and memory choice separately when introducing local chat. Keep the entire model card and its actions inside the browser throughout loading, ready and generation. Check the moving card in Studio. Document which source files the owner can edit and how Studio refreshes. Record production measurements and dated costs with the storyboard. See the [product intro review skill](tools/media/skills/contextindex-video-preview/SKILL.md).
-
 ## Translate every ticket immediately (owner decision 2026-11-27)
 
 Every new or changed text is translated **in the same ticket**, into all eight other languages (ar, de, el, es, fr, it, pt, tr):
@@ -16,13 +10,13 @@ Every new or changed text is translated **in the same ticket**, into all eight o
   generators (`CONTEXTINDEX_API_REFERENCE_OUT`, `CONTEXTINDEX_UPDATE_CLI_DOCS=1`).
 - **Changing an English text:** re-translate its translations in the same change, so nothing is left stale.
 - **How:** read `media translations context <key>` first and keep the glossary (`tools/media/catalog/glossary.jsonl`); placeholders,
-  plural forms and `ci-ui` quotes must match. Arabic: fluent Modern Standard Arabic, no literal possessives, "code" = "الكود البرمجي",
-  "Edition" = "الإصدار" (with a version next to it: version = "رقم الإصدار"). German: informal "du".
+  plural forms and `ci-ui` quotes must match. Arabic: fluent Modern Standard Arabic, no literal possessives, "code" = "Ø§Ù„ÙƒÙˆØ¯ Ø§Ù„Ø¨Ø±Ù…Ø¬ÙŠ",
+  "Edition" = "Ø§Ù„Ø¥ØµØ¯Ø§Ø±" (with a version next to it: version = "Ø±Ù‚Ù… Ø§Ù„Ø¥ØµØ¯Ø§Ø±"). German: informal "du".
 - **Check:** `media sync`, `media translations status` and the translation and style tests with **`CONTEXTINDEX_STRICT_TRANSLATIONS=1`**:
   the ticket's keys and pages are neither pending nor stale. Never copy the English text into a translation file.
 - The pending-translation mechanism (`tests/Shared/PendingTranslations.cs`, `PendingTranslations.SkipIfUiTextPending`) stays as a safety
   net for older keys; it is not a reason to leave a new key untranslated.
-- **Screenshot and video generation stays deferred** to the pre-public pass: do not run `media regenerate` or `media video render`; run
+- **Screenshot and video generation stays deferred** to the pre-public pass: do not run `media regenerate`; run
   `media sync`, which leaves the affected variants `outdated`. **Capture definitions are not deferred:** every new or changed page,
   section, card, setting or dialog gets its capture call in `tools/showcase/Docs`, its catalog entry and `data-ui-id` in the same ticket
   (then `media scan`), so the missing screenshot is registered.
@@ -32,17 +26,16 @@ Every new or changed text is translated **in the same ticket**, into all eight o
 ## Screenshots and videos (mandatory when you change the UI)
 
 **Run `media sync` before committing any change to the product** (`dotnet run --project tools/media/ContextIndex.Media -- sync`, or
-`--base main` for a whole branch) and commit what it writes (`tools/media/**`) with the change. It marks the affected screenshots,
-videos and tutorials, updates the feature catalog (SQLite, JSON Lines, CATALOG.md) and lists the gaps you must close: a `data-ui-id`
+`--base main` for a whole branch) and commit what it writes (`tools/media/**`) with the change. It marks the affected screenshots and catalog entries, updates the feature catalog (SQLite, JSON Lines, CATALOG.md) and lists the gaps you must close: a `data-ui-id`
 without a catalog entry (an error: `media validate` fails), changed components without a catalog entry or without a `data-ui-id`. It
 also lists pending translations (keys only English has) and stale translations: no error until the pre-public pass (above). The opt-in
 hook `git config core.hooksPath tools/media/hooks` runs it for you.
 
-The documentation screenshots and the product videos are generated from the real application and tracked in registries
+The documentation screenshots are generated from the real application and tracked in registries
 (`tools/media/README.md`). Whenever you modify the UI (components, style sheets, design tokens, scripts, fonts, icons, UI strings in any
-language) or the screenshot generator (`tools/showcase`) or a video (`tools/media/remotion`):
+language) or the screenshot generator (`tools/showcase`):
 
-1. **Inspect the registries first:** `tools/media/screenshots/SCREENSHOT_INDEX.md`, `tools/media/videos/VIDEO_INDEX.md`, or
+1. **Inspect the registries first:** `tools/media/screenshots/SCREENSHOT_INDEX.md`, or
    `media find-by-source <file>` for the files you are about to change. The registries and their dependency data are the authoritative
    starting point; do not guess which screenshots show a component.
 2. **Identify the affected assets** before you start, and again when you are done: `media affected` (your working tree against
@@ -54,12 +47,11 @@ language) or the screenshot generator (`tools/showcase`) or a video (`tools/medi
 6. **Regeneration is deferred to the pre-public pass** (see *Translate every ticket immediately*): per ticket, leave the affected variants
    `outdated` in the registry and say so. When the owner asks for it (or in the pre-public pass), regenerate only the affected assets:
    `media regenerate --affected --base main --work <dir> --cache <dir>` (or `--outdated`; add `--lang` / `--theme` when only some
-   variants are affected), and `media video render <id> --lang <l>` for the videos `media video status` reports. **Never** regenerate
+   variants are affected). **Never** regenerate
    everything (`--force-all`) unless the owner asks for it explicitly.
 7. **Validate:** `media validate` (and `media validate --published` when the screenshot branch is fetched); after a regeneration look at
    a sample of the regenerated images, at least one right-to-left (Arabic) variant.
-8. **Update registries and indexes:** `media scan` after changing capture code or adding a screenshot; `media index` after editing
-   the video registry. Commit the registries, indexes and `docs-site/src/data/screenshots.json` with your change; images go to the
+8. **Update registries and indexes:** `media scan` after changing capture code or adding a screenshot. Commit the registries, indexes and `docs-site/src/data/screenshots.json` with your change; images go to the
    `docs-screenshots` branch, video inputs to `media-assets`, renders to the `media-renders` release (the owner pushes).
 9. **Keep the feature catalog current:** a new or changed page, section, element, setting or action gets its entry in
    `tools/media/catalog/features.jsonl` (`media catalog import-features`), then `media catalog link --auto` and `media catalog check`.

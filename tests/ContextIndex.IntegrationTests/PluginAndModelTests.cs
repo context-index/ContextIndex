@@ -69,7 +69,7 @@ public sealed class PluginLoaderTests
     [Fact]
     public void A_plugin_built_for_the_previous_dotnet_major_loads_in_the_host()
     {
-        // The plugin SDK also targets net10.0 (docs/PLUGIN-SDK.md, "Target frameworks"); the sample builds for both frameworks.
+        // The plugin SDK also targets net10.0 (docs/PLUGINS.md, "Target frameworks"); the sample builds for both frameworks.
         var root = FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository not found.");
         var sample = Directory.EnumerateFiles(Path.Combine(root!, "samples", "ContextIndex.Samples.ProtoAnalyzer", "bin"),

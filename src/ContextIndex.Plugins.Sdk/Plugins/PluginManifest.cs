@@ -6,7 +6,7 @@ using ContextIndex.Core.Versioning;
 namespace ContextIndex.Core.Plugins;
 
 /// <summary>
-/// <c>contextindex-plugin.json</c>: the versioned description of a plugin package (docs/PLUGIN-SDK.md). The host validates it before any
+/// <c>contextindex-plugin.json</c>: the versioned description of a plugin package (docs/PLUGINS.md). The host validates it before any
 /// plugin code runs and refuses packages that are incompatible with it. The manifest is part of the package files covered by the
 /// administrator's approval (SHA-256), so changing it requires a new approval. It describes; it does not grant trust - an approval
 /// is a decision about exact files, not a statement about the publisher.
@@ -229,7 +229,7 @@ public static partial class PluginManifestReader
     }
 
     /// <summary>
-    /// Whether a host can load the plugin (docs/PLUGIN-SDK.md, "Host version range"). The host range names release lines: a
+    /// Whether a host can load the plugin (docs/PLUGINS.md, "Host version range"). The host range names release lines: a
     /// prerelease host (<c>0.9.0-beta.1</c>, <c>0.9.0-rc.1</c>) and a development host (<c>0.9.0-dev+sha</c>) belong to the line
     /// <c>0.9.0</c>, so against a bound without prerelease identifiers they compare by MAJOR.MINOR.PATCH: <c>minVersion "0.9.0"</c>
     /// accepts them, and <c>maxVersion "1.0.0"</c> (exclusive) rejects <c>1.0.0-rc.1</c>. A bound that is itself a prerelease

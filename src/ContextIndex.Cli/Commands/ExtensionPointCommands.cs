@@ -7,7 +7,7 @@ namespace ContextIndex.Cli.Commands;
 /// <summary>
 /// The extension points of plugin API 1.3 against a running server: the selections, vector space versions, project
 /// compositions, run metrics, acceleration and branding status, savings facts, the signed plugin catalog and a project's feature map
-/// (docs/PREMIUM-EXTENSION-POINTS.md). They belong to the running server, whose plugins are loaded.
+/// (docs/PLUGINS.md). They belong to the running server, whose plugins are loaded.
 /// </summary>
 public static class ExtensionPointCommands
 {

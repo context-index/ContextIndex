@@ -1,13 +1,7 @@
 using System.Diagnostics;
-using ContextIndex.Core.Plugins;
-using ContextIndex.Modules.Chat.Runtime;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Showcase
 {
-    // README showcase generator: see tools/showcase/README.md.
-    //   dotnet run --project tools/showcase -c Release -- [--work <dir>] [--out <dir>] [--cache <dir>] [--reuse-data]
-    //       [--steps dashboard,search,graph,developers,models,chat,arabic] [--compose-only] [--only hero,bento] [--hash-embeddings]
     // Documentation screenshots (docs-site/):
     //   dotnet run --project tools/showcase -c Release -- --scenario docs [--work <dir>] [--cache <dir>] [--site <dir>] [--screenshots <dir>]
     //       [--langs en,de,fr,es,it,pt,tr,el,ar] [--themes light,dark] [--compare-with <dir of the previous images>]
@@ -28,33 +22,7 @@ namespace ContextIndex.Showcase
             Log($"Work directory: {options.WorkDirectory}");
             Directory.CreateDirectory(options.WorkDirectory);
 
-            if (options.Scenario == "docs")
-            {
-                await new Docs.DocsScenario(options, Log).RunAsync();
-                Log("Done");
-                return 0;
-            }
-
-            if (!options.ComposeOnly)
-            {
-                var dataDirectory = Path.Combine(options.WorkDirectory, "data");
-                var reuse = options.ReuseData && Directory.Exists(dataDirectory);
-                if (!reuse && Directory.Exists(dataDirectory)) DemoSeeder.DeleteDirectory(dataDirectory);
-
-                await using var host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), dataDirectory, services =>
-                {
-                    if (options.HashEmbeddings) services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
-                    services.AddSingleton<IChatBackend, ShowcaseChatBackend>();
-                });
-                Log($"App running at {host.BaseUrl} (data: {dataDirectory})");
-                if (!reuse) await new DemoSeeder(host, options, Log).SeedAsync();
-                await ShowcaseChatBackend.EnableAsync(host);
-
-                await new Capture(host, options, Log).RunAsync();
-                Log("Stopping the app");
-            }
-
-            await new Composer(options, Log).RunAsync();
+            await new Docs.DocsScenario(options, Log).RunAsync();
             Log("Done");
             return 0;
         }
@@ -76,7 +44,7 @@ namespace ContextIndex.Showcase
         /// <summary>Capture steps to run (dashboard, search, graph, developers, models, chat, arabic); null: all.</summary>
         public IReadOnlySet<string>? Steps { get; init; }
         /// <summary><c>readme</c> (default): the README compositions; <c>docs</c>: the documentation screenshots (Docs/DocsScenario.cs).</summary>
-        public string Scenario { get; init; } = "readme";
+        public string Scenario { get; init; } = "docs";
         /// <summary>The documentation site (default <c>docs-site</c>): metadata to src/data/screenshots.json.</summary>
         public string SiteDirectory { get; init; } = "";
         /// <summary>
@@ -106,8 +74,6 @@ namespace ContextIndex.Showcase
         public IReadOnlyList<string>? DocsInsets { get; init; }
         /// <summary>Image format of the documentation screenshots: webp (default, quality 0.80) or png (lossless, for reviews).</summary>
         public string DocsFormat { get; init; } = "webp";
-        /// <summary>Docs scenario: render the explainer-video highlights of this JSON file (Docs/DocsHighlights.cs) and nothing else.</summary>
-        public string? DocsHighlights { get; init; }
 
         public string CapturesDirectory => Path.Combine(WorkDirectory, "captures");
 
@@ -120,9 +86,9 @@ namespace ContextIndex.Showcase
             }
             var tool = FindToolDirectory();
             var repo = Path.GetFullPath(Path.Combine(tool, "..", ".."));
-            var scenario = Value("--scenario") ?? "readme";
-            if (scenario is not ("readme" or "docs")) throw new ArgumentException("--scenario must be readme or docs.");
-            var work = Path.GetFullPath(Value("--work") ?? Path.Combine(repo, "artifacts", scenario == "docs" ? "docs-screenshots" : "showcase"));
+            var scenario = Value("--scenario") ?? "docs";
+            if (scenario != "docs") throw new ArgumentException("Expected --scenario docs.");
+            var work = Path.GetFullPath(Value("--work") ?? Path.Combine(repo, "artifacts", "docs-screenshots"));
             return new ShowcaseOptions
             {
                 RepositoryRoot = repo,
@@ -154,7 +120,6 @@ namespace ContextIndex.Showcase
                 DocsFormat = Value("--docs-format") is { } docsFormat
                     ? docsFormat is "webp" or "png" ? docsFormat : throw new ArgumentException("--docs-format must be webp or png.")
                     : "webp",
-                DocsHighlights = Value("--docs-highlights") is { } highlights ? Path.GetFullPath(highlights) : null,
             };
         }
 

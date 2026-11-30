@@ -18,7 +18,7 @@ public static class VideoValidator
         var resx = new Lazy<ResxIndex>(() => new ResxIndex(files, config, LanguageCatalog.Discover(files, config)));
         HashSet<string>? branch = Git.TryRun(repositoryRoot, out var listing, "ls-tree", "-r", "--name-only", "-z", config.Videos.AssetsBranch)
             ? listing.Split('\0', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal) : null;
-        if (branch is null) Warn($"branch {config.Videos.AssetsBranch} is not available locally: the binary inputs are not checked");
+        if (branch is null && videos.Compositions.Any(c => c.Inputs.Any(i => i.Source == "assets-branch"))) Warn($"branch {config.Videos.AssetsBranch} is not available locally: the binary inputs are not checked");
         foreach (var p in videos.Projects)
         {
             try { VideoRenderers.For(p); }
