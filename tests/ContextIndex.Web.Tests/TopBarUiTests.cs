@@ -78,9 +78,10 @@ public sealed class TopBarUiTests : IAsyncDisposable
     [Fact]
     public void The_heart_follows_the_same_option_as_the_support_page_entry()
     {
-        var layout = Source("Components", "Layout", "MainLayout.razor");
-        Assert.Contains("ShowSupport=\"@Options.Support.Enabled\"", layout, StringComparison.Ordinal);
-        Assert.Contains("Hidden=\"@(Options.Support.Enabled ? null : SupportHidden)\"", layout, StringComparison.Ordinal);
+        var top = Source("Components", "Layout", "ShellTopBar.razor");
+        var sidebar = Source("Components", "Layout", "ShellSidebar.razor");
+        Assert.Contains("ShowSupport=\"@Options.Support.Enabled\"", top, StringComparison.Ordinal);
+        Assert.Contains("Hidden=\"@(Options.Support.Enabled ? null : SupportHidden)\"", sidebar, StringComparison.Ordinal);
     }
 
     /// <summary>

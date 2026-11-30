@@ -8,6 +8,18 @@ namespace ContextIndex.Web.Components.Pages.Admin;
 
 public partial class AiModelsPage
 {
+    private bool savingSettings;
+    private bool SettingsDirty => !ReferenceEquals(this.settings, this.draft) &&
+        System.Text.Json.JsonSerializer.Serialize(this.settings) != System.Text.Json.JsonSerializer.Serialize(this.draft);
+
+    private async Task SaveSettingsAsync()
+    {
+        if (this.savingSettings || !this.SettingsDirty) return;
+        this.savingSettings = true;
+        try { await this.SaveAsync(this.draft, this.L["AiSettingsSaved"]); }
+        finally { this.savingSettings = false; }
+    }
+
     private PageTabs? pageTabs;
     private string TabUrl(string key) => this.Navigation.GetUriWithQueryParameter("tab", key);
 

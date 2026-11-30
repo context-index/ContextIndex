@@ -95,10 +95,10 @@ public sealed class NotificationTests(NotificationServerFixture fixture, Playwri
         var cell = Page.Locator("[data-testid=myntf-row][data-type='index.stale'] input[data-testid=myntf-cell-email]");
         await Expect(cell).Not.ToBeCheckedAsync();
         await cell.CheckAsync();
-        await Expect(Page.GetByTestId("myntf-unsaved")).ToBeVisibleAsync();
+        await Expect(Page.Locator("[data-ui-id='account.notifications.subscriptions.save-bar.changed']")).ToBeVisibleAsync();
         await Page.GetByTestId("myntf-save").ClickAsync();
         await ExpectSnackbarAsync("The notification settings were saved.");
-        await Expect(Page.GetByTestId("myntf-unsaved")).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-ui-id='account.notifications.subscriptions.save-bar.changed']")).ToHaveCountAsync(0);
 
         await Page.ReloadAsync();
         await WaitForInteractiveAsync();

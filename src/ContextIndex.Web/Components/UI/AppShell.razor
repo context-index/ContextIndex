@@ -1,7 +1,7 @@
 @inject IStringLocalizer<SharedResource> L
 @* Application shell: skip link, sidebar (drawer below 1024 px), sticky top bar and the main landmark. *@
 <a class="ci-skip-link" href="#ci-main">@L["SkipToContent"]</a>
-<div class="ci-shell" data-nav="@(NavCollapsed ? "collapsed" : "expanded")" data-drawer="@(DrawerOpen ? "open" : "closed")" @onkeydown="OnKeyDown">
+<div class="ci-shell" data-nav="@(NavCollapsed ? "collapsed" : "expanded")" data-drawer="@(DrawerOpen ? "open" : "closed")" @onkeydown="@(DrawerOpen ? EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDown) : default)">
     <aside id="ci-sidebar" class="ci-shell-sidebar" aria-label="@L["Sidebar"]"><div class="ci-shell-sidebar-inner">@Sidebar</div></aside>
     @if (DrawerOpen)
     {

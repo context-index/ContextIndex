@@ -8,13 +8,13 @@
 @switch (Field.Kind)
 {
     case TopBarSettingKinds.Choice:
-        <RadioCards TValue="string" Label="@Field.Label" Options="@ChoiceOptions" Value="@First" ValueChanged="v => v is null ? Task.CompletedTask : SetAsync([v])" />
+        <RadioCards UiId="@UiId" Id="@ControlId" TValue="string" Label="@Field.Label" Options="@ChoiceOptions" Value="@First" ValueChanged="v => v is null ? Task.CompletedTask : SetAsync([v])" />
         break;
     case TopBarSettingKinds.Number:
         <div class="ci-field ci-plugin-setting-number">
             <label for="@InputId" class="ci-label @(Field.Required ? "ci-label-required" : "")">@Field.Label</label>
             <div class="ci-control @(HasError ? "ci-control-invalid" : "")">
-                <input id="@InputId" type="number" class="ci-input" dir="ltr" inputmode="decimal" min="@Invariant(Field.Min)" max="@Invariant(Field.Max)"
+                <input data-ui-id="@UiId" data-ui-key="@Field.Key" id="@InputId" type="number" class="ci-input" dir="ltr" inputmode="decimal" min="@Invariant(Field.Min)" max="@Invariant(Field.Max)"
                        step="@(Invariant(Field.Step) ?? "any")" required="@Field.Required" aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy"
                        value="@First" @onchange="OnScalarChanged" data-testid="@($"{TestIdPrefix}-number")" />
                 @if (!string.IsNullOrEmpty(Field.Unit))
@@ -32,7 +32,7 @@
         <div class="ci-field ci-plugin-setting-text">
             <label for="@InputId" class="ci-label @(Field.Required ? "ci-label-required" : "")">@Field.Label</label>
             <div class="ci-control @(HasError ? "ci-control-invalid" : "")">
-                <input id="@InputId" type="text" class="ci-input" dir="auto" maxlength="@Field.MaxLength" required="@Field.Required" autocomplete="off"
+                <input data-ui-id="@UiId" data-ui-key="@Field.Key" id="@InputId" type="text" class="ci-input" dir="auto" maxlength="@Field.MaxLength" required="@Field.Required" autocomplete="off"
                        aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy" value="@First" @onchange="OnScalarChanged"
                        data-testid="@($"{TestIdPrefix}-text")" />
             </div>
@@ -43,7 +43,7 @@
         </div>
         break;
     default:
-        <fieldset class="ci-fieldset" aria-describedby="@DescribedByFieldset">
+        <fieldset id="@ControlId" tabindex="-1" class="ci-fieldset" aria-describedby="@DescribedByFieldset">
             <legend>@Field.Label</legend>
             @if (Field.Options.Count == 0)
             {
@@ -51,7 +51,7 @@
             }
             @foreach (var option in Field.Options)
             {
-                <Checkbox Label="@option.Label" Description="@option.Detail" Value="@(Values?.Contains(option.Value) == true)"
+                <Checkbox data-ui-id="@UiId" Label="@option.Label" Description="@option.Detail" Value="@(Values?.Contains(option.Value) == true)"
                           ValueChanged="v => ToggleAsync(option.Value, v)" data-testid="@($"{TestIdPrefix}-option")" data-ui-key="@option.Value" />
             }
         </fieldset>
@@ -78,7 +78,7 @@
     /// <summary>The prefix of the test ids (plugin-settings, top-bar-settings).</summary>
     [Parameter] public string TestIdPrefix { get; set; } = "plugin-settings";
 
-    private string InputId => id + "-input";
+    private string InputId => ControlId ?? id + "-input";
     private string UnitId => id + "-unit";
     private string RangeId => id + "-range";
     private string HelpId => id + "-help";

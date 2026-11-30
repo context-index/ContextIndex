@@ -24,7 +24,7 @@
                         {
                             <div class="ci-stack-sm" data-testid="plugin-settings-field" data-ui-id="@(Contribution.UiId + ".field")" data-ui-key="@field.Key"
                                  data-kind="@field.Kind">
-                                <PluginSettingField Field="field" Values="@draft.GetValueOrDefault(field.Key)" ValuesChanged="v => draft[field.Key] = [.. v]"
+                                <PluginSettingField UiId="@(Contribution.UiId + ".field")" ControlId="@(Contribution.UiId + "-" + field.Key)" Field="field" Values="@draft.GetValueOrDefault(field.Key)" ValuesChanged="v => draft[field.Key] = [.. v]"
                                                     Error="@ErrorFor(field.Key)" TestIdPrefix="plugin-settings" />
                             </div>
                         }
@@ -34,11 +34,9 @@
                         }
                     </div>
                 }
+                <SettingsSaveBar GuardTabChanges="true" UiId="@(Contribution.UiId + ".save-bar")" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="Discard"
+                                 SaveId="@(Contribution.UiId + ".save")" SaveTestId="plugin-settings-save" ErrorCount="@FieldErrors.Count" SummaryId="@FirstInvalidId" />
             </ChildContent>
-            <Footer>
-                <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" OnClick="SaveAsync" Loading="saving" Disabled="@(view is null || view.Form.Fields.Count == 0)"
-                        data-testid="plugin-settings-save" data-ui-id="@(Contribution.UiId + ".save")">@L["Save"]</Button>
-            </Footer>
         </Section>
     </ChildContent>
     <ErrorContent>@Failure</ErrorContent>

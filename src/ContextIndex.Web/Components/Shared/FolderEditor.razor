@@ -18,7 +18,7 @@
         {
             <span class="ci-help">@L["FolderLocationAdminOnly"]</span>
         }
-        <Checkbox Switch="true" @bind-Value="Folder.Enabled" Label="@L["Enabled"]" Disabled="ReadOnly" />
+        <Checkbox data-ui-id="projects.id.folders.folder-editor.enabled" data-ui-key="@Folder.Id" Switch="true" @bind-Value="Folder.Enabled" Label="@L["Enabled"]" Disabled="ReadOnly" />
         @if (!ReadOnly)
         {
             <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Trash" AriaLabel="@($"{L["RemoveFolder"]}: {Folder.Name}")" Title="@L["RemoveFolder"]"
@@ -28,13 +28,13 @@
 
     @if (Folder.GitMode == GitMode.RemoteMirror)
     {
-        <TextField Immediate="true" @bind-Value="Folder.RemoteUrl" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["RemoteUrl"]"
+        <TextField data-ui-id="projects.id.folders.folder-editor.remote-url" data-ui-key="@Folder.Id" Immediate="true" @bind-Value="Folder.RemoteUrl" @bind-Value:after="LocationEditedAsync" OnBlur="CheckNowAsync" Label="@L["RemoteUrl"]"
                    ReadOnly="@(ReadOnly || LocationReadOnly)" Placeholder="https://git.example.org/team/product.git" MaxLength="1024" HelperText="@L["RemoteUrlHint"]"
                    Error="@RemoteError" Mono="true" Icon="@Icons.Globe" Id="@FieldId("RemoteUrl")" />
     }
     else
     {
-        <PathInput Label="@L["AbsolutePath"]" Value="@Folder.Path" ValueChanged="PathChanged" OnBlur="CheckNowAsync" State="PathStateNow"
+        <PathInput data-ui-id="projects.id.folders.folder-editor.path" data-ui-key="@Folder.Id" Label="@L["AbsolutePath"]" Value="@Folder.Path" ValueChanged="PathChanged" OnBlur="CheckNowAsync" State="PathStateNow"
                    Message="@PathMessage" HelperText="@PathHelperText" Placeholder="@PathPlaceholder" ReadOnly="@(ReadOnly || LocationReadOnly)" Compact="true" Id="@FieldId("Path")">
             <Actions>
                 @if (LocationChecked && liveViolation?.SuggestedEnvironmentVariable is { } env)
@@ -50,23 +50,23 @@
     }
 
     <div class="ci-form-grid" style="--ci-min:180px">
-        <TextField Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" ReadOnly="ReadOnly" MaxLength="63" HelperText="@L["FolderNameHint"]"
+        <TextField data-ui-id="projects.id.folders.folder-editor.folder-name" data-ui-key="@Folder.Id" Immediate="true" @bind-Value="Folder.Name" Label="@L["FolderName"]" ReadOnly="ReadOnly" MaxLength="63" HelperText="@L["FolderNameHint"]"
                    Error="@Get("Name")" Required="true" Mono="true" Id="@FieldId("Name")" />
-        <Select TValue="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" ReadOnly="@(ReadOnly || LocationReadOnly)">
+        <Select data-ui-id="projects.id.folders.folder-editor.kind" data-ui-key="@Folder.Id" TValue="SourceKind" @bind-Value="Folder.Kind" Label="@L["Kind"]" ReadOnly="@(ReadOnly || LocationReadOnly)">
             <SelectOption Value="SourceKind.Documentation">@L["KindDocumentation"]</SelectOption>
             <SelectOption Value="SourceKind.Code">@L["KindCode"]</SelectOption>
             <SelectOption Value="SourceKind.Mixed">@L["KindMixed"]</SelectOption>
         </Select>
-        <Select TValue="GitMode" @bind-Value="Folder.GitMode" @bind-Value:after="CheckNowAsync" Label="@L["GitMode"]" ReadOnly="@(ReadOnly || LocationReadOnly)" HelperText="@GitModeHint">
+        <Select data-ui-id="projects.id.folders.folder-editor.git-mode" data-ui-key="@Folder.Id" TValue="GitMode" @bind-Value="Folder.GitMode" @bind-Value:after="CheckNowAsync" Label="@L["GitMode"]" ReadOnly="@(ReadOnly || LocationReadOnly)" HelperText="@GitModeHint">
             <SelectOption Value="GitMode.Auto">@L["GitModeAuto"]</SelectOption>
             <SelectOption Value="GitMode.WorkingTree">@L["GitModeWorkingTree"]</SelectOption>
             <SelectOption Value="GitMode.Ref">@L["GitModeRef"]</SelectOption>
             <SelectOption Value="GitMode.RemoteMirror">@L["GitModeRemoteMirror"]</SelectOption>
             <SelectOption Value="GitMode.None">@L["GitModeNone"]</SelectOption>
         </Select>
-        <TextField Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" ReadOnly="@(ReadOnly || LocationReadOnly)" Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))"
+        <TextField data-ui-id="projects.id.folders.folder-editor.git-ref" data-ui-key="@Folder.Id" Immediate="true" @bind-Value="Folder.GitRef" Label="@L["GitRef"]" ReadOnly="@(ReadOnly || LocationReadOnly)" Disabled="@(Folder.GitMode is not (GitMode.Ref or GitMode.RemoteMirror))"
                    Placeholder="main" MaxLength="200" Error="@Get("GitRef")" Mono="true" Id="@FieldId("GitRef")" />
-        <Select TValue="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" ReadOnly="@(ReadOnly || LocationReadOnly)" HelperText="@L["ScopeHint"]">
+        <Select data-ui-id="projects.id.folders.folder-editor.scope" data-ui-key="@Folder.Id" TValue="KnowledgeScope" @bind-Value="Folder.Scope" Label="@L["Scope"]" ReadOnly="@(ReadOnly || LocationReadOnly)" HelperText="@L["ScopeHint"]">
             <SelectOption Value="KnowledgeScope.Local">@L["ScopeLocal"]</SelectOption>
             <SelectOption Value="KnowledgeScope.Approved">@L["ScopeApproved"]</SelectOption>
         </Select>
@@ -83,7 +83,7 @@
 
     <div class="ci-form-grid" style="--ci-min:280px">
         <div class="ci-stack ci-stack-sm">
-            <TextField Immediate="true" Value="@extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" ReadOnly="@(ReadOnly || LocationReadOnly)"
+            <TextField data-ui-id="projects.id.folders.folder-editor.include-extensions" data-ui-key="@Folder.Id" Immediate="true" Value="@extensionsText" ValueChanged="ExtensionsChanged" Label="@L["IncludeExtensions"]" ReadOnly="@(ReadOnly || LocationReadOnly)"
                        Placeholder=".md, .txt, .sql" HelperText="@L["IncludeExtensionsHint"]" Error="@Get("IncludeExtensions")" Mono="true" Id="@FieldId("IncludeExtensions")" />
             @if (Folder.IncludeExtensions.Count > 0)
             {
@@ -101,9 +101,9 @@
                     }
                 </div>
             }
-            <Checkbox @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Disabled="@(ReadOnly || LocationReadOnly)" />
+            <Checkbox data-ui-id="projects.id.folders.folder-editor.respect-gitignore" data-ui-key="@Folder.Id" @bind-Value="Folder.RespectGitIgnore" Label="@L["RespectGitIgnore"]" Disabled="@(ReadOnly || LocationReadOnly)" />
         </div>
-        <TextField Immediate="true" Value="@excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/"
+        <TextField data-ui-id="projects.id.folders.folder-editor.exclude-patterns" data-ui-key="@Folder.Id" Immediate="true" Value="@excludeText" ValueChanged="ExcludesChanged" Label="@L["ExcludePatterns"]" ReadOnly="ReadOnly" Lines="4" Placeholder="drafts/"
                    HelperText="@L["ExcludePatternsHint"]" Error="@Get("ExcludePatterns")" Mono="true" Id="@FieldId("ExcludePatterns")" />
     </div>
 

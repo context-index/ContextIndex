@@ -157,6 +157,12 @@ public sealed partial class DocsPartC
                 await using var context = await SignInContextAsync(browser, baseUrl, variant, readerState);
                 var page = await context.NewPageAsync();
                 await GotoAsync(page, "/account/profile");
+                await DetailAsync(page, variant, "profile/password-fields", "[data-ui-id='account.profile.password']", new Regions
+                {
+                    { "current", "[data-ui-id='account.profile.password.current-password']" },
+                    { "new", "[data-ui-id='account.profile.password.password']" },
+                    { "confirm", "[data-ui-id='account.profile.password.confirm-password']" },
+                });
                 await page.Locator("[data-testid=recovery-codes-left]").WaitForAsync();
                 await SettleAsync(page);
                 await DetailAsync(page, variant, "profile/recovery-codes", "[data-testid=profile-recovery-codes]", new Regions
@@ -197,11 +203,14 @@ public sealed partial class DocsPartC
                 await SettleAsync(page);
                 await PageAsync(page, variant, "sign-in-methods/page", "/admin/sign-in", new Regions
                 {
-                    { "actions", ".ci-page-header-actions" },
                     { "requirement", "[data-testid=sign-in-policy-requirement]" },
                     { "methods", "[data-testid=sign-in-policy-methods]" },
                     { "sms", "[data-testid=sign-in-sms-provider]" },
                 });
+                await page.Locator("#sign-in-allow-passkeys").ClickAsync();
+                await DetailAsync(page, variant, "sign-in-methods/save-bar", "[data-ui-id='admin.sign-in.save-bar']");
+                await page.Locator("[data-ui-id='admin.sign-in.discard']").ClickAsync();
+                await page.Locator("[data-ui-id='admin.sign-in.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
                 await page.Locator("#sms-test-to").FillAsync("+15005550006");
                 await page.WaitForTimeoutAsync(300);
                 await DetailAsync(page, variant, "sign-in-methods/sms", "[data-testid=sign-in-sms-provider]", new Regions

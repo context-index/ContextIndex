@@ -1,0 +1,18 @@
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Modules.Indexing.Coordination
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IIndexProgressTracker Progress
+@inject ContextIndexOptions Options
+@inject ContextIndex.Infrastructure.Updates.UpdateService Updates
+@inject ContextIndex.Web.ReleaseNotes.WhatsNewState WhatsNew
+@inject ContextIndex.Web.Chat.ChatActivityState ChatActivity
+
+<SideNav Collapsed="Collapsed" IsAdministrator="IsAdministrator" InstanceLabel="@InstanceLabel" Badges="badges"
+         Hidden="@(Options.Support.Enabled ? null : SupportHidden)">
+    <Switcher><ProjectSwitcher /></Switcher>
+    <Extra><PluginNavSection Collapsed="Collapsed" /></Extra>
+    <Footer>
+        <InstanceCard RemoteMcpEnabled="@Options.RemoteMcp.Enabled" OAuthEnabled="@Options.OAuth.Enabled" />
+    </Footer>
+</SideNav>

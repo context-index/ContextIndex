@@ -1,0 +1,16 @@
+@inject IStringLocalizer<SharedResource> L
+@if (Dirty)
+{
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="true" />
+    <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]" data-ui-id="@UiId">
+        <Badge data-ui-id="@(UiId + ".changed")" Tone="Tone.Warning" Icon="@Icons.Edit">@L["UnsavedChanges"]</Badge>
+        @if (ErrorCount > 0)
+        {
+            <Button Variant="ButtonVariant.Ghost" OnClick="FocusErrorsAsync" data-ui-id="@(UiId + ".errors")">
+                @(ErrorCount == 1 ? L["ValidationProblemsOne"] : L["ValidationProblemsMany", ErrorCount])
+            </Button>
+        }
+        <Button Variant="ButtonVariant.Ghost" OnClick="DiscardAsync" Disabled="Busy" Class="ci-push" data-ui-id="@(DiscardId ?? UiId + ".discard")">@L["DiscardChanges"]</Button>
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Save" Type="@(Submit ? "submit" : "button")" OnClick="SaveClickedAsync" Loading="Busy" Disabled="SaveDisabled" data-testid="@SaveTestId" data-ui-id="@(SaveId ?? UiId + ".save")">@(SaveLabel ?? L["Save"].Value)</Button>
+    </div>
+}

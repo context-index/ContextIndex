@@ -43,7 +43,7 @@ public sealed partial class DocsPartC
             await DetailAsync(page, variant, "settings/indexing", "section.ci-section:has(#settings-default-indexing-mode)", new Regions
             {
                 { "mode", ".ci-field:has(#settings-default-indexing-mode)" },
-                { "interval", ".ci-field:has(#settings-default-interval-minutes)" },
+                { "interval", ".ci-field:has([data-ui-id='admin.settings.indexing-defaults.interval'])" },
                 { "debounce", ".ci-field:has(#settings-watch-debounce-seconds)" },
                 { "retries", ".ci-field:has(#settings-max-retry-attempts)" },
                 { "file-size", ".ci-field:has(#settings-max-file-size-kb)" },
@@ -117,7 +117,7 @@ public sealed partial class DocsPartC
             await page.Locator("#settings-search-max-page-size").BlurAsync();
             await page.Locator("#settings-search-default-page-size").FillAsync("20");
             await page.Locator("#settings-search-default-page-size").BlurAsync();
-            await page.Locator(".ci-page-header-actions button").Last.ClickAsync();
+            await page.Locator("[data-ui-id='admin.settings.save']").ClickAsync();
             await page.Locator(".ci-validation-summary").WaitForAsync();
             await SettleAsync(page);
             await DetailAsync(page, variant, "settings/validation", "section.ci-section:has(#settings-default-search-mode)", new Regions
@@ -127,7 +127,13 @@ public sealed partial class DocsPartC
             });
             await DetailAsync(page, variant, "settings/validation-summary", ".ci-validation-summary", pad: PanelPad);
             // Discard changes: the form is read again from the server.
-            await page.Locator(".ci-page-header-actions button").Nth(1).ClickAsync();
+            await DetailAsync(page, variant, "settings/save-bar", "[data-ui-id='admin.settings.save-bar']", new Regions
+            {
+                { "errors", "[data-ui-id='admin.settings.save-bar.errors']" },
+                { "save", "[data-ui-id='admin.settings.save']" },
+                { "discard", "[data-ui-id='admin.settings.discard-changes']" },
+            });
+            await page.Locator("[data-ui-id='admin.settings.discard-changes']").ClickAsync();
             await SettleAsync(page);
         }
         finally

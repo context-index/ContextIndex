@@ -13,7 +13,7 @@
             {
                 <li>
                     <NavLink href="@entry.Route" Match="NavLinkMatch.Prefix" class="ci-nav-link" ActiveClass="ci-nav-active" title="@(Collapsed ? entry.Title : null)"
-                             data-ui-id="@(entry.UiId + ".nav")" data-testid="nav-plugin-page" @onclick="() => OnNavigate.InvokeAsync()">
+                             data-ui-id="@(entry.UiId + ".nav")" data-testid="nav-plugin-page" @onclick="OnNavigate">
                         <Icon Path="@PluginUi.Icon(entry.Icon)" Size="17" Class="ci-nav-icon" />
                         <span class="ci-nav-label">@entry.Title</span>
                     </NavLink>

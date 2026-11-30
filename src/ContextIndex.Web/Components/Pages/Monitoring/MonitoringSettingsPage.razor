@@ -7,7 +7,7 @@
 
 <BrandedPageTitle>@L["NavMonitoringSettings"]</BrandedPageTitle>
 
-<div class="ci-page">
+<div class="ci-page" data-ui-id="admin.monitoring">
     <PageHeader Title="@L["NavMonitoringSettings"]" Subtitle="@L["MonitoringSettingsSubtitle"]">
         <div class="ci-split" role="group" aria-label="@L["DownloadDiagnosticsPackage"]">
             <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" Href="/api/v1/admin/monitoring/diagnostics-package" Download="" data-testid="diagnostics-package">@L["DownloadDiagnosticsPackage"]</Button>
@@ -36,33 +36,33 @@
     else
     {
         <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="monitoring-settings-form">
-            <ErrorSummary Issues="Issues" Attempt="ValidationAttempt" />
+            <ErrorSummary Id="settings-errors" Issues="Issues" Attempt="ValidationAttempt" />
             <Section Title="@L["Collection"]" Description="@L["CollectionHint"]" ErrorCount="@ErrorCountFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))">
                 <div class="ci-form-grid" style="--ci-min:240px">
-                    <Checkbox Switch="true" Label="@L["CollectionEnabled"]" Description="@L["CollectionEnabledHint"]" @bind-Value="edit.CollectionEnabled" />
-                    <Checkbox Switch="true" Label="@L["StoreMcpClientLabels"]" Description="@L["StoreMcpClientLabelsHint"]" @bind-Value="edit.StoreMcpClientLabels" />
-                    <NumberField TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="@L["SecondsShort"]" HelperText="@L["SampleIntervalHint"]" Id="ms-resource-sample-interval-seconds" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
+                    <Checkbox data-ui-id="admin.monitoring.collection.enabled" Switch="true" Label="@L["CollectionEnabled"]" Description="@L["CollectionEnabledHint"]" @bind-Value="edit.CollectionEnabled" />
+                    <Checkbox data-ui-id="admin.monitoring.collection.mcp-client-labels" Switch="true" Label="@L["StoreMcpClientLabels"]" Description="@L["StoreMcpClientLabelsHint"]" @bind-Value="edit.StoreMcpClientLabels" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.collection.sample-interval" TValue="int" Label="@L["SampleInterval"]" @bind-Value="edit.ResourceSampleIntervalSeconds" Min="1" Max="300" Suffix="@L["SecondsShort"]" HelperText="@L["SampleIntervalHint"]" Id="ms-resource-sample-interval-seconds" Error="@ErrorFor(nameof(MonitoringSettings.ResourceSampleIntervalSeconds))" />
                 </div>
             </Section>
             <Section Title="@L["Retention"]" Description="@L["RetentionHint"]" ErrorCount="@ErrorCountFor(RetentionKeys)">
                 <h3 class="ci-subheading">@L["RetentionResourceHistory"]</h3>
                 <p class="ci-help ci-m0">@L["RetentionTiersHint"]</p>
                 <div class="ci-form-grid" style="--ci-min:200px" data-testid="retention-resource">
-                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="MonitoringSettings.MaxMinuteRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-raw-metrics-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" HelperText="@EstimateText("resource.minute", edit.RawMetricsRetentionDays)" />
-                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" HelperText="@EstimateText("resource.hour", edit.RollupRetentionDays)" />
-                    <NumberField TValue="int" Label="@L["DayRollupRetention"]" @bind-Value="edit.DayRollupRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-day-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.DayRollupRetentionDays))" HelperText="@EstimateText("resource.day", edit.DayRollupRetentionDays)" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.resource.minute" TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RawMetricsRetentionDays" Min="1" Max="MonitoringSettings.MaxMinuteRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-raw-metrics-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RawMetricsRetentionDays))" HelperText="@EstimateText("resource.minute", edit.RawMetricsRetentionDays)" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.resource.hourly" TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RollupRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RollupRetentionDays))" HelperText="@EstimateText("resource.hour", edit.RollupRetentionDays)" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.resource.daily" TValue="int" Label="@L["DayRollupRetention"]" @bind-Value="edit.DayRollupRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-day-rollup-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.DayRollupRetentionDays))" HelperText="@EstimateText("resource.day", edit.DayRollupRetentionDays)" />
                 </div>
                 <h3 class="ci-subheading">@L["RetentionRequestAnalytics"]</h3>
                 <div class="ci-form-grid" style="--ci-min:200px" data-testid="retention-requests">
-                    <NumberField TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RequestMinuteRetentionDays" Min="1" Max="MonitoringSettings.MaxMinuteRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-minute-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestMinuteRetentionDays))" HelperText="@EstimateText("requests.minute", edit.RequestMinuteRetentionDays)" />
-                    <NumberField TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RequestHourRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-hour-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestHourRetentionDays))" HelperText="@EstimateText("requests.hour", edit.RequestHourRetentionDays)" />
-                    <NumberField TValue="int" Label="@L["DayRollupRetention"]" @bind-Value="edit.RequestDayRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-day-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestDayRetentionDays))" HelperText="@EstimateText("requests.day", edit.RequestDayRetentionDays)" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.requests.minute" TValue="int" Label="@L["RawMetricsRetention"]" @bind-Value="edit.RequestMinuteRetentionDays" Min="1" Max="MonitoringSettings.MaxMinuteRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-minute-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestMinuteRetentionDays))" HelperText="@EstimateText("requests.minute", edit.RequestMinuteRetentionDays)" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.requests.hourly" TValue="int" Label="@L["RollupRetention"]" @bind-Value="edit.RequestHourRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-hour-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestHourRetentionDays))" HelperText="@EstimateText("requests.hour", edit.RequestHourRetentionDays)" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.requests.daily" TValue="int" Label="@L["DayRollupRetention"]" @bind-Value="edit.RequestDayRetentionDays" Min="1" Max="MonitoringSettings.MaxRetentionDays" Suffix="@L["DaysUnit"]" Id="ms-request-day-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.RequestDayRetentionDays))" HelperText="@EstimateText("requests.day", edit.RequestDayRetentionDays)" />
                 </div>
                 <h3 class="ci-subheading">@L["RetentionRecords"]</h3>
                 <div class="ci-form-grid" style="--ci-min:200px">
-                    <NumberField TValue="int" Label="@L["IndexRunRetention"]" @bind-Value="edit.IndexRunRetentionDays" Min="7" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-index-run-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.IndexRunRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["NotificationRetention"]" @bind-Value="edit.NotificationRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-notification-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.NotificationRetentionDays))" />
-                    <NumberField TValue="int" Label="@L["QueryTextRetention"]" @bind-Value="edit.QueryTextRetentionDays" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ms-query-text-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.QueryTextRetentionDays))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.records.index-runs" TValue="int" Label="@L["IndexRunRetention"]" @bind-Value="edit.IndexRunRetentionDays" Min="7" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-index-run-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.IndexRunRetentionDays))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.records.notifications" TValue="int" Label="@L["NotificationRetention"]" @bind-Value="edit.NotificationRetentionDays" Min="1" Max="3650" Suffix="@L["DaysUnit"]" Id="ms-notification-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.NotificationRetentionDays))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.retention.records.query-text" TValue="int" Label="@L["QueryTextRetention"]" @bind-Value="edit.QueryTextRetentionDays" Min="1" Max="365" Suffix="@L["DaysUnit"]" Id="ms-query-text-retention-days" Error="@ErrorFor(nameof(MonitoringSettings.QueryTextRetentionDays))" />
                 </div>
                 <h3 class="ci-subheading">@L["StorageEstimateTitle"]</h3>
                 @if (estimate is null)
@@ -71,7 +71,7 @@
                 }
                 else
                 {
-                    <DataTable Items="estimate.Items" Caption="@L["StorageEstimateTitle"]" Dense="true" MinWidth="320px" PageSize="25" TestId="storage-estimate">
+                    <DataTable PageSizeUiId="admin.monitoring.retention.storage-estimate.page-size" Items="estimate.Items" Caption="@L["StorageEstimateTitle"]" Dense="true" MinWidth="320px" PageSize="25" TestId="storage-estimate">
                         <HeaderContent>
                             <th scope="col">@L["StorageData"]</th>
                             <th scope="col" class="ci-num ci-col-sm">@L["StorageRowsPerDay"]</th>
@@ -96,27 +96,24 @@
             </Section>
             <Section Title="@L["AlertThresholds"]" Description="@L["AlertThresholdsHint"]" ErrorCount="@ErrorCountFor(ThresholdKeys)">
                 <div class="ci-form-grid" style="--ci-min:220px">
-                    <Checkbox Switch="true" Label="@L["AlertsEnabled"]" @bind-Value="edit.AlertsEnabled" />
-                    <NumberField TValue="double" Label="@L["CpuWarning"]" @bind-Value="edit.CpuWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-cpu-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.CpuWarningPercent))" />
-                    <NumberField TValue="double" Label="@L["MemoryWarning"]" @bind-Value="edit.MemoryWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-memory-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.MemoryWarningPercent))" />
-                    <NumberField TValue="double" Label="@L["DiskFreeWarning"]" @bind-Value="edit.DiskFreeWarningPercent" Min="0" Max="99" Suffix="%" Id="ms-disk-free-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.DiskFreeWarningPercent))" />
-                    <Checkbox Switch="true" Label="@L["DiskFreeAllVolumes"]" Description="@L["DiskFreeAllVolumesHint"]" @bind-Value="edit.DiskFreeAllVolumes" />
-                    <NumberField TValue="double" Label="@L["DiskActiveWarning"]" @bind-Value="edit.DiskActiveWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Id="ms-disk-active-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.DiskActiveWarningPercent))" data-testid="disk-active-warning" />
-                    <NumberField TValue="double" Label="@L["NetworkErrorsWarning"]" @bind-Value="edit.NetworkErrorsWarningPerMinute" Min="0" Max="1000000" Suffix="@L["PerMinuteUnit"]" HelperText="@L["ZeroIsOff"]" Id="ms-network-errors-warning-per-minute" Error="@ErrorFor(nameof(MonitoringSettings.NetworkErrorsWarningPerMinute))" />
-                    <NumberField TValue="double" Label="@L["GpuMemoryWarning"]" @bind-Value="edit.GpuMemoryWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Id="ms-gpu-memory-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.GpuMemoryWarningPercent))" />
-                    <NumberField TValue="double" Label="@L["TemperatureWarning"]" @bind-Value="edit.TemperatureWarningCelsius" Min="0" Max="150" Suffix="°C" HelperText="@L["ZeroIsOff"]" Id="ms-temperature-warning-celsius" Error="@ErrorFor(nameof(MonitoringSettings.TemperatureWarningCelsius))" />
-                    <NumberField TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-api-error-rate-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
-                    <NumberField TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Id="ms-api-error-minimum-requests" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
-                    <NumberField TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Id="ms-mcp-auth-failure-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
-                    <NumberField TValue="int" Label="@L["NtfRateLimitedWarning"]" HelperText="@L["NtfRateLimitedWarningHint"]" @bind-Value="edit.RateLimitedWarningCount" Min="0" Max="1000000" Id="ms-rate-limited-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.RateLimitedWarningCount))" />
-                    <NumberField TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="@L["MillisecondsShort"]" Id="ms-slow-request-warning-ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
-                    <NumberField TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="@L["UpdHoursShort"]" Id="ms-stale-index-hours" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
+                    <Checkbox data-ui-id="admin.monitoring.alerts.enabled" Switch="true" Label="@L["AlertsEnabled"]" @bind-Value="edit.AlertsEnabled" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.cpu" TValue="double" Label="@L["CpuWarning"]" @bind-Value="edit.CpuWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-cpu-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.CpuWarningPercent))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.memory" TValue="double" Label="@L["MemoryWarning"]" @bind-Value="edit.MemoryWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-memory-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.MemoryWarningPercent))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.disk-free" TValue="double" Label="@L["DiskFreeWarning"]" @bind-Value="edit.DiskFreeWarningPercent" Min="0" Max="99" Suffix="%" Id="ms-disk-free-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.DiskFreeWarningPercent))" />
+                    <Checkbox data-ui-id="admin.monitoring.alerts.disk-free-all" Switch="true" Label="@L["DiskFreeAllVolumes"]" Description="@L["DiskFreeAllVolumesHint"]" @bind-Value="edit.DiskFreeAllVolumes" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.disk-active" TValue="double" Label="@L["DiskActiveWarning"]" @bind-Value="edit.DiskActiveWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Id="ms-disk-active-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.DiskActiveWarningPercent))" data-testid="disk-active-warning" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.network-errors" TValue="double" Label="@L["NetworkErrorsWarning"]" @bind-Value="edit.NetworkErrorsWarningPerMinute" Min="0" Max="1000000" Suffix="@L["PerMinuteUnit"]" HelperText="@L["ZeroIsOff"]" Id="ms-network-errors-warning-per-minute" Error="@ErrorFor(nameof(MonitoringSettings.NetworkErrorsWarningPerMinute))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.gpu-memory" TValue="double" Label="@L["GpuMemoryWarning"]" @bind-Value="edit.GpuMemoryWarningPercent" Min="0" Max="100" Suffix="%" HelperText="@L["ZeroIsOff"]" Id="ms-gpu-memory-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.GpuMemoryWarningPercent))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.temperature" TValue="double" Label="@L["TemperatureWarning"]" @bind-Value="edit.TemperatureWarningCelsius" Min="0" Max="150" Suffix="°C" HelperText="@L["ZeroIsOff"]" Id="ms-temperature-warning-celsius" Error="@ErrorFor(nameof(MonitoringSettings.TemperatureWarningCelsius))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.api-error-rate" TValue="double" Label="@L["ApiErrorRateWarning"]" @bind-Value="edit.ApiErrorRateWarningPercent" Min="1" Max="100" Suffix="%" Id="ms-api-error-rate-warning-percent" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorRateWarningPercent))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.api-minimum-requests" TValue="int" Label="@L["ApiErrorMinimumRequests"]" @bind-Value="edit.ApiErrorMinimumRequests" Min="1" Max="1000000" Id="ms-api-error-minimum-requests" Error="@ErrorFor(nameof(MonitoringSettings.ApiErrorMinimumRequests))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.mcp-auth-failures" TValue="int" Label="@L["McpAuthFailureWarning"]" @bind-Value="edit.McpAuthFailureWarningCount" Min="1" Max="1000000" Id="ms-mcp-auth-failure-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.McpAuthFailureWarningCount))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.rate-limited" TValue="int" Label="@L["NtfRateLimitedWarning"]" HelperText="@L["NtfRateLimitedWarningHint"]" @bind-Value="edit.RateLimitedWarningCount" Min="0" Max="1000000" Id="ms-rate-limited-warning-count" Error="@ErrorFor(nameof(MonitoringSettings.RateLimitedWarningCount))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.slow-request" TValue="double" Label="@L["SlowRequestWarning"]" @bind-Value="edit.SlowRequestWarningMs" Min="10" Max="600000" Suffix="@L["MillisecondsShort"]" Id="ms-slow-request-warning-ms" Error="@ErrorFor(nameof(MonitoringSettings.SlowRequestWarningMs))" />
+                    <NumberField Immediate="true" data-ui-id="admin.monitoring.alerts.stale-index" TValue="int" Label="@L["StaleIndexHours"]" @bind-Value="edit.StaleIndexHours" Min="1" Max="87600" Suffix="@L["UpdHoursShort"]" Id="ms-stale-index-hours" Error="@ErrorFor(nameof(MonitoringSettings.StaleIndexHours))" />
                 </div>
             </Section>
-            <div class="ci-savebar" role="region" aria-label="@L["SaveChanges"]">
-                <Button Variant="ButtonVariant.Ghost" OnClick="LoadAsync" Class="ci-push">@L["DiscardChanges"]</Button>
-                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Save" Loading="saving">@L["Save"]</Button>
-            </div>
+            <SettingsSaveBar Submit="true" UiId="admin.monitoring.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="LoadAsync" ErrorCount="@Issues.Count" />
         </form>
 
         <div class="ci-grid-2">
@@ -143,7 +140,7 @@
                 }
                 else
                 {
-                    <DataTable Items="budgets.Items" Caption="@L["Budgets"]" Dense="true" MinWidth="320px" PageSize="25" TestId="budget-table">
+                    <DataTable PageSizeUiId="admin.monitoring.budgets.page-size" Items="budgets.Items" Caption="@L["Budgets"]" Dense="true" MinWidth="320px" PageSize="25" TestId="budget-table">
                         <HeaderContent>
                             <th scope="col">@L["Budget"]</th>
                             <th scope="col" class="ci-num">@L["Value"]</th>
@@ -219,6 +216,7 @@
         var ok = await TryAsync(async () => await ExecuteAdminAsync(async (sp, _, ct) =>
         {
             edit = (await sp.Get<IMonitoringSettingsStore>().GetAsync(ct)).Clone();
+            this.savedDraft = System.Text.Json.JsonSerializer.Serialize(edit);
             budgets = await sp.Get<BudgetService>().GetAsync(ct);
         }));
         if (!ok && edit is null) loadError = L["MonitoringSettingsLoadFailed"];
@@ -306,7 +304,7 @@
 
     private async Task SaveAsync()
     {
-        if (edit is null) return;
+        if (saving || !IsDirty || edit is null) return;
         if (!ValidateFields(edit))
         {
             Toast.Error(L["ValidationFailedMessage"]);
@@ -315,8 +313,9 @@
         }
         saving = true;
         var value = edit.Clone();
-        await TryAsync(async () => await ExecuteAdminAsync((sp, scope, ct) =>
-            sp.Get<IMonitoringSettingsStore>().SaveAsync(value, scope.DisplayName, scope.UserId, ct)), L["MonitoringSettingsSaved"]);
+        if (await TryAsync(async () => await ExecuteAdminAsync((sp, scope, ct) =>
+            sp.Get<IMonitoringSettingsStore>().SaveAsync(value, scope.DisplayName, scope.UserId, ct)), L["MonitoringSettingsSaved"]))
+            this.savedDraft = System.Text.Json.JsonSerializer.Serialize(value);
         saving = false;
     }
 

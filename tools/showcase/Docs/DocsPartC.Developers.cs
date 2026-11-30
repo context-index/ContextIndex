@@ -313,6 +313,11 @@ public sealed partial class DocsPartC
         await GotoAsync(page, "/admin/plugins/settings");
         await DetailAsync(page, variant, "plugins/approval-records", "[data-ui-id='admin.plugins.approvals']");
         await DetailAsync(page, variant, "plugins/approval-help", "[data-ui-id='admin.plugins.settings.approval-help']");
+        var days = page.Locator("#plugin-license-warning-days");
+        await days.FillAsync(await days.InputValueAsync() == "12" ? "13" : "12");
+        await DetailAsync(page, variant, "plugins/license-settings-save-bar", "[data-ui-id='admin.plugins.licenses.settings.save-bar']");
+        await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await DetailAsync(page, variant, "plugins/settings", "[data-ui-id='admin.plugins.settings']");
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {
@@ -328,6 +333,12 @@ public sealed partial class DocsPartC
 
         await GotoAsync(page, "/admin/ai-models#hardware");
         await DetailAsync(page, variant, "ai-models/device-pool", "[data-ui-id='admin.ai-models.hardware.device-pool']");
+        if (await page.GetByTestId("device-pool-all").IsVisibleAsync())
+        {
+            await page.GetByTestId("device-pool-all").ClickAsync();
+            await DetailAsync(page, variant, "ai-models/device-pool-save-bar", "[data-ui-id='admin.ai-models.hardware.device-pool.save-bar']");
+            await page.Locator("[data-ui-id='admin.ai-models.hardware.device-pool.save-bar.discard']").ClickAsync();
+        }
         // GPU acceleration without an acceleration pack: the hint where to get one, and every GPU of this machine on the built-in provider.
         await page.Locator("[data-testid=plugin-acceleration] [data-testid=plugin-acceleration-effective]").First.WaitForAsync();
         await DetailAsync(page, variant, "plugins/acceleration", "[data-testid=plugin-acceleration]", new Regions
@@ -467,13 +478,16 @@ public sealed partial class DocsPartC
             { "settings", "section:has([data-testid=update-enabled])" },
             { "notes", "[data-ui-id='admin.updates.tab.history']" },
         });
+        await page.Locator("[data-ui-id='admin.updates.settings.notify']").ClickAsync();
+        await DetailAsync(page, variant, "updates/save-bar", "[data-ui-id='admin.updates.settings.save-bar']");
+        await page.Locator("[data-ui-id='admin.updates.settings.save-bar.discard']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.updates.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
         await DetailAsync(page, variant, "updates/settings", "section:has([data-testid=update-enabled])", new Regions
         {
             { "enable", "label:has([data-testid=update-enabled])" },
             { "notify", ".ci-form-grid > label:nth-child(2)" },
             { "channel", ".ci-field:has([data-testid=update-channel])" },
             { "interval", ".ci-form-grid > :nth-child(4)" },
-            { "save", "[data-testid=update-save]" },
         });
     }
 

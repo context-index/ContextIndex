@@ -5,6 +5,14 @@ namespace ContextIndex.Web.Components.Pages.Admin;
 
 public partial class UpdatesPage
 {
+    private void DiscardDraft()
+    {
+        if (this.status is { } saved) this.Bind(saved);
+        this.FieldErrors.Clear();
+    }
+
+    private bool IsDirty => this.status is { Settings: var settings } && (this.enabled != settings.Enabled || this.notify != settings.Notify || this.intervalHours != settings.IntervalHours || this.channel != settings.Channel);
+
     internal static readonly PageTab[] Views =
     [
         new("current", "UpdatesTabCurrent"),

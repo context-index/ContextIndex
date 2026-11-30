@@ -6,7 +6,14 @@
     <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@(NavCollapsed ? Icons.Expand : Icons.Collapse)" Class="ci-topbar-collapse"
             AriaLabel="@(NavCollapsed ? L["ExpandNavigation"] : L["CollapseNavigation"])" Title="@(NavCollapsed ? L["ExpandNavigation"] : L["CollapseNavigation"])"
             OnClick="() => OnToggleCollapse.InvokeAsync()" aria-expanded="@(NavCollapsed ? "false" : "true")" aria-controls="ci-sidebar" />
-    <Breadcrumbs Items="Crumbs" Class="ci-topbar-crumbs" />
+    @if (LiveCrumbs)
+    {
+        <ShellBreadcrumbs />
+    }
+    else
+    {
+        <Breadcrumbs Items="Crumbs" Class="ci-topbar-crumbs" />
+    }
     <div class="ci-command-slot" role="search" aria-label="@L["GsLabel"]">
         @if (Search is not null)
         {
@@ -37,7 +44,10 @@
 </header>
 
 @code {
-    [Parameter, EditorRequired] public IReadOnlyList<Crumb> Crumbs { get; set; } = [];
+    [Parameter]
+    public bool LiveCrumbs { get; set; }
+
+    [Parameter] public IReadOnlyList<Crumb> Crumbs { get; set; } = [];
     [Parameter] public string UserName { get; set; } = "";
     [Parameter] public string? Role { get; set; }
     [Parameter] public bool NavCollapsed { get; set; }
