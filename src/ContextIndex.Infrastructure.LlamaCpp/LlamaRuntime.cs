@@ -10,6 +10,7 @@ public sealed record LlamaNativeInfo
 {
     /// <summary>The Vulkan build was loaded (otherwise the CPU build).</summary>
     public bool Vulkan { get; init; }
+    public bool HasGpuBackend => Vulkan || Devices.Any(d => d.Backend is GpuBackends.Metal or GpuBackends.Cuda);
     /// <summary>"llama.cpp Vulkan", "llama.cpp CPU (AVX512)".</summary>
     public required string Description { get; init; }
     public IReadOnlyList<LlamaDevice> Devices { get; init; } = [];
@@ -20,6 +21,9 @@ public sealed record LlamaNativeInfo
 /// <summary>A ggml compute device: name ("Vulkan0", "CPU"), description (the GPU's name), type and memory.</summary>
 public sealed record LlamaDevice(string Name, string Description, string Type, long FreeBytes, long TotalBytes)
 {
+    public string Backend => IsVulkan ? GpuBackends.Vulkan
+        : (Name.StartsWith("Metal", StringComparison.OrdinalIgnoreCase) || Name.StartsWith("MTL", StringComparison.OrdinalIgnoreCase)) ? GpuBackends.Metal
+        : Name.StartsWith("CUDA", StringComparison.OrdinalIgnoreCase) ? GpuBackends.Cuda : GpuBackends.Cpu;
     public bool IsVulkan => Name.StartsWith("Vulkan", StringComparison.OrdinalIgnoreCase);
 }
 
@@ -57,6 +61,7 @@ public interface ILlamaRuntime
 {
     /// <summary>This build ships the Vulkan backend for the current platform (win-x64, linux-x64).</summary>
     bool VulkanBuildAvailable { get; }
+    bool GpuBuildAvailable => VulkanBuildAvailable;
 
     /// <summary>Null until <see cref="Initialize"/> loaded the native library.</summary>
     LlamaNativeInfo? Native { get; }
@@ -83,6 +88,9 @@ public interface ILlamaRuntime
 /// <summary>The real native layer (LLamaSharp). Its methods touch LLamaSharp only through <see cref="LlamaSession"/>, and only when called.</summary>
 public sealed class LlamaNativeRuntime : ILlamaRuntime
 {
+    public bool GpuBuildAvailable => VulkanBuildAvailable || (OperatingSystem.IsMacOS() && NativeRid == "osx-arm64" &&
+        File.Exists(Path.Combine(AppContext.BaseDirectory, "runtimes", NativeRid, "native", "libggml-metal.dylib"))) || ChatNativeBackendHook.Devices().Count > 0;
+
     public bool VulkanBuildAvailable => File.Exists(VulkanLibraryPath);
 
     /// <summary><c>runtimes/&lt;rid&gt;/native/vulkan/(lib)llama.(dll|so)</c> next to the application, where LLamaSharp looks for it.</summary>

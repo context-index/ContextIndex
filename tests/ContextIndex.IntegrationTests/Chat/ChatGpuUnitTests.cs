@@ -213,6 +213,40 @@ public sealed class ChatGpuUnitTests : IDisposable
 
     private static ModelShape Qwen4B => ModelShape.Of(FakeModelStore.Qwen, FakeModelStore.Qwen.SizeBytes, 8192);
 
+    [Fact]
+    public async Task Apple_silicon_registers_the_Metal_device_with_llama_cpp()
+    {
+        Assert.SkipUnless(OperatingSystem.IsMacOS() && LlamaNativeRuntime.NativeRid == "osx-arm64", "Requires macOS on Apple Silicon.");
+        var runtime = new LlamaNativeRuntime();
+        Assert.True(runtime.GpuBuildAvailable);
+        var probe = await new VulkanGpuProbe(NullLogger<VulkanGpuProbe>.Instance).ProbeAsync();
+        Assert.SkipWhen(probe.Reason == GpuFallbackReasons.NoDevice, "The host has no Metal device.");
+        var gpu = Assert.Single(probe.Devices);
+        Assert.Equal(GpuBackends.Metal, gpu.Backend);
+        var native = runtime.Initialize(false, [], NullLogger.Instance);
+        Assert.Equal(GpuBackends.Metal, LlamaCppChatBackend.MapDevice(native, gpu)?.Backend);
+    }
+
+    [Theory]
+    [InlineData("MTL0", GpuBackends.Metal)]
+    [InlineData("CUDA0", GpuBackends.Cuda)]
+    [InlineData("Vulkan0", GpuBackends.Vulkan)]
+    public void Native_device_matches_the_plan_and_response_diagnostics(string name, string backend)
+    {
+        var device = Discrete(0, "GPU A", 16 * Gb) with { Backend = backend };
+        var nativeDevice = new LlamaDevice(name, device.Name, "GPU", 12 * Gb, 16 * Gb);
+        var native = new LlamaNativeInfo { Description = name, Devices = [nativeDevice], Vulkan = backend == GpuBackends.Vulkan };
+        Assert.True(native.HasGpuBackend);
+        Assert.Equal(nativeDevice, LlamaCppChatBackend.MapDevice(native, device));
+        Assert.Null(LlamaCppChatBackend.MapDevice(native, device with { Name = "GPU B" }));
+        var plan = GpuPlanner.Plan(Auto, Probe(device), Qwen4B, 12);
+        Assert.True(plan.UsesGpu);
+        Assert.Equal(backend, plan.Backend);
+        var accelerator = GpuNames.Accelerator(nativeDevice.Backend, device.Name);
+        Assert.Equal(backend + ":" + device.Name, accelerator);
+        Assert.Equal(device.Name, GpuNames.DeviceOf(accelerator));
+    }
+
     // ---- The planner over the hardware matrix ----
 
     [Fact]

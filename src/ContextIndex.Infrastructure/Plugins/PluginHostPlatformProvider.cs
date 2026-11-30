@@ -50,6 +50,13 @@ public static class PluginHostPlatformProvider
                 devices.AddRange(npu.Devices.Select(d => new PluginHostDevice("npu", PluginPlatformCompatibility.VendorOf(d.VendorId), d.Name)));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { }
+        if (OperatingSystem.IsLinux())
+        {
+            if (devices.All(d => d.Kind != "gpu"))
+                devices.AddRange(new LinuxGpuEnvironment().Cards().Select(d => new PluginHostDevice("gpu", Known(d.Vendor), d.Name)));
+            if (devices.All(d => d.Vendor != "nvidia"))
+                devices.AddRange(LinuxGpuEnvironment.Current().Nvidia.Select(d => new PluginHostDevice("gpu", "nvidia", d.Name)));
+        }
         if (OperatingSystem.IsMacOS() && RuntimeInformation.OSArchitecture == Architecture.Arm64)
         {
             devices.Add(new PluginHostDevice("gpu", "apple", "Apple GPU"));

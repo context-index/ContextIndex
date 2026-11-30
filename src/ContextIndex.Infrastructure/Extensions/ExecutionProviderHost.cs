@@ -159,6 +159,14 @@ public sealed class ExecutionProviderHost
         {
             logger.LogDebug(ex, "Listing the GPUs for the execution provider packs failed");
         }
+        if (OperatingSystem.IsLinux() && listed.Count == 0)
+        {
+            listed.AddRange(new LinuxGpuEnvironment().Cards().Select(card =>
+                new ExecutionDevice(card.Id, card.Name, card.Vendor, -1, card.MemoryTotalBytes ?? 0, card.DeviceType == GpuDeviceTypes.Integrated)
+                {
+                    VendorId = (uint)(card.VendorId ?? 0), DriverVersion = card.DriverVersion,
+                }));
+        }
         return WithLinuxNvidia(listed, Linux());
     }
 
@@ -552,9 +560,22 @@ public sealed class ExecutionProviderHost
     }
 
     /// <summary>The native llama.cpp build the packs choose for chat models (the first pack that offers one), or null for the built-in choice.</summary>
-    public ChatNativeBackend? SelectChatBackend()
+    public ChatNativeBackend? SelectChatBackend() => SelectChatBackend(Devices(), count: true);
+
+    // CUDA-only installations can lack a Vulkan ICD, including Docker with compute-only driver capabilities.
+    internal IReadOnlyList<GpuDevice> ChatDevices()
     {
         var devices = Devices();
+        if (SelectChatBackend(devices, count: false)?.UseCuda != true) return [];
+        return devices.Where(d => d.VendorId == 0x10de).Select((d, i) => new GpuDevice
+        {
+            Index = i, Name = d.Name, Luid = d.Luid, VendorId = d.VendorId, DeviceId = d.DeviceId, Backend = GpuBackends.Cuda,
+            Kind = d.Integrated ? GpuDeviceKind.Integrated : GpuDeviceKind.Discrete, MemoryBytes = d.MemoryBytes,
+        }).ToList();
+    }
+
+    private ChatNativeBackend? SelectChatBackend(IReadOnlyList<ExecutionDevice> devices, bool count)
+    {
         foreach (var pack in Packs())
         {
             try

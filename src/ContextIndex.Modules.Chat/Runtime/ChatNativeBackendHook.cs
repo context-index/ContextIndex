@@ -10,6 +10,14 @@ public static class ChatNativeBackendHook
 {
     public static Func<ChatNativeBackend?>? Selector { get; set; }
 
+    public static Func<IReadOnlyList<GpuDevice>>? DeviceProbe { get; set; }
+
+    public static IReadOnlyList<GpuDevice> Devices()
+    {
+        try { return DeviceProbe?.Invoke() ?? []; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return []; }
+    }
+
     public static ChatNativeBackend? Select()
     {
         try { return Selector?.Invoke(); }

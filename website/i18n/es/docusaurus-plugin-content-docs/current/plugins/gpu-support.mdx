@@ -1,0 +1,44 @@
+---
+title: "Compatibilidad con GPU por sistema operativo"
+---
+
+DirectML, CoreML, Vulkan y Metal están integrados. El paquete del fabricante aporta los demás proveedores de su fila. La CPU está disponible en todas las plataformas. En estas versiones, los Mac con Intel y los equipos Linux ARM64 usan la CPU.
+
+| Hardware | Paquete del fabricante | Incrustaciones | Chat local |
+|---|---|---|---|
+| Windows x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | DirectML / CUDA / TensorRT RTX | Vulkan / CUDA |
+| Windows x64 · AMD | [AMD](./amd-acceleration.mdx) | DirectML / MIGraphX | Vulkan |
+| Windows x64 · Intel | [Intel](./intel-acceleration.mdx) | DirectML / OpenVINO | Vulkan |
+| Linux x64 · NVIDIA | [NVIDIA](./nvidia-acceleration.mdx) | CUDA 13 | Vulkan / CUDA 12 |
+| Linux x64 · AMD | [AMD](./amd-acceleration.mdx) | MIGraphX (ROCm) | Vulkan |
+| Linux x64 · Intel | [Intel](./intel-acceleration.mdx) | OpenVINO | Vulkan |
+| macOS · Apple Silicon · Apple | — | CoreML | Metal |
+
+## Configuración del equipo
+
+Para usar un proveedor del fabricante, instala el paquete correspondiente desde la tienda de complementos e instala o configura su entorno de ejecución. Elige la GPU o CoreML en la [pestaña de hardware](../user-guide/models-and-embeddings.mdx#hardware) del modelo de incrustaciones. Activa la aceleración automática del chat local y vuelve a cargar el modelo. Reinicia el servidor después de instalar otro motor nativo de chat.
+
+En Linux x64 nativo, instala el controlador de tu distribución. Tras aceptar la licencia, el paquete NVIDIA instala CUDA 13 para las incrustaciones y CUDA 12 por separado para el chat. AMD requiere ROCm e Intel requiere OpenVINO, con un complemento de proveedor compatible con ONNX Runtime.
+
+En Linux, configura Docker con NVIDIA Container Toolkit. Para AMD, asigna a RENDER_GID y VIDEO_GID los identificadores de los grupos propietarios de `/dev/dri/renderD*` y `/dev/kfd`.
+
+El perfil AMD monta el directorio ROCm del equipo en modo de solo lectura en `/opt/rocm`. Define `ROCM_PATH` si usas otra ubicación. Las bibliotecas deben ser compatibles con la distribución del contenedor. Coloca el complemento MIGraphX compatible en `/opt/rocm/lib` o configura su ruta absoluta dentro del contenedor.
+
+`/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
+
+```sh
+docker compose -f compose.gpu.yaml --profile gpu-nvidia up --build -d
+# AMD
+export RENDER_GID=$(stat -c %g /dev/dri/renderD128)
+export VIDEO_GID=$(stat -c %g /dev/kfd)
+docker compose -f compose.gpu.yaml --profile gpu-amd up --build -d
+```
+
+Tras cargar un modelo, consulta el proveedor activo y las capas transferidas en el diagnóstico de hardware. WSL 2 puede mostrar la GPU NVIDIA aunque ONNX Runtime no encuentre ninguna GPU utilizable. Cada modelo indica si ha pasado a la CPU.
+
+```sh
+contextindex extensions acceleration
+contextindex chat models health
+```
+
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) · [ROCm](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/) · [OpenVINO](https://docs.openvino.ai/)

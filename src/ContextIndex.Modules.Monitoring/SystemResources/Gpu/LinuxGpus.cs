@@ -28,7 +28,7 @@ internal sealed partial class LinuxGpus(string root)
     private readonly Dictionary<string, (long BusyMicroseconds, long Timestamp)> npuBusy = new(StringComparer.Ordinal);
     private readonly Dictionary<(int Vendor, int Device), string?> names = [];
 
-    public IReadOnlyList<GpuMetrics> Read(long timestamp)
+    internal List<GpuMetrics> Cards()
     {
         var list = new List<GpuMetrics>();
         var drm = Path.Combine(root, "sys/class/drm");
@@ -41,6 +41,12 @@ internal sealed partial class LinuxGpus(string root)
             if (gpu is null) continue;
             list.Add(gpu);
         }
+        return list;
+    }
+
+    public IReadOnlyList<GpuMetrics> Read(long timestamp)
+    {
+        var list = Cards();
         // Engine times of the clients, only for devices whose driver has no device-wide busy figure (and only when one exists).
         var needClients = list.Where(g => g.UtilizationPercent is null && g.Source == "sysfs" && g.PciAddress is not null && g.HasUtilization).ToList();
         if (needClients.Count > 0)
