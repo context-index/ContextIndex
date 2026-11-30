@@ -42,7 +42,7 @@ Su Linux vengono usate alcune librerie di sistema:
 | Libreria | Necessaria per | Pacchetto (Debian/Ubuntu) |
 |---|---|---|
 | ICU | Globalizzazione di .NET (sempre) | `libicu*` (installato su quasi tutte le distribuzioni) |
-| Runtime OpenMP | La chat IA locale (llama.cpp) | `libgomp1` |
+| Runtime OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Supporto GPU per sistema operativo](../plugins/gpu-support.mdx) | CPU |
 | Loader Vulkan e un driver GPU | Accelerazione GPU della chat IA locale (opzionale) | `libvulkan1` e Mesa o il driver NVIDIA |
 | Git | Indicizzazione con supporto Git: branch, commit, modifiche senza commit, ref Git e mirror remoti (opzionale, consigliato) | `git` |
 
@@ -114,8 +114,8 @@ Una GPU **non è mai necessaria**. ContextIndex la usa in due ambiti:
 
 | Componente | Supporto GPU | Senza GPU |
 |---|---|---|
-| **Chat IA locale** (llama.cpp) | Vulkan su **Windows x64 e Linux x64**: GPU NVIDIA, AMD e Intel, dedicate o integrate, con Vulkan 1.2 o successivo e un driver aggiornato. Vulkan è incluso nel driver GPU; CUDA e ROCm non sono necessari. | Viene eseguita la versione per CPU. macOS, ARM64, Linux musl e l'immagine del container usano sempre la CPU. |
-| **Embedding** (ONNX) | DirectML su Windows (negli archivi di rilascio per Windows, qualsiasi GPU DirectX 12; Windows 10 richiede il pacchetto ridistribuibile DirectML di Microsoft, installabile dalla scheda Hardware di *Modelli ed embedding*). CoreML sui Mac con Apple Silicon, non ancora verificato su hardware reale. Linux, Mac Intel e immagine del container: solo CPU. | La CPU. Il modello di embedding predefinito (int8) è veloce sulla CPU; *Automatico* usa una GPU dedicata solo per i modelli progettati per usarla. |
+| **Chat IA locale** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Supporto GPU per sistema operativo](../plugins/gpu-support.mdx) | CPU |
+| **Embedding** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [Supporto GPU per sistema operativo](../plugins/gpu-support.mdx) | CPU |
 
 Misurazioni con un portatile di riferimento (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU con 16 GB):
 

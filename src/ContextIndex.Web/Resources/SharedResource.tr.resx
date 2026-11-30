@@ -5837,7 +5837,7 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Lisans {0}: indirmeden önce okuyun ve kabul edin.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Donanım</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Yerel (ONNX) embedding modelleri bu makinede, CPU'da veya bir GPU'da çalışır. Tüm modeller için bir varsayılan ve gerektiğinde bir profil için kendi donanımını seçin. Burada çalışamayacak seçenekler nedeniyle birlikte devre dışıdır. Değişiklikler yeniden başlatmadan geçerli olur: yüklü bir model bir sonraki kullanımında yeni donanıma yeniden yüklenir ve süren bir dizinleme orada devam eder.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>GPU embedding'leri Windows'ta DirectML'i, Apple Silicon işlemcili Mac'lerde CoreML'i kullanır. Bu sistemde yerel embedding modelleri CPU üzerinde çalışır (Linux'ta bir GPU, ek kurulum gerektiren ve dahil olmayan CUDA'ya ihtiyaç duyardı).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Bu platformda yerel gömme modelleri CPU kullanır. GPU üzerinde gömme için DirectML destekli Windows, CoreML destekli Apple Silicon veya Vulkan destekli Linux gerekir.</value></data>
   <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Bu derleme embedding'leri yalnızca CPU'da hesaplar: DirectML olmadan derlendi (-p:ContextIndexDirectML=false). Windows'ta yapılan derlemeler varsayılan olarak DirectML içerir; aşağıda listelenen GPU'ları kullanmak için bu seçenek olmadan yeniden derleyin.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Kurulum embedding'ler için yalnızca CPU'ya izin veriyor (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>DirectML'in kullanabileceği bir GPU bulunamadı, bu nedenle yerel embedding modelleri CPU'da çalışıyor.</value></data>
@@ -5878,8 +5878,9 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>CPU seçildi.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Bu int8 model en hızlı CPU'da çalışır: GPU'da vektörleri bir gruptaki diğer metinlere bağlı olurdu ve çağrı başına bir metin daha yavaştır. GPU varyantı (katalogda varsa) GPU'da çalışır.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>Yapılandırma yalnızca CPU'ya izin veriyor.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Windows (DirectML) veya Apple Silicon işlemcili bir Mac (CoreML) gerektirir.</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>GPU üzerinde gömme için DirectML destekli Windows, CoreML destekli Apple Silicon veya Vulkan destekli Linux gerekir.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Bu derlemede kullanılamaz (DirectML yok).</value></data>
+  <data name="EmbHwNoWebGpu" xml:space="preserve"><value>Kullanılabilir WebGPU bağdaştırıcısı bulunamadı. Vulkan yükleyicisini, sürücüyü ve aygıta erişim izinlerini kontrol edin.</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>GPU bulunamadı.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Seçilen GPU bulunamadı.</value></data>
   <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>GPU'ya yükleme başarısız oldu.</value></data>

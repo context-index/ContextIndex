@@ -46,7 +46,11 @@ public sealed record FileSizeLimitUpdate(Guid? FolderId, string? Folder, int? Ma
 /// <param name="Status">Always <c>ok</c> while the server answers.</param>
 /// <param name="Product">Always <c>ContextIndex</c>.</param>
 /// <param name="Version">The version of the running server.</param>
-public sealed record HealthResponse(string Status, string Product, string Version);
+public sealed record HealthResponse(string Status, string Product, string Version)
+{
+    /// <summary>Distinct devices serving resident local embedding models. An empty list means no local model is loaded.</summary>
+    public IReadOnlyList<string> EmbeddingDevices { get; init; } = [];
+}
 public sealed record EntitySearchResponse(IReadOnlyList<EntitySummary> Items, bool HasMore);
 public sealed record DiagnosticsResponse(int Total, IReadOnlyList<DiagnosticSummary> Items);
 /// <summary>Result of checking a folder path (or remote URL) against the server's source policy.</summary>
@@ -58,7 +62,16 @@ public static class ApiEndpoints
 {
     public static IEndpointRouteBuilder MapContextIndexApi(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/v1/health", () => Results.Ok(new HealthResponse("ok", "ContextIndex", ContextIndex.Core.Versioning.ProductInfo.Current.Version)))
+        app.MapGet("/api/v1/health", (EmbeddingService embeddings) =>
+            Results.Ok(new HealthResponse("ok", "ContextIndex", ContextIndex.Core.Versioning.ProductInfo.Current.Version)
+            {
+                EmbeddingDevices = embeddings.ResidentModels().Select(m => m.Model.Residency)
+                    .Where(r => r.Loaded && r.Execution is { Loaded: true })
+                    .SelectMany(r => r.Execution!.OnGpu
+                        ? r.Execution.Replicas.Prepend(r.Execution.DeviceName ?? "GPU")
+                        : ["CPU"])
+                    .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray(),
+            }))
             .AllowAnonymous().WithTags("System").WithSummary("Liveness probe.").Produces<HealthResponse>();
 
         var read = app.MapGroup("/api/v1").RequireAuthorization(Policies.KnowledgeRead)

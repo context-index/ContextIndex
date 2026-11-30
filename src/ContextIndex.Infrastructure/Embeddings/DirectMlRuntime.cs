@@ -43,14 +43,17 @@ public sealed record DirectMlLibrary
 /// <param name="DirectMlProvider">The loaded ONNX Runtime contains the DirectML execution provider (a Windows build, unless made with -p:ContextIndexDirectML=false).</param>
 /// <param name="CoreMlProvider">The loaded ONNX Runtime contains the CoreML execution provider (the osx-arm64 runtime of Microsoft.ML.OnnxRuntime).</param>
 /// <param name="DirectMl">The DirectML library that would be used (Windows).</param>
-public sealed record EmbeddingPlatform(bool Windows, bool MacOs, Architecture Architecture, bool DirectMlProvider, bool CoreMlProvider, DirectMlLibrary? DirectMl);
+public sealed record EmbeddingPlatform(bool Windows, bool MacOs, Architecture Architecture, bool DirectMlProvider, bool CoreMlProvider, DirectMlLibrary? DirectMl)
+{
+    public bool Linux { get; init; }
+}
 
 /// <summary>Which execution provider can embed on a GPU on a platform, and why none can (pure; unit-tested).</summary>
 public static class EmbeddingGpuSupport
 {
     /// <summary>
     /// Windows: DirectML when the build contains it and the DirectML library is recent enough (Windows 11 brings one; Windows 10 needs the
-    /// redistributable). macOS on Apple Silicon: CoreML. Everything else (Linux: CUDA would need extra installs, Intel Macs): the CPU.
+    /// redistributable). macOS on Apple Silicon: CoreML. Linux x64 and ARM64: native WebGPU over Vulkan. Intel Macs: the CPU.
     /// </summary>
     /// <returns>The reason no GPU can be used (null: one can), and the backend the platform uses or would use.</returns>
     public static (string? Unsupported, EmbeddingGpuBackend? Backend) Evaluate(EmbeddingPlatform platform)
@@ -62,6 +65,8 @@ public static class EmbeddingGpuSupport
         }
         if (platform.MacOs && platform.Architecture == Architecture.Arm64)
             return (platform.CoreMlProvider ? null : EmbeddingHardwareReasons.NoCoreMl, EmbeddingGpuBackend.CoreML);
+        if (platform.Linux && platform.Architecture is Architecture.X64 or Architecture.Arm64)
+            return (null, EmbeddingGpuBackend.WebGPU);
         return (EmbeddingHardwareReasons.UnsupportedOs, null);
     }
 
@@ -75,7 +80,7 @@ public static class EmbeddingGpuSupport
     /// <summary>This process's platform (the DirectML library is looked up on Windows builds with DirectML only).</summary>
     public static EmbeddingPlatform Current(string? installedDirectMl) => new(
         OperatingSystem.IsWindows(), OperatingSystem.IsMacOS(), RuntimeInformation.ProcessArchitecture, DirectMlProvider, CoreMlProvider,
-        OperatingSystem.IsWindows() && DirectMlProvider ? DirectMlRuntime.Current(installedDirectMl) : null);
+        OperatingSystem.IsWindows() && DirectMlProvider ? DirectMlRuntime.Current(installedDirectMl) : null) { Linux = OperatingSystem.IsLinux() };
 
     private static IReadOnlyList<string> ReadProviders()
     {

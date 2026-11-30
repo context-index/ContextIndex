@@ -10,11 +10,9 @@ The local AI chat runs its models through llama.cpp, on a GPU through **Vulkan**
 and faster than the CPU; in every other case the model runs on the CPU and the reason is shown. Answers are the same either way, only
 slower. This page explains every reason and what to do about it.
 
-:::info[Only the AI chat uses the GPU]
+:::info[Embeddings on the GPU]
 
-Indexing, search and the embeddings for semantic search run on the CPU in the release archives and the container image. GPU
-embeddings (DirectML) exist in the Windows builds: the Windows release archives and every build from source on Windows (unless it was made
-with `-p:ContextIndexDirectML=false`); see [Embeddings on the GPU](#embeddings-on-the-gpu).
+[GPU support by operating system](../plugins/gpu-support.mdx)
 
 :::
 
@@ -79,15 +77,12 @@ that, the panel reads <span class="ci-ui" data-key="AiGpuNotProbed">GPUs are det
 |---|---|
 | Windows x64, release archive | **yes** (Vulkan) |
 | Linux x64 (glibc), release archive | **yes** (Vulkan) |
-| macOS (Apple Silicon) | no: the CPU build runs (ContextIndex offloads to GPUs only through Vulkan, not Metal) |
+| macOS (Apple Silicon) | Metal |
 | Linux ARM64, Windows ARM64, Linux musl (Alpine) | no: there is no Vulkan build of the runtime for them |
-| The Docker image | no: the image has no Vulkan loader and no GPU driver; GPU passthrough is not supported |
+| The Docker image | CPU / Vulkan (linux/amd64, `gpu-vulkan`, `gpu-nvidia`). [GPU support by operating system](../plugins/gpu-support.mdx) |
 | Your own build with `-p:ContextIndexLlamaVulkan=false` | no |
 
-On these systems the panel shows <span class="ci-msg" data-key="AiGpuPlatformUnsupported">GPU acceleration is not available on this system: models run on the CPU. It is
-available on Windows and Linux on x64 computers.</span> or the reason <span class="ci-msg" data-key="AiGpuReason_no_backend">This platform has no GPU backend: only Windows
-and Linux on x64 are accelerated; macOS, ARM64 and the container image run on the CPU.</span> Nothing can be changed there: use a
-smaller model for faster answers.
+[GPU support by operating system](../plugins/gpu-support.mdx)
 
 Requirements of the GPU itself: **Vulkan 1.2 or later** and a current driver. NVIDIA, AMD and Intel GPUs work, discrete and integrated.
 CUDA, ROCm or an SDK are not needed: Vulkan comes with the GPU driver.
@@ -98,7 +93,7 @@ CUDA, ROCm or an SDK are not needed: Vulkan comes with the GPU driver.
 |---|---|---|
 | <span class="ci-msg" data-key="AiGpuReason_off">GPU acceleration is off in the settings.</span> | <span class="ci-ui" data-key="AccelerationTitle">GPU acceleration</span> is <span class="ci-ui" data-key="AiGpuModeOff">Off (CPU only)</span>. | Set it to <span class="ci-ui" data-key="AiGpuModeAuto">Auto (GPU when it helps, else CPU)</span> under AI → Local AI models → settings. |
 | <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">Pinned to the CPU in the model's settings.</span> | The model's <span class="ci-ui" data-key="AiGpuDeviceLabel">Device</span> is <span class="ci-ui" data-key="AiPlCpuOnly">CPU only</span>. | Choose <span class="ci-ui" data-key="EmbHwOptionAuto">Automatic</span> or a GPU on the model card. |
-| <span class="ci-msg">This platform has no GPU backend: …</span> | macOS, ARM64, musl, the container image or a build without Vulkan. | Expected ([above](#is-gpu-acceleration-available-on-this-system)). |
+| <span class="ci-msg">This platform has no GPU backend: …</span> | Linux musl, Linux ARM64, Windows ARM64, macOS Intel. | Expected ([above](#is-gpu-acceleration-available-on-this-system)). |
 | <span class="ci-msg" data-key="AiGpuReason_no_loader">No Vulkan driver found: install or update the GPU driver (it includes Vulkan).</span> | `vulkan-1.dll` (Windows) or `libvulkan.so.1` (Linux) was not found. | [Install the driver](#install-or-update-the-driver), then <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_failed">The Vulkan driver could not be initialized (driver problem, remote desktop session or a service account without GPU access).</span> | The Vulkan loader exists, but creating a Vulkan instance failed. | See [Remote sessions, services and containers](#remote-sessions-services-and-containers); update the driver; <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_timeout">The Vulkan driver did not answer in time.</span> | The driver did not answer within 10 seconds. | Update the driver; restart the machine after a driver update; <span class="ci-ui" data-key="AiGpuRetry">Retry GPU</span>. |
@@ -182,9 +177,7 @@ Reference numbers: [System requirements → GPU](../getting-started/system-requi
 
 ## Embeddings on the GPU {#embeddings-on-the-gpu}
 
-The embeddings for semantic search are computed by the ONNX runtime. In the release archives and the image they run **on the CPU** on
-every platform; the default model (multilingual-e5-small, int8) is fastest there anyway (about 56 chunks per second on a 12-core
-laptop).
+Basic GPU support is built into the core on Windows, macOS and Linux. Vendor accelerators are optional plugins. Linux uses native WebGPU over Vulkan for ONNX embeddings. Every platform can use the CPU. Intel Macs use CPU inference.
 
 The Windows release archives and builds from source on Windows use a GPU through DirectML: *Automatic* puts every fp32, fp16 and 4-bit model on a discrete GPU, for example `multilingual-e5-small-fp16` and `embeddinggemma-300m-fp32`, the GPU variants of the default model and of EmbeddingGemma (about 450 and 74 chunks per second on an RTX 5080 laptop GPU), and keeps int8 models on the CPU. A model whose vectors were made on another device keeps that device ([vector consistency](../user-guide/models-and-embeddings#vector-consistency)). Settings:
 

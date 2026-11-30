@@ -10,11 +10,9 @@ Yerel yapay zekâ sohbeti, modellerini llama.cpp aracılığıyla GPU'da **Vulka
 ve CPU'dan daha hızlı olduğunda kullanır; diğer tüm durumlarda model CPU'da çalışır ve nedeni gösterilir. Yanıtlar her iki durumda da aynıdır, yalnızca
 daha yavaş üretilir. Bu sayfa her nedeni ve bu konuda ne yapabileceğinizi açıklar.
 
-:::info[Yalnızca yapay zekâ sohbeti GPU'yu kullanır]
+:::info[GPU'da embedding'ler]
 
-Dizinleme, arama ve anlamsal arama için embedding'ler, sürüm arşivlerinde ve kapsayıcı görüntüsünde CPU'da çalışır. GPU
-embedding'leri (DirectML) Windows derlemelerinde bulunur: Windows sürüm arşivleri ve Windows'ta kaynak koddan yapılan her derleme
-(`-p:ContextIndexDirectML=false` ile yapılmadıysa); bkz. [GPU'da embedding'ler](#embeddings-on-the-gpu).
+[İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx)
 
 :::
 
@@ -78,15 +76,12 @@ GPU'lar yalnızca sohbet etkinleştirildiğinde ve bir model yüklendiğinde vey
 |---|---|
 | Windows x64, sürüm arşivi | **evet** (Vulkan) |
 | Linux x64 (glibc), sürüm arşivi | **evet** (Vulkan) |
-| macOS (Apple Silicon) | hayır: CPU derlemesi çalışır (ContextIndex, işlemleri GPU'lara yalnızca Vulkan üzerinden aktarır, Metal üzerinden aktarmaz) |
+| macOS (Apple Silicon) | Metal |
 | Linux ARM64, Windows ARM64, Linux musl (Alpine) | hayır: bunlar için çalışma zamanının Vulkan derlemesi yoktur |
-| Docker görüntüsü | hayır: görüntüde Vulkan yükleyicisi ve GPU sürücüsü yoktur; GPU passthrough desteklenmez |
+| Docker görüntüsü | CPU / Vulkan (linux/amd64, `gpu-vulkan`, `gpu-nvidia`). [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) |
 | `-p:ContextIndexLlamaVulkan=false` ile oluşturduğunuz kendi derlemeniz | hayır |
 
-Bu sistemlerde panelde <span class="ci-msg" data-key="AiGpuPlatformUnsupported">Bu sistemde GPU hızlandırma yok: modeller CPU üzerinde çalışır. x64 bilgisayarlarda Windows ve Linux üzerinde kullanılabilir.</span>
-veya neden olarak <span class="ci-msg" data-key="AiGpuReason_no_backend">Bu platformun GPU arka ucu yok: yalnızca x64 üzerindeki Windows ve Linux hızlandırılır; macOS, ARM64 ve kapsayıcı görüntüsü CPU'da çalışır.</span>
-gösterilir. Bu durumda değiştirilebilecek bir şey yoktur: daha hızlı yanıtlar için
-daha küçük bir model kullanın.
+[İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx)
 
 GPU'nun kendi gereksinimleri: **Vulkan 1.2 veya üzeri** ve güncel bir sürücü. Harici ve tümleşik NVIDIA, AMD ve Intel GPU'lar çalışır.
 CUDA, ROCm veya SDK gerekmez: Vulkan, GPU sürücüsüyle birlikte gelir.
@@ -97,7 +92,7 @@ CUDA, ROCm veya SDK gerekmez: Vulkan, GPU sürücüsüyle birlikte gelir.
 |---|---|---|
 | <span class="ci-msg" data-key="AiGpuReason_off">GPU hızlandırma ayarlarda kapalı.</span> | <span class="ci-ui" data-key="AccelerationTitle">GPU hızlandırma</span>, <span class="ci-ui" data-key="AiGpuModeOff">Kapalı (yalnızca CPU)</span> olarak ayarlanmıştır. | Yapay zekâ → Yerel yapay zekâ modelleri → Ayarlar altında <span class="ci-ui" data-key="AiGpuModeAuto">Otomatik (fayda sağlıyorsa GPU, değilse CPU)</span> olarak ayarlayın. |
 | <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">Modelin ayarlarında CPU'ya sabitlendi.</span> | Modelin <span class="ci-ui" data-key="AiGpuDeviceLabel">Cihaz</span> ayarı <span class="ci-ui" data-key="AiPlCpuOnly">Yalnızca CPU</span> olarak belirlenmiştir. | Model kartında <span class="ci-ui" data-key="EmbHwOptionAuto">Otomatik</span> veya bir GPU seçin. |
-| <span class="ci-msg">Bu platformun GPU arka ucu yok: …</span> | macOS, ARM64, musl, kapsayıcı görüntüsü veya Vulkan içermeyen bir derleme. | Beklenen durumdur ([yukarıya bakın](#is-gpu-acceleration-available-on-this-system)). |
+| <span class="ci-msg">Bu platformun GPU arka ucu yok: …</span> | Linux musl, Linux ARM64, Windows ARM64, macOS Intel. | Beklenen durumdur ([yukarıya bakın](#is-gpu-acceleration-available-on-this-system)). |
 | <span class="ci-msg" data-key="AiGpuReason_no_loader">Vulkan sürücüsü bulunamadı: GPU sürücüsünü kurun veya güncelleyin (Vulkan'ı içerir).</span> | `vulkan-1.dll` (Windows) veya `libvulkan.so.1` (Linux) bulunamamıştır. | [Sürücüyü kurun](#install-or-update-the-driver), ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_failed">Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</span> | Vulkan yükleyicisi vardır, ancak Vulkan örneği oluşturulamamıştır. | [Uzak oturumlar, hizmetler ve kapsayıcılar](#remote-sessions-services-and-containers) bölümüne bakın; sürücüyü güncelleyin; <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullanın. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_timeout">Vulkan sürücüsü zamanında yanıt vermedi.</span> | Sürücü 10 saniye içinde yanıt vermemiştir. | Sürücüyü güncelleyin; sürücü güncellemesinden sonra makineyi yeniden başlatın; <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullanın. |
@@ -181,9 +176,7 @@ Referans değerler: [Sistem gereksinimleri → GPU](../getting-started/system-re
 
 ## GPU'da embedding'ler {#embeddings-on-the-gpu}
 
-Anlamsal arama için embedding'ler ONNX çalışma zamanı tarafından hesaplanır. Sürüm arşivlerinde ve görüntüde tüm
-platformlarda **CPU'da** çalışırlar; varsayılan model (multilingual-e5-small, int8) zaten en hızlı CPU'da çalışır (12 çekirdekli
-bir dizüstü bilgisayarda saniyede yaklaşık 56 parça).
+Windows, macOS ve Linux için temel GPU desteği çekirdeğe dahildir. Üreticiye özgü hızlandırıcılar isteğe bağlı eklentilerdir. Linux, ONNX gömmelerini Vulkan üzerinden yerel WebGPU ile hesaplar. Tüm platformlarda CPU kullanılabilir. Intel işlemcili Mac bilgisayarlar CPU kullanır.
 
 Windows sürüm arşivleri ve Windows'ta kaynak koddan derlenen sürümler DirectML üzerinden GPU kullanır: *Otomatik* her fp32, fp16 ve 4 bit modeli ayrık bir GPU'ya koyar, örneğin varsayılan modelin ve EmbeddingGemma'nın GPU varyantları olan `multilingual-e5-small-fp16` ve `embeddinggemma-300m-fp32` (RTX 5080 dizüstü GPU'sunda saniyede yaklaşık 450 ve 74 parça), int8 modelleri ise CPU'da tutar. Vektörleri başka bir cihazda üretilmiş bir model o cihazı korur ([vektör tutarlılığı](../user-guide/models-and-embeddings#vector-consistency)). Ayarlar:
 

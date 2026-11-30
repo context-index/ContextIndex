@@ -36,7 +36,7 @@ description: "أنظمة التشغيل والمعالج والذاكرة وال
 | المكتبة | مطلوبة من أجل | الحزمة (Debian/Ubuntu) |
 |---|---|---|
 | ICU | دعم اللغات والإعدادات الإقليمية في .NET (دائمًا) | `libicu*` (مثبّتة على كل التوزيعات تقريبًا) |
-| بيئة تشغيل OpenMP | محادثة الذكاء الاصطناعي المحلية (llama.cpp) | `libgomp1` |
+| بيئة تشغيل OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) | CPU |
 | مُحمِّل Vulkan وبرنامج تشغيل GPU | تسريع محادثة الذكاء الاصطناعي المحلية باستخدام GPU (اختياري) | `libvulkan1` وMesa أو برنامج تشغيل NVIDIA |
 | Git | الفهرسة المدركة لـGit: الفروع والإيداعات والتغييرات غير المودَعة ومراجع Git والمرايا البعيدة (اختياري، موصى به) | `git` |
 
@@ -97,8 +97,8 @@ Git اختياري أيضًا على Windows وmacOS. ومن دونه تُقرأ
 
 | الجزء | دعم GPU | من دون GPU |
 |---|---|---|
-| **محادثة الذكاء الاصطناعي المحلية** (llama.cpp) | Vulkan على **Windows x64 وLinux x64**: وحدات GPU من NVIDIA وAMD وIntel، منفصلة أو مدمجة، مع Vulkan 1.2 أو أحدث وبرنامج تشغيل حديث. ويأتي Vulkan مع برنامج تشغيل GPU، فلا حاجة إلى CUDA أو ROCm. | يعمل البناء الخاص بـCPU. ويستخدم macOS وARM64 وLinux musl وصورة الحاوية CPU دائمًا. |
-| **التضمينات** (ONNX) | DirectML على Windows (أرشيفات إصدار Windows، وأي وحدة GPU تدعم DirectX 12؛ يحتاج Windows 10 إلى حزمة DirectML القابلة لإعادة التوزيع من Microsoft، ويمكن تثبيتها من علامة تبويب العتاد في *النماذج والتضمينات*). وCoreML على أجهزة Mac المزودة بـApple Silicon، ولم يُتحقق منه على عتاد فعلي بعد. أما Linux وأجهزة Mac بمعالجات Intel وصورة الحاوية فتستخدم CPU فقط. | CPU. فنموذج التضمين الافتراضي (int8) سريع على CPU، ويستخدم الخيار *تلقائي* وحدة GPU منفصلة للنماذج المصممة لها فقط. |
+| **محادثة الذكاء الاصطناعي المحلية** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) | CPU |
+| **التضمينات** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) | CPU |
 
 قياسات باستخدام حاسوب محمول مرجعي (AMD Ryzen AI 9 HX 370، و32 GB، ووحدة NVIDIA GeForce RTX 5080 Laptop GPU بذاكرة 16 GB):
 

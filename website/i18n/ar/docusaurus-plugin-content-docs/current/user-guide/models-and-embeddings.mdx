@@ -330,7 +330,8 @@ import Screenshot from '@site/src/components/Screenshot';
 | Windows 11 | DirectML (أرشيفات إصدار Windows والإصدارات المبنية من المصدر على Windows)، على أي وحدة GPU تدعم DirectX 12، باستخدام DirectML المضمّن في Windows. |
 | Windows 10 (وإصدارات Windows 11 التي تتضمن DirectML أقدم من 1.14.0) | DirectML بعد تثبيت حزمة DirectML القابلة لإعادة التوزيع من Microsoft من علامة التبويب هذه ([أدناه](#directml-on-windows-10))؛ وحتى ذلك الحين يُستخدم CPU. |
 | macOS على Apple Silicon | CoreML (<span class="ci-ui">GPU من Apple / Neural Engine</span>)، فقط عندما يختاره مسؤول. **لم يُتحقَّق منه على أجهزة حقيقية بعد**: <span class="ci-ui" data-key="EmbHwWarningCoreMlUnverified">لم يُتحقَّق من CoreML على أجهزة حقيقية بعد: إذا فشل التحميل أو التضمين، يعمل النموذج على المعالج المركزي CPU.</span> |
-| Linux وأجهزة Mac بمعالج Intel والحاوية | CPU فقط. يتطلب استخدام وحدة GPU وجود CUDA، الذي يحتاج إلى تثبيتات إضافية ولا يُضمَّن. |
+| Linux / Docker | [WebGPU (Vulkan)](../plugins/gpu-support.mdx) |
+| أجهزة Mac بمعالجات Intel | CPU |
 
 يعرض بناء Windows المُنشأ دون DirectML (`-p:ContextIndexDirectML=false`) الرسالة <span class="ci-msg">ينفّذ هذا الإصدار التضمين على المعالج المركزي CPU فقط: لا تتضمن بيئة ONNX Runtime فيه DirectML.</span>
 ويعطّل خيارات GPU، مع بقاء وحدات GPU في الجهاز معروضة، ولكل منها سبب عدم استخدامها في التضمينات. والنموذج الافتراضي int8 سريع على CPU في جميع المنصات، لذا لا يخسر الجهاز الذي لا تتوفر فيه وحدة GPU قابلة للاستخدام
@@ -379,7 +380,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - <span class="ci-ui" data-key="EmbSpeedProfilesTitle">سرعة الفهرسة</span> ([أدناه](#expected-indexing-speed)) و<span class="ci-ui" data-key="LiveUsage">الاستخدام المباشر</span>
   ([أدناه](#live-usage)).
 
-**تُعطَّل الخيارات التي لا يمكنها العمل، مع توضيح السبب.** مثل <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">يتطلب Windows (DirectML) أو جهاز Mac بمعالج Apple Silicon (CoreML).</span> أو <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">غير متاح في هذا البناء (لا يتضمن DirectML).</span> أو <span class="ci-ui">يتطلب DirectML … أو أحدث (Windows 11 أو حزمة DirectML القابلة لإعادة التوزيع).</span> أو <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">لا يسمح الإعداد إلا بالمعالج المركزي CPU.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) أو <span class="ci-ui" data-key="EmbHwReasonGpuMemory">ذاكرة GPU غير كافية لهذا النموذج.</span>
+**تُعطَّل الخيارات التي لا يمكنها العمل، مع توضيح السبب.** مثل <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">تتطلب التضمينات على وحدة معالجة الرسومات نظام Windows مع DirectML أو Apple Silicon مع CoreML أو Linux مع Vulkan.</span> أو <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">غير متاح في هذا البناء (لا يتضمن DirectML).</span> أو <span class="ci-ui">يتطلب DirectML … أو أحدث (Windows 11 أو حزمة DirectML القابلة لإعادة التوزيع).</span> أو <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">لا يسمح الإعداد إلا بالمعالج المركزي CPU.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) أو <span class="ci-ui" data-key="EmbHwReasonGpuMemory">ذاكرة GPU غير كافية لهذا النموذج.</span>
 
 **لا تعمل نماذج نصف الدقة على وحدة GPU مدمجة مطلقًا.** <span class="ci-ui" data-key="EmbHwIntegratedFp16Note">وحدات GPU المدمجة معطَّلة لنماذج نصف الدقة (fp16): قد تستغرق دفعة واحدة وقتًا أطول مما يسمح به Windows لوحدة GPU بالعمل دون توقف، فيعيد Windows عندها ضبط وحدة GPU (قيس ذلك على Radeon 890M، وبعدها يعود النموذج إلى المعالج المركزي CPU). ويمكن لنماذج int8 الاستمرار في استخدام وحدة GPU مدمجة.</span> يعرض الخيار
 <span class="ci-ui" data-key="EmbHwReasonIntegratedFp16">معطَّل لنماذج نصف الدقة (fp16) على وحدة GPU مدمجة: خطر إعادة ضبط وحدة GPU.</span>، ويؤدي الاختيار المحفوظ سابقًا

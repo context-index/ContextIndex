@@ -72,6 +72,12 @@ public sealed class HttpHardeningTests : IClassFixture<HttpHardeningTests.Fixtur
         var response = await fixture.CreateClientFrom("127.0.0.1").GetAsync(path);
         Assert.Equal(expected, response.StatusCode);
         AssertSecurityHeaders(response);
+        if (path == "/api/v1/health")
+        {
+            var health = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("ok", health.GetProperty("status").GetString());
+            Assert.Empty(health.GetProperty("embeddingDevices").EnumerateArray());
+        }
         // HSTS is only sent in central mode (local mode may legitimately run over plain HTTP on loopback).
         Assert.False(response.Headers.Contains("Strict-Transport-Security"));
     }

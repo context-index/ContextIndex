@@ -349,7 +349,8 @@ GPU embedding'leri, ONNX Runtime'ın ek kurulum gerektirmeyen bir yürütme sağ
 | Windows 11 | DirectML (Windows sürüm arşivleri ve Windows'ta kaynak koddan yapılan derlemeler), herhangi bir DirectX 12 GPU'da, Windows'un DirectML sürümüyle. |
 | Windows 10 (ve DirectML sürümü 1.14.0'dan eski olan Windows 11 sürümleri) | Bu sekmeden Microsoft'un DirectML yeniden dağıtılabilir paketi kurulduktan sonra DirectML ([aşağıda](#directml-on-windows-10)); o zamana kadar CPU. |
 | Apple Silicon üzerinde macOS | CoreML (<span class="ci-ui">Apple GPU / Neural Engine</span>), yalnızca bir yönetici seçtiğinde. **Henüz gerçek donanımda doğrulanmadı**: <span class="ci-ui" data-key="EmbHwWarningCoreMlUnverified">CoreML henüz gerçek donanımda doğrulanmadı: yükleme veya embedding başarısız olursa model CPU'da çalışır.</span> |
-| Linux, Intel Mac'ler, kapsayıcı | Yalnızca CPU. GPU için CUDA gerekir; CUDA ek kurulumlar gerektirir ve dahil değildir. |
+| Linux / Docker | [WebGPU (Vulkan)](../plugins/gpu-support.mdx) |
+| Intel işlemcili Mac | CPU |
 
 DirectML olmadan yapılmış bir Windows derlemesi (`-p:ContextIndexDirectML=false`) <span class="ci-msg">Bu derleme embedding'leri yalnızca CPU'da hesaplar: ONNX Runtime'ı DirectML içermez.</span>
 mesajını gösterir ve GPU seçeneklerini devre dışı bırakır; makinenin GPU'ları yine listelenir ve her biri için embedding'lerde neden
@@ -410,8 +411,7 @@ Sekmenin içeriği, yukarıdan aşağıya:
 - <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Dizinleme hızı</span> ([aşağıda](#expected-indexing-speed)) ve <span class="ci-ui" data-key="LiveUsage">Canlı kullanım</span>
   ([aşağıda](#live-usage)).
 
-**Çalışamayacak seçenekler nedeniyle birlikte devre dışıdır.** Örneğin <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">Windows (DirectML) veya Apple Silicon
-işlemcili bir Mac (CoreML) gerektirir.</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Bu derlemede kullanılamaz (DirectML yok).</span>, <span class="ci-ui">DirectML …
+**Çalışamayacak seçenekler nedeniyle birlikte devre dışıdır.** Örneğin <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">GPU üzerinde gömme için DirectML destekli Windows, CoreML destekli Apple Silicon veya Vulkan destekli Linux gerekir.</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Bu derlemede kullanılamaz (DirectML yok).</span>, <span class="ci-ui">DirectML …
 veya daha yenisini gerektirir (Windows 11 ya da DirectML yeniden dağıtılabilir paketi).</span>, <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">Yapılandırma yalnızca
 CPU'ya izin veriyor.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) veya <span class="ci-ui" data-key="EmbHwReasonGpuMemory">Bu model için GPU belleği yetersiz.</span>
 

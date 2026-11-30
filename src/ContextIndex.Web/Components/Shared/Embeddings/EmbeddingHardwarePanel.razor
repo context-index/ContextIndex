@@ -63,12 +63,16 @@
                         @foreach (var gpu in gpus)
                         {
                             var usable = overview.GpuSelectable && overview.Gpus.Any(g => g.StableId == gpu.StableId);
-                            <li data-testid="embedding-gpu" data-adapter="@gpu.AdapterIndex" data-backend="@gpu.Backend" data-usable="@(usable ? "true" : "false")">
+                            <li data-ui-id="admin.models.hardware-tab.gpus.gpu" data-ui-key="@gpu.StableId" data-testid="embedding-gpu" data-adapter="@gpu.AdapterIndex" data-backend="@gpu.Backend" data-usable="@(usable ? "true" : "false")">
                                 <span class="ci-cell-title" dir="auto">@gpu.Name</span>
                                 <span class="ci-muted ci-xs">@EmbeddingHardwareUi.Gpu(L, gpu)</span>
                                 @if (gpu.Backend == EmbeddingGpuBackend.CoreML)
                                 {
                                     <span class="ci-muted ci-xs">@L["EmbHwGpuCoreMl"]</span>
+                                }
+                                else if (gpu.Backend == EmbeddingGpuBackend.WebGPU)
+                                {
+                                    <span class="ci-muted ci-xs">WebGPU · @L["EmbHwGpuVulkan", gpu.AdapterIndex]</span>
                                 }
                                 else if (gpu.AdapterIndex >= 0)
                                 {

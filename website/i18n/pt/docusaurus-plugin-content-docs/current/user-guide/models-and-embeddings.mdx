@@ -349,7 +349,8 @@ Os embeddings em GPU utilizam um fornecedor de execução do ONNX Runtime que n�
 | Windows 11 | DirectML (os arquivos da versão para Windows e as compilações a partir do código-fonte no Windows), em qualquer GPU DirectX 12, com o DirectML do Windows. |
 | Windows 10 (e versões do Windows 11 com um DirectML anterior a 1.14.0) | DirectML após instalar o pacote redistribuível do DirectML da Microsoft a partir deste separador ([abaixo](#directml-on-windows-10)); até lá, a CPU. |
 | macOS em Apple Silicon | CoreML (<span class="ci-ui">GPU Apple / Neural Engine</span>), apenas quando um administrador o escolhe. **Ainda não verificado em hardware real**: <span class="ci-ui" data-key="EmbHwWarningCoreMlUnverified">O CoreML ainda não foi verificado em hardware real: se o carregamento ou o embedding falhar, o modelo é executado no CPU.</span> |
-| Linux, Mac com Intel, o contentor | Apenas a CPU. Uma GPU precisaria de CUDA, que requer instalações adicionais e não está incluído. |
+| Linux / Docker | [WebGPU (Vulkan)](../plugins/gpu-support.mdx) |
+| Mac com Intel | CPU |
 
 Uma compilação para Windows sem DirectML (`-p:ContextIndexDirectML=false`) apresenta <span class="ci-msg">Esta compilação calcula os embeddings apenas no CPU: o seu ONNX Runtime não inclui DirectML.</span>
 e desativa as opções de GPU; as GPU da máquina continuam a ser listadas, cada uma com o motivo por que não é utilizada para os
@@ -410,8 +411,7 @@ O que o separador contém, de cima para baixo:
 - <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Velocidade de indexação</span> ([abaixo](#expected-indexing-speed)) e <span class="ci-ui" data-key="LiveUsage">Utilização em tempo real</span>
   ([abaixo](#live-usage)).
 
-**As opções que não podem funcionar ficam desativadas, com o motivo.** Por exemplo, <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">Requer Windows (DirectML) ou um Mac com
-Apple Silicon (CoreML).</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Não disponível nesta compilação (sem DirectML).</span>, <span class="ci-ui">Requer
+**As opções que não podem funcionar ficam desativadas, com o motivo.** Por exemplo, <span class="ci-ui" data-key="EmbHwReasonUnsupportedOs">Os embeddings em GPU requerem Windows com DirectML, Apple Silicon com CoreML ou Linux com Vulkan.</span>, <span class="ci-ui" data-key="EmbHwReasonNoDirectMl">Não disponível nesta compilação (sem DirectML).</span>, <span class="ci-ui">Requer
 DirectML … ou mais recente (Windows 11 ou o pacote redistribuível do DirectML).</span>, <span class="ci-ui" data-key="EmbHwReasonConfigurationCpu">A configuração só permite o
 CPU.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) ou <span class="ci-ui" data-key="EmbHwReasonGpuMemory">Memória da GPU insuficiente para este modelo.</span>
 

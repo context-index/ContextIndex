@@ -42,7 +42,7 @@ Linux'ta birkaç sistem kitaplığı kullanılır:
 | Kitaplık | Gerektiği işlev | Paket (Debian/Ubuntu) |
 |---|---|---|
 | ICU | .NET küreselleştirme desteği (her zaman) | `libicu*` (neredeyse tüm dağıtımlarda kuruludur) |
-| OpenMP çalışma zamanı | Yerel yapay zekâ sohbeti (llama.cpp) | `libgomp1` |
+| OpenMP çalışma zamanı | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
 | Vulkan yükleyicisi ve GPU sürücüsü | Yerel yapay zekâ sohbetinde GPU hızlandırması (isteğe bağlı) | `libvulkan1` ve Mesa veya NVIDIA sürücüsü |
 | Git | Git bilgilerini kullanan dizinleme: dallar, commit'ler, commit edilmemiş değişiklikler, Git ref'leri ve uzak yansılar (isteğe bağlı, önerilir) | `git` |
 
@@ -114,8 +114,8 @@ GPU **hiçbir zaman gerekli değildir**. ContextIndex, GPU'yu iki yerde kullanı
 
 | Bölüm | GPU desteği | GPU olmadan |
 |---|---|---|
-| **Yerel yapay zekâ sohbeti** (llama.cpp) | **Windows x64 ve Linux x64** üzerinde Vulkan: Vulkan 1.2 veya üzerini destekleyen ve güncel sürücüye sahip, harici veya tümleşik NVIDIA, AMD ve Intel GPU'lar. Vulkan, GPU sürücüsüyle birlikte gelir; CUDA ve ROCm gerekmez. | CPU derlemesi çalışır. macOS, ARM64, Linux musl ve kapsayıcı görüntüsü her zaman CPU kullanır. |
-| **Embedding'ler** (ONNX) | Windows üzerinde DirectML (Windows sürüm arşivleri, herhangi bir DirectX 12 GPU; Windows 10, Microsoft'un *Modeller ve Embedding'ler* sayfasındaki Donanım sekmesinden kurulabilen DirectML yeniden dağıtılabilir paketini gerektirir). Apple Silicon içeren Mac'lerde CoreML; henüz gerçek donanımda doğrulanmamıştır. Linux, Intel Mac'ler ve kapsayıcı görüntüsü: yalnızca CPU. | CPU. Varsayılan embedding modeli (int8) CPU üzerinde hızlıdır; *Otomatik*, yalnızca harici GPU için hazırlanmış modellerde harici GPU kullanır. |
+| **Yerel yapay zekâ sohbeti** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
+| **Embedding'ler** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [İşletim sistemine göre GPU desteği](../plugins/gpu-support.mdx) | CPU |
 
 Referans bir dizüstü bilgisayarla ölçülmüştür (AMD Ryzen AI 9 HX 370, 32 GB, 16 GB belleğe sahip NVIDIA GeForce RTX 5080 Laptop GPU):
 

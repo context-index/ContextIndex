@@ -195,7 +195,8 @@ public sealed class SystemEmbeddingGpuDetector : IEmbeddingGpuDetector
 
     public IReadOnlyList<DxgiAdapter> Adapters() => OperatingSystem.IsWindows() ? DxgiAdapters.Enumerate() : [];
 
-    public EmbeddingGpuBackend Backend => OperatingSystem.IsMacOS() ? EmbeddingGpuBackend.CoreML : EmbeddingGpuBackend.DirectML;
+    public EmbeddingGpuBackend Backend => OperatingSystem.IsMacOS() ? EmbeddingGpuBackend.CoreML
+        : OperatingSystem.IsLinux() ? EmbeddingGpuBackend.WebGPU : EmbeddingGpuBackend.DirectML;
 
     public DirectMlLibrary? DirectMl() => OperatingSystem.IsWindows() && EmbeddingGpuSupport.DirectMlProvider ? DirectMlRuntime.Current(Installed) : null;
 
@@ -244,12 +245,22 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             {
                 if (unsupported is null) gpus = [EmbeddingGpu.CoreMl];
             }
+            else if (detector.Backend == EmbeddingGpuBackend.WebGPU && unsupported is null)
+            {
+                gpus = WebGpuRuntime.Detect(services.GetService<IGpuProbe>() is null ? null : system, out var detail);
+                if (detail is not null) logger.LogInformation("WebGPU discovery: {Reason}", detail);
+                var usable = services.GetService<Extensions.ExecutionProviderHost>()?.PackOnlyDevices(system);
+                if (usable is { Count: > 0 })
+                    gpus = [.. gpus, .. system.Where(g => usable.Contains(g.StableId) && !gpus.Any(core => core.StableId == g.StableId))
+                        .Select(g => g with { Backend = EmbeddingGpuBackend.ExecutionProvider })];
+                if (gpus.Count == 0) unsupported = EmbeddingHardwareReasons.NoWebGpu;
+            }
             // With a DirectML that is too old the GPUs are still listed (disabled, with the reason).
             else if (unsupported is null or EmbeddingHardwareReasons.DirectMlOutdated)
             {
                 gpus = EmbeddingHardwareResolver.Match(adapters, vulkan);
             }
-            // No built-in GPU provider here (Linux, a build without DirectML): the GPUs an acceleration pack can use (CUDA, MIGraphX,
+            // No built-in GPU provider available (e.g. a Windows build without DirectML): the GPUs an acceleration pack can use (CUDA, MIGraphX,
             // OpenVINO; extension point execution-providers) become embedding GPUs of that pack.
             else if (unsupported is EmbeddingHardwareReasons.UnsupportedOs or EmbeddingHardwareReasons.NoDirectMl
                      && services.GetService<Extensions.ExecutionProviderHost>() is { } packs && packs.PackOnlyDevices(system) is { Count: > 0 } usable)
@@ -272,7 +283,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                     : detected.Gpus.Count == 0 ? "no GPU adapter"
                     : string.Join("; ", detected.Gpus.Select(g => g.Backend == EmbeddingGpuBackend.CoreML
                         ? $"CoreML: {g.Name} (not verified on real hardware yet)"
-                        : $"DirectML adapter {g.AdapterIndex}: {g.Name} ({g.StableId})"))) + library);
+                        : $"{g.Backend} adapter {g.AdapterIndex}: {g.Name} ({g.StableId})"))) + library);
             }
             last = detected;
             return detected;
@@ -481,6 +492,7 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
         executions[profile.Id] = execution;
         if (plan.Choice == EmbeddingDeviceChoices.Auto)
             Count(execution.OnGpu ? "embedding.automatic.gpu" : execution.Reason == EmbeddingHardwareReasons.VectorSpace ? "embedding.automatic.vector-space" : "embedding.automatic.cpu");
+        if (execution is { OnGpu: true, Backend: EmbeddingGpuBackend.WebGPU }) Count("embedding.webgpu.loaded");
         if (execution.OnGpu) Count(SessionsPerGpu is null ? "embedding.sessions.auto" : "embedding.sessions.manual");
         if (execution is { OnGpu: true, BatchIndependent: false }) Count("embedding.batch-one-text");
         if (execution.Reason is not (EmbeddingHardwareReasons.LoadFailed or EmbeddingHardwareReasons.DeviceLost or EmbeddingHardwareReasons.DeviceMissing
@@ -669,7 +681,10 @@ public sealed class ConfiguredEmbeddingDevicePlanner(EmbeddingOptions options) :
         var unsupported = options.Acceleration == EmbeddingAcceleration.Cpu ? null : EmbeddingHardwareProbe.GpuUnsupported();
         IReadOnlyList<EmbeddingGpu> gpus = unsupported is not null || options.Acceleration == EmbeddingAcceleration.Cpu ? []
             : OperatingSystem.IsMacOS() ? [EmbeddingGpu.CoreMl]
+            : OperatingSystem.IsLinux() ? WebGpuRuntime.Detect(null, out _)
             : EmbeddingHardwareResolver.Match(DxgiAdapters.Enumerate(), []);
+        if (OperatingSystem.IsLinux() && unsupported is null && options.Acceleration != EmbeddingAcceleration.Cpu && gpus.Count == 0)
+            unsupported = EmbeddingHardwareReasons.NoWebGpu;
         return EmbeddingHardwareProbe.Environment(options, unsupported, gpus);
     });
 

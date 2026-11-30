@@ -5837,7 +5837,7 @@
   <data name="HfEmbCheck_license_Warning" xml:space="preserve"><value>Licence {0} : lisez-la et acceptez-la avant le téléchargement.</value></data>
   <data name="EmbeddingTabHardware" xml:space="preserve"><value>Matériel</value></data>
   <data name="EmbHwHint" xml:space="preserve"><value>Les modèles d'embedding locaux (ONNX) s'exécutent sur cette machine, sur le CPU ou sur un GPU. Choisissez une valeur par défaut pour tous les modèles et, si nécessaire, un matériel propre à un profil. Les options qui ne peuvent pas fonctionner ici sont désactivées avec leur raison. Les modifications s'appliquent sans redémarrage : un modèle chargé est rechargé sur le nouveau matériel lors de sa prochaine utilisation, et une indexation en cours s'y poursuit.</value></data>
-  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Les embeddings sur GPU utilisent DirectML sous Windows et CoreML sur les Mac avec Apple Silicon. Sur ce système, les modèles d'embedding locaux s'exécutent sur le CPU (sous Linux, un GPU nécessiterait CUDA, qui demande des installations supplémentaires et n'est pas inclus).</value></data>
+  <data name="EmbHwUnavailableOs" xml:space="preserve"><value>Les modèles locaux d’embedding utilisent le processeur sur cette plateforme. Les embeddings sur GPU nécessitent Windows avec DirectML, Apple Silicon avec CoreML ou Linux avec Vulkan.</value></data>
   <data name="EmbHwUnavailableBuild" xml:space="preserve"><value>Cette version calcule les embeddings uniquement sur le CPU : elle a été compilée sans DirectML (-p:ContextIndexDirectML=false). Les versions compilées sous Windows incluent DirectML par défaut ; recompilez sans cette option pour utiliser les GPU listés ci-dessous.</value></data>
   <data name="EmbHwUnavailableConfiguration" xml:space="preserve"><value>Le déploiement n'autorise que le CPU pour les embeddings (ContextIndex:Embeddings:Acceleration = Cpu).</value></data>
   <data name="EmbHwUnavailableNoDevice" xml:space="preserve"><value>Aucun GPU utilisable par DirectML n'a été trouvé, les modèles d'embedding locaux s'exécutent donc sur le CPU.</value></data>
@@ -5878,8 +5878,9 @@
   <data name="EmbHwReasonChosenCpu" xml:space="preserve"><value>Le CPU a été choisi.</value></data>
   <data name="EmbHwReasonAutoCpu" xml:space="preserve"><value>Ce modèle int8 est le plus rapide sur le CPU : sur un GPU, ses vecteurs dépendraient des autres textes d’un lot, et un texte par appel est plus lent. Sa variante GPU (si le catalogue en propose une) s’exécute sur le GPU.</value></data>
   <data name="EmbHwReasonConfigurationCpu" xml:space="preserve"><value>La configuration n'autorise que le CPU.</value></data>
-  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Nécessite Windows (DirectML) ou un Mac avec Apple Silicon (CoreML).</value></data>
+  <data name="EmbHwReasonUnsupportedOs" xml:space="preserve"><value>Les embeddings sur GPU nécessitent Windows avec DirectML, Apple Silicon avec CoreML ou Linux avec Vulkan.</value></data>
   <data name="EmbHwReasonNoDirectMl" xml:space="preserve"><value>Non disponible dans ce build (pas de DirectML).</value></data>
+  <data name="EmbHwNoWebGpu" xml:space="preserve"><value>Aucun adaptateur WebGPU utilisable. Vérifiez le chargeur Vulkan, le pilote et les droits d’accès au périphérique.</value></data>
   <data name="EmbHwReasonNoDevice" xml:space="preserve"><value>Aucun GPU trouvé.</value></data>
   <data name="EmbHwReasonDeviceMissing" xml:space="preserve"><value>Le GPU choisi n'a pas été trouvé.</value></data>
   <data name="EmbHwReasonLoadFailed" xml:space="preserve"><value>Le chargement sur le GPU a échoué.</value></data>

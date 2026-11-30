@@ -10,11 +10,9 @@ El chat de IA local ejecuta sus modelos mediante llama.cpp, en una GPU a través
 y es más rápida que la CPU; en todos los demás casos, el modelo se ejecuta en la CPU y se muestra el motivo. Las respuestas son las mismas en ambos casos, solo
 que más lentas. Esta página explica todos los motivos y qué hacer al respecto.
 
-:::info[Solo el chat de IA utiliza la GPU]
+:::info[Embeddings en la GPU]
 
-La indexación, la búsqueda y los embeddings para la búsqueda semántica se ejecutan en la CPU en los archivos de versión y en la imagen del contenedor. Los
-embeddings en GPU (DirectML) están disponibles en las compilaciones para Windows: los archivos de versión para Windows y toda compilación desde el
-código fuente en Windows (salvo que se haya hecho con `-p:ContextIndexDirectML=false`); consulte [Embeddings en la GPU](#embeddings-on-the-gpu).
+[Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx)
 
 :::
 
@@ -79,15 +77,12 @@ de eso, el panel muestra <span class="ci-ui" data-key="AiGpuNotProbed">Las GPU s
 |---|---|
 | Windows x64, archivo de versión | **sí** (Vulkan) |
 | Linux x64 (glibc), archivo de versión | **sí** (Vulkan) |
-| macOS (Apple Silicon) | no: se ejecuta la compilación para CPU (ContextIndex solo deriva el procesamiento a las GPU a través de Vulkan, no de Metal) |
+| macOS (Apple Silicon) | Metal |
 | Linux ARM64, Windows ARM64, Linux musl (Alpine) | no: no hay ninguna compilación Vulkan del entorno de ejecución para estas plataformas |
-| La imagen de Docker | no: la imagen no incluye ningún cargador Vulkan ni controlador de GPU; no se admite el acceso directo a la GPU |
+| La imagen de Docker | CPU / Vulkan (linux/amd64, `gpu-vulkan`, `gpu-nvidia`). [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) |
 | Su propia compilación con `-p:ContextIndexLlamaVulkan=false` | no |
 
-En estos sistemas, el panel muestra <span class="ci-msg" data-key="AiGpuPlatformUnsupported">La aceleración por GPU no está disponible en este sistema: los modelos se ejecutan en la CPU. Está
-disponible en Windows y Linux en equipos x64.</span> o el motivo <span class="ci-msg" data-key="AiGpuReason_no_backend">Esta plataforma no tiene backend de GPU: solo se aceleran
-Windows y Linux en x64; macOS, ARM64 y la imagen de contenedor se ejecutan en la CPU.</span> No se puede cambiar nada al respecto: utilice un
-modelo más pequeño para obtener respuestas más rápidas.
+[Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx)
 
 Requisitos de la propia GPU: **Vulkan 1.2 o posterior** y un controlador actualizado. Funcionan las GPU de NVIDIA, AMD e Intel, tanto dedicadas como integradas.
 No se necesitan CUDA, ROCm ni un SDK: Vulkan se incluye con el controlador de la GPU.
@@ -98,7 +93,7 @@ No se necesitan CUDA, ROCm ni un SDK: Vulkan se incluye con el controlador de la
 |---|---|---|
 | <span class="ci-msg" data-key="AiGpuReason_off">La aceleración por GPU está desactivada en la configuración.</span> | <span class="ci-ui" data-key="AccelerationTitle">Aceleración por GPU</span> está en <span class="ci-ui" data-key="AiGpuModeOff">Desactivada (solo CPU)</span>. | Seleccione <span class="ci-ui" data-key="AiGpuModeAuto">Auto (GPU cuando ayuda; si no, CPU)</span> en IA → Modelos de IA locales → configuración. |
 | <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">Fijado en la CPU en los ajustes del modelo.</span> | El <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> del modelo está en <span class="ci-ui" data-key="AiPlCpuOnly">Solo CPU</span>. | Seleccione <span class="ci-ui" data-key="EmbHwOptionAuto">Automático</span> o una GPU en la tarjeta del modelo. |
-| <span class="ci-msg">Esta plataforma no tiene backend de GPU: …</span> | macOS, ARM64, musl, la imagen del contenedor o una compilación sin Vulkan. | Es lo previsto ([más arriba](#is-gpu-acceleration-available-on-this-system)). |
+| <span class="ci-msg">Esta plataforma no tiene backend de GPU: …</span> | Linux musl, Linux ARM64, Windows ARM64, macOS Intel. | Es lo previsto ([más arriba](#is-gpu-acceleration-available-on-this-system)). |
 | <span class="ci-msg" data-key="AiGpuReason_no_loader">No se encontró ningún controlador Vulkan: instale o actualice el controlador de la GPU (incluye Vulkan).</span> | No se encontró `vulkan-1.dll` (Windows) o `libvulkan.so.1` (Linux). | [Instale el controlador](#install-or-update-the-driver) y, después, seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_failed">No se pudo inicializar el controlador Vulkan (problema del controlador, sesión de escritorio remoto o una cuenta de servicio sin acceso a la GPU).</span> | El cargador Vulkan existe, pero no se pudo crear una instancia de Vulkan. | Consulte [Sesiones remotas, servicios y contenedores](#remote-sessions-services-and-containers); actualice el controlador; seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_timeout">El controlador Vulkan no respondió a tiempo.</span> | El controlador no respondió en 10 segundos. | Actualice el controlador; reinicie el equipo después de actualizar el controlador; seleccione <span class="ci-ui" data-key="AiGpuRetry">Reintentar la GPU</span>. |
@@ -182,9 +177,7 @@ Cifras de referencia: [Requisitos del sistema → GPU](../getting-started/system
 
 ## Embeddings en la GPU {#embeddings-on-the-gpu}
 
-Los embeddings para la búsqueda semántica se calculan con el entorno de ejecución ONNX. En los archivos de versión y en la imagen se ejecutan **en la CPU** en
-todas las plataformas; de todos modos, el modelo predeterminado (multilingual-e5-small, int8) es más rápido en ella (unos 56 fragmentos por segundo en un portátil
-de 12 núcleos).
+El núcleo incluye soporte básico de GPU en Windows, macOS y Linux. Los aceleradores de los fabricantes son complementos opcionales. Linux usa WebGPU nativo sobre Vulkan para los embeddings ONNX. La CPU está disponible en todas las plataformas y se usa en los Mac con Intel.
 
 Los archivos de versión para Windows y las compilaciones desde el código fuente en Windows usan una GPU mediante DirectML: *Automático* pone cada modelo fp32, fp16 y de 4 bits en una GPU dedicada, por ejemplo `multilingual-e5-small-fp16` y `embeddinggemma-300m-fp32`, las variantes para GPU del modelo predeterminado y de EmbeddingGemma (unos 450 y 74 fragmentos por segundo en una GPU de portátil RTX 5080), y mantiene los modelos int8 en la CPU. Un modelo cuyos vectores se crearon en otro dispositivo mantiene ese dispositivo ([coherencia de los vectores](../user-guide/models-and-embeddings#vector-consistency)). Configuración:
 
