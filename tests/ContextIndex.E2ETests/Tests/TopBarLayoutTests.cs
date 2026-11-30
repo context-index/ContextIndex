@@ -192,6 +192,23 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
     }
 
     [Theory]
+    [InlineData("en", "Performance report")]
+    [InlineData("ar", "تقرير الأداء")]
+    public async Task User_menu_opens_the_localized_performance_report_in_a_new_tab(string language, string label)
+    {
+        await UseLanguageAsync(language);
+        await Page.GetByTestId("user-menu").ClickAsync();
+        var report = Page.Locator("[data-ui-id='user-menu.performance-report']");
+        await Expect(report).ToContainTextAsync(label);
+        var address = $"https://performance.contextindex.ch/{language}/";
+        await Page.Context.RouteAsync(address, route => route.FulfillAsync(new() { ContentType = "text/html", Body = "<title>Report</title>" }));
+        var popup = await Page.RunAndWaitForPopupAsync(() => report.ClickAsync());
+        await Expect(popup).ToHaveURLAsync(address);
+        await popup.CloseAsync();
+        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", language);
+    }
+
+    [Theory]
     [InlineData("de", "/admin/users", "de/docs/administration/users-and-access", "Hilfe: Dokumentation zu dieser Seite")]
     [InlineData("ar", "/chat", "ar/docs/user-guide/ai-chat", "المساعدة: توثيق هذه الصفحة")]
     public async Task The_help_icon_opens_the_docs_in_the_ui_language(string language, string path, string page, string title)

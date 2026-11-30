@@ -371,7 +371,7 @@ public sealed partial class DocsScenario
                 var list = page.Locator(".ci-menu:has([data-testid=user-menu]) .ci-menu-list");
                 await list.WaitForAsync();
                 await page.WaitForTimeoutAsync(300);
-                await shots.DetailAsync(page, variant, "interface/user-menu", ".ci-menu:has([data-testid=user-menu]) .ci-menu-list");
+                await shots.DetailAsync(page, variant, "interface/user-menu", ".ci-menu-list:has([data-ui-id='user-menu.performance-report'])");
                 await page.Keyboard.PressAsync("Escape");
                 await page.WaitForTimeoutAsync(200);
             });
