@@ -48,6 +48,10 @@
                 @L["UserMenuDocumentation"]<span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span>
             </MenuItem>
         }
+        <MenuItem Href="@PerformanceUrl" Icon="@Icons.Chart" target="_blank" rel="noopener noreferrer"
+                  OnClick="CountPerformanceOpen" data-ui-id="user-menu.performance-report">
+            @L["UserMenuPerformanceReport"]<span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span>
+        </MenuItem>
         <MenuItem Type="submit" Icon="@Icons.Logout" form="ci-logout-form">@L["SignOut"]</MenuItem>
     </ChildContent>
 </Menu>

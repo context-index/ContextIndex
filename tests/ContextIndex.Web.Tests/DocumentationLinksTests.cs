@@ -3,6 +3,7 @@ using AngleSharp.Dom;
 using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using ContextIndex.Core.Usage;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Web.Components.Layout;
 using ContextIndex.Web.Components.UI;
@@ -239,6 +240,34 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
         One(cut, "[data-testid=user-menu]").Click();
         Assert.NotEmpty(All(cut, "[data-testid=menu-release-notes]"));
         Assert.Empty(All(cut, "[data-testid=menu-documentation]"));
+    }
+
+    [Theory]
+    [InlineData("en", "Performance report")]
+    [InlineData("de", "Leistungsbericht")]
+    [InlineData("ar", "تقرير الأداء")]
+    [InlineData("el", "Αναφορά επιδόσεων")]
+    [InlineData("es", "Informe de rendimiento")]
+    [InlineData("fr", "Rapport de performances")]
+    [InlineData("it", "Rapporto sulle prestazioni")]
+    [InlineData("pt", "Relatório de desempenho")]
+    [InlineData("tr", "Performans raporu")]
+    public void Performance_report_opens_in_the_current_language_and_counts_the_click(string culture, string label)
+    {
+        UseCulture(culture);
+        var counters = new FeatureUsageCounters();
+        this.context.Services.AddSingleton(counters);
+        var menu = this.context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice"));
+        One(menu, "[data-testid=user-menu]").Click();
+        var entry = One(menu, "a[data-ui-id='user-menu.performance-report']");
+        Assert.Equal($"https://performance.contextindex.ch/{culture}/", entry.GetAttribute("href"));
+        Assert.Equal("_blank", entry.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", entry.GetAttribute("rel"));
+        Assert.StartsWith(label, entry.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.NotNull(entry.QuerySelector(".ci-sr-only"));
+        Assert.Empty(counters.Snapshot());
+        entry.Click();
+        Assert.Equal(1, counters.Snapshot()["feature:user-menu.performance-report.opened"]);
     }
 
     // ------------------------------------------------------------------ the top bar
