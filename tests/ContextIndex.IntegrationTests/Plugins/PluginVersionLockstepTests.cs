@@ -131,7 +131,7 @@ public sealed class PluginVersionLockstepTests
         }
 
         public Task<PluginInstallResult> InstallAsync(byte[] package) =>
-            RunAsync<PluginInstallResult, PluginPackageInstaller>(i => i.InstallAsync(TestEnvironment.Admin, new MemoryStream(package), "pack.cipkg", false, Ct));
+            RunAsync<PluginInstallResult, PluginPackageInstaller>(i => i.InstallAsync(TestEnvironment.Admin, new MemoryStream(package), "pack.cipkg", Ct));
 
         public async Task<List<AuditEvent>> AuditAsync(string action)
         {
@@ -218,8 +218,8 @@ public sealed class PluginVersionLockstepTests
 
         // The package built for exactly this version installs; a third-party package needs no hostVersion (the plugin API decides).
         Assert.Equal("installed", (await setup.InstallAsync(Package(FirstPartyId, Host, Host, setup.FirstPartyKey))).Outcome);
-        Assert.Equal("installed", (await setup.InstallAsync(Package("acme.lines", "4.2.0", null, setup.ThirdPartyKey))).Outcome);
-        Assert.Equal("installed", (await setup.InstallAsync(Package("acme.other", "1.0.0", Newer, setup.ThirdPartyKey))).Outcome);
+        Assert.Contains("signed by ContextIndex", Assert.Single((await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package("acme.lines", "4.2.0", null, setup.ThirdPartyKey)))).Errors["package"]), StringComparison.Ordinal);
+        Assert.Contains("signed by ContextIndex", Assert.Single((await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package("acme.other", "1.0.0", Newer, setup.ThirdPartyKey)))).Errors["package"]), StringComparison.Ordinal);
 
         var status = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct));
         var only = Assert.Single(status.Plugins);
@@ -229,10 +229,12 @@ public sealed class PluginVersionLockstepTests
     [Fact]
     public async Task After_a_host_update_the_installed_plugins_are_flagged_and_the_matching_versions_are_downloaded_with_consent()
     {
-        await using var setup = await CreateAsync(firstPartyConfigured: false);
-        // Installed before the update (built for an older ContextIndex); then this ContextIndex knows the first-party key.
-        Assert.Equal("installed", (await setup.InstallAsync(Package(FirstPartyId, Older, Older, setup.FirstPartyKey))).Outcome);
-        setup.FirstPartyFingerprints.Add(setup.FirstParty.Fingerprint);
+        await using var setup = await CreateAsync();
+        // An older release left its signed package on disk before the host was upgraded.
+        var folder = Path.Combine(setup.Env.Services.GetRequiredService<PluginRuntime>().PluginsDirectory, FirstPartyId);
+        Directory.CreateDirectory(folder);
+        using (var archive = new MemoryStream(Package(FirstPartyId, Older, Older, setup.FirstPartyKey)))
+            PluginPackageArchive.Read(archive, folder, new PackageLimits());
 
         var overview = await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct));
         var flagged = overview.Plugins.Single(p => p.ExpectedPluginId == FirstPartyId && p.FileOnDisk);

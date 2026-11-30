@@ -62,7 +62,7 @@ public static class DependencyInjection
         IConfiguration configuration,
         IReadOnlyList<IDatabaseProviderModule> providers,
         ContextIndexHostKind host,
-        ILogger? startupLogger = null)
+        ILogger? startupLogger = null, string? environmentName = null)
     {
         var section = configuration.GetSection(ContextIndexOptions.SectionName);
         var options = section.Get<ContextIndexOptions>() ?? new ContextIndexOptions();
@@ -73,7 +73,7 @@ public static class DependencyInjection
         // Approved plugins are loaded before services are registered: source connectors and embedding providers of plugins
         // become services. Analyzer plugins can also be (de)activated later at runtime (Administration → Plugins).
         var plugins = new PluginRuntime(options.Plugins, options.Plugins.ResolveDirectory(paths), Path.Combine(paths.DataDirectory, "plugin-native"),
-            startupLogger ?? NullLogger.Instance);
+            startupLogger ?? NullLogger.Instance, string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase));
         plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance),
             () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance));
 

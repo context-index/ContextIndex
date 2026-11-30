@@ -2909,7 +2909,7 @@
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>Editore non verificato</value></data>
   <data name="PluginVerification_unsigned" xml:space="preserve"><value>Non firmato – editore non verificato</value></data>
   <data name="PluginVerification_invalid" xml:space="preserve"><value>Firma non valida</value></data>
-  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>L'editore di questo pacchetto non è verificato: chiunque potrebbe averlo creato. Approvarlo solo se proviene da una fonte attendibile ed è stato esaminato.</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>ContextIndex accetta solo i plugin firmati da ContextIndex. I plugin senza firma sono consentiti solo nell’ambiente Development.</value></data>
   <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>I file sono stati modificati dopo la firma dell'editore; il pacchetto non può essere approvato.</value></data>
   <data name="PluginPublisherLabel" xml:space="preserve"><value>Editore</value></data>
   <data name="PluginFingerprintLabel" xml:space="preserve"><value>Impronta digitale della chiave</value></data>
@@ -7706,4 +7706,5 @@
   <data name="TableTabRelationships" xml:space="preserve"><value>Chiavi e relazioni</value></data>
   <data name="ReportTabKnowledge" xml:space="preserve"><value>Conoscenza</value></data>
   <data name="ReportTabApiMcp" xml:space="preserve"><value>API e MCP</value></data>
+  <data name="Svc_PluginFirstPartyRequired" xml:space="preserve"><value>ContextIndex accetta solo i plugin firmati da ContextIndex.</value></data>
 </root>

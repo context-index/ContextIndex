@@ -11,7 +11,7 @@ namespace ContextIndex.Cli;
 /// </summary>
 public static class PluginCommands
 {
-    public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> [--allow-unverified] | uninstall <plugin-id> " +
+    public const string Usage = "Usage: contextindex plugins list | install <package.cipkg> | uninstall <plugin-id> " +
                                 "(licenses and seats: contextindex plugins --help)";
 
     private static AccessScope Scope => CliIdentity.Administrator;
@@ -42,7 +42,7 @@ public static class PluginCommands
                 if (!File.Exists(file)) return Fail($"'{file}' does not exist.");
                 await using var stream = File.OpenRead(file);
                 var result = await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>()
-                    .InstallAsync(Scope, stream, Path.GetFileName(file), parsed.Has("allow-unverified"), CancellationToken.None,
+                    .InstallAsync(Scope, stream, Path.GetFileName(file), CancellationToken.None,
                         parsed.Has("accept-free-terms") ? FreePluginTerms.Version : null);
                 Console.WriteLine($"{result.Outcome}: {result.PluginId} {result.Version}" + (result.PreviousVersion is null ? "" : $" (was {result.PreviousVersion})"));
                 Console.WriteLine($"Publisher: {result.Verification.State}" + (result.Verification.Publisher is null ? "" : $" '{result.Verification.Publisher}'") +

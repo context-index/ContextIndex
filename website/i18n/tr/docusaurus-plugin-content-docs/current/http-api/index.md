@@ -102,7 +102,7 @@ anahtarı veya OAuth token'ı); "Oturum" ise oturum açılmış bir tarayıcı o
 | [Bildirim yönetimi](./http-api/reference/notification-administration) | `/api/v1/admin/notifications…` | Yönetici oturumu | Kanallar, webhook'lar, teslimler |
 | [Veritabanı bağlayıcıları](./http-api/reference/database-connectors) | `/api/v1/admin/database-connectors…` | Yönetici oturumu | Proje veritabanları için PostgreSQL bağlantısı |
 | [Yönetim veritabanı](./http-api/reference/management-database) | `/api/v1/admin/database…` | Yönetici oturumu | Kullanıcıların, ayarların ve projelerin veritabanı |
-| [Eklentiler](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Okuma, Oturum | Eklentilerin sayfaları, bölümleri, kartları, üst çubuk öğeleri, ayarları ve temaları: içerik, düğmeler ve ayarlar ([Arayüz katkı noktaları](../developer-guide/ui-contributions.md)) |
+| [Eklentiler](./http-api/reference/plugins) | `/api/v1/ui-contributions…` | Okuma, Oturum | Eklentilerin sayfaları, bölümleri, kartları, üst çubuk öğeleri, ayarları ve temaları: içerik, düğmeler ve ayarlar |
 
 OAuth 2.1 uç noktaları (`/.well-known/…`, `/connect/authorize`, `/connect/token`, `/connect/revoke`, `/connect/register`), MCP
 istemcilerine hizmet verir; [HTTP üzerinden uzak MCP](../mcp/remote-mcp.md) sayfasında açıklanmıştır.

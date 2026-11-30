@@ -532,7 +532,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 try
                 {
                     result = await services.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, stream, Path.GetFileName(new Uri(item.Entry.Download!).AbsolutePath),
-                        allowUnverifiedOverride: false, cancellationToken, request.AcceptFreeTerms ? request.TermsVersion : null, source: "catalog");
+                        cancellationToken, request.AcceptFreeTerms ? request.TermsVersion : null, source: "catalog");
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
                 {

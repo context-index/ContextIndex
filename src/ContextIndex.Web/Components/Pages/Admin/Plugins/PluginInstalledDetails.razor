@@ -9,7 +9,7 @@
 <div class="ci-stack ci-installed-detail" data-ui-id="admin.plugins.assemblies.card.details" data-testid="plugin-details">
     @if (!string.IsNullOrEmpty(Plugin.StatusDetail))
     {
-        <p class="ci-small ci-break ci-m0 @(Plugin.Status is PluginStatuses.Failed or PluginStatuses.Changed ? "ci-error-text" : "ci-text-2")" data-testid="plugin-status-detail">@Plugin.StatusDetail</p>
+        <p class="ci-small ci-break ci-m0 @(Plugin.Status is PluginStatuses.Failed or PluginStatuses.Changed ? "ci-error-text" : "ci-text-2")" data-testid="plugin-status-detail">@L.Localize(Plugin.StatusDetail)</p>
     }
     @if (Plugin.Verification is { State: "untrusted" or "unsigned" })
     {

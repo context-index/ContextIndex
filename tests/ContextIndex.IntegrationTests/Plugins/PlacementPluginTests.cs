@@ -46,6 +46,8 @@ public sealed class PlacementPluginFactory : ChatTestFactory
         ["ContextIndex:Plugins:Enabled"] = "true",
         ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
         ["ContextIndex:Plugins:MaxPackageSizeMegabytes"] = "4",
+        ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = PackageWebFactory.DevelopmentPublisher.PublicKey,
+        ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = PackageWebFactory.DevelopmentPublisher.Fingerprint,
     };
 
     protected override void ConfigureTestServices(IServiceCollection services)
@@ -111,7 +113,7 @@ public sealed class PlacementPluginTests : IAsyncLifetime
             .Replace("internal const string PublisherPublicKey = \"\";", $"internal const string PublisherPublicKey = \"{publisher.PublicKey}\";", StringComparison.Ordinal);
         Assert.Contains(publisher.PublicKey, code, StringComparison.Ordinal);
         var licensing = typeof(LicenseGuard).Assembly.Location;
-        return TestPackages.Pack(new Dictionary<string, byte[]>
+        return TestPackages.PackForCurrentHost(new Dictionary<string, byte[]>
         {
             ["ContextIndex.Tests.PlacementPlugin.dll"] = TestPackages.Compile("ContextIndex.Tests.PlacementPlugin", source?.Invoke(code) ?? code, licensing),
             ["ContextIndex.Plugins.Licensing.dll"] = File.ReadAllBytes(licensing),
@@ -196,9 +198,7 @@ public sealed class PlacementPluginTests : IAsyncLifetime
     [Fact]
     public async Task A_licensed_placement_plugin_splits_and_replicates_a_model_and_falls_back_without_a_valid_license()
     {
-        var publisher = PublisherKeys.Generate();
-        Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers",
-            new { name = "ContextIndex tests", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct)).StatusCode);
+        var publisher = PackageWebFactory.DevelopmentPublisher;
         await InstallAndApproveAsync(Package(publisher));
 
         // Active without a restart; both strategies are offered with their settings fields.
@@ -275,8 +275,7 @@ public sealed class PlacementPluginTests : IAsyncLifetime
     [Fact]
     public async Task The_plugin_api_revision_and_the_placement_contract_version_are_checked()
     {
-        var publisher = PublisherKeys.Generate();
-        await admin.PostAsJsonAsync("/api/v1/admin/plugins/publishers", new { name = "ContextIndex tests", publicKey = publisher.PublicKey, expectedFingerprint = publisher.Fingerprint }, Ct);
+        var publisher = PackageWebFactory.DevelopmentPublisher;
         // The model-placement capability needs plugin API 1.1: a manifest without the revision is refused before any code runs (already when packing).
         var old = Assert.Throws<PluginPackageException>(() => Package(publisher, manifest: m => m.Replace("\"pluginApiMinorVersion\": 1,", "", StringComparison.Ordinal)));
         Assert.Contains("pluginApiMinorVersion", old.Message, StringComparison.Ordinal);

@@ -25,7 +25,7 @@ public static class CliHost
             .AddConfiguration(configuration.GetSection("Logging")));
         services.AddIdentityCore<ApplicationUser>(AccountPolicy.Apply)
             .AddRoles<IdentityRole>().AddEntityFrameworkStores<ContextIndexDbContext>().AddDefaultTokenProviders();
-        var composition = services.AddContextIndex(configuration, CliProviders.All, kind);
+        var composition = services.AddContextIndex(configuration, CliProviders.All, kind, environmentName: Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT"));
         // Same key ring and key encryption at rest (DPAPI/certificate) as the web host: keys created here must not be stored unencrypted.
         services.AddContextIndexDataProtection(composition.Paths.KeysDirectory, composition.Options);
         services.AddBuiltInAnalyzers();

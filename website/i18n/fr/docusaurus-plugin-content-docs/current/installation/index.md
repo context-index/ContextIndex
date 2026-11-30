@@ -54,7 +54,6 @@ Chaque version comprend les fichiers suivants :
 | `SHA256SUMS.txt.sigstore.json` | La signature Sigstore sans clé de `SHA256SUMS.txt` |
 | `*.spdx.json` | Nomenclatures logicielles (SPDX 2.3) |
 | `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI sous forme d'outil .NET : un paquet de redirection et un paquet par plateforme (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Facultatif, pour les machines équipées du SDK .NET 11 ; voir [Référence de la CLI](../cli/index.md#net-tool) |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Le SDK de plugins (uniquement pour les développeurs de plugins) |
 
 Une archive contient un dossier :
 

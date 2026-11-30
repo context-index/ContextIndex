@@ -94,7 +94,7 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
         var inRows = ParityCatalog.Rows.SelectMany(r => r.AuditActions).ToHashSet(StringComparer.Ordinal);
         foreach (var action in inRows) Assert.True(AuditActions.Find(action) is not null, $"{action} (ParityCatalog) is not in the audit catalog.");
         foreach (var action in ParityCatalog.SystemActions.Keys) Assert.True(AuditActions.Find(action) is not null, $"{action} (SystemActions) is not in the audit catalog.");
-        var missing = AuditActions.All.Select(a => a.Name).Where(a => !inRows.Contains(a) && !ParityCatalog.SystemActions.ContainsKey(a)).ToList();
+        var missing = AuditActions.All.Select(a => a.Name).Where(a => !inRows.Contains(a) && !ParityCatalog.SystemActions.ContainsKey(a) && !ParityCatalog.RetiredActions.Contains(a)).ToList();
         Assert.True(missing.Count == 0, "Audited actions that are in no row of the parity matrix (a new UI action needs its endpoint, its CLI command and a row; " +
                                         "an action the server writes by itself goes to SystemActions):\n" + string.Join("\n", missing));
     }

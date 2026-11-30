@@ -2923,7 +2923,7 @@
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>Unverified publisher</value></data>
   <data name="PluginVerification_unsigned" xml:space="preserve"><value>Unsigned – unverified publisher</value></data>
   <data name="PluginVerification_invalid" xml:space="preserve"><value>Invalid signature</value></data>
-  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>The publisher of this package is not verified: anyone could have built it. Approve it only if you obtained it from a source you trust and reviewed it.</value></data>
+  <data name="PluginUnverifiedWarning" xml:space="preserve"><value>ContextIndex only accepts plugins signed by ContextIndex. Unsigned plugins are available only in the Development environment.</value></data>
   <data name="PluginInvalidSignatureWarning" xml:space="preserve"><value>The files were modified after the publisher signed them; the package cannot be approved.</value></data>
   <data name="PluginPublisherLabel" xml:space="preserve"><value>Publisher</value></data>
   <data name="PluginFingerprintLabel" xml:space="preserve"><value>Key fingerprint</value></data>
@@ -7719,4 +7719,5 @@
   <data name="TableTabRelationships" xml:space="preserve"><value>Keys &amp; relationships</value></data>
   <data name="ReportTabKnowledge" xml:space="preserve"><value>Knowledge</value></data>
   <data name="ReportTabApiMcp" xml:space="preserve"><value>API &amp; MCP</value></data>
+  <data name="Svc_PluginFirstPartyRequired" xml:space="preserve"><value>ContextIndex only accepts plugins signed by ContextIndex.</value></data>
 </root>

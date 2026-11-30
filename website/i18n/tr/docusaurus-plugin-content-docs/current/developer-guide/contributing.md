@@ -34,8 +34,7 @@ Göndermeden önce:
 - Yetkiniz olmadan gizli materyaller, ticari sırlar, parolalar, token'lar, diğer gizli bilgiler veya hukuka aykırı biçimde açıklanmış kişisel
   bilgiler asla göndermeyin.
 
-Bir katkı, CISAL'in kısıtladığı durumlarda eklenti geliştirme, dağıtma veya satma izni **vermez**; eklenti geliştirmek için
-ayrı bir yazılı yetkilendirme gerekir ([Eklenti SDK'sı](./plugin-sdk.md)).
+ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder.
 
 ### CCA denetimi {#the-cca-check}
 
@@ -104,7 +103,7 @@ herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
 ## Sürümleme {#versioning}
 
 ContextIndex, [Semantic Versioning 2.0.0](https://semver.org) kurallarını izler. Tek bir sürüm tüm ürünü tanımlar: bir derlemedeki her derleme birimi, web
-arayüzü, HTTP API, her iki MCP aktarım yöntemi, CLI (arşiv ve .NET araç paketleri), eklenti SDK paketi ve kapsayıcı görüntüsü
+arayüzü, HTTP API, her iki MCP aktarım yöntemi, CLI (arşiv ve .NET araç paketleri) ve kapsayıcı görüntüsü
 aynı sürümü taşır.
 
 | Derleme | Sürüm | Kanal | Nasıl |
@@ -157,7 +156,7 @@ bunların tümünün birbiriyle tutarlı olduğunu denetler.
 - Ön sürümler yalnızca `X.Y.Z-PRE` görüntü etiketini alır; `X.Y` ve `latest` etiketleri yalnızca kararlı bir sürümle birlikte güncellenir.
 - Ana sürüm `0` olduğu sürece ürün herkese açık bir betadır: MINOR sürümlerinde uyumsuz değişiklikler hâlâ mümkündür ve bunlar
   değişiklik günlüğünde belirtilir. `0.9.x` → `1.0.0` geçişi, güncelleme denetimi açısından bir ana sürüm yükseltmesidir. Eklenti API sürümünün (`1`) kendi kuralları vardır
-  ([Eklenti SDK'sı](./plugin-sdk.md)).
+ .
 
 ### Sürüm numaralandırma {#release-numbering}
 
@@ -183,7 +182,7 @@ flowchart LR
     subgraph test ["Stage test (automatic)"]
         direction TB
         plan["plan: version, commit, branch,<br/>CHANGELOG section"]
-        build["CI on the commit, archives (4 RIDs),<br/>SDK package, CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
+        build["CI on the commit, archives (4 RIDs),<br/>CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
         plan --> build
     end
     subgraph pre ["Stage prerelease (approval)"]
@@ -194,7 +193,7 @@ flowchart LR
     subgraph test2 ["Stage test (automatic)"]
         direction TB
         verify["plan (CHANGELOG 0.9.0 required),<br/>verify the published beta"]
-        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, SDK, CLI tool, SBOMs, image"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, CLI tool, SBOMs, image"]
         verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
@@ -221,7 +220,7 @@ Bir çalışma, Actions sekmesindeki **Run workflow** ile (betalar ve yükseltme
 2. **İşlem hattını başlatın**: *Actions → Release pipeline → Run workflow* yolunu izleyin; *Use workflow from* için `main` (veya acil düzeltme için `release/X.Y`),
    *action* için `prerelease`, *version* için `0.9.0-beta.2` seçin; *commit* alanını boş bırakın (dalın son commit'i) veya o dalın daha eski bir commit'ini girin; *Dry run* işaretli olmasın. Çalışma, "Prerelease 0.9.0-beta.2" olarak listelenir.
 3. **Test aşaması kendiliğinden çalışır**: plan; o commit üzerinde CI sürecinin tamamı; dört platformun tümü için kendi kendine yeterli arşivler (her biri
-   sürümü bildirmelidir); eklenti SDK paketi; CLI'ın .NET araç paketleri (*Test · CLI .NET tool packages* işi: paketlenir, `scripts/release/check-cli-tool-packages.py` ile denetlenir, yalnızca bu paketlerden kurulur ve çalıştırılır); SPDX SBOM'ları; kapsayıcı görüntüsü (derlenir, sürümü ve root olmayan kullanıcıyla çalışması denetlenir,
+   sürümü bildirmelidir);; CLI'ın .NET araç paketleri (*Test · CLI .NET tool packages* işi: paketlenir, `scripts/release/check-cli-tool-packages.py` ile denetlenir, yalnızca bu paketlerden kurulur ve çalıştırılır); SPDX SBOM'ları; kapsayıcı görüntüsü (derlenir, sürümü ve root olmayan kullanıcıyla çalışması denetlenir,
    Trivy ile taranır; düzeltilebilir High veya Critical bulgular başarısızlığa neden olur). Ardından her varlık için `SHA256SUMS.txt` yazılır, tam sürümü
    eksiksiz ve fazlasız listelediği denetlenir (`scripts/release/check-checksums.py`), cosign ile anahtarsız imzalanır (`SHA256SUMS.txt.sigstore.json`) ve
    imza hemen doğrulanır ([Sağlama toplamları ve imzalar](#checksums-and-signatures)). Dosyalar, sağlama toplamı dosyası ve imzası
@@ -351,19 +350,13 @@ ayrıştırıldığını ve `[Unreleased]` bölümünün 3 ila 10 öne çıkan m
 | Varlık | İçerik |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (web barındırıcısı), `cli/` (CLI ve stdio MCP), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Kendi kendine yeterlidir (.NET kurulumu gerekmez), tek dosyalı değildir. |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Eklenti SDK paketi (dosyadan veya özel bir paket kaynağından alınır; nuget.org üzerinde bulunmaz). |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | .NET aracı olarak CLI (`contextindex` komutu): bir yönlendirme paketi ve her RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) için yalnızca o platformun yerel kitaplıklarını içeren, çerçeveye bağımlı bir paket (her biri yaklaşık 32 MB; platformdan bağımsız tek bir paket, her platformun yerel kitaplıklarını taşırdı ve yaklaşık 230 MB olurdu). Apphost yoktur: `dotnet contextindex.dll` ile çalışır. `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ile kurulur ([CLI başvurusu](../cli/index.md#net-tool)); nuget.org üzerinde bulunmaz. |
 | `*.spdx.json` | Her arşiv ve paketin SPDX 2.3 SBOM'u. |
 | `SHA256SUMS.txt` | Her varlığın SHA-256 değeri (`sha256sum` biçiminde, sıralı); `scripts/release/check-checksums.py`, tam olarak ekli dosyaları listelediğini denetler. |
 | `SHA256SUMS.txt.sigstore.json` | `SHA256SUMS.txt` dosyasının anahtarsız Sigstore imzası (cosign paketi: imza, sertifika, şeffaflık günlüğü girdisi). |
 | `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 ve linux/arm64; BuildKit SBOM'u ve köken bilgisi, GitHub köken tasdiki, özet değerine göre cosign imzası. |
 
-**nuget.org konusunda depo sahibi daha sonra karar verecektir.** Eklenti SDK'sı ve CLI araç paketleri yalnızca sürüm varlıklarıdır; hiçbir iş akışı bunları
-bir paket kaynağına göndermez ve işlem hattında NuGet API anahtarı yoktur. Bunları yayımlamak için önce depo sahibinin kararı, ardından şunlar gerekir:
-`ContextIndex.*` kimlik önekinin ayrılması, yalnızca `release` ortamında gizli değer olarak tutulan ve bu paket kimlikleriyle sınırlandırılmış bir API anahtarı, yayımlama
-işlerinde bir gönderme adımı (GitHub sürümünden sonra, tam olarak test edilen dosyaların `dotnet nuget push` ile gönderilmesi, `--skip-duplicate`) ve
-`scripts/ci/check-workflows.py` içinde bir politika denetimi. CLI paketleri, nuget.org'un 250 MB sınırının oldukça altındadır; `check-cli-tool-packages.py` bunu da
-denetler. O zamana kadar kullanıcılar `--source <folder>` ile kurulum yapar.
+
 
 Windows, macOS ve Linux komutlarını, SmartScreen ve Gatekeeper'ı, .NET aracını ve Docker'ı kapsayan kullanıcı kılavuzu
 [İndirilen bir dosyayı doğrulama](../installation/verify-download) sayfasındadır; her sürümün açıklaması komutları görüntü özet değeriyle birlikte tekrarlar. Bakım sorumluları için:
@@ -386,7 +379,7 @@ sınırlamalardır (ücretli kod imzalama yoktur; bunun yerine sağlama toplamla
 ### Sağlama toplamları ve imzalar {#checksums-and-signatures}
 
 - **Tek sağlama toplamı dosyası, tek imza.** Test aşaması, tüm varlıklar için `SHA256SUMS.txt` dosyasını (`scripts/release/checksums.sh`) yazar: dört
-  arşiv, eklenti SDK paketi, CLI araç paketleri ve bunların SBOM'ları. `scripts/release/check-checksums.py --version <version>`
+  arşiv, CLI araç paketleri ve bunların SBOM'ları. `scripts/release/check-checksums.py --version <version>`
   tam olarak bu kümeyi gerektirir: her dosya eşleşen bir SHA-256 değeriyle listelenmelidir; satırı olmayan dosya, dosyası olmayan satır veya
   sürümün parçası olmayan herhangi bir öğe bulunmamalıdır. cosign, sağlama toplamı dosyasını imzalar (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); tek bir imza,
   listelenen her dosyayı kapsar.
@@ -576,6 +569,5 @@ Herkese açık bir sorun kaydı açmak yerine güvenlik açıklarını bakım so
 
 - [Testler](./testing.md)
 - [Veritabanı geçişleri](./database-migrations.md)
-- [Eklenti SDK'sı](./plugin-sdk.md) (yetkili eklenti geliştiricileri)
 - [Yükseltme](../installation/upgrading.md)
 - [Güncellemeler](../administration/updates.mdx)

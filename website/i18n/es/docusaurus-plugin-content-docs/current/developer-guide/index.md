@@ -3,7 +3,7 @@ title: "Guía para desarrolladores"
 description: "Compile, ejecute, pruebe y amplíe ContextIndex: por dónde empezar como nuevo desarrollador, las páginas de esta guía y dónde se han trasladado las antiguas notas para desarrolladores de docs/."
 ---
 
-La guía para desarrolladores está dirigida a quienes compilan, modifican, prueban o publican versiones de ContextIndex, y a los desarrolladores de plugins autorizados. Los usuarios y
+La guía para desarrolladores está dirigida a quienes compilan, modifican, prueban o publican versiones de ContextIndex. Los usuarios y
 administradores encontrarán los temas que les corresponden en la [guía del usuario](../user-guide/index.md) y en [Administración](../administration/index.md); las secciones de referencia
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [API HTTP](../http-api/index.md)) sirven a ambos grupos.
 
@@ -28,7 +28,6 @@ administradores encontrarán los temas que les corresponden en la [guía del usu
 | [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
 | [Localización](./localization.md) | añada o modifique un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
 | [Sistema de diseño](./design-system.md) | cree o modifique componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
-| [SDK de plugins](./plugin-sdk.md) | escriba un plugin (solo desarrolladores de plugins autorizados, sección 7 de CISAL). |
 | [Documentación y capturas de pantalla](./documentation.md) | escriba páginas de este sitio o regenere sus capturas de pantalla y las imágenes del README. |
 | [Contribuciones y versiones](./contributing.md) | abra una solicitud de incorporación de cambios, firme el acuerdo de contribución o publique una versión beta o estable. |
 
@@ -41,7 +40,6 @@ los textos del producto siguen mencionando se conservan como referencias de una 
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (funcionamiento interno) | [Arquitectura](./architecture.md) |
 | `ANALYZERS.md` | [Analizadores y lenguajes](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, las partes de `PLUGINS.md` dirigidas a desarrolladores | [SDK de plugins](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Localización](./localization.md) |
 | `design-system.md` | [Sistema de diseño](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Contribuciones y versiones](./contributing.md) |

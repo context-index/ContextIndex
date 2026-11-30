@@ -126,9 +126,22 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         public DateTimeOffset ChangedAt { get; set; } = DateTimeOffset.UtcNow;
     }
 
-    public PluginRuntime(PluginOptions options, string pluginsDirectory, string nativeCacheDirectory, ILogger logger)
+    public bool IsDevelopment { get; }
+    internal bool AllowsUnsigned => this.IsDevelopment && !this.Options.Signing.RequireTrustedSignature;
+
+    internal PluginPackageVerificationInfo? IdentifyPublisher(PluginPackageVerificationInfo? verification) =>
+        verification is { State: PluginPackageVerificationInfo.Untrusted } && new PluginCompatibility(this.Options).IsFirstParty(verification)
+            ? verification with { State = PluginPackageVerificationInfo.Trusted, Publisher = "ContextIndex", Detail = "The package signature verifies with a ContextIndex signing key." }
+            : verification;
+
+    internal bool AcceptsSigner(PluginPackageVerificationInfo? verification) =>
+        new PluginCompatibility(this.Options).IsFirstParty(verification) ||
+        (this.AllowsUnsigned && verification?.State is null or PluginPackageVerificationInfo.Unsigned);
+
+    public PluginRuntime(PluginOptions options, string pluginsDirectory, string nativeCacheDirectory, ILogger logger, bool isDevelopment = false)
     {
         Options = options;
+        this.IsDevelopment = isDevelopment;
         PluginsDirectory = Path.GetFullPath(pluginsDirectory);
         NativeCacheDirectory = nativeCacheDirectory;
         this.logger = logger;
@@ -326,12 +339,18 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
             LoadedPlugin loaded;
             try
             {
+                var verification = PluginPackageSignatures.Verify(package, this.PluginsDirectory, _ => null);
+                if (!this.AcceptsSigner(verification))
+                    throw new PluginLoadException(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
+                var firstParty = new PluginCompatibility(this.Options).IsFirstParty(verification);
+                if (firstParty && PluginCompatibility.FirstParty(package.Manifest?.HostVersion) is { Compatible: false } mismatch)
+                    throw new PluginLoadException(mismatch.Message!);
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, forwardingLogger,
                     TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
                     new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions,
                         package.Manifest?.UsageMeters,
                         // Usage meters by name only for packages signed with a first-party publisher key (the version lockstep's rule), never by id.
-                        new PluginCompatibility(Options).IsFirstParty(package, PluginsDirectory), package.Manifest?.Pricing));
+                        firstParty, package.Manifest?.Pricing));
             }
             catch (PluginLoadException ex)
             {

@@ -12,7 +12,7 @@ namespace ContextIndex.Api;
 
 /// <summary>
 /// Plugin administration under <c>/api/v1/admin/plugins</c>: list, approve, revoke, re-scan, re-index, install/update/remove
-/// packages, trusted publisher keys, the package policy and plugin licenses. Interactive
+/// first-party packages, their installation policy and plugin licenses. Interactive
 /// administrator sessions only (API keys and OAuth tokens are rejected), administrator permission re-checked from the
 /// database per request, CSRF header required for state changes, dedicated rate limit and small request bodies.
 /// </summary>
@@ -56,7 +56,7 @@ public static class PluginEndpoints
                 })
             .Audited("plugin.approved").Accepts<ApprovePluginRequest>("application/json")
             .WithSummary("Approve a discovered plugin and activate it (analyzer plugins immediately; connector and embedding plugins after a restart).")
-            .WithDescription("Path, SHA-256 and manifest SHA-256 must match the files on disk. Send confirmPluginId with the exact plugin id, or reviewed: true for a package signed by a trusted publisher. " +
+            .WithDescription("Path, SHA-256 and manifest SHA-256 must match the files on disk. Send confirmPluginId with the exact plugin id, or reviewed: true for a package signed by ContextIndex. " +
                              "Plugins run with the permissions of ContextIndex. The approval is stored in the database and audited.")
             .Produces<PluginActionResult>();
 
@@ -139,7 +139,7 @@ public static class PluginEndpoints
                 if (!pluginOptions.PackageInstallAvailable) return InstallUnavailable(http);
                 if (http.Request.ContentLength > maxPackageBytes)
                     return Results.Problem($"The package must not exceed {maxPackageBytes / (1024 * 1024)} MB.", statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
-                return Results.Ok(await installer.InstallAsync(await http.GetAccessScopeAsync(), http.Request.Body, fileName, allowUnverifiedOverride: false, http.RequestAborted,
+                return Results.Ok(await installer.InstallAsync(await http.GetAccessScopeAsync(), http.Request.Body, fileName, http.RequestAborted,
                     acceptedFreeTermsVersion: string.IsNullOrWhiteSpace(acceptFreeTerms) ? null : acceptFreeTerms.Trim()));
             })
             .Audited("plugin.package.installed").WithMetadata(new RequestSizeLimitAttribute(maxPackageBytes))
@@ -180,52 +180,6 @@ public static class PluginEndpoints
                              "(sizes and SHA-256) and installed like an upload; the running version stays active until the new one is approved. Each plugin is " +
                              "reported on its own (updated, unchanged or failed with the reason).")
             .Produces<PluginHostVersionUpdateResult>();
-
-        plugins.MapGet("/publishers", async (PluginTrustStore trust, CancellationToken cancellationToken) => Results.Ok(await trust.ListAsync(cancellationToken)))
-            .WithSummary("Trusted publisher keys for package signatures (built-in, configuration and administrator-added).")
-            .Produces<IReadOnlyList<TrustedPublisherInfo>>();
-
-        plugins.MapPost("/publishers/preview", async (HttpContext http) =>
-                await ReadBoundedJsonAsync<PublisherKeyPreviewRequest>(http) switch
-                {
-                    (_, { } problem) => problem,
-                    ({ } request, _) => Results.Ok(PluginTrustStore.Preview(request.PublicKey ?? "")),
-                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
-                })
-            .Accepts<PublisherKeyPreviewRequest>("application/json")
-            .WithSummary("Compute the fingerprint and algorithm of a publisher public key before trusting it.")
-            .Produces<PublisherKeyPreview>();
-
-        plugins.MapPost("/publishers", async (HttpContext http, PluginTrustStore trust) =>
-                await ReadBoundedJsonAsync<AddPublisherKeyRequest>(http) switch
-                {
-                    (_, { } problem) => problem,
-                    ({ } request, _) => Results.Ok(await trust.AddAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)),
-                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
-                })
-            .Audited("plugin.publisher-key.added").Accepts<AddPublisherKeyRequest>("application/json")
-            .WithSummary("Trust a publisher key. expectedFingerprint must equal the key's SHA-256 fingerprint as communicated by the publisher.")
-            .Produces<TrustedPublisherInfo>();
-
-        plugins.MapDelete("/publishers/{fingerprint}", async (HttpContext http, PluginTrustStore trust, string fingerprint) =>
-            {
-                await trust.RemoveAsync(await http.GetAccessScopeAsync(), fingerprint, http.RequestAborted);
-                return Results.NoContent();
-            })
-            .Audited("plugin.publisher-key.removed").WithSummary("Stop trusting a publisher key added by an administrator (configured and built-in keys are read-only: 409).")
-            .Produces(StatusCodes.Status204NoContent);
-
-        plugins.MapPut("/package-policy", async (HttpContext http, PluginTrustStore trust) =>
-                await ReadBoundedJsonAsync<PluginPackagePolicyRequest>(http) switch
-                {
-                    (_, { } problem) => problem,
-                    ({ } request, _) => Results.Ok(await trust.SetPolicyAsync(await http.GetAccessScopeAsync(), request.AllowUnverified, http.RequestAborted)),
-                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
-                })
-            .Audited("plugin.package-policy.changed", "package policy").Accepts<PluginPackagePolicyRequest>("application/json")
-            .WithSummary("Allow or refuse the installation of unsigned packages and packages of untrusted publishers.")
-            .WithDescription("Refused (409) when the deployment requires trusted signatures (ContextIndex:Plugins:Signing:RequireTrustedSignature).")
-            .Produces<PluginPackagePolicy>();
 
         plugins.MapGet("/licenses/{pluginId}", async (PluginLicenseService licenses, string pluginId, CancellationToken cancellationToken) =>
                 Results.Ok(await licenses.GetAsync(pluginId, cancellationToken)))
@@ -427,7 +381,3 @@ public static class PluginEndpoints
             statusCode: StatusCodes.Status413PayloadTooLarge, title: "Request too large");
     }
 }
-
-public sealed record PublisherKeyPreviewRequest(string? PublicKey);
-
-public sealed record PluginPackagePolicyRequest(bool AllowUnverified);

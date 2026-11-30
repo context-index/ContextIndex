@@ -14,11 +14,12 @@ public sealed class PluginOpenApiTests(OpenApiFixture fixture) : IClassFixture<O
     public void Plugin_package_trust_and_license_operations_need_an_administrator_and_are_documented()
     {
         var operations = Operations();
+        Assert.DoesNotContain(operations.Keys, k => k.Contains("/plugins/publishers", StringComparison.Ordinal) ||
+            k.EndsWith("/plugins/package-policy", StringComparison.Ordinal));
         string[] keys =
         [
-            "GET /api/v1/admin/plugins/{pluginId}/lifecycle", "POST /api/v1/admin/plugins/packages", "DELETE /api/v1/admin/plugins/packages/{pluginId}", "GET /api/v1/admin/plugins/publishers",
-            "POST /api/v1/admin/plugins/publishers/preview", "POST /api/v1/admin/plugins/publishers", "DELETE /api/v1/admin/plugins/publishers/{fingerprint}",
-            "PUT /api/v1/admin/plugins/package-policy", "GET /api/v1/admin/plugins/licenses/{pluginId}", "PUT /api/v1/admin/plugins/licenses/{pluginId}",
+            "GET /api/v1/admin/plugins/{pluginId}/lifecycle", "POST /api/v1/admin/plugins/packages", "DELETE /api/v1/admin/plugins/packages/{pluginId}",
+            "GET /api/v1/admin/plugins/licenses/{pluginId}", "PUT /api/v1/admin/plugins/licenses/{pluginId}",
             "DELETE /api/v1/admin/plugins/licenses/{pluginId}",
         ];
         foreach (var key in keys)

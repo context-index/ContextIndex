@@ -652,10 +652,6 @@ public static class ParityCatalog
             "PluginLicenseService.DeactivateSeatAsync / GetReceiptAsync",
             "POST /api/v1/admin/plugins/licenses/{pluginId}/seats/deactivate, GET /api/v1/admin/plugins/licenses/{pluginId}/seats/receipts/{receiptId}",
             "plugins seat-deactivate, plugins seat-receipt", Admin, "plugin.license.seat-deactivated", "none"),
-        R("Administration", "PluginPublisherKeys", "Publisher keys (preview, add, remove) and the package policy", true, "PluginTrustStore",
-            "GET /api/v1/admin/plugins/publishers, POST /api/v1/admin/plugins/publishers/preview, POST /api/v1/admin/plugins/publishers, DELETE /api/v1/admin/plugins/publishers/{fingerprint}, PUT /api/v1/admin/plugins/package-policy",
-            "plugins publishers, plugins publisher-preview, plugins publisher-add, plugins publisher-remove, plugins policy", Admin,
-            "plugin.publisher-key.added plugin.publisher-key.removed plugin.package-policy.changed", "api"),
         R("Administration", "DatabasePage", "Management database: show, test, select", true, "ManagementDatabaseService",
             "GET /api/v1/admin/database, POST /api/v1/admin/database/test, PUT /api/v1/admin/database/selection", "database show, database test, database select", Admin,
             "database.connection-tested database.selection-saved database.selection-refused", "api", Note: InfraNote),
@@ -674,6 +670,12 @@ public static class ParityCatalog
             "LicenseDocuments, ReleaseNotesCatalog, WhatsNewState", null, "version", User, "", "cli", ParityStatus.NotApplicable,
             "Static texts and the interface's own seen-markers; the CLI prints the version (version, info), LICENSE.md and the release notes ship with every release."),
     ];
+
+    // Past releases wrote these events. They remain available to audit history filters.
+    internal static readonly IReadOnlySet<string> RetiredActions = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "plugin.publisher-key.added", "plugin.publisher-key.removed", "plugin.package-policy.changed",
+    };
 
     /// <summary>
     /// Audited actions that no user action of a page writes: the server writes them itself (startup, schedules, maintenance, background work), or

@@ -53,7 +53,7 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
   rm -rf "$1"; mkdir -p "$1"
   local name
   for name in "contextindex-$2-win-x64.zip" "contextindex-$2-linux-x64.tar.gz" "contextindex-$2-linux-arm64.tar.gz" \
-      "contextindex-$2-osx-arm64.tar.gz" "ContextIndex.Plugins.Sdk.$2.nupkg" "ContextIndex.Cli.$2.nupkg" "ContextIndex.Cli.win-x64.$2.nupkg" \
+      "contextindex-$2-osx-arm64.tar.gz" "ContextIndex.Cli.$2.nupkg" "ContextIndex.Cli.win-x64.$2.nupkg" \
       "ContextIndex.Cli.linux-x64.$2.nupkg" "ContextIndex.Cli.linux-arm64.$2.nupkg" "ContextIndex.Cli.osx-arm64.$2.nupkg"; do
     printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
   done

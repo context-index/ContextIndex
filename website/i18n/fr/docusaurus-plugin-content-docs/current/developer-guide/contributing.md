@@ -34,8 +34,7 @@ Avant de soumettre votre contribution :
 - Ne soumettez jamais sans autorisation des éléments confidentiels, des secrets commerciaux, des mots de passe, des jetons, d'autres secrets ou des informations
   personnelles divulguées illégalement.
 
-Une contribution ne donne **pas** l'autorisation de développer, distribuer ou vendre des plugins lorsque CISAL l'interdit ; le développement de plugins nécessite
-une autorisation écrite distincte ([SDK de plugins](./plugin-sdk.md)).
+ContextIndex accepte uniquement les extensions signées par ContextIndex.
 
 ### Le contrôle CCA {#the-cca-check}
 
@@ -158,7 +157,7 @@ la cohérence de toutes ces informations.
 - Les préversions reçoivent uniquement le tag d'image `X.Y.Z-PRE` ; les tags `X.Y` et `latest` ne sont déplacés qu'à la publication d'une version stable.
 - Tant que la version majeure est `0`, le produit est en bêta publique : des modifications incompatibles restent possibles dans une version MINOR et sont signalées
   dans le journal des modifications. Le passage de `0.9.x` à `1.0.0` est une mise à niveau majeure pour la vérification des mises à jour. La version de l'API des plugins (`1`) suit ses propres règles
-  ([SDK de plugins](./plugin-sdk.md)).
+ .
 
 ### Numérotation des versions {#release-numbering}
 
@@ -185,7 +184,7 @@ flowchart LR
     subgraph test ["Stage test (automatic)"]
         direction TB
         plan["plan: version, commit, branch,<br/>CHANGELOG section"]
-        build["CI on the commit, archives (4 RIDs),<br/>SDK package, CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
+        build["CI on the commit, archives (4 RIDs),<br/>CLI tool packages, SBOMs,<br/>SHA256SUMS.txt + keyless signature,<br/>image: build, check, Trivy"]
         plan --> build
     end
     subgraph pre ["Stage prerelease (approval)"]
@@ -196,7 +195,7 @@ flowchart LR
     subgraph test2 ["Stage test (automatic)"]
         direction TB
         verify["plan (CHANGELOG 0.9.0 required),<br/>verify the published beta"]
-        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, SDK, CLI tool, SBOMs, image"]
+        rebuild["the beta's commit rebuilt as 0.9.0:<br/>CI, archives, CLI tool, SBOMs, image"]
         verify --> rebuild
     end
     subgraph rel ["Stage release (approval)"]
@@ -356,19 +355,13 @@ sans avertissement et que `[Unreleased]` commence par 3 à 10 points forts.
 | Fichier ou image | Contenu |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (hôte web), `cli/` (CLI et MCP sur stdio), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Autonome (aucune installation de .NET nécessaire), sans regroupement en fichier unique. |
-| `ContextIndex.Plugins.Sdk.<version>.nupkg` | Le paquet du SDK de plugins (à partir du fichier ou d'un flux privé ; pas sur nuget.org). |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI sous forme d'outil .NET (commande `contextindex`) : un paquet de redirection et un paquet dépendant du framework par RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`), contenant uniquement les bibliothèques natives de cette plateforme (environ 32 Mo chacun ; un paquet indépendant de la plateforme contiendrait les bibliothèques natives de toutes les plateformes, soit environ 230 Mo). Aucun apphost : l'outil s'exécute avec `dotnet contextindex.dll`. Installation avec `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Référence de la CLI](../cli/index.md#net-tool)) ; pas sur nuget.org. |
 | `*.spdx.json` | SBOM SPDX 2.3 de chaque archive et paquet. |
 | `SHA256SUMS.txt` | SHA-256 de chaque fichier (format `sha256sum`, trié) ; `scripts/release/check-checksums.py` vérifie qu'il répertorie exactement les fichiers joints. |
 | `SHA256SUMS.txt.sigstore.json` | La signature Sigstore sans clé de `SHA256SUMS.txt` (ensemble cosign : signature, certificat, entrée du journal de transparence). |
 | `ghcr.io/<owner>/contextindex:<version>` | linux/amd64 et linux/arm64 ; SBOM et provenance BuildKit, attestation de provenance GitHub, signature cosign par empreinte. |
 
-**La publication sur nuget.org relève d'une décision ultérieure du propriétaire.** Le SDK de plugins et les paquets de l'outil CLI sont uniquement des fichiers de publication ; aucun workflow ne les pousse
-vers un flux et le pipeline ne possède aucune clé d'API NuGet. Leur publication nécessiterait d'abord la décision du propriétaire, puis : la réservation du
-préfixe d'identifiant `ContextIndex.*`, une clé d'API limitée à ces identifiants de paquets et stockée comme secret uniquement dans l'environnement `release`, une étape de poussée dans les
-tâches de publication (après la publication GitHub, `dotnet nuget push` des fichiers testés exactement, `--skip-duplicate`) et une vérification de politique dans
-`scripts/ci/check-workflows.py`. Les paquets de la CLI sont largement en dessous de la limite de 250 Mo de nuget.org, ce que `check-cli-tool-packages.py` vérifie
-également. En attendant, les utilisateurs les installent avec `--source <folder>`.
+
 
 Le guide utilisateur, qui couvre les commandes Windows, macOS et Linux, SmartScreen et Gatekeeper, l'outil .NET et Docker, se trouve dans
 [Vérifier un téléchargement](../installation/verify-download) ; le corps de chaque publication reprend les commandes avec l'empreinte de l'image. Pour les mainteneurs :
@@ -582,6 +575,5 @@ Signalez les vulnérabilités en privé aux mainteneurs (voir la politique de s�
 
 - [Tests](./testing.md)
 - [Migrations de base de données](./database-migrations.md)
-- [SDK de plugins](./plugin-sdk.md) (développeurs de plugins autorisés)
 - [Mise à niveau](../installation/upgrading.md)
 - [Mises à jour](../administration/updates.mdx)

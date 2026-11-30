@@ -3,7 +3,7 @@ title: "Developer guide"
 description: "Build, run, test and extend ContextIndex: where to start as a new developer, the pages of this guide and where the former developer notes in docs/ went."
 ---
 
-The developer guide is for people who build, change, test or release ContextIndex, and for authorized plugin developers. Users and
+The developer guide is for people who build, change, test or release ContextIndex. Users and
 administrators find their topics in the [user guide](../user-guide/index.md) and in [Administration](../administration/index.md); the reference sections
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [HTTP API](../http-api/index.md)) serve both.
 
@@ -28,7 +28,6 @@ administrators find their topics in the [user guide](../user-guide/index.md) and
 | [Database migrations](./database-migrations.md) | change the management schema (EF Core, both providers) or the knowledge schema. |
 | [Localization](./localization.md) | add or change a UI text, a language, or right-to-left behaviour. |
 | [Design system](./design-system.md) | build or change UI components: tokens, components, themes, the Content Security Policy. |
-| [Plugin SDK](./plugin-sdk.md) | write a plugin (authorized plugin developers only, CISAL Section 7). |
 | [Documentation and screenshots](./documentation.md) | write pages of this site or regenerate its screenshots and the README images. |
 | [Contributing and releases](./contributing.md) | open a pull request, sign the contributor agreement, or cut a beta or a stable release. |
 
@@ -41,7 +40,6 @@ product texts still name are kept as one-line pointers; the others were removed.
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (internals) | [Architecture](./architecture.md) |
 | `ANALYZERS.md` | [Analyzers and languages](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, the developer parts of `PLUGINS.md` | [Plugin SDK](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Localization](./localization.md) |
 | `design-system.md` | [Design system](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Contributing and releases](./contributing.md) |

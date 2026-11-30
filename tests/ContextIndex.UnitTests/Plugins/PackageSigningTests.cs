@@ -20,6 +20,20 @@ public sealed class PackageSigningTests
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
+    [Fact]
+    public void A_foreign_key_cannot_claim_the_ContextIndex_signer_name()
+    {
+        var firstParty = PublisherKeys.Generate();
+        var foreign = PublisherKeys.Generate();
+        var signature = PackageSigner.Sign(Files, "contextindex.test", "1.0.0", "ContextIndex", foreign.PrivateKeyPem);
+        var result = PackageSigner.Verify(signature, Files, "contextindex.test", "1.0.0",
+            fingerprint => fingerprint == firstParty.Fingerprint
+                ? new TrustedPublisherKey("ContextIndex", Convert.FromBase64String(firstParty.PublicKey))
+                : null);
+        Assert.Equal(PackageSignatureState.Untrusted, result.State);
+        Assert.Equal(foreign.Fingerprint, result.Fingerprint);
+    }
+
     private static byte[] Zip(params (string Name, byte[] Content, int Attributes)[] entries)
     {
         using var stream = new MemoryStream();

@@ -3,7 +3,7 @@ title: "Guia do programador"
 description: "Compilar, executar, testar e expandir o ContextIndex: por onde começar como novo programador, as páginas deste guia e para onde foram as antigas notas para programadores em docs/."
 ---
 
-O guia do programador destina-se a quem compila, altera, testa ou publica versões do ContextIndex e aos programadores de plugins autorizados. Os utilizadores e
+O guia do programador destina-se a quem compila, altera, testa ou publica versões do ContextIndex. Os utilizadores e
 administradores encontram os seus temas no [guia do utilizador](../user-guide/index.md) e em [Administração](../administration/index.md); as secções de referência
 ([CLI](../cli/index.md), [MCP](../mcp/index.md), [HTTP API](../http-api/index.md)) servem ambos.
 
@@ -28,7 +28,6 @@ administradores encontram os seus temas no [guia do utilizador](../user-guide/in
 | [Migrações da base de dados](./database-migrations.md) | alterar o esquema de gestão (EF Core, ambos os fornecedores) ou o esquema de conhecimento. |
 | [Localização](./localization.md) | adicionar ou alterar um texto da interface, uma língua ou o comportamento da direita para a esquerda. |
 | [Sistema de design](./design-system.md) | criar ou alterar componentes da interface: tokens, componentes, temas, a Política de Segurança de Conteúdo. |
-| [SDK de plugins](./plugin-sdk.md) | escrever um plugin (apenas programadores de plugins autorizados, Secção 7 da CISAL). |
 | [Documentação e capturas de ecrã](./documentation.md) | escrever páginas deste site ou voltar a gerar as suas capturas de ecrã e as imagens do README. |
 | [Contribuições e versões](./contributing.md) | abrir um pull request, assinar o acordo de contribuição ou preparar uma versão beta ou estável. |
 
@@ -41,7 +40,6 @@ os textos do produto ainda mencionam são mantidos como referências de uma linh
 |---|---|
 | `ARCHITECTURE.md`, `GRAPH.md` (funcionamento interno) | [Arquitetura](./architecture.md) |
 | `ANALYZERS.md` | [Analisadores e linguagens](./analyzers.md) |
-| `PLUGIN-SDK.md`, `LICENSING.md`, as partes de `PLUGINS.md` destinadas a programadores | [SDK de plugins](./plugin-sdk.md) |
 | `LOCALIZATION.md` | [Localização](./localization.md) |
 | `design-system.md` | [Sistema de design](./design-system.md) |
 | `RELEASING.md`, `VERSIONING.md` | [Contribuições e versões](./contributing.md) |

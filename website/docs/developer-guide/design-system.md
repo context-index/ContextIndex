@@ -34,7 +34,7 @@ the bundled scoped styles (`ContextIndex.Web.styles.css`) and finally `rtl.css`.
 ## Themes {#themes}
 
 ContextIndex has one theme of its own, the **light theme** (`tokens.css`). Every other theme is a plugin's
-([UI contribution points](./ui-contributions.md), kind `theme`), for example the [Dark Mode](../plugins/dark-mode.mdx) plugin:
+([Plugins](../administration/plugins), kind `theme`), for example the [Dark Mode](../plugins/dark-mode.mdx) plugin:
 its colour tokens replace the light theme's on `<html data-ci-theme="<plugin id>/<theme id>">` (`/plugin-themes.css`, written by the
 host), and `data-theme` is its base (`light` or `dark`). So every colour that differs between themes is a colour token, including the
 parts of the composites (`glow-1`, `glow-2` of `--ci-glow`, `shadow-color` of `--ci-shadow-overlay`).
