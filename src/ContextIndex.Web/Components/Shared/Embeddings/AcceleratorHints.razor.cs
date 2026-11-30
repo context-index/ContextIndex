@@ -32,4 +32,25 @@ public partial class AcceleratorHints
     }
 
     private void CountClick() => this.Services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "accelerators.store.opened");
+
+    /// <summary>Distribution and vendor labels with their package commands: proper nouns and shell commands, never translated.</summary>
+    internal sealed record DriverCommands(string Label, string[] Commands);
+
+    internal static readonly DriverCommands[] VulkanMesaCommands =
+    [
+        new("Ubuntu / Debian · AMD / Intel", ["sudo apt install mesa-vulkan-drivers vulkan-tools"]),
+        new("Fedora / RHEL · AMD / Intel", ["sudo dnf install mesa-vulkan-drivers vulkan-tools"]),
+        new("Arch · AMD / Intel", ["sudo pacman -S vulkan-radeon vulkan-tools", "sudo pacman -S vulkan-intel vulkan-tools"]),
+        new("openSUSE · AMD / Intel", ["sudo zypper install libvulkan_radeon vulkan-tools", "sudo zypper install libvulkan_intel vulkan-tools"]),
+    ];
+
+    internal static readonly DriverCommands[] VulkanNvidiaCommands =
+    [
+        new("Ubuntu", ["sudo ubuntu-drivers install", "sudo apt install vulkan-tools"]),
+        new("Debian", ["sudo apt install nvidia-driver nvidia-vulkan-icd vulkan-tools"]),
+        new("RHEL 8/9", ["sudo dnf module enable nvidia-driver:open-dkms", "sudo dnf install nvidia-open vulkan-tools"]),
+        new("Fedora", ["sudo dnf install nvidia-open vulkan-tools"]),
+        new("Arch", ["sudo pacman -S nvidia-open nvidia-utils vulkan-tools"]),
+        new("openSUSE", ["sudo zypper install nvidia-open vulkan-tools"]),
+    ];
 }

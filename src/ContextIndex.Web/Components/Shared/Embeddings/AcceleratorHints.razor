@@ -5,17 +5,11 @@
     RenderFragment instructions = @<div>
         <p>@L["EmbHwVulkanInstall", "vulkaninfo --summary"]</p>
         <ul dir="auto">
-            <li>Ubuntu / Debian · AMD / Intel <code dir="ltr">sudo apt install mesa-vulkan-drivers vulkan-tools</code></li>
-            <li>Fedora / RHEL · AMD / Intel <code dir="ltr">sudo dnf install mesa-vulkan-drivers vulkan-tools</code></li>
-            <li>Arch · AMD <code dir="ltr">sudo pacman -S vulkan-radeon vulkan-tools</code> · Intel <code dir="ltr">sudo pacman -S vulkan-intel vulkan-tools</code></li>
-            <li>openSUSE · AMD <code dir="ltr">sudo zypper install libvulkan_radeon vulkan-tools</code> · Intel <code dir="ltr">sudo zypper install libvulkan_intel vulkan-tools</code></li>
+            @foreach (var row in VulkanMesaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
         </ul>
         <p>@L["EmbHwVulkanNvidia"]</p>
-        <ul>
-            <li>Ubuntu <code dir="ltr">sudo ubuntu-drivers install</code> · <code dir="ltr">sudo apt install vulkan-tools</code> · Debian <code dir="ltr">sudo apt install nvidia-driver nvidia-vulkan-icd vulkan-tools</code></li>
-            <li>RHEL 8/9 · <code dir="ltr">sudo dnf module enable nvidia-driver:open-dkms</code> · Fedora / RHEL · <code dir="ltr">sudo dnf install nvidia-open vulkan-tools</code></li>
-            <li>Arch (linux) · <code dir="ltr">sudo pacman -S nvidia-open nvidia-utils vulkan-tools</code></li>
-            <li>openSUSE · <code dir="ltr">sudo zypper install nvidia-open vulkan-tools</code></li>
+        <ul dir="auto">
+            @foreach (var row in VulkanNvidiaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
         </ul>
     </div>;
     @if (Chat)
