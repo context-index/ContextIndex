@@ -128,7 +128,7 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
         try { endpoint = new Uri(BaseUri, path.TrimStart('/')); }
         catch (UriFormatException) { return new(CloudOutcome.InvalidAnswer, null, null, null, Host, "The ContextIndex Cloud address is not valid."); }
         var host = endpoint.Host;
-        if (!Settings.AllowsEndpoint(endpoint))
+        if (endpoint.Scheme != Uri.UriSchemeHttps)
             return new(CloudOutcome.InvalidAnswer, null, null, null, host, "The ContextIndex Cloud address is not HTTPS (ContextIndex:Commerce:CloudUrl).");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(Settings.TimeoutSeconds, 5, 120)));
@@ -136,7 +136,7 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
         try
         {
             using var message = new HttpRequestMessage(method, endpoint) { Content = content, Version = HttpVersion.Version11 };
-            if (method == HttpMethod.Get && endpoint.AbsolutePath == "/api/v1/licenses" && build?.Attestation is { } proof)
+            if (method == HttpMethod.Get && (endpoint.AbsolutePath == "/api/v1/licenses" || endpoint.AbsolutePath.StartsWith("/account/licenses/", StringComparison.Ordinal)) && build?.Attestation is { } proof)
                 message.Headers.Add("ContextIndex-Build-Attestation", proof.HeaderValue());
             message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             message.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/problem+json"));

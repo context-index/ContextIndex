@@ -5,7 +5,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 
 public static class DevelopmentCloud
 {
-    public const string LocalUrl = "http://127.0.0.1:8790";
+    public const string LocalUrl = "https://127.0.0.1:8790";
     public const string StagingVerifier = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEkAMwK+StbtMBOnNToDm9xqls6+fl5kzXCXJkHK9edGBa6QaPzvI0UFdhPOQqkRfMHhBwubzJ3Oq4BLDtJt5JRw==";
 
     public static void Apply(CommerceOptions commerce, IConfiguration configuration, string target)
@@ -20,10 +20,10 @@ public static class DevelopmentCloud
         };
         commerce.Enabled = target != "off";
         commerce.LicenseKeys.Clear();
-        commerce.AllowLocalDevelopment = target == "local";
         if (!commerce.Enabled) return;
         var key = target == "staging" ? StagingVerifier : configuration[$"DevelopmentCloudKeys:{target}"]
-            ?? File.ReadAllText(Path.Combine("D:/ContextIndex-dev-keys", "cloud", target + ".public.txt")).Trim();
+            ?? File.ReadAllText(target == "local" ? "D:/ContextIndex-dev-keys/cloud-local/licence.public.txt"
+                : Path.Combine("D:/ContextIndex-dev-keys", "cloud", target + ".public.txt")).Trim();
         var spki = PublisherKeys.ParsePublicKey(key);
         using var verifier = PublisherKeys.ImportPublicKey(spki);
         commerce.LicenseKeys.Add(Convert.ToBase64String(spki));

@@ -258,7 +258,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", "/api/v1/free-licenses") => FreeLicense(body, authorized),
                 ("GET", "/api/v1/trials/policy") => TrialPolicy(uri.Query),
                 ("POST", "/api/v1/trials") => Trial(body, authorized),
-                ("GET", "/api/v1/licenses") => authorized ? Json(new { licenses = LicensesJson() }) : Problem(401, "unauthorized", "An instance token is required."),
+                ("GET" or "POST", "/api/v1/licenses") => authorized ? Json(new { licenses = LicensesJson() }) : Problem(401, "unauthorized", "An instance token is required."),
                 ("GET", _) when path.StartsWith("/api/v1/subscriptions/", StringComparison.Ordinal) && path.EndsWith("/seats", StringComparison.Ordinal) =>
                     authorized ? Seats(path.Split('/')[4]) : Problem(401, "unauthorized", "An instance token is required."),
                 ("POST", "/api/v1/purchases") => PurchaseStart(body, authorized),

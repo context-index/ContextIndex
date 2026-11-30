@@ -4,7 +4,7 @@ using ContextIndex.Plugins.Signing;
 
 namespace ContextIndex.Infrastructure.Plugins;
 
-public sealed record HostBuildState(string State, BuildProof? Attestation = null)
+public sealed record HostBuildState(string State, BuildAttestation? Attestation = null)
 {
     // TODO(release coordinator): embed the offline production build verifier (Base64 DER SPKI).
     // Deliberately compiled into the product so deployment configuration cannot replace it.
@@ -26,7 +26,7 @@ public sealed record HostBuildState(string State, BuildProof? Attestation = null
             bool Trusted(string key) => !string.IsNullOrWhiteSpace(key) && document.VerifyIdentity(key);
             var official = Trusted(productionVerifier);
             if (!(official || development && devVerifiers.Any(Trusted)) || !document.Matches(directory)) return new("modified");
-            return new(official ? "official" : "development", document.Identity);
+            return new(official ? "official" : "development", document);
         }
         catch (FileNotFoundException) when (development && devVerifiers.Count == 0 && !File.Exists(path))
         {

@@ -160,7 +160,7 @@ public static class Program
             key.PrivateKeyPem, key.Password);
         var path = Path.Combine(folder, BuildAttestation.FileName);
         File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(document, BuildAttestation.Json));
-        Console.WriteLine($"{path}: {document.Identity.BuildId} ({document.Files.Count} files)");
+        Console.WriteLine(path);
         return 0;
     }
 
