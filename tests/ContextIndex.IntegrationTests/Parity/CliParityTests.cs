@@ -80,6 +80,26 @@ public sealed class CliParityTests(CliParityTests.Fixture fixture) : IClassFixtu
     }
 
     [Fact]
+    public async Task First_time_settings_accept_omitted_properties_and_reject_misspellings()
+    {
+        var saved = await RemoteAsync("notifications", "set", "--set", "Email.HOST=smtp.example.org",
+            "--set", "email.userName=operator", "--set", "email.fromAddress=operator@example.org");
+        Assert.True(saved.ExitCode == 0, saved.Error);
+        var shown = await RemoteAsync("notifications", "show", "--json");
+        var email = JsonNode.Parse(shown.Output)!["settings"]!["email"]!;
+        Assert.Equal("smtp.example.org", (string?)email["host"]);
+        Assert.Equal("operator", (string?)email["userName"]);
+        Assert.Equal("operator@example.org", (string?)email["fromAddress"]);
+        var typo = await RemoteAsync("notifications", "set", "--set", "email.hots=x");
+        Assert.Equal(2, typo.ExitCode);
+        Assert.Contains("Unknown setting", typo.Error, StringComparison.Ordinal);
+        var keys = await LocalAsync("settings", "keys", "--json");
+        Assert.Contains("embeddingCpuLimitPercent", keys.Output, StringComparison.Ordinal);
+        var local = await LocalAsync("settings", "set", "--set", "embeddingCpuLimitPercent=50");
+        Assert.True(local.ExitCode == 0, local.Error);
+    }
+
+    [Fact]
     public async Task Help_is_generated_from_the_catalog_and_options_are_checked()
     {
         var help = await RunAsync("--help");

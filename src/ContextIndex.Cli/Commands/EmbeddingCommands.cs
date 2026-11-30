@@ -319,7 +319,7 @@ public static class EmbeddingCommands
         var profiles = await c.Remote.GetAsync("api/v1/admin/embedding-profiles") as JsonArray ?? [];
         var current = profiles.FirstOrDefault(p => p?["id"]?.GetValue<string>() == id);
         if (current is null && c.Value("file") is null) throw new CliException($"Profile '{id}' does not exist: create it with --file profile.json.");
-        var next = Patch(c, current?.DeepClone() ?? new JsonObject());
+        var next = Patch<Core.Plugins.EmbeddingProfile>(c, current?.DeepClone() ?? new JsonObject());
         next["id"] = id;
         foreach (var change in Changes(current, next)) if (!c.Json) c.Line(change);
         c.PrintNode(await c.Remote.PutAsync($"api/v1/admin/embedding-profiles/{E(id)}", next));
