@@ -179,8 +179,8 @@ public sealed class ResponsiveTableTests(ResponsiveTableTests.TablesServerFixtur
     private async Task<Measurement> MeasureAsync()
     {
         await WaitForLoadedAsync();
-        // Tables that load after the first render (skeletons gone, rows still arriving) settle within a few frames.
-        await Page.WaitForTimeoutAsync(300);
+        // Font substitution can change the intrinsic widths even after Blazor removed the skeleton.
+        await Page.EvaluateAsync("() => document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))");
         return await Page.EvaluateAsync<Measurement>(MeasureScript);
     }
 

@@ -28,7 +28,10 @@ public static class DataProtectionSetup
         builder.PersistKeysToFileSystem(new DirectoryInfo(keysDirectory)).SetApplicationName(ApplicationName);
         if (!string.IsNullOrWhiteSpace(options?.CertificatePath))
         {
-            var certificate = X509CertificateLoader.LoadPkcs12FromFile(options.CertificatePath, options.CertificatePassword, X509KeyStorageFlags.EphemeralKeySet);
+            // The configured PFX already persists the key. On Windows, importing another copy into
+            // the service account's profile fails for hosts running without a loaded user profile.
+            var storage = OperatingSystem.IsWindows() ? X509KeyStorageFlags.EphemeralKeySet : X509KeyStorageFlags.DefaultKeySet;
+            var certificate = X509CertificateLoader.LoadPkcs12FromFile(options.CertificatePath, options.CertificatePassword, storage);
             builder.ProtectKeysWithCertificate(certificate);
         }
         else if (OperatingSystem.IsWindows())

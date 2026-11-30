@@ -34,6 +34,7 @@ public class WebTestFactory : WebApplicationFactory<Program>
         Directory.CreateDirectory(Root);
     }
 
+    public bool UsePlatformKeyProtection { get; init; }
     public string Root { get; }
     public string DataDirectory => Path.Combine(Root, "data");
     public static AccessScope Admin => AccessScope.LocalAdministrator("test");
@@ -59,12 +60,14 @@ public class WebTestFactory : WebApplicationFactory<Program>
         // Tests never send usage statistics to a real receiver (a test that sends sets its fake receiver in Settings).
         builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
+        if (!this.UsePlatformKeyProtection && string.IsNullOrWhiteSpace(builder.GetSetting("ContextIndex:DataProtection:CertificatePath")))
+            TestKeyProtection.Configure(this.Root, (key, value) => builder.UseSetting(key, value));
         builder.UseEnvironment(EnvironmentName);
         builder.WithoutEventLog();
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IStartupFilter, ClientAddressStartupFilter>();
-            if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
+            if (!this.UsePlatformKeyProtection && Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
                 services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
             ConfigureTestServices(services);
         });

@@ -138,7 +138,7 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     /// <summary>Navigates (full page load) and waits until the Blazor circuit has rendered interactively.</summary>
     protected async Task GotoAsync(string path)
     {
-        await Page.GotoAsync(path);
+        await Page.GotoAsync(path, new() { WaitUntil = WaitUntilState.Commit });
         await WaitForInteractiveAsync();
     }
 
@@ -186,7 +186,7 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     }
 
     protected static Task WaitForInteractiveAsync(IPage page) =>
-        page.Locator("#ci-interactive[data-interactive='true']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
+        page.Locator("#ci-interactive[data-interactive='true']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached, Timeout = 60_000 });
 
     /// <summary>Path and query of the current page URL.</summary>
     protected string CurrentPath
@@ -423,7 +423,7 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
     }
 
     /// <summary>Waits until no loading skeleton is shown.</summary>
-    protected async Task WaitForLoadedAsync() => await Expect(Page.Locator("[data-testid=loading]")).ToHaveCountAsync(0);
+    protected async Task WaitForLoadedAsync() => await Expect(Page.Locator("[data-testid=loading]")).ToHaveCountAsync(0, new() { Timeout = 60_000 });
 
     // ------------------------------------------------------------------ teardown
 

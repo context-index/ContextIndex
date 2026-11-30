@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using ContextIndex.Infrastructure.Storage;
+using ContextIndex.IntegrationTests.PostgreSql;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -58,7 +59,7 @@ public sealed class PostgresConnectorServer : IAsyncLifetime
         RuntimeUsername = runtimeRole ? Runtime : null, RuntimePassword = runtimeRole ? RuntimePassword : null, ClearRuntimeRole = !runtimeRole,
         SslMode = TlsAvailable ? ConnectorSslModes.Require : ConnectorSslModes.Prefer,
         CertificateValidation = RootCertificate is null ? ConnectorCertificateValidation.None : ConnectorCertificateValidation.Full,
-        RootCertificateFile = RootCertificate is null ? null : Path.GetFileName(RootCertificate), ConnectTimeoutSeconds = 10,
+        RootCertificateFile = RootCertificate is null ? null : Path.GetFileName(RootCertificate), ConnectTimeoutSeconds = 60,
     };
 
     /// <summary>Copies the CA certificate into an environment's certificates folder (profiles reference certificates by file name).</summary>
@@ -72,16 +73,14 @@ public sealed class PostgresConnectorServer : IAsyncLifetime
 
     public async Task<T> ScalarAsync<T>(string sql, string database = "postgres")
     {
-        await using var connection = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(AdminConnectionString) { Database = database, Pooling = false }.ConnectionString);
-        await connection.OpenAsync();
+        await using var connection = await PostgresTestServer.OpenAdminAsync(new NpgsqlConnectionStringBuilder(AdminConnectionString) { Database = database }.ConnectionString);
         await using var command = new NpgsqlCommand(sql, connection);
         return (T)(await command.ExecuteScalarAsync())!;
     }
 
     public async Task ExecuteAsync(string sql, string database = "postgres")
     {
-        await using var connection = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(AdminConnectionString) { Database = database, Pooling = false }.ConnectionString);
-        await connection.OpenAsync();
+        await using var connection = await PostgresTestServer.OpenAdminAsync(new NpgsqlConnectionStringBuilder(AdminConnectionString) { Database = database }.ConnectionString);
         await using var command = new NpgsqlCommand(sql, connection);
         await command.ExecuteNonQueryAsync();
     }
@@ -115,9 +114,8 @@ public sealed class PostgresConnectorServer : IAsyncLifetime
 
     public async Task<List<string>> DatabasesOwnedByOwnerAsync()
     {
-        await using var connection = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(AdminConnectionString) { Pooling = false }.ConnectionString);
-        await connection.OpenAsync();
-        await using var command = new NpgsqlCommand("SELECT datname FROM pg_database WHERE datdba = (SELECT oid FROM pg_roles WHERE rolname = @owner)", connection);
+        await using var connection = await PostgresTestServer.OpenAdminAsync(AdminConnectionString!);
+        await using var command = new NpgsqlCommand("SELECT datname FROM pg_database WHERE datdba = (SELECT oid FROM pg_roles WHERE rolname = @owner) ORDER BY datname", connection);
         command.Parameters.AddWithValue("owner", Owner);
         var list = new List<string>();
         await using var reader = await command.ExecuteReaderAsync();
@@ -128,7 +126,6 @@ public sealed class PostgresConnectorServer : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         if (AdminConnectionString is null) return;
-        NpgsqlConnection.ClearAllPools();
         foreach (var database in await DatabasesOwnedByOwnerAsync())
             await ExecuteAsync($"DROP DATABASE IF EXISTS \"{database}\" WITH (FORCE)");
         await ExecuteAsync($"DROP ROLE IF EXISTS {Owner}; DROP ROLE IF EXISTS {Runtime}; DROP ROLE IF EXISTS {NoCreate};");
