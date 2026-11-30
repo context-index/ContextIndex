@@ -7735,8 +7735,17 @@
   <data name="EmbHwCalibration" xml:space="preserve">
     <value>Automatic placement compared {0} with the CPU. Throughput in texts/s was {1} on CPU and {2} on GPU.</value>
   </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Calibrating…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>GPU faster (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>CPU faster</value>
+  </data>
   <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
-    <value>The comparison did not finish. Automatic selected the CPU.</value>
+    <value>Kept the default device (inconclusive). Automatic will retry.</value>
   </data>
   <data name="EmbHwVulkanInstall" xml:space="preserve">
     <value>GPU acceleration on Linux requires a Vulkan graphics driver. Install the packages for your distribution and GPU, then run {0} and check that it lists your physical adapter.</value>

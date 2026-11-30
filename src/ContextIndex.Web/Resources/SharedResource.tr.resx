@@ -7722,8 +7722,17 @@
   <data name="EmbHwCalibration" xml:space="preserve">
     <value>Otomatik cihaz seçimi {0} ile CPU’yu karşılaştırdı. İşleme hızı CPU’da {1} metin/sn, GPU’da {2} metin/sn olarak ölçüldü.</value>
   </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Kalibrasyon sürüyor…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>GPU daha hızlı (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>CPU daha hızlı</value>
+  </data>
   <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
-    <value>Karşılaştırma tamamlanamadı. Otomatik seçim CPU’yu seçti.</value>
+    <value>Sonuç kesin olmadığı için varsayılan cihaz kullanılmaya devam ediyor. Ölçüm otomatik olarak tekrarlanacak.</value>
   </data>
   <data name="EmbHwVulkanInstall" xml:space="preserve">
     <value>Linux’ta GPU hızlandırması için Vulkan destekli bir grafik sürücüsü gerekir. Dağıtımınıza ve GPU’nuza uygun paketleri kurun, ardından {0} komutunu çalıştırıp fiziksel ekran kartının listelendiğini doğrulayın.</value>

@@ -636,6 +636,7 @@
     {
         try
         {
+            var ticks = 0;
             while (await timer.WaitForNextTickAsync(Aborted))
             {
                 var before = states.Values.Count(s => s.Installed);
@@ -647,7 +648,9 @@
                     await LoadUsageAsync();
                 }
                 await InvokeAsync(StateHasChanged);
-                if (!stillRunning) break;
+                if (this.AwaitingCalibration && ++ticks % 5 == 0)
+                    await InvokeAsync(() => this.LoadHardwareAsync(refresh: false));
+                if (!stillRunning && !this.AwaitingCalibration) break;
             }
         }
         catch (OperationCanceledException)
@@ -816,6 +819,7 @@
         {
             hardwareRefreshing = false;
         }
+        if (this.AwaitingCalibration) this.StartPolling();
         await LoadSpeedsAsync();
 #pragma warning disable BL0012
         StateHasChanged();

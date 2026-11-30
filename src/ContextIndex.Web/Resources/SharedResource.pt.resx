@@ -7722,8 +7722,17 @@
   <data name="EmbHwCalibration" xml:space="preserve">
     <value>A seleção automática comparou {0} com o CPU. A velocidade foi de {1} textos/s no CPU e {2} na GPU.</value>
   </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>A calibrar…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>GPU mais rápido (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>CPU mais rápido</value>
+  </data>
   <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
-    <value>A comparação não foi concluída. A seleção automática escolheu o CPU.</value>
+    <value>O dispositivo predefinido continua ativo (resultado inconclusivo). A medição será repetida automaticamente.</value>
   </data>
   <data name="EmbHwVulkanInstall" xml:space="preserve">
     <value>A aceleração por GPU em Linux requer um controlador gráfico Vulkan. Instale os pacotes adequados à distribuição e à GPU, execute {0} e confirme que a placa gráfica física aparece na lista.</value>

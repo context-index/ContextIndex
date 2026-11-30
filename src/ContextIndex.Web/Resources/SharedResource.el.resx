@@ -7722,8 +7722,17 @@
   <data name="EmbHwCalibration" xml:space="preserve">
     <value>Η αυτόματη επιλογή συσκευής συνέκρινε τη συσκευή {0} με τη CPU. Η ταχύτητα ήταν {1} κείμενα/s στη CPU και {2} στη GPU.</value>
   </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>Βαθμονόμηση σε εξέλιξη…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>Ταχύτερη GPU (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>Ταχύτερη CPU</value>
+  </data>
   <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
-    <value>Η σύγκριση δεν ολοκληρώθηκε. Επιλέχθηκε αυτόματα η CPU.</value>
+    <value>Διατηρήθηκε η προεπιλεγμένη συσκευή (ασαφές αποτέλεσμα). Η μέτρηση θα επαναληφθεί αυτόματα.</value>
   </data>
   <data name="EmbHwVulkanInstall" xml:space="preserve">
     <value>Η επιτάχυνση GPU στο Linux απαιτεί πρόγραμμα οδήγησης γραφικών Vulkan. Εγκαταστήστε τα πακέτα για τη διανομή και τη GPU σας, εκτελέστε την εντολή {0} και ελέγξτε αν εμφανίζεται η φυσική κάρτα γραφικών.</value>

@@ -72,6 +72,22 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         };
     }
 
+    [Theory]
+    [InlineData("calibrating", "en", "Calibrating")]
+    [InlineData("inconclusive", "en", "Kept the default device")]
+    [InlineData("gpu-faster", "en", "GPU faster (×2.3)")]
+    [InlineData("cpu-faster", "en", "CPU faster")]
+    [InlineData("inconclusive", "ar", "استمر استخدام الجهاز الافتراضي")]
+    public void Hardware_shows_the_background_decision(string state, string language, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var completed = state.EndsWith("-faster", StringComparison.Ordinal);
+        var calibration = new EmbeddingCalibration("RTX", 10, state == "cpu-faster" ? 8 : 23, completed) { State = state };
+        var running = new EmbeddingExecution { Loaded = true, Calibration = calibration };
+        var cut = this.context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, Overview(Machine(), running: running)));
+        Assert.Contains(expected, One(cut, "[data-ui-id='admin.models.hardware-tab.calibration']").TextContent, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_device_choice_disables_what_cannot_work_with_the_reason_and_warns_where_it_is_slower()
     {

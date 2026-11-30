@@ -83,7 +83,8 @@ public static class EmbeddingCommands
         yield return new("embedding hardware show", "", "Where the local embedding models run: GPUs, the default, each profile's device, plan and current device.",
             CliModes.Remote, [CliOption.Flag("refresh", "Detect the GPUs again.")], "GET /api/v1/admin/embedding-hardware", [], ShowHardwareAsync,
             Details: "Ends with each profile's vector space: the device and the driver, ONNX Runtime and operating system its vectors were made with, " +
-                     "the last check, the next spot check and a pending decision.");
+                     "the last check, the next spot check and a pending decision. " +
+                     "Automatic placement reports the calibration state and the measured GPU speedup.");
         yield return Api.Send("embedding hardware default", "<device>", "Set the default device of local embedding models: auto, cpu or gpu:<id>.",
             "PUT /api/v1/admin/embedding-hardware/default", ["embedding-hardware.default-changed"], _ => "api/v1/admin/embedding-hardware/default",
             c => new JsonObject { ["device"] = c.Argument(0, "device") });
@@ -345,7 +346,16 @@ public static class EmbeddingCommands
             if (profile["running"] is not JsonObject running || running["calibration"] is not JsonObject sample) continue;
             var cpu = sample["cpuTextsPerSecond"]?.GetValue<double>().ToString("N1") ?? "—";
             var gpu = sample["gpuTextsPerSecond"]?.GetValue<double>().ToString("N1") ?? "—";
-            c.Line($"{Text(profile["profileId"])} · CPU {cpu}/s · {Text(sample["device"])} {gpu}/s → {Text(running["status"])}");
+            var state = sample["state"]?.GetValue<string>() switch
+            {
+                "calibrating" => "Calibrating",
+                "inconclusive" => "Kept default (inconclusive)",
+                "gpu-faster" => $"GPU faster (×{sample["gpuSpeedup"]?.GetValue<double>():N1})",
+                "cpu-faster" => "CPU faster",
+                _ => null,
+            };
+            var decision = state is null ? "" : state + " · ";
+            c.Line($"{Text(profile["profileId"])} · {decision}CPU {cpu}/s · {Text(sample["device"])} {gpu}/s → {Text(running["status"])}");
         }
         var spaces = profiles.Where(p => p["vectorSpace"] is JsonObject).ToList();
         if (spaces.Count == 0) return 0;

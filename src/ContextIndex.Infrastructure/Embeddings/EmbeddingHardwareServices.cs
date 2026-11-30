@@ -30,6 +30,10 @@ public interface IEmbeddingDevicePlanner
     {
     }
 
+    /// <summary>Background decision for a loaded profile. A switch publishes a newly loaded placement.</summary>
+    void CalibrationChanged(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution, bool switched) =>
+        Loaded(profile, plan, execution);
+
     /// <summary>A passage call of the profile's model finished (throughput measured here: the expected indexing speed).</summary>
     void Measured(EmbeddingProfile profile, EmbeddingSpeedSample sample)
     {
@@ -496,13 +500,6 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
         executions[profile.Id] = execution;
         if (plan.Choice == EmbeddingDeviceChoices.Auto)
             Count(execution.OnGpu ? "embedding.automatic.gpu" : execution.Reason == EmbeddingHardwareReasons.VectorSpace ? "embedding.automatic.vector-space" : "embedding.automatic.cpu");
-        if (execution.Calibration is { } calibration)
-        {
-            Count(calibration.Cached ? "embedding.calibration.cached" : "embedding.calibration.measured");
-            if (!calibration.Cached)
-                _ = AuditAsync("embedding-hardware.calibrated", profile.Id,
-                    $"Automatic candidate {calibration.Device} → {execution.Status}; CPU {calibration.CpuTextsPerSecond:G4}, GPU {calibration.GpuTextsPerSecond:G4} texts/s; complete={calibration.Complete}", success: calibration.Complete);
-        }
         if (execution is { OnGpu: true, Backend: EmbeddingGpuBackend.WebGPU }) Count("embedding.webgpu.loaded");
         if (execution.OnGpu) Count(SessionsPerGpu is null ? "embedding.sessions.auto" : "embedding.sessions.manual");
         if (execution is { OnGpu: true, BatchIndependent: false }) Count("embedding.batch-one-text");
@@ -512,6 +509,18 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
                       (execution.Detail is { Length: > 0 } detail ? $" ({detail})" : "") + $"; runs on {execution.Status}";
         // The provider loads under its lock: the audit entry is written in the background.
         _ = AuditAsync("embedding-hardware.fell-back", profile.Id, details, success: false);
+    }
+
+    public void CalibrationChanged(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingExecution execution, bool switched)
+    {
+        if (switched) Loaded(profile, plan, execution);
+        else executions[profile.Id] = execution;
+        if (execution.Calibration is { State: not "calibrating" } calibration)
+        {
+            Count(calibration.Cached ? "embedding.calibration.cached" : "embedding.calibration.measured");
+            _ = AuditAsync("embedding-hardware.calibrated", profile.Id,
+                $"Automatic candidate {calibration.Device} → {execution.Status}; CPU {calibration.CpuTextsPerSecond:G4}, GPU {calibration.GpuTextsPerSecond:G4} texts/s; state={calibration.State}; cached={calibration.Cached}", success: calibration.Complete);
+        }
     }
 
     public void GuardDecided(EmbeddingProfile profile, EmbeddingDevicePlan plan, EmbeddingGuardVerdict verdict, EmbeddingGuardState state)

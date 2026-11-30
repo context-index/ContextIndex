@@ -7722,8 +7722,17 @@
   <data name="EmbHwCalibration" xml:space="preserve">
     <value>قارن النظام عند اختيار الجهاز تلقائيًا بين {0} والمعالج المركزي. بلغت سرعة معالجة النصوص في الثانية {1} على المعالج المركزي و{2} على معالج الرسومات.</value>
   </data>
+  <data name="EmbHwCalibrating" xml:space="preserve">
+    <value>جارٍ قياس الأداء…</value>
+  </data>
+  <data name="EmbHwCalibrationGpu" xml:space="preserve">
+    <value>معالج الرسومات أسرع (×{0})</value>
+  </data>
+  <data name="EmbHwCalibrationCpu" xml:space="preserve">
+    <value>المعالج المركزي أسرع</value>
+  </data>
   <data name="EmbHwCalibrationIncomplete" xml:space="preserve">
-    <value>لم تكتمل المقارنة، فاختار النظام المعالج المركزي تلقائيًا.</value>
+    <value>استمر استخدام الجهاز الافتراضي لأن النتيجة غير حاسمة. سيُعاد القياس تلقائيًا.</value>
   </data>
   <data name="EmbHwVulkanInstall" xml:space="preserve">
     <value>يتطلب تسريع معالجة الرسومات على Linux برنامج تشغيل يدعم Vulkan. ثبّت الحزم المناسبة للتوزيعة وبطاقة الرسومات، ثم شغّل {0} وتحقق من ظهور البطاقة الفعلية في القائمة.</value>

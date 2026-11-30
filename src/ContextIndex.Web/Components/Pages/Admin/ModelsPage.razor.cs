@@ -13,6 +13,9 @@ public partial class ModelsPage
     private string? viewedTab;
     private string ActiveTab => this.viewedTab ?? ModelsTab;
 
+    private bool AwaitingCalibration => this.ActiveTab == HardwareTab && this.hardwareError is null &&
+        this.hardware?.Profiles.Any(p => p.Running?.Calibration?.State is "calibrating" or "inconclusive") == true;
+
     [SupplyParameterFromQuery(Name = "tab")]
     public string? RequestedTab { get; set; }
 
@@ -39,6 +42,7 @@ public partial class ModelsPage
     {
         var previous = this.viewedTab;
         this.viewedTab = key;
+        if (this.AwaitingCalibration) this.StartPolling();
         if (key == ProjectsTab && !this.overviewLoading && (this.overview is null || previous != key)) await this.LoadOverviewAsync();
         if (key == HardwareTab && previous is not null && previous != key) await this.LoadHardwareAsync(refresh: false);
     }
