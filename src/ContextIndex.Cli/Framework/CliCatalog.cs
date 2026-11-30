@@ -131,7 +131,7 @@ public static class Api
     /// Applies <c>--file</c> (replaces) and every <c>--set path=value</c> (changes one property) to <paramref name="current"/>. Values are
     /// JSON when they parse (numbers, true/false, null, arrays, objects), else text. Unknown properties are errors.
     /// </summary>
-    public static JsonNode Patch(CliContext c, JsonNode current)
+    public static JsonNode Patch<T>(CliContext c, JsonNode current)
     {
         var result = c.Value("file") is { } file ? ReadJson(file) : current.DeepClone();
         var sets = c.Values("set");
@@ -146,11 +146,17 @@ public static class Api
             try { value = JsonNode.Parse(text); }
             catch (JsonException) { value = JsonValue.Create(text); }
             var target = result;
+            Type? settingsType = typeof(T);
             for (var i = 0; i < path.Length; i++)
             {
                 if (target is not JsonObject obj) throw new CliException($"'{string.Join('.', path[..i])}' is not an object.");
-                var key = obj.Select(p => p.Key).FirstOrDefault(k => string.Equals(k, path[i], StringComparison.OrdinalIgnoreCase))
-                          ?? throw new CliException($"Unknown setting '{string.Join('.', path[..(i + 1)])}'. Known: {string.Join(", ", obj.Select(p => p.Key))}.");
+                var contract = settingsType is null ? null : JsonSerializerOptions.Web.GetTypeInfo(settingsType);
+                var properties = contract?.Properties.Where(p => p.Set is not null).ToArray() ?? [];
+                var property = properties.FirstOrDefault(p => string.Equals(p.Name, path[i], StringComparison.OrdinalIgnoreCase));
+                var names = obj.Select(p => p.Key).Concat(properties.Select(p => p.Name)).Distinct(StringComparer.OrdinalIgnoreCase);
+                var key = names.FirstOrDefault(k => string.Equals(k, path[i], StringComparison.OrdinalIgnoreCase))
+                          ?? throw new CliException($"Unknown setting '{string.Join('.', path[..(i + 1)])}'. Known: {string.Join(", ", names)}.");
+                settingsType = property?.PropertyType ?? contract?.ElementType;
                 if (i == path.Length - 1) obj[key] = value;
                 else target = obj[key] ??= new JsonObject();
             }
@@ -159,15 +165,17 @@ public static class Api
     }
 
     /// <summary>The settable names of a settings document (dotted paths of its scalar and list values) with their JSON type and value.</summary>
-    public static JsonArray Keys(JsonNode? node, string prefix = "")
+    public static JsonArray Keys(JsonNode? node, string prefix = "", Type? settingsType = null)
     {
         var keys = new JsonArray();
         if (node is JsonObject obj)
         {
-            foreach (var (key, value) in obj)
+            var properties = settingsType is null ? [] : JsonSerializerOptions.Web.GetTypeInfo(settingsType).Properties.Where(p => p.Set is not null).ToArray();
+            foreach (var key in obj.Select(p => p.Key).Union(properties.Select(p => p.Name)))
             {
+                var value = obj[key];
                 var path = prefix.Length == 0 ? key : prefix + "." + key;
-                if (value is JsonObject) foreach (var child in Keys(value, path)) keys.Add(child?.DeepClone());
+                if (value is JsonObject) foreach (var child in Keys(value, path, properties.FirstOrDefault(p => p.Name == key)?.PropertyType)) keys.Add(child?.DeepClone());
                 else keys.Add(new JsonObject
                 {
                     ["name"] = path, ["type"] = value?.GetValueKind().ToString().ToLowerInvariant() ?? "null", ["value"] = value?.DeepClone(),

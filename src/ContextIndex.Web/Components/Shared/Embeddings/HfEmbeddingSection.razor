@@ -172,6 +172,8 @@
                                     }
                                 </Select>
                             </div>
+                            <Checkbox Switch="true" Label="@L["HfEmbShowUnusable"]" @bind-Value="showUnusable" @bind-Value:after="ShowUnusableChangedAsync"
+                                      Disabled="searching" data-ui-id="admin.models.models-tab.huggingface.search-dialog.show-unusable" />
                             <Checkbox Switch="true" Label="@L["HfEmbMultilingual"]" @bind-Value="multilingual" data-testid="hf-emb-multilingual" />
                             <Checkbox Switch="true" Label="@L["AiHfPermissive"]" Description="@L["AiHfPermissiveHint"]" @bind-Value="permissive" data-testid="hf-emb-permissive" />
                         </div>
@@ -179,7 +181,7 @@
                 </form>
                 @if (hits is null)
                 {
-                    <HfSearchStart Title="@L["HfEmbStartTitle"]" Description="@L["HfEmbStartText"]" Suggestions="Suggestions" OnPick="SearchSuggestionAsync"
+                    <HfSearchStart Title="@L["HfEmbStartTitle"]" Description="@(showUnusable ? null : L["HfEmbStartText"].Value)" Suggestions="Suggestions" OnPick="SearchSuggestionAsync"
                                    OnPopular="SearchPopularAsync" Busy="searching" UiId="admin.models.models-tab.huggingface.search-dialog.start" TestId="hf-emb-start" />
                 }
                 else
@@ -187,12 +189,13 @@
                     <p class="ci-help ci-m0" role="status" data-testid="hf-emb-count">@L["AiHfFound", hits.Count, found]</p>
                     @if (hits.Count == 0)
                     {
-                        <EmptyState Compact="true" Icon="@Icons.Search" Title="@L["HfEmbNoResults"]" />
+                        <EmptyState Compact="true" Icon="@Icons.Search" Title="@L[showUnusable ? "NoResults" : "HfEmbNoResults"]" />
                     }
                     <ul class="ci-hfe-hits" role="list" aria-label="@L["HfEmbSearchLabel"]">
                         @foreach (var hit in hits)
                         {
-                            <HfEmbeddingHitCard @key="hit.Id" Hit="hit" Installed="@installed.Any(m => m.Repository == hit.Id)" Checking="@(opening == hit.Id)" OnCheck="OpenRepositoryAsync" ShowSpeed="true" />
+                            <HfEmbeddingHitCard @key="hit.Id" Hit="hit" Installed="@installed.Any(m => m.Repository == hit.Id)" Checking="@(opening == hit.Id)" OnCheck="OpenRepositoryAsync" ShowSpeed="true"
+                                                SupportTarget="@Options.Models.ModelSupportUrl" OnSupport="CountSupportRequest" />
                         }
                     </ul>
                 }
@@ -253,7 +256,7 @@
                             @(!check.Compatible ? L["HfEmbIncompatible"] : check.HasWarnings ? L["HfEmbCompatibleWithWarnings"] : L["HfEmbCompatible"])
                         </Callout>
                         <p class="ci-m0 ci-xs ci-muted">@L["HfEmbEstimate", Ui.Bytes(check.DownloadBytes), Ui.Bytes(check.MemoryBytes), check.Device == "gpu" ? L["HfEmbDeviceGpu"] : L["HfEmbDeviceCpu"]]</p>
-                        <HfEmbeddingChecks Check="check" />
+                        <HfEmbeddingChecks Check="check" SupportTarget="@Options.Models.ModelSupportUrl" OnSupport="CountSupportRequest" />
                         @if (hardwareCheck is not null)
                         {
                             <ModelHardwareCompatibility Compatibility="hardwareCheck" Threads="@(Hardware?.CpuThreads ?? OnnxEmbeddingProvider.DefaultParallelism)"
@@ -375,7 +378,7 @@
             var result = await InBackgroundAsync(ct => Hf.SearchAsync(new HfEmbeddingSearchRequest
             {
                 Query = query ?? "", Sort = sort ?? "downloads", Language = string.IsNullOrEmpty(language) ? null : language, MultilingualOnly = multilingual,
-                PermissiveOnly = permissive, MaxBytes = maxBytes > 0 ? maxBytes : null, Precision = string.IsNullOrEmpty(precision) ? null : precision,
+                ShowUnusable = showUnusable, PermissiveOnly = permissive, MaxBytes = maxBytes > 0 ? maxBytes : null, Precision = string.IsNullOrEmpty(precision) ? null : precision,
             }, ct));
             hits = result.Hits;
             found = result.Found;

@@ -7707,4 +7707,15 @@
   <data name="ReportTabKnowledge" xml:space="preserve"><value>Connaissances</value></data>
   <data name="ReportTabApiMcp" xml:space="preserve"><value>API et MCP</value></data>
   <data name="Svc_PluginFirstPartyRequired" xml:space="preserve"><value>ContextIndex accepte uniquement les extensions signées par ContextIndex.</value></data>
+  <data name="MailLogSubject" xml:space="preserve"><value>Journaux de ContextIndex · {0}</value></data>
+  <data name="MailLogTitle" xml:space="preserve"><value>Export des journaux en pièce jointe</value></data>
+  <data name="MailLogBody" xml:space="preserve"><value>L’archive ZIP jointe contient les journaux demandés au format JSON Lines.</value></data>
+  <data name="MailLogRequestedBy" xml:space="preserve"><value>Demandé par</value></data>
+  <data name="MailLogAttachment" xml:space="preserve"><value>Pièce jointe (Kio)</value></data>
+  <data name="MailLogNote" xml:space="preserve"><value>Traitez ces journaux comme confidentiels. Même après masquage des données sensibles, les entrées peuvent contenir des chemins de fichiers et des identifiants utilisateur.</value></data>
+  <data name="HfEmbShowUnusable" xml:space="preserve"><value>Afficher les modèles que ContextIndex ne peut pas utiliser</value></data>
+  <data name="HfEmbRequestSupport" xml:space="preserve"><value>Demander la prise en charge de ce modèle</value></data>
+  <data name="HfEmbNoExport" xml:space="preserve"><value>Aucun export ONNX</value></data>
+  <data name="HfEmbEncoderDecoder" xml:space="preserve"><value>Export encodeur/décodeur</value></data>
+  <data name="HfEmbOtherExport" xml:space="preserve"><value>Aucun export compatible pour les embeddings de phrases</value></data>
 </root>

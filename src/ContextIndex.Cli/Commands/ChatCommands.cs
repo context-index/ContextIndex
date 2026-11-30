@@ -134,7 +134,7 @@ public static class ChatCommands
             [.. SetOptions, CliOption.Flag("consent-remote-endpoints", "Consent to send questions and excerpts to model endpoints on other machines."),
              CliOption.Flag("consent-web-search", "Consent to send questions to the web search provider.")],
             "PUT /api/v1/admin/chat/settings", ["chat.settings-changed", "chat.remote-endpoints-consented", "chat.web-search-consented"],
-            c => AccountCommands.SetAsync(c, "api/v1/admin/chat/models", n => n?["settings"], "api/v1/admin/chat/settings", wrap: next =>
+            c => AccountCommands.SetAsync<Modules.Chat.ChatSettings>(c, "api/v1/admin/chat/models", n => n?["settings"], "api/v1/admin/chat/settings", wrap: next =>
             {
                 next["remoteEndpointsConsent"] = c.Has("consent-remote-endpoints");
                 next["webSearchConsent"] = c.Has("consent-web-search");

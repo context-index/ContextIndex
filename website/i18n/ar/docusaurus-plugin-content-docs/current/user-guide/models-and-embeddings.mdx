@@ -667,6 +667,10 @@ DRM في Linux (AMD وبعض أجهزة Intel)؛ ولا يوفّر macOS هذه 
 وbge-small، وall-MiniLM، وgte-small، وnomic-embed، وsnowflake-arctic-embed) والزر <span class="ci-ui" data-key="HfShowMostDownloaded">عرض الأكثر تنزيلًا</span>، ولا يُتصل بأي جهة
 حتى تختار أحدها. وتُغلق النافذة بالضغط على Escape أو بالنقر خارجها (إلا في أثناء بدء تنزيل أو بعد الموافقة على ترخيصه).
 
+فعّل <span class="ci-ui" data-key="HfEmbShowUnusable">إظهار النماذج التي يتعذّر على ContextIndex استخدامها</span> لتشمل النتائج مستودعات لا تتوفر فيها نسخة ONNX قابلة للاستخدام. توضّح النتائج باللون الرمادي الصيغة المفقودة أو غير المدعومة. يفتح <span class="ci-ui" data-key="HfEmbRequestSupport">طلب دعم هذا النموذج</span> طلبًا يتضمن المستودع والمراجعة والملف المحدد إن وُجد ورموز الفحوص التي تمنع الاستخدام. يظهر الرابط عند وجود مشكلة في الصيغة. لا يظهر إذا كان العائق الوحيد هو الحجم أو مساحة القرص أو الذاكرة أو قيود الوصول. يمكن للمسؤول ضبط `ContextIndex:Models:ModelSupportUrl` على عنوان صفحة تواصل عبر HTTPS أو عنوان mailto. يفتح الرابط افتراضيًا بلاغًا جديدًا في مستودع ContextIndex على GitHub.
+
+<Screenshot name="embeddings/hf-unusable" alt="نموذج Hugging Face غير قابل للاستخدام مع سبب عدم توافق الصيغة ورابط طلب الدعم" />
+
 <Screenshot
   name="embeddings/hf-search"
   alt="البحث في Hugging Face عن نماذج تضمين: الاستعلام وعوامل التصفية وعدد النتائج ونتيجة مع زر فحصها"

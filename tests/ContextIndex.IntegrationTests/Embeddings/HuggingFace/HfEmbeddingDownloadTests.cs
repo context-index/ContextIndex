@@ -71,6 +71,11 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
         Assert.Contains(searches, q => q.Contains("pipeline_tag=feature-extraction", StringComparison.Ordinal) && q.Contains("filter=onnx", StringComparison.Ordinal));
         Assert.Contains(searches, q => q.Contains("pipeline_tag=sentence-similarity", StringComparison.Ordinal));
 
+        await Downloads.SearchAsync(new HfEmbeddingSearchRequest { Query = "include-unusable", ShowUnusable = true }, CancellationToken.None);
+        var expanded = factory.Hub.Requests.Select(r => r.RequestUri!.Query).Where(q => q.Contains("include-unusable", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(2, expanded.Length);
+        Assert.All(expanded, q => Assert.DoesNotContain("filter=onnx", q, StringComparison.Ordinal));
+
         counters.Enabled = true;
         try
         {
