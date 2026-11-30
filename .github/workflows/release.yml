@@ -262,6 +262,7 @@ jobs:
           # Built on macOS so the apphost is code-signed (ad hoc) as Apple Silicon requires.
           - { rid: osx-arm64, os: macos-latest }
     runs-on: ${{ matrix.os }}
+    environment: ${{ needs.plan.outputs.publish != 'true' && 'test' || (needs.plan.outputs.action == 'promote' && 'release' || 'prerelease') }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -276,6 +277,8 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
           RID: ${{ matrix.rid }}
           # win-* archives: the DirectML build of ONNX Runtime (GPU embeddings; DirectML.dll is never shipped); the others: the CPU build.
+          CONTEXTINDEX_BUILD_ATTESTATION_KEY: ${{ needs.plan.outputs.publish == 'true' && secrets.CONTEXTINDEX_BUILD_ATTESTATION_KEY || '' }}
+          ContextIndexOfficialPluginPublisherKey: ${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
           CONTEXTINDEX_DIRECTML: auto
           COMMIT: ${{ needs.plan.outputs.commit }}
           TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
@@ -462,6 +465,7 @@ jobs:
           load: true
           tags: contextindex:scan
           build-args: |
+            ContextIndexOfficialPluginPublisherKey=${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
             CONTEXTINDEX_RELEASE_VERSION=${{ needs.plan.outputs.version }}
             CONTEXTINDEX_COMMIT=${{ needs.plan.outputs.commit }}
             CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.plan.outputs.timestamp }}
@@ -491,6 +495,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: false
           build-args: |
+            ContextIndexOfficialPluginPublisherKey=${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
             CONTEXTINDEX_RELEASE_VERSION=${{ needs.plan.outputs.version }}
             CONTEXTINDEX_COMMIT=${{ needs.plan.outputs.commit }}
             CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.plan.outputs.timestamp }}
@@ -583,9 +588,13 @@ jobs:
             org.opencontainers.image.created=${{ needs.plan.outputs.timestamp }}
       - name: Build and push linux/amd64 + linux/arm64 from the test stage's cache (SBOM and provenance attached)
         id: push
+        env:
+          ATTESTATION_KEY_ID: ${{ secrets.CONTEXTINDEX_BUILD_ATTESTATION_KEY != '' && github.run_id || '' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          secrets: |
+            "build_attestation_key=${{ secrets.CONTEXTINDEX_BUILD_ATTESTATION_KEY }}"
           file: docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
@@ -595,6 +604,8 @@ jobs:
           sbom: true
           provenance: mode=max
           build-args: |
+            ATTESTATION_KEY_ID=${{ env.ATTESTATION_KEY_ID }}
+            ContextIndexOfficialPluginPublisherKey=${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
             CONTEXTINDEX_RELEASE_VERSION=${{ needs.plan.outputs.version }}
             CONTEXTINDEX_COMMIT=${{ needs.plan.outputs.commit }}
             CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.plan.outputs.timestamp }}
@@ -720,9 +731,13 @@ jobs:
             org.opencontainers.image.created=${{ needs.plan.outputs.timestamp }}
       - name: Build and push linux/amd64 + linux/arm64 from the test stage's cache (SBOM and provenance attached)
         id: push
+        env:
+          ATTESTATION_KEY_ID: ${{ secrets.CONTEXTINDEX_BUILD_ATTESTATION_KEY != '' && github.run_id || '' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          secrets: |
+            "build_attestation_key=${{ secrets.CONTEXTINDEX_BUILD_ATTESTATION_KEY }}"
           file: docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
@@ -732,6 +747,8 @@ jobs:
           sbom: true
           provenance: mode=max
           build-args: |
+            ATTESTATION_KEY_ID=${{ env.ATTESTATION_KEY_ID }}
+            ContextIndexOfficialPluginPublisherKey=${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
             CONTEXTINDEX_RELEASE_VERSION=${{ needs.plan.outputs.version }}
             CONTEXTINDEX_COMMIT=${{ needs.plan.outputs.commit }}
             CONTEXTINDEX_BUILD_TIMESTAMP=${{ needs.plan.outputs.timestamp }}

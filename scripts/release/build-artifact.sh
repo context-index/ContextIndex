@@ -13,6 +13,9 @@
 #   build's own default follows the build machine (DirectML on Windows), not the archive's runtime identifier. CONTEXTINDEX_DIRECTML=false
 #   (environment) builds win-* with the CPU build too; docs/RELEASING.md, "GPU embeddings in the release archives", explains the trade-offs.
 set -euo pipefail
+# Keep the key out of publish, smoke checks, archive tools and their child processes.
+build_attestation_pem=${CONTEXTINDEX_BUILD_ATTESTATION_KEY:-}
+unset CONTEXTINDEX_BUILD_ATTESTATION_KEY
 VERSION=${1:?version}; RID=${2:?rid}; OUT=${3:?output directory}
 COMMIT=${4:-$(git rev-parse HEAD 2>/dev/null || true)}
 TIMESTAMP=${5:-}
@@ -31,6 +34,13 @@ if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); else PR
 echo "building $RID with the $FLAVOR build of ONNX Runtime"
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
+if [[ -n "$build_attestation_pem" ]]; then
+  dotnet build "$ROOT/tools/ContextIndex.PluginDevTool" -c Release -f net11.0
+  for folder in "$STAGE/web" "$STAGE/cli"; do
+    CONTEXTINDEX_BUILD_ATTESTATION_KEY="$build_attestation_pem" dotnet "$ROOT/tools/ContextIndex.PluginDevTool/bin/Release/net11.0/contextindex-plugin-dev.dll" attest "$folder" \
+      --key-env CONTEXTINDEX_BUILD_ATTESTATION_KEY --version "$VERSION" --commit "$COMMIT" --built-at "$TIMESTAMP"
+  done
+fi
 cp "$ROOT/LICENSE.md" "$ROOT/THIRD-PARTY-NOTICES.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/"
 case "$RID" in
   linux-*) mkdir -p "$STAGE/contrib/systemd" && cp "$ROOT/contrib/systemd/contextindex.service" "$STAGE/contrib/systemd/" ;;

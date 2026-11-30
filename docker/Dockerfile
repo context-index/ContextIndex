@@ -9,6 +9,7 @@
 
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS build
 ARG TARGETARCH
+ARG ContextIndexOfficialPluginPublisherKey=
 # Empty = development build "<prefix>-dev+<commit>".
 ARG CONTEXTINDEX_RELEASE_VERSION=
 ARG CONTEXTINDEX_COMMIT=
@@ -25,6 +26,17 @@ RUN case "$TARGETARCH" in amd64) RID=linux-x64 ;; arm64) RID=linux-arm64 ;; *) e
       -p:ContextIndexRepository="$CONTEXTINDEX_REPOSITORY" -p:SourceRevisionId="$CONTEXTINDEX_COMMIT" \
  && dotnet publish src/ContextIndex.Web/ContextIndex.Web.csproj "$@" -o /out/web \
  && dotnet publish src/ContextIndex.Cli/ContextIndex.Cli.csproj "$@" -o /out/cli
+
+# BuildKit exposes the PEM only during this instruction.
+ARG ATTESTATION_KEY_ID=
+RUN --mount=type=secret,id=build_attestation_key \
+    if [ -s /run/secrets/build_attestation_key ]; then \
+      for folder in /out/web /out/cli; do \
+        dotnet run -f net11.0 -c Release --project tools/ContextIndex.PluginDevTool -- attest "$folder" \
+          --key /run/secrets/build_attestation_key --version "$CONTEXTINDEX_RELEASE_VERSION" \
+          --commit "$CONTEXTINDEX_COMMIT" --built-at "$CONTEXTINDEX_BUILD_TIMESTAMP" || exit 1; \
+      done; \
+    elif [ -n "$ATTESTATION_KEY_ID" ]; then exit 1; fi
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:bc0d6653979efba491ab3d6f589d691f96c309c3c3ef81325efa6978e7b7f242 AS runtime
 ARG CONTEXTINDEX_RELEASE_VERSION=
