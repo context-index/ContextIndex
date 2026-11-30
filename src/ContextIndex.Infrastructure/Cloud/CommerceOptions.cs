@@ -2,14 +2,14 @@ namespace ContextIndex.Infrastructure.Cloud;
 
 /// <summary>
 /// The release switch of everything commercial (configuration section <c>ContextIndex:Commerce</c>): the ContextIndex Cloud connection,
-/// the store of the cloud's signed catalog, trials, free Personal licences and the automatic licence install and renewal. Off by default:
+/// the store of the cloud's signed catalog, trials, free Personal licences and the automatic licence install and renewal. The shipped web host enables commerce:
 /// with <see cref="Enabled"/> false the product looks and behaves exactly as without the cloud (no request is made, no section is shown,
 /// the endpoints answer <c>409 commerce-disabled</c>). When it is on, the cloud's own remote switch (<c>GET /api/v1/status</c>:
 /// <c>salesOpen</c>, <c>trialsOpen</c>, <c>signupOpen</c>) decides in addition what is offered.
 /// </summary>
 public sealed class CommerceOptions
 {
-    /// <summary>The build/release switch (<c>ContextIndex:Commerce:Enabled</c>; off in the first beta and by default).</summary>
+    /// <summary>The build/release switch (<c>ContextIndex:Commerce:Enabled</c>; set to false for offline installations).</summary>
     public bool Enabled { get; set; }
 
     /// <summary>HTTPS base address of the ContextIndex Cloud (the client contract, docs/CLIENT-CONTRACT.md of the cloud).</summary>

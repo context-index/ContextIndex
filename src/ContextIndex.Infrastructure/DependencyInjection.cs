@@ -100,7 +100,7 @@ public static class DependencyInjection
         // The license service client sets its own time limit per attempt; HTTPS redirects are not followed (contract: docs/LICENSE-SERVICE.md).
         services.AddHttpClient(LicenseServiceClient.HttpClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
-        // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled, off by default): linking, signed catalog, free licences,
+        // The ContextIndex Cloud client (release switch ContextIndex:Commerce:Enabled): linking, signed catalog, free licences,
         // trials, automatic licence install and renewal. The first contact after being offline sends the pending usage statistics (if enabled).
         services.AddSingleton<Cloud.CloudStateStore>();
         services.AddSingleton(sp =>

@@ -58,6 +58,7 @@ public sealed class FirstSearchMeasurementTests
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseSetting("ContextIndex:Commerce:Enabled", "false");
             builder.UseSetting("ContextIndex:DataDirectory", dataDirectory);
             builder.UseSetting("ContextIndex:Search:WarmUp", warmup);
             builder.UseSetting("ContextIndex:UsageStatistics:Endpoint", "");
