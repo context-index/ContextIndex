@@ -165,10 +165,10 @@ public sealed class DocsStandIns
             var search = query["search"] ?? "";
             var pipeline = query["pipeline_tag"];
             var hits = repos.Values
-                .Where(r => r.Files.Keys.Any(f => f.EndsWith(".onnx", StringComparison.Ordinal)))
+                .Where(r => query.GetValues("filter")?.Contains("onnx") != true || r.Files.Keys.Any(f => f.EndsWith(".onnx", StringComparison.Ordinal)))
                 .Where(r => pipeline is null || r.Pipeline == pipeline)
                 .Where(r => search.Length == 0 || r.Id.Contains(search, StringComparison.OrdinalIgnoreCase))
-                .Select(r => (JsonNode)Hit(r, revision: false)).ToArray();
+                .Select(r => (JsonNode)Hit(r, revision: true)).ToArray();
             return JsonResponse(new JsonArray(hits).ToJsonString());
         }
         var parts = path.Split('/');

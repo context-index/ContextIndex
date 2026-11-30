@@ -110,7 +110,7 @@ public static class MonitoringCommands
             _ => "api/v1/admin/monitoring/settings");
         yield return new("monitoring settings set", "", "Change monitoring thresholds, alerts, sampling or retention (--set name=value or --file).", CliModes.Remote, SetOptions,
             "PUT /api/v1/admin/monitoring/settings", ["monitoring-settings.updated"],
-            c => AccountCommands.SetAsync(c, "api/v1/admin/monitoring/settings", n => n, "api/v1/admin/monitoring/settings"));
+            c => AccountCommands.SetAsync<Modules.Monitoring.MonitoringSettings>(c, "api/v1/admin/monitoring/settings", n => n, "api/v1/admin/monitoring/settings"));
         yield return Api.Send("monitoring retention-run", "", "Delete monitoring data older than the retention periods now.", "POST /api/v1/admin/monitoring/retention/run",
             ["monitoring.retention-completed"], _ => "api/v1/admin/monitoring/retention/run", confirm: _ => "Delete monitoring data older than the retention periods now?");
         yield return Api.Send("monitoring alerts-evaluate", "", "Evaluate the alert rules now (may raise or resolve notifications).", "POST /api/v1/admin/monitoring/alerts/evaluate",
@@ -223,7 +223,7 @@ public static class MonitoringCommands
     {
         var view = await c.Remote.GetAsync("api/v1/admin/observability");
         var current = view?["settings"] ?? throw new CliException("The server returned no observability settings.");
-        var next = Patch(c, current);
+        var next = Patch<Modules.Monitoring.Observability.ObservabilitySettings>(c, current);
         var interval = next["exportIntervalSeconds"] is JsonValue v && v.TryGetValue<int>(out var seconds) ? seconds : (int?)null;
         var previousInterval = current["exportIntervalSeconds"]?.GetValue<int>();
         var confirmShort = interval is < 5 && interval != previousInterval;

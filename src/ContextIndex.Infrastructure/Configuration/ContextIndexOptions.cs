@@ -322,6 +322,8 @@ public sealed class ModelOptions
     /// corporate networks. Default: the upstream repository. Downloaded files are verified by SHA-256 either way.
     /// </summary>
     public string? DownloadBaseUrl { get; set; }
+    /// <summary>HTTPS contact page, GitHub new-issue URL or mailto address for embedding model format requests.</summary>
+    public string? ModelSupportUrl { get; set; }
 }
 
 /// <summary>Hardware used by the built-in local ONNX embedding provider.</summary>

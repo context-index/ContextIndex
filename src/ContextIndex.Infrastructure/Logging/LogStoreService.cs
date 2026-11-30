@@ -7,6 +7,8 @@ using ContextIndex.Core.Security;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Notifications;
 using ContextIndex.Modules.Notifications.Channels;
+using ContextIndex.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -45,7 +47,8 @@ public static class LogExportFormats
 /// Administrator operations of the log store: status, folder check, export, e-mail and deletion. Every state-changing action and
 /// every export is written to the audit log (who, channel, action, target, counts; never log content or secrets).
 /// </summary>
-public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAuditLog audit, NotificationSettingsStore mailSettings)
+public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAuditLog audit, NotificationSettingsStore mailSettings,
+    ContextIndexDbContext db, INotificationTextLocalizer localizer)
 {
     /// <summary>Largest ZIP attachment of an e-mail.</summary>
     public const long MaxAttachmentBytes = 10 * 1024 * 1024;
@@ -138,11 +141,12 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
         await store.FlushAsync();
         using var attachment = new MemoryStream();
         string description;
+        long count;
         using (var zip = new ZipArchive(attachment, ZipArchiveMode.Create, leaveOpen: true))
         {
             if (request.Query is { } query)
             {
-                long count = 0;
+                count = 0;
                 var entry = zip.CreateEntry((query.Stream == LogStreams.Security ? "security" : "contextindex") + "-logs.jsonl", CompressionLevel.Optimal);
                 await using (var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false)))
                     foreach (var item in reader.Export(query, MaxExportEntries))
@@ -156,7 +160,7 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
             {
                 var stream = LogStreams.IsValid(request.FilesStream) ? request.FilesStream! : LogStreams.Application;
                 using var files = new MemoryStream();
-                var count = reader.WriteFilesZip(stream, request.FilesFrom, request.FilesTo, files);
+                count = reader.WriteFilesZip(stream, request.FilesFrom, request.FilesTo, files);
                 var entry = zip.CreateEntry(stream + "-files.zip", CompressionLevel.NoCompression);
                 await using (var target = entry.Open()) { files.Position = 0; await files.CopyToAsync(target, cancellationToken); }
                 description = $"stream={stream}; files={count}; from={request.FilesFrom:yyyy-MM-dd}; to={request.FilesTo:yyyy-MM-dd}";
@@ -170,34 +174,72 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
                 $"The attachment would be {attachment.Length / 1_048_576.0:0.0} MB; at most {MaxAttachmentBytes / 1_048_576} MB can be sent. Narrow the filters or the time range."), attachment.Length);
         }
         var password = string.IsNullOrEmpty(settings.UserName) ? null : await mailSettings.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
-        var error = await SendAsync(settings, password, request.To.Trim(), attachment.ToArray(), description, scope.DisplayName, cancellationToken);
+        var address = MailboxAddress.Parse(request.To.Trim()).Address.ToUpperInvariant();
+        var culture = await (from user in db.Users
+                             join preferences in db.NotificationUserSettings on user.Id equals preferences.UserId
+                             where user.NormalizedEmail == address && preferences.Language != null
+                             orderby user.Id
+                             select preferences.Language).FirstOrDefaultAsync(cancellationToken)
+            ?? await db.NotificationUserSettings.Where(s => s.UserId == scope.UserId).Select(s => s.Language).FirstOrDefaultAsync(cancellationToken)
+            ?? (CultureInfo.CurrentUICulture.Name.Length == 0 ? "en" : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        var content = BuildMail(request, count, attachment.Length, scope.DisplayName, culture);
+        var error = await SendAsync(settings, password, request.To.Trim(), attachment.ToArray(), content, cancellationToken);
         await AuditAsync(scope, "logs.emailed", request.To.Trim(), (error is null ? "" : "failed: " + error + "; ") + $"attachment={attachment.Length / 1024} KB; {description}",
             cancellationToken, success: error is null);
         return new LogMailResult(error is null, error, attachment.Length);
+    }
+
+    private EmailContent BuildMail(LogMailRequest request, long count, long bytes, string requestedBy, string culture)
+    {
+        var language = CultureInfo.GetCultureInfo(culture);
+        string T(string key, string fallback, params object[] args) => localizer.Text(culture, key, fallback, args);
+        var query = request.Query;
+        var security = (query?.Stream ?? request.FilesStream) == LogStreams.Security;
+        var facts = new List<KeyValuePair<string, string>>
+        {
+            new(T("LogsEmailContent", "Content"), security ? T("ObsSecurityLog", "Security log") : T("ObsApplicationLog", "Application log")),
+            new(query is null ? T("RunFilesLabel", "Files") : T("LogsEntries", "Entries"), count.ToString("N0", language)),
+        };
+        void Add(string key, string fallback, string? value)
+        {
+            if (!string.IsNullOrEmpty(value)) facts.Add(new(T(key, fallback), value));
+        }
+        Add("LogsFrom", "From", query?.From?.ToString("g", language) ?? request.FilesFrom?.ToString("d", language));
+        Add("LogsTo", "To", query?.To?.ToString("g", language) ?? request.FilesTo?.ToString("d", language));
+        if (query?.MinLevel is { } level) Add("LogsMinLevel", "Level", T("LogLevel_" + level, level));
+        Add("LogsCategory", "Category", query?.Category);
+        Add("LogsTraceId", "Trace id", query?.TraceId);
+        Add("LogsProject", "Project", query?.ProjectId);
+        if (query?.Channel is { } channel) Add("LogsChannel", "Channel", T("LogsChannel_" + channel, channel));
+        if (!string.IsNullOrWhiteSpace(query?.Text)) Add("LogsText", "Search text", T("Enabled", "Enabled"));
+        if (query?.UserId is not null) Add("LogsUser", "User", T("Enabled", "Enabled"));
+        Add("MailLogRequestedBy", "Requested by", requestedBy);
+        Add("MailLogAttachment", "Attachment (KiB)", ((bytes + 1023) / 1024).ToString("N0", language));
+        return new EmailContent
+        {
+            Culture = culture,
+            Subject = T("MailLogSubject", "ContextIndex logs · {0}", DateTimeOffset.UtcNow.ToString("g", language) + " UTC"),
+            Title = T("MailLogTitle", "Log export attached"),
+            Eyebrow = T("Administration", "Administration") + " · " + T("NavLogs", "Logs"),
+            Paragraphs = [T("MailLogBody", "The attached ZIP archive contains the requested logs in JSON Lines format.")],
+            Facts = facts,
+            Note = T("MailLogNote", "Treat these logs as confidential. Redacted entries may still contain file paths and user IDs."),
+            SentBy = T(NotificationTextKeys.MailSentBy, "Sent by ContextIndex on {0}", Environment.MachineName),
+        };
     }
 
     /// <summary>
     /// Sends the ZIP with MailKit and the notification SMTP settings. EmailSender (notifications) has no attachments; this is the same
     /// connection logic (plain, STARTTLS, implicit TLS) for one administrative message.
     /// </summary>
-    private static async Task<string?> SendAsync(EmailChannelSettings settings, string? password, string to, byte[] zip, string description, string requestedBy,
+    private static async Task<string?> SendAsync(EmailChannelSettings settings, string? password, string to, byte[] zip, EmailContent content,
         CancellationToken cancellationToken)
     {
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(settings.FromName, settings.FromAddress!));
         message.To.Add(MailboxAddress.Parse(to));
-        var subject = "ContextIndex logs " + DateTimeOffset.UtcNow.ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
-        message.Subject = subject;
+        message.Subject = content.Subject;
         message.Headers.Add("Auto-Submitted", "auto-generated");
-        // The layout of every ContextIndex e-mail (EmailLayout: HTML with a plain-text alternative) plus the ZIP as an attachment.
-        var content = new EmailContent
-        {
-            Culture = "en", Subject = subject, Title = "Log entries attached", Eyebrow = "Administration · Logs",
-            Paragraphs = ["The requested log entries are attached as a ZIP file (JSON Lines)."],
-            Facts = [new("Content", description), new("Requested by", requestedBy), new("Attachment", Math.Max(1, zip.Length / 1024).ToString(CultureInfo.InvariantCulture) + " KB")],
-            Note = "Log entries are redacted but can contain file paths and user ids: handle them as confidential.",
-            SentBy = "Sent by ContextIndex on " + Environment.MachineName,
-        };
         var attachment = new MimePart("application", "zip")
         {
             Content = new MimeContent(new MemoryStream(zip)), ContentDisposition = new ContentDisposition(ContentDisposition.Attachment),

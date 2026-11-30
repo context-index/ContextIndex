@@ -716,6 +716,10 @@ onayı gereksinimini, dilleri, popülerliği, hassasiyete göre ONNX dışa akta
 <span class="ci-ui" data-key="HfShowMostDownloaded">En çok indirilenleri göster</span> seçeneğini sunar; siz birini seçene kadar hiçbir yere bağlanılmaz. Escape tuşu veya iletişim
 kutusunun dışına bir tıklama onu kapatır (bir indirme başlatılırken veya lisansı kabul edildikten sonra kapatmaz).
 
+Kullanılabilir ONNX dışa aktarımı olmayan depoları da listelemek için <span class="ci-ui" data-key="HfEmbShowUnusable">ContextIndex tarafından kullanılamayan modelleri göster</span> seçeneğini açın. Gri sonuçlarda eksik veya desteklenmeyen biçim açıklanır. <span class="ci-ui" data-key="HfEmbRequestSupport">Bu model için destek iste</span> bağlantısı depo, revizyon, varsa seçilen dosya ve engelleyici denetim kodlarıyla bir istek açar. Bağlantı biçim sorunlarında görünür. Yalnızca boyut, disk alanı, bellek veya erişim kısıtlamaları söz konusuysa görünmez. Yöneticiler `ContextIndex:Models:ModelSupportUrl` ayarına bir HTTPS iletişim sayfası ya da mailto adresi girebilir. Varsayılan bağlantı GitHub’da ContextIndex için yeni bir sorun kaydı açar.
+
+<Screenshot name="embeddings/hf-unusable" alt="Biçim uyarısı ve destek bağlantısıyla kullanılamayan Hugging Face modeli" />
+
 <Screenshot
   name="embeddings/hf-search"
   alt="Hugging Face üzerinde embedding modeli araması: sorgu, filtreler, sonuç sayısı ve denetleme düğmesiyle bir sonuç"

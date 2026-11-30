@@ -3,7 +3,7 @@
 @* The compatibility checks of one ONNX file, worst first: what blocks the download, what is not known before it (the trial inference after the
    installation decides), warnings, then the facts that were checked. Every line says what was found and where (localized from the check's
    code, level and values; the English text of the service when a translation is missing). *@
-<ul class="ci-hfe-checks" role="list" aria-label="@L["HfEmbChecksTitle"]" data-testid="hf-emb-checks">
+<ul data-ui-id="admin.models.models-tab.huggingface.search-dialog.details.checks" class="ci-hfe-checks" role="list" aria-label="@L["HfEmbChecksTitle"]" data-testid="hf-emb-checks">
     @foreach (var check in Check.Checks.OrderByDescending(c => Rank(c.Level)))
     {
         <li class="ci-hfe-check is-@check.Level.ToString().ToLowerInvariant()" data-testid="hf-emb-check" data-code="@check.Code" data-level="@check.Level">
@@ -13,9 +13,20 @@
         </li>
     }
 </ul>
+@if (Check.Checks.Any(c => c.Level == HfCheckLevel.Blocked && c.Code is "file" or "file-name" or "inputs" or "inputs-missing" or "outputs"
+        or "opset-domain" or "external-data" or "tokenizer-missing" or "tokenizer" or "pooling-dense" or "pooling"))
+{
+    <ModelSupportLink Target="@SupportTarget" Repository="@Check.Repository" Revision="@Check.Commit" File="@Check.Path"
+                      Codes="@string.Join(", ", Check.Checks.Where(c => c.Level == HfCheckLevel.Blocked).Select(c => c.Code).Distinct())" OnOpened="OnSupport" />
+}
 
 @code {
     [Parameter, EditorRequired] public HfCompatibility Check { get; set; } = default!;
+
+    [Parameter]
+    public string? SupportTarget { get; set; }
+    [Parameter]
+    public EventCallback OnSupport { get; set; }
 
     private static int Rank(HfCheckLevel level) => level switch
     {

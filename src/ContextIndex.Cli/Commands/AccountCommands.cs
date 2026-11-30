@@ -53,7 +53,7 @@ public static class AccountCommands
             ["notifications.preferences-reset"], _ => "api/v1/account/notifications/preferences", confirm: _ => "Reset your notification subscriptions to the defaults?");
         yield return new("account notifications settings", "", "Change your quiet hours, time zone and language of notifications (--set or --file).", CliModes.Remote,
             SetOptions, "PUT /api/v1/account/notifications/settings", ["notifications.my-settings-saved"],
-            c => SetAsync(c, "api/v1/account/notifications", n => new JsonObject
+            c => SetAsync<Modules.Notifications.MySettingsUpdate>(c, "api/v1/account/notifications", n => new JsonObject
             {
                 ["quietHoursStart"] = n?["quietHoursStart"]?.DeepClone(), ["quietHoursEnd"] = n?["quietHoursEnd"]?.DeepClone(),
                 ["timeZoneId"] = n?["timeZoneId"]?.DeepClone(), ["language"] = n?["language"]?.DeepClone(),
@@ -123,11 +123,11 @@ public static class AccountCommands
     }
 
     /// <summary>The generic set command: reads the current object, applies --set/--file, writes it and prints the changes.</summary>
-    public static async Task<int> SetAsync(CliContext c, string getPath, Func<JsonNode?, JsonNode?> select, string putPath, Func<JsonNode, string>? putQuery = null,
+    public static async Task<int> SetAsync<T>(CliContext c, string getPath, Func<JsonNode?, JsonNode?> select, string putPath, Func<JsonNode, string>? putQuery = null,
         HttpMethod? method = null, Func<JsonNode, JsonNode>? wrap = null)
     {
         var current = select(await c.Remote.GetAsync(getPath)) ?? new JsonObject();
-        var next = Patch(c, current);
+        var next = Patch<T>(c, current);
         var changes = Changes(current, next);
         var path = putQuery is null ? putPath : putPath + putQuery(next);
         var saved = await c.Remote.SendAsync(method ?? HttpMethod.Put, path, wrap is null ? next : wrap(next));

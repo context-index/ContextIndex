@@ -15,6 +15,7 @@ public sealed record HfEmbeddingSearchRequest
     public bool MultilingualOnly { get; init; }
     /// <summary>Only standard permissive licenses (Apache-2.0, MIT, BSD, ...).</summary>
     public bool PermissiveOnly { get; init; }
+    public bool ShowUnusable { get; init; }
     /// <summary>Upper limit of the estimated size of the smallest ONNX file (models of unknown size stay in the list, marked).</summary>
     public long? MaxBytes { get; init; }
     /// <summary>Only repositories with an ONNX file of this precision (fp32, fp16, int8, q4).</summary>
@@ -27,6 +28,11 @@ public sealed record HfOnnxFileName(string Path, string Precision, string? Optim
 /// <summary>A repository found by the embedding model search.</summary>
 public sealed record HfEmbeddingHit(string Id, long Downloads, long Likes, string? License, bool Gated, DateTimeOffset? LastModified, string? PipelineTag)
 {
+    public string Revision { get; init; } = "main";
+    public string? UnusableReason => OnnxFiles.Any(f => f.Supported) ? null
+        : OnnxFiles.Count == 0 ? "no-onnx"
+        : OnnxFiles.Any(f => Path.GetFileName(f.Path).StartsWith("encoder", StringComparison.OrdinalIgnoreCase)
+            || Path.GetFileName(f.Path).StartsWith("decoder", StringComparison.OrdinalIgnoreCase)) ? "encoder-decoder" : "file";
     public string? LibraryName { get; init; }
     /// <summary>Model type from the repository's config (bert, xlm-roberta, gemma3_text, ...).</summary>
     public string? ModelType { get; init; }

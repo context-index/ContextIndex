@@ -249,6 +249,22 @@ public sealed partial class DocsPartC
             { "check", $"[data-testid=hf-emb-hit][data-repo='{DocsStandIns.CompatibleRepository}'] [data-testid=hf-emb-check-button]" },
         });
 
+        await page.Locator("[data-testid=hf-emb-filters] > summary").ClickAsync();
+        var unusableFilter = page.Locator("[data-ui-id='admin.models.models-tab.huggingface.search-dialog.show-unusable']");
+        await unusableFilter.CheckAsync();
+        var unusable = page.Locator($"[data-testid=hf-emb-hit][data-repo='{DocsStandIns.BaseRepository}']");
+        await unusable.WaitForAsync();
+        await SettleAsync(page);
+        await DetailAsync(page, variant, "embeddings/hf-unusable", "[data-testid=hf-emb-dialog]", new Regions
+        {
+            { "filter", "[data-ui-id='admin.models.models-tab.huggingface.search-dialog.show-unusable']" },
+            { "reason", "[data-ui-id='admin.models.models-tab.huggingface.search-dialog.unusable-reason']" },
+            { "request", "[data-ui-id='admin.models.models-tab.huggingface.support-request']" },
+        });
+        await unusableFilter.UncheckAsync();
+        await unusable.WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await page.Locator("[data-testid=hf-emb-filters] > summary").ClickAsync();
+
         // The check of the compatible repository, then of the incompatible one (each capture call names its screenshot literally, so
         // the media tool maps the call to it).
         var checkRegions = new Regions
@@ -284,6 +300,7 @@ public sealed partial class DocsPartC
         }
         if (await OpenCheckAsync(DocsStandIns.IncompatibleRepository, "embeddings/hf-check-incompatible"))
         {
+            checkRegions.Add("request", "[data-ui-id='admin.models.models-tab.huggingface.support-request']");
             await DetailAsync(page, variant, "embeddings/hf-check-incompatible", "[data-testid=hf-emb-dialog]", checkRegions, focus: true);
             await BackToResultsAsync();
         }

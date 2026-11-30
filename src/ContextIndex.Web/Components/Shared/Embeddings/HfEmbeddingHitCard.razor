@@ -3,7 +3,7 @@
 @* One Hugging Face search hit of the embedding model search: the repository, its license, task and breadth (multilingual, languages), the
    popularity and the ONNX exports by precision (estimated sizes from the parameter count when the Hub knows it). "Check" opens the repository's
    files and the compatibility check of its recommended export; a repository without tokenizer.json says so already here. *@
-<li class="ci-hfe-hit" data-testid="hf-emb-hit" data-repo="@Hit.Id">
+<li data-ui-id="admin.models.models-tab.huggingface.search-dialog.hit" class="ci-hfe-hit @(Hit.UnusableReason is null ? null : "is-unusable")" data-ui-key="@Hit.Id" data-testid="hf-emb-hit" data-repo="@Hit.Id">
     <div class="ci-hfe-hit-head">
         <span class="ci-hfe-hit-name ci-mono">@Hit.Id</span>
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.External" Href="@($"https://huggingface.co/{Hit.Id}")" Target="_blank"
@@ -66,12 +66,26 @@
         <EmbeddingSpeedEstimate Model="speedModel" Compact="true" TestId="hf-emb-hit-speed" />
     }
     <div class="ci-hfe-actions">
-        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="Checking" OnClick="() => OnCheck.InvokeAsync(Hit.Id)"
+        @if (Hit.UnusableReason is { } reason)
+        {
+            <p class="ci-m0 ci-small" data-ui-id="admin.models.models-tab.huggingface.search-dialog.unusable-reason" data-ui-key="@Hit.Id">@L[reason switch { "no-onnx" => "HfEmbNoExport", "encoder-decoder" => "HfEmbEncoderDecoder", _ => "HfEmbOtherExport" }]</p>
+            <ModelSupportLink Target="@SupportTarget" Repository="@Hit.Id" Revision="@Hit.Revision" File="@(Hit.OnnxFiles.FirstOrDefault()?.Path)"
+                              Codes="@reason" OnOpened="OnSupport" />
+        }
+        else
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" Loading="Checking" OnClick="() => OnCheck.InvokeAsync(Hit.Id)"
                 data-testid="hf-emb-check-button">@L["HfEmbCheckButton"]</Button>
+        }
     </div>
 </li>
 
 @code {
+    [Parameter]
+    public string? SupportTarget { get; set; }
+    [Parameter]
+    public EventCallback OnSupport { get; set; }
+
     /// <summary>The library name (a product name, not translated).</summary>
     private const string SentenceTransformersName = "sentence-transformers";
 

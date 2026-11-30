@@ -108,11 +108,22 @@ public sealed class LogStoreAdminTests(TelemetryExportFactory factory) : IClassF
         factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("ContextIndex.Tests.Mail").LogWarning("Mail me");
 
         Assert.False((await service.EmailAsync(WebTestFactory.Admin, new LogMailRequest { To = "not an address", Query = new LogQuery() }, CancellationToken.None)).Sent);
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var admin = await db.Users.SingleAsync(u => u.UserName == "admin", TestContext.Current.CancellationToken);
+        admin.NormalizedEmail = "OPS@EXAMPLE.ORG";
+        admin.Email = "ops@example.org";
+        db.NotificationUserSettings.Add(new() { UserId = admin.Id, Language = "ar" });
+        await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         var sent = await service.EmailAsync(WebTestFactory.Admin, new LogMailRequest { To = "ops@example.org", Query = new LogQuery { Text = "Mail me" } }, CancellationToken.None);
         Assert.True(sent.Sent, sent.Error);
         var message = Assert.Single(smtp.Messages);
         Assert.Contains(message.To, t => t.Contains("ops@example.org", StringComparison.Ordinal));
-        Assert.Contains("application/zip", message.Data);
+        using var raw = new MemoryStream(Encoding.UTF8.GetBytes(message.Data));
+        using var mime = await MimeKit.MimeMessage.LoadAsync(raw, TestContext.Current.CancellationToken);
+        Assert.Contains("سجلات", mime.Subject);
+        Assert.Contains("تصدير السجلات", mime.TextBody);
+        Assert.Contains("dir=\"rtl\"", mime.HtmlBody);
+        Assert.Equal("application/zip", Assert.Single(mime.Attachments).ContentType.MimeType);
         var emailed = Assert.Single(await AuditAsync("logs.emailed"), a => a.Success);
         Assert.Equal("ops@example.org", emailed.Target);
     }
