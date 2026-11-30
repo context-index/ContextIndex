@@ -1,0 +1,8 @@
+@inject IStringLocalizer<SharedResource> L
+
+@if (this.Inbox is { } inbox)
+{
+    <Callout Tone="Tone.Info" Icon="@Icons.Mail" data-ui-id="admin.notifications.mail-capture">
+        @L["NotifDevMailCapture"] <a href="@inbox.AbsoluteUri" target="_blank" rel="noopener noreferrer" @onclick="this.OpenInbox"><bdi>@inbox.GetLeftPart(UriPartial.Path).TrimEnd('/')</bdi></a>
+    </Callout>
+}

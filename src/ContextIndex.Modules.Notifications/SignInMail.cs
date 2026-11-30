@@ -20,7 +20,7 @@ public sealed class SignInMailer(
 {
     public async Task<bool> CodesAvailableAsync(CancellationToken cancellationToken = default)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         if (!settings.Email.Enabled || string.IsNullOrEmpty(settings.Email.Host) || string.IsNullOrEmpty(settings.Email.FromAddress)) return false;
         return await settingsStore.GetEmailTestAsync(cancellationToken) is { } test && test.Proves(settings.Email);
     }
@@ -30,7 +30,7 @@ public sealed class SignInMailer(
 
     public async Task<string?> LinkBaseUrlAsync(string? fallbackBaseUrl, CancellationToken cancellationToken = default)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         return settings.PublicBaseUrl ?? configuredBaseUrl.Value ?? (string.IsNullOrWhiteSpace(fallbackBaseUrl) ? null : fallbackBaseUrl.TrimEnd('/'));
     }
 
@@ -46,8 +46,8 @@ public sealed class SignInMailer(
 
     private async Task<SignInSendResult> SendAsync(string address, EmailContent content, string kind, CancellationToken cancellationToken)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
-        var password = await settingsStore.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
+        var password = string.IsNullOrEmpty(settings.Email.UserName) ? null : await settingsStore.GetSecretAsync(NotificationSecrets.SmtpPassword, cancellationToken);
         var result = await email.SendAsync(settings.Email, password, address, content, kind, cancellationToken);
         return result.Success ? SignInSendResult.Ok : SignInSendResult.Failed(result.Error ?? "unknown error");
     }

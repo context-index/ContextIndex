@@ -46,8 +46,8 @@ description: Η λύση, ποια έργα να εκκινήσετε, προφ�
 
 | Στόχος | Έργο εκκίνησης | Προφίλ εκκίνησης | Τι εκκινείται |
 |---|---|---|---|
-| Εργασία στην εφαρμογή | **ContextIndex.Web** (η προεπιλογή) | `ContextIndex (local)` | Η διαδικτυακή εφαρμογή στο `http://127.0.0.1:5184`, μαζί με το πρόγραμμα περιήγησης |
-| Το ίδιο με HTTPS | ContextIndex.Web | `ContextIndex (local, https)` | `https://localhost:7184` και `http://127.0.0.1:5184` |
+| Εργασία στην εφαρμογή | **ContextIndex.Web** (η προεπιλογή) | `ContextIndex (local, mail capture)` | Η διαδικτυακή εφαρμογή στο `http://127.0.0.1:5184`, μαζί με το πρόγραμμα περιήγησης |
+| Το ίδιο με HTTPS | ContextIndex.Web | `ContextIndex (local, mail capture, https)` | `https://localhost:7184` και `http://127.0.0.1:5184` |
 | Αρχεία καταγραφής, ίχνη και μετρήσεις σε πίνακα ελέγχου· ηλεκτρονική αλληλογραφία σε τοπικά εισερχόμενα | **ContextIndex.AppHost** | `Aspire (SQLite)` | Ο πίνακας ελέγχου Aspire, το MailDev και η διαδικτυακή εφαρμογή |
 | Το ίδιο με PostgreSQL | ContextIndex.AppHost | `Aspire (PostgreSQL + pgvector, requires Docker)` | Επιπλέον, ένα κοντέινερ PostgreSQL με pgvector |
 | Το εργαλείο γραμμής εντολών | **ContextIndex.Cli** | – (χωρίς προφίλ) | Το `contextindex` με τα ορίσματα που δίνετε |
@@ -59,7 +59,7 @@ description: Η λύση, ποια έργα να εκκινήσετε, προφ�
 :::tip[Δύο έτοιμες διαμορφώσεις εκκίνησης]
 
 Το `ContextIndex.slnLaunch` ορίζει δύο προφίλ εκκίνησης πολλών έργων που εμφανίζονται στην αναπτυσσόμενη λίστα εκκίνησης:
-**ContextIndex (web, SQLite)** (η διαδικτυακή εφαρμογή με το προφίλ `ContextIndex (local)`) και **ContextIndex (Aspire)** (το AppHost με
+**ContextIndex (web, SQLite)** (η διαδικτυακή εφαρμογή με το προφίλ `ContextIndex (local, mail capture)`) και **ContextIndex (Aspire)** (το AppHost με
 `Aspire (SQLite)`).
 
 :::
@@ -110,27 +110,19 @@ dotnet run --project src/ContextIndex.Web
 dotnet run --project src/ContextIndex.AppHost --launch-profile "Aspire (SQLite)"
 ```
 
-#### Διακομιστής αλληλογραφίας ανάπτυξης (MailDev) {#development-mail-server-maildev}
+#### Ηλεκτρονικό ταχυδρομείο κατά την ανάπτυξη {#development-mail-server-maildev}
 
-Το AppHost εκκινεί το [MailDev](https://github.com/maildev/maildev) ως εκτελέσιμο πόρο (`npx --yes maildev@2.2.1`, χωρίς Docker), ώστε
-η ηλεκτρονική αλληλογραφία να λειτουργεί αμέσως κατά την ανάπτυξη: οι ειδοποιήσεις, το δοκιμαστικό μήνυμα, τα μηνύματα επαναφοράς κωδικού πρόσβασης και σύνδεσης, καθώς και τα μηνύματα αρχείων καταγραφής
-καταλήγουν όλα σε ένα σύνολο τοπικών εισερχομένων αντί για ένα πραγματικό γραμματοκιβώτιο.
+Σε έκδοση Debug που εκτελείται σε περιβάλλον Development, η λειτουργία `capture` δρομολογεί κάθε εξερχόμενο μήνυμα στο MailDev κατά την αποστολή. Οι αποθηκευμένες ρυθμίσεις SMTP και ο κωδικός πρόσβασης διατηρούνται. Με `saved` η αποστολή γίνεται μέσω του αποθηκευμένου διακομιστή SMTP, ενώ το `off` απενεργοποιεί την αποστολή. Οι εκδόσεις Release αγνοούν το DevMail.
 
-- Απαιτεί **Node.js** (με το `npx`) στο `PATH`. Η πρώτη εκκίνηση λαμβάνει το MailDev στην προσωρινή μνήμη npm.
-- Ο πίνακας ελέγχου παραθέτει τα δύο τελικά σημεία του: **smtp** (`127.0.0.1:1025`) και **ιστός** (`http://127.0.0.1:1080`, τα εισερχόμενα). Και τα δύο ακούνε
-  μόνο στη διεύθυνση loopback.
-- Το AppHost μεταβιβάζει τα `ContextIndex__DevMail__SmtpHost`, `ContextIndex__DevMail__SmtpPort` και `ContextIndex__DevMail__WebUrl` στο σύστημα φιλοξενίας της διαδικτυακής
-  εφαρμογής, το οποίο περιμένει να εκκινηθεί το MailDev. Στο περιβάλλον **Ανάπτυξη**, ο web host κατευθύνει στη συνέχεια τις ρυθμίσεις ηλεκτρονικής αλληλογραφίας της
-  [Διαχείρισης → Ειδοποιήσεις](../administration/notifications) στο MailDev (απλό SMTP, αποστολέας `contextindex@example.test`) **μόνο
-  εφόσον δεν έχει αποθηκευτεί Διακομιστής SMTP**: οι ρυθμίσεις που καθορίζουν διακομιστή δεν αλλάζουν ποτέ. Το αρχείο καταγραφής αναφέρει ποιον διακομιστή χρησιμοποιεί η ηλεκτρονική αλληλογραφία.
-- Χωρίς το Node.js, ο πόρος `maildev` αποτυγχάνει να εκκινηθεί και ο web host συνεχίζει να τον περιμένει. Παραλείψτε το MailDev με
-  `ContextIndex:DevMail=false`:
+```shell
+dotnet run --project src/ContextIndex.AppHost -- --DevMail capture
+```
 
-  ```bash
-  dotnet run --project src/ContextIndex.AppHost -- --ContextIndex:DevMail=false
-  ```
+Στο Visual Studio, το Rider ή το VS Code, επιλέξτε το προφίλ εκκίνησης Web `ContextIndex (local, mail capture)` ή `ContextIndex (local, saved SMTP)`. Και τα δύο διατίθενται και με HTTPS.
 
-Εκτός του περιβάλλοντος Development, τα κλειδιά `ContextIndex:DevMail:*` δεν έχουν καμία επίδραση.
+Τα προφίλ καταγραφής ορίζουν το `AutoStart` σε `true`. Αν το Node.js και το `npx` βρίσκονται στο PATH και οι θύρες είναι ελεύθερες, ο κεντρικός υπολογιστής Web εκκινεί το MailDev και τερματίζει τη δική του διεργασία κατά τον τερματισμό λειτουργίας. Ένας διακομιστής SMTP που εκτελείται ήδη παραμένει ενεργός.
+
+SMTP `127.0.0.1:1025` · [MailDev](http://127.0.0.1:1080)
 
 ### ContextIndex.Cli και ο διακομιστής MCP stdio {#contextindexcli-and-the-mcp-stdio-server}
 
@@ -179,7 +171,7 @@ ContextIndex (`ContextIndex__Oidc__Enabled=true`, αρχή έκδοσης, αν�
 | Θύρα | Χρησιμοποιείται από | Ορίζεται σε |
 |---|---|---|
 | `127.0.0.1:5184` | Διαδικτυακή εφαρμογή (HTTP) | Προφίλ εκκίνησης της διαδικτυακής εφαρμογής· επίσης η ενσωματωμένη προεπιλογή στη λειτουργία Local |
-| `localhost:7184` | Διαδικτυακή εφαρμογή (HTTPS) | Προφίλ `ContextIndex (local, https)` |
+| `localhost:7184` | Διαδικτυακή εφαρμογή (HTTPS) | Προφίλ `ContextIndex (local, mail capture, https)` |
 | `localhost:17184` / `15184` | Πίνακας ελέγχου Aspire (HTTPS / HTTP) | Προφίλ εκκίνησης του AppHost |
 | `21184`, `22184` | Τελικό σημείο OTLP και υπηρεσία πόρων του Aspire | Προφίλ εκκίνησης του AppHost |
 | `127.0.0.1:1025`, `127.0.0.1:1080` | SMTP και εισερχόμενα του MailDev (διακομιστής αλληλογραφίας ανάπτυξης) | `src/ContextIndex.AppHost/Program.cs` |
@@ -299,8 +291,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build
 | Το πρόγραμμα περιήγησης εμφανίζει προειδοποίηση για το πιστοποιητικό στο `https://localhost:7184` ή στον πίνακα ελέγχου του Aspire | Εκτελέστε μία φορά το `dotnet dev-certs https --trust`. |
 | Το προφίλ PostgreSQL του Aspire αποτυγχάνει | Το Docker (ή το Podman) πρέπει να εκτελείται. Το προφίλ SQLite δεν χρειάζεται κανένα από τα δύο. |
 | Η πρώτη εκκίνηση του Aspire κολλάει | Πραγματοποιεί λήψη του Aspire CLI μία φορά· χρειάζεται πρόσβαση στο δίκτυο. |
-| Ο πόρος `maildev` αποτυγχάνει και η εφαρμογή ιστού δεν εκκινείται | Το MailDev χρειάζεται το Node.js με το `npx` στο `PATH`. Εγκαταστήστε το Node.js ή εκκινήστε το AppHost με `--ContextIndex:DevMail=false`. |
-| Τα μηνύματα ηλεκτρονικού ταχυδρομείου δεν φτάνουν στο MailDev | Έχει ήδη αποθηκευτεί ένας Διακομιστής SMTP στην ενότητα *Διαχείριση → Ειδοποιήσεις*· το MailDev συμπληρώνει μόνο κενές ρυθμίσεις. Εκκαθαρίστε τον διακομιστή εκεί (ή χρησιμοποιήστε το γραμματοκιβώτιο του αποθηκευμένου διακομιστή). |
+| Τα μηνύματα ηλεκτρονικού ταχυδρομείου δεν φτάνουν στο MailDev | Επιλέξτε `capture` για τοπικά εισερχόμενα, `saved` για τον αποθηκευμένο διακομιστή SMTP ή `off` για απενεργοποίηση της αποστολής. |
 | Οι δοκιμές E2E αποτυγχάνουν με το μήνυμα «Executable doesn't exist» | Εγκαταστήστε το Chromium με την παραπάνω εντολή `playwright.ps1` (για τη διαμόρφωση της οποίας εκτελέσατε build). |
 | Οι δοκιμές PostgreSQL παραλείπονται | Αναμενόμενο χωρίς το `CONTEXTINDEX_TEST_POSTGRES`. |
 | Η ευρετηρίαση είναι πολύ αργή με το πρόγραμμα εντοπισμού σφαλμάτων | Χρησιμοποιήστε το Release ή Ctrl+F5 (χωρίς πρόγραμμα εντοπισμού σφαλμάτων). |

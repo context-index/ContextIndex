@@ -1,22 +1,52 @@
 {
   "$schema": "https://json.schemastore.org/launchsettings.json",
   "profiles": {
-    "ContextIndex (local)": {
+    "ContextIndex (local, mail capture)": {
       "commandName": "Project",
       "launchBrowser": true,
       "applicationUrl": "http://127.0.0.1:5184",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "DevelopmentCloud": "off"
+        "DevelopmentCloud": "off",
+        "ContextIndex__DevMail__Mode": "capture",
+        "ContextIndex__DevMail__AutoStart": "true",
+        "ContextIndex__DevMail__SmtpHost": "127.0.0.1",
+        "ContextIndex__DevMail__SmtpPort": "1025",
+        "ContextIndex__DevMail__WebUrl": "http://127.0.0.1:1080"
       }
     },
-    "ContextIndex (local, https)": {
+    "ContextIndex (local, saved SMTP)": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "http://127.0.0.1:5184",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DevelopmentCloud": "off",
+        "ContextIndex__DevMail__Mode": "saved"
+      }
+    },
+    "ContextIndex (local, mail capture, https)": {
       "commandName": "Project",
       "launchBrowser": true,
       "applicationUrl": "https://localhost:7184;http://127.0.0.1:5184",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "DevelopmentCloud": "off"
+        "DevelopmentCloud": "off",
+        "ContextIndex__DevMail__Mode": "capture",
+        "ContextIndex__DevMail__AutoStart": "true",
+        "ContextIndex__DevMail__SmtpHost": "127.0.0.1",
+        "ContextIndex__DevMail__SmtpPort": "1025",
+        "ContextIndex__DevMail__WebUrl": "http://127.0.0.1:1080"
+      }
+    },
+    "ContextIndex (local, saved SMTP, https)": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7184;http://127.0.0.1:5184",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DevelopmentCloud": "off",
+        "ContextIndex__DevMail__Mode": "saved"
       }
     }
   }

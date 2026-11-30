@@ -135,7 +135,7 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
     {
         RequireAdministrator(scope);
         if (!IsEmail(request.To.Trim())) return new LogMailResult(false, "The e-mail address is invalid.", 0);
-        var settings = (await mailSettings.GetAsync(cancellationToken)).Email;
+        var settings = (await mailSettings.GetDeliverySettingsAsync(cancellationToken)).Email;
         if (string.IsNullOrEmpty(settings.Host) || string.IsNullOrEmpty(settings.FromAddress))
             return new LogMailResult(false, "E-mail is not configured (Administration → Notifications).", 0);
         await store.FlushAsync();

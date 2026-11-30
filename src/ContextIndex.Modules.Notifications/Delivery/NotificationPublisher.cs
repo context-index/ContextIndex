@@ -61,7 +61,7 @@ public sealed class NotificationPublisher(
     /// <summary>Creates the deliveries of an event; returns them (tests and the delivery log).</summary>
     internal async Task<IReadOnlyList<NotificationDelivery>> FanOutAsync(NotificationEvent notification, CancellationToken cancellationToken)
     {
-        var settings = await settingsStore.GetAsync(cancellationToken);
+        var settings = await settingsStore.GetDeliverySettingsAsync(cancellationToken);
         if (!settings.Enabled) return [];
         // A plugin's type is delivered only while its plugin is usable (free, in trial or licensed).
         var type = availability is null ? NotificationCatalog.Find(notification.Type) : availability.FindDeliverable(notification.Type);
