@@ -67,7 +67,6 @@
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>Tüm tanılama kayıtları.</value></data>
   <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Açık bir erişim isteğine ('consent-required') izin ver (allow=true; projectIds: listelenen projelerden bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) ya da isteği reddet. İzin verildiğinde yetkiler yeniden denetlenir ve konuşma bu kapsamla 'Projelerim' moduna geçer (bir kez izin vermek konuşmanın kapsamını değiştirmez); ardından soruyu POST .../messages üzerinde consentMessageId ile yeniden yanıtlayın.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Geri döngü (loopback) dışındaki uç noktalara izin ver. Kaynak metnin makineden istemeden çıkmaması için varsayılan olarak kapalıdır.</value></data>
-  <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>İmzasız paketlerin ve güvenilmeyen yayıncılara ait paketlerin kurulmasına izin ver veya kurulumu reddet.</value></data>
   <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Bir kez izin ver (yalnızca bu yanıt)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>İki projede aramaya izin ver</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>Web aramasına izin ver</value></data>
@@ -80,7 +79,6 @@
   <data name="Also_return_resolved_notifications_66f134c5" xml:space="preserve"><value>Çözümlenmiş bildirimleri de döndür.</value></data>
   <data name="Also_search_the_projects_1890e8cb" xml:space="preserve"><value>İstenen projelerin bağlantı verdiği projelerde de ara (belgelenmiş proje bağımlılıkları).</value></data>
   <data name="Also_test_that_each_0477b614" xml:space="preserve"><value>Ayrıca her modelin yüklenebildiğini ve örnek bir metin için embedding oluşturabildiğini test et.</value></data>
-  <data name="Also_unsigned_packages_395369f6" xml:space="preserve"><value>İmzasız paketler de</value></data>
   <data name="Also_use_inferred_facts_24fccd27" xml:space="preserve"><value>Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır.</value></data>
   <data name="An_HTTP_endpoint_78a444eb" xml:space="preserve"><value>Bir HTTP uç noktası</value></data>
   <data name="An_MCP_client_with_175c02b3" xml:space="preserve"><value>Geri döngü yönlendirmesi kullanan bir MCP istemcisi</value></data>
@@ -157,7 +155,6 @@
   <data name="Compact_live_resource_indicator_5b117214" xml:space="preserve"><value>Gezinme çubuğu için kompakt canlı kaynak göstergesi (CPU, RAM, varsa GPU).</value></data>
   <data name="Components_grouped_by_project_f16f7dc3" xml:space="preserve"><value>Proje ve modüle (üst düzey klasör) göre gruplanmış bileşenler; rolleri doğrulanmış (çözümlenmiş framework temel türü), belgelenmiş veya çıkarımsal (adlandırma kuralı) olarak belirtilir; aralarındaki iletişim, üyelerinin ilişkilerinden toplanır. crossBoundary, modüller veya projeler arasındaki kenarları işaretler. Büyük modüller daraltılır (kimlikleriyle genişletin). Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).</value></data>
   <data name="Compute_the_SHA_256_d8ee8ef5" xml:space="preserve"><value>Kurulu bir modelin SHA-256 değerini hesapla; elle kopyalanmış bir katalog dosyası böylece doğrulanmış bir kuruluma dönüşür.</value></data>
-  <data name="Compute_the_fingerprint_and_f49819a3" xml:space="preserve"><value>Bir yayıncı genel anahtarına güvenmeden önce parmak izini ve algoritmasını hesapla.</value></data>
   <data name="Confirm_with_the_project_fefcd279" xml:space="preserve"><value>Proje adıyla onayla</value></data>
   <data name="Conflict_014659ab" xml:space="preserve"><value>Çakışma</value></data>
   <data name="Connector_type_43d07ec5" xml:space="preserve"><value>Bağlayıcı türü.</value></data>
@@ -300,7 +297,6 @@
   <data name="File_watcher_f4edb74e" xml:space="preserve"><value>Dosya izleyici</value></data>
   <data name="Filter_by_project_name_00e0507d" xml:space="preserve"><value>Proje adına veya kimliğine, profile, sağlayıcıya veya modele göre filtrele.</value></data>
   <data name="Find_entities_by_name_acd793ef" xml:space="preserve"><value>Varlıkları ada ve türe göre bul.</value></data>
-  <data name="Fingerprint_of_the_publisher_ecf5e2d1" xml:space="preserve"><value>Yayıncı anahtarının parmak izi (SHA-256 hex, GET /api/v1/admin/plugins/publishers tarafından listelendiği şekliyle).</value></data>
   <data name="Finished_7804f7a7" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="Finished_with_file_errors_f5b58f8b" xml:space="preserve"><value>Dosya hatalarıyla tamamlandı</value></data>
   <data name="First_line_to_return_1391623b" xml:space="preserve"><value>Döndürülecek ilk satır (1 tabanlı).</value></data>
@@ -481,7 +477,6 @@
   <data name="Only_runs_started_this_aee0f7b9" xml:space="preserve"><value>Yalnızca bu şekilde başlatılan çalışmalar.</value></data>
   <data name="Only_runs_with_this_5ab64e86" xml:space="preserve"><value>Yalnızca bu durumdaki çalışmalar.</value></data>
   <data name="Only_sections_whose_numbering_ab6c3e26" xml:space="preserve"><value>Yalnızca numaralandırması bu önekle başlayan bölümler (örneğin bölüm 3.2 ve altı için 3.2).</value></data>
-  <data name="Only_signed_packages_recommended_db09a5e4" xml:space="preserve"><value>Yalnızca imzalı paketler (önerilir)</value></data>
   <data name="Only_the_hierarchy_below_0f0b80c9" xml:space="preserve"><value>Yalnızca bu belgenin altındaki hiyerarşi.</value></data>
   <data name="Only_this_API_key_1695cf29" xml:space="preserve"><value>Yalnızca bu API anahtarı (anahtar kimliği).</value></data>
   <data name="Only_this_OAuth_MCP_86bc2664" xml:space="preserve"><value>Yalnızca bu OAuth/MCP istemcisi (istemci kimliği).</value></data>
@@ -590,7 +585,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Recently_updated_first_9d5af88b" xml:space="preserve"><value>Son güncellenenler önce</value></data>
   <data name="Reference_queries_of_the_4d6ca07e" xml:space="preserve"><value>Arama kalitesi denetiminin referans sorguları.</value></data>
   <data name="Reference_query_id_ba7ba58d" xml:space="preserve"><value>Referans sorgusu kimliği.</value></data>
-  <data name="Refused_409_when_the_b0c872fd" xml:space="preserve"><value>Dağıtım güvenilir imzalar gerektiriyorsa reddedilir (409) (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
   <data name="Register_a_public_OAuth_3b3f530b" xml:space="preserve"><value>Herkese açık bir OAuth istemcisi kaydet (PKCE, authorization code + refresh token, salt okunur kapsam).</value></data>
   <data name="Registered_OAuth_clients_4d9b1245" xml:space="preserve"><value>Kayıtlı OAuth istemcileri.</value></data>
   <data name="Relationship_levels_to_follow_2cd077a1" xml:space="preserve"><value>Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.</value></data>
@@ -654,7 +648,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Several_projects_a030b6c1" xml:space="preserve"><value>Birden fazla proje</value></data>
   <data name="Shared_runtime_running_and_2939ffd1" xml:space="preserve"><value>Paylaşılan çalışma zamanı: çalışan ve kuyruktaki üretimler, yüklü model, yerel (native) kitaplık, sağlayıcı başına son işlem hızı ve hatalar.</value></data>
   <data name="Short_unique_per_project_47bf99ed" xml:space="preserve"><value>Belge yollarında kullanılan kısa, (proje içinde) benzersiz slug, ör. "docs" veya "backend".</value></data>
-  <data name="Show_the_fingerprint_of_5bd740b7" xml:space="preserve"><value>Bir anahtarın parmak izini göster</value></data>
   <data name="Six_levels_6fcff542" xml:space="preserve"><value>Altı düzey</value></data>
   <data name="Smallest_model_size_in_6741a1fb" xml:space="preserve"><value>Milyar parametre cinsinden en küçük model boyutu.</value></data>
   <data name="Source_folders_and_directories_6a0be129" xml:space="preserve"><value>Kaynak klasörler ve dizinler (gruplar; expand ile gerektiğinde açılır), dosyalar ve bir dosyanın tanımladığı varlıkların ilişkilerinden türetilen dosya düzeyi bağımlılıklar (import'lar, başvurular, çağrılar, kalıtım, EF eşlemeleri, dokümantasyon bağlantıları), ayrıca dosyaların okuduğu veya yazdığı veritabanı nesneleri. focus bir dosyanın giden ve gelen bağımlılıklarını gösterir. Sınırlıdır: depth, maxNodes ve maxEdges sunucunun graf sınırlarıyla kısıtlanır; completeness alanı kısaltmayı, atlanan düğüm ve kenarları, tarama sınırlarını, çözümlenmemiş başvuruları, hariç tutulan çıkarımsal ilişkileri ve döngüleri bildirir. Düğümlerin kararlı, projeyle nitelenmiş kimlikleri vardır (farklı projelerin varlıkları asla birleştirilmez); daha fazlasını gerektiğinde yüklemek için düğüm kimliklerini expand parametresinde gönderin. Kenarlar ilişkileri toplar (count) ve en güçlü kanıtlarını taşır (belge, satırlar, kesinlik, çözümleme, köken). Veritabanı hata veren projeler failedProjects içinde listelenir (kısmi sonuç).</value></data>
@@ -665,7 +658,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="State_of_the_archive_35a62bb3" xml:space="preserve"><value>Arşiv indirmesinin durumu.</value></data>
   <data name="Statuses_blocked_by_configuration_daf9783a" xml:space="preserve"><value>Durumlar: blocked-by-configuration, not-approved, changed (bir dosya onaylanandan farklı), approved, active, failed, requires-restart. Onaylar veritabanından (iptal edilebilir) veya ContextIndex:Plugins:ApprovedSha256 ayarından (salt okunur) gelir.</value></data>
   <data name="Stop_the_answer_that_f79ed679" xml:space="preserve"><value>Üretilmekte olan yanıtı durdur (kısmi yanıt stopped durumuyla kaydedilir).</value></data>
-  <data name="Stop_trusting_a_publisher_5448aef1" xml:space="preserve"><value>Bir yöneticinin eklediği yayıncı anahtarına güvenmeyi bırak (yapılandırmadan gelen ve yerleşik anahtarlar salt okunurdur: 409).</value></data>
   <data name="Storage_job_id_database_9d6e3ac9" xml:space="preserve"><value>Depolama işi kimliği (veritabanı değişikliği veya yeniden dizinleme).</value></data>
   <data name="Store_a_secret_huggingface_6fa6e7ab" xml:space="preserve"><value>Bir gizli değeri şifrelenmiş olarak sakla (erişimi kısıtlı depolar için huggingface-token; OpenAI uyumlu uç nokta için openai-api-key); değer olmadan denetim kaydına alınır.</value></data>
   <data name="Store_a_token_319ada7c" xml:space="preserve"><value>Bir token sakla</value></data>
@@ -723,9 +715,6 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Çok Fazla İstek</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>İlk on</value></data>
-  <data name="Trust_a_publisher_key_01e4ca57" xml:space="preserve"><value>Bir yayıncı anahtarına güven</value></data>
-  <data name="Trust_a_publisher_key_2d56c30b" xml:space="preserve"><value>Bir yayıncı anahtarına güven. expectedFingerprint, yayıncının bildirdiği şekliyle anahtarın SHA-256 parmak iziyle aynı olmalıdır.</value></data>
-  <data name="Trusted_publisher_keys_for_3798b53d" xml:space="preserve"><value>Paket imzaları için güvenilen yayıncı anahtarları (yerleşik, yapılandırmadan gelen ve yönetici tarafından eklenen).</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizinindeki certificates klasöründen).</value></data>
   <data name="Turn_event_types_on_5d7da3f9" xml:space="preserve"><value>Olay türlerini kanal bazında aç veya kapat. Yöneticilere ayrılmış türler için 403; kullanılamayan veya zorunlu kanallar için 400.</value></data>
   <data name="Twenty_five_results_870028ac" xml:space="preserve"><value>Yirmi beş sonuç</value></data>

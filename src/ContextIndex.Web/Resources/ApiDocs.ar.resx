@@ -67,7 +67,6 @@
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>كل التشخيصات.</value></data>
   <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>السماح بطلب وصول مفتوح ('consent-required') (allow=true؛ projectIds: بعض المشاريع المدرجة، وnull أو قيمة فارغة = كل المشاريع القابلة للقراءة؛ once=true: لهذه الإجابة فقط ودون تذكّر القرار) أو رفضه. يعيد السماح التحقق من الأذونات ويحوّل المحادثة إلى 'مشاريعي' بذلك النطاق (السماح مرة واحدة يترك نطاق المحادثة دون تغيير)؛ ثم أجب عن السؤال مجددًا باستخدام consentMessageId في POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>السماح بنقاط النهاية غير المحلية (non-loopback). معطَّل افتراضيًا حتى لا يغادر نص المصدر الجهاز دون قصد.</value></data>
-  <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>السماح بتثبيت الحزم غير الموقَّعة وحزم الناشرين غير الموثوقين أو رفضه.</value></data>
   <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>السماح مرة واحدة (لهذه الإجابة فقط)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>السماح بالبحث في مشروعين</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>السماح بالبحث على الويب</value></data>
@@ -80,7 +79,6 @@
   <data name="Also_return_resolved_notifications_66f134c5" xml:space="preserve"><value>إرجاع الإشعارات المحلولة أيضًا.</value></data>
   <data name="Also_search_the_projects_1890e8cb" xml:space="preserve"><value>البحث أيضًا في المشاريع المرتبطة من المشاريع المطلوبة (تبعيات المشاريع الموثَّقة).</value></data>
   <data name="Also_test_that_each_0477b614" xml:space="preserve"><value>اختبار إمكانية تحميل كل نموذج وقدرته على تضمين نص تجريبي أيضًا.</value></data>
-  <data name="Also_unsigned_packages_395369f6" xml:space="preserve"><value>الحزم غير الموقَّعة أيضًا</value></data>
   <data name="Also_use_inferred_facts_24fccd27" xml:space="preserve"><value>استخدام الحقائق المستنتَجة أيضًا (اصطلاحات التسمية، والتطابقات غير المحلولة). مكافئ لـ minimumCertainty=inferred.</value></data>
   <data name="An_HTTP_endpoint_78a444eb" xml:space="preserve"><value>نقطة نهاية HTTP</value></data>
   <data name="An_MCP_client_with_175c02b3" xml:space="preserve"><value>عميل MCP مع إعادة توجيه إلى عنوان loopback</value></data>
@@ -157,7 +155,6 @@
   <data name="Compact_live_resource_indicator_5b117214" xml:space="preserve"><value>مؤشر موارد مباشر ومختصر (CPU وRAM وGPU عند توفرها) لشريط التنقل.</value></data>
   <data name="Components_grouped_by_project_f16f7dc3" xml:space="preserve"><value>المكونات مجمَّعة حسب المشروع والوحدة (المجلد ذو المستوى الأعلى)، مع أدوار متحقَّق منها (نوع أساسي محلول من إطار العمل) أو موثَّقة أو مستنتَجة (اصطلاح التسمية)، والاتصالات بينها مجمَّعة من علاقات أعضائها. يَسِم crossBoundary الحواف بين الوحدات أو المشاريع. تُطوى الوحدات الكبيرة (وسّعها بمعرّفها). النتيجة محدودة: تُقيَّد depth وmaxNodes وmaxEdges بحدود الرسم البياني على الخادم؛ ويُبلغ completeness عن الاقتطاع، والعقد والحواف المحذوفة، وحدود الفحص، والمراجع غير المحلولة، والعلاقات المستنتَجة المستبعَدة، والدورات. للعقد معرّفات ثابتة مؤهَّلة باسم المشروع (لا تُدمَج كيانات المشاريع المختلفة أبدًا)؛ مرّر معرّفات العقد في expand لتحميل المزيد عند الحاجة. تجمّع الحواف العلاقات (count) وتحمل أقوى أدلتها (المستند، والأسطر، ودرجة اليقين، وطريقة الحل، والمنشأ). تُدرَج المشاريع التي تتعطل قاعدة بياناتها في failedProjects (نتيجة جزئية).</value></data>
   <data name="Compute_the_SHA_256_d8ee8ef5" xml:space="preserve"><value>حساب SHA-256 لنموذج مثبَّت؛ ويصبح ملف الكتالوج المنسوخ يدويًا تثبيتًا متحقَّقًا منه.</value></data>
-  <data name="Compute_the_fingerprint_and_f49819a3" xml:space="preserve"><value>حساب بصمة المفتاح العام لناشر وخوارزميته قبل الوثوق به.</value></data>
   <data name="Confirm_with_the_project_fefcd279" xml:space="preserve"><value>التأكيد باسم المشروع</value></data>
   <data name="Conflict_014659ab" xml:space="preserve"><value>تعارض</value></data>
   <data name="Connector_type_43d07ec5" xml:space="preserve"><value>نوع الموصل.</value></data>
@@ -300,7 +297,6 @@
   <data name="File_watcher_f4edb74e" xml:space="preserve"><value>مراقب الملفات</value></data>
   <data name="Filter_by_project_name_00e0507d" xml:space="preserve"><value>التصفية حسب اسم المشروع أو معرّفه، أو ملف التعريف، أو المزوّد، أو النموذج.</value></data>
   <data name="Find_entities_by_name_acd793ef" xml:space="preserve"><value>البحث عن الكيانات حسب الاسم والنوع.</value></data>
-  <data name="Fingerprint_of_the_publisher_ecf5e2d1" xml:space="preserve"><value>بصمة مفتاح الناشر (SHA-256 بالنظام الست عشري، كما يسردها GET /api/v1/admin/plugins/publishers).</value></data>
   <data name="Finished_7804f7a7" xml:space="preserve"><value>انتهى</value></data>
   <data name="Finished_with_file_errors_f5b58f8b" xml:space="preserve"><value>انتهى مع أخطاء في الملفات</value></data>
   <data name="First_line_to_return_1391623b" xml:space="preserve"><value>أول سطر يُرجَع (يبدأ الترقيم من 1).</value></data>
@@ -481,7 +477,6 @@
   <data name="Only_runs_started_this_aee0f7b9" xml:space="preserve"><value>التشغيلات التي بدأت بهذه الطريقة فقط.</value></data>
   <data name="Only_runs_with_this_5ab64e86" xml:space="preserve"><value>التشغيلات ذات هذه الحالة فقط.</value></data>
   <data name="Only_sections_whose_numbering_ab6c3e26" xml:space="preserve"><value>الأقسام التي يبدأ ترقيمها بهذه البادئة فقط (مثل 3.2 للفصل 3.2 وما دونه).</value></data>
-  <data name="Only_signed_packages_recommended_db09a5e4" xml:space="preserve"><value>الحزم الموقَّعة فقط (موصى به)</value></data>
   <data name="Only_the_hierarchy_below_0f0b80c9" xml:space="preserve"><value>التسلسل الهرمي أسفل هذا المستند فقط.</value></data>
   <data name="Only_this_API_key_1695cf29" xml:space="preserve"><value>مفتاح API هذا فقط (معرّف المفتاح).</value></data>
   <data name="Only_this_OAuth_MCP_86bc2664" xml:space="preserve"><value>عميل OAuth/MCP هذا فقط (معرّف العميل).</value></data>
@@ -590,7 +585,6 @@
   <data name="Recently_updated_first_9d5af88b" xml:space="preserve"><value>المحدَّث مؤخرًا أولًا</value></data>
   <data name="Reference_queries_of_the_4d6ca07e" xml:space="preserve"><value>الاستعلامات المرجعية لفحص جودة البحث.</value></data>
   <data name="Reference_query_id_ba7ba58d" xml:space="preserve"><value>معرّف الاستعلام المرجعي.</value></data>
-  <data name="Refused_409_when_the_b0c872fd" xml:space="preserve"><value>يُرفض (409) إذا كان النشر يتطلب توقيعات موثوقة (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
   <data name="Register_a_public_OAuth_3b3f530b" xml:space="preserve"><value>تسجيل عميل OAuth عام (PKCE، ورمز التفويض + رمز التحديث، ونطاق للقراءة فقط).</value></data>
   <data name="Registered_OAuth_clients_4d9b1245" xml:space="preserve"><value>عملاء OAuth المسجَّلون.</value></data>
   <data name="Relationship_levels_to_follow_2cd077a1" xml:space="preserve"><value>مستويات العلاقات المراد تتبعها من نقطة البداية (الافتراضي 3 للتتبعات، و1-2 في المستكشف). يُطبَّق حد الخادم (إعدادات النظام)؛ وتُخفَّض القيم الأكبر إليه.</value></data>
@@ -654,7 +648,6 @@
   <data name="Several_projects_a030b6c1" xml:space="preserve"><value>عدة مشاريع</value></data>
   <data name="Shared_runtime_running_and_2939ffd1" xml:space="preserve"><value>بيئة التشغيل المشتركة: عمليات التوليد الجارية والمنتظرة في قائمة الانتظار، والنموذج المحمَّل، والمكتبة الأصلية، وآخر إنتاجية، والأخطاء لكل مزوّد.</value></data>
   <data name="Short_unique_per_project_47bf99ed" xml:space="preserve"><value>slug قصير وفريد (ضمن المشروع) يُستخدم في مسارات المستندات، مثل "docs" أو "backend".</value></data>
-  <data name="Show_the_fingerprint_of_5bd740b7" xml:space="preserve"><value>عرض بصمة مفتاح</value></data>
   <data name="Six_levels_6fcff542" xml:space="preserve"><value>ستة مستويات</value></data>
   <data name="Smallest_model_size_in_6741a1fb" xml:space="preserve"><value>أصغر حجم للنموذج بمليارات المعلمات.</value></data>
   <data name="Source_folders_and_directories_6a0be129" xml:space="preserve"><value>مجلدات المصادر والأدلة (مجموعات تُفتح عند الحاجة عبر expand)، والملفات، والتبعيات على مستوى الملفات المشتقة من علاقات الكيانات التي يعرّفها الملف (الاستيرادات، والمراجع، والاستدعاءات، والوراثة، وتعيينات EF، وروابط التوثيق)، إضافةً إلى كائنات قاعدة البيانات التي تقرأ منها الملفات أو تكتب إليها. يعرض focus التبعيات الصادرة والواردة لملف ما. النتيجة محدودة: تُقيَّد depth وmaxNodes وmaxEdges بحدود الرسم البياني على الخادم؛ ويُبلغ completeness عن الاقتطاع، والعقد والحواف المحذوفة، وحدود الفحص، والمراجع غير المحلولة، والعلاقات المستنتَجة المستبعَدة، والدورات. للعقد معرّفات ثابتة مؤهَّلة باسم المشروع (لا تُدمَج كيانات المشاريع المختلفة أبدًا)؛ مرّر معرّفات العقد في expand لتحميل المزيد عند الحاجة. تجمّع الحواف العلاقات (count) وتحمل أقوى أدلتها (المستند، والأسطر، ودرجة اليقين، وطريقة الحل، والمنشأ). تُدرَج المشاريع التي تتعطل قاعدة بياناتها في failedProjects (نتيجة جزئية).</value></data>
@@ -665,7 +658,6 @@
   <data name="State_of_the_archive_35a62bb3" xml:space="preserve"><value>حالة تنزيل الأرشيف.</value></data>
   <data name="Statuses_blocked_by_configuration_daf9783a" xml:space="preserve"><value>الحالات: blocked-by-configuration، وnot-approved، وchanged (ملف يختلف عن الملف المعتمد)، وapproved، وactive، وfailed، وrequires-restart. تأتي الاعتمادات من قاعدة البيانات (قابلة للإبطال) أو من ContextIndex:Plugins:ApprovedSha256 (للقراءة فقط).</value></data>
   <data name="Stop_the_answer_that_f79ed679" xml:space="preserve"><value>إيقاف الإجابة الجاري توليدها (تُخزَّن الإجابة الجزئية بالحالة stopped).</value></data>
-  <data name="Stop_trusting_a_publisher_5448aef1" xml:space="preserve"><value>إيقاف الوثوق بمفتاح ناشر أضافه مسؤول (المفاتيح المُهيَّأة والمدمجة للقراءة فقط: 409).</value></data>
   <data name="Storage_job_id_database_9d6e3ac9" xml:space="preserve"><value>معرّف مهمة التخزين (تغيير قاعدة البيانات أو إعادة الفهرسة).</value></data>
   <data name="Store_a_secret_huggingface_6fa6e7ab" xml:space="preserve"><value>تخزين سر (huggingface-token للمستودعات مقيَّدة الوصول؛ وopenai-api-key لنقطة النهاية المتوافقة مع OpenAI) مشفَّرًا؛ ويُسجَّل في سجل التدقيق دون القيمة.</value></data>
   <data name="Store_a_token_319ada7c" xml:space="preserve"><value>تخزين رمز</value></data>
@@ -723,9 +715,6 @@
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>نافذة زمنية تنتهي الآن (أو مرّر from وto بدلًا من ذلك).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>طلبات كثيرة جدًا</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>أفضل عشرة</value></data>
-  <data name="Trust_a_publisher_key_01e4ca57" xml:space="preserve"><value>الوثوق بمفتاح ناشر</value></data>
-  <data name="Trust_a_publisher_key_2d56c30b" xml:space="preserve"><value>الوثوق بمفتاح ناشر. يجب أن يساوي expectedFingerprint بصمة SHA-256 للمفتاح كما أبلغ بها الناشر.</value></data>
-  <data name="Trusted_publisher_keys_for_3798b53d" xml:space="preserve"><value>مفاتيح الناشرين الموثوقة لتوقيعات الحزم (المدمجة، والواردة من الإعدادات، والتي أضافها المسؤولون).</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>ملفات شهادات الجذر الموثوقة التي يمكن لملف تعريف الإشارة إليها (من مجلد certificates في دليل البيانات).</value></data>
   <data name="Turn_event_types_on_5d7da3f9" xml:space="preserve"><value>تشغيل أنواع الأحداث أو إيقافها لكل قناة. 403 للأنواع المحجوزة للمسؤولين؛ و400 للقنوات غير المتاحة أو الإلزامية.</value></data>
   <data name="Twenty_five_results_870028ac" xml:space="preserve"><value>خمس وعشرون نتيجة</value></data>

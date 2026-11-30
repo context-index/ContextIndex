@@ -67,7 +67,6 @@
   <data name="All_diagnostics_cb9bb979" xml:space="preserve"><value>Tous les diagnostics.</value></data>
   <data name="Allow_allow_true_projectIds_7762a61f" xml:space="preserve"><value>Autoriser (allow=true ; projectIds : une partie des projets listés, null ou vide = tous les projets lisibles ; once=true : pour cette réponse uniquement, sans mémorisation) ou refuser une demande d'accès ouverte ('consent-required'). L'autorisation revérifie les autorisations et bascule la conversation sur « Mes projets » avec ce périmètre (autoriser une fois laisse le périmètre de la conversation inchangé) ; posez ensuite à nouveau la question avec consentMessageId sur POST .../messages.</value></data>
   <data name="Allow_non_loopback_endpoints_ebe3450e" xml:space="preserve"><value>Autoriser les points de terminaison autres que le bouclage (loopback). Désactivé par défaut afin que le texte source ne quitte jamais la machine par inadvertance.</value></data>
-  <data name="Allow_or_refuse_the_d4bbafd4" xml:space="preserve"><value>Autoriser ou refuser l'installation de paquets non signés et de paquets d'éditeurs qui ne sont pas de confiance.</value></data>
   <data name="Allow_once_this_answer_883e0b5e" xml:space="preserve"><value>Autoriser une fois (cette réponse uniquement)</value></data>
   <data name="Allow_searching_two_projects_248a5efc" xml:space="preserve"><value>Autoriser la recherche dans deux projets</value></data>
   <data name="Allow_web_search_154dbd40" xml:space="preserve"><value>Autoriser la recherche web</value></data>
@@ -80,7 +79,6 @@
   <data name="Also_return_resolved_notifications_66f134c5" xml:space="preserve"><value>Renvoyer aussi les notifications résolues.</value></data>
   <data name="Also_search_the_projects_1890e8cb" xml:space="preserve"><value>Rechercher aussi dans les projets liés aux projets demandés (dépendances de projet documentées).</value></data>
   <data name="Also_test_that_each_0477b614" xml:space="preserve"><value>Tester aussi que chaque modèle peut être chargé et calcule l'embedding d'un texte d'exemple.</value></data>
-  <data name="Also_unsigned_packages_395369f6" xml:space="preserve"><value>Également les paquets non signés</value></data>
   <data name="Also_use_inferred_facts_24fccd27" xml:space="preserve"><value>Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred.</value></data>
   <data name="An_HTTP_endpoint_78a444eb" xml:space="preserve"><value>Un point de terminaison HTTP</value></data>
   <data name="An_MCP_client_with_175c02b3" xml:space="preserve"><value>Un client MCP avec une redirection en bouclage (loopback)</value></data>
@@ -157,7 +155,6 @@
   <data name="Compact_live_resource_indicator_5b117214" xml:space="preserve"><value>Indicateur compact des ressources en direct (CPU, RAM, GPU si disponible) pour la barre de navigation.</value></data>
   <data name="Components_grouped_by_project_f16f7dc3" xml:space="preserve"><value>Composants regroupés par projet et par module (dossier de premier niveau), avec des rôles vérifiés (type de base de framework résolu), documentés ou déduits (convention de nommage), et la communication entre eux agrégée à partir des relations de leurs membres. crossBoundary marque les arêtes entre modules ou projets. Les grands modules sont réduits (développez-les par id). Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).</value></data>
   <data name="Compute_the_SHA_256_d8ee8ef5" xml:space="preserve"><value>Calculer le SHA-256 d'un modèle installé ; un fichier du catalogue copié manuellement devient une installation vérifiée.</value></data>
-  <data name="Compute_the_fingerprint_and_f49819a3" xml:space="preserve"><value>Calculer l'empreinte et l'algorithme d'une clé publique d'éditeur avant de lui faire confiance.</value></data>
   <data name="Confirm_with_the_project_fefcd279" xml:space="preserve"><value>Confirmer avec le nom du projet</value></data>
   <data name="Conflict_014659ab" xml:space="preserve"><value>Conflit</value></data>
   <data name="Connector_type_43d07ec5" xml:space="preserve"><value>Type de connecteur.</value></data>
@@ -300,7 +297,6 @@
   <data name="File_watcher_f4edb74e" xml:space="preserve"><value>Surveillance des fichiers</value></data>
   <data name="Filter_by_project_name_00e0507d" xml:space="preserve"><value>Filtrer par nom ou id de projet, profil, fournisseur ou modèle.</value></data>
   <data name="Find_entities_by_name_acd793ef" xml:space="preserve"><value>Rechercher des entités par nom et par type.</value></data>
-  <data name="Fingerprint_of_the_publisher_ecf5e2d1" xml:space="preserve"><value>Empreinte de la clé de l'éditeur (SHA-256 hexadécimal, telle que listée par GET /api/v1/admin/plugins/publishers).</value></data>
   <data name="Finished_7804f7a7" xml:space="preserve"><value>Terminé</value></data>
   <data name="Finished_with_file_errors_f5b58f8b" xml:space="preserve"><value>Terminé avec des erreurs de fichiers</value></data>
   <data name="First_line_to_return_1391623b" xml:space="preserve"><value>Première ligne à renvoyer (à partir de 1).</value></data>
@@ -481,7 +477,6 @@
   <data name="Only_runs_started_this_aee0f7b9" xml:space="preserve"><value>Uniquement les exécutions démarrées de cette manière.</value></data>
   <data name="Only_runs_with_this_5ab64e86" xml:space="preserve"><value>Uniquement les exécutions ayant ce statut.</value></data>
   <data name="Only_sections_whose_numbering_ab6c3e26" xml:space="preserve"><value>Uniquement les sections dont la numérotation commence par ce préfixe (par exemple 3.2 pour le chapitre 3.2 et ses sous-chapitres).</value></data>
-  <data name="Only_signed_packages_recommended_db09a5e4" xml:space="preserve"><value>Uniquement les paquets signés (recommandé)</value></data>
   <data name="Only_the_hierarchy_below_0f0b80c9" xml:space="preserve"><value>Uniquement la hiérarchie sous ce document.</value></data>
   <data name="Only_this_API_key_1695cf29" xml:space="preserve"><value>Uniquement cette clé d'API (id de la clé).</value></data>
   <data name="Only_this_OAuth_MCP_86bc2664" xml:space="preserve"><value>Uniquement ce client OAuth/MCP (id du client).</value></data>
@@ -590,7 +585,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Recently_updated_first_9d5af88b" xml:space="preserve"><value>Mis à jour récemment en premier</value></data>
   <data name="Reference_queries_of_the_4d6ca07e" xml:space="preserve"><value>Requêtes de référence du contrôle de qualité de la recherche.</value></data>
   <data name="Reference_query_id_ba7ba58d" xml:space="preserve"><value>Id de la requête de référence.</value></data>
-  <data name="Refused_409_when_the_b0c872fd" xml:space="preserve"><value>Refusé (409) lorsque le déploiement exige des signatures de confiance (ContextIndex:Plugins:Signing:RequireTrustedSignature).</value></data>
   <data name="Register_a_public_OAuth_3b3f530b" xml:space="preserve"><value>Enregistrer un client OAuth public (PKCE, code d'autorisation + jeton d'actualisation, portée en lecture seule).</value></data>
   <data name="Registered_OAuth_clients_4d9b1245" xml:space="preserve"><value>Clients OAuth enregistrés.</value></data>
   <data name="Relationship_levels_to_follow_2cd077a1" xml:space="preserve"><value>Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.</value></data>
@@ -654,7 +648,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Several_projects_a030b6c1" xml:space="preserve"><value>Plusieurs projets</value></data>
   <data name="Shared_runtime_running_and_2939ffd1" xml:space="preserve"><value>Runtime partagé : générations en cours et en file d'attente, modèle chargé, bibliothèque native, dernier débit et erreurs par fournisseur.</value></data>
   <data name="Short_unique_per_project_47bf99ed" xml:space="preserve"><value>Slug court, unique (par projet), utilisé dans les chemins de documents, p. ex. "docs" ou "backend".</value></data>
-  <data name="Show_the_fingerprint_of_5bd740b7" xml:space="preserve"><value>Afficher l'empreinte d'une clé</value></data>
   <data name="Six_levels_6fcff542" xml:space="preserve"><value>Six niveaux</value></data>
   <data name="Smallest_model_size_in_6741a1fb" xml:space="preserve"><value>Taille de modèle minimale en milliards de paramètres.</value></data>
   <data name="Source_folders_and_directories_6a0be129" xml:space="preserve"><value>Dossiers sources et répertoires (groupes, ouverts à la demande via expand), fichiers et dépendances au niveau des fichiers dérivées des relations des entités qu'un fichier définit (imports, références, appels, héritage, mappages EF, liens de documentation), ainsi que les objets de base de données que les fichiers lisent ou écrivent. focus affiche les dépendances sortantes et entrantes d'un fichier. Borné : depth, maxNodes et maxEdges sont plafonnés par les limites de graphe du serveur ; completeness signale la troncature, les nœuds et arêtes omis, les limites d'analyse, les références non résolues, les relations déduites exclues et les cycles. Les nœuds ont des id stables, qualifiés par projet (les entités de projets différents ne sont jamais fusionnées) ; passez des id de nœuds dans expand pour charger la suite à la demande. Les arêtes agrègent les relations (count) et portent leur preuve la plus forte (document, lignes, certitude, résolution, provenance). Les projets dont la base de données est en échec sont listés dans failedProjects (résultat partiel).</value></data>
@@ -665,7 +658,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="State_of_the_archive_35a62bb3" xml:space="preserve"><value>État du téléchargement de l'archive.</value></data>
   <data name="Statuses_blocked_by_configuration_daf9783a" xml:space="preserve"><value>Statuts : blocked-by-configuration, not-approved, changed (un fichier diffère de celui qui a été approuvé), approved, active, failed, requires-restart. Les approbations proviennent de la base de données (révocables) ou de ContextIndex:Plugins:ApprovedSha256 (lecture seule).</value></data>
   <data name="Stop_the_answer_that_f79ed679" xml:space="preserve"><value>Arrêter la réponse en cours de génération (la réponse partielle est stockée avec le statut stopped).</value></data>
-  <data name="Stop_trusting_a_publisher_5448aef1" xml:space="preserve"><value>Cesser de faire confiance à une clé d'éditeur ajoutée par un administrateur (les clés configurées et intégrées sont en lecture seule : 409).</value></data>
   <data name="Storage_job_id_database_9d6e3ac9" xml:space="preserve"><value>Id de la tâche de stockage (changement de base de données ou réindexation).</value></data>
   <data name="Store_a_secret_huggingface_6fa6e7ab" xml:space="preserve"><value>Stocker un secret chiffré (huggingface-token pour les dépôts à accès restreint ; openai-api-key pour le point de terminaison compatible OpenAI) ; audité sans la valeur.</value></data>
   <data name="Store_a_token_319ada7c" xml:space="preserve"><value>Stocker un jeton</value></data>
@@ -723,9 +715,6 @@ serveur et reçoivent une réponse **500** générique.</value></data>
   <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Trop de requêtes</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>Les dix premiers</value></data>
-  <data name="Trust_a_publisher_key_01e4ca57" xml:space="preserve"><value>Faire confiance à une clé d'éditeur</value></data>
-  <data name="Trust_a_publisher_key_2d56c30b" xml:space="preserve"><value>Faire confiance à une clé d'éditeur. expectedFingerprint doit être égal à l'empreinte SHA-256 de la clé telle que communiquée par l'éditeur.</value></data>
-  <data name="Trusted_publisher_keys_for_3798b53d" xml:space="preserve"><value>Clés d'éditeur de confiance pour les signatures de paquets (intégrées, issues de la configuration et ajoutées par un administrateur).</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Fichiers de certificats racine de confiance qu'un profil peut référencer (issus du dossier certificates du répertoire de données).</value></data>
   <data name="Turn_event_types_on_5d7da3f9" xml:space="preserve"><value>Activer ou désactiver des types d'événements par canal. 403 pour les types réservés aux administrateurs ; 400 pour les canaux indisponibles ou obligatoires.</value></data>
   <data name="Twenty_five_results_870028ac" xml:space="preserve"><value>Vingt-cinq résultats</value></data>
