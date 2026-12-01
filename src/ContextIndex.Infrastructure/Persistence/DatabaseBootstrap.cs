@@ -56,10 +56,10 @@ public interface IDatabaseProviderModule
     string? DatabaseFile(string connectionString) => null;
 
     /// <summary>
-    /// Closes the idle pooled connections of every database of this provider in this process (SQLite: every pooled file handle), so a
+    /// Closes the idle connections for this database connection string, so its
     /// database file can be deleted; connections in use are closed when they are returned. No-op for server databases.
     /// </summary>
-    void ReleasePooledConnections()
+    void ReleasePooledConnections(string connectionString)
     {
     }
 
