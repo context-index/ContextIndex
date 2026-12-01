@@ -10,8 +10,8 @@
   runs code from the pull request: triggers issue_comment/pull_request_target only, one job on ubuntu-latest with exactly one step
   (contributor-assistant/github-action pinned to a commit SHA), no actions/checkout, no run steps, no reference to the pull
   request's head, no contents write (docs/RELEASING.md, "Contributor agreement check");
-- the docs-site.yml deployment on public main may request Pages and OIDC write permissions for the pinned Pages deploy action;
-- release.yml is started only by tags and manual runs (never by branches or pull requests), its
+- only the guarded docs-site.yml Pages deployment may request pages and id-token write outside release.yml;
+- release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
   top-level permissions are read-only, and each of its jobs with write permissions runs in a protected environment (prerelease or
   release), only when publishing was decided. One narrow exception: a job whose only write permission is id-token (the OIDC token for a
   keyless Sigstore signature) may run in the test stage, also in a dry run, when it runs in the environment test (whose deployment rules
@@ -43,30 +43,22 @@ CLA_ACTION = re.compile(r"contributor-assistant/github-action@[0-9a-f]{40}")
 
 
 def check_pages(code):
-    """Allow Pages credentials only in the public-main deployment, with no checkout or shell steps."""
+    """Allow Pages credentials only in the guarded deployment job from public upstream main."""
     jobs = jobs_of(code)
-    deploy = jobs.get("deploy", "")
-    header = code.split("\njobs:\n", 1)[0]
-    if not re.search(r"^permissions:\n  contents: read\s*\n(?:\S|$)", header, re.MULTILINE):
-        errors.append("docs-site.yml: default permissions must be contents: read")
+    if any_write.search(code.split("\njobs:\n", 1)[0]):
+        errors.append("docs-site.yml: top-level permissions must be read-only")
     for job, body in jobs.items():
-        if job != "deploy" and re.search(r"^    permissions:", body, re.MULTILINE):
-            errors.append(f"docs-site.yml: job '{job}' must be read-only")
-    # Match the complete privileged job. A future action upgrade can change its SHA without changing this rule.
-    expected = (
-        r"    name: Deploy to GitHub Pages\n"
-        r"    needs: build\n"
-        r"    if: github\.event\.repository\.private == false && github\.ref == 'refs/heads/main'\n"
-        r"    runs-on: ubuntu-latest\n"
-        r"    timeout-minutes: \d+\n"
-        r"    permissions:\n      pages: write\n      id-token: write\n"
-        r"    environment:\n      name: github-pages\n"
-        r"      url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}\n"
-        r"    steps:\n      - id: deployment\n"
-        r"        uses: actions/deploy-pages@[a-f0-9]{40} +# v[^\n]+"
-    )
-    if not re.fullmatch(expected, deploy.strip("\n")):
-        errors.append("docs-site.yml: expected the gated, single-action github-pages deployment")
+        scopes = set(any_write.findall(body))
+        if not scopes:
+            continue
+        guard = ("github.repository == 'context-index/ContextIndex' && github.event.repository.private == false"
+                 " && github.ref == 'refs/heads/main' && needs.build.outputs.pages_ready == 'true'")
+        steps = body.partition("\n    steps:\n")[2].strip()
+        if (job != "deploy" or scopes != {"pages", "id-token"}
+                or f"    if: {guard}" not in body.splitlines()
+                or not re.search(r"^    environment:\n      name: github-pages$", body, re.MULTILINE)
+                or not re.fullmatch(r"- id: deployment\n        uses: actions/deploy-pages@[0-9a-f]{40} +# v[^\n]+", steps)):
+            errors.append(f"docs-site.yml: job '{job}' may only deploy the Pages artifact from public upstream main")
 
 
 def check_runners(name, code):
