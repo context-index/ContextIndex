@@ -203,6 +203,7 @@ public static class ContextIndexWebHost
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.Shared.PluginTeaserNotifications>();
         // Audit actor of UI events (AuditContext): the circuit's signed-in user on the ui channel.
         builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, AuditCircuitHandler>();
         builder.Services.AddScoped<ExternalLogin>();

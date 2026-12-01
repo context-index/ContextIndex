@@ -151,6 +151,7 @@ public sealed record CloudCatalogState
     [JsonIgnore]
     internal bool AccountScoped { get; init; }
 
+    public string? Deployment { get; init; }
     public string? Source { get; init; }
     public string? HostVersion { get; init; }
     public string? CatalogVersion { get; init; }
