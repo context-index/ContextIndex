@@ -27,6 +27,8 @@ public sealed record DocumentationPage(string Route, string Page)
 /// </summary>
 public static class DocumentationLinks
 {
+    public const string RepositoryUrl = "https://github.com/context-index/ContextIndex";
+
     private static readonly IReadOnlyDictionary<string, string> PluginGuides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["contextindex.amd-acceleration"] = "plugins/amd-acceleration",
