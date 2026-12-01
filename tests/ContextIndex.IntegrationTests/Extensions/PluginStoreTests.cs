@@ -73,6 +73,10 @@ public sealed class PluginStoreTests
                "permissions":{"network":[{"host":"api.example.org","purpose":"Definitions."}]},
                "icon":{"url":"https://plugins.example.org/logo.png","sha256":"{{{hash}}}"},
                "screenshots":[{"url":"http://insecure.example.org/x.png","sha256":"{{{hash}}}"},{"url":"https://plugins.example.org/nohash.png"},{{{screenshots}}}]},
+              {"id":"test.flag","name":"Test","version":"1","test":true},
+              {"id":"test.state","name":"Test","version":"1","state":"test"},
+              {"id":"test.package","name":"Test","version":"1","package":{"status":"test"}},
+              {"id":"test.version","name":"Test","version":"1","latestVersion":{"status":"test"}},
               {"id":"acme.plain","name":"Plain","version":"1.0.0","capabilities":["source-connector"],"category":"feature","permissions":{"network":[{"host":"BAD HOST"}]}}]}
             """);
         await using var env = await TestEnvironment.CreateAsync();
@@ -81,6 +85,7 @@ public sealed class PluginStoreTests
         var (entries, _, _, error, kind, _) = await Service(env, http).FetchAsync(Url, _ => trusted, Ct);
         Assert.Null(error);
         Assert.Null(kind);
+        Assert.Equal(["acme.lines", "acme.plain"], entries.Select(p => p.Id));
         var lines = entries[0];
         Assert.Equal("analytics", lines.StoreCategory);
         Assert.Equal("One.\n\nTwo.", lines.LongDescription);

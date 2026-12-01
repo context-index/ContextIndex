@@ -111,6 +111,8 @@ public sealed class FakeCloud : HttpMessageHandler
     public Queue<string> ScriptedTokenErrors { get; } = new();
     /// <summary>Signs the catalog with this key instead of <see cref="Key"/> (a key the client must not trust).</summary>
     public PublisherKeyPair? CatalogKeyOverride { get; set; }
+    public bool Tester { get; set; }
+    public bool MalformedPublicCatalog { get; set; }
     public bool TamperCatalog { get; set; }
     public List<Plugin> Plugins { get; } = [];
     /// <summary>The account's licences (GET /api/v1/licenses).</summary>
@@ -156,7 +158,7 @@ public sealed class FakeCloud : HttpMessageHandler
     public const string StorageOrigin = "https://storage.example.test";
 
     /// <summary>A private artifact: its content is split into parts of <see cref="PartSize"/> bytes.</summary>
-    public sealed record Artifact(string Id, string PluginId, string Kind, string Version, byte[] Content, int PartSize);
+    public sealed record Artifact(string Id, string PluginId, string Kind, string Version, byte[] Content, int PartSize, string Status = "live");
 
     private sealed record DownloadSession(string Id, string Key, string ArtifactId, DateTimeOffset CreatedAt);
 
@@ -256,8 +258,8 @@ public sealed class FakeCloud : HttpMessageHandler
                     documents = new[] { new { kind = "licence-terms", version = TermsVersion, title = "Licence terms", sha256 = new string('a', 64), url = Origin + "/documents/licence-terms" } },
                 }),
                 ("GET", "/api/v1/device-policy") => Json(new { salt = "device-salt-0123456789", iterations = 100_000, match = 2, derivation = "pbkdf2-sha256" }),
-                ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json" => Raw(CatalogIndex()),
-                ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json.sig" => Raw(CatalogSignature()),
+                ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json" => CatalogResponse(CatalogIndex(authorized && Tester), authorized && Tester),
+                ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json.sig" => CatalogResponse(CatalogSignature(authorized && Tester), authorized && Tester),
                 ("GET", _) when path.StartsWith("/catalog/v1/hosts/", StringComparison.Ordinal) => Problem(404, "not-found", "No catalog for this version."),
                 ("POST", "/api/v1/free-licenses") => FreeLicense(body, authorized),
                 ("GET", "/api/v1/trials/policy") => TrialPolicy(uri.Query),
@@ -271,9 +273,9 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("GET", "/api/v1/catalog/new") => NewPlugins(uri.Query),
                 ("GET", "/api/v1/artifacts") => Json(new
                 {
-                    artifacts = AllArtifacts().Where(a => a.PluginId == Query(uri.Query, "pluginId") && (a.Kind != "plugin-package" || a.Version == Query(uri.Query, "hostVersion"))
+                    artifacts = AllArtifacts().Where(a => authorized && Tester || MalformedPublicCatalog || a.Status != "test" && !Plugins.Any(p => p.Id == a.PluginId && p.State == "test")).Where(a => a.PluginId == Query(uri.Query, "pluginId") && (a.Kind != "plugin-package" || a.Version == Query(uri.Query, "hostVersion"))
                                                      && (Query(uri.Query, "kind") is not { } k || a.Kind == k))
-                        .Select(a => new { id = a.Id, version = a.Version, kind = a.Kind, access = "licensed", total_bytes = (long)a.Content.Length, os = (string?)null, arch = (string?)null,
+                        .Select(a => new { id = a.Id, version = a.Version, kind = a.Kind, status = a.Status, access = "licensed", total_bytes = (long)a.Content.Length, os = (string?)null, arch = (string?)null,
                             release_notes = "Notes.", published_at = CatalogGeneratedAt }),
                 }),
                 ("GET", "/api/v1/downloads/quota") => authorized
@@ -554,13 +556,13 @@ public sealed class FakeCloud : HttpMessageHandler
         });
     }
 
-    public byte[] CatalogIndex()
+    public byte[] CatalogIndex(bool tester = false)
     {
         var index = new
         {
             format = "contextindex-plugin-catalog", formatVersion = 1, version = "20261127T120000Z", hostVersion = HostVersion, generatedAt = CatalogGeneratedAt,
             commerce = new { salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true },
-            plugins = Plugins.Select(p => new
+            plugins = Plugins.Where(p => tester || MalformedPublicCatalog || p.State != "test").Select(p => new
             {
                 id = p.Id, name = p.Name, version = p.PackageVersion ?? HostVersion, description = p.Description ?? p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
                 sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
@@ -605,9 +607,9 @@ public sealed class FakeCloud : HttpMessageHandler
         return TamperCatalog ? [.. bytes, (byte)' '] : bytes;
     }
 
-    public byte[] CatalogSignature()
+    public byte[] CatalogSignature(bool tester = false)
     {
-        var index = TamperCatalog ? CatalogIndex()[..^1] : CatalogIndex();
+        var index = TamperCatalog ? CatalogIndex(tester)[..^1] : CatalogIndex(tester);
         return PackageSigner.Sign(new Dictionary<string, string> { ["index.json"] = Convert.ToHexStringLower(SHA256.HashData(index)) },
             "contextindex.plugin-catalog", "20261127T120000Z", "ContextIndex", (CatalogKeyOverride ?? Key).PrivateKeyPem);
     }
@@ -804,6 +806,13 @@ public sealed class FakeCloud : HttpMessageHandler
 
     private static HttpResponseMessage Json(object value, int status = 200) =>
         Raw(JsonSerializer.SerializeToUtf8Bytes(value, new JsonSerializerOptions(JsonSerializerDefaults.Web)), status);
+
+    private static HttpResponseMessage CatalogResponse(byte[] bytes, bool tester)
+    {
+        var response = Raw(bytes);
+        response.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { Private = tester, NoStore = tester, Public = !tester };
+        return response;
+    }
 
     private static HttpResponseMessage Raw(byte[] body, int status = 200, string type = "application/json") =>
         new((HttpStatusCode)status) { Content = new ByteArrayContent(body) { Headers = { ContentType = new MediaTypeHeaderValue(type) } } };

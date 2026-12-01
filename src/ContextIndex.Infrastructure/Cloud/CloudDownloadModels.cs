@@ -11,6 +11,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// <summary>An artifact of <c>GET /api/v1/artifacts</c> (plugin packages of exactly this version; bundles, models and other files).</summary>
 public sealed record CloudArtifactWire
 {
+    public string? Status { get; init; }
     [JsonPropertyName("id")] public string Id { get; init; } = "";
     [JsonPropertyName("version")] public string? Version { get; init; }
     [JsonPropertyName("kind")] public string? Kind { get; init; }
@@ -43,7 +44,7 @@ public sealed record CloudQuotasWire(List<CloudQuotaWire>? Quotas, List<CloudTop
 
 /// <summary>A download the account may fetch.</summary>
 /// <param name="Kind"><c>plugin-package</c>, <c>index-bundle</c>, <c>model</c> or <c>other</c>.</param>
-public sealed record CloudArtifact(string Id, string PluginId, string Kind, string? Version, long SizeBytes, string? Os, string? Arch, string? ReleaseNotes, DateTimeOffset? PublishedAt);
+public sealed record CloudArtifact(string Id, string PluginId, string Kind, string? Version, long SizeBytes, string? Os, string? Arch, string? ReleaseNotes, DateTimeOffset? PublishedAt, bool IsTest = false);
 
 /// <summary>The download quota of a subscription (this billing cycle; no roll-over) and the account's download credit (does not expire).</summary>
 public sealed record CloudQuota(string? SubscriptionId, DateTimeOffset? CycleStart, DateTimeOffset? CycleEnd, long QuotaBytes, long UsedBytes, long CreditBytes, long CreditUsedBytes)
@@ -85,6 +86,8 @@ public sealed record CloudDownloadPartState
 
 public sealed record CloudDownloadState
 {
+    public bool IsTest { get; init; }
+    public string? LinkFingerprint { get; init; }
     /// <summary>The client session id, also the <c>Idempotency-Key</c> of the session (a retry returns the same session, not charged again).</summary>
     public string Id { get; init; } = "";
     public string ArtifactId { get; init; } = "";

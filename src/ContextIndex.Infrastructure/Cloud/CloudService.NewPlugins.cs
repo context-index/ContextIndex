@@ -45,7 +45,7 @@ public sealed partial class CloudService
             return 0;
         }
         var plugins = (result.Value!.Plugins ?? [])
-            .Where(p => p.Id is { Length: > 0 and <= 100 } && p.State is null or "active")
+            .Where(p => !p.IsTest && p.Id is { Length: > 0 and <= 100 } && p.State is null or "active")
             .GroupBy(p => p.Id, StringComparer.Ordinal).Select(g => g.First())
             .Take(NewPluginsPerCheck).ToList();
         var publisher = services.GetService<INotificationPublisher>();
