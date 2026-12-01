@@ -72,40 +72,6 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
     : BrowserTest<CloudServerFixture>(fixture, playwright), IClassFixture<CloudServerFixture>
 {
     [Fact]
-    public async Task Catalog_teaser_opens_and_stays_dismissed_after_navigation()
-    {
-        var cloud = Fixture.Cloud;
-        var previous = cloud.SalesOpen;
-        var plugin = new FakeCloud.Plugin("demo.section-teaser", "Demo search", ForSale: true, Teaser: FakeCloud.DemoTeaser("monitoring.tokens"));
-        cloud.Plugins.Add(plugin);
-        cloud.Packages[plugin.Id] = [1, 2, 3];
-        cloud.SalesOpen = true;
-        try
-        {
-            await GotoAsync("/admin/plugins/store");
-            await Page.GetByTestId("plugin-cloud-store-refresh").ClickAsync();
-            await Expect(Page.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='demo.section-teaser']")).ToBeVisibleAsync();
-            await GotoAsync("/monitoring/tokens");
-            var hint = Page.Locator("[data-ui-id='plugins.teaser'][data-ui-key='demo.section-teaser']");
-            await hint.Locator("[data-ui-id='plugins.teaser.open']").ClickAsync();
-            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog']")).ToContainTextAsync("Compare matches");
-            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog.store']")).ToHaveAttributeAsync("href", FakeCloud.Origin + "/store/" + plugin.Id);
-            await Page.Locator("[data-ui-id='plugins.teaser.dialog.close']").ClickAsync();
-            await hint.Locator("[data-ui-id='plugins.teaser.dismiss']").ClickAsync();
-            await Expect(hint).ToHaveCountAsync(0);
-            await GotoAsync("/monitoring/system");
-            await GotoAsync("/monitoring/tokens");
-            await Expect(hint).ToHaveCountAsync(0);
-        }
-        finally
-        {
-            cloud.SalesOpen = previous;
-            cloud.Plugins.Remove(plugin);
-            cloud.Packages.Remove(plugin.Id);
-        }
-    }
-
-    [Fact]
     public async Task An_administrator_links_the_server_and_gets_a_free_personal_licence()
     {
         await GotoAsync("/");
@@ -173,5 +139,52 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Page.SetViewportSizeAsync(390, 1200);
         var overflow = await Page.EvaluateAsync<double>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
         Assert.True(overflow <= 1, $"The page scrolls sideways by {overflow} px at 390 px.");
+    }
+}
+
+/// <summary>A production cloud: section teasers only show for the production catalog (the store fixture above is a staging cloud).</summary>
+public sealed class CloudTeaserServerFixture : CloudServerFixtureBase
+{
+    protected override void Configure(FakeCloud cloud)
+    {
+    }
+}
+
+/// <summary>A section teaser of the signed production catalog opens its gallery and stays dismissed after navigation.</summary>
+public sealed class CloudTeaserTests(CloudTeaserServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<CloudTeaserServerFixture>(fixture, playwright), IClassFixture<CloudTeaserServerFixture>
+{
+    [Fact]
+    public async Task Catalog_teaser_opens_and_stays_dismissed_after_navigation()
+    {
+        var cloud = Fixture.Cloud;
+        var previous = cloud.SalesOpen;
+        var plugin = new FakeCloud.Plugin("demo.section-teaser", "Demo search", ForSale: true, Teaser: FakeCloud.DemoTeaser("monitoring.tokens"));
+        cloud.Plugins.Add(plugin);
+        cloud.Packages[plugin.Id] = [1, 2, 3];
+        cloud.SalesOpen = true;
+        try
+        {
+            await GotoAsync("/admin/plugins/store");
+            await Page.GetByTestId("plugin-cloud-store-refresh").ClickAsync();
+            await Expect(Page.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='demo.section-teaser']")).ToBeVisibleAsync();
+            await GotoAsync("/monitoring/tokens");
+            var hint = Page.Locator("[data-ui-id='plugins.teaser'][data-ui-key='demo.section-teaser']");
+            await hint.Locator("[data-ui-id='plugins.teaser.open']").ClickAsync();
+            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog']")).ToContainTextAsync("Compare matches");
+            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog.store']")).ToHaveAttributeAsync("href", FakeCloud.Origin + "/store/" + plugin.Id);
+            await Page.Locator("[data-ui-id='plugins.teaser.dialog.close']").ClickAsync();
+            await hint.Locator("[data-ui-id='plugins.teaser.dismiss']").ClickAsync();
+            await Expect(hint).ToHaveCountAsync(0);
+            await GotoAsync("/monitoring/system");
+            await GotoAsync("/monitoring/tokens");
+            await Expect(hint).ToHaveCountAsync(0);
+        }
+        finally
+        {
+            cloud.SalesOpen = previous;
+            cloud.Plugins.Remove(plugin);
+            cloud.Packages.Remove(plugin.Id);
+        }
     }
 }
