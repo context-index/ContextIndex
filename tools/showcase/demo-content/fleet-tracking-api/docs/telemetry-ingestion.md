@@ -1,7 +1,3 @@
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
-<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
-<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 # Telemetry ingestion
 
 Vehicle gateways publish one GPS fix every 5 seconds while the engine runs (topic `fleet/<vehicle-id>/telemetry`). The ingester
