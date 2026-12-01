@@ -126,6 +126,10 @@ public static class RateLimiting
     private static async ValueTask OnRejectedAsync(OnRejectedContext context, CancellationToken cancellationToken)
     {
         var http = context.HttpContext;
+        var channel = Observability.RequestChannel.Of(http.Request.Path);
+        // API and MCP HTTP requests already report their final status through RequestTelemetry.
+        if (channel is not (Observability.RequestChannel.Api or Observability.RequestChannel.Mcp))
+            Core.Diagnostics.ProductMetrics.RateLimitRejected(channel);
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
             http.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var path = http.Request.Path;

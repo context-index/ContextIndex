@@ -323,6 +323,7 @@ public sealed class ChatService(
         // A choice that differs from the preselection was made by the user (Think switched before the first question): remember it.
         if (request.ShowReasoning is { } chosen && chosen != preferredReasoning) RememberShowReasoning(user, chosen);
         await db.SaveChangesAsync(cancellationToken);
+        ContextIndex.Core.Diagnostics.ProductMetrics.ConversationCreated(scope.Channel is { Length: > 0 and <= 16 } channel ? channel : "ui");
         await AuditAsync(scope, "chat.conversation-created", conversation.Id.ToString(), AuditChanges.Values(AuditState(conversation)), cancellationToken);
         return await GetAsync(scope, conversation.Id, cancellationToken);
     }
@@ -1069,7 +1070,7 @@ public sealed class ChatService(
                     message.PromptTokens, null, message.DurationMs, evidence.Count + webSources.Count,
                     stats.PromptTokens > 0 ? ContextIndex.Core.Plugins.TokenCountingMethods.Model : ContextIndex.Core.Plugins.TokenCountingMethods.Chars4));
             ContextIndex.Core.Diagnostics.ProductMetrics.ChatAnswer(modelText, scope.Channel is { Length: > 0 and <= 16 } metricChannel ? metricChannel : "ui", status, message.PromptTokens,
-                message.CompletionTokens, message.DurationMs, firstTokenMs, firstAnswer, evidence.Count + webSources.Count, projectData.Count(d => d.Trigger != ChatToolTriggers.Context), web ? 1 : 0);
+                message.CompletionTokens, message.DurationMs, firstTokenMs, evidence.Count + webSources.Count, projectData.Count(d => d.Trigger != ChatToolTriggers.Context), web ? 1 : 0);
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.
             // Both signals are required (the question mentions projects, the answer's first sentences say "no access") to keep this rare.
             ChatMessageView? followUp = null;

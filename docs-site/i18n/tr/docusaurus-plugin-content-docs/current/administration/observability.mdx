@@ -312,6 +312,19 @@ Collector'ın yerini alabilir (`deploy/grafana/alloy/config.alloy`).
 
 ### Docker olmadan {#without-docker}
 
+Windows x64 üzerinde aşağıdaki PowerShell betiklerini depo dizininden çalıştırın. Kurulum betiği arşivleri doğrular. Grafana 19300 numaralı bağlantı noktasını dinler, toplayıcı ise 14317 numaralı bağlantı noktasında gRPC bağlantılarını kabul eder. Her ikisi de 127.0.0.1 adresini kullanır. Yedekleme paneli, komut satırından oluşturulanlar dahil, denetim günlüğüne kaydedilmiş son doğrulanmış yedeklemeden bu yana geçen süreyi de gösterir.
+
+```powershell
+.\deploy\grafana\native\install.ps1
+.\deploy\grafana\native\start.ps1
+```
+
+Hizmetleri durdurmak için şu komutu çalıştırın
+
+```powershell
+.\deploy\grafana\native\stop.ps1
+```
+
 Prometheus, Loki, Tempo ve Grafana'yı `deploy/grafana` altındaki yapılandırma dosyalarıyla hizmet olarak (her projenin paketlerini veya
 sürüm arşivlerini kullanarak) kurun ve aşağıdakilerden birini çalıştırın:
 

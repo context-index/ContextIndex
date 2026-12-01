@@ -313,6 +313,19 @@ sustituir al Collector (`deploy/grafana/alloy/config.alloy`).
 
 ### Sin Docker {#without-docker}
 
+En Windows x64, ejecuta los siguientes scripts de PowerShell desde el repositorio. El instalador verifica los archivos descargados. Grafana escucha en el puerto 19300 y el recopilador acepta gRPC en el puerto 14317, ambos en 127.0.0.1. El panel de copias de seguridad también muestra el tiempo transcurrido desde la última copia verificada registrada en el historial de auditoría, incluidas las copias realizadas desde la CLI.
+
+```powershell
+.\deploy\grafana\native\install.ps1
+.\deploy\grafana\native\start.ps1
+```
+
+Para detener los servicios, ejecuta
+
+```powershell
+.\deploy\grafana\native\stop.ps1
+```
+
 Instale Prometheus, Loki, Tempo y Grafana como servicios (paquetes o los archivos de versión de cada proyecto) con los archivos de configuración
 de `deploy/grafana`, y ejecute uno de estos comandos:
 

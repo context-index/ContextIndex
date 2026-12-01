@@ -41,7 +41,7 @@
       "id" : 2,
       "options" : {
         "colorMode" : "value",
-        "graphMode" : "area",
+        "graphMode" : "none",
         "reduceOptions" : {
           "calcs" : [
             "lastNotNull"
@@ -49,7 +49,7 @@
           "fields" : "",
           "values" : false
         },
-        "textMode" : "auto"
+        "textMode" : "name"
       },
       "targets" : [
         {
@@ -75,7 +75,11 @@
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "s"
+          "unit" : "s",
+          "color" : {
+            "mode" : "fixed",
+            "fixedColor" : "text"
+          }
         },
         "overrides" : []
       },
@@ -489,7 +493,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -631,7 +635,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(http_server_active_requests{job=~\"$job\", instance=~\"$instance\"})",
+          "expr" : "clamp_min(sum(http_server_active_requests{job=~\"$job\", instance=~\"$instance\"}), 0)",
           "legendFormat" : "active",
           "range" : true,
           "refId" : "A"
@@ -1045,7 +1049,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "suffix: tok/s"
         },
         "overrides" : []
       },
@@ -1110,7 +1114,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1252,7 +1256,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1304,7 +1308,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1356,7 +1360,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1384,7 +1388,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (aspnetcore_identity_sign_in_result) (rate({__name__=~\"aspnetcore_identity_sign_in_check_password_attempts.*\", job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "sum by (aspnetcore_identity_sign_in_result) (rate(aspnetcore_identity_sign_in_check_password_attempts_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat" : "{{aspnetcore_identity_sign_in_result}}",
           "range" : true,
           "refId" : "A"
@@ -1421,7 +1425,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1503,7 +1507,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"empty\"}[$__rate_interval])) / sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "(sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"empty\"}[$__rate_interval])) or (0 * sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))) / sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat" : "zero results",
           "range" : true,
           "refId" : "A"
@@ -1685,7 +1689,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1713,7 +1717,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"}[$__rate_interval]))",
+          "expr" : "sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"}[$__rate_interval])) or (0 * sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
           "legendFormat" : "failed",
           "range" : true,
           "refId" : "A"
@@ -1750,7 +1754,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "suffix: tok/s"
         },
         "overrides" : []
       },
@@ -1802,7 +1806,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "suffix: tok/s"
         },
         "overrides" : []
       },
@@ -1906,7 +1910,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -1958,7 +1962,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -2087,7 +2091,7 @@
             "uid" : "${datasource}"
           },
           "expr" : "sum by (gen_ai_request_model, contextindex_model_event) (increase(contextindex_chat_model_events_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
-          "legendFormat" : "",
+          "legendFormat" : "{{gen_ai_request_model}} {{contextindex_model_event}}",
           "range" : true,
           "refId" : "A"
         }
@@ -2284,7 +2288,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -2336,7 +2340,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -2568,7 +2572,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -2622,7 +2626,40 @@
           },
           "unit" : "short"
         },
-        "overrides" : []
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "A"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "ops"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          },
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "B"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "ops"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos" : {
         "h" : 8,
@@ -2884,7 +2921,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -2990,7 +3027,24 @@
           },
           "unit" : "s"
         },
-        "overrides" : []
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "B"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "ops"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos" : {
         "h" : 8,
@@ -3063,7 +3117,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -3169,7 +3223,24 @@
           },
           "unit" : "short"
         },
-        "overrides" : []
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "B"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "ops"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos" : {
         "h" : 8,
@@ -3225,7 +3296,24 @@
           "custom" : {},
           "unit" : "short"
         },
-        "overrides" : []
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "B"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "s"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos" : {
         "h" : 8,
@@ -3256,6 +3344,16 @@
           "legendFormat" : "{{contextindex_outcome}}",
           "range" : true,
           "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "clamp_min(time() - max(contextindex_backups_last_verified_seconds{job=~\"$job\", instance=~\"$instance\"}), 0)",
+          "legendFormat" : "Δt (backup.created)",
+          "range" : true,
+          "refId" : "B"
         }
       ],
       "title" : "Backups",
@@ -3272,7 +3370,24 @@
           "custom" : {},
           "unit" : "short"
         },
-        "overrides" : []
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "B"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "s"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos" : {
         "h" : 8,
@@ -3878,7 +3993,24 @@
           },
           "unit" : "Bps"
         },
-        "overrides" : []
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "C"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "percent"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
       },
       "gridPos" : {
         "h" : 8,
@@ -3918,6 +4050,16 @@
           "legendFormat" : "sent",
           "range" : true,
           "refId" : "B"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (__name__) (contextindex_host_disk_active_percent{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "{{__name__}}",
+          "range" : true,
+          "refId" : "C"
         }
       ],
       "title" : "Network and disk",
@@ -4065,7 +4207,7 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "ops"
         },
         "overrides" : []
       },
@@ -4202,7 +4344,7 @@
             "type" : "loki",
             "uid" : "${loki}"
           },
-          "expr" : "{service_name=~\"$job\"} | severity_text=~\"(?i)warn.*|error|critical|fatal\"",
+          "expr" : "{service_name=~\".+\", service_name=~\"$job\", service_instance_id=~\"$instance\"} | severity_text=~\"(?i)warn.*|error|critical|fatal\"",
           "refId" : "A"
         }
       ],
@@ -4328,5 +4470,5 @@
   "timezone" : "browser",
   "title" : "ContextIndex",
   "uid" : "contextindex-overview",
-  "version" : 1
+  "version" : 2
 }
