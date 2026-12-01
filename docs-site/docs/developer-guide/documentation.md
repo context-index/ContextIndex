@@ -112,13 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 What it does:
 
 - It renders both theme variants and lets CSS show the one that matches the site's colour mode (`ci-only-light`, `ci-only-dark`).
-- Every page shows the capture in its own language. A language without this screenshot (or without one of its themes) shows the
-  English capture; English is required for every screenshot.
-- **It checks the marks.** The numbers in the image are drawn by the generator, which also decides which regions are numbered. The
-  component compares the page's `marks` with the `marks` of every variant in `screenshots.json` and fails the build when they differ,
-  so the numbered list below an image always matches it. The error names both lists, for example
-  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
-- A missing screenshot fails the build too: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- The page shows a current capture in the reader’s language when its file matches the registry checksum and its numbered regions match `marks`. While a variant is missing, outdated or mismatched, the page shows a translated notice and keeps the caption.
 - Each image links to its full-size file.
 
 ## The screenshot generator {#the-screenshot-generator}
@@ -175,7 +169,7 @@ main keeps `src/data/screenshots.json` (sizes and marks). `docs-site/screenshots
 |---|---|
 | `npm run fetch-screenshots` | A copy of `img/docs` of the branch, for building and previewing. Fetches the branch from `origin`; uses the local branch when it is ahead. Options: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | A Git worktree of the branch, for the generator: commit the new images there. |
-| `npm run check-screenshots` | Every image that `screenshots.json` lists is there, and every screenshot has its English images. Runs before every `npm run build`. |
+| `npm run check-screenshots` | Counts verified images and variants awaiting capture before each production build. |
 
 A production build copies the images once to `build/img/docs`, and every language links them there (the static folder would be copied
 into each language's part of the build, nine times). The development server serves `screenshots/` as a static folder. The workflow
