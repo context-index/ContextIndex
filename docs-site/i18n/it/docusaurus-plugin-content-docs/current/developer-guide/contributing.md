@@ -52,9 +52,7 @@ pull request:
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
 
-3. La registrazione (utente e ID GitHub, pull request, ID e data e ora del commento) viene salvata nel repository **privato**
-   `context-index/contextindex-cla-signatures` (`signatures/cca-1.0/cla.json`), mai in questo repository. Un commento `recheck` esegue
-   nuovamente il controllo.
+3. I manutentori conservano la registrazione dell’accettazione in un repository privato. La registrazione include il nome utente e l’ID GitHub di chi ha accettato, la pull request, l’ID del commento e il momento dell’accettazione. Per ripetere il controllo, scrivi `recheck` in un commento alla pull request.
 4. Quando tutti gli autori hanno accettato, il bot lo conferma. Prima dell'unione, i manutentori verificano comunque manualmente i coautori e i diritti del datore di lavoro
    (sezione 9 del CCA); il controllo non può rilevarli. La pull request viene bloccata dopo l'unione.
 

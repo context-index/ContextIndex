@@ -4,12 +4,11 @@
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Contributor Copyright Assignment Agreement (CCA) check: CLA Assistant Lite (contributor-assistant/github-action, pinned to
 # the v2.6.1 commit). A pull request author who has not accepted the current CCA is asked to comment the acceptance sentence below;
-# the record (GitHub user and id, pull request, comment id and time) is written to the PRIVATE repository
-# context-index/contextindex-cla-signatures, never to this repository. The sentence names the agreement version and the SHA-256 of
+# the record (GitHub user and id, pull request, comment id and time) is written to the maintainers' private repository. The sentence names the agreement version and the SHA-256 of
 # CONTRIBUTOR_ASSIGNMENT.md (LF line endings), so each record is bound to the exact text; RepositoryHygieneTests fail when the file
 # changes without this hash and version being updated (a changed agreement needs a new version and a new signatures folder).
 #
-# Secret PERSONAL_ACCESS_TOKEN: fine-grained token limited to context-index/contextindex-cla-signatures with Contents read and
+# Secret PERSONAL_ACCESS_TOKEN: fine-grained token limited to the signature repository with Contents read and
 # write. The check cannot see co-authors or employers: maintainers verify those by hand before merging (CCA Section 9).
 #
 # pull_request_target runs with this repository's token. It is allowed here only because this workflow never fetches or runs

@@ -51,9 +51,7 @@ ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul e
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
 
-3. Kayıt (GitHub kullanıcısı ve kimliği, çekme isteği, yorum kimliği ve zamanı), **özel**
-   `context-index/contextindex-cla-signatures` deposuna (`signatures/cca-1.0/cla.json`) yazılır; bu depoya asla yazılmaz. `recheck` yorumu,
-   denetimi yeniden çalıştırır.
+3. Bakım sorumluları kabul kaydını özel bir depoda saklar. Kayıt, katkıda bulunan kişinin GitHub kullanıcı adını ve kimliğini, çekme isteğini, yorum kimliğini ve kabul zamanını içerir. Denetimi yeniden çalıştırmak için çekme isteğine `recheck` yorumu yazın.
 4. Tüm yazarlar kabul ettiğinde bot bunu onaylar. Bakım sorumluları, birleştirmeden önce ortak yazarları ve işveren haklarını yine de elle
    doğrular (CCA Bölüm 9); denetim bunları göremez. Çekme isteği, birleştirmeden sonra kilitlenir.
 

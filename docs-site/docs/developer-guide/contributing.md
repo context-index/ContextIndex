@@ -52,9 +52,7 @@ pull request:
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
 
-3. The record (GitHub user and id, pull request, comment id and time) is written to the **private** repository
-   `context-index/contextindex-cla-signatures` (`signatures/cca-1.0/cla.json`), never to this repository. A comment `recheck` runs the
-   check again.
+3. The maintainers store the acceptance record in a private repository. It includes the contributor’s GitHub username and ID, the pull request, the comment ID and the time of acceptance. Comment `recheck` on the pull request to run the check again.
 4. When all authors have accepted, the bot confirms it. Maintainers still verify co-authors and employer rights by hand before merging
    (CCA Section 9); the check cannot see them. The pull request is locked after the merge.
 
