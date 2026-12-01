@@ -54,8 +54,12 @@ public sealed class ResourceProbeTests
         }
         if (OperatingSystem.IsMacOS())
         {
-            Assert.Empty(sample.Gpus);
-            Assert.Contains("macOS", sample.GpuStatus, StringComparison.Ordinal);
+            Assert.Equal("available", sample.GpuStatus);
+            Assert.All(sample.Gpus, gpu =>
+            {
+                Assert.Equal("iokit", gpu.Source);
+                Assert.StartsWith("iokit:", gpu.Id, StringComparison.Ordinal);
+            });
         }
         if (!OperatingSystem.IsLinux()) Assert.Null(sample.Container);
         foreach (var gpu in sample.Gpus)

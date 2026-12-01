@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 name: GPU platform checks
 on:
+  workflow_dispatch:
   workflow_call:
     inputs:
       gpu_runner:
@@ -42,10 +43,10 @@ jobs:
         os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - run: dotnet build tests/ContextIndex.IntegrationTests -m:2 -c Release
@@ -62,10 +63,11 @@ jobs:
           docker compose -f compose.gpu.yaml --profile gpu-amd config --quiet
           docker compose -f compose.gpu.yaml --profile gpu-vulkan config --quiet
   hardware-embeddings:
-    if: github.event_name == 'workflow_call' && inputs.verify_linux_embeddings
+    # A reusable workflow sees the caller's event. Hardware requires a manual call from private main.
+    if: github.repository != 'context-index/ContextIndex' && github.repository_owner == 'context-index' && github.event.repository.private == true && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.gpu_runner != '' && inputs.verify_linux_embeddings
     runs-on: [self-hosted, linux, "${{ inputs.gpu_runner }}"]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: dotnet build tests/ContextIndex.IntegrationTests -m:2 -c Release
@@ -82,10 +84,10 @@ jobs:
           grep -Eq 'Total:[[:space:]]*1, Errors:[[:space:]]*0, Failed:[[:space:]]*0, Skipped:[[:space:]]*0' "$RUNNER_TEMP/webgpu-test.log"
 
   hardware-chat:
-    if: github.event_name != 'pull_request' && inputs.gpu_runner != ''
+    if: github.repository != 'context-index/ContextIndex' && github.repository_owner == 'context-index' && github.event.repository.private == true && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.gpu_runner != ''
     runs-on: [self-hosted, "${{ inputs.gpu_runner }}"]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: dotnet build tests/ContextIndex.IntegrationTests -m:2 -c Release

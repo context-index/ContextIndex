@@ -129,7 +129,7 @@ public sealed class ResourceLimitsTests : IDisposable
     public void Cpu_threads_never_exceed_what_the_caller_wanted()
     {
         ResourceLimits.Configure(new SystemSettings { ChatCpuLimitPercent = 100 });
-        Assert.Equal(4, ResourceLimits.CpuThreads(ResourceFeature.Chat, 4));
+        Assert.Equal(Math.Min(4, Environment.ProcessorCount), ResourceLimits.CpuThreads(ResourceFeature.Chat, 4));
         ResourceLimits.Configure(new SystemSettings { ChatCpuLimitPercent = 10 });
         Assert.Equal(Math.Min(4, ResourceLimits.ThreadsFor(10, Environment.ProcessorCount)), ResourceLimits.CpuThreads(ResourceFeature.Chat, 4));
         Assert.Equal(1, ResourceLimits.CpuThreads(ResourceFeature.Chat, 1));

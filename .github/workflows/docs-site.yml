@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-site
+  group: docs-site-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -59,7 +59,7 @@ jobs:
             fetch --no-tags --depth 1 origin +refs/heads/docs-screenshots:refs/remotes/origin/docs-screenshots
           node scripts/fetch-screenshots.mjs --ref refs/remotes/origin/docs-screenshots
       - name: Configure Pages
-        if: github.event.repository.private == false
+        if: github.event.repository.private == false && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Build (all languages; fails on broken links, missing screenshots and mismatched marks)
         env:
