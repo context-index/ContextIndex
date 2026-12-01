@@ -714,6 +714,11 @@ else
         if (ok && saved is not null)
         {
             SetProject(Clone(saved));
+            // Render the saved copy before the slower reloads: until then the navigation guard stays armed and the folder buttons
+            // still act on the previous copy, so a click right after saving would be lost.
+#pragma warning disable BL0012
+            StateHasChanged();
+#pragma warning restore BL0012
             await ReloadStatusAsync();
             await ReloadChoicesAsync();
         }
