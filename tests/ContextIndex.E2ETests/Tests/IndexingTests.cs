@@ -178,7 +178,7 @@ public sealed class IndexingTests(IndexingServerFixture fixture, PlaywrightFixtu
             await Expect(progress).ToContainTextAsync(files);
             await Expect(progress).Not.ToContainTextAsync("files");
             await Expect(heading).ToBeVisibleAsync();
-            await Expect(Page.Locator("[data-testid=side-nav] a[href='/indexing'] .ci-nav-badge")).ToHaveTextAsync(Arabic("RunningCount", 1));
+            await Expect(Page.Locator("[data-ui-id='layout.sidebar'] a[href='/indexing'] [data-ui-id='layout.sidebar.badges'][data-ui-key='/indexing']")).ToHaveTextAsync(Arabic("RunningCount", 1));
         }
         Assert.NotEqual(first, await progress.InnerTextAsync());
 

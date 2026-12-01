@@ -1,5 +1,6 @@
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Modules.Indexing.Coordination
+@inherits CultureAwareComponentBase
 @implements IDisposable
 @inject IStringLocalizer<SharedResource> L
 @inject IIndexProgressTracker Progress
@@ -8,7 +9,7 @@
 @inject ContextIndex.Web.ReleaseNotes.WhatsNewState WhatsNew
 @inject ContextIndex.Web.Chat.ChatActivityState ChatActivity
 
-<SideNav Collapsed="Collapsed" IsAdministrator="IsAdministrator" InstanceLabel="@InstanceLabel" Badges="badges"
+<SideNav data-ui-id="layout.sidebar" Collapsed="Collapsed" IsAdministrator="IsAdministrator" InstanceLabel="@InstanceLabel" Badges="badges"
          Hidden="@(Options.Support.Enabled ? null : SupportHidden)">
     <Switcher><ProjectSwitcher /></Switcher>
     <Extra><PluginNavSection Collapsed="Collapsed" /></Extra>

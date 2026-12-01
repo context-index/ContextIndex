@@ -16,7 +16,7 @@
     {
         <div class="ci-sidenav-switcher">@Switcher</div>
     }
-    <nav aria-label="@L["PrimaryNavigation"]" class="ci-sidenav-nav" data-testid="side-nav">
+    <nav aria-label="@L["PrimaryNavigation"]" class="ci-sidenav-nav" data-testid="side-nav" @attributes="AdditionalAttributes">
         @foreach (var section in NavCatalog.Sections)
         {
             var entries = section.Entries.Where(e => (IsAdministrator || !e.AdminOnly) && Hidden?.Contains(e.Href) != true).ToList();
@@ -46,7 +46,7 @@
                                     <span class="ci-nav-label">@L[entry.LabelKey]</span>
                                     @if (!string.IsNullOrEmpty(badge))
                                     {
-                                        <span class="ci-nav-badge">@badge</span>
+                                        <span class="ci-nav-badge" data-ui-id="layout.sidebar.badges" data-ui-key="@entry.Href">@badge</span>
                                     }
                                 </CatalogNavLink>
                             }
@@ -77,4 +77,7 @@
     /// <summary>Further sections after the catalog's (the plugins' pages, PluginNavSection).</summary>
     [Parameter] public RenderFragment? Extra { get; set; }
     [Parameter] public EventCallback OnNavigate { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 }

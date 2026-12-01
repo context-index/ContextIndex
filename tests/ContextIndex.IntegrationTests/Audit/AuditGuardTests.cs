@@ -75,7 +75,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "updates.install.prepared", "updates.install.installed", "updates.install.failed", "updates.install.rolled-back",
         "updates.install.started", "updates.install.backup-confirmed", "updates.install.cancelled", "updates.install.discarded",
         "updates.install.restart-requested", "updates.install.database-restored", "usage-statistics.state", "monitoring.rollups",
-        "notifications.email.last-test", "sign-in.sms.last-test", "plugin.license.transfers", "token-analytics.state",
+        "notifications.email.last-test", "notifications.email.capture-test", "sign-in.sms.last-test", "plugin.license.transfers", "token-analytics.state",
         // Feature usage keys counted next to audited code (not audit actions).
         "oauth.consent.mcp-write", "diagnostics.build-state.viewed",
         // Usage counts of plugin notification types and the token analytics reader (feature usage keys, plugin API 1.6).
