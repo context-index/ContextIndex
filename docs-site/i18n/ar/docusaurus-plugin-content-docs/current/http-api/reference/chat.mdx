@@ -1128,22 +1128,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | الخاصية | النوع | مطلوب | الوصف |
 |---|---|---|---|
-| `id` | سلسلة نصية | نعم |  |
-| `projectId` | سلسلة نصية | نعم |  |
-| `projectName` | سلسلة نصية، يقبل null | لا |  |
-| `documentId` | عدد صحيح (int64) | نعم |  |
 | `chunkId` | عدد صحيح (int64) | لا |  |
-| `source` | سلسلة نصية | نعم |  |
-| `path` | سلسلة نصية | نعم |  |
 | `title` | سلسلة نصية، يقبل null | لا |  |
 | `headingPath` | سلسلة نصية، يقبل null | لا |  |
-| `startLine` | عدد صحيح (int32) | لا |  |
-| `endLine` | عدد صحيح (int32) | لا |  |
 | `text` | سلسلة نصية | نعم |  |
 | `matchedBy` | سلسلة نصية | نعم |  |
 | `score` | عدد (double) | لا |  |
-| `branch` | سلسلة نصية، يقبل null | لا |  |
-| `commit` | سلسلة نصية، يقبل null | لا |  |
 | `uncommitted` | قيمة منطقية | لا |  |
 | `reason` | سلسلة نصية، يقبل null | لا |  |
 | `estimatedTokens` | عدد صحيح (int32) | لا |  |
@@ -1151,7 +1141,26 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `redacted` | قيمة منطقية | لا |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo)، يقبل null | لا |  |
 | `attachments` | مصفوفة من [`AttachmentReference`](#schema-attachmentreference) | لا |  |
+| `id` | سلسلة نصية | نعم |  |
+| `projectId` | سلسلة نصية | نعم |  |
+| `projectName` | سلسلة نصية، يقبل null | لا |  |
+| `documentId` | عدد صحيح (int64) | نعم |  |
+| `source` | سلسلة نصية | نعم |  |
+| `path` | سلسلة نصية | نعم |  |
+| `startLine` | عدد صحيح (int32) | لا |  |
+| `endLine` | عدد صحيح (int32) | لا |  |
+| `branch` | سلسلة نصية، يقبل null | لا |  |
+| `commit` | سلسلة نصية، يقبل null | لا |  |
 | `citation` | سلسلة نصية | لا |  |
+| `repositoryRelativePath` | سلسلة نصية، يقبل null | لا |  |
+| `column` | عدد صحيح (int32)، يقبل null | لا |  |
+| `symbol` | سلسلة نصية، يقبل null | لا |  |
+| `excerpt` | سلسلة نصية، يقبل null | لا |  |
+| `resourceUri` | سلسلة نصية، يقبل null | لا |  |
+| `dashboardUrl` | سلسلة نصية، يقبل null | لا |  |
+| `localUri` | سلسلة نصية، يقبل null | لا |  |
+| `freshness` | سلسلة نصية، يقبل null | لا |  |
+| `markdown` | سلسلة نصية، يقبل null | لا |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

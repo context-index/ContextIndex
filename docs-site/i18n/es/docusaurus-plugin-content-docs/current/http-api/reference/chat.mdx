@@ -1128,22 +1128,12 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `id` | cadena | sí |  |
-| `projectId` | cadena | sí |  |
-| `projectName` | cadena, admite null | no |  |
-| `documentId` | entero (int64) | sí |  |
 | `chunkId` | entero (int64) | no |  |
-| `source` | cadena | sí |  |
-| `path` | cadena | sí |  |
 | `title` | cadena, admite null | no |  |
 | `headingPath` | cadena, admite null | no |  |
-| `startLine` | entero (int32) | no |  |
-| `endLine` | entero (int32) | no |  |
 | `text` | cadena | sí |  |
 | `matchedBy` | cadena | sí |  |
 | `score` | número (double) | no |  |
-| `branch` | cadena, admite null | no |  |
-| `commit` | cadena, admite null | no |  |
 | `uncommitted` | booleano | no |  |
 | `reason` | cadena, admite null | no |  |
 | `estimatedTokens` | entero (int32) | no |  |
@@ -1151,7 +1141,26 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 | `redacted` | booleano | no |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), admite null | no |  |
 | `attachments` | matriz de [`AttachmentReference`](#schema-attachmentreference) | no |  |
+| `id` | cadena | sí |  |
+| `projectId` | cadena | sí |  |
+| `projectName` | cadena, admite null | no |  |
+| `documentId` | entero (int64) | sí |  |
+| `source` | cadena | sí |  |
+| `path` | cadena | sí |  |
+| `startLine` | entero (int32) | no |  |
+| `endLine` | entero (int32) | no |  |
+| `branch` | cadena, admite null | no |  |
+| `commit` | cadena, admite null | no |  |
 | `citation` | cadena | no |  |
+| `repositoryRelativePath` | cadena, admite null | no |  |
+| `column` | entero (int32), admite null | no |  |
+| `symbol` | cadena, admite null | no |  |
+| `excerpt` | cadena, admite null | no |  |
+| `resourceUri` | cadena, admite null | no |  |
+| `dashboardUrl` | cadena, admite null | no |  |
+| `localUri` | cadena, admite null | no |  |
+| `freshness` | cadena, admite null | no |  |
+| `markdown` | cadena, admite null | no |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

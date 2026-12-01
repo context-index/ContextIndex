@@ -1128,22 +1128,12 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 
 | Proprietà | Tipo | Obbligatorio | Descrizione |
 |---|---|---|---|
-| `id` | stringa | sì |  |
-| `projectId` | stringa | sì |  |
-| `projectName` | stringa, ammette null | no |  |
-| `documentId` | intero (int64) | sì |  |
 | `chunkId` | intero (int64) | no |  |
-| `source` | stringa | sì |  |
-| `path` | stringa | sì |  |
 | `title` | stringa, ammette null | no |  |
 | `headingPath` | stringa, ammette null | no |  |
-| `startLine` | intero (int32) | no |  |
-| `endLine` | intero (int32) | no |  |
 | `text` | stringa | sì |  |
 | `matchedBy` | stringa | sì |  |
 | `score` | numero (double) | no |  |
-| `branch` | stringa, ammette null | no |  |
-| `commit` | stringa, ammette null | no |  |
 | `uncommitted` | booleano | no |  |
 | `reason` | stringa, ammette null | no |  |
 | `estimatedTokens` | intero (int32) | no |  |
@@ -1151,7 +1141,26 @@ Gli oggetti JSON delle richieste e delle risposte di questa pagina. I nomi delle
 | `redacted` | booleano | no |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), ammette null | no |  |
 | `attachments` | array di [`AttachmentReference`](#schema-attachmentreference) | no |  |
+| `id` | stringa | sì |  |
+| `projectId` | stringa | sì |  |
+| `projectName` | stringa, ammette null | no |  |
+| `documentId` | intero (int64) | sì |  |
+| `source` | stringa | sì |  |
+| `path` | stringa | sì |  |
+| `startLine` | intero (int32) | no |  |
+| `endLine` | intero (int32) | no |  |
+| `branch` | stringa, ammette null | no |  |
+| `commit` | stringa, ammette null | no |  |
 | `citation` | stringa | no |  |
+| `repositoryRelativePath` | stringa, ammette null | no |  |
+| `column` | intero (int32), ammette null | no |  |
+| `symbol` | stringa, ammette null | no |  |
+| `excerpt` | stringa, ammette null | no |  |
+| `resourceUri` | stringa, ammette null | no |  |
+| `dashboardUrl` | stringa, ammette null | no |  |
+| `localUri` | stringa, ammette null | no |  |
+| `freshness` | stringa, ammette null | no |  |
+| `markdown` | stringa, ammette null | no |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

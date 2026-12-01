@@ -19,7 +19,7 @@ internal static partial class CitationResources
     internal const string Template = "contextindex://project/{projectId}/file/{+path}";
 
     internal static IMcpServerBuilder WithCitations(this IMcpServerBuilder builder) => builder
-        .WithPrompts<CitationPrompts>()
+        .WithPrompts<CitationPrompts>(KnowledgeTools.NewToolSerializerOptions())
         .WithListResourceTemplatesHandler((_, _) => ValueTask.FromResult(new ListResourceTemplatesResult
         {
             ResourceTemplates = [new ResourceTemplate { UriTemplate = Template, Name = "Indexed file", MimeType = "text/plain" }],

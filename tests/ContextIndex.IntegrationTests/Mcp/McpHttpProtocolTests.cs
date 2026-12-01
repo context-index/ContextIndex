@@ -31,7 +31,8 @@ public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         var adminId = OwnerId = await EnsureInitializedAsync();
-        await ShopSystemCorpus.CreateAndIndexAsync(Services, Path.Combine(Root, "sources", "shop-system"));
+        // Remote roots identify the copied example by its folder name. The runner's temp directory may itself be a checkout.
+        await ShopSystemCorpus.CreateAndIndexAsync(Services, Path.Combine(Root, "sources", "shop-system"), gitMode: GitMode.None);
         var archive = Path.Combine(Root, "sources", "archive");
         Directory.CreateDirectory(archive);
         await File.WriteAllTextAsync(Path.Combine(archive, "archive.sql"),
@@ -41,7 +42,7 @@ public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
             await scope.ServiceProvider.GetRequiredService<ProjectService>().CreateAsync(AccessScope.LocalAdministrator("test"), new Project
             {
                 Id = "shop-archive", Name = "shop-archive", IndexingMode = IndexingMode.Manual,
-                Folders = [new SourceFolder { Name = "schema", Path = archive, Kind = SourceKind.Code, GitMode = GitMode.Auto }],
+                Folders = [new SourceFolder { Name = "schema", Path = archive, Kind = SourceKind.Code, GitMode = GitMode.None }],
             });
         }
         await TestEnvironment.IndexAsync(Services, "shop-archive");
@@ -132,6 +133,7 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
             Assert.EndsWith("?line=2", dashboard.GetProperty("dashboardUrl").GetString());
             await settings.SetAsync(actor, "local", ct);
             var local = await CitationProtocol.ReadCitationAsync(client);
+            Assert.Equal("file:///C:/work/database/schema.sql", local.GetProperty("localUri").GetString());
             Assert.False(local.TryGetProperty("dashboardUrl", out _));
             Assert.Contains("schema.sql#L2", local.GetProperty("markdown").GetString());
             Assert.Equal("both", await settings.GetAsync(actor with { UserId = "another-user" }, ct));
