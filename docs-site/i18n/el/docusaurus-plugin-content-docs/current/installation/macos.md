@@ -2,6 +2,10 @@
 title: "Εγκατάσταση σε macOS"
 description: "Εγκατάσταση του ContextIndex από το συμπιεσμένο αρχείο έκδοσης σε Mac με Apple Silicon: λήψη, επαλήθευση, Gatekeeper και καραντίνα, εκκίνηση κατά τη σύνδεση με το launchd και κατάλογος δεδομένων."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Αυτή η σελίδα περιγράφει την εγκατάσταση από το συμπιεσμένο αρχείο έκδοσης σε **Mac με Apple Silicon** (M1 ή νεότερο). Δεν υπάρχει συμπιεσμένο αρχείο για Mac με Intel· σε αυτά μπορείτε
 να κάνετε build από τον πηγαίο κώδικα (`dotnet publish -r osx-x64`, δεν έχει δοκιμαστεί).

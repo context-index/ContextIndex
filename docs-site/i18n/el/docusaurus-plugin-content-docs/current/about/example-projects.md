@@ -2,6 +2,10 @@
 title: Παραδείγματα έργων
 description: Τα δημόσια έργα που εμφανίζονται στα στιγμιότυπα οθόνης αυτής της τεκμηρίωσης, με τις άδειες χρήσης και τους συνδέσμους τους.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Τα στιγμιότυπα οθόνης αυτής της τεκμηρίωσης δείχνουν το ContextIndex να επεξεργάζεται πραγματικό κώδικα. Για τον σκοπό αυτό, έξι δημόσια έργα ευρετηριάζονται όπως
 έχουν δημοσιευτεί, σε συγκεκριμένη έκδοση. Αποτελούν **μόνο παραδείγματα**: το ContextIndex δεν συνδέεται με αυτά τα έργα ή τους δημιουργούς τους, ούτε έχει την έγκριση ή τη χορηγία τους.

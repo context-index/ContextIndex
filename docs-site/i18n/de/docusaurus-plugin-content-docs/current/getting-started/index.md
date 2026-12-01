@@ -2,6 +2,10 @@
 title: "Erste Schritte"
 description: "Hier geht es los: was ContextIndex macht, was dein Rechner braucht und wie du vom Download zur ersten Suche und zum ersten verbundenen Coding-Agenten gelangst."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Dieser Abschnitt führt dich von null zu einer funktionierenden Installation: Ein Projekt ist indiziert, du hast es durchsucht, und dein Coding-Agent
 fragt ContextIndex, statt deine Dateien einzeln zu lesen.

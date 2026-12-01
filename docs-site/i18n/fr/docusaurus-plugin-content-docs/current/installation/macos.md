@@ -2,6 +2,10 @@
 title: "Installation sous macOS"
 description: "Installez ContextIndex à partir de l'archive de version sur un Mac avec Apple Silicon : téléchargement, vérification, Gatekeeper et quarantaine, démarrage à l'ouverture de session avec launchd et répertoire de données."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Cette page décrit l'installation de l'archive de version sur un **Mac avec Apple Silicon** (M1 ou ultérieur). Il n'existe pas d'archive pour les Mac Intel ; vous pouvez
 compiler à partir des sources (`dotnet publish -r osx-x64`, non testé).

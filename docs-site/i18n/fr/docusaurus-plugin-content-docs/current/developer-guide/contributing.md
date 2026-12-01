@@ -2,6 +2,10 @@
 title: "Contributions et versions"
 description: "La licence et le Contributor Copyright Assignment Agreement, le contrôle CCA, le processus de branches et de pull requests, les consignes de code, la gestion des versions, le pipeline Release avec les bêtas, la promotion et les correctifs urgents, les notes de version et la configuration initiale du dépôt."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Cette page s'adresse à toutes les personnes qui modifient ContextIndex et aux mainteneurs qui en publient les versions. Les textes faisant foi se trouvent dans le dépôt :
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

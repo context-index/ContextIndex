@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Text.RegularExpressions;
 using ContextIndex.Web.Components.Shared;
 using Microsoft.AspNetCore.Components;
@@ -56,6 +60,6 @@ public sealed partial class LicenseDocuments
     /// <summary>The third-party notices as safe HTML without their title, headings from h3.</summary>
     public MarkupString NoticesHtml { get; }
 
-    [GeneratedRegex(@"\A\s*#[ \t]+[^\r\n]*\r?\n")]
+    [GeneratedRegex(@"\A(?:<!-- [^\r\n]* -->\r?\n)*\s*#[ \t]+[^\r\n]*\r?\n")]
     private static partial Regex LeadingTitle();
 }

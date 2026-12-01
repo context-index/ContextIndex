@@ -2,6 +2,10 @@
 title: "Εγκατάσταση"
 description: "Επιλέξτε πώς θα εγκαταστήσετε το ContextIndex: αρχείο έκδοσης ανά πλατφόρμα, Docker, SQLite ή PostgreSQL· τι εγκαθίσταται και πού."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Το ContextIndex εγκαθίσταται με την εξαγωγή ενός συμπιεσμένου αρχείου ή με την εκκίνηση ενός κοντέινερ. Δεν υπάρχει πρόγραμμα εγκατάστασης, καταχώριση στο μητρώο ή
 αλλαγή σε όλο το σύστημα: το πρόγραμμα είναι ένας φάκελος και όλα όσα αποθηκεύει βρίσκονται στον **κατάλογο δεδομένων** του.

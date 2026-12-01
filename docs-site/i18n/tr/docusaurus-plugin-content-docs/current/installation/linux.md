@@ -2,6 +2,10 @@
 title: "Linux'ta kurulum"
 description: "ContextIndex'i Linux x64 veya ARM64 üzerinde sürüm arşivinden kurun: paketler, indirme ve doğrulama, kendi kullanıcısı olan bir systemd hizmeti, ters proxy, GPU sürücüleri ve veri dizini."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Bu sayfada sürüm arşivini **Linux x64 veya ARM64** üzerinde kuracaksınız: önce kişisel kullanımınız için, ardından bir sunucu için **systemd hizmeti** olarak.
 Komutlarda Debian ve Ubuntu paket adları kullanılır; diğer dağıtımlarda aynı paketler benzer adlarla bulunur.

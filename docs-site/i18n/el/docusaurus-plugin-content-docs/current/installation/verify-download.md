@@ -2,6 +2,10 @@
 title: "Επαλήθευση λήψης"
 description: "Ελέγξτε ότι ένα αρχείο λήψης του ContextIndex είναι ακριβώς το αρχείο που δημιούργησε η διαδικασία έκδοσης: το άθροισμα ελέγχου SHA-256, την υπογραφή χωρίς κλειδί του SHA256SUMS.txt, την προέλευση του build, την υπογραφή της εικόνας Docker και τις προειδοποιήσεις των SmartScreen και Gatekeeper."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Κάθε έκδοση του ContextIndex στο [GitHub](https://github.com/context-index/ContextIndex/releases) συνοδεύεται από όσα χρειάζεστε για να ελέγξετε ότι ένα
 αρχείο είναι ακριβώς αυτό που δημιούργησε η διαδικασία έκδοσης του έργου:

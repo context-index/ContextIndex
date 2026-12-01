@@ -2,6 +2,10 @@
 title: "المساهمة والإصدارات"
 description: "الترخيص واتفاقية التنازل عن حقوق النشر للمساهم، وفحص CCA، وسير عمل الفروع وطلبات السحب، وإرشادات كتابة الكود البرمجي، وتحديد الإصدارات، ومسار Release بإصداراته التجريبية وترقيتها والإصلاحات العاجلة، وملاحظات الإصدار، وإعداد المستودع لمرة واحدة."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 هذه الصفحة لكل من يُجري تغييرات على ContextIndex، وللقائمين على صيانته الذين يُصدرونه. النصوص الملزمة موجودة في المستودع:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)،

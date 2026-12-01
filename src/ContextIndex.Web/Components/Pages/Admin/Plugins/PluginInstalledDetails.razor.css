@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /* The expanded details of an installed plugin: the dependency files are a plain list behind the summary; hashes wrap, never overflow. */
 .ci-installed-detail { padding-block-start: 10px; min-width: 0; }
 .ci-installed-dependencies { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

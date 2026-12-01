@@ -2,6 +2,10 @@
 title: Executar como serviço
 description: "Execute o anfitrião web do ContextIndex como um serviço do Windows, um serviço systemd ou um agente launchd: o comportamento do anfitrião sob um gestor de serviços, o diretório de dados de um serviço, a unidade systemd com o seu reforço de segurança e acesso à GPU, as atualizações e a utilização da CLI com um serviço."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 O anfitrião web é executado nativamente como um **serviço do Windows** e como um **serviço systemd**, e o pacote para macOS inclui um exemplo
 para **launchd**. O anfitrião deteta o gestor de serviços que o iniciou. Quando é iniciado a partir de uma consola, em Docker, pelo launchd ou por testes,

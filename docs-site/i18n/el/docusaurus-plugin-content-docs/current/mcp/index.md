@@ -2,6 +2,10 @@
 title: MCP
 description: Πώς το ContextIndex παρέχει στους πράκτορες προγραμματισμού γνώση για τα έργα μέσω του Model Context Protocol, τοπικά μέσω stdio ή απομακρυσμένα μέσω Streamable HTTP, πάντα μόνο για ανάγνωση.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Το ContextIndex είναι ένας **διακομιστής MCP**. Ένας πράκτορας προγραμματισμού (Claude Code, Codex CLI, GitHub Copilot στο VS Code, Cursor και οποιοσδήποτε άλλος πελάτης MCP)
 συνδέεται σε αυτόν και καλεί τα εργαλεία του αντί να διαβάζει χιλιάδες αρχεία: υβριδική αναζήτηση με παραπομπές σε γραμμές, πλήρη

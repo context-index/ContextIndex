@@ -2,6 +2,10 @@
 title: Reforço da segurança
 description: Uma lista de verificação para executar o ContextIndex como servidor de equipa – TLS e proxies, início de sessão, origens, funções de base de dados com privilégios mínimos, segredos e o conjunto de chaves, ligações de saída, plugins, monitorização e auditoria.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 O ContextIndex é seguro por predefinição numa única máquina: no modo Local, escuta apenas em `127.0.0.1`, não estabelece ligações de saída a menos que
 um administrador o solicite e guarda os seus segredos encriptados. Um **servidor de equipa** (modo Central) está acessível a outras pessoas, pelo que exige

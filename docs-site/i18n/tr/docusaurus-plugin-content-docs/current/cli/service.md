@@ -2,6 +2,10 @@
 title: "contextindex service"
 description: "Web sunucusunu Windows hizmeti veya systemd hizmeti olarak kaydetme, kaldırma ve durumunu gösterme: seçenekler, her adımın yaptığı işlemler, çıktı, veri dizini notları ve çıkış kodları."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex service`, bir sürüm arşivinin **web sunucusunu** işletim sistemi hizmeti olarak kaydeder, kaldırır ve
 durumunu gösterir. **Windows hizmetleri** ve **systemd** (Linux) ile çalışır. macOS'ta `service` komutu yoktur: sürüm arşivindeki

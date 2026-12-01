@@ -2,6 +2,10 @@
 title: "contextindex migrate"
 description: "Consultar e aplicar migrações do esquema da base de dados de gestão e das bases de dados de projetos: estado, cópia de segurança anterior à atualização, --confirm-backup para PostgreSQL e todas as mensagens."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex migrate` é o comando explícito de atualização do administrador. Atualiza a **base de dados de gestão** e todas as
 **bases de dados de projetos** ativas para o esquema desta versão do ContextIndex. `contextindex migrate status` apenas apresenta informações e não altera nada.

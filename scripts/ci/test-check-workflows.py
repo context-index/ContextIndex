@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 """Self-test of scripts/ci/check-workflows.py: the narrow exceptions of the policy.
 - pull_request_target for cla.yml: the real cla.yml must pass; every change that could fetch or run pull request code with the
   repository's privileges must fail, and no other workflow may use pull_request_target.

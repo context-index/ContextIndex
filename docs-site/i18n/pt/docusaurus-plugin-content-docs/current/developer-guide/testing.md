@@ -2,6 +2,10 @@
 title: "Testes"
 description: "Os quatro conjuntos de testes, como os executar e filtrar, todas as variáveis de ambiente para testes opcionais, a política para testes instáveis, as convenções para testes fiáveis e onde se encontram os testes de regressão de segurança."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 O ContextIndex tem quatro conjuntos de testes, todos com **xUnit v3** e **Microsoft.Testing.Platform** (`global.json`). Cada alteração passa pelos quatro
 antes de chegar a `main` ([Contribuir](./contributing.md#workflow)). Os primeiros passos (compilação, instalação do Chromium, variável

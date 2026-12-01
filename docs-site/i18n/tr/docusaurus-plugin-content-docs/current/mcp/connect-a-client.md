@@ -2,6 +2,10 @@
 title: Bir kodlama ajanını bağlama
 description: Entegrasyonlar ve MCP sayfası, Claude Code, Claude Desktop, Codex CLI, GitHub Copilot ile VS Code, Cursor ve diğer istemciler için yerel (stdio) ve uzak (HTTP) bağlantılara yönelik kopyalamaya hazır MCP yapılandırmaları ve bağlantının nasıl test edileceği.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Bu sayfa, bir MCP istemcisinin ContextIndex'e nasıl bağlanacağını gösterir. Web arayüzü, **Entegrasyonlar ve MCP** sayfasında
 kurulumunuzun adresi ve veri diziniyle doldurulmuş yapılandırmayı sizin için oluşturur; bu belge, söz konusu sayfayı açıklar

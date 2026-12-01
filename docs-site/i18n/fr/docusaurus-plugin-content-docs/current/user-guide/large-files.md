@@ -2,6 +2,10 @@
 title: Fichiers volumineux
 description: "Comment ContextIndex indexe des fichiers de plusieurs centaines de mégaoctets : la taille de fichier maximale (serveur, projet, dossier), la lecture en flux et le découpage selon la structure, JSON Pointer, la limite d'embedding par fichier et la manière dont les fichiers ignorés sont signalés."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 

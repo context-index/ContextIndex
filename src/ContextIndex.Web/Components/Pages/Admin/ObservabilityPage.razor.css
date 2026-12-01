@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /* Facts of the status cards: label and value side by side, stacked on phones (logical properties for RTL). */
 .obs-facts { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 6px 16px; margin: 0; }
 .obs-facts dt { color: var(--ci-text-2); font-size: var(--ci-text-sm, 0.875rem); }

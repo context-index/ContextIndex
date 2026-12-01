@@ -2,6 +2,10 @@
 title: "contextindex backup"
 description: "نسخ احتياطية متحقَّق منها لقواعد بيانات SQLite أثناء تشغيلها، وحلقة المفاتيح وdatabase.json، وملف البيان، وفحص نسخة احتياطية باستخدام backup verify."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ينشئ `contextindex backup` **نسخة متحقَّقًا منها ومتسقة** مما يحتاجه ContextIndex لاستعادة التثبيت: قاعدة بيانات الإدارة SQLite، وقواعد بيانات المشاريع SQLite، وحلقة مفاتيح Data Protection و`database.json`. يفحص `contextindex backup verify` هذه النسخة الاحتياطية لاحقًا.
 

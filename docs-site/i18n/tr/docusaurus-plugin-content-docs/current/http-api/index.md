@@ -2,6 +2,10 @@
 title: HTTP API
 description: /api/v1 altındaki sürümlendirilmiş HTTP API, /api/docs adresindeki etkileşimli başvurusu, OpenAPI belgesi, uç nokta grupları, kurallar ve yaygın örnekler.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex, **`/api/v1`** altında JSON tabanlı bir HTTP API sunar. Web arayüzü, betikler, CI işleri ve diğer araçlar aynı API'yi kullanır: okuma
 erişimi olan herkes için arama, belgeler, bilgi grafı, etki analizi, proje bilgileri ve dizinleme durumu; oturum açmış kullanıcılar için proje yönetimi, sohbet, izleme, bildirimler ve sistem yönetimi.

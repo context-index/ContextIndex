@@ -2,6 +2,10 @@
 title: دليل البيانات
 description: أين يحتفظ ContextIndex بقواعد بياناته ونماذجه ومفاتيحه ومكوّناته الإضافية وسجلاته، وماهية كل ملف ومجلد، وكيفية نقل دليل البيانات، وأذوناته، وما يجب نسخه احتياطيًا.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 يحتوي **دليل البيانات** على كل ما يخزّنه ContextIndex على القرص: قاعدة بيانات الإدارة (عند استخدام SQLite)، وقواعد بيانات المشاريع،
 والنماذج المنزّلة، وحلقة المفاتيح التي تشفّر الأسرار المخزّنة، والمكوّنات الإضافية، ونسخ Git المرآتية، والنسخ الاحتياطية. أما مجلد البرنامج فلا يحتوي إلا على

@@ -2,6 +2,10 @@
 title: "Upgrading"
 description: "Upgrade ContextIndex to a new version: from the application or by hand, the migration policy, backups, the procedure for each installation type, the PostgreSQL role transfer in Docker, rolling back, interrupted upgrades and every refusal message."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 An upgrade replaces the **program** and keeps the **data**. The new version upgrades the schema of the databases when it needs to,
 but never without a backup: SQLite databases are backed up and verified automatically, PostgreSQL databases have to be backed up by you

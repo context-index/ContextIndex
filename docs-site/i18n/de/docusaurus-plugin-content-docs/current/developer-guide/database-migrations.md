@@ -2,6 +2,10 @@
 title: "Datenbankmigrationen"
 description: "Die beiden Schemas (Verwaltung und Wissen), EF-Core-Migrationen für SQLite und PostgreSQL, der erfasste Migrationsverlauf, Upgrade-Schritte des Wissensschemas, die Zuständigkeit für Migrationen und die Regeln für Schemaänderungen."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex hat **zwei Schemas**, und beide existieren für **zwei Provider** (SQLite und PostgreSQL). Diese Seite richtet sich an Mitwirkende, die
 eines davon ändern. Wie Betreiber ein Upgrade durchführen, steht unter [Upgrade](../installation/upgrading.md) und [`contextindex migrate`](../cli/migrate.md).

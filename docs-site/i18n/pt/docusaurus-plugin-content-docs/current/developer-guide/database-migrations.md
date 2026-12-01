@@ -2,6 +2,10 @@
 title: "Migrações da base de dados"
 description: "Os dois esquemas (gestão e conhecimento), migrações do EF Core para SQLite e PostgreSQL, o histórico de migrações registado, os passos de atualização do esquema de conhecimento, quem aplica as migrações e as regras para alterar um esquema."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 O ContextIndex tem **dois esquemas**, e ambos existem para **dois fornecedores** (SQLite e PostgreSQL). Esta página destina-se aos colaboradores que alteram
 um deles. A forma como os operadores aplicam uma atualização está descrita em [Atualização](../installation/upgrading.md) e em [`contextindex migrate`](../cli/migrate.md).

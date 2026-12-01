@@ -2,6 +2,10 @@
 title: "Αναφορά CLI"
 description: "Η εντολή contextindex: από πού προέρχεται, πώς εντοπίζει τον κατάλογο δεδομένων και τη βάση δεδομένων, οι επιλογές της, η έξοδός της και οι κωδικοί εξόδου της."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Το `contextindex` είναι το εργαλείο γραμμής εντολών του ContextIndex. Ό,τι μπορεί να κάνει ένας διαχειριστής ή χρήστης στη διεπαφή ιστού μπορεί να γίνει και
 με αυτό: έργα και οι φάκελοί τους, εκτελέσεις ευρετηρίασης, αναζήτηση και οι προβολές γνώσης, χρήστες, δικαιώματα και κλειδιά API, μοντέλα ενσωματώσεων και

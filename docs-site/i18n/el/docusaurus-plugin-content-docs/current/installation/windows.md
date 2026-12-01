@@ -2,6 +2,10 @@
 title: "Εγκατάσταση σε Windows"
 description: "Εγκαταστήστε το ContextIndex από το αρχείο έκδοσης σε Windows x64: λήψη, επαλήθευση, εκκίνηση, προσθήκη του CLI στο PATH, εκκίνηση κατά τη σύνδεση, εκτέλεση ως υπηρεσία, τείχος προστασίας, ρύθμιση παραμέτρων και προγράμματα οδήγησης GPU."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Αυτή η σελίδα περιγράφει την εγκατάσταση του αρχείου έκδοσης σε **Windows 10 ή 11 (x64)** για προσωπική σας χρήση. Για διακομιστή ομάδας, διαβάστε την μαζί με τη σελίδα
 [Λειτουργίες ανάπτυξης](../administration/deployment-modes).

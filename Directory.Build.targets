@@ -1,3 +1,7 @@
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 <Project>
   <!-- A release version must be a plain SemVer 2.0.0 version without build metadata (the commit is added by Source Link). -->
   <Target Name="ContextIndexValidateReleaseVersion" BeforeTargets="GetAssemblyVersion;GenerateNuspec;CoreCompile"

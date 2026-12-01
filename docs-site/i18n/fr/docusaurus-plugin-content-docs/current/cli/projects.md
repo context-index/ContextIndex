@@ -2,6 +2,10 @@
 title: "contextindex projects"
 description: "Créez, affichez, mettez à jour et supprimez des projets en ligne de commande : spécification des dossiers et détection de leur type, dossiers, liens, planifications, messages de validation et exemples."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex projects` permet de gérer les projets sans l'application web : pour les configurations automatisées par script, les conteneurs et les serveurs sans navigateur. La commande
 dispose de tous les paramètres des pages de projet : nom, description, planification, état d'activation, dossiers avec leurs règles de fichiers, liens, modèle

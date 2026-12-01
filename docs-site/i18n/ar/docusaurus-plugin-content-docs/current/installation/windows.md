@@ -2,6 +2,10 @@
 title: "التثبيت على Windows"
 description: "تثبيت ContextIndex من أرشيف الإصدار على Windows x64: التنزيل والتحقق والبدء وإضافة CLI إلى PATH والبدء عند تسجيل الدخول والتشغيل بوصفه خدمة وجدار الحماية والإعدادات وبرامج تشغيل GPU."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 تشرح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **Windows 10 أو 11 (x64)** لاستخدامك الشخصي. لإعداد خادم لفريق، اقرأها مع
 [أوضاع النشر](../administration/deployment-modes).

@@ -2,6 +2,10 @@
 title: "contextindex index"
 description: "Projekte über die Befehlszeile indizieren: inkrementelle und vollständige Läufe, die mit der Web-App geteilte Sperre, die Zusammenfassungszeile und Exitcodes."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex index` indiziert Projekte **in diesem Prozess** mit derselben Indizierungspipeline wie die Web-App: Der Befehl liest die Quellordner,
 analysiert geänderte Dateien, verknüpft den Wissensgraphen und erstellt Embeddings für neuen Text, wenn das Embedding-Modell installiert ist. Er ist

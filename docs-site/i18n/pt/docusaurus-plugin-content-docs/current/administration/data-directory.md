@@ -2,6 +2,10 @@
 title: O diretório de dados
 description: Onde o ContextIndex guarda as bases de dados, os modelos, as chaves, os plugins e os registos, o que é cada ficheiro e pasta, como mover o diretório, as suas permissões e de que elementos fazer cópia de segurança.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 O **diretório de dados** contém tudo o que o ContextIndex guarda no disco: a base de dados de gestão (com SQLite), as bases de dados dos projetos,
 os modelos transferidos, o conjunto de chaves que encripta os segredos armazenados, os plugins, os espelhos Git e as cópias de segurança. A pasta do programa contém apenas o

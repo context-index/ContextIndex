@@ -2,6 +2,10 @@
 title: "Usuarios: setup-admin, setup-token, reset-password, reset-sign-in-methods, unlock"
 description: "Cree el primer administrador sin navegador, emita un nuevo token de configuración, restablezca una contraseña olvidada o los métodos de inicio de sesión perdidos y quite un bloqueo de inicio de sesión desde la línea de comandos."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Estos comandos gestionan cuentas locales con acceso directo al directorio de datos: para instalaciones sin interfaz gráfica, configuraciones mediante scripts y
 cuando un administrador pierde el acceso. Están destinados a **cuentas locales** (nombre de usuario y contraseña); los usuarios que inician sesión con

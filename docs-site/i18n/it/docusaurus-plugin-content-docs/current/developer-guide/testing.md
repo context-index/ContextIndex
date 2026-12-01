@@ -2,6 +2,10 @@
 title: "Test"
 description: "Le quattro suite di test, come eseguirle e filtrarle, tutte le variabili d'ambiente per i test facoltativi, la politica sui test instabili, le convenzioni per test affidabili e dove trovare i test di regressione della sicurezza."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex ha quattro suite di test, tutte basate su **xUnit v3** con **Microsoft.Testing.Platform** (`global.json`). Ogni modifica supera tutte e quattro
 prima di arrivare in `main` ([Contribuire](./contributing.md#workflow)). I primi passi (compilazione, installazione di Chromium, variabile

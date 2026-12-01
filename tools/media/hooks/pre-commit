@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Opt-in pre-commit hook (tools/media/README.md, "Keeping media in sync"): before a commit that touches the UI, the screenshots or the
 # videos, run `media sync` and refuse the commit while it changes the catalog or finds gaps, so the catalog (SQLite, JSON Lines,
 # CATALOG.md), the registries and the indexes are committed together with the change.

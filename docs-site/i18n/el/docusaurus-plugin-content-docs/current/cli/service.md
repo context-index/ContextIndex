@@ -2,6 +2,10 @@
 title: "contextindex service"
 description: "Καταχωρίστε τον web host ως υπηρεσία Windows ή υπηρεσία systemd, αφαιρέστε την και εμφανίστε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Η εντολή `contextindex service` καταχωρίζει τον **web host** ενός αρχείου διανομής έκδοσης ως υπηρεσία του λειτουργικού συστήματος, την αφαιρεί και εμφανίζει την
 κατάστασή της. Λειτουργεί με **υπηρεσίες Windows** και το **systemd** (Linux). Στο macOS δεν υπάρχει εντολή `service`: χρησιμοποιήστε το δείγμα launchd του

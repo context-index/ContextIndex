@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /* Where a catalog model can run on this machine: the title and one wrapping row of device chips (icon + text, never colour alone), each with
    its (i); the device of the current default has a stronger border. */
 .ci-emc { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }

@@ -2,6 +2,10 @@
 title: "Instalar en Linux"
 description: "Instale ContextIndex desde el archivo de versión en Linux x64 o ARM64: paquetes, descarga y verificación, un servicio de systemd con su propio usuario, un proxy inverso, controladores de GPU y el directorio de datos."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Esta página explica cómo instalar el archivo de versión en **Linux x64 o ARM64**: primero para uso personal y después como **servicio de systemd** en un servidor.
 Los comandos utilizan los nombres de los paquetes de Debian y Ubuntu; otras distribuciones ofrecen los mismos paquetes con nombres similares.

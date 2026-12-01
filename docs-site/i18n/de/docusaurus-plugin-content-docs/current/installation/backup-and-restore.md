@@ -2,6 +2,10 @@
 title: "Sicherung und Wiederherstellung"
 description: "Was du sichern solltest, contextindex backup und backup verify, PostgreSQL-Dumps, Docker-Volumes, geplante Sicherungen und die Wiederherstellung auf demselben oder einem anderen Rechner."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Das Wissen von ContextIndex lässt sich jederzeit durch erneute Indizierung aus den Quellen wiederherstellen. Was sich nicht wiederherstellen lässt, sind die **Benutzer, Berechtigungen,
 API-Schlüssel, Einstellungen, Projektdefinitionen, das Audit-Protokoll** und die **Schlüssel**, mit denen Passwörter verschlüsselt werden. Sichere diese Daten.

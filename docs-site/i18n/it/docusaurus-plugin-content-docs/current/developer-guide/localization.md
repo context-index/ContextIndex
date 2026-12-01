@@ -2,6 +2,10 @@
 title: "Localizzazione"
 description: "Le nove lingue dell'interfaccia: file di risorse, scelta della lingua, arabo da destra a sinistra, formati, font, aggiunta di testi e lingue e test che ne verificano la correttezza."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 L'interfaccia web è disponibile in nove lingue. Questa pagina spiega dove si trovano i testi, come viene assegnata la lingua a una richiesta, cosa
 comporta il layout da destra a sinistra per il markup e gli stili e come aggiungere un testo o un'intera lingua senza far fallire i test.

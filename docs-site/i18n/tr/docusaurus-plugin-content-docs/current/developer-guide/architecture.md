@@ -2,6 +2,10 @@
 title: "Mimari"
 description: "Modüler monolit: projeler ve bağımlılıkları, depolama yönlendirmesi, dizinleme işlem hattı, arama ve graf, sohbet çalışma zamanı, MCP, HTTP API ve eklenti barındırıcısı."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex, Clean Architecture tarzında bir **modüler monolittir**: bağımlılığı olmayan bir eklenti SDK'sı ve etki alanı çekirdeği, sınırları
 net uygulama modülleri, sağlayıcıya özgü altyapı ve yalın barındırıcılar. Modüller birbirini doğrudan çağırır ve

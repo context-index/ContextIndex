@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /* All running indexing in one row of a fixed height: label (with its hint), a small bar, the runs, percent and time left (one line, ellipsis,
    tooltip); on narrow screens the text gets its own line below the bar. The columns are fixed, so a changing text never moves the bar. With
    totals (the indexing page) it is a panel: the totals of all runs and (administrators) what the server uses, each on a line of a fixed

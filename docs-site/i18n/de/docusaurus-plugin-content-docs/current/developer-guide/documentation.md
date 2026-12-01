@@ -2,6 +2,10 @@
 title: "Dokumentation und Screenshots"
 description: "Wie diese Dokumentationswebsite aufgebaut, geschrieben und übersetzt wird, wie die Screenshot-Komponente ihre Nummern prüft und wie der Screenshot-Generator die Bilder der Website und der README aus der echten Anwendung erstellt."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Diese Website ist Teil des Repositorys: Die Seiten, die Screenshots und der Generator, der sie erstellt, werden zusammen mit dem Code versioniert. So können
 die Änderung an einer Ansicht und die Änderung an ihrer Dokumentation in einem einzigen Pull Request erfolgen. Diese Seite erklärt, wie die Teile funktionieren. Die Kurzfassung

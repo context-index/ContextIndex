@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 // Motion helpers for css/motion.css (docs/design-system.md#motion), no dependencies:
 // - html.ci-rm follows prefers-reduced-motion (theme-init.js sets it before the first paint; this keeps it current when it changes);
 // - html.ci-tab-hidden while the tab is hidden, and data-offscreen on .ci-motion roots outside the viewport: their CSS animations pause

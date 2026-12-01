@@ -2,6 +2,10 @@
 title: "Backup e ripristino"
 description: "Cosa includere nel backup, contextindex backup e backup verify, dump PostgreSQL, volumi Docker, backup pianificati e ripristino sulla stessa macchina o su un'altra."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 La conoscenza di ContextIndex può sempre essere ricostruita dalle sorgenti con una nuova indicizzazione. Ciò che non può essere ricostruito sono **utenti, permessi,
 chiavi API, impostazioni, definizioni dei progetti, registro di audit** e le **chiavi** che crittografano le password. Eseguine il backup.

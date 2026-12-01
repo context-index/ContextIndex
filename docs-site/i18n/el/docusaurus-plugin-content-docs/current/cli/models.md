@@ -2,6 +2,10 @@
 title: "contextindex models"
 description: "Προβολή, λήψη, επαλήθευση και διαγραφή των τοπικών μοντέλων ενσωματώσεων από τη γραμμή εντολών, με αποδοχή άδειας χρήσης, κατοπτρικούς διακομιστές και εγκατάσταση εκτός σύνδεσης."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Η εντολή `contextindex models` διαχειρίζεται τα **μοντέλα ενσωματώσεων** του καταλόγου: τα μοντέλα που μετατρέπουν το κείμενο σε διανύσματα για σημασιολογική και
 υβριδική αναζήτηση. Εκτελούνται τοπικά με το ενσωματωμένο περιβάλλον εκτέλεσης ONNX. Είναι το αντίστοιχο της ενότητας *Τεχνητή νοημοσύνη → Μοντέλα &

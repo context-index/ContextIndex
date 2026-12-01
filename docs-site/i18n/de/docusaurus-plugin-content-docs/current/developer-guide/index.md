@@ -2,6 +2,10 @@
 title: "Entwicklerhandbuch"
 description: "ContextIndex bauen, ausführen, testen und erweitern: der Einstieg für neue Entwickler, die Seiten dieses Handbuchs und der neue Ort der früheren Entwicklernotizen aus docs/."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Das Entwicklerhandbuch richtet sich an alle, die ContextIndex bauen, ändern, testen oder veröffentlichen. Benutzer und
 Administratoren finden ihre Themen im [Benutzerhandbuch](../user-guide/index.md) und unter [Administration](../administration/index.md); die Referenzabschnitte

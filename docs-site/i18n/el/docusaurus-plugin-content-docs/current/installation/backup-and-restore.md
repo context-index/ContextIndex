@@ -2,6 +2,10 @@
 title: "Δημιουργία αντιγράφων ασφαλείας και επαναφορά"
 description: "Τι πρέπει να περιλαμβάνουν τα αντίγραφα ασφαλείας, contextindex backup και backup verify, εξαγωγές PostgreSQL, τόμοι Docker, προγραμματισμένα αντίγραφα ασφαλείας και επαναφορά στο ίδιο ή σε άλλο μηχάνημα."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Η γνώση του ContextIndex μπορεί πάντα να ανακατασκευαστεί από τις πηγές με νέα ευρετηρίαση. Αυτό που δεν μπορεί να ανακατασκευαστεί είναι οι **χρήστες, τα δικαιώματα,
 τα κλειδιά API, οι ρυθμίσεις, οι ορισμοί έργων, το αρχείο ελέγχου** και τα **κλειδιά** που κρυπτογραφούν τους κωδικούς πρόσβασης. Δημιουργήστε αντίγραφα ασφαλείας τους.

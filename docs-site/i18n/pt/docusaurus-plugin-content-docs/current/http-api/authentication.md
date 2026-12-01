@@ -2,6 +2,10 @@
 title: Autenticação
 description: Como a HTTP API reconhece quem faz o pedido (sessão do navegador, chave de API, token de acesso OAuth), o cabeçalho CSRF, as funções exigidas por cada endpoint e a diferença entre 401 e 403.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Todos os endpoints de `/api/v1`, exceto `GET /api/v1/health`, exigem autenticação de quem faz o pedido. O ContextIndex aceita três tipos de credenciais.
 O que se pode fazer depende do tipo de credencial **e** da função e das permissões de projeto do utilizador.

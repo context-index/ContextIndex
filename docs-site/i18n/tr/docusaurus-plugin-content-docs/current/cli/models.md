@@ -2,6 +2,10 @@
 title: "contextindex models"
 description: "Lisans kabulü, yansılar ve çevrimdışı kurulum dahil olmak üzere yerel embedding modellerini komut satırından listeleyin, indirin, doğrulayın ve silin."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex models`, katalogdaki **embedding modellerini** yönetir: anlamsal ve hibrit arama için metni vektörlere dönüştüren
 modeller. Bu modeller, yerleşik ONNX çalışma zamanı ile yerel olarak çalışır. *Yapay zekâ → Modeller ve Embedding'ler* sayfasının

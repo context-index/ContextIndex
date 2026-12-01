@@ -2,6 +2,10 @@
 title: "الوضع البعيد ومفاتيح API"
 description: "تشغيل contextindex على HTTP API لخادم قيد التشغيل باستخدام مفتاح API: --server وCONTEXTINDEX_API_KEY، ونطاقات المفاتيح، وإصدار المفاتيح على الخادم، والأوامر التي تحتاج إلى خادم قيد التشغيل."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 في **الوضع البعيد** يستدعي الأمر HTTP API لخادم ContextIndex قيد التشغيل بدلًا من العمل على دليل البيانات مباشرةً. استخدمه من جهاز آخر، ومن مسارات CI والبرامج النصية، ولكل ما يحتفظ به الخادم قيد التشغيل في ذاكرته: أجهزة النماذج المحمَّلة، وبيئة تشغيل المحادثة، وتشغيلات الفهرسة، ومخزن السجلات، وسياسة تسجيل الدخول، وقنوات الإشعارات، والمراقبة.
 

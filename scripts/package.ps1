@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Creates a clean source ZIP of the committed tree (no build output, databases, models or local files).
 # Usage: pwsh ./scripts/package.ps1 [-Output ContextIndex.zip]
 param([string]$Output = "ContextIndex-$(Get-Date -Format yyyyMMdd).zip")

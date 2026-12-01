@@ -2,6 +2,10 @@
 title: "Primeiros passos"
 description: "Comece aqui: o que faz o ContextIndex, os requisitos da sua máquina e o percurso desde a transferência até à primeira pesquisa e à ligação do primeiro agente de programação."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Esta secção conduz à instalação funcional a partir do zero: um projeto está indexado, já efetuou uma pesquisa e o seu agente de programação
 consulta o ContextIndex em vez de ler os seus ficheiros um a um.

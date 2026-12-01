@@ -2,6 +2,10 @@
 title: Security hardening
 description: A checklist for running ContextIndex as a team server – TLS and proxies, sign-in, sources, least-privilege database roles, secrets and the key ring, outbound connections, plugins, monitoring and audit.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex is secure by default on one machine: in Local mode it listens on `127.0.0.1` only, makes no outbound connection unless
 an administrator asks for one, and stores its secrets encrypted. A **team server** (Central mode) is reachable by others, so it needs a

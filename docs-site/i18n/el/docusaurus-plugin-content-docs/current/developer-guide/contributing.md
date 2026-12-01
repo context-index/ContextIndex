@@ -2,6 +2,10 @@
 title: "Συνεισφορές και εκδόσεις"
 description: "Η άδεια χρήσης και η Σύμβαση εκχώρησης δικαιωμάτων πνευματικής ιδιοκτησίας συνεισφέροντος, ο έλεγχος CCA, η ροή εργασίας κλάδων και pull request, οι κατευθυντήριες γραμμές κώδικα, η διαχείριση εκδόσεων, η διοχέτευση Release με εκδόσεις beta, προαγωγή και επείγουσες διορθώσεις, οι σημειώσεις έκδοσης και η εφάπαξ ρύθμιση του αποθετηρίου."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Αυτή η σελίδα απευθύνεται σε όλους όσοι τροποποιούν το ContextIndex και στους συντηρητές που εκδίδουν τις εκδόσεις του. Τα δεσμευτικά κείμενα βρίσκονται στο αποθετήριο:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

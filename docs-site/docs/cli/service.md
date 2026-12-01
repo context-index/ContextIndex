@@ -2,6 +2,10 @@
 title: "contextindex service"
 description: "Register the web host as a Windows service or a systemd service, remove it and show its state: options, what each step does, the output, the data directory notes and the exit codes."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex service` registers the **web host** of a release archive as an operating-system service, removes it again and shows its
 state. It works with **Windows services** and **systemd** (Linux). On macOS there is no `service` command: use the launchd sample of the

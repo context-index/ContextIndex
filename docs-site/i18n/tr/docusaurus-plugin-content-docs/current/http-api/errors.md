@@ -2,6 +2,10 @@
 title: Hatalar
 description: Tüm HTTP API hatalarının sorun ayrıntıları (problem details) biçimi (RFC 9457), sorun kodları, doğrulama hataları, hız sınırlaması, boyut sınırları ve her birinin nedeni ile çözümü.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `/api/...` kapsamındaki her hata, Development dahil tüm ortamlarda `application/problem+json` içerik türüne sahip bir **sorun ayrıntıları** (problem details) nesnesidir (RFC 9457, eski adıyla RFC 7807). Yanıtlar hiçbir zaman yığın izleri, SQL, sunucunun dosya sistemine
 ait iç ayrıntılar, istek üst bilgileri veya çerezler içermez: beklenmeyen hatalar sunucuda günlüğe kaydedilir ve genel bir mesajla yanıtlanır.

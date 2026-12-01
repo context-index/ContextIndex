@@ -2,6 +2,10 @@
 title: "ترحيلات قاعدة البيانات"
 description: "المخططان (الإدارة والمعرفة)، وترحيلات EF Core لكل من SQLite وPostgreSQL، وسجل الترحيلات المسجَّل، وخطوات مخطط المعرفة، والجهات التي تطبّق الترحيلات، وقواعد تغيير المخطط."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 يضم ContextIndex **مخططين**، ويوجد كلاهما **لمزوّدَين اثنين** (SQLite وPostgreSQL). هذه الصفحة موجّهة للمساهمين الذين يغيّرون أحدهما. لمعرفة كيفية تطبيق الترقية بصفتك مشغّلًا، راجع [الترقية](../installation/upgrading.md) و[`contextindex migrate`](../cli/migrate.md).
 

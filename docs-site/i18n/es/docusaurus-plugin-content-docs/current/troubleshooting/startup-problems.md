@@ -2,6 +2,10 @@
 title: "ContextIndex no se inicia"
 description: "El host web se cierra al iniciarse o no se puede acceder a la página: puertos, nombres de host, actualizaciones de la base de datos, errores de configuración, el directorio de datos y bibliotecas del sistema que faltan."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Cuando ContextIndex no se inicia, el motivo aparece en el **registro** del host web: la ventana de la consola (inícielo desde un terminal para que
 no se cierre), el registro de systemd (`journalctl -u contextindex`), el archivo de registro del agente de inicio o `docker compose logs contextindex`.
