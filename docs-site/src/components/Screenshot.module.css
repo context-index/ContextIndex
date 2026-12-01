@@ -33,8 +33,10 @@
   text-align: center;
 }
 
-/* A screenshot the generator does not make yet (development server only). */
+/* Keep the availability message legible in both themes. */
 .pending {
+  text-align: center;
+  color: var(--ci-text-2);
   padding: 1rem;
   border: 1px dashed var(--ifm-color-emphasis-400);
   border-radius: 8px;

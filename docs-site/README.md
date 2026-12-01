@@ -50,7 +50,7 @@ npm run serve                    # http://127.0.0.1:3000/ContextIndex/ (German a
 | `src/pages/` | The home page. |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
 | `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
-| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (before every build: every listed image is there). |
+| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 
 The **License** link of the header and footer opens the published license text, `LICENSE.md` on the repository's main branch
@@ -91,13 +91,11 @@ cause and its solution, readable by users and by new developers.
 
   `name` is a screenshot of the generator. The images are finished compositions: the numbered highlights are drawn in by the
   generator, which also decides which regions are numbered (`tools/showcase/Docs/DocsScenario.cs`). `marks` repeats those numbers
-  for the reader of the source, and the build fails when they differ from `src/data/screenshots.json`, so the numbered list below an
-  image always matches it. The component shows the light or dark variant with the site's colour mode and the capture in the
-  page's language (the English capture when that language has none), at the image's own size (narrower when the column is narrower).
+  for the reader of the source. The page displays a capture when the registry marks that language and theme valid, the
+  image matches its registered SHA-256, and its numbered regions match the page. Otherwise readers see a translated
+  availability notice and the original caption. A light-only capture is shared across both site themes.
 
-  A screen the generator does not capture yet gets `pending`: `<Screenshot name="logs/page" pending alt="…" marks={[…]} />`. The
-  page then shows nothing in its place (a dashed placeholder with the name and marks in the development server) instead of failing
-  the build. Add the capture to `DocsScenario.cs` with the same name and marks, run the generator, and remove `pending`.
+  Use `pending` for a planned screenshot until its capture is registered. An unknown name without `pending` fails the build.
 
 ## Screenshots
 
@@ -119,7 +117,7 @@ they live on the orphan branch `docs-screenshots` (only `img/docs/<name>.<lang>.
 ```bash
 npm run fetch-screenshots                  # a copy of img/docs of the branch: for building and previewing
 npm run fetch-screenshots -- --worktree    # a Git worktree of the branch: for the generator, commit the images there
-npm run check-screenshots                  # every image that screenshots.json lists is there (runs before every build)
+npm run check-screenshots                  # report available and pending variants
 ```
 
 `fetch-screenshots` fetches the branch from `origin` and copies the remote's branch, or the local branch when it is ahead (images
@@ -127,11 +125,11 @@ committed here and not pushed yet). Options: `--remote`, `--branch`, `--depth 1`
 After a generator run: commit the images in `docs-site/screenshots` (one commit per language is fine) and `src/data/screenshots.json` in
 main; **push `docs-screenshots` first**, then main, so main never lists images the branch does not have.
 
-The production build copies the images once to `build/img/docs` and every language links them there (a static folder would be
-copied into each of the nine language folders of the build); the development server serves `screenshots/` as a static folder.
-`npm run build` stops early when an image is missing (`npm run fetch-screenshots`). The GitHub Pages workflow
-(`.github/workflows/docs-site.yml`) fetches the branch one commit deep, builds all languages and deploys while the repository is
-public.
+The production build copies verified images to `build/img/docs`, shared by all languages.
+The GitHub Pages workflow builds every locale on docs changes to main and on manual dispatch.
+To publish, select **Settings → Pages → Build and deployment → Source → GitHub Actions** and run **Docs site** on main.
+The workflow checks the publishing source before uploading or deploying. The public site uses
+`https://context-index.github.io/ContextIndex/`.
 
 Three image types, all on the same calm backdrop (the theme's flat page colour with a faint regular grid; one hairline and one soft
 shadow around the window or the component, 40 px on every side; WebP in full colour):

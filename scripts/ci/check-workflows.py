@@ -10,7 +10,8 @@
   runs code from the pull request: triggers issue_comment/pull_request_target only, one job on ubuntu-latest with exactly one step
   (contributor-assistant/github-action pinned to a commit SHA), no actions/checkout, no run steps, no reference to the pull
   request's head, no contents write (docs/RELEASING.md, "Contributor agreement check");
-- only release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
+- only the guarded docs-site.yml Pages deployment may request pages and id-token write outside release.yml;
+- release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
   top-level permissions are read-only, and each of its jobs with write permissions runs in a protected environment (prerelease or
   release), only when publishing was decided. One narrow exception: a job whose only write permission is id-token (the OIDC token for a
   keyless Sigstore signature) may run in the test stage, also in a dry run, when it runs in the environment test (whose deployment rules
@@ -93,7 +94,23 @@ for workflow in sorted(root.glob("*.y*ml")):
     if re.search(r"\bpull_request_target\b", code):
         for problem in cla_exception_problems(workflow.name, code):
             errors.append(f"{workflow.name}: pull_request_target runs with the repository's privileges; {problem}")
-    if workflow.name != "release.yml" and write.search(code):
+    if workflow.name == "docs-site.yml":
+        jobs = jobs_of(code)
+        if any_write.search(code.split("\njobs:\n", 1)[0]):
+            errors.append("docs-site.yml: top-level permissions must be read-only")
+        for job, body in jobs.items():
+            scopes = set(any_write.findall(body))
+            if not scopes:
+                continue
+            guard = ("github.repository == 'context-index/ContextIndex' && github.event.repository.private == false"
+                     " && github.ref == 'refs/heads/main' && needs.build.outputs.pages_ready == 'true'")
+            steps = body.partition("\n    steps:\n")[2].strip()
+            if (job != "deploy" or scopes != {"pages", "id-token"}
+                    or f"    if: {guard}" not in body.splitlines()
+                    or not re.search(r"^    environment:\n      name: github-pages$", body, re.MULTILINE)
+                    or not re.fullmatch(r"- id: deployment\n        uses: actions/deploy-pages@[0-9a-f]{40} +# v[^\n]+", steps)):
+                errors.append(f"docs-site.yml: job '{job}' may only deploy the Pages artifact from public upstream main")
+    elif workflow.name != "release.yml" and write.search(code):
         errors.append(f"{workflow.name}: write permissions outside release.yml")
     if workflow.name == "release.yml":
         trigger = code.split("\npermissions:", 1)[0]

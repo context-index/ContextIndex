@@ -69,6 +69,21 @@ release_cases = {
         "if: needs.plan.outputs.action == 'prerelease' && needs.plan.outputs.publish == 'true'", "if: needs.plan.outputs.action == 'prerelease'", 1),
 }
 failures = []
+pages = (here.parent.parent / ".github/workflows/docs-site.yml").read_text(encoding="utf-8")
+pages_cases = {
+    "write in the build job": pages.replace("      pages: read", "      pages: write"),
+    "write at workflow level": pages.replace("  contents: read", "  pages: write", 1),
+    "extra deploy permission": pages.replace("      pages: write", "      contents: write\n      pages: write"),
+    "another environment": pages.replace("name: github-pages", "name: staging"),
+    "no source check": pages.replace(" && needs.build.outputs.pages_ready == 'true'", ""),
+    "another branch": pages.replace("refs/heads/main", "refs/heads/topic"),
+    "another deploy step": pages + "      - run: echo extra\n",
+}
+if not passes({"docs-site.yml": pages})[0]:
+    failures.append("the real docs-site.yml must pass")
+for label, modified in pages_cases.items():
+    if modified == pages or passes({"docs-site.yml": modified})[0]:
+        failures.append(f"docs-site.yml must reject {label}")
 ok, output = passes({"release.yml": release})
 if not ok:
     failures.append(f"the real release.yml must pass:\n{output}")
@@ -91,4 +106,4 @@ for failure in failures:
     print("FAIL:", failure)
 if failures:
     sys.exit(1)
-print(f"workflow policy self-test OK ({len(cases) + 2 + len(release_cases) + 1} cases)")
+print(f"workflow policy self-test OK ({len(cases) + 2 + len(release_cases) + 1 + len(pages_cases) + 1} cases)")
