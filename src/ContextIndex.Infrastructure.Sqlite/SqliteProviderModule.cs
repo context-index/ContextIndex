@@ -40,7 +40,8 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
     }
 
     public IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) =>
-        new SqliteKnowledgeStore(connectionString);
+        // Dedicated files can also be removed by a CLI in another process while this host is idle.
+        new SqliteKnowledgeStore(new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString());
 
     /// <summary>SQLite is built in and managed; it has no external connector.</summary>
     public void AddProviderServices(IServiceCollection services)
@@ -54,7 +55,11 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
             ? null : Path.GetFullPath(source);
     }
 
-    public void ReleasePooledConnections() => SqliteConnection.ClearAllPools();
+    public void ReleasePooledConnections(string connectionString)
+    {
+        using var connection = new SqliteConnection(connectionString);
+        SqliteConnection.ClearPool(connection);
+    }
 
     public Task<IAsyncDisposable> AcquireSchemaLockAsync(string connectionString, TimeSpan timeout, CancellationToken cancellationToken)
     {

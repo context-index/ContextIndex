@@ -506,6 +506,21 @@ public static class ContextIndexWebHost
         // Inside the telemetry middleware (which starts the response when the endpoint returns): body-less API error statuses
         // (401, 403, 404, 405, ...) get a problem body.
         app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api => api.UseMiddleware<StatusProblemMiddleware>());
+        app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path) || context.Request.Path.StartsWithSegments("/mcp"),
+            branch => branch.Use(async (context, next) =>
+            {
+                try
+                {
+                    await next();
+                }
+                catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status413PayloadTooLarge && !context.Response.HasStarted)
+                {
+                    await ApiProblems.FromBadRequest(context, ex).ExecuteAsync(context);
+                }
+                // REST model binding can return the status directly. MCP lets the transport exception propagate.
+                if (context.Response.StatusCode == StatusCodes.Status413PayloadTooLarge)
+                    app.Logger.LogWarning("Request body exceeded the size limit for {Endpoint}", context.GetEndpoint()?.DisplayName);
+            }));
         app.UseMiddleware<SetupRedirectMiddleware>();
         // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).

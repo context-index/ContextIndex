@@ -67,7 +67,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
 
     public SqliteKnowledgeStore(string connectionString)
     {
-        var builder = new SqliteConnectionStringBuilder(connectionString) { ForeignKeys = true, Pooling = true };
+        var builder = new SqliteConnectionStringBuilder(connectionString) { ForeignKeys = true };
         if (builder.DefaultTimeout < 60) builder.DefaultTimeout = 60;
         this.connectionString = builder.ToString();
         writeCounter = WriteCounters.GetOrAdd(this.connectionString, _ => new StrongBox<long>());
@@ -108,16 +108,24 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         // A vector refresh or a statistics computation that outlives its request may still open a connection after the store was closed
         // (before the file is moved or deleted): a pooled one would go back to a new pool and keep the file open for as long as the process runs.
         var connection = new SqliteConnection(released ? new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString() : connectionString);
-        await connection.OpenAsync(cancellationToken);
-        // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
-        if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
-        await using var pragma = connection.CreateCommand();
-        pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
-            $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)}; " +
-            $"PRAGMA journal_size_limit={WalSizeLimitBytes.ToString(CultureInfo.InvariantCulture)};";
-        await pragma.ExecuteNonQueryAsync(cancellationToken);
-        if (connection.Handle is { } opened) Configured.AddOrUpdate(opened, ConfiguredMarker);
-        return connection;
+        try
+        {
+            await connection.OpenAsync(cancellationToken);
+            // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
+            if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
+            await using var pragma = connection.CreateCommand();
+            pragma.CommandText = "PRAGMA busy_timeout=15000; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY; " +
+                $"PRAGMA mmap_size={MmapSizeBytes.ToString(CultureInfo.InvariantCulture)}; " +
+                $"PRAGMA journal_size_limit={WalSizeLimitBytes.ToString(CultureInfo.InvariantCulture)};";
+            await pragma.ExecuteNonQueryAsync(cancellationToken);
+            if (connection.Handle is { } opened) Configured.AddOrUpdate(opened, ConfiguredMarker);
+            return connection;
+        }
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
     }
 
     /// <summary>Ends a write (taken with <c>writeGate</c>): counts it, so cached statistics of the database are recomputed.</summary>

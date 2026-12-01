@@ -177,6 +177,24 @@ public sealed class StorageCleanupFileReleaseTests
     }
 
     [Fact]
+    public async Task An_idle_server_releases_the_project_file_between_requests()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAndIndexAsync(env, "alpha", null);
+        var database = Assert.Single(await DatabasesAsync(env, "alpha"));
+        using (var lease = await env.Services.GetRequiredService<KnowledgeStorePool>().AcquireAsync(database, Ct))
+            await lease.Store.GetGenerationAsync(Ct);
+        var file = SqliteFile(env, database);
+        // A separate CLI process cannot clear the web server's native pools. Even with its store cached,
+        // the server must have closed the OS handle before the CLI starts removing the project.
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+        var status = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().DeleteAndWaitAsync(Admin, "alpha", TimeSpan.FromMinutes(2), Ct));
+        Assert.Equal(ProjectDeletionStates.Completed, status.State);
+        Assert.All(GroupOf(file), path => Assert.False(File.Exists(path), path));
+        Assert.True(Assert.Single(await AuditAsync(env, "project.deleted")).Success);
+    }
+
+    [Fact]
     public async Task An_interrupted_removal_leaves_its_marker_and_a_stale_marker_never_deletes_a_database_in_use()
     {
         await using var env = await TestEnvironment.CreateAsync();
