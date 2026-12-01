@@ -158,7 +158,9 @@ public sealed class ResourceLimitsUiTests : IAsyncDisposable
         // A limit typed for the NPU is stored under its stable key; clearing the missing device's field removes its limit.
         devices[2].QuerySelector("input")!.Change("40");
         All(cut, "[data-testid=resource-limit-device]")[3].QuerySelector("input")!.Change("");
-        Assert.Equal(["pci:0000:01:00.0=60", "name:AMD NPU=40"], settings.GpuDeviceLimits.Select(d => $"{d.DeviceKey}={d.Percent}"));
+        // The change handlers finish asynchronously; a busy machine can still be running the second one here.
+        cut.WaitForAssertion(() => Assert.Equal(["pci:0000:01:00.0=60", "name:AMD NPU=40"], settings.GpuDeviceLimits.Select(d => $"{d.DeviceKey}={d.Percent}")),
+            TestHost.Wait);
     }
 
     [Fact]
