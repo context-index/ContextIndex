@@ -9,47 +9,42 @@
   </picture>
 </h1>
 
-<p align="center"><em>Project knowledge, ready for your AI agents.</em></p>
+**ContextIndex is a source-available, offline-first knowledge engine for developers and AI coding agents.** It indexes code, documentation and configuration from read-only folders and Git repositories. Search results cite files and lines, and the knowledge graph shows relationships between projects. You can query the index from the web UI, HTTP API, CLI or Model Context Protocol (MCP).
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase/hero-dark.png">
-    <img src="docs/images/showcase/hero-light.png" width="100%"
-         alt="ContextIndex: project knowledge, ready for your AI agents. The overview dashboard in a browser window: hybrid search box, indexed files, chunks, entities, relationships and search latency for seven projects.">
-  </picture>
-</p>
+**Status: beta.** [Project website](https://contextindex.ch) ? [Documentation site](https://context-index.github.io/ContextIndex/) ? [Read the documentation in this repository](docs-site/docs/getting-started/index.md)
 
-**ContextIndex is a source-available, offline-first knowledge and context engine for software developers and AI coding agents.** It
-indexes your code, documentation and configuration from read-only folders and Git repositories, builds a knowledge graph of what
-connects to what, and answers people and coding agents with sources cited to file and line, through a web UI, an HTTP API, a CLI and
-the Model Context Protocol (MCP).
+## Quick start
 
-<details>
-<summary>Watch the ContextIndex introduction (1:48, English audio)</summary>
+**From source today.** Install the .NET 11 SDK, open a terminal at the root of this checkout and run:
 
-<video controls playsinline preload="none" width="960" src="artifacts/media/renders/contextindex-intro-v5.en.mp4"></video>
+```sh
+dotnet run --project src/ContextIndex.Web
+```
 
-[Open the local MP4](artifacts/media/renders/contextindex-intro-v5.en.mp4) · [Preview the editable source](tools/media/remotion/narration/intro-v5/STORYBOARD.md#studio-and-asset-preparation)
+Open `http://127.0.0.1:5184` and complete first-run setup using the one-time setup token shown in the host log. Add a project, register a read-only source folder and start indexing. Once indexing finishes, search for a symbol you know and open its file citation. The [quick start](docs-site/docs/getting-started/quick-start.mdx) walks through the same steps.
 
-</details>
+**From a release archive.** When the beta is published, download the archive for your platform and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/context-index/ContextIndex/releases). [Verify the download](docs-site/docs/installation/verify-download.md), extract it and open a terminal in the extracted folder containing `web` and `cli`.
 
-Instead of reading thousands of files, an agent asks *"Which services, tables and triggers are affected if I change the Orders table?"*
-and gets a grouped answer with dependency paths, certainty and exact citations.
+| Platform | Archive | Start the web host |
+| --- | --- | --- |
+| Windows x64 | `contextindex-<version>-win-x64.zip` | `.\web\ContextIndex.Web.exe` |
+| Linux x64 or ARM64 | `contextindex-<version>-linux-x64.tar.gz` or `contextindex-<version>-linux-arm64.tar.gz` | `./web/ContextIndex.Web` |
+| macOS Apple Silicon | `contextindex-<version>-osx-arm64.tar.gz` | `./web/ContextIndex.Web` |
 
-## Why ContextIndex
+The archives include the .NET runtime and use the same local address and setup flow.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase/devices-dark.png">
-  <img src="docs/images/showcase/devices-light.png" width="100%"
-       alt="The ContextIndex dashboard on a desktop monitor and the AI chat on a laptop, both running locally.">
-</picture>
+**From the Docker image.** After publication, run these commands from the folder you want to index. Set `VERSION` to the published version without the leading `v`. The example uses a POSIX shell.
 
-- **It runs where your code lives.** One process with SQLite files or your PostgreSQL server with pgvector, on a laptop, a workstation
-  or a server. Sources are read-only; only ContextIndex's own databases change.
-- **Your knowledge stays yours.** Embeddings and local chat models run on your machine. Nothing goes online unless you ask for a model
-  download, an update check or web search.
-- **Agents get facts, not guesses.** Every answer carries its file, lines, branch and commit, and every relationship says whether it is
-  *verified*, *documented* or *inferred*.
+```sh
+docker run -d --name contextindex -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v "$PWD:/sources/project:ro" \
+  "ghcr.io/context-index/contextindex:${VERSION:?Set VERSION to the published version}"
+docker logs contextindex
+```
+
+Open the same local address, complete setup and register `/sources/project` as the source folder. The [Docker installation guide](docs-site/docs/installation/docker.md) covers Compose, PostgreSQL and upgrades.
+
+The archive also includes the CLI in `cli/`. See [Installing the CLI](docs-site/docs/cli/install.md) for adding it to your path or installing the .NET tool.
 
 ## How it works
 
@@ -63,12 +58,6 @@ More detail: [Architecture](docs-site/docs/developer-guide/architecture.md).
 
 ## Key features
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase/bento-dark.png">
-  <img src="docs/images/showcase/bento-light.png" width="100%"
-       alt="Feature overview in eight tiles: the dashboard, a cited hybrid search result, the knowledge graph of a payments database, an AI chat answer with citations, the MCP tool directory for coding agents, a curated local model, the dashboard in Arabic, and offline-first storage with SQLite or PostgreSQL and local embeddings.">
-</picture>
-
 | | |
 |---|---|
 | **Code and document indexing** | C# (Roslyn), SQL and Dart semantically; TypeScript, Python, Java, Go, Rust and 20 more languages structurally; Markdown, HTML/SVG and Mermaid diagrams; configuration and build manifests. Incremental, Git-aware, secret files never indexed. |
@@ -79,54 +68,6 @@ More detail: [Architecture](docs-site/docs/developer-guide/architecture.md).
 | **HTTP API and CLI** | A versioned API with a localized interactive reference, and a CLI for headless indexing and administration. |
 | **One database per project** | SQLite files with zero configuration, or PostgreSQL + pgvector for team servers. |
 | **Nine languages** | English, German, French, Spanish, Italian, Portuguese, Turkish, Greek and Arabic (right-to-left), light and dark. |
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase/highlight-dark.png">
-  <img src="docs/images/showcase/highlight-light.png" width="100%"
-       alt="The overview dashboard with three magnified callouts: relationships with their verified and inferred shares, the p95 search latency, and the embedding coverage of the local ONNX model.">
-</picture>
-
-## Quick install
-
-> [!NOTE]
-> The first public release (`v0.9.0-beta.1`) has not been published yet. Until it is, build from source:
-> `dotnet run --project src/ContextIndex.Web` with the .NET 11 SDK, then open `http://127.0.0.1:5184`.
-
-**Docker** (SQLite in a volume, reachable only from this machine):
-
-```bash
-docker run -d --name contextindex -p 127.0.0.1:5184:8080 -v contextindex-data:/data ghcr.io/context-index/contextindex:<version>
-docker logs contextindex     # the one-time setup token for the first-run setup
-```
-
-For production use the Compose files (`compose.release.yaml`, with `compose.release.postgres.yaml` for PostgreSQL): they add a
-read-only root file system, a separate model volume and read-only source mounts.
-
-**Windows, Linux, macOS**: download `contextindex-<version>-<rid>.zip` (Windows) or `.tar.gz` (Linux, macOS) for `win-x64`,
-`linux-x64`, `linux-arm64` or `osx-arm64` from the release, check it against `SHA256SUMS`, unpack it and start the web host:
-
-```bash
-./web/ContextIndex.Web          # Windows: web\ContextIndex.Web.exe
-```
-
-The archives are self-contained (no .NET installation needed). The web host listens on `http://127.0.0.1:5184`; the browser shows the
-first-run setup. The CLI and the local MCP server are in `cli/` (`cli/contextindex mcp`).
-
-**CLI as a .NET tool** (needs the .NET 11 SDK): check the downloads with the release's `SHA256SUMS.txt` and its signature first
-([Verify a download](docs-site/docs/installation/verify-download.md); it also explains the Windows SmartScreen and macOS Gatekeeper
-warnings for the unsigned archives), then download the release's `ContextIndex.Cli*.nupkg` files into one folder, then
-
-```bash
-dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>   # then: contextindex mcp
-dotnet tool update -g ContextIndex.Cli --version <new-version> --source <folder>
-```
-
-`--add-source <folder>` also works but queries nuget.org as well; the packages are not published there. Details:
-[CLI installation](docs-site/docs/cli/index.md).
-
-> [!TIP]
-> Connect a coding agent after the first indexing run: the *Integrations & MCP* page of your instance generates the configuration for
-> Claude Code, Codex CLI, VS Code, Cursor and other MCP clients.
 
 ## Documentation
 
@@ -144,11 +85,13 @@ languages. Until it is published, the links below open its source pages.
 | [Developer guide](docs-site/docs/developer-guide/index.md) | Run from Visual Studio, architecture, tests, migrations, localization, contributing and releases. |
 | [Troubleshooting](docs-site/docs/troubleshooting/index.md) | Problems with their causes and solutions. |
 
-Release notes: [CHANGELOG.md](CHANGELOG.md).
+See the [release notes](CHANGELOG.md) for changes by version.
 
 ## Support
 
-ContextIndex is free to use and source-available. If it saves you time, you can support its development:
+For installation questions or bug reports, see [Getting help](SUPPORT.md). Report suspected vulnerabilities through the [security policy](SECURITY.md).
+
+If ContextIndex saves you time, you can support its development.
 
 - **GitHub Sponsors:** https://github.com/sponsors/husam-ebish (monthly or one-time)
 
@@ -157,7 +100,7 @@ ContextIndex is free to use and source-available. If it saves you time, you can 
 | <img src="docs/brand/support/buymeacoffee-qr.svg" width="123" height="123" alt="QR code for Buy Me a Coffee"> | <img src="docs/brand/support/stripe-qr.svg" width="123" height="123" alt="QR code for card payment with Stripe"> | <img src="docs/brand/support/paypal-qr.svg" width="147" height="147" alt="QR code for PayPal"> |
 | [buymeacoffee.com/Husam](https://buymeacoffee.com/Husam) | [Pay by card](https://buy.stripe.com/00wbIU2k696t9nB3XM4Vy00) | Scan with the PayPal app |
 
-The app's *Support ContextIndex* page shows the same channels with their QR codes; administrators can hide it with `ContextIndex:Support:Enabled=false`.
+Administrators can hide the app’s *Support ContextIndex* page with `ContextIndex:Support:Enabled=false`.
 
 ## Contributing
 
