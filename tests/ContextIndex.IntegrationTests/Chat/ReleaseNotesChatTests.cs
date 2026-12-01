@@ -179,8 +179,10 @@ public sealed class ReleaseNotesChatTests(AssistantFixture fixture) : IClassFixt
         // The embedded CHANGELOG.md of this build: the installed version's Highlights first.
         var embedded = ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource();
         var installed = embedded.Releases.First(embedded.IsInstalled);
-        var firstHighlight = installed.Highlights!.Entries[0];
-        Assert.Contains(firstHighlight[..40], data.Text, StringComparison.Ordinal);
+        if (installed.Highlights?.Entries.FirstOrDefault() is { } firstHighlight)
+            Assert.Contains(firstHighlight[..Math.Min(firstHighlight.Length, 40)], data.Text, StringComparison.Ordinal);
+        else
+            Assert.Contains("this version has no Highlights", data.Text, StringComparison.Ordinal);
         Assert.True(data.Text.IndexOf(": Highlights", StringComparison.Ordinal) < data.Text.IndexOf(": changes", StringComparison.Ordinal));
 
         // The prompt carries the release notes as a delimited source and the rule how to use them.

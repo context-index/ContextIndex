@@ -11,12 +11,14 @@ DIR=${1:?usage: checksums.sh <directory>}
 cd "$DIR"
 if command -v sha256sum >/dev/null 2>&1; then SUM=(sha256sum); else SUM=(shasum -a 256); fi
 export LC_ALL=C
-: > SHA256SUMS.txt.tmp
+files=()
 for f in *; do
   [ -f "$f" ] || continue
   case "$f" in SHA256SUMS.txt|SHA256SUMS.txt.tmp|SHA256SUMS.txt.sigstore.json) continue ;; esac
-  "${SUM[@]}" "$f" | sed 's/ \*/  /' >> SHA256SUMS.txt.tmp
+  files+=("$f")
 done
+(( ${#files[@]} )) || { echo "error: no release assets" >&2; exit 1; }
+"${SUM[@]}" -- "${files[@]}" | sed 's/ \*/  /' > SHA256SUMS.txt.tmp
 mv SHA256SUMS.txt.tmp SHA256SUMS.txt
 "${SUM[@]}" -c SHA256SUMS.txt >/dev/null
 cat SHA256SUMS.txt

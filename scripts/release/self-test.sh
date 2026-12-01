@@ -43,6 +43,22 @@ while IFS= read -r version; do
   scripts/release/changelog-notes.sh "$version" CHANGELOG.md >/dev/null || fail "invalid release notes for $version"
 done < <(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md)
 PY=python3; "$PY" -c "" 2>/dev/null || PY=python
+# A cross-built tarball must be runnable even when the staging filesystem lost its Unix mode bits.
+mkdir -p "$TMP/stage/web" "$TMP/stage/cli"
+touch "$TMP/stage/web/ContextIndex.Web" "$TMP/stage/cli/contextindex" "$TMP/stage/.pack-test"
+chmod 644 "$TMP/stage/web/ContextIndex.Web" "$TMP/stage/cli/contextindex"
+"$PY" scripts/release/pack-archive.py "$TMP/stage" "$TMP/stage.tar.gz"
+"$PY" scripts/release/pack-archive.py "$TMP/stage" "$TMP/stage.zip"
+"$PY" - "$TMP" <<'PYTEST'
+from pathlib import Path
+import sys, tarfile, zipfile
+root = Path(sys.argv[1])
+with tarfile.open(root / "stage.tar.gz") as archive:
+    for name in ["stage/web/ContextIndex.Web", "stage/cli/contextindex"]:
+        assert archive.getmember(name).mode & 0o111 == 0o111
+with zipfile.ZipFile(root / "stage.zip") as archive:
+    assert "stage/.pack-test" in archive.namelist()
+PYTEST
 mkdir "$TMP/dist"; printf 'a' > "$TMP/dist/one.zip"; printf 'b' > "$TMP/dist/two.tar.gz"
 scripts/release/checksums.sh "$TMP/dist" >/dev/null
 [ "$(wc -l < "$TMP/dist/SHA256SUMS.txt")" -eq 2 ] || fail "checksum count"

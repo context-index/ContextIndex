@@ -72,15 +72,9 @@ for file in "${REQUIRED[@]}"; do
   [ -f "$STAGE/$file" ] || { echo "error: the archive misses $file" >&2; exit 1; }
 done
 "$ROOT/scripts/release/check-onnx-runtime.sh" "$STAGE" "$RID" "$FLAVOR"
-cd "$(dirname "$STAGE")"
-if [ "${RID%%-*}" = "win" ]; then
-  ARCHIVE="$OUT/$NAME.zip"
-  rm -f "$ARCHIVE"
-  if command -v pwsh >/dev/null 2>&1; then PS=pwsh; else PS=powershell; fi
-  "$PS" -NoProfile -Command "Compress-Archive -Path '$NAME' -DestinationPath '$(cygpath -w "$ARCHIVE" 2>/dev/null || echo "$ARCHIVE")' -CompressionLevel Optimal"
-else
-  ARCHIVE="$OUT/$NAME.tar.gz"
-  tar --owner=0 --group=0 -czf "$ARCHIVE" "$NAME" 2>/dev/null || tar -czf "$ARCHIVE" "$NAME"
-fi
+ARCHIVE="$OUT/$NAME.tar.gz"
+if [[ "$RID" == win-* ]]; then ARCHIVE="$OUT/$NAME.zip"; fi
+PY=python3; "$PY" -c 'import tarfile, zipfile' 2>/dev/null || PY=python
+"$PY" "$ROOT/scripts/release/pack-archive.py" "$STAGE" "$ARCHIVE"
 rm -rf "$(dirname "$STAGE")"
 echo "archive=$ARCHIVE"
