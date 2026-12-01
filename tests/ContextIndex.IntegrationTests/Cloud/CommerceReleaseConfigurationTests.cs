@@ -1,4 +1,5 @@
 using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Plugins.Signing;
 using Microsoft.Extensions.Configuration;
 
@@ -30,6 +31,11 @@ public sealed class CommerceReleaseConfigurationTests
         Assert.Contains(ProductionFingerprint, fingerprints);
         Assert.All(fingerprints, fingerprint => Assert.DoesNotContain(fingerprint, DevelopmentFingerprints));
     }
+
+    [Fact]
+    public void Host_pins_the_production_build_attestation_key() =>
+        Assert.Equal("316489dbbe89231fc751883f24968fa4b404df3412b79c9ab7451434958915b8",
+            PublisherKeys.Fingerprint(HostBuildState.ProductionVerifier));
 
     [Fact]
     public void Operator_can_disable_the_shipped_store_with_one_setting()
