@@ -128,8 +128,10 @@ public sealed class ReleaseNotesTests(ReleaseNotesServerFixture fixture, Playwri
         await Page.EmulateMediaAsync(new() { ColorScheme = ColorScheme.Dark });
         await GotoAsync("/release-notes");
         var release = Page.GetByTestId("rn-release").First;
-        await Expect(release).ToHaveAttributeAsync("data-version", ProductInfo.Current.IsDevelopmentBuild ? "Unreleased" : ProductInfo.Current.Semantic.Core);
-        if (ProductInfo.Current.IsDevelopmentBuild) await Expect(release.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync("In development");
+        // The newest release the page lists: "Unreleased" on a development build while that section has entries, else the newest version.
+        var newest = ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource().Releases[0];
+        await Expect(release).ToHaveAttributeAsync("data-version", newest.Label);
+        if (newest.IsUnreleased) await Expect(release.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync("In development");
         // Highlights first; the technical sections behind "All changes".
         await Expect(release.GetByTestId("rn-highlights")).ToBeVisibleAsync();
         await Expect(release.GetByTestId("rn-changes")).ToHaveCountAsync(0);
