@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Globalization;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace ContextIndex.Web;
 
@@ -26,6 +27,20 @@ public sealed record DocumentationPage(string Route, string Page)
 /// </summary>
 public static class DocumentationLinks
 {
+    private static readonly IReadOnlyDictionary<string, string> PluginGuides = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["contextindex.amd-acceleration"] = "plugins/amd-acceleration",
+        ["contextindex.dark-mode"] = "plugins/dark-mode",
+        ["contextindex.gpu-top-bar"] = "plugins/gpu-top-bar",
+        ["contextindex.intel-acceleration"] = "plugins/intel-acceleration",
+        ["contextindex.npu-acceleration"] = "plugins/npu-acceleration",
+        ["contextindex.nvidia-acceleration"] = "plugins/nvidia-acceleration",
+        ["contextindex.ocr"] = "plugins/text-recognition",
+        ["contextindex.parallel-indexing"] = "plugins/parallel-indexing-engine",
+        ["contextindex.qdrant-vector-search"] = "plugins/qdrant-vector-search",
+        ["contextindex.token-analytics"] = "plugins/token-analytics",
+    };
+
     /// <summary>Screens and their docs pages; the first match wins, so a more specific route comes before its parent.</summary>
     public static IReadOnlyList<DocumentationPage> Pages { get; } =
     [
@@ -51,7 +66,7 @@ public static class DocumentationLinks
         new("monitoring/models", "user-guide/model-performance"),
         new("reports", "user-guide/reports"),
         // The pages of a first-party plugin: its page of the Plugins section of the docs site.
-        new("plugins/contextindex.token-analytics", "plugins/token-analytics"),
+        .. PluginGuides.Select(plugin => new DocumentationPage("plugins/" + plugin.Key, plugin.Value)),
         // Any other plugin's page (extension point ui-contributions): the page about plugin pages, cards and themes.
         new("plugins", "administration/plugin-ui"),
         new("account/usage", "user-guide/my-usage"),
@@ -67,6 +82,8 @@ public static class DocumentationLinks
         new("admin/plugins/settings", "administration/plugins"),
         new("admin/plugins/features", "administration/plugins"),
         new("admin/plugins/store", "administration/plugin-store"),
+        .. PluginGuides.Select(plugin => new DocumentationPage("admin/plugins/details/" + plugin.Key, plugin.Value)),
+        .. PluginGuides.Select(plugin => new DocumentationPage("admin/plugins/" + plugin.Key, plugin.Value)),
         new("admin/plugins", "administration/plugins"),
         new("admin/users", "administration/users-and-access"),
         new("admin/sign-in", "administration/sign-in-methods"),
@@ -86,7 +103,13 @@ public static class DocumentationLinks
     /// <summary>The docs page of a base-relative path ("admin/models?tab=catalog"), or null for a screen without one (the start page then).</summary>
     public static DocumentationPage? Find(string relativePath)
     {
-        var path = relativePath.Split('?', '#')[0].Trim('/');
+        var address = relativePath.Split('#', 2)[0].Split('?', 2);
+        var path = address[0].Trim('/');
+        if (address.Length == 2 && path.Equals("admin/plugins/store", StringComparison.OrdinalIgnoreCase)
+            && QueryHelpers.ParseQuery(address[1]).TryGetValue("plugin", out var id)
+            && PluginGuides.TryGetValue(id.ToString(), out var guide))
+            return new DocumentationPage(path, guide);
+
         return Pages.FirstOrDefault(p => p.Owns(path));
     }
 
