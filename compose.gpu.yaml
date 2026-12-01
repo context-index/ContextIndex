@@ -20,7 +20,13 @@ services:
   nvidia:
     <<: *gpu
     profiles: [gpu-nvidia]
-    gpus: all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     environment:
       NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
     volumes:

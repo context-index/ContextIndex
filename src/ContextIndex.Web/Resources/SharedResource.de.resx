@@ -7772,4 +7772,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>Mehr mit {0}</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>Funktionen ansehen</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>Im Store öffnen</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>Linux erkennt die NVIDIA-GPU, aber in NVIDIA_DRIVER_CAPABILITIES fehlt graphics.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux erkennt die NVIDIA-GPU, aber im Container fehlt das Treibermanifest (ICD) für NVIDIA Vulkan.</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux erkennt die NVIDIA-GPU, aber Vulkan listet sie nicht auf. Prüfe das NVIDIA-Vulkan-Treiberpaket mit vulkaninfo --summary.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Erstelle den Container mit diesen Docker-Optionen neu. Gibt die Plattform die Treiberfunktionen vor, verwende das NVIDIA-Beschleunigungspaket (CUDA), sofern es verfügbar ist.</value></data>
 </root>

@@ -151,7 +151,9 @@ The GPU must be reachable from the process that runs ContextIndex:
 | Linux system service | The service user has no access to the GPU device nodes (`/dev/dri/*`). | Add the user to the `render` and `video` groups (`SupplementaryGroups=render video` in the unit). |
 | Linux over SSH without a display | Vulkan works without a display; the user needs access to `/dev/dri`. | As above. |
 | Virtual machines | A VM usually has only a virtual or software GPU. | Use GPU passthrough to the VM, or the CPU. |
-| Docker | No GPU in the image. | Use a release archive on the host for GPU acceleration. |
+| Docker | The container cannot see the GPU or its Vulkan driver. | Enable GPU access and the NVIDIA graphics capability as described below. |
+
+The NVIDIA Container Toolkit defaults to `compute,utility`. This lets `nvidia-smi` see the GPU while the NVIDIA Vulkan driver and its manifest (ICD) can be missing. Local chat and WebGPU embeddings need that driver. Add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` to `docker run` when creating the container. On Kaggle or a Kubernetes cluster that fixes these capabilities, use the NVIDIA acceleration pack (CUDA) when available.
 
 ## Laptops with two GPUs, several GPUs {#laptops-with-two-gpus-several-gpus}
 

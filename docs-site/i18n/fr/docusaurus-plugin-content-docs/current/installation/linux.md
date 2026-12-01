@@ -229,6 +229,8 @@ l'utilisateur du service soit propriétaire des dépôts (ou les clone) ou, **un
 
 ## Accélération GPU {#gpu-acceleration}
 
+Par défaut, le NVIDIA Container Toolkit utilise `compute,utility`. Ainsi, `nvidia-smi` peut détecter le GPU même si le pilote Vulkan de NVIDIA et son manifeste (ICD) manquent. Le chat local et les embeddings WebGPU ont besoin de ce pilote. À la création du conteneur, ajoutez `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` à `docker run`. Sur Kaggle ou dans un cluster Kubernetes qui impose ces capacités, utilisez le module d’accélération NVIDIA (CUDA) lorsqu’il est disponible.
+
 Sous **Linux x64**, le chat IA local peut utiliser les GPU NVIDIA, AMD et Intel via Vulkan :
 
 ```bash

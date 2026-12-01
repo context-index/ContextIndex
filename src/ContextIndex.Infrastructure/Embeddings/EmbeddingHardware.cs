@@ -322,6 +322,7 @@ public enum EmbeddingDeviceSource
 /// <summary>What the machine and this build offer for local embedding models (detected once per process; refreshed on request).</summary>
 public sealed record EmbeddingHardwareEnvironment
 {
+    public string? NvidiaVulkanReason { get; init; }
     public bool HasVulkanAdapter { get; init; }
     /// <summary>
     /// Why this build or operating system cannot run embeddings on a GPU at all (<see cref="EmbeddingHardwareReasons.IsPlatform"/>:

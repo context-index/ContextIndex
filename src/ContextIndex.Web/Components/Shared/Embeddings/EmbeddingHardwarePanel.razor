@@ -44,7 +44,7 @@
             <Callout Tone="@(unavailable == EmbeddingHardwareReasons.NoDevice ? Tone.Info : Tone.Warning)" Dense="true"
                      data-testid="embedding-hardware-unavailable" data-reason="@unavailable">@EmbeddingHardwareUi.Unavailable(L, unavailable)</Callout>
         }
-        <AcceleratorHints Offers="overview.AcceleratorOffers" NeedsDriver="overview.NeedsVulkanDriver" />
+        <AcceleratorHints Offers="overview.AcceleratorOffers" NeedsDriver="overview.NeedsVulkanDriver" NvidiaVulkanReason="@overview.NvidiaVulkanReason" />
         @if (overview.DirectMl is { } directMl)
         {
             <DirectMlRedistributablePanel Status="directMl" Download="DirectMlDownload" Busy="DirectMlBusy" OnDownload="() => OnDirectMlDownload.InvokeAsync()"

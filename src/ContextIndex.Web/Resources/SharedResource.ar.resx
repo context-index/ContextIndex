@@ -7772,4 +7772,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>مزايا إضافية مع {0}</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>استكشف المزايا</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>افتح في المتجر</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن المتغير NVIDIA_DRIVER_CAPABILITIES لا يتضمن الخيار graphics.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن الحاوية تفتقر إلى ملف تعريف مشغّل Vulkan الخاص ببطاقات NVIDIA ‏(ICD).</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن Vulkan لا يعرضها ضمن الأجهزة. تحقّق من حزمة مشغّل Vulkan لبطاقات NVIDIA باستخدام الأمر vulkaninfo --summary.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>أعد إنشاء الحاوية بخيارات Docker الموضّحة أدناه. إذا كانت المنصة تفرض إمكانات محددة للمشغّل، فاستخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.</value></data>
 </root>

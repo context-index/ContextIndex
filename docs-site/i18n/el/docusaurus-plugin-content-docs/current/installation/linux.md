@@ -230,6 +230,8 @@ server {
 
 ## Επιτάχυνση GPU {#gpu-acceleration}
 
+Το NVIDIA Container Toolkit χρησιμοποιεί από προεπιλογή τις δυνατότητες `compute,utility`. Έτσι, το `nvidia-smi` μπορεί να εντοπίσει την GPU ακόμη και αν λείπουν ο οδηγός Vulkan της NVIDIA και το αρχείο περιγραφής του (ICD). Η τοπική συνομιλία και οι ενσωματώσεις μέσω WebGPU χρειάζονται αυτόν τον οδηγό. Κατά τη δημιουργία του κοντέινερ, προσθέστε τις επιλογές `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` στην εντολή `docker run`. Στο Kaggle ή σε συστοιχία Kubernetes με προκαθορισμένες δυνατότητες οδηγού, χρησιμοποιήστε το πακέτο επιτάχυνσης NVIDIA (CUDA), εφόσον διατίθεται.
+
 Σε **Linux x64**, η τοπική συνομιλία AI μπορεί να χρησιμοποιεί GPU των NVIDIA, AMD και Intel μέσω Vulkan:
 
 ```bash
