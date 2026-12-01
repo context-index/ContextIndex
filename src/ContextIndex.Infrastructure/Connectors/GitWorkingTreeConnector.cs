@@ -14,7 +14,7 @@ namespace ContextIndex.Infrastructure.Connectors;
 /// and global excludes are honored exactly. Files that differ from the committed revision are flagged as
 /// uncommitted local changes. Repositories are only read.
 /// </summary>
-public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe probe, GitWorkingTreeStatus status) : ISourceConnector
+public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe probe, GitWorkingTreeStatus status, IndexedRepositoryStore? repositories = null) : ISourceConnector
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(5);
     private readonly ConcurrentDictionary<string, (bool IsRepo, DateTimeOffset At)> repositoryCache = new(StringComparer.OrdinalIgnoreCase);
@@ -39,6 +39,7 @@ public sealed class GitWorkingTreeConnector(GitClient git, GitRepositoryProbe pr
     {
         var revision = await probe.ProbeWorkingTreeAsync(folder.Path, cancellationToken);
         if (!revision.IsGitRepository) throw new IOException($"'{folder.Path}' is no longer a Git working tree.");
+        if (repositories is not null) await repositories.RecordAsync(folder, revision.RepositoryRoot, cancellationToken);
         // Tracked files (index blob ids), HEAD blob ids and untracked files. No command here runs content filters:
         // uncommitted changes are detected by hashing the working tree in-process (see GitWorkingTreeStatus).
         var state = await status.ReadAsync(folder.Path, folder.RespectGitIgnore, cancellationToken);

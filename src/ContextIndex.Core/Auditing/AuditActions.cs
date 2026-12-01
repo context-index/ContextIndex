@@ -54,6 +54,7 @@ public static partial class AuditActions
         new("user.updated", "A user was changed (display name, e-mail, role, enabled: old → new)."),
         new("user.deleted", "A user was deleted."),
         new("user.password-reset", "An administrator or the CLI reset a user's password."),
+        new("user.citation-links-changed", "A user changed citation links in coding assistants."),
         new("user.password-changed", "A user changed their own password."),
         new("user.password-change-failed", "A user's own password change failed (wrong current password or policy)."),
         new("user.unlocked", "A locked account was unlocked."),

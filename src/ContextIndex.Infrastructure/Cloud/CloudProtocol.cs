@@ -208,6 +208,7 @@ public sealed record CloudDocuments(IReadOnlyList<CloudDocument>? Documents);
 /// <summary>The signed catalog index for one host version (<c>/catalog/v1/hosts/{version}/index.json</c>).</summary>
 public sealed record CloudCatalogIndex
 {
+    public string? Deployment { get; init; }
     public string? Format { get; init; }
     public int FormatVersion { get; init; }
     public string? Version { get; init; }
@@ -220,6 +221,7 @@ public sealed record CloudCatalogIndex
 /// <summary>A plugin of the cloud catalog (the fields of the plugin catalog plus the store's additions).</summary>
 public sealed record CloudCatalogPlugin
 {
+    public CloudPluginTeaser? Teaser { get; init; }
     public ContextIndex.Core.Plugins.PluginRequirements? Requirements { get; init; }
     public string? Id { get; init; }
     public string? Name { get; init; }
@@ -235,6 +237,10 @@ public sealed record CloudCatalogPlugin
     public bool Premium { get; init; }
     /// <summary><c>active</c> or <c>retired</c> (no longer sold; subscriptions end with the paid period).</summary>
     public string? State { get; init; }
+    public bool Test { get; init; }
+    public CloudVersionStatus? LatestVersion { get; init; }
+    [JsonIgnore]
+    public bool IsTest => Test || State == "test" || LatestVersion?.Status == "test" || Package?.Status == "test";
     /// <summary><c>all</c> or <c>business</c> (business-only: no Professional, no Personal).</summary>
     public string? Audience { get; init; }
     /// <summary><c>device</c> or <c>device+users</c> (named user seats).</summary>
@@ -287,7 +293,7 @@ public sealed record CloudCatalogPrice
     public bool? TaxExclusive { get; init; }
 }
 
-public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts);
+public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts, string? Status = null);
 
 public sealed record CloudCatalogPart(long Size, string? Sha256);
 

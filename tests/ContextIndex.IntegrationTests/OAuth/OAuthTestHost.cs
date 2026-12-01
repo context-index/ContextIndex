@@ -347,5 +347,5 @@ public static class OAuthClient
 
     /// <summary>The text content of a tools/call result.</summary>
     public static string ToolText(JsonElement response) =>
-        string.Join("\n", response.GetProperty("result").GetProperty("content").EnumerateArray().Select(c => c.GetProperty("text").GetString()));
+        string.Join("\n", response.GetProperty("result").GetProperty("content").EnumerateArray().Where(c => c.GetProperty("type").GetString() == "text").Select(c => c.GetProperty("text").GetString()));
 }

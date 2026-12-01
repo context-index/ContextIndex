@@ -23,7 +23,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>contextindex</ToolCommandName>
     <PackageId>ContextIndex.Cli</PackageId>
-    <ToolPackageRuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</ToolPackageRuntimeIdentifiers>
+    <ToolPackageRuntimeIdentifiers>$(ContextIndexToolRuntimeIdentifiers)</ToolPackageRuntimeIdentifiers>
     <!-- Restore needs the RIDs too (the build output without -r stays portable). -->
     <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
     <!-- The tool packages contain no native apphost: the shim that `dotnet tool install` creates on the user's machine starts the tool

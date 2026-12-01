@@ -106,6 +106,7 @@
             }
         </Section>
     </div>
+    <CitationLinkSettings Value="@savedCitationStyle" Persist="SaveCitationStyleAsync" />
     <SignInMethodsSection />
     @* Each user's own settings of plugins (extension point ui-contributions, kind settings, scope user). *@
     <PluginSettingsSlot Scope="@ContextIndex.Core.Plugins.UiSettingsScopes.User" UiId="account.profile.plugin-settings" />
@@ -142,6 +143,7 @@
         }
         await TryAsync(GetScopeAsync);
         await TryAsync(LoadRecoveryStatusAsync);
+        await TryAsync(LoadCitationStyleAsync);
     }
 
     private async Task LoadRecoveryStatusAsync() =>

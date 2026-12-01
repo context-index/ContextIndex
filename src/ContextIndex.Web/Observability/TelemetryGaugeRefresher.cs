@@ -11,6 +11,7 @@ using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Monitoring.Analytics;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace ContextIndex.Web.Observability;
@@ -84,12 +85,17 @@ public sealed class TelemetryGaugeRefresher(
             quality["hit_at_10"] = references.Count(r => r.LastRank is >= 1 and <= 10) / (double)references.Count;
             quality["mrr"] = references.Average(r => r.LastRank is >= 1 and <= 10 ? 1.0 / r.LastRank.Value : 0);
         }
+        // Manual backups run in the CLI. The shared audit log records verified backups from either process.
+        var lastBackup = await sp.GetRequiredService<ContextIndexDbContext>().AuditEvents
+            .Where(e => e.Action == "backup.created" && e.Success).OrderByDescending(e => e.Id)
+            .Select(e => (DateTimeOffset?)e.Timestamp).FirstOrDefaultAsync(cancellationToken);
         var plugins = services.GetService<PluginRuntime>()?.Describe() ?? [];
         return new ProductGaugeSnapshot
         {
             QueuedIndexingRuns = projects.Sum(p => p.Freshness.QueuedRuns),
             PendingEmbeddings = projects.Sum(p => p.Files.PendingEmbeddings),
             DatabaseSizeBytes = databaseSize,
+            LastVerifiedBackupUnixSeconds = lastBackup?.ToUnixTimeSeconds(),
             Health = health,
             Projects = projects.Select(p => new ProjectKnowledgeSize(p.ProjectId, p.Files.Indexed, p.Content.Chunks, p.Content.Entities, p.Content.Relations)).ToList(),
             SearchQuality = quality,

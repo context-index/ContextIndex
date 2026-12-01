@@ -82,6 +82,32 @@ public sealed partial class DocsPartC
             { "badges", "[data-testid=plugin-store-card-badges]" },
         });
 
+        const string testCard = "[data-ui-id='admin.plugins.store.card'][data-ui-key='sample-proto']";
+        await DetailAsync(page, variant, "plugins/store-test-card", testCard, new Regions
+        {
+            { "badge", "[data-ui-id='admin.plugins.store.card.test']" },
+        });
+        await page.Locator(testCard).GetByTestId("plugin-store-card-open").ClickAsync();
+        await DetailAsync(page, variant, "plugins/store-test-detail", "[data-ui-id='admin.plugins.store.detail']", new Regions
+        {
+            { "badge", "[data-ui-id='admin.plugins.store.detail.test']" },
+        });
+        await page.GetByTestId("plugin-store-detail-close").ClickAsync();
+        await page.Locator("[data-ui-id='admin.plugins.cloud.store.downloads'][data-ui-key='sample-proto']").ClickAsync();
+        await page.Locator("[data-ui-id='admin.plugins.cloud.artifacts.entry.test']").WaitForAsync();
+        await DetailAsync(page, variant, "plugins/test-index-download", "[data-ui-id='admin.plugins.cloud.artifacts.dialog']");
+        await page.Locator("[data-ui-id='admin.plugins.cloud.artifacts.close']").ClickAsync();
+
+        await GotoAsync(page, "/admin/plugins");
+        await page.GetByTestId("plugin-installed-search").FillAsync("sample-proto");
+        await page.Locator("[data-ui-id='admin.plugins.assemblies.card.test']").WaitForAsync();
+        await DetailAsync(page, variant, "plugins/installed-test-package", "[data-ui-id='admin.plugins.assemblies.card'][data-ui-key='sample-proto']");
+        await GotoAsync(page, "/admin/plugins/sample-proto");
+        await DetailAsync(page, variant, "plugins/installed-test-detail", "[data-ui-id='admin.plugins.detail']", new Regions
+        {
+            { "badge", "[data-ui-id='admin.plugins.detail.test']" },
+        });
+        await GotoAsync(page, "/admin/plugins/store");
         await page.Locator($"{StoreSection} [data-testid=plugin-store-card-open]").First.ClickAsync();
         const string detail = "dialog[data-testid=plugin-store-detail]";
         await page.Locator($"{detail} [data-testid=plugin-store-detail-facts]").WaitForAsync();

@@ -505,6 +505,49 @@ public sealed class CloudServiceTests
         await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.SyncLicensesAsync(TestEnvironment.Admin, Ct)));
     }
 
+    [Theory]
+    [InlineData("{\"test\":true}")]
+    [InlineData("{\"state\":\"test\"}")]
+    [InlineData("{\"latestVersion\":{\"status\":\"test\"}}")]
+    [InlineData("{\"package\":{\"status\":\"test\"}}")]
+    public void Test_markers_cover_the_plugin_and_the_offered_version(string json)
+    {
+        var plugin = System.Text.Json.JsonSerializer.Deserialize<CloudCatalogPlugin>(json, CloudProtocol.Json);
+        Assert.True(plugin!.IsTest);
+    }
+
+    [Fact]
+    public async Task Test_catalog_is_verified_for_each_link_and_never_persisted()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.Deployment = "staging";
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin("advanced-calculator", "Calculator", State: "test"));
+        setup.Cloud.MalformedPublicCatalog = true;
+        var anonymous = await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        Assert.DoesNotContain(anonymous.Plugins, p => p.IsTest);
+        Assert.DoesNotContain("advanced-calculator", await setup.SettingAsync(CloudStateStore.CatalogKey));
+        setup.Cloud.Artifacts.Add(new FakeCloud.Artifact("calculator-index", PluginId, "index-bundle", "1", [1, 2], 2, "test"));
+        Assert.Empty(await setup.RunAsync(s => s.ListArtifactsAsync(TestEnvironment.Admin, PluginId, "index-bundle", Ct)));
+        await LinkAsync(setup);
+        Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
+        Assert.Empty(await setup.RunAsync(s => s.ListArtifactsAsync(TestEnvironment.Admin, PluginId, "index-bundle", Ct)));
+        setup.Cloud.MalformedPublicCatalog = false;
+        setup.Cloud.Tester = true;
+        var artifact = Assert.Single(await setup.RunAsync(s => s.ListArtifactsAsync(TestEnvironment.Admin, PluginId, "index-bundle", Ct)));
+        Assert.True(artifact.IsTest);
+        var linked = await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Contains(linked.Plugins, p => p.Id == "advanced-calculator" && p.IsTest);
+        Assert.DoesNotContain("advanced-calculator", await setup.SettingAsync(CloudStateStore.CatalogKey));
+        setup.Cloud.TamperCatalog = true;
+        Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
+        setup.Cloud.TamperCatalog = false;
+        setup.Cloud.Deployment = null;
+        await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, true, Ct));
+        Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
+        await setup.RunAsync(s => s.UnlinkAsync(TestEnvironment.Admin, Ct));
+        Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
+    }
+
     internal static async Task LinkAsync(Setup setup)
     {
         await setup.RunAsync(s => s.StartLinkAsync(TestEnvironment.Admin, Ct));

@@ -16,7 +16,7 @@ projeleriyle sınırlanır. Bu sayfa, çağrıyı yapanların kimliklerini nası
 | | |
 |---|---|
 | Adres | `<base URL>/mcp`, örneğin `https://contextindex.example.org/mcp`. [Entegrasyonlar ve MCP](./connect-a-client.md#remote-http-tab) sayfasındaki <span class="ci-ui" data-key="Endpoint">Uç nokta</span> sizin adresinizi gösterir. |
-| Yöntemler | Yalnızca `POST` (durumsuz; `GET` ve `DELETE` isteklerine `405` yanıtı verilir) |
+| Yöntemler | `POST` · `GET` · `DELETE` |
 | İstek üst bilgileri | `Content-Type: application/json`, `Accept: application/json, text/event-stream` ve kimlik bilgileri |
 | Yanıt | İstek başına bir `message` olayı içeren `text/event-stream` |
 | Anahtar | `ContextIndex:RemoteMcp:Enabled` (varsayılan `true`). `false` olduğunda `/mcp` mevcut olmaz ve Geliştiriciler sayfasında bir uyarı gösterilir. |
@@ -256,7 +256,6 @@ bir etiket olarak tutulur (İzleme ayarları; yazdırılabilir ASCII, en fazla 6
 | `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` ile `401` | Süresi dolmuş, iptal edilmiş, başka bir kaynak için verilmiş, `contextindex.read` kapsamını taşımayan veya kullanıcısında değişiklik olmuş bir OAuth token'ı | İstemci token'ı yeniler veya yeniden oturum açar. |
 | `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` ile `401` | Bilinmeyen, süresi dolmuş veya iptal edilmiş bir API anahtarı ya da anahtar sahibinin devre dışı olması | Yeni bir anahtar oluşturun. |
 | `404` | `RemoteMcp:Enabled=false` veya proxy, `/mcp` isteklerini iletmiyor | Özelliği açın veya proxy'yi düzeltin. |
-| `Allow: POST` ve sorun gövdesiyle `405` | `/mcp` üzerinde `GET` (sunucu tarafından başlatılan akış yok) veya `DELETE` (sonlandırılacak oturum yok) | İstemciler `POST` kullanır; bu, MCP belirtiminin durumsuz sunucular için belirttiği yanıttır. |
 | `406` | `Accept` üst bilgisinde `application/json` veya `text/event-stream` eksik | İkisini de gönderin. |
 | `429` | Hız sınırı | `Retry-After` değerinde belirtilen saniye kadar bekleyin. |
 | `/connect/*` üzerinde `400` / `503` | HTTPS veya `PublicBaseUrl` gereksinimi | [OAuth uç noktalarının gereksinimleri](#oauth-requirements) bölümüne bakın. |

@@ -18,7 +18,7 @@ namespace ContextIndex.Infrastructure.Connectors;
 /// that ContextIndex maintains in its own data directory (<see cref="GitMode.RemoteMirror"/>). This is the mode for
 /// central, approved-branch knowledge: local uncommitted changes can never leak into it.
 /// </summary>
-public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposable
+public sealed class GitRefConnector(GitClient git, IndexedRepositoryStore? repositories = null) : ISourceConnector, IDisposable
 {
     private static readonly TimeSpan ListTimeout = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan MirrorTimeout = TimeSpan.FromMinutes(30);
@@ -64,6 +64,7 @@ public sealed class GitRefConnector(GitClient git) : ISourceConnector, IDisposab
             }
             entries.Add(new SourceEntry(relative, size, null, "blob:" + meta[2], false));
         }
+        if (repositories is not null) await repositories.RecordAsync(folder, null, cancellationToken);
         var revision = new SourceRevision(true, location.Path, location.Path, false, gitRef, commit.Text.Trim(), gitRef, false);
         return new SourceSnapshot(revision, entries, warnings) { Skipped = skipped };
     }

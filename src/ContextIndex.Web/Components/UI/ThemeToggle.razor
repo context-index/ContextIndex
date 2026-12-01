@@ -32,6 +32,7 @@
             }
         </ChildContent>
     </Menu>
+    <PluginTeaser SectionId="layout.top-bar.theme.switch" />
     @* Inside the switch, so the top bar's tools keep their order (the dialog itself is modal, in the top layer). *@
     <DarkModePluginDialog Open="dialog" OpenChanged="v => dialog = v" Administrator="administrator" Installed="installed"
                           OnThemeAvailable="UseSwitchedOnThemeAsync" OnThemeWithdrawn="RestoreThemeAsync" />

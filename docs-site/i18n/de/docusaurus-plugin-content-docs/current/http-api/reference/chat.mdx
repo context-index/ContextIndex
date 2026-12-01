@@ -1128,22 +1128,12 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
-| `id` | Zeichenfolge | ja |  |
-| `projectId` | Zeichenfolge | ja |  |
-| `projectName` | Zeichenfolge, null zulässig | nein |  |
-| `documentId` | Ganzzahl (int64) | ja |  |
 | `chunkId` | Ganzzahl (int64) | nein |  |
-| `source` | Zeichenfolge | ja |  |
-| `path` | Zeichenfolge | ja |  |
 | `title` | Zeichenfolge, null zulässig | nein |  |
 | `headingPath` | Zeichenfolge, null zulässig | nein |  |
-| `startLine` | Ganzzahl (int32) | nein |  |
-| `endLine` | Ganzzahl (int32) | nein |  |
 | `text` | Zeichenfolge | ja |  |
 | `matchedBy` | Zeichenfolge | ja |  |
 | `score` | Zahl (double) | nein |  |
-| `branch` | Zeichenfolge, null zulässig | nein |  |
-| `commit` | Zeichenfolge, null zulässig | nein |  |
 | `uncommitted` | boolesch | nein |  |
 | `reason` | Zeichenfolge, null zulässig | nein |  |
 | `estimatedTokens` | Ganzzahl (int32) | nein |  |
@@ -1151,7 +1141,26 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `redacted` | boolesch | nein |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null zulässig | nein |  |
 | `attachments` | Array von [`AttachmentReference`](#schema-attachmentreference) | nein |  |
+| `id` | Zeichenfolge | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `projectName` | Zeichenfolge, null zulässig | nein |  |
+| `documentId` | Ganzzahl (int64) | ja |  |
+| `source` | Zeichenfolge | ja |  |
+| `path` | Zeichenfolge | ja |  |
+| `startLine` | Ganzzahl (int32) | nein |  |
+| `endLine` | Ganzzahl (int32) | nein |  |
+| `branch` | Zeichenfolge, null zulässig | nein |  |
+| `commit` | Zeichenfolge, null zulässig | nein |  |
 | `citation` | Zeichenfolge | nein |  |
+| `repositoryRelativePath` | Zeichenfolge, null zulässig | nein |  |
+| `column` | Ganzzahl (int32), null zulässig | nein |  |
+| `symbol` | Zeichenfolge, null zulässig | nein |  |
+| `excerpt` | Zeichenfolge, null zulässig | nein |  |
+| `resourceUri` | Zeichenfolge, null zulässig | nein |  |
+| `dashboardUrl` | Zeichenfolge, null zulässig | nein |  |
+| `localUri` | Zeichenfolge, null zulässig | nein |  |
+| `freshness` | Zeichenfolge, null zulässig | nein |  |
+| `markdown` | Zeichenfolge, null zulässig | nein |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

@@ -16,7 +16,7 @@ os clientes se autenticam, quais são os limites e o que significa cada erro.
 | | |
 |---|---|
 | Endereço | `<base URL>/mcp`, por exemplo `https://contextindex.example.org/mcp`. O <span class="ci-ui" data-key="Endpoint">Endpoint</span> na página [Integrações e MCP](./connect-a-client.md#remote-http-tab) mostra o seu. |
-| Métodos | Apenas `POST` (sem estado; `GET` e `DELETE` devolvem `405`) |
+| Métodos | `POST` · `GET` · `DELETE` |
 | Cabeçalhos do pedido | `Content-Type: application/json`, `Accept: application/json, text/event-stream` e as credenciais |
 | Resposta | `text/event-stream` com um evento `message` por pedido |
 | Opção | `ContextIndex:RemoteMcp:Enabled` (predefinição: `true`). Quando é `false`, `/mcp` não existe e a página Programadores mostra um aviso. |
@@ -255,7 +255,6 @@ Os problemas com o próprio pedido são estados HTTP; os problemas dentro de uma
 | `401` com `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Um token OAuth expirado, revogado, emitido para outro recurso, sem `contextindex.read`, ou cujo utilizador sofreu alterações | O cliente atualiza o token ou inicia sessão novamente. |
 | `401` com `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Uma chave de API desconhecida, expirada ou revogada, ou o proprietário da chave está desativado | Crie uma nova chave. |
 | `404` | `RemoteMcp:Enabled=false`, ou um proxy não encaminha `/mcp` | Ative-o ou corrija o proxy. |
-| `405` com `Allow: POST` e um corpo de problema | `GET` (sem fluxo iniciado pelo servidor) ou `DELETE` (sem sessão a terminar) em `/mcp` | Os clientes usam `POST`; esta é a resposta que a especificação MCP prevê para servidores sem estado. |
 | `406` | O cabeçalho `Accept` não contém `application/json` ou `text/event-stream` | Envie ambos. |
 | `429` | Limite de pedidos | Aguarde o número de segundos indicado em `Retry-After`. |
 | `400` / `503` em `/connect/*` | Requisito de HTTPS ou de `PublicBaseUrl` | Consulte [Requisitos dos endpoints OAuth](#oauth-requirements). |

@@ -82,6 +82,9 @@
       "/ui-kit"
     ],
     "feature": [
+      "citation-links.both",
+      "citation-links.dashboard",
+      "citation-links.local",
       "settings.draft.discard",
       "settings.draft.show-errors",
       "accelerators.store.opened",
@@ -739,6 +742,10 @@
       "plugin-store.action.trial",
       "plugin-store.action.update",
       "plugin-store.card.opened",
+      "plugins.teaser.shown",
+      "plugins.teaser.opened",
+      "plugins.teaser.store-clicked",
+      "plugins.teaser.dismissed",
       "plugin-store.catalog.auto-refreshed",
       "plugin-store.catalog.first-load",
       "plugin-store.empty.catalog-error",
@@ -766,6 +773,7 @@
       "plugin-store.more",
       "plugin-store.retry",
       "plugin-store.screenshot.opened",
+      "plugin-store.test-detail.viewed",
       "plugin-store.search.used",
       "plugin-store.source.opened",
       "plugin-usage.dropped.invalid",

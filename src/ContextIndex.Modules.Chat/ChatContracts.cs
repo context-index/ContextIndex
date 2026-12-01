@@ -22,26 +22,16 @@ public sealed record ChatGenerationOptions
 }
 
 /// <summary>A retrieved passage that was given to the model, identified as <c>P1</c>, <c>P2</c>, ... in the prompt and the answer (<c>S1</c>, ... in answers stored before web sources existed).</summary>
-public sealed record ChatEvidence
+public sealed record ChatEvidence : ContextIndex.Modules.Knowledge.SourceCitation
 {
-    public required string Id { get; init; }
-    public required string ProjectId { get; init; }
-    public string? ProjectName { get; init; }
-    public required long DocumentId { get; init; }
     public long ChunkId { get; init; }
-    public required string Source { get; init; }
-    public required string Path { get; init; }
     public string? Title { get; init; }
     public string? HeadingPath { get; init; }
-    public int StartLine { get; init; }
-    public int EndLine { get; init; }
     /// <summary>The text given to the model (after secret redaction, possibly shortened to the evidence budget).</summary>
     public required string Text { get; init; }
     /// <summary>keyword | semantic | hybrid | relationship (expanded from a related entity).</summary>
     public required string MatchedBy { get; init; }
     public double Score { get; init; }
-    public string? Branch { get; init; }
-    public string? Commit { get; init; }
     public bool Uncommitted { get; init; }
     /// <summary>For relationship expansion: the entity and relation that led to the passage.</summary>
     public string? Reason { get; init; }
@@ -53,9 +43,6 @@ public sealed record ChatEvidence
     public ContextIndex.Modules.Knowledge.AttachmentInfo? Attachment { get; init; }
     /// <summary>Images and files the passage shows or links (Markdown, HTML): the chat lists them with the answer.</summary>
     public IReadOnlyList<ContextIndex.Modules.Knowledge.AttachmentReference> Attachments { get; init; } = [];
-
-    /// <summary><c>project/source/path:start-end</c>.</summary>
-    public string Citation => $"{ProjectId}/{Source}/{Path}:{StartLine}-{EndLine}";
 }
 
 /// <summary>A citation in an answer that refers to an evidence item.</summary>

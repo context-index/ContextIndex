@@ -85,7 +85,7 @@ public sealed class TelemetryCatalogTests
         listener.InstrumentPublished = (instrument, l) =>
         {
             if (instrument.Meter.Name == ContextIndexTelemetry.MeterName && instrument.Name is "contextindex.api.request.duration" or "gen_ai.client.token.usage"
-                    or "contextindex.chat.generated_tokens" or "contextindex.chat.generation.time" or "mcp.server.operation.duration")
+                    or "contextindex.chat.generated_tokens" or "contextindex.chat.generation.time" or "contextindex.chat.conversations" or "mcp.server.operation.duration")
                 l.EnableMeasurementEvents(instrument);
         };
         void Add(Instrument instrument, double value, ReadOnlySpan<KeyValuePair<string, object?>> tags)
@@ -114,7 +114,10 @@ public sealed class TelemetryCatalogTests
         {
             TelemetryLabels.IncludeUserNames = before;
         }
-        ProductMetrics.ChatAnswer(model, "ui", "complete", 1200, 301, 6000, 1000, true, 4, 1, 0);
+        ProductMetrics.ConversationCreated("meter-test");
+        ProductMetrics.ChatAnswer(model, "ui", "complete", 1200, 301, 6000, 1000, 4, 1, 0);
+        lock (recorded)
+            Assert.Single(recorded, r => r.Name == "contextindex.chat.conversations" && Equals(r.Tags.GetValueOrDefault("contextindex.channel"), "meter-test"));
 
         List<(string Name, double Value, Dictionary<string, object?> Tags)> mine;
         lock (recorded)

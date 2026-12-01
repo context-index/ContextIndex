@@ -16,7 +16,7 @@ les appelants s'authentifient, quelles sont les limites et ce que signifie chaqu
 | | |
 |---|---|
 | Adresse | `<base URL>/mcp`, par exemple `https://contextindex.example.org/mcp`. Le <span class="ci-ui" data-key="Endpoint">Point de terminaison</span> de la page [Intégrations et MCP](./connect-a-client.md#remote-http-tab) affiche votre adresse. |
-| Méthodes | `POST` uniquement (sans état ; `GET` et `DELETE` renvoient `405`) |
+| Méthodes | `POST` · `GET` · `DELETE` |
 | En-têtes de requête | `Content-Type: application/json`, `Accept: application/json, text/event-stream` et les informations d'authentification |
 | Réponse | `text/event-stream` avec un événement `message` par requête |
 | Activation | `ContextIndex:RemoteMcp:Enabled` (`true` par défaut). Lorsque la valeur est `false`, `/mcp` n'existe pas et la page Développeurs affiche un avertissement. |
@@ -254,7 +254,6 @@ Les problèmes liés à la requête elle-même sont signalés par des statuts HT
 | `401` avec `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un jeton OAuth expiré, révoqué, émis pour une autre ressource, sans `contextindex.read` ou dont l'utilisateur a été modifié | Le client actualise le jeton ou se reconnecte. |
 | `401` avec `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Une clé d'API inconnue, expirée ou révoquée, ou un propriétaire de clé désactivé | Créez une nouvelle clé. |
 | `404` | `RemoteMcp:Enabled=false`, ou un proxy ne transmet pas `/mcp` | Activez le point de terminaison ou corrigez le proxy. |
-| `405` avec `Allow: POST` et un corps de problème | `GET` (aucun flux initié par le serveur) ou `DELETE` (aucune session à terminer) sur `/mcp` | Les clients utilisent `POST` ; il s'agit de la réponse prévue par la spécification MCP pour les serveurs sans état. |
 | `406` | L'en-tête `Accept` ne contient pas `application/json` ou `text/event-stream` | Envoyez les deux. |
 | `429` | Limite de débit | Attendez le nombre de secondes indiqué par `Retry-After`. |
 | `400` / `503` sur `/connect/*` | Exigence HTTPS ou `PublicBaseUrl` | Consultez [Exigences des points de terminaison OAuth](#oauth-requirements). |

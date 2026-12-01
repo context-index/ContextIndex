@@ -148,6 +148,10 @@ public sealed record CloudConnectionState
 /// <summary>The last verified catalog of the cloud for this host version (ci_settings key <c>cloud.catalog</c>).</summary>
 public sealed record CloudCatalogState
 {
+    [JsonIgnore]
+    internal bool AccountScoped { get; init; }
+
+    public string? Deployment { get; init; }
     public string? Source { get; init; }
     public string? HostVersion { get; init; }
     public string? CatalogVersion { get; init; }
@@ -226,6 +230,55 @@ public sealed class CloudStateStore(IServiceProvider services)
 
     public Task<CloudCatalogState> ReadCatalogAsync(ContextIndexDbContext db, CancellationToken cancellationToken) =>
         ReadAsync<CloudCatalogState>(db, CatalogKey, cancellationToken);
+
+    // Keep the origin of locally installed test packages even when their download history is cleared.
+    internal async Task RememberTestPackageAsync(ContextIndexDbContext db, string id, string assemblyHash, string artifactId, string actor, CancellationToken ct)
+    {
+        var link = (await ReadConnectionAsync(db, ct)).ProtectedToken;
+        if (link is null || await CurrentPackageAsync(id, artifactId, ct) is null ||
+            (await ReadConnectionAsync(db, ct)).ProtectedToken != link)
+            throw Modules.Projects.ValidationException.For("pluginId", Core.Text.ServiceMessages.CloudDownloadUnknown);
+        await WriteAsync(db, TestPackageKey(id, assemblyHash), new[] { artifactId, CloudService.LinkFingerprint(link) }, actor, ct);
+    }
+
+    internal static string TestPackageKey(string id, string assemblyHash) => "cloud.test-package." + id + "/" + assemblyHash.ToLowerInvariant();
+
+    internal async Task<Dictionary<string, string>> TestPackagesAsync(ContextIndexDbContext db, CancellationToken ct)
+    {
+        var rows = await db.Settings.AsNoTracking().Where(row => row.Key.StartsWith("cloud.test-package."))
+            .Select(row => new { row.Key, row.Value }).ToListAsync(ct);
+        return rows.ToDictionary(row => row.Key, row => JsonSerializer.Deserialize<string[]>(row.Value, Json)![0], StringComparer.Ordinal);
+    }
+
+    internal async Task<string?> TestPackageAsync(ContextIndexDbContext db, string id, string assemblyHash, CancellationToken ct) =>
+        (await ReadAsync<List<string>>(db, TestPackageKey(id, assemblyHash), ct)).FirstOrDefault();
+
+    internal async Task<CloudCatalogPlugin?> CurrentPackageAsync(string pluginId, string artifactId, CancellationToken ct)
+    {
+        using var scope = services.CreateScope();
+        var cloud = scope.ServiceProvider.GetRequiredService<CloudService>();
+        if (!cloud.Enabled) return null;
+        var catalog = await cloud.VisibleCatalogAsync(ct);
+        return catalog.HostVersion == CloudClient.HostVersion ? catalog.Plugins.FirstOrDefault(p =>
+            p.Id == pluginId && p.Package?.ArtifactId == artifactId) : null;
+    }
+
+    internal async Task EnsureActivationVisibleAsync(ContextIndexDbContext db, string pluginId, string? serviceUrl, CancellationToken ct)
+    {
+        if (!Uri.TryCreate(serviceUrl, UriKind.Absolute, out var address)) return;
+        var connection = await ReadConnectionAsync(db, ct);
+        var staging = connection.Status?.Deployment == "staging" && Uri.TryCreate(connection.StatusSource, UriKind.Absolute, out var origin)
+            && origin.Authority == address.Authority;
+        if (!staging && address.IdnHost != "account-staging.contextindex.ch") return;
+        using var scope = services.CreateScope();
+        var cloud = scope.ServiceProvider.GetRequiredService<CloudService>();
+        if (cloud.Enabled && cloud.IsCatalogAuthority(address))
+        {
+            var visible = await cloud.VisibleCatalogAsync(ct);
+            if (visible.HostVersion == CloudClient.HostVersion && visible.Plugins.Any(p => p.Id == pluginId)) return;
+        }
+        throw Modules.Projects.ValidationException.For("pluginId", Core.Text.ServiceMessages.CloudDownloadUnknown);
+    }
 
     public Task WriteCatalogAsync(ContextIndexDbContext db, CloudCatalogState state, string actor, CancellationToken cancellationToken) =>
         WriteAsync(db, CatalogKey, state, actor, cancellationToken);

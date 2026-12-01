@@ -39,7 +39,7 @@ public static class McpTelemetry
     /// logs them at Error and answers with a generic error result). It also records the call analytics (if enabled).
     /// </summary>
     public static IMcpServerBuilder WithContextIndexToolCalls(this IMcpServerBuilder builder, string transport) =>
-        builder.WithRequestFilters(filters => filters.AddCallToolFilter(next => async (context, cancellationToken) =>
+        builder.WithCitations().WithRequestFilters(filters => filters.AddCallToolFilter(next => async (context, cancellationToken) =>
         {
             var telemetry = context.Services?.GetService<RequestTelemetry>();
             // The caller of the token analytics records of this call (resolved only when a call is measured).
@@ -53,6 +53,7 @@ public static class McpTelemetry
             {
                 result = await next(context, cancellationToken);
                 failed = result.IsError == true;
+                if (!failed) await CitationResults.AddAsync(context, result, transport, cancellationToken);
                 return result;
             }
             catch (Exception ex) when (UserError(ex) is { } error)

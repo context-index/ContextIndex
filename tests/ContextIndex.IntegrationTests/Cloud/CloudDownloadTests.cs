@@ -44,6 +44,22 @@ public sealed class CloudDownloadTests
         throw new TimeoutException("The download did not finish.");
     }
 
+    [Fact]
+    public async Task A_downloaded_test_index_disappears_when_the_instance_unlinks()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.Deployment = "staging";
+        setup.Cloud.Tester = true;
+        setup.Cloud.Artifacts.Add(new FakeCloud.Artifact("test-index", PluginId, "index-bundle", "1", [1, 2, 3], 3, "test"));
+        await LinkAsync(setup);
+        var download = await setup.RunAsync(s => s.StartDownloadAsync(TestEnvironment.Admin, new CloudDownloadRequest("test-index", PluginId), Ct));
+        Assert.Equal("completed", (await WaitAsync(setup, download.Id)).Status);
+        await setup.RunAsync(s => s.UnlinkAsync(TestEnvironment.Admin, Ct));
+        Assert.Empty(await setup.RunAsync(s => s.ListDownloadsAsync(TestEnvironment.Admin, Ct)));
+        await Assert.ThrowsAsync<ContextIndex.Modules.Projects.ValidationException>(() =>
+            setup.RunAsync(s => s.InstallDownloadAsync(TestEnvironment.Admin, download.Id, Ct)));
+    }
+
     private static string FileOf(Setup setup, CloudDownloadInfo info) =>
         Path.Combine(setup.Env.Services.GetRequiredService<IDataPaths>().DataDirectory, "downloads", "cloud", info.Id, info.FileName!);
 

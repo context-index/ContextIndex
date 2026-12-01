@@ -273,10 +273,10 @@ public sealed class ChangelogParserTests
         Assert.Empty(document.Warnings);
         Assert.NotNull(document.Unreleased);
         // The convention (docs/RELEASING.md): highlights first, a few plain-language bullets.
-        var unreleased = document.Unreleased!;
-        Assert.Equal(ChangelogSectionKind.Highlights, unreleased.Sections[0].Kind);
-        Assert.InRange(unreleased.Highlights!.Entries.Count, 3, 10);
-        Assert.Contains(unreleased.Sections, s => s.Kind == ChangelogSectionKind.Added && s.Entries.Count > 10);
+        var firstBeta = Assert.Single(document.Releases, release => release.Label == "0.9.0-beta.1");
+        Assert.Equal(ChangelogSectionKind.Highlights, firstBeta.Sections[0].Kind);
+        Assert.InRange(firstBeta.Highlights!.Entries.Count, 3, 10);
+        Assert.Contains(firstBeta.Sections, s => s.Kind == ChangelogSectionKind.Added && s.Entries.Count > 10);
         Assert.All(document.Releases.Where(r => !r.IsUnreleased), r => Assert.NotNull(r.Date));
         Assert.All(document.Releases.SelectMany(r => r.Sections).SelectMany(s => s.Entries), e => Assert.False(string.IsNullOrWhiteSpace(e)));
     }

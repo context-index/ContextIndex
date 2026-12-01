@@ -112,9 +112,9 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
         await SendAsync<string>(HttpMethod.Delete, path, null, token, null, false, cancellationToken, raw: true);
 
     /// <summary>A GET of raw bytes (the catalog index and its signature).</summary>
-    public async Task<CloudResult<byte[]>> GetBytesAsync(string path, CancellationToken cancellationToken)
+    public async Task<CloudResult<byte[]>> GetBytesAsync(string path, CancellationToken cancellationToken, string? token = null)
     {
-        var text = await SendAsync<string>(HttpMethod.Get, path, null, null, null, true, cancellationToken, raw: true, bytes: true);
+        var text = await SendAsync<string>(HttpMethod.Get, path, null, token, null, true, cancellationToken, raw: true, bytes: true);
         return new CloudResult<byte[]>(text.Outcome, text.Value is null ? null : Convert.FromBase64String(text.Value), text.Problem, text.HttpStatus, text.Host, text.Error);
     }
 
@@ -156,6 +156,9 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
             {
                 logger.LogInformation("ContextIndex Cloud {Host} {Method} {Path}: {Status}.", host, method.Method, logPath, status);
                 if (body is null) return new(CloudOutcome.InvalidAnswer, null, null, status, host, "The answer is larger than allowed.");
+                // A token for a non-tester still receives the public catalog. Only the private pair can carry test items.
+                if (bytes && token is not null && response.Headers.CacheControl is not { Private: true, NoStore: true })
+                    return new(CloudOutcome.InvalidAnswer, null, null, status, host, "The response is the public catalog.");
                 if (raw) return new(CloudOutcome.Succeeded, (T)(object)(bytes ? Convert.ToBase64String(body) : Encoding.UTF8.GetString(body)), null, status, host, null);
                 try
                 {

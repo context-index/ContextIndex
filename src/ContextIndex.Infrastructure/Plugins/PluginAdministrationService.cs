@@ -93,6 +93,7 @@ public sealed record PluginInfo(
     PluginPricing? Pricing = null,
     IReadOnlyList<string>? Capabilities = null)
 {
+    public bool IsTest { get; init; }
     public string Builds { get; init; } = "official";
     public DateTimeOffset? InstalledAt { get; init; }
     private PluginLifecycle? lifecycle;
@@ -198,6 +199,10 @@ public sealed partial class PluginAdministrationService(
             if (request.ConfirmPluginId is { } typed && !string.Equals(typed.Trim(), package.ExpectedPluginId, StringComparison.Ordinal))
                 throw ValidationException.For("confirmPluginId", $"Type the plugin id '{package.ExpectedPluginId}' exactly to confirm the approval.");
 
+            var id = package.Manifest?.Id ?? package.ExpectedPluginId;
+            if (await cloudState.TestPackageAsync(db, id, package.Sha256, cancellationToken) is { } artifact &&
+                await cloudState.CurrentPackageAsync(id, artifact, cancellationToken) is null)
+                throw ValidationException.For("pluginId", ContextIndex.Core.Text.ServiceMessages.CloudDownloadUnknown);
             var approvals = await ApprovalsAsync(cancellationToken);
             var evaluation = runtime.Evaluate(package, approvals);
             if (evaluation.Source == PluginApprovalSource.Configuration)
@@ -413,6 +418,9 @@ public sealed partial class PluginAdministrationService(
                     var evaluation = runtime.Evaluate(package, approvals);
                     var state = runtime.Describe(package.Sha256);
                     if (!evaluation.IsApproved || state is { State: PluginRuntimeState.Active or PluginRuntimeState.PendingRestart }) continue;
+                    var id = package.Manifest?.Id ?? package.ExpectedPluginId;
+                    if (await cloudState.TestPackageAsync(db, id, package.Sha256, cancellationToken) is { } artifact &&
+                        await cloudState.CurrentPackageAsync(id, artifact, cancellationToken) is null) continue;
                     var activation = runtime.Activate(package, evaluation.ApprovedDependencyHashes);
                     await AuditActivationAsync(scope, package, activation, cancellationToken);
                 }
@@ -476,8 +484,29 @@ public sealed partial class PluginAdministrationService(
         return plugin.Lifecycle;
     }
 
+    private async Task<PluginOverview> VisibleInstalledAsync(PluginOverview overview, CancellationToken cancellationToken)
+    {
+        var restricted = await cloudState.TestPackagesAsync(db, cancellationToken);
+        if (restricted.Count == 0) return overview;
+        var visible = new List<PluginInfo>();
+        foreach (var plugin in overview.Plugins)
+        {
+            var id = plugin.PluginId ?? plugin.ExpectedPluginId;
+            var artifact = restricted.GetValueOrDefault(Cloud.CloudStateStore.TestPackageKey(id, plugin.Sha256));
+            if (artifact is null) visible.Add(plugin);
+            else if (await cloudState.CurrentPackageAsync(id, artifact, cancellationToken) is { } current)
+                visible.Add(plugin with { IsTest = current.IsTest });
+        }
+        var hiddenPaths = overview.Plugins.ExceptBy(visible.Select(p => p.Path), p => p.Path).Select(p => p.Path).ToHashSet(StringComparer.Ordinal);
+        return overview with
+        {
+            Plugins = visible, Approvals = overview.Approvals.Where(a => a.Path is null || !hiddenPaths.Contains(a.Path)).ToList(),
+        };
+    }
+
     private async Task<PluginOverview> WithLifecycleAsync(AccessScope scope, PluginOverview overview, CancellationToken cancellationToken)
     {
+        overview = await VisibleInstalledAsync(overview, cancellationToken);
         if (overview.Plugins.Count == 0) return overview;
         var points = await extensionPoints.DescribeAsync(scope, cancellationToken);
         var items = await ui.ListAsync(scope, all: true, cancellationToken);

@@ -37,13 +37,28 @@ grep -q "technical fix" <<<"$HL" || fail "technical sections missing next to the
 if grep -q "older highlight" <<<"$HL"; then fail "highlights of another version leak into the notes"; fi
 HLONLY=$(printf '# Changelog\n\n## [2.0.0] - 2031-01-01\n\n### Highlights\n\n- only highlights\n' > "$TMP/ONLY.md"; scripts/release/changelog-notes.sh 2.0.0 "$TMP/ONLY.md")
 grep -q "only highlights" <<<"$HLONLY" || fail "a section with only highlights is rejected"
-scripts/release/changelog-notes.sh Unreleased CHANGELOG.md >/dev/null || fail "repository CHANGELOG.md has no Unreleased section"
-# A version's highlights come first (directly below the version heading), so they lead the GitHub release body.
-FIRST=$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md | grep -m1 '^### ' || true)
-if grep -q '^### Highlights' <<<"$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md)" && [ "$FIRST" != "### Highlights" ]; then
-  fail "the Unreleased highlights of CHANGELOG.md are not its first section"
-fi
+# Unreleased may be empty immediately after cutting a release. Every numbered release needs publishable notes.
+grep -qx '## \[Unreleased\][[:space:]]*' CHANGELOG.md || fail "repository CHANGELOG.md has no Unreleased section"
+while IFS= read -r version; do
+  scripts/release/changelog-notes.sh "$version" CHANGELOG.md >/dev/null || fail "invalid release notes for $version"
+done < <(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md)
 PY=python3; "$PY" -c "" 2>/dev/null || PY=python
+# A cross-built tarball must be runnable even when the staging filesystem lost its Unix mode bits.
+mkdir -p "$TMP/stage/web" "$TMP/stage/cli"
+touch "$TMP/stage/web/ContextIndex.Web" "$TMP/stage/cli/contextindex" "$TMP/stage/.pack-test"
+chmod 644 "$TMP/stage/web/ContextIndex.Web" "$TMP/stage/cli/contextindex"
+"$PY" scripts/release/pack-archive.py "$TMP/stage" "$TMP/stage.tar.gz"
+"$PY" scripts/release/pack-archive.py "$TMP/stage" "$TMP/stage.zip"
+"$PY" - "$TMP" <<'PYTEST'
+from pathlib import Path
+import sys, tarfile, zipfile
+root = Path(sys.argv[1])
+with tarfile.open(root / "stage.tar.gz") as archive:
+    for name in ["stage/web/ContextIndex.Web", "stage/cli/contextindex"]:
+        assert archive.getmember(name).mode & 0o777 == 0o755
+with zipfile.ZipFile(root / "stage.zip") as archive:
+    assert "stage/.pack-test" in archive.namelist()
+PYTEST
 mkdir "$TMP/dist"; printf 'a' > "$TMP/dist/one.zip"; printf 'b' > "$TMP/dist/two.tar.gz"
 scripts/release/checksums.sh "$TMP/dist" >/dev/null
 [ "$(wc -l < "$TMP/dist/SHA256SUMS.txt")" -eq 2 ] || fail "checksum count"
@@ -236,6 +251,12 @@ grep -qF "cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.jso
   || fail "the body names the exact signing identity for the checksum file and the image"
 grep -qF "cosign verify $IMG@$D1 " <<<"$BODY" || fail "the body verifies the image by digest"
 grep -qF "https://github.com/owner/repo/blob/v0.9.0-beta.1/docs/VERIFY-DOWNLOAD.md" <<<"$BODY" || fail "the body links the verification guide of the tag"
+awk 'BEGIN { print "### Highlights\n\n- shiny\n\n### Added"; for (i=0; i<20000; i++) print "- detail" }' > "$TMP/long-notes.md"
+scripts/release/release-body.sh body "$TMP/long-notes.md" "$IMG" 0.9.0-beta.1 "$D1" owner/repo > "$TMP/long-body.md"
+[ "$(wc -c < "$TMP/long-body.md")" -lt 125000 ] || fail "oversized GitHub release body"
+grep -qx -- '- shiny' "$TMP/long-body.md" || fail "oversized notes lost their highlights"
+grep -qF 'blob/v0.9.0-beta.1/CHANGELOG.md' "$TMP/long-body.md" || fail "oversized notes lack their full changelog link"
+[ "$(scripts/release/release-body.sh digest "$IMG" < "$TMP/long-body.md")" = "$D1" ] || fail "oversized notes lost their image digest"
 must_fail "an invalid digest" scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 1.0.0 sha256:abc owner/repo
 must_fail "a body without digest" bash -c "echo 'no image here' | scripts/release/release-body.sh digest $IMG"
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
@@ -347,7 +368,7 @@ rm "$TMP/rel/unlisted.zip"
 tool_packages() { # <directory> <variant>: a minimal pointer package plus the four RID packages, with one defect per variant
   rm -rf "$1"; mkdir -p "$1"
   "$PY" - "$1" "$2" <<'EOF'
-import json, sys, zipfile
+import json, struct, sys, zipfile
 out, variant = sys.argv[1], sys.argv[2]
 version = "1.2.3-beta.1"
 grammars = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia")]
@@ -366,16 +387,26 @@ rids = "".join(f'<RuntimeIdentifierPackage RuntimeIdentifier="{r}" Id="ContextIn
 package(f"ContextIndex.Cli.{version}.nupkg", "ContextIndex.Cli", "DotnetTool", {"tools/any/any/DotnetToolSettings.xml":
         f'<DotNetCliTool Version="2"><Commands><Command Name="contextindex" /></Commands><RuntimeIdentifierPackages>{rids}</RuntimeIdentifierPackages></DotNetCliTool>'})
 runner = "executable" if variant == "runner" else "dotnet"
+# A minimal PE32 header with a CLI data directory, as on the actual managed entry point.
+managed = bytearray(512)
+managed[:2] = b"MZ"
+struct.pack_into("<I", managed, 0x3C, 0x80)
+managed[0x80:0x84] = b"PE\0\0"
+optional = 0x80 + 24
+struct.pack_into("<H", managed, optional, 0x10B)
+struct.pack_into("<I", managed, optional + 92, 16)
+struct.pack_into("<II", managed, optional + 96 + 14 * 8, 0x2000, 72)
 for rid, libs in natives.items():
     if variant == "missing-rid" and rid == "osx-arm64": continue
     p = f"tools/net11.0/{rid}/"
     files = {p + "DotnetToolSettings.xml": f'<DotNetCliTool Version="1"><Commands><Command Name="contextindex" EntryPoint="contextindex.dll" Runner="{runner}" /></Commands></DotNetCliTool>',
-             p + "contextindex.dll": "managed", p + "contextindex.deps.json": "{}",
+             p + "contextindex.dll": managed, p + "contextindex.deps.json": "{}",
              p + "contextindex.runtimeconfig.json": json.dumps({"runtimeOptions": {"tfm": "net11.0", "frameworks": [{"name": "Microsoft.NETCore.App"}, {"name": "Microsoft.AspNetCore.App"}]}})}
     files.update({p + lib: "native" for lib in libs if not (variant == "no-onnx" and rid == "linux-x64" and "onnxruntime" in lib)
                   and not (variant == "no-grammar" and rid == "osx-arm64" and "tree-sitter-python" in lib)})
     if variant == "extra-grammar" and rid == "linux-arm64": files[p + "libtree-sitter-verilog.so"] = "native"
     if variant == "apphost": files[p + "contextindex"] = "apphost"
+    if variant == "foreign-root" and rid == "linux-x64": files[p + "onnxruntime.dll"] = "native"
     if variant == "foreign": files[p + "runtimes/ios/native/libonnxruntime.a"] = "native"
     package(f"ContextIndex.Cli.{rid}.{version}.nupkg", f"ContextIndex.Cli.{rid}", "DotnetToolRidPackage", files)
 EOF
@@ -383,7 +414,7 @@ EOF
 tool_packages "$TMP/tool" ok
 "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1 >/dev/null || fail "tool packages: a well-formed set is rejected"
 must_fail "tool packages: another version" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3
-for variant in missing-rid no-onnx no-grammar extra-grammar apphost foreign runner; do
+for variant in missing-rid no-onnx no-grammar extra-grammar apphost foreign foreign-root runner; do
   tool_packages "$TMP/tool" "$variant"
   must_fail "tool packages: defect '$variant'" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1
 done

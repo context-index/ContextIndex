@@ -63,16 +63,8 @@ Her araç, `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true
 
 ### Protokol sürümleri ve aktarım ayrıntıları {#protocol-versions}
 
-ContextIndex, resmî MCP C# SDK'sını (`ModelContextProtocol` 2.4.0) kullanır. İstemcinin istediği protokol sürümünü
-tanıyorsa o sürümle (örneğin `2024-11-05`, `2025-06-18` veya `2025-11-25`), aksi takdirde en yeni sürümü olan `2025-11-25` ile yanıt verir.
+`initialize` kullanan istemciler çalışma klasörleri için HTTP oturumu açabilir. Protokolün 2026-07-28 ve sonraki sürümlerinde HTTP durum bilgisi tutmaz. [Kodlama asistanlarında tıklanabilir kaynaklar](./clickable-citations.md)
 
-HTTP aktarımı, **durum bilgisi tutmayan** Streamable HTTP kullanır:
-
-- her istek `/mcp` adresine gönderilen bir `POST` isteğidir; yanıt, JSON-RPC yanıtını taşıyan tek bir
-  `message` olayı içeren, sunucudan gönderilen olay akışıdır (`Content-Type: text/event-stream`);
-- oturum (`Mcp-Session-Id`) ve sunucunun başlattığı akış yoktur: `GET /mcp` (akış açma) ve `DELETE /mcp` (oturumu
-  sonlandırma), MCP belirtiminin böyle bir akış veya oturum sonlandırma özelliği bulunmayan sunucular için öngördüğü şekilde,
-  `Allow: POST` ve nedenini açıklayan bir sorun gövdesiyle birlikte `405 Method Not Allowed` yanıtını döndürür;
 - istek hem `application/json` hem de `text/event-stream` kabul etmelidir; aksi takdirde yanıt `406 Not Acceptable` olur;
 - yanıtlar `Cache-Control: no-store` taşır (akış: `no-cache,no-store`).
 

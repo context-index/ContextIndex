@@ -33,6 +33,10 @@
         </div>
     }
     <div class="ci-section-body">@ChildContent</div>
+    @if (AdditionalAttributes?.GetValueOrDefault("data-ui-id") is string sectionId)
+    {
+        <PluginTeaser SectionId="@sectionId" />
+    }
     @if (Footer is not null)
     {
         <div class="ci-section-foot">@Footer</div>

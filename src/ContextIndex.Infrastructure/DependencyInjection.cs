@@ -90,7 +90,8 @@ public static class DependencyInjection
         var plugins = new PluginRuntime(options.Plugins, options.Plugins.ResolveDirectory(paths), Path.Combine(paths.DataDirectory, "plugin-native"),
             startupLogger ?? NullLogger.Instance, string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase));
         plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance),
-            () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance));
+            () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance),
+            () => PluginApprovalBootstrap.BlockedTestPackages(module, database, paths, startupLogger ?? NullLogger.Instance, options.Commerce));
 
         services.AddSingleton(plugins.Build);
         services.AddSingleton(options);
@@ -311,6 +312,7 @@ public static class DependencyInjection
         services.AddSingleton<GitRepositoryProbe>();
         services.AddSingleton<GitWorkingTreeStatus>();
         services.AddSingleton<IGitInspector, GitInspector>();
+        services.AddSingleton<ContextIndex.Infrastructure.Git.IndexedRepositoryStore>();
         services.AddSingleton<ISourceConnector, GitWorkingTreeConnector>();
         services.AddSingleton<ISourceConnector, GitRefConnector>();
         services.AddSingleton<ISourceConnector, FileSystemConnector>();

@@ -16,7 +16,7 @@ si autenticano i chiamanti, quali sono i limiti e cosa significa ciascun errore.
 | | |
 |---|---|
 | Indirizzo | `<base URL>/mcp`, ad esempio `https://contextindex.example.org/mcp`. Il campo <span class="ci-ui" data-key="Endpoint">Endpoint</span> nella pagina [Integrazioni &amp; MCP](./connect-a-client.md#remote-http-tab) mostra il tuo. |
-| Metodi | Solo `POST` (senza stato; `GET` e `DELETE` restituiscono `405`) |
+| Metodi | `POST` · `GET` · `DELETE` |
 | Intestazioni della richiesta | `Content-Type: application/json`, `Accept: application/json, text/event-stream` e le credenziali |
 | Risposta | `text/event-stream` con un evento `message` per richiesta |
 | Attivazione | `ContextIndex:RemoteMcp:Enabled` (valore predefinito `true`). Quando è `false`, `/mcp` non esiste e la pagina Sviluppatori mostra un avviso. |
@@ -254,7 +254,6 @@ I problemi della richiesta stessa vengono segnalati con codici di stato HTTP; i 
 | `401` con `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un token OAuth scaduto, revocato, emesso per un'altra risorsa, privo di `contextindex.read` o il cui utente è cambiato | Il client aggiorna il token o esegue nuovamente l'accesso. |
 | `401` con `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Una chiave API sconosciuta, scaduta o revocata, oppure il proprietario della chiave è disabilitato | Crea una nuova chiave. |
 | `404` | `RemoteMcp:Enabled=false`, oppure un proxy non inoltra `/mcp` | Attiva l'impostazione o correggi la configurazione del proxy. |
-| `405` con `Allow: POST` e un corpo che descrive il problema | `GET` (nessun flusso avviato dal server) o `DELETE` (nessuna sessione da terminare) su `/mcp` | I client usano `POST`; questa è la risposta prevista dalla specifica MCP per i server senza stato. |
 | `406` | Nell'header `Accept` manca `application/json` o `text/event-stream` | Invia entrambi. |
 | `429` | Limite di frequenza | Attendi il numero di secondi indicato da `Retry-After`. |
 | `400` / `503` su `/connect/*` | Requisito relativo a HTTPS o a `PublicBaseUrl` | Vedi [Requisiti degli endpoint OAuth](#oauth-requirements). |
