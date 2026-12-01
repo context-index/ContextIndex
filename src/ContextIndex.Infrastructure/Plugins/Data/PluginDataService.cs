@@ -109,7 +109,16 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
             if (row is not null && IsExpired(row, ttl, now))
             {
                 db.PluginData.Remove(row);
-                await db.SaveChangesAsync(cancellationToken);
+                try
+                {
+                    await db.SaveChangesAsync(cancellationToken);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (attempt < 2 && write.IfMatch is null && !write.OnlyIfAbsent) continue;
+                    Count("plugin-data.conflict");
+                    throw new PluginDataConflictException($"The entry {key} was changed by another write at the same time.", null);
+                }
                 row = null;
             }
             if (row is not null) before = Copy(row);

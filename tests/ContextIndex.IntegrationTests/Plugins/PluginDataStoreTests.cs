@@ -51,10 +51,15 @@ public sealed class PluginDataStoreTests
         }
     }
 
-    private static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, IReadOnlyDictionary<string, string?>? settings = null)
+    private static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, IReadOnlyDictionary<string, string?>? settings = null,
+        BeforePluginDataDelete? beforeDelete = null)
     {
         var time = new ManualTime(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero));
-        var env = await TestEnvironment.CreateAsync(database: database, configureServices: s => s.AddSingleton<TimeProvider>(time), settingsOverrides: settings);
+        var env = await TestEnvironment.CreateAsync(database: database, configureServices: s =>
+        {
+            s.AddSingleton<TimeProvider>(time);
+            if (beforeDelete is not null) s.ConfigureDbContext<ContextIndexDbContext>(options => options.AddInterceptors(beforeDelete));
+        }, settingsOverrides: settings);
         await env.CreateProjectAsync("advanced-calculator");
         await env.CreateProjectAsync("my-blog");
         return new Setup(env, time);
@@ -168,6 +173,20 @@ public sealed class PluginDataStoreTests
         Assert.Equal("Reader", written.Actor);
         Assert.Equal("u1", written.ActorId);
         Assert.Contains("project: advanced-calculator", written.Details, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(Databases))]
+    public async Task An_expired_entry_reclaimed_by_another_writer_reports_a_store_conflict(TestDatabase database)
+    {
+        await using var setup = await CreateAsync(database, beforeDelete: new BeforePluginDataDelete("DELETE FROM ci_plugin_data"));
+        var store = setup.Store(Memory);
+        var write = PluginDataWrite.Json(Key("race"), "1") with { OnlyIfAbsent = true, TimeToLive = TimeSpan.FromMinutes(1) };
+        await store.PutAsync(write, Ct);
+        setup.Time.Now = setup.Time.Now.AddHours(1);
+
+        await Assert.ThrowsAsync<PluginDataConflictException>(() => store.PutAsync(write, Ct));
+        Assert.Single(await setup.AuditAsync("plugin.data.written"));
     }
 
     [Fact]
