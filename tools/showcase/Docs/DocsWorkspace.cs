@@ -305,7 +305,7 @@ public sealed partial class DocsScenario
             await SettleAsync(page, 900);
             await TryShotAsync("interface/shell", variant, () => shots.PageAsync(page, variant, "interface/shell", "/", new Regions
             {
-                { "sidebar", "#ci-sidebar" },
+                { "sidebar", "#ci-sidebar:has([data-ui-id='layout.sidebar'])" },
                 { "topbar", ".ci-topbar" },
                 { "content", "#ci-main" },
             }, until: "[data-testid=kpis]", below: 60, fade: true));

@@ -6,6 +6,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Plugins.Licensing;
 using ContextIndex.Web.Components.Pages.Admin.Plugins;
+using ContextIndex.Web.Components.UI;
 using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -136,14 +137,17 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
         Assert.Contains("ci-empty", empty.ClassList);
         Assert.NotNull(empty.Closest(".ci-table-empty-row"));
         Assert.Equal("No plugin license is installed.", empty.TextContent.Trim());
-        // The settings are a regular (padded) section with its heading, a form grid and the action row, not a block inside the flush table section.
+        // The settings have their own padded section. Save appears after editing a field.
         var settings = Dom.One(cut, "[data-ui-id='admin.plugins.licenses.settings']");
         Assert.Equal("SECTION", settings.TagName);
         Assert.DoesNotContain("ci-section-flush", settings.ClassList);
         Assert.Null(settings.ParentElement?.Closest("[data-ui-id='admin.plugins.licenses']"));
         Assert.Equal("License settings", settings.QuerySelector(".ci-section-title")!.TextContent.Trim());
         Assert.NotNull(settings.QuerySelector(".ci-form-grid [data-ui-id='admin.plugins.licenses.settings.warning-days']"));
-        Assert.NotNull(settings.QuerySelector(".ci-cluster [data-ui-id='admin.plugins.licenses.settings.save']"));
+        Assert.Null(settings.QuerySelector("[data-ui-id='admin.plugins.licenses.settings.save']"));
+        var bar = cut.FindComponent<SettingsSaveBar>().Instance;
+        Assert.Equal("admin.plugins.licenses.settings.save", bar.SaveId);
+        Assert.True(bar.Save.HasDelegate);
         // The section description is the Section's own (muted, small) description line.
         Assert.Contains("Licenses are checked offline", Dom.One(cut, "[data-ui-id='admin.plugins.licenses'] .ci-section-desc").TextContent, StringComparison.Ordinal);
     }
@@ -160,7 +164,8 @@ public sealed class PluginLicenseV2UiTests : IAsyncDisposable
         Assert.Equal("Expiring soon", Dom.One(cut, "[data-testid=plugin-licenses-state]").TextContent.Trim());
         Assert.Contains("5 day(s) left", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("Seat 1 active here (assigned in the license)", cut.Markup, StringComparison.Ordinal);
-        Assert.NotNull(Dom.One(cut, "[data-ui-id='admin.plugins.licenses.settings.save']"));
+        Assert.False(cut.FindComponent<SettingsSaveBar>().Instance.Dirty);
+        Assert.Empty(Dom.All(cut, "[data-ui-id='admin.plugins.licenses.settings.save']"));
     }
 
     [Theory]
