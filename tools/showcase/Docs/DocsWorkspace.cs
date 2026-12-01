@@ -375,7 +375,8 @@ public sealed partial class DocsScenario
                 var list = page.Locator(".ci-menu:has([data-testid=user-menu]) .ci-menu-list");
                 await list.WaitForAsync();
                 await page.WaitForTimeoutAsync(300);
-                await shots.DetailAsync(page, variant, "interface/user-menu", ".ci-menu-list:has([data-ui-id='user-menu.performance-report'])");
+                await shots.DetailAsync(page, variant, "interface/user-menu", ".ci-menu-list:has([data-ui-id='user-menu.performance-report'])",
+                    new Regions { { "github", "[data-ui-id='user-menu.github']" } });
                 await shots.DetailAsync(page, variant, "interface/build-state", "[data-ui-id='user-menu.build-state']");
                 await page.Keyboard.PressAsync("Escape");
                 await page.WaitForTimeoutAsync(200);
@@ -1548,6 +1549,7 @@ public sealed partial class DocsScenario
         await shots.PageAsync(page, variant, "release-notes/page", "/release-notes", await PresentAsync(page, new Regions
         {
             { "installed", "[data-testid=rn-installed]" },
+            { "github", "[data-ui-id='release-notes.installed.github']" },
             { "search", "[data-testid=rn-search]" },
             { "filters", "[data-testid=rn-filters]" },
             { "release", "[data-testid=rn-release]" },
