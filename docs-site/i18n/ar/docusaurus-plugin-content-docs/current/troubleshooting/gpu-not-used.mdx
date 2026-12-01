@@ -150,7 +150,9 @@ vulkaninfo --summary          # lists the devices: deviceName, deviceType, apiVe
 | خدمة نظام على Linux | لا يملك مستخدم الخدمة وصولًا إلى عُقد أجهزة GPU (`/dev/dri/*`). | أضف المستخدم إلى مجموعتي `render` و`video` (`SupplementaryGroups=render video` في وحدة الخدمة). |
 | Linux عبر SSH دون شاشة عرض | يعمل Vulkan دون شاشة عرض؛ ويحتاج المستخدم إلى الوصول إلى `/dev/dri`. | كما سبق. |
 | الأجهزة الافتراضية | لا يحتوي الجهاز الافتراضي عادةً إلا على وحدة GPU افتراضية أو برمجية. | استخدم تمرير GPU إلى الجهاز الافتراضي، أو استخدم CPU. |
-| Docker | لا تتوفر GPU في الصورة. | استخدم أرشيف إصدار على المضيف لتسريع GPU. |
+| Docker | لا تتعرف الحاوية على البطاقة أو على مشغّل Vulkan. | فعّل الوصول إلى البطاقة وخيار graphics في مشغّل NVIDIA وفق التعليمات أدناه. |
+
+يستخدم NVIDIA Container Toolkit الإعداد `compute,utility` افتراضيًا. لذا قد يعرض الأمر `nvidia-smi` البطاقة حتى عند غياب مشغّل Vulkan الخاص ببطاقات NVIDIA وملف تعريفه (ICD). تحتاج المحادثة المحلية والتضمينات عبر WebGPU إلى هذا المشغّل. عند إنشاء الحاوية، أضف `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` إلى الأمر `docker run`. على Kaggle أو في عنقود Kubernetes يفرض إمكانات محددة للمشغّل، استخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.
 
 ## الحواسيب المحمولة ذات وحدتي GPU والأنظمة ذات وحدات GPU متعددة {#laptops-with-two-gpus-several-gpus}
 

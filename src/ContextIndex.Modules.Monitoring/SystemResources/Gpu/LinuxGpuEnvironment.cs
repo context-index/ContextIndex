@@ -132,11 +132,11 @@ public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, 
         {
             sources.Add("procfs");
             driver = ModuleVersion(module);
-            gpus.AddRange(ProcGpus(driver));
         }
+        gpus.AddRange(ProcGpus(driver));
 
         // nvidia-smi (native and WSL 2): the richest source; it replaces the procfs entries when it answers.
-        if (withNvidiaSmi && (driver is not null || cuda is not null || wsl) && Smi() is { } smi)
+        if (withNvidiaSmi && (driver is not null || cuda is not null || wsl || SmiCandidates.Any(Exists)) && Smi() is { } smi)
         {
             var parsed = ParseNvidiaSmi(smi);
             if (parsed.Count > 0)

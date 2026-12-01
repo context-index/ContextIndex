@@ -27,6 +27,8 @@ On native Linux x64, install the driver for your distribution. The NVIDIA pack i
 
 **`gpu-nvidia` / `gpu-amd` (ROCm)** — On Linux, configure Docker with the NVIDIA Container Toolkit. For AMD, set RENDER_GID and VIDEO_GID to the groups that own `/dev/dri/renderD*` and `/dev/kfd`.
 
+The NVIDIA Container Toolkit defaults to `compute,utility`. This lets `nvidia-smi` see the GPU while the NVIDIA Vulkan driver and its manifest (ICD) can be missing. Local chat and WebGPU embeddings need that driver. Add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` to `docker run` when creating the container. On Kaggle or a Kubernetes cluster that fixes these capabilities, use the NVIDIA acceleration pack (CUDA) when available.
+
 The AMD profile mounts the host ROCm directory read-only at `/opt/rocm`. Set `ROCM_PATH` if ROCm is installed elsewhere. The userspace libraries must match the container distribution. Place the matching MIGraphX plugin under `/opt/rocm/lib` or configure its absolute container path.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)

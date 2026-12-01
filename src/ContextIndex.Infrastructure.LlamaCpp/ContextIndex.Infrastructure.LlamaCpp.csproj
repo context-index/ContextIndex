@@ -15,6 +15,7 @@
     <ContextIndexLlamaVulkan Condition="'$(ContextIndexLlamaVulkan)' == ''">true</ContextIndexLlamaVulkan>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Modules.Monitoring\ContextIndex.Modules.Monitoring.csproj" />
     <ProjectReference Include="..\ContextIndex.Modules.Chat\ContextIndex.Modules.Chat.csproj" />
   </ItemGroup>
   <ItemGroup>

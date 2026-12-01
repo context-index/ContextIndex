@@ -27,6 +27,28 @@ def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def chat_placement(requested, acceleration, machine, probe):
+    backend = acceleration.get("backend")
+    if not acceleration.get("effective") or not backend:
+        raise ValueError("Unable to verify placement from the loaded chat model")
+    layers = acceleration.get("layersOffloaded")
+    if backend.lower() != "cpu" and layers is None:
+        raise ValueError("Unable to verify the number of offloaded layers")
+    cpu = backend.lower() == "cpu" or layers == 0
+    gpu = None if cpu else loaded_gpu(machine, acceleration.get("deviceName"))
+    device = "cpu" if cpu else (gpu or {}).get("id")
+    step = dict(backend="cpu" if cpu else backend, device=device, name="CPU" if cpu else acceleration.get("deviceName"))
+    if requested == "cpu":
+        if backend.lower() != "cpu":
+            raise ValueError("The loaded chat model did not use the CPU")
+    elif (cpu or (requested == "metal" and backend.lower() != "metal")
+          or (requested == "nvidia" and (not gpu or gpu.get("vendor_id") != 0x10DE))):
+        reason = (acceleration.get("nvidiaVulkanReason") or probe.get("nvidiaVulkanReason")) if requested == "nvidia" else None
+        reason = reason or acceleration.get("reasonDetail") or acceleration.get("reason")
+        step["status"] = "GPU not available: " + (reason or f"requested {requested}, used {step['name'] or backend}")
+    return step
+
+
 def measure(args, root):
     dataset, repo, commit, subset, query = CORPORA[args.corpus]
     source = checkout(args.corpus, root, args.mirror)
@@ -38,7 +60,7 @@ def measure(args, root):
     port = free_port()
     client = Client(port)
     if args.image:
-        host = Compose(args.image, root, source, port, run_id, args.compose)
+        host = Compose(args.image, root, source, port, run_id, args.compose, nvidia=args.device == "nvidia")
         source = "/sources/corpus"
     else:
         host = Archive(args.release, data, port)
@@ -66,24 +88,24 @@ def measure(args, root):
         container = bool(args.image or Path("/.dockerenv").exists() or os.getenv("KAGGLE_KERNEL_RUN_TYPE"))
         npu = client.request("/api/v1/admin/npu")
         machine = inventory(probe, args.label, container, npu)
+        steps = {}
         if args.device == "metal":
-            client.coreml()
+            available = any(str(g.get("backend")).lower() == "coreml" for g in probe.get("gpus", []))
+            steps["embedding"] = client.coreml(available)
+            if args.require_gpu and "status" in steps["embedding"]:
+                raise ValueError(steps["embedding"]["status"])
         print("Indexing", args.corpus, flush=True)
         metrics = {"index_s": client.index(run_id, source),
                    "search_ms": client.search(run_id, query), "mcp_ms": client.mcp(run_id, query)}
         print("Running local chat", flush=True)
         metrics["chat_ms"] = client.chat(MODEL, args.device)
         acceleration = client.request("/api/v1/admin/chat/models").get("acceleration") or {}
-        backend = acceleration.get("backend")
-        if not acceleration.get("effective") or not backend or (args.device == "cpu" and backend.lower() != "cpu"):
-            raise ValueError("Unable to verify CPU/GPU placement from the loaded chat model")
-        if args.device == "metal" and backend.lower() != "metal":
-            raise ValueError("The loaded chat model did not use Metal")
-        gpu = loaded_gpu(machine, acceleration.get("deviceName"))
-        if args.device == "nvidia" and (backend.lower() == "cpu" or not gpu or gpu.get("vendor_id") != 0x10DE):
-            raise ValueError("The loaded model did not use the requested NVIDIA GPU")
-        if args.device != "cpu" and acceleration.get("layersOffloaded", 0) <= 0:
-            raise ValueError("The accelerator did not receive any model layers")
+        placement = chat_placement(args.device, acceleration, machine, probe)
+        if "status" in placement and getattr(host, "gpu_unavailable", None):
+            placement["status"] = "GPU not available: " + host.gpu_unavailable
+        steps["chat"] = placement
+        if args.require_gpu and "status" in placement:
+            raise ValueError(placement["status"])
         if args.restore:
             restored = restored_data(host, root)
     if args.restore:
@@ -97,16 +119,21 @@ def measure(args, root):
     settings = dict(repository=repo, revision=commit, subtree=subset, query=query, chat_model=MODEL,
                     chat_threads=2, chat_max_output_tokens=64, deployment=deployment,
                     indexing_poll_ms=500, available_embedding_backend=probe.get("backend"),
-                    coreml_tested=args.device == "metal", chat_device=acceleration.get("deviceName"),
+                    requested_device=args.device, steps=steps,
+                    gpu_available=all("status" not in step for step in steps.values()) if args.device != "cpu" else None,
+                    coreml_tested=steps.get("embedding", {}).get("backend") == "coreml", chat_device=acceleration.get("deviceName"),
                     chat_layers_offloaded=acceleration.get("layersOffloaded"), backup_restored=args.restore,
                     previous_version=previous_version if args.previous else None,
                     oauth_enabled_override=os.getenv("ContextIndex__OAuth__Enabled"))
     result = dict(id=start[:10] + "-" + run_id, date=start, date_end=timestamp(), group="indexing/real-hardware",
                   title="Release indexing, keyword search, MCP search and local chat", category="indexing",
-                  hardware=machine["id"], device="cpu" if args.device == "cpu" else (gpu or {}).get("id"),
-                  model=MODEL, precision="Q8_0", placement="chat: " + backend,
+                  hardware=machine["id"], device=placement["device"],
+                  model=MODEL, precision="Q8_0", placement="chat: " + placement["backend"],
                   dataset=dataset, settings=settings, metrics=metrics, build=build,
                   status="measured", visibility=args.visibility, source=dict(doc="tools/benchmarks/realhw/benchmark.py"))
+    if settings["gpu_available"] is False:
+        result["notes"] = "\n".join(f"{name}: {step['status']} (device: {step.get('name') or step.get('device') or 'not run'})"
+                                    for name, step in steps.items() if "status" in step)
     # Publish only after every requested assertion passes; a new directory prevents stale mixed pairs.
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=args.output.parent) as staging:
@@ -133,6 +160,7 @@ def main():
     parser.add_argument("--previous", type=Path, help="First index with this previous release, then upgrade and check")
     parser.add_argument("--restore", action="store_true", help="Verify a backup and search a fresh restored installation")
     parser.add_argument("--device", choices=["cpu", "metal", "nvidia"], default="cpu")
+    parser.add_argument("--require-gpu", action="store_true", help="Fail when a requested accelerator is unavailable")
     parser.add_argument("--visibility", choices=["public", "private"], default="private")
     parser.add_argument("--label", choices=["Local machine", "CI runner (shared)", "Kaggle GPU"], default="Local machine")
     parser.add_argument("--output", required=True, type=Path)

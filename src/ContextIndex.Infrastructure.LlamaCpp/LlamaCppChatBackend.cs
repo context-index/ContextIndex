@@ -875,7 +875,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             VramTotalBytes = target?.TotalBytes is > 0 ? target.TotalBytes : next.Device?.MemoryBytes,
             VramFreeBytes = target is null ? null : free ?? target.FreeBytes, EstimatedVramBytes = next.UsesGpu ? next.EstimatedGpuBytes : null, VramUsedBytes = used,
             Threads = settings.Threads > 0 ? settings.Threads : next.Threads, Reason = next.Reason, ReasonDetail = next.Detail, NativeLibrary = native.Description,
-            Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, SelfTest = entry.SelfTest, CanRetry = CanRetry(next.Reason),
+            Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, NvidiaVulkanReason = probe.Last?.NvidiaVulkanReason, SelfTest = entry.SelfTest, CanRetry = CanRetry(next.Reason),
         };
         entry.Estimate = EstimateOf(entry.Model, settings, entry.Slots, next);
     }
@@ -1122,7 +1122,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // A failure after loading (device lost) applies to the next load.
             return current with
             {
-                Mode = settings.GpuAcceleration, Devices = probe.Last?.Devices ?? current.Devices, Probed = probe.Last is not null,
+                Mode = settings.GpuAcceleration, Devices = probe.Last?.Devices ?? current.Devices, Probed = probe.Last is not null, NvidiaVulkanReason = probe.Last?.NvidiaVulkanReason,
                 Reason = gpuFailure?.Reason ?? current.Reason, ReasonDetail = gpuFailure?.Detail ?? current.ReasonDetail, CanRetry = current.CanRetry || gpuFailure is not null,
             };
         }
@@ -1154,7 +1154,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             VramTotalBytes = next.Device?.MemoryBytes, VramFreeBytes = next.Device?.FreeMemoryBytes,
             EstimatedVramBytes = next.UsesGpu && shape.WeightBytes > 0 ? next.EstimatedGpuBytes : null,
             Threads = settings.Threads > 0 ? settings.Threads : next.Threads, Reason = next.Reason, ReasonDetail = next.Detail,
-            NativeLibrary = NativeRuntimeTouched ? runtime.Native?.Description : null, Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null,
+            NativeLibrary = NativeRuntimeTouched ? runtime.Native?.Description : null, Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, NvidiaVulkanReason = probe.Last?.NvidiaVulkanReason,
             SelfTest = known, CanRetry = CanRetry(next.Reason),
         };
     }

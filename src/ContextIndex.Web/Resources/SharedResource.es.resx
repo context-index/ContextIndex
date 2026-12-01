@@ -7769,4 +7769,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>Más con {0}</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>Ver qué ofrece</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>Abrir en la tienda</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>Linux detecta la GPU NVIDIA, pero NVIDIA_DRIVER_CAPABILITIES no incluye graphics.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux detecta la GPU NVIDIA, pero el contenedor carece del manifiesto del controlador Vulkan de NVIDIA (ICD).</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux detecta la GPU NVIDIA, pero Vulkan no la enumera. Comprueba el paquete del controlador Vulkan de NVIDIA con vulkaninfo --summary.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Vuelve a crear el contenedor con estas opciones de Docker. Si la plataforma fija las capacidades del controlador, usa el paquete de aceleración NVIDIA (CUDA) cuando esté disponible.</value></data>
 </root>

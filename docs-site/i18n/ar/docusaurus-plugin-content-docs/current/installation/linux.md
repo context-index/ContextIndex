@@ -230,6 +230,8 @@ server {
 
 ## تسريع GPU {#gpu-acceleration}
 
+يستخدم NVIDIA Container Toolkit الإعداد `compute,utility` افتراضيًا. لذا قد يعرض الأمر `nvidia-smi` البطاقة حتى عند غياب مشغّل Vulkan الخاص ببطاقات NVIDIA وملف تعريفه (ICD). تحتاج المحادثة المحلية والتضمينات عبر WebGPU إلى هذا المشغّل. عند إنشاء الحاوية، أضف `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` إلى الأمر `docker run`. على Kaggle أو في عنقود Kubernetes يفرض إمكانات محددة للمشغّل، استخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.
+
 على **Linux x64**، يمكن لمحادثة الذكاء الاصطناعي المحلية استخدام وحدات GPU من NVIDIA وAMD وIntel عبر Vulkan:
 
 ```bash
