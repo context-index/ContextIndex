@@ -223,12 +223,13 @@ public static class ContextIndexWebHost
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
+        builder.Services.AddScoped<CitationLinkPreferences>();
         builder.Services.AddMcpServer(o =>
             {
                 o.ServerInfo = new() { Name = McpRegistration.ServerName, Version = Core.Versioning.ProductInfo.Current.Version };
                 o.ServerInstructions = McpRegistration.Instructions;
             })
-            .WithHttpTransport(o => o.Stateless = true)
+            .WithHttpTransport(o => o.SessionMode = ModelContextProtocol.AspNetCore.HttpServerSessionMode.StatefulForInitializeClients)
             .WithTools<KnowledgeTools>(KnowledgeTools.NewToolSerializerOptions())
             .WithContextIndexToolCalls("http")
             // Tools of mcp-tools plugins (plugin API 1.3): none unless an administrator enabled a licensed provider.
@@ -517,6 +518,7 @@ public static class ContextIndexWebHost
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
         app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseContextIndexRateLimiter());
         app.UseAuthorization();
+        app.Use(ContextIndex.Web.Api.McpSessionlessRequests.InvokeAsync);
         // Sessions that still have to save recovery codes reach only the recovery codes page (and sign-out).
         app.UseMiddleware<RecoveryCodeGateMiddleware>();
         // Sessions of accounts that must set up a second factor reach only its setup page (and sign-out).
@@ -544,11 +546,6 @@ public static class ContextIndexWebHost
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
-            // Stateless Streamable HTTP has no sessions (no Mcp-Session-Id) and offers no server-initiated SSE stream. The MCP
-            // specification requires 405 for GET in that case (without this endpoint the request fell through to the UI router:
-            // 404, which clients interpret as an expired session - MCP Inspector 2.x then reported no tools), and allows 405 for
-            // DELETE: the server does not let clients terminate sessions, because there are none. Only POST is allowed.
-            app.MapMethods("/mcp", [HttpMethods.Get, HttpMethods.Delete], McpMethodNotAllowed).AllowAnonymous().ExcludeFromDescription();
         }
         app.MapAccountEndpoints();
         if (options.OAuth.Enabled) app.MapOAuthEndpoints();
@@ -575,16 +572,6 @@ public static class ContextIndexWebHost
         // "Developer Tools" - which are not part of ContextIndex and would leave the offline installation.
         o.ShowDeveloperTools = DeveloperToolsVisibility.Never;
         o.PersistentAuthentication = false;
-    }
-
-    /// <summary>GET and DELETE on the stateless MCP endpoint: 405 with <c>Allow: POST</c> and a problem that says why.</summary>
-    internal static IResult McpMethodNotAllowed(HttpContext context)
-    {
-        context.Response.Headers.Allow = HttpMethods.Post;
-        return Results.Problem(
-            $"{context.Request.Method} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is " +
-            "no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.",
-            statusCode: StatusCodes.Status405MethodNotAllowed, title: "Method not allowed");
     }
 
     private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)

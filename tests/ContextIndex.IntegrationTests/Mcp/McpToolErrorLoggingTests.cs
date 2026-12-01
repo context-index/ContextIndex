@@ -27,6 +27,7 @@ public sealed class McpToolErrorFixture : ContextIndexWebFactory, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
+        McpTestSupport.ConfigureTestKeys(builder);
         // The SDK's own Information entries ("completed. IsError = True") are filtered by the base factory; the tool-call filter's
         // Information entry is what an expected error leaves in the log.
         builder.UseSetting("Logging:LogLevel:ContextIndex.Mcp", "Information");

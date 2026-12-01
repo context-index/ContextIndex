@@ -16,7 +16,7 @@ callers authenticate, what the limits are and what each error means.
 | | |
 |---|---|
 | Address | `<base URL>/mcp`, for example `https://contextindex.example.org/mcp`. The <span class="ci-ui" data-key="Endpoint">Endpoint</span> on the [Integrations &amp; MCP](./connect-a-client.md#remote-http-tab) page shows yours. |
-| Methods | `POST` only (stateless; `GET` and `DELETE` answer `405`) |
+| Methods | `POST` · `GET` · `DELETE` |
 | Request headers | `Content-Type: application/json`, `Accept: application/json, text/event-stream`, and the credentials |
 | Response | `text/event-stream` with one `message` event per request |
 | Switch | `ContextIndex:RemoteMcp:Enabled` (default `true`). When `false`, `/mcp` does not exist and the Developers page shows a warning. |
@@ -254,7 +254,6 @@ Problems with the request itself are HTTP statuses; problems inside a tool call 
 | `401` with `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | An OAuth token that is expired, revoked, issued for another resource, without `contextindex.read`, or whose user changed | The client refreshes the token or signs in again. |
 | `401` with `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | An unknown, expired or revoked API key, or the key owner is disabled | Create a new key. |
 | `404` | `RemoteMcp:Enabled=false`, or a proxy does not forward `/mcp` | Switch it on or fix the proxy. |
-| `405` with `Allow: POST` and a problem body | `GET` (no server-initiated stream) or `DELETE` (no session to terminate) on `/mcp` | Clients use `POST`; this is the answer the MCP specification provides for stateless servers. |
 | `406` | The `Accept` header lacks `application/json` or `text/event-stream` | Send both. |
 | `429` | Rate limit | Wait `Retry-After` seconds. |
 | `400` / `503` on `/connect/*` | HTTPS or `PublicBaseUrl` requirement | See [Requirements of the OAuth endpoints](#oauth-requirements). |

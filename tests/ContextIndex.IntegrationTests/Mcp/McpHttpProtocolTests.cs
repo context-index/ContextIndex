@@ -20,19 +20,19 @@ public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
     protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
-        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
-            builder.ConfigureTestServices(services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(
-                new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()));
+        McpTestSupport.ConfigureTestKeys(builder);
     }
 
+    public string OwnerId { get; private set; } = "";
     public string AdminKey { get; private set; } = "";
     public string DocsOnlyKey { get; private set; } = "";
     public string ReaderKey { get; private set; } = "";
 
     public async ValueTask InitializeAsync()
     {
-        var adminId = await EnsureInitializedAsync();
-        await ShopSystemCorpus.CreateAndIndexAsync(Services, Path.Combine(Root, "sources", "shop-system"));
+        var adminId = OwnerId = await EnsureInitializedAsync();
+        // Remote roots identify the copied example by its folder name. The runner's temp directory may itself be a checkout.
+        await ShopSystemCorpus.CreateAndIndexAsync(Services, Path.Combine(Root, "sources", "shop-system"), gitMode: GitMode.None);
         var archive = Path.Combine(Root, "sources", "archive");
         Directory.CreateDirectory(archive);
         await File.WriteAllTextAsync(Path.Combine(archive, "archive.sql"),
@@ -42,7 +42,7 @@ public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
             await scope.ServiceProvider.GetRequiredService<ProjectService>().CreateAsync(AccessScope.LocalAdministrator("test"), new Project
             {
                 Id = "shop-archive", Name = "shop-archive", IndexingMode = IndexingMode.Manual,
-                Folders = [new SourceFolder { Name = "schema", Path = archive, Kind = SourceKind.Code, GitMode = GitMode.Auto }],
+                Folders = [new SourceFolder { Name = "schema", Path = archive, Kind = SourceKind.Code, GitMode = GitMode.None }],
             });
         }
         await TestEnvironment.IndexAsync(Services, "shop-archive");
@@ -52,16 +52,16 @@ public sealed class McpHttpFixture : ContextIndexWebFactory, IAsyncLifetime
     }
 
     /// <summary>An MCP client over Streamable HTTP against the in-memory server.</summary>
-    public async Task<McpClient> ConnectAsync(string apiKey, bool bearer = false)
+    public async Task<McpClient> ConnectAsync(string apiKey, bool bearer = false, McpClientOptions? options = null)
     {
         var headers = new Dictionary<string, string>();
         if (bearer) headers["Authorization"] = "Bearer " + apiKey;
         else headers["X-Api-Key"] = apiKey;
-        return await McpTestSupport.ConnectHttpAsync(CreateClient(), headers, "contextindex-test");
+        return await McpTestSupport.ConnectHttpAsync(CreateClient(), headers, "contextindex-test", options);
     }
 }
 
-/// <summary>MCP protocol conformance of the remote endpoint <c>/mcp</c> (Streamable HTTP, stateless, API-key authenticated).</summary>
+/// <summary>MCP protocol conformance of the remote endpoint <c>/mcp</c> (Streamable HTTP, API-key authenticated).</summary>
 public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<McpHttpFixture>
 {
     [Fact]
@@ -90,6 +90,71 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
     }
 
     [Fact]
+    public async Task Roots_return_a_client_file_link_without_reading_the_remote_disk()
+    {
+#pragma warning disable MCP9005
+        var count = 0;
+        var root = "file:///Z:/Remote%20checkout/database";
+        var options = CitationProtocol.ClientWithRoots(() =>
+        {
+            Interlocked.Increment(ref count);
+            return [new() { Uri = root }];
+        });
+#pragma warning restore MCP9005
+        await using var client = await host.ConnectAsync(host.AdminKey, options: options);
+        var citation = await CitationProtocol.ReadCitationAsync(client);
+        Assert.Equal("file:///Z:/Remote%20checkout/database/schema.sql", citation.GetProperty("localUri").GetString());
+        Assert.Equal("unverified", citation.GetProperty("freshness").GetString());
+        await CitationProtocol.ReadCitationAsync(client);
+        Assert.Equal(1, count);
+        root = "file:///Y:/database";
+        await client.SendNotificationAsync("notifications/roots/list_changed", TestContext.Current.CancellationToken);
+        var refreshed = await CitationProtocol.ReadCitationAsync(client);
+        Assert.Equal(root + "/schema.sql", refreshed.GetProperty("localUri").GetString());
+        Assert.Equal(2, count);
+    }
+
+    [Fact]
+    public async Task Authenticated_HTTP_reads_its_owners_saved_destination_on_each_call()
+    {
+        using var services = host.Services.CreateScope();
+        var settings = services.ServiceProvider.GetRequiredService<ContextIndex.Mcp.CitationLinkPreferences>();
+        var actor = AccessScope.LocalAdministrator("ui") with { UserId = host.OwnerId };
+        var ct = TestContext.Current.CancellationToken;
+#pragma warning disable MCP9005
+        var options = CitationProtocol.ClientWithRoots(() => [new() { Uri = "file:///C:/work/database" }]);
+#pragma warning restore MCP9005
+        await using var client = await host.ConnectAsync(host.AdminKey, options: options);
+        try
+        {
+            await settings.SetAsync(actor, "dashboard", ct);
+            var dashboard = await CitationProtocol.ReadCitationAsync(client);
+            Assert.False(dashboard.TryGetProperty("localUri", out _));
+            Assert.EndsWith("?line=2", dashboard.GetProperty("dashboardUrl").GetString());
+            await settings.SetAsync(actor, "local", ct);
+            var local = await CitationProtocol.ReadCitationAsync(client);
+            Assert.Equal("file:///C:/work/database/schema.sql", local.GetProperty("localUri").GetString());
+            Assert.False(local.TryGetProperty("dashboardUrl", out _));
+            Assert.Contains("schema.sql#L2", local.GetProperty("markdown").GetString());
+            Assert.Equal("both", await settings.GetAsync(actor with { UserId = "another-user" }, ct));
+        }
+        finally { await settings.SetAsync(actor, "both", ct); }
+    }
+
+    [Theory]
+    [InlineData("contextindex://project/shop-db/file/schema/schema.sql#L2")]
+    [InlineData("contextindex://project/missing/file/docs/guide.md")]
+    [InlineData("contextindex://project/shop-docs/file/docs/%2e%2e/guide.md")]
+    [InlineData("contextindex://project/shop-docs/file/C%3a/guide.md")]
+    public async Task Resource_read_returns_the_same_error_for_inaccessible_and_invalid_paths(string uri)
+    {
+        await using var client = await host.ConnectAsync(host.DocsOnlyKey);
+        var error = await Assert.ThrowsAsync<ModelContextProtocol.McpProtocolException>(() =>
+            client.ReadResourceAsync(uri, cancellationToken: TestContext.Current.CancellationToken).AsTask());
+        Assert.Equal(ModelContextProtocol.McpErrorCode.ResourceNotFound, error.ErrorCode);
+    }
+
+    [Fact]
     public async Task Unknown_ambiguous_and_invalid_requests_are_tool_errors()
     {
         await using var client = await host.ConnectAsync(host.AdminKey);
@@ -103,46 +168,32 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
         await McpTestSupport.AssertPaginationAndLimitsAsync(client);
     }
 
-    /// <summary>
-    /// Stateless servers offer no SSE stream; Streamable HTTP requires 405 (not 404, which clients treat as an expired
-    /// session — MCP Inspector 2.x then reported an empty tool list).
-    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Get_on_the_mcp_endpoint_is_method_not_allowed(bool authenticated)
+    public async Task Opening_a_session_stream_requires_authentication_and_a_session(bool authenticated)
     {
-        var http = host.CreateClient();
+        using var http = host.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, "/mcp");
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+        request.Headers.Accept.ParseAdd("text/event-stream");
         request.Headers.Add("MCP-Protocol-Version", "2025-11-25");
         if (authenticated) request.Headers.Add("X-Api-Key", host.AdminKey);
         using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
-        Assert.Equal(["POST"], response.Content.Headers.Allow);
+        Assert.Equal(authenticated ? HttpStatusCode.BadRequest : HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    /// <summary>
-    /// Session termination: a stateless server issues no Mcp-Session-Id, so DELETE gets the answer the specification allows for
-    /// servers that do not let clients terminate sessions - 405 - with Allow: POST (GET used to advertise DELETE) and a problem body.
-    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Delete_on_the_mcp_endpoint_is_method_not_allowed(bool authenticated)
+    public async Task Closing_a_session_is_authenticated_and_idempotent(bool authenticated)
     {
-        var http = host.CreateClient();
+        using var http = host.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Delete, "/mcp");
         request.Headers.Add("Mcp-Session-Id", "no-such-session");
         request.Headers.Add("MCP-Protocol-Version", "2025-11-25");
         if (authenticated) request.Headers.Add("X-Api-Key", host.AdminKey);
         using var response = await http.SendAsync(request, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
-        Assert.Equal(["POST"], response.Content.Headers.Allow);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement;
-        Assert.Equal(405, problem.GetProperty("status").GetInt32());
-        Assert.Contains("no session to terminate", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
+        Assert.Equal(authenticated ? HttpStatusCode.OK : HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
