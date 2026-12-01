@@ -16,6 +16,8 @@ namespace ContextIndex.Tests.Shared;
 /// </remarks>
 public sealed class ScarceThreadPool : IDisposable
 {
+    private readonly int previousMinWorkers;
+    private readonly int previousMinIo;
     private readonly int previousMaxWorkers;
     private readonly int previousMaxIo;
     private readonly CancellationTokenSource cancel;
@@ -25,9 +27,16 @@ public sealed class ScarceThreadPool : IDisposable
 
     public ScarceThreadPool(TimeSpan limit, CancellationToken cancellationToken)
     {
-        ThreadPool.GetMaxThreads(out previousMaxWorkers, out previousMaxIo);
-        if (!ThreadPool.SetMaxThreads(Environment.ProcessorCount, previousMaxIo))
+        ThreadPool.GetMinThreads(out this.previousMinWorkers, out this.previousMinIo);
+        ThreadPool.GetMaxThreads(out this.previousMaxWorkers, out this.previousMaxIo);
+        // A test host can configure a worker minimum above the runner's processor count.
+        if (!ThreadPool.SetMinThreads(Math.Min(this.previousMinWorkers, MaxThreads), this.previousMinIo))
+            throw new InvalidOperationException("The thread pool minimum could not be lowered for the starvation test.");
+        if (!ThreadPool.SetMaxThreads(MaxThreads, this.previousMaxIo))
+        {
+            ThreadPool.SetMinThreads(this.previousMinWorkers, this.previousMinIo);
             throw new InvalidOperationException("The thread pool maximum could not be lowered to the processor count.");
+        }
         cancel = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         watchdog = new Thread(() =>
         {
@@ -54,7 +63,8 @@ public sealed class ScarceThreadPool : IDisposable
     {
         stop.Set();
         watchdog.Join();
-        ThreadPool.SetMaxThreads(previousMaxWorkers, previousMaxIo);
+        ThreadPool.SetMaxThreads(this.previousMaxWorkers, this.previousMaxIo);
+        ThreadPool.SetMinThreads(this.previousMinWorkers, this.previousMinIo);
         cancel.Dispose();
         stop.Dispose();
     }
