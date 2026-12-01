@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Text.Json;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -11,6 +13,13 @@ namespace ContextIndex.IntegrationTests.Mcp;
 /// <summary>Shared expectations for the MCP tool surface (both transports).</summary>
 internal static class McpTestSupport
 {
+    internal static void ConfigureTestKeys(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_EPHEMERAL_KEYS") == "1")
+            builder.ConfigureTestServices(services => services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(
+                new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider()));
+    }
+
     public static readonly string[] ExpectedTools =
     [
         "get_build_state", "search_knowledge", "get_document", "get_json_value", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
@@ -57,7 +66,7 @@ internal static class McpTestSupport
     /// therefore bounded only by the handshake timeout (60 seconds) here; the server itself answers correctly, only later.
     /// </para>
     /// </summary>
-    public static Task<McpClient> ConnectHttpAsync(HttpClient http, IDictionary<string, string> headers, string name)
+    public static Task<McpClient> ConnectHttpAsync(HttpClient http, IDictionary<string, string> headers, string name, McpClientOptions? options = null)
     {
         var transport = new HttpClientTransport(new HttpClientTransportOptions
         {
@@ -66,7 +75,7 @@ internal static class McpTestSupport
             AdditionalHeaders = headers,
             Name = name,
         }, http, ownsHttpClient: true);
-        return McpClient.CreateAsync(transport, new McpClientOptions { DiscoverProbeTimeout = Timeout.InfiniteTimeSpan }, cancellationToken: Ct);
+        return McpClient.CreateAsync(transport, options ?? new McpClientOptions { DiscoverProbeTimeout = Timeout.InfiniteTimeSpan }, cancellationToken: Ct);
     }
 
     /// <summary>tools/list: all tools are present, annotated read-only/non-destructive/idempotent/closed-world and have object schemas.</summary>
@@ -111,6 +120,15 @@ internal static class McpTestSupport
     public static async Task<JsonElement> CallOkAsync(McpClient client, string tool, Dictionary<string, object?> arguments)
     {
         var result = await client.CallToolAsync(tool, arguments, cancellationToken: Ct);
+        if (result.IsError is not true && tool is "get_document" or "search_knowledge" or "get_table_details" or "find_entities"
+            or "get_document_hierarchy" or "get_entity_relationships" or "trace_dependencies" or "analyze_impact" or "get_project_structure"
+            or "get_impact_diagram" or "get_json_value" or "get_architecture_map" or "get_file_dependencies" or "get_cross_project_map")
+        {
+            var citations = result.StructuredContent!.Value.GetProperty("citations").EnumerateArray().ToList();
+            if (tool is "get_document" or "get_table_details") Assert.NotEmpty(citations);
+            Assert.Equal(citations.Take(20).Select(c => c.GetProperty("resourceUri").GetString()), result.Content.OfType<ResourceLinkBlock>().Select(b => b.Uri));
+            Assert.Equal(citations.Count, citations.Select(c => c.GetProperty("resourceUri").GetString()).Distinct().Count());
+        }
         var text = Text(result);
         Assert.True(result.IsError is not true, $"{tool} failed: {text}");
         try
@@ -148,6 +166,7 @@ internal static class McpTestSupport
     /// <summary>Calls every tool with valid arguments against the indexed shop-system corpus and checks result shapes and citations.</summary>
     public static async Task AssertEveryToolWorksAsync(McpClient client, bool expectSemantic)
     {
+        await CitationProtocol.CheckDiscoveryAsync(client);
         // search_knowledge
         var search = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["pageSize"] = 5 });
         Assert.Equal("orders", search.GetProperty("query").GetString());

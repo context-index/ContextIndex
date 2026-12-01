@@ -118,7 +118,7 @@ public sealed class FileSystemConnector : ISourceConnector
     /// Opens a scanned file as a read-only stream with the same checks as <see cref="ReadCheckedAsync"/> (large files are read in pieces;
     /// the stream owns the checked handle, so the file read is the file that was checked).
     /// </summary>
-    internal static Stream OpenChecked(SourceFolder folder, string relativePath, long limitBytes)
+    public static Stream OpenChecked(SourceFolder folder, string relativePath, long limitBytes)
     {
         var handle = OpenCheckedHandle(folder, relativePath, limitBytes, FileOptions.SequentialScan);
         try

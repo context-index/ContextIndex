@@ -88,6 +88,8 @@ public static class ParityCatalog
             "SignInMethodService", null, null, User,
             "user.reauthenticated user.reauthentication-failed user.sign-in-method-added user.sign-in-method-add-failed user.sign-in-method-renamed user.sign-in-method-removed user.sign-in-method-change-failed user.remembered-devices-forgotten",
             "none", ParityStatus.InteractiveOnly, "Second factors and passkeys need the person and their device; administrators reset them (users reset-sign-in-methods)."),
+        R("Sign-in and account", "ProfilePage", "Choose file or dashboard citation links", true, "CitationLinkPreferences.SetAsync",
+            null, null, User, "user.citation-links-changed", "none", ParityStatus.InteractiveOnly, "Personal display preference on the account profile."),
         R("Sign-in and account", "ProfilePage, LanguageSwitch", "Change the language of the interface and notifications", true, "MyNotificationsService.SetLanguageAsync",
             "PUT /api/v1/account/language", "account language", User, "user.language-changed", "none"),
         R("Sign-in and account", "ApiKeysPage", "List API keys (administrators: every user's)", false, "ApiKeyService.ListAsync", "GET /api/v1/account/api-keys", "api-keys list",

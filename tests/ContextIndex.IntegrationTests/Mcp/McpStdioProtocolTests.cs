@@ -27,7 +27,9 @@ public sealed class McpStdioFixture : IAsyncLifetime
     }
 
     /// <summary>Starts the command-line tool's stdio MCP server as a child process on the test data directory.</summary>
-    public async Task<McpClient> ConnectAsync(params string[] extraArguments)
+    public Task<McpClient> ConnectAsync(params string[] extraArguments) => ConnectAsync(null, extraArguments);
+
+    public async Task<McpClient> ConnectAsync(McpClientOptions? options, params string[] extraArguments)
     {
         var transport = new StdioClientTransport(new StdioClientTransportOptions
         {
@@ -38,7 +40,7 @@ public sealed class McpStdioFixture : IAsyncLifetime
         });
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromMinutes(2));
-        return await McpClient.CreateAsync(transport, cancellationToken: timeout.Token);
+        return await McpClient.CreateAsync(transport, options, cancellationToken: timeout.Token);
     }
 
     /// <summary>The built command-line tool (same configuration as the test assembly).</summary>
@@ -72,6 +74,18 @@ public sealed class McpStdioProtocolTests(McpStdioFixture fixture) : IClassFixtu
         await McpTestSupport.AssertEveryToolWorksAsync(client, expectSemantic: false);
         var search = await McpTestSupport.CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders" });
         Assert.Contains(search.GetProperty("warnings").EnumerateArray(), w => w.GetString()!.Contains("keyword", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Stdio_maps_the_indexed_source_inside_a_declared_root()
+    {
+        var root = new Uri(Path.Combine(fixture.Environment.Root, "sources", "shop-system")).AbsoluteUri;
+#pragma warning disable MCP9005
+        var options = CitationProtocol.ClientWithRoots(() => [new() { Uri = root }]);
+#pragma warning restore MCP9005
+        await using var client = await fixture.ConnectAsync(options);
+        var citation = await CitationProtocol.ReadCitationAsync(client);
+        Assert.Equal(root + "/database/schema.sql", citation.GetProperty("localUri").GetString());
     }
 
     [Fact]

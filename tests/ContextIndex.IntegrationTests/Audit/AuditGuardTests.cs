@@ -40,7 +40,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["POST /connect/revoke"] = "Placeholder answering 400; revocation is handled by the OAuth server and audited as oauth.token-revoked.",
         ["POST /connect/register"] = "Dynamic client registration: the service audits oauth.client-registered.",
         ["POST /mcp/"] = "MCP transport (JSON-RPC over POST): every tool is read-only (Mcp_tools_are_read_only).",
-        ["DELETE, GET /mcp"] = "Answers 405: stateless MCP has no sessions to delete.",
+        ["DELETE /mcp/"] = "Closes an ephemeral SDK transport session. No application data changes.",
         ["POST /account/passkeys/sign-in/options"] =
             "Starts a passkey ceremony: a challenge in memory for 5 minutes, nothing stored; the response endpoint audits login.succeeded or login.failed.",
         ["POST /account/passkeys/two-factor/options"] =

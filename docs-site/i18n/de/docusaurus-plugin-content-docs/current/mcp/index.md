@@ -63,16 +63,8 @@ Jedes Tool trägt die MCP-Annotationen `readOnlyHint: true`, `destructiveHint: f
 
 ### Protokollversionen und Transportdetails {#protocol-versions}
 
-ContextIndex verwendet das offizielle MCP C# SDK (`ModelContextProtocol` 2.4.0). Es antwortet mit der vom Client angeforderten Protokollversion,
-wenn es diese kennt (zum Beispiel `2024-11-05`, `2025-06-18` oder `2025-11-25`), andernfalls mit seiner neuesten Version, `2025-11-25`.
+Clients mit `initialize` können für Arbeitsordner eine HTTP-Sitzung öffnen. Ab Protokollversion 2026-07-28 ist HTTP zustandslos. [Anklickbare Quellen in Programmierassistenten](./clickable-citations.md)
 
-Der HTTP-Transport ist **zustandsloses** Streamable HTTP:
-
-- Jede Anfrage ist ein `POST` an `/mcp`; die Antwort ist ein Server-Sent-Event-Stream (`Content-Type: text/event-stream`) mit einem
-  `message`-Ereignis, das die JSON-RPC-Antwort enthält;
-- es gibt keine Sitzung (keine `Mcp-Session-Id`) und keinen vom Server initiierten Stream: `GET /mcp` (einen Stream öffnen) und `DELETE /mcp` (eine Sitzung
-  beenden) antworten mit `405 Method Not Allowed`, `Allow: POST` und einem Problem-Antworttext, der den Grund erklärt, wie es die MCP-Spezifikation
-  für Server ohne einen solchen Stream oder ohne Sitzungsbeendigung vorsieht;
 - die Anfrage muss sowohl `application/json` als auch `text/event-stream` akzeptieren, andernfalls lautet die Antwort `406 Not Acceptable`;
 - Antworten enthalten `Cache-Control: no-store` (der Stream: `no-cache,no-store`).
 

@@ -63,6 +63,7 @@ public sealed class McpCancellationFixture : ContextIndexWebFactory, IAsyncLifet
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
+        McpTestSupport.ConfigureTestKeys(builder);
         builder.ConfigureTestServices(services =>
             services.AddSingleton<IKnowledgeIndexReader>(sp => new BlockingKnowledgeReader(sp.GetRequiredService<ContextIndex.Infrastructure.Storage.KnowledgeStoreRouter>())));
     }
