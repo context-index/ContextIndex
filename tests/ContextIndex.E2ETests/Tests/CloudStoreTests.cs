@@ -69,6 +69,40 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
     : BrowserTest<CloudServerFixture>(fixture, playwright), IClassFixture<CloudServerFixture>
 {
     [Fact]
+    public async Task Catalog_teaser_opens_and_stays_dismissed_after_navigation()
+    {
+        var cloud = Fixture.Cloud;
+        var previous = cloud.SalesOpen;
+        var plugin = new FakeCloud.Plugin("demo.section-teaser", "Demo search", ForSale: true, Teaser: FakeCloud.DemoTeaser("monitoring.tokens"));
+        cloud.Plugins.Add(plugin);
+        cloud.Packages[plugin.Id] = [1, 2, 3];
+        cloud.SalesOpen = true;
+        try
+        {
+            await GotoAsync("/admin/plugins/store");
+            await Page.GetByTestId("plugin-cloud-store-refresh").ClickAsync();
+            await Expect(Page.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='demo.section-teaser']")).ToBeVisibleAsync();
+            await GotoAsync("/monitoring/tokens");
+            var hint = Page.Locator("[data-ui-id='plugins.teaser'][data-ui-key='demo.section-teaser']");
+            await hint.Locator("[data-ui-id='plugins.teaser.open']").ClickAsync();
+            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog']")).ToContainTextAsync("Compare matches");
+            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog.store']")).ToHaveAttributeAsync("href", FakeCloud.Origin + "/store/" + plugin.Id);
+            await Page.Locator("[data-ui-id='plugins.teaser.dialog.close']").ClickAsync();
+            await hint.Locator("[data-ui-id='plugins.teaser.dismiss']").ClickAsync();
+            await Expect(hint).ToHaveCountAsync(0);
+            await GotoAsync("/monitoring/system");
+            await GotoAsync("/monitoring/tokens");
+            await Expect(hint).ToHaveCountAsync(0);
+        }
+        finally
+        {
+            cloud.SalesOpen = previous;
+            cloud.Plugins.Remove(plugin);
+            cloud.Packages.Remove(plugin.Id);
+        }
+    }
+
+    [Fact]
     public async Task An_administrator_links_the_server_and_gets_a_free_personal_licence()
     {
         await GotoAsync("/");

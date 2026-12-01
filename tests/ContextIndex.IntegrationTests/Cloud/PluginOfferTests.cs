@@ -121,4 +121,44 @@ public sealed class PluginOfferTests
         Assert.Null(await OfferAsync(setup));
         Assert.Empty(setup.Cloud.Calls);
     }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, false)]
+    public void A_licensed_installation_suppresses_the_teaser(bool licensed, bool installed, bool hidden) =>
+        Assert.Equal(hidden, CloudPluginOffers.HasLicensedInstallation(licensed, () => installed));
+
+    [Theory]
+    [InlineData(true, "production", "active", true, true)]
+    [InlineData(true, "staging", "active", true, false)]
+    [InlineData(true, "production", "test", true, false)]
+    [InlineData(true, "production", "active", false, false)]
+    [InlineData(false, "production", "active", true, false)]
+    public async Task Section_teasers_require_verified_production_sales(bool enabled, string deployment, string state, bool forSale, bool expected)
+    {
+        await using var setup = await CreateAsync(enabled: enabled);
+        var plugin = new FakeCloud.Plugin("demo.search", "Demo search", State: state, ForSale: forSale, Teaser: FakeCloud.DemoTeaser("monitoring.tokens"));
+        setup.Cloud.Plugins.Add(plugin);
+        setup.Cloud.Packages[plugin.Id] = [1, 2, 3];
+        setup.Cloud.Deployment = deployment;
+        setup.Cloud.SalesOpen = true;
+        if (enabled) await RefreshAsync(setup);
+        await using var services = setup.Env.Services.CreateAsyncScope();
+        var offers = services.ServiceProvider.GetRequiredService<IPluginOffers>();
+        var user = TestEnvironment.Admin with { UserId = "teaser-user" };
+        var result = await offers.ForSectionAsync(user, "monitoring.tokens", Ct);
+        Assert.Equal(expected, result.Any());
+        Assert.Empty(await offers.ForSectionAsync(user, "chat.composer", Ct));
+        if (expected)
+        {
+            Assert.Equal("Explore search results.", Assert.Single(result).Translations["en"].Info);
+            await offers.DismissAsync(user, plugin.Id, Ct);
+            await offers.DismissAsync(user, plugin.Id, Ct);
+            Assert.Single(await setup.AuditAsync("plugins.teaser.dismissed"));
+            Assert.Empty(await offers.ForSectionAsync(user, "monitoring.tokens", Ct));
+            Assert.Single(await offers.ForSectionAsync(user with { UserId = "second-user" }, "monitoring.tokens", Ct));
+        }
+    }
 }

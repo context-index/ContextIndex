@@ -1,0 +1,35 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inject IStringLocalizer<SharedResource> L
+@foreach (var offer in this.offers)
+{
+    <Callout @key="offer.Id" Tone="Tone.Neutral" Dense="true" data-ui-id="plugins.teaser" data-ui-key="@offer.Id">
+        <ChildContent>@L["PluginTeaserMore", offer.Name]</ChildContent>
+        <Actions>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" OnClick="() => OpenAsync(offer)" data-ui-id="plugins.teaser.open">@L["PluginTeaserOpen"]</Button>
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => DismissAsync(offer)" data-ui-id="plugins.teaser.dismiss">@L["Dismiss"]</Button>
+        </Actions>
+    </Callout>
+}
+@if (this.selected is { } selected)
+{
+    var copy = selected.Translations.GetValueOrDefault(Language) ?? selected.Translations["en"];
+    <Dialog Open="true" OpenChanged="Close" Title="@L["PluginTeaserMore", selected.Name]" Size="DialogSize.Medium" TestId="plugin-teaser-dialog">
+        <ChildContent>
+            <div class="ci-stack-sm" data-ui-id="plugins.teaser.dialog" data-ui-key="@selected.Id">
+                <p>@copy.Info</p>
+                <ul>@foreach (var feature in copy.Features) { <li>@feature</li> }</ul>
+                @foreach (var item in this.images)
+                {
+                    <img class="plugin-teaser-image" data-theme-variant="@item.Image.Theme" src="@item.Data" alt="@item.Image.AltText(Language, selected.Name)" />
+                }
+            </div>
+        </ChildContent>
+        <Footer>
+            <Button Variant="ButtonVariant.Secondary" OnClick="() => Close(false)" data-ui-id="plugins.teaser.dialog.close">@L["Close"]</Button>
+            <a class="ci-btn ci-btn-primary ci-btn-md" href="@selected.StoreUrl" target="_blank" rel="noopener noreferrer" @onclick="StoreClicked" data-ui-id="plugins.teaser.dialog.store">@L["PluginTeaserStore"]</a>
+        </Footer>
+    </Dialog>
+}

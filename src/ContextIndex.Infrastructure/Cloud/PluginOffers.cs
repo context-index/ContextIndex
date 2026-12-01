@@ -22,6 +22,12 @@ public sealed record PluginOffer(string PluginId, string Name, string StoreLink)
 /// </summary>
 public interface IPluginOffers
 {
+    Task<IReadOnlyList<PluginSectionOffer>> ForSectionAsync(AccessScope scope, string section, CancellationToken cancellationToken)
+        => Task.FromResult<IReadOnlyList<PluginSectionOffer>>([]);
+
+    Task DismissAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
+        => throw new NotSupportedException();
+
     /// <summary>Published accelerators matching hardware detected on this host.</summary>
     Task<IReadOnlyList<PluginOffer>> AcceleratorsAsync(AccessScope scope, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<PluginOffer>>([]);
 
@@ -41,7 +47,7 @@ public interface IPluginOffers
 /// </list>
 /// So nothing is shown on staging, in test mode, while commerce is off or before the catalog was fetched.
 /// </summary>
-public sealed class CloudPluginOffers(ContextIndexDbContext db, CloudStateStore store, ContextIndexOptions options, IServiceProvider services) : IPluginOffers
+public sealed partial class CloudPluginOffers(ContextIndexDbContext db, CloudStateStore store, ContextIndexOptions options, IServiceProvider services) : IPluginOffers
 {
     public async Task<PluginOffer?> FindAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
     {
@@ -51,7 +57,7 @@ public sealed class CloudPluginOffers(ContextIndexDbContext db, CloudStateStore 
         var catalog = await store.ReadCatalogAsync(db, cancellationToken);
         if (catalog.HostVersion != CloudClient.HostVersion || catalog.Commerce is not { SalesOpen: true }) return null;
         var plugin = catalog.Plugins.FirstOrDefault(p => string.Equals(p.Id, pluginId, StringComparison.Ordinal));
-        if (plugin is not { ForSale: true, Name.Length: > 0 } || plugin.State is not ("active" or "live")) return null;
+        if (plugin is not { Teaser: null, ForSale: true, Name.Length: > 0 } || plugin.State is not ("active" or "live")) return null;
         if (!CloudService.CompatibilityOf(plugin).Compatible || Installed(pluginId)) return null;
         return new PluginOffer(pluginId, plugin.Name.Length > 200 ? plugin.Name[..200] : plugin.Name,
             Extensions.PluginStoreLinks.For(pluginId));
