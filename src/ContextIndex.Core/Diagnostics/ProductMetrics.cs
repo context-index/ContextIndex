@@ -13,6 +13,7 @@ public sealed record ProductGaugeSnapshot
     public int QueuedIndexingRuns { get; init; }
     public long PendingEmbeddings { get; init; }
     public long? DatabaseSizeBytes { get; init; }
+    public long? LastVerifiedBackupUnixSeconds { get; init; }
     /// <summary>1 healthy, 0.5 degraded, 0 unhealthy.</summary>
     public double? Health { get; init; }
     public IReadOnlyList<ProjectKnowledgeSize> Projects { get; init; } = [];
@@ -55,7 +56,7 @@ public static class ProductMetrics
             ApiDuration.Record(seconds, tags);
         }
         ApiKey(apiKeyId, "api", status);
-        if (status == 429) RateLimited.Add(1, new KeyValuePair<string, object?>("contextindex.channel", "api"));
+        if (status == 429) RateLimitRejected("api");
     }
 
     public static void McpToolCall(string tool, string transport, bool failed, bool cancelled, double seconds, long tokens, string? projectId, string? userName,
@@ -78,9 +79,12 @@ public static class ProductMetrics
         ApiKey(apiKeyId, "mcp", status);
     }
 
+    public static void RateLimitRejected(string channel) =>
+        RateLimited.Add(1, new KeyValuePair<string, object?>("contextindex.channel", channel));
+
     public static void McpHttpRejected(int status)
     {
-        if (status == 429) RateLimited.Add(1, new KeyValuePair<string, object?>("contextindex.channel", "mcp"));
+        if (status == 429) RateLimitRejected("mcp");
     }
 
     private static void ApiKey(string? apiKeyId, string channel, int status)
@@ -151,7 +155,10 @@ public static class ProductMetrics
     private static readonly Histogram<double> ModelLoad = ContextIndexTelemetry.Seconds("contextindex.chat.model.load.duration", "Duration of model loads.", ContextIndexTelemetry.LongDurationBuckets);
     private static readonly Counter<long> Downloads = M.CreateCounter<long>("contextindex.model.download.completed", "{download}", "Model downloads (chat and embedding) by outcome.");
 
-    public static void ChatAnswer(string model, string channel, string status, int promptTokens, int completionTokens, int durationMs, int firstTokenMs, bool newConversation,
+    public static void ConversationCreated(string channel) =>
+        Conversations.Add(1, new KeyValuePair<string, object?>("contextindex.channel", channel));
+
+    public static void ChatAnswer(string model, string channel, string status, int promptTokens, int completionTokens, int durationMs, int firstTokenMs,
         int passages, int toolCalls, int webSearches)
     {
         var modelTag = new KeyValuePair<string, object?>("gen_ai.request.model", model.Length <= 128 ? model : model[..128]);
@@ -168,7 +175,6 @@ public static class ProductMetrics
             GenerationTime.Add((durationMs - firstTokenMs) / 1000.0, modelTag);
         }
         Answers.Add(1, new TagList { modelTag, { "contextindex.chat.status", status }, { "contextindex.channel", channel } });
-        if (newConversation) Conversations.Add(1, new KeyValuePair<string, object?>("contextindex.channel", channel));
         Passages.Record(passages, new TagList { modelTag });
         if (toolCalls > 0) ChatTools.Add(toolCalls, new TagList { { "contextindex.chat.tool", "project_data" } });
         if (webSearches > 0) ChatTools.Add(webSearches, new TagList { { "contextindex.chat.tool", "web_search" } });
@@ -308,6 +314,8 @@ public static class ProductMetrics
         M.CreateObservableGauge("contextindex.plugins.loaded", () => PluginGauge(), "{plugin}", "Plugins loaded and failed.");
         M.CreateObservableGauge("contextindex.database.size", () => snapshot?.DatabaseSizeBytes is { } size ? [new Measurement<long>(size)] : Array.Empty<Measurement<long>>(), "By",
             "Size of the management database (where the provider reports it).");
+        M.CreateObservableGauge("contextindex.backups.last_verified", () => snapshot?.LastVerifiedBackupUnixSeconds is { } timestamp
+            ? [new Measurement<long>(timestamp)] : Array.Empty<Measurement<long>>(), "s", "Unix timestamp of the most recent verified installation backup.");
         M.CreateObservableGauge("db.client.connection.count", () => PoolMeasurements(), "{connection}", "Open connections of the PostgreSQL pools by state.");
         M.CreateObservableGauge("db.client.connection.max", () => pools?.Invoke().Select(p => new Measurement<int>(p.Max,
             new KeyValuePair<string, object?>("db.client.connection.pool.name", p.Pool))) ?? [], "{connection}", "Maximum connections of the PostgreSQL pools.");
