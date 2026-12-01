@@ -267,7 +267,8 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     /// Loads every approved, unchanged plugin at startup. Plugins contributing services stay loaded and their connectors and
     /// embedding providers are registered by the caller. Failures are recorded and never stop the host.
     /// </summary>
-    public void LoadAtStartup(Func<IReadOnlyList<PluginApproval>> databaseApprovals, Func<IReadOnlyList<PluginPermissionGrant>>? permissionGrants = null)
+    public void LoadAtStartup(Func<IReadOnlyList<PluginApproval>> databaseApprovals, Func<IReadOnlyList<PluginPermissionGrant>>? permissionGrants = null,
+        Func<IReadOnlySet<string>>? blockedTestPackages = null)
     {
         if (!Options.Enabled) return;
         PluginScan scan;
@@ -279,10 +280,12 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         }
         if (scan.Packages.Count == 0) return;
         var approvals = databaseApprovals();
+        var blocked = blockedTestPackages?.Invoke();
         if (permissionGrants is not null && scan.Packages.Any(p => p.Manifest?.Permissions is { IsEmpty: false }))
             Grants.Replace(permissionGrants(), DateTimeOffset.UtcNow);
         foreach (var package in scan.Packages)
         {
+            if (blocked?.Contains(Cloud.CloudStateStore.TestPackageKey(package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256)) == true) continue;
             var evaluation = Evaluate(package, approvals);
             if (!evaluation.IsApproved)
             {

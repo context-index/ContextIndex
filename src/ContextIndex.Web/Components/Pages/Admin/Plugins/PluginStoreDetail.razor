@@ -45,6 +45,10 @@
                             }
                         </p>
                         <div class="ci-store-card-badges">
+                            @if (item.Cloud?.IsTest == true)
+                            {
+                                <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.store.detail.test">@L["PluginStoreTestBadge"]</Badge>
+                            }
                             <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline">@L["PluginStoreCategory_" + item.Category]</Badge>
                             @if (PluginStoreCard.PriceLabel(L, item) is { } price)
                             {

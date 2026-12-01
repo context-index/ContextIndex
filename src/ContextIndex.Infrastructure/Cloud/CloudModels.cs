@@ -131,6 +131,8 @@ public sealed record CloudStoreItem(
     bool LicenseNonCommercial,
     CloudFreeLicenseInfo? FreeLicense)
 {
+    public bool IsTest { get; init; }
+
     public string Builds { get; init; } = "official";
     /// <summary>
     /// Whether the plugin can be used with this ContextIndex and why not ("This plugin is not compatible: your ContextIndex version is X, the plugin

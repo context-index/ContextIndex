@@ -60,6 +60,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
 
     /// <summary>The release switch (<c>ContextIndex:Commerce:Enabled</c>).</summary>
     public bool Enabled => Settings.Enabled;
+    internal bool IsCatalogAuthority(Uri address) => address.Scheme == Uri.UriSchemeHttps && address.Authority == client.BaseUri.Authority;
 
     // ------------------------------------------------------------------------------------------------ overview and status
 
@@ -327,7 +328,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var now = Now;
         if (error is null)
         {
-            var plugins = (parsed!.Plugins ?? []).Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 }).Take(500).ToList();
+            var plugins = (parsed!.Plugins ?? []).Where(p => !p.IsTest && p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 }).Take(500).ToList();
             await store.WriteCatalogAsync(db, new CloudCatalogState
             {
                 Source = client.BaseUri.AbsoluteUri, HostVersion = version, CatalogVersion = parsed.Version, FetchedAt = now, GeneratedAt = parsed.GeneratedAt, Fingerprint = fingerprint, Commerce = parsed.Commerce,
@@ -387,9 +388,37 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         return await StoreAsync(cancellationToken);
     }
 
+    // Only the public catalog is stored. An account view is verified for this read and discarded.
+    internal async Task<CloudCatalogState> VisibleCatalogAsync(CancellationToken cancellationToken)
+    {
+        var cached = await store.ReadCatalogAsync(db, cancellationToken);
+        if (cached.Source is { } source && source != client.BaseUri.AbsoluteUri) cached = new CloudCatalogState();
+        var publicCatalog = cached with { Plugins = cached.Plugins.Where(p => !p.IsTest).ToList() };
+        var connection = await store.ReadConnectionAsync(db, cancellationToken);
+        if (connection.StatusSource != client.BaseUri.AbsoluteUri || connection.Status?.Deployment != "staging" || store.Unprotect(connection.ProtectedToken) is not { } token)
+            return publicCatalog;
+
+        var version = CloudClient.HostVersion;
+        var path = $"catalog/v1/hosts/{Uri.EscapeDataString(version)}/index.json";
+        var index = await client.GetBytesAsync(path, cancellationToken, token);
+        if (!index.Succeeded) return publicCatalog;
+        var signature = await client.GetBytesAsync(path + ".sig", cancellationToken, token);
+        if (!signature.Succeeded) return publicCatalog;
+        var (verified, fingerprint, error) = VerifyCatalog(index.Value!, signature.Value!, version, Settings.LicenseKeys);
+        if (error is not null || verified is null || verified.Deployment == "production") return publicCatalog;
+        var current = await store.ReadConnectionAsync(db, cancellationToken);
+        if (current.ProtectedToken != connection.ProtectedToken) return publicCatalog;
+        return new CloudCatalogState
+        {
+            AccountScoped = true, Source = client.BaseUri.AbsoluteUri, HostVersion = version, CatalogVersion = verified.Version, Fingerprint = fingerprint,
+            Commerce = verified.Commerce, GeneratedAt = verified.GeneratedAt, FetchedAt = Now,
+            Plugins = (verified.Plugins ?? []).Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 }).Take(500).ToList(),
+        };
+    }
+
     private async Task<CloudStore> StoreAsync(CancellationToken cancellationToken)
     {
-        var catalog = await store.ReadCatalogAsync(db, cancellationToken);
+        var catalog = await VisibleCatalogAsync(cancellationToken);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var version = CloudClient.HostVersion;
         // A catalog of another version (the product was updated) is not shown: the store needs the catalog of exactly this version.
@@ -414,15 +443,16 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,
                 !retired && !business && p.Personal?.Available == true, p.Personal?.LicenseDays,
-                !retired && p.Trial?.Available == true && commerce?.TrialsOpen != false, p.Trial?.Days,
-                !retired && p.ForSale && commerce?.SalesOpen != false, prices, p.Package?.SizeBytes is > 0 ? p.Package.SizeBytes : null,
+                !retired && p.Trial?.Available == true && (p.IsTest || commerce?.TrialsOpen != false), p.Trial?.Days,
+                !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false), prices, p.Package?.SizeBytes is > 0 ? p.Package.SizeBytes : null,
                 installed.GetValueOrDefault(p.Id!),
                 info is { Installed: true } ? info.Lifecycle : null, info?.Details?.Edition, info?.ExpiresAt, info?.Details?.NonCommercial is not null,
                 state.FreeLicenses.TryGetValue(p.Id!, out var free) ? FreeInfo(free, now) : null)
             {
+                IsTest = p.IsTest,
                 Compatibility = compatibility,
                 Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
-                Purchasable = !retired && p.ForSale && commerce?.SalesOpen != false && compatibility.Compatible,
+                Purchasable = !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false) && compatibility.Compatible,
                 Builds = p.Builds == "any" ? "any" : "official",
                 PublishedAt = p.PublishedAt,
                 StoreCategory = Extensions.PluginStoreCategories.Normalize(p.StoreCategory),
@@ -451,7 +481,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
 
     private async Task<CloudCatalogPlugin> CatalogPluginAsync(string pluginId, CancellationToken cancellationToken)
     {
-        var catalog = await store.ReadCatalogAsync(db, cancellationToken);
+        var catalog = await VisibleCatalogAsync(cancellationToken);
         var version = CloudClient.HostVersion;
         return (catalog.HostVersion == version ? catalog.Plugins : []).FirstOrDefault(p => string.Equals(p.Id, pluginId, StringComparison.Ordinal))
                ?? throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudPluginNotListed, Clip(pluginId, 100), version));

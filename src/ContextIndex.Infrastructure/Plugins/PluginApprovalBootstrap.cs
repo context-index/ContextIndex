@@ -27,6 +27,21 @@ public static class PluginApprovalBootstrap
     public static IReadOnlyList<PluginPermissionGrant> ReadPermissionGrants(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger) =>
         Read(module, database, paths, logger, db => db.PluginPermissionGrants.AsNoTracking().ToList(), "permission decisions");
 
+    internal static IReadOnlySet<string> BlockedTestPackages(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger, Cloud.CommerceOptions commerce) =>
+        Read(module, database, paths, logger, db =>
+        {
+            var markers = db.Settings.AsNoTracking().Where(row => row.Key.StartsWith("cloud.test-package.")).ToList();
+            if (markers.Count == 0) return [];
+            var raw = db.Settings.AsNoTracking().FirstOrDefault(row => row.Key == Cloud.CloudStateStore.ConnectionKey)?.Value;
+            var link = raw is null ? null : System.Text.Json.JsonSerializer.Deserialize<Cloud.CloudConnectionState>(raw, Cloud.CloudProtocol.Json);
+            var sameStagingCloud = commerce.Enabled && link?.Status?.Deployment == "staging" &&
+                Uri.TryCreate(commerce.CloudUrl.TrimEnd('/') + "/", UriKind.Absolute, out var origin) && origin.Scheme == Uri.UriSchemeHttps &&
+                string.Equals(link.StatusSource, origin.AbsoluteUri, StringComparison.Ordinal);
+            var fingerprint = sameStagingCloud ? Cloud.CloudService.LinkFingerprint(link!.ProtectedToken) : null;
+            return markers.Where(row => fingerprint is null || System.Text.Json.JsonSerializer.Deserialize<string[]>(row.Value)?.ElementAtOrDefault(1) != fingerprint)
+                .Select(row => row.Key).ToList();
+        }, "test package links").ToHashSet(StringComparer.Ordinal);
+
     private static IReadOnlyList<T> Read<T>(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger,
         Func<ContextIndexDbContext, List<T>> query, string what)
     {
