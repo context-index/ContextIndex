@@ -90,15 +90,14 @@ if passes({"other.yml": cla})[0]:
 workflows = here.parent.parent / ".github" / "workflows"
 pages = (workflows / "docs-site.yml").read_text(encoding="utf-8")
 gpu = (workflows / "gpu-platforms.yml").read_text(encoding="utf-8")
-build, deploy = pages.split("\n  deploy:\n")
 pages_cases = {
-    "private deployment": build + "\n  deploy:\n" + deploy.replace("github.event.repository.private == false && ", ""),
-    "deployment on another ref": build + "\n  deploy:\n" + deploy.replace(" && github.ref == 'refs/heads/main'", ""),
-    "another environment": pages.replace("name: github-pages", "name: preview"),
-    "extra permission": pages.replace("      pages: write", "      contents: write\n      pages: write"),
-    "extra step": pages + "      - run: echo unexpected\n",
-    "build with write permissions": pages.replace("  build:\n", "  build:\n    permissions: write-all\n"),
-    "top-level write": pages.replace("  contents: read", "  contents: write"),
+    "write in the build job": pages.replace("      pages: read", "      pages: write"),
+    "write at workflow level": pages.replace("  contents: read", "  pages: write", 1),
+    "extra deploy permission": pages.replace("      pages: write", "      contents: write\n      pages: write"),
+    "another environment": pages.replace("name: github-pages", "name: staging"),
+    "no source check": pages.replace(" && needs.build.outputs.pages_ready == 'true'", ""),
+    "another branch": pages.replace("refs/heads/main", "refs/heads/topic"),
+    "another deploy step": pages + "      - run: echo extra\n",
 }
 gpu_cases = {
     "hardware in the product repository": gpu.replace("github.repository != 'context-index/ContextIndex' && ", ""),

@@ -112,13 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 O que faz:
 
 - Apresenta ambas as variantes do tema e deixa o CSS mostrar a que corresponde ao modo de cor do site (`ci-only-light`, `ci-only-dark`).
-- Cada página mostra a captura no seu próprio idioma. Um idioma sem esta captura de ecrã (ou sem um dos seus temas) mostra a
-  captura em inglês; o inglês é obrigatório para todas as capturas de ecrã.
-- **Verifica as marcações.** Os números na imagem são desenhados pelo gerador, que também decide quais as regiões numeradas. O
-  componente compara as `marks` da página com as `marks` de cada variante em `screenshots.json` e faz falhar a compilação quando diferem,
-  para que a lista numerada por baixo de uma imagem corresponda sempre à imagem. O erro indica ambas as listas, por exemplo
-  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
-- Uma captura de ecrã em falta também faz falhar a compilação: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- A página apresenta uma captura atualizada no idioma do leitor quando a soma de verificação do ficheiro coincide com a do registo e as regiões numeradas correspondem a `marks`. Se a variante estiver em falta, estiver desatualizada ou não corresponder, a página apresenta um aviso traduzido e mantém a legenda.
 - Cada imagem contém uma ligação para o respetivo ficheiro em tamanho real.
 
 ## O gerador de capturas de ecrã {#the-screenshot-generator}
@@ -175,7 +169,7 @@ o main mantém `src/data/screenshots.json` (dimensões e marcações). `docs-sit
 |---|---|
 | `npm run fetch-screenshots` | Uma cópia de `img/docs` do ramo, para compilar e pré-visualizar. Obtém o ramo de `origin`; utiliza o ramo local quando este está mais avançado. Opções: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Uma worktree do Git do ramo, para o gerador: faça aí o commit das novas imagens. |
-| `npm run check-screenshots` | Verifica que todas as imagens listadas em `screenshots.json` existem e que cada captura de ecrã tem as suas imagens em inglês. É executado antes de cada `npm run build`. |
+| `npm run check-screenshots` | Conta as imagens verificadas e as variantes que aguardam captura antes de cada compilação de produção. |
 
 Uma compilação de produção copia as imagens uma única vez para `build/img/docs` e todos os idiomas apontam para elas aí (a pasta estática seria copiada
 para a parte de cada idioma na compilação, nove vezes). O servidor de desenvolvimento serve `screenshots/` como pasta estática. O fluxo de trabalho
