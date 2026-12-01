@@ -14,6 +14,8 @@ def unix_metadata(info):
     info.uid = info.gid = 0
     info.uname = info.gname = ""
     # NTFS does not carry the Unix executable bits of the apphosts or the .NET dump collector.
+    if info.isdir() or info.isfile():
+        info.mode &= ~0o022
     relative = info.name.partition("/")[2]
     if info.isfile() and relative in {"web/ContextIndex.Web", "cli/contextindex", "web/createdump", "cli/createdump"}:
         info.mode |= 0o111

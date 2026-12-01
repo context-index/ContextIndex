@@ -55,7 +55,7 @@ import sys, tarfile, zipfile
 root = Path(sys.argv[1])
 with tarfile.open(root / "stage.tar.gz") as archive:
     for name in ["stage/web/ContextIndex.Web", "stage/cli/contextindex"]:
-        assert archive.getmember(name).mode & 0o111 == 0o111
+        assert archive.getmember(name).mode & 0o777 == 0o755
 with zipfile.ZipFile(root / "stage.zip") as archive:
     assert "stage/.pack-test" in archive.namelist()
 PYTEST
@@ -391,6 +391,7 @@ for rid, libs in natives.items():
                   and not (variant == "no-grammar" and rid == "osx-arm64" and "tree-sitter-python" in lib)})
     if variant == "extra-grammar" and rid == "linux-arm64": files[p + "libtree-sitter-verilog.so"] = "native"
     if variant == "apphost": files[p + "contextindex"] = "apphost"
+    if variant == "foreign-root" and rid == "linux-x64": files[p + "onnxruntime.dll"] = "native"
     if variant == "foreign": files[p + "runtimes/ios/native/libonnxruntime.a"] = "native"
     package(f"ContextIndex.Cli.{rid}.{version}.nupkg", f"ContextIndex.Cli.{rid}", "DotnetToolRidPackage", files)
 EOF
@@ -398,7 +399,7 @@ EOF
 tool_packages "$TMP/tool" ok
 "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1 >/dev/null || fail "tool packages: a well-formed set is rejected"
 must_fail "tool packages: another version" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3
-for variant in missing-rid no-onnx no-grammar extra-grammar apphost foreign runner; do
+for variant in missing-rid no-onnx no-grammar extra-grammar apphost foreign foreign-root runner; do
   tool_packages "$TMP/tool" "$variant"
   must_fail "tool packages: defect '$variant'" "$PY" scripts/release/check-cli-tool-packages.py "$TMP/tool" 1.2.3-beta.1
 done
