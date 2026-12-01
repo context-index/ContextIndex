@@ -6,9 +6,8 @@ namespace ContextIndex.Infrastructure.Plugins;
 
 public sealed record HostBuildState(string State, BuildAttestation? Attestation = null)
 {
-    // TODO(release coordinator): embed the offline production build verifier (Base64 DER SPKI).
     // Deliberately compiled into the product so deployment configuration cannot replace it.
-    public const string ProductionVerifier = "";
+    public const string ProductionVerifier = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEe0yuoOV2sMoJ7ZLN3GGaLA+bLRdDXTh4LWhWpViTdwGmzb9BGy1xyRkMaISrHBtc0n/0zu1DTtXkQdlvDL5VWQ==";
     public bool Allows(string? builds) => this.State != "modified" || builds == "any";
 
     public static HostBuildState Inspect(string directory, bool development, IReadOnlyList<string> devVerifiers)
