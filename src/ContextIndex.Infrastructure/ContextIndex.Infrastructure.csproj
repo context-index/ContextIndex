@@ -3,6 +3,10 @@
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The CLI tool publishes this project for each RID to select its native libraries. Restore those targets when packing. -->
+  <PropertyGroup Condition="'$(_IsPacking)' == 'true' and '$(RuntimeIdentifier)' == ''">
+    <RuntimeIdentifiers>$(ContextIndexToolRuntimeIdentifiers)</RuntimeIdentifiers>
+  </PropertyGroup>
   <PropertyGroup>
     <!-- The publishing host selects the Linux WebGPU library by RID. -->
     <IsRidAgnostic>false</IsRidAgnostic>
@@ -40,7 +44,10 @@
          (Microsoft.AI.DirectML, not MIT-licensed) is excluded and the DirectML.dll that ships with Windows (System32) is used. -->
     <!-- Ship just the selected Linux shared library, without the Windows Agility SDK. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" GeneratePathProperty="true" ExcludeAssets="native;build;buildTransitive" />
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(ContextIndexDirectML)' != 'true'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(ContextIndexDirectML)' != 'true'">
+      <!-- The NuGet runtime assets select the target architecture. The package's legacy MSBuild props also copy Windows DLLs by PlatformTarget. -->
+      <ExcludeAssets Condition="'$(RuntimeIdentifier)' != '' or '$(_IsPacking)' == 'true'">build;buildTransitive</ExcludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" />
     <PackageReference Include="Microsoft.AI.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="System.Numerics.Tensors" />

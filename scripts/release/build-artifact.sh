@@ -31,7 +31,7 @@ RELEASE_VERSION=$VERSION; [ "$VERSION" = "dev" ] && RELEASE_VERSION=""
 NAME="contextindex-${VERSION}-${RID}"
 STAGE=$(mktemp -d)/$NAME
 mkdir -p "$STAGE"
-PROPS=(-c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion="$RELEASE_VERSION" -p:SourceRevisionId="$COMMIT"
+PROPS=(-m:2 -c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVersion="$RELEASE_VERSION" -p:SourceRevisionId="$COMMIT"
        -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$REPOSITORY" -p:ContinuousIntegrationBuild=true)
 FLAVOR=$("$ROOT/scripts/release/onnx-flavor.sh" "$RID")
 if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); else PROPS+=(-p:ContextIndexDirectML=false); fi
@@ -42,7 +42,7 @@ mkdir -p "$STAGE/benchmark"
 cp "$ROOT"/tools/benchmarks/realhw/{benchmark,client,corpus,hardware,host}.py "$STAGE/benchmark/"
 cp "$ROOT"/tools/benchmarks/realhw/{README.md,kaggle.ipynb} "$ROOT/compose.release.yaml" "$STAGE/benchmark/"
 if [[ -n "$build_attestation_pem" ]]; then
-  dotnet build "$ROOT/tools/release/ContextIndex.ReleaseTool" -c Release -f net11.0
+  dotnet build "$ROOT/tools/release/ContextIndex.ReleaseTool" -m:2 -c Release -f net11.0
   for folder in "$STAGE/web" "$STAGE/cli"; do
     CONTEXTINDEX_BUILD_ATTESTATION_KEY="$build_attestation_pem" dotnet "$ROOT/tools/release/ContextIndex.ReleaseTool/bin/Release/net11.0/ContextIndex.ReleaseTool.dll" attest "$folder" \
       --key-env CONTEXTINDEX_BUILD_ATTESTATION_KEY --version "$VERSION" --commit "$COMMIT" --built-at "$TIMESTAMP"
@@ -72,15 +72,9 @@ for file in "${REQUIRED[@]}"; do
   [ -f "$STAGE/$file" ] || { echo "error: the archive misses $file" >&2; exit 1; }
 done
 "$ROOT/scripts/release/check-onnx-runtime.sh" "$STAGE" "$RID" "$FLAVOR"
-cd "$(dirname "$STAGE")"
-if [ "${RID%%-*}" = "win" ]; then
-  ARCHIVE="$OUT/$NAME.zip"
-  rm -f "$ARCHIVE"
-  if command -v pwsh >/dev/null 2>&1; then PS=pwsh; else PS=powershell; fi
-  "$PS" -NoProfile -Command "Compress-Archive -Path '$NAME' -DestinationPath '$(cygpath -w "$ARCHIVE" 2>/dev/null || echo "$ARCHIVE")' -CompressionLevel Optimal"
-else
-  ARCHIVE="$OUT/$NAME.tar.gz"
-  tar --owner=0 --group=0 -czf "$ARCHIVE" "$NAME" 2>/dev/null || tar -czf "$ARCHIVE" "$NAME"
-fi
+ARCHIVE="$OUT/$NAME.tar.gz"
+if [[ "$RID" == win-* ]]; then ARCHIVE="$OUT/$NAME.zip"; fi
+PY=python3; "$PY" -c 'import tarfile, zipfile' 2>/dev/null || PY=python
+"$PY" "$ROOT/scripts/release/pack-archive.py" "$STAGE" "$ARCHIVE"
 rm -rf "$(dirname "$STAGE")"
 echo "archive=$ARCHIVE"
