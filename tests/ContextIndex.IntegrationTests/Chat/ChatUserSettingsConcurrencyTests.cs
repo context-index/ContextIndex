@@ -106,15 +106,21 @@ public sealed class ChatUserSettingsConcurrencyTests
     [InlineData(TestDatabase.PostgreSql)]
     public async Task The_notification_settings_of_a_new_user_are_created_once_by_concurrent_first_requests(TestDatabase database)
     {
-        await using var env = await TestEnvironment.CreateAsync(database: database);
+        var ct = TestContext.Current.CancellationToken;
+        var barrier = new NotificationInsertBarrier();
+        await using var env = await TestEnvironment.CreateAsync(database: database,
+            configureServices: services => services.ConfigureDbContext<ContextIndexDbContext>(options => options.AddInterceptors(barrier)));
         var userId = "new-user-" + Guid.NewGuid().ToString("N")[..8];
 
-        // The language picker of several tabs at once: before the fix all but one failed on the key (and the language was lost).
-        await AllAtOnceAsync(env, Parallel, async (services, _) =>
-        {
-            await services.GetRequiredService<MyNotificationsService>().SetLanguageAsync(userId, "ar", CancellationToken.None);
-            return true;
-        });
+        await using var first = env.Services.CreateAsyncScope();
+        await using var second = env.Services.CreateAsyncScope();
+        await first.ServiceProvider.GetRequiredService<ContextIndexDbContext>().Database.OpenConnectionAsync(ct);
+        await second.ServiceProvider.GetRequiredService<ContextIndexDbContext>().Database.OpenConnectionAsync(ct);
+        Task SetLanguageAsync(AsyncServiceScope scope) =>
+            scope.ServiceProvider.GetRequiredService<MyNotificationsService>().SetLanguageAsync(userId, "ar", ct);
+
+        await Task.WhenAll(SetLanguageAsync(first), SetLanguageAsync(second));
+        Assert.Equal(2, barrier.Arrivals);
 
         await env.WithScopeAsync(async sp =>
         {

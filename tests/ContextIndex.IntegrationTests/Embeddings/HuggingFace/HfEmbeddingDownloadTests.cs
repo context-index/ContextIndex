@@ -227,7 +227,7 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
     [Fact]
     public async Task A_staging_folder_held_open_by_another_process_is_never_a_paused_download_and_is_removed_later()
     {
-        // Another process holds a file in the staging folder (a scanner) while the download runs and installs: the folder cannot be removed.
+        // Windows holds the directory entry until the scanner closes its handle. Unix can unlink an open file.
         var modelId = HfEmbeddingFactory.ModelId("onnx/model.onnx");
         var staging = StagingDirectory(modelId);
         Directory.CreateDirectory(staging);
@@ -238,13 +238,19 @@ public sealed class HfEmbeddingDownloadTests : IAsyncLifetime
             var done = await factory.WaitAsync(started.ModelId, HfEmbeddingDownloadStates.Completed, HfEmbeddingDownloadStates.Failed);
             Assert.True(done.State == HfEmbeddingDownloadStates.Completed, done.Error);
             Assert.NotNull(ModelCatalog.Find(modelId));
-            Assert.True(Directory.Exists(staging));
+            Assert.Equal(OperatingSystem.IsWindows(), Directory.Exists(staging));
             Assert.False(File.Exists(Path.Combine(staging, "download.json")), "the marker of a resumable download is gone");
+            if (!OperatingSystem.IsWindows())
+            {
+                // Recreate the markerless residue so the subsequent listing exercises recovery on Unix too.
+                Directory.CreateDirectory(staging);
+                await File.WriteAllTextAsync(Path.Combine(staging, "scanner.tmp"), "residue", TestContext.Current.CancellationToken);
+            }
 
             // Without its progress in memory (as after a restart) the remaining folder is not listed as a paused download.
             Assert.True(await Downloads.DeleteAsync(modelId, "admin", null));
             Assert.Null(Downloads.Get(modelId));
-            Assert.True(Directory.Exists(staging));
+            Assert.Equal(OperatingSystem.IsWindows(), Directory.Exists(staging));
         }
         finally
         {

@@ -21,6 +21,8 @@ public sealed class DatabaseInitializer(IServiceScopeFactory scopeFactory, Schem
     public async Task<MigrationResult> InitializeAsync(SchemaOwner owner, CancellationToken cancellationToken, MigrationRequest? request = null)
     {
         var result = await migrator.EnsureAsync(request ?? new MigrationRequest(owner), cancellationToken);
+        if (owner == SchemaOwner.WebHost && result.AppliedNow.Count == 0)
+            Core.Diagnostics.ProductMetrics.Migrations(0, 0, success: true);
         foreach (var warning in result.Warnings) logger.LogWarning("{Warning}", warning);
         using var scope = scopeFactory.CreateScope();
         var policy = owner == SchemaOwner.MigrateCommand

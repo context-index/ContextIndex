@@ -16,7 +16,7 @@ se autentican los clientes, cuáles son los límites y qué significa cada error
 | | |
 |---|---|
 | Dirección | `<base URL>/mcp`, por ejemplo, `https://contextindex.example.org/mcp`. El <span class="ci-ui" data-key="Endpoint">Endpoint</span> de la página [Integraciones y MCP](./connect-a-client.md#remote-http-tab) muestra el suyo. |
-| Métodos | Solo `POST` (sin estado; `GET` y `DELETE` responden con `405`) |
+| Métodos | `POST` · `GET` · `DELETE` |
 | Encabezados de la solicitud | `Content-Type: application/json`, `Accept: application/json, text/event-stream` y las credenciales |
 | Respuesta | `text/event-stream` con un evento `message` por solicitud |
 | Activación | `ContextIndex:RemoteMcp:Enabled` (valor predeterminado: `true`). Cuando es `false`, `/mcp` no existe y la página Desarrolladores muestra una advertencia. |
@@ -255,7 +255,6 @@ Los problemas de la propia solicitud se indican mediante estados HTTP; los probl
 | `401` con `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un token OAuth caducado, revocado, emitido para otro recurso, sin `contextindex.read` o cuyo usuario ha cambiado | El cliente actualiza el token o vuelve a iniciar sesión. |
 | `401` con `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Una clave de API desconocida, caducada o revocada, o el propietario de la clave está deshabilitado | Cree una clave nueva. |
 | `404` | `RemoteMcp:Enabled=false`, o un proxy no reenvía `/mcp` | Actívelo o corrija el proxy. |
-| `405` con `Allow: POST` y un cuerpo de problema | `GET` (sin flujo iniciado por el servidor) o `DELETE` (sin sesión que finalizar) en `/mcp` | Los clientes utilizan `POST`; esta es la respuesta que la especificación MCP establece para los servidores sin estado. |
 | `406` | El encabezado `Accept` no incluye `application/json` o `text/event-stream` | Envíe ambos. |
 | `429` | Límite de solicitudes | Espere `Retry-After` segundos. |
 | `400` / `503` en `/connect/*` | Requisito de HTTPS o de `PublicBaseUrl` | Consulte [Requisitos de los endpoints de OAuth](#oauth-requirements). |

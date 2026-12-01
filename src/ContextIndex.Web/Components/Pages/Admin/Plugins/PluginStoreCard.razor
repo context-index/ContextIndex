@@ -55,6 +55,10 @@
                 <strong class="ci-error-text">@L["Svc_PluginBuildRefused"]</strong>
             }
         </span>
+        @if (Listing.Cloud?.IsTest == true)
+        {
+            <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.store.card.test">@L["PluginStoreTestBadge"]</Badge>
+        }
         <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" data-testid="plugin-store-category-badge" data-category="@Listing.Category">@L["PluginStoreCategory_" + Listing.Category]</Badge>
         @if (PriceLabel(L, Listing) is { } price)
         {

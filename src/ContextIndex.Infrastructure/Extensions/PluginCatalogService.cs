@@ -699,7 +699,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             logger.LogWarning("The plugin catalog at {Url} is not signed by a trusted publisher ({State}): {Detail}", url, verification.State, verification.Detail);
             return ([], verification, parsed.Version, "The catalog is not signed by a trusted publisher: " + verification.Detail, "signature", null);
         }
-        var entries = (parsed.Plugins ?? []).Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 } && p.Version is { Length: > 0 }).Take(500)
+        var entries = (parsed.Plugins ?? []).Where(p => !p.Test && p.State != "test" && p.LatestVersion?.Status != "test" && p.Package?.Status != "test")
+            .Where(p => p.Id is { Length: > 0 and <= 100 } && p.Name is { Length: > 0 } && p.Version is { Length: > 0 }).Take(500)
             .Select(p => new PluginCatalogEntry(p.Id!, Clip(p.Name!), Clip(p.Version!), p.Description is null ? null : Clip(p.Description, 2000), p.Publisher, Allowed(p.Url),
                 Allowed(p.Download), p.Sha256 is { Length: 64 } hash && hash.All(Uri.IsHexDigit) ? hash.ToLowerInvariant() : null,
                 (p.Capabilities ?? []).Where(PluginCapabilities.IsKnown).ToList(), p.PluginApi, p.HostMinVersion, p.Premium)
@@ -768,5 +769,6 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
     private sealed record CatalogPlugin(string? Id, string? Name, string? Version, string? Description, string? Publisher, string? Url, string? Download, string? Sha256,
         List<string>? Capabilities, string? PluginApi, string? HostMinVersion, bool Premium, PluginRequirements? Requirements = null, PluginPricing? Pricing = null,
         long? Size = null, string? Category = null, string? StoreCategory = null, string? LongDescription = null, string? License = null, PluginPermissionDeclarations? Permissions = null,
-        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null, string? Builds = null, string? State = null);
+        PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null, string? Builds = null, string? State = null,
+        bool Test = false, Cloud.CloudVersionStatus? LatestVersion = null, Cloud.CloudVersionStatus? Package = null);
 }

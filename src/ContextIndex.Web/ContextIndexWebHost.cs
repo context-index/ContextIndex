@@ -203,6 +203,7 @@ public static class ContextIndexWebHost
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
+        builder.Services.AddScoped<ContextIndex.Web.Components.Shared.PluginTeaserNotifications>();
         // Audit actor of UI events (AuditContext): the circuit's signed-in user on the ui channel.
         builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, AuditCircuitHandler>();
         builder.Services.AddScoped<ExternalLogin>();
@@ -223,12 +224,13 @@ public static class ContextIndexWebHost
 
         // ---------------------------------------------------------------- MCP (Streamable HTTP, authenticated)
         builder.Services.AddScoped<IMcpAccessContext, HttpMcpAccessContext>();
+        builder.Services.AddScoped<CitationLinkPreferences>();
         builder.Services.AddMcpServer(o =>
             {
                 o.ServerInfo = new() { Name = McpRegistration.ServerName, Version = Core.Versioning.ProductInfo.Current.Version };
                 o.ServerInstructions = McpRegistration.Instructions;
             })
-            .WithHttpTransport(o => o.Stateless = true)
+            .WithHttpTransport(o => o.SessionMode = ModelContextProtocol.AspNetCore.HttpServerSessionMode.StatefulForInitializeClients)
             .WithTools<KnowledgeTools>(KnowledgeTools.NewToolSerializerOptions())
             .WithContextIndexToolCalls("http")
             // Tools of mcp-tools plugins (plugin API 1.3): none unless an administrator enabled a licensed provider.
@@ -505,6 +507,21 @@ public static class ContextIndexWebHost
         // Inside the telemetry middleware (which starts the response when the endpoint returns): body-less API error statuses
         // (401, 403, 404, 405, ...) get a problem body.
         app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path), api => api.UseMiddleware<StatusProblemMiddleware>());
+        app.UseWhen(context => ApiProblems.IsApiPath(context.Request.Path) || context.Request.Path.StartsWithSegments("/mcp"),
+            branch => branch.Use(async (context, next) =>
+            {
+                try
+                {
+                    await next();
+                }
+                catch (BadHttpRequestException ex) when (ex.StatusCode == StatusCodes.Status413PayloadTooLarge && !context.Response.HasStarted)
+                {
+                    await ApiProblems.FromBadRequest(context, ex).ExecuteAsync(context);
+                }
+                // REST model binding can return the status directly. MCP lets the transport exception propagate.
+                if (context.Response.StatusCode == StatusCodes.Status413PayloadTooLarge)
+                    app.Logger.LogWarning("Request body exceeded the size limit for {Endpoint}", context.GetEndpoint()?.DisplayName);
+            }));
         app.UseMiddleware<SetupRedirectMiddleware>();
         // Sign-in/setup and OAuth endpoints are limited per client address before authentication (the OAuth server rejects
         // invalid token/authorization requests during authentication; guessing codes or refresh tokens must be limited too).
@@ -517,6 +534,7 @@ public static class ContextIndexWebHost
         // After authentication so API/MCP limits are partitioned per API key / user (client address for anonymous requests).
         app.UseWhen(context => !RateLimiting.IsAnonymousPolicyEndpoint(context), limited => limited.UseContextIndexRateLimiter());
         app.UseAuthorization();
+        app.Use(ContextIndex.Web.Api.McpSessionlessRequests.InvokeAsync);
         // Sessions that still have to save recovery codes reach only the recovery codes page (and sign-out).
         app.UseMiddleware<RecoveryCodeGateMiddleware>();
         // Sessions of accounts that must set up a second factor reach only its setup page (and sign-out).
@@ -544,11 +562,6 @@ public static class ContextIndexWebHost
         if (options.RemoteMcp.Enabled)
         {
             app.MapMcp("/mcp").RequireAuthorization(Policies.KnowledgeRead).RequireRateLimiting("api");
-            // Stateless Streamable HTTP has no sessions (no Mcp-Session-Id) and offers no server-initiated SSE stream. The MCP
-            // specification requires 405 for GET in that case (without this endpoint the request fell through to the UI router:
-            // 404, which clients interpret as an expired session - MCP Inspector 2.x then reported no tools), and allows 405 for
-            // DELETE: the server does not let clients terminate sessions, because there are none. Only POST is allowed.
-            app.MapMethods("/mcp", [HttpMethods.Get, HttpMethods.Delete], McpMethodNotAllowed).AllowAnonymous().ExcludeFromDescription();
         }
         app.MapAccountEndpoints();
         if (options.OAuth.Enabled) app.MapOAuthEndpoints();
@@ -575,16 +588,6 @@ public static class ContextIndexWebHost
         // "Developer Tools" - which are not part of ContextIndex and would leave the offline installation.
         o.ShowDeveloperTools = DeveloperToolsVisibility.Never;
         o.PersistentAuthentication = false;
-    }
-
-    /// <summary>GET and DELETE on the stateless MCP endpoint: 405 with <c>Allow: POST</c> and a problem that says why.</summary>
-    internal static IResult McpMethodNotAllowed(HttpContext context)
-    {
-        context.Response.Headers.Allow = HttpMethods.Post;
-        return Results.Problem(
-            $"{context.Request.Method} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is " +
-            "no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.",
-            statusCode: StatusCodes.Status405MethodNotAllowed, title: "Method not allowed");
     }
 
     private static Task ApiAwareRedirect(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int status)

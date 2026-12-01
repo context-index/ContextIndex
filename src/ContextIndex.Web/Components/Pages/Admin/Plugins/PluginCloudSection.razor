@@ -597,6 +597,10 @@
                 @foreach (var a in artifacts ?? [])
                 {
                     <div class="ci-cluster" data-testid="plugin-cloud-artifact" data-ui-id="admin.plugins.cloud.artifacts.entry" data-ui-key="@a.Id">
+                        @if (a.IsTest)
+                        {
+                            <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.cloud.artifacts.entry.test">@L["PluginStoreTestBadge"]</Badge>
+                        }
                         <Badge Tone="Tone.Neutral">@L["CloudDownloadKind_" + a.Kind]</Badge>
                         <span class="ci-mono ci-xs">@a.Version</span>
                         <span class="ci-xs ci-muted">@Ui.Bytes(a.SizeBytes)</span>
@@ -661,7 +665,8 @@
     /// </summary>
     public async Task RunAsync(PluginStoreCloudRequest request)
     {
-        var item = store?.Plugins.FirstOrDefault(p => p.Id == request.Item.Id) ?? request.Item;
+        var item = store?.Plugins.FirstOrDefault(p => p.Id == request.Item.Id);
+        if (item is null) return;
         await (request.Action switch
         {
             PluginStoreCloudActions.Buy => Guarded(item, () => { OpenBuy(item); return Task.CompletedTask; }),
@@ -794,7 +799,14 @@
         busy = true;
         FieldErrors.Clear();
         if (await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().UnlinkAsync(scope, ct)), L["CloudUnlinkedToast"]))
+        {
+            store = null;
+            artifacts = null;
+            downloads = null;
+            artifactsOpen = false;
             await LoadAsync(refresh: false);
+            await OnChanged.InvokeAsync();
+        }
         busy = false;
     }
 

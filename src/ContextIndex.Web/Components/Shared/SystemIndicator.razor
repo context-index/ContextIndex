@@ -75,6 +75,8 @@
     <TopBarSettingsDialog Key="@settingsKey" Open="settingsOpen" OpenChanged="v => settingsOpen = v" OnSaved="AfterSettingsSaved" />
 }
 
+<PluginTeaser SectionId="layout.top-bar.resource-indicator" />
+
 @code {
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
     private ContextIndex.Modules.Monitoring.ResourceIndicator? indicator;

@@ -16,7 +16,7 @@ description: Το τελικό σημείο /mcp του web host – κλειδ�
 | | |
 |---|---|
 | Διεύθυνση | `<base URL>/mcp`, για παράδειγμα `https://contextindex.example.org/mcp`. Το <span class="ci-ui" data-key="Endpoint">Τελικό σημείο</span> στη σελίδα [Ενοποιήσεις &amp; MCP](./connect-a-client.md#remote-http-tab) εμφανίζει τη δική σας διεύθυνση. |
-| Μέθοδοι | Μόνο `POST` (χωρίς διατήρηση κατάστασης· οι `GET` και `DELETE` επιστρέφουν `405`) |
+| Μέθοδοι | `POST` · `GET` · `DELETE` |
 | Κεφαλίδες αιτήματος | `Content-Type: application/json`, `Accept: application/json, text/event-stream` και τα διαπιστευτήρια |
 | Απόκριση | `text/event-stream` με ένα συμβάν `message` ανά αίτημα |
 | Διακόπτης | `ContextIndex:RemoteMcp:Enabled` (προεπιλογή `true`). Όταν είναι `false`, το `/mcp` δεν υπάρχει και η σελίδα Προγραμματιστές εμφανίζει μια προειδοποίηση. |
@@ -253,7 +253,6 @@ MCP</span> (Ρυθμίσεις παρακολούθησης· εκτυπώσιμ
 | `401` με `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Ένα Token OAuth που έχει λήξει, έχει ανακληθεί, έχει εκδοθεί για άλλον πόρο, δεν διαθέτει `contextindex.read` ή του οποίου ο χρήστης έχει αλλάξει | Ο πελάτης ανανεώνει το token ή συνδέεται ξανά. |
 | `401` με `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Άγνωστο, ληγμένο ή ανακληθέν κλειδί API ή ο κάτοχος του κλειδιού είναι απενεργοποιημένος | Δημιουργήστε ένα νέο κλειδί. |
 | `404` | `RemoteMcp:Enabled=false` ή ένας διακομιστής μεσολάβησης δεν προωθεί το `/mcp` | Ενεργοποιήστε το ή διορθώστε τον διακομιστή μεσολάβησης. |
-| `405` με `Allow: POST` και σώμα προβλήματος | `GET` (δεν υπάρχει ροή που ξεκινά από τον διακομιστή) ή `DELETE` (δεν υπάρχει συνεδρία προς τερματισμό) στο `/mcp` | Οι πελάτες χρησιμοποιούν `POST`· αυτή είναι η απάντηση που προβλέπει η προδιαγραφή MCP για διακομιστές χωρίς κατάσταση. |
 | `406` | Από την κεφαλίδα `Accept` λείπει το `application/json` ή το `text/event-stream` | Στείλτε και τα δύο. |
 | `429` | Όριο ρυθμού | Περιμένετε `Retry-After` δευτερόλεπτα. |
 | `400` / `503` στο `/connect/*` | Απαίτηση HTTPS ή `PublicBaseUrl` | Ανατρέξτε στις [Απαιτήσεις των τελικών σημείων OAuth](#oauth-requirements). |

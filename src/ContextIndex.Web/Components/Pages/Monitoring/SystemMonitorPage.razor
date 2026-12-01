@@ -33,6 +33,7 @@
         <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Href="@MonitoringUi.SettingsUrl" Icon="@Icons.Sliders">@L["MonSettingsLink"]</Button>
         <TopBarSettingsButton />
     </PageHeader>
+    <PluginTeaser SectionId="monitoring.system" />
 
     @if (loadError is not null && snapshot is null)
     {

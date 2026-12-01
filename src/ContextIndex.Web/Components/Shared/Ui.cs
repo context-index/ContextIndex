@@ -11,7 +11,7 @@ namespace ContextIndex.Web.Components.Shared;
 public static class Ui
 {
     public static string DocumentUrl(long documentId, int? line = null) =>
-        line is > 0 ? $"/documents/{documentId}?line={line}" : $"/documents/{documentId}";
+        CitationFormatter.DashboardPath(documentId, line);
 
     public static string EntityUrl(string key) => "/explore/entity?key=" + Uri.EscapeDataString(key);
 

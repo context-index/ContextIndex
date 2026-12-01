@@ -1128,22 +1128,12 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 
 | Propriété | Type | Obligatoire | Description |
 |---|---|---|---|
-| `id` | chaîne | oui |  |
-| `projectId` | chaîne | oui |  |
-| `projectName` | chaîne, accepte null | non |  |
-| `documentId` | entier (int64) | oui |  |
 | `chunkId` | entier (int64) | non |  |
-| `source` | chaîne | oui |  |
-| `path` | chaîne | oui |  |
 | `title` | chaîne, accepte null | non |  |
 | `headingPath` | chaîne, accepte null | non |  |
-| `startLine` | entier (int32) | non |  |
-| `endLine` | entier (int32) | non |  |
 | `text` | chaîne | oui |  |
 | `matchedBy` | chaîne | oui |  |
 | `score` | nombre (double) | non |  |
-| `branch` | chaîne, accepte null | non |  |
-| `commit` | chaîne, accepte null | non |  |
 | `uncommitted` | booléen | non |  |
 | `reason` | chaîne, accepte null | non |  |
 | `estimatedTokens` | entier (int32) | non |  |
@@ -1151,7 +1141,26 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `redacted` | booléen | non |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), accepte null | non |  |
 | `attachments` | tableau de [`AttachmentReference`](#schema-attachmentreference) | non |  |
+| `id` | chaîne | oui |  |
+| `projectId` | chaîne | oui |  |
+| `projectName` | chaîne, accepte null | non |  |
+| `documentId` | entier (int64) | oui |  |
+| `source` | chaîne | oui |  |
+| `path` | chaîne | oui |  |
+| `startLine` | entier (int32) | non |  |
+| `endLine` | entier (int32) | non |  |
+| `branch` | chaîne, accepte null | non |  |
+| `commit` | chaîne, accepte null | non |  |
 | `citation` | chaîne | non |  |
+| `repositoryRelativePath` | chaîne, accepte null | non |  |
+| `column` | entier (int32), accepte null | non |  |
+| `symbol` | chaîne, accepte null | non |  |
+| `excerpt` | chaîne, accepte null | non |  |
+| `resourceUri` | chaîne, accepte null | non |  |
+| `dashboardUrl` | chaîne, accepte null | non |  |
+| `localUri` | chaîne, accepte null | non |  |
+| `freshness` | chaîne, accepte null | non |  |
+| `markdown` | chaîne, accepte null | non |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

@@ -2,8 +2,9 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-import {cp, readFile} from 'node:fs/promises';
+import {copyFile, mkdir} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
+import {readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
 import path from 'node:path';
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config, LoadContext, Plugin} from '@docusaurus/types';
@@ -38,40 +39,29 @@ const licenseLink = {href: LICENSE_URL};
 const SCREENSHOTS_DIR = 'screenshots';
 const DEVELOPMENT = process.env.NODE_ENV !== 'production';
 
-/**
- * The screenshots' metadata (src/data/screenshots.json: size and numbered marks of every variant) as the plugin's global data, for the
- * Screenshot component (usePluginData): only the English entries and those of the language being built. Loaded once per language
- * (an import in the component would bundle the whole file, all nine languages, into every page that shows a screenshot).
- */
-type ShotData = Record<string, Record<string, unknown>>;
-
+/** Publish current captures once, under the root shared by all locales. */
 function screenshotsPlugin(context: LoadContext): Plugin {
-  const metadata = path.join(context.siteDir, 'src', 'data', 'screenshots.json');
+  const files: string[] = [];
   return {
     name: 'ci-screenshots',
-    getPathsToWatch: () => [metadata],
-    async loadContent() {
-      const all = JSON.parse(await readFile(metadata, 'utf8')) as ShotData;
-      const {currentLocale} = context.i18n;
-      const shown: ShotData = {};
-      for (const [name, languages] of Object.entries(all)) {
-        shown[name] = Object.fromEntries(Object.entries(languages).filter(([language]) => language === 'en' || language === currentLocale));
-      }
-      return shown;
+    getPathsToWatch: () => [registryPath, metadataPath],
+    loadContent() {
+      const {data, available} = readScreenshots(context.i18n.currentLocale);
+      files.splice(0, files.length, ...available);
+      return data;
     },
     async contentLoaded({content, actions}) {
-      actions.setGlobalData(content as ShotData);
+      actions.setGlobalData(content as Record<string, unknown>);
     },
     async postBuild({outDir}) {
       const {currentLocale, defaultLocale, localeConfigs} = context.i18n;
-      // Building all languages, the default one is built first, into the root (and clears it), the others into a folder of their own
-      // (build/de): they find the images there. A single language (--locale de) is built into the root itself and copies them there.
       const inSubfolder = currentLocale !== defaultLocale && path.basename(outDir) === (localeConfigs[currentLocale]?.path ?? currentLocale);
       const root = inSubfolder ? path.dirname(outDir) : outDir;
-      const from = path.join(context.siteDir, SCREENSHOTS_DIR, 'img', 'docs');
-      const to = path.join(root, 'img', 'docs');
-      if (inSubfolder && existsSync(to)) return;
-      await cp(from, to, {recursive: true, filter: source => !path.basename(source).startsWith('.')});
+      for (const file of files) {
+        const destination = path.join(root, file);
+        await mkdir(path.dirname(destination), {recursive: true});
+        await copyFile(path.join(context.siteDir, SCREENSHOTS_DIR, file), destination);
+      }
     },
   };
 }
@@ -80,7 +70,7 @@ const config: Config = {
   title: 'ContextIndex',
   tagline: 'Project knowledge, ready for your AI agents.',
   favicon: 'img/brand/favicon.svg',
-  staticDirectories: DEVELOPMENT ? ['static', SCREENSHOTS_DIR] : ['static'],
+  staticDirectories: DEVELOPMENT && existsSync(path.join(__dirname, SCREENSHOTS_DIR)) ? ['static', SCREENSHOTS_DIR] : ['static'],
   // Where the screenshots are linked from: the root of the site in a build, the development server's own static folder otherwise.
   customFields: {screenshotBaseUrl: DEVELOPMENT ? null : BASE_URL},
   plugins: [screenshotsPlugin],

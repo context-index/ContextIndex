@@ -123,6 +123,13 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
             .Add(c => c.Plugins, plugins.Select(plugin => plugin with { Lifecycle = PluginLifecycle.Describe(plugin, [], updates?.GetValueOrDefault(plugin.ExpectedPluginId)) }).ToList())
             .Add(c => c.OnApprove, (PluginInfo plugin) => approved?.Invoke(plugin)));
 
+    [Fact]
+    public void The_installed_test_package_has_a_test_badge()
+    {
+        var cut = List([Plugin(1) with { IsTest = true }, Plugin(2)]);
+        Assert.Equal("Test", Assert.Single(cut.FindAll("[data-ui-id='admin.plugins.assemblies.card.test']")).TextContent.Trim());
+    }
+
     private static IReadOnlyList<string> RowIds(IRenderedComponent<PluginInstalledList> cut) =>
         All(cut, "[data-testid=plugin-card]").Select(r => r.GetAttribute("data-plugin-id")!).ToList();
 

@@ -19,8 +19,8 @@ if [ -z "$(printf '%s' "$NOTES" | tr -d '[:space:]')" ]; then
   exit 1
 fi
 # The plain-language highlights lead the release (docs/RELEASING.md, "Release notes and highlights").
-if printf '%s\n' "$NOTES" | grep -q '^### Highlights[[:space:]]*$' \
-   && [ "$(printf '%s\n' "$NOTES" | grep -m1 '^### ' | sed -e 's/[[:space:]]*$//')" != "### Highlights" ]; then
+if grep -q '^### Highlights[[:space:]]*$' <<<"$NOTES" \
+   && [ "$(grep -m1 '^### ' <<<"$NOTES" | sed -e 's/[[:space:]]*$//')" != "### Highlights" ]; then
   echo "error: the '### Highlights' of version $VERSION in $FILE must be its first section" >&2
   exit 1
 fi

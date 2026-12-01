@@ -51,10 +51,15 @@ public sealed class PluginDataStoreTests
         }
     }
 
-    private static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, IReadOnlyDictionary<string, string?>? settings = null)
+    private static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, IReadOnlyDictionary<string, string?>? settings = null,
+        BeforePluginDataDelete? beforeDelete = null)
     {
         var time = new ManualTime(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero));
-        var env = await TestEnvironment.CreateAsync(database: database, configureServices: s => s.AddSingleton<TimeProvider>(time), settingsOverrides: settings);
+        var env = await TestEnvironment.CreateAsync(database: database, configureServices: s =>
+        {
+            s.AddSingleton<TimeProvider>(time);
+            if (beforeDelete is not null) s.ConfigureDbContext<ContextIndexDbContext>(options => options.AddInterceptors(beforeDelete));
+        }, settingsOverrides: settings);
         await env.CreateProjectAsync("advanced-calculator");
         await env.CreateProjectAsync("my-blog");
         return new Setup(env, time);
@@ -170,6 +175,20 @@ public sealed class PluginDataStoreTests
         Assert.Contains("project: advanced-calculator", written.Details, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [MemberData(nameof(Databases))]
+    public async Task An_expired_entry_reclaimed_by_another_writer_reports_a_store_conflict(TestDatabase database)
+    {
+        await using var setup = await CreateAsync(database, beforeDelete: new BeforePluginDataDelete("DELETE FROM ci_plugin_data"));
+        var store = setup.Store(Memory);
+        var write = PluginDataWrite.Json(Key("race"), "1") with { OnlyIfAbsent = true, TimeToLive = TimeSpan.FromMinutes(1) };
+        await store.PutAsync(write, Ct);
+        setup.Time.Now = setup.Time.Now.AddHours(1);
+
+        await Assert.ThrowsAsync<PluginDataConflictException>(() => store.PutAsync(write, Ct));
+        Assert.Single(await setup.AuditAsync("plugin.data.written"));
+    }
+
     [Fact]
     public async Task Writes_and_deletes_are_audited_with_size_and_hash_but_never_the_content()
     {
@@ -257,6 +276,33 @@ public sealed class PluginDataStoreTests
         Assert.Equal("system", expired.Actor);
         Assert.Contains("entries: 2", expired.Details, StringComparison.Ordinal);
         Assert.Equal(0, await setup.Data.PurgeExpiredAsync(Ct));
+    }
+
+    [Theory]
+    [MemberData(nameof(Databases))]
+    public async Task Purge_preserves_entries_whose_own_or_collection_expiry_changed(TestDatabase database)
+    {
+        // A later expiry is copied from a live entry so the same statement works for SQLite ticks and PostgreSQL timestamps.
+        const string change = """
+            UPDATE ci_plugin_data SET "ExpiresAt" = NULL, "TimeToLiveSeconds" = NULL WHERE "Key" = 'cleared';
+            UPDATE ci_plugin_data SET "ExpiresAt" = (SELECT "ExpiresAt" FROM ci_plugin_data WHERE "Key" = 'future') WHERE "Key" = 'renewed';
+            DELETE FROM ci_plugin_data_collections WHERE "Collection" = 'inherited';
+            """;
+        await using var setup = await CreateAsync(database, beforeDelete: new BeforePluginDataDelete(change));
+        var store = setup.Store(Memory);
+        foreach (var key in new[] { "cleared", "renewed", "expired", "future" })
+            await store.PutAsync(PluginDataWrite.Json(Key(key), "1") with { TimeToLive = TimeSpan.FromHours(key == "future" ? 24 : 1) }, Ct);
+        await store.SetCollectionRetentionAsync("inherited", TimeSpan.FromHours(1), Ct);
+        await store.PutAsync(PluginDataWrite.Json(Key("policy", collection: "inherited"), "1"), Ct);
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+
+        Assert.Equal(1, await setup.Data.PurgeExpiredAsync(Ct));
+        Assert.Equal(4, (await store.GetUsageAsync(Ct)).Entries);
+        var audit = Assert.Single(await setup.AuditAsync("plugin.data.expired"));
+        Assert.Contains("keys: -/memory/expired", audit.Details, StringComparison.Ordinal);
+        Assert.DoesNotContain("renewed", audit.Details, StringComparison.Ordinal);
+        Assert.DoesNotContain("cleared", audit.Details, StringComparison.Ordinal);
+        Assert.DoesNotContain("inherited", audit.Details, StringComparison.Ordinal);
     }
 
     [Theory]

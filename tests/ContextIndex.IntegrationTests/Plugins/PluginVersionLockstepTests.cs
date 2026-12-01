@@ -343,6 +343,41 @@ public sealed class PluginVersionLockstepTests
     }
 
     [Fact]
+    public async Task An_installed_test_package_disappears_and_cannot_be_approved_after_unlink()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.Deployment = "staging";
+        setup.Cloud.Tester = true;
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin(FirstPartyId, "Lines pack", State: "test"));
+        setup.Cloud.Packages[FirstPartyId] = Package(FirstPartyId, Host, Host, setup.FirstPartyKey);
+        await setup.LinkAsync();
+        var installed = await setup.RunAsync<PluginInstallResult, CloudPackageDownloads>(d =>
+            d.InstallAsync(TestEnvironment.Admin, FirstPartyId, new CloudPackageInstallRequest(), Ct));
+        Assert.Equal("installed", installed.Outcome);
+        var overview = await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct));
+        var restricted = Assert.Single(overview.Plugins, p => p.ExpectedPluginId == FirstPartyId);
+        Assert.True(restricted.IsTest);
+        var services = setup.Env.Services;
+        var database = services.GetRequiredService<EffectiveDatabase>();
+        var module = DatabaseBootstrap.Module(services.GetRequiredService<IReadOnlyList<IDatabaseProviderModule>>(), database.Provider);
+        var paths = services.GetRequiredService<DataPaths>();
+        var staging = services.GetRequiredService<ContextIndexOptions>().Commerce;
+        var otherCloud = new CommerceOptions { Enabled = true, CloudUrl = "https://other.example.test" };
+        var marker = CloudStateStore.TestPackageKey(FirstPartyId, restricted.Sha256);
+        IReadOnlySet<string> BlockedAtStartup(CommerceOptions commerce) => PluginApprovalBootstrap.BlockedTestPackages(
+            module, database, paths, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, commerce);
+        Assert.DoesNotContain(marker, BlockedAtStartup(staging));
+        Assert.Contains(marker, BlockedAtStartup(otherCloud));
+
+        await setup.RunAsync<CloudOverview, CloudService>(s => s.UnlinkAsync(TestEnvironment.Admin, Ct));
+        Assert.Contains(marker, BlockedAtStartup(staging));
+        var unlinked = await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct));
+        Assert.DoesNotContain(unlinked.Plugins, p => p.ExpectedPluginId == FirstPartyId);
+        await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync<PluginActionResult, PluginAdministrationService>(s =>
+            s.ApproveAsync(TestEnvironment.Admin, new ApprovePluginRequest(restricted.Path, restricted.Sha256, restricted.ManifestSha256), Ct)));
+    }
+
+    [Fact]
     public async Task A_download_the_account_may_not_make_is_refused_with_the_cloud_reason()
     {
         await using var setup = await CreateAsync();

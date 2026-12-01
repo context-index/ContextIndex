@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Tests.Shared;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,9 +28,20 @@ public sealed partial class DocsPartC
         log("Qdrant plugin offer and the vector search comparison with a local fake cloud (fresh data directory data-admin-qdrant-offer)");
         var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, SalesOpen = true };
         cloud.Plugins.Add(QdrantOfferPlugin);
+        var screenshots = new List<object>();
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            var file = Path.Combine(options.RepositoryRoot, "docs", "images", "showcase", $"highlight-{theme}.png");
+            screenshots.Add(cloud.AddScreenshot(theme, await File.ReadAllBytesAsync(file)));
+        }
+        var teaser = new FakeCloud.Plugin("demo.search", "Search Explorer", ForSale: true,
+            Teaser: FakeCloud.DemoTeaser("monitoring.tokens"), Screenshots: screenshots);
+        cloud.Plugins.Add(teaser);
+        cloud.Packages[teaser.Id] = [1, 2, 3];
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
+            services.AddHttpClient(PluginCatalogService.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(CloudClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(CloudDownloadManager.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
@@ -89,6 +101,11 @@ public sealed partial class DocsPartC
                     { "store", "[data-ui-id='admin.plugins.features.offer.store']" },
                 });
                 await page.Locator("[data-ui-id='admin.plugins.features.offer.cancel']").ClickAsync();
+                await GotoAsync(page, "/monitoring/tokens");
+                await DetailAsync(page, variant, "plugins/section-teaser", "[data-ui-id='plugins.teaser']");
+                await page.Locator("[data-ui-id='plugins.teaser.open']").ClickAsync();
+                await page.Locator("[data-ui-id='plugins.teaser.dialog'] img:visible").First.WaitForAsync();
+                await DetailAsync(page, variant, "plugins/section-teaser-gallery", "[data-ui-id='plugins.teaser.dialog']");
             });
             shots.Save();
         }

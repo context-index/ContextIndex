@@ -112,13 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Yaptıkları:
 
 - Her iki tema çeşidini de oluşturur ve sitenin renk moduyla eşleşeni CSS aracılığıyla gösterir (`ci-only-light`, `ci-only-dark`).
-- Her sayfa çekimi kendi dilinde gösterir. Bu ekran görüntüsü (veya temalarından biri) bulunmayan bir dil İngilizce çekimi
-  gösterir; her ekran görüntüsü için İngilizce zorunludur.
-- **İşaretleri denetler.** Görseldeki numaralar oluşturucu tarafından çizilir; hangi bölgelerin numaralandırılacağına da oluşturucu karar verir.
-  Bileşen, sayfanın `marks` listesini `screenshots.json` dosyasındaki her çeşidin `marks` listesiyle karşılaştırır ve farklı olduklarında derlemenin başarısız olmasına neden olur;
-  böylece bir görselin altındaki numaralı liste her zaman görselle eşleşir. Hata her iki listeyi de belirtir, örneğin
-  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
-- Eksik bir ekran görüntüsü de derlemenin başarısız olmasına neden olur: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- Dosyanın sağlama toplamı kayıttaki değerle ve numaralı bölgeler `marks` listesiyle eşleştiğinde sayfa, okuyucunun dilinde güncel bir ekran görüntüsü gösterir. Görüntü eksikse, güncelliğini yitirmişse veya eşleşmiyorsa sayfada okuyucunun dilinde bir bildirim görünür. Görselin açıklaması görünür kalır.
 - Her görsel, tam boyutlu dosyasına bağlantı verir.
 
 ## Ekran görüntüsü oluşturucusu {#the-screenshot-generator}
@@ -175,7 +169,7 @@ main dalında `src/data/screenshots.json` (boyutlar ve işaretler) tutulur. Yere
 |---|---|
 | `npm run fetch-screenshots` | Derleme ve önizleme için dalın `img/docs` klasörünün bir kopyası. Dalı `origin` üzerinden getirir; yerel dal daha ilerideyse yerel dalı kullanır. Seçenekler: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Oluşturucu için dalın bir Git çalışma ağacı (worktree): yeni görselleri orada commit edin. |
-| `npm run check-screenshots` | `screenshots.json` dosyasında listelenen her görselin mevcut olduğunu ve her ekran görüntüsünün İngilizce görsellerinin bulunduğunu denetler. Her `npm run build` öncesinde çalışır. |
+| `npm run check-screenshots` | Her üretim derlemesinden önce doğrulanan görüntüleri ve çekim bekleyen çeşitleri sayar. |
 
 Üretim derlemesi görselleri bir kez `build/img/docs` konumuna kopyalar ve tüm diller onlara oradan bağlantı verir (statik klasör, derlemede
 her dilin bölümüne, yani dokuz kez kopyalanırdı). Geliştirme sunucusu `screenshots/` klasörünü statik klasör olarak sunar. `.github/workflows/docs-site.yml`

@@ -112,13 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Come funziona:
 
 - Renderizza entrambe le varianti del tema e lascia che il CSS mostri quella corrispondente alla modalità colore del sito (`ci-only-light`, `ci-only-dark`).
-- Ogni pagina mostra l'acquisizione nella propria lingua. Una lingua che non dispone di questo screenshot (o di uno dei suoi temi) mostra
-  l'acquisizione in inglese; l'inglese è obbligatorio per ogni screenshot.
-- **Verifica gli indicatori.** I numeri nell'immagine sono disegnati dal generatore, che decide anche quali regioni numerare. Il
-  componente confronta i `marks` della pagina con i `marks` di ogni variante in `screenshots.json` e fa fallire la compilazione se differiscono,
-  così l'elenco numerato sotto un'immagine corrisponde sempre all'immagine stessa. L'errore riporta entrambi gli elenchi, per esempio
-  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
-- Anche uno screenshot mancante fa fallire la compilazione: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- La pagina mostra una schermata aggiornata nella tua lingua se la somma di controllo del file coincide con quella del registro e le aree numerate corrispondono a `marks`. Se la variante manca, è obsoleta o non corrisponde, la pagina mostra un avviso tradotto e mantiene la didascalia.
 - Ogni immagine rimanda al proprio file a dimensioni intere.
 
 ## Il generatore di screenshot {#the-screenshot-generator}
@@ -175,7 +169,7 @@ main conserva `src/data/screenshots.json` (dimensioni e indicatori). `docs-site/
 |---|---|
 | `npm run fetch-screenshots` | Una copia di `img/docs` del branch, per compilare il sito e visualizzarne l'anteprima. Scarica il branch da `origin`; usa il branch locale quando è più avanti. Opzioni: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Un worktree Git del branch, per il generatore: esegui lì il commit delle nuove immagini. |
-| `npm run check-screenshots` | Verifica che ogni immagine elencata in `screenshots.json` sia presente e che ogni screenshot abbia le proprie immagini in inglese. Viene eseguito prima di ogni `npm run build`. |
+| `npm run check-screenshots` | Conta le immagini verificate e le varianti in attesa di acquisizione prima di ogni build di produzione. |
 
 Una compilazione di produzione copia le immagini una sola volta in `build/img/docs` e tutte le lingue rimandano a quel percorso (la cartella statica verrebbe
 copiata nella parte della compilazione di ogni lingua, nove volte). Il server di sviluppo serve `screenshots/` come cartella statica. Il workflow

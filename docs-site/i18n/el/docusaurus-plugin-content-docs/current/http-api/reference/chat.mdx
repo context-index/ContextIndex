@@ -1128,22 +1128,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
-| `id` | συμβολοσειρά | ναι |  |
-| `projectId` | συμβολοσειρά | ναι |  |
-| `projectName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
-| `documentId` | ακέραιος (int64) | ναι |  |
 | `chunkId` | ακέραιος (int64) | όχι |  |
-| `source` | συμβολοσειρά | ναι |  |
-| `path` | συμβολοσειρά | ναι |  |
 | `title` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `headingPath` | συμβολοσειρά, με δυνατότητα null | όχι |  |
-| `startLine` | ακέραιος (int32) | όχι |  |
-| `endLine` | ακέραιος (int32) | όχι |  |
 | `text` | συμβολοσειρά | ναι |  |
 | `matchedBy` | συμβολοσειρά | ναι |  |
 | `score` | αριθμός (double) | όχι |  |
-| `branch` | συμβολοσειρά, με δυνατότητα null | όχι |  |
-| `commit` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `uncommitted` | λογική τιμή | όχι |  |
 | `reason` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `estimatedTokens` | ακέραιος (int32) | όχι |  |
@@ -1151,7 +1141,26 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `redacted` | λογική τιμή | όχι |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), με δυνατότητα null | όχι |  |
 | `attachments` | πίνακας από [`AttachmentReference`](#schema-attachmentreference) | όχι |  |
+| `id` | συμβολοσειρά | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `projectName` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `documentId` | ακέραιος (int64) | ναι |  |
+| `source` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `startLine` | ακέραιος (int32) | όχι |  |
+| `endLine` | ακέραιος (int32) | όχι |  |
+| `branch` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `commit` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `citation` | συμβολοσειρά | όχι |  |
+| `repositoryRelativePath` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `column` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `symbol` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `excerpt` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `resourceUri` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `dashboardUrl` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `localUri` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `freshness` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `markdown` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

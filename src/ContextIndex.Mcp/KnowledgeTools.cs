@@ -21,6 +21,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
+using ModelContextProtocol.Protocol;
 
 namespace ContextIndex.Mcp;
 
@@ -51,11 +52,13 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
     };
 
     /// <summary>
-    /// A copy of <see cref="Json"/> for one MCP server registration. The tool function factory caches its tool descriptions per options
-    /// instance for as long as the options live, and the cached entries hold the registering host's services: with the shared static
-    /// options every host ever started in the process (the integration tests start hundreds) stayed reachable.
+    /// The SDK caches tool and prompt descriptors that reference the registering host on the serializer options.
+    /// Give each registration its own resolver so System.Text.Json cannot share its metadata cache with the static payload options.
     /// </summary>
-    public static JsonSerializerOptions NewToolSerializerOptions() => new(Json);
+    public static JsonSerializerOptions NewToolSerializerOptions() => new(Json)
+    {
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver(),
+    };
 
     [McpServerTool(Name = "get_build_state", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Read this ContextIndex host's build state (official, development or modified).")]
@@ -109,7 +112,7 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
         }, cancellationToken);
 
     /// <summary>The server's address for absolute links: <c>ContextIndex:PublicBaseUrl</c>, else the HTTP request of a remote MCP session.</summary>
-    private static string? McpBaseUrl(IServiceProvider sp)
+    internal static string? McpBaseUrl(IServiceProvider sp)
     {
         var configured = sp.GetService<ContextIndex.Infrastructure.Configuration.ContextIndexOptions>()?.PublicBaseUrl;
         if (!string.IsNullOrWhiteSpace(configured)) return configured.TrimEnd('/');
@@ -243,7 +246,7 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
 
     [McpServerTool(Name = "get_impact_diagram", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Mermaid flowchart of an entity's relationship graph (solid = verified/documented, dotted = inferred/unresolved).")]
-    public Task<string> GetImpactDiagram(
+    public Task<CallToolResult> GetImpactDiagram(
         [Description("Entity key or name.")] string entity,
         [Description("upstream (default), downstream or both.")] string direction = "upstream",
         int? depth = null,
@@ -254,11 +257,19 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
         [Description(ApprovedOnlyDescription)] bool approvedOnly = false,
         [Description(CommittedOnlyDescription)] bool committedOnly = false,
         CancellationToken cancellationToken = default) =>
-        RunAsync("get_impact_diagram", (scope, sp) => sp.GetRequiredService<GraphService>().RenderMermaidAsync(scope, new TraceRequest
+        RunAsync("get_impact_diagram", async (scope, sp) =>
         {
-            Key = entity, Direction = ParseDirection(direction), Depth = depth, IncludeInferred = includeInferred, Projects = projectIds,
-            MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
-        }, cancellationToken), cancellationToken);
+            var graph = await sp.GetRequiredService<GraphService>().TraceAsync(scope, new TraceRequest
+            {
+                Key = entity, Direction = ParseDirection(direction), Depth = depth, IncludeInferred = includeInferred, Projects = projectIds,
+                MinimumCertainty = minimumCertainty, Branch = branch, ApprovedOnly = approvedOnly, CommittedOnly = committedOnly,
+            }, cancellationToken);
+            return new CallToolResult
+            {
+                Content = [new TextContentBlock { Text = MermaidRenderer.Render(graph.Nodes, graph.Edges, graph.Root.Key) }],
+                StructuredContent = JsonSerializer.SerializeToElement(new { graph.Nodes, graph.Edges }, Json),
+            };
+        }, cancellationToken);
 
     [McpServerTool(Name = "get_project_structure", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("The structure of a project: its sub-projects (the projects of a .NET solution, npm/pnpm/yarn workspace packages, Dart/Flutter packages, Go modules, Cargo crates, Maven/Gradle modules, Python packages) with type (web, worker, console, desktop, app, library, test), target framework, path and file counts; project-to-project dependencies (dependsOn/usedBy); entry points; test projects; solutions and workspaces with their members and solution folders; a compact folder tree with indexed files per kind; and the source folders configured in ContextIndex. Use it for questions like \"does X have sub-projects?\", \"which projects are in the solution?\", \"what are the modules or layers?\", \"what depends on Y?\", \"how is the code organized?\". Facts come from the indexed build manifests (.sln/.slnx, .csproj, package.json, pubspec.yaml, go.mod/go.work, Cargo.toml, pom.xml, settings.gradle, pyproject.toml) and are verified. Bounded and token-efficient; add includePackages for the external packages with versions.")]

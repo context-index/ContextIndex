@@ -112,13 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Was die Komponente macht:
 
 - Die Komponente rendert beide Theme-Varianten und lässt CSS diejenige anzeigen, die dem Farbmodus der Website entspricht (`ci-only-light`, `ci-only-dark`).
-- Jede Seite zeigt die Aufnahme in ihrer eigenen Sprache. Eine Sprache ohne diesen Screenshot (oder ohne eine seiner Theme-Varianten) zeigt die
-  englische Aufnahme; Englisch ist für jeden Screenshot Pflicht.
-- **Die Komponente prüft die Markierungen.** Die Nummern im Bild werden vom Generator eingezeichnet, der auch festlegt, welche Bereiche nummeriert werden. Die
-  Komponente vergleicht die `marks` der Seite mit den `marks` jeder Variante in `screenshots.json` und lässt den Build fehlschlagen, wenn sie abweichen.
-  So stimmt die nummerierte Liste unter einem Bild immer mit diesem überein. Der Fehler nennt beide Listen, zum Beispiel
-  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
-- Ein fehlender Screenshot lässt den Build ebenfalls fehlschlagen: `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- Die Seite zeigt einen aktuellen Screenshot in deiner Sprache, wenn die Prüfsumme der Datei mit dem Register übereinstimmt und die nummerierten Bereiche zu `marks` passen. Fehlt eine Variante, ist sie veraltet oder passt sie nicht zur Seite, siehst du einen Hinweis in deiner Sprache. Die Bildunterschrift bleibt sichtbar.
 - Jedes Bild verlinkt auf seine Datei in voller Grösse.
 
 ## Der Screenshot-Generator {#the-screenshot-generator}
@@ -175,7 +169,7 @@ main behält `src/data/screenshots.json` (Grössen und Markierungen). `docs-site
 |---|---|
 | `npm run fetch-screenshots` | Eine Kopie von `img/docs` aus dem Branch, zum Bauen und für die Vorschau. Holt den Branch von `origin`; verwendet den lokalen Branch, wenn dieser weiter ist. Optionen: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Ein Git-Worktree des Branches, für den Generator: Checke die neuen Bilder dort ein. |
-| `npm run check-screenshots` | Jedes Bild, das `screenshots.json` aufführt, ist vorhanden, und jeder Screenshot hat seine englischen Bilder. Läuft vor jedem `npm run build`. |
+| `npm run check-screenshots` | Zählt vor jedem Produktionsbuild die geprüften Bilder und die Varianten, für die noch eine Aufnahme aussteht. |
 
 Ein Produktions-Build kopiert die Bilder einmal nach `build/img/docs`, und jede Sprache verlinkt sie dort (der statische Ordner würde in den Teil jeder Sprache
 im Build kopiert, also neunmal). Der Entwicklungsserver stellt `screenshots/` als statischen Ordner bereit. Der Workflow

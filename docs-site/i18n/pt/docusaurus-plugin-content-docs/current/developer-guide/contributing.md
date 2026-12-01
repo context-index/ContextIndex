@@ -351,7 +351,9 @@ As notas aparecem na versão no GitHub (`changelog-notes.sh` mais `release-body.
 comandos de verificação), na aplicação (*Notas de versão*, `/release-notes`, a partir do `CHANGELOG.md` incorporado em `ContextIndex.Web`, pelo que funciona
 offline; [Notas de versão](../user-guide/release-notes.mdx)) e em *Administração → Atualizações* para versões mais recentes. O analisador
 (`ContextIndex.Core.Versioning.ChangelogParser`) é tolerante; `ChangelogParserTests` verifica que o `CHANGELOG.md` do repositório é analisado
-sem avisos e que `[Unreleased]` começa com 3 a 10 destaques.
+sem avisos e que `[0.9.0-beta.1]` começa com 3 a 10 destaques.
+
+Para a primeira versão beta, reveja as notas de `0.9.0-beta.1` e execute o fluxo de pré-lançamento no commit revisto de `main` com a opção **Dry run** ativa. Quando todas as verificações passarem, repita a execução no mesmo commit com a publicação ativa e aprove a etapa protegida. O fluxo cria a etiqueta `v0.9.0-beta.1`. Verifique as somas de controlo, a assinatura e a proveniência dos ficheiros transferidos. Inicie o servidor web extraído e a imagem publicada, identificando-a pelo digest. Ative `REQUIRE_BUILD_ATTESTATION=true` em produção depois de o diagnóstico de administração indicar `official` para ambos.
 
 ### Artefactos de versão {#release-artifacts}
 

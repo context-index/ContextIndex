@@ -70,7 +70,7 @@ public sealed class PluginPackageInstaller(
     IAuditLog audit,
     ILogger<PluginPackageInstaller> logger,
     FreePluginTermsStore? terms = null,
-    ContextIndex.Core.Usage.FeatureUsageCounters? usage = null)
+    ContextIndex.Core.Usage.FeatureUsageCounters? usage = null, Cloud.CloudStateStore? cloudState = null)
 {
     public const string StagingFolder = ".staging";
     public const string TrashFolder = ".trash";
@@ -81,7 +81,7 @@ public sealed class PluginPackageInstaller(
     /// </param>
     /// <param name="source">upload or catalog (the install record).</param>
     public async Task<PluginInstallResult> InstallAsync(AccessScope scope, Stream upload, string? fileName,
-        CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload")
+        CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload", Cloud.CloudTestPackage? testPackage = null)
     {
         PluginAccess.EnsureAdministrator(scope);
         using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Installed);
@@ -113,7 +113,7 @@ public sealed class PluginPackageInstaller(
             await runtime.OperationGate.WaitAsync(cancellationToken);
             try
             {
-                return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, acceptedFreeTermsVersion, source,
+                return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, acceptedFreeTermsVersion, source, testPackage,
                     cancellationToken);
             }
             finally
@@ -129,7 +129,7 @@ public sealed class PluginPackageInstaller(
     }
 
     private async Task<PluginInstallResult> InstallStagedAsync(AccessScope scope, string name, string archivePath, string extractTo, string packageHash,
-        long packageSize, string? acceptedFreeTermsVersion, string source, CancellationToken cancellationToken)
+        long packageSize, string? acceptedFreeTermsVersion, string source, Cloud.CloudTestPackage? testPackage, CancellationToken cancellationToken)
     {
         PackageContents contents;
         PluginManifest manifest;
@@ -178,6 +178,12 @@ public sealed class PluginPackageInstaller(
         }
 
         var pluginId = manifest.Id!;
+        if (testPackage is not null)
+        {
+            if (cloudState is null || testPackage.PluginId != pluginId || testPackage.Version != manifest.Version)
+                throw ValidationException.For("package", Core.Text.ServiceMessages.CloudDownloadUnknown);
+            await cloudState.RememberTestPackageAsync(db, pluginId, contents.Hashes[mainAssembly], testPackage.ArtifactId, scope.DisplayName, cancellationToken);
+        }
         var target = Path.Combine(runtime.PluginsDirectory, pluginId);
         string? previousVersion = null;
         var outcome = "installed";

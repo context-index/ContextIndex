@@ -112,13 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Son fonctionnement :
 
 - Il affiche les deux variantes du thème et laisse CSS montrer celle qui correspond au mode de couleur du site (`ci-only-light`, `ci-only-dark`).
-- Chaque page affiche la capture dans sa propre langue. Une langue qui ne dispose pas de cette capture d'écran (ou de l'une de ses variantes de thème) affiche la
-  capture en anglais ; l'anglais est obligatoire pour chaque capture d'écran.
-- **Il vérifie les repères.** Les numéros dans l'image sont dessinés par le générateur, qui détermine également quelles régions sont numérotées. Le
-  composant compare les `marks` de la page avec les `marks` de chaque variante dans `screenshots.json` et fait échouer la compilation en cas de différence,
-  de sorte que la liste numérotée sous une image lui corresponde toujours. L'erreur indique les deux listes, par exemple
-  `Screenshot "setup/page" (en, dark) has the numbers 1=database 2=administrator, the page declares 1=database.`
-- Une capture d'écran manquante fait également échouer la compilation : `Screenshot "…" is missing; run the screenshot generator (tools/showcase --scenario docs).`
+- La page affiche une capture à jour dans la langue du lecteur si la somme de contrôle du fichier correspond à celle du registre et si les zones numérotées correspondent à `marks`. Si la variante manque, est obsolète ou ne correspond plus à la page, un message traduit s’affiche et la légende reste visible.
 - Chaque image est un lien vers son fichier en taille réelle.
 
 ## Le générateur de captures d'écran {#the-screenshot-generator}
@@ -175,7 +169,7 @@ main conserve `src/data/screenshots.json` (dimensions et repères). `docs-site/s
 |---|---|
 | `npm run fetch-screenshots` | Une copie de `img/docs` de la branche, pour compiler et prévisualiser le site. Récupère la branche depuis `origin` ; utilise la branche locale lorsqu'elle est en avance. Options : `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Un worktree Git de la branche, pour le générateur : enregistrez-y les nouvelles images dans un commit. |
-| `npm run check-screenshots` | Vérifie que chaque image répertoriée dans `screenshots.json` est présente et que chaque capture d'écran possède ses images en anglais. S'exécute avant chaque `npm run build`. |
+| `npm run check-screenshots` | Compte les images vérifiées et les variantes en attente de capture avant chaque compilation de production. |
 
 Une compilation de production copie les images une seule fois dans `build/img/docs`, et chaque langue y fait référence (le dossier statique serait copié
 dans la partie de chaque langue de la compilation, soit neuf fois). Le serveur de développement sert `screenshots/` comme dossier statique. Le workflow

@@ -56,6 +56,9 @@ public sealed class CloudServerFixture : CloudServerFixtureBase
     protected override void Configure(FakeCloud cloud)
     {
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
+        cloud.Deployment = "staging";
+        cloud.Tester = true;
+        cloud.Plugins.Add(new FakeCloud.Plugin("advanced-calculator", "Calculator", State: "test"));
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.old-plugin", "Old plugin", State: "retired"));
     }
 }
@@ -96,6 +99,8 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(Page).ToHaveURLAsync(new Regex(@"/admin/plugins/store#plugin-cloud$"));
         await Expect(cloud.GetByTestId("plugin-cloud-link")).ToBeInViewportAsync();
 
+        var badge = Page.Locator("[data-ui-id='admin.plugins.store.card.test']");
+        await Expect(badge).ToHaveCountAsync(0);
         // Link: the code is shown; approving it in the cloud links the server without a reload.
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToHaveTextAsync("BCDF-GHJK");
@@ -111,6 +116,7 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(cloud.GetByTestId("plugin-cloud-prices").First).ToContainTextAsync("CHF 9.00 · USD 10.00 per month");
         await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='contextindex.old-plugin']")).ToContainTextAsync("No longer sold");
 
+        await Expect(badge).ToHaveTextAsync("Test");
         // The free Personal licence needs the non-commercial confirmation with the shown terms.
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.free-license'][data-ui-key='contextindex.npu-acceleration']").ClickAsync();
         var dialog = Page.GetByTestId("plugin-cloud-free-dialog");
@@ -126,9 +132,59 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(npu.Locator("xpath=..").GetByTestId("plugin-cloud-licence")).ToContainTextAsync("Personal");
         Assert.Contains(Fixture.Cloud.Calls, c => c.Path == "/license/v1/activations");
 
+        await cloud.GetByTestId("plugin-cloud-unlink").ClickAsync();
+        await Expect(badge).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.store.card'][data-ui-key='advanced-calculator']")).ToHaveCountAsync(0);
         // No sideways scrolling at phone width.
         await Page.SetViewportSizeAsync(390, 1200);
         var overflow = await Page.EvaluateAsync<double>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");
         Assert.True(overflow <= 1, $"The page scrolls sideways by {overflow} px at 390 px.");
+    }
+}
+
+/// <summary>A production cloud: section teasers only show for the production catalog (the store fixture above is a staging cloud).</summary>
+public sealed class CloudTeaserServerFixture : CloudServerFixtureBase
+{
+    protected override void Configure(FakeCloud cloud)
+    {
+    }
+}
+
+/// <summary>A section teaser of the signed production catalog opens its gallery and stays dismissed after navigation.</summary>
+public sealed class CloudTeaserTests(CloudTeaserServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<CloudTeaserServerFixture>(fixture, playwright), IClassFixture<CloudTeaserServerFixture>
+{
+    [Fact]
+    public async Task Catalog_teaser_opens_and_stays_dismissed_after_navigation()
+    {
+        var cloud = Fixture.Cloud;
+        var previous = cloud.SalesOpen;
+        var plugin = new FakeCloud.Plugin("demo.section-teaser", "Demo search", ForSale: true, Teaser: FakeCloud.DemoTeaser("monitoring.tokens"));
+        cloud.Plugins.Add(plugin);
+        cloud.Packages[plugin.Id] = [1, 2, 3];
+        cloud.SalesOpen = true;
+        try
+        {
+            await GotoAsync("/admin/plugins/store");
+            await Page.GetByTestId("plugin-cloud-store-refresh").ClickAsync();
+            await Expect(Page.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='demo.section-teaser']")).ToBeVisibleAsync();
+            await GotoAsync("/monitoring/tokens");
+            var hint = Page.Locator("[data-ui-id='plugins.teaser'][data-ui-key='demo.section-teaser']");
+            await hint.Locator("[data-ui-id='plugins.teaser.open']").ClickAsync();
+            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog']")).ToContainTextAsync("Compare matches");
+            await Expect(Page.Locator("[data-ui-id='plugins.teaser.dialog.store']")).ToHaveAttributeAsync("href", FakeCloud.Origin + "/store/" + plugin.Id);
+            await Page.Locator("[data-ui-id='plugins.teaser.dialog.close']").ClickAsync();
+            await hint.Locator("[data-ui-id='plugins.teaser.dismiss']").ClickAsync();
+            await Expect(hint).ToHaveCountAsync(0);
+            await GotoAsync("/monitoring/system");
+            await GotoAsync("/monitoring/tokens");
+            await Expect(hint).ToHaveCountAsync(0);
+        }
+        finally
+        {
+            cloud.SalesOpen = previous;
+            cloud.Plugins.Remove(plugin);
+            cloud.Packages.Remove(plugin.Id);
+        }
     }
 }
