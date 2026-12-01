@@ -87,8 +87,41 @@ for label, text in cases.items():
         failures.append(f"cla.yml with {label} must fail")
 if passes({"other.yml": cla})[0]:
     failures.append("a workflow other than cla.yml must not use pull_request_target")
+workflows = here.parent.parent / ".github" / "workflows"
+pages = (workflows / "docs-site.yml").read_text(encoding="utf-8")
+gpu = (workflows / "gpu-platforms.yml").read_text(encoding="utf-8")
+build, deploy = pages.split("\n  deploy:\n")
+pages_cases = {
+    "private deployment": build + "\n  deploy:\n" + deploy.replace("github.event.repository.private == false && ", ""),
+    "deployment on another ref": build + "\n  deploy:\n" + deploy.replace(" && github.ref == 'refs/heads/main'", ""),
+    "another environment": pages.replace("name: github-pages", "name: preview"),
+    "extra permission": pages.replace("      pages: write", "      contents: write\n      pages: write"),
+    "extra step": pages + "      - run: echo unexpected\n",
+    "build with write permissions": pages.replace("  build:\n", "  build:\n    permissions: write-all\n"),
+    "top-level write": pages.replace("  contents: read", "  contents: write"),
+}
+gpu_cases = {
+    "hardware in the product repository": gpu.replace("github.repository != 'context-index/ContextIndex' && ", ""),
+    "public hardware caller": gpu.replace("github.event.repository.private == true && ", ""),
+    "any repository owner": gpu.replace("github.repository_owner == 'context-index' && ", ""),
+    "automatic hardware run": gpu.replace("github.event_name == 'workflow_dispatch' && ", ""),
+    "hardware on any ref": gpu.replace("github.ref == 'refs/heads/main' && ", ""),
+    "self-hosted platform matrix": gpu.replace("os: [ubuntu-24.04, macos-15]", "os: [self-hosted, macos-15]"),
+    "unexpected hardware job": gpu.replace("  hardware-chat:\n", "  other:\n"),
+}
+extra_checks = 0
+for name, original, mutations in [("docs-site.yml", pages, pages_cases), ("gpu-platforms.yml", gpu, gpu_cases)]:
+    extra_checks += 2 + len(mutations)
+    ok, output = passes({name: original})
+    if not ok:
+        failures.append(f"the real {name} must pass:\n{output}")
+    if passes({"other.yml": original})[0]:
+        failures.append(f"the exception for {name} must be scoped to that workflow")
+    for label, modified in mutations.items():
+        if modified == original or passes({name: modified})[0]:
+            failures.append(f"{name}: case '{label}' must change the workflow and be rejected")
 for failure in failures:
     print("FAIL:", failure)
 if failures:
     sys.exit(1)
-print(f"workflow policy self-test OK ({len(cases) + 2 + len(release_cases) + 1} cases)")
+print(f"workflow policy self-test OK ({len(cases) + 2 + len(release_cases) + 1 + extra_checks} cases)")

@@ -5,6 +5,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
@@ -165,7 +166,9 @@ public sealed class SearchPerformanceSmokeTests
     [InlineData(TestDatabase.PostgreSql)]
     public async Task Searches_stay_fast_and_run_in_parallel(TestDatabase database)
     {
-        await using var env = await TestEnvironment.CreateAsync(database: database);
+        var overlap = new ConcurrentVectorSearchProbe();
+        await using var env = await TestEnvironment.CreateAsync(database: database,
+            configureServices: services => services.AddSingleton<IVectorSearchDispatcher>(overlap));
         await SyntheticCorpus.WriteAsync(env, documents: 250, chunksPerDocument: 16); // 4,000 chunks, 2,000 relations
         var requests = Queries.SelectMany(q => new[] { SearchModes.Hybrid, SearchModes.Keyword, SearchModes.Semantic }
             .Select(m => new SearchRequest { Query = q, Mode = m, Projects = [SyntheticCorpus.Project], PageSize = 10 })).ToList();
@@ -182,34 +185,38 @@ public sealed class SearchPerformanceSmokeTests
         foreach (var request in requests) await RunAsync(request); // warm-up: caches, JIT, connection pools
 
         var sequentialResults = new List<(SearchResponse Response, double Ms)>();
-        var sequential = Stopwatch.StartNew();
         foreach (var request in requests) sequentialResults.Add(await RunAsync(request));
-        sequential.Stop();
         var median = sequentialResults.Select(r => r.Ms).Order().ElementAt(sequentialResults.Count / 2);
         Assert.True(median < 250, $"Median search took {median:n0} ms (expected well below 250 ms).");
         Assert.True(sequentialResults.Max(r => r.Ms) < 3000, $"Slowest search took {sequentialResults.Max(r => r.Ms):n0} ms.");
         Assert.Contains(sequentialResults, r => r.Response.Results.Count == 10 && r.Response.ModeUsed == SearchModes.Hybrid);
         Assert.Contains(sequentialResults, r => r.Response.RelatedEntities.Count > 0);
 
-        // The same searches, eight at a time: same answers, and clearly faster than one after another (no global lock).
-        var parallelism = Math.Min(8, Environment.ProcessorCount);
-        var bestRatio = double.MaxValue;
-        for (var attempt = 0; attempt < 3 && bestRatio > 0.8; attempt++)
+        // Two independent requests must reach vector retrieval before either can finish. Measuring a
+        // speedup cannot distinguish serialization from CPU contention on a shared runner.
+        overlap.Enabled = true;
+        var results = new (SearchResponse Response, double Ms)[requests.Count];
+        var options = new ParallelOptions
         {
-            var results = new (SearchResponse Response, double Ms)[requests.Count];
-            var parallel = Stopwatch.StartNew();
-            await Parallel.ForEachAsync(Enumerable.Range(0, requests.Count), new ParallelOptions { MaxDegreeOfParallelism = parallelism },
-                async (i, _) => results[i] = await RunAsync(requests[i]));
-            parallel.Stop();
-            for (var i = 0; i < requests.Count; i++)
-            {
-                Assert.Equal(sequentialResults[i].Response.Results.Select(r => r.ChunkId), results[i].Response.Results.Select(r => r.ChunkId));
-                Assert.Equal(sequentialResults[i].Response.RelatedEntities.Select(r => r.Key), results[i].Response.RelatedEntities.Select(r => r.Key));
-            }
-            bestRatio = Math.Min(bestRatio, parallel.Elapsed.TotalMilliseconds / sequential.Elapsed.TotalMilliseconds);
+            MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8),
+            CancellationToken = TestContext.Current.CancellationToken,
+        };
+        var parallel = Parallel.ForEachAsync(Enumerable.Range(0, requests.Count), options,
+            async (i, _) => results[i] = await RunAsync(requests[i]));
+        try
+        {
+            await overlap.BothEntered.Task.WaitAsync(TimeSpan.FromSeconds(30), options.CancellationToken);
         }
-        if (parallelism >= 4)
-            Assert.True(bestRatio <= 0.8, $"{parallelism} concurrent searches took {bestRatio:p0} of the sequential time (expected at most 80%).");
+        finally
+        {
+            overlap.Release.TrySetResult();
+            await parallel;
+        }
+        for (var i = 0; i < requests.Count; i++)
+        {
+            Assert.Equal(sequentialResults[i].Response.Results.Select(r => r.ChunkId), results[i].Response.Results.Select(r => r.ChunkId));
+            Assert.Equal(sequentialResults[i].Response.RelatedEntities.Select(r => r.Key), results[i].Response.RelatedEntities.Select(r => r.Key));
+        }
     }
 }
 

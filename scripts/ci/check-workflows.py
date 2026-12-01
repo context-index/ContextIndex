@@ -10,7 +10,8 @@
   runs code from the pull request: triggers issue_comment/pull_request_target only, one job on ubuntu-latest with exactly one step
   (contributor-assistant/github-action pinned to a commit SHA), no actions/checkout, no run steps, no reference to the pull
   request's head, no contents write (docs/RELEASING.md, "Contributor agreement check");
-- only release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
+- the docs-site.yml deployment on public main may request Pages and OIDC write permissions for the pinned Pages deploy action;
+- release.yml is started only by tags and manual runs (never by branches or pull requests), its
   top-level permissions are read-only, and each of its jobs with write permissions runs in a protected environment (prerelease or
   release), only when publishing was decided. One narrow exception: a job whose only write permission is id-token (the OIDC token for a
   keyless Sigstore signature) may run in the test stage, also in a dry run, when it runs in the environment test (whose deployment rules
@@ -39,6 +40,51 @@ def jobs_of(text):
 
 
 CLA_ACTION = re.compile(r"contributor-assistant/github-action@[0-9a-f]{40}")
+
+
+def check_pages(code):
+    """Allow Pages credentials only in the public-main deployment, with no checkout or shell steps."""
+    jobs = jobs_of(code)
+    deploy = jobs.get("deploy", "")
+    header = code.split("\njobs:\n", 1)[0]
+    if not re.search(r"^permissions:\n  contents: read\s*\n(?:\S|$)", header, re.MULTILINE):
+        errors.append("docs-site.yml: default permissions must be contents: read")
+    for job, body in jobs.items():
+        if job != "deploy" and re.search(r"^    permissions:", body, re.MULTILINE):
+            errors.append(f"docs-site.yml: job '{job}' must be read-only")
+    # Match the complete privileged job. A future action upgrade can change its SHA without changing this rule.
+    expected = (
+        r"    name: Deploy to GitHub Pages\n"
+        r"    needs: build\n"
+        r"    if: github\.event\.repository\.private == false && github\.ref == 'refs/heads/main'\n"
+        r"    runs-on: ubuntu-latest\n"
+        r"    timeout-minutes: \d+\n"
+        r"    permissions:\n      pages: write\n      id-token: write\n"
+        r"    environment:\n      name: github-pages\n"
+        r"      url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}\n"
+        r"    steps:\n      - id: deployment\n"
+        r"        uses: actions/deploy-pages@[a-f0-9]{40} +# v[^\n]+"
+    )
+    if not re.fullmatch(expected, deploy.strip("\n")):
+        errors.append("docs-site.yml: expected the gated, single-action github-pages deployment")
+
+
+def check_runners(name, code):
+    # The product repository always uses hosted runners. Only a private caller can supply its own GPU.
+    if name == "gpu-platforms.yml":
+        gate = ("github.repository != 'context-index/ContextIndex' && github.repository_owner == 'context-index' && "
+                "github.event.repository.private == true && github.event_name == 'workflow_dispatch' && "
+                "github.ref == 'refs/heads/main' && inputs.gpu_runner != ''")
+        for job, extra, labels in [
+            ("hardware-embeddings", " && inputs.verify_linux_embeddings", '[self-hosted, linux, "${{ inputs.gpu_runner }}"]'),
+            ("hardware-chat", "", '[self-hosted, "${{ inputs.gpu_runner }}"]'),
+        ]:
+            guarded = f"\n  {job}:\n    if: {gate}{extra}\n    runs-on: {labels}\n"
+            if code.count(guarded) != 1:
+                errors.append(f"{name}: {job} requires a manual run on private main with a named runner")
+            code = code.replace(guarded, "\n")
+    if "self-hosted" in code:
+        errors.append(f"{name}: self-hosted runners are not allowed on the public repository")
 
 
 def cla_exception_problems(name, code):
@@ -86,14 +132,15 @@ for workflow in sorted(root.glob("*.y*ml")):
             errors.append(f"{workflow.name}:{number}: '{target}' is not pinned to a full commit SHA")
         elif not comment or not re.search(r"v\d", comment):
             errors.append(f"{workflow.name}:{number}: pinned action without a '# vX.Y.Z' comment")
-    if re.search(r"self-hosted", code):
-        errors.append(f"{workflow.name}: self-hosted runners are not allowed on the public repository (docs/RELEASING.md)")
+    check_runners(workflow.name, code)
     if re.search(r"\bworkflow_run\b", code):
         errors.append(f"{workflow.name}: workflow_run runs untrusted code with privileges and is not allowed")
     if re.search(r"\bpull_request_target\b", code):
         for problem in cla_exception_problems(workflow.name, code):
             errors.append(f"{workflow.name}: pull_request_target runs with the repository's privileges; {problem}")
-    if workflow.name != "release.yml" and write.search(code):
+    if workflow.name == "docs-site.yml":
+        check_pages(code)
+    elif workflow.name != "release.yml" and write.search(code):
         errors.append(f"{workflow.name}: write permissions outside release.yml")
     if workflow.name == "release.yml":
         trigger = code.split("\npermissions:", 1)[0]
