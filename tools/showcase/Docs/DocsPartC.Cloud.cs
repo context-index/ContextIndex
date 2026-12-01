@@ -35,8 +35,10 @@ public sealed partial class DocsPartC
         var data = Path.Combine(options.WorkDirectory, "data-admin-cloud");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud with a local fake cloud (fresh data directory data-admin-cloud)");
-        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName };
+        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true };
         cloud.Plugins.AddRange(CloudPlugins);
+        cloud.Plugins.Add(new FakeCloud.Plugin("sample-proto", "Protocol Buffers (sample plugin)", State: "test"));
+        cloud.Artifacts.Add(new FakeCloud.Artifact("sample-index", "sample-proto", "index-bundle", "1", [1, 2, 3], 3, "test"));
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
@@ -46,6 +48,7 @@ public sealed partial class DocsPartC
         {
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
             ["ContextIndex:Commerce:Enabled"] = "true",
+            ["ContextIndex:Plugins:Enabled"] = "true",
             ["ContextIndex:Commerce:CloudUrl"] = FakeCloud.Origin,
             ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
             ["ContextIndex:Plugins:Licensing:ServiceAttempts"] = "1",
@@ -64,6 +67,21 @@ public sealed partial class DocsPartC
             cloud.ApproveLink();
             await page.Locator($"{section} [data-testid=plugin-cloud-account]").WaitForAsync(new() { Timeout = 30_000 });
         }
+
+        var sample = Path.Combine(options.RepositoryRoot, "samples", "ContextIndex.Samples.ProtoAnalyzer");
+        var sampleDll = Directory.EnumerateFiles(Path.Combine(sample, "bin"), "ContextIndex.Samples.ProtoAnalyzer.dll", SearchOption.AllDirectories)
+            .OrderByDescending(File.GetLastWriteTimeUtc).First();
+        var input = Directory.CreateDirectory(Path.Combine(data, "sample-package")).FullName;
+        File.Copy(sampleDll, Path.Combine(input, Path.GetFileName(sampleDll)));
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(sample, "contextindex-plugin.json")))!;
+        manifest["version"] = CloudClient.HostVersion;
+        await File.WriteAllTextAsync(Path.Combine(input, "contextindex-plugin.json"), manifest.ToJsonString());
+        using var package = new MemoryStream();
+        ContextIndex.Plugins.Signing.PluginPackageBuilder.Create(input, package, new(cloud.Key.PrivateKeyPem, "Sample publisher"));
+        package.Position = 0;
+        await target.WithScopeAsync(sp => sp.GetRequiredService<PluginPackageInstaller>().InstallAsync(DemoHost.AdminScope,
+            package, "sample-proto.cipkg", CancellationToken.None, source: "cloud",
+            testPackage: new("sample-proto", CloudClient.HostVersion, "art_sample-proto")));
 
         foreach (var variant in DocsVariant.All)
         {

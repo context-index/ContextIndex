@@ -324,7 +324,11 @@
     {
         listings = PluginStoreListings.Merge(catalog?.Enabled == true ? items : [], ProductOptions.Commerce.Enabled ? Cloud?.Store?.Plugins : null)
             .Select(item => item with { InstalledPlugin = installedPlugins.GetValueOrDefault(item.Id) }).ToList();
-        if (detail is { } open) detail = listings.FirstOrDefault(l => l.Id == open.Id) ?? open;
+        if (detail is { } open)
+        {
+            detail = listings.FirstOrDefault(l => l.Id == open.Id);
+            if (detail is null) detailOpen = false;
+        }
         if (!loading && listings.Count == 0 && !emptyCounted)
         {
             emptyCounted = true;
@@ -357,6 +361,7 @@
 
     private async Task OpenAsync(PluginStoreListing listing)
     {
+        if (listing.Cloud?.IsTest == true) CountFeature("plugin-store.test-detail.viewed");
         detail = listing;
         screenshots = [];
         detailOpen = true;

@@ -160,7 +160,7 @@ public static class PluginStoreListings
                 .ThenByDescending(i => SemanticVersion.TryParse(i.Entry.Version, out var v) ? v : null).First(), StringComparer.OrdinalIgnoreCase);
         var fromCloud = (cloud ?? []).GroupBy(i => i.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         return fromCatalog.Keys.Union(fromCloud.Keys, StringComparer.OrdinalIgnoreCase)
-            .Select(id => new PluginStoreListing(fromCloud.GetValueOrDefault(id)?.Id ?? fromCatalog[id].Entry.Id, fromCatalog.GetValueOrDefault(id), fromCloud.GetValueOrDefault(id)))
+            .Select(id => new PluginStoreListing(fromCloud.GetValueOrDefault(id)?.Id ?? fromCatalog[id].Entry.Id, fromCloud.GetValueOrDefault(id)?.IsTest == true ? null : fromCatalog.GetValueOrDefault(id), fromCloud.GetValueOrDefault(id)))
             .OrderBy(l => l.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(l => l.Id, StringComparer.Ordinal)
             .ToList();
     }

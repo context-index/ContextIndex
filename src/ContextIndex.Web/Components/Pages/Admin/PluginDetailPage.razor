@@ -24,6 +24,10 @@
     {
         <PageHeader Title="@(plugin.DisplayName ?? PluginId)" Subtitle="@plugin.Version" />
         <div class="ci-cluster">
+            @if (plugin.IsTest)
+            {
+                <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.detail.test">@L["PluginStoreTestBadge"]</Badge>
+            }
             <PluginStatusChip Plugin="plugin" UiId="admin.plugins.detail.status" />
             <PluginNextActionButton Plugin="plugin" UiId="admin.plugins.detail.next-action" OnAction="ActAsync" />
         </div>

@@ -36,7 +36,7 @@ public sealed class CloudPackageDownloads(ContextIndexDbContext db, CloudStateSt
         PluginAccess.EnsureAdministrator(scope);
         if (!options.Commerce.Enabled) throw new CloudUnavailableException(ServiceMessages.CloudDisabled);
         var host = CloudClient.HostVersion;
-        var catalog = await store.ReadCatalogAsync(db, cancellationToken);
+        var catalog = await cloud.VisibleCatalogAsync(cancellationToken);
         var id = pluginId?.Trim() ?? "";
         var plugin = (catalog.HostVersion == host ? catalog.Plugins : []).FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.Ordinal))
                      ?? throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudPluginNotListed, CloudService.Clip(id, 100), host));
@@ -92,7 +92,7 @@ public sealed class CloudPackageDownloads(ContextIndexDbContext db, CloudStateSt
             try
             {
                 result = await installer.InstallAsync(scope, stream, $"{id}-{package.Version ?? host}.cipkg", cancellationToken,
-                    acceptedTerms, source: "cloud");
+                    acceptedTerms, source: "cloud", testPackage: plugin.IsTest ? new(id, package.Version ?? host, artifactId) : null);
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
             {

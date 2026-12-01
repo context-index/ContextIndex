@@ -113,9 +113,16 @@ public sealed partial class CloudService
         await RecordContactAsync(result, cancellationToken);
         if (!result.Succeeded) throw Failure(result, "pluginId");
         Count("commerce.download.artifacts-listed");
-        return (result.Value!.Artifacts ?? []).Where(a => a.Id is { Length: > 0 and <= 100 }).Take(50)
+        var current = await store.ReadConnectionAsync(db, cancellationToken);
+        var accountView = token is not null && current.ProtectedToken == state.ProtectedToken
+            && current.StatusSource == client.BaseUri.AbsoluteUri && current.Status?.Deployment == "staging";
+        var accountCatalog = accountView ? await VisibleCatalogAsync(cancellationToken) : null;
+        var allowTest = accountCatalog?.AccountScoped == true &&
+            (await store.ReadConnectionAsync(db, cancellationToken)).ProtectedToken == state.ProtectedToken;
+        var testParent = allowTest && accountCatalog!.Plugins.Any(p => p.Id == pluginId && (p.Test || p.State == "test"));
+        return (result.Value!.Artifacts ?? []).Where(a => allowTest || a.Status != "test").Where(a => a.Id is { Length: > 0 and <= 100 }).Take(50)
             .Select(a => new CloudArtifact(a.Id, pluginId, ArtifactKinds.Contains(a.Kind ?? "", StringComparer.Ordinal) ? a.Kind! : "other", Clip(a.Version, 64), Math.Max(0, a.TotalBytes),
-                Clip(a.Os, 40), Clip(a.Arch, 40), Clip(a.ReleaseNotes, 2000), a.PublishedAt)).ToList();
+                Clip(a.Os, 40), Clip(a.Arch, 40), Clip(a.ReleaseNotes, 2000), a.PublishedAt, testParent || a.Status == "test")).ToList();
     }
 
     /// <summary>The download quota of each subscription and the account's download credit, with the credit packs (<c>GET /api/v1/downloads/quota</c>).</summary>
@@ -145,7 +152,10 @@ public sealed partial class CloudService
         PluginAccess.EnsureAdministrator(scope);
         EnsureEnabled();
         var state = await store.ReadDownloadsAsync(db, cancellationToken);
-        return state.Downloads.Values.OrderByDescending(d => d.StartedAt).Select(DownloadInfo).ToList();
+        var visible = new List<CloudDownloadInfo>();
+        foreach (var download in state.Downloads.Values.OrderByDescending(d => d.StartedAt))
+            if (await CanAccessDownloadAsync(download, cancellationToken)) visible.Add(DownloadInfo(download));
+        return visible;
     }
 
     private CloudDownloadInfo DownloadInfo(CloudDownloadState d)
@@ -199,7 +209,7 @@ public sealed partial class CloudService
         var token = Token(state, "downloads");
         var existing = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.Values
             .FirstOrDefault(d => d.ArtifactId == artifactId && d.Status == "running");
-        if (existing is not null)
+        if (existing is not null && await CanAccessDownloadAsync(existing, cancellationToken))
         {
             _ = Downloads.Run(existing.Id);
             return (existing, null);
@@ -220,10 +230,14 @@ public sealed partial class CloudService
             Index = p.Index, Size = Math.Max(0, p.Size), Sha256 = (p.Sha256 ?? "").ToLowerInvariant(),
             ProtectedUrl = HttpsOrNullLong(p.Url) is { } url ? store.Protect(url) : null, UrlExpiresAt = p.ExpiresAt,
         }).ToList();
-        var kind = (await ArtifactKindAsync(pluginId, artifactId, cancellationToken)) ?? "other";
+        var artifact = await DownloadArtifactAsync(pluginId, artifactId, cancellationToken);
+        var kind = artifact?.Kind ?? "other";
         var download = new CloudDownloadState
         {
-            Id = id, ArtifactId = artifactId, PluginId = pluginId, Kind = kind, SessionId = Clip(session.SessionId, 100)!, SessionExpiresAt = session.ExpiresAt,
+            IsTest = artifact?.IsTest == true,
+            LinkFingerprint = state.Status?.Deployment == "staging" && (artifact is null || artifact.IsTest)
+                ? LinkFingerprint(state.ProtectedToken) : null,
+            Id = id, ArtifactId = artifactId, PluginId = artifact?.PluginId ?? pluginId, Kind = kind, Version = artifact?.Version, SessionId = Clip(session.SessionId, 100)!, SessionExpiresAt = session.ExpiresAt,
             TotalBytes = parts.Sum(p => p.Size), ChargedCycleBytes = session.Charged?.CycleBytes ?? 0, ChargedCreditBytes = session.Charged?.CreditBytes ?? 0, Parts = parts,
             StartedAt = Now, StartedBy = scope.DisplayName,
         };
@@ -254,15 +268,30 @@ public sealed partial class CloudService
     internal async Task MarkInstalledAsync(string id, CancellationToken cancellationToken) =>
         await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Installed = true }, cancellationToken);
 
-    private async Task<string?> ArtifactKindAsync(string? pluginId, string artifactId, CancellationToken cancellationToken)
+    internal static string? LinkFingerprint(string? protectedToken) => protectedToken is null ? null :
+        Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(protectedToken)));
+
+    private async Task<bool> CanAccessDownloadAsync(CloudDownloadState download, CancellationToken ct)
     {
-        var catalog = await store.ReadCatalogAsync(db, cancellationToken);
-        if (catalog.Plugins.Any(p => p.Package?.ArtifactId == artifactId)) return "plugin-package";
+        if (download.LinkFingerprint is null) return !download.IsTest;
+        var connection = await store.ReadConnectionAsync(db, ct);
+        if (download.LinkFingerprint != LinkFingerprint(connection.ProtectedToken)) return false;
+        if (!download.IsTest) return true;
+        var artifact = await DownloadArtifactAsync(download.PluginId, download.ArtifactId, ct);
+        return artifact is not null;
+    }
+
+    private async Task<CloudArtifact?> DownloadArtifactAsync(string? pluginId, string artifactId, CancellationToken cancellationToken)
+    {
+        var catalog = await VisibleCatalogAsync(cancellationToken);
+        var owner = catalog.Plugins.FirstOrDefault(p => p.Package?.ArtifactId == artifactId);
+        if (owner is { Id: { } id, Package: { } package })
+            return new CloudArtifact(artifactId, id, "plugin-package", package.Version, package.SizeBytes, null, null, null, null, owner.IsTest);
         if (pluginId is null) return null;
         try
         {
             var list = await ListArtifactsAsync(SystemScope, pluginId, null, cancellationToken);
-            return list.FirstOrDefault(a => a.Id == artifactId)?.Kind;
+            return list.FirstOrDefault(a => a.Id == artifactId);
         }
         catch (ValidationException) { return null; }
     }
@@ -310,11 +339,13 @@ public sealed partial class CloudService
         EnsureEnabled();
         var current = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id)
                       ?? throw ValidationException.For("download", ServiceMessages.Format(ServiceMessages.CloudDownloadNotFound, Clip(id, 100) ?? ""));
+        if (!await CanAccessDownloadAsync(current, cancellationToken)) throw ValidationException.For("download", ServiceMessages.CloudDownloadUnknown);
         if (current.Kind != "plugin-package") throw ValidationException.For("download", ServiceMessages.CloudDownloadNotPackage);
         if (current.Status != "completed" || current.FileName is null || !File.Exists(Path.Combine(DownloadsDirectory, id, current.FileName)))
             throw ValidationException.For("download", ServiceMessages.CloudDownloadNotFinished);
         await using var file = File.OpenRead(Path.Combine(DownloadsDirectory, id, current.FileName));
-        var result = await services.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, file, current.FileName, cancellationToken, source: "cloud");
+        var result = await services.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, file, current.FileName, cancellationToken, source: "cloud",
+            testPackage: current.IsTest ? new(current.PluginId!, current.Version!, current.ArtifactId) : null);
         await store.UpdateDownloadAsync(db, id, d => d is null ? null : d with { Installed = true }, cancellationToken);
         Count("commerce.download.installed");
         return result;
@@ -333,6 +364,8 @@ public sealed partial class CloudService
         {
             foreach (var part in download.Parts.Where(p => !p.Done).ToList())
             {
+                if (!await CanAccessDownloadAsync(download, cancellationToken))
+                    throw ValidationException.For("download", ServiceMessages.CloudDownloadUnknown);
                 await DownloadPartAsync(id, part.Index, folder, cancellationToken);
             }
             download = (await store.ReadDownloadsAsync(db, cancellationToken)).Downloads.GetValueOrDefault(id) ?? download;
