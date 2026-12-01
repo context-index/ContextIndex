@@ -198,13 +198,15 @@ public sealed class ApplicationMetricsExportTests(TelemetryExportFactory factory
         // an indexing run that finishes before it is active (a slow machine, a loaded test run) is never exported.
         Assert.True(await receiver.WaitForAsync(() => manager.Status is { Active: true, ActiveSince: { } since } && since >= saved, wait),
             "export active before the indexing run: " + manager.Status.InactiveReason + " " + manager.Status.LastError);
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent { Action = "backup.created", Actor = "cli", Success = true });
         await factory.CreateIndexedProjectAsync("exported-metrics", new Dictionary<string, string>
         {
             ["readme.md"] = "# Orders\nThe order service stores orders.", ["src/Order.cs"] = "public class Order { public int Id { get; set; } }",
         });
         // The run's counters were recorded while the export listened. The gauges from the database (queue, knowledge size per project,
         // health) are refreshed every 15 seconds while exporting, on their own schedule: wait for a refresh that sees the indexed project.
-        Assert.True(await receiver.WaitForAsync(() => ProductMetrics.Snapshot is { Health: not null } gauges && gauges.Projects.Any(p => p.ProjectId == "exported-metrics"), wait),
+        Assert.True(await receiver.WaitForAsync(() => ProductMetrics.Snapshot is { Health: not null, LastVerifiedBackupUnixSeconds: > 0 } gauges && gauges.Projects.Any(p => p.ProjectId == "exported-metrics"), wait),
             "gauges refreshed after the indexing run");
         var refreshed = DateTimeOffset.UtcNow;
         // Exports run one after another, so the second payload received after the refresh was collected after it: that one export holds
@@ -215,7 +217,7 @@ public sealed class ApplicationMetricsExportTests(TelemetryExportFactory factory
         foreach (var name in new[]
                  {
                      "contextindex.indexing.runs", "contextindex.indexing.run.duration", "contextindex.indexing.files.processed", "contextindex.indexing.chunks",
-                     "contextindex.knowledge.chunks", "contextindex.indexing.runs.queued", "process.uptime", "contextindex.build.info", "contextindex.health.status",
+                     "contextindex.knowledge.chunks", "contextindex.indexing.runs.queued", "process.uptime", "contextindex.build.info", "contextindex.health.status", "contextindex.backups.last_verified",
                  })
             Assert.True(OtlpTestReceiver.Holds(export, name), name);
         Assert.True(OtlpTestReceiver.Holds(export, "exported-metrics"), "project label");

@@ -292,6 +292,19 @@ docker compose -f deploy/grafana/docker-compose.yaml up -d
 
 ### دون Docker {#without-docker}
 
+على Windows x64 شغل البرامج النصية التالية في PowerShell من مجلد المستودع. يتحقق برنامج التثبيت من سلامة الأرشيفات. يستمع Grafana على المنفذ 19300 ويستقبل المجمع اتصالات gRPC على المنفذ 14317 وكلاهما على العنوان 127.0.0.1. تعرض لوحة النسخ الاحتياطي أيضا الوقت المنقضي منذ آخر نسخة احتياطية موثقة في سجل التدقيق تم التحقق منها بما في ذلك النسخ المنشأة من سطر الأوامر.
+
+```powershell
+.\deploy\grafana\native\install.ps1
+.\deploy\grafana\native\start.ps1
+```
+
+لإيقاف الخدمات شغل الأمر التالي
+
+```powershell
+.\deploy\grafana\native\stop.ps1
+```
+
 ثبّت Prometheus وLoki وTempo وGrafana في صورة خدمات (باستخدام الحزم أو أرشيفات إصدارات كل مشروع) مع ملفات الإعداد
 الموجودة في `deploy/grafana`، وشغّل أحد الخيارين:
 
