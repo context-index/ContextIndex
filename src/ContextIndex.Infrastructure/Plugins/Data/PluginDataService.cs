@@ -108,17 +108,15 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
             PluginDataRecord? before = null;
             if (row is not null && IsExpired(row, ttl, now))
             {
-                db.PluginData.Remove(row);
-                try
-                {
-                    await db.SaveChangesAsync(cancellationToken);
-                }
-                catch (DbUpdateConcurrencyException)
+                // A second writer or the retention job may already have reclaimed this exact version.
+                var reclaimed = await db.PluginData.Where(d => d.Id == row.Id && d.Version == row.Version).ExecuteDeleteAsync(cancellationToken);
+                if (reclaimed == 0)
                 {
                     if (attempt < 2 && write.IfMatch is null && !write.OnlyIfAbsent) continue;
                     Count("plugin-data.conflict");
                     throw new PluginDataConflictException($"The entry {key} was changed by another write at the same time.", null);
                 }
+                db.Entry(row).State = EntityState.Detached;
                 row = null;
             }
             if (row is not null) before = Copy(row);
@@ -518,25 +516,33 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         var db = Db(services);
         var collections = await db.PluginDataCollections.AsNoTracking().ToListAsync(cancellationToken);
         var expired = await db.PluginData.AsNoTracking().Where(d => d.ExpiresAt != null && d.ExpiresAt <= now)
-            .Select(d => new Expired(d.Id, d.PluginId, d.ProjectId, d.Collection, d.Key, d.Size)).ToListAsync(cancellationToken);
+            .Select(d => new Expired(d.Id, d.PluginId, d.ProjectId, d.Collection, d.Key, d.Size, d.Version, d.ExpiresAt, d.UpdatedAt, null)).ToListAsync(cancellationToken);
         foreach (var c in collections)
         {
             var cutoff = now - TimeSpan.FromSeconds(c.TimeToLiveSeconds);
             expired.AddRange(await db.PluginData.AsNoTracking()
                 .Where(d => d.PluginId == c.PluginId && d.Collection == c.Collection && d.TimeToLiveSeconds == null && d.UpdatedAt <= cutoff)
-                .Select(d => new Expired(d.Id, d.PluginId, d.ProjectId, d.Collection, d.Key, d.Size)).ToListAsync(cancellationToken));
+                .Select(d => new Expired(d.Id, d.PluginId, d.ProjectId, d.Collection, d.Key, d.Size, d.Version, d.ExpiresAt, d.UpdatedAt, c.TimeToLiveSeconds)).ToListAsync(cancellationToken));
         }
         foreach (var plugin in expired.GroupBy(e => e.PluginId))
         {
-            var ids = plugin.Select(e => e.Id).ToList();
-            var removed = 0;
-            foreach (var chunk in ids.Chunk(500))
-                removed += await db.PluginData.Where(d => chunk.Contains(d.Id)).ExecuteDeleteAsync(cancellationToken);
+            var deleted = new List<Expired>();
+            foreach (var entry in plugin)
+            {
+                var candidate = db.PluginData.Where(d => d.Id == entry.Id && d.Version == entry.Version && d.ExpiresAt == entry.ExpiresAt && d.UpdatedAt == entry.UpdatedAt);
+                if (entry.CollectionTtl is { } ttl)
+                {
+                    candidate = candidate.Where(d => d.TimeToLiveSeconds == null && db.PluginDataCollections.Any(c =>
+                        c.PluginId == d.PluginId && c.Collection == d.Collection && c.TimeToLiveSeconds == ttl));
+                }
+                if (await candidate.ExecuteDeleteAsync(cancellationToken) != 0) deleted.Add(entry);
+            }
+            var removed = deleted.Count;
             if (removed == 0) continue;
             total += removed;
-            var keys = plugin.Take(10).Select(e => $"{(e.ProjectId.Length == 0 ? "-" : e.ProjectId)}/{e.Collection}/{e.Key}");
+            var keys = deleted.Take(10).Select(e => $"{(e.ProjectId.Length == 0 ? "-" : e.ProjectId)}/{e.Collection}/{e.Key}");
             await AuditAsync(new Actor(AuditActor.System.Actor, null, AuditChannels.System), "plugin.data.expired", "plugin-data:" + plugin.Key, true,
-                $"plugin: {plugin.Key}; entries: {removed}; size: {FileSizeLimits.FormatBytes(plugin.Sum(e => e.Size))}; keys: {string.Join(", ", keys)}{(removed > 10 ? ", …" : "")}",
+                $"plugin: {plugin.Key}; entries: {removed}; size: {FileSizeLimits.FormatBytes(deleted.Sum(e => e.Size))}; keys: {string.Join(", ", keys)}{(removed > 10 ? ", …" : "")}",
                 cancellationToken);
             for (var i = 0; i < removed; i++) Count("plugin-data.expired");
         }
@@ -829,7 +835,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         }, CancellationToken.None);
     }
 
-    private sealed record Expired(long Id, string PluginId, string ProjectId, string Collection, string Key, long Size);
+    private sealed record Expired(long Id, string PluginId, string ProjectId, string Collection, string Key, long Size, long Version, DateTimeOffset? ExpiresAt, DateTimeOffset UpdatedAt, long? CollectionTtl);
 }
 
 /// <summary><see cref="IPluginDataStore"/> of one plugin, optionally acting for a user.</summary>
