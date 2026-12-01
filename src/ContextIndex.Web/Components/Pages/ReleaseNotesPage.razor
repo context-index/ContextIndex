@@ -31,6 +31,7 @@
                 <div class="ci-cluster">
                     <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid" Icon="@Icons.Check" data-testid="rn-installed-badge">@L["RnYouAreOn", "v" + Catalog.Installed.Version]</Badge>
                     <Badge Tone="@KindTone(InstalledKind)" Variant="BadgeVariant.Outline">@KindLabel(InstalledKind)</Badge>
+                    <RepositoryLink UsageKey="release-notes.github.opened" data-ui-id="release-notes.installed.github" />
                 </div>
                 <p class="ci-m0 ci-text-2 ci-small">@(Catalog.Installed.IsDevelopmentBuild ? L["RnInstalledHintDevelopment"] : L["RnInstalledHint"])</p>
             </div>
