@@ -14,7 +14,7 @@ description: نقطة النهاية /mcp لمضيف الويب – مفاتيح
 | | |
 |---|---|
 | العنوان | `<base URL>/mcp`، مثل `https://contextindex.example.org/mcp`. يعرض حقل <span class="ci-ui" data-key="Endpoint">نقطة النهاية</span> في صفحة [عمليات التكامل وMCP](./connect-a-client.md#remote-http-tab) عنوانك. |
-| الطرق | `POST` فقط (دون حالة؛ تُرجع `GET` و`DELETE` الرمز `405`) |
+| الطرق | `POST` · `GET` · `DELETE` |
 | ترويسات الطلب | `Content-Type: application/json`، و`Accept: application/json, text/event-stream`، وبيانات الاعتماد |
 | الاستجابة | `text/event-stream` مع حدث `message` واحد لكل طلب |
 | مفتاح التفعيل | `ContextIndex:RemoteMcp:Enabled` (القيمة الافتراضية `true`). عند ضبطه على `false`، لا يكون `/mcp` موجودًا وتعرض صفحة «المطورون» تحذيرًا. |
@@ -213,7 +213,6 @@ description: نقطة النهاية /mcp لمضيف الويب – مفاتيح
 | `401` مع `error="invalid_token"`، `error_description="The access token is invalid, expired or revoked."` | رمز OAuth منتهي الصلاحية أو ملغى أو صادر لمورد آخر أو لا يتضمن `contextindex.read` أو طرأ تغيير على مستخدمه | يجدّد العميل الرمز أو يسجّل الدخول مجددًا. |
 | `401` مع `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | مفتاح API غير معروف أو منتهي الصلاحية أو ملغى، أو حساب مالك المفتاح معطَّل | أنشئ مفتاحًا جديدًا. |
 | `404` | `RemoteMcp:Enabled=false`، أو أن الوكيل لا يمرّر `/mcp` | فعّل الخيار أو أصلح الوكيل. |
-| `405` مع `Allow: POST` ومتن يصف المشكلة | طلب `GET` (لا يوجد تدفق يبدأه الخادم) أو `DELETE` (لا توجد جلسة لإنهائها) على `/mcp` | يستخدم العملاء `POST`؛ وهذه هي الاستجابة التي تحددها مواصفة MCP للخوادم عديمة الحالة. |
 | `406` | ترويسة `Accept` لا تتضمن `application/json` أو `text/event-stream` | أرسل كليهما. |
 | `429` | بلوغ حد معدل الطلبات | انتظر عدد الثواني المحدد في `Retry-After`. |
 | `400` / `503` على `/connect/*` | متطلب HTTPS أو `PublicBaseUrl` | راجع [متطلبات نقاط نهاية OAuth](#oauth-requirements). |

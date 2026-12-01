@@ -162,6 +162,10 @@ public sealed partial class DocsPartC
                 await using var context = await SignInContextAsync(browser, baseUrl, variant, readerState);
                 var page = await context.NewPageAsync();
                 await GotoAsync(page, "/account/profile");
+                await DetailAsync(page, variant, "profile/citation-links", "[data-ui-id='account.profile.citation-links']", new Regions
+                {
+                    { "style", "[data-ui-id='account.profile.citation-links.style']" },
+                });
                 await DetailAsync(page, variant, "profile/password-fields", "[data-ui-id='account.profile.password']", new Regions
                 {
                     { "current", "[data-ui-id='account.profile.password.current-password']" },
