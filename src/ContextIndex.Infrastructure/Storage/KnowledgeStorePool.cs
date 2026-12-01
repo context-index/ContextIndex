@@ -28,11 +28,9 @@ public sealed class ProjectDatabaseLocator(DataPaths paths, ContextIndexOptions 
     public bool IsAvailable(StorageProviderKind provider) =>
         providers.Any(p => p.Provider == (provider == StorageProviderKind.PostgreSql ? DatabaseProvider.PostgreSql : DatabaseProvider.Sqlite));
 
-    /// <summary>Closes the idle pooled connections of every provider in this process (before a database file is deleted).</summary>
-    public void ReleasePooledConnections()
-    {
-        foreach (var provider in providers) provider.ReleasePooledConnections();
-    }
+    /// <summary>Releases pooled connections for a local project file before deleting it.</summary>
+    public void ReleaseSqliteConnections(string file) =>
+        providers.FirstOrDefault(p => p.Provider == DatabaseProvider.Sqlite)?.ReleasePooledConnections(SqliteConnectionString(file));
 
     public static string SqliteConnectionString(string file) =>
         new DbConnectionStringBuilder { ["Data Source"] = file, ["Foreign Keys"] = "True" }.ConnectionString;

@@ -25,8 +25,7 @@ public sealed record SqlitePendingDeletion(string Location, DateTimeOffset Reque
 /// <summary>
 /// Deletes the files of a SQLite project database while the server runs. On Windows a file cannot be deleted while any handle is open, and
 /// a project database is held open by this process in several places: the store pool (by database row, not by file), the SQLite connection
-/// pool (idle connections stay open until the pool is cleared), work that outlives its request (vector refreshes, statistics) and connections
-/// nobody disposed (closed by their finalizer). The removal releases them in that order and retries with a short backoff (sharing violations
+/// pool (idle connections stay open until the pool is cleared), work that outlives its request (vector refreshes, statistics) and active connections. The removal closes cached stores, drains the target pool and retries with a short backoff (sharing violations
 /// of a moment: a connection being returned, a virus scanner, the search indexer). A file that is still in use after that (another process,
 /// a long read) is marked with a <see cref="PendingSuffix"/> file and deleted at the next start; the marker is written before the first file
 /// is deleted, so a removal that is interrupted at any point (a stop, a crash, the management database unreachable) leaves the record the
@@ -86,20 +85,12 @@ public static class SqliteDatabaseFiles
         if (schedule is not null) WritePending(file, schedule);
         // 1. The open stores of the file (any row), their pooled connections and the in-memory vectors.
         await pool.CloseFileAsync(file);
+        locator.ReleaseSqliteConnections(file);
         var remaining = TryDelete(file);
         for (var attempt = 0; remaining.Count > 0 && attempt < RetryDelays.Count; attempt++)
         {
-            if (attempt == 0)
-            {
-                // 2. Every idle pooled SQLite connection of the process (a pool created after the store was closed, another connection string
-                //    of the same file), then connections nobody disposed: their native handles are closed by the finalizer.
-                locator.ReleasePooledConnections();
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
-                GC.Collect();
-            }
-            // 3. Sharing violations of a moment: a connection being returned, a virus scanner or the search indexer reading the file.
             await Task.Delay(RetryDelays[attempt], CancellationToken.None);
+            locator.ReleaseSqliteConnections(file);
             remaining = TryDelete(file);
         }
         if (remaining.Count == 0)
