@@ -4,5 +4,6 @@
 /* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 
 .plugin-teaser-image { max-inline-size: 100%; block-size: auto; }
-html:not([data-theme="dark"]) .plugin-teaser-image[data-theme-variant="dark"],
-html[data-theme="dark"] .plugin-teaser-image[data-theme-variant="light"] { display: none; }
+/* Only the image of the active theme: theme-init.js sets data-theme to "light" unless a dark plugin theme is active. */
+html:not([data-theme]:not([data-theme="light"])) .plugin-teaser-image[data-theme-variant="dark"],
+html[data-theme]:not([data-theme="light"]) .plugin-teaser-image[data-theme-variant="light"] { display: none; }
