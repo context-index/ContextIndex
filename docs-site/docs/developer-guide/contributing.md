@@ -352,7 +352,9 @@ The notes appear in the GitHub release (`changelog-notes.sh` plus `release-body.
 verification commands), in the app (*Release notes*, `/release-notes`, from the `CHANGELOG.md` embedded in `ContextIndex.Web`, so it works
 offline; [Release notes](../user-guide/release-notes.mdx)) and on *Administration → Updates* for newer releases. The parser
 (`ContextIndex.Core.Versioning.ChangelogParser`) is tolerant; `ChangelogParserTests` checks that the repository's `CHANGELOG.md` parses
-without warnings and that `[Unreleased]` starts with 3 to 10 highlights.
+without warnings and that `[0.9.0-beta.1]` starts with 3 to 10 highlights.
+
+For the first beta, review the notes for `0.9.0-beta.1` and run the prerelease workflow on the reviewed commit of `main` with **Dry run** selected. After all checks pass, run it on the same commit with publishing enabled and approve the protected stage. The workflow creates `v0.9.0-beta.1`. Verify the downloaded checksums, signature and provenance. Start the extracted web host and the published image by digest. Confirm that administrator diagnostics report `official` for both before enabling `REQUIRE_BUILD_ATTESTATION=true` in production.
 
 ### Release artifacts {#release-artifacts}
 
