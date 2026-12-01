@@ -21,7 +21,17 @@ case "${1:-}" in
     [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest '$DIGEST'"
     IDENTITY=$("$(dirname "$0")/sigstore.sh" identity "$REPOSITORY")
     ISSUER=https://token.actions.githubusercontent.com
-    cat "$NOTES"
+    # GitHub accepts 125,000 characters. Reserve space for the verification and promotion footer.
+    if [ "$(wc -c < "$NOTES")" -le 120000 ]; then
+      cat "$NOTES"
+    else
+      LC_ALL=C awk '
+        /^### Highlights[[:space:]]*$/ { highlights = 1 }
+        highlights && /^### / && !/^### Highlights[[:space:]]*$/ { exit }
+        highlights { bytes += length($0) + 1; if (bytes > 119000) exit; print }
+      ' "$NOTES"
+      printf '\n[CHANGELOG.md](https://github.com/%s/blob/v%s/CHANGELOG.md)\n' "$REPOSITORY" "$IMAGE_TAG"
+    fi
     echo
     if [ -n "$FROM" ]; then
       echo "## Build"

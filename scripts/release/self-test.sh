@@ -251,6 +251,12 @@ grep -qF "cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.jso
   || fail "the body names the exact signing identity for the checksum file and the image"
 grep -qF "cosign verify $IMG@$D1 " <<<"$BODY" || fail "the body verifies the image by digest"
 grep -qF "https://github.com/owner/repo/blob/v0.9.0-beta.1/docs/VERIFY-DOWNLOAD.md" <<<"$BODY" || fail "the body links the verification guide of the tag"
+awk 'BEGIN { print "### Highlights\n\n- shiny\n\n### Added"; for (i=0; i<20000; i++) print "- detail" }' > "$TMP/long-notes.md"
+scripts/release/release-body.sh body "$TMP/long-notes.md" "$IMG" 0.9.0-beta.1 "$D1" owner/repo > "$TMP/long-body.md"
+[ "$(wc -c < "$TMP/long-body.md")" -lt 125000 ] || fail "oversized GitHub release body"
+grep -qx -- '- shiny' "$TMP/long-body.md" || fail "oversized notes lost their highlights"
+grep -qF 'blob/v0.9.0-beta.1/CHANGELOG.md' "$TMP/long-body.md" || fail "oversized notes lack their full changelog link"
+[ "$(scripts/release/release-body.sh digest "$IMG" < "$TMP/long-body.md")" = "$D1" ] || fail "oversized notes lost their image digest"
 must_fail "an invalid digest" scripts/release/release-body.sh body "$TMP/notes.md" "$IMG" 1.0.0 sha256:abc owner/repo
 must_fail "a body without digest" bash -c "echo 'no image here' | scripts/release/release-body.sh digest $IMG"
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
