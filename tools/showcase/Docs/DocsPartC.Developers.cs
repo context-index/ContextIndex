@@ -110,6 +110,7 @@ public sealed partial class DocsPartC
         await PageAsync(page, variant, "license/page", "/license", new Regions
         {
             { "summary", "[data-testid=lic-summary]" },
+            { "github", "[data-ui-id='license.summary.github']" },
             { "english", "[data-testid=lic-english-note]" },
             { "text", "[data-testid=lic-text-section]" },
         }, until: "[data-testid=lic-text-section]", below: 0, fade: true);
