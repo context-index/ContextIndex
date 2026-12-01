@@ -23,8 +23,18 @@ public sealed class PostgresTestDatabase : IAsyncLifetime
 
     private string? databaseName;
 
-    public static string? ServerConnectionString =>
-        Environment.GetEnvironmentVariable(EnvironmentVariable) is { Length: > 0 } value ? value : null;
+    public static string? ServerConnectionString
+    {
+        get
+        {
+            if (Environment.GetEnvironmentVariable(EnvironmentVariable) is not { Length: > 0 } value) return null;
+            var settings = new NpgsqlConnectionStringBuilder(value);
+            // Fresh fixtures open several pools during migration. On a shared runner their first handshake
+            // can exceed the client default before a test reaches its concurrency assertions.
+            if (!settings.ShouldSerialize(nameof(settings.Timeout))) settings.Timeout = 90;
+            return settings.ConnectionString;
+        }
+    }
 
     public static bool IsConfigured => ServerConnectionString is not null;
 
