@@ -30,6 +30,7 @@
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Trash" OnClick="OpenDelete" data-testid="token-analytics-delete" data-ui-id="monitoring.tokens.header.delete">@L["Delete"]</Button>
         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading" data-ui-id="monitoring.tokens.header.refresh">@L["Refresh"]</Button>
     </PageHeader>
+    <PluginTeaser SectionId="monitoring.tokens" />
 
     @if (summary is { Enabled: false })
     {

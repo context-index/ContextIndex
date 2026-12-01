@@ -35,7 +35,34 @@ public sealed class FakeCloud : HttpMessageHandler
     /// <param name="Os">The only operating system it supports (catalog <c>compatibility.os</c>), null: every system.</param>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
         string Audience = "all", bool ForSale = false, string? Description = null, string Licensing = "device", DateTimeOffset? PublishedAt = null,
-        string? PackageVersion = null, string? Os = null);
+        string? PackageVersion = null, string? Os = null, object? Teaser = null, object? Screenshots = null);
+
+    private readonly Dictionary<string, byte[]> imageFiles = new(StringComparer.Ordinal);
+
+    public object AddScreenshot(string theme, byte[] png)
+    {
+        var sha256 = Convert.ToHexStringLower(SHA256.HashData(png));
+        var path = "/catalog/images/" + sha256 + ".png";
+        this.imageFiles[path] = png;
+        return new { url = Origin + path, sha256, theme };
+    }
+
+    public static object DemoTeaser(string anchor) => new
+    {
+        extends = new[] { anchor },
+        translations = new Dictionary<string, object>
+        {
+            ["en"] = new { info = "Explore search results.", features = new[] { "Compare matches" } },
+            ["de"] = new { info = "Erkunde die Suchergebnisse.", features = new[] { "Treffer vergleichen" } },
+            ["ar"] = new { info = "استكشف نتائج البحث.", features = new[] { "مقارنة النتائج" } },
+            ["el"] = new { info = "Εξερευνήστε τα αποτελέσματα αναζήτησης.", features = new[] { "Σύγκριση αποτελεσμάτων" } },
+            ["es"] = new { info = "Explora los resultados de búsqueda.", features = new[] { "Comparar coincidencias" } },
+            ["fr"] = new { info = "Explorez les résultats de recherche.", features = new[] { "Comparer les résultats" } },
+            ["it"] = new { info = "Esplora i risultati di ricerca.", features = new[] { "Confronta le corrispondenze" } },
+            ["pt"] = new { info = "Explore os resultados da pesquisa.", features = new[] { "Comparar resultados" } },
+            ["tr"] = new { info = "Arama sonuçlarını inceleyin.", features = new[] { "Eşleşmeleri karşılaştırın" } },
+        },
+    };
 
     /// <summary>An in-app purchase (POST /api/v1/purchases) and whether it was paid.</summary>
     public sealed record Purchase(string Id, string PollToken, string PluginId, string Edition, int Seats, int? UserSeats, string? Email, string? Currency, string? InstanceId,
@@ -258,6 +285,7 @@ public sealed class FakeCloud : HttpMessageHandler
                     documents = new[] { new { kind = "licence-terms", version = TermsVersion, title = "Licence terms", sha256 = new string('a', 64), url = Origin + "/documents/licence-terms" } },
                 }),
                 ("GET", "/api/v1/device-policy") => Json(new { salt = "device-salt-0123456789", iterations = 100_000, match = 2, derivation = "pbkdf2-sha256" }),
+                ("GET", _) when this.imageFiles.TryGetValue(path, out var png) => Raw(png, type: "image/png"),
                 ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json" => CatalogResponse(CatalogIndex(authorized && Tester), authorized && Tester),
                 ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json.sig" => CatalogResponse(CatalogSignature(authorized && Tester), authorized && Tester),
                 ("GET", _) when path.StartsWith("/catalog/v1/hosts/", StringComparison.Ordinal) => Problem(404, "not-found", "No catalog for this version."),
@@ -560,7 +588,7 @@ public sealed class FakeCloud : HttpMessageHandler
     {
         var index = new
         {
-            format = "contextindex-plugin-catalog", formatVersion = 1, version = "20261127T120000Z", hostVersion = HostVersion, generatedAt = CatalogGeneratedAt,
+            format = "contextindex-plugin-catalog", formatVersion = 1, version = "20261127T120000Z", hostVersion = HostVersion, deployment = Deployment ?? "production", generatedAt = CatalogGeneratedAt,
             commerce = new { salesOpen = SalesOpen, trialsOpen = TrialsOpen, signupOpen = true },
             plugins = Plugins.Where(p => tester || MalformedPublicCatalog || p.State != "test").Select(p => new
             {
@@ -579,9 +607,11 @@ public sealed class FakeCloud : HttpMessageHandler
                           seatType = "device", kind = "subscription", interval = "month", amount = 1900L, currency = "chf",
                           amounts = new Dictionary<string, long> { ["chf"] = 1900, ["usd"] = 2100 }, seats = 1, maxQuantity = 100 },
                 },
+                teaser = p.Teaser,
+                screenshots = p.Screenshots,
                 storeUrl = Origin + "/store/" + p.Id,
                 package = Packages.TryGetValue(p.Id, out var bytes)
-                    ? new { artifactId = "art_" + p.Id, version = p.PackageVersion ?? HostVersion, sizeBytes = (long)bytes.Length, parts = PartsOf(bytes).Select(x => new { size = x.Size, sha256 = x.Sha256 }).ToArray() }
+                    ? (object)new { artifactId = "art_" + p.Id, status = "live", version = p.PackageVersion ?? HostVersion, sizeBytes = (long)bytes.Length, parts = PartsOf(bytes).Select(x => new { size = x.Size, sha256 = x.Sha256 }).ToArray() }
                     : new { artifactId = "art_" + p.Id, version = p.PackageVersion ?? HostVersion, sizeBytes = 123456L, parts = new[] { new { size = 123456L, sha256 = new string('b', 64) } } },
             }),
         };
