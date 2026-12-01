@@ -368,7 +368,7 @@ rm "$TMP/rel/unlisted.zip"
 tool_packages() { # <directory> <variant>: a minimal pointer package plus the four RID packages, with one defect per variant
   rm -rf "$1"; mkdir -p "$1"
   "$PY" - "$1" "$2" <<'EOF'
-import json, sys, zipfile
+import json, struct, sys, zipfile
 out, variant = sys.argv[1], sys.argv[2]
 version = "1.2.3-beta.1"
 grammars = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia")]
@@ -387,11 +387,20 @@ rids = "".join(f'<RuntimeIdentifierPackage RuntimeIdentifier="{r}" Id="ContextIn
 package(f"ContextIndex.Cli.{version}.nupkg", "ContextIndex.Cli", "DotnetTool", {"tools/any/any/DotnetToolSettings.xml":
         f'<DotNetCliTool Version="2"><Commands><Command Name="contextindex" /></Commands><RuntimeIdentifierPackages>{rids}</RuntimeIdentifierPackages></DotNetCliTool>'})
 runner = "executable" if variant == "runner" else "dotnet"
+# A minimal PE32 header with a CLI data directory, as on the actual managed entry point.
+managed = bytearray(512)
+managed[:2] = b"MZ"
+struct.pack_into("<I", managed, 0x3C, 0x80)
+managed[0x80:0x84] = b"PE\0\0"
+optional = 0x80 + 24
+struct.pack_into("<H", managed, optional, 0x10B)
+struct.pack_into("<I", managed, optional + 92, 16)
+struct.pack_into("<II", managed, optional + 96 + 14 * 8, 0x2000, 72)
 for rid, libs in natives.items():
     if variant == "missing-rid" and rid == "osx-arm64": continue
     p = f"tools/net11.0/{rid}/"
     files = {p + "DotnetToolSettings.xml": f'<DotNetCliTool Version="1"><Commands><Command Name="contextindex" EntryPoint="contextindex.dll" Runner="{runner}" /></Commands></DotNetCliTool>',
-             p + "contextindex.dll": "managed", p + "contextindex.deps.json": "{}",
+             p + "contextindex.dll": managed, p + "contextindex.deps.json": "{}",
              p + "contextindex.runtimeconfig.json": json.dumps({"runtimeOptions": {"tfm": "net11.0", "frameworks": [{"name": "Microsoft.NETCore.App"}, {"name": "Microsoft.AspNetCore.App"}]}})}
     files.update({p + lib: "native" for lib in libs if not (variant == "no-onnx" and rid == "linux-x64" and "onnxruntime" in lib)
                   and not (variant == "no-grammar" and rid == "osx-arm64" and "tree-sitter-python" in lib)})
