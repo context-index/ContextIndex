@@ -10,6 +10,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Infrastructure.Settings;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing.Coordination;
@@ -54,6 +55,8 @@ public sealed record HealthResponse(string Status, string Product, string Versio
 {
     /// <summary>Distinct devices serving resident local embedding models. An empty list means no local model is loaded.</summary>
     public IReadOnlyList<string> EmbeddingDevices { get; init; } = [];
+    /// <summary>Diagnostic from the last hardware probe. Checking liveness does not start a GPU probe.</summary>
+    public string? NvidiaVulkanReason { get; init; }
 }
 public sealed record EntitySearchResponse(IReadOnlyList<EntitySummary> Items, bool HasMore);
 public sealed record DiagnosticsResponse(int Total, IReadOnlyList<DiagnosticSummary> Items);
@@ -66,9 +69,10 @@ public static class ApiEndpoints
 {
     public static IEndpointRouteBuilder MapContextIndexApi(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/v1/health", (EmbeddingService embeddings) =>
+        app.MapGet("/api/v1/health", (EmbeddingService embeddings, [Microsoft.AspNetCore.Mvc.FromServices] IGpuProbe? hardware) =>
             Results.Ok(new HealthResponse("ok", "ContextIndex", ContextIndex.Core.Versioning.ProductInfo.Current.Version)
             {
+                NvidiaVulkanReason = hardware?.Last?.NvidiaVulkanReason,
                 EmbeddingDevices = embeddings.ResidentModels().Select(m => m.Model.Residency)
                     .Where(r => r.Loaded && r.Execution is { Loaded: true })
                     .SelectMany(r => r.Execution!.OnGpu

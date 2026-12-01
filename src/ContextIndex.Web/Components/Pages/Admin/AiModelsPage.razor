@@ -436,7 +436,7 @@
                                        OnSave="SaveFromEditorAsync" />
 
                 @* The GPU defaults for all models (models set to Automatic), apart from the default-model choice so that it is not read as that model's. *@
-                <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" Offers="acceleratorOffers"
+                <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" Offers="acceleratorOffers" NvidiaVulkanReason="@overview.Acceleration?.NvidiaVulkanReason"
                     NeedsDriver="@(OperatingSystem.IsLinux() && overview.Acceleration is { Probed: true } detection && !detection.Devices.Any(d => d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu && d.Supported))" />
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 

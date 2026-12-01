@@ -38,6 +38,8 @@ clone of the repository at the release tag).
 
 The default container runs embeddings and local chat on the CPU. To use a physical GPU, select the `gpu-vulkan` profile for AMD or Intel, or `gpu-nvidia` with the NVIDIA Container Toolkit and a Vulkan ICD.
 
+The NVIDIA Container Toolkit defaults to `compute,utility`. This lets `nvidia-smi` see the GPU while the NVIDIA Vulkan driver and its manifest (ICD) can be missing. Local chat and WebGPU embeddings need that driver. Add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` to `docker run` when creating the container. On Kaggle or a Kubernetes cluster that fixes these capabilities, use the NVIDIA acceleration pack (CUDA) when available.
+
 Verify a published image before you use it (optional):
 
 ```bash

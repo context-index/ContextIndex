@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Globalization;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Web.Components.Shared.Embeddings;
@@ -44,6 +45,21 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
             Assert.Contains("openSUSE", cut.Markup);
             if (language == "ar") Assert.Contains("بطاقة", cut.Markup);
         }
+    }
+
+    [Theory]
+    [InlineData(false, "en", NvidiaVulkanDiagnostic.MissingGraphics, "does not include graphics")]
+    [InlineData(true, "ar", NvidiaVulkanDiagnostic.MissingContainerIcd, "الحاوية")]
+    [InlineData(true, "en", NvidiaVulkanDiagnostic.HostDriver, "vulkaninfo --summary")]
+    public void Nvidia_diagnostic_uses_the_existing_driver_callout(bool chat, string language, string reason, string text)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+        var cut = this.context.Render<AcceleratorHints>(p => p.Add(c => c.Chat, chat).Add(c => c.NvidiaVulkanReason, reason));
+        var id = chat ? "admin.ai-models.settings" : "admin.models.hardware-tab";
+        var hint = cut.Find($"[data-ui-id='{id}.vulkan-driver'] [data-ui-id='{id}.vulkan-driver.nvidia']");
+        Assert.Contains(text, hint.TextContent, StringComparison.Ordinal);
+        Assert.Equal(reason != NvidiaVulkanDiagnostic.HostDriver, hint.TextContent.Contains("--gpus all", StringComparison.Ordinal));
+        Assert.Empty(cut.FindAll("a"));
     }
 
     private static DirectMlStatus Windows10(bool canInstall = true) => new()

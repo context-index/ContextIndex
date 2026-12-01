@@ -120,6 +120,45 @@ public sealed class LinuxGpuEnvironmentTests : IDisposable
         Assert.Null(smi.Nvidia.Single().UtilizationPercent);
     }
 
+    [Theory]
+    [InlineData(true, false, false, true, "compute,utility", false, NvidiaVulkanDiagnostic.MissingGraphics)]
+    [InlineData(false, true, false, true, null, true, NvidiaVulkanDiagnostic.MissingGraphics)]
+    [InlineData(true, false, false, true, "", false, NvidiaVulkanDiagnostic.MissingGraphics)]
+    [InlineData(false, true, false, true, "all", false, NvidiaVulkanDiagnostic.MissingContainerIcd)]
+    [InlineData(true, false, false, true, "compute, utility, graphics", true, NvidiaVulkanDiagnostic.ContainerDriver)]
+    [InlineData(true, false, false, false, "compute,utility", false, NvidiaVulkanDiagnostic.HostDriver)]
+    [InlineData(false, false, false, true, "compute,utility", false, null)]
+    [InlineData(true, true, true, true, "compute,utility", false, null)]
+    public void Nvidia_Vulkan_hint_requires_host_evidence_and_a_missing_Vulkan_device(bool host, bool nvml,
+        bool vulkan, bool container, string? capabilities, bool icd, string? reason)
+    {
+        Assert.Equal(reason, NvidiaVulkanDiagnostic.Diagnose(host, nvml, vulkan, container, capabilities, icd));
+    }
+
+    [Fact]
+    public void Nvidia_ICD_can_be_in_either_loader_directory_and_an_explicit_manifest_takes_precedence()
+    {
+        this.File("usr/share/vulkan/icd.d/mesa.json", """{"ICD":{"library_path":"libvulkan_intel.so"}}""");
+        Assert.False(NvidiaVulkanDiagnostic.HasNvidiaIcd(this.root, null));
+        foreach (var directory in new[] { "etc/vulkan/icd.d", "usr/share/vulkan/icd.d" })
+        {
+            var relative = directory + "/vendor.json";
+            this.File(relative, """{"ICD":{"library_path":"libGLX_nvidia.so.0"}}""");
+            Assert.True(NvidiaVulkanDiagnostic.HasNvidiaIcd(this.root, null));
+            Assert.False(NvidiaVulkanDiagnostic.HasNvidiaIcd(this.root, Path.Combine(this.root, "usr/share/vulkan/icd.d/mesa.json")));
+            System.IO.File.Delete(Path.Combine(this.root, relative));
+        }
+    }
+
+    [Fact]
+    public void Nvidia_inventory_works_with_only_smi_or_procfs_gpu_information()
+    {
+        this.File("usr/bin/nvidia-smi");
+        Assert.Equal("nvidia-smi", Assert.Single(this.Probe(Smi).Detect().Nvidia).Source);
+        this.File("proc/driver/nvidia/gpus/gpu0/information", "Model: Tesla T4");
+        Assert.Equal("Tesla T4", Assert.Single(this.Probe(null).Detect(false).Nvidia).Name);
+    }
+
     [Fact]
     public void No_GPU_reports_nothing_and_starts_no_process()
     {

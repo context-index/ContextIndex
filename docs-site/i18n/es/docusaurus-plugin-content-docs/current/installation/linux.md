@@ -230,6 +230,8 @@ que el usuario del servicio sea el propietario de los repositorios (o que los cl
 
 ## Aceleración por GPU {#gpu-acceleration}
 
+NVIDIA Container Toolkit usa `compute,utility` de forma predeterminada. Así, `nvidia-smi` puede detectar la GPU aunque falten el controlador Vulkan de NVIDIA y su manifiesto (ICD). El chat local y los embeddings con WebGPU necesitan ese controlador. Al crear el contenedor, añade `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` a `docker run`. En Kaggle o en un clúster de Kubernetes que fije estas capacidades, usa el paquete de aceleración NVIDIA (CUDA) cuando esté disponible.
+
 En **Linux x64**, el chat de IA local puede utilizar GPU de NVIDIA, AMD e Intel a través de Vulkan:
 
 ```bash

@@ -180,6 +180,8 @@ public sealed record GpuProbeResult
 {
     /// <summary>The Vulkan loader (vulkan-1.dll, libvulkan.so.1) is installed with the GPU driver.</summary>
     public bool LoaderFound { get; init; }
+    /// <summary>Why a Linux NVIDIA GPU visible to the host is missing from Vulkan, even when another adapter is available.</summary>
+    public string? NvidiaVulkanReason { get; init; }
     public string? InstanceVersion { get; init; }
     public IReadOnlyList<GpuDevice> Devices { get; init; } = [];
     /// <summary><see cref="GpuFallbackReasons"/> code when no device could be listed.</summary>
@@ -529,6 +531,7 @@ public sealed record AccelerationStatus
     public string? NativeLibrary { get; init; }
     /// <summary>The Vulkan devices of this machine (empty before the first probe).</summary>
     public IReadOnlyList<GpuDevice> Devices { get; init; } = [];
+    public string? NvidiaVulkanReason { get; init; }
     public bool Probed { get; init; }
     /// <summary>The self-test of the device in use (or the one that sent it back to the CPU).</summary>
     public GpuSelfTest? SelfTest { get; init; }
