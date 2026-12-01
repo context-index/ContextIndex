@@ -1128,22 +1128,12 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
-| `id` | cadeia de caracteres | sim |  |
-| `projectId` | cadeia de caracteres | sim |  |
-| `projectName` | cadeia de caracteres, anulável | não |  |
-| `documentId` | inteiro (int64) | sim |  |
 | `chunkId` | inteiro (int64) | não |  |
-| `source` | cadeia de caracteres | sim |  |
-| `path` | cadeia de caracteres | sim |  |
 | `title` | cadeia de caracteres, anulável | não |  |
 | `headingPath` | cadeia de caracteres, anulável | não |  |
-| `startLine` | inteiro (int32) | não |  |
-| `endLine` | inteiro (int32) | não |  |
 | `text` | cadeia de caracteres | sim |  |
 | `matchedBy` | cadeia de caracteres | sim |  |
 | `score` | número (double) | não |  |
-| `branch` | cadeia de caracteres, anulável | não |  |
-| `commit` | cadeia de caracteres, anulável | não |  |
 | `uncommitted` | booleano | não |  |
 | `reason` | cadeia de caracteres, anulável | não |  |
 | `estimatedTokens` | inteiro (int32) | não |  |
@@ -1151,7 +1141,26 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `redacted` | booleano | não |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), anulável | não |  |
 | `attachments` | array de [`AttachmentReference`](#schema-attachmentreference) | não |  |
+| `id` | cadeia de caracteres | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `projectName` | cadeia de caracteres, anulável | não |  |
+| `documentId` | inteiro (int64) | sim |  |
+| `source` | cadeia de caracteres | sim |  |
+| `path` | cadeia de caracteres | sim |  |
+| `startLine` | inteiro (int32) | não |  |
+| `endLine` | inteiro (int32) | não |  |
+| `branch` | cadeia de caracteres, anulável | não |  |
+| `commit` | cadeia de caracteres, anulável | não |  |
 | `citation` | cadeia de caracteres | não |  |
+| `repositoryRelativePath` | cadeia de caracteres, anulável | não |  |
+| `column` | inteiro (int32), anulável | não |  |
+| `symbol` | cadeia de caracteres, anulável | não |  |
+| `excerpt` | cadeia de caracteres, anulável | não |  |
+| `resourceUri` | cadeia de caracteres, anulável | não |  |
+| `dashboardUrl` | cadeia de caracteres, anulável | não |  |
+| `localUri` | cadeia de caracteres, anulável | não |  |
+| `freshness` | cadeia de caracteres, anulável | não |  |
+| `markdown` | cadeia de caracteres, anulável | não |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

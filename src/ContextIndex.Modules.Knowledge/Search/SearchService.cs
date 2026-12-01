@@ -190,7 +190,7 @@ public sealed class SearchService(
                     Branch = doc.GitBranch, Commit = doc.GitCommit is { Length: > 12 } c ? c[..12] : doc.GitCommit, Uncommitted = doc.Uncommitted,
                     Scope = Mapping.ScopeName(doc.Scope), OtherMatchesInDocument = hit.OtherMatches,
                     ProjectName = names.GetValueOrDefault(doc.ProjectId), Storage = storage.GetValueOrDefault(doc.ProjectId)?.Label,
-                    Citation = $"{doc.ProjectId}/{doc.SourceName}/{doc.Path}:{chunk.StartLine}-{chunk.EndLine}",
+                    Citation = CitationFormatter.Location(doc.ProjectId, doc.SourceName, doc.Path, chunk.StartLine, chunk.EndLine),
                     AlsoFoundIn = (duplicates.GetValueOrDefault(hit.ChunkId) ?? [])
                         .Select(id => chunks.GetValueOrDefault(id) is { } c && documents.GetValueOrDefault(c.DocumentId) is { } d
                             ? new DuplicateLocation(d.ProjectId, d.SourceName, d.Path, c.StartLine, d.Id) : null)

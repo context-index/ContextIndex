@@ -311,6 +311,7 @@ public static class DependencyInjection
         services.AddSingleton<GitRepositoryProbe>();
         services.AddSingleton<GitWorkingTreeStatus>();
         services.AddSingleton<IGitInspector, GitInspector>();
+        services.AddSingleton<ContextIndex.Infrastructure.Git.IndexedRepositoryStore>();
         services.AddSingleton<ISourceConnector, GitWorkingTreeConnector>();
         services.AddSingleton<ISourceConnector, GitRefConnector>();
         services.AddSingleton<ISourceConnector, FileSystemConnector>();

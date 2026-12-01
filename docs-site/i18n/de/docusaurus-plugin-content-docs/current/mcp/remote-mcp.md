@@ -16,7 +16,7 @@ Aufrufer sich authentifizieren, welche Limits gelten und was die einzelnen Fehle
 | | |
 |---|---|
 | Adresse | `<base URL>/mcp`, zum Beispiel `https://contextindex.example.org/mcp`. Der <span class="ci-ui" data-key="Endpoint">Endpunkt</span> auf der Seite [Integrationen &amp; MCP](./connect-a-client.md#remote-http-tab) zeigt deine Adresse an. |
-| Methoden | Nur `POST` (zustandslos; `GET` und `DELETE` antworten mit `405`) |
+| Methoden | `POST` · `GET` · `DELETE` |
 | Anfrageheader | `Content-Type: application/json`, `Accept: application/json, text/event-stream` und die Zugangsdaten |
 | Antwort | `text/event-stream` mit einem `message`-Ereignis pro Anfrage |
 | Schalter | `ContextIndex:RemoteMcp:Enabled` (Standard `true`). Bei `false` existiert `/mcp` nicht und die Seite Entwickler zeigt eine Warnung an. |
@@ -258,7 +258,6 @@ Probleme mit der Anfrage selbst sind HTTP-Statuscodes; Probleme innerhalb eines 
 | `401` mit `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Ein OAuth-Token, das abgelaufen, widerrufen, für eine andere Ressource ausgestellt oder ohne `contextindex.read` ist oder dessen Benutzer sich geändert hat | Der Client erneuert das Token oder meldet sich erneut an. |
 | `401` mit `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Ein unbekannter, abgelaufener oder widerrufener API-Schlüssel oder der Schlüsselinhaber ist deaktiviert | Erstelle einen neuen Schlüssel. |
 | `404` | `RemoteMcp:Enabled=false` oder ein Proxy leitet `/mcp` nicht weiter | Schalte es ein oder korrigiere den Proxy. |
-| `405` mit `Allow: POST` und einem Problemdokument im Antwortinhalt | `GET` (kein vom Server initiierter Stream) oder `DELETE` (keine zu beendende Sitzung) auf `/mcp` | Clients verwenden `POST`; dies ist die Antwort, die die MCP-Spezifikation für zustandslose Server vorsieht. |
 | `406` | Im `Accept`-Header fehlt `application/json` oder `text/event-stream` | Sende beide. |
 | `429` | Anfragelimit | Warte `Retry-After` Sekunden. |
 | `400` / `503` auf `/connect/*` | HTTPS- oder `PublicBaseUrl`-Anforderung | Siehe [Anforderungen der OAuth-Endpunkte](#oauth-requirements). |

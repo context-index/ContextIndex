@@ -1,0 +1,15 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inject IStringLocalizer<SharedResource> L
+<Section data-ui-id="account.profile.citation-links" Title="@L["McpCitationLinks"]">
+    <Select data-ui-id="account.profile.citation-links.style" TValue="string" @bind-Value="draft" Id="citation-link-style"
+            Label="@L["McpCitationLinks"]" Disabled="@(saved is null || busy)">
+        <SelectOption Value="@ContextIndex.Mcp.CitationLinkPreferences.Local">@L["McpCitationLocal"]</SelectOption>
+        <SelectOption Value="@ContextIndex.Mcp.CitationLinkPreferences.Dashboard">@L["McpCitationDashboard"]</SelectOption>
+        <SelectOption Value="@ContextIndex.Mcp.CitationLinkPreferences.Both">@L["McpCitationBoth"]</SelectOption>
+    </Select>
+    <SettingsSaveBar UiId="account.profile.citation-links.save-bar" Dirty="@(saved is not null && draft != saved)"
+                     Busy="busy" Save="SaveAsync" Discard="Discard" />
+</Section>

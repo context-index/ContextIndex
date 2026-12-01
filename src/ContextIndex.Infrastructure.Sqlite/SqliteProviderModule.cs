@@ -16,6 +16,14 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// <summary>SQLite: default, zero-configuration local provider.</summary>
 public sealed class SqliteProviderModule : IDatabaseProviderModule
 {
+    static SqliteProviderModule()
+    {
+        // The first connection string initializes Microsoft.Data.Sqlite's process-wide pool pruning timer.
+        // Give it a host-independent execution context without opening a database or clearing other hosts' pools.
+        using var flow = ExecutionContext.SuppressFlow();
+        using var connection = new SqliteConnection("Data Source=:memory:;Pooling=False");
+    }
+
     public DatabaseProvider Provider => DatabaseProvider.Sqlite;
     public string DisplayName => "SQLite (local file)";
 
