@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Infrastructure.LlamaCpp;
@@ -42,6 +43,7 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
                     string.Join("; ", result.Devices.Select(d => $"#{d.Index} {d.Name} ({d.Kind}, Vulkan {d.ApiVersion}, {d.StableId}, {d.MemoryBytes / 1048576} MB" +
                                                                  (d.FreeMemoryBytes is { } free ? $", {free / 1048576} MB free" : "") + (d.Supported ? ")" : ", not usable)"))));
             else logger.LogInformation("No Vulkan GPU: {Reason} {Detail}", result.Reason, result.Detail);
+            if (result.NvidiaVulkanReason is { } reason) logger.LogInformation("NVIDIA Vulkan: {Reason}", reason);
             last = result;
             return result;
         }
@@ -59,10 +61,12 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
             try
             {
                 var result = OperatingSystem.IsMacOS() ? MetalGpuProbe.Probe() : VulkanNative.Probe();
+                var nvidiaReason = NvidiaVulkanDiagnostic.Detect(result.Devices.Any(d =>
+                    d.VendorId == 0x10de && d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu));
                 if (!OperatingSystem.IsMacOS() && !result.Devices.Any(d => d.Supported)
                     && ChatNativeBackendHook.Devices() is { Count: > 0 } devices)
                     result = new GpuProbeResult { LoaderFound = true, Devices = devices };
-                completion.TrySetResult(result);
+                completion.TrySetResult(result with { NvidiaVulkanReason = nvidiaReason });
             }
             catch (Exception ex) { completion.TrySetResult(GpuProbeResult.Unavailable(GpuFallbackReasons.ProbeFailed, ex.GetBaseException().Message)); }
         }) { IsBackground = true, Name = "vulkan-probe" };

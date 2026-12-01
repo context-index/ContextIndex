@@ -2,19 +2,50 @@
 @* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
 @* SPDX-FileCopyrightText: 2026 Husam Ebish *@
 @* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@using ContextIndex.Modules.Monitoring.SystemResources
 @inject IStringLocalizer<SharedResource> L
 
-@if (NeedsDriver)
+@if (ShowDriver)
 {
+    RenderFragment reason = @<div>
+        <p>@(NvidiaVulkanReason switch
+        {
+            NvidiaVulkanDiagnostic.MissingGraphics => L["EmbHwNvidiaCapabilities"],
+            NvidiaVulkanDiagnostic.MissingContainerIcd => L["EmbHwNvidiaIcd"],
+            _ => L["EmbHwNvidiaDriver"]
+        })</p>
+        @if (ContainerHint)
+        {
+            <p>@L["EmbHwNvidiaContainerFix"]</p>
+            <code dir="ltr">--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics</code>
+        }
+    </div>;
     RenderFragment instructions = @<div>
-        <p>@L["EmbHwVulkanInstall", "vulkaninfo --summary"]</p>
-        <ul dir="auto">
-            @foreach (var row in VulkanMesaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
-        </ul>
-        <p>@L["EmbHwVulkanNvidia"]</p>
-        <ul dir="auto">
-            @foreach (var row in VulkanNvidiaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
-        </ul>
+        @if (NvidiaVulkanReason is not null)
+        {
+            if (Chat)
+            {
+                <div data-ui-id="admin.ai-models.settings.vulkan-driver.nvidia">@reason</div>
+            }
+            else
+            {
+                <div data-ui-id="admin.models.hardware-tab.vulkan-driver.nvidia">@reason</div>
+            }
+        }
+        @if (NvidiaVulkanReason is null)
+        {
+            <p>@L["EmbHwVulkanInstall", "vulkaninfo --summary"]</p>
+            <ul dir="auto">
+                @foreach (var row in VulkanMesaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
+            </ul>
+        }
+        @if (!ContainerHint)
+        {
+            <p>@L["EmbHwVulkanNvidia"]</p>
+            <ul dir="auto">
+                @foreach (var row in VulkanNvidiaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
+            </ul>
+        }
     </div>;
     @if (Chat)
     {

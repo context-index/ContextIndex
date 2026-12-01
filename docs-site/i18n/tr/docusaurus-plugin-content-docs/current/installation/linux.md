@@ -228,6 +228,8 @@ Hizmet kullanıcısını depoların sahibi yapın (veya depoları bu kullanıcı
 
 ## GPU hızlandırması {#gpu-acceleration}
 
+NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
+
 **Linux x64** üzerinde yerel yapay zekâ sohbeti, Vulkan aracılığıyla NVIDIA, AMD ve Intel GPU'larını kullanabilir:
 
 ```bash

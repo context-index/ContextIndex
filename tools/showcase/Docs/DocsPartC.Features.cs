@@ -170,6 +170,8 @@ public sealed partial class DocsPartC
                     await SettleAsync(live);
                     if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").CountAsync() > 0)
                         await DetailAsync(live, variant, "embeddings/vulkan-driver", "[data-ui-id='admin.models.hardware-tab.vulkan-driver'] >> nth=0");
+                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia']").CountAsync() > 0)
+                        await DetailAsync(live, variant, "embeddings/nvidia-vulkan", "[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia'] >> nth=0");
                     if (await live.Locator("[data-ui-id='admin.models.hardware-tab.accelerators']").CountAsync() > 0)
                         await DetailAsync(live, variant, "embeddings/accelerators", "[data-ui-id='admin.models.hardware-tab.accelerators'] >> nth=0");
                     if (await live.Locator("[data-ui-id='admin.models.hardware-tab.calibration']").CountAsync() > 0)

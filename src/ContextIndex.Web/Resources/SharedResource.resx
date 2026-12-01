@@ -7782,4 +7782,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>More with {0}</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>See what it can do</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>Open in the store</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>Linux detects the NVIDIA GPU, but NVIDIA_DRIVER_CAPABILITIES does not include graphics.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux detects the NVIDIA GPU, but the container lacks the NVIDIA Vulkan driver manifest (ICD).</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux detects the NVIDIA GPU, but Vulkan cannot enumerate it. Check the NVIDIA Vulkan driver package with vulkaninfo --summary.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Recreate the container with these Docker options. If the platform fixes the driver capabilities, use the NVIDIA acceleration pack (CUDA) when available.</value></data>
 </root>
