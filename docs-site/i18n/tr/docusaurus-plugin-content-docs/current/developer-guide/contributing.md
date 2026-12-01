@@ -347,7 +347,9 @@ Notlar, GitHub sürümünde (`changelog-notes.sh` ve görüntü etiketini, özet
 doğrulama komutlarını ekleyen `release-body.sh`), uygulamada (*Sürüm notları*, `/release-notes`, çevrimdışı çalışması için `ContextIndex.Web` içine gömülü `CHANGELOG.md` dosyasından;
 [Sürüm notları](../user-guide/release-notes.mdx)) ve daha yeni sürümler için *Yönetim → Güncellemeler* sayfasında görünür. Ayrıştırıcı
 (`ContextIndex.Core.Versioning.ChangelogParser`) toleranslıdır; `ChangelogParserTests`, deponun `CHANGELOG.md` dosyasının uyarı olmadan
-ayrıştırıldığını ve `[Unreleased]` bölümünün 3 ila 10 öne çıkan maddeyle başladığını denetler.
+ayrıştırıldığını ve `[0.9.0-beta.1]` bölümünün 3 ila 10 öne çıkan maddeyle başladığını denetler.
+
+İlk beta için `0.9.0-beta.1` sürüm notlarını gözden geçirin. Ön sürüm iş akışını `main` dalındaki incelenmiş commit üzerinde **Dry run** seçeneğiyle çalıştırın. Tüm kontroller başarılı olunca aynı commit için yayımlamayı etkinleştirerek akışı yeniden çalıştırın ve korumalı aşamayı onaylayın. İş akışı `v0.9.0-beta.1` etiketini oluşturur. İndirilen dosyaların sağlama toplamlarını, imzayı ve kaynak kaydını doğrulayın. Arşivden çıkarılan web sunucusunu başlatın ve yayımlanan imajı özet değeriyle çalıştırın. Yönetici tanılama ekranında her ikisinin de durumu `official` olarak göründükten sonra üretimde `REQUIRE_BUILD_ATTESTATION=true` ayarını etkinleştirin.
 
 ### Sürüm çıktıları {#release-artifacts}
 

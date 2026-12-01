@@ -135,6 +135,10 @@ def check_rid(path, rid, version, errors):
         for required in NATIVE[rid]:
             if required not in natives:
                 errors.append(f"{name}: native library {required} missing (found {natives})")
+        suffix = {"win": ".dll", "linux": ".so", "osx": ".dylib"}[rid.split("-")[0]]
+        wrong_platform = [n for n in natives if not n.endswith(suffix)]
+        if wrong_platform:
+            errors.append(f"{name}: native libraries for another operating system: {wrong_platform}")
         unused = [n for n in natives if TREE_SITTER_FILE.match(n) and n not in NATIVE[rid]]
         if unused:
             errors.append(f"{name}: Tree-sitter grammars the analyzer does not use: {unused}")

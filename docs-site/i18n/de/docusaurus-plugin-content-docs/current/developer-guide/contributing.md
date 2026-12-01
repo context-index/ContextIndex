@@ -351,7 +351,9 @@ Die Hinweise erscheinen im GitHub-Release (`changelog-notes.sh` und `release-bod
 Verifizierungsbefehle anhängt), in der App (*Versionshinweise*, `/release-notes`, aus der in `ContextIndex.Web` eingebetteten `CHANGELOG.md`, damit es
 offline funktioniert; [Versionshinweise](../user-guide/release-notes.mdx)) und unter *Administration → Updates* für neuere Releases. Der Parser
 (`ContextIndex.Core.Versioning.ChangelogParser`) ist tolerant; `ChangelogParserTests` prüft, dass die `CHANGELOG.md` des Repositorys
-ohne Warnungen eingelesen wird und dass `[Unreleased]` mit 3 bis 10 Highlights beginnt.
+ohne Warnungen eingelesen wird und dass `[0.9.0-beta.1]` mit 3 bis 10 Highlights beginnt.
+
+Prüfe für die erste Beta die Versionshinweise zu `0.9.0-beta.1` und starte den Prerelease-Workflow für den geprüften Commit auf `main` mit aktivierter Option **Dry run**. Wenn alle Prüfungen erfolgreich sind, starte ihn für denselben Commit mit aktivierter Veröffentlichung und gib die geschützte Phase frei. Der Workflow erstellt das Tag `v0.9.0-beta.1`. Prüfe die heruntergeladenen Dateien anhand der Prüfsummen, der Signatur und des Herkunftsnachweises. Starte den entpackten Webhost und das veröffentlichte Image über seinen Digest. Aktiviere `REQUIRE_BUILD_ATTESTATION=true` in der Produktion erst, wenn die Administratordiagnose für beide `official` meldet.
 
 ### Release-Artefakte {#release-artifacts}
 
