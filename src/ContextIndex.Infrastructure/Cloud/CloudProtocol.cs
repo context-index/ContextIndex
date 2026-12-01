@@ -212,7 +212,6 @@ public sealed record CloudCatalogIndex
     public string? Format { get; init; }
     public int FormatVersion { get; init; }
     public string? Version { get; init; }
-    public string? Deployment { get; init; }
     public string? HostVersion { get; init; }
     public DateTimeOffset? GeneratedAt { get; init; }
     public CloudCommerce? Commerce { get; init; }
