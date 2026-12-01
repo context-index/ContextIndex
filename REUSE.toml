@@ -53,3 +53,19 @@ path = ["src/ContextIndex.Web/wwwroot/fonts/OFL-NotoSansArabic.txt","src/Context
 precedence = "override"
 SPDX-FileCopyrightText = "2022 The Noto Project Authors"
 SPDX-License-Identifier = "OFL-1.1"
+
+# Example repositories that the tests and the documentation screenshots index: their bytes, first lines and line numbers are asserted
+# (citations, schema excerpts), so they carry no per-file header.
+[[annotations]]
+path = ["examples/**", "tools/showcase/demo-content/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Husam Ebish"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
+
+# Documentation pages keep their 4-line header after the Docusaurus front matter. Long front matter (translated descriptions) can push
+# the header beyond the part of the file `reuse` reads, so the pages are also annotated here (the file's own header stays authoritative).
+[[annotations]]
+path = ["docs-site/docs/**/*.md", "docs-site/docs/**/*.mdx", "docs-site/i18n/**/*.md", "docs-site/i18n/**/*.mdx", "tools/benchmarks/realhw/README.md"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Husam Ebish"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
