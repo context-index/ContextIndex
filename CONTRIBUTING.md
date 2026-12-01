@@ -4,7 +4,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 # Contributing to ContextIndex
 
-Thank you for your interest in contributing to ContextIndex.
+Use the [issue forms](https://github.com/context-index/ContextIndex/issues/new/choose) for bugs, feature requests and questions. For vulnerabilities, follow the [security policy](SECURITY.md). The [code of conduct](CODE_OF_CONDUCT.md) applies to issues, pull requests and reviews.
 
 ## License and contributor agreement
 
@@ -33,7 +33,7 @@ The CCA cannot transfer rights a Contributor does not own or control. If any req
 2. Fork the repository and work on a focused branch.
 3. Make your change, add appropriate tests, and preserve relevant copyright and third-party notices.
 4. Open a Pull Request using the supplied template, explaining the change, verification, and authorship/provenance concerns.
-5. Follow the separate CCA acceptance link posted by the configured integration if you have not already accepted the current exact version.
+5. When the [CCA workflow](.github/workflows/cla.yml) asks you to sign, read the linked agreement and post the exact acceptance sentence from its comment on the pull request. The sentence identifies the version and SHA-256 of the text you accept.
 6. Respond to any questions about employers, organizations, co-authors, imported commits, or third-party material. All relevant rights holders must be covered.
 7. Wait for code review, automated checks (including the CCA check), and authorized maintainer approval. Only authorized maintainers may incorporate changes.
 
@@ -54,7 +54,7 @@ Submitting a contribution does not grant authorization to develop, create, distr
 - **Nobody pushes to `main` directly** — not maintainers, not automation, not Dependabot. Every change (feature, fix, dependency update)
   is a branch (`feature/…`, `fix/…`, `chore/…`, `dependabot/…`) and a pull request into `main`.
 - **Before review** the full verification runs on the branch merged with the current `main`: Release build without warnings and the four
-  test suites (unit, integration including PostgreSQL, bUnit, end-to-end). While GitHub Actions is not used, this runs locally and the
+  test suites (unit, integration including PostgreSQL, bUnit, end-to-end). When CI is unavailable, verification runs locally and the
   results (counts, reruns of known flaky tests, screenshots for UI changes) go into the pull request description.
 - **A maintainer approves and merges.** Merges use merge commits (`--no-ff`); the branch is deleted afterwards.
 - **Releases are tags on `main`**, never merges of a release branch: first a prerelease `vX.Y.Z-beta.N` on a commit that passed
@@ -96,7 +96,7 @@ never write to indexed sources, never present inferred relationships as verified
 
 UI changes and the documentation screenshots and videos: follow the media maintenance rules in [AGENTS.md](AGENTS.md) (for people
 and AI agents alike): find the affected screenshots and videos with `dotnet run --project tools/media/ContextIndex.Media -- affected`,
-regenerate only those, never everything by default ([tools/media/README.md](tools/media/README.md)).
+run media sync and validate, and leave affected captures marked for the pre-public regeneration pass ([tools/media/README.md](tools/media/README.md)).
 
 ## End-to-end browser tests
 

@@ -22,9 +22,9 @@ for UI changes in light and dark mode. See CONTRIBUTING.md. -->
 
 > [!IMPORTANT]
 > The checkboxes and answers in this template are **informational only**. They are not acceptance of the
-> [Contributor Copyright Assignment Agreement](../CONTRIBUTOR_ASSIGNMENT.md) and do not transfer any rights. Acceptance happens only
-> through the project's separately recorded electronic acceptance workflow, which is not active yet. Until it is, externally
-> authored contributions cannot be incorporated (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+> [Contributor Copyright Assignment Agreement](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) and do not transfer any rights. Acceptance happens only
+> through the CCA workflow. When prompted, read the agreement and post the exact acceptance sentence from the workflow comment.
+> External contributions require a recorded acceptance before incorporation (see [CONTRIBUTING.md](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md)).
 
 - [ ] I have read CONTRIBUTING.md and LICENSE.md (CISAL 1.0).
 - [ ] This PR contains no secrets, tokens, personal data or confidential material.
