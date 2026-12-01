@@ -2,6 +2,10 @@
 title: "Kullanıcılar: setup-admin, setup-token, reset-password, reset-sign-in-methods, unlock"
 description: "Tarayıcı olmadan ilk yöneticiyi oluşturun, yeni bir kurulum token'ı verin, unutulan parolayı veya kaybedilen oturum açma yöntemlerini sıfırlayın ve oturum açma kilidini komut satırından kaldırın."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Bu komutlar, veri dizinine doğrudan erişerek yerel hesapları yönetir: grafik arayüzü olmayan kurulumlar, betikle yapılan kurulumlar ve
 bir yöneticinin hesabının kilitlenmesi gibi durumlar içindir. **Yerel hesaplar** (kullanıcı adı ve parola) için tasarlanmıştır; şirket

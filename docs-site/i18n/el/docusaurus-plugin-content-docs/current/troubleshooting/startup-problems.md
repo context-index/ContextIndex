@@ -2,6 +2,10 @@
 title: "Το ContextIndex δεν ξεκινά"
 description: "Ο web host τερματίζεται κατά την εκκίνηση ή η σελίδα δεν είναι προσβάσιμη: θύρες, ονόματα host, αναβαθμίσεις βάσης δεδομένων, σφάλματα ρυθμίσεων, ο κατάλογος δεδομένων και βιβλιοθήκες συστήματος που λείπουν."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Όταν το ContextIndex δεν ξεκινά, η αιτία αναφέρεται στο **αρχείο καταγραφής** του web host: στο παράθυρο της κονσόλας (ξεκινήστε το από τερματικό ώστε να
 μην κλείσει), στο journal του systemd (`journalctl -u contextindex`), στο αρχείο καταγραφής του πράκτορα εκκίνησης ή στην έξοδο της εντολής `docker compose logs contextindex`.

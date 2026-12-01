@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 // Applies the theme before the first paint to avoid a flash. ContextIndex itself has one theme, the light one; every other theme is a
 // plugin's (extension point ui-contributions, kind theme; for example the Dark Mode plugin). The host writes the plugin themes it
 // offers now on <html> (App.razor): data-ci-themes="<id>=<base> ..." and data-ci-dark-theme="<id>" (the first one with a dark base: the

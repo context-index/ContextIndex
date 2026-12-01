@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Which ONNX Runtime build a release archive gets (docs/RELEASING.md, "GPU embeddings in the release archives"):
 #   directml  win-*: Microsoft.ML.OnnxRuntime.DirectML (GPU embeddings). DirectML.dll itself is never shipped: Windows 11 brings a recent
 #             enough one, Windows 10 can install Microsoft's redistributable at runtime (Administration > Embedding models > Hardware).

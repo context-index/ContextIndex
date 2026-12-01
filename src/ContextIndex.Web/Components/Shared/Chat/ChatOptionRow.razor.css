@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 .ci-chat-option { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--ci-border-subtle); border-radius: var(--ci-radius-md); }
 .ci-chat-option[data-state="custom"] { border-color: var(--ci-accent-soft-border); }
 .ci-chat-option-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

@@ -2,6 +2,10 @@
 title: "PostgreSQL مع pgvector"
 description: "استخدم خادم PostgreSQL لقاعدة بيانات الإدارة وقواعد بيانات المشاريع: متطلبات الخادم، ودور التهيئة بصلاحية CREATEDB، ودور وقت التشغيل الاختياري، وpgvector في template1، وTLS، وميزانية الاتصالات، وكيفية توصيل ContextIndex."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 يمكن لـ ContextIndex تخزين بياناته على خادم PostgreSQL بدلًا من ملفات SQLite. هذا هو الإعداد الموصى به لخوادم الفرق، ولأعداد كبيرة من المستخدمين المتزامنين، وللمشاريع الكبيرة جدًا: تبقى المتجهات في قاعدة البيانات مع فهرس HNSW (pgvector) بدلًا من تحميلها في الذاكرة. يعثر البحث بالكلمات المفتاحية على النتائج ويرتّبها تمامًا كما في SQLite ([البحث بالكلمات المفتاحية على PostgreSQL](../administration/database#keyword-search-on-postgresql))، لذا يعطي المشروع النتائج نفسها في كليهما.
 

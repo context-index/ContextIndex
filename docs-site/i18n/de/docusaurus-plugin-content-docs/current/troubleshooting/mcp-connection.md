@@ -2,6 +2,10 @@
 title: "Der Coding-Agent kann ContextIndex nicht verwenden"
 description: "Der MCP-Server startet nicht, der Agent sieht keine Tools, keine Projekte oder veraltete Daten, oder Remote-MCP wird abgewiesen: Ursachen und Lösungen für stdio und HTTP."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Coding-Agenten greifen auf zwei Arten auf ContextIndex zu: Entweder starten die Agenten den **lokalen MCP-Server** (`contextindex mcp`, stdio) selbst oder
 verbinden sich mit dem **Remote-MCP-Endpunkt** eines laufenden Webhosts (`http(s)://<host>/mcp`). Die Einrichtung wird unter [Einen Client verbinden](../mcp/connect-a-client)

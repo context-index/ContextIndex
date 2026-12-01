@@ -2,6 +2,10 @@
 title: "Desinstalar"
 description: "Remover o ContextIndex: pará-lo, remover o programa e decidir o que acontece ao diretório de dados, aos modelos, às cópias de segurança, às bases de dados PostgreSQL e aos volumes Docker."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 A desinstalação do ContextIndex tem duas partes independentes: remover o **programa** (uma pasta ou um contentor) e, se pretender, remover os
 **dados** (o diretório de dados, as bases de dados PostgreSQL, os volumes Docker). O programa pode ser removido a qualquer momento sem perder dados: uma

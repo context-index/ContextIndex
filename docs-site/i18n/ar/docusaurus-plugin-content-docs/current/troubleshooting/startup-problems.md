@@ -2,6 +2,10 @@
 title: "ContextIndex لا يبدأ التشغيل"
 description: "ينهي مضيف الويب عمله عند بدء التشغيل أو يتعذّر الوصول إلى الصفحة: المنافذ، وأسماء المضيفين، وترقيات قاعدة البيانات، وأخطاء التكوين، ودليل البيانات، ومكتبات النظام المفقودة."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 عندما لا يبدأ ContextIndex التشغيل، تجد السبب في **سجل** مضيف الويب: نافذة وحدة التحكم (شغّله من طرفية كي لا تُغلق النافذة)، أو سجل systemd (`journalctl -u contextindex`)، أو ملف سجل وكيل التشغيل، أو `docker compose logs contextindex`.
 لا يكتب ContextIndex ملف سجل خاصًا به.

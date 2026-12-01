@@ -2,6 +2,10 @@
 title: Fehler
 description: Das Problemdetailformat (RFC 9457) aller HTTP-API-Fehler, die Problemcodes, Validierungsfehler, Anfrageratenbegrenzung, Grössenbeschränkungen sowie Ursache und Lösung für jeden Fehler.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Jeder Fehler von `/api/...` ist ein **Problemdetailobjekt** (RFC 9457, früher RFC 7807) mit dem Inhaltstyp
 `application/problem+json`, in jeder Umgebung, einschliesslich Development. Antworten enthalten niemals Stacktraces, SQL, interne Details zum Dateisystem

@@ -2,6 +2,10 @@
 title: "Che cos'è ContextIndex?"
 description: "Un motore della conoscenza progettato per funzionare offline, che indicizza il tuo codice e la tua documentazione e risponde ai tuoi agenti di programmazione con evidenze supportate dalle fonti."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 import ThemedImage from '@theme/ThemedImage';
 import useBaseUrl from '@docusaurus/useBaseUrl';

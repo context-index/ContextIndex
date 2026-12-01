@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Validates a release tag (vMAJOR.MINOR.PATCH[-PRERELEASE], SemVer 2.0.0, no build metadata) and prints
 #   version=<X.Y.Z[-pre]> and prerelease=<true|false>   (GITHUB_OUTPUT format).
 # Usage: scripts/release/validate-tag.sh v1.2.3

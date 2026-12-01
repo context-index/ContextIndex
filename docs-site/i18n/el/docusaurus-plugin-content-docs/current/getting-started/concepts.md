@@ -2,6 +2,10 @@
 title: "Έννοιες και γλωσσάρι"
 description: "Έργα, φάκελοι πηγών, εκτελέσεις ευρετηρίασης, τμήματα, ενσωματώσεις, οντότητες, σχέσεις και η βεβαιότητά τους, βάσεις δεδομένων διαχείρισης και γνώσης, τοπική και κεντρική λειτουργία, MCP: τι σημαίνει κάθε όρος στο ContextIndex."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Αυτή η σελίδα εξηγεί τους όρους που χρησιμοποιούνται σε όλο το ContextIndex και σε αυτή την τεκμηρίωση. Διαβάστε την πρώτη ενότητα μία φορά· χρησιμοποιήστε το
 [γλωσσάρι](#glossary) για να αναζητήσετε έναν όρο αργότερα.

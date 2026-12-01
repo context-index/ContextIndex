@@ -2,6 +2,10 @@
 title: Authentification
 description: Identification de l'appelant par l'API HTTP (session du navigateur, clé d'API, jeton d'accès OAuth), en-tête CSRF, rôles requis par les points d'accès et différence entre 401 et 403.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Chaque point d'accès de `/api/v1`, à l'exception de `GET /api/v1/health`, nécessite un appelant authentifié. ContextIndex accepte trois types d'identifiants.
 Les actions autorisées dépendent du type d'identifiant **et** du rôle de l'utilisateur et de ses autorisations sur les projets.

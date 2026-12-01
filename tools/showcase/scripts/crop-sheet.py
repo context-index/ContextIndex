@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Puts crops or whole images side by side (or stacked) into one PNG, to inspect markers closely next to the text around them.
 # Usage: python crop-sheet.py <out.png> [--stack] [--zoom 1.5] <file>[@x0,y0,x1,y1] ...   (image pixels; needs Pillow; WebP or PNG)
 import sys

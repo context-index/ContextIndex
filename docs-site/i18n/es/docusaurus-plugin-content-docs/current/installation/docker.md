@@ -2,6 +2,10 @@
 title: "Docker y Docker Compose"
 description: "Ejecute ContextIndex en un contenedor: la imagen, los archivos de Compose para SQLite y PostgreSQL con pgvector, todas las variables de .env, el rol dedicado de PostgreSQL, puertos, volúmenes, orígenes, modelos, copias de seguridad y problemas."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 La imagen del contenedor ejecuta el host web (interfaz, API, MCP remoto, indexación en segundo plano) e incluye la CLI. El repositorio contiene cuatro
 archivos de Compose:

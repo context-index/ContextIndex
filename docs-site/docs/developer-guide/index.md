@@ -2,6 +2,10 @@
 title: "Developer guide"
 description: "Build, run, test and extend ContextIndex: where to start as a new developer, the pages of this guide and where the former developer notes in docs/ went."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 The developer guide is for people who build, change, test or release ContextIndex. Users and
 administrators find their topics in the [user guide](../user-guide/index.md) and in [Administration](../administration/index.md); the reference sections

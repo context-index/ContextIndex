@@ -2,6 +2,10 @@
 title: "Modalità remota e chiavi API"
 description: "Eseguire contextindex sull'API HTTP di un server in esecuzione con una chiave API: --server, CONTEXTINDEX_API_KEY, ambiti delle chiavi, rilascio delle chiavi sul server e quali comandi richiedono un server in esecuzione."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 In **modalità remota** un comando chiama l'API HTTP di un server ContextIndex in esecuzione invece di operare direttamente sulla directory dei dati. Usala
 da un'altra macchina, da pipeline CI e script, e per tutto ciò che un server in esecuzione mantiene in memoria: i dispositivi dei modelli

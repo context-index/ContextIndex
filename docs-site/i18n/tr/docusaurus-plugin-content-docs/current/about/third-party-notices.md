@@ -2,6 +2,10 @@
 title: "Üçüncü taraf bildirimleri"
 description: "ContextIndex ile birlikte dağıtılan üçüncü taraf bileşenler ve lisansları."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex ile birlikte dağıtılan kitaplıklar, yerel çalışma zamanları, yazı tipleri ve simgeler ile bir yöneticinin indirebileceği modeller ve bunların
 lisansları. Esas alınacak liste, depodaki

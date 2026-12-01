@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 // Passkeys (WebAuthn) of ContextIndex (docs/SECURITY.md, "Passkeys"); ES module, no dependencies, works offline.
 // The server (ASP.NET Core Identity) creates the options and verifies every response; this module only passes them to the browser's
 // navigator.credentials and back. Buttons work through document-level handlers, so they work on static sign-in pages and in the interactive

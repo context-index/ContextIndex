@@ -2,6 +2,10 @@
 title: "contextindex projects"
 description: "Crea, mostra, aggiorna e rimuovi progetti dalla riga di comando: la specifica delle cartelle e il rilevamento del tipo, cartelle, link, pianificazioni, messaggi di convalida ed esempi."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex projects` gestisce i progetti senza l'app web: per configurazioni tramite script, container e server senza browser. Dispone
 di tutte le impostazioni delle pagine dei progetti: nome, descrizione, pianificazione, stato di abilitazione, cartelle con le relative regole dei file, link, il modello di

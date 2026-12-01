@@ -2,6 +2,10 @@
 title: "Hinweise zu Drittanbietern"
 description: "Mit ContextIndex ausgelieferte Drittanbieterkomponenten und ihre Lizenzen."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Die mit ContextIndex ausgelieferten Bibliotheken, nativen Laufzeitumgebungen, Schriftarten und Symbole sowie die Modelle, die ein Administrator herunterladen kann, mit ihren
 Lizenzen. Die massgebliche Liste ist

@@ -2,6 +2,10 @@
 title: "contextindex projects"
 description: "إنشاء المشاريع وعرضها وتحديثها وإزالتها من سطر الأوامر: مواصفات المجلد واكتشاف نوعه، والمجلدات، والروابط، والجداول الزمنية، ورسائل التحقق، والأمثلة."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 يتيح لك `contextindex projects` إدارة المشاريع دون تطبيق الويب: لإعداد البيئات باستخدام البرامج النصية، وفي الحاويات، وعلى الخوادم التي لا تحتوي على متصفح. ويوفّر كل إعدادات صفحات المشروع: الاسم والوصف والجدول الزمني وحالة التفعيل، والمجلدات مع قواعد ملفاتها، والروابط، ونموذج التضمين، وقاعدة بيانات المشروع. يعمل محليًا على دليل البيانات (ويُبلَّغ تطبيق الويب الذي يعمل على الدليل نفسه بالتغيير فورًا)، ومع `--server` يستخدم HTTP API ([الوضع البعيد](./remote-mode.md)).
 

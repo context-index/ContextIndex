@@ -1,3 +1,7 @@
+-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+-- SPDX-FileCopyrightText: 2026 Husam Ebish
+-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 -- The media catalog (tools/media/README.md, "Catalog"): features of the product, the assets that show or explain them (screenshots,
 -- videos, tutorials) and the change propagation between them. SQLite is the main data and query store, committed as
 -- tools/media/catalog/media-catalog.sqlite (binary). The tool rebuilds it from the committed text files (the lossless merge source)

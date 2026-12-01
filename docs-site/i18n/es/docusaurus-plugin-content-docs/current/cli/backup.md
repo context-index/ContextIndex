@@ -2,6 +2,10 @@
 title: "contextindex backup"
 description: "Copias de seguridad en línea verificadas de las bases de datos SQLite, el anillo de claves y database.json, el manifiesto y la comprobación de una copia de seguridad con backup verify."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex backup` crea una **copia verificada y coherente** de lo que ContextIndex necesita para recuperar una instalación: la base de datos de gestión
 SQLite, las bases de datos de proyectos SQLite, el anillo de claves de Data Protection y `database.json`. `contextindex backup verify`

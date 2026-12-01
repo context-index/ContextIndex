@@ -2,6 +2,10 @@
 title: "contextindex mcp"
 description: "The local, read-only MCP server over stdio: what it does, what it needs, how a coding agent starts it and what its messages mean."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex mcp` runs the **local MCP server**: it speaks the Model Context Protocol on **stdin and stdout**, so that a coding agent
 (Claude Code, Codex CLI, VS Code, Cursor and others) can start it as a child process and ask the local index questions. It is the

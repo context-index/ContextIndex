@@ -2,6 +2,10 @@
 title: "التثبيت على Linux"
 description: "تثبيت ContextIndex من أرشيف الإصدار على Linux x64 أو ARM64: الحزم، والتنزيل والتحقق، وخدمة systemd بمستخدم خاص بها، ووكيل عكسي، وبرامج تشغيل GPU، ودليل البيانات."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 تشرح هذه الصفحة تثبيت أرشيف الإصدار على **Linux x64 أو ARM64**: للاستخدام الشخصي أولًا، ثم بوصفه **خدمة systemd** على خادم.
 تستخدم الأوامر أسماء حزم Debian وUbuntu؛ وتتوفر الحزم نفسها في التوزيعات الأخرى بأسماء مشابهة.

@@ -2,6 +2,10 @@
 title: "Analyzer und Sprachen"
 description: "Welcher Analyzer welche Datei verarbeitet, die Analysetiefe je Sprache, Entitätsschlüssel und Imports, Build-Manifeste und Unterprojekte, Chunks, Dateien mit Geheimnissen und erneute Analyse."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Jede indizierte Datei wird in ein Dokument mit Chunks (Abrufeinheiten mit exakten Zeilenbereichen), Abschnitten und, je nach
 Sprache, Entitäten (Klassen, Funktionen, Tabellen, ...) und Beziehungen (Imports, Vererbung, Aufrufe, ...) umgewandelt. Welcher Analyzer eine

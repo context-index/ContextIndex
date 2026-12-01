@@ -2,6 +2,10 @@
 title: "Αντιμετώπιση προβλημάτων"
 description: "Βρείτε τη λύση με βάση το μήνυμα, την οθόνη ή το σύμπτωμα και συλλέξτε τις κατάλληλες πληροφορίες πριν ζητήσετε βοήθεια."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Κάθε μήνυμα που εμφανίζει το ContextIndex έχει μια αιτία και μια λύση σε αυτήν την τεκμηρίωση. Αναζητήστε το ακριβές κείμενο του μηνύματος με το
 πλαίσιο αναζήτησης στο επάνω μέρος της σελίδας ή ξεκινήστε από το σύμπτωμα παρακάτω.

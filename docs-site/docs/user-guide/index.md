@@ -2,6 +2,10 @@
 title: "User guide"
 description: "Every screen of ContextIndex, component by component."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 The user guide explains every screen of ContextIndex, one page per screen, in the order of the navigation. Each page shows the real screen
 with numbered marks and explains every part, its states and messages, and what the same action looks like in the HTTP API and the CLI.

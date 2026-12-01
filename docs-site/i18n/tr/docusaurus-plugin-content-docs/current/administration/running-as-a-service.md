@@ -2,6 +2,10 @@
 title: Hizmet olarak çalıştırma
 description: "ContextIndex web barındırıcısını Windows hizmeti, systemd hizmeti veya launchd aracısı olarak çalıştırma: barındırıcının bir hizmet yöneticisi altındaki davranışı, hizmetin veri dizini, güvenlik sıkılaştırması ve GPU erişimiyle systemd birimi, güncellemeler ve hizmetle birlikte CLI kullanımı."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Web barındırıcısı yerel olarak **Windows hizmeti** ve **systemd hizmeti** olarak çalışır; macOS arşivi ise bir **launchd** örneği içerir.
 Barındırıcı, kendisini başlatan hizmet yöneticisini algılar. Konsoldan, Docker içinde, launchd tarafından veya testler tarafından

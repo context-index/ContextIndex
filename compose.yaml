@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # ContextIndex with SQLite (default). Start: docker compose up --build -d
 # First run: open http://127.0.0.1:5184 and enter the setup token printed by `docker compose logs contextindex`,
 # or create the administrator with: docker compose exec contextindex contextindex setup-admin admin

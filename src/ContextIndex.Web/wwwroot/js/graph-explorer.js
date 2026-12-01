@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 // Graph explorer canvas (ES module): renders explorer graphs with Cytoscape.js (MIT, self-hosted under lib/cytoscape,
 // no network access). Blazor owns the data: it sends display elements, this module draws them, keeps node positions
 // per view (layout cache) and reports selection, expansion and keyboard navigation back through a DotNetObjectReference.

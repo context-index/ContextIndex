@@ -2,6 +2,10 @@
 title: "Kurulum"
 description: "ContextIndex'i nasıl kuracağınızı seçin: platforma özel sürüm arşivi, Docker, SQLite veya PostgreSQL; neyin nereye kurulduğu."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex, bir arşiv çıkarılarak veya bir kapsayıcı başlatılarak kurulur. Kurulum programı, kayıt defteri girdisi veya
 sistem genelinde bir değişiklik yoktur: program bir klasörden oluşur ve sakladığı her şey **veri dizininde** bulunur.

@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 // Runs before `npm run build` (prebuild): every image that src/data/screenshots.json lists must be in docs-site/screenshots/img/docs
 // (fetched from the branch docs-screenshots with `npm run fetch-screenshots`), and every screenshot must have its English light image
 // (the fallback of every language; the screenshots of the Dark Mode page also their English dark one). Other languages may lack a screenshot: their pages show the English image then. Prints the

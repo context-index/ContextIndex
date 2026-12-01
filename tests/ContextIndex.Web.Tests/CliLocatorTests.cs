@@ -1,3 +1,7 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 namespace ContextIndex.Web.Tests;
 
 /// <summary>Where the Integrations &amp; MCP page finds the CLI: next to the host, in its cli/ subfolder, or the release archive's cli/ folder.</summary>

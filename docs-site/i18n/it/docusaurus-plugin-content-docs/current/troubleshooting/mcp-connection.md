@@ -2,6 +2,10 @@
 title: "L'agente di programmazione non riesce a usare ContextIndex"
 description: "Il server MCP non si avvia, l'agente non vede strumenti o progetti oppure vede dati obsoleti, o la connessione MCP remota viene rifiutata: cause e soluzioni per stdio e HTTP."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Gli agenti di programmazione accedono a ContextIndex in due modi: avviano autonomamente il **server MCP locale** (`contextindex mcp`, stdio), oppure si
 connettono all'**endpoint MCP remoto** di un host web in esecuzione (`http(s)://<host>/mcp`). Per la configurazione, vedi [Connettere un client](../mcp/connect-a-client).

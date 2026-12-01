@@ -2,6 +2,10 @@
 title: "contextindex service"
 description: "تسجيل مضيف الويب في صورة خدمة Windows أو خدمة systemd، وإزالته وعرض حالته: الخيارات، وما تفعله كل خطوة، والمخرجات، وملاحظات دليل البيانات، ورموز الخروج."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 يسجّل `contextindex service` **مضيف الويب** الموجود في أرشيف الإصدار خدمةً في نظام التشغيل، ويزيلها لاحقًا ويعرض حالتها. وهو يدعم **خدمات Windows** و**systemd** (Linux). لا يتوفر الأمر `service` على macOS: استخدم نموذج launchd الموجود في أرشيف الإصدار ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
 

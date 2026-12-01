@@ -2,6 +2,10 @@
 title: "Tests"
 description: "Die vier Testsuiten, ihre Ausführung und Filterung, alle Umgebungsvariablen zur optionalen Aktivierung, die Richtlinie für instabile Tests, Konventionen für zuverlässige Tests und der Speicherort der Sicherheitsregressionstests."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex hat vier Testsuiten, alle mit **xUnit v3** und **Microsoft.Testing.Platform** (`global.json`). Jede Änderung durchläuft alle vier,
 bevor sie `main` erreicht ([Mitwirken](./contributing.md#workflow)). Die ersten Schritte (Build, Installation von Chromium, die PostgreSQL-Variable)

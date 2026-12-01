@@ -2,6 +2,10 @@
 title: "Systemanforderungen"
 description: "Betriebssysteme, Prozessor, Arbeitsspeicher und Speicherplatz für Indizierung und lokale KI-Modelle, optionale GPU-Beschleunigung und Datenbanken, mit gemessenen Werten."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex läuft auf einem gewöhnlichen Entwicklerrechner. Ausser dem Programm selbst ist nichts erforderlich: keine .NET-Installation (die Release-Archive
 enthalten die Laufzeit), kein Datenbankserver, keine GPU, kein Docker und kein Cloud-Dienst. Diese Seite listet die Anforderungen der einzelnen Komponenten auf,

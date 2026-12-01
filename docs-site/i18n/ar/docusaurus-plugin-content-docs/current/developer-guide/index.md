@@ -2,6 +2,10 @@
 title: "دليل المطوّر"
 description: "بناء ContextIndex وتشغيله واختباره وتوسيعه: من أين تبدأ بصفتك مطورًا جديدًا، وصفحات هذا الدليل، وأين انتقلت ملاحظات المطورين السابقة في docs/."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 هذا الدليل موجّه لمن يبني ContextIndex أو يعدّله أو يختبره أو يصدره. يجد المستخدمون
 والمسؤولون الموضوعات التي تخصهم في [دليل المستخدم](../user-guide/index.md) وفي [الإدارة](../administration/index.md)؛ أما الأقسام المرجعية

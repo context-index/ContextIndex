@@ -2,6 +2,10 @@
 title: "Uninstall"
 description: "Remove ContextIndex: stop it, remove the program, and decide what happens to the data directory, the models, the backups, the PostgreSQL databases and the Docker volumes."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Uninstalling ContextIndex has two independent parts: removing the **program** (a folder or a container) and, if you want, removing the
 **data** (the data directory, PostgreSQL databases, Docker volumes). The program can be removed at any time without losing data: a

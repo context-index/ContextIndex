@@ -1,4 +1,10 @@
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 # Instructions for AI agents
+
+- every new file starts with the licence header (scripts/licence-headers.ps1)
 
 ## UI rules (mandatory, owner decision 2026-11-30)
 

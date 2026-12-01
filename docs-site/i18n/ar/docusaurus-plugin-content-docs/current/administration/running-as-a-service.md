@@ -2,6 +2,10 @@
 title: التشغيل بوصفه خدمة
 description: "شغّل مضيف الويب في ContextIndex بوصفه خدمة Windows أو خدمة systemd أو وكيل launchd: سلوك المضيف تحت إدارة مدير خدمات، ودليل بيانات الخدمة، ووحدة systemd مع إعدادات تعزيز الأمان والوصول إلى GPU، والتحديثات، واستخدام CLI إلى جانب الخدمة."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 يعمل مضيف الويب مباشرةً بوصفه **خدمة Windows** أو **خدمة systemd**، ويتضمن أرشيف macOS نموذجًا لـ **launchd**. ويكتشف المضيف مدير الخدمات الذي بدأ تشغيله. أما عند تشغيله من وحدة تحكم أو في Docker أو من launchd أو من الاختبارات، فيبقى سلوكه كما كان من قبل تمامًا.
 

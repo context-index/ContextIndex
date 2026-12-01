@@ -2,6 +2,10 @@
 title: "Verificare un download"
 description: "Verifica che un file scaricato di ContextIndex sia esattamente quello prodotto dalla pipeline di rilascio: il checksum SHA-256, la firma senza chiave di SHA256SUMS.txt, la provenienza della build, la firma dell'immagine Docker e gli avvisi di SmartScreen e Gatekeeper."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Ogni versione di ContextIndex pubblicata su [GitHub](https://github.com/context-index/ContextIndex/releases) include tutto ciò che serve per verificare che un
 file sia esattamente quello prodotto dalla pipeline di rilascio del progetto:

@@ -2,6 +2,10 @@
 title: Riferimento degli strumenti
 description: Tutti gli strumenti MCP di ContextIndex con i relativi argomenti (tipo, valore predefinito, limiti), i campi dei risultati e i messaggi di errore, oltre alle chiavi delle entità, ai livelli di certezza e ai filtri delle evidenze condivisi dagli strumenti del grafo.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ContextIndex registra **16 strumenti di sola lettura**. Sono gli stessi sul server stdio locale e sull'endpoint remoto `/mcp`, e la
 pagina [Integrazioni &amp; MCP](./connect-a-client.md#the-integrations-mcp-page) li elenca sotto <span class="ci-ui" data-key="McpTools">Strumenti MCP</span>.

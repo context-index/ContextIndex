@@ -2,6 +2,10 @@
 title: Conectar un agente de programación
 description: La página Integraciones y MCP y las configuraciones de MCP listas para copiar para Claude Code, Claude Desktop, Codex CLI, VS Code con GitHub Copilot, Cursor y otros clientes, tanto locales (stdio) como remotos (HTTP), y cómo probar la conexión.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Esta página muestra cómo conectar un cliente MCP a ContextIndex. La interfaz web genera la configuración por usted en la
 página **Integraciones y MCP**, con la dirección y el directorio de datos de su instalación ya incluidos; esta página explica esa página

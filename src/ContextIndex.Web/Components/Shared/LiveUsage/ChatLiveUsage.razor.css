@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /* The live part of a chat model's card. Like the rest of the card, no row wraps or moves while the values change (answering ↔ idle, a
    GPU figure that arrives with the first tick): the activity and the device each on one line, the values on one line each, cut with an
    ellipsis (the full text is the title). */

@@ -2,6 +2,10 @@
 title: "Localización"
 description: "Los nueve idiomas de la interfaz: archivos de recursos, cómo se elige el idioma, árabe de derecha a izquierda, formatos, fuentes, cómo añadir textos e idiomas y las pruebas que los verifican."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 La interfaz web está disponible en nueve idiomas. Esta página explica dónde se encuentran los textos, cómo se determina el idioma de una solicitud, qué implica
 la disposición de derecha a izquierda para el marcado y los estilos, y cómo añadir un texto o un idioma completo sin que fallen las pruebas.

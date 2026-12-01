@@ -2,6 +2,10 @@
 title: "contextindex search"
 description: "Search the index from the command line: modes, project filter, number of results, the output format and the warnings."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex search` runs the same search as the web app's search page and `GET /api/v1/search`, directly on the local index. It is
 handy for checking an index in a terminal or a script without signing in.

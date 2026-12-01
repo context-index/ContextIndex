@@ -2,6 +2,10 @@
 title: Esecuzione come servizio
 description: "Esegui l'host web di ContextIndex come servizio Windows, servizio systemd o agente launchd: comportamento dell'host sotto un gestore di servizi, directory dei dati di un servizio, unità systemd con misure di sicurezza e accesso alla GPU, aggiornamenti e uso della CLI con un servizio."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 L'host web supporta nativamente l'esecuzione come **servizio Windows** e **servizio systemd**, e l'archivio per macOS include un esempio per **launchd**. L'host
 rileva il gestore di servizi che lo ha avviato. Se avviato da una console, in Docker, da launchd o dai test, si comporta esattamente come

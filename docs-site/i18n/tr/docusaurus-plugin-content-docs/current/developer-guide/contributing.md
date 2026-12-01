@@ -2,6 +2,10 @@
 title: "Katkıda bulunma ve sürümler"
 description: "Lisans ve Katkıda Bulunan Telif Hakkı Devir Sözleşmesi, CCA denetimi, dal ve çekme isteği iş akışı, kod yönergeleri, sürümleme, betalar, kararlı sürüme yükseltme ve acil düzeltmelerle Release işlem hattı, sürüm notları ve tek seferlik depo kurulumu."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Bu sayfa, ContextIndex'te değişiklik yapan herkes ve sürümleri yayımlayan bakım sorumluları içindir. Bağlayıcı metinler depoda bulunur:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

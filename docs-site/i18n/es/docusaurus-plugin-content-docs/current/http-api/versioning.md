@@ -2,6 +2,10 @@
 title: Versionado y límites
 description: La versión de la API y las reglas de compatibilidad, los límites de solicitudes y su configuración, los tamaños de página, los límites de tamaño de las solicitudes y las operaciones de larga duración.
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 ## Versiones {#versions}
 

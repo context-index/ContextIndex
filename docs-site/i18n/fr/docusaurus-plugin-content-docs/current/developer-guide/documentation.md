@@ -2,6 +2,10 @@
 title: "Documentation et captures d'écran"
 description: "Comment ce site de documentation est construit, rédigé et traduit, comment le composant Screenshot vérifie sa numérotation et comment le générateur de captures d'écran produit les images du site et du README à partir de l'application réelle."
 ---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Ce site fait partie du dépôt : les pages, les captures d'écran et le générateur qui les produit sont versionnés avec le code, de sorte qu'une
 modification d'un écran et celle de sa documentation peuvent faire l'objet d'une seule pull request. Cette page explique le fonctionnement
