@@ -107,7 +107,10 @@ public sealed class DocsShots
     public string[]? Only { get => only; init => only = value; }
 
     /// <summary>Whether this run captures the screenshot <paramref name="name"/> (<see cref="Only"/>).</summary>
-    public bool Wanted(string name) => only is null || only.Any(o => name.StartsWith(o, StringComparison.Ordinal));
+    public bool Wanted(string name) => only is null || only.Any(o => MatchesSelection(name, o));
+
+    internal static bool MatchesSelection(string name, string selection) =>
+        selection.StartsWith('=') ? name == selection[1..] : name.StartsWith(selection, StringComparison.Ordinal);
 
     /// <summary>
     /// Captures refused because a marked region is not on the picture (missing, hidden, zero-size, scrolled out of view or outside the

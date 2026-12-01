@@ -31,9 +31,11 @@ public sealed partial class DocsScenario
     private const string GinQuestion = "How does Gin match a request path to a route with path parameters? Cite the files.";
     private const string GeneralQuestion = "Explain async and await in C# in three sentences.";
     private const string ConsentQuestion = "Which projects do I have?";
+    private const int CaptureGenerationSeconds = 900;
 
     private bool Wants(string group) =>
         options.Only is null || options.Only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(o => o.TrimStart('='))
             .Any(o => group.StartsWith(o, StringComparison.Ordinal) || o.StartsWith(group, StringComparison.Ordinal));
 
     private async Task WorkspaceAsync(IBrowser browser)
@@ -55,7 +57,9 @@ public sealed partial class DocsScenario
         var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
 
         await RepointFoldersAsync(host);
-        var conversations = await PrepareChatAsync(host, scope, chatModels);
+        var conversations = Wants("chat/") || Wants("overview/")
+            ? await PrepareChatAsync(host, scope, chatModels)
+            : null;
         await GenerateUsageAsync(host, scope);
         await AcknowledgeAlertsAsync(host, scope);
         var state = await SignInAsync(browser, host);
@@ -79,7 +83,8 @@ public sealed partial class DocsScenario
         await Group("explorer/", () => EachVariantAsync(browser, host, state, ExplorerShotsAsync));
         await Group("impact/", () => EachVariantAsync(browser, host, state, ImpactShotsAsync));
         await Group("graph/", () => EachVariantAsync(browser, host, state, GraphShotsAsync));
-        await Group("chat/", () => ChatShotsAsync(browser, host, scope, state, chatModels, conversations));
+        if (conversations is not null)
+            await Group("chat/", () => ChatShotsAsync(browser, host, scope, state, chatModels, conversations));
         await Group("release-notes/", () => EachVariantAsync(browser, host, state, ReleaseNotesShotsAsync));
         await Group("support/", () => EachVariantAsync(browser, host, state, SupportShotsAsync));
     }
@@ -122,6 +127,7 @@ public sealed partial class DocsScenario
             DefaultModel = "local:" + models[0],
             ActiveModels = models.Select(m => "local:" + m).ToList(),
             MaxOutputTokens = 2048,
+            GenerationTimeoutSeconds = CaptureGenerationSeconds,
             Runtime = settings.Runtime with { Schedules = [] },
         };
         await admin.SaveSettingsAsync(scope, new SaveChatSettingsRequest { Settings = settings }, CancellationToken.None);
@@ -590,13 +596,32 @@ public sealed partial class DocsScenario
             await page.Locator("[data-ui-id='projects.id.tab.overview']").WaitForAsync();
             await page.WaitForTimeoutAsync(2500);
             await SettleAsync(page);
+            // These fields now live on three tabs. Compose their rendered controls below the overview tiles.
+            async Task<IJSHandle> CloneSectionAsync(string tab, string selector)
+            {
+                await page.Locator($"[data-ui-id='projects.id.tab.{tab}']").ClickAsync();
+                return await page.Locator(selector).EvaluateHandleAsync("e => e.cloneNode(true)");
+            }
+
+            await using var general = await CloneSectionAsync("settings", "section:has(#project-name)");
+            await using var indexing = await CloneSectionAsync("indexing", ".ci-form-grid:has(#project-interval)");
+            await using var embedding = await CloneSectionAsync("search", "[role=tabpanel] fieldset.ci-emb-picker");
+            await page.Locator("[data-ui-id='projects.id.tab.overview']").ClickAsync();
+            await page.Locator("[role=tabpanel] > .ci-grid").EvaluateAsync("""
+                (tiles, [general, indexing, embedding]) => {
+                    const body = general.querySelector('.ci-section-body');
+                    body.append(indexing, embedding);
+                    tiles.after(general);
+                }
+                """, new[] { general, indexing, embedding });
             await shots.PageAsync(page, variant, "projects/detail", "/projects/fastapi", new Regions
             {
                 { "header", ".ci-page-header-text" },
                 { "actions", ".ci-page-header-actions" },
                 { "tiles", "[role=tabpanel] > .ci-grid" },
-                { "general", "[role=tablist]" },
-            }, until: "[role=tabpanel] > .ci-grid", below: 60, fade: true);
+                { "general", "section:has(#project-name)" },
+            }, until: "section:has(#project-name)", below: 40, fade: true);
+            await general.EvaluateAsync("e => e.remove()");
             await page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
             await shots.DetailAsync(page, variant, "projects/folder", "[data-testid=folder-editor]", new Regions
             {
@@ -616,23 +641,23 @@ public sealed partial class DocsScenario
             await page.Locator("[data-ui-id='projects.id.tab.overview']").ClickAsync();
             await page.Locator("[data-ui-id='projects.id.tab.overview'][aria-selected=true]").WaitForAsync();
             await SettleAsync(page);
-            await shots.DetailAsync(page, variant, "projects/tab-overview", "[id='projects.id-panel']", pad: 8);
+            await shots.DetailAsync(page, variant, "projects/tab-overview", "[data-ui-id='projects.id'] [id='projects.id-panel']", pad: 8);
             await page.Locator("[data-ui-id='projects.id.tab.sources']").ClickAsync();
             await page.Locator("[data-ui-id='projects.id.tab.sources'][aria-selected=true]").WaitForAsync();
             await SettleAsync(page);
-            await shots.DetailAsync(page, variant, "projects/tab-sources", "[id='projects.id-panel']", pad: 8);
+            await shots.DetailAsync(page, variant, "projects/tab-sources", "[data-ui-id='projects.id'] [id='projects.id-panel']", pad: 8);
             await page.Locator("[data-ui-id='projects.id.tab.indexing']").ClickAsync();
             await page.Locator("[data-ui-id='projects.id.tab.indexing'][aria-selected=true]").WaitForAsync();
             await SettleAsync(page);
-            await shots.DetailAsync(page, variant, "projects/tab-indexing", "[id='projects.id-panel']", pad: 8);
+            await shots.DetailAsync(page, variant, "projects/tab-indexing", "[data-ui-id='projects.id'] [id='projects.id-panel']", pad: 8);
             await page.Locator("[data-ui-id='projects.id.tab.search']").ClickAsync();
             await page.Locator("[data-ui-id='projects.id.tab.search'][aria-selected=true]").WaitForAsync();
             await SettleAsync(page);
-            await shots.DetailAsync(page, variant, "projects/tab-search", "[id='projects.id-panel']", pad: 8);
+            await shots.DetailAsync(page, variant, "projects/tab-search", "[data-ui-id='projects.id'] [id='projects.id-panel']", pad: 8);
             await page.Locator("[data-ui-id='projects.id.tab.settings']").ClickAsync();
             await page.Locator("[data-ui-id='projects.id.tab.settings'][aria-selected=true]").WaitForAsync();
             await SettleAsync(page);
-            await shots.DetailAsync(page, variant, "projects/tab-settings", "[id='projects.id-panel']", pad: 8);
+            await shots.DetailAsync(page, variant, "projects/tab-settings", "[data-ui-id='projects.id'] [id='projects.id-panel']", pad: 8);
         });
 
         // Linked projects (an unsaved link) and the save bar with unsaved changes; the page is closed without saving.
@@ -1149,6 +1174,12 @@ public sealed partial class DocsScenario
         var defaultRef = "local:" + models[0];
         var secondRef = models.Count > 1 ? "local:" + models[1] : null;
 
+        await host.WithScopeAsync(sp => sp.GetRequiredService<ChatService>().UpdateMemoryAsync(scope, conversations.Gin, new UpdateMemoryRequest
+        {
+            Enabled = true,
+            Memory = "- I work on the Gin router; prefer short answers with Go examples.\n- Always name the file and the function.",
+        }, CancellationToken.None));
+
         // The three conversations, asked once in the real UI (English).
         await using (var context = await NewContextAsync(browser, host, DocsVariant.English, state))
         {
@@ -1158,16 +1189,13 @@ public sealed partial class DocsScenario
                 await GotoAsync(page, $"/chat/{id}");
                 await page.GetByTestId("chat-input").FillAsync(question);
                 await page.GetByTestId("chat-send").ClickAsync();
-                await page.Locator("[data-testid=chat-answer][data-status=complete], [data-testid=chat-answer][data-status=no-evidence], [data-testid=chat-consent]")
-                    .Last.WaitForAsync(new() { Timeout = 300_000 });
+                var result = id == conversations.Gin
+                    ? "[data-testid=chat-answer][data-status=complete]"
+                    : "[data-testid=chat-answer][data-status=complete], [data-testid=chat-answer][data-status=no-evidence], [data-testid=chat-consent]";
+                await page.Locator(result).Last.WaitForAsync(new() { Timeout = (CaptureGenerationSeconds + 60) * 1000 });
                 await page.WaitForTimeoutAsync(800);
             }
         }
-        await host.WithScopeAsync(sp => sp.GetRequiredService<ChatService>().UpdateMemoryAsync(scope, conversations.Gin, new UpdateMemoryRequest
-        {
-            Enabled = true,
-            Memory = "- I work on the Gin router; prefer short answers with Go examples.\n- Always name the file and the function.",
-        }, CancellationToken.None));
         var keep = new HashSet<Guid> { conversations.Gin, conversations.General, conversations.Consent };
 
         foreach (var variant in DocsVariant.All)
@@ -1224,6 +1252,8 @@ public sealed partial class DocsScenario
 
             await TryShotAsync("chat/answer", variant, async () =>
             {
+                await GotoAsync(page, $"/chat/{conversations.Gin}");
+                await page.Locator("[data-testid=chat-answer][data-status=complete]").First.WaitForAsync();
                 // The answer is taller than the window and scrolls inside the chat: a tall window shows all of it.
                 await page.SetViewportSizeAsync(DocsShots.ViewportWidth, 2600);
                 await page.WaitForTimeoutAsync(800);

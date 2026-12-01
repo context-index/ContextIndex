@@ -35,7 +35,8 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         log($"  languages: {string.Join(", ", languages.Order(StringComparer.Ordinal))}");
         var dataFile = Path.Combine(options.SiteDirectory, "src", "data", "screenshots.json");
         var only = options.Only?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var existing = File.Exists(dataFile) && JsonNode.Parse(await File.ReadAllTextAsync(dataFile)) is JsonObject previous ? previous : new JsonObject();
+        bool Selected(string name) => only is null || only.Any(o => DocsShots.MatchesSelection(name, o));
+        var partial = only is not null || options.Themes is not null;
 
         var roots = new Dictionary<string, string>
         {
@@ -75,83 +76,72 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var file = Path.Combine(options.ScreenshotsDirectory, relative.Replace('/', Path.DirectorySeparatorChar));
             written.Add(Path.GetFullPath(file));
 
-            if (options.CheckMarkers && only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal))) continue;
+            if (!Selected(name)) continue;
             if (options.Themes is { } themes && !themes.Contains(theme)) continue;
-            JsonObject entry;
-            if (only is not null && !only.Any(o => name.StartsWith(o, StringComparison.Ordinal)))
+            var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
+            await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
+            var insets = options.DocsInsets?.Any(o => name.StartsWith(o, StringComparison.Ordinal)) == true ? "&insets=1" : "";
+            await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
+            await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
+                new() { Timeout = 30_000 });
+            if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
             {
-                // --only: the other screenshots are neither composed nor touched; their metadata stays (also when the image is not in
-                // this checkout, as in a staging folder of tools/media).
-                if (existing[name]?[language]?[theme] is not JsonObject kept) continue;
-                entry = (JsonObject)kept.DeepClone();
+                if (!options.CheckMarkers) throw new InvalidOperationException(error);
+                failures.Add(error);
+                continue;
             }
-            else
+            // The marker rules (templates/docs/markers.js): near its element or level with its row in the gutter, inside the image,
+            // over no text and no other marker. A failing image is never written.
+            var check = JsonSerializer.Deserialize<MarkerCheck>(
+                await page.EvaluateAsync<string>("() => JSON.stringify(window.validateDocumentationMarkers())"), CheckJson)!;
+            checkedImages++;
+            if (check.Problems.Length > 0)
             {
-                var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
-                await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
-                var insets = options.DocsInsets?.Any(o => name.StartsWith(o, StringComparison.Ordinal)) == true ? "&insets=1" : "";
-                await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
-                await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
-                    new() { Timeout = 30_000 });
-                if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
-                {
-                    if (!options.CheckMarkers) throw new InvalidOperationException(error);
-                    failures.Add(error);
-                    continue;
-                }
-                // The marker rules (templates/docs/markers.js): near its element or level with its row in the gutter, inside the image,
-                // over no text and no other marker. A failing image is never written.
-                var check = JsonSerializer.Deserialize<MarkerCheck>(
-                    await page.EvaluateAsync<string>("() => JSON.stringify(window.validateDocumentationMarkers())"), CheckJson)!;
-                checkedImages++;
-                if (check.Problems.Length > 0)
-                {
-                    if (!options.CheckMarkers) throw new InvalidOperationException("Marker check failed:\n  " + string.Join("\n  ", check.Problems));
-                    failures.AddRange(check.Problems);
-                    log($"  {relative}: {check.Problems.Length} marker problem(s)");
-                    continue;
-                }
-                if (options.CheckMarkers) continue;
-                var png = await page.Locator("#stage").ScreenshotAsync(new LocatorScreenshotOptions
-                {
-                    OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
-                });
-                // Full colour, encoded as WebP (quality 80) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
-                // PNG bands or blotches them). Quality 80 is about 40 % smaller than 92 with no visible difference in UI text, lines or
-                // shadows at device scale factor 2; every screenshot is kept, details included.
-                var optimized = options.DocsFormat == "png" ? png : Convert.FromBase64String(await page.EvaluateAsync<string>("""
-                    async png => {
-                        const image = new Image();
-                        image.src = 'data:image/png;base64,' + png;
-                        await image.decode();
-                        const canvas = document.createElement('canvas');
-                        canvas.width = image.naturalWidth;
-                        canvas.height = image.naturalHeight;
-                        canvas.getContext('2d').drawImage(image, 0, 0);
-                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.80));
-                        const bytes = new Uint8Array(await blob.arrayBuffer());
-                        let text = '';
-                        for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-                        return btoa(text);
-                    }
-                    """, Convert.ToBase64String(png)));
-                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-                if (options.CompareWith is { } compareRoot)
-                    comparisons[relative] = await CompareAsync(page, optimized, Path.Combine(compareRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
-                await File.WriteAllBytesAsync(file, optimized);
-                bytes += optimized.Length;
-                var width = double.Parse((await page.Locator("body").GetAttributeAsync("data-width"))!, System.Globalization.CultureInfo.InvariantCulture);
-                var height = double.Parse((await page.Locator("body").GetAttributeAsync("data-height"))!, System.Globalization.CultureInfo.InvariantCulture);
-                entry = new JsonObject
-                {
-                    ["src"] = relative,
-                    ["width"] = width,
-                    ["height"] = height,
-                    ["kind"] = shot["kind"]!.GetValue<string>(),
-                    ["marks"] = shot["marks"]!.DeepClone(),
-                };
-                log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB, {check.Count} markers checked");
+                if (!options.CheckMarkers) throw new InvalidOperationException("Marker check failed:\n  " + string.Join("\n  ", check.Problems));
+                failures.AddRange(check.Problems);
+                log($"  {relative}: {check.Problems.Length} marker problem(s)");
+                continue;
             }
+            if (options.CheckMarkers) continue;
+            var png = await page.Locator("#stage").ScreenshotAsync(new LocatorScreenshotOptions
+            {
+                OmitBackground = true, Animations = ScreenshotAnimations.Disabled, Type = ScreenshotType.Png,
+            });
+            // Full colour, encoded as WebP (quality 80) by the same Chromium: smooth backdrops and shadows stay smooth (a palette
+            // PNG bands or blotches them). Quality 80 is about 40 % smaller than 92 with no visible difference in UI text, lines or
+            // shadows at device scale factor 2; every screenshot is kept, details included.
+            var optimized = options.DocsFormat == "png" ? png : Convert.FromBase64String(await page.EvaluateAsync<string>("""
+                async png => {
+                    const image = new Image();
+                    image.src = 'data:image/png;base64,' + png;
+                    await image.decode();
+                    const canvas = document.createElement('canvas');
+                    canvas.width = image.naturalWidth;
+                    canvas.height = image.naturalHeight;
+                    canvas.getContext('2d').drawImage(image, 0, 0);
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.80));
+                    const bytes = new Uint8Array(await blob.arrayBuffer());
+                    let text = '';
+                    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+                    return btoa(text);
+                }
+                """, Convert.ToBase64String(png)));
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            if (options.CompareWith is { } compareRoot)
+                comparisons[relative] = await CompareAsync(page, optimized, Path.Combine(compareRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
+            await File.WriteAllBytesAsync(file, optimized);
+            bytes += optimized.Length;
+            var width = double.Parse((await page.Locator("body").GetAttributeAsync("data-width"))!, System.Globalization.CultureInfo.InvariantCulture);
+            var height = double.Parse((await page.Locator("body").GetAttributeAsync("data-height"))!, System.Globalization.CultureInfo.InvariantCulture);
+            var entry = new JsonObject
+            {
+                ["src"] = relative,
+                ["width"] = width,
+                ["height"] = height,
+                ["kind"] = shot["kind"]!.GetValue<string>(),
+                ["marks"] = shot["marks"]!.DeepClone(),
+            };
+            log($"  {relative}: {width:0} x {height:0}, {optimized.Length / 1024} KB, {check.Count} markers checked");
             var byName = data[name] as JsonObject ?? new JsonObject();
             data[name] = byName;
             var byLanguage = byName[language] as JsonObject ?? new JsonObject();
@@ -173,7 +163,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         }
 
         // Images of screenshots that are no longer captured, in the languages of this run (<name>.<lang>.<theme>.<ext>).
-        if (Directory.Exists(imageRoot))
+        if (!partial && Directory.Exists(imageRoot))
             foreach (var stale in Directory.EnumerateFiles(imageRoot, "*.*", SearchOption.AllDirectories)
                          .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
                          .Where(f => Path.GetFileName(f).Split('.') is { Length: >= 4 } parts && languages.Contains(parts[^3]))
@@ -198,6 +188,14 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                 foreach (var language in keys)
                 {
                     var source = languages.Contains(language) ? fresh?[language] : kept?[language];
+                    if (partial)
+                    {
+                        // A selective capture manifest can omit other names, themes or languages entirely.
+                        var combined = kept?[language]?.DeepClone() as JsonObject ?? new JsonObject();
+                        if (fresh?[language] is JsonObject changed)
+                            foreach (var (theme, entry) in changed) combined[theme] = entry?.DeepClone();
+                        source = combined.Count > 0 ? combined : null;
+                    }
                     if (source is JsonObject themes)
                         byLanguage[language] = new JsonObject(themes.OrderBy(t => t.Key, StringComparer.Ordinal)
                             .Select(t => KeyValuePair.Create(t.Key, t.Value?.DeepClone())).ToList());
