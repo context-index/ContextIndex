@@ -352,7 +352,9 @@ Les notes apparaissent dans la publication GitHub (`changelog-notes.sh` et `rele
 commandes de vérification), dans l'application (*Notes de version*, `/release-notes`, à partir du `CHANGELOG.md` intégré dans `ContextIndex.Web`, ce qui permet leur consultation
 hors ligne ; [Notes de version](../user-guide/release-notes.mdx)) et dans *Administration → Mises à jour* pour les versions plus récentes. L'analyseur
 (`ContextIndex.Core.Versioning.ChangelogParser`) est tolérant ; `ChangelogParserTests` vérifie que le `CHANGELOG.md` du dépôt est analysé
-sans avertissement et que `[Unreleased]` commence par 3 à 10 points forts.
+sans avertissement et que `[0.9.0-beta.1]` commence par 3 à 10 points forts.
+
+Pour la première bêta, relisez les notes de `0.9.0-beta.1` et lancez le workflow de préversion sur le commit vérifié de `main` avec **Dry run** activé. Une fois les contrôles réussis, relancez-le sur le même commit en autorisant la publication et approuvez l’étape protégée. Le workflow crée le tag `v0.9.0-beta.1`. Vérifiez les sommes de contrôle, la signature et la provenance des fichiers téléchargés. Démarrez le serveur web extrait et l’image publiée en la désignant par son empreinte. Activez `REQUIRE_BUILD_ATTESTATION=true` en production une fois que le diagnostic d’administration indique `official` pour les deux.
 
 ### Artefacts de publication {#release-artifacts}
 

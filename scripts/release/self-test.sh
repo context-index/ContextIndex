@@ -37,12 +37,11 @@ grep -q "technical fix" <<<"$HL" || fail "technical sections missing next to the
 if grep -q "older highlight" <<<"$HL"; then fail "highlights of another version leak into the notes"; fi
 HLONLY=$(printf '# Changelog\n\n## [2.0.0] - 2031-01-01\n\n### Highlights\n\n- only highlights\n' > "$TMP/ONLY.md"; scripts/release/changelog-notes.sh 2.0.0 "$TMP/ONLY.md")
 grep -q "only highlights" <<<"$HLONLY" || fail "a section with only highlights is rejected"
-scripts/release/changelog-notes.sh Unreleased CHANGELOG.md >/dev/null || fail "repository CHANGELOG.md has no Unreleased section"
-# A version's highlights come first (directly below the version heading), so they lead the GitHub release body.
-FIRST=$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md | grep -m1 '^### ' || true)
-if grep -q '^### Highlights' <<<"$(scripts/release/changelog-notes.sh Unreleased CHANGELOG.md)" && [ "$FIRST" != "### Highlights" ]; then
-  fail "the Unreleased highlights of CHANGELOG.md are not its first section"
-fi
+# Unreleased may be empty immediately after cutting a release. Every numbered release needs publishable notes.
+grep -qx '## \[Unreleased\][[:space:]]*' CHANGELOG.md || fail "repository CHANGELOG.md has no Unreleased section"
+while IFS= read -r version; do
+  scripts/release/changelog-notes.sh "$version" CHANGELOG.md >/dev/null || fail "invalid release notes for $version"
+done < <(sed -n 's/^## \[\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md)
 PY=python3; "$PY" -c "" 2>/dev/null || PY=python
 mkdir "$TMP/dist"; printf 'a' > "$TMP/dist/one.zip"; printf 'b' > "$TMP/dist/two.tar.gz"
 scripts/release/checksums.sh "$TMP/dist" >/dev/null

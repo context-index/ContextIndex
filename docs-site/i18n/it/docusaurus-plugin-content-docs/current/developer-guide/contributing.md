@@ -351,7 +351,9 @@ Le note compaiono nel rilascio GitHub (`changelog-notes.sh` insieme a `release-b
 comandi di verifica), nell'app (*Note di rilascio*, `/release-notes`, dal `CHANGELOG.md` incorporato in `ContextIndex.Web`, così da funzionare
 offline; [Note di rilascio](../user-guide/release-notes.mdx)) e in *Amministrazione → Aggiornamenti* per i rilasci più recenti. Il parser
 (`ContextIndex.Core.Versioning.ChangelogParser`) è tollerante; `ChangelogParserTests` verifica che il `CHANGELOG.md` del repository venga analizzato
-senza avvisi e che `[Unreleased]` inizi con un elenco di 3–10 novità principali.
+senza avvisi e che `[0.9.0-beta.1]` inizi con un elenco di 3–10 novità principali.
+
+Per la prima beta, controlla le note di `0.9.0-beta.1` e avvia il flusso di prerilascio sul commit verificato di `main` con **Dry run** attivo. Quando tutti i controlli sono superati, ripeti l’esecuzione sullo stesso commit con la pubblicazione abilitata e approva la fase protetta. Il flusso crea il tag `v0.9.0-beta.1`. Verifica i checksum, la firma e la provenienza dei file scaricati. Avvia il server web estratto e l’immagine pubblicata identificandola tramite il digest. Attiva `REQUIRE_BUILD_ATTESTATION=true` in produzione quando la diagnostica amministrativa indica `official` per entrambi.
 
 ### Artefatti di rilascio {#release-artifacts}
 
