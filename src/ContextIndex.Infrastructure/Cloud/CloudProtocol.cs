@@ -208,6 +208,7 @@ public sealed record CloudDocuments(IReadOnlyList<CloudDocument>? Documents);
 /// <summary>The signed catalog index for one host version (<c>/catalog/v1/hosts/{version}/index.json</c>).</summary>
 public sealed record CloudCatalogIndex
 {
+    public string? Deployment { get; init; }
     public string? Format { get; init; }
     public int FormatVersion { get; init; }
     public string? Version { get; init; }
@@ -220,6 +221,7 @@ public sealed record CloudCatalogIndex
 /// <summary>A plugin of the cloud catalog (the fields of the plugin catalog plus the store's additions).</summary>
 public sealed record CloudCatalogPlugin
 {
+    public CloudPluginTeaser? Teaser { get; init; }
     public ContextIndex.Core.Plugins.PluginRequirements? Requirements { get; init; }
     public string? Id { get; init; }
     public string? Name { get; init; }
@@ -287,7 +289,10 @@ public sealed record CloudCatalogPrice
     public bool? TaxExclusive { get; init; }
 }
 
-public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts);
+public sealed record CloudCatalogPackage(string? ArtifactId, string? Version, long SizeBytes, IReadOnlyList<CloudCatalogPart>? Parts)
+{
+    public string? Status { get; init; }
+}
 
 public sealed record CloudCatalogPart(long Size, string? Sha256);
 

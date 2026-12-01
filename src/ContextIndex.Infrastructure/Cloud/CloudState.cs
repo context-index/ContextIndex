@@ -148,6 +148,7 @@ public sealed record CloudConnectionState
 /// <summary>The last verified catalog of the cloud for this host version (ci_settings key <c>cloud.catalog</c>).</summary>
 public sealed record CloudCatalogState
 {
+    public string? Deployment { get; init; }
     public string? Source { get; init; }
     public string? HostVersion { get; init; }
     public string? CatalogVersion { get; init; }

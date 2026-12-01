@@ -65,6 +65,24 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(code);
     }
 
+    [Theory]
+    [InlineData("en", "More with Demo", "Catalog overview")]
+    [InlineData("ar", "مزايا إضافية مع Demo", "نظرة عامة")]
+    public async Task Catalog_teaser_opens_localized_gallery_and_dismisses(string language, string title, string info)
+    {
+        UseCulture(language);
+        context.Services.AddSingleton(new ContextIndexOptions { Commerce = new() { Enabled = true } });
+        context.Services.AddSingleton<IPluginOffers>(new TeaserTestOffers());
+        var cut = context.Render<ContextIndex.Web.Components.Shared.PluginTeaser>(p => p.Add(c => c.SectionId, "monitoring.tokens"));
+        Assert.Contains(title, cut.Markup, StringComparison.Ordinal);
+        await cut.Find("[data-ui-id='plugins.teaser.open']").ClickAsync(new());
+        Assert.Contains(info, cut.Markup, StringComparison.Ordinal);
+        Assert.Equal("https://store.example.org/store/demo", cut.Find("[data-ui-id='plugins.teaser.dialog.store']").GetAttribute("href"));
+        await cut.Find("[data-ui-id='plugins.teaser.dialog.close']").ClickAsync(new());
+        await cut.Find("[data-ui-id='plugins.teaser.dismiss']").ClickAsync(new());
+        Assert.Empty(cut.FindAll("[data-ui-id='plugins.teaser']"));
+    }
+
     private static readonly string Hash = new('a', 64);
 
     private static PluginCatalogItem Catalog(string id, string name, string version = "1.0.0", IReadOnlyList<string>? capabilities = null, PluginPricing? pricing = null,

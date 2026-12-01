@@ -331,6 +331,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             await store.WriteCatalogAsync(db, new CloudCatalogState
             {
                 Source = client.BaseUri.AbsoluteUri, HostVersion = version, CatalogVersion = parsed.Version, FetchedAt = now, GeneratedAt = parsed.GeneratedAt, Fingerprint = fingerprint, Commerce = parsed.Commerce,
+                Deployment = parsed.Deployment,
                 Plugins = plugins,
             }, scope.DisplayName, cancellationToken);
             if (parsed.Commerce is { } commerce)

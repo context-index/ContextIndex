@@ -227,7 +227,8 @@
 
             @if (status is not null)
             {
-                <form class="ci-chat-composer" @onsubmit="SendAsync" data-testid="chat-composer">
+                <form class="ci-chat-composer" @onsubmit="SendAsync" data-testid="chat-composer" data-ui-id="chat.composer">
+    <PluginTeaser SectionId="chat.composer" />
                     <div class="ci-chat-column">
                         @if (scopeOpen && projectSearch)
                         {
