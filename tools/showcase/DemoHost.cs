@@ -43,10 +43,10 @@ public sealed class DemoHost : IAsyncDisposable
     public static AccessScope AdminScope => AccessScope.LocalAdministrator("showcase");
 
     public static async Task<DemoHost> StartAsync(string contentRoot, string dataDirectory, Action<IServiceCollection>? configureServices = null,
-        IReadOnlyDictionary<string, string>? settings = null)
+        IReadOnlyDictionary<string, string>? settings = null, string environment = "Production")
     {
         Directory.CreateDirectory(dataDirectory);
-        var factory = new Factory(contentRoot, dataDirectory, configureServices, settings);
+        var factory = new Factory(contentRoot, dataDirectory, configureServices, settings, environment);
         factory.UseKestrel(k => k.Listen(IPAddress.Loopback, 0));
         var host = new DemoHost(factory);
         await Task.Run(factory.StartServer);
@@ -107,11 +107,11 @@ public sealed class DemoHost : IAsyncDisposable
     }
 
     private sealed class Factory(string contentRoot, string dataDirectory, Action<IServiceCollection>? configureServices,
-        IReadOnlyDictionary<string, string>? settings) : WebApplicationFactory<global::Program>
+        IReadOnlyDictionary<string, string>? settings, string environment) : WebApplicationFactory<global::Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseEnvironment("Production");
+            builder.UseEnvironment(environment);
             builder.UseContentRoot(contentRoot);
             builder.UseStaticWebAssets();
             builder.UseSetting("ContextIndex:DataDirectory", dataDirectory);
@@ -125,6 +125,8 @@ public sealed class DemoHost : IAsyncDisposable
             {
                 // Program.Main's InitializeAsync does not run under WebApplicationFactory: initialize the database first.
                 services.Insert(0, ServiceDescriptor.Singleton<IHostedService, DatabaseInitializerHostedService>());
+                if (Environment.GetEnvironmentVariable("CONTEXTINDEX_SHOWCASE_EPHEMERAL_KEYS") == "1")
+                    ShowcaseSecretProtector.Register(services);
                 configureServices?.Invoke(services);
             });
         }

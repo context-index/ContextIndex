@@ -113,7 +113,7 @@ namespace ContextIndex.Showcase
                 Languages = Value("--langs")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 Themes = Value("--themes")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 CompareWith = Value("--compare-with") is { } compare ? Path.GetFullPath(compare) : null,
-                PostgresAdmin = Value("--postgres-admin"),
+                PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
                 ChatModels = Value("--chat-models")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
                 DocsSteps = Value("--docs-steps")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(),
                 DocsStyle = Value("--docs-style") is { } docsStyle

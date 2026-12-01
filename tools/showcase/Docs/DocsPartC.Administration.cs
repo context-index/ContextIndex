@@ -386,20 +386,6 @@ public sealed partial class DocsPartC
         await GotoAsync(page, "/admin/notifications?tab=channels");
         await page.Locator("[data-ui-id='admin.notifications.tab.channels'][aria-selected=true]").WaitForAsync();
         await PageAsync(page, variant, "notifications/tab-channels", "/admin/notifications?tab=channels");
-        await GotoAsync(page, "/admin/notifications?tab=types");
-        await page.Locator("[data-ui-id='admin.notifications.tab.types'][aria-selected=true]").WaitForAsync();
-        await page.Locator("[data-testid=ntf-mandatory]:enabled").First.ClickAsync();
-        await DetailAsync(page, variant, "notifications/rules-save-bar", "[data-ui-id='admin.notifications.event-types.save-bar']");
-        await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
-        await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
-        await PageAsync(page, variant, "notifications/tab-types", "/admin/notifications?tab=types");
-        await GotoAsync(page, "/admin/notifications?tab=log");
-        await page.Locator("[data-ui-id='admin.notifications.tab.log'][aria-selected=true]").WaitForAsync();
-        await PageAsync(page, variant, "notifications/tab-log", "/admin/notifications?tab=log");
-        await GotoAsync(page, "/admin/notifications?tab=templates");
-        await page.Locator("[data-ui-id='admin.notifications.tab.templates'][aria-selected=true]").WaitForAsync();
-        await PageAsync(page, variant, "notifications/tab-templates", "/admin/notifications?tab=templates");
-        await GotoAsync(page, "/admin/notifications?tab=channels");
         await page.Locator("[data-testid=ntf-email]").WaitForAsync();
         await SettleAsync(page);
         await PageAsync(page, variant, "notifications/page", "/admin/notifications", new Regions
@@ -411,7 +397,31 @@ public sealed partial class DocsPartC
             { "email", "[data-testid=ntf-email]" },
         }, until: "[data-testid=ntf-email]", below: 40, fade: true);
 
-        await page.Locator("[data-testid=ntf-enabled]").ClickAsync();
+        if (shots.Wanted("notifications/rules-save-bar") || shots.Wanted("notifications/tab-types"))
+        {
+            await page.Locator("[data-ui-id='admin.notifications.tab.types']").ClickAsync();
+            if (shots.Wanted("notifications/rules-save-bar"))
+            {
+                await page.Locator("label:has([data-testid=ntf-mandatory]:enabled)").First.ClickAsync();
+                await DetailAsync(page, variant, "notifications/rules-save-bar", "[data-ui-id='admin.notifications.event-types.save-bar']");
+                await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
+            }
+            await PageAsync(page, variant, "notifications/tab-types", "/admin/notifications?tab=types");
+        }
+        if (shots.Wanted("notifications/tab-log"))
+        {
+            await page.Locator("[data-ui-id='admin.notifications.tab.log']").ClickAsync();
+            await page.GetByTestId("ntf-log").WaitForAsync();
+            await PageAsync(page, variant, "notifications/tab-log", "/admin/notifications?tab=log");
+        }
+        if (shots.Wanted("notifications/tab-templates"))
+        {
+            await page.Locator("[data-ui-id='admin.notifications.tab.templates']").ClickAsync();
+            await page.Locator("[data-page-tab=templates]:visible").WaitForAsync();
+            await PageAsync(page, variant, "notifications/tab-templates", "/admin/notifications?tab=templates");
+        }
+        await page.Locator("[data-ui-id='admin.notifications.tab.channels']").ClickAsync();
+        await page.Locator("label:has([data-testid=ntf-enabled])").ClickAsync();
         await DetailAsync(page, variant, "notifications/channel-save-bar", "[data-ui-id='admin.notifications.channels.save-bar']");
         await page.Locator("[data-ui-id='admin.notifications.channels.save-bar.discard']").ClickAsync();
         await page.Locator("[data-ui-id='admin.notifications.channels.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
@@ -470,7 +480,7 @@ public sealed partial class DocsPartC
         await page.WaitForTimeoutAsync(300);
 
         // Event types.
-        await page.Locator("[role=tab]").Nth(1).ClickAsync();
+        await page.Locator("[data-ui-id='admin.notifications.tab.types']").ClickAsync();
         await page.Locator("[data-testid=ntf-type-matrix]").WaitForAsync();
         await page.WaitForTimeoutAsync(400);
         await DetailAsync(page, variant, "notifications/channel-rules", "section:has([data-testid=ntf-channel-policies])");
@@ -482,7 +492,7 @@ public sealed partial class DocsPartC
         });
 
         // Delivery log.
-        await page.Locator("[role=tab]").Nth(2).ClickAsync();
+        await page.Locator("[data-ui-id='admin.notifications.tab.log']").ClickAsync();
         await page.Locator("[data-testid=ntf-log-row]").First.WaitForAsync(new() { Timeout = 60_000 });
         await page.WaitForTimeoutAsync(400);
         await DetailAsync(page, variant, "notifications/log", "section:has([data-testid=ntf-log])", new Regions
