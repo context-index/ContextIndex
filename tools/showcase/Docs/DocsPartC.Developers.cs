@@ -129,14 +129,31 @@ public sealed partial class DocsPartC
         }, until: "[data-testid=tool-directory]", below: 40, fade: true);
 
         // Local (stdio): the client choice and the three steps.
-        await DetailAsync(page, variant, "developers/local", ".ci-connect-card", new Regions
+        // The transport switch is now a sibling of the card. Frame both at the published portrait width.
+        await using var frame = await page.Locator(".ci-connect-card").EvaluateHandleAsync("""
+            card => {
+                const tabs = card.closest('.ci-page').querySelector('[role=tablist]');
+                const frame = card.cloneNode(true);
+                frame.dataset.docsLocal = '';
+                frame.style.width = '452px';
+                const switcher = tabs.cloneNode(true);
+                switcher.style.marginBlockEnd = '18px';
+                frame.prepend(switcher);
+                frame.querySelector('.ci-steps').style.marginBlock = '18px';
+                tabs.before(frame);
+                return frame;
+            }
+            """);
+        await DetailAsync(page, variant, "developers/local", "[data-docs-local]", new Regions
         {
-            { "client", ".ci-cluster:has(.ci-segmented)" },
+            { "client", ".ci-cluster:has(> .ci-segmented)" },
             { "cli", ".ci-steps > li:nth-child(1)" },
             { "register", ".ci-steps > li:nth-child(2)" },
             { "verify", ".ci-steps > li:nth-child(3)" },
-            { "data-dir", ".ci-connect-card > .ci-help" },
+            { "data-dir", ":scope > .ci-help" },
         });
+
+        await frame.EvaluateAsync("e => e.remove()");
 
         // Remote (HTTP): the endpoint, the client choice and the steps.
         await page.Locator("[role=tablist] [role=tab]").Nth(1).ClickAsync();
