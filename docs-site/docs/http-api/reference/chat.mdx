@@ -1128,22 +1128,12 @@ The JSON objects of the requests and responses on this page. Property names are 
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `id` | string | yes |  |
-| `projectId` | string | yes |  |
-| `projectName` | string, nullable | no |  |
-| `documentId` | integer (int64) | yes |  |
 | `chunkId` | integer (int64) | no |  |
-| `source` | string | yes |  |
-| `path` | string | yes |  |
 | `title` | string, nullable | no |  |
 | `headingPath` | string, nullable | no |  |
-| `startLine` | integer (int32) | no |  |
-| `endLine` | integer (int32) | no |  |
 | `text` | string | yes |  |
 | `matchedBy` | string | yes |  |
 | `score` | number (double) | no |  |
-| `branch` | string, nullable | no |  |
-| `commit` | string, nullable | no |  |
 | `uncommitted` | boolean | no |  |
 | `reason` | string, nullable | no |  |
 | `estimatedTokens` | integer (int32) | no |  |
@@ -1151,7 +1141,26 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `redacted` | boolean | no |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), nullable | no |  |
 | `attachments` | array of [`AttachmentReference`](#schema-attachmentreference) | no |  |
+| `id` | string | yes |  |
+| `projectId` | string | yes |  |
+| `projectName` | string, nullable | no |  |
+| `documentId` | integer (int64) | yes |  |
+| `source` | string | yes |  |
+| `path` | string | yes |  |
+| `startLine` | integer (int32) | no |  |
+| `endLine` | integer (int32) | no |  |
+| `branch` | string, nullable | no |  |
+| `commit` | string, nullable | no |  |
 | `citation` | string | no |  |
+| `repositoryRelativePath` | string, nullable | no |  |
+| `column` | integer (int32), nullable | no |  |
+| `symbol` | string, nullable | no |  |
+| `excerpt` | string, nullable | no |  |
+| `resourceUri` | string, nullable | no |  |
+| `dashboardUrl` | string, nullable | no |  |
+| `localUri` | string, nullable | no |  |
+| `freshness` | string, nullable | no |  |
+| `markdown` | string, nullable | no |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

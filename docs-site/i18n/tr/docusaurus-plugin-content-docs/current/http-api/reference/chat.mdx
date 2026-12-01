@@ -1128,22 +1128,12 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `id` | dize | evet |  |
-| `projectId` | dize | evet |  |
-| `projectName` | dize, null olabilir | hayır |  |
-| `documentId` | tam sayı (int64) | evet |  |
 | `chunkId` | tam sayı (int64) | hayır |  |
-| `source` | dize | evet |  |
-| `path` | dize | evet |  |
 | `title` | dize, null olabilir | hayır |  |
 | `headingPath` | dize, null olabilir | hayır |  |
-| `startLine` | tam sayı (int32) | hayır |  |
-| `endLine` | tam sayı (int32) | hayır |  |
 | `text` | dize | evet |  |
 | `matchedBy` | dize | evet |  |
 | `score` | sayı (double) | hayır |  |
-| `branch` | dize, null olabilir | hayır |  |
-| `commit` | dize, null olabilir | hayır |  |
 | `uncommitted` | mantıksal | hayır |  |
 | `reason` | dize, null olabilir | hayır |  |
 | `estimatedTokens` | tam sayı (int32) | hayır |  |
@@ -1151,7 +1141,26 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `redacted` | mantıksal | hayır |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null olabilir | hayır |  |
 | `attachments` | [`AttachmentReference`](#schema-attachmentreference) dizisi | hayır |  |
+| `id` | dize | evet |  |
+| `projectId` | dize | evet |  |
+| `projectName` | dize, null olabilir | hayır |  |
+| `documentId` | tam sayı (int64) | evet |  |
+| `source` | dize | evet |  |
+| `path` | dize | evet |  |
+| `startLine` | tam sayı (int32) | hayır |  |
+| `endLine` | tam sayı (int32) | hayır |  |
+| `branch` | dize, null olabilir | hayır |  |
+| `commit` | dize, null olabilir | hayır |  |
 | `citation` | dize | hayır |  |
+| `repositoryRelativePath` | dize, null olabilir | hayır |  |
+| `column` | tam sayı (int32), null olabilir | hayır |  |
+| `symbol` | dize, null olabilir | hayır |  |
+| `excerpt` | dize, null olabilir | hayır |  |
+| `resourceUri` | dize, null olabilir | hayır |  |
+| `dashboardUrl` | dize, null olabilir | hayır |  |
+| `localUri` | dize, null olabilir | hayır |  |
+| `freshness` | dize, null olabilir | hayır |  |
+| `markdown` | dize, null olabilir | hayır |  |
 
 ### `ChatFeedbackRequest` {#schema-chatfeedbackrequest}
 

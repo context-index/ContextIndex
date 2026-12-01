@@ -52,11 +52,13 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
     };
 
     /// <summary>
-    /// A copy of <see cref="Json"/> for one MCP server registration. The tool function factory caches its tool descriptions per options
-    /// instance for as long as the options live, and the cached entries hold the registering host's services: with the shared static
-    /// options every host ever started in the process (the integration tests start hundreds) stayed reachable.
+    /// The SDK caches tool and prompt descriptors that reference the registering host on the serializer options.
+    /// Give each registration its own resolver so System.Text.Json cannot share its metadata cache with the static payload options.
     /// </summary>
-    public static JsonSerializerOptions NewToolSerializerOptions() => new(Json);
+    public static JsonSerializerOptions NewToolSerializerOptions() => new(Json)
+    {
+        TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver(),
+    };
 
     [McpServerTool(Name = "get_build_state", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Read this ContextIndex host's build state (official, development or modified).")]

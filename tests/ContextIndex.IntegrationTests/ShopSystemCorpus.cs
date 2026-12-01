@@ -20,8 +20,9 @@ internal static class ShopSystemCorpus
 
     /// <summary>Copies the example corpus to <paramref name="target"/>, creates the projects with links and indexes them.</summary>
     /// <param name="storage">Database of each project (null: the default dedicated database).</param>
+    /// <param name="gitMode">Use None when the test requires a plain folder regardless of the parent temp directory.</param>
     public static async Task<IReadOnlyList<IndexRun>> CreateAndIndexAsync(IServiceProvider services, string target,
-        Func<string, ContextIndex.Core.Storage.ProjectStorageRequest?>? storage = null)
+        Func<string, ContextIndex.Core.Storage.ProjectStorageRequest?>? storage = null, GitMode gitMode = GitMode.Auto)
     {
         var root = TestPaths.CopyExamples("shop-system", target);
         var admin = AccessScope.LocalAdministrator("test");
@@ -40,7 +41,7 @@ internal static class ShopSystemCorpus
                 await projects.CreateAsync(admin, new Project
                 {
                     Id = project, Name = project, IndexingMode = IndexingMode.Manual,
-                    Folders = [new SourceFolder { Name = folder, Path = path, Kind = kind, GitMode = GitMode.Auto }],
+                    Folders = [new SourceFolder { Name = folder, Path = path, Kind = kind, GitMode = gitMode }],
                 }, storage?.Invoke(project), CancellationToken.None);
             }
             foreach (var (project, linked) in new[] { ("shop-backend", "shop-db"), ("shop-mobile", "shop-backend"), ("shop-docs", "shop-db"), ("shop-docs", "shop-backend") })
