@@ -56,6 +56,9 @@ public sealed class CloudServerFixture : CloudServerFixtureBase
     protected override void Configure(FakeCloud cloud)
     {
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
+        cloud.Deployment = "staging";
+        cloud.Tester = true;
+        cloud.Plugins.Add(new FakeCloud.Plugin("advanced-calculator", "Calculator", State: "test"));
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.old-plugin", "Old plugin", State: "retired"));
     }
 }
@@ -96,6 +99,8 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(Page).ToHaveURLAsync(new Regex(@"/admin/plugins/store#plugin-cloud$"));
         await Expect(cloud.GetByTestId("plugin-cloud-link")).ToBeInViewportAsync();
 
+        var badge = Page.Locator("[data-ui-id='admin.plugins.store.card.test']");
+        await Expect(badge).ToHaveCountAsync(0);
         // Link: the code is shown; approving it in the cloud links the server without a reload.
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
         await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToHaveTextAsync("BCDF-GHJK");
@@ -111,6 +116,7 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(cloud.GetByTestId("plugin-cloud-prices").First).ToContainTextAsync("CHF 9.00 · USD 10.00 per month");
         await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='contextindex.old-plugin']")).ToContainTextAsync("No longer sold");
 
+        await Expect(badge).ToHaveTextAsync("Test");
         // The free Personal licence needs the non-commercial confirmation with the shown terms.
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.free-license'][data-ui-key='contextindex.npu-acceleration']").ClickAsync();
         var dialog = Page.GetByTestId("plugin-cloud-free-dialog");
@@ -126,6 +132,9 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         await Expect(npu.Locator("xpath=..").GetByTestId("plugin-cloud-licence")).ToContainTextAsync("Personal");
         Assert.Contains(Fixture.Cloud.Calls, c => c.Path == "/license/v1/activations");
 
+        await cloud.GetByTestId("plugin-cloud-unlink").ClickAsync();
+        await Expect(badge).ToHaveCountAsync(0);
+        await Expect(Page.Locator("[data-ui-id='admin.plugins.store.card'][data-ui-key='advanced-calculator']")).ToHaveCountAsync(0);
         // No sideways scrolling at phone width.
         await Page.SetViewportSizeAsync(390, 1200);
         var overflow = await Page.EvaluateAsync<double>("() => document.documentElement.scrollWidth - document.documentElement.clientWidth");

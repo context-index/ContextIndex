@@ -77,6 +77,10 @@
                                 <span class="ci-mono ci-xs ci-muted ci-installed-id" dir="ltr">@id @plugin.Version</span>
                             </div>
                             <div class="ci-installed-chips">
+                                @if (plugin.IsTest)
+                                {
+                                    <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.assemblies.card.test">@L["PluginStoreTestBadge"]</Badge>
+                                }
                                 <span data-ui-id="admin.plugins.assemblies.card.builds" data-ui-key="@id">@L[plugin.Builds == "any" ? "PluginBuildAny" : "PluginBuildOfficial"]
                                     @if (!Build.Allows(plugin.Builds))
                                     {

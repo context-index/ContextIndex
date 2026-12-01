@@ -186,7 +186,7 @@ public sealed record PluginLicenseAccountChoice(string UserId, string Name, stri
 public sealed partial class PluginLicenseService(ContextIndexDbContext db, PluginRuntime runtime, PluginTrustStore trust, IAuditLog audit,
     InstanceIdentity identity, InstallationKey installationKey, ILicenseAccountProvider accounts, LicenseServiceClient? licenseService = null,
     FeatureUsageCounters? usage = null, TimeProvider? time = null, PluginOptions? pluginOptions = null, ILicenseMachine? machine = null,
-    ContextIndexOptions? productOptions = null, HostBuildState? build = null)
+    ContextIndexOptions? productOptions = null, HostBuildState? build = null, Cloud.CloudStateStore? cloudState = null)
 {
     /// <summary>The expiry warning of licences the ContextIndex Cloud renews automatically while online (they run 30 days or a billing period).</summary>
     public const int AutoRenewedWarningDays = 7;
@@ -385,6 +385,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     {
         PluginAccess.EnsureAdministrator(scope);
         var (_, payload) = await CurrentFormat2Async(pluginId, cancellationToken);
+        if (cloudState is not null) await cloudState.EnsureActivationVisibleAsync(db, pluginId, payload.ServiceUrl, cancellationToken);
         if (!Settings.AllowOfflineActivation || !payload.AllowsOfflineActivation)
         {
             Count("plugin-license.offline-refused");
@@ -414,6 +415,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     {
         PluginAccess.EnsureAdministrator(scope);
         var (_, payload) = await CurrentFormat2Async(pluginId, cancellationToken);
+        if (cloudState is not null) await cloudState.EnsureActivationVisibleAsync(db, pluginId, payload.ServiceUrl, cancellationToken);
         EnsureOfflineAllowed(payload, "license");
         var (file, request) = await BuildRequestAsync(payload, body, SeatActivationPurposes.Activation, null, cancellationToken);
         await PluginAccess.AuditAsync(audit, scope, "plugin.license.seat-request-exported", pluginId, true,
@@ -432,6 +434,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     {
         PluginAccess.EnsureAdministrator(scope);
         var (_, payload) = await CurrentFormat2Async(pluginId, cancellationToken);
+        if (cloudState is not null) await cloudState.EnsureActivationVisibleAsync(db, pluginId, payload.ServiceUrl, cancellationToken);
         EnsureOfflineAllowed(payload, "certificate");
         var (info, _) = await ImportSeatCertificateAsync(scope, pluginId, content, "file", null, true, cancellationToken);
         return info;
@@ -618,6 +621,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     {
         PluginAccess.EnsureAdministrator(scope);
         var (_, payload) = await CurrentFormat2Async(pluginId, cancellationToken);
+        if (cloudState is not null) await cloudState.EnsureActivationVisibleAsync(db, pluginId, payload.ServiceUrl, cancellationToken);
         var action = body.Transfer ? "plugin.license.seat-transferred" : "plugin.license.seat-activated-online";
         if (payload.ServiceUrl is not { } service)
             throw ValidationException.For("license", ServiceMessages.Format(ServiceMessages.LicenseNoService, Clip(payload.LicenseId)));

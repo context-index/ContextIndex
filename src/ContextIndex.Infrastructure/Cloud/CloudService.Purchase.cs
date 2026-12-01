@@ -40,7 +40,7 @@ public sealed partial class CloudService
         var plugin = await CatalogPluginAsync(pluginId, cancellationToken);
         var name = plugin.Name ?? pluginId;
         var state = await store.ReadConnectionAsync(db, cancellationToken);
-        if (state.Status?.SalesOpen == false) throw ValidationException.For("pluginId", ServiceMessages.CloudSalesClosed);
+        if (!plugin.IsTest && state.Status?.SalesOpen == false) throw ValidationException.For("pluginId", ServiceMessages.CloudSalesClosed);
         if (!plugin.ForSale || plugin.State == "retired") throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudNotForSale, name));
         var edition = string.IsNullOrWhiteSpace(request.Edition) ? LicenseEditions.Business
             : string.Equals(request.Edition.Trim(), LicenseEditions.Professional, StringComparison.OrdinalIgnoreCase) ? LicenseEditions.Professional

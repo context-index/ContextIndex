@@ -296,6 +296,16 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
 
     // ------------------------------------------------------------------------------------------------ detail
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Card_and_detail_show_the_test_badge_only_for_test_items(bool test)
+    {
+        var listing = new PluginStoreListing("advanced-calculator", null, Cloud("advanced-calculator", "Calculator") with { IsTest = test });
+        Assert.Equal(test, Grid([listing]).FindAll("[data-ui-id='admin.plugins.store.card.test']").Any());
+        Assert.Equal(test, Detail(listing).FindAll("[data-ui-id='admin.plugins.store.detail.test']").Any());
+    }
+
     private IRenderedComponent<PluginStoreDetail> Detail(PluginStoreListing listing, string theme = "light", IReadOnlyDictionary<int, string>? shots = null,
         Action<PluginCatalogItem>? install = null, Action<PluginCompatibilityInfo>? incompatible = null, Action<PluginStoreCloudRequest>? cloud = null) =>
         context.Render<PluginStoreDetail>(p =>
