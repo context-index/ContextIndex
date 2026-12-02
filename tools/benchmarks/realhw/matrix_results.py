@@ -73,7 +73,7 @@ def cell_result(cell, plan, date, outcome=None, build=None, calm=None, visibilit
     dict(metrics=..., placement="text of what really ran", verified=True|False, run_wall_s=[...], raw=[paths]).
     Without an outcome (a dry run) the record is a projection with no numbers, marked as not measured."""
     hardware, model = plan.hardware, next((m for m in plan.models if m.id == cell.model), None)
-    settings = dict(matrix_cell=cell.id, scenario=cell.scenario, devices=list(cell.devices),
+    settings = dict(matrix_cell=cell.id, mode=plan.mode, scenario=cell.scenario, devices=list(cell.devices),
                     backends={d: b for d, b in cell.placement.items()},
                     providers={d: PROVIDERS.get(b, b) for d, b in cell.placement.items()},
                     storage_engine=STORE_NAMES.get(cell.store, cell.store), vector_store=cell.store, install=cell.install,

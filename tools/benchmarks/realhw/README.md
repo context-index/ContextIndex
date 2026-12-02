@@ -35,7 +35,7 @@ python benchmark/benchmark.py run --image ghcr.io/context-index/contextindex:VER
 ## Device matrix: `matrix --plan` (step 1 of the matrix card, English only for now)
 
 ```sh
-python benchmark.py matrix --plan [--quick] [--output matrix-out] [--stores sqlite] [--no-packs] [--verbose] [--json]
+python benchmark.py matrix --plan [--mode quick|standard|full] [--max-cell-minutes N] [--output matrix-out] [--stores sqlite] [--no-packs] [--verbose] [--json]
 python benchmark.py matrix --plan --port 5184 --api-key cix_...   # take hardware detection and the model list from a running instance
 python benchmark.py matrix --calm-check [--force]                 # only the calm-machine check
 ```
@@ -59,10 +59,14 @@ step is the dry run: it starts nothing, installs nothing and sends no usage stat
   on Windows, AMD DirectML on Windows and Vulkan on Linux, Intel OpenVINO, NPU VitisAI or OpenVINO, CPU), with one exception: a
   combination with an NVIDIA GPU runs twice, with CUDA and with Vulkan for its NVIDIA members, the others on their default.
   `--all-combination-backends` brings back the full product of every member's backends.
-- **Modes**: `--quick` is the default model on petclinic; the full mode is every catalog model on the dotnet/runtime subset. Both get an
+- **Modes** (`--mode quick|standard|full`, `--quick` is an alias for `--mode quick`): `quick` is the default model on petclinic;
+  `standard` (the default) is every catalog model on petclinic; `full` is every catalog model on the dotnet/runtime subset. The mode is
+  recorded in the plan, the state file and every cell (`settings.mode`, group `indexing/device-matrix-<mode>`). All modes get an
   estimate as a range, low to high: the catalog CPU reference speed scaled by this machine's threads, times a speed factor per device class
   (`DEVICE_CLASS_FACTORS`: discrete GPU 3x to 10x, iGPU 1x to 4x, NPU 0.5x to 2x, CPU 1x; PLACEHOLDER assumptions), 1 warm-up + 3
   measured runs, a fresh installation per backend set, NPU compilation on first use. The measured cells of the state file calibrate it.
+  `--max-cell-minutes N` skips every cell whose estimated duration (high end) exceeds N minutes ("estimated N+ min, over
+  --max-cell-minutes"); it drops the slowest CPU and NPU cells of the large models.
 - **Resuming**: the state file (`matrix-state.json`) is rewritten after every cell. A finished cell is skipped on the next start, a failed
   or interrupted one runs again, and a state of another machine or mode is refused.
 - **Calm machine**: a run refuses to start when the CPU load over a 10 s window is above 10 %; `--force` starts anyway and records it. On a

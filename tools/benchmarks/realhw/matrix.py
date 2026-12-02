@@ -14,7 +14,7 @@ from matrix_calm import MachineBusy, check_calm
 from matrix_catalog import CATALOG_SOURCE, load_models
 from matrix_discovery import Hardware, discover
 from matrix_results import ops_machine, write_cells
-from matrix_plan import DEFAULT_STORES, MODES, STORES, build_plan, format_plan, to_json
+from matrix_plan import DEFAULT_MODE, DEFAULT_STORES, MODES, STORES, build_plan, format_plan, to_json
 
 
 def product_answers(port, key):
@@ -36,7 +36,11 @@ def parse(argv):
     parser = argparse.ArgumentParser(prog="benchmark.py matrix", description=__doc__)
     parser.add_argument("--plan", action="store_true", help="dry run: discover the hardware, print the cells, skips and estimates")
     parser.add_argument("--calm-check", action="store_true", help="only run the calm-machine check (CPU load over 10 %% refuses)")
-    parser.add_argument("--quick", action="store_true", help="the default model on petclinic only (full: every catalog model on the runtime subset)")
+    parser.add_argument("--mode", choices=list(MODES), default=DEFAULT_MODE,
+                        help="quick: the default model on petclinic; standard (default): every catalog model on petclinic; "
+                             "full: every catalog model on the dotnet/runtime subset")
+    parser.add_argument("--quick", dest="mode", action="store_const", const="quick", help="alias for --mode quick")
+    parser.add_argument("--max-cell-minutes", type=float, help="skip cells whose estimated duration (high end) is longer than this")
     parser.add_argument("--output", type=Path, default=Path("matrix-out"), help="directory for hardware.json and matrix.json")
     parser.add_argument("--state", type=Path, help="resumable state file (default: <output>/matrix-state.json)")
     parser.add_argument("--stores", default=",".join(DEFAULT_STORES), help="vector stores, comma separated: " + ", ".join(STORES))
@@ -78,9 +82,9 @@ def main(argv=None):
     stores = tuple(s for s in args.stores.split(",") if s)
     plans = {mode: build_plan(hardware, models, mode, stores, packs_allowed=not args.no_packs, npu_probe=npu, probe=probe,
                               catalog_origin=origin, postgres_available=bool(os.getenv("CONTEXTINDEX_BENCH_POSTGRES")),
-                              all_combination_backends=args.all_combination_backends)
-             for mode in sorted(MODES, key=lambda m: m != ("quick" if args.quick else "full"))}
-    chosen = plans["quick" if args.quick else "full"]
+                              all_combination_backends=args.all_combination_backends, max_cell_minutes=args.max_cell_minutes)
+             for mode in sorted(MODES, key=lambda m: m != args.mode)}
+    chosen = plans[args.mode]
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "hardware.json").write_text(json.dumps(hardware.to_dict(), indent=2) + "\n", encoding="utf-8")
     (args.output / "matrix.json").write_text(to_json(chosen) + "\n", encoding="utf-8")

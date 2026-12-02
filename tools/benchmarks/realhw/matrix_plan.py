@@ -16,8 +16,10 @@ WARMUP_RUNS = 1
 MEASURED_RUNS = 3
 STORES = ("sqlite", "pgvector")
 DEFAULT_STORES = ("sqlite",)
-# Mode -> corpus: quick is petclinic with the default model only; full is the dotnet/runtime subset with every catalog model.
-MODES = {"quick": "petclinic", "full": "runtime"}
+# Mode -> corpus. quick: the default model on petclinic; standard (the default): every catalog model on petclinic; full: every catalog
+# model on the dotnet/runtime subset.
+MODES = {"quick": "petclinic", "standard": "petclinic", "full": "runtime"}
+DEFAULT_MODE = "standard"
 # Chunks per corpus: planning placeholders until the first measured cell calibrates the estimate (see calibration()).
 CORPUS_CHUNKS = {"petclinic": 2000, "efcore": 40000, "runtime": 8000}
 START_S = 45  # service start and project creation per cell
@@ -102,6 +104,7 @@ class Plan:
     warmup_runs: int = WARMUP_RUNS
     measured_runs: int = MEASURED_RUNS
     all_combination_backends: bool = False
+    max_cell_minutes: float | None = None
 
     @property
     def planned(self):
@@ -115,7 +118,7 @@ class Plan:
         return dict(hardware_id=self.hardware.fingerprint, mode=self.mode, corpus=self.corpus,
                     models=[m.id for m in self.models], stores=list(self.stores), catalog_origin=self.catalog_origin,
                     warmup_runs=self.warmup_runs, measured_runs=self.measured_runs,
-                    all_combination_backends=self.all_combination_backends,
+                    all_combination_backends=self.all_combination_backends, max_cell_minutes=self.max_cell_minutes,
                     totals=dict(planned=len(self.planned), skipped=len(self.skipped), est_seconds_low=round(total_seconds(self)[0]),
                                 est_seconds_high=round(total_seconds(self)[1])),
                     cells=[asdict(c) for c in self.cells])
@@ -311,9 +314,9 @@ def calibration(plan, state):
 # ---------- the plan ----------
 
 def build_plan(hardware, models, mode="full", stores=DEFAULT_STORES, packs_allowed=True, npu_probe=None, probe=None,
-               catalog_origin="unknown", postgres_available=False, all_combination_backends=False):
+               catalog_origin="unknown", postgres_available=False, all_combination_backends=False, max_cell_minutes=None):
     if mode not in MODES:
-        raise ValueError("mode must be quick or full")
+        raise ValueError("mode must be " + ", ".join(MODES))
     corpus = MODES[mode]
     chosen = models[:1] if mode == "quick" else list(models)  # the first catalog model is the default model
     for store in stores:
@@ -364,11 +367,16 @@ def build_plan(hardware, models, mode="full", stores=DEFAULT_STORES, packs_allow
                     first_npu = any(d.startswith("npu") for d in cell.devices) and model.id not in seen_npu
                     low, high = estimate_seconds(cell, model, hardware, corpus, first_npu)
                     cell.est_seconds_low, cell.est_seconds = round(low, 1), round(high, 1)
+                    if max_cell_minutes is not None and high > max_cell_minutes * 60:
+                        cell.status, cell.reason = "skipped", f"estimated {max_cell_minutes:g}+ min, over --max-cell-minutes"
+                        cells.append(cell)
+                        continue
                     if first_npu:
                         seen_npu.add(model.id)
                     cell.notes = list(dict.fromkeys(cell.notes))
                     cells.append(cell)
-    return Plan(hardware, mode, corpus, chosen, tuple(stores), cells, catalog_origin, all_combination_backends=all_combination_backends)
+    return Plan(hardware, mode, corpus, chosen, tuple(stores), cells, catalog_origin, all_combination_backends=all_combination_backends,
+                max_cell_minutes=max_cell_minutes)
 
 
 # ---------- text ----------
@@ -407,7 +415,7 @@ def format_plan(plans, verbose=False):
     primary = next(iter(plans.values()))
     lines = ["Hardware", *("  " + l for l in describe_hardware(primary.hardware)), ""]
     lines.append(f"Models ({primary.catalog_origin}): " + ", ".join(m.id for m in primary.models))
-    lines.append(f"Corpus {primary.corpus}, stores {', '.join(primary.stores)}, {primary.warmup_runs} warm-up + {primary.measured_runs} measured runs")
+    lines.append(f"Mode {primary.mode}, corpus {primary.corpus}" + (f", cells over {primary.max_cell_minutes:g} min skipped" if primary.max_cell_minutes else "") + f", stores {', '.join(primary.stores)}, {primary.warmup_runs} warm-up + {primary.measured_runs} measured runs")
     lines += ["", f"Planned cells ({len(primary.planned)})"]
     groups = {}
     for cell in primary.planned:
