@@ -61,15 +61,23 @@ public static class EmbeddingSchedulerResolver
 
 /// <summary>
 /// Calls plugin code with the indexing-engine time limit (<see cref="IndexingEngineApi.CallTimeout"/>): a slow or failing call is ignored
-/// (null), the host keeps its own choice. A plugin that blocks keeps running on its pool thread but never blocks the pipeline.
+/// (null), the host keeps its own choice. A plugin that times out can finish on its worker after the pipeline has continued.
 /// </summary>
 public static class PluginCall
 {
-    public static T? Invoke<T>(Func<T?> call, ILogger logger, string what) where T : class
+    public static T? Invoke<T>(Func<T?> call, ILogger logger, string what) where T : class =>
+        Invoke(call, logger, what, TaskCreationOptions.None);
+
+    // A plan runs once at stage startup. Waiting for a free pool worker can exhaust its
+    // timeout before the scheduler sees the request, silently discarding its batch size.
+    internal static T? InvokePlan<T>(Func<T?> call, ILogger logger, string what) where T : class =>
+        Invoke(call, logger, what, TaskCreationOptions.LongRunning);
+
+    private static T? Invoke<T>(Func<T?> call, ILogger logger, string what, TaskCreationOptions options) where T : class
     {
         try
         {
-            var task = Task.Run(call);
+            var task = Task.Factory.StartNew(call, CancellationToken.None, options | TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
             if (task.Wait(IndexingEngineApi.CallTimeout)) return task.Result;
             _ = task.ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
             logger.LogWarning("The plugin call {Call} took longer than {Timeout} ms and was ignored", what, IndexingEngineApi.CallTimeout.TotalMilliseconds);
