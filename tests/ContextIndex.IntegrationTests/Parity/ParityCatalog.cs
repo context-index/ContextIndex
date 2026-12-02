@@ -531,7 +531,7 @@ public static class ParityCatalog
             "Plugin UI contributions you see (ui-contributions: pages, sections, cards, top-bar items, settings sections, themes) and their content", false,
             "UiContributionService.ListAsync / VisibleAsync / RenderAsync", "GET /api/v1/ui-contributions, GET /api/v1/ui-contributions/content",
             "ui-contributions list, ui-contributions show", "signed-in user (contributions for the caller's audience)", "", "none",
-            Note: "Empty without a selected, licensed ui-contributions plugin. MCP: list_ui_contributions (read-only)."),
+            Note: "Empty without a selected, licensed ui-contributions plugin. MCP: list_ui_contributions (read-only). Plugin API 1.7 gives availability and page-render callbacks the viewer's live, readable project state through UiRequest.GetProjectsAsync."),
         R("Administration", "PluginContribution", "Press a button of a plugin's UI contribution (and save the file it generated)", true,
             "UiContributionService.InvokeAsync / OpenDownloadAsync", "POST /api/v1/ui-contributions/actions, GET /api/v1/ui-contributions/downloads/{token}",
             "ui-contributions action, ui-contributions download", "signed-in user (contributions for the caller's audience)",

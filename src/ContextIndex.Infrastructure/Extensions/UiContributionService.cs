@@ -102,7 +102,7 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         if (entry.View.Kind is UiContributionKinds.Settings or UiContributionKinds.Theme)
             throw new NotFoundException("Settings sections and themes have no content; read the settings form or the theme style sheet instead.");
         var request = await RequestAsync(scope, entry, projectId, cancellationToken);
-        var (content, failed) = await CallAsync(entry, p => p.RenderAsync(request, CancellationToken.None), cancellationToken);
+        var (content, failed) = await RenderContentAsync(scope, entry, request, cancellationToken);
         if (entry.View.Kind == UiContributionKinds.Page) usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.page-viewed");
         if (failed) usage?.Count(FeatureUsageKeys.Feature, "ui-contributions.render-failed");
         return new UiRenderedContribution(entry.View, failed || content is null ? UiContent.Empty : Check(content, entry.View.Kind), failed);
@@ -115,7 +115,7 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         var entry = await FindAsync(scope, request.Key, request.ProjectId, cancellationToken);
         var uiRequest = await RequestAsync(scope, entry, request.ProjectId, cancellationToken);
         // Only a button of the contribution's current content can be pressed (a plugin never receives action ids it did not offer).
-        var (content, failed) = await CallAsync(entry, p => p.RenderAsync(uiRequest, CancellationToken.None), cancellationToken);
+        var (content, failed) = await RenderContentAsync(scope, entry, uiRequest, cancellationToken);
         var offered = failed || content is null ? [] : Check(content, entry.View.Kind).Blocks.OfType<UiButtons>().SelectMany(b => b.Items).Select(b => b.Id).ToHashSet(StringComparer.Ordinal);
         if (!offered.Contains(actionId)) throw new NotFoundException("The contribution does not offer this action now.");
         UiActionResult? result = null;
@@ -606,10 +606,14 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
                        + "|" + CultureInfo.CurrentUICulture.Name;
         var now = clock.GetUtcNow();
         if (availability.TryGetValue(cacheKey, out var cached) && now - cached.At < AvailabilityLifetime) return cached.Value;
+        using var projects = new UiProjectStateReader(scopes, scope, () => IsCurrent(provider), cancellationToken);
         Availability value;
         try
         {
-            var request = new UiRequest(null, scope.UserId, scope.IsAdministrator, Culture(), Rtl(), projectId, await SettingsAsync(scope, provider.Key, cancellationToken));
+            var request = new UiRequest(null, scope.UserId, scope.IsAdministrator, Culture(), Rtl(), projectId, await SettingsAsync(scope, provider.Key, cancellationToken))
+            {
+                ReadProjects = projects.ReadAsync,
+            };
             var answer = await Task.Run(() => provider.Extension.GetAvailabilityAsync(request, CancellationToken.None), CancellationToken.None)
                 .WaitAsync(AvailabilityTimeout, cancellationToken);
             value = answer is null
@@ -634,7 +638,8 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             resolver.ReportFallback(PluginExtensionPoints.UiContributions, provider.Key, "availability: " + ex.GetType().Name + ": " + Clip(ex.Message, 200));
             value = new Availability(false, new HashSet<string>(), "The plugin failed.");
         }
-        availability[cacheKey] = (now, value);
+        // An answer based on live projects is specific to this request's project grants and current state.
+        if (!projects.WasRead) availability[cacheKey] = (now, value);
         if (availability.Count > 2000)
             foreach (var old in availability.Where(a => now - a.Value.At >= AvailabilityLifetime).Select(a => a.Key).ToList()) availability.TryRemove(old, out _);
         return value;
@@ -643,6 +648,20 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
     private async Task<UiRequest> RequestAsync(AccessScope scope, Entry entry, string? projectId, CancellationToken cancellationToken) =>
         new(entry.Contribution.Id, scope.UserId, scope.IsAdministrator, Culture(), Rtl(), entry.View.Slot == UiSlots.Project ? projectId : null,
             await SettingsAsync(scope, entry.Provider.Key, cancellationToken));
+
+    private bool IsCurrent(ActiveExtension<IUiContributionProvider> provider) =>
+        resolver.ResolveAll<IUiContributionProvider>(PluginExtensionPoints.UiContributions)
+            .Any(active => active.Key == provider.Key && ReferenceEquals(active.Extension, provider.Extension));
+
+    private async Task<(UiContent? Result, bool Failed)> RenderContentAsync(AccessScope scope, Entry entry, UiRequest request,
+        CancellationToken cancellationToken)
+    {
+        using var projects = entry.View.Kind == UiContributionKinds.Page
+            ? new UiProjectStateReader(scopes, scope, () => IsCurrent(entry.Provider), cancellationToken)
+            : null;
+        if (projects is not null) request = request with { ReadProjects = projects.ReadAsync };
+        return await CallAsync(entry, p => p.RenderAsync(request, CancellationToken.None), cancellationToken);
+    }
 
     /// <summary>The stored values of every settings section of a provider: the user's own and the installation's.</summary>
     private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>>> SettingsAsync(AccessScope scope, string providerKey,

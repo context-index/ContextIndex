@@ -802,6 +802,13 @@ public sealed partial class KnowledgeStoreRouter(
         }
     }
 
+    public async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        var results = await FanOutAsync(projectIds, new PartialFailureCollector(),
+            (store, group, ct) => store.GetDocumentCountsAsync(group.Projects, ct), cancellationToken);
+        return results.SelectMany(r => r.Result).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
+    }
+
     public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
     {
         var failures = new PartialFailureCollector();
