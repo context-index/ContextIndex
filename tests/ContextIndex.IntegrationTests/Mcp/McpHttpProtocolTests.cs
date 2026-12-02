@@ -109,7 +109,13 @@ public sealed class McpHttpProtocolTests(McpHttpFixture host) : IClassFixture<Mc
         Assert.Equal(1, count);
         root = "file:///Y:/database";
         await client.SendNotificationAsync("notifications/roots/list_changed", TestContext.Current.CancellationToken);
+        // Over HTTP the notification and the next call are separate posts: the server may answer the call before it handled the notification.
         var refreshed = await CitationProtocol.ReadCitationAsync(client);
+        for (var attempt = 0; attempt < 50 && refreshed.GetProperty("localUri").GetString() != root + "/schema.sql"; attempt++)
+        {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+            refreshed = await CitationProtocol.ReadCitationAsync(client);
+        }
         Assert.Equal(root + "/schema.sql", refreshed.GetProperty("localUri").GetString());
         Assert.Equal(2, count);
     }
