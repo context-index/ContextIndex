@@ -93,7 +93,10 @@ public static class PluginApiRevisions
     /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="NotificationTypes"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>,
     /// <see cref="UsageMeters"/>).
     /// </summary>
-    public const int Current = 6;
+    public const int Current = ExplicitRelationTargetProject;
+
+    /// <summary>1.7: analyzers can name a linked project as the target of an extracted relation.</summary>
+    public const int ExplicitRelationTargetProject = 7;
 }
 
 /// <summary>

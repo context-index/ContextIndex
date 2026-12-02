@@ -237,7 +237,10 @@ public sealed record EntityRow(long Id, long DocumentId, string ProjectId, strin
     int StartLine, int EndLine, int Certainty, string? Signature, string? Description, string? Properties, string Origin);
 
 public sealed record RelationRow(long Id, long DocumentId, string ProjectId, string FromKey, string ToKey, string Kind, int Certainty, int Line,
-    string? Description, string? Properties, string Origin, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+    string? Description, string? Properties, string Origin, string? ResolvedKey, string? ResolvedProjectId, string Resolution)
+{
+    public string? TargetProjectId { get; init; }
+}
 
 public sealed record EmbeddingRow(string ModelKey, string TextHash, int Dimensions, float[] Vector, long CreatedAt);
 

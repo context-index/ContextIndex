@@ -1324,6 +1324,7 @@
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>No puede administrar el proyecto «{0}».</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>No se encontró el proyecto «{0}».</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Solo los administradores pueden añadir carpetas o cambiar rutas de carpeta, modos Git, URL remotas, referencias Git, tipos, extensiones de archivo, el tratamiento de .gitignore o ámbitos del conocimiento.</value></data>
+  <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>Se omitió la relación porque el identificador «{0}» del proyecto de destino no es válido o el proyecto no está vinculado directamente al proyecto de origen.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Proyecto desconocido o sin permiso para vincularlo: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Las carpetas {0} son worktrees o ramas distintos ({1}) del mismo repositorio Git, y este servidor bloquea su mezcla en un mismo proyecto (opción «Mezcla de worktrees»). Coloque cada worktree/rama en su propio proyecto, indexe la otra rama como instantánea confirmada (modo Git «Ref» con el nombre de la rama) o deshabilite una de las carpetas.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Rol desconocido.</value></data>

@@ -12,6 +12,8 @@ Tools verfügbar. Die Seite [Integrationen &amp; MCP](./connect-a-client.md#the-
 Diese Seite beschreibt jedes Argument und jedes Ergebnisfeld so, wie der Server sie implementiert. Die Tool-Beschreibungen in Anführungszeichen
 entsprechen denen, die Agenten über `tools/list` erhalten.
 
+Wenn ein Analysator ein verknüpftes Projekt angibt, enthält die aufgelöste Beziehung in `get_entity_relationships` das Feld `otherProjectId`. Graphkanten enthalten `targetProjectId`. Diese Felder geben das Projekt an, wenn derselbe Schlüssel in mehreren Projekten vorkommt. Der Graph-Explorer und `get_cross_project_map` zeigen das aufgelöste Ziel, wenn du beide Projekte lesen darfst.
+
 ## Auf einen Blick {#at-a-glance}
 
 | Tool | Liefert | Typische Frage |

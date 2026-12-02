@@ -15,7 +15,7 @@ uno de ellos. El procedimiento que siguen los operadores para aplicar una actual
 | **Esquema de gestión** | La base de datos de gestión (usuarios, proyectos, ejecuciones, configuración, OAuth, auditoría, …) | Migraciones de EF Core, un conjunto por proveedor | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Esquema de conocimiento** | Cada base de datos de proyecto y las tablas `kn_*` compartidas de la base de datos de gestión | `kn_meta.schema_version` y pasos de actualización | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, sus respectivos `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-La versión 4 del esquema de conocimiento es la actual. El paso de la versión 1 a la 2 añade a PostgreSQL el índice de palabras clave con la
+La versión actual del esquema de conocimiento es la 5. Esta versión añade a las relaciones un identificador opcional de proyecto de destino en ambos proveedores. Las relaciones existentes conservan sus reglas de resolución. El paso de la versión 1 a la 2 añade a PostgreSQL el índice de palabras clave con la
 tokenización y el BM25 del almacén SQLite (`kn_chunks.search_vector`); las bases de datos SQLite solo registran la nueva versión, sin copia
 de seguridad, porque no cambia nada más. El paso de la versión 2 a la 3 añade dos índices de cobertura para las estadísticas de los
 proyectos en ambos proveedores; un paso que solo añade índices declara `RequiresBackup: false`, por lo que SQLite no hace ninguna copia de
