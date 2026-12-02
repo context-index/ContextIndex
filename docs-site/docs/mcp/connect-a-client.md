@@ -323,7 +323,7 @@ If the web host uses PostgreSQL, the local server needs the same database settin
    ```
 
    An error is printed to stderr and the command ends (see [Problems and solutions](#problems-and-solutions)). Stop it with Ctrl+C.
-4. **Test the remote endpoint with curl.** Stateless HTTP needs no `initialize` for a single request:
+4. **Test the remote endpoint with curl.** A single request without the `MCP-Protocol-Version` header works without `initialize`. A script that sends that header must initialize first and keep its `Mcp-Session-Id`; see [Scripted HTTP clients](./remote-mcp.md#scripted-clients):
 
    ```bash
    curl -s https://contextindex.example.org/mcp \

@@ -244,6 +244,77 @@ ID de usuario, **ID** de la clave de API, ID de cliente OAuth y método de auten
 El nombre de `clientInfo` que un cliente comunica sobre sí mismo se conserva como una etiqueta no fiable mientras <span class="ci-ui" data-key="StoreMcpClientLabels">Almacenar etiquetas de clientes MCP</span> está activado (Configuración de supervisión; ASCII imprimible, como máximo 64 caracteres). Las solicitudes MCP rechazadas (401/403) generan una
 notificación de advertencia cuando hay al menos 20 en 15 minutos (`mcpAuthFailureWarningCount`).
 
+## Clientes HTTP con script {#scripted-clients}
+
+Los clientes MCP como Claude Code y VS Code inicializan su sesión por sí mismos. Un script o un programa pequeño que llame a `/mcp`
+directamente debe hacer lo mismo. `/mcp` trabaja con sesiones para los clientes que se inicializan: una solicitud que lleva el
+encabezado `MCP-Protocol-Version` pero no un `Mcp-Session-Id` válido recibe `400`, porque solo una solicitud `initialize` puede abrir una sesión.
+
+1. **Envíe primero `initialize`.** No envíe `Mcp-Session-Id` con ella. La respuesta trae un encabezado `Mcp-Session-Id`: guarde su valor.
+2. **Envíe `notifications/initialized`** con el encabezado de sesión y después sus solicitudes.
+3. **Envíe `Mcp-Session-Id` y `MCP-Protocol-Version` en cada solicitud posterior.** Use la versión del protocolo que envió en `initialize`.
+4. **Ante un `404`, la sesión ha caducado** (o el servidor se reinició): ejecute `initialize` de nuevo y use el nuevo ID de sesión.
+
+Una solicitud sin `MCP-Protocol-Version` y sin sesión se acepta para las llamadas `tools/list`, `tools/call` y `ping`, por lo que el `curl`
+de una línea de [Conectar un agente de programación](./connect-a-client.md) sigue funcionando. Los scripts que envían el encabezado deben inicializarse.
+
+```bash
+# 1. Initialize; the Mcp-Session-Id header of the response identifies the session
+curl -s -D headers.txt https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-script","version":"1.0"}}}'
+SESSION=$(grep -i '^mcp-session-id:' headers.txt | cut -d' ' -f2 | tr -d '\r')
+
+# 2. Confirm the initialization, then call a tool with the session header
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+```
+
+```python
+import requests
+
+URL = "https://contextindex.example.org/mcp"
+PROTOCOL = "2025-06-18"
+HEADERS = {
+    "Authorization": "Bearer cix_YOUR_API_KEY",
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+
+def post(payload, session=None):
+    headers = dict(HEADERS)
+    if session:
+        headers["Mcp-Session-Id"] = session
+        headers["MCP-Protocol-Version"] = PROTOCOL
+    response = requests.post(URL, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 400 and 404 raise here; see the table below
+    return response
+
+init = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": PROTOCOL, "capabilities": {},
+                         "clientInfo": {"name": "my-script", "version": "1.0"}}})
+session = init.headers["Mcp-Session-Id"]
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
+print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
+```
+
+La respuesta es un flujo de eventos, como se describe en [Conectar un agente de programación](./connect-a-client.md). Cierre una sesión que
+ya no necesite con `DELETE /mcp` y el encabezado `Mcp-Session-Id`.
+
 ## Errores {#errors}
 
 Los problemas de la propia solicitud se indican mediante estados HTTP; los problemas dentro de una llamada a una herramienta son **resultados de la herramienta** con `isError: true` (consulte la
@@ -255,6 +326,8 @@ Los problemas de la propia solicitud se indican mediante estados HTTP; los probl
 | `401` con `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un token OAuth caducado, revocado, emitido para otro recurso, sin `contextindex.read` o cuyo usuario ha cambiado | El cliente actualiza el token o vuelve a iniciar sesión. |
 | `401` con `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Una clave de API desconocida, caducada o revocada, o el propietario de la clave está deshabilitado | Cree una clave nueva. |
 | `404` | `RemoteMcp:Enabled=false`, o un proxy no reenvía `/mcp` | Actívelo o corrija el proxy. |
+| `400` con el texto `Bad Request: A new session can only be created by an initialize request.` | Una solicitud con `MCP-Protocol-Version` pero sin `Mcp-Session-Id` válido, como la que envía un script que no se inicializó | Envíe `initialize` primero; vea [Clientes HTTP con script](#scripted-clients). |
+| `404` después de emitir una sesión | La sesión caducó o el servidor se reinició | Inicialice de nuevo; vea [Clientes HTTP con script](#scripted-clients). |
 | `406` | El encabezado `Accept` no incluye `application/json` o `text/event-stream` | Envíe ambos. |
 | `429` | Límite de solicitudes | Espere `Retry-After` segundos. |
 | `400` / `503` en `/connect/*` | Requisito de HTTPS o de `PublicBaseUrl` | Consulte [Requisitos de los endpoints de OAuth](#oauth-requirements). |

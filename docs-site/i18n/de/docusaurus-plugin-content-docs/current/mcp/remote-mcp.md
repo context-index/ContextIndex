@@ -247,6 +247,78 @@ Der `clientInfo`-Name, den ein Client über sich selbst meldet, wird als nicht v
 eingeschaltet ist (Überwachungseinstellungen; druckbares ASCII, höchstens 64 Zeichen). Abgelehnte MCP-Anfragen (401/403) lösen eine Warnbenachrichtigung
 aus, wenn es mindestens 20 in 15 Minuten gibt (`mcpAuthFailureWarningCount`).
 
+## Skriptbasierte HTTP-Clients {#scripted-clients}
+
+MCP-Clients wie Claude Code und VS Code initialisieren ihre Sitzung selbst. Ein Skript oder ein kleines Programm, das `/mcp` direkt
+aufruft, muss dasselbe tun. `/mcp` arbeitet für Clients, die sich initialisieren, mit Sitzungen: Eine Anfrage mit dem Header
+`MCP-Protocol-Version`, aber ohne gültigen `Mcp-Session-Id`, wird mit `400` beantwortet, denn nur eine `initialize`-Anfrage darf eine
+Sitzung eröffnen.
+
+1. **Sende zuerst `initialize`.** Sende dabei keinen `Mcp-Session-Id`. Die Antwort enthält einen `Mcp-Session-Id`-Header: Bewahre seinen Wert auf.
+2. **Sende `notifications/initialized`** mit dem Sitzungs-Header, danach deine Anfragen.
+3. **Sende `Mcp-Session-Id` und `MCP-Protocol-Version` bei jeder weiteren Anfrage.** Verwende die Protokollversion, die du in `initialize` gesendet hast.
+4. **Bei `404` ist die Sitzung abgelaufen** (oder der Server wurde neu gestartet): Führe `initialize` erneut aus und verwende die neue Sitzungs-ID.
+
+Eine Anfrage ohne `MCP-Protocol-Version` und ohne Sitzung wird für die Aufrufe `tools/list`, `tools/call` und `ping` angenommen. Deshalb funktioniert
+auch das einzeilige `curl` aus [Einen Coding-Agenten verbinden](./connect-a-client.md) weiterhin. Skripte, die den Header senden, müssen initialisieren.
+
+```bash
+# 1. Initialize; the Mcp-Session-Id header of the response identifies the session
+curl -s -D headers.txt https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-script","version":"1.0"}}}'
+SESSION=$(grep -i '^mcp-session-id:' headers.txt | cut -d' ' -f2 | tr -d '\r')
+
+# 2. Confirm the initialization, then call a tool with the session header
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+```
+
+```python
+import requests
+
+URL = "https://contextindex.example.org/mcp"
+PROTOCOL = "2025-06-18"
+HEADERS = {
+    "Authorization": "Bearer cix_YOUR_API_KEY",
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+
+def post(payload, session=None):
+    headers = dict(HEADERS)
+    if session:
+        headers["Mcp-Session-Id"] = session
+        headers["MCP-Protocol-Version"] = PROTOCOL
+    response = requests.post(URL, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 400 and 404 raise here; see the table below
+    return response
+
+init = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": PROTOCOL, "capabilities": {},
+                         "clientInfo": {"name": "my-script", "version": "1.0"}}})
+session = init.headers["Mcp-Session-Id"]
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
+print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
+```
+
+Die Antwort ist ein Event-Stream, wie auf [Einen Coding-Agenten verbinden](./connect-a-client.md) beschrieben. Beende eine Sitzung, die du nicht
+mehr brauchst, mit `DELETE /mcp` und dem Header `Mcp-Session-Id`.
+
 ## Fehler {#errors}
 
 Probleme mit der Anfrage selbst sind HTTP-Statuscodes; Probleme innerhalb eines Tool-Aufrufs sind **Tool-Ergebnisse** mit `isError: true` (siehe die
@@ -258,6 +330,8 @@ Probleme mit der Anfrage selbst sind HTTP-Statuscodes; Probleme innerhalb eines 
 | `401` mit `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Ein OAuth-Token, das abgelaufen, widerrufen, für eine andere Ressource ausgestellt oder ohne `contextindex.read` ist oder dessen Benutzer sich geändert hat | Der Client erneuert das Token oder meldet sich erneut an. |
 | `401` mit `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Ein unbekannter, abgelaufener oder widerrufener API-Schlüssel oder der Schlüsselinhaber ist deaktiviert | Erstelle einen neuen Schlüssel. |
 | `404` | `RemoteMcp:Enabled=false` oder ein Proxy leitet `/mcp` nicht weiter | Schalte es ein oder korrigiere den Proxy. |
+| `400` mit dem Text `Bad Request: A new session can only be created by an initialize request.` | Eine Anfrage mit `MCP-Protocol-Version`, aber ohne gültigen `Mcp-Session-Id`, wie sie ein Skript sendet, das nicht initialisiert hat | Sende zuerst `initialize`; siehe [Skriptbasierte HTTP-Clients](#scripted-clients). |
+| `404` nach einer ausgestellten Sitzung | Die Sitzung ist abgelaufen oder der Server wurde neu gestartet | Initialisiere erneut; siehe [Skriptbasierte HTTP-Clients](#scripted-clients). |
 | `406` | Im `Accept`-Header fehlt `application/json` oder `text/event-stream` | Sende beide. |
 | `429` | Anfragelimit | Warte `Retry-After` Sekunden. |
 | `400` / `503` auf `/connect/*` | HTTPS- oder `PublicBaseUrl`-Anforderung | Siehe [Anforderungen der OAuth-Endpunkte](#oauth-requirements). |
