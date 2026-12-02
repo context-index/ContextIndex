@@ -3825,6 +3825,7 @@
   <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = automatic: all layers that fit into the free video memory (with a reserve), the rest on the CPU.</value></data>
   <data name="AiGpuNotProbed" xml:space="preserve"><value>GPUs are detected when the chat is enabled and a model is loaded.</value></data>
   <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCuda" xml:space="preserve"><value>GPU (CUDA, acceleration pack)</value></data>
   <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuEffective" xml:space="preserve"><value>in use by the loaded model</value></data>
   <data name="AiGpuPlanned" xml:space="preserve"><value>planned for the next load</value></data>
@@ -5916,6 +5917,8 @@
   <data name="EmbHwOptionInherit" xml:space="preserve"><value>Default: {0}</value></data>
   <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (not detected)</value></data>
   <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwGpuPack" xml:space="preserve"><value>Through an acceleration pack; needs no Vulkan driver</value></data>
+  <data name="EmbHwOnGpuPack" xml:space="preserve"><value>{0} by {1} pack: {2}</value></data>
   <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# thread} other {# threads}})</value></data>
   <data name="EmbHwProfiles" xml:space="preserve"><value>Embedding profiles</value></data>
   <data name="EmbHwProfilesHint" xml:space="preserve"><value>Each profile follows the default unless it has its own hardware. Planned: where its model will run. Runs now: where the loaded model runs.</value></data>

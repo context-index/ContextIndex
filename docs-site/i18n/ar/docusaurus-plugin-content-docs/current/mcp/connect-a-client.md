@@ -318,7 +318,7 @@ bearer_token_env_var = "CONTEXTINDEX_API_KEY"
    ```
 
    يُطبَع الخطأ في stderr وينتهي الأمر (راجع [المشكلات والحلول](#problems-and-solutions)). أوقفه باستخدام Ctrl+C.
-4. **اختبر نقطة النهاية عن بُعد باستخدام curl.** لا يحتاج HTTP عديم الحالة إلى `initialize` لطلب واحد:
+4. **اختبر نقطة النهاية عن بُعد باستخدام curl.** يعمل الطلب المفرد الذي لا يحمل الترويسة `MCP-Protocol-Version` دون `initialize`. أما السكربت الذي يرسل هذه الترويسة فعليه أن يُهيّئ الجلسة أولاً ويحتفظ بقيمة `Mcp-Session-Id`؛ انظر [عملاء HTTP عبر السكربت](./remote-mcp.md#scripted-clients):
 
    ```bash
    curl -s https://contextindex.example.org/mcp \
