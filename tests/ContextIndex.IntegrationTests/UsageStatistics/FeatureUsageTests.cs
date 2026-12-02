@@ -48,6 +48,9 @@ public sealed partial class FeatureUsageTests
         Assert.False(FeatureUsageKeys.IsAllowed("feature"));
         Assert.False(FeatureUsageKeys.IsAllowed("unknown:search.hybrid"));
         Assert.False(FeatureUsageKeys.IsAllowed(null));
+        // The daily plugin API meter counts every revision up to the current one (plugin-api.1.0 ... plugin-api.1.<current>).
+        for (var revision = 0; revision <= ContextIndex.Core.Plugins.PluginApiRevisions.Current; revision++)
+            Assert.True(FeatureUsageKeys.IsAllowed(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, $"plugin-api.1.{revision}")), $"plugin-api.1.{revision}");
     }
 
     [Fact]
