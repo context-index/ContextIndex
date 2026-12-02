@@ -3774,6 +3774,7 @@
   <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = تلقائي: كل الطبقات التي تتسع في ذاكرة الرسوميات الحرة (مع احتياطي)، والباقي على CPU.</value></data>
   <data name="AiGpuNotProbed" xml:space="preserve"><value>تُكتشف معالجات الرسوميات عند تفعيل المحادثة وتحميل نموذج.</value></data>
   <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCuda" xml:space="preserve"><value>GPU (CUDA، حزمة تسريع)</value></data>
   <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuEffective" xml:space="preserve"><value>يستخدمها النموذج المحمّل</value></data>
   <data name="AiGpuPlanned" xml:space="preserve"><value>مخطط للتحميل التالي</value></data>
@@ -5864,6 +5865,8 @@
   <data name="EmbHwOptionInherit" xml:space="preserve"><value>الافتراضي: {0}</value></data>
   <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (غير مكتشفة)</value></data>
   <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU رقم {0}: {1}</value></data>
+  <data name="EmbHwGpuPack" xml:space="preserve"><value>عبر حزمة تسريع؛ لا يتطلب برنامج تشغيل Vulkan</value></data>
+  <data name="EmbHwOnGpuPack" xml:space="preserve"><value>{0} عبر حزمة {1}: {2}</value></data>
   <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, zero {# مؤشر ترابط} one {مؤشر ترابط واحد} two {مؤشرا ترابط} few {# مؤشرات ترابط} many {# مؤشر ترابط} other {# مؤشر ترابط}})</value></data>
   <data name="EmbHwProfiles" xml:space="preserve"><value>ملفات التضمين التعريفية</value></data>
   <data name="EmbHwProfilesHint" xml:space="preserve"><value>يتبع كل ملف تعريفي الإعداد الافتراضي ما لم يكن له عتاد خاص. المخطَّط: أين سيعمل نموذجه. يعمل الآن: أين يعمل النموذج المحمَّل.</value></data>

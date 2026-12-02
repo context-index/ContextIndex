@@ -1100,7 +1100,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         : failure is not null ? EmbeddingHardwareReasons.LoadFailed : placement.Reason;
 
     /// <summary>"CUDA", "TensorRT for RTX", "MIGraphX", "OpenVINO" for a pack's provider id.</summary>
-    internal static string ProviderLabel(string provider) => provider switch
+    public static string ProviderLabel(string provider) => provider switch
     {
         "cuda" => "CUDA", "tensorrt-rtx" => "TensorRT for RTX", "tensorrt" => "TensorRT", "migraphx" => "MIGraphX", "openvino" => "OpenVINO", "rocm" => "ROCm",
         _ => provider,
@@ -1123,11 +1123,12 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             return new EmbeddingExecution
             {
                 Loaded = true, OnGpu = true, AdapterIndex = device.AdapterIndex, DeviceName = device.Name, Threads = parallelism, Reason = reason,
-                Backend = pool.Replicas[0].Provider is null ? device.Backend : EmbeddingGpuBackend.ExecutionProvider, Sessions = count, BatchIndependent = pool.Replicas.All(r => r.BatchIndependent),
+                Backend = pool.Replicas[0].Provider is null ? device.Backend : EmbeddingGpuBackend.ExecutionProvider,
+                Provider = pool.Replicas[0].Provider, ProviderPack = pool.Replicas[0].Provider is null ? null : placement.ProviderPack, Sessions = count, BatchIndependent = pool.Replicas.All(r => r.BatchIndependent),
                 Replicas = pool.Replicas.Skip(1).Select(r => r.Gpu.Name).ToList(),
                 Status = (device.Backend == EmbeddingGpuBackend.CoreML ? $"CoreML ({device.Name})"
                           : device.Backend == EmbeddingGpuBackend.Npu ? $"NPU ({device.Name}; shapes {string.Join(", ", pool.Replicas[0].NpuShapes ?? [])})"
-                          : pool.Replicas[0].Provider is { } provider ? $"{ProviderLabel(provider)} (GPU {device.AdapterIndex}: {device.Name}; acceleration pack)"
+                          : pool.Replicas[0].Provider is { } provider ? $"{ProviderLabel(provider)} by {placement.ProviderPack ?? "an acceleration"} pack ({device.Name}{(device.AdapterIndex >= 0 ? $", GPU {device.AdapterIndex}" : "")})"
                           : $"{device.Backend} (GPU {device.AdapterIndex}: {device.Name})")
                          + $", {count} session{(count == 1 ? "" : "s")}{extra}"
                          + (pool.Replicas.Any(r => !r.BatchIndependent) ? ", one text per batch" : "")
@@ -1469,6 +1470,15 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     created.Add(session);
                     LoadStep();
                     Embed(session, [tokenizer!.Encode("warm-up", 32)], stop: this.loadToken.Value);
+                }
+                // A GPU only a pack serves has no built-in provider to fall back to: the failure is reported against the pack (audited; the pack is not
+                // asked for this GPU again in this process; the status says why) and the model loads on the CPU.
+                catch (Exception ex) when (pack is not null && gpu.Backend == EmbeddingGpuBackend.ExecutionProvider && ex is not (OutOfMemoryException or OperationCanceledException)
+                                           && !this.loadToken.Value.IsCancellationRequested)
+                {
+                    OnnxExecutionProviderHook.ReportFailure(gpu, pack, ex.Message);
+                    logger.LogWarning("Embedding model {Model}: {Provider} could not run on {Gpu} ({Reason}); the model runs on the CPU.", profile.Model, pack, gpu.Name, ex.Message);
+                    throw;
                 }
                 // Any failure of a plugin's provider (native faults surface as other exceptions, e.g. a division by zero) leaves the built-in one.
                 catch (Exception ex) when (pack is not null && gpu.Backend != EmbeddingGpuBackend.ExecutionProvider && ex is not (OutOfMemoryException or OperationCanceledException) && !this.loadToken.Value.IsCancellationRequested)

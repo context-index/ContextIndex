@@ -323,7 +323,7 @@ Wenn der Webhost PostgreSQL verwendet, benötigt der lokale Server dieselben Dat
    ```
 
    Ein Fehler wird auf stderr ausgegeben und der Befehl beendet sich (siehe [Probleme und Lösungen](#problems-and-solutions)). Stoppe ihn mit Ctrl+C.
-4. **Teste den Remote-Endpunkt mit curl.** Zustandsloses HTTP benötigt für eine einzelne Anfrage kein `initialize`:
+4. **Teste den Remote-Endpunkt mit curl.** Eine einzelne Anfrage ohne den Header `MCP-Protocol-Version` funktioniert ohne `initialize`. Ein Skript, das diesen Header sendet, muss zuerst `initialize` ausführen und seine `Mcp-Session-Id` behalten; siehe [Skriptbasierte HTTP-Clients](./remote-mcp.md#scripted-clients):
 
    ```bash
    curl -s https://contextindex.example.org/mcp \

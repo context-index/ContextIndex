@@ -20,6 +20,8 @@ public sealed record LlamaNativeInfo
     public IReadOnlyList<LlamaDevice> Devices { get; init; } = [];
     /// <summary>The Vulkan devices visible to ggml, as Vulkan loader indices (<c>GGML_VK_VISIBLE_DEVICES</c>), in ggml's order.</summary>
     public IReadOnlyList<int> VisibleVulkanDevices { get; init; } = [];
+    /// <summary>The name of the llama.cpp build an acceleration pack chose ("CUDA 12"), null when none did (Vulkan or the CPU build).</summary>
+    public string? PackBackend { get; init; }
 }
 
 /// <summary>A ggml compute device: name ("Vulkan0", "CPU"), description (the GPU's name), type and memory.</summary>

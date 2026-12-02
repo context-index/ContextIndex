@@ -21,17 +21,29 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
     public static readonly TimeSpan TimeLimit = TimeSpan.FromSeconds(10);
     private readonly SemaphoreSlim gate = new(1, 1);
     private Task<GpuProbeResult>? running;
+    // What Vulkan itself found. The GPUs of an acceleration pack are added when the result is read (WithPackDevices): the pack may become
+    // active, or install its llama.cpp build, after this probe ran, and the result is kept for the life of the process.
     private GpuProbeResult? last;
 
-    public GpuProbeResult? Last => last;
+    public GpuProbeResult? Last => last is null ? null : WithPackDevices(last);
+
+    /// <summary>
+    /// Vulkan lists no GPU llama.cpp can use but an acceleration pack's llama.cpp build can (CUDA on a machine without a Vulkan ICD: Docker
+    /// with <c>NVIDIA_DRIVER_CAPABILITIES=compute,utility</c>, notebooks): the pack's devices are the chat runtime's GPUs, so the plan offloads
+    /// to them. Vulkan's own devices always win; macOS keeps Metal.
+    /// </summary>
+    internal static GpuProbeResult WithPackDevices(GpuProbeResult result) =>
+        !OperatingSystem.IsMacOS() && !result.Devices.Any(d => d.Supported) && ChatNativeBackendHook.Devices() is { Count: > 0 } devices
+            ? new GpuProbeResult { LoaderFound = true, Devices = devices, NvidiaVulkanReason = result.NvidiaVulkanReason, At = result.At }
+            : result;
 
     public async Task<GpuProbeResult> ProbeAsync(bool refresh = false, CancellationToken cancellationToken = default)
     {
-        if (!refresh && last is { } cached) return cached;
+        if (!refresh && last is { } cached) return WithPackDevices(cached);
         await gate.WaitAsync(cancellationToken);
         try
         {
-            if (!refresh && last is { } current) return current;
+            if (!refresh && last is { } current) return WithPackDevices(current);
             // A probe that is still stuck in the driver is not started twice.
             if (running is null || running.IsCompleted) running = StartThread();
             var finished = await Task.WhenAny(running, Task.Delay(TimeLimit, cancellationToken));
@@ -45,7 +57,8 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
             else logger.LogInformation("No Vulkan GPU: {Reason} {Detail}", result.Reason, result.Detail);
             if (result.NvidiaVulkanReason is { } reason) logger.LogInformation("NVIDIA Vulkan: {Reason}", reason);
             last = result;
-            return result;
+            if (refresh) ChatNativeBackendHook.Reset();
+            return WithPackDevices(result);
         }
         finally
         {
@@ -63,9 +76,6 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
                 var result = OperatingSystem.IsMacOS() ? MetalGpuProbe.Probe() : VulkanNative.Probe();
                 var nvidiaReason = NvidiaVulkanDiagnostic.Detect(result.Devices.Any(d =>
                     d.VendorId == 0x10de && d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu));
-                if (!OperatingSystem.IsMacOS() && !result.Devices.Any(d => d.Supported)
-                    && ChatNativeBackendHook.Devices() is { Count: > 0 } devices)
-                    result = new GpuProbeResult { LoaderFound = true, Devices = devices };
                 completion.TrySetResult(result with { NvidiaVulkanReason = nvidiaReason });
             }
             catch (Exception ex) { completion.TrySetResult(GpuProbeResult.Unavailable(GpuFallbackReasons.ProbeFailed, ex.GetBaseException().Message)); }

@@ -322,7 +322,7 @@ Si el host web utiliza PostgreSQL, el servidor local necesita la misma configura
    ```
 
    Si se produce un error, se muestra en stderr y el comando termina (consulte [Problemas y soluciones](#problems-and-solutions)). Deténgalo con Ctrl+C.
-4. **Pruebe el endpoint remoto con curl.** HTTP sin estado no necesita `initialize` para una única solicitud:
+4. **Pruebe el endpoint remoto con curl.** Una única solicitud sin el encabezado `MCP-Protocol-Version` funciona sin `initialize`. Un script que envía ese encabezado debe inicializarse primero y conservar su `Mcp-Session-Id`; vea [Clientes HTTP con script](./remote-mcp.md#scripted-clients):
 
    ```bash
    curl -s https://contextindex.example.org/mcp \

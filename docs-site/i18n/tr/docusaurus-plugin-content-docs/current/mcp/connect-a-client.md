@@ -323,7 +323,7 @@ Web sunucusu PostgreSQL kullanıyorsa yerel sunucunun aynı veritabanı ayarlar�
    ```
 
    Hata varsa stderr çıktısına yazdırılır ve komut sonlanır (bkz. [Sorunlar ve çözümler](#problems-and-solutions)). Ctrl+C ile durdurun.
-4. **Uzak uç noktasını curl ile test edin.** Durum tutmayan HTTP'de tek bir istek için `initialize` gerekmez:
+4. **Uzak uç noktasını curl ile test edin.** `MCP-Protocol-Version` üst bilgisi olmadan gönderilen tek bir istek `initialize` olmadan çalışır. Bu üst bilgiyi gönderen bir betik önce başlatma yapmalı ve `Mcp-Session-Id` değerini saklamalıdır; bkz. [Betik tabanlı HTTP istemcileri](./remote-mcp.md#scripted-clients):
 
    ```bash
    curl -s https://contextindex.example.org/mcp \

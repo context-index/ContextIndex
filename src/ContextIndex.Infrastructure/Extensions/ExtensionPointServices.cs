@@ -93,6 +93,7 @@ public sealed class ExtensionHooksService(ExecutionProviderHost executionProvide
         PluginHostPlatformProvider.Use(services);
         ChatNativeBackendHook.Selector = executionProviders.SelectChatBackend;
         ChatNativeBackendHook.DeviceProbe = executionProviders.ChatDevices;
+        ChatNativeBackendHook.Failed = executionProviders.ReportChatBackendFailure;
         EmailLayout.Branding = emailBranding = () => branding.Current is { IsCustom: true } brand
             ? new EmailBrandOverride(brand.EmailSenderName ?? brand.ProductName, brand.EmailLogoPng, brand.EmailAccent)
             : null;
@@ -109,6 +110,7 @@ public sealed class ExtensionHooksService(ExecutionProviderHost executionProvide
         if (OnnxExecutionProviderHook.Failed?.Target == executionProviders) OnnxExecutionProviderHook.Failed = null;
         if (ChatNativeBackendHook.DeviceProbe?.Target == executionProviders) ChatNativeBackendHook.DeviceProbe = null;
         if (ChatNativeBackendHook.Selector?.Target == executionProviders) ChatNativeBackendHook.Selector = null;
+        if (ChatNativeBackendHook.Failed?.Target == executionProviders) ChatNativeBackendHook.Failed = null;
         PluginHostPlatformProvider.Release(services);
         if (emailBranding is not null && ReferenceEquals(EmailLayout.Branding, emailBranding)) EmailLayout.Branding = null;
         return Task.CompletedTask;
