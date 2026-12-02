@@ -165,7 +165,8 @@ public sealed class ExecutionProviderHost
         }
         if (OperatingSystem.IsLinux() && listed.Count == 0)
         {
-            listed.AddRange(new LinuxGpuEnvironment().Cards().Select(card =>
+            // Hyper-V's synthetic display adapter (Microsoft, 0x1414) is no GPU, like the software adapters left out on Windows.
+            listed.AddRange(new LinuxGpuEnvironment().Cards().Where(card => card.VendorId != 0x1414).Select(card =>
                 new ExecutionDevice(card.Id, card.Name, card.Vendor, -1, card.MemoryTotalBytes ?? 0, card.DeviceType == GpuDeviceTypes.Integrated)
                 {
                     VendorId = (uint)(card.VendorId ?? 0), DriverVersion = card.DriverVersion,
