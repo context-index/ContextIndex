@@ -29,6 +29,8 @@ title: "دعم الرسوميات حسب نظام التشغيل"
 
 يستخدم NVIDIA Container Toolkit الإعداد `compute,utility` افتراضيًا. لذا قد يعرض الأمر `nvidia-smi` البطاقة حتى عند غياب مشغّل Vulkan الخاص ببطاقات NVIDIA وملف تعريفه (ICD). تحتاج المحادثة المحلية والتضمينات عبر WebGPU إلى هذا المشغّل. عند إنشاء الحاوية، أضف `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` إلى الأمر `docker run`. على Kaggle أو في عنقود Kubernetes يفرض إمكانات محددة للمشغّل، استخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.
 
+**الحاويات التي تدعم CUDA فقط (Kaggle والإعداد الافتراضي في Docker ‏`compute,utility`).** من دون الإمكانية `graphics` لا توجد وحدة GPU تدعم Vulkan، لكن CUDA تعمل. عند تثبيت حزمة تسريع NVIDIA، يخطّط ContextIndex للتضمينات على موفّر CUDA الخاص بالحزمة ويحمّل نماذج المحادثة بإصدار llama.cpp CUDA الخاص بها، ويُنقل إلى وحدة GPU كل ما يتسع لها من الطبقات دون الحاجة إلى مشغّل Vulkan. ثبّت مكوّنَي الحزمة (بيئة تشغيل CUDA وإصدار llama.cpp CUDA) وأعد تشغيل المضيف مرة واحدة بعد تثبيت إصدار المحادثة. تذكر صفحات العتاد المسار المستخدم (مثل `CUDA عبر حزمة NVIDIA acceleration`). وإذا تعذّر تشغيل الموفّر بقي النموذج على المعالج المركزي وظهر السبب.
+
 يربط ملف تعريف AMD مجلد ROCm للقراءة فقط داخل الحاوية عند ‎`/opt/rocm`‎. اضبط `ROCM_PATH` إذا كان موقع التثبيت مختلفًا. يجب أن تتوافق المكتبات مع توزيعة الحاوية. ضع إضافة MIGraphX المتوافقة في ‎`/opt/rocm/lib`‎ أو حدّد مسارها المطلق داخل الحاوية.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)
