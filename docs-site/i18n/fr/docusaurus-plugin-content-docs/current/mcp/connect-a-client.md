@@ -323,7 +323,7 @@ Si l'hôte web utilise PostgreSQL, le serveur local a besoin des mêmes paramèt
    ```
 
    Une erreur est affichée sur stderr et la commande se termine (consultez [Problèmes et solutions](#problems-and-solutions)). Arrêtez-le avec Ctrl+C.
-4. **Testez le point de terminaison distant avec curl.** HTTP sans état ne nécessite pas d'`initialize` pour une requête unique :
+4. **Testez le point de terminaison distant avec curl.** Une requête unique sans l’en-tête `MCP-Protocol-Version` fonctionne sans `initialize`. Un script qui envoie cet en-tête doit d’abord s’initialiser et conserver son `Mcp-Session-Id` ; voir [Clients HTTP scriptés](./remote-mcp.md#scripted-clients) :
 
    ```bash
    curl -s https://contextindex.example.org/mcp \

@@ -242,6 +242,77 @@ description: Το τελικό σημείο /mcp του web host – κλειδ�
 MCP</span> (Ρυθμίσεις παρακολούθησης· εκτυπώσιμοι χαρακτήρες ASCII, έως 64 χαρακτήρες). Τα Απορριφθέντα αιτήματα MCP (401/403) προκαλούν προειδοποιητική
 ειδοποίηση όταν υπάρχουν τουλάχιστον 20 σε 15 λεπτά (`mcpAuthFailureWarningCount`).
 
+## Πελάτες HTTP με σενάρια {#scripted-clients}
+
+Οι πελάτες MCP, όπως το Claude Code και το VS Code, αρχικοποιούν μόνοι τους τη συνεδρία τους. Ένα σενάριο ή ένα μικρό πρόγραμμα που καλεί
+απευθείας το `/mcp` πρέπει να κάνει το ίδιο. Για πελάτες που αρχικοποιούνται, το `/mcp` λειτουργεί με συνεδρίες: ένα αίτημα που φέρει την
+κεφαλίδα `MCP-Protocol-Version` χωρίς έγκυρο `Mcp-Session-Id` λαμβάνει `400`, επειδή μόνο ένα αίτημα `initialize` μπορεί να ανοίξει συνεδρία.
+
+1. **Στείλτε πρώτα `initialize`.** Μην στείλετε `Mcp-Session-Id` μαζί του. Η απάντηση περιέχει μια κεφαλίδα `Mcp-Session-Id`: κρατήστε την τιμή της.
+2. **Στείλτε `notifications/initialized`** με την κεφαλίδα συνεδρίας και μετά τα αιτήματά σας.
+3. **Στείλτε `Mcp-Session-Id` και `MCP-Protocol-Version` σε κάθε επόμενο αίτημα.** Χρησιμοποιήστε την έκδοση πρωτοκόλλου που στείλατε στο `initialize`.
+4. **Με `404`, η συνεδρία έχει λήξει** (ή ο διακομιστής επανεκκινήθηκε): εκτελέστε ξανά το `initialize` και χρησιμοποιήστε το νέο αναγνωριστικό συνεδρίας.
+
+Ένα αίτημα χωρίς `MCP-Protocol-Version` και χωρίς συνεδρία γίνεται δεκτό για τις κλήσεις `tools/list`, `tools/call` και `ping`, οπότε το
+`curl` μιας γραμμής από το [Σύνδεση πράκτορα προγραμματισμού](./connect-a-client.md) εξακολουθεί να λειτουργεί. Τα σενάρια που στέλνουν την κεφαλίδα πρέπει να αρχικοποιούνται.
+
+```bash
+# 1. Initialize; the Mcp-Session-Id header of the response identifies the session
+curl -s -D headers.txt https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-script","version":"1.0"}}}'
+SESSION=$(grep -i '^mcp-session-id:' headers.txt | cut -d' ' -f2 | tr -d '\r')
+
+# 2. Confirm the initialization, then call a tool with the session header
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+```
+
+```python
+import requests
+
+URL = "https://contextindex.example.org/mcp"
+PROTOCOL = "2025-06-18"
+HEADERS = {
+    "Authorization": "Bearer cix_YOUR_API_KEY",
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+
+def post(payload, session=None):
+    headers = dict(HEADERS)
+    if session:
+        headers["Mcp-Session-Id"] = session
+        headers["MCP-Protocol-Version"] = PROTOCOL
+    response = requests.post(URL, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 400 and 404 raise here; see the table below
+    return response
+
+init = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": PROTOCOL, "capabilities": {},
+                         "clientInfo": {"name": "my-script", "version": "1.0"}}})
+session = init.headers["Mcp-Session-Id"]
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
+print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
+```
+
+Η απάντηση είναι ροή συμβάντων, όπως περιγράφεται στο [Σύνδεση πράκτορα προγραμματισμού](./connect-a-client.md). Κλείστε μια συνεδρία
+που δεν χρειάζεστε πια με `DELETE /mcp` και την κεφαλίδα `Mcp-Session-Id`.
+
 ## Σφάλματα {#errors}
 
 Τα προβλήματα με το ίδιο το αίτημα εκφράζονται ως καταστάσεις HTTP· τα προβλήματα μέσα σε μια κλήση εργαλείου είναι **αποτελέσματα εργαλείου** με `isError: true` (ανατρέξτε στην
@@ -253,6 +324,8 @@ MCP</span> (Ρυθμίσεις παρακολούθησης· εκτυπώσιμ
 | `401` με `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Ένα Token OAuth που έχει λήξει, έχει ανακληθεί, έχει εκδοθεί για άλλον πόρο, δεν διαθέτει `contextindex.read` ή του οποίου ο χρήστης έχει αλλάξει | Ο πελάτης ανανεώνει το token ή συνδέεται ξανά. |
 | `401` με `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Άγνωστο, ληγμένο ή ανακληθέν κλειδί API ή ο κάτοχος του κλειδιού είναι απενεργοποιημένος | Δημιουργήστε ένα νέο κλειδί. |
 | `404` | `RemoteMcp:Enabled=false` ή ένας διακομιστής μεσολάβησης δεν προωθεί το `/mcp` | Ενεργοποιήστε το ή διορθώστε τον διακομιστή μεσολάβησης. |
+| `400` με το κείμενο `Bad Request: A new session can only be created by an initialize request.` | Αίτημα με `MCP-Protocol-Version` χωρίς έγκυρο `Mcp-Session-Id`, όπως αυτό ενός σεναρίου που δεν αρχικοποιήθηκε | Στείλτε πρώτα `initialize`· δείτε [Πελάτες HTTP με σενάρια](#scripted-clients). |
+| `404` αφού έχει εκδοθεί συνεδρία | Η συνεδρία έληξε ή ο διακομιστής επανεκκινήθηκε | Αρχικοποιήστε ξανά· δείτε [Πελάτες HTTP με σενάρια](#scripted-clients). |
 | `406` | Από την κεφαλίδα `Accept` λείπει το `application/json` ή το `text/event-stream` | Στείλτε και τα δύο. |
 | `429` | Όριο ρυθμού | Περιμένετε `Retry-After` δευτερόλεπτα. |
 | `400` / `503` στο `/connect/*` | Απαίτηση HTTPS ή `PublicBaseUrl` | Ανατρέξτε στις [Απαιτήσεις των τελικών σημείων OAuth](#oauth-requirements). |
