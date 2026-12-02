@@ -40,7 +40,9 @@ public sealed class OnnxAccelerationTests
         var reason = OnnxEmbeddingProvider.TryAddDirectML(options, 0);
         if (!OperatingSystem.IsWindows()) Assert.Contains("only available on Windows", reason);
         else if (!DirectMLBuild) Assert.Contains("does not include DirectML", reason);
-        else Assert.Null(reason);
+        // Adapter 0 must be a real GPU; on a machine without one (a hosted CI runner) DirectML cannot create its device, which is reported.
+        else if (DxgiAdapters.Enumerate().FirstOrDefault(a => a.Index == 0) is { Software: false, VendorId: not 0x1414 }) Assert.Null(reason);
+        else Assert.False(string.IsNullOrWhiteSpace(reason));
     }
 
     [Fact]
