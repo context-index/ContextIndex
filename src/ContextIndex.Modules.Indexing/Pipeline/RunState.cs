@@ -17,6 +17,7 @@ namespace ContextIndex.Modules.Indexing.Pipeline;
 /// </summary>
 internal sealed class RunState
 {
+    public IReadOnlySet<string> LinkedProjects { get; set; } = new HashSet<string>(StringComparer.Ordinal);
     private const int MaxDiagnosticsPerRun = 5000;
     private readonly IIndexProgressTracker tracker;
     private readonly IIndexingEngineSource engine;

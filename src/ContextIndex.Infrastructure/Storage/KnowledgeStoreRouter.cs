@@ -26,8 +26,10 @@ public sealed partial class KnowledgeStoreRouter(
     ProjectDatabaseLocator locator,
     KeyDigestCache digests,
     ILogger<KnowledgeStoreRouter> logger,
-    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance
+    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance, IKnowledgeStoreOperations
 {
+    public IDisposable BeginOperation() => pool.BeginOperation();
+
     private const int RrfK = 60;
 
     private ProjectStorageOptions Storage => options.Storage;
@@ -800,6 +802,13 @@ public sealed partial class KnowledgeStoreRouter(
             var rows = await handle.Store.GetSectionsAsync(projectId, documentId is { } d ? KnowledgeIds.LocalOf(d) : null, cancellationToken);
             return slot == 0 ? rows : rows.Select(s => s with { Id = KnowledgeIds.Encode(slot, s.Id), DocumentId = KnowledgeIds.Encode(slot, s.DocumentId) }).ToList();
         }
+    }
+
+    public async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        var results = await FanOutAsync(projectIds, new PartialFailureCollector(),
+            (store, group, ct) => store.GetDocumentCountsAsync(group.Projects, ct), cancellationToken);
+        return results.SelectMany(r => r.Result).ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal);
     }
 
     public async Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)

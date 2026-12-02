@@ -290,8 +290,10 @@ public sealed class PlacementPluginTests : IAsyncLifetime
         var host = Core.Versioning.SemanticVersion.Parse("0.9.0");
         Assert.Null(PluginManifestReader.CheckCompatibility(manifest, host, false, PluginSdk.ApiVersion));
         Assert.Contains("needs plugin API 1.1", PluginManifestReader.CheckCompatibility(manifest, host, false, PluginSdk.ApiVersion, 0), StringComparison.Ordinal);
-        // The host offers plugin API 1.6 (search reranker, data store, declared permissions, UI contributions and token analytics, after 1.5 attachments, 1.3 license format 2 and the reserved 1.4); a 1.1 plugin keeps loading.
-        Assert.Equal((1, 6, "1.6"), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion, PluginSdk.ApiVersionText));
+        // The host offers plugin API 1.7 (relation target projects, conditional data delete and live project state in UI callbacks, after 1.6 search
+        // reranker, data store, declared permissions, UI contributions and token analytics, 1.5 attachments, 1.3 license format 2 and the reserved 1.4);
+        // a 1.1 plugin keeps loading.
+        Assert.Equal((1, 7, "1.7"), (PluginSdk.ApiVersion, PluginSdk.ApiMinorVersion, PluginSdk.ApiVersionText));
 
         // A strategy built for a newer placement contract fails its activation with the reason.
         await InstallAndApproveAsync(Package(publisher, source: s => s.Replace("public int ContractVersion => ModelPlacementApi.Version;", "public int ContractVersion => 99;",

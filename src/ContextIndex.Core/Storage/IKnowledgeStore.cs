@@ -177,6 +177,11 @@ public interface IKnowledgeIndexReader
     Task<IReadOnlyList<RelationRecord>> GetCrossProjectRelationsAsync(CrossProjectRelationQuery query, CancellationToken cancellationToken) =>
         throw new NotSupportedException("Cross-project relation queries are not supported by this knowledge reader.");
     Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken);
+
+    /// <summary>Document counts for the requested projects. A missing entry means the project's database could not be read.</summary>
+    async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) =>
+        (await GetStatisticsAsync(projectIds, cancellationToken)).ToDictionary(s => s.ProjectId, s => s.Documents, StringComparer.Ordinal);
+
     Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken);
     Task<StorageInfo> GetStorageInfoAsync(CancellationToken cancellationToken);
     /// <summary>Monotonic counter that changes whenever indexed knowledge changes (cache invalidation).</summary>
@@ -237,7 +242,10 @@ public sealed record EntityRow(long Id, long DocumentId, string ProjectId, strin
     int StartLine, int EndLine, int Certainty, string? Signature, string? Description, string? Properties, string Origin);
 
 public sealed record RelationRow(long Id, long DocumentId, string ProjectId, string FromKey, string ToKey, string Kind, int Certainty, int Line,
-    string? Description, string? Properties, string Origin, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+    string? Description, string? Properties, string Origin, string? ResolvedKey, string? ResolvedProjectId, string Resolution)
+{
+    public string? TargetProjectId { get; init; }
+}
 
 public sealed record EmbeddingRow(string ModelKey, string TextHash, int Dimensions, float[] Vector, long CreatedAt);
 

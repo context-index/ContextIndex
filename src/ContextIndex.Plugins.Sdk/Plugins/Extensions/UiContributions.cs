@@ -171,9 +171,20 @@ public sealed record UiTheme(string Base, IReadOnlyDictionary<string, string> To
 /// <see cref="UiSettingsScopes.User"/>, the installation's for <see cref="UiSettingsScopes.Global"/>; empty: the form's defaults).
 /// </param>
 public sealed record UiRequest(string? ContributionId, string? UserId, bool IsAdministrator, string Culture, bool RightToLeft, string? ProjectId,
-    IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>> Settings);
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<string>>> Settings)
+{
+    internal Func<CancellationToken, Task<IReadOnlyList<UiProjectState>>>? ReadProjects { get; init; }
 
-/// <summary>Whether the provider's contributions can be shown now (the host asks before it shows anything, at most every few seconds per user).</summary>
+    /// <summary>
+    /// Reads the current state of projects the viewer may read, including disabled projects (plugin API 1.7).
+    /// Available during <see cref="IUiContributionProvider.GetAvailabilityAsync"/> and when rendering a page through
+    /// <see cref="IUiContributionProvider.RenderAsync"/>. Returns an empty list outside those callbacks and without a signed-in viewer.
+    /// </summary>
+    public Task<IReadOnlyList<UiProjectState>> GetProjectsAsync(CancellationToken cancellationToken = default) =>
+        this.ReadProjects?.Invoke(cancellationToken) ?? Task.FromResult<IReadOnlyList<UiProjectState>>([]);
+}
+
+/// <summary>Whether the provider's contributions can be shown now. The host may cache answers that do not read live project state.</summary>
 /// <param name="Available">False: nothing of the provider is shown (for example the plugin is switched off in its own settings or not licensed).</param>
 /// <param name="Unavailable">Ids of single contributions that are not available now (the others are).</param>
 /// <param name="Reason">Why (shown to administrators in the list of contributions; plain text).</param>

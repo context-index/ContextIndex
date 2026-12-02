@@ -1324,6 +1324,7 @@
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Du kannst das Projekt '{0}' nicht verwalten.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Das Projekt '{0}' wurde nicht gefunden.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Nur Administratoren können Ordner hinzufügen oder Ordnerpfade, Git-Modi, Remote-URLs, Git-Refs, Arten, Dateiendungen, die .gitignore-Behandlung oder Wissensbereiche ändern.</value></data>
+  <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>Die Beziehung wurde übersprungen, weil die Zielprojekt-ID „{0}“ ungültig ist oder das Zielprojekt nicht direkt mit dem Quellprojekt verknüpft ist.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Unbekanntes Projekt oder keine Berechtigung zum Verknüpfen: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Die Ordner {0} sind verschiedene Worktrees bzw. Branches ({1}) desselben Git-Repositorys, und dieser Server verbietet, sie in einem Projekt zu mischen (Einstellung „Worktree-Mischung“). Lege jeden Worktree/Branch in ein eigenes Projekt, indiziere den anderen Branch als committeten Stand (Git-Modus „Ref“ mit dem Branch-Namen) oder deaktiviere einen der Ordner.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Unbekannte Rolle.</value></data>

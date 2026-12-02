@@ -91,15 +91,16 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         // the next run, which then had to update all of them).
         progress?.FindingMentions();
         var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
-        var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, cancellationToken, progress);
+        var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, scope, cancellationToken, progress);
 
         // Projects that link to this one may now be able to resolve their targets.
         var dependents = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.LinkedProjectId == projectId)
             .Select(l => l.ProjectId).Distinct().ToListAsync(cancellationToken);
         foreach (var dependent in dependents)
         {
-            var dependentResolver = await CreateResolverAsync(dependent, await ScopeAsync(dependent, cancellationToken), cancellationToken);
-            await ResolveProjectAsync(dependent, dependentResolver, cancellationToken);
+            var dependentScope = await ScopeAsync(dependent, cancellationToken);
+            var dependentResolver = await CreateResolverAsync(dependent, dependentScope, cancellationToken);
+            await ResolveProjectAsync(dependent, dependentResolver, dependentScope, cancellationToken);
         }
         // Read after the last write of this run: a later write to any of these databases makes the next run link again.
         if (await FingerprintAsync(scope, cancellationToken) is { } fingerprint)
@@ -166,7 +167,8 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         return new EntityResolver(catalog, projectId);
     }
 
-    private async Task<(int Resolved, int Unresolved, int Ambiguous)> ResolveProjectAsync(string projectId, EntityResolver resolver, CancellationToken cancellationToken,
+    private async Task<(int Resolved, int Unresolved, int Ambiguous)> ResolveProjectAsync(string projectId, EntityResolver resolver, List<string> scope,
+        CancellationToken cancellationToken,
         ILinkProgress? progress = null)
     {
         var targets = await writer.GetRelationTargetsAsync(projectId, cancellationToken);
@@ -175,12 +177,22 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         var upToDate = 0L;
         var updates = new List<RelationResolution>();
         int resolved = 0, unresolved = 0, ambiguous = 0;
-        // A resolution depends only on the target key: many relations share one (a common type or method), so each distinct key is
-        // resolved once (name resolution scans every candidate with the same short name).
-        var resolutions = new Dictionary<string, (string? Key, string? Project, string Resolution)>(StringComparer.Ordinal);
+        // Untargeted and explicitly targeted references to the same key can resolve to different projects.
+        var linkedProjects = scope.Skip(1).ToHashSet(StringComparer.Ordinal);
+        var resolutions = new Dictionary<(string Key, string? Project), (string? Key, string? Project, string Resolution)>();
         foreach (var target in targets)
         {
-            if (!resolutions.TryGetValue(target.ToKey, out var result)) resolutions[target.ToKey] = result = resolver.Resolve(target.ToKey);
+            var identity = (target.ToKey, target.TargetProjectId);
+            if (!resolutions.TryGetValue(identity, out var result))
+            {
+                result = target.TargetProjectId switch
+                {
+                    null => resolver.Resolve(target.ToKey),
+                    var requested when linkedProjects.Contains(requested) => resolver.Resolve(target.ToKey, requested),
+                    _ => (null, null, Resolutions.Unresolved),
+                };
+                resolutions.Add(identity, result);
+            }
             var (key, project, resolution) = result;
             switch (resolution)
             {

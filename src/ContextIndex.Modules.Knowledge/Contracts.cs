@@ -324,6 +324,8 @@ public sealed record RelationshipItem
     public required string Kind { get; init; }
     public required string Direction { get; init; }
     public required string OtherKey { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? OtherProjectId { get; init; }
     public string? OtherName { get; init; }
     public string? OtherKind { get; init; }
     public required string Certainty { get; init; }
@@ -393,6 +395,8 @@ public sealed record GraphNode
 
 public sealed record GraphEdge
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? TargetProjectId { get; init; }
     public required string From { get; init; }
     public required string To { get; init; }
     public required string Kind { get; init; }

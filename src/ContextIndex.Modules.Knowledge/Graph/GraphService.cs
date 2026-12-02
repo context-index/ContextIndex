@@ -127,10 +127,20 @@ public sealed class GraphService(
         }, cancellationToken);
         var labels = new GraphFilters.EvidenceIndex();
         labels.AddRange(relations);
+        var definitionProjects = records.Select(r => r.ProjectId).ToHashSet(StringComparer.Ordinal);
         var outgoing = relations.Where(r => r.FromKey == key && r.Kind != RelationKinds.Contains).ToList();
-        var incoming = relations.Where(r => r.TargetKey == key && r.FromKey != key && r.Kind != RelationKinds.Contains).ToList();
+        var incoming = relations.Where(r => r.TargetKey == key && r.Kind != RelationKinds.Contains &&
+            (r.TargetProjectId is null ? r.FromKey != key : r.ResolvedProjectId is { } target && definitionProjects.Contains(target))).ToList();
         var childKeys = relations.Where(r => r.FromKey == key && r.Kind == RelationKinds.Contains).Select(r => r.TargetKey).Distinct().Take(200).ToList();
-        var names = await NamesAsync(projects, outgoing.Select(r => r.TargetKey).Concat(incoming.Select(r => r.FromKey)).Concat(childKeys), cancellationToken);
+        var names = await NamesAsync(projects, outgoing.Where(r => r.TargetProjectId is null).Select(r => r.TargetKey)
+            .Concat(incoming.Where(r => r.TargetProjectId is null).Select(r => r.FromKey)).Concat(childKeys), cancellationToken);
+        var explicitNames = new Dictionary<string, Dictionary<string, (string Name, string Kind)>>(StringComparer.Ordinal);
+        var explicitEndpoints = outgoing.Where(r => r.TargetProjectId is not null && r.ResolvedProjectId is not null)
+            .Select(r => (Project: r.ResolvedProjectId!, Key: r.TargetKey))
+            .Concat(incoming.Where(r => r.TargetProjectId is not null).Select(r => (Project: r.ProjectId, Key: r.FromKey)));
+        foreach (var group in explicitEndpoints.GroupBy(r => r.Project, StringComparer.Ordinal))
+            explicitNames.Add(group.Key, await NamesAsync([group.Key], group.Select(r => r.Key), cancellationToken));
+        var noNames = new Dictionary<string, (string Name, string Kind)>(StringComparer.Ordinal);
         var children = childKeys.Count == 0 ? [] : Mapping.Summarize(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = childKeys, Evidence = evidence, Limit = 1000 }, cancellationToken))
             .OrderBy(c => c.PrimaryLocation.StartLine).ToList();
         var summary = Mapping.Summarize(records).First();
@@ -150,9 +160,11 @@ public sealed class GraphService(
             Entity = summary,
             Definitions = records.OrderBy(r => r.Certainty).Take(50).Select(Mapping.Definition).ToList(),
             Outgoing = outgoing.OrderBy(r => r.Certainty).ThenBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.TargetKey, StringComparer.Ordinal)
-                .Take(limit).Select(r => Item(r, "outgoing", r.TargetKey, names, labels)).ToList(),
+                .Take(limit).Select(r => Item(r, "outgoing", r.TargetKey,
+                    r.TargetProjectId is null ? names : r.ResolvedProjectId is { } target ? explicitNames[target] : noNames, labels)).ToList(),
             Incoming = incoming.OrderBy(r => r.Certainty).ThenBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.FromKey, StringComparer.Ordinal)
-                .Take(limit).Select(r => Item(r, "incoming", r.FromKey, names, labels)).ToList(),
+                .Take(limit).Select(r => Item(r, "incoming", r.FromKey,
+                    r.TargetProjectId is null ? names : explicitNames[r.ProjectId], labels)).ToList(),
             Children = children,
             Truncated = outgoing.Count > limit || incoming.Count > limit,
             Notes = notes,
@@ -308,7 +320,7 @@ public sealed class GraphService(
 
     // ------------------------------------------------------------------ traversal
 
-    internal sealed record NodeState(int Distance, string? Parent, RelationRecord? ParentRelation);
+    internal sealed record NodeState(int Distance, string? Parent, RelationRecord? ParentRelation, string? ProjectId = null);
 
     internal sealed class Traversal
     {
@@ -366,24 +378,40 @@ public sealed class GraphService(
                         if (!(includeUnresolved && relation.Certainty == Certainty.Unknown)) continue;
                     }
                     var pairs = new List<(string Current, string Neighbor, bool Downstream)>(2);
-                    if (queryDirection is RelationDirection.Outgoing or RelationDirection.Both && batchSet.Contains(relation.FromKey))
+                    if (queryDirection is RelationDirection.Outgoing or RelationDirection.Both && batchSet.Contains(relation.FromKey)
+                        && (traversal.Nodes[relation.FromKey].ProjectId is not { } fromProject || fromProject == relation.ProjectId))
                         pairs.Add((relation.FromKey, relation.TargetKey, true));
-                    if (queryDirection is RelationDirection.Incoming or RelationDirection.Both && batchSet.Contains(relation.TargetKey))
+                    if (queryDirection is RelationDirection.Incoming or RelationDirection.Both && batchSet.Contains(relation.TargetKey)
+                        && (relation.TargetProjectId is null || relation.ResolvedKey is not null && projects.Contains(relation.ResolvedProjectId!))
+                        && (traversal.Nodes[relation.TargetKey].ProjectId is not { } toProject || toProject == (relation.ResolvedProjectId ?? relation.ProjectId)))
                         pairs.Add((relation.TargetKey, relation.FromKey, false));
                     foreach (var (current, neighbor, downstream) in pairs)
                     {
-                        if (string.Equals(current, neighbor, StringComparison.Ordinal)) continue;
+                        if (string.Equals(current, neighbor, StringComparison.Ordinal))
+                        {
+                            // The wire graph groups nodes by key. A homonymous cross-project edge still carries its target project.
+                            if (relation.TargetProjectId is not null && relation.ResolvedKey is not null && seenEdges.Add(relation.Id * 2))
+                                traversal.Edges.Add((relation, current, neighbor));
+                            continue;
+                        }
                         if (downstream && relation.ResolvedKey is null && relation.Resolution is "unresolved" or "ambiguous" or "pending")
                         {
                             if (relation.Resolution == "ambiguous") traversal.Ambiguous++;
                             traversal.Unresolved.Add(relation);
-                            if (!includeUnresolved) continue;
+                            if (!includeUnresolved || relation.TargetProjectId is not null) continue;
                         }
                         if (downstream && relation.Resolution == "external" && relation.ResolvedKey is null && !includeUnresolved) continue;
                         if (!traversal.Nodes.ContainsKey(neighbor))
                         {
                             if (traversal.Nodes.Count >= maxNodes) { traversal.Truncated = true; continue; }
-                            traversal.Nodes[neighbor] = new NodeState(level, current, relation);
+                            var neighborProject = relation.TargetProjectId is null ? null : downstream ? relation.ResolvedProjectId : relation.ProjectId;
+                            traversal.Nodes[neighbor] = new NodeState(level, current, relation, neighborProject);
+                            next.Add(neighbor);
+                        }
+                        else if (traversal.Nodes[neighbor] is { ProjectId: { } pinned, Parent: not null } existing
+                            && (relation.TargetProjectId is null || pinned != (downstream ? relation.ResolvedProjectId : relation.ProjectId)))
+                        {
+                            traversal.Nodes[neighbor] = existing with { ProjectId = null };
                             next.Add(neighbor);
                         }
                         else if (IsAncestor(traversal, neighbor, current) && traversal.Cycles.Count < 20)
@@ -453,16 +481,26 @@ public sealed class GraphService(
     {
         var keys = traversal.Nodes.Keys.ToList();
         var records = new List<EntityRecord>();
-        foreach (var batch in keys.Chunk(400))
-            records.AddRange(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Evidence = evidence, Limit = 20000 }, cancellationToken));
+        // Key-based graph results can group a key shared by several projects. If traversal reached it only through
+        // an explicit endpoint, keep its entity details in that project's scope.
+        foreach (var group in keys.GroupBy(key => traversal.Nodes[key].ProjectId, StringComparer.Ordinal))
+        foreach (var batch in group.Chunk(400))
+        {
+            var nodeProjects = group.Key is { } project ? new[] { project } : projects;
+            records.AddRange(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = nodeProjects, Keys = batch, Evidence = evidence, Limit = 20000 }, cancellationToken));
+        }
         var summaries = Mapping.Summarize(records).ToDictionary(s => s.Key, StringComparer.Ordinal);
         // Entities reached through passing relations whose own definitions are all filtered out keep their name and kind,
         // but no (filtered-out) location.
         var hidden = new Dictionary<string, EntitySummary>(StringComparer.Ordinal);
         var missing = evidence is null ? [] : keys.Where(k => !summaries.ContainsKey(k)).ToList();
-        foreach (var batch in missing.Chunk(400))
-            foreach (var s in Mapping.Summarize(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Limit = 20000 }, cancellationToken)))
+        foreach (var group in missing.GroupBy(key => traversal.Nodes[key].ProjectId, StringComparer.Ordinal))
+        foreach (var batch in group.Chunk(400))
+        {
+            var nodeProjects = group.Key is { } project ? new[] { project } : projects;
+            foreach (var s in Mapping.Summarize(await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = nodeProjects, Keys = batch, Limit = 20000 }, cancellationToken)))
                 hidden[s.Key] = s;
+        }
         var projectNames = await projectsDb.Projects.AsNoTracking().Where(p => projects.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken);
         var nodes = new List<GraphNode>(keys.Count);
         foreach (var key in keys)
@@ -514,6 +552,7 @@ public sealed class GraphService(
             OtherName = names.TryGetValue(otherKey, out var n) ? n.Name : null, OtherKind = names.TryGetValue(otherKey, out var k) ? k.Kind : EntityKey.KindPrefix(otherKey),
             Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r), Description = r.Description,
             CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
+            OtherProjectId = r.TargetProjectId is null ? null : direction == "incoming" ? r.ProjectId : r.ResolvedProjectId,
             UncommittedOnly = uncommittedOnly, LocalOnly = localOnly,
         };
     }
@@ -525,6 +564,7 @@ public sealed class GraphService(
         {
             From = from, To = to, Kind = r.Kind, Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r),
             CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
+            TargetProjectId = r.TargetProjectId is null ? null : r.ResolvedProjectId,
             UncommittedOnly = uncommittedOnly, LocalOnly = localOnly,
         };
     }

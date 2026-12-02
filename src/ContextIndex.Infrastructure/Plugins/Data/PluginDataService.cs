@@ -109,8 +109,7 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
             if (row is not null && IsExpired(row, ttl, now))
             {
                 // A second writer or the retention job may already have reclaimed this exact version.
-                var reclaimed = await db.PluginData.Where(d => d.Id == row.Id && d.Version == row.Version).ExecuteDeleteAsync(cancellationToken);
-                if (reclaimed == 0)
+                if (!await DeleteVersionAsync(db.PluginData, row.Id, row.Version, cancellationToken))
                 {
                     if (attempt < 2 && write.IfMatch is null && !write.OnlyIfAbsent) continue;
                     Count("plugin-data.conflict");
@@ -185,31 +184,29 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         var actor = await ActorAsync(pluginId, user);
         await using var scope = scopes.CreateAsyncScope();
         var db = Db(scope);
-        var row = await Find(db, pluginId, key).FirstOrDefaultAsync(cancellationToken);
-        if (row is null)
-        {
-            if (ifMatch is not null) throw new PluginDataConflictException($"The entry {key} does not exist.", null);
-            return false;
-        }
+        var entries = Find(db, pluginId, key).AsNoTracking();
+        var row = await entries.FirstOrDefaultAsync(cancellationToken);
+        if (row is null) return false;
+
         if (ifMatch is not null && !string.Equals(ETag(row), ifMatch, StringComparison.Ordinal))
+            throw DeleteConflict(key, row);
+
+        if (!await DeleteVersionAsync(db.PluginData, row.Id, row.Version, cancellationToken))
         {
-            Count("plugin-data.conflict");
-            throw new PluginDataConflictException($"The entry {key} changed (ETag {ETag(row)}).", ETag(row));
-        }
-        var before = Copy(row);
-        db.PluginData.Remove(row);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (ifMatch is not null) throw new PluginDataConflictException($"The entry {key} was changed by another write at the same time.", null);
+            if (ifMatch is not null && await entries.FirstOrDefaultAsync(cancellationToken) is { } current)
+                throw DeleteConflict(key, current);
             return false;
         }
-        await AuditAsync(actor, "plugin.data.deleted", Target(pluginId, key), true, Describe(pluginId, key, before, null), cancellationToken);
+        await AuditAsync(actor, "plugin.data.deleted", Target(pluginId, key), true, Describe(pluginId, key, row, null), cancellationToken);
         Count("plugin-data.deleted");
         return true;
+    }
+
+    private PluginDataConflictException DeleteConflict(PluginDataKey key, PluginDataRecord row)
+    {
+        var currentETag = ETag(row);
+        Count("plugin-data.conflict");
+        return new PluginDataConflictException($"The entry {key} changed (ETag {currentETag}).", currentETag);
     }
 
     internal async Task<PluginDataPage> QueryAsync(string pluginId, PluginDataUser? user, PluginDataQuery query, CancellationToken cancellationToken)
@@ -529,13 +526,13 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
             var deleted = new List<Expired>();
             foreach (var entry in plugin)
             {
-                var candidate = db.PluginData.Where(d => d.Id == entry.Id && d.Version == entry.Version && d.ExpiresAt == entry.ExpiresAt && d.UpdatedAt == entry.UpdatedAt);
+                var candidate = db.PluginData.Where(d => d.ExpiresAt == entry.ExpiresAt && d.UpdatedAt == entry.UpdatedAt);
                 if (entry.CollectionTtl is { } ttl)
                 {
                     candidate = candidate.Where(d => d.TimeToLiveSeconds == null && db.PluginDataCollections.Any(c =>
                         c.PluginId == d.PluginId && c.Collection == d.Collection && c.TimeToLiveSeconds == ttl));
                 }
-                if (await candidate.ExecuteDeleteAsync(cancellationToken) != 0) deleted.Add(entry);
+                if (await DeleteVersionAsync(candidate, entry.Id, entry.Version, cancellationToken)) deleted.Add(entry);
             }
             var removed = deleted.Count;
             if (removed == 0) continue;
@@ -548,6 +545,9 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
         }
         return total;
     }
+
+    private static async Task<bool> DeleteVersionAsync(IQueryable<PluginDataRecord> candidates, long id, long version, CancellationToken cancellationToken) =>
+        await candidates.Where(d => d.Id == id && d.Version == version).ExecuteDeleteAsync(cancellationToken) != 0;
 
     /// <summary>Removes the data every plugin stored for a deleted project (audited as the system).</summary>
     public async Task OnProjectDeletedAsync(string projectId, CancellationToken cancellationToken)
@@ -713,8 +713,9 @@ public sealed class PluginDataService(IServiceScopeFactory scopes, PluginRuntime
 
     private static ContextIndexDbContext Db(AsyncServiceScope scope) => scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
 
-    /// <summary>"&lt;version&gt;-&lt;first 16 hex digits of the hash&gt;": changes with every write.</summary>
-    public static string ETag(PluginDataRecord row) => row.Version.ToString(CultureInfo.InvariantCulture) + "-" + row.Sha256[..Math.Min(16, row.Sha256.Length)];
+    /// <summary>An opaque tag that changes with every write and distinguishes a recreated key from the original entry.</summary>
+    public static string ETag(PluginDataRecord row) =>
+        string.Create(CultureInfo.InvariantCulture, $"{row.Id}-{row.Version}-{row.Sha256[..Math.Min(16, row.Sha256.Length)]}");
 
     private static PluginDataEntry ToEntry(PluginDataRecord row, IReadOnlyDictionary<string, long> ttl, bool includeValue) =>
         new(row.Collection, row.Key, row.ProjectId.Length == 0 ? null : row.ProjectId,

@@ -12,7 +12,9 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Settings;
+using ContextIndex.IntegrationTests.Embeddings;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Engine;
@@ -43,6 +45,7 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
     public Func<int>? Probe { get; set; }
     /// <summary>What the provider reports as its sessions (<see cref="IEmbeddingCapacity.MaxConcurrentCalls"/>).</summary>
     public int Sessions { get; set; } = 2;
+    public string? GpuName { get; init; }
     /// <summary>Passage calls after which the provider pauses (throws <see cref="EmbeddingPausedException"/>, like the vector-space guard).</summary>
     public int? PauseAfterCalls { get; set; }
     /// <summary>Query calls (the device probe before the stage).</summary>
@@ -65,10 +68,12 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
         scope.ServiceProvider.GetRequiredService<IEmbeddingService>().Invalidate();
     }
 
-    private sealed class Provider(EmbeddingProfile profile, CountingEmbeddingProviderFactory owner) : IEmbeddingProvider, IEmbeddingCapacity
+    private sealed class Provider(EmbeddingProfile profile, CountingEmbeddingProviderFactory owner) : IEmbeddingProvider, IEmbeddingCapacity, IEmbeddingDeviceInfo
     {
         public int MaxConcurrentCalls => owner.Sessions;
-        public bool OnGpu => false;
+        public bool OnGpu => owner.GpuName is not null;
+        public string DeviceKind => this.OnGpu ? EmbeddingDeviceKinds.Gpu : EmbeddingDeviceKinds.Cpu;
+        public string? DeviceName => owner.GpuName;
         public int BatchTokens => 0;
         public string ModelKey => profile.ModelKey;
         public int Dimensions => 8;
@@ -374,16 +379,30 @@ public sealed class ParallelPipelineTests
         Assert.Contains("feature:indexing.embedding-sessions.manual", counts.Keys);
     }
 
-    [Fact]
-    public async Task Executor_factories_and_plugin_schedulers_are_used_and_unlicensed_ones_fall_back()
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(false, 2)]
+    [InlineData(false, 3)]
+    [InlineData(false, 4)]
+    [InlineData(true, 1)]
+    [InlineData(true, 2)]
+    [InlineData(true, 3)]
+    [InlineData(true, 4)]
+    public async Task Executor_factories_and_plugin_schedulers_are_used_and_unlicensed_ones_fall_back(bool directMl, int replicas)
     {
-        var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(5) };
+        var detector = new FakeEmbeddingGpuDetector { Unsupported = directMl ? null : "No DirectML adapter" };
+        var embeddings = new CountingEmbeddingProviderFactory
+        {
+            Delay = TimeSpan.FromMilliseconds(5),
+            GpuName = detector.GpuUnsupported() is null ? detector.Adapters()[0].Name : null,
+        };
         var scheduler = new RecordingScheduler();
         var source = new TestEngineSource(scheduler);
         await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s =>
         {
             s.AddSingleton<IEmbeddingProviderFactory>(embeddings);
-            s.AddSingleton<IEmbeddingExecutorFactory>(new TwoReplicaFactory());
+            s.Replace(ServiceDescriptor.Singleton<IEmbeddingGpuDetector>(detector));
+            s.AddSingleton<IEmbeddingExecutorFactory>(sp => new ReplicaFactory(sp.GetRequiredService<IEmbeddingGpuDetector>(), replicas));
             s.Replace(ServiceDescriptor.Singleton<IIndexingEngineSource>(source));
         });
         await CountingEmbeddingProviderFactory.UseAsync(env);
@@ -395,21 +414,24 @@ public sealed class ParallelPipelineTests
         var run = await env.IndexAsync("eng");
         tracker.Changed -= snapshots.Enqueue;
         Assert.Equal(IndexRunStatus.Succeeded, run.Status);
-        Assert.True(scheduler.Plans > 0);
-        Assert.True(scheduler.Routes > 0, "with two executors the plugin routes every batch");
-        // The plan's batch size applies; both replicas worked and each got its own progress bars.
+        var request = Assert.Single(scheduler.Requests);
+        Assert.True(request.Resources.LogicalProcessors > 0);
+        var ids = Enumerable.Range(1, replicas).Select(i => $"{(directMl ? "directml-0" : "cpu")}-replica-{i}").ToArray();
+        Assert.Equal(ids, request.Resources.Executors.Select(e => e.Id));
+        Assert.All(request.Resources.Executors, e => Assert.Equal(directMl ? EmbeddingDeviceKinds.Gpu : EmbeddingDeviceKinds.Cpu, e.DeviceKind));
+        Assert.Equal(replicas > 1, scheduler.Routes > 0);
+        Assert.Contains(3, embeddings.BatchSizes);
         Assert.All(embeddings.BatchSizes, size => Assert.InRange(size, 1, 3));
         var embedWorkers = snapshots.SelectMany(s => s.Stages).Where(s => s.Stage == IndexStages.Embed).SelectMany(s => s.Workers).Select(w => w.Id).ToHashSet();
-        Assert.Contains(embedWorkers, id => id.StartsWith("replica-a#", StringComparison.Ordinal));
-        Assert.Contains(embedWorkers, id => id.StartsWith("replica-b#", StringComparison.Ordinal));
+        Assert.All(ids, replica => Assert.Contains(embedWorkers, id => id.StartsWith(replica + "#", StringComparison.Ordinal)));
 
         // Unlicensed: the built-in scheduler runs, the fallback is recorded in the run's diagnostics.
         source.Licensed = true;
-        scheduler.Plans = 0;
+        scheduler.Requests.Clear();
         await File.WriteAllTextAsync(Path.Combine(env.Root, "sources", "eng", "new.md"), "# New\n\nA new document for the second run.\n", Ct);
         var second = await env.IndexAsync("eng");
         Assert.Equal(IndexRunStatus.Succeeded, second.Status);
-        Assert.Equal(0, scheduler.Plans);
+        Assert.Empty(scheduler.Requests);
         var diagnostics = await env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexDiagnostics.AsNoTracking().Where(d => d.RunId == second.Id).ToListAsync(Ct));
         Assert.Contains(diagnostics, d => d.Component == "scheduler" && d.Message.Contains("licence", StringComparison.Ordinal));
         Assert.Equal(IndexingEngineApi.DefaultSchedulerId, EmbeddingSchedulerResolver.Resolve("missing.scheduler", source).Id);
@@ -417,7 +439,7 @@ public sealed class ParallelPipelineTests
 
     private sealed class RecordingScheduler : IEmbeddingWorkScheduler
     {
-        public int Plans;
+        public ConcurrentQueue<EmbeddingScheduleRequest> Requests { get; } = new();
         public int Routes;
         public string Id => "acme.test/multi";
         public string DisplayName => "Test multi-device scheduler";
@@ -425,9 +447,7 @@ public sealed class ParallelPipelineTests
 
         public EmbeddingSchedulePlan Plan(EmbeddingScheduleRequest request)
         {
-            Interlocked.Increment(ref Plans);
-            Assert.Equal(2, request.Resources.Executors.Count);
-            Assert.True(request.Resources.LogicalProcessors > 0);
+            this.Requests.Enqueue(request);
             return new EmbeddingSchedulePlan { BatchSize = 3, QueueDepth = 2 };
         }
 
@@ -446,12 +466,14 @@ public sealed class ParallelPipelineTests
         public IReadOnlyList<ProgressObserverRegistration> Observers => [];
     }
 
-    /// <summary>Two executors on the same provider (what a multi-device provider or plugin plan creates).</summary>
-    private sealed class TwoReplicaFactory : IEmbeddingExecutorFactory
+    private sealed class ReplicaFactory(IEmbeddingGpuDetector detector, int replicas) : IEmbeddingExecutorFactory
     {
         public int Priority => 10;
-        public IReadOnlyList<IEmbeddingExecutor>? TryCreate(IEmbeddingProvider provider, EmbeddingSessionPoolOptions options) =>
-            [new ProviderEmbeddingExecutor(provider, 1, "replica-a"), new ProviderEmbeddingExecutor(provider, 1, "replica-b")];
+        public IReadOnlyList<IEmbeddingExecutor> TryCreate(IEmbeddingProvider provider, EmbeddingSessionPoolOptions options)
+        {
+            var device = detector.GpuUnsupported() is null ? $"directml-{detector.Adapters()[0].Index}" : "cpu";
+            return Enumerable.Range(1, replicas).Select(i => new ProviderEmbeddingExecutor(provider, 1, $"{device}-replica-{i}")).ToArray();
+        }
     }
 
     // ------------------------------------------------------------------ pause, resume, recovery

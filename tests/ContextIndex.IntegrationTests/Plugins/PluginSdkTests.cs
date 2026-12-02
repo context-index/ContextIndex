@@ -191,7 +191,9 @@ public sealed class PluginSdkTests : IDisposable
                           "ITokenAnalyticsReader", "TokenAnalyticsFilter", "TokenAnalyticsInfo", "TokenUsageRecordView", "TokenUsageDailyView",
                           "TokenCountingMethods", "TokenEstimationMethods", "TokenClientKinds",
                           // The plugin usage channel (plugin API 1.6) was added to the SDK only.
-                          "IPluginUsage", "PluginUsageMeters"];
+                          "IPluginUsage", "PluginUsageMeters",
+                          // Plugin UI project state was added to the SDK in plugin API 1.7.
+                          "UiProjectState", "UiProjectIndexingMode", "UiProjectIndexingState"];
         // The generic extension points (plugin API 1.3) were added to the SDK only.
         added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();

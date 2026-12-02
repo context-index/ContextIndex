@@ -265,7 +265,8 @@ public static class ParityCatalog
             "GET /api/v1/graph/trace, GET /api/v1/graph/impact, GET /api/v1/graph/mermaid", "graph trace, graph impact, graph mermaid", Read, "", "api"),
         R("Knowledge", "GraphExplorerPage", "Graph explorer views", false, "GraphExplorerService.GetAsync",
             "GET /api/v1/graph/explorer/files, GET /api/v1/graph/explorer/architecture, GET /api/v1/graph/explorer/knowledge, GET /api/v1/graph/explorer/cross-project, GET /api/v1/graph/explorer/{view}/mermaid",
-            "graph explore, graph explore-mermaid", Read, "", "api"),
+            "graph explore, graph explore-mermaid", Read, "", "api",
+            Note: "Explicit analyzer targets use the same project-qualified links in the explorer, API, CLI and MCP cross-project map."),
         R("Knowledge", "GlobalSearch", "Quick search palette (pages, actions, users, keys, plugins, ...)", false, "QuickSearchService", null, "search", User, "", "cli",
             ParityStatus.NotApplicable, "A navigation aid of the interface; each group it searches has its own endpoint and command (search, entities find, users list, ...)."),
         R("Knowledge", "ReportsPage", "Statistics; summary report as HTML or PDF", false, "StatisticsService.GetAsync, ReportService.BuildHtmlAsync / BuildPdfAsync",
@@ -530,7 +531,7 @@ public static class ParityCatalog
             "Plugin UI contributions you see (ui-contributions: pages, sections, cards, top-bar items, settings sections, themes) and their content", false,
             "UiContributionService.ListAsync / VisibleAsync / RenderAsync", "GET /api/v1/ui-contributions, GET /api/v1/ui-contributions/content",
             "ui-contributions list, ui-contributions show", "signed-in user (contributions for the caller's audience)", "", "none",
-            Note: "Empty without a selected, licensed ui-contributions plugin. MCP: list_ui_contributions (read-only)."),
+            Note: "Empty without a selected, licensed ui-contributions plugin. MCP: list_ui_contributions (read-only). Plugin API 1.7 gives availability and page-render callbacks the viewer's live, readable project state through UiRequest.GetProjectsAsync."),
         R("Administration", "PluginContribution", "Press a button of a plugin's UI contribution (and save the file it generated)", true,
             "UiContributionService.InvokeAsync / OpenDownloadAsync", "POST /api/v1/ui-contributions/actions, GET /api/v1/ui-contributions/downloads/{token}",
             "ui-contributions action, ui-contributions download", "signed-in user (contributions for the caller's audience)",
@@ -707,7 +708,10 @@ public static class ParityCatalog
         ["indexing.embedding-scheduler-fell-back"] = "Written by an indexing run when the configured embedding scheduler is unknown, inactive or unlicensed (the built-in scheduler runs).",
         ["extension-point.fell-back"] = "Written when a selected extension-point contribution is not used (unlicensed, slow, failed), at most once an hour.",
         ["plugin.data.written"] = "Written by a plugin's own writes to its data store (plugin API 1.6; the plugin, or the user it acts for).",
-        ["plugin.data.deleted"] = "Written by a plugin's own deletes in its data store (plugin API 1.6).",
+        ["plugin.data.deleted"] = "Written when a plugin deletes a single entry in its data store. In plugin API 1.7, " +
+            "`IPluginDataStore.DeleteAsync` checks the supplied ETag atomically. A missing entry returns `false`, and a different ETag raises " +
+            "`PluginDataConflictException`. Only a successful delete writes the event and counts as `plugin-data.deleted`. The dashboard, HTTP API " +
+            "and CLI expose the administrator's bulk delete (`plugin.data.purged`). MCP exposes list and export.",
         ["plugin.data.retention-changed"] = "Written when a plugin sets the retention of one of its data store collections.",
         ["plugin.data.expired"] = "Written by the retention cleanup of the plugin data store (expired entries).",
         ["plugin.mcp-tool-called"] = "Written by every call of a plugin's MCP tool (MCP channel; the tool is the plugin's).",

@@ -129,9 +129,19 @@ public sealed class ReleaseNotesTests(ReleaseNotesServerFixture fixture, Playwri
         await GotoAsync("/release-notes");
         var release = Page.GetByTestId("rn-release").First;
         // The newest release the page lists (an empty section is not shown): "Unreleased" on a development build while it has entries.
-        var newest = ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource().Releases.First(r => r.Highlights?.Entries.Count > 0 || r.Changes.Any(s => s.Entries.Count > 0));
+        var releases = ContextIndex.Web.ReleaseNotes.ReleaseNotesCatalog.FromEmbeddedResource().Releases;
+        var newest = releases.First(r => r.Highlights?.Entries.Count > 0 || r.Changes.Any(s => s.Entries.Count > 0));
         await Expect(release).ToHaveAttributeAsync("data-version", newest.Label);
         if (newest.IsUnreleased) await Expect(release.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync("In development");
+        // A release without highlights (entries collected under [Unreleased] before a release adds them) shows its sections directly,
+        // without the "All changes" toggle.
+        if (newest.Highlights is not { Entries.Count: > 0 })
+        {
+            await Expect(release.GetByTestId("rn-highlights")).ToHaveCountAsync(0);
+            await Expect(release.GetByTestId("rn-all-changes")).ToHaveCountAsync(0);
+            await Expect(release.GetByTestId("rn-section").First).ToBeVisibleAsync();
+            release = Page.Locator($"[data-testid=rn-release][data-version='{releases.First(r => r.Highlights?.Entries.Count > 0).Label}']");
+        }
         // Highlights first; the technical sections behind "All changes".
         await Expect(release.GetByTestId("rn-highlights")).ToBeVisibleAsync();
         await Expect(release.GetByTestId("rn-changes")).ToHaveCountAsync(0);
@@ -185,7 +195,7 @@ public sealed class ReleaseNotesTests(ReleaseNotesServerFixture fixture, Playwri
         await GotoAsync("/release-notes");
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = Text("RnTitle", "ar"), Level = 1 })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("rn-english-note")).ToContainTextAsync(Text("RnEnglishOnly", "ar"));
-        await Expect(Page.GetByTestId("rn-release").First.GetByTestId("rn-highlights")).ToContainTextAsync(Text("RnSectionHighlights", "ar"));
+        await Expect(Page.GetByTestId("rn-highlights").First).ToContainTextAsync(Text("RnSectionHighlights", "ar"));
         // This user lived through an upgrade: the installed version is marked as new and its changes are open without a click.
         await Expect(Page.GetByTestId("rn-release").First.GetByTestId("rn-new-for-you")).ToHaveTextAsync(Text("RnNewForYou", "ar"));
         await Expect(Page.GetByTestId("rn-new-since")).ToContainTextAsync("v0.1.0");

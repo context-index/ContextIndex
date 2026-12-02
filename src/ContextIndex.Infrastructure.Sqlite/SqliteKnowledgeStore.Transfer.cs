@@ -124,11 +124,11 @@ public sealed partial class SqliteKnowledgeStore
                         e.EndLine, e.Certainty, e.Signature, e.Description, e.Properties, e.Origin, e.Name.ToLowerInvariant());
             }
             await using (var insert = Prepare(connection, tx, $"INSERT INTO kn_relations ({KnowledgeTransferRows.RelationColumns}) VALUES " +
-                "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)", Parameters(14)))
+                "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)", Parameters(15)))
             {
                 foreach (var r in batch.Relations)
                     await Execute(insert, cancellationToken, r.Id, r.DocumentId, r.ProjectId, r.FromKey, r.ToKey, r.Kind, r.Certainty, r.Line, r.Description,
-                        r.Properties, r.Origin, r.ResolvedKey, r.ResolvedProjectId, r.Resolution);
+                        r.Properties, r.Origin, r.ResolvedKey, r.ResolvedProjectId, r.Resolution, r.TargetProjectId);
             }
             await using (var insert = Prepare(connection, tx, """
                 INSERT INTO kn_embeddings (model_key, text_hash, dimensions, vector, created_at) VALUES ($1,$2,$3,$4,$5)
