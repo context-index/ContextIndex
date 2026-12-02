@@ -42,6 +42,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     private const string RelationColumns = """
         r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
+        r.target_project_id AS TargetProjectId,
         r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
         r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit,
         d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
@@ -445,12 +446,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
                 "SELECT DISTINCT document_id, origin FROM kn_entities WHERE document_id IN @ids AND origin IN @origins",
                 new { ids = batch, origins }, tx, cancellationToken: cancellationToken)));
             var rows = await connection.QueryAsync<(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, long Certainty, long Line,
-                string? Description, string? Properties)>(new CommandDefinition("""
-                SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties
+                string? Description, string? Properties, string? TargetProjectId)>(new CommandDefinition("""
+                SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties, target_project_id
                 FROM kn_relations WHERE document_id IN @ids AND origin IN @origins
                 """, new { ids = batch, origins }, tx, cancellationToken: cancellationToken));
             stored.AddRange(rows.Select(r => new KnowledgeRows.StoredAnalysisRelation(r.DocumentId, r.Origin, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty,
-                (int)r.Line, r.Description, r.Properties)));
+                (int)r.Line, r.Description, r.Properties, r.TargetProjectId)));
         }
         return KnowledgeRows.UnchangedAnalyses(candidates, withEntities, stored,
             r => (Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties)));
@@ -490,13 +491,13 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             if (relationList.Count > 0)
             {
                 relations ??= Prepare(connection, tx, """
-                    INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
-                    VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin)
-                    """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin");
+                    INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin, target_project_id)
+                    VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin, $targetProject)
+                    """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin", "$targetProject");
                 foreach (var r in relationList)
                 {
                     await Execute(relations, cancellationToken, documentId, projectId, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line,
-                        Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin);
+                        Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin, r.TargetProjectId);
                 }
             }
         }
@@ -755,12 +756,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)>(
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution, string? TargetProjectId)>(
             new CommandDefinition("""
-                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution
-                FROM kn_relations WHERE project_id = @projectId AND kind <> 'contains'
+                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution, target_project_id
+                FROM kn_relations WHERE project_id = @projectId AND (kind <> 'contains' OR target_project_id IS NOT NULL)
                 """, new { projectId }, cancellationToken: cancellationToken));
-        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution)).ToList();
+        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution) { TargetProjectId = r.TargetProjectId }).ToList();
     }
 
     public async Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken)
@@ -1309,7 +1310,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         await using var command = connection.CreateCommand();
         var projects = AddList(command, "$p", query.ProjectIds.Cast<object>());
         var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id " +
-            $"WHERE r.project_id IN ({projects}) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND r.kind <> 'contains' AND r.certainty <= $certainty");
+            $"WHERE r.project_id IN ({projects}) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND (r.kind <> 'contains' OR r.target_project_id IS NOT NULL) AND r.certainty <= $certainty");
         command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
         if (query.TargetProjectIds is { Count: > 0 }) sql.Append(" AND r.resolved_project_id IN (").Append(AddList(command, "$q", query.TargetProjectIds.Cast<object>())).Append(')');
         if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');

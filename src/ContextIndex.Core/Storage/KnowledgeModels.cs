@@ -145,7 +145,10 @@ public sealed record VectorIndexOptions(bool Defer = true, int DeferMinVectors =
 
 public sealed record EntityCatalogItem(long Id, string ProjectId, long DocumentId, string Key, string Kind, string Name);
 
-public sealed record RelationTargetItem(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+public sealed record RelationTargetItem(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)
+{
+    public string? TargetProjectId { get; init; }
+}
 
 public sealed record RelationResolution(long RelationId, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
 
@@ -324,6 +327,8 @@ public sealed record RelationRecord
     public required string ToKey { get; init; }
     public string? ResolvedKey { get; init; }
     public string? ResolvedProjectId { get; init; }
+    /// <summary>The linked project explicitly requested by the emitting analyzer, if any.</summary>
+    public string? TargetProjectId { get; init; }
     /// <summary>exact | name | ambiguous | unresolved | pending</summary>
     public string Resolution { get; init; } = "pending";
     public required string Kind { get; init; }

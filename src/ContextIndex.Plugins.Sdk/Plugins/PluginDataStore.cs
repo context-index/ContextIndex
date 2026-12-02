@@ -38,9 +38,14 @@ public interface IPluginDataStore
     Task<PluginDataEntry> PutAsync(PluginDataWrite write, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Deletes an entry (with <paramref name="ifMatch"/>: only while it has that ETag, else <see cref="PluginDataConflictException"/>). False
-    /// when it did not exist.
+    /// Deletes an entry. In plugin API 1.7, supplying <paramref name="ifMatch"/> makes the delete atomic with respect to changes to
+    /// the entry. Returns true if this call deleted the entry and false if the stored entry was absent, including after a competing delete.
     /// </summary>
+    /// <param name="key">The address of the entry.</param>
+    /// <param name="ifMatch">The opaque <see cref="PluginDataEntry.ETag"/> from a read or write, or null to omit the condition.
+    /// Read the entry again after upgrading a host from plugin API 1.6 to obtain a current ETag.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <exception cref="PluginDataConflictException">A stored entry exists with a different ETag.</exception>
     Task<bool> DeleteAsync(PluginDataKey key, string? ifMatch = null, CancellationToken cancellationToken = default);
 
     /// <summary>Entries by collection, key prefix and tag, oldest first, in pages (<see cref="PluginDataQuery.After"/>).</summary>
@@ -135,7 +140,8 @@ public sealed record PluginDataWrite(PluginDataKey Key, PluginDataValueKind Kind
 /// <param name="Size">The value's size in bytes.</param>
 /// <param name="Sha256">SHA-256 of the value (lower-case hex).</param>
 /// <param name="Version">1 for a new entry, increased by every write.</param>
-/// <param name="ETag">Changes with every write; pass it as <see cref="PluginDataWrite.IfMatch"/>.</param>
+/// <param name="ETag">Opaque token for this entry version. Pass it to <see cref="PluginDataWrite.IfMatch"/> or
+/// <see cref="IPluginDataStore.DeleteAsync"/>.</param>
 /// <param name="ExpiresAt">When the entry expires (null: never).</param>
 public sealed record PluginDataEntry(
     string Collection,
@@ -282,7 +288,8 @@ public static partial class PluginDataLimits
     private static partial Regex ProjectPattern();
 }
 
-/// <summary>The entry changed since it was read (<see cref="PluginDataWrite.IfMatch"/>), or exists already (<see cref="PluginDataWrite.OnlyIfAbsent"/>).</summary>
+/// <summary>A write or delete precondition failed. See <see cref="PluginDataWrite.IfMatch"/>,
+/// <see cref="PluginDataWrite.OnlyIfAbsent"/>, and <see cref="IPluginDataStore.DeleteAsync"/>.</summary>
 /// <param name="currentETag">The entry's ETag now, or null when it does not exist.</param>
 public sealed class PluginDataConflictException(string message, string? currentETag) : InvalidOperationException(message)
 {

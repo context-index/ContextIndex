@@ -54,9 +54,15 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
 
         var otherKeys = relations.Select(r => r.FromKey == key || columnKeys.Contains(r.FromKey) ? r.TargetKey : r.FromKey).Distinct().Take(2000).ToList();
         var names = new Dictionary<string, EntityRecord>(StringComparer.Ordinal);
+        var namesByProject = new Dictionary<(string Project, string Key), EntityRecord>();
+        var nameProjects = projects.Concat(relations.Where(r => r.TargetProjectId is not null && r.ResolvedProjectId is not null)
+            .Select(r => r.ResolvedProjectId!)).Distinct(StringComparer.Ordinal).ToList();
         foreach (var batch in otherKeys.Chunk(400))
-            foreach (var r in await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = projects, Keys = batch, Limit = 5000 }, cancellationToken))
-                names.TryAdd(r.Key, r);
+            foreach (var r in await reader.FindEntitiesAsync(new EntityQuery { ProjectIds = nameProjects, Keys = batch, Limit = 5000 }, cancellationToken))
+            {
+                if (projects.Contains(r.ProjectId)) names.TryAdd(r.Key, r);
+                namesByProject.TryAdd((r.ProjectId, r.Key), r);
+            }
 
         var labels = new GraphFilters.EvidenceIndex();
         labels.AddRange(relations);
@@ -64,10 +70,12 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
         RelationshipItem Item(RelationRecord r, bool outgoing)
         {
             var other = outgoing ? r.TargetKey : r.FromKey;
-            names.TryGetValue(other, out var n);
+            var otherProject = r.TargetProjectId is null ? null : outgoing ? r.ResolvedProjectId : r.ProjectId;
+            var n = r.TargetProjectId is null ? names.GetValueOrDefault(other)
+                : otherProject is null ? null : namesByProject.GetValueOrDefault((otherProject, other));
             return new RelationshipItem
             {
-                Kind = r.Kind, Direction = outgoing ? "outgoing" : "incoming", OtherKey = other, OtherName = n?.Name, OtherKind = n?.Kind ?? EntityKey.KindPrefix(other),
+                Kind = r.Kind, Direction = outgoing ? "outgoing" : "incoming", OtherKey = other, OtherProjectId = otherProject, OtherName = n?.Name, OtherKind = n?.Kind ?? EntityKey.KindPrefix(other),
                 Certainty = r.Certainty.ToWire(), Resolution = r.Resolution, Evidence = Mapping.Evidence(r), Description = r.Description,
                 CrossProject = r.ResolvedProjectId is not null && r.ResolvedProjectId != r.ProjectId,
                 UncommittedOnly = labels.Labels(r).UncommittedOnly, LocalOnly = labels.Labels(r).LocalOnly,
@@ -75,16 +83,21 @@ public sealed class TableDetailsService(IKnowledgeIndexReader reader, ProjectSco
         }
 
         bool IsOwn(string k) => k == key || columnKeys.Contains(k);
-        var outgoingFk = relations.Where(r => r.Kind == RelationKinds.ForeignKey && r.FromKey == key).Select(r => Item(r, true)).ToList();
-        var incomingFk = relations.Where(r => r.Kind is RelationKinds.ForeignKey or RelationKinds.References && IsOwn(r.TargetKey) && !IsOwn(r.FromKey)).Select(r => Item(r, false)).ToList();
-        var onTable = relations.Where(r => r.Kind == RelationKinds.OnTable && r.TargetKey == key).ToList();
+        bool TargetsOwn(RelationRecord r) => IsOwn(r.TargetKey) && (r.TargetProjectId is null
+            || r.ResolvedProjectId is { } project && (r.TargetKey == key ? records : columnRecords)
+                .Any(e => e.ProjectId == project && e.Key == r.TargetKey));
+        bool IsOwnSource(RelationRecord r) => IsOwn(r.FromKey) && (r.TargetProjectId is null
+            || (r.FromKey == key ? records : columnRecords).Any(e => e.ProjectId == r.ProjectId && e.Key == r.FromKey));
+        var outgoingFk = relations.Where(r => r.Kind == RelationKinds.ForeignKey && r.FromKey == key && IsOwnSource(r)).Select(r => Item(r, true)).ToList();
+        var incomingFk = relations.Where(r => r.Kind is RelationKinds.ForeignKey or RelationKinds.References && TargetsOwn(r) && (r.TargetProjectId is not null || !IsOwnSource(r))).Select(r => Item(r, false)).ToList();
+        var onTable = relations.Where(r => r.Kind == RelationKinds.OnTable && r.TargetKey == key && TargetsOwn(r)).ToList();
         var indexes = onTable.Where(r => EntityKey.KindPrefix(r.FromKey) == "index").Select(r => Item(r, false)).ToList();
         var triggers = onTable.Where(r => EntityKey.KindPrefix(r.FromKey) == "trigger").Select(r => Item(r, false)).ToList();
         var usedBy = relations.Where(r => r.Kind is RelationKinds.Reads or RelationKinds.Writes or RelationKinds.MapsTo or RelationKinds.Uses or RelationKinds.DependsOn or RelationKinds.Calls
-                                          && IsOwn(r.TargetKey) && !IsOwn(r.FromKey))
-            .Select(r => Item(r, false)).DistinctBy(i => (i.OtherKey, i.Kind)).OrderBy(i => i.OtherKind).ThenBy(i => i.OtherKey).Take(200).ToList();
+                                          && TargetsOwn(r) && (r.TargetProjectId is not null || !IsOwnSource(r)))
+            .Select(r => Item(r, false)).DistinctBy(i => (i.OtherKey, i.Kind, i.OtherProjectId)).OrderBy(i => i.OtherKind).ThenBy(i => i.OtherKey).Take(200).ToList();
         var documentation = relations.Where(r => r.Kind is RelationKinds.Describes or RelationKinds.Mentions or RelationKinds.LinksTo or RelationKinds.Depicts
-                                                 && IsOwn(r.TargetKey))
+                                                 && TargetsOwn(r))
             .Select(r => Item(r, false)).DistinctBy(i => i.Evidence.DocumentId).Take(100).ToList();
 
         var notes = new List<string>();

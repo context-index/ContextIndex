@@ -324,6 +324,10 @@ analisadores sintáticos de diagramas incorporados; os anfitriões registam-nos 
 analisador, aumente a sua `Version` para que os documentos existentes sejam analisados novamente, mantenha as chaves das entidades estáveis e adicione testes com números de linha
 exatos e certeza em `tests/ContextIndex.UnitTests/Analyzers` ([Testes](./testing.md)).
 
+## Indicar um projeto ligado a partir de um plugin {#linked-project-targets}
+
+A partir da versão 1.7 da API de plugins, atribui a `ExtractedRelation.TargetProjectId` o identificador de um projeto ligado diretamente a partir do projeto de origem. Declara `pluginApiMinorVersion: 7` no manifesto do plugin. O anfitrião procura uma correspondência exata de `ToKey` no projeto de destino, mesmo quando o projeto de origem define a mesma chave. Se a chave não existir no destino, a referência fica por resolver. O anfitrião ignora a relação se o identificador do projeto for inválido ou se não houver uma ligação direta e regista um aviso na execução da indexação. Omite `TargetProjectId` para usar as regras predefinidas. Os resultados entre projetos exigem acesso de leitura a ambos.
+
 ## Páginas relacionadas {#related-pages}
 
 - [Arquitetura: o pipeline de indexação](./architecture.md#the-indexing-pipeline)

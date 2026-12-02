@@ -323,6 +323,10 @@ analizadores sintácticos de diagramas; los hosts los registran como plugins, a 
 analizador, incremente su `Version` para que los documentos existentes se analicen de nuevo, mantenga estables las claves de las entidades y añada pruebas con números de línea exactos
 y certeza en `tests/ContextIndex.UnitTests/Analyzers` ([Pruebas](./testing.md)).
 
+## Indicar un proyecto vinculado desde un plugin {#linked-project-targets}
+
+Desde la versión 1.7 de la API de plugins, asigna a `ExtractedRelation.TargetProjectId` el identificador de un proyecto vinculado directamente desde el proyecto de origen. Declara `pluginApiMinorVersion: 7` en el manifiesto del plugin. El host busca una coincidencia exacta de `ToKey` en el proyecto de destino, aunque el proyecto de origen defina la misma clave. Si la clave no existe en el destino, la referencia queda sin resolver. El host omite las relaciones con identificadores de proyecto no válidos o sin vínculo directo y anota un aviso en la ejecución de indexación. Omite `TargetProjectId` para aplicar las reglas predeterminadas. Los resultados entre proyectos requieren acceso de lectura a ambos.
+
 ## Páginas relacionadas {#related-pages}
 
 - [Arquitectura: el proceso de indexación](./architecture.md#the-indexing-pipeline)

@@ -86,6 +86,9 @@ public sealed class IndexingPipeline(
                 project = await projectsDb.Projects.Include(p => p.Folders)
                     .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
                     ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
+                state.LinkedProjects = (await projectsDb.ProjectLinks.AsNoTracking()
+                    .Where(l => l.ProjectId == project.Id && l.LinkedProjectId != project.Id)
+                    .Select(l => l.LinkedProjectId).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
             }
             finally
             {
@@ -659,6 +662,7 @@ public sealed class IndexingPipeline(
             // The analyzers' synchronous work (most of them complete synchronously) runs at background priority.
             using (BackgroundPriority.Enter()) analyzing = analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
             var analysis = await analyzing;
+            ValidateRelationTargets(analysis, state.LinkedProjects);
             // Warnings and errors, and every limit an analyzer reports (whatever its severity: never silent).
             var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning || d.Reason is not null).Take(20).ToList();
             if (analyzers.WasRefused(analysis))
@@ -787,6 +791,7 @@ public sealed class IndexingPipeline(
                         settings.ChunkTargetCharacters, settings.ChunkMaxCharacters);
             }
             var analysis = result.Analysis;
+            ValidateRelationTargets(analysis, state.LinkedProjects);
             var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning || d.Reason is not null).Take(20).ToList();
             DocumentWrite write;
             using (BackgroundPriority.Enter())
@@ -797,6 +802,20 @@ public sealed class IndexingPipeline(
                 Notes = EmbeddingLimitNote(write.Chunks.Count, settings.EmbeddingMaxChunksPerFile), AttachmentFormat = format?.Id,
             };
         }
+    }
+
+    private static void ValidateRelationTargets(DocumentAnalysis analysis, IReadOnlySet<string> linkedProjects)
+    {
+        analysis.Relations.RemoveAll(relation =>
+        {
+            if (relation.TargetProjectId is not { } project || linkedProjects.Contains(project)) return false;
+            // Project IDs are at most 63 characters. Keep malformed plugin input printable and bounded in persisted diagnostics.
+            var displayId = project.Length == 0 ? "—" : string.Concat(project.Take(63).Select(c => char.IsControl(c) || char.IsSurrogate(c) ? '�' : c));
+            if (project.Length > 63) displayId += "…";
+            analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Warning,
+                ServiceMessages.Format(ServiceMessages.RelationTargetProjectRejected, displayId), relation.Line));
+            return true;
+        });
     }
 
     private static FileOutcome SkippedByContent(SourceEntry entry, StoredDocumentState? existing, DecodeOutcome outcome) => outcome == DecodeOutcome.Binary
@@ -1248,6 +1267,7 @@ public sealed class IndexingPipeline(
                 var documentKey = EntityKey.Document(folder.Name, file.RelativePath);
                 results.TryGetValue(file.RelativePath, out var analysis);
                 analysis ??= new DocumentAnalysis();
+                ValidateRelationTargets(analysis, state.LinkedProjects);
                 foreach (var diagnostic in analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning).Take(10))
                     state.Diagnostic(folder.Id, file.RelativePath, "analyze", diagnostic.AnalyzerId ?? analyzer.Id, diagnostic.Severity, diagnostic.Message, diagnostic.Line);
                 var relations = new List<ExtractedRelation>(analysis.Relations);

@@ -77,7 +77,7 @@ public sealed class AttachmentService(
                 ProjectIds = readable.Contains(document.ProjectId) ? readable : [.. readable, document.ProjectId], Keys = [key], Direction = RelationDirection.Incoming,
                 Kinds = [RelationKinds.Embeds, RelationKinds.LinksTo], MaxCertainty = Certainty.Inferred, Limit = 200,
             }, cancellationToken))
-            .Where(r => scope.CanRead(r.ProjectId))
+            .Where(r => scope.CanRead(r.ProjectId) && (r.TargetProjectId is null || r.ResolvedProjectId == document.ProjectId))
             .Select(r => new AttachmentReferrer(r.DocumentId, r.ProjectId, r.SourceName, r.DocumentPath, r.Line, r.Kind,
                 AttachmentLookup.Properties(r.PropertiesJson).GetValueOrDefault("text") ?? r.Description))
             .ToList();

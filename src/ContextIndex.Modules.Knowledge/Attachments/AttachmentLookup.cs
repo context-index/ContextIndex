@@ -69,7 +69,8 @@ public sealed class AttachmentLookup(IKnowledgeIndexReader reader)
             ProjectIds = projectIds, Keys = texts.Select(d => d.DocumentKey).Distinct(StringComparer.Ordinal).ToList(),
             Direction = RelationDirection.Outgoing, Kinds = ReferenceKinds, MaxCertainty = Certainty.Inferred, Limit = 5000,
         }, cancellationToken);
-        var references = relations.Where(r => r.TargetKey.StartsWith("attachment:", StringComparison.Ordinal) && byId.ContainsKey(r.DocumentId)).ToList();
+        var references = relations.Where(r => r.TargetKey.StartsWith("attachment:", StringComparison.Ordinal) && byId.ContainsKey(r.DocumentId)
+            && (r.TargetProjectId is null || projectIds.Contains(r.TargetProjectId))).ToList();
         if (references.Count == 0) return result;
 
         // 3. The referenced attachments (entities, then their documents).
@@ -87,8 +88,9 @@ public sealed class AttachmentLookup(IKnowledgeIndexReader reader)
                 if (found.Count >= MaxReferencesPerPassage) break;
                 var properties = Properties(relation.PropertiesJson);
                 AttachmentInfo? info = null;
-                var project = relation.ResolvedProjectId ?? relation.ProjectId;
-                if (targets.TryGetValue((project, relation.TargetKey), out var entity) || targets.TryGetValue((relation.ProjectId, relation.TargetKey), out entity))
+                var project = relation.ResolvedProjectId ?? (relation.TargetProjectId is null ? relation.ProjectId : null);
+                if (project is not null && targets.TryGetValue((project, relation.TargetKey), out var entity)
+                    || relation.TargetProjectId is null && targets.TryGetValue((relation.ProjectId, relation.TargetKey), out entity))
                     if (targetDocuments.TryGetValue(entity.DocumentId, out var target)) info = Describe(target, entity);
                 var fragment = properties.GetValueOrDefault("anchor");
                 if (info is not null && fragment is not null && AnchorOfFragment(fragment, info) is { } anchor) info = info with { Anchor = anchor };

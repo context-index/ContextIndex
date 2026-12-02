@@ -245,7 +245,7 @@
                         <div class="ci-cell-sub ci-merge-lg"><span class="ci-mono">@context.ProjectId</span><span class="ci-merge-md"> · <span class="ci-mono">@context.Stage</span></span></div>
                     </td>
                     <td>
-                        <span class="ci-break">@context.Message</span>
+                        <span class="ci-break">@L.Localize(context.Message)</span>
                         @if (context.Attempts > 1)
                         {
                             <div class="ci-help">@L["AttemptsCount", context.Attempts]</div>

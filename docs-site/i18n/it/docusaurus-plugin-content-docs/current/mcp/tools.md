@@ -12,6 +12,8 @@ pagina [Integrazioni &amp; MCP](./connect-a-client.md#the-integrations-mcp-page)
 Questa pagina descrive ogni argomento e ogni campo dei risultati secondo l'implementazione del server. Le descrizioni degli strumenti tra virgolette sono quelle
 che gli agenti ricevono in `tools/list`.
 
+Quando un analizzatore indica un progetto collegato, `get_entity_relationships` include `otherProjectId` nella relazione risolta e gli archi del grafo includono `targetProjectId`. Questi campi identificano il progetto quando la stessa chiave è presente in più progetti. L’esploratore del grafo e `get_cross_project_map` mostrano la destinazione risolta se puoi leggere entrambi i progetti.
+
 ## Panoramica {#at-a-glance}
 
 | Strumento | Risposta | Domanda tipica |

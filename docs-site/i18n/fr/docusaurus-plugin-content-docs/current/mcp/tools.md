@@ -12,6 +12,8 @@ page [Intégrations et MCP](./connect-a-client.md#the-integrations-mcp-page) les
 Cette page décrit chaque argument et chaque champ de résultat tels qu'ils sont implémentés par le serveur. Les descriptions des outils entre guillemets sont celles
 que les agents reçoivent dans `tools/list`.
 
+Lorsqu’un analyseur désigne un projet lié, `get_entity_relationships` inclut `otherProjectId` dans la relation résolue et les arêtes du graphe incluent `targetProjectId`. Ces champs identifient le projet lorsqu’une même clé existe dans plusieurs projets. L’explorateur du graphe et `get_cross_project_map` affichent la cible résolue si vous avez accès en lecture aux deux projets.
+
 ## Vue d'ensemble {#at-a-glance}
 
 | Outil | Réponses | Question type |
