@@ -5,10 +5,12 @@
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Sqlite;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Search;
 using ContextIndex.Modules.Projects;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -174,6 +176,67 @@ public sealed class StorageCleanupFileReleaseTests
         // The id is free again and the new project gets a new file.
         await CreateAndIndexAsync(env, "alpha", null);
         Assert.NotEqual(database.Location, (await DatabasesAsync(env, "alpha")).Single(d => d.State == ProjectDatabaseStates.Active).Location);
+    }
+
+    [Fact]
+    public async Task Reads_reuse_the_configured_native_handle_until_the_operation_ends()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAndIndexAsync(env, "alpha", null);
+        var database = Assert.Single(await DatabasesAsync(env, "alpha"));
+        var file = SqliteFile(env, database);
+        var pool = env.Services.GetRequiredService<KnowledgeStorePool>();
+        var settings = SqliteKnowledgeStore.ConnectionSettings(ProjectDatabaseLocator.SqliteConnectionString(file));
+        IKnowledgeStore cached;
+        using (pool.BeginOperation())
+        {
+            using (var lease = await pool.AcquireAsync(database, Ct))
+            {
+                cached = lease.Store;
+                await cached.GetGenerationAsync(Ct);
+            }
+
+            // A second borrower sees the PRAGMA installed by the store on this native handle.
+            using var probe = new SqliteConnection(settings.ToString());
+            probe.Open();
+            using var command = probe.CreateCommand();
+            command.CommandText = "PRAGMA temp_store";
+            Assert.Equal(2L, command.ExecuteScalar());
+        }
+        // A vector/statistics worker may finish after its caller. It must not repopulate the idle pool.
+        await cached.GetGenerationAsync(Ct);
+        using var exclusive = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    [Fact]
+    public async Task Leftover_cleanup_drains_only_the_target_files_native_pool()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var (_, file) = await LeftoverAsync(env, StorageOrphanKinds.FileWithoutRow);
+        var other = Path.Combine(env.Root, "other.db");
+        var pool = env.Services.GetRequiredService<KnowledgeStorePool>();
+        await pool.CloseFileAsync(file);
+
+        // Simulate a pooled connection with no cached store entry, using the store's exact pool key.
+        using var orphan = new SqliteConnection(SqliteKnowledgeStore.ConnectionSettings(ProjectDatabaseLocator.SqliteConnectionString(file)).ToString());
+        orphan.Open();
+        orphan.Close();
+        using var unrelated = new SqliteConnection(ProjectDatabaseLocator.SqliteConnectionString(other));
+        try
+        {
+            unrelated.Open();
+            var handle = unrelated.Handle;
+            unrelated.Close();
+            var row = Assert.Single((await ListAsync(env)).Orphans);
+            await RemoveAsync(env, row.Key);
+            Assert.All(GroupOf(file), path => Assert.False(File.Exists(path), path));
+            unrelated.Open();
+            Assert.Same(handle, unrelated.Handle);
+        }
+        finally
+        {
+            SqliteConnection.ClearPool(unrelated);
+        }
     }
 
     [Fact]
