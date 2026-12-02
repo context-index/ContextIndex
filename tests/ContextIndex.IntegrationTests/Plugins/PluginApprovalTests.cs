@@ -250,7 +250,7 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         var duplicate = await ApproveAsync(plugin);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
 
-        // Revoke: new runs no longer use the analyzer and the load context is unloaded.
+        // Revoke: new runs no longer use the analyzer; its code stays in memory until a restart (plugin load contexts are not collectible).
         var sha = plugin.GetProperty("sha256").GetString();
         var revoked = await admin.DeleteAsync($"/api/v1/admin/plugins/approvals/{sha}", Ct);
         Assert.Equal(HttpStatusCode.OK, revoked.StatusCode);
@@ -264,17 +264,8 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, (await admin.DeleteAsync($"/api/v1/admin/plugins/approvals/{sha}", Ct)).StatusCode);
 
         var runtime = factory.Services.GetRequiredService<PluginRuntime>();
-        // Unloading a collectible load context completes only after the garbage collector has released every reference;
-        // slow CI runners need more than a few collections, so wait up to 20 seconds with full blocking collections.
-        var deadline = DateTime.UtcNow.AddSeconds(20);
-        while (runtime.Describe(sha!)?.UnloadPending == true && DateTime.UtcNow < deadline)
-        {
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true);
-            GC.WaitForPendingFinalizers();
-            GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true);
-            await Task.Delay(100, Ct);
-        }
-        Assert.False(runtime.Describe(sha!)!.UnloadPending, "The plugin's load context was not unloaded.");
+        Assert.True(runtime.Describe(sha!)!.UnloadPending, "The retired version is listed until a restart frees its memory.");
+        Assert.Equal("sample-proto", Assert.Single(runtime.PendingUnloads(collect: true)).PluginId);
 
         Assert.Equal(["plugin.approved", "plugin.loaded", "plugin.revoked", "plugin.unloaded"], await factory.AuditActionsAsync());
     }

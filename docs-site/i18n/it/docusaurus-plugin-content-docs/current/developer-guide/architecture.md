@@ -372,7 +372,7 @@ I plugin sono disabilitati per impostazione predefinita. Il codice lato host si 
 |---|---|
 | `PluginPackageScanner` | Individua i pacchetti e ne legge i metadati; non viene eseguito alcun codice dei plugin. |
 | `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Approvazione tramite SHA-256 dell'intero pacchetto (configurazione o *Amministrazione → Plugin*), chiavi degli editori attendibili e firme. |
-| `PluginLoader` | Carica un plugin approvato a partire da byte verificati nel proprio contesto di caricamento scaricabile dalla memoria. |
+| `PluginLoader` | Carica un plugin approvato a partire da byte verificati nel proprio contesto di caricamento (non scaricabile: una versione sostituita resta in memoria fino a un riavvio). |
 | `PluginRuntime` | Gestisce i plugin caricati. I contributi degli analizzatori (analizzatori di contenuto, corpus e frammenti, parser di diagrammi) vengono pubblicati in `AnalyzerRegistry` come snapshot immutabili e possono essere attivati e disattivati a runtime; i connettori delle sorgenti e i provider di embedding diventano servizi di dependency injection all'avvio, quindi i plugin che li forniscono hanno effetto dopo un riavvio. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installazione, aggiornamento e rimozione dei pacchetti, licenze dei plugin soggetti a licenza, API di amministrazione. |
 | `PluginPlacementStrategySource` | Strategie di assegnazione dei modelli fornite dai plugin attivi per il runtime della chat. |

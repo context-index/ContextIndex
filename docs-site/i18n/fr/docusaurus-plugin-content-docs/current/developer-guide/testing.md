@@ -113,6 +113,7 @@ la page *Modèles d'IA locaux* d'une installation de test).
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | Les nombres de projets pour le benchmark multiprojets, par exemple `1,10,30` ; `CONTEXTINDEX_BENCHMARK_STORAGE`, `…_LAYOUT`, `…_DATABASE`, `…_CONNECTOR` et `…_OUT` sélectionnent la configuration et le fichier de rapport. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | Mesure de la mémoire des vecteurs sur une base de données de projet SQLite existante. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | Exécute les tests de charge des contextes de chargement des plugins (`PluginLoadContextStressTests` : 200 activations et six hôtes de test dans un seul processus) ; `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` modifie le nombre d'activations. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | Un fichier pour le rapport du surcoût de la supervision. |
 | `CONTEXTINDEX_PERF_REPORT` | Un fichier pour le rapport de performances de l'explorateur de graphes. |
 | `CONTEXTINDEX_API_EXAMPLES` | Un fichier pour les exemples enregistrés de l'API de stockage. |
