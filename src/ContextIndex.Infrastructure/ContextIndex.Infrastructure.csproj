@@ -54,7 +54,9 @@
   </ItemGroup>
   <PropertyGroup>
     <_WebGpuRid Condition="$(RuntimeIdentifier.StartsWith('linux-'))">$(RuntimeIdentifier)</_WebGpuRid>
-    <_WebGpuRid Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">$(NETCoreSdkRuntimeIdentifier)</_WebGpuRid>
+    <!-- A build without a RID on Linux runs on this machine. Not while packing the CLI tool: its per-RID publishes also reach this project
+         without a RID through the RID-agnostic libraries, and the host's library would collide with the target's. -->
+    <_WebGpuRid Condition="'$(RuntimeIdentifier)' == '' and '$(_IsPacking)' != 'true' and $([MSBuild]::IsOSPlatform('Linux'))">$(NETCoreSdkRuntimeIdentifier)</_WebGpuRid>
   </PropertyGroup>
   <ItemGroup Condition="'$(_WebGpuRid)' == 'linux-x64' or '$(_WebGpuRid)' == 'linux-arm64'">
     <Content Include="$(PkgMicrosoft_ML_OnnxRuntime_EP_WebGpu)/runtimes/$(_WebGpuRid)/native/libonnxruntime_providers_webgpu.so" Link="libonnxruntime_providers_webgpu.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
