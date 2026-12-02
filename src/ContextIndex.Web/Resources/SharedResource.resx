@@ -2922,7 +2922,7 @@
   <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Copy installation id</value></data>
   <data name="PluginInstanceIdHint" xml:space="preserve"><value>Plugin publishers bind licenses to this id. It identifies this ContextIndex installation (not your hardware) and is not secret.</value></data>
   <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Unload pending – restart required to free memory.</value></data>
-  <data name="PluginUnloadPendingText" xml:space="preserve"><value>These earlier plugin versions are no longer used, but their code is still referenced (for example by a thread the plugin started); their memory is released by a restart: {0}</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>These earlier plugin versions are no longer used; their code stays in memory until ContextIndex restarts: {0}</value></data>
   <data name="PluginState_update-available" xml:space="preserve"><value>Update installed – approve to switch</value></data>
   <data name="PluginVerification_trusted" xml:space="preserve"><value>Verified publisher</value></data>
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>Unverified publisher</value></data>

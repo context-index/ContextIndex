@@ -113,6 +113,7 @@ the *Local AI models* page of a scratch installation).
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | Project counts for the multi-project benchmark, for example `1,10,30`; `CONTEXTINDEX_BENCHMARK_STORAGE`, `…_LAYOUT`, `…_DATABASE`, `…_CONNECTOR` and `…_OUT` choose the setup and the report file. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | Vector memory measurement against an existing SQLite project database. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | Runs the stress tests of the plugin load contexts (`PluginLoadContextStressTests`: 200 activations and six test hosts in one process); `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` changes the number of activations. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | A file for the monitoring overhead report. |
 | `CONTEXTINDEX_PERF_REPORT` | A file for the graph explorer performance report. |
 | `CONTEXTINDEX_API_EXAMPLES` | A file for the recorded storage API examples. |

@@ -207,7 +207,10 @@ public sealed class PluginIntegrityTests
             var analyzer = Assert.Single(Assert.Single(loaded.Current.Plugins).ContentAnalyzers);
             // Loaded from memory (the verified bytes), not from the path that could be swapped after the check.
             Assert.Equal("", analyzer.GetType().Assembly.Location);
-            Assert.True(System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(analyzer.GetType().Assembly)!.IsCollectible);
+            // Its own load context, not collectible: collecting one corrupts the process on .NET 10.0.15 and 11.0.0 (docs/PLUGIN-LOAD-CONTEXTS.md).
+            var context = System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(analyzer.GetType().Assembly)!;
+            Assert.NotSame(System.Runtime.Loader.AssemblyLoadContext.Default, context);
+            Assert.False(context.IsCollectible);
 
             // A swapped file (different bytes) is never loaded under the old approval.
             var bytes = File.ReadAllBytes(sample!);
@@ -242,18 +245,15 @@ public sealed class PluginIntegrityTests
             var unapproved = new PluginLoader.PluginLoadContext(pluginPath, directory, new HashSet<string>(), native, NullLogger.Instance);
             Assert.ThrowsAny<FileNotFoundException>(() => unapproved.LoadFromAssemblyName(dependency));
             Assert.Contains(Path.GetFileName(sample!), unapproved.RejectedDependencies);
-            unapproved.Unload();
 
             var approved = new PluginLoader.PluginLoadContext(pluginPath, directory, new HashSet<string> { PluginLoader.Hash(sample!) }, native, NullLogger.Instance);
             var assembly = approved.LoadFromAssemblyName(dependency);
             Assert.Equal("", assembly.Location);
-            approved.Unload();
 
             // Dependencies outside the plugins directory are never loaded, even with an approved hash.
             var outside = new PluginLoader.PluginLoadContext(pluginPath, Path.Combine(directory, "elsewhere"), new HashSet<string> { PluginLoader.Hash(sample!) }, native,
                 NullLogger.Instance);
             Assert.ThrowsAny<FileNotFoundException>(() => outside.LoadFromAssemblyName(dependency));
-            outside.Unload();
         }
         finally
         {
