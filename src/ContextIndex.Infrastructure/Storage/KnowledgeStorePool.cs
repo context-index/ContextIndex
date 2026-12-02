@@ -114,6 +114,10 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         postgresSlots = new SemaphoreSlim(PostgresLimit, PostgresLimit);
     }
 
+    private readonly AsyncLocal<SqliteOperationLeases?> operation = new();
+
+    internal IDisposable BeginOperation() => new SqliteOperationLeases(this.operation, Math.Max(1, this.options.MaxOpenDatabases));
+
     private int PostgresLimit => Math.Clamp(options.PostgresMaxOpenDatabases, 1, 1000);
 
     public int OpenCount
@@ -160,6 +164,8 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
             throw;
         }
         await TrimAsync();
+        if (database.Provider == StorageProviderKind.Sqlite)
+            this.operation.Value?.Retain(entry);
         return new StoreLease(entry);
     }
 
@@ -287,14 +293,22 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
 
         public void AddLease(DateTimeOffset now)
         {
-            Interlocked.Increment(ref leases);
+            this.RetainLease();
             LastUsed = now;
         }
+
+        public void RetainLease() => Interlocked.Increment(ref this.leases);
 
         public void Release()
         {
             LastUsed = pool.time.GetUtcNow();
-            if (Interlocked.Decrement(ref leases) != 0 || Database.Provider != StorageProviderKind.PostgreSql) return;
+            if (Interlocked.Decrement(ref this.leases) != 0) return;
+            if (this.Database.Provider == StorageProviderKind.Sqlite)
+            {
+                // A CLI in another process can remove this file as soon as the server becomes idle.
+                (this.store as ILeasedSqliteStore)?.ClearConnectionPool();
+                return;
+            }
             slotLock.Wait();
             try
             {
@@ -361,7 +375,8 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
                     await created.DisposeAsync();
                     throw;
                 }
-                store = created;
+                if (created is ILeasedSqliteStore sqlite) sqlite.TrackLeases(() => this.Leases > 0);
+                this.store = created;
             }
             finally
             {

@@ -61,6 +61,7 @@ public sealed class IndexingPipeline(
 
     public async Task ExecuteAsync(IndexRun run, CancellationToken cancellationToken)
     {
+        using var operation = (writer as IKnowledgeStoreOperations)?.BeginOperation();
         var resumed = run.FilesProcessed > 0 || run.ChunksWritten > 0 || run.ChunksEmbedded > 0;
         if (resumed)
         {

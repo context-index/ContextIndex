@@ -26,8 +26,10 @@ public sealed partial class KnowledgeStoreRouter(
     ProjectDatabaseLocator locator,
     KeyDigestCache digests,
     ILogger<KnowledgeStoreRouter> logger,
-    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance
+    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance, IKnowledgeStoreOperations
 {
+    public IDisposable BeginOperation() => pool.BeginOperation();
+
     private const int RrfK = 60;
 
     private ProjectStorageOptions Storage => options.Storage;
