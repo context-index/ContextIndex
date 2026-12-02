@@ -75,7 +75,13 @@ public sealed class ProjectDeletionApiTests(ProjectDeletionApiTests.Fixture fixt
         gate.SetResult();
         Assert.Equal(ProjectDeletionStates.Completed, (await WaitDoneAsync(admin, "cancelled")).State);
         Assert.False(File.Exists(file));
+        // The deletion journal is marked completed just before the outcome is audited: wait for the audit row.
         var audit = await AuditAsync("cancelled");
+        for (var i = 0; i < 100 && !audit.Any(a => a.Action == "project.deleted"); i++)
+        {
+            await Task.Delay(50);
+            audit = await AuditAsync("cancelled");
+        }
         var deleted = Assert.Single(audit, a => a.Action == "project.deleted");
         Assert.True(deleted.Success);
         Assert.Equal("admin", deleted.Actor);
