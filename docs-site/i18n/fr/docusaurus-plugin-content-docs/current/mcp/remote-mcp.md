@@ -243,6 +243,77 @@ ID utilisateur, **ID** de la clé d'API, ID client OAuth et méthode d'authentif
 Le nom `clientInfo` qu'un client déclare pour lui-même est conservé comme libellé non fiable lorsque <span class="ci-ui" data-key="StoreMcpClientLabels">Enregistrer les libellés des clients MCP</span> est activé (Paramètres de supervision ; ASCII imprimable, 64 caractères au maximum). Les requêtes MCP rejetées (401/403) déclenchent une
 notification d'avertissement lorsqu'il y en a au moins 20 en 15 minutes (`mcpAuthFailureWarningCount`).
 
+## Clients HTTP scriptés {#scripted-clients}
+
+Les clients MCP comme Claude Code et VS Code initialisent eux-mêmes leur session. Un script ou un petit programme qui appelle `/mcp`
+directement doit faire de même. `/mcp` fonctionne avec des sessions pour les clients qui s'initialisent : une requête qui porte l'en-tête
+`MCP-Protocol-Version` sans `Mcp-Session-Id` valide reçoit `400`, car seule une requête `initialize` peut ouvrir une session.
+
+1. **Envoyez d'abord `initialize`.** N'envoyez pas `Mcp-Session-Id` avec elle. La réponse contient un en-tête `Mcp-Session-Id` : conservez sa valeur.
+2. **Envoyez `notifications/initialized`** avec l'en-tête de session, puis vos requêtes.
+3. **Envoyez `Mcp-Session-Id` et `MCP-Protocol-Version` à chaque requête suivante.** Utilisez la version de protocole envoyée dans `initialize`.
+4. **Sur `404`, la session a expiré** (ou le serveur a redémarré) : relancez `initialize` et utilisez le nouvel identifiant de session.
+
+Une requête sans `MCP-Protocol-Version` et sans session est acceptée pour les appels `tools/list`, `tools/call` et `ping`, donc le `curl` d'une
+ligne de [Connecter un agent de programmation](./connect-a-client.md) fonctionne toujours. Les scripts qui envoient l'en-tête doivent s'initialiser.
+
+```bash
+# 1. Initialize; the Mcp-Session-Id header of the response identifies the session
+curl -s -D headers.txt https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-script","version":"1.0"}}}'
+SESSION=$(grep -i '^mcp-session-id:' headers.txt | cut -d' ' -f2 | tr -d '\r')
+
+# 2. Confirm the initialization, then call a tool with the session header
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+```
+
+```python
+import requests
+
+URL = "https://contextindex.example.org/mcp"
+PROTOCOL = "2025-06-18"
+HEADERS = {
+    "Authorization": "Bearer cix_YOUR_API_KEY",
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+
+def post(payload, session=None):
+    headers = dict(HEADERS)
+    if session:
+        headers["Mcp-Session-Id"] = session
+        headers["MCP-Protocol-Version"] = PROTOCOL
+    response = requests.post(URL, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 400 and 404 raise here; see the table below
+    return response
+
+init = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": PROTOCOL, "capabilities": {},
+                         "clientInfo": {"name": "my-script", "version": "1.0"}}})
+session = init.headers["Mcp-Session-Id"]
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
+print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
+```
+
+La réponse est un flux d'événements, comme décrit dans [Connecter un agent de programmation](./connect-a-client.md). Fermez une session
+dont vous n'avez plus besoin avec `DELETE /mcp` et l'en-tête `Mcp-Session-Id`.
+
 ## Erreurs {#errors}
 
 Les problèmes liés à la requête elle-même sont signalés par des statuts HTTP ; les problèmes survenant dans un appel d'outil sont des **résultats d'outil** avec `isError: true` (consultez la
@@ -254,6 +325,8 @@ Les problèmes liés à la requête elle-même sont signalés par des statuts HT
 | `401` avec `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un jeton OAuth expiré, révoqué, émis pour une autre ressource, sans `contextindex.read` ou dont l'utilisateur a été modifié | Le client actualise le jeton ou se reconnecte. |
 | `401` avec `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Une clé d'API inconnue, expirée ou révoquée, ou un propriétaire de clé désactivé | Créez une nouvelle clé. |
 | `404` | `RemoteMcp:Enabled=false`, ou un proxy ne transmet pas `/mcp` | Activez le point de terminaison ou corrigez le proxy. |
+| `400` avec le texte `Bad Request: A new session can only be created by an initialize request.` | Une requête avec `MCP-Protocol-Version` mais sans `Mcp-Session-Id` valide, comme celle d'un script qui ne s'est pas initialisé | Envoyez d'abord `initialize` ; voir [Clients HTTP scriptés](#scripted-clients). |
+| `404` après l'émission d'une session | La session a expiré ou le serveur a redémarré | Initialisez à nouveau ; voir [Clients HTTP scriptés](#scripted-clients). |
 | `406` | L'en-tête `Accept` ne contient pas `application/json` ou `text/event-stream` | Envoyez les deux. |
 | `429` | Limite de débit | Attendez le nombre de secondes indiqué par `Retry-After`. |
 | `400` / `503` sur `/connect/*` | Exigence HTTPS ou `PublicBaseUrl` | Consultez [Exigences des points de terminaison OAuth](#oauth-requirements). |

@@ -245,6 +245,77 @@ bilgisinden belirlenir: kullanıcı kimliği, API anahtarı **kimliği**, OAuth 
 bir etiket olarak tutulur (İzleme ayarları; yazdırılabilir ASCII, en fazla 64 karakter). Reddedilen MCP isteklerinin (401/403) sayısı
 15 dakika içinde en az 20 olduğunda bir uyarı bildirimi oluşturulur (`mcpAuthFailureWarningCount`).
 
+## Betik tabanlı HTTP istemcileri {#scripted-clients}
+
+Claude Code ve VS Code gibi MCP istemcileri oturumlarını kendileri başlatır. `/mcp` adresini doğrudan çağıran bir betik veya küçük bir
+program da aynısını yapmalıdır. `/mcp`, başlatma yapan istemciler için oturumlu çalışır: `MCP-Protocol-Version` üst bilgisini taşıyan ama
+geçerli bir `Mcp-Session-Id` içermeyen bir istek `400` yanıtı alır, çünkü oturumu yalnızca bir `initialize` isteği açabilir.
+
+1. **Önce `initialize` gönderin.** Bununla birlikte `Mcp-Session-Id` göndermeyin. Yanıt bir `Mcp-Session-Id` üst bilgisi içerir: değerini saklayın.
+2. **Oturum üst bilgisiyle `notifications/initialized` gönderin**, ardından isteklerinizi gönderin.
+3. **Sonraki her istekte `Mcp-Session-Id` ve `MCP-Protocol-Version` gönderin.** `initialize` ile gönderdiğiniz protokol sürümünü kullanın.
+4. **`404` alırsanız oturum sona ermiştir** (veya sunucu yeniden başlatılmıştır): `initialize` işlemini yeniden çalıştırın ve yeni oturum kimliğini kullanın.
+
+`MCP-Protocol-Version` ve oturumu olmayan bir istek, `tools/list`, `tools/call` ve `ping` çağrıları için kabul edilir; bu nedenle
+[Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasındaki tek satırlık `curl` örneği hâlâ çalışır. Üst bilgiyi gönderen betikler başlatma yapmalıdır.
+
+```bash
+# 1. Initialize; the Mcp-Session-Id header of the response identifies the session
+curl -s -D headers.txt https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-script","version":"1.0"}}}'
+SESSION=$(grep -i '^mcp-session-id:' headers.txt | cut -d' ' -f2 | tr -d '\r')
+
+# 2. Confirm the initialization, then call a tool with the session header
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+```
+
+```python
+import requests
+
+URL = "https://contextindex.example.org/mcp"
+PROTOCOL = "2025-06-18"
+HEADERS = {
+    "Authorization": "Bearer cix_YOUR_API_KEY",
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+
+def post(payload, session=None):
+    headers = dict(HEADERS)
+    if session:
+        headers["Mcp-Session-Id"] = session
+        headers["MCP-Protocol-Version"] = PROTOCOL
+    response = requests.post(URL, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 400 and 404 raise here; see the table below
+    return response
+
+init = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": PROTOCOL, "capabilities": {},
+                         "clientInfo": {"name": "my-script", "version": "1.0"}}})
+session = init.headers["Mcp-Session-Id"]
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
+print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
+```
+
+Yanıt, [Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasında anlatıldığı gibi bir olay akışıdır. Artık ihtiyaç duymadığınız bir
+oturumu `DELETE /mcp` ve `Mcp-Session-Id` üst bilgisiyle kapatın.
+
 ## Hatalar {#errors}
 
 İsteğin kendisiyle ilgili sorunlar HTTP durum kodlarıyla bildirilir; bir araç çağrısının içindeki sorunlar ise `isError: true` içeren
@@ -256,6 +327,8 @@ bir etiket olarak tutulur (İzleme ayarları; yazdırılabilir ASCII, en fazla 6
 | `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` ile `401` | Süresi dolmuş, iptal edilmiş, başka bir kaynak için verilmiş, `contextindex.read` kapsamını taşımayan veya kullanıcısında değişiklik olmuş bir OAuth token'ı | İstemci token'ı yeniler veya yeniden oturum açar. |
 | `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` ile `401` | Bilinmeyen, süresi dolmuş veya iptal edilmiş bir API anahtarı ya da anahtar sahibinin devre dışı olması | Yeni bir anahtar oluşturun. |
 | `404` | `RemoteMcp:Enabled=false` veya proxy, `/mcp` isteklerini iletmiyor | Özelliği açın veya proxy'yi düzeltin. |
+| `400`, metin: `Bad Request: A new session can only be created by an initialize request.` | `MCP-Protocol-Version` içeren ama geçerli bir `Mcp-Session-Id` içermeyen istek; başlatma yapmamış bir betiğin gönderdiği istek | Önce `initialize` gönderin; bkz. [Betik tabanlı HTTP istemcileri](#scripted-clients). |
+| `404`, bir oturum verildikten sonra | Oturum sona erdi veya sunucu yeniden başlatıldı | Yeniden başlatın; bkz. [Betik tabanlı HTTP istemcileri](#scripted-clients). |
 | `406` | `Accept` üst bilgisinde `application/json` veya `text/event-stream` eksik | İkisini de gönderin. |
 | `429` | Hız sınırı | `Retry-After` değerinde belirtilen saniye kadar bekleyin. |
 | `/connect/*` üzerinde `400` / `503` | HTTPS veya `PublicBaseUrl` gereksinimi | [OAuth uç noktalarının gereksinimleri](#oauth-requirements) bölümüne bakın. |

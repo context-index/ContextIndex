@@ -202,6 +202,77 @@ description: نقطة النهاية /mcp لمضيف الويب – مفاتيح
 (إعدادات المراقبة؛ أحرف ASCII قابلة للطباعة، بحد أقصى 64 حرفًا). وتؤدي طلبات MCP المرفوضة (401/403) إلى إصدار إشعار تحذيري
 عندما يبلغ عددها 20 على الأقل خلال 15 دقيقة (`mcpAuthFailureWarningCount`).
 
+## عملاء HTTP عبر السكربت {#scripted-clients}
+
+تُهيّئ عملاء MCP مثل Claude Code وVS Code جلساتها بنفسها. ويجب أن يفعل السكربت أو البرنامج الصغير الذي يستدعي `/mcp` مباشرةً الشيء نفسه.
+يعمل `/mcp` بالجلسات مع العملاء الذين يُهيّئون أنفسهم: الطلب الذي يحمل الترويسة `MCP-Protocol-Version` دون ترويسة `Mcp-Session-Id`
+صالحة يتلقى رمز الحالة `400`، لأن طلب `initialize` وحده يستطيع فتح جلسة.
+
+1. **أرسل `initialize` أولاً.** لا ترسل `Mcp-Session-Id` معه. تحمل الاستجابة ترويسة `Mcp-Session-Id`، فاحتفظ بقيمتها.
+2. **أرسل `notifications/initialized`** مع ترويسة الجلسة، ثم الطلبات.
+3. **أرسل `Mcp-Session-Id` و`MCP-Protocol-Version` في كل طلب لاحق.** استخدم إصدار البروتوكول الذي أرسلته في `initialize`.
+4. **عند `404` تكون الجلسة قد انتهت** (أو أُعيد تشغيل الخادم): نفّذ `initialize` من جديد واستخدم معرّف الجلسة الجديد.
+
+يُقبل الطلب الذي لا يحمل `MCP-Protocol-Version` ولا جلسة لاستدعاءات `tools/list` و`tools/call` و`ping`، لذلك يظل أمر `curl` المكوّن من سطر
+واحد في [ربط وكيل برمجة](./connect-a-client.md) يعمل. أما السكربتات التي ترسل الترويسة فعليها أن تُهيّئ الجلسة.
+
+```bash
+# 1. Initialize; the Mcp-Session-Id header of the response identifies the session
+curl -s -D headers.txt https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-script","version":"1.0"}}}'
+SESSION=$(grep -i '^mcp-session-id:' headers.txt | cut -d' ' -f2 | tr -d '\r')
+
+# 2. Confirm the initialization, then call a tool with the session header
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+curl -s https://contextindex.example.org/mcp \
+  -H "Authorization: Bearer cix_YOUR_API_KEY" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+```
+
+```python
+import requests
+
+URL = "https://contextindex.example.org/mcp"
+PROTOCOL = "2025-06-18"
+HEADERS = {
+    "Authorization": "Bearer cix_YOUR_API_KEY",
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+}
+
+def post(payload, session=None):
+    headers = dict(HEADERS)
+    if session:
+        headers["Mcp-Session-Id"] = session
+        headers["MCP-Protocol-Version"] = PROTOCOL
+    response = requests.post(URL, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()  # 400 and 404 raise here; see the table below
+    return response
+
+init = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+              "params": {"protocolVersion": PROTOCOL, "capabilities": {},
+                         "clientInfo": {"name": "my-script", "version": "1.0"}}})
+session = init.headers["Mcp-Session-Id"]
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
+print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
+```
+
+الاستجابة تيار أحداث، كما هو موضّح في [ربط وكيل برمجة](./connect-a-client.md). أغلق الجلسة التي لم تعد تحتاجها بالطلب `DELETE /mcp`
+مع ترويسة `Mcp-Session-Id`.
+
 ## الأخطاء {#errors}
 
 يُعبَّر عن المشكلات في الطلب نفسه بحالات HTTP، أما المشكلات داخل استدعاء الأداة فيُعبَّر عنها **بنتائج الأداة** مع `isError: true` (راجع
@@ -213,6 +284,8 @@ description: نقطة النهاية /mcp لمضيف الويب – مفاتيح
 | `401` مع `error="invalid_token"`، `error_description="The access token is invalid, expired or revoked."` | رمز OAuth منتهي الصلاحية أو ملغى أو صادر لمورد آخر أو لا يتضمن `contextindex.read` أو طرأ تغيير على مستخدمه | يجدّد العميل الرمز أو يسجّل الدخول مجددًا. |
 | `401` مع `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | مفتاح API غير معروف أو منتهي الصلاحية أو ملغى، أو حساب مالك المفتاح معطَّل | أنشئ مفتاحًا جديدًا. |
 | `404` | `RemoteMcp:Enabled=false`، أو أن الوكيل لا يمرّر `/mcp` | فعّل الخيار أو أصلح الوكيل. |
+| `400` مع النص `Bad Request: A new session can only be created by an initialize request.` | طلب يحمل `MCP-Protocol-Version` دون `Mcp-Session-Id` صالح، وهو ما يرسله سكربت لم يُهيّئ الجلسة | أرسل `initialize` أولاً؛ انظر [عملاء HTTP عبر السكربت](#scripted-clients). |
+| `404` بعد إصدار جلسة | انتهت الجلسة أو أُعيد تشغيل الخادم | أعد التهيئة؛ انظر [عملاء HTTP عبر السكربت](#scripted-clients). |
 | `406` | ترويسة `Accept` لا تتضمن `application/json` أو `text/event-stream` | أرسل كليهما. |
 | `429` | بلوغ حد معدل الطلبات | انتظر عدد الثواني المحدد في `Retry-After`. |
 | `400` / `503` على `/connect/*` | متطلب HTTPS أو `PublicBaseUrl` | راجع [متطلبات نقاط نهاية OAuth](#oauth-requirements). |
