@@ -88,15 +88,14 @@ public static class PluginApiRevisions
     /// </summary>
     public const int UsageMeters = 6;
 
-    /// <summary>
-    /// The newest revision this SDK offers: 1.6, one revision for every 1.6 contract (<see cref="SearchReranker"/>, <see cref="DataStore"/>,
-    /// <see cref="Permissions"/>, <see cref="UiContributions"/>, <see cref="NotificationTypes"/>, <see cref="TokenAnalytics"/>, <see cref="HostVersionLockstep"/>,
-    /// <see cref="UsageMeters"/>).
-    /// </summary>
+    /// <summary>The newest revision this SDK offers: 1.7 (<see cref="ExplicitRelationTargetProject"/> and <see cref="ConditionalDataDelete"/>).</summary>
     public const int Current = ExplicitRelationTargetProject;
 
     /// <summary>1.7: analyzers can name a linked project as the target of an extracted relation.</summary>
     public const int ExplicitRelationTargetProject = 7;
+
+    /// <summary>1.7: <see cref="IPluginDataStore.DeleteAsync"/> atomically deletes the expected version and reports a missing entry separately.</summary>
+    public const int ConditionalDataDelete = 7;
 }
 
 /// <summary>
