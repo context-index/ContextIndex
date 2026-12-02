@@ -44,7 +44,9 @@
             <Callout Tone="@(unavailable == EmbeddingHardwareReasons.NoDevice ? Tone.Info : Tone.Warning)" Dense="true"
                      data-testid="embedding-hardware-unavailable" data-reason="@unavailable">@EmbeddingHardwareUi.Unavailable(L, unavailable)</Callout>
         }
-        <AcceleratorHints Offers="overview.AcceleratorOffers" NeedsDriver="overview.NeedsVulkanDriver" NvidiaVulkanReason="@overview.NvidiaVulkanReason" />
+        @* A GPU an acceleration pack serves (CUDA) needs no Vulkan driver: the Vulkan hints are for the GPUs nothing serves yet. *@
+        var packServes = overview.Gpus.Any(g => g.Backend == EmbeddingGpuBackend.ExecutionProvider);
+        <AcceleratorHints Offers="overview.AcceleratorOffers" NeedsDriver="overview.NeedsVulkanDriver && !packServes" NvidiaVulkanReason="@(packServes ? null : overview.NvidiaVulkanReason)" />
         @if (overview.DirectMl is { } directMl)
         {
             <DirectMlRedistributablePanel Status="directMl" Download="DirectMlDownload" Busy="DirectMlBusy" OnDownload="() => OnDirectMlDownload.InvokeAsync()"
@@ -78,6 +80,10 @@
                                 else if (gpu.Backend == EmbeddingGpuBackend.WebGPU)
                                 {
                                     <span class="ci-muted ci-xs">WebGPU · @L["EmbHwGpuVulkan", gpu.AdapterIndex]</span>
+                                }
+                                else if (gpu.Backend == EmbeddingGpuBackend.ExecutionProvider)
+                                {
+                                    <span class="ci-muted ci-xs" data-testid="embedding-gpu-pack">@L["EmbHwGpuPack"]</span>
                                 }
                                 else if (gpu.AdapterIndex >= 0)
                                 {

@@ -391,6 +391,13 @@ public sealed record EmbeddingDevicePlan
     /// produce the vector space's vectors (the consistency check) before it gets work.
     /// </summary>
     public IReadOnlyList<EmbeddingReplicaPlan> Replicas { get; init; } = [];
+    /// <summary>
+    /// The provider of an acceleration pack that runs the model on <see cref="Gpu"/> (<c>cuda</c>, <c>tensorrt-rtx</c>, <c>migraphx</c>, <c>openvino</c>),
+    /// null for the built-in execution (DirectML, CoreML, WebGPU) and on the CPU.
+    /// </summary>
+    public string? Provider { get; init; }
+    /// <summary>The name of the pack that serves <see cref="Provider"/> ("NVIDIA acceleration"), null without one.</summary>
+    public string? ProviderPack { get; init; }
     /// <summary>The placement strategy that made the plan (<c>core.automatic</c> unless a plugin's).</summary>
     public string Strategy { get; init; } = EmbeddingPlacementHost.CoreStrategyId;
     /// <summary>Why the profile's plugin strategy was not used (null: it was, or the profile has none).</summary>

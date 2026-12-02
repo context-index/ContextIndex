@@ -3774,6 +3774,7 @@
   <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = αυτόματα: όλα τα επίπεδα που χωρούν στην ελεύθερη μνήμη γραφικών (με απόθεμα), τα υπόλοιπα στη CPU.</value></data>
   <data name="AiGpuNotProbed" xml:space="preserve"><value>Οι GPU εντοπίζονται όταν η συνομιλία είναι ενεργή και φορτώνεται ένα μοντέλο.</value></data>
   <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCuda" xml:space="preserve"><value>GPU (CUDA, πακέτο επιτάχυνσης)</value></data>
   <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuEffective" xml:space="preserve"><value>σε χρήση από το φορτωμένο μοντέλο</value></data>
   <data name="AiGpuPlanned" xml:space="preserve"><value>προγραμματισμένο για την επόμενη φόρτωση</value></data>
@@ -5864,6 +5865,8 @@
   <data name="EmbHwOptionInherit" xml:space="preserve"><value>Προεπιλογή: {0}</value></data>
   <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (δεν εντοπίστηκε)</value></data>
   <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwGpuPack" xml:space="preserve"><value>Μέσω πακέτου επιτάχυνσης· δεν απαιτεί πρόγραμμα οδήγησης Vulkan</value></data>
+  <data name="EmbHwOnGpuPack" xml:space="preserve"><value>{0} μέσω του πακέτου {1}: {2}</value></data>
   <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# νήμα} other {# νήματα}})</value></data>
   <data name="EmbHwProfiles" xml:space="preserve"><value>Προφίλ ενσωματώσεων</value></data>
   <data name="EmbHwProfilesHint" xml:space="preserve"><value>Κάθε προφίλ ακολουθεί την προεπιλογή, εκτός αν έχει δικό του υλικό. Προγραμματισμένο: πού θα εκτελεστεί το μοντέλο του. Εκτελείται τώρα: πού εκτελείται το φορτωμένο μοντέλο.</value></data>

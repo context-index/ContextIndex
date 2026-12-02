@@ -29,6 +29,8 @@ On native Linux x64, install the driver for your distribution. The NVIDIA pack i
 
 The NVIDIA Container Toolkit defaults to `compute,utility`. This lets `nvidia-smi` see the GPU while the NVIDIA Vulkan driver and its manifest (ICD) can be missing. Local chat and WebGPU embeddings need that driver. Add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` to `docker run` when creating the container. On Kaggle or a Kubernetes cluster that fixes these capabilities, use the NVIDIA acceleration pack (CUDA) when available.
 
+**CUDA-only containers (Kaggle, Docker's default `compute,utility`).** Without the `graphics` capability there is no Vulkan GPU, but CUDA works. With the NVIDIA acceleration pack installed, ContextIndex plans embeddings on the pack's CUDA provider and loads chat models with the pack's llama.cpp CUDA build, offloading every layer that fits to the GPU, without any Vulkan driver. Install both components of the pack (the CUDA runtime and the llama.cpp CUDA build) and restart the host once after the chat build is installed. The hardware pages name the path in use (for example `CUDA by NVIDIA acceleration pack`). When the provider cannot run, the model stays on the CPU and the reason is shown.
+
 The AMD profile mounts the host ROCm directory read-only at `/opt/rocm`. Set `ROCM_PATH` if ROCm is installed elsewhere. The userspace libraries must match the container distribution. Place the matching MIGraphX plugin under `/opt/rocm/lib` or configure its absolute container path.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)

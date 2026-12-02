@@ -3774,6 +3774,7 @@
   <data name="AiGpuLayersAutoHint" xml:space="preserve"><value>0 = otomatik: boş video belleğine (yedek payıyla) sığan tüm katmanlar, geri kalanı CPU&apos;da.</value></data>
   <data name="AiGpuNotProbed" xml:space="preserve"><value>GPU&apos;lar sohbet etkinleştirildiğinde ve bir model yüklendiğinde algılanır.</value></data>
   <data name="AiGpuBackendGpu" xml:space="preserve"><value>GPU (Vulkan)</value></data>
+  <data name="AiGpuBackendCuda" xml:space="preserve"><value>GPU (CUDA, hızlandırma paketi)</value></data>
   <data name="AiGpuBackendCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="AiGpuEffective" xml:space="preserve"><value>yüklü model tarafından kullanılıyor</value></data>
   <data name="AiGpuPlanned" xml:space="preserve"><value>bir sonraki yükleme için planlandı</value></data>
@@ -5864,6 +5865,8 @@
   <data name="EmbHwOptionInherit" xml:space="preserve"><value>Varsayılan: {0}</value></data>
   <data name="EmbHwOptionMissing" xml:space="preserve"><value>{0} (algılanmadı)</value></data>
   <data name="EmbHwOnGpu" xml:space="preserve"><value>GPU {0}: {1}</value></data>
+  <data name="EmbHwGpuPack" xml:space="preserve"><value>Bir hızlandırma paketi üzerinden; Vulkan sürücüsü gerekmez</value></data>
+  <data name="EmbHwOnGpuPack" xml:space="preserve"><value>{0}, {1} paketi üzerinden: {2}</value></data>
   <data name="EmbHwOnCpu" xml:space="preserve"><value>CPU ({0, plural, one {# iş parçacığı} other {# iş parçacığı}})</value></data>
   <data name="EmbHwProfiles" xml:space="preserve"><value>Embedding profilleri</value></data>
   <data name="EmbHwProfilesHint" xml:space="preserve"><value>Her profil, kendi donanımı yoksa varsayılanı izler. Planlanan: modelinin çalışacağı yer. Şu an çalışıyor: yüklü modelin çalıştığı yer.</value></data>
