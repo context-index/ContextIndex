@@ -153,6 +153,51 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         Assert.False(cut.FindAll("option").Single(o => o.GetAttribute("value") == EmbeddingDeviceChoices.Gpu(Rtx)).HasAttribute("disabled"));
     }
 
+    private Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> Localizer() =>
+        Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>(context.Services);
+
+    /// <summary>
+    /// A CUDA-only machine (no Vulkan ICD, Docker's <c>compute,utility</c>) with the NVIDIA pack: the GPU is listed as served by the pack, the
+    /// placement and the running model name the path ("CUDA by NVIDIA acceleration pack"), and the Vulkan driver hints are gone (nothing is
+    /// missing for a GPU the pack serves).
+    /// </summary>
+    [Fact]
+    public void A_GPU_an_acceleration_pack_serves_names_the_path_and_needs_no_Vulkan_hint()
+    {
+        var t4 = new EmbeddingGpu
+        {
+            StableId = "uuid:aaaa", Name = "Tesla T4", AdapterIndex = -1, Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE, DedicatedMemoryBytes = 15L << 30,
+            Backend = EmbeddingGpuBackend.ExecutionProvider,
+        };
+        var machine = new EmbeddingHardwareEnvironment { Gpus = [t4], SystemGpus = [t4], CpuThreads = 12, Backend = EmbeddingGpuBackend.ExecutionProvider };
+        var plan = EmbeddingHardwareResolver.Resolve(machine, new EmbeddingHardwareSettings(), "e5-fp16", ModelCatalog.Fp16ModelId) with
+        {
+            Provider = "cuda", ProviderPack = "NVIDIA acceleration",
+        };
+        Assert.Equal("CUDA by NVIDIA acceleration pack: Tesla T4", EmbeddingHardwareUi.Placement(Localizer(), plan, 12));
+        var running = new EmbeddingExecution
+        {
+            Loaded = true, OnGpu = true, DeviceName = "Tesla T4", Backend = EmbeddingGpuBackend.ExecutionProvider, Provider = "cuda", ProviderPack = "NVIDIA acceleration",
+            Status = "CUDA by NVIDIA acceleration pack (Tesla T4), 2 sessions",
+        };
+        Assert.Equal("CUDA by NVIDIA acceleration pack: Tesla T4", EmbeddingHardwareUi.Running(Localizer(), running));
+
+        var overview = Overview(machine) with
+        {
+            NeedsVulkanDriver = true, NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics.", DetectedGpus = [t4],
+        };
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview));
+        var gpu = One(cut, "[data-testid=embedding-gpu]");
+        Assert.Equal("ExecutionProvider", gpu.GetAttribute("data-backend"));
+        Assert.Contains("Through an acceleration pack; needs no Vulkan driver", gpu.QuerySelector("[data-testid=embedding-gpu-pack]")!.TextContent, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-ui-id='admin.models.hardware-tab.vulkan-driver']"));
+
+        // Without a GPU the pack serves the Vulkan hints stay.
+        var without = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, Overview(Machine(unsupported: EmbeddingHardwareReasons.NoWebGpu))
+            with { NeedsVulkanDriver = true, NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." }));
+        Assert.NotEmpty(without.FindAll("[data-ui-id='admin.models.hardware-tab.vulkan-driver']"));
+    }
+
     [Fact]
     public void A_stored_gpu_that_is_not_detected_stays_visible()
     {

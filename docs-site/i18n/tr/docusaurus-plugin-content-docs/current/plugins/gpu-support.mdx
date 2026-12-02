@@ -29,6 +29,8 @@ Yerel Linux x64 sisteminde dağıtımınızın sürücüsünü kurun. Lisansı k
 
 NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
 
+**Yalnızca CUDA olan kapsayıcılar (Kaggle, Docker’ın varsayılanı `compute,utility`).** `graphics` yeteneği olmadan Vulkan destekli GPU yoktur, ancak CUDA çalışır. NVIDIA hızlandırma paketi kuruluysa ContextIndex gömmeleri paketin CUDA sağlayıcısında planlar ve sohbet modellerini paketin llama.cpp CUDA yapısıyla yükler; sığan tüm katmanları, hiçbir Vulkan sürücüsü gerekmeden GPU’ya aktarır. Paketin iki bileşenini de (CUDA çalışma zamanı ve llama.cpp CUDA yapısı) kurun ve sohbet yapısı kurulduktan sonra ana makineyi bir kez yeniden başlatın. Donanım sayfaları kullanılan yolu gösterir (örneğin `CUDA, NVIDIA acceleration paketi üzerinden`). Sağlayıcı çalışamazsa model CPU’da kalır ve nedeni gösterilir.
+
 AMD profili ana makinedeki ROCm dizinini `/opt/rocm` yoluna salt okunur bağlar. Farklı konumlar için `ROCM_PATH` değerini ayarlayın. Kitaplıklar kapsayıcı dağıtımıyla uyumlu olmalıdır. Uyumlu MIGraphX eklentisini `/opt/rocm/lib` altına yerleştirin veya kapsayıcı içindeki mutlak yolunu belirtin.
 
 `/usr/lib/x86_64-linux-gnu` (Debian, Ubuntu) · `/usr/lib64` (RHEL, SUSE) · `/opt/intel/openvino/runtime/lib/intel64` (OpenVINO)

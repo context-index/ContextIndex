@@ -79,12 +79,18 @@ public static class EmbeddingHardwareUi
     /// <summary>Where a plan puts the model: "GPU 0: RTX 5080" or "CPU (12 threads)".</summary>
     public static string Placement(IStringLocalizer localizer, EmbeddingDevicePlan plan, int threads) =>
         plan.Gpu is { Backend: EmbeddingGpuBackend.CoreML } ? localizer["EmbHwOnCoreMl"]
+        : plan is { Gpu: { } packGpu, Provider: { } provider } ? OnPack(localizer, provider, plan.ProviderPack, packGpu.Name)
         : plan.Gpu is { } gpu ? localizer["EmbHwOnGpu", gpu.AdapterIndex, GpuNames.Short(gpu.Name)] : localizer["EmbHwOnCpu", threads];
 
     /// <summary>Where a loaded model runs.</summary>
     public static string Running(IStringLocalizer localizer, EmbeddingExecution execution) =>
         execution is { OnGpu: true, Backend: EmbeddingGpuBackend.CoreML } ? localizer["EmbHwOnCoreMl"]
+        : execution is { OnGpu: true, Provider: { } provider } ? OnPack(localizer, provider, execution.ProviderPack, execution.DeviceName)
         : execution.OnGpu ? localizer["EmbHwOnGpu", execution.AdapterIndex ?? 0, GpuNames.Short(execution.DeviceName)] : localizer["EmbHwOnCpu", execution.Threads];
+
+    /// <summary>"CUDA by NVIDIA acceleration pack: Tesla T4": the provider, the pack that serves it and the GPU (no Vulkan needed).</summary>
+    private static string OnPack(IStringLocalizer localizer, string provider, string? pack, string? device) =>
+        localizer["EmbHwOnGpuPack", OnnxEmbeddingProvider.ProviderLabel(provider), pack ?? "", GpuNames.Short(device)];
 
     /// <summary>
     /// The label of an option: "Automatic (CPU)", "CPU (12 threads)", "RTX 5080 · discrete · 16.0 GB", with the reason when it cannot be chosen.

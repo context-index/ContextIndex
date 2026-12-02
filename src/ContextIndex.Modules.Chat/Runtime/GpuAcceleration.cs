@@ -78,6 +78,12 @@ public sealed record GpuDevice
     public string? Luid { get; init; }
     /// <summary>1 for the first device with this name without UUID and PCI address, 2 for the second, ...: tells identical cards apart then.</summary>
     public int NameOrdinal { get; init; } = 1;
+    /// <summary>
+    /// A CUDA device (<see cref="Backend"/> <c>cuda</c>) whose name nothing confirmed (a DRM card of the NVIDIA driver has no product name): it is
+    /// matched to llama.cpp's <c>CUDA0</c>, <c>CUDA1</c>, ... device by its position (<see cref="Index"/>) instead of by name.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool MatchByIndex { get; init; }
 
     /// <summary>
     /// The stable identity of the device for settings that pin a model to it: <c>uuid:&lt;hex&gt;</c>, else <c>pci:&lt;address&gt;</c>, else
