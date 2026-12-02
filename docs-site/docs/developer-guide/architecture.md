@@ -372,7 +372,7 @@ Plugins are disabled by default. The host side lives in `ContextIndex.Infrastruc
 |---|---|
 | `PluginPackageScanner` | Discovers packages and reads their metadata; no plugin code runs. |
 | `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Approval by the SHA-256 of the whole package (configuration or *Administration → Plugins*), trusted publisher keys and signatures. |
-| `PluginLoader` | Loads an approved plugin from verified bytes into its own collectible load context. |
+| `PluginLoader` | Loads an approved plugin from verified bytes into its own load context (not collectible: a replaced version stays in memory until a restart). |
 | `PluginRuntime` | Owns the loaded plugins. Analyzer contributions (content, corpus and fragment analyzers, diagram parsers) are published to the `AnalyzerRegistry` as immutable snapshots and can be activated and deactivated at runtime; source connectors and embedding providers become dependency-injection services at startup, so plugins that contribute them take effect after a restart. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installing, updating and removing packages, licenses of licensed plugins, the administration API. |
 | `PluginPlacementStrategySource` | Model-placement strategies of active plugins for the chat runtime. |

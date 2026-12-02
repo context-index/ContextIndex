@@ -2908,7 +2908,7 @@
   <data name="PluginInstanceIdCopy" xml:space="preserve"><value>نسخ معرّف التثبيت</value></data>
   <data name="PluginInstanceIdHint" xml:space="preserve"><value>يربط ناشرو المكوّنات الإضافية التراخيص بهذا المعرّف. وهو يعرّف تثبيت ContextIndex هذا (لا جهازك) وليس سريًا.</value></data>
   <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>إلغاء التحميل معلّق – يلزم إعادة التشغيل لتحرير الذاكرة.</value></data>
-  <data name="PluginUnloadPendingText" xml:space="preserve"><value>لم تعد هذه الإصدارات السابقة من المكوّنات الإضافية مستخدمة، لكن الكود البرمجي لها لا يزال مُشارًا إليه (مثلًا من مؤشر ترابط بدأه المكوّن الإضافي)، وتُحرَّر ذاكرتها عند إعادة التشغيل: {0}</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>لم تعد هذه الإصدارات السابقة من المكوّنات الإضافية مستخدمة، ويبقى الكود البرمجي لها في الذاكرة حتى إعادة تشغيل ContextIndex في المرة التالية: {0}</value></data>
   <data name="PluginState_update-available" xml:space="preserve"><value>التحديث مثبَّت – اعتمده للتبديل</value></data>
   <data name="PluginVerification_trusted" xml:space="preserve"><value>ناشر مُتحقَّق منه</value></data>
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>ناشر غير مُتحقَّق منه</value></data>

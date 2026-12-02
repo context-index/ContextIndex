@@ -113,6 +113,7 @@ deneme amaçlı bir kurulumun *Yerel yapay zekâ modelleri* sayfası üzerinden)
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | Çok projeli kıyaslama için proje sayıları, örneğin `1,10,30`; `CONTEXTINDEX_BENCHMARK_STORAGE`, `…_LAYOUT`, `…_DATABASE`, `…_CONNECTOR` ve `…_OUT` kurulumu ve rapor dosyasını seçer. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | Mevcut bir SQLite proje veritabanına karşı vektör belleği ölçümü. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | Eklenti yükleme bağlamlarının stres testlerini çalıştırır (`PluginLoadContextStressTests`: tek bir süreçte 200 etkinleştirme ve altı test sunucusu); `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` etkinleştirme sayısını değiştirir. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | İzlemenin ek yük raporu için bir dosya. |
 | `CONTEXTINDEX_PERF_REPORT` | Graf gezgini performans raporu için bir dosya. |
 | `CONTEXTINDEX_API_EXAMPLES` | Kaydedilen depolama API'si örnekleri için bir dosya. |

@@ -113,6 +113,7 @@ Diese Tests laden nichts herunter: Lege die Modelldateien selbst dort ab (zum Be
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | Projektanzahlen für den Benchmark mit mehreren Projekten, zum Beispiel `1,10,30`; `CONTEXTINDEX_BENCHMARK_STORAGE`, `…_LAYOUT`, `…_DATABASE`, `…_CONNECTOR` und `…_OUT` wählen den Aufbau und die Berichtsdatei aus. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | Messung des Vektorspeicherbedarfs anhand einer bestehenden SQLite-Projektdatenbank. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | Führt die Belastungstests der Plugin-Ladekontexte aus (`PluginLoadContextStressTests`: 200 Aktivierungen und sechs Test-Hosts in einem Prozess); `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` ändert die Anzahl der Aktivierungen. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | Eine Datei für den Bericht zum Mehraufwand durch die Überwachung. |
 | `CONTEXTINDEX_PERF_REPORT` | Eine Datei für den Leistungsbericht des Graph-Explorers. |
 | `CONTEXTINDEX_API_EXAMPLES` | Eine Datei für die aufgezeichneten Beispiele der Speicher-API. |

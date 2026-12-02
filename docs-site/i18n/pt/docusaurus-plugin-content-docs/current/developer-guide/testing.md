@@ -113,6 +113,7 @@ a página *Modelos de IA locais* de uma instalação de teste).
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | Quantidades de projetos para o benchmark com vários projetos, por exemplo, `1,10,30`; `CONTEXTINDEX_BENCHMARK_STORAGE`, `…_LAYOUT`, `…_DATABASE`, `…_CONNECTOR` e `…_OUT` selecionam a configuração e o ficheiro de relatório. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | Medição da memória dos vetores numa base de dados SQLite de um projeto existente. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | Executa os testes de stress dos contextos de carregamento dos plugins (`PluginLoadContextStressTests`: 200 ativações e seis anfitriões de teste num único processo); `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` altera o número de ativações. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | Um ficheiro para o relatório do custo adicional da monitorização. |
 | `CONTEXTINDEX_PERF_REPORT` | Um ficheiro para o relatório de desempenho do explorador de grafos. |
 | `CONTEXTINDEX_API_EXAMPLES` | Um ficheiro para os exemplos registados da API de armazenamento. |
