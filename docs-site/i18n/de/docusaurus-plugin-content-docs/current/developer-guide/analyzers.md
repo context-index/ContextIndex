@@ -324,6 +324,10 @@ Diagrammparser auf; die Hosts registrieren sie wie Plugins über die `AnalyzerRe
 Analyzer änderst, erhöhe seine `Version`, damit bestehende Dokumente erneut analysiert werden, halte Entitätsschlüssel stabil und füge Tests mit exakten Zeilennummern
 und Sicherheitswerten in `tests/ContextIndex.UnitTests/Analyzers` hinzu ([Tests](./testing.md)).
 
+## Ein verknüpftes Projekt aus einem Plugin angeben {#linked-project-targets}
+
+Setze ab Plugin-API 1.7 `ExtractedRelation.TargetProjectId` auf die ID eines Projekts, mit dem das Quellprojekt direkt verknüpft ist. Gib `pluginApiMinorVersion: 7` im Plugin-Manifest an. Der Host sucht `ToKey` als exakten Schlüssel im Zielprojekt, auch wenn derselbe Schlüssel im Quellprojekt vorkommt. Fehlt der Schlüssel dort, bleibt die Referenz unaufgelöst. Bei einer ungültigen ID oder einem unverknüpften Projekt überspringt der Host die Beziehung und protokolliert eine Warnung im Indexierungslauf. Lass `TargetProjectId` für die Standardauflösung weg. Projektübergreifende Ergebnisse setzen Lesezugriff auf beide Projekte voraus.
+
 ## Verwandte Seiten {#related-pages}
 
 - [Architektur: die Indizierungspipeline](./architecture.md#the-indexing-pipeline)

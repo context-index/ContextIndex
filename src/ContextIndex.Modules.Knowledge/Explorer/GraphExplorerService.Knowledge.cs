@@ -141,6 +141,7 @@ public sealed partial class GraphExplorerService
             foreach (var relation in rows.OrderBy(r => r.Certainty).ThenBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.FromKey, StringComparer.Ordinal).ThenBy(r => r.Id))
             {
                 // The relation must point at this project's entity: same project, or resolved into it through a project link.
+                if (relation.TargetProjectId is not null && relation.ResolvedKey is null) continue;
                 var targetProject = relation.ResolvedProjectId ?? relation.ProjectId;
                 var toId = EntityId(targetProject, relation.TargetKey);
                 if (!frontierSet.Contains(toId)) continue;

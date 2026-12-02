@@ -27,6 +27,11 @@ public sealed record ExtractedRelation
 {
     public required string FromKey { get; init; }
     public required string ToKey { get; init; }
+    /// <summary>
+    /// Plugin API 1.7: optionally restrict <see cref="ToKey"/> to an exact key in this directly linked project.
+    /// The host rejects a target that is not linked to the emitting project. Null keeps the default resolution rules.
+    /// </summary>
+    public string? TargetProjectId { get; init; }
     public required string Kind { get; init; }
     public Certainty Certainty { get; init; } = Certainty.Verified;
     public int Line { get; init; } = 1;
@@ -89,8 +94,8 @@ public sealed class DocumentAnalysis
         Entities.Clear();
         Entities.AddRange(entities);
         var relations = Relations
-            .Where(r => !string.Equals(r.FromKey, r.ToKey, StringComparison.Ordinal))
-            .GroupBy(r => (r.FromKey, r.ToKey, r.Kind))
+            .Where(r => r.TargetProjectId is not null || !string.Equals(r.FromKey, r.ToKey, StringComparison.Ordinal))
+            .GroupBy(r => (r.FromKey, r.ToKey, r.Kind, r.TargetProjectId))
             .Select(g => g.OrderBy(r => r.Certainty).ThenBy(r => r.Line).First())
             .ToList();
         Relations.Clear();

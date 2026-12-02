@@ -324,6 +324,10 @@ analyseurs de diagrammes ; les hôtes les enregistrent comme des plugins, au mo
 analyseur, augmentez sa `Version` pour que les documents existants soient analysés de nouveau, conservez des clés d'entité stables et ajoutez des tests avec des numéros de ligne
 exacts et un degré de certitude dans `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)).
 
+## Cibler un projet lié depuis un plugin {#linked-project-targets}
+
+À partir de l’API de plugins 1.7, renseignez `ExtractedRelation.TargetProjectId` avec l’identifiant d’un projet lié directement depuis le projet source. Déclarez `pluginApiMinorVersion: 7` dans le manifeste du plugin. L’hôte recherche la clé exacte `ToKey` dans le projet cible, même si le projet source définit la même clé. Si la clé est absente du projet cible, la référence reste non résolue. L’hôte ignore la relation si l’identifiant du projet est invalide ou si le projet ne fait pas l’objet d’un lien direct, puis consigne un avertissement dans l’exécution d’indexation. Omettez `TargetProjectId` pour appliquer les règles par défaut. Les résultats interprojets nécessitent un accès en lecture aux deux projets.
+
 ## Pages connexes {#related-pages}
 
 - [Architecture : le pipeline d'indexation](./architecture.md#the-indexing-pipeline)

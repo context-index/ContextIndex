@@ -48,11 +48,11 @@ internal static class GraphFilters
     /// </summary>
     public sealed class EvidenceIndex
     {
-        private readonly Dictionary<(string From, string Kind, string To), (bool Committed, bool Approved)> map = new();
+        private readonly Dictionary<(string From, string Kind, string To, string? TargetProject), (bool Committed, bool Approved)> map = new();
 
         public void Add(RelationRecord relation)
         {
-            var key = (relation.FromKey, relation.Kind, relation.TargetKey);
+            var key = (relation.FromKey, relation.Kind, relation.TargetKey, relation.TargetProjectId);
             map.TryGetValue(key, out var flags);
             map[key] = (flags.Committed || !relation.Uncommitted, flags.Approved || relation.Scope == KnowledgeScope.Approved);
         }
@@ -64,7 +64,7 @@ internal static class GraphFilters
 
         public (bool UncommittedOnly, bool LocalOnly) Labels(RelationRecord relation)
         {
-            if (!map.TryGetValue((relation.FromKey, relation.Kind, relation.TargetKey), out var flags))
+            if (!map.TryGetValue((relation.FromKey, relation.Kind, relation.TargetKey, relation.TargetProjectId), out var flags))
                 return (relation.Uncommitted, relation.Scope != KnowledgeScope.Approved);
             return (!flags.Committed, !flags.Approved);
         }

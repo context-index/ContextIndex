@@ -90,6 +90,12 @@ public sealed class EntityResolver
 
     public bool Exists(string key) => byKey.ContainsKey(key);
 
+    /// <summary>Resolves an exact entity identity inside the supplied catalog. The caller validates the project link.</summary>
+    public (string? Key, string? ProjectId, string Resolution) Resolve(string toKey, string targetProjectId) =>
+        this.byKey.TryGetValue(toKey, out var hits) && hits.Exists(item => item.ProjectId == targetProjectId)
+            ? (toKey, targetProjectId, Resolutions.Exact)
+            : (null, null, Resolutions.Unresolved);
+
     public (string? Key, string? ProjectId, string Resolution) Resolve(string toKey)
     {
         if (toKey.StartsWith("any:", StringComparison.Ordinal)) return ResolveAny(toKey[4..]);

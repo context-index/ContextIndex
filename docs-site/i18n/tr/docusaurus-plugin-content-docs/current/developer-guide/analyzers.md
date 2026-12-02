@@ -326,6 +326,10 @@ diyagram ayrıştırıcılarını listeler; barındırıcılar bunları dizinlem
 değiştirdiğinizde, mevcut belgelerin yeniden analiz edilmesi için `Version` değerini artırın, varlık anahtarlarını sabit tutun ve
 `tests/ContextIndex.UnitTests/Analyzers` konumuna kesin satır numaraları ve kesinlik değerleri içeren testler ekleyin ([Testler](./testing.md)).
 
+## Eklentiden bağlantılı bir projeyi hedefleme {#linked-project-targets}
+
+Eklenti API’sinin 1.7 sürümünden itibaren `ExtractedRelation.TargetProjectId` alanına kaynak projeden doğrudan bağlantı verilen projenin kimliğini yaz. Eklenti bildiriminde `pluginApiMinorVersion: 7` değerini belirt. Kaynak proje de aynı anahtarı tanımlasa bile ana makine hedef projede `ToKey` ile tam eşleşme arar. Anahtar hedefte yoksa başvuru çözümlenmeden kalır. Proje kimliği geçersizse veya doğrudan bağlantı yoksa ana makine ilişkiyi atlar ve indeksleme çalışmasına bir uyarı kaydeder. Varsayılan çözümleme kuralları için `TargetProjectId` alanını boş bırak. Projeler arası sonuçları okumak için her iki projede de okuma izni gerekir.
+
 ## İlgili sayfalar {#related-pages}
 
 - [Mimari: dizinleme işlem hattı](./architecture.md#the-indexing-pipeline)

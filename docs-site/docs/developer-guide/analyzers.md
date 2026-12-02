@@ -324,6 +324,10 @@ diagram parsers; the hosts register them like plugins, through the `AnalyzerRegi
 analyzer, raise its `Version` so existing documents are analyzed again, keep entity keys stable, and add tests with exact line numbers
 and certainty in `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)).
 
+## Target a linked project from a plugin {#linked-project-targets}
+
+With plugin API 1.7, set `ExtractedRelation.TargetProjectId` to the ID of a project directly linked from the emitting project. Declare `pluginApiMinorVersion: 7` in the plugin manifest. The host resolves `ToKey` as an exact key in that project, even when the emitting project defines the same key. If the key is missing there, the reference stays unresolved. The host skips a relation with an invalid or unlinked project ID and records a warning in the indexing run. Leave `TargetProjectId` unset to use the default resolution rules. Cross-project results require read access to both projects.
+
 ## Related pages {#related-pages}
 
 - [Architecture: the indexing pipeline](./architecture.md#the-indexing-pipeline)
