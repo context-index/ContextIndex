@@ -377,7 +377,7 @@ Eklentiler varsayılan olarak devre dışıdır. Barındırıcı tarafı `Contex
 |---|---|
 | `PluginPackageScanner` | Paketleri keşfeder ve meta verilerini okur; hiçbir eklenti kodu çalışmaz. |
 | `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Paketin tamamının SHA-256 özetiyle onay (yapılandırma veya *Yönetim → Eklentiler*), güvenilir yayıncı anahtarları ve imzalar. |
-| `PluginLoader` | Onaylanmış bir eklentiyi, doğrulanmış baytlardan kendisine ait, bellekten kaldırılabilir bir yükleme bağlamına yükler. |
+| `PluginLoader` | Onaylanmış bir eklentiyi, doğrulanmış baytlardan kendisine ait bir yükleme bağlamına yükler (bellekten kaldırılamaz: değiştirilen bir sürüm yeniden başlatılana kadar bellekte kalır). |
 | `PluginRuntime` | Yüklenmiş eklentileri yönetir. Analizci katkıları (içerik, derlem ve parça analizcileri, diyagram ayrıştırıcıları), değişmez anlık görüntüler olarak `AnalyzerRegistry` içine yayımlanır ve çalışma zamanında etkinleştirilip devre dışı bırakılabilir; kaynak bağlayıcıları ve embedding sağlayıcıları başlangıçta bağımlılık enjeksiyonu hizmetleri hâline gelir, bu nedenle bunları sağlayan eklentiler yeniden başlatmadan sonra etkili olur. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Paketlerin kurulması, güncellenmesi ve kaldırılması, lisanslı eklentilerin lisansları, yönetim API'si. |
 | `PluginPlacementStrategySource` | Etkin eklentilerin sohbet çalışma zamanı için model yerleşim stratejileri. |
