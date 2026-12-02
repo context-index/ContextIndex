@@ -14,6 +14,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Storage;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -23,7 +24,7 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// SQLite knowledge store: WAL journaling for concurrent readers, a single in-process writer, transactional
 /// per-document updates, FTS5 (BM25) keyword search and exact in-process vector search.
 /// </summary>
-public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring
+public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring, ILeasedSqliteStore
 {
     private const string DocumentColumns = """
         d.id AS Id, d.project_id AS ProjectId, d.source_id AS SourceId, d.source_name AS SourceName, d.path AS Path,
@@ -65,11 +66,19 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     /// <summary>Writes per database (connection string) in this process: stores opened on the same file share the counter.</summary>
     private static readonly ConcurrentDictionary<string, StrongBox<long>> WriteCounters = new(StringComparer.Ordinal);
 
-    public SqliteKnowledgeStore(string connectionString)
+    internal static SqliteConnectionStringBuilder ConnectionSettings(string connectionString)
     {
         var builder = new SqliteConnectionStringBuilder(connectionString) { ForeignKeys = true };
         if (builder.DefaultTimeout < 60) builder.DefaultTimeout = 60;
+        return builder;
+    }
+
+    public SqliteKnowledgeStore(string connectionString)
+    {
+        var builder = ConnectionSettings(connectionString);
         this.connectionString = builder.ToString();
+        builder.Pooling = false;
+        this.unpooledConnectionString = builder.ToString();
         writeCounter = WriteCounters.GetOrAdd(this.connectionString, _ => new StrongBox<long>());
         // Vector loads use their own connection (they outlive cancelled queries); an in-memory database exists only per connection.
         var inMemory = string.IsNullOrEmpty(builder.DataSource) || builder.DataSource == ":memory:" || builder.Mode == SqliteOpenMode.Memory;
@@ -102,15 +111,30 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
 
     /// <summary>Set by <see cref="DisposeAsync"/>: work that outlives the store opens unpooled connections from then on.</summary>
     private volatile bool released;
+    private readonly string unpooledConnectionString;
+    private Func<bool>? hasLeases;
+
+    void ILeasedSqliteStore.TrackLeases(Func<bool> hasLeases) => this.hasLeases = hasLeases;
+
+    private bool CanPool => !this.released && (this.hasLeases?.Invoke() ?? true);
+
+    public void ClearConnectionPool()
+    {
+        using var connection = new SqliteConnection(this.connectionString);
+        SqliteConnection.ClearPool(connection);
+    }
 
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         // A vector refresh or a statistics computation that outlives its request may still open a connection after the store was closed
         // (before the file is moved or deleted): a pooled one would go back to a new pool and keep the file open for as long as the process runs.
-        var connection = new SqliteConnection(released ? new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString() : connectionString);
+        var pooled = this.CanPool;
+        var connection = new SqliteConnection(pooled ? this.connectionString : this.unpooledConnectionString);
         try
         {
             await connection.OpenAsync(cancellationToken);
+            // A detached read can open just after the last lease drains the pool. Mark its handle to close on return.
+            if (pooled && !this.CanPool) SqliteConnection.ClearPool(connection);
             // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
             if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
             await using var pragma = connection.CreateCommand();
@@ -142,7 +166,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         vectors.Invalidate();
         statistics.Clear();
         pendingCounts.Clear();
-        using (var connection = new SqliteConnection(connectionString)) SqliteConnection.ClearPool(connection);
+        this.ClearConnectionPool();
         return ValueTask.CompletedTask;
     }
 
