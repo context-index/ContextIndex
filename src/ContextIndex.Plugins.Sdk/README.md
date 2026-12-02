@@ -18,3 +18,31 @@ to retry.
 ETags are opaque and identify an entry even when a key is deleted and recreated with the same value.
 Refresh any cached ETags after upgrading a host from plugin API 1.6. Plugins that rely on atomic
 conditional deletion declare `"pluginApiMinorVersion": 7` in their manifest.
+
+## Live project state in plugin API 1.7
+
+Declare `"pluginApiMinorVersion": 7` in the manifest and call `await request.GetProjectsAsync(cancellationToken)` in
+`IUiContributionProvider.GetAvailabilityAsync` or while rendering a `UiContributionKinds.Page`. The host checks the viewer's read
+access, including any project restrictions on their API key. The result includes disabled projects if the viewer can read them. Each
+call reads the current state. Availability answers that use this method are evaluated on each request.
+
+| `UiProjectState` property | Value |
+|---|---|
+| `Id`, `Name`, `Enabled` | Project ID, display name and whether the project is enabled. |
+| `IndexingMode` | Configured mode. `Inherit` uses the installation's default. The other modes are `Manual`, `Interval` and `Watch`. |
+| `LastSuccessfulIndexAt` | Finish time of the most recent successful or completed-with-errors run. `null` means no such run has finished. |
+| `IndexingState` | `Running`, `Paused`, `Queued` or `Idle`, in order of precedence. |
+| `DocumentCount` | Current number of indexed documents. `null` means the knowledge store could not be read. |
+
+The reader works during the callback for the selected, licensed provider. It returns an empty list for anonymous viewers and when called
+after the callback ends. The operation gives the plugin a read-only projection of the project state.
+
+Build a `UiTable` from the results to display them with the host's existing components. For example, a page can receive translated
+labels and render the current document count like this.
+
+```csharp
+var projects = await request.GetProjectsAsync(cancellationToken);
+return new UiContent([new UiTable(caption, [projectLabel, documentsLabel],
+    projects.Select(project => (IReadOnlyList<string>)[project.Name,
+        project.DocumentCount?.ToString("N0", culture) ?? unavailableLabel]).ToList()) { Key = "project-counts" }]);
+```
