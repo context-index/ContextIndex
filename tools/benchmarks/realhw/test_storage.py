@@ -84,3 +84,24 @@ def test_a_benchmark_result_of_the_new_shape_matches_the_real_ops_schema():
 
 def test_every_execution_backend_is_in_the_ops_enum_of_the_task():
     assert {"cpu", "cuda", "vulkan", "directml", "coreml", "openvino", "vitisai", "webgpu"} <= set(EXECUTION_BACKENDS)
+
+
+def test_the_release_archive_ships_every_module_benchmark_needs(tmp_path):
+    """Applies the copy rule of scripts/release/build-artifact.sh (every realhw *.py except test_*) and imports benchmark.py from the copy."""
+    import re
+    import shutil
+    import subprocess
+    import sys
+    tool = Path(__file__).resolve().parent
+    script = (tool.parents[2] / "scripts" / "release" / "build-artifact.sh").read_text(encoding="utf-8")
+    assert re.search(r'for module in "\$ROOT"/tools/benchmarks/realhw/\*\.py; do\s+case "\$\(basename "\$module"\)" in test_\*\) ;;', script),         "the module copy rule of build-artifact.sh changed: update this test with it"
+    stage = tmp_path / "benchmark"
+    stage.mkdir()
+    for module in tool.glob("*.py"):
+        if not module.name.startswith("test_"):
+            shutil.copy(module, stage)
+    assert {"benchmark.py", "storage.py", "matrix.py", "matrix_results.py", "client.py"} <= {p.name for p in stage.iterdir()}
+    code = "import benchmark, matrix, matrix_results, matrix_plan, matrix_discovery, matrix_calm, matrix_state, matrix_catalog; print('ok')"
+    run = subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(stage)!r}); {code}"],
+                         capture_output=True, text=True, cwd=tmp_path, timeout=60)
+    assert run.stdout.strip() == "ok", run.stderr
