@@ -26,6 +26,32 @@ NPU_COMPILE_S = 180  # first use of a model on an NPU: every input shape is comp
 REFERENCE_PROCESSORS = 24  # ModelCatalog.ReferenceProcessorCount
 FALLBACK_CPU_CPS = 10.0
 
+# Speed of a device class relative to the CPU reference speed of the model: (low, high). A PLACEHOLDER assumption until the first measured
+# cells calibrate it. Anchors: the catalog's GPU reference runs (RTX 5080 Laptop, DirectML) are 2.9x (EmbeddingGemma fp32) to 7.8x
+# (e5-small fp16 against the int8 CPU model) the CPU reference; an iGPU shares the memory bandwidth; no NPU measurement exists yet.
+DEVICE_CLASS_FACTORS = {
+    "cpu": (1.0, 1.0),
+    "gpu-discrete": (3.0, 10.0),
+    "gpu-integrated": (1.0, 4.0),
+    "npu": (0.5, 2.0),
+}
+
+# Default backend per device kind, vendor and OS ("*" = any), most specific row first. Combination scenarios use the default only.
+DEFAULT_BACKENDS = {
+    ("gpu", "nvidia", "Linux"): "cuda",
+    ("gpu", "nvidia", "Windows"): "directml",
+    ("gpu", "amd", "Windows"): "directml",
+    ("gpu", "amd", "Linux"): "vulkan",
+    ("gpu", "intel", "*"): "openvino",
+    ("gpu", "*", "Windows"): "directml",
+    ("gpu", "*", "*"): "vulkan",
+    ("npu", "amd", "*"): "vitisai",
+    ("npu", "intel", "*"): "openvino",
+}
+# The owner's exception: a combination with an NVIDIA GPU runs once per backend listed here (its NVIDIA members together), the
+# other members on their default.
+NVIDIA_COMBINATION_BACKENDS = ("cuda", "vulkan")
+
 
 @dataclass(frozen=True)
 class Backend:
@@ -56,7 +82,8 @@ class Cell:
     reason: str | None = None
     notes: list = field(default_factory=list)
     install: str = "builtin"  # the backend set whose installation this cell needs
-    est_seconds: float = 0.0
+    est_seconds: float = 0.0  # high end of the estimate range
+    est_seconds_low: float = 0.0
 
     @property
     def backend_label(self):
@@ -74,6 +101,7 @@ class Plan:
     catalog_origin: str
     warmup_runs: int = WARMUP_RUNS
     measured_runs: int = MEASURED_RUNS
+    all_combination_backends: bool = False
 
     @property
     def planned(self):
@@ -87,7 +115,9 @@ class Plan:
         return dict(hardware_id=self.hardware.fingerprint, mode=self.mode, corpus=self.corpus,
                     models=[m.id for m in self.models], stores=list(self.stores), catalog_origin=self.catalog_origin,
                     warmup_runs=self.warmup_runs, measured_runs=self.measured_runs,
-                    totals=dict(planned=len(self.planned), skipped=len(self.skipped), est_seconds=round(sum(c.est_seconds for c in self.planned))),
+                    all_combination_backends=self.all_combination_backends,
+                    totals=dict(planned=len(self.planned), skipped=len(self.skipped), est_seconds_low=round(total_seconds(self)[0]),
+                                est_seconds_high=round(total_seconds(self)[1])),
                     cells=[asdict(c) for c in self.cells])
 
 
@@ -167,6 +197,38 @@ def backend_options(hardware, device, packs_allowed=True):
     return [Backend("unknown", False, f"no NPU backend for vendor {npu.vendor}")]
 
 
+def device_kind(hardware, device):
+    return "cpu" if device == "cpu" else "gpu" if device.startswith("gpu") else "npu"
+
+
+def default_backend(hardware, device):
+    """The device's default backend from DEFAULT_BACKENDS (the CPU's is cpu)."""
+    kind = device_kind(hardware, device)
+    if kind == "cpu":
+        return "cpu"
+    member = next((d for d in [*hardware.gpus, *hardware.npus] if d.id == device), None)
+    vendor, system = (member.vendor if member else "*"), hardware.os.get("system")
+    for key in ((kind, vendor, system), (kind, vendor, "*"), (kind, "*", system), (kind, "*", "*")):
+        if key in DEFAULT_BACKENDS:
+            return DEFAULT_BACKENDS[key]
+    return "unknown"
+
+
+def placements(hardware, scenario, options, all_combination_backends=False):
+    """The backend choices of a scenario, one Backend per member. A single device keeps the full comparison; a combination uses the
+    default backend of every member, except that its NVIDIA GPUs run once per NVIDIA_COMBINATION_BACKENDS. --all-combination-backends
+    brings back the full product."""
+    if len(scenario.devices) == 1 or all_combination_backends:
+        yield from product(*options)
+        return
+    nvidia = {d for d in scenario.devices if next((g.vendor for g in hardware.gpus if g.id == d), None) == "nvidia"}
+
+    def pick(device, opts, name):
+        return next((b for b in opts if b.name == name), Backend(name, False, f"no {name} backend for {device}"))
+    for variant in NVIDIA_COMBINATION_BACKENDS if nvidia else [None]:
+        yield tuple(pick(d, opts, variant if d in nvidia else default_backend(hardware, d)) for d, opts in zip(scenario.devices, options))
+
+
 # ---------- product knowledge about models on devices ----------
 
 def npu_model_support(npu_probe):
@@ -192,28 +254,36 @@ def gpu_model_options(probe, hardware):
 
 # ---------- estimate ----------
 
-def throughput(model, placement, hardware, backends_by_device=None):
-    """Chunks per second of the placement: the devices work as a pool, so their speeds add up (placeholder model, see README)."""
-    total = 0.0
+def device_class(hardware, device):
+    if device == "cpu":
+        return "cpu"
+    if device.startswith("gpu"):
+        gpu = next((g for g in hardware.gpus if g.id == device), None)
+        return "gpu-integrated" if gpu and gpu.integrated else "gpu-discrete"
+    return "npu"
+
+
+def throughput(model, devices, hardware):
+    """(low, high) chunks per second of the placement: the devices work as a pool, so their speeds add up. The CPU reference speed of
+    the model scaled by this machine's threads, times the device class factors (DEVICE_CLASS_FACTORS; placeholder)."""
     cpu_cps = (model.reference_chunks_per_second or FALLBACK_CPU_CPS) * (hardware.cpu.get("threads") or REFERENCE_PROCESSORS) / REFERENCE_PROCESSORS
-    for device in placement:
-        if device == "cpu":
-            total += cpu_cps
-        elif device.startswith("gpu"):
-            gpu = next((g for g in hardware.gpus if g.id == device), None)
-            total += model.reference_gpu_chunks_per_second or cpu_cps * (3 if gpu and gpu.integrated else 8)
-        else:
-            total += cpu_cps  # an NPU: no reference measurement yet
-    return max(total, 0.1)
+    low = high = 0.0
+    for device in devices:
+        factor_low, factor_high = DEVICE_CLASS_FACTORS[device_class(hardware, device)]
+        low += cpu_cps * factor_low
+        high += cpu_cps * factor_high
+    return max(low, 0.1), max(high, 0.1)
 
 
 def estimate_seconds(cell, model, hardware, corpus, first_npu_use):
+    """(low, high) seconds of the cell: the fast end uses the high speed factors."""
     chunks = CORPUS_CHUNKS[corpus]
-    per_run = chunks / throughput(model, cell.devices, hardware)
-    seconds = START_S + 10 + model.total_bytes / 100e6 + per_run * (WARMUP_RUNS + MEASURED_RUNS)
+    slow, fast = throughput(model, cell.devices, hardware)
+    fixed = START_S + 10 + model.total_bytes / 100e6
     if any(d.startswith("npu") for d in cell.devices) and first_npu_use:
-        seconds += NPU_COMPILE_S
-    return seconds
+        fixed += NPU_COMPILE_S
+    runs = WARMUP_RUNS + MEASURED_RUNS
+    return fixed + chunks / fast * runs, fixed + chunks / slow * runs
 
 
 def install_key(placement):
@@ -221,27 +291,27 @@ def install_key(placement):
     return "+".join(backends) or "cpu-only"
 
 
-def total_seconds(plan):
-    """Cells plus one fresh installation per distinct backend set."""
-    installs = {c.install for c in plan.planned}
-    return sum(c.est_seconds for c in plan.planned) + INSTALL_S * len(installs)
+def total_seconds(plan, factor=1.0):
+    """(low, high): the cells plus one fresh installation per distinct backend set, scaled by the calibration factor."""
+    installs = INSTALL_S * len({c.install for c in plan.planned})
+    return (sum(c.est_seconds_low for c in plan.planned) + installs) * factor, (sum(c.est_seconds for c in plan.planned) + installs) * factor
 
 
 def calibration(plan, state):
-    """Measured seconds / estimated seconds of the cells the state file holds as done (1.0 before the first measurement)."""
+    """Measured seconds / estimated seconds (middle of the range) of the cells the state file holds as done; 1.0 before the first."""
     measured, estimated = 0.0, 0.0
     for cell in plan.planned:
         done = state.cells.get(cell.id) if state else None
         if done and done.get("status") == "done" and done.get("duration_s"):
             measured += done["duration_s"]
-            estimated += cell.est_seconds
+            estimated += (cell.est_seconds + cell.est_seconds_low) / 2
     return measured / estimated if estimated else 1.0
 
 
 # ---------- the plan ----------
 
 def build_plan(hardware, models, mode="full", stores=DEFAULT_STORES, packs_allowed=True, npu_probe=None, probe=None,
-               catalog_origin="unknown", postgres_available=False):
+               catalog_origin="unknown", postgres_available=False, all_combination_backends=False):
     if mode not in MODES:
         raise ValueError("mode must be quick or full")
     corpus = MODES[mode]
@@ -257,7 +327,7 @@ def build_plan(hardware, models, mode="full", stores=DEFAULT_STORES, packs_allow
             cells.append(Cell(f"{scenario.id}__skipped", scenario.id, order, list(scenario.devices), {}, "*", "*", "skipped", scenario.unavailable))
             continue
         options = [backend_options(hardware, d, packs_allowed) for d in scenario.devices]
-        for combo in product(*options):
+        for combo in placements(hardware, scenario, options, all_combination_backends):
             placement = {d: b.name for d, b in zip(scenario.devices, combo)}
             slug = "_".join(f"{d}-{b}" for d, b in placement.items())
             blocked = [f"{d}: {b.reason}" for d, b in zip(scenario.devices, combo) if not b.available]
@@ -292,12 +362,13 @@ def build_plan(hardware, models, mode="full", stores=DEFAULT_STORES, packs_allow
                         cells.append(cell)
                         continue
                     first_npu = any(d.startswith("npu") for d in cell.devices) and model.id not in seen_npu
-                    cell.est_seconds = round(estimate_seconds(cell, model, hardware, corpus, first_npu), 1)
+                    low, high = estimate_seconds(cell, model, hardware, corpus, first_npu)
+                    cell.est_seconds_low, cell.est_seconds = round(low, 1), round(high, 1)
                     if first_npu:
                         seen_npu.add(model.id)
                     cell.notes = list(dict.fromkeys(cell.notes))
                     cells.append(cell)
-    return Plan(hardware, mode, corpus, chosen, tuple(stores), cells, catalog_origin)
+    return Plan(hardware, mode, corpus, chosen, tuple(stores), cells, catalog_origin, all_combination_backends=all_combination_backends)
 
 
 # ---------- text ----------
@@ -305,6 +376,10 @@ def build_plan(hardware, models, mode="full", stores=DEFAULT_STORES, packs_allow
 def human(seconds):
     minutes = round(seconds / 60)
     return f"{minutes // 60} h {minutes % 60:02d} min" if minutes >= 60 else f"{minutes} min"
+
+
+def human_range(low, high):
+    return f"{human(low)} to {human(high)}"
 
 
 def describe_hardware(hardware):
@@ -338,7 +413,7 @@ def format_plan(plans, verbose=False):
     for cell in primary.planned:
         groups.setdefault((cell.order, cell.scenario, cell.backend_label), []).append(cell)
     for (order, scenario, label), cells in sorted(groups.items(), key=lambda kv: kv[0][0]):
-        lines.append(f"  {order}. {scenario:<14} {label:<34} {len(cells):>3} cell(s)  ~{human(sum(c.est_seconds for c in cells))}")
+        lines.append(f"  {order}. {scenario:<14} {label:<34} {len(cells):>3} cell(s)  ~{human_range(sum(c.est_seconds_low for c in cells), sum(c.est_seconds for c in cells))}")
         if verbose:
             lines += [f"       {c.id}  {'; '.join(c.notes)}" for c in cells]
     lines += ["", f"Skipped cells ({len(primary.skipped)})"]
@@ -349,11 +424,11 @@ def format_plan(plans, verbose=False):
             continue
         seen.add(key)
         lines.append(f"  {cell.order}. {cell.scenario:<14} {cell.backend_label:<34} {cell.model:<30} {cell.reason}")
-    lines += ["", "Estimated duration (placeholder throughput model, calibrated by the first measured cells; fresh installation per backend set)"]
+    lines += ["", "Estimated duration, low to high (PLACEHOLDER speed factors per device class, calibrated by the first measured cells; fresh installation per backend set)"]
     for mode, plan in plans.items():
         installs = len({c.install for c in plan.planned})
         lines.append(f"  {mode:<6} {len(plan.planned):>4} cells, {len(plan.models)} model(s), corpus {plan.corpus}, {installs} installations: "
-                     f"~{human(total_seconds(plan))}")
+                     f"{human_range(*total_seconds(plan))}")
     return "\n".join(lines)
 
 

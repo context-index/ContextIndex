@@ -54,15 +54,26 @@ step is the dry run: it starts nothing, installs nothing and sends no usage stat
   or a field the reader cannot read.
 - **Scenarios**, in this order: GPU 1 alone, CPU alone, NPU alone, GPU 2 alone, CPU + NPU, CPU + each GPU, each GPU + NPU, GPU 1 + GPU 2,
   all devices. **Backends**: NVIDIA CUDA (acceleration pack), Vulkan, DirectML (Windows); AMD Vulkan, DirectML; Intel OpenVINO, Vulkan,
-  DirectML; NPU VitisAI (AMD, Windows 11 24H2) or OpenVINO (Intel); CPU always. A combination takes every backend of every member, so
-  two GPUs with three backends each give nine cells per model.
+  DirectML; NPU VitisAI (AMD, Windows 11 24H2) or OpenVINO (Intel); CPU always. Single-device scenarios compare every backend. A
+  combination uses ONE backend per member, its default (table `DEFAULT_BACKENDS` in `matrix_plan.py`: NVIDIA CUDA on Linux and DirectML
+  on Windows, AMD DirectML on Windows and Vulkan on Linux, Intel OpenVINO, NPU VitisAI or OpenVINO, CPU), with one exception: a
+  combination with an NVIDIA GPU runs twice, with CUDA and with Vulkan for its NVIDIA members, the others on their default.
+  `--all-combination-backends` brings back the full product of every member's backends.
 - **Modes**: `--quick` is the default model on petclinic; the full mode is every catalog model on the dotnet/runtime subset. Both get an
-  estimate: placeholder throughput (catalog reference speeds, the cores of this machine), 1 warm-up + 3 measured runs, a fresh
-  installation per backend set, NPU compilation on first use. The estimate is calibrated by the measured cells of the state file.
+  estimate as a range, low to high: the catalog CPU reference speed scaled by this machine's threads, times a speed factor per device class
+  (`DEVICE_CLASS_FACTORS`: discrete GPU 3x to 10x, iGPU 1x to 4x, NPU 0.5x to 2x, CPU 1x; PLACEHOLDER assumptions), 1 warm-up + 3
+  measured runs, a fresh installation per backend set, NPU compilation on first use. The measured cells of the state file calibrate it.
 - **Resuming**: the state file (`matrix-state.json`) is rewritten after every cell. A finished cell is skipped on the next start, a failed
   or interrupted one runs again, and a state of another machine or mode is refused.
 - **Calm machine**: a run refuses to start when the CPU load over a 10 s window is above 10 %; `--force` starts anyway and records it. On a
   laptop the AC power state is recorded (a battery run is warned about, never blocked).
+
+- **Result records**: `--write-cells` writes one JSON per cell to `<output>/cells` in the shape of the maintainers' result schema (id
+  `<date>-matrix-...`, category `indexing`, group `indexing/device-matrix-<mode>`, hardware `bench-<fingerprint>`, device, dataset, model,
+  precision, placement and `settings` with the backend, execution provider and storage engine per member). A dry run writes projections
+  (`status: projected`, no numbers, "never ingest"); `ops-machine.json` is the machine entry for the ops `hardware.json`. The schema is in
+  the private ops repository and is never copied here: `--ops-dir <ops repo>` (or `CONTEXTINDEX_OPS_DIR`) validates the cell files against
+  it; without it validation is skipped with a note. Ingest into the ops store is a later step.
 
 Tests: `python -m pytest tools/benchmarks/realhw` (simulated machines: no GPU, iGPU only, NVIDIA without Vulkan, the owner's PC, Intel iGPU
 and NPU, AMD dGPU on Linux; recorded tool outputs, no hardware needed).
