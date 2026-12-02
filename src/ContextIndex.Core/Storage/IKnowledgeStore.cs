@@ -177,6 +177,11 @@ public interface IKnowledgeIndexReader
     Task<IReadOnlyList<RelationRecord>> GetCrossProjectRelationsAsync(CrossProjectRelationQuery query, CancellationToken cancellationToken) =>
         throw new NotSupportedException("Cross-project relation queries are not supported by this knowledge reader.");
     Task<IReadOnlyList<SectionRecord>> GetSectionsAsync(string projectId, long? documentId, CancellationToken cancellationToken);
+
+    /// <summary>Document counts for the requested projects. A missing entry means the project's database could not be read.</summary>
+    async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) =>
+        (await GetStatisticsAsync(projectIds, cancellationToken)).ToDictionary(s => s.ProjectId, s => s.Documents, StringComparer.Ordinal);
+
     Task<IReadOnlyList<ProjectKnowledgeStatistics>> GetStatisticsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken);
     Task<StorageInfo> GetStorageInfoAsync(CancellationToken cancellationToken);
     /// <summary>Monotonic counter that changes whenever indexed knowledge changes (cache invalidation).</summary>
