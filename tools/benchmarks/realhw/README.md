@@ -78,6 +78,12 @@ step is the dry run: it starts nothing, installs nothing and sends no usage stat
   (`status: projected`, no numbers, "never ingest"); `ops-machine.json` is the machine entry for the ops `hardware.json`. The schema is in
   the private ops repository and is never copied here: `--ops-dir <ops repo>` (or `CONTEXTINDEX_OPS_DIR`) validates the cell files against
   it; without it validation is skipped with a note. Ingest into the ops store is a later step.
+- **Storage and backend in every result**: `run` and every cell record state the database and vector store (`storage`: knowledge database,
+  vector store, management database, versions, `basis`) and the execution backend (`backend`, `provider`, `devices` for combinations,
+  `placement_verified`) as first-class fields; the ops schema requires them from 2026-12-03. `run` reads them from the instance
+  (`GET /api/v1/admin/database`, `GET /api/v1/manage/projects/{id}/storage`, `basis: reported`); when the instance does not answer they are the
+  install defaults (SQLite) marked `install-default`. The instance reports no versions: pass `--knowledge-version` and `--vector-version` for a
+  PostgreSQL run. Matrix cells carry the storage the matrix configures (`basis: configured`) until the runner supplies the reading of the instance.
 
 Tests: `python -m pytest tools/benchmarks/realhw` (simulated machines: no GPU, iGPU only, NVIDIA without Vulkan, the owner's PC, Intel iGPU
 and NPU, AMD dGPU on Linux; recorded tool outputs, no hardware needed).
