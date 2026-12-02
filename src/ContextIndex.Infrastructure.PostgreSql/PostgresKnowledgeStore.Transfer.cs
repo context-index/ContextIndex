@@ -216,6 +216,7 @@ public sealed partial class PostgresKnowledgeStore
                 await WriteNullableAsync(copy, r.ResolvedKey, NpgsqlDbType.Text, cancellationToken);
                 await WriteNullableAsync(copy, r.ResolvedProjectId, NpgsqlDbType.Text, cancellationToken);
                 await copy.WriteAsync(r.Resolution, NpgsqlDbType.Text, cancellationToken);
+                await WriteNullableAsync(copy, r.TargetProjectId, NpgsqlDbType.Text, cancellationToken);
             }
             await copy.CompleteAsync(cancellationToken);
         }

@@ -1324,6 +1324,7 @@
   <data name="Svc_ProjectCannotManage" xml:space="preserve"><value>Δεν μπορείτε να διαχειριστείτε το έργο '{0}'.</value></data>
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Το έργο '{0}' δεν βρέθηκε.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να προσθέτουν φακέλους ή να αλλάζουν διαδρομές φακέλων, λειτουργίες Git, απομακρυσμένα URL, αναφορές Git, είδη, επεκτάσεις αρχείων, τον χειρισμό του .gitignore ή εύρη γνώσης.</value></data>
+  <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>Η σχέση παραλείφθηκε επειδή το αναγνωριστικό «{0}» του έργου προορισμού δεν είναι έγκυρο ή το έργο δεν συνδέεται άμεσα με το έργο προέλευσης.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Άγνωστο έργο ή δεν υπάρχει δικαίωμα σύνδεσής του: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Οι φάκελοι {0} είναι διαφορετικά worktrees ή κλάδοι ({1}) του ίδιου αποθετηρίου Git και αυτός ο διακομιστής αποκλείει την ανάμειξή τους σε ένα έργο (ρύθμιση 'Ανάμειξη worktrees'). Τοποθετήστε κάθε worktree/κλάδο στο δικό του έργο, ευρετηριάστε τον άλλο κλάδο ως στιγμιότυπο με commit (λειτουργία Git 'Ref' με το όνομα του κλάδου) ή απενεργοποιήστε έναν από τους φακέλους.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Άγνωστος ρόλος.</value></data>

@@ -11,6 +11,8 @@ ContextIndex **16 salt okunur araç** kaydeder. Bunlar yerel stdio sunucusunda v
 [Entegrasyonlar ve MCP](./connect-a-client.md#the-integrations-mcp-page) sayfasında <span class="ci-ui" data-key="McpTools">MCP araçları</span> altında listelenirler.
 Bu sayfa, her bağımsız değişkeni ve her sonuç alanını sunucudaki uygulamasına göre açıklar. Tırnak içindeki araç açıklamaları, ajanların `tools/list` içinde aldığı açıklamalardır.
 
+Bir çözümleyici bağlantılı bir proje belirttiğinde `get_entity_relationships`, çözümlenen ilişkide `otherProjectId` alanını, grafik kenarları ise `targetProjectId` alanını içerir. Aynı anahtar birden fazla projede varsa bu alanlar projeyi belirtir. Her iki proje için okuma iznin varsa grafik gezgini ve `get_cross_project_map` çözümlenen hedefi gösterir.
+
 ## Bir bakışta {#at-a-glance}
 
 | Araç | Sağladığı yanıtlar | Tipik soru |

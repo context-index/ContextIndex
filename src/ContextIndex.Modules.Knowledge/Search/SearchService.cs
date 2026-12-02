@@ -46,6 +46,7 @@ public sealed class SearchService(
 
     public async Task<SearchResponse> SearchAsync(AccessScope scope, SearchRequest request, CancellationToken cancellationToken)
     {
+        using var operation = (reader as IKnowledgeStoreOperations)?.BeginOperation();
         var stopwatch = Stopwatch.StartNew();
         var success = false;
         var resultCount = 0;

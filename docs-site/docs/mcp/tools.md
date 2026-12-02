@@ -12,6 +12,8 @@ ContextIndex registers **16 read-only tools**. They are the same on the local st
 This page describes each argument and each result field as the server implements them. The tool descriptions in quotes are the ones
 agents receive in `tools/list`.
 
+When an analyzer names a linked project, `get_entity_relationships` includes `otherProjectId` on the resolved relationship and graph edges include `targetProjectId`. These fields identify the project when the same key exists in several projects. The graph explorer and `get_cross_project_map` show the resolved target when you can read both projects.
+
 ## At a glance {#at-a-glance}
 
 | Tool | Answers | Typical question |

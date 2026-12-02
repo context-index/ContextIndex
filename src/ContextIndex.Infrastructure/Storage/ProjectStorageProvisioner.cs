@@ -484,7 +484,7 @@ public static class KnowledgeSchemaVersion
     /// 3: covering indexes for the project statistics (documents per kind, relations per certainty).
     /// 4: indexes for searches on large projects (ranked entity name lookups; chunk hashes of filtered semantic searches).
     /// </summary>
-    public const int Current = 4;
+    public const int Current = 5;
 }
 
 /// <summary>One knowledge schema upgrade: SQL that turns version <see cref="FromVersion"/> into <c>FromVersion + 1</c> (run in a transaction).</summary>

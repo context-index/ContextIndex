@@ -12,6 +12,8 @@ página [Integrações e MCP](./connect-a-client.md#the-integrations-mcp-page) a
 Esta página descreve cada argumento e cada campo dos resultados tal como o servidor os implementa. As descrições das ferramentas entre aspas são as que
 os agentes recebem em `tools/list`.
 
+Quando um analisador indica um projeto ligado, `get_entity_relationships` inclui `otherProjectId` na relação resolvida e as arestas do grafo incluem `targetProjectId`. Estes campos identificam o projeto quando a mesma chave existe em vários projetos. O explorador de grafos e `get_cross_project_map` apresentam o destino resolvido quando tens acesso de leitura a ambos os projetos.
+
 ## Visão rápida {#at-a-glance}
 
 | Ferramenta | Respostas | Pergunta típica |

@@ -199,7 +199,15 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         var (store, project) = await ProjectAsync(texts: 200);
         var provider = new PoolProvider(new FakeDevice("gpu:fast", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(0.2)),
             new FakeDevice("cpu", EmbeddingPoolDeviceKinds.Cpu, TimeSpan.FromMilliseconds(1)));
-        var result = await Indexer(store, provider, new PoolScheduler { BatchSizes = new() { ["cpu"] = 3, ["gpu:fast"] = 100 } })
+        // Give the GPU a whole batch, then exercise the CPU split while its slot is free.
+        // The default router's choice depends on when previous batches complete.
+        var routes = 0;
+        var scheduler = new PoolScheduler
+        {
+            Router = _ => Interlocked.Increment(ref routes) == 1 ? "gpu:fast" : "cpu",
+            BatchSizes = new() { ["cpu"] = 3, ["gpu:fast"] = 100 },
+        };
+        var result = await Indexer(store, provider, scheduler)
             .EmbedProjectAsync(project, Options() with { BatchSize = 16 }, EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
 
         Assert.False(result.Degraded, result.Message);

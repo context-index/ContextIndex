@@ -14,6 +14,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Storage;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -23,7 +24,7 @@ namespace ContextIndex.Infrastructure.Sqlite;
 /// SQLite knowledge store: WAL journaling for concurrent readers, a single in-process writer, transactional
 /// per-document updates, FTS5 (BM25) keyword search and exact in-process vector search.
 /// </summary>
-public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring
+public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorpusScoring, ILeasedSqliteStore
 {
     private const string DocumentColumns = """
         d.id AS Id, d.project_id AS ProjectId, d.source_id AS SourceId, d.source_name AS SourceName, d.path AS Path,
@@ -42,6 +43,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     private const string RelationColumns = """
         r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
+        r.target_project_id AS TargetProjectId,
         r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
         r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit,
         d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
@@ -65,11 +67,19 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     /// <summary>Writes per database (connection string) in this process: stores opened on the same file share the counter.</summary>
     private static readonly ConcurrentDictionary<string, StrongBox<long>> WriteCounters = new(StringComparer.Ordinal);
 
-    public SqliteKnowledgeStore(string connectionString)
+    internal static SqliteConnectionStringBuilder ConnectionSettings(string connectionString)
     {
         var builder = new SqliteConnectionStringBuilder(connectionString) { ForeignKeys = true };
         if (builder.DefaultTimeout < 60) builder.DefaultTimeout = 60;
+        return builder;
+    }
+
+    public SqliteKnowledgeStore(string connectionString)
+    {
+        var builder = ConnectionSettings(connectionString);
         this.connectionString = builder.ToString();
+        builder.Pooling = false;
+        this.unpooledConnectionString = builder.ToString();
         writeCounter = WriteCounters.GetOrAdd(this.connectionString, _ => new StrongBox<long>());
         // Vector loads use their own connection (they outlive cancelled queries); an in-memory database exists only per connection.
         var inMemory = string.IsNullOrEmpty(builder.DataSource) || builder.DataSource == ":memory:" || builder.Mode == SqliteOpenMode.Memory;
@@ -102,15 +112,30 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
 
     /// <summary>Set by <see cref="DisposeAsync"/>: work that outlives the store opens unpooled connections from then on.</summary>
     private volatile bool released;
+    private readonly string unpooledConnectionString;
+    private Func<bool>? hasLeases;
+
+    void ILeasedSqliteStore.TrackLeases(Func<bool> hasLeases) => this.hasLeases = hasLeases;
+
+    private bool CanPool => !this.released && (this.hasLeases?.Invoke() ?? true);
+
+    public void ClearConnectionPool()
+    {
+        using var connection = new SqliteConnection(this.connectionString);
+        SqliteConnection.ClearPool(connection);
+    }
 
     private async Task<SqliteConnection> OpenAsync(CancellationToken cancellationToken)
     {
         // A vector refresh or a statistics computation that outlives its request may still open a connection after the store was closed
         // (before the file is moved or deleted): a pooled one would go back to a new pool and keep the file open for as long as the process runs.
-        var connection = new SqliteConnection(released ? new SqliteConnectionStringBuilder(connectionString) { Pooling = false }.ToString() : connectionString);
+        var pooled = this.CanPool;
+        var connection = new SqliteConnection(pooled ? this.connectionString : this.unpooledConnectionString);
         try
         {
             await connection.OpenAsync(cancellationToken);
+            // A detached read can open just after the last lease drains the pool. Mark its handle to close on return.
+            if (pooled && !this.CanPool) SqliteConnection.ClearPool(connection);
             // Federated reads open many pooled connections per request: apply the per-connection settings once per native handle.
             if (connection.Handle is { } handle && Configured.TryGetValue(handle, out _)) return connection;
             await using var pragma = connection.CreateCommand();
@@ -142,7 +167,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         vectors.Invalidate();
         statistics.Clear();
         pendingCounts.Clear();
-        using (var connection = new SqliteConnection(connectionString)) SqliteConnection.ClearPool(connection);
+        this.ClearConnectionPool();
         return ValueTask.CompletedTask;
     }
 
@@ -445,12 +470,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
                 "SELECT DISTINCT document_id, origin FROM kn_entities WHERE document_id IN @ids AND origin IN @origins",
                 new { ids = batch, origins }, tx, cancellationToken: cancellationToken)));
             var rows = await connection.QueryAsync<(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, long Certainty, long Line,
-                string? Description, string? Properties)>(new CommandDefinition("""
-                SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties
+                string? Description, string? Properties, string? TargetProjectId)>(new CommandDefinition("""
+                SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties, target_project_id
                 FROM kn_relations WHERE document_id IN @ids AND origin IN @origins
                 """, new { ids = batch, origins }, tx, cancellationToken: cancellationToken));
             stored.AddRange(rows.Select(r => new KnowledgeRows.StoredAnalysisRelation(r.DocumentId, r.Origin, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty,
-                (int)r.Line, r.Description, r.Properties)));
+                (int)r.Line, r.Description, r.Properties, r.TargetProjectId)));
         }
         return KnowledgeRows.UnchangedAnalyses(candidates, withEntities, stored,
             r => (Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties)));
@@ -490,13 +515,13 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             if (relationList.Count > 0)
             {
                 relations ??= Prepare(connection, tx, """
-                    INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
-                    VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin)
-                    """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin");
+                    INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin, target_project_id)
+                    VALUES ($doc, $project, $from, $to, $kind, $certainty, $line, $description, $properties, $origin, $targetProject)
+                    """, "$doc", "$project", "$from", "$to", "$kind", "$certainty", "$line", "$description", "$properties", "$origin", "$targetProject");
                 foreach (var r in relationList)
                 {
                     await Execute(relations, cancellationToken, documentId, projectId, r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line,
-                        Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin);
+                        Truncate(r.Description, 2000), KnowledgeRows.SerializeProperties(r.Properties), origin, r.TargetProjectId);
                 }
             }
         }
@@ -755,12 +780,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)>(
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution, string? TargetProjectId)>(
             new CommandDefinition("""
-                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution
-                FROM kn_relations WHERE project_id = @projectId AND kind <> 'contains'
+                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution, target_project_id
+                FROM kn_relations WHERE project_id = @projectId AND (kind <> 'contains' OR target_project_id IS NOT NULL)
                 """, new { projectId }, cancellationToken: cancellationToken));
-        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution)).ToList();
+        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution) { TargetProjectId = r.TargetProjectId }).ToList();
     }
 
     public async Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken)
@@ -1309,7 +1334,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         await using var command = connection.CreateCommand();
         var projects = AddList(command, "$p", query.ProjectIds.Cast<object>());
         var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id " +
-            $"WHERE r.project_id IN ({projects}) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND r.kind <> 'contains' AND r.certainty <= $certainty");
+            $"WHERE r.project_id IN ({projects}) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND (r.kind <> 'contains' OR r.target_project_id IS NOT NULL) AND r.certainty <= $certainty");
         command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
         if (query.TargetProjectIds is { Count: > 0 }) sql.Append(" AND r.resolved_project_id IN (").Append(AddList(command, "$q", query.TargetProjectIds.Cast<object>())).Append(')');
         if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
@@ -1332,6 +1357,19 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
             LIMIT 200000
             """, new { projectId, documentId }, cancellationToken: cancellationToken));
         return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        var counts = projectIds.Distinct(StringComparer.Ordinal).ToDictionary(id => id, _ => 0L, StringComparer.Ordinal);
+        if (counts.Count == 0) return counts;
+        await using var connection = await this.OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition("""
+            SELECT project_id, COUNT(*) FROM kn_documents
+            WHERE project_id IN (SELECT value FROM json_each(@ids)) GROUP BY project_id
+            """, new { ids = JsonSerializer.Serialize(counts.Keys) }, cancellationToken: cancellationToken));
+        foreach (var (id, count) in rows) counts[id] = count;
+        return counts;
     }
 
     /// <remarks>
