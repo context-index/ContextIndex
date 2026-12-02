@@ -23,10 +23,13 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         await Expect(sources).ToHaveAttributeAsync("aria-selected", "true");
         await Expect(Page.Locator("#project-folders")).ToBeFocusedAsync();
         await sources.PressAsync("End");
+        await Expect(Page).ToHaveURLAsync(new Regex(@"\?tab=settings$"));
         await Expect(Page.Locator("#project-name")).ToBeVisibleAsync();
         await Page.GetByRole(AriaRole.Tab, new() { Name = "Settings", Exact = true }).PressAsync("Home");
         await Expect(Page.Locator("[data-ui-id='projects.id.tab.overview']")).ToBeFocusedAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex(@"\?tab=overview$"));
         await Page.GoBackAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex(@"\?tab=settings$"));
         await Expect(Page.Locator("#project-name")).ToBeVisibleAsync();
     }
 
