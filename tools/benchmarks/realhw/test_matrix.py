@@ -5,6 +5,7 @@
 """Tests of the benchmark matrix on SIMULATED machines: recorded tool outputs replayed through a FakeEnvironment, no real hardware."""
 import fnmatch
 import json
+import os
 import re
 from pathlib import Path
 
@@ -15,7 +16,9 @@ import matrix
 from matrix_calm import MachineBusy, check_calm
 from matrix_catalog import CATALOG_SOURCE, load_models, models_from_api, models_from_source, parse_source
 from matrix_discovery import Environment, Hardware, discover, merge_gpus, Gpu
-from matrix_plan import INSTALL_S, build_plan, calibration, format_plan, scenarios, total_seconds
+from matrix_plan import (DEFAULT_BACKENDS, DEVICE_CLASS_FACTORS, INSTALL_S, build_plan, calibration, default_backend, format_plan,
+                         scenarios, throughput, total_seconds)
+from matrix_results import (cell_result, machine_id, ops_performance_dir, summarize_runs, validate_records, write_cells)
 from matrix_state import MatrixState, StateMismatch, run_plan
 
 MODELS = models_from_source()
@@ -198,10 +201,11 @@ def test_igpu_only():
     assert {c.backend_label for c in cells(plan, "gpu1-alone", status="planned")} == {"gpu1:openvino", "gpu1:vulkan"}
     assert len(cells(plan, "gpu1-alone", status="planned")) == 14 and len(cells(plan, "cpu-alone", status="planned")) == 7
     assert reasons(plan, "gpu1-alone") == {"gpu1: DirectML exists on Windows only"}
-    assert len(cells(plan, "cpu+gpu1", status="planned")) == 14
+    # A combination uses the default backend of its members only (Intel: OpenVINO), so no Vulkan and no DirectML cell.
+    assert {c.backend_label for c in cells(plan, "cpu+gpu1")} == {"cpu+gpu1:openvino"} and len(cells(plan, "cpu+gpu1", status="planned")) == 7
     assert reasons(plan, "gpu2-alone") == {"no second GPU"} and reasons(plan, "npu-alone") == {"no NPU"}
     assert reasons(plan, "gpu1+npu1") == {"no NPU"} and reasons(plan, "all-devices") == {"same devices as cpu+gpu1"}
-    assert len(plan.planned) == 35
+    assert len(plan.planned) == 28
 
 
 def test_nvidia_without_vulkan_cuda_only_like_kaggle_t4_x2():
@@ -212,7 +216,9 @@ def test_nvidia_without_vulkan_cuda_only_like_kaggle_t4_x2():
     assert {c.backend_label for c in cells(plan, "gpu2-alone", status="planned")} == {"gpu2:cuda"}
     both = cells(plan, "gpu1+gpu2", status="planned")
     assert {c.backend_label for c in both} == {"gpu1:cuda+gpu2:cuda"} and len(both) == 7
-    assert len(cells(plan, "gpu1+gpu2", status="skipped")) == 8  # 3 x 3 backend pairs, one of them works
+    # The NVIDIA exception runs a combination once with CUDA and once with Vulkan (both T4 together); Vulkan has no ICD here.
+    skipped = cells(plan, "gpu1+gpu2", status="skipped")
+    assert [c.backend_label for c in skipped] == ["gpu1:vulkan+gpu2:vulkan"] and "no nvidia Vulkan ICD installed" in skipped[0].reason
     assert {c.backend_label for c in cells(plan, "all-devices", status="planned")} == {"cpu+gpu1:cuda+gpu2:cuda"}
     assert reasons(plan, "npu-alone") == {"no NPU"} and not any(c.model == "*" and c.status == "planned" for c in plan.cells)
 
@@ -233,7 +239,18 @@ def test_owner_pc_nvidia_amd_igpu_amd_npu_windows_11():
     assert {(c.model, c.backend_label) for c in skipped} == {("qwen3-embedding-0.6b", "gpu2:vulkan"), ("qwen3-embedding-0.6b", "gpu2:directml")}
     assert "gpu-memory" in skipped[0].reason
     assert not cells(plan, "gpu1-alone", status="skipped")
-    assert len(cells(plan, "all-devices", status="planned")) == 6 * 7 - 6 - 2 * 6  # 6 backend sets; qwen3 and the 2 NPU-incapable models drop
+    # Combinations: one backend per member. NVIDIA GPU 1 runs with CUDA and with Vulkan, the others stay on their default.
+    assert {c.backend_label for c in cells(plan, "cpu+gpu1", status="planned")} == {"cpu+gpu1:cuda", "cpu+gpu1:vulkan"}
+    assert {c.backend_label for c in cells(plan, "cpu+gpu2", status="planned")} == {"cpu+gpu2:directml"}
+    assert {c.backend_label for c in cells(plan, "cpu+npu", status="planned")} == {"cpu+npu1:vitisai"}
+    assert {c.backend_label for c in cells(plan, "gpu1+npu1", status="planned")} == {"gpu1:cuda+npu1:vitisai", "gpu1:vulkan+npu1:vitisai"}
+    assert {c.backend_label for c in cells(plan, "gpu2+npu1", status="planned")} == {"gpu2:directml+npu1:vitisai"}
+    assert {c.backend_label for c in cells(plan, "gpu1+gpu2", status="planned")} == {"gpu1:cuda+gpu2:directml", "gpu1:vulkan+gpu2:directml"}
+    assert {c.backend_label for c in cells(plan, "all-devices", status="planned")} == {
+        "cpu+gpu1:cuda+gpu2:directml+npu1:vitisai", "cpu+gpu1:vulkan+gpu2:directml+npu1:vitisai"}
+    assert not any(c.backend_label.count("directml") > 1 for c in plan.cells)  # no DirectML pairs
+    # 2 backend sets x 7 models; qwen3 (not offered on the iGPU) and the 2 NPU-incapable models drop out of each.
+    assert len(cells(plan, "all-devices", status="planned")) == 2 * (7 - 3)
     assert len(plan.planned) == sum(1 for c in plan.cells if c.status == "planned") and plan.skipped
 
 
@@ -241,8 +258,9 @@ def test_intel_igpu_with_intel_npu():
     plan = plan_of(intel_igpu_npu())
     assert [n.vendor for n in plan.hardware.npus] == ["intel"] and plan.hardware.gpus[0].integrated
     assert {c.backend_label for c in cells(plan, "npu-alone", status="planned")} == {"npu1:openvino"}
-    assert {c.backend_label for c in cells(plan, "gpu1+npu1", status="planned")} == {"gpu1:openvino+npu1:openvino", "gpu1:vulkan+npu1:openvino"}
-    assert {c.backend_label for c in cells(plan, "all-devices", status="planned")} == {"cpu+gpu1:openvino+npu1:openvino", "cpu+gpu1:vulkan+npu1:openvino"}
+    assert {c.backend_label for c in cells(plan, "gpu1-alone", status="planned")} == {"gpu1:openvino", "gpu1:vulkan"}
+    assert {c.backend_label for c in cells(plan, "gpu1+npu1", status="planned")} == {"gpu1:openvino+npu1:openvino"}
+    assert {c.backend_label for c in cells(plan, "all-devices", status="planned")} == {"cpu+gpu1:openvino+npu1:openvino"}
     assert any("NPU capability" in note for c in cells(plan, "npu-alone", status="planned") for note in c.notes)  # no instance: decided at run time
     assert not any(c.reason and "VitisAI" in c.reason for c in plan.cells)
     assert plan.hardware.laptop
@@ -289,18 +307,22 @@ def test_quick_is_one_model_on_petclinic_and_full_is_every_catalog_model_on_the_
     assert (quick.corpus, [m.id for m in quick.models]) == ("petclinic", [MODELS[0].id])
     assert (full.corpus, [m.id for m in full.models]) == ("runtime", [m.id for m in MODELS])
     assert {c.model for c in quick.planned} == {MODELS[0].id} and {c.model for c in full.planned} == {m.id for m in MODELS}
-    assert total_seconds(quick) < total_seconds(full)
-    assert all(c.est_seconds > 0 for c in full.planned)
+    assert total_seconds(quick)[1] < total_seconds(full)[1]
+    assert all(0 < c.est_seconds_low <= c.est_seconds for c in full.planned)
 
 
 def test_estimate_counts_one_fresh_installation_per_backend_set_and_calibrates_from_measurements(tmp_path):
     plan = plan_of(owner_pc(), "quick")
-    assert total_seconds(plan) == pytest.approx(sum(c.est_seconds for c in plan.planned) + INSTALL_S * len({c.install for c in plan.planned}))
-    assert {c.install for c in plan.planned} >= {"cpu-only", "cuda", "vulkan", "directml", "cuda+vulkan", "vitisai"}
+    installs = INSTALL_S * len({c.install for c in plan.planned})
+    low, high = total_seconds(plan)
+    assert high == pytest.approx(sum(c.est_seconds for c in plan.planned) + installs) and low == pytest.approx(
+        sum(c.est_seconds_low for c in plan.planned) + installs) and low < high
+    assert {c.install for c in plan.planned} >= {"cpu-only", "cuda", "vulkan", "directml", "vitisai", "cuda+directml", "cuda+directml+vitisai"}
+    assert total_seconds(plan, 2.0) == pytest.approx((2 * low, 2 * high))
     state = MatrixState(tmp_path / "s.json", plan.hardware.fingerprint, "quick")
     assert calibration(plan, state) == 1.0
     first = plan.planned[0]
-    state.record(first.id, "done", duration_s=first.est_seconds * 2)
+    state.record(first.id, "done", duration_s=(first.est_seconds + first.est_seconds_low))  # twice the middle of its range
     assert calibration(plan, state) == pytest.approx(2.0)
 
 
@@ -308,6 +330,7 @@ def test_plan_text_lists_cells_skips_and_an_estimate_per_mode():
     hardware = kaggle_t4_x2()
     text = format_plan({"full": plan_of(hardware), "quick": plan_of(hardware, "quick")})
     assert "Planned cells (" in text and "Skipped cells (" in text and "no nvidia Vulkan ICD installed" in text
+    assert "PLACEHOLDER" in text and re.search(r"min to \d+ h", text)
     assert re.search(r"full\s+\d+ cells, 7 model\(s\), corpus runtime", text) and re.search(r"quick\s+\d+ cells, 1 model\(s\), corpus petclinic", text)
 
 
@@ -317,6 +340,211 @@ def test_unknown_store_and_postgres_without_a_server():
     plan = plan_of(no_gpu(), "quick", stores=("sqlite", "pgvector"))
     assert any(c.store == "pgvector" and "PostgreSQL" in c.reason for c in plan.skipped)
     assert len(plan_of(no_gpu(), "quick", stores=("sqlite", "pgvector"), postgres_available=True).planned) == 2
+
+
+# ---------- combination backends ----------
+
+@pytest.mark.parametrize("kind, vendor, system, expected", [
+    ("gpu", "nvidia", "Linux", "cuda"), ("gpu", "nvidia", "Windows", "directml"), ("gpu", "amd", "Windows", "directml"),
+    ("gpu", "amd", "Linux", "vulkan"), ("gpu", "intel", "Windows", "openvino"), ("gpu", "intel", "Linux", "openvino"),
+    ("gpu", "other", "Windows", "directml"), ("gpu", "other", "Linux", "vulkan"), ("npu", "amd", "Windows", "vitisai"),
+    ("npu", "intel", "Linux", "openvino"), ("npu", "intel", "Windows", "openvino")])
+def test_default_backend_table(kind, vendor, system, expected):
+    class Member:
+        id = "gpu1" if kind == "gpu" else "npu1"
+    Member.vendor = vendor
+    hardware = Hardware(cpu={}, ram_gb=1, os=dict(system=system), gpus=[Member] if kind == "gpu" else [], npus=[Member] if kind == "npu" else [])
+    assert default_backend(hardware, Member.id) == expected
+    assert default_backend(hardware, "cpu") == "cpu"
+    assert all(key[0] in ("gpu", "npu") and key[2] in ("Linux", "Windows", "*") for key in DEFAULT_BACKENDS)
+
+
+def test_single_device_scenarios_keep_every_backend_and_combinations_use_one_per_member():
+    plan = plan_of(owner_pc(), "quick", npu_probe=NPU, probe=PROBE)
+    for scenario in ("gpu1-alone", "gpu2-alone"):
+        assert len({c.backend_label for c in cells(plan, scenario, status="planned")}) >= 2
+    for cell in plan.planned:
+        if len(cell.devices) > 1:
+            assert len(cell.placement) == len(cell.devices)  # one backend per member, never a list
+    # Windows AMD default is DirectML, NVIDIA is CUDA or Vulkan in a combination, never DirectML.
+    assert not any(c.placement.get("gpu1") == "directml" for c in plan.planned if len(c.devices) > 1)
+
+
+def test_all_combination_backends_brings_back_the_full_product():
+    default = plan_of(owner_pc(), "quick")
+    full = plan_of(owner_pc(), "quick", all_combination_backends=True)
+    assert full.all_combination_backends and not default.all_combination_backends
+    assert {c.backend_label for c in cells(full, "gpu1+gpu2", status="planned")} == {
+        f"gpu1:{a}+gpu2:{b}" for a in ("cuda", "vulkan", "directml") for b in ("vulkan", "directml")}
+    assert len(full.planned) > len(default.planned)
+    assert {c.backend_label for c in cells(full, "gpu1-alone", status="planned")} == {c.backend_label for c in cells(default, "gpu1-alone", status="planned")}
+
+
+def test_a_combination_whose_default_backend_is_unavailable_is_skipped_with_the_reason():
+    plan = plan_of(amd_dgpu_linux(), "quick")
+    assert {c.backend_label for c in cells(plan, "cpu+gpu1")} == {"cpu+gpu1:vulkan"}
+    no_vulkan = discover(FakeEnvironment("Linux", {"lspci": "0b:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] "
+                                                            "Navi 31 [Radeon RX 7900 XTX] [1002:744c]\n"}, dirs=["/usr/share/vulkan/icd.d"]))
+    skipped = cells(plan_of(no_vulkan, "quick"), "cpu+gpu1", status="skipped")
+    assert [c.backend_label for c in skipped] == ["cpu+gpu1:vulkan"] and "no amd Vulkan ICD installed" in skipped[0].reason
+
+
+# ---------- estimate range ----------
+
+def test_device_class_factors_table():
+    assert set(DEVICE_CLASS_FACTORS) == {"cpu", "gpu-discrete", "gpu-integrated", "npu"}
+    assert DEVICE_CLASS_FACTORS["cpu"] == (1.0, 1.0)
+    assert all(low <= high for low, high in DEVICE_CLASS_FACTORS.values())
+    assert DEVICE_CLASS_FACTORS["gpu-discrete"][1] > DEVICE_CLASS_FACTORS["gpu-integrated"][1] > DEVICE_CLASS_FACTORS["cpu"][1]
+    hardware = owner_pc()
+    model = MODELS[0]
+    cpu_speed = throughput(model, ["cpu"], hardware)
+    assert throughput(model, ["gpu1"], hardware) == (cpu_speed[0] * 3.0, cpu_speed[0] * 10.0)  # discrete: placeholder 3x to 10x
+    assert throughput(model, ["gpu2"], hardware)[1] < throughput(model, ["gpu1"], hardware)[1]  # the iGPU is slower than the dGPU
+    assert throughput(model, ["cpu", "gpu1"], hardware)[0] == pytest.approx(cpu_speed[0] * 4.0)  # devices of a pool add up
+
+
+def test_gpu_cells_are_not_estimated_at_cpu_speed_and_the_range_is_ordered():
+    plan = plan_of(owner_pc(), npu_probe=NPU, probe=PROBE)
+    for model in MODELS:
+        gpu = cells(plan, "gpu1-alone", "gpu1:cuda", "planned", model.id)
+        cpu = cells(plan, "cpu-alone", None, "planned", model.id)
+        assert gpu and cpu and gpu[0].est_seconds < cpu[0].est_seconds  # even the slow end of the GPU beats the CPU
+        assert gpu[0].est_seconds_low < gpu[0].est_seconds and cpu[0].est_seconds_low == cpu[0].est_seconds
+    low, high = total_seconds(plan)
+    assert 0 < low < high
+
+
+# ---------- result records ----------
+
+def a_cell(plan, scenario="gpu1-alone", backend="gpu1:cuda"):
+    return cells(plan, scenario, backend, "planned")[0]
+
+
+def test_cell_record_shape_for_the_result_store():
+    plan = plan_of(owner_pc(), "quick")
+    cell = a_cell(plan, "cpu+gpu1", "cpu+gpu1:vulkan")
+    record = cell_result(cell, plan, "2026-12-02T18:00:00+01:00")
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*", record["id"]) and record["id"].startswith("2026-12-02-matrix-")
+    assert re.fullmatch(r"[a-z0-9-]+/[A-Za-z0-9._-]+", record["group"]) and record["category"] == "indexing"
+    assert record["hardware"] == machine_id(plan.hardware) and record["device"] is None  # a combination has no single device
+    assert (record["dataset"], record["model"], record["precision"]) == ("oss-spring-petclinic", "multilingual-e5-small", "int8")
+    settings = record["settings"]
+    assert settings["storage_engine"] == "SQLite" and settings["vector_store"] == "sqlite"
+    assert settings["backends"] == {"cpu": "cpu", "gpu1": "vulkan"} and settings["providers"]["gpu1"] == "WebGPU (Vulkan)"
+    assert (record["status"], record["metrics"]) == ("projected", {}) and "never ingest" in record["outcome"]
+    single = cell_result(a_cell(plan), plan, "2026-12-02")
+    assert single["device"] == "gpu1" and single["settings"]["providers"] == {"gpu1": "CUDAExecutionProvider"}
+    skipped = cell_result(cells(plan_of(no_gpu(), "quick"), "gpu1-alone")[0], plan_of(no_gpu(), "quick"), "2026-12-02")
+    assert skipped["model"] is None and skipped["outcome"] == "skipped: no GPU"
+    ids = [cell_result(c, plan, "2026-12-02")["id"] for c in plan.cells]
+    assert len(set(ids)) == len(ids)
+
+
+def test_measured_record_and_the_run_summary():
+    plan = plan_of(owner_pc(), "quick")
+    cell = a_cell(plan)
+    metrics = summarize_runs([10.0, 12.0, 11.0], 2000)
+    assert metrics["wall_s_median"] == 11.0 and (metrics["wall_s_min"], metrics["wall_s_max"]) == (10.0, 12.0)
+    assert metrics["chunks_per_s_min"] <= metrics["chunks_per_s_median"] <= metrics["chunks_per_s_max"]
+    ok = cell_result(cell, plan, "2026-12-02", dict(metrics=metrics, verified=True, placement="gpu1: CUDA, 2000 chunks"))
+    assert (ok["status"], ok["outcome"], ok["settings"]["placement_verified"]) == ("measured", "passed", True)
+    fallback = cell_result(cell, plan, "2026-12-02", dict(metrics=metrics, verified=False, placement="gpu1 requested -> CPU"))
+    assert "not comparable" in fallback["outcome"] and fallback["settings"]["placement_verified"] is False
+
+
+def test_validation_is_skipped_with_a_note_without_an_ops_directory(monkeypatch):
+    monkeypatch.delenv("CONTEXTINDEX_OPS_DIR", raising=False)
+    errors, notes = validate_records([{"id": "x"}], None)
+    assert errors == [] and "skipped" in notes[0] and "--ops-dir" in notes[0]
+
+
+def fake_ops(tmp_path, with_perflib=True):
+    """A stand-in for the private ops repository: a tiny schema and a tiny perflib (the real ones are never copied here)."""
+    (tmp_path / "performance" / "results").mkdir(parents=True)
+    (tmp_path / "performance" / "tools").mkdir()
+    (tmp_path / "performance" / "results" / "result.schema.json").write_text(json.dumps(
+        {"type": "object", "required": ["id", "metrics"], "additionalProperties": False,
+         "properties": {k: {} for k in ("id", "metrics", "date", "category", "title", "group", "variant", "build", "hardware", "device", "dataset",
+                                        "model", "precision", "placement", "settings", "source", "status", "outcome", "notes", "visibility")}}))
+    (tmp_path / "performance" / "hardware.json").write_text(json.dumps({"machines": [{"id": "other"}]}))
+    if with_perflib:
+        (tmp_path / "performance" / "tools" / "perflib.py").write_text(
+            "def schema_errors(value, schema):\n    return [f'unknown property {k}' for k in value if k not in schema['properties']]"
+            " + [f'missing {k}' for k in schema['required'] if k not in value]\n"
+            "def metric_unit(key):\n    return ('s', 's') if key.endswith('_s') else (None, None)\n"
+            "def split_range(key):\n    return key, None\n")
+    return tmp_path
+
+
+def test_cells_are_validated_against_the_ops_schema_and_a_bad_record_is_reported(tmp_path):
+    ops = fake_ops(tmp_path)
+    plan = plan_of(owner_pc(), "quick")
+    records = [cell_result(plan.cells[0], plan, "2026-12-02")]
+    errors, notes = validate_records(records, ops)
+    assert errors == [] and "1 records validated" in notes[0] and any("hardware 'bench-" in n for n in notes)
+    errors, _ = validate_records([dict(records[0], surprise=1)], ops)
+    assert any("unknown property surprise" in e for e in errors)
+    errors, _ = validate_records([dict(records[0], metrics={"wall": 1})], ops)
+    assert any("names no unit" in e for e in errors)
+    errors, _ = validate_records(records, tmp_path / "missing")
+    assert "no performance/results/result.schema.json" in errors[0]
+    assert ops_performance_dir(ops) == ops / "performance" and ops_performance_dir(ops / "performance") == ops / "performance"
+
+
+def test_write_cells_writes_one_file_per_cell(tmp_path, monkeypatch):
+    monkeypatch.delenv("CONTEXTINDEX_OPS_DIR", raising=False)
+    plan = plan_of(no_gpu(), "quick")
+    paths, errors, notes = write_cells(plan, tmp_path / "cells", "2026-12-02T10:00:00+01:00")
+    assert len(paths) == len(plan.cells) and not errors and "skipped" in notes[0]
+    assert all(json.loads(p.read_text())["id"] == p.stem for p in paths)
+
+
+def test_the_command_writes_cells_and_the_machine_entry(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("CONTEXTINDEX_OPS_DIR", raising=False)
+    recorded = tmp_path / "hw.json"
+    recorded.write_text(json.dumps(owner_pc().to_dict()))
+    out = tmp_path / "out"
+    ops = fake_ops(tmp_path / "ops")
+    assert matrix.main(["--plan", "--quick", "--hardware", str(recorded), "--output", str(out), "--write-cells", "--ops-dir", str(ops)]) == 0
+    text = capsys.readouterr().out
+    assert "cell files" in text and "validated against" in text
+    machine = json.loads((out / "ops-machine.json").read_text())
+    assert machine["id"] == machine_id(owner_pc()) and [d["id"] for d in machine["devices"]] == ["cpu", "gpu1", "gpu2", "npu1"]
+    assert machine["devices"][1]["pci_id"] == "10de:2c59" and len(list((out / "cells").glob("*.json"))) == len(
+        json.loads((out / "matrix.json").read_text())["cells"])
+
+
+@pytest.mark.skipif(not os.getenv("CONTEXTINDEX_OPS_DIR"), reason="the private ops repository is not at hand (CONTEXTINDEX_OPS_DIR)")
+def test_cells_of_every_profile_match_the_real_ops_schema():
+    for hardware in (no_gpu(), igpu_only(), kaggle_t4_x2(), owner_pc(), intel_igpu_npu(), amd_dgpu_linux()):
+        for mode in ("quick", "full"):
+            plan = plan_of(hardware, mode)
+            records = [cell_result(c, plan, "2026-12-02T10:00:00+01:00") for c in plan.cells]
+            ok = [cell_result(c, plan, "2026-12-02T10:00:00+01:00", dict(metrics=summarize_runs([9.0, 10.0, 11.0], 2000), verified=True,
+                                                                          placement="verified")) for c in plan.planned[:3]]
+            errors, notes = validate_records(records + ok, os.getenv("CONTEXTINDEX_OPS_DIR"))
+            assert errors == [], errors[:3]
+
+
+# ---------- encoding ----------
+
+def test_machine_name_separator_is_a_middle_dot_not_mojibake():
+    import hardware as hardware_module
+    from unittest.mock import patch
+    with patch.object(hardware_module, "cpu_model", return_value="Example CPU"), patch("hardware.shutil.which", return_value=None), \
+            patch.object(hardware_module, "local_installation_id", return_value="x"):
+        machine = hardware_module.inventory({}, "Local machine", False)
+    assert machine["name"] == "Local machine \u00b7 Example CPU"
+
+
+def test_tool_sources_are_utf8_without_bom_and_without_double_encoded_text():
+    for path in Path(__file__).parent.glob("*.py"):
+        raw = path.read_bytes()
+        assert not raw.startswith(b"\xef\xbb\xbf"), f"{path.name} has a BOM"
+        text = raw.decode("utf-8")  # raises on anything that is not UTF-8
+        marker = re.search("[\u00c3\u00c2][\u0080-\u00bf\u0192\u201a\u2018-\u203a]", text)
+        assert not marker or path.name == "test_matrix.py", f"{path.name}: double-encoded text {marker.group(0)!r}"
 
 
 # ---------- catalog reader ----------
