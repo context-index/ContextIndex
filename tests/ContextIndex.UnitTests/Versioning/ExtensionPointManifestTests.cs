@@ -27,12 +27,18 @@ public sealed class ExtensionPointManifestTests
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
         // 1.4 stays reserved for repository connectors (no capability has it); 1.5 is attachments; 1.6 is one revision for the search reranker,
-        // the data store, the declared permissions, the UI contributions and the token analytics, the current revision.
+        // the data store, the declared permissions, the UI contributions and the token analytics; 1.7, the current revision, adds relation target
+        // projects, the conditional data delete and the live project state of UI callbacks (no new capability).
         Assert.Equal(5, PluginApiRevisions.Attachments);
         Assert.Equal(6, PluginApiRevisions.SearchReranker);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.DataStore);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.Permissions);
-        Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.Current);
+        Assert.Equal(7, PluginApiRevisions.Current);
+        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.ExplicitRelationTargetProject);
+        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.ConditionalDataDelete);
+        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.UiLiveProjectState);
+        Assert.True(PluginApiRevisions.SearchReranker < PluginApiRevisions.Current);
+        Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.Current);
         Assert.True(PluginApiRevisions.Attachments < PluginApiRevisions.Permissions);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.UiContributions);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.TokenAnalytics);
