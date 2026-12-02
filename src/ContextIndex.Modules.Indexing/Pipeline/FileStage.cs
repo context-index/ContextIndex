@@ -161,6 +161,8 @@ public static class ParallelFileStage
         {
             for (var i = 0; i < entries.Count; i++)
             {
+                // Parsed results waiting in the window are not committed after a cancellation.
+                token.ThrowIfCancellationRequested();
                 var next = results[i].Task;
                 if (!next.IsCompleted)
                 {

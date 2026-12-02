@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Plugins;
+using ContextIndex.Core.Resources;
 using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
@@ -207,7 +208,8 @@ public sealed class LlamaCppPlacementTests : IDisposable
         await AskAsync(backend, Big);
         var generation = Assert.Single(runtime.Generations);
         Assert.False(generation.Gpu);
-        Assert.Equal(GpuPlanner.Threads(0, LlamaCppChatBackend.DefaultThreads(), allLayersOnGpu: false), generation.Threads);
+        // Below 100 % the chat CPU limit keeps one processor free (a 2-processor runner generates with one thread).
+        Assert.Equal(ResourceLimits.CpuThreads(ResourceFeature.Chat, GpuPlanner.Threads(0, LlamaCppChatBackend.DefaultThreads(), allLayersOnGpu: false)), generation.Threads);
         Assert.Equal(GpuBackends.Cpu, backend.GetStatus().Acceleration!.Backend);
 
         // A model pinned to the RTX 5080 loaded afterwards runs there: no restart, no notice.
