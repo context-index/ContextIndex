@@ -480,6 +480,43 @@ def test_cell_record_shape_for_the_result_store():
     assert len(set(ids)) == len(ids)
 
 
+def test_first_class_storage_and_backend_fields():
+    plan = plan_of(owner_pc(), "quick")
+    combo = cell_result(a_cell(plan, "cpu+gpu1", "cpu+gpu1:vulkan"), plan, "2026-12-03T10:00:00+01:00")
+    assert (combo["backend"], combo["devices"]) == ("mixed", ["cpu", "gpu1"])
+    assert combo["provider"] == "CPUExecutionProvider + WebGPU (Vulkan)" and combo["placement_verified"] is False
+    assert combo["storage"] == dict(knowledge="sqlite", knowledge_version=None, vector="sqlite", vector_version=None, management="sqlite",
+                                    basis="configured", evidence=combo["storage"]["evidence"])
+    single = cell_result(a_cell(plan), plan, "2026-12-03")
+    assert (single["backend"], single["provider"]) == ("cuda", "CUDAExecutionProvider") and "devices" not in single
+    assert single["settings"]["backends"] == {"gpu1": "cuda"}  # the per-device map stays in settings too
+
+
+def test_a_pgvector_cell_runs_on_postgresql():
+    plan = plan_of(no_gpu(), "quick", stores=("sqlite", "pgvector"), postgres_available=True)
+    cell = next(c for c in plan.planned if c.store == "pgvector")
+    storage = cell_result(cell, plan, "2026-12-03")["storage"]
+    assert (storage["knowledge"], storage["vector"], storage["management"], storage["basis"]) == ("postgresql", "pgvector", "postgresql", "configured")
+
+
+def test_reported_storage_of_the_runner_replaces_the_configured_one():
+    plan = plan_of(owner_pc(), "quick")
+    reported = dict(knowledge="postgresql", knowledge_version="18.6", vector="pgvector", vector_version="0.8.7", management="sqlite",
+                    basis="reported", evidence="GET /api/v1/admin/database")
+    record = cell_result(a_cell(plan), plan, "2026-12-03", dict(metrics=summarize_runs([1.0, 2.0, 3.0], 100), verified=True,
+                                                                 placement="gpu1: CUDA", storage=reported))
+    assert record["storage"] == reported and record["placement_verified"] is True and record["status"] == "measured"
+    unverified = cell_result(a_cell(plan), plan, "2026-12-03", dict(metrics=summarize_runs([1.0, 2.0, 3.0], 100), verified=False))
+    assert unverified["placement_verified"] is False
+
+
+def test_a_skipped_cell_ran_nothing():
+    plan = plan_of(no_gpu(), "quick")
+    skipped = cell_result(cells(plan, "gpu1-alone")[0], plan, "2026-12-03")
+    assert (skipped["backend"], skipped["provider"], skipped["placement_verified"]) == ("none", None, False)
+    assert (skipped["storage"]["knowledge"], skipped["storage"]["vector"], skipped["storage"]["basis"]) == ("none", "none", "install-default")
+
+
 def test_measured_record_and_the_run_summary():
     plan = plan_of(owner_pc(), "quick")
     cell = a_cell(plan)
@@ -487,7 +524,7 @@ def test_measured_record_and_the_run_summary():
     assert metrics["wall_s_median"] == 11.0 and (metrics["wall_s_min"], metrics["wall_s_max"]) == (10.0, 12.0)
     assert metrics["chunks_per_s_min"] <= metrics["chunks_per_s_median"] <= metrics["chunks_per_s_max"]
     ok = cell_result(cell, plan, "2026-12-02", dict(metrics=metrics, verified=True, placement="gpu1: CUDA, 2000 chunks"))
-    assert (ok["status"], ok["outcome"], ok["settings"]["placement_verified"]) == ("measured", "passed", True)
+    assert (ok["status"], ok["outcome"], ok["settings"]["placement_verified"], ok["placement_verified"]) == ("measured", "passed", True, True)
     fallback = cell_result(cell, plan, "2026-12-02", dict(metrics=metrics, verified=False, placement="gpu1 requested -> CPU"))
     assert "not comparable" in fallback["outcome"] and fallback["settings"]["placement_verified"] is False
 
@@ -498,21 +535,24 @@ def test_validation_is_skipped_with_a_note_without_an_ops_directory(monkeypatch)
     assert errors == [] and "skipped" in notes[0] and "--ops-dir" in notes[0]
 
 
-def fake_ops(tmp_path, with_perflib=True):
+def fake_ops(tmp_path, with_perflib=True, new_record_rule=False):
     """A stand-in for the private ops repository: a tiny schema and a tiny perflib (the real ones are never copied here)."""
     (tmp_path / "performance" / "results").mkdir(parents=True)
     (tmp_path / "performance" / "tools").mkdir()
     (tmp_path / "performance" / "results" / "result.schema.json").write_text(json.dumps(
         {"type": "object", "required": ["id", "metrics"], "additionalProperties": False,
          "properties": {k: {} for k in ("id", "metrics", "date", "category", "title", "group", "variant", "build", "hardware", "device", "dataset",
-                                        "model", "precision", "placement", "settings", "source", "status", "outcome", "notes", "visibility")}}))
+                                        "model", "precision", "placement", "settings", "source", "status", "outcome", "notes", "visibility",
+                                        "storage", "backend", "provider", "devices", "placement_verified")}}))
     (tmp_path / "performance" / "hardware.json").write_text(json.dumps({"machines": [{"id": "other"}]}))
     if with_perflib:
         (tmp_path / "performance" / "tools" / "perflib.py").write_text(
             "def schema_errors(value, schema):\n    return [f'unknown property {k}' for k in value if k not in schema['properties']]"
             " + [f'missing {k}' for k in schema['required'] if k not in value]\n"
             "def metric_unit(key):\n    return ('s', 's') if key.endswith('_s') else (None, None)\n"
-            "def split_range(key):\n    return key, None\n")
+            "def split_range(key):\n    return key, None\n"
+            + ("def new_record_errors(record):\n    return [] if record['date'] < '2026-12-03' or 'storage' in record else ['missing storage']\n"
+               if new_record_rule else ""))
     return tmp_path
 
 
@@ -529,6 +569,15 @@ def test_cells_are_validated_against_the_ops_schema_and_a_bad_record_is_reported
     errors, _ = validate_records(records, tmp_path / "missing")
     assert "no performance/results/result.schema.json" in errors[0]
     assert ops_performance_dir(ops) == ops / "performance" and ops_performance_dir(ops / "performance") == ops / "performance"
+
+
+def test_the_ops_rule_for_new_records_is_applied_when_the_ops_tools_have_it(tmp_path):
+    ops = fake_ops(tmp_path, new_record_rule=True)
+    plan = plan_of(owner_pc(), "quick")
+    record = cell_result(plan.cells[0], plan, "2026-12-03T10:00:00+01:00")
+    assert validate_records([record], ops)[0] == []
+    errors, _ = validate_records([{k: v for k, v in record.items() if k != "storage"}], ops)
+    assert any("missing storage" in e for e in errors), errors
 
 
 def test_write_cells_writes_one_file_per_cell(tmp_path, monkeypatch):
@@ -559,11 +608,12 @@ def test_cells_of_every_profile_match_the_real_ops_schema():
     for hardware in (no_gpu(), igpu_only(), kaggle_t4_x2(), owner_pc(), intel_igpu_npu(), amd_dgpu_linux()):
         for mode in ("quick", "full"):
             plan = plan_of(hardware, mode)
-            records = [cell_result(c, plan, "2026-12-02T10:00:00+01:00") for c in plan.cells]
-            ok = [cell_result(c, plan, "2026-12-02T10:00:00+01:00", dict(metrics=summarize_runs([9.0, 10.0, 11.0], 2000), verified=True,
-                                                                          placement="verified")) for c in plan.planned[:3]]
-            errors, notes = validate_records(records + ok, os.getenv("CONTEXTINDEX_OPS_DIR"))
-            assert errors == [], errors[:3]
+            for day in ("2026-12-02T10:00:00+01:00", "2026-12-03T10:00:00+01:00"):  # the second day needs the storage fields
+                records = [cell_result(c, plan, day) for c in plan.cells]
+                ok = [cell_result(c, plan, day, dict(metrics=summarize_runs([9.0, 10.0, 11.0], 2000), verified=True,
+                                                     placement="verified")) for c in plan.planned[:3]]
+                errors, notes = validate_records(records + ok, os.getenv("CONTEXTINDEX_OPS_DIR"))
+                assert errors == [], errors[:3]
 
 
 # ---------- encoding ----------

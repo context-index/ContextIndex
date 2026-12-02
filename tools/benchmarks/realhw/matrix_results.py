@@ -17,10 +17,13 @@ from pathlib import Path
 
 from corpus import CORPORA
 
-# What the schema has no field for goes into `settings`, which is free-form: the execution provider, the backend, the vector store.
+# The storage backend, the execution backend, the provider, the devices and the placement check are first-class fields of the schema
+# (storage, backend, provider, devices, placement_verified); `settings` repeats the per-device maps for readers of the old shape.
 PROVIDERS = {"cpu": "CPUExecutionProvider", "cuda": "CUDAExecutionProvider", "directml": "DmlExecutionProvider",
              "openvino": "OpenVINOExecutionProvider", "vitisai": "VitisAIExecutionProvider", "vulkan": "WebGPU (Vulkan)"}
 STORE_NAMES = {"sqlite": "SQLite", "pgvector": "PostgreSQL + pgvector"}
+# A cell's store is the vector store: sqlite is the built-in index of a SQLite project, pgvector needs the PostgreSQL knowledge database.
+KNOWLEDGE_OF = {"sqlite": "sqlite", "pgvector": "postgresql"}
 CORPUS_DATASETS = {name: values[0] for name, values in CORPORA.items()}  # corpus -> dataset id in datasets.json
 
 
@@ -68,6 +71,30 @@ def summarize_runs(wall_seconds, chunks):
             "chunks_per_s_max": round(chunks / ordered[0], 3)}
 
 
+def cell_backend(cell):
+    """(backend, provider, devices) of a cell for the first-class fields. One backend on every device is that backend; different backends
+    are `mixed` (the per-device map stays in settings.backends). A cell without a placement (skipped) ran nothing: backend none."""
+    backends = list(dict.fromkeys(cell.placement.values()))
+    if not backends:
+        return "none", None, None
+    providers = " + ".join(dict.fromkeys(PROVIDERS.get(b, b) for b in cell.placement.values()))
+    return (backends[0] if len(backends) == 1 else "mixed"), providers, (list(cell.devices) if len(cell.devices) > 1 else None)
+
+
+def cell_storage(cell, reported=None):
+    """The `storage` object of a cell. `reported` (the runner's reading of the instance, see storage.instance_storage) wins; otherwise
+    the storage the matrix configures for the cell: the cell's store as vector store, its knowledge engine, and the same engine for the
+    management database (marked `configured`: set up by the runner, not read back). Versions are null: the instance does not report them."""
+    if reported:
+        return dict(reported)
+    knowledge = KNOWLEDGE_OF.get(cell.store)
+    if knowledge is None:  # a skipped cell names no store ("*"): nothing ran; the install default is stated as such
+        return dict(knowledge="none", knowledge_version=None, vector="none", vector_version=None, management="sqlite",
+                    basis="install-default", evidence="the cell was skipped: no store ran")
+    return dict(knowledge=knowledge, knowledge_version=None, vector=cell.store, vector_version=None, management=knowledge, basis="configured",
+                evidence=f"the matrix configures the instance for store {cell.store}; the management database is assumed to use the same engine")
+
+
 def cell_result(cell, plan, date, outcome=None, build=None, calm=None, visibility="private"):
     """The result record of one cell. outcome is the runner's answer for a measured cell:
     dict(metrics=..., placement="text of what really ran", verified=True|False, run_wall_s=[...], raw=[paths]).
@@ -79,12 +106,16 @@ def cell_result(cell, plan, date, outcome=None, build=None, calm=None, visibilit
                     storage_engine=STORE_NAMES.get(cell.store, cell.store), vector_store=cell.store, install=cell.install,
                     corpus=plan.corpus, warmup_runs=plan.warmup_runs, measured_runs=plan.measured_runs,
                     calm_forced=bool(calm and calm.get("forced")), ac_power=(calm or {}).get("ac_power"))
+    backend, provider, devices = cell_backend(cell)
     record = dict(visibility=visibility, id=record_id(cell, date), date=date, category="indexing",
                   title=f"Device matrix: embedding on {plan.corpus}", group=f"indexing/device-matrix-{plan.mode}",
                   variant=f"{cell.scenario} {cell.backend_label}", build=dict(build or {}),
                   hardware=machine_id(hardware), device=cell.devices[0] if len(cell.devices) == 1 else None,
                   dataset=CORPUS_DATASETS.get(plan.corpus), model=model.id if model else None, precision=precision_of(model),
-                  settings=settings, metrics={}, source=dict(doc="tools/benchmarks/realhw/matrix.py"))
+                  storage=cell_storage(cell, (outcome or {}).get("storage")), backend=backend, provider=provider,
+                  placement_verified=False, settings=settings, metrics={}, source=dict(doc="tools/benchmarks/realhw/matrix.py"))
+    if devices:
+        record["devices"] = devices
     if outcome is None:
         record.update(status="projected", outcome="planned (dry run), not measured: never ingest" if cell.status == "planned"
                       else f"skipped: {cell.reason}", placement=None,
@@ -96,6 +127,7 @@ def cell_result(cell, plan, date, outcome=None, build=None, calm=None, visibilit
     if outcome.get("raw"):
         record["source"]["raw"] = list(outcome["raw"])
     settings["placement_verified"] = verified
+    record["placement_verified"] = verified
     return record
 
 
@@ -121,6 +153,8 @@ def load_validator(performance_dir):
 
         def validate(record):
             errors = list(module.schema_errors(record, schema))
+            if not errors and hasattr(module, "new_record_errors"):
+                errors += module.new_record_errors(record)  # records from 2026-12-03 must state storage, backend and placement_verified
             if not errors:
                 for key in record.get("metrics", {}):
                     if module.metric_unit(key)[0] is None:
