@@ -30,3 +30,39 @@ python benchmark/benchmark.py run --image ghcr.io/context-index/contextindex:VER
 **Português.** Execute os primeiros comandos na pasta da versão extraída com Git e Python 3.12 ou superior. Escolha `petclinic`, `efcore` ou `runtime` (subconjunto de coleções). O teste descarrega revisões públicas fixas e o modelo GGUF Qwen3 1.7B Q8 (Apache 2.0). Numa instalação local temporária, mede a indexação, a pesquisa por palavras, a pesquisa via Model Context Protocol e uma resposta, incluindo o primeiro carregamento. O Docker exige um motor Linux local e uma versão específica. Envie ambos os JSON à coordenação. Os resultados são privados por predefinição. Após o pedido 47, anexe ao Kaggle o arquivo Linux x64 e SHA256SUMS.txt, escolha uma GPU NVIDIA, ative a Internet, execute as duas células e descarregue os dois ficheiros de resultados.
 
 **Türkçe.** İlk komutları arşivden çıkardığınız sürüm dizininde Git ve Python 3.12 veya üzeriyle çalıştırın. `petclinic`, `efcore` veya `runtime` (koleksiyonlar alt kümesi) seçin. Test, herkese açık kaynakların sabit sürümlerini ve GGUF biçimindeki Qwen3 1.7B Q8 modelini (Apache 2.0) indirir. Geçici bir yerel kurulumda dizinleme, anahtar sözcük araması, Model Context Protocol üzerinden arama ve ilk yüklemeyi içeren bir yanıtın sürelerini ölçer. Docker için yerel Linux motoru ve belirli bir sürüm gerekir. Her iki JSON dosyasını koordinatöre gönderin. Sonuçlar varsayılan olarak özeldir. 47 numaralı iş tamamlanınca Linux x64 arşivini ve SHA256SUMS.txt dosyasını Kaggle’a ekleyin, NVIDIA GPU seçin, interneti açın, iki hücreyi çalıştırın ve iki sonuç dosyasını indirin.
+
+
+## Device matrix: `matrix --plan` (step 1 of the matrix card, English only for now)
+
+```sh
+python benchmark.py matrix --plan [--quick] [--output matrix-out] [--stores sqlite] [--no-packs] [--verbose] [--json]
+python benchmark.py matrix --plan --port 5184 --api-key cix_...   # take hardware detection and the model list from a running instance
+python benchmark.py matrix --calm-check [--force]                 # only the calm-machine check
+```
+
+The matrix measures every available combination of devices and backends with every catalog embedding model on one pinned project. This
+step is the dry run: it starts nothing, installs nothing and sends no usage statistics. It writes two files to `--output` and prints the plan.
+
+- **`hardware.json`**: CPU (model, cores, AVX2, AVX-512), RAM, OS and kernel, every GPU (vendor, model, memory, driver, PCI id, Vulkan) and
+  every NPU. A running instance (`--port`, `--api-key`: `/api/v1/admin/embedding-hardware`, `/api/v1/admin/npu`) is preferred; `nvidia-smi`,
+  `lspci`, `/sys`, the Vulkan ICD directories (Linux) or the Vulkan registry list and PowerShell CIM (Windows) fill the gaps. Software renderers
+  are ignored. GPU 1 is the discrete GPU with the most memory, then the others.
+- **`matrix.json`**: every cell: scenario x backend x model x store, status `planned` or `skipped` with the reason. A skipped scenario or
+  backend is one cell with model `*`; a model-specific skip (not NPU-capable, not offered on that GPU by the product) names the model.
+- **Models** come from the product's catalog, never a hard-coded list: `/api/v1/admin/models` of the instance, else the reader of
+  `src/ContextIndex.Infrastructure/Embeddings/ModelCatalog.cs` (the catalog is C# source). The test suite fails when the catalog adds a model
+  or a field the reader cannot read.
+- **Scenarios**, in this order: GPU 1 alone, CPU alone, NPU alone, GPU 2 alone, CPU + NPU, CPU + each GPU, each GPU + NPU, GPU 1 + GPU 2,
+  all devices. **Backends**: NVIDIA CUDA (acceleration pack), Vulkan, DirectML (Windows); AMD Vulkan, DirectML; Intel OpenVINO, Vulkan,
+  DirectML; NPU VitisAI (AMD, Windows 11 24H2) or OpenVINO (Intel); CPU always. A combination takes every backend of every member, so
+  two GPUs with three backends each give nine cells per model.
+- **Modes**: `--quick` is the default model on petclinic; the full mode is every catalog model on the dotnet/runtime subset. Both get an
+  estimate: placeholder throughput (catalog reference speeds, the cores of this machine), 1 warm-up + 3 measured runs, a fresh
+  installation per backend set, NPU compilation on first use. The estimate is calibrated by the measured cells of the state file.
+- **Resuming**: the state file (`matrix-state.json`) is rewritten after every cell. A finished cell is skipped on the next start, a failed
+  or interrupted one runs again, and a state of another machine or mode is refused.
+- **Calm machine**: a run refuses to start when the CPU load over a 10 s window is above 10 %; `--force` starts anyway and records it. On a
+  laptop the AC power state is recorded (a battery run is warned about, never blocked).
+
+Tests: `python -m pytest tools/benchmarks/realhw` (simulated machines: no GPU, iGPU only, NVIDIA without Vulkan, the owner's PC, Intel iGPU
+and NPU, AMD dGPU on Linux; recorded tool outputs, no hardware needed).
