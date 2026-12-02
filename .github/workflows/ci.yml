@@ -75,6 +75,14 @@ jobs:
           # The versioned media catalogue is rebuilt from JSON Lines. All other SQLite files are runtime data.
           bad=$(git ls-files -- ':!tools/media/catalog/media-catalog.sqlite' | grep -iE '(^|/)\.data/|(^|/)keys/key-[0-9a-f-]+\.xml$|\.(db|db-wal|db-shm|sqlite|onnx|gguf|pfx|p12|pem|key)$|(^|/)database\.json$|(^|/)\.env$' || true)
           if [ -n "$bad" ]; then echo "Committed secrets/runtime data:"; echo "$bad"; exit 1; fi
+      # The hosted Ubuntu image leaves too little disk for the Release build, the cached model, the PostgreSQL container and the test hosts'
+      # downloads (tests failed with "Not enough free disk space"). Remove preinstalled toolchains this job never uses.
+      - name: Free disk space
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "11.0.x"
