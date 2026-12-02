@@ -51,6 +51,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     private const string RelationColumns = """
         r.id AS Id, r.project_id AS ProjectId, r.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
         r.from_key AS FromKey, r.to_key AS ToKey, r.resolved_key AS ResolvedKey, r.resolved_project_id AS ResolvedProjectId,
+        r.target_project_id AS TargetProjectId,
         r.resolution AS Resolution, r.kind AS Kind, r.certainty AS Certainty, r.line AS Line, r.description AS Description,
         r.properties AS Properties, r.origin AS Origin, d.git_commit AS GitCommit,
         d.git_branch AS GitBranch, d.uncommitted AS Uncommitted, d.scope AS Scope
@@ -375,12 +376,12 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             "SELECT DISTINCT document_id, origin FROM kn_entities WHERE document_id = ANY(@ids) AND origin = ANY(@origins)",
             new { ids, origins }, tx, cancellationToken: cancellationToken));
         var rows = await connection.QueryAsync<(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, int Certainty, int Line,
-            string? Description, string? Properties)>(new CommandDefinition("""
-            SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties
+            string? Description, string? Properties, string? TargetProjectId)>(new CommandDefinition("""
+            SELECT document_id, origin, from_key, to_key, kind, certainty, line, description, properties, target_project_id
             FROM kn_relations WHERE document_id = ANY(@ids) AND origin = ANY(@origins)
             """, new { ids, origins }, tx, cancellationToken: cancellationToken));
         return KnowledgeRows.UnchangedAnalyses(candidates, withEntities,
-            rows.Select(r => new KnowledgeRows.StoredAnalysisRelation(r.DocumentId, r.Origin, r.FromKey, r.ToKey, r.Kind, r.Certainty, r.Line, r.Description, r.Properties)),
+            rows.Select(r => new KnowledgeRows.StoredAnalysisRelation(r.DocumentId, r.Origin, r.FromKey, r.ToKey, r.Kind, r.Certainty, r.Line, r.Description, r.Properties, r.TargetProjectId)),
             r => (CleanOrNull(Truncate(r.Description, 2000)), CleanOrNull(KnowledgeRows.SerializeProperties(r.Properties))));
     }
 
@@ -615,12 +616,12 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
     public async Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)>(
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution, string? TargetProjectId)>(
             new CommandDefinition("""
-                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution
-                FROM kn_relations WHERE project_id = @projectId AND kind <> 'contains'
+                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution, target_project_id
+                FROM kn_relations WHERE project_id = @projectId AND (kind <> 'contains' OR target_project_id IS NOT NULL)
                 """, new { projectId }, cancellationToken: cancellationToken));
-        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution)).ToList();
+        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution) { TargetProjectId = r.TargetProjectId }).ToList();
     }
 
     public async Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken)
@@ -1324,7 +1325,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand { Connection = connection };
         var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id " +
-            "WHERE r.project_id = ANY(@projects) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND r.kind <> 'contains' AND r.certainty <= @certainty");
+            "WHERE r.project_id = ANY(@projects) AND r.resolved_project_id IS NOT NULL AND r.resolved_project_id <> r.project_id AND (r.kind <> 'contains' OR r.target_project_id IS NOT NULL) AND r.certainty <= @certainty");
         Add(command, "projects", query.ProjectIds.ToArray());
         Add(command, "certainty", (int)query.MaxCertainty);
         if (query.TargetProjectIds is { Count: > 0 }) { sql.Append(" AND r.resolved_project_id = ANY(@targets)"); Add(command, "targets", query.TargetProjectIds.ToArray()); }
@@ -1843,10 +1844,10 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         if (relations.Count > 0)
         {
             await using var command = new NpgsqlCommand("""
-                INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin)
-                SELECT @doc, @project, u.from_key, u.to_key, u.kind, u.certainty, u.line, u.description, u.properties, @origin
-                FROM unnest(@froms, @tos, @kinds, @certainties, @lines, @descriptions, @properties)
-                    AS u(from_key, to_key, kind, certainty, line, description, properties)
+                INSERT INTO kn_relations (document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin, target_project_id)
+                SELECT @doc, @project, u.from_key, u.to_key, u.kind, u.certainty, u.line, u.description, u.properties, @origin, u.target_project_id
+                FROM unnest(@froms, @tos, @kinds, @certainties, @lines, @descriptions, @properties, @targetProjects)
+                    AS u(from_key, to_key, kind, certainty, line, description, properties, target_project_id)
                 """, connection, tx);
             Add(command, "doc", documentId);
             Add(command, "project", projectId);
@@ -1858,6 +1859,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             Add(command, "lines", relations.Select(r => r.Line).ToArray());
             Add(command, "descriptions", relations.Select(r => CleanOrNull(Truncate(r.Description, 2000))).ToArray());
             Add(command, "properties", relations.Select(r => CleanOrNull(KnowledgeRows.SerializeProperties(r.Properties))).ToArray());
+            Add(command, "targetProjects", relations.Select(r => r.TargetProjectId).ToArray());
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
     }

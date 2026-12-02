@@ -8,11 +8,13 @@ using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Infrastructure.Plugins.Data;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.IntegrationTests.Plugins;
@@ -52,7 +54,7 @@ public sealed class PluginDataStoreTests
     }
 
     private static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, IReadOnlyDictionary<string, string?>? settings = null,
-        BeforePluginDataDelete? beforeDelete = null)
+        DbCommandInterceptor? beforeDelete = null)
     {
         var time = new ManualTime(new DateTimeOffset(2026, 11, 27, 12, 0, 0, TimeSpan.Zero));
         var env = await TestEnvironment.CreateAsync(database: database, configureServices: s =>
@@ -187,6 +189,74 @@ public sealed class PluginDataStoreTests
 
         await Assert.ThrowsAsync<PluginDataConflictException>(() => store.PutAsync(write, Ct));
         Assert.Single(await setup.AuditAsync("plugin.data.written"));
+    }
+
+    [Theory]
+    [MemberData(nameof(Databases))]
+    public async Task Conditional_delete_distinguishes_missing_stale_and_matching_entries(TestDatabase database)
+    {
+        await using var setup = await CreateAsync(database);
+        var store = setup.Store(Memory);
+        var key = Key("reclaimed");
+        var write = PluginDataWrite.Json(key, "1");
+        var original = await store.PutAsync(write, Ct);
+        Assert.True(await store.DeleteAsync(key, original.ETag, Ct));
+        Assert.False(await store.DeleteAsync(key, original.ETag, Ct));
+
+        var replacement = await store.PutAsync(write, Ct);
+        Assert.Equal(original.Version, replacement.Version);
+        Assert.Equal(original.Sha256, replacement.Sha256);
+        var conflict = await Assert.ThrowsAsync<PluginDataConflictException>(() => store.DeleteAsync(key, original.ETag, Ct));
+        Assert.Equal(replacement.ETag, conflict.CurrentETag);
+        Assert.Equal(replacement.ETag, (await store.GetAsync(key, Ct))?.ETag);
+        Assert.Single(await setup.AuditAsync("plugin.data.deleted"));
+    }
+
+    [Theory]
+    [MemberData(nameof(Databases))]
+    public async Task Conditional_delete_preserves_a_version_written_after_selection(TestDatabase database)
+    {
+        var update = new BeforePluginDataDelete("""UPDATE ci_plugin_data SET "Version" = "Version" + 1""");
+        await using var setup = await CreateAsync(database, beforeDelete: update);
+        var store = setup.Store(Memory);
+        var key = Key("updated");
+        var original = await store.PutAsync(PluginDataWrite.Json(key, "1"), Ct);
+
+        var conflict = await Assert.ThrowsAsync<PluginDataConflictException>(() => store.DeleteAsync(key, original.ETag, Ct));
+
+        var current = Assert.IsType<PluginDataEntry>(await store.GetAsync(key, Ct));
+        Assert.Equal(original.Version + 1, current.Version);
+        Assert.Equal(current.ETag, conflict.CurrentETag);
+        Assert.Empty(await setup.AuditAsync("plugin.data.deleted"));
+        var usage = await store.GetUsageAsync(Ct);
+        Assert.Equal(1, usage.Entries);
+        Assert.Equal(original.Size, usage.Bytes);
+        var counts = setup.Env.Services.GetRequiredService<FeatureUsageCounters>().Snapshot();
+        Assert.Equal(1, counts[FeatureUsageKeys.Key(FeatureUsageKeys.Feature, "plugin-data.conflict")]);
+        Assert.DoesNotContain(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, "plugin-data.deleted"), counts.Keys);
+    }
+
+    [Theory]
+    [MemberData(nameof(Databases))]
+    public async Task Two_independent_conditional_deletes_have_one_winner(TestDatabase database)
+    {
+        await using var setup = await CreateAsync(database, beforeDelete: new ConcurrentPluginDataDeletes());
+        var firstWriter = setup.Store(Memory);
+        var secondWriter = setup.Store(Memory);
+        var key = Key("race");
+        var original = await firstWriter.PutAsync(PluginDataWrite.Json(key, "1"), Ct);
+
+        var results = await Task.WhenAll(firstWriter.DeleteAsync(key, original.ETag, Ct), secondWriter.DeleteAsync(key, original.ETag, Ct));
+
+        Assert.Single(results, deleted => deleted);
+        Assert.Null(await firstWriter.GetAsync(key, Ct));
+        var usage = await firstWriter.GetUsageAsync(Ct);
+        Assert.Equal(0, usage.Entries);
+        Assert.Equal(0, usage.Bytes);
+        Assert.Single(await setup.AuditAsync("plugin.data.deleted"));
+        var counts = setup.Env.Services.GetRequiredService<FeatureUsageCounters>().Snapshot();
+        Assert.Equal(1, counts[FeatureUsageKeys.Key(FeatureUsageKeys.Feature, "plugin-data.deleted")]);
+        Assert.DoesNotContain(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, "plugin-data.conflict"), counts.Keys);
     }
 
     [Fact]
@@ -444,7 +514,7 @@ public sealed class PluginDataStoreTests
         Assert.Throws<ArgumentException>(() => new PluginDataKey("c", "k", "Bad Project").Validate());
         new PluginDataKey("memory", "agent/1:notes@v=2+x", "my-blog").Validate();
         Assert.Throws<ArgumentException>(() => PluginDataLimits.ValidateTimeToLive(TimeSpan.Zero));
-        Assert.Equal(PluginApiRevisions.DataStore, PluginSdk.ApiMinorVersion);
+        Assert.True(PluginSdk.ApiMinorVersion >= PluginApiRevisions.ConditionalDataDelete);
         Assert.Equal(Encoding.UTF8.GetBytes("[1,2]"), PluginDataWrite.Json(Key("a"), new[] { 1, 2 }).Value);
     }
 }

@@ -15,7 +15,7 @@ eines davon ändern. Wie Betreiber ein Upgrade durchführen, steht unter [Upgrad
 | **Verwaltungsschema** | Die Verwaltungsdatenbank (Benutzer, Projekte, Läufe, Einstellungen, OAuth, Audit, …) | EF-Core-Migrationen, ein Satz pro Provider | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Wissensschema** | Jede Projektdatenbank und die gemeinsam genutzten `kn_*`-Tabellen der Verwaltungsdatenbank | `kn_meta.schema_version` und Upgrade-Schritte | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, ihre `…KnowledgeSchemaManager`, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-Aktuell ist Version 4 des Wissensschemas. Der Schritt von Version 1 auf 2 fügt PostgreSQL den Stichwortindex mit der Tokenisierung und
+Das aktuelle Wissensschema ist Version 5. Diese Version ergänzt Beziehungen bei beiden Anbietern um eine optionale Zielprojekt-ID. Bestehende Beziehungen behalten ihre Auflösungsregeln. Der Schritt von Version 1 auf 2 fügt PostgreSQL den Stichwortindex mit der Tokenisierung und
 BM25 des SQLite-Speichers hinzu (`kn_chunks.search_vector`); SQLite-Datenbanken vermerken nur die neue Version, ohne Backup, weil sich sonst
 nichts ändert. Der Schritt von Version 2 auf 3 legt bei beiden Providern zwei abdeckende Indizes für die Projektstatistiken an; ein Schritt,
 der nur Indizes anlegt, deklariert `RequiresBackup: false`, sodass SQLite keine Backup-Kopie erstellt und PostgreSQL dafür kein bestätigtes

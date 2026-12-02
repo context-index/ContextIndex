@@ -323,6 +323,10 @@ parser di diagrammi; gli host li registrano come plugin, tramite l'`AnalyzerRegi
 analizzatore, incrementa la sua `Version` affinché i documenti esistenti vengano analizzati di nuovo, mantieni stabili le chiavi delle entità e aggiungi test con numeri di riga
 e livelli di certezza esatti in `tests/ContextIndex.UnitTests/Analyzers` ([Test](./testing.md)).
 
+## Indicare un progetto collegato da un plugin {#linked-project-targets}
+
+Dalla versione 1.7 dell’API dei plugin, imposta `ExtractedRelation.TargetProjectId` con l’identificativo di un progetto collegato direttamente dal progetto di origine. Dichiara `pluginApiMinorVersion: 7` nel manifesto del plugin. L’host cerca una corrispondenza esatta di `ToKey` nel progetto di destinazione, anche se il progetto di origine definisce la stessa chiave. Se la chiave manca nel progetto di destinazione, il riferimento rimane irrisolto. L’host ignora la relazione se l’identificativo del progetto non è valido o se manca un collegamento diretto e registra un avviso nell’esecuzione dell’indicizzazione. Ometti `TargetProjectId` per usare le regole predefinite. I risultati tra progetti richiedono l’accesso in lettura a entrambi.
+
 ## Pagine correlate {#related-pages}
 
 - [Architettura: la pipeline di indicizzazione](./architecture.md#the-indexing-pipeline)

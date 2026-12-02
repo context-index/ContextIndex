@@ -15,7 +15,7 @@ birini değiştiren katkıda bulunanlar içindir. Operatörlerin yükseltmeyi na
 | **Yönetim şeması** | Yönetim veritabanı (kullanıcılar, projeler, çalışmalar, ayarlar, OAuth, denetim, …) | Her sağlayıcı için bir küme olmak üzere EF Core geçişleri | `src/ContextIndex.Infrastructure/Persistence` (`ContextIndexDbContext`), `src/ContextIndex.Infrastructure.Sqlite/Migrations`, `src/ContextIndex.Infrastructure.PostgreSql/Migrations` |
 | **Bilgi şeması** | Her proje veritabanı ve yönetim veritabanının paylaşılan `kn_*` tabloları | `kn_meta.schema_version` ve yükseltme adımları | `SqliteKnowledgeSchema`, `PostgresKnowledgeSchema`, bunların `…KnowledgeSchemaManager` sınıfları, `KnowledgeSchemaVersion` (`src/ContextIndex.Infrastructure/Storage/ProjectStorageProvisioner.cs`) |
 
-Bilgi şemasının güncel sürümü 4'tür. Sürüm 1'den 2'ye geçiş adımı, PostgreSQL'e SQLite deposunun token'lara ayırma yöntemi ve BM25 ile
+Geçerli bilgi şeması sürümü 5’tir. Bu sürüm, her iki sağlayıcıda da ilişkilere isteğe bağlı hedef proje kimliği ekler. Mevcut ilişkilerin çözümleme kuralları korunur. Sürüm 1'den 2'ye geçiş adımı, PostgreSQL'e SQLite deposunun token'lara ayırma yöntemi ve BM25 ile
 çalışan anahtar kelime dizinini ekler (`kn_chunks.search_vector`); SQLite veritabanları yalnızca yeni sürümü kaydeder, yedek alınmaz,
 çünkü başka hiçbir şey değişmez. Sürüm 2'den 3'e geçiş adımı, her iki sağlayıcıda proje istatistikleri için iki kapsayan dizin ekler;
 yalnızca dizin ekleyen bir adım `RequiresBackup: false` bildirir, bu nedenle SQLite yedek kopya oluşturmaz ve PostgreSQL bu adım için

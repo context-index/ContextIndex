@@ -19,7 +19,7 @@ public static class KnowledgeRows
 
     /// <summary>A stored relation of an analysis origin, as <see cref="UnchangedAnalyses"/> compares it.</summary>
     public sealed record StoredAnalysisRelation(long DocumentId, string Origin, string FromKey, string ToKey, string Kind, int Certainty, int Line,
-        string? Description, string? Properties);
+        string? Description, string? Properties, string? TargetProjectId);
 
     /// <summary>
     /// The replacements to apply with the semantics of applying them one after another: for a document and origin listed more than
@@ -47,7 +47,7 @@ public static class KnowledgeRows
         foreach (var row in stored)
         {
             if (!existing.TryGetValue((row.DocumentId, row.Origin), out var list)) existing[(row.DocumentId, row.Origin)] = list = [];
-            list.Add(Signature(row.FromKey, row.ToKey, row.Kind, row.Certainty, row.Line, row.Description, row.Properties));
+            list.Add(Signature(row.FromKey, row.ToKey, row.Kind, row.Certainty, row.Line, row.Description, row.Properties, row.TargetProjectId));
         }
         var unchanged = new HashSet<(long, string)>();
         foreach (var candidate in candidates)
@@ -59,7 +59,7 @@ public static class KnowledgeRows
             var after = candidate.Relations.Select(r =>
             {
                 var (description, properties) = store(r);
-                return Signature(r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line, description, properties);
+                return Signature(r.FromKey, r.ToKey, r.Kind, (int)r.Certainty, r.Line, description, properties, r.TargetProjectId);
             }).ToList();
             before.Sort(StringComparer.Ordinal);
             after.Sort(StringComparer.Ordinal);
@@ -67,10 +67,10 @@ public static class KnowledgeRows
         }
         return unchanged;
 
-        static string Signature(string from, string to, string kind, int certainty, int line, string? description, string? properties) =>
+        static string Signature(string from, string to, string kind, int certainty, int line, string? description, string? properties, string? targetProjectId) =>
             string.Join('\u001f', from, to, kind, certainty.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 line.ToString(System.Globalization.CultureInfo.InvariantCulture), description is null ? "\u0000" : "=" + description,
-                properties is null ? "\u0000" : "=" + properties);
+                properties is null ? "\u0000" : "=" + properties, targetProjectId is null ? "\u0000" : "=" + targetProjectId);
     }
 
     public static long ToUnixMs(DateTimeOffset value) => value.ToUnixTimeMilliseconds();
@@ -186,6 +186,7 @@ public static class KnowledgeRows
         public string ToKey { get; set; } = "";
         public string? ResolvedKey { get; set; }
         public string? ResolvedProjectId { get; set; }
+        public string? TargetProjectId { get; set; }
         public string Resolution { get; set; } = "pending";
         public string Kind { get; set; } = "";
         public long Certainty { get; set; }
@@ -201,7 +202,7 @@ public static class KnowledgeRows
         public RelationRecord ToRecord() => new()
         {
             Id = Id, ProjectId = ProjectId, DocumentId = DocumentId, DocumentPath = DocumentPath, SourceName = SourceName, FromKey = FromKey,
-            ToKey = ToKey, ResolvedKey = ResolvedKey, ResolvedProjectId = ResolvedProjectId, Resolution = Resolution, Kind = Kind,
+            ToKey = ToKey, ResolvedKey = ResolvedKey, ResolvedProjectId = ResolvedProjectId, TargetProjectId = TargetProjectId, Resolution = Resolution, Kind = Kind,
             Certainty = (Certainty)Certainty, Line = (int)Line, Description = Description, PropertiesJson = Properties, Origin = Origin, GitCommit = GitCommit,
             GitBranch = GitBranch, Uncommitted = Uncommitted, Scope = ParseScope(Scope),
         };
@@ -254,7 +255,7 @@ public static class KnowledgeTransferRows
     public const string EntityColumns = "id, document_id, project_id, key, kind, name, qualified_name, container_key, start_line, end_line, certainty, " +
         "signature, description, properties, origin";
     public const string RelationColumns = "id, document_id, project_id, from_key, to_key, kind, certainty, line, description, properties, origin, " +
-        "resolved_key, resolved_project_id, resolution";
+        "resolved_key, resolved_project_id, resolution, target_project_id";
 
     public static DocumentRow ReadDocument(System.Data.Common.DbDataReader r) => new(
         I64(r, 0), Str(r, 1), Str(r, 2), Str(r, 3), Str(r, 4), Str(r, 5), Str(r, 6), Str(r, 7), NStr(r, 8), NStr(r, 9), Str(r, 10), Str(r, 11),
@@ -272,7 +273,7 @@ public static class KnowledgeTransferRows
 
     public static RelationRow ReadRelation(System.Data.Common.DbDataReader r) => new(
         I64(r, 0), I64(r, 1), Str(r, 2), Str(r, 3), Str(r, 4), Str(r, 5), I32(r, 6), I32(r, 7), NStr(r, 8), NStr(r, 9), Str(r, 10), NStr(r, 11),
-        NStr(r, 12), Str(r, 13));
+        NStr(r, 12), Str(r, 13)) { TargetProjectId = NStr(r, 14) };
 
     /// <summary>Meta keys that belong to a project: the linker fingerprint and the corpus-analyzer state of its source folders.</summary>
     public static bool IsProjectMetaKey(string key, string projectId, IReadOnlyCollection<Guid> sourceIds)
