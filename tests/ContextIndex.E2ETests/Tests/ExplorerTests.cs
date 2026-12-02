@@ -33,8 +33,15 @@ public sealed class ExplorerTests(SeededServerFixture fixture, PlaywrightFixture
         await Expect(Tab(last)).ToHaveAttributeAsync("aria-selected", "true");
         await Tab(last).PressAsync("Home");
         await Expect(Tab(first)).ToBeFocusedAsync();
+        await Expect(Tab(first)).ToHaveAttributeAsync("aria-selected", "true");
+        await Expect(Page).ToHaveURLAsync(new Regex(@"[?&]tab=" + first + "$"));
         await Tab(first).PressAsync("ArrowRight");
         await Expect(Tab(last)).ToHaveAttributeAsync("aria-selected", "true");
+        // Remembering a tab runs after the panel renders. A full document navigation ends that circuit.
+        await Page.WaitForFunctionAsync("""
+            ([page, tab]) => Object.keys(localStorage).some(key =>
+                key.startsWith('ci.tab.') && key.endsWith('.' + page) && localStorage.getItem(key) === tab)
+            """, new[] { pageId, last });
         await GotoAsync(route);
         await Expect(Tab(last)).ToHaveAttributeAsync("aria-selected", "true");
         Assert.True(await Tab(last).Locator("..").EvaluateAsync<bool>("el => el.clientWidth <= 320"));
