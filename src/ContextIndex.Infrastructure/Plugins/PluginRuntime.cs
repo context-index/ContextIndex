@@ -32,7 +32,7 @@ public enum PluginRuntimeState
     PendingRestart,
     /// <summary>Loading or registration failed (the host is not affected).</summary>
     Failed,
-    /// <summary>Deactivated; the load context was asked to unload (memory is released when nothing references it).</summary>
+    /// <summary>Deactivated; its components are no longer used (its code stays in memory until ContextIndex restarts: plugin load contexts are not collectible).</summary>
     Unloaded,
 }
 
@@ -439,7 +439,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
             var message = replaced.Count == 0
                 ? "The plugin is active."
                 : $"The plugin was updated to version {active.Version} without a restart: new indexing runs use it, runs in progress finish with version " +
-                  $"{string.Join(", ", replaced.Select(r => r.Version).Distinct())}, whose assemblies are then unloaded.";
+                  $"{string.Join(", ", replaced.Select(r => r.Version).Distinct())}; the code of the earlier version stays in memory until ContextIndex restarts.";
             return new PluginActivationResult(PluginActivationOutcome.Activated, message, Describe(active));
         }
     }
@@ -474,7 +474,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
                     loaded.Unload();
                     logger.LogInformation("Deactivated plugin {Plugin} ({File})", entry.PluginId, entry.RelativePath);
                     return new PluginActivationResult(PluginActivationOutcome.Deactivated,
-                        "The plugin was deactivated; new indexing runs no longer use it and its assemblies are unloaded once runs in progress have finished.", Describe(entry));
+                        "The plugin was deactivated; new indexing runs no longer use it. Runs in progress finish with it; its code stays in memory until ContextIndex restarts.", Describe(entry));
                 default:
                     entries.Remove(sha256);
                     return new PluginActivationResult(PluginActivationOutcome.NotLoaded, "The plugin was not loaded.", Describe(entry));
@@ -594,9 +594,10 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         unloading.Add(new PendingUnload(sha256, pluginId, version, context, DateTimeOffset.UtcNow));
 
     /// <summary>
-    /// Load contexts that were unloaded but are still alive. With <paramref name="collect"/> a few garbage collections are run first
-    /// (only when something is pending). A context that stays alive is referenced by something (a run in progress, a thread or
-    /// a static subscription of the plugin): its memory is released once that ends, at the latest by a restart.
+    /// Load contexts that were unloaded but are still alive. Plugin load contexts are not collectible (a runtime defect corrupts memory
+    /// when one is collected, see <see cref="PluginLoader.PluginLoadContext"/>), so every replaced or deactivated version stays listed until
+    /// ContextIndex restarts. With <paramref name="collect"/> a few garbage collections are run first, only when a collectible context is
+    /// pending: such a context stays alive while something references it (a run in progress, a thread or a static subscription of the plugin).
     /// </summary>
     public IReadOnlyList<PluginUnloadInfo> PendingUnloads(bool collect)
     {
@@ -606,7 +607,8 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         {
             for (var i = 0; i < 3; i++)
             {
-                lock (sync) if (unloading.All(u => !u.Context.IsAlive)) break;
+                // Collections cannot release a context that is not collectible: do not stop every thread of the process for nothing.
+                lock (sync) if (unloading.All(u => u.Context.Target is not System.Runtime.Loader.AssemblyLoadContext { IsCollectible: true })) break;
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
             }

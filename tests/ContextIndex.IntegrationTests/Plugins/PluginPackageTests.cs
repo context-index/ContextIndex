@@ -139,18 +139,6 @@ public sealed class PluginPackageTests : IAsyncLifetime
 
     private IReadOnlyList<AnalyzerDescriptor> Analyzers() => factory.Services.GetRequiredService<AnalyzerRegistry>().Describe();
 
-    private async Task<IReadOnlyList<PluginUnloadInfo>> WaitForUnloadAsync()
-    {
-        IReadOnlyList<PluginUnloadInfo> pending = [];
-        for (var attempt = 0; attempt < 50; attempt++)
-        {
-            pending = Runtime.PendingUnloads(collect: true);
-            if (pending.Count == 0) break;
-            await Task.Delay(100, Ct);
-        }
-        return pending;
-    }
-
     [Fact]
     public async Task A_package_is_installed_approved_updated_and_removed_without_a_restart()
     {
@@ -191,12 +179,12 @@ public sealed class PluginPackageTests : IAsyncLifetime
         Assert.Equal("1.0.0", Assert.Single(Analyzers(), a => a.Id == "lines").Version);
         Assert.DoesNotContain((await OverviewAsync()).GetProperty("plugins").EnumerateArray(), p => !p.GetProperty("fileOnDisk").GetBoolean());
 
-        // Approving swaps the analyzers atomically and unloads version 1's load context.
+        // Approving swaps the analyzers atomically; version 1 stays in memory, unused, until a restart (load contexts are not collectible).
         var swap = await ApproveAsync(pending);
         Assert.Equal("activated", swap.GetProperty("outcome").GetString());
         Assert.Contains("updated to version 2.0.0 without a restart", swap.GetProperty("message").GetString(), StringComparison.Ordinal);
         Assert.Equal("2.0.0", Assert.Single(Analyzers(), a => a.Id == "lines").Version);
-        Assert.Empty(await WaitForUnloadAsync());
+        Assert.Equal("1.0.0", Assert.Single(Runtime.PendingUnloads(collect: true)).Version);
         var approvals = (await OverviewAsync()).GetProperty("approvals").EnumerateArray().Where(a => a.GetProperty("source").GetString() == "database").ToList();
         Assert.Equal(pending.GetProperty("sha256").GetString(), Assert.Single(approvals).GetProperty("sha256").GetString());
         Assert.Equal(IndexRunStatus.Succeeded, (await factory.IndexAsync("hot")).Status);
@@ -211,7 +199,7 @@ public sealed class PluginPackageTests : IAsyncLifetime
         Assert.Equal("uninstalled", (await removed.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("outcome").GetString());
         Assert.DoesNotContain(Analyzers(), a => a.Id == "lines");
         Assert.False(Directory.Exists(Path.Combine(factory.Plugins, id)));
-        Assert.Empty(await WaitForUnloadAsync());
+        Assert.Equal(["1.0.0", "2.0.0"], Runtime.PendingUnloads(collect: true).Select(u => u.Version).Order(StringComparer.Ordinal));
         Assert.DoesNotContain((await OverviewAsync()).GetProperty("plugins").EnumerateArray(), p => p.GetProperty("expectedPluginId").GetString() == id);
         var actions = (await factory.AuditAsync("plugin.")).Select(a => a.Action).ToList();
         foreach (var action in new[] { "plugin.package.installed", "plugin.approved", "plugin.loaded", "plugin.package.updated", "plugin.unloaded", "plugin.package.uninstalled" })

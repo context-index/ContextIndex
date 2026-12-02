@@ -113,6 +113,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | Πλήθη έργων για τη συγκριτική δοκιμή απόδοσης πολλαπλών έργων, για παράδειγμα `1,10,30`· τα `CONTEXTINDEX_BENCHMARK_STORAGE`, `…_LAYOUT`, `…_DATABASE`, `…_CONNECTOR` και `…_OUT` επιλέγουν τη διαμόρφωση και το αρχείο αναφοράς. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | Μέτρηση μνήμης διανυσμάτων σε υπάρχουσα βάση δεδομένων έργου SQLite. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | Εκτελεί τις δοκιμές καταπόνησης των περιβαλλόντων φόρτωσης των προσθέτων (`PluginLoadContextStressTests`: 200 ενεργοποιήσεις και έξι host δοκιμών σε μία διεργασία)· η `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` αλλάζει τον αριθμό των ενεργοποιήσεων. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | Ένα αρχείο για την αναφορά επιβάρυνσης από την παρακολούθηση. |
 | `CONTEXTINDEX_PERF_REPORT` | Ένα αρχείο για την αναφορά απόδοσης του εξερευνητή γράφων. |
 | `CONTEXTINDEX_API_EXAMPLES` | Ένα αρχείο για τα καταγεγραμμένα παραδείγματα του API αποθήκευσης. |

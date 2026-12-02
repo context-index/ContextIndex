@@ -13,8 +13,8 @@ namespace ContextIndex.Infrastructure.Plugins;
 public sealed record LoadedPluginEntry(string Id, string DisplayName, string Version, IReadOnlyList<string> Contributions);
 
 /// <summary>
-/// A plugin assembly loaded into its own collectible <see cref="AssemblyLoadContext"/>, with the components its entry
-/// points registered.
+/// A plugin assembly loaded into its own <see cref="AssemblyLoadContext"/> (not collectible, see
+/// <see cref="PluginLoader.PluginLoadContext"/>), with the components its entry points registered.
 /// </summary>
 public sealed partial class LoadedPlugin
 {
@@ -31,7 +31,10 @@ public sealed partial class LoadedPlugin
     public string ManifestSha256 { get; }
     public string RelativePath { get; }
     internal PluginLoader.PluginLoadContext Context { get; }
-    /// <summary>Tracks the load context after <see cref="Unload"/> (alive until no code or object of the plugin is referenced).</summary>
+    /// <summary>
+    /// Tracks the load context after <see cref="Unload"/>. Plugin load contexts are not collectible, so it stays alive until the process
+    /// exits (a collectible one would stay alive until no code or object of the plugin is referenced).
+    /// </summary>
     public WeakReference ContextReference { get; }
     public List<LoadedPluginEntry> Entries { get; } = [];
     public List<IContentAnalyzer> ContentAnalyzers { get; } = [];
@@ -63,7 +66,10 @@ public sealed partial class LoadedPlugin
     public string PluginId => Entries.Count == 0 ? Path.GetFileNameWithoutExtension(RelativePath) : string.Join("+", Entries.Select(e => e.Id));
     public string Version => Entries.FirstOrDefault()?.Version ?? "";
 
-    /// <summary>Starts unloading the load context. In-flight calls finish; the memory is released once nothing references the plugin.</summary>
+    /// <summary>
+    /// Retires the plugin: its components are dropped and in-flight calls finish. The load context is not collectible, so the plugin's
+    /// code stays in memory until ContextIndex restarts (<see cref="PluginLoader.PluginLoadContext"/> explains why).
+    /// </summary>
     internal void Unload()
     {
         Extensions.Clear();
@@ -77,6 +83,7 @@ public sealed partial class LoadedPlugin
         EmbeddingPlacementStrategies.Clear();
         EmbeddingSchedulers.Clear();
         ProgressObservers.Clear();
+        if (!Context.IsCollectible) return;
         try { Context.Unload(); }
         catch (InvalidOperationException) { /* already unloading */ }
     }
@@ -90,8 +97,7 @@ public sealed class PluginLoadException(string message, Exception? inner = null)
 /// the bytes that were hashed during the scan (no time-of-check/time-of-use gap) after re-verifying their hash, and loads
 /// dependencies only when their SHA-256 is in the approved set. Managed dependencies are loaded from verified bytes; native
 /// libraries are copied from verified bytes into a private cache directory and loaded from there. Each plugin gets its own
-/// collectible <see cref="AssemblyLoadContext"/> sharing only the ContextIndex.Core contract assembly (and framework
-/// assemblies) with the host.
+/// <see cref="AssemblyLoadContext"/> sharing only the ContextIndex.Core contract assembly (and framework assemblies) with the host.
 /// </summary>
 public static partial class PluginLoader
 {
@@ -100,8 +106,8 @@ public static partial class PluginLoader
     public static string Hash(byte[] bytes) => PluginPackageScanner.Hash(bytes);
 
     /// <summary>
-    /// Loads the package and runs its entry points' <c>Register</c>. Throws <see cref="PluginLoadException"/> and never
-    /// leaves a load context behind on failure.
+    /// Loads the package and runs its entry points' <c>Register</c>. Throws <see cref="PluginLoadException"/> on failure; the
+    /// components registered until then are dropped (the load context itself stays in memory, like every plugin load context).
     /// </summary>
     /// <summary>How long a plugin's constructor and <c>Register</c> may run before activation is abandoned.</summary>
     public static readonly TimeSpan DefaultRegistrationTimeout = TimeSpan.FromSeconds(30);
@@ -311,12 +317,20 @@ public static partial class PluginLoader
     }
 
     /// <summary>
-    /// Isolated, collectible load context; the shared contract assembly (ContextIndex.Core) always comes from the host.
+    /// Isolated load context; the shared contract assembly (ContextIndex.Core) always comes from the host.
     /// Dependencies found next to the plugin (inside the plugins directory) are loaded from verified bytes only when their
     /// SHA-256 is approved; otherwise resolution falls back to the host (assemblies the host ships) or fails.
     /// </summary>
+    /// <remarks>
+    /// Not collectible, on purpose: collecting a collectible context corrupts the memory of the process on .NET 10.0.15 and 11.0.0 (a
+    /// runtime defect fixed upstream in dotnet/runtime#134983, see docs/PLUGIN-LOAD-CONTEXTS.md). When a collectible context is collected,
+    /// the runtime reuses its thread-static slots for the next collectible types, but threads that used them keep stale handles; when such
+    /// a thread exits, the runtime frees those handles in the other, live context and drops whatever they now hold there (for example the
+    /// static fields of <c>ArrayPool&lt;T&gt;</c> over a plugin type), which then point to reused memory. A replaced or deactivated plugin
+    /// therefore stays loaded, unused, until ContextIndex restarts.
+    /// </remarks>
     internal sealed class PluginLoadContext(string pluginPath, string pluginsDirectory, IReadOnlySet<string> approved, string nativeCacheDirectory, ILogger logger)
-        : AssemblyLoadContext(name: "plugin:" + Path.GetFileNameWithoutExtension(pluginPath), isCollectible: true)
+        : AssemblyLoadContext(name: "plugin:" + Path.GetFileNameWithoutExtension(pluginPath), isCollectible: false)
     {
         private readonly AssemblyDependencyResolver resolver = new(pluginPath);
         private readonly string directory = Path.GetDirectoryName(Path.GetFullPath(pluginPath))!;

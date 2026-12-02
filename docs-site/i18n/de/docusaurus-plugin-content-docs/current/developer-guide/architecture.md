@@ -372,7 +372,7 @@ Plugins sind standardmässig deaktiviert. Die Hostseite befindet sich in `Contex
 |---|---|
 | `PluginPackageScanner` | Erkennt Pakete und liest deren Metadaten; es wird kein Plugin-Code ausgeführt. |
 | `PluginApproval`, `PluginApprovalBootstrap`, `PluginTrustStore` | Freigabe anhand des SHA-256 des gesamten Pakets (Konfiguration oder *Administration → Plugins*), vertrauenswürdige Herausgeberschlüssel und Signaturen. |
-| `PluginLoader` | Lädt ein freigegebenes Plugin aus verifizierten Bytes in seinen eigenen entladbaren Ladekontext. |
+| `PluginLoader` | Lädt ein freigegebenes Plugin aus verifizierten Bytes in seinen eigenen Ladekontext (nicht entladbar: eine ersetzte Version bleibt bis zu einem Neustart im Speicher). |
 | `PluginRuntime` | Verwaltet die geladenen Plugins. Beiträge von Analyzern (Inhalts-, Korpus- und Fragment-Analyzer, Diagrammparser) werden als unveränderliche Snapshots in der `AnalyzerRegistry` veröffentlicht und können zur Laufzeit aktiviert und deaktiviert werden; Quellkonnektoren und Embedding-Anbieter werden beim Start als Dienste für die Dependency Injection registriert, sodass Plugins, die diese beitragen, nach einem Neustart wirksam werden. |
 | `PluginPackageInstaller`, `PluginLicenseService`, `PluginAdministrationService` | Installieren, Aktualisieren und Entfernen von Paketen, Lizenzen lizenzierter Plugins, die Administrations-API. |
 | `PluginPlacementStrategySource` | Strategien aktiver Plugins zur Modellplatzierung für die Chat-Laufzeit. |
