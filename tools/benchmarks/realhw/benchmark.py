@@ -10,6 +10,7 @@ import platform
 import re
 import secrets
 import shutil
+import sys
 import tempfile
 import uuid
 from datetime import datetime, timezone
@@ -146,7 +147,10 @@ def measure(args, root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if len(sys.argv) > 1 and sys.argv[1] == "matrix":
+        from matrix import main as matrix_main
+        sys.exit(matrix_main(sys.argv[2:]))
+    parser = argparse.ArgumentParser(description=__doc__ + " Also: 'matrix --plan' lists the device x backend x model matrix.")
     parser.add_argument("command", choices=["run"])
     install = parser.add_mutually_exclusive_group(required=True)
     install.add_argument("--release", type=Path)
