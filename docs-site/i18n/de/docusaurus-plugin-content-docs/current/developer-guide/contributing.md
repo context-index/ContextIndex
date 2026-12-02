@@ -52,9 +52,7 @@ Pull Request aus:
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
 
-3. Der Nachweis (GitHub-Benutzer und -ID, Pull Request, Kommentar-ID und Zeitpunkt) wird in das **private** Repository
-   `context-index/contextindex-cla-signatures` (`signatures/cca-1.0/cla.json`) geschrieben, niemals in dieses Repository. Ein Kommentar `recheck` führt die
-   Prüfung erneut aus.
+3. Das Projektteam speichert den Nachweis in einem privaten Repository. Er enthält deinen GitHub-Benutzernamen und deine ID, den Pull Request, die Kommentar-ID und den Zeitpunkt der Zustimmung. Mit einem Kommentar `recheck` im Pull Request kannst du die Prüfung erneut starten.
 4. Sobald alle Autoren akzeptiert haben, bestätigt der Bot dies. Maintainer prüfen vor dem Zusammenführen weiterhin Mitautoren und Arbeitgeberrechte manuell
    (CCA Abschnitt 9); die Prüfung kann diese nicht erkennen. Der Pull Request wird nach dem Zusammenführen gesperrt.
 

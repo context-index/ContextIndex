@@ -38,6 +38,8 @@ klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konum
 
 Varsayılan kapsayıcıda embedding ve yerel sohbet CPU üzerinde çalışır. Fiziksel AMD veya Intel GPU için `gpu-vulkan` profilini seçin. NVIDIA için NVIDIA Container Toolkit ve Vulkan ICD ile `gpu-nvidia` profilini kullanın.
 
+NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
+
 Yayımlanmış bir görüntüyü kullanmadan önce doğrulayın (isteğe bağlı):
 
 ```bash

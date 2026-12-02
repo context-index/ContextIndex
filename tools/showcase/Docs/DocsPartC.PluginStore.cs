@@ -56,14 +56,14 @@ public sealed partial class DocsPartC
         await page.Locator("label:has([data-testid=plugin-catalog-enabled])").ClickAsync();
         await page.Locator("[data-testid=plugin-catalog-save]").ClickAsync();
         await SettleAsync(page, 500);
-        await GotoAsync(page, "/admin/plugins/settings");
-        await page.Locator("[data-testid=plugin-publishers] tbody tr").First.WaitForAsync();
     }
 
     /// <summary>The store's cards (the plugins of the fake cloud) and the detail drawer of the first one (nothing is bought or installed).</summary>
     private async Task CaptureCloudStoreAsync(IPage page, DocsVariant variant)
     {
         await page.Locator($"{StoreSection} [data-testid=plugin-store-card]").First.WaitForAsync(new() { Timeout = 30_000 });
+        const string testCard = "[data-ui-id='admin.plugins.store.card'][data-ui-key='sample-proto']";
+        await page.Locator($"{testCard} [data-lifecycle]:not([data-lifecycle=not-installed])").WaitForAsync();
         await page.Locator(StoreSection).ScrollIntoViewIfNeededAsync();
         await SettleAsync(page);
         await DetailAsync(page, variant, "plugin-store/card-states", "[data-ui-id='admin.plugins.store.grid']", new Regions
@@ -82,7 +82,6 @@ public sealed partial class DocsPartC
             { "badges", "[data-testid=plugin-store-card-badges]" },
         });
 
-        const string testCard = "[data-ui-id='admin.plugins.store.card'][data-ui-key='sample-proto']";
         await DetailAsync(page, variant, "plugins/store-test-card", testCard, new Regions
         {
             { "badge", "[data-ui-id='admin.plugins.store.card.test']" },

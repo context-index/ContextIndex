@@ -39,6 +39,14 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
 
     public async Task RunAsync(IBrowser browser)
     {
+        if (Area("main") || Area("dark-mode") || Area("theme-notice"))
+            await CaptureMainHostAsync(browser);
+
+        await CaptureIndependentHostsAsync(browser);
+    }
+
+    private async Task CaptureMainHostAsync(IBrowser browser)
+    {
         var source = Path.Combine(options.WorkDirectory, "data");
         if (!Directory.Exists(source))
             throw new InvalidOperationException($"--docs-steps {Step} needs the working installation of the models step in {source}: run --docs-steps models first.");
@@ -130,6 +138,10 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
                 finally { await CleanupAdministrationAsync(); }
             }
         }
+    }
+
+    private async Task CaptureIndependentHostsAsync(IBrowser browser)
+    {
         // Hosts of their own, one after the other: Central mode with single sign-on (the login page, the brand and system facts), the
         // sign-in pages and second factors (a local instance opened as localhost, so passkeys are offered), a notification e-mail, the
         // ContextIndex Cloud section (the release switch on, a local fake cloud) and the declared permissions of a stand-in plugin (plugin

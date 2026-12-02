@@ -234,7 +234,13 @@ public sealed partial class DocsPartC
         await page.Locator("[data-testid=resource-kpis]").WaitForAsync();
         // A few live samples for the charts of the last minutes.
         await SettleAsync(page, 3000);
-        // Range, view and Pause on one row, as in English (Greek wraps the last two below the range: no room for Pause's number).
+        // The published overview continues into CPU. Take its live panel from the Processor tab.
+        await page.Locator("[data-ui-id='monitoring.system.tab.processor']").ClickAsync();
+        await using var cpu = await page.GetByTestId("monitor-cpu").EvaluateHandleAsync("e => e.cloneNode(true)");
+        await page.Locator("[data-ui-id='monitoring.system.tab.overview']").ClickAsync();
+        await page.Locator(".ci-mon-nav").EvaluateAsync("(nav, cpu) => { cpu.dataset.docsCpu = ''; nav.after(cpu); }", cpu);
+        // Keep transient host-load warnings out of the overview and its six numbered regions.
+        await PageStyles.AddAsync(page, "body:has([data-docs-cpu]) [data-testid=usage-warning] { display: none !important; }");
         var window = await shots.FitRowAsync(page, "[data-testid=time-range]", "[data-testid=pause-live]", "system-monitor/page");
         await PageAsync(page, variant, "system-monitor/page", "/monitoring/system", new Regions
         {
@@ -245,6 +251,7 @@ public sealed partial class DocsPartC
             { "kpis", "[data-testid=resource-kpis]" },
             { "sections", ".ci-mon-nav" },
         }, until: ".ci-mon-nav", below: 220, fade: true);
+        await cpu.EvaluateAsync("e => e.remove()");
         await DocsShots.RestoreWindowAsync(page, window);
 
         // Pause the live view: the values stand still while the sections are captured.

@@ -72,7 +72,7 @@ def comment_style(path):
     if ext == ".sql":
         return "-- ", ""
     if (ext in {".sh", ".py", ".ps1", ".yaml", ".yml", ".toml", ".ini", ".service", ".sln"}
-            or path.name in {".gitignore", ".dockerignore", ".gitattributes", ".npmrc", "Dockerfile", "pre-commit"}):
+            or path.name in {".gitignore", ".dockerignore", ".gitattributes", ".npmrc", "CODEOWNERS", "Dockerfile", "pre-commit"}):
         return "# ", ""
     raise ValueError(f"{path}: choose a comment style or record its licence in REUSE.toml")
 

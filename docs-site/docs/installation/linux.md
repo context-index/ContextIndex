@@ -229,6 +229,8 @@ let the service user own (or clone) the repositories, or, **for trusted reposito
 
 ## GPU acceleration {#gpu-acceleration}
 
+The NVIDIA Container Toolkit defaults to `compute,utility`. This lets `nvidia-smi` see the GPU while the NVIDIA Vulkan driver and its manifest (ICD) can be missing. Local chat and WebGPU embeddings need that driver. Add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` to `docker run` when creating the container. On Kaggle or a Kubernetes cluster that fixes these capabilities, use the NVIDIA acceleration pack (CUDA) when available.
+
 On **Linux x64**, the local AI chat can use NVIDIA, AMD and Intel GPUs through Vulkan:
 
 ```bash

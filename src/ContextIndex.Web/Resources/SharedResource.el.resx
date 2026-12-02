@@ -7731,6 +7731,9 @@
   <data name="PluginBuildAny" xml:space="preserve"><value>Εκτελείται σε οποιαδήποτε έκδοση</value></data>
   <data name="Svc_PluginBuildRefused" xml:space="preserve"><value>Αυτό το πρόσθετο εκτελείται μόνο σε επίσημες εκδόσεις του ContextIndex.</value></data>
   <data name="Tool_get_build_state" xml:space="preserve"><value>Δείχνει αν αυτή η έκδοση του ContextIndex είναι επίσημη, τροποποιημένη ή προορίζεται για ανάπτυξη.</value></data>
+  <data name="UserMenuGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
   <data name="UserMenuPerformanceReport" xml:space="preserve">
     <value>Αναφορά επιδόσεων</value>
   </data>
@@ -7769,4 +7772,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>Περισσότερα με το {0}</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>Δείτε τις δυνατότητες</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>Άνοιγμα στο κατάστημα</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>Το Linux εντοπίζει την GPU της NVIDIA, αλλά η NVIDIA_DRIVER_CAPABILITIES δεν περιλαμβάνει την επιλογή graphics.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Το Linux εντοπίζει την GPU της NVIDIA, αλλά από το κοντέινερ λείπει το αρχείο περιγραφής (ICD) του οδηγού Vulkan της NVIDIA.</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Το Linux εντοπίζει την GPU της NVIDIA, αλλά το Vulkan δεν την εμφανίζει. Ελέγξτε το πακέτο του οδηγού Vulkan της NVIDIA με την εντολή vulkaninfo --summary.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Δημιουργήστε ξανά το κοντέινερ με αυτές τις επιλογές του Docker. Αν η πλατφόρμα επιβάλλει τις δυνατότητες του οδηγού, χρησιμοποιήστε το πακέτο επιτάχυνσης NVIDIA (CUDA), εφόσον διατίθεται.</value></data>
 </root>

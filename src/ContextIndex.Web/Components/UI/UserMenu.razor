@@ -56,6 +56,10 @@
                   OnClick="CountPerformanceOpen" data-ui-id="user-menu.performance-report">
             @L["UserMenuPerformanceReport"]<span class="ci-sr-only"> @L["ChatOpensInNewTab"]</span>
         </MenuItem>
+        <MenuItem Href="@DocumentationLinks.RepositoryUrl" Icon="@Icons.GitHub" target="_blank" rel="noopener noreferrer"
+                  OnClick="CountGitHubOpen" title="@($"{L["UserMenuGitHub"]} {L["ChatOpensInNewTab"]}")" data-ui-id="user-menu.github">
+            @L["UserMenuGitHub"]<span class="ci-sr-only">@($" {L["ChatOpensInNewTab"]}")</span>
+        </MenuItem>
         <MenuItem Type="submit" Icon="@Icons.Logout" form="ci-logout-form">@L["SignOut"]</MenuItem>
     </ChildContent>
 </Menu>

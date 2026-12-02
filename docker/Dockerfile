@@ -69,6 +69,7 @@ COPY --from=build /out/cli ./cli/
 RUN printf '#!/bin/sh\nexec dotnet /app/cli/contextindex.dll "$@"\n' > /usr/local/bin/contextindex && chmod +x /usr/local/bin/contextindex
 
 ENV ASPNETCORE_URLS=http://+:8080 \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics \
     ContextIndex__DataDirectory=/data \
     ContextIndex__DeploymentMode=Local \
     DOTNET_RUNNING_IN_CONTAINER=true

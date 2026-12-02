@@ -68,14 +68,23 @@ class Archive:
 
 
 class Compose:
-    def __init__(self, image, root, source, port, project, compose):
+    def __init__(self, image, root, source, port, project, compose, nvidia=False):
         registry, version = image.rsplit(":", 1)
         self.env = dict(os.environ, CONTEXTINDEX_IMAGE=registry, CONTEXTINDEX_VERSION=version,
                         CONTEXTINDEX_PORT=str(port))
         overlay = root / "compose.bench.json"
-        overlay.write_text(json.dumps({"services": {"contextindex": {"volumes": [
-            {"type": "bind", "source": str(source), "target": "/sources/corpus", "read_only": True}]}}}))
+        service = {"volumes": [{"type": "bind", "source": str(source), "target": "/sources/corpus", "read_only": True}]}
+        overlay.write_text(json.dumps({"services": {"contextindex": service}}))
+        self.gpu_unavailable = None
         self.command = ["docker", "compose", "-p", project, "-f", str(compose.resolve()), "-f", str(overlay)]
+        self.gpu_file = []
+        if nvidia:
+            gpu_overlay = root / "compose.nvidia.json"
+            gpu_service = {"environment": {"NVIDIA_DRIVER_CAPABILITIES": "compute,utility,graphics"},
+                           "deploy": {"resources": {"reservations": {"devices": [
+                               {"driver": "nvidia", "count": "all", "capabilities": ["gpu"]}]}}}}
+            gpu_overlay.write_text(json.dumps({"services": {"contextindex": gpu_service}}))
+            self.gpu_file = ["-f", str(gpu_overlay)]
         self.port = port
 
     def cli(self, *args, **extra):
@@ -86,7 +95,18 @@ class Compose:
     @contextmanager
     def running(self):
         try:
-            subprocess.run(self.command + ["up", "-d", "--no-build"], env=self.env, check=True)
+            up = ["up", "-d", "--no-build"]
+            if self.gpu_file:
+                started = subprocess.run(self.command + self.gpu_file + up, env=self.env, stderr=subprocess.PIPE, text=True)
+                if started.returncode:
+                    if not any(message in started.stderr.lower() for message in
+                               ("could not select device driver", "nvidia-container-cli: initialization error",
+                                "unresolvable cdi devices")):
+                        raise RuntimeError(started.stderr.strip())
+                    self.gpu_unavailable = "Docker could not provide the requested NVIDIA device"
+                    subprocess.run(self.command + up, env=self.env, check=True)
+            else:
+                subprocess.run(self.command + up, env=self.env, check=True)
             wait_ready(self.port)
             yield self
         finally:

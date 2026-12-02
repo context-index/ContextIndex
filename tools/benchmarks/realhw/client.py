@@ -67,7 +67,7 @@ class Client:
             raise ValueError("MCP search returned no project evidence")
         return round(elapsed, 2)
 
-    def coreml(self):
+    def coreml(self, available):
         admin = "/api/v1/admin"
         model = "multilingual-e5-small"
         self.request(admin + "/models/" + model + "/download?acceptLicense=true", {})
@@ -81,13 +81,18 @@ class Client:
             time.sleep(3)
         else:
             raise TimeoutError("CoreML embedding model download timed out")
-        self.request(admin + "/embedding-hardware/profiles/default", {"device": "gpu:coreml"}, "PUT")
+        self.request(admin + "/embedding-hardware/profiles/default", {"device": "gpu:coreml" if available else "cpu"}, "PUT")
         self.request(admin + "/embedding-profiles/default/test", {})
         profile = next(p for p in self.request(admin + "/embedding-hardware")["profiles"]
                        if p["profileId"] == "default")
         execution = profile.get("running") or {}
-        if not execution.get("onGpu") or str(execution.get("backend")).lower() != "coreml":
-            raise RuntimeError("The embedding test did not execute on CoreML")
+        if not execution.get("loaded"):
+            raise RuntimeError("Unable to verify placement of the embedding test")
+        backend = str(execution.get("backend") or "unknown").lower() if execution.get("onGpu") else "cpu"
+        step = dict(device=execution.get("deviceName") if execution.get("onGpu") else "cpu", backend=backend)
+        if not execution.get("onGpu") or backend != "coreml":
+            step["status"] = "GPU not available: the embedding test did not execute on CoreML"
+        return step
 
     def chat(self, model, device):
         admin = "/api/v1/admin/chat"

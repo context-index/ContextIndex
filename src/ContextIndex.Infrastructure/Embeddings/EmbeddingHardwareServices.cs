@@ -237,6 +237,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
         try
         {
             if (!refresh && last is { } current) return current;
+            string? nvidiaReason = null;
             IReadOnlyList<GpuDevice> vulkan = [];
             var unsupported = detector.GpuUnsupported();
             IReadOnlyList<EmbeddingGpu> gpus = [];
@@ -244,7 +245,12 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             // reason they are not used): the DXGI adapters on Windows, matched to the chat runtime's Vulkan devices, else those devices.
             if (services.GetService<IGpuProbe>() is { } probe)
             {
-                try { vulkan = (await probe.ProbeAsync(refresh, cancellationToken)).Devices; }
+                try
+                {
+                    var detection = await probe.ProbeAsync(refresh, cancellationToken);
+                    vulkan = detection.Devices;
+                    nvidiaReason = detection.NvidiaVulkanReason;
+                }
                 catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { vulkan = []; }
             }
             IReadOnlyList<DxgiAdapter> adapters = detector.Backend == EmbeddingGpuBackend.DirectML ? await Task.Run(detector.Adapters, cancellationToken) : [];
@@ -281,6 +287,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                     ? gpus.FirstOrDefault()?.Backend == EmbeddingGpuBackend.ExecutionProvider ? EmbeddingGpuBackend.ExecutionProvider : detector.Backend
                     : null, system) with
             {
+                NvidiaVulkanReason = nvidiaReason,
                 HasVulkanAdapter = vulkan.Any(d => d.Backend == GpuBackends.Vulkan && d.Supported && d.Kind != GpuDeviceKind.Cpu)
                     || gpus.Any(g => g.Backend == EmbeddingGpuBackend.WebGPU),
             };
@@ -861,6 +868,7 @@ public sealed record EmbeddingModelCompatibility
 public sealed record EmbeddingHardwareOverview
 {
     public IReadOnlyList<Cloud.PluginOffer> AcceleratorOffers { get; init; } = [];
+    public string? NvidiaVulkanReason { get; init; }
     public bool NeedsVulkanDriver { get; init; }
     public string Default { get; init; } = EmbeddingDeviceChoices.Auto;
     public string? DefaultDeviceName { get; init; }
@@ -1096,6 +1104,7 @@ public sealed class EmbeddingHardwareService(
         return new EmbeddingHardwareOverview
         {
             AcceleratorOffers = services?.GetService<Cloud.IPluginOffers>() is { } offers ? await offers.AcceleratorsAsync(scope, cancellationToken) : [],
+            NvidiaVulkanReason = environment.NvidiaVulkanReason,
             NeedsVulkanDriver = NeedsVulkanDriver(OperatingSystem.IsLinux(), environment.HasVulkanAdapter),
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
             GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.Backend == EmbeddingGpuBackend.DirectML,
