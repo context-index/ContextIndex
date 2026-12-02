@@ -2908,7 +2908,7 @@
   <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Kurulum kimliğini kopyala</value></data>
   <data name="PluginInstanceIdHint" xml:space="preserve"><value>Eklenti yayıncıları lisansları bu kimliğe bağlar. Kimlik, donanımınızı değil bu ContextIndex kurulumunu tanımlar ve gizli değildir.</value></data>
   <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Bellekten kaldırma bekliyor – belleği boşaltmak için yeniden başlatma gerekli.</value></data>
-  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Bu eski eklenti sürümleri artık kullanılmıyor, ancak kodlarına hâlâ başvuruluyor (örneğin eklentinin başlattığı bir iş parçacığı tarafından); bellekleri yeniden başlatmayla serbest bırakılır: {0}</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Bu eski eklenti sürümleri artık kullanılmıyor; kodları ContextIndex yeniden başlatılana kadar bellekte kalır: {0}</value></data>
   <data name="PluginState_update-available" xml:space="preserve"><value>Güncelleme kuruldu – geçiş için onaylayın</value></data>
   <data name="PluginVerification_trusted" xml:space="preserve"><value>Doğrulanmış yayıncı</value></data>
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>Doğrulanmamış yayıncı</value></data>

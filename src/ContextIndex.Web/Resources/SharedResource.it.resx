@@ -2908,7 +2908,7 @@
   <data name="PluginInstanceIdCopy" xml:space="preserve"><value>Copia id di installazione</value></data>
   <data name="PluginInstanceIdHint" xml:space="preserve"><value>Gli editori dei plugin vincolano le licenze a questo id. Identifica questa installazione di ContextIndex (non il tuo hardware) e non è segreto.</value></data>
   <data name="PluginUnloadPendingTitle" xml:space="preserve"><value>Rimozione dalla memoria in sospeso – è necessario un riavvio per liberare la memoria.</value></data>
-  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Queste versioni precedenti dei plugin non sono più in uso, ma il loro codice è ancora referenziato (ad esempio da un thread avviato dal plugin); la loro memoria viene liberata da un riavvio: {0}</value></data>
+  <data name="PluginUnloadPendingText" xml:space="preserve"><value>Queste versioni precedenti dei plugin non sono più in uso; il loro codice resta in memoria fino al prossimo riavvio di ContextIndex: {0}</value></data>
   <data name="PluginState_update-available" xml:space="preserve"><value>Aggiornamento installato – approvare per passare alla nuova versione</value></data>
   <data name="PluginVerification_trusted" xml:space="preserve"><value>Editore verificato</value></data>
   <data name="PluginVerification_untrusted" xml:space="preserve"><value>Editore non verificato</value></data>

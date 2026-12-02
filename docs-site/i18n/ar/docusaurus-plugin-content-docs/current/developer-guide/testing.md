@@ -113,6 +113,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 |---|---|
 | `CONTEXTINDEX_BENCHMARK` | أعداد المشاريع لاختبار الأداء المرجعي متعدد المشاريع، مثل `1,10,30`؛ تحدد `CONTEXTINDEX_BENCHMARK_STORAGE` و`…_LAYOUT` و`…_DATABASE` و`…_CONNECTOR` و`…_OUT` الإعداد وملف التقرير. |
 | `CONTEXTINDEX_TEST_VECTOR_DB`, `CONTEXTINDEX_TEST_VECTOR_PROJECT` | قياس ذاكرة المتجهات باستخدام قاعدة بيانات مشروع SQLite موجودة. |
+| `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS=1` | يشغّل اختبارات الإجهاد لسياقات تحميل المكوّنات الإضافية (`PluginLoadContextStressTests`: 200 عملية تفعيل وستة مضيفين للاختبار في عملية واحدة)، ويغيّر `CONTEXTINDEX_STRESS_PLUGIN_CONTEXTS_ROUNDS` عدد عمليات التفعيل. |
 | `CONTEXTINDEX_OVERHEAD_REPORT` | ملف لتقرير كلفة المراقبة الإضافية. |
 | `CONTEXTINDEX_PERF_REPORT` | ملف لتقرير أداء مستكشف الرسم البياني. |
 | `CONTEXTINDEX_API_EXAMPLES` | ملف لأمثلة API التخزين المسجّلة. |
