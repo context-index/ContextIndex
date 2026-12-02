@@ -1335,6 +1335,19 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         return rows.Select(r => r.ToRecord()).ToList();
     }
 
+    public async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        var counts = projectIds.Distinct(StringComparer.Ordinal).ToDictionary(id => id, _ => 0L, StringComparer.Ordinal);
+        if (counts.Count == 0) return counts;
+        await using var connection = await this.OpenAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition("""
+            SELECT project_id, COUNT(*) FROM kn_documents
+            WHERE project_id IN (SELECT value FROM json_each(@ids)) GROUP BY project_id
+            """, new { ids = JsonSerializer.Serialize(counts.Keys) }, cancellationToken: cancellationToken));
+        foreach (var (id, count) in rows) counts[id] = count;
+        return counts;
+    }
+
     /// <remarks>
     /// Dashboards, project pages, reports and the alert evaluator all ask for these counts, often several times per page and
     /// from several circuits at once. Results are cached per project for one <see cref="StatisticsVersion"/> (knowledge

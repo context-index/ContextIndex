@@ -1351,6 +1351,18 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         return rows.Select(r => r.ToRecord()).ToList();
     }
 
+    public async Task<IReadOnlyDictionary<string, long>> GetDocumentCountsAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken)
+    {
+        var counts = projectIds.Distinct(StringComparer.Ordinal).ToDictionary(id => id, _ => 0L, StringComparer.Ordinal);
+        if (counts.Count == 0) return counts;
+        await using var connection = await this.dataSource.OpenConnectionAsync(cancellationToken);
+        var rows = await connection.QueryAsync<(string ProjectId, long Count)>(new CommandDefinition("""
+            SELECT project_id, COUNT(*) FROM kn_documents WHERE project_id = ANY(@ids) GROUP BY project_id
+            """, new { ids = counts.Keys.ToArray() }, cancellationToken: cancellationToken));
+        foreach (var (id, count) in rows) counts[id] = count;
+        return counts;
+    }
+
     /// <summary>
     /// Project statistics (dashboard, project list and page, reports, monitoring): nine aggregate queries over the project's
     /// tables (about 120 ms on 70,000 chunks), cached per project until the knowledge changes — the generation counter and the
