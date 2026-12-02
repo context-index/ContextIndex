@@ -248,7 +248,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             if (pool.BatchSize is { } poolBatch) defaultBatch = Math.Clamp(poolBatch, 1, IndexingEngineApi.MaxBatchSize);
         }
         var plan = choice.Plugin is { } scheduler
-            ? PluginCall.Invoke(() => scheduler.Plan(new EmbeddingScheduleRequest(projectId, provider.ModelKey, toEmbed, defaultBatch,
+            ? PluginCall.InvokePlan(() => scheduler.Plan(new EmbeddingScheduleRequest(projectId, provider.ModelKey, toEmbed, defaultBatch,
                 Snapshot(executors.Select(e => new ExecutorState(e, e.Capacity.MaxConcurrentBatches)).ToList()))), logger, "Plan")
             : null;
         var batchSize = Math.Clamp(options.BatchSize ?? plan?.BatchSize ?? defaultBatch, 1, IndexingEngineApi.MaxBatchSize);
@@ -395,7 +395,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             Precision = candidates.Precision, SelectedDeviceIds = selected, ConsistencyThreshold = candidates.ConsistencyThreshold,
             LogicalProcessors = Environment.ProcessorCount, CpuBudgetThreads = IndexingCpuBudget.MaxThreads, DefaultBatchSize = defaultBatch,
         };
-        var plan = PluginCall.Invoke(() => scheduler.PlanDevices(request), logger, "PlanDevices");
+        var plan = PluginCall.InvokePlan(() => scheduler.PlanDevices(request), logger, "PlanDevices");
         if (plan is null) return null;
         var (uses, refused) = ValidatePoolPlan(plan, devices);
         if (uses.Count == 0) return null;

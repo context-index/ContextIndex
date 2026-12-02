@@ -203,6 +203,26 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         Assert.True(overflowing.Count == 0, $"Pages that scroll horizontally at 320 px ({language}): {string.Join(", ", overflowing)}");
     }
 
+    [Theory]
+    [InlineData("ar")]
+    [InlineData("en")]
+    public async Task Model_catalog_directory_wraps_at_phone_width(string language)
+    {
+        await Page.SetViewportSizeAsync(320, 640);
+        await OpenAsync("/admin/models", language);
+        var description = Page.Locator("#catalog .ci-section-desc");
+        // The runner's temporary directory can have a much longer component than the local path.
+        var directory = Path.Combine(this.Server.DataDirectory, "models");
+        await Expect(description).ToContainTextAsync(directory);
+        var overflow = await description.EvaluateAsync<int>("""
+            (el, directory) => {
+                el.textContent = el.textContent.replace(directory, '/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/ci-e2e-example/data/models');
+                return el.scrollWidth - el.clientWidth;
+            }
+            """, directory);
+        Assert.InRange(overflow, 0, 1);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /// <summary>Moves the sequential focus starting point to the top of the document (as when the focus comes from the address bar).</summary>
