@@ -301,14 +301,53 @@ def test_a_vulkan_reason_from_the_product_skips_nvidia_vulkan():
 
 # ---------- modes, models, estimate ----------
 
-def test_quick_is_one_model_on_petclinic_and_full_is_every_catalog_model_on_the_runtime_subset():
+def test_modes_quick_standard_and_full():
     hardware = owner_pc()
-    quick, full = plan_of(hardware, "quick"), plan_of(hardware, "full")
+    quick, standard, full = (plan_of(hardware, mode) for mode in ("quick", "standard", "full"))
     assert (quick.corpus, [m.id for m in quick.models]) == ("petclinic", [MODELS[0].id])
+    assert (standard.corpus, [m.id for m in standard.models]) == ("petclinic", [m.id for m in MODELS])
     assert (full.corpus, [m.id for m in full.models]) == ("runtime", [m.id for m in MODELS])
     assert {c.model for c in quick.planned} == {MODELS[0].id} and {c.model for c in full.planned} == {m.id for m in MODELS}
-    assert total_seconds(quick)[1] < total_seconds(full)[1]
+    assert len(standard.planned) == len(full.planned) > len(quick.planned)
+    assert total_seconds(quick)[1] < total_seconds(standard)[1] < total_seconds(full)[1]
+    assert (quick.mode, standard.mode, full.mode) == ("quick", "standard", "full")
     assert all(0 < c.est_seconds_low <= c.est_seconds for c in full.planned)
+    assert {cell_result(c, standard, "2026-12-02")["settings"]["mode"] for c in standard.cells} == {"standard"}
+    assert cell_result(full.cells[0], full, "2026-12-02")["group"] == "indexing/device-matrix-full"
+    with pytest.raises(ValueError):
+        plan_of(hardware, "huge")
+
+
+def test_cells_over_max_cell_minutes_are_skipped_with_the_reason():
+    hardware = owner_pc()
+    unlimited, limited = plan_of(hardware, "full"), plan_of(hardware, "full", max_cell_minutes=30)
+    slow = [c for c in unlimited.planned if c.est_seconds > 30 * 60]
+    assert slow and len(limited.planned) == len(unlimited.planned) - len(slow) and limited.max_cell_minutes == 30
+    dropped = {c.id: c for c in limited.skipped if c.reason == "estimated 30+ min, over --max-cell-minutes"}
+    assert set(dropped) == {c.id for c in slow} and all(c.model != "*" for c in dropped.values())
+    assert all(c.est_seconds <= 30 * 60 for c in limited.planned)
+    # The CPU-only and NPU cells of the large models go; small models on the GPU stay.
+    assert {"cpu", "npu1"} <= {c.devices[0] for c in dropped.values()}
+    assert any(c.scenario == "gpu1-alone" for c in limited.planned) and not any(c.scenario == "cpu-alone" and c.model == "qwen3-embedding-0.6b" for c in limited.planned)
+    assert total_seconds(limited)[1] < total_seconds(unlimited)[1] and limited.to_dict()["max_cell_minutes"] == 30
+    assert plan_of(hardware, "full", max_cell_minutes=10_000).planned == unlimited.planned
+
+
+def test_mode_option_default_and_quick_alias(tmp_path, capsys):
+    recorded = tmp_path / "hw.json"
+    recorded.write_text(json.dumps(owner_pc().to_dict()))
+    def run(*extra):
+        out = tmp_path / ("o" + str(len(list(tmp_path.iterdir()))))
+        assert matrix.main(["--plan", "--hardware", str(recorded), "--output", str(out), *extra]) == 0
+        capsys.readouterr()
+        return json.loads((out / "matrix.json").read_text())
+    assert (run()["mode"], run()["corpus"]) == ("standard", "petclinic") and len(run()["models"]) == 7
+    assert (run("--quick")["mode"], len(run("--quick")["models"])) == ("quick", 1)
+    assert run("--mode", "quick")["mode"] == "quick" and run("--mode", "full")["corpus"] == "runtime"
+    limited = run("--mode", "full", "--max-cell-minutes", "30")
+    assert limited["max_cell_minutes"] == 30 and any("--max-cell-minutes" in (c["reason"] or "") for c in limited["cells"])
+    with pytest.raises(SystemExit):
+        matrix.main(["--plan", "--mode", "huge"])
 
 
 def test_estimate_counts_one_fresh_installation_per_backend_set_and_calibrates_from_measurements(tmp_path):
