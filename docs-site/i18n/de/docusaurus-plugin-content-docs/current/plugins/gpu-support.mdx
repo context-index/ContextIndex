@@ -27,7 +27,7 @@ Installiere unter nativem Linux x64 den Treiber deiner Distribution. Nach Annahm
 
 **`gpu-nvidia` / `gpu-amd` (ROCm)** — Richte Docker unter Linux mit dem NVIDIA Container Toolkit ein. Setze für AMD RENDER_GID und VIDEO_GID auf die Gruppen-IDs von `/dev/dri/renderD*` und `/dev/kfd`.
 
-Das NVIDIA Container Toolkit verwendet standardmäßig `compute,utility`. Damit kann `nvidia-smi` die GPU anzeigen, auch wenn der NVIDIA-Vulkan-Treiber und sein Manifest (ICD) fehlen. Der lokale Chat und WebGPU-Embeddings benötigen diesen Treiber. Ergänze beim Erstellen des Containers den Befehl `docker run` um `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics`. Verwende auf Kaggle oder in einem Kubernetes-Cluster mit fest vorgegebenen Treiberfunktionen das NVIDIA-Beschleunigungspaket (CUDA), sofern es verfügbar ist.
+Das NVIDIA Container Toolkit verwendet standardmässig `compute,utility`. Damit kann `nvidia-smi` die GPU anzeigen, auch wenn der NVIDIA-Vulkan-Treiber und sein Manifest (ICD) fehlen. Der lokale Chat und WebGPU-Embeddings benötigen diesen Treiber. Ergänze beim Erstellen des Containers den Befehl `docker run` um `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics`. Verwende auf Kaggle oder in einem Kubernetes-Cluster mit fest vorgegebenen Treiberfunktionen das NVIDIA-Beschleunigungspaket (CUDA), sofern es verfügbar ist.
 
 Das AMD-Profil bindet das ROCm-Verzeichnis des Hosts schreibgeschützt unter `/opt/rocm` ein. Liegt ROCm woanders, setze `ROCM_PATH`. Die Bibliotheken müssen zur Distribution im Container passen. Lege das passende MIGraphX-Plugin unter `/opt/rocm/lib` ab oder gib seinen absoluten Pfad im Container an.
 
