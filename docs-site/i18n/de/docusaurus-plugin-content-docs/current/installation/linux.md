@@ -229,6 +229,8 @@ kein Commit, keine Kennzeichnungen für nicht committete Änderungen), und bei e
 
 ## GPU-Beschleunigung {#gpu-acceleration}
 
+Das NVIDIA Container Toolkit verwendet standardmässig `compute,utility`. Damit kann `nvidia-smi` die GPU anzeigen, auch wenn der NVIDIA-Vulkan-Treiber und sein Manifest (ICD) fehlen. Der lokale Chat und WebGPU-Embeddings benötigen diesen Treiber. Ergänze beim Erstellen des Containers den Befehl `docker run` um `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics`. Verwende auf Kaggle oder in einem Kubernetes-Cluster mit fest vorgegebenen Treiberfunktionen das NVIDIA-Beschleunigungspaket (CUDA), sofern es verfügbar ist.
+
 Unter **Linux x64** kann der lokale KI-Chat NVIDIA-, AMD- und Intel-GPUs über Vulkan verwenden:
 
 ```bash

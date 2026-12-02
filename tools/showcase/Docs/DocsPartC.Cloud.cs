@@ -49,10 +49,13 @@ public sealed partial class DocsPartC
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
             ["ContextIndex:Commerce:Enabled"] = "true",
             ["ContextIndex:Plugins:Enabled"] = "true",
+            ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = cloud.Key.Fingerprint,
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = cloud.Key.PublicKey,
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:Name"] = "Sample publisher",
             ["ContextIndex:Commerce:CloudUrl"] = FakeCloud.Origin,
             ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
             ["ContextIndex:Plugins:Licensing:ServiceAttempts"] = "1",
-        });
+        }, environment: "Development");
         await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
         var state = await AdminCentralSignInAsync(browser, target);
         const string section = "[data-testid=plugin-cloud]";
@@ -69,12 +72,12 @@ public sealed partial class DocsPartC
         }
 
         var sample = Path.Combine(options.RepositoryRoot, "samples", "ContextIndex.Samples.ProtoAnalyzer");
-        var sampleDll = Directory.EnumerateFiles(Path.Combine(sample, "bin"), "ContextIndex.Samples.ProtoAnalyzer.dll", SearchOption.AllDirectories)
-            .OrderByDescending(File.GetLastWriteTimeUtc).First();
+        var sampleDll = Path.Combine(AppContext.BaseDirectory, "ContextIndex.Samples.ProtoAnalyzer.dll");
         var input = Directory.CreateDirectory(Path.Combine(data, "sample-package")).FullName;
         File.Copy(sampleDll, Path.Combine(input, Path.GetFileName(sampleDll)));
         var manifest = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(sample, "contextindex-plugin.json")))!;
         manifest["version"] = CloudClient.HostVersion;
+        manifest["hostVersion"] = CloudClient.HostVersion;
         await File.WriteAllTextAsync(Path.Combine(input, "contextindex-plugin.json"), manifest.ToJsonString());
         using var package = new MemoryStream();
         ContextIndex.Plugins.Signing.PluginPackageBuilder.Create(input, package, new(cloud.Key.PrivateKeyPem, "Sample publisher"));

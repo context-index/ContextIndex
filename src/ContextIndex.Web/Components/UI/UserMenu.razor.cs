@@ -14,6 +14,9 @@ public partial class UserMenu
 
     private static string PerformanceUrl => $"https://performance.contextindex.ch/{UiLanguages.Current.Code}/";
 
+    private void CountGitHubOpen() =>
+        this.Services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "user-menu.github.opened");
+
     private void CountPerformanceOpen() =>
         this.Services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "user-menu.performance-report.opened");
 }

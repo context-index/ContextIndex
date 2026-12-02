@@ -38,6 +38,8 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 
 تعتمد التضمينات والمحادثة المحلية على وحدة المعالجة المركزية في الحاوية افتراضيًا. لاستخدام وحدة رسومات فعلية من AMD أو Intel، اختر ملف التعريف `gpu-vulkan`. وبالنسبة إلى NVIDIA، اختر `gpu-nvidia` مع NVIDIA Container Toolkit وبرنامج تشغيل Vulkan ICD.
 
+يستخدم NVIDIA Container Toolkit الإعداد `compute,utility` افتراضيًا. لذا قد يعرض الأمر `nvidia-smi` البطاقة حتى عند غياب مشغّل Vulkan الخاص ببطاقات NVIDIA وملف تعريفه (ICD). تحتاج المحادثة المحلية والتضمينات عبر WebGPU إلى هذا المشغّل. عند إنشاء الحاوية، أضف `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` إلى الأمر `docker run`. على Kaggle أو في عنقود Kubernetes يفرض إمكانات محددة للمشغّل، استخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.
+
 تحقّق من الصورة المنشورة قبل استخدامها (اختياري):
 
 ```bash

@@ -77,7 +77,7 @@ small marked controls of those page views under the window; `--docs-format png` 
 dotnet run --project tools/showcase -c Release -- --scenario docs --compose-only --work <work> --site <sample-site> --docs-style aurora --docs-format png
 ```
 
-**Selective runs for the media tool** (`tools/media`, which plans and starts these runs; see its README): `--only <names>` also skips the
+**Selective runs for the media tool** (`tools/media`, which plans and starts these runs; see its README): `--only <names>` accepts a comma-separated list of prefixes or exact names prefixed with `=` (for example `=interface/phone`). It also skips the
 capture calls of the other screenshots (their captures and metadata stay as they are; the composer neither composes nor removes them),
 `--themes dark` limits a run to one theme like `--langs` to languages (`dark`: the Dark Mode page's dark variants only), and `--compare-with <dir>` compares every composed image with the
 previous one at the same path in that folder (pixel by pixel in the browser) and writes the result to `<screenshots>/compare.json`.
@@ -86,4 +86,4 @@ Every capture also records the test ids, classes, data attributes and visible te
 tools/showcase -- media <command>` runs the media tool.
 
 `scripts/` holds review helpers (side-by-side gallery, WebP to PNG, crop sheets, region geometry, the text-box test); each file starts
-with its usage. Their output is never committed. The marker geometry tests run with `node --test tools/showcase/tests/markers.test.mjs`.
+with its usage. Their output is never committed. Run the composition asset and marker geometry tests with `node --test tools/showcase/tests/*.test.mjs`.

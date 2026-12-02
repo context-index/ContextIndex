@@ -7,6 +7,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Security.Claims;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Usage;
 using ContextIndex.Core.Versioning;
 using ContextIndex.Infrastructure.ReleaseNotes;
 using ContextIndex.Web.Components.Pages;
@@ -79,6 +80,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en");
         context.Services.AddLogging();
+        this.context.Services.AddSingleton<FeatureUsageCounters>();
         context.Services.AddSingleton<IReleaseNotesSeenStore>(store);
         context.Services.AddSingleton<INewerReleaseSource>(newer);
         context.Services.AddSingleton<AuthenticationStateProvider>(authentication);
@@ -112,6 +114,20 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
 
     private static IReadOnlyList<string> Versions(IRenderedComponent<ReleaseNotesPage> cut) =>
         All(cut, "[data-testid=rn-release]").Select(r => r.GetAttribute("data-version")!).ToList();
+
+    [Fact]
+    public async Task Installed_version_links_to_the_repository_and_counts_the_click()
+    {
+        this.UseCatalog(Beta);
+        var page = this.RenderPage();
+        var link = One(page, "[data-testid=rn-installed] a[data-ui-id='release-notes.installed.github']");
+        Assert.Equal("https://github.com/context-index/ContextIndex", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
+        Assert.Equal("GitHub (opens in a new tab)", link.TextContent.Trim());
+        await ClickAsync(link);
+        Assert.Equal(1, this.context.Services.GetRequiredService<FeatureUsageCounters>().Snapshot()["feature:release-notes.github.opened"]);
+    }
 
     [Fact]
     public void A_development_build_shows_in_development_first_and_the_installed_version_on_top()
@@ -386,6 +402,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         // The next visit (a new circuit) has nothing new.
         await using var next = TestHost.Create();
         next.Services.AddLogging();
+        next.Services.AddSingleton<FeatureUsageCounters>();
         next.Services.AddSingleton<IReleaseNotesSeenStore>(store);
         next.Services.AddSingleton<INewerReleaseSource>(newer);
         next.Services.AddSingleton<AuthenticationStateProvider>(authentication);

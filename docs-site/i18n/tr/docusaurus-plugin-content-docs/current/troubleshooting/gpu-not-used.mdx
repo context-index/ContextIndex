@@ -150,7 +150,9 @@ ContextIndex'i çalıştıran süreç GPU'ya erişebilmelidir:
 | Linux sistem hizmeti | Hizmet kullanıcısının GPU cihaz düğümlerine (`/dev/dri/*`) erişimi yoktur. | Kullanıcıyı `render` ve `video` gruplarına ekleyin (birim dosyasında `SupplementaryGroups=render video`). |
 | Ekran olmadan SSH üzerinden Linux | Vulkan ekran olmadan çalışır; kullanıcının `/dev/dri` yoluna erişmesi gerekir. | Yukarıdakiyle aynı. |
 | Sanal makineler | Bir VM'de genellikle yalnızca sanal veya yazılım GPU'su bulunur. | VM'ye GPU passthrough uygulayın veya CPU'yu kullanın. |
-| Docker | Görüntüde GPU yoktur. | GPU hızlandırma için ana makinede bir sürüm arşivi kullanın. |
+| Docker | Kapsayıcı GPU’yu veya Vulkan sürücüsünü algılayamıyor. | Aşağıda açıklandığı gibi GPU erişimini ve NVIDIA sürücüsünün graphics özelliğini etkinleştirin. |
+
+NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
 
 ## İki GPU'lu dizüstü bilgisayarlar, birden çok GPU {#laptops-with-two-gpus-several-gpus}
 

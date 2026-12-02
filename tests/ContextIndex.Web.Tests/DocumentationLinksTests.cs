@@ -279,6 +279,36 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
         Assert.Equal(1, counters.Snapshot()["feature:user-menu.performance-report.opened"]);
     }
 
+    [Theory]
+    [InlineData("en", "(opens in a new tab)")]
+    [InlineData("ar", "(يُفتح في علامة تبويب جديدة)")]
+    [InlineData("de", "(öffnet in einem neuen Tab)")]
+    [InlineData("el", "(ανοίγει σε νέα καρτέλα)")]
+    [InlineData("es", "(se abre en una pestaña nueva)")]
+    [InlineData("fr", "(s'ouvre dans un nouvel onglet)")]
+    [InlineData("it", "(si apre in una nuova scheda)")]
+    [InlineData("pt", "(abre num novo separador)")]
+    [InlineData("tr", "(yeni sekmede açılır)")]
+    public void GitHub_follows_the_performance_report_and_counts_the_click(string culture, string newTabHint)
+    {
+        UseCulture(culture);
+        var counters = new FeatureUsageCounters();
+        this.context.Services.AddSingleton(counters);
+        var menu = this.context.Render<UserMenu>(p => p.Add(c => c.UserName, "alice"));
+        One(menu, "[data-testid=user-menu]").Click();
+        var link = One(menu, "[data-ui-id='user-menu.performance-report'] + a[data-ui-id='user-menu.github']");
+        Assert.Equal("https://github.com/context-index/ContextIndex", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
+        Assert.Equal("menuitem", link.GetAttribute("role"));
+        Assert.Equal("-1", link.GetAttribute("tabindex"));
+        Assert.Equal($"GitHub {newTabHint}", link.TextContent.Trim());
+        Assert.Equal($"GitHub {newTabHint}", link.GetAttribute("title"));
+        Assert.Empty(counters.Snapshot());
+        link.Click();
+        Assert.Equal(1, counters.Snapshot()["feature:user-menu.github.opened"]);
+    }
+
     // ------------------------------------------------------------------ the top bar
 
     [Fact]

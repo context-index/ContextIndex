@@ -150,7 +150,9 @@ Le GPU doit être accessible depuis le processus qui exécute ContextIndex :
 | Service système Linux | L'utilisateur du service n'a pas accès aux nœuds de périphérique GPU (`/dev/dri/*`). | Ajoutez l'utilisateur aux groupes `render` et `video` (`SupplementaryGroups=render video` dans l'unité). |
 | Linux via SSH sans affichage | Vulkan fonctionne sans affichage ; l'utilisateur doit avoir accès à `/dev/dri`. | Procédez comme ci-dessus. |
 | Machines virtuelles | Une machine virtuelle ne dispose généralement que d'un GPU virtuel ou logiciel. | Utilisez le transfert direct du GPU vers la machine virtuelle, ou le CPU. |
-| Docker | Aucun GPU dans l'image. | Utilisez une archive de version sur l'hôte pour bénéficier de l'accélération GPU. |
+| Docker | Le conteneur ne détecte pas le GPU ou son pilote Vulkan. | Activez l’accès au GPU et la capacité graphics de NVIDIA comme indiqué ci-dessous. |
+
+Par défaut, le NVIDIA Container Toolkit utilise `compute,utility`. Ainsi, `nvidia-smi` peut détecter le GPU même si le pilote Vulkan de NVIDIA et son manifeste (ICD) manquent. Le chat local et les embeddings WebGPU ont besoin de ce pilote. À la création du conteneur, ajoutez `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` à `docker run`. Sur Kaggle ou dans un cluster Kubernetes qui impose ces capacités, utilisez le module d’accélération NVIDIA (CUDA) lorsqu’il est disponible.
 
 ## Ordinateurs portables avec deux GPU, plusieurs GPU {#laptops-with-two-gpus-several-gpus}
 

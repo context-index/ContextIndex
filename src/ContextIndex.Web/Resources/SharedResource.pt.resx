@@ -7731,6 +7731,9 @@
   <data name="PluginBuildAny" xml:space="preserve"><value>Funciona em qualquer compilação</value></data>
   <data name="Svc_PluginBuildRefused" xml:space="preserve"><value>Este plugin só funciona nas versões oficiais do ContextIndex.</value></data>
   <data name="Tool_get_build_state" xml:space="preserve"><value>Indica se esta compilação do ContextIndex é oficial, modificada ou de desenvolvimento.</value></data>
+  <data name="UserMenuGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
   <data name="UserMenuPerformanceReport" xml:space="preserve">
     <value>Relatório de desempenho</value>
   </data>
@@ -7769,4 +7772,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>Mais com {0}</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>Ver o que oferece</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>Abrir na loja</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>O Linux deteta a GPU NVIDIA, mas NVIDIA_DRIVER_CAPABILITIES não inclui graphics.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>O Linux deteta a GPU NVIDIA, mas falta o manifesto do controlador Vulkan da NVIDIA (ICD) no contentor.</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>O Linux deteta a GPU NVIDIA, mas o Vulkan não a enumera. Verifica o pacote do controlador Vulkan da NVIDIA com vulkaninfo --summary.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Volta a criar o contentor com estas opções do Docker. Se a plataforma impuser as capacidades do controlador, usa o pacote de aceleração NVIDIA (CUDA) quando estiver disponível.</value></data>
 </root>

@@ -54,6 +54,70 @@ troubleshooting steps need the models step's installation in it), `--cache` the 
 of the screenshot branch (default `docs-site/screenshots`, made by `npm run fetch-screenshots -- --worktree` in `docs-site/`), `--metadata`
 the site metadata (default `docs-site/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
 
+## Full regeneration
+
+Run the following in PowerShell at the product worktree root. The two workers split the nine languages and use the themes configured by the capture definitions. Each has its own work, model cache, images and site metadata. Kestrel and the mailbox allocate loopback ports. The OTLP receiver falls back to a free port when its preferred port is in use. Set `CONTEXTINDEX_DOCS_POSTGRES_ADMIN` in the parent environment for the PostgreSQL setup and failure captures.
+
+On a Windows runner without a DPAPI logon session, set `$env:CONTEXTINDEX_SHOWCASE_EPHEMERAL_KEYS = "1"` for disposable fixture data and `$env:Logging__EventLog__LogLevel__Default = "None"` to keep diagnostics in the capture log.
+
+Build once. Use a fresh output directory on a local NTFS volume. The two cache directories hard-link the same GPU lock so model-loading steps take turns. The 6 GiB limit below applies to the managed heap of each generator. Chromium, native model memory and GPU allocations need additional headroom.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$repo = (Get-Location).Path
+$run = Join-Path $repo ('artifacts/full-' + (Get-Date -Format yyyyMMdd-HHmmss))
+dotnet build tools/showcase -c Release -m:2
+if ($LASTEXITCODE) { throw 'Showcase build failed' }
+$exe = Join-Path $repo 'tools/showcase/bin/Release/net11.0/contextindex-showcase.exe'
+$sets = @('en,de,es,fr,it', 'ar,el,pt,tr')
+New-Item -ItemType Directory -Path $run | Out-Null
+$lease = New-Item -ItemType File -Path "$run/docs-gpu.lock"
+foreach ($n in 0,1) {
+    New-Item -ItemType Directory -Path "$run/$n/cache" -Force | Out-Null
+    New-Item -ItemType HardLink -Path "$run/$n/cache/docs-gpu.lock" -Target $lease.FullName | Out-Null
+}
+$jobs = foreach ($n in 0,1) {
+    Start-Job -ArgumentList $repo,$exe,"$run/$n",$sets[$n] -ScriptBlock {
+        param($repo,$exe,$dir,$languages)
+        Set-Location $repo
+        $env:DOTNET_GCHeapHardLimit = '180000000'
+        Remove-Item Env:CONTEXTINDEX_DOCS_AREAS,Env:CONTEXTINDEX_DOCS_VARIANTS,Env:CONTEXTINDEX_DOCS_EVERY_THEME -ErrorAction SilentlyContinue
+        & $exe --scenario docs --langs $languages --work "$dir/work" --cache "$dir/cache" --screenshots "$dir/images" --site "$dir/site" *> "$dir/capture.log"
+        if ($LASTEXITCODE) { throw "Worker $languages failed. See $dir/capture.log" }
+    }
+}
+$jobs | Wait-Job | Out-Null
+$jobs | Receive-Job -ErrorAction Stop
+```
+
+Merge into a fresh directory after both workers succeed. This checks each registered language and theme against its worker's metadata and WebP before producing the combined site metadata. The result under `merged/img/docs` uses the screenshot branch layout.
+
+```powershell
+$registry = Get-Content tools/media/screenshots/screenshots.registry.json -Raw -Encoding UTF8 | ConvertFrom-Json
+$metadata = foreach ($n in 0,1) {
+    Get-Content "$run/$n/site/src/data/screenshots.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+$merged = [ordered]@{}
+foreach ($shot in $registry.shots) {
+    $name = $shot.id
+    $merged[$name] = [ordered]@{}
+    foreach ($variant in $shot.variants.PSObject.Properties.Name) {
+        $lang,$theme = $variant.Split('.')
+        $n = if ($sets[0].Split(',') -contains $lang) { 0 } else { 1 }
+        $entry = $metadata[$n].$name.$lang.$theme
+        $relative = "img/docs/$name.$variant.webp"
+        $src = Get-Item -LiteralPath "$run/$n/images/$relative" -ErrorAction Stop
+        if (!$entry -or !$src.Length) { throw "Incomplete capture $name $variant" }
+        if (!$merged[$name].Contains($lang)) { $merged[$name][$lang] = [ordered]@{} }
+        $merged[$name][$lang][$theme] = $entry
+        $target = Join-Path "$run/merged" $relative
+        New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+        Copy-Item -LiteralPath $src.FullName -Destination $target
+    }
+}
+[IO.File]::WriteAllText("$run/merged/screenshots.json", ($merged | ConvertTo-Json -Depth 32) + [Environment]::NewLine)
+```
+
 ## How it works
 
 ### Identification

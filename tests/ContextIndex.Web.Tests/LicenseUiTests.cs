@@ -6,6 +6,7 @@ using static ContextIndex.Web.Tests.Dom;
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
+using ContextIndex.Core.Usage;
 using ContextIndex.Core.Versioning;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.About;
@@ -49,8 +50,21 @@ public sealed class LicenseUiTests : IAsyncDisposable
 
     private IRenderedComponent<LicensePage> RenderPage(LicenseDocuments? documents = null)
     {
+        this.context.Services.AddSingleton<FeatureUsageCounters>();
         context.Services.AddSingleton(documents ?? LicenseDocuments.FromEmbeddedResources());
         return context.Render<LicensePage>();
+    }
+
+    [Fact]
+    public void Product_version_links_to_the_repository_and_counts_the_click()
+    {
+        var page = this.RenderPage();
+        var link = One(page, "[data-testid=lic-version] + a[data-ui-id='license.summary.github']");
+        Assert.Equal("https://github.com/context-index/ContextIndex", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+        Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
+        link.Click();
+        Assert.Equal(1, this.context.Services.GetRequiredService<FeatureUsageCounters>().Snapshot()["feature:license.github.opened"]);
     }
 
     // ------------------------------------------------------------------ the user menu

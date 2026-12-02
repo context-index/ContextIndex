@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Usage;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Infrastructure.Cloud;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,14 @@ public partial class AcceleratorHints
     public bool NeedsDriver { get; set; }
 
     [Parameter]
+    public string? NvidiaVulkanReason { get; set; }
+
+    private bool ContainerHint => this.NvidiaVulkanReason is NvidiaVulkanDiagnostic.MissingGraphics
+        or NvidiaVulkanDiagnostic.MissingContainerIcd or NvidiaVulkanDiagnostic.ContainerDriver;
+
+    private bool ShowDriver => this.NeedsDriver || this.NvidiaVulkanReason is not null;
+
+    [Parameter]
     public bool Chat { get; set; }
 
     [Parameter]
@@ -29,9 +38,9 @@ public partial class AcceleratorHints
     protected override void OnParametersSet()
     {
         var counters = this.Services.GetService<FeatureUsageCounters>();
-        if (this.NeedsDriver && !this.showedDriver) counters?.Count(FeatureUsageKeys.Feature, "accelerators.vulkan-hint.shown");
+        if (this.ShowDriver && !this.showedDriver) counters?.Count(FeatureUsageKeys.Feature, "accelerators.vulkan-hint.shown");
         if (this.Offers.Count > 0 && !this.showedOffers) counters?.Count(FeatureUsageKeys.Feature, "accelerators.suggestions.shown");
-        this.showedDriver = this.NeedsDriver;
+        this.showedDriver = this.ShowDriver;
         this.showedOffers = this.Offers.Count > 0;
     }
 

@@ -621,6 +621,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 await page.Locator("[data-ui-id='admin.ai-models.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
                 if (await page.Locator("[data-ui-id='admin.ai-models.settings.vulkan-driver']").CountAsync() > 0)
                     await shots.DetailAsync(page, variant, "ai-models/vulkan-driver", "[data-ui-id='admin.ai-models.settings.vulkan-driver']");
+                if (await page.Locator("[data-ui-id='admin.ai-models.settings.vulkan-driver.nvidia']").CountAsync() > 0)
+                    await shots.DetailAsync(page, variant, "ai-models/nvidia-vulkan", "[data-ui-id='admin.ai-models.settings.vulkan-driver.nvidia']");
                 if (await page.Locator("[data-ui-id='admin.ai-models.settings.accelerators']").CountAsync() > 0)
                     await shots.DetailAsync(page, variant, "ai-models/accelerators", "[data-ui-id='admin.ai-models.settings.accelerators']");
                 if (await page.Locator("[data-ui-id='admin.ai-models.installed-licences']").CountAsync() > 0)

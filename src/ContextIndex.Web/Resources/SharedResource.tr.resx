@@ -7731,6 +7731,9 @@
   <data name="PluginBuildAny" xml:space="preserve"><value>Tüm derlemelerde çalışır</value></data>
   <data name="Svc_PluginBuildRefused" xml:space="preserve"><value>Bu eklenti yalnızca resmî ContextIndex sürümlerinde çalışır.</value></data>
   <data name="Tool_get_build_state" xml:space="preserve"><value>Bu ContextIndex derlemesinin resmî, değiştirilmiş veya geliştirme amaçlı olduğunu gösterir.</value></data>
+  <data name="UserMenuGitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
   <data name="UserMenuPerformanceReport" xml:space="preserve">
     <value>Performans raporu</value>
   </data>
@@ -7769,4 +7772,8 @@
   <data name="PluginTeaserMore" xml:space="preserve"><value>{0} ile daha fazlası</value></data>
   <data name="PluginTeaserOpen" xml:space="preserve"><value>Neler yapabileceğini gör</value></data>
   <data name="PluginTeaserStore" xml:space="preserve"><value>Mağazada aç</value></data>
+  <data name="EmbHwNvidiaCapabilities" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak NVIDIA_DRIVER_CAPABILITIES, graphics seçeneğini içermiyor.</value></data>
+  <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak kapsayıcıda NVIDIA Vulkan sürücüsünün bildirim dosyası (ICD) eksik.</value></data>
+  <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak Vulkan bu aygıtı listeleyemiyor. NVIDIA Vulkan sürücü paketini vulkaninfo --summary komutuyla denetleyin.</value></data>
+  <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Kapsayıcıyı bu Docker seçenekleriyle yeniden oluşturun. Platform sürücü yeteneklerini sabitliyorsa NVIDIA hızlandırma paketini (CUDA) kullanıma sunulduğunda kullanın.</value></data>
 </root>

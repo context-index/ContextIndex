@@ -52,9 +52,7 @@ pull request:
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
 
-3. El registro (usuario e id de GitHub, pull request, id del comentario y fecha y hora) se guarda en el repositorio **privado**
-   `context-index/contextindex-cla-signatures` (`signatures/cca-1.0/cla.json`), nunca en este repositorio. Un comentario `recheck` ejecuta
-   de nuevo la comprobación.
+3. Los responsables del proyecto guardan el registro de aceptación en un repositorio privado. Incluye el nombre de usuario y el identificador del colaborador en GitHub, la solicitud de cambios, el identificador del comentario y el momento de la aceptación. Para repetir la comprobación, escribe `recheck` en un comentario en la solicitud.
 4. Cuando todos los autores han aceptado, el bot lo confirma. Los responsables de mantenimiento siguen comprobando manualmente los coautores y los derechos de las empresas empleadoras antes de fusionar
    (sección 9 del CCA); la comprobación no puede detectarlos. La pull request se bloquea después de la fusión.
 
