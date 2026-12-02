@@ -9,7 +9,7 @@
    next load. *@
 <div class="ci-stack-sm ci-gpu-status" data-testid="gpu-status" data-ui-id="admin.ai-models.status.gpu" data-backend="@Status.Backend" data-effective="@(Status.Effective ? "true" : "false")">
     <div class="ci-cluster">
-        <StatusChip Kind="@(Status.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@(Status.UsesGpu ? L["AiGpuBackendGpu"] : L["AiGpuBackendCpu"])"
+        <StatusChip Kind="@(Status.UsesGpu ? StatusKind.Success : StatusKind.Neutral)" Label="@(Status.UsesGpu ? (Status.Backend == GpuBackends.Cuda ? L["AiGpuBackendCuda"] : L["AiGpuBackendGpu"]) : L["AiGpuBackendCpu"])"
                     data-testid="gpu-backend" data-ui-id="admin.ai-models.status.gpu.backend" />
         <span class="ci-help">@(Status.Effective ? L["AiGpuEffective"] : L["AiGpuPlanned"])</span>
         @if (!Unsupported)

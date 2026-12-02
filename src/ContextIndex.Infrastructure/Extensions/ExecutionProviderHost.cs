@@ -108,6 +108,8 @@ public sealed class ExecutionProviderHost
     // Pack key + device + provider → the offer state last seen in this process (audited when it changes).
     private readonly ConcurrentDictionary<string, string> offerStates = new(StringComparer.Ordinal);
     private long version;
+    // The pack that last chose a native chat build (a failure to load it is reported against it).
+    private volatile string? chatPackKey;
 
     /// <summary>
     /// Linux: the GPU environment and the NVIDIA GPUs found without the DRM inventory (null: this machine's, <see cref="LinuxGpuEnvironment.Current"/>;
@@ -181,8 +183,21 @@ public sealed class ExecutionProviderHost
     /// </summary>
     internal static List<ExecutionDevice> WithLinuxNvidia(List<ExecutionDevice> listed, LinuxGpuReport? report)
     {
-        if (report is null || report.Nvidia.Count == 0 || listed.Any(d => d.VendorId == 0x10DE || string.Equals(d.Vendor, "NVIDIA", StringComparison.OrdinalIgnoreCase)))
+        if (report is null || report.Nvidia.Count == 0) return listed;
+        if (listed.Any(IsNvidia))
+        {
+            // A DRM card of the NVIDIA driver has no product name and no memory size in sysfs (a container shows "NVIDIA (card0)"): the
+            // report's nvidia-smi entry with the same PCI address supplies them. The id stays, so every choice keeps applying.
+            for (var i = 0; i < listed.Count; i++)
+                if (IsNvidia(listed[i]) && listed[i].Id.StartsWith("pci:", StringComparison.Ordinal)
+                    && report.Nvidia.FirstOrDefault(g => g.PciAddress is { } pci && string.Equals("pci:" + pci, listed[i].Id, StringComparison.OrdinalIgnoreCase)) is { } known)
+                    listed[i] = listed[i] with
+                    {
+                        Name = known.Name, MemoryBytes = known.MemoryTotalBytes is > 0 ? known.MemoryTotalBytes.Value : listed[i].MemoryBytes,
+                        DriverVersion = listed[i].DriverVersion ?? known.DriverVersion,
+                    };
             return listed;
+        }
         foreach (var gpu in report.Nvidia)
             listed.Add(new ExecutionDevice("nvidia:" + (gpu.Uuid ?? gpu.Index.ToString(CultureInfo.InvariantCulture)), gpu.Name, "NVIDIA", -1, gpu.MemoryTotalBytes ?? 0, false)
             {
@@ -190,6 +205,8 @@ public sealed class ExecutionProviderHost
             });
         return listed;
     }
+
+    private static bool IsNvidia(ExecutionDevice d) => d.VendorId == 0x10DE || string.Equals(d.Vendor, "NVIDIA", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The Linux GPU report (null elsewhere or when reading it failed).</summary>
     private LinuxGpuReport? Linux()
@@ -376,6 +393,7 @@ public sealed class ExecutionProviderHost
             catch (PluginWorkRefusedException ex) { error = "The plugin refused: " + ex.Message; }
             catch (Exception ex) when (ex is not OutOfMemoryException) { error = Clip(ex.Message, 1000); }
             Forget(pack.Key);
+            ChatNativeBackendHook.Reset();
             registrationFailures.Clear();
             sessionFailures.Clear();
             Interlocked.Increment(ref version);
@@ -406,6 +424,7 @@ public sealed class ExecutionProviderHost
     public async Task InvalidateAsync()
     {
         detections.Clear();
+        ChatNativeBackendHook.Reset();
         registrationFailures.Clear();
         sessionFailures.Clear();
         Interlocked.Increment(ref version);
@@ -567,20 +586,63 @@ public sealed class ExecutionProviderHost
     /// <summary>The native llama.cpp build the packs choose for chat models (the first pack that offers one), or null for the built-in choice.</summary>
     public ChatNativeBackend? SelectChatBackend() => SelectChatBackend(Devices(), count: true);
 
-    // CUDA-only installations can lack a Vulkan ICD, including Docker with compute-only driver capabilities.
+    /// <summary>
+    /// The GPUs llama.cpp can use through a pack's CUDA build although the Vulkan probe lists none (a CUDA-only installation: Docker with
+    /// the driver capabilities <c>compute,utility</c>, Kaggle and other notebooks have no Vulkan ICD). Empty while no active pack has a ready
+    /// CUDA build for chat models. Asked by the chat runtime's GPU probe (<see cref="ChatNativeBackendHook.DeviceProbe"/>).
+    /// </summary>
     internal IReadOnlyList<GpuDevice> ChatDevices()
     {
         var devices = Devices();
         if (SelectChatBackend(devices, count: false)?.UseCuda != true) return [];
-        return devices.Where(d => d.VendorId == 0x10de).Select((d, i) => new GpuDevice
-        {
-            Index = i, Name = d.Name, Luid = d.Luid, VendorId = d.VendorId, DeviceId = d.DeviceId, Backend = GpuBackends.Cuda,
-            Kind = d.Integrated ? GpuDeviceKind.Integrated : GpuDeviceKind.Discrete, MemoryBytes = d.MemoryBytes,
-        }).ToList();
+        return CudaChatDevices(WithoutBuiltInChoice(devices), Linux());
     }
+
+    /// <summary>
+    /// The NVIDIA GPUs as llama.cpp's CUDA backend numbers them (<c>CUDA0</c>, <c>CUDA1</c>, ...: the CUDA runtime's order, PCI bus order with
+    /// <c>CUDA_DEVICE_ORDER=PCI_BUS_ID</c>, which the native setup asks for): the listed devices in PCI address order, named, sized and
+    /// identified by the Linux report's nvidia-smi entry with the same PCI address when there is one (a DRM card of the NVIDIA driver has
+    /// neither a product name nor a memory size). A device whose name nothing confirms is matched to llama.cpp's device by its position.
+    /// </summary>
+    internal static IReadOnlyList<GpuDevice> CudaChatDevices(IReadOnlyList<ExecutionDevice> devices, LinuxGpuReport? report)
+    {
+        LinuxNvidiaGpu? Known(ExecutionDevice d) => report?.Nvidia.FirstOrDefault(g =>
+            (g.PciAddress is { } pci && string.Equals("pci:" + pci, d.Id, StringComparison.OrdinalIgnoreCase))
+            || string.Equals("nvidia:" + (g.Uuid ?? g.Index.ToString(CultureInfo.InvariantCulture)), d.Id, StringComparison.Ordinal));
+        string? Pci(ExecutionDevice d) => Known(d)?.PciAddress ?? (d.Id.StartsWith("pci:", StringComparison.Ordinal) ? d.Id[4..] : null);
+        var listed = devices.Where(IsNvidia).OrderBy(d => Pci(d)?.ToLowerInvariant() ?? "￿", StringComparer.Ordinal).Select((d, i) =>
+        {
+            var known = Known(d);
+            return new GpuDevice
+            {
+                Index = i, Name = known?.Name ?? d.Name, Luid = d.Luid, VendorId = 0x10DE, DeviceId = d.DeviceId, Backend = GpuBackends.Cuda,
+                Kind = d.Integrated ? GpuDeviceKind.Integrated : GpuDeviceKind.Discrete,
+                MemoryBytes = d.MemoryBytes > 0 ? d.MemoryBytes : known?.MemoryTotalBytes ?? 0, Uuid = known?.Uuid, PciAddress = Pci(d),
+                MatchByIndex = known is null && (d.Id.StartsWith("pci:", StringComparison.Ordinal) || d.Id.StartsWith("drm:", StringComparison.Ordinal)),
+            };
+        }).ToList();
+        return DeviceIdentity.Number(listed);
+    }
+
+    /// <summary>The devices an administrator did not give to the built-in execution (the choice "built-in" keeps a GPU away from every pack).</summary>
+    private IReadOnlyList<ExecutionDevice> WithoutBuiltInChoice(IReadOnlyList<ExecutionDevice> devices)
+    {
+        var selections = CachedSelections();
+        return selections.Devices.Count == 0 ? devices
+            : devices.Where(d => selections.Devices.GetValueOrDefault(d.Id) != ExecutionProviderSelections.BuiltIn).ToList();
+    }
+
+    /// <summary>
+    /// A pack's llama.cpp build was chosen for chat models but the native runtime could not load it (a missing vendor library, a driver that
+    /// is too old): the chat models run on the CPU. Reported as a fallback of the pack (audited, counted) so the page says why.
+    /// </summary>
+    public void ReportChatBackendFailure(string backend, string reason) =>
+        resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, chatPackKey ?? backend,
+            $"The chat backend {Clip(backend, 80)} could not be loaded; chat models run on the CPU ({Clip(reason, 200)}).");
 
     private ChatNativeBackend? SelectChatBackend(IReadOnlyList<ExecutionDevice> devices, bool count)
     {
+        devices = WithoutBuiltInChoice(devices);
         foreach (var pack in Packs())
         {
             try
@@ -596,7 +658,11 @@ public sealed class ExecutionProviderHost
                     resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "The chat backend's library does not exist.");
                     continue;
                 }
-                meter?.Count("execution-provider.chat." + (backend.UseCuda ? "cuda" : "other"));
+                if (count)
+                {
+                    chatPackKey = pack.Key;
+                    meter?.Count("execution-provider.chat." + (backend.UseCuda ? "cuda" : "other"));
+                }
                 return backend;
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -611,19 +677,78 @@ public sealed class ExecutionProviderHost
     /// The GPUs a pack can run embedding models on although this build has no built-in GPU provider for them (Linux: no DirectML), by
     /// device id. The hardware probe lists them as GPUs of <see cref="EmbeddingGpuBackend.ExecutionProvider"/>.
     /// </summary>
-    public IReadOnlySet<string> PackOnlyDevices(IReadOnlyList<EmbeddingGpu> systemGpus)
+    public IReadOnlySet<string> PackOnlyDevices(IReadOnlyList<EmbeddingGpu> systemGpus) =>
+        PackOnlyGpus(systemGpus).Select(g => g.StableId).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The GPUs the active packs can run embedding models on (as <see cref="EmbeddingGpuBackend.ExecutionProvider"/> GPUs): the probe's
+    /// <paramref name="systemGpus"/> a pack serves, and the GPUs the probe could not list but the host sees (the DRM cards and nvidia-smi:
+    /// a CUDA-only installation has no Vulkan ICD, so the Vulkan probe lists no NVIDIA GPU there; <see cref="Devices"/>). A GPU the
+    /// administrators gave to the built-in execution is left out.
+    /// </summary>
+    public IReadOnlyList<EmbeddingGpu> PackOnlyGpus(IReadOnlyList<EmbeddingGpu> systemGpus)
     {
         var packs = Packs();
-        if (packs.Count == 0 || systemGpus.Count == 0) return new HashSet<string>(StringComparer.Ordinal);
-        var devices = systemGpus.Where(g => g.Backend != EmbeddingGpuBackend.CoreML && g.Backend != EmbeddingGpuBackend.Npu).Select(DeviceOf).ToList();
+        if (packs.Count == 0) return [];
+        var listed = systemGpus.Where(g => g.Backend != EmbeddingGpuBackend.CoreML && g.Backend != EmbeddingGpuBackend.Npu).ToList();
+        var devices = listed.Select(DeviceOf).ToList();
+        // The host's own list names a GPU the probe lists too by another id (a DRM card by its PCI address, the probe by the Vulkan UUID): only
+        // a vendor's GPUs beyond the probe's count are further GPUs.
+        var extra = new List<ExecutionDevice>();
+        foreach (var group in Devices().Where(d => devices.All(k => k.Id != d.Id)).GroupBy(d => d.VendorId))
+            extra.AddRange(group.Skip(devices.Count(k => k.VendorId == group.Key)));
+        devices.AddRange(extra);
         var selections = CachedSelections();
         var usable = new HashSet<string>(StringComparer.Ordinal);
         foreach (var pack in packs)
             if (Detect(pack, devices, prepare: false, out _) is { } detection)
                 foreach (var id in detection.Usable.Keys)
                     if (selections.Devices.GetValueOrDefault(id) != ExecutionProviderSelections.BuiltIn) usable.Add(id);
-        return usable;
+        return
+        [
+            .. listed.Where(g => usable.Contains(g.StableId)).Select(g => g with { Backend = EmbeddingGpuBackend.ExecutionProvider }),
+            .. extra.Where(d => usable.Contains(d.Id)).Select(GpuOf),
+        ];
     }
+
+    /// <summary>A GPU only the host lists (not the hardware probe) as a GPU of the acceleration packs.</summary>
+    internal static EmbeddingGpu GpuOf(ExecutionDevice device) => new()
+    {
+        StableId = device.Id, Name = device.Name, AdapterIndex = device.AdapterIndex, VendorId = device.VendorId, DeviceId = device.DeviceId,
+        // NVIDIA's proprietary driver serves discrete GPUs only; any other GPU of unknown kind counts as discrete only with its own memory (2 GB).
+        Kind = device.Integrated ? GpuDeviceKind.Integrated : device.VendorId == 0x10DE || device.MemoryBytes > 0 ? GpuDeviceKind.Discrete : GpuDeviceKind.Other,
+        DedicatedMemoryBytes = device.MemoryBytes, DriverVersion = device.DriverVersion, Luid = device.Luid, Backend = EmbeddingGpuBackend.ExecutionProvider,
+    };
+
+    /// <summary>
+    /// The pack and provider that run embedding models on a GPU now (null: the built-in execution): the administrators' choice, else the first
+    /// pack that can use the GPU; a provider that failed on it in this process is not in use. Shown with the plan ("CUDA by NVIDIA acceleration pack").
+    /// </summary>
+    public (string Provider, string PackName)? EffectiveProvider(string deviceId)
+    {
+        var packs = Packs();
+        if (packs.Count == 0) return null;
+        var selection = CachedSelections().Devices.GetValueOrDefault(deviceId) ?? ExecutionProviderSelections.Auto;
+        if (selection == ExecutionProviderSelections.BuiltIn) return null;
+        var (wantedKey, wantedProvider) = selection == ExecutionProviderSelections.Auto ? (null, null) : Split(selection);
+        var devices = Devices();
+        foreach (var pack in packs)
+        {
+            if (wantedKey is not null && pack.Key != wantedKey) continue;
+            if (Detect(pack, devices, prepare: false, out _) is not { } detection) continue;
+            var provider = wantedProvider ?? detection.Usable.GetValueOrDefault(deviceId);
+            if (provider is null) continue;
+            if (sessionFailures.ContainsKey(deviceId + "#" + provider)) return null;
+            return (provider, pack.PluginName);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Changes whenever what the packs can do for the GPUs may have changed: another set of active packs (a plugin that became active after
+    /// the hardware was detected), an install, a selection. The hardware probe detects again when it differs from the one it detected with.
+    /// </summary>
+    public string StateKey => Version.ToString(CultureInfo.InvariantCulture) + "|" + string.Join(',', Packs().Select(p => p.Key + "@" + p.Version));
 
     /// <summary>A known execution provider name for the usage statistics, else "other".</summary>
     public static string ProviderKind(string provider)
