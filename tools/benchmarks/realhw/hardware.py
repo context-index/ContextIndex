@@ -73,7 +73,7 @@ def inventory(probe, label, container, npu=None):
     # Shared runners are grouped by hardware class. Identical dedicated machines stay distinct.
     identity = local_installation_id() if label == "Local machine" else ""
     fingerprint = hashlib.sha256(json.dumps([identity, machine], sort_keys=True).encode()).hexdigest()[:20]
-    return dict(machine, id="bench-" + fingerprint, name=label + " Ãƒâ€šÃ‚Â· " + cpu["name"])
+    return dict(machine, id="bench-" + fingerprint, name=label + " · " + cpu["name"])
 
 
 def loaded_gpu(machine, name):
