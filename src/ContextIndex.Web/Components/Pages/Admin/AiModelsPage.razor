@@ -436,8 +436,8 @@
                                        OnSave="SaveFromEditorAsync" />
 
                 @* The GPU defaults for all models (models set to Automatic), apart from the default-model choice so that it is not read as that model's. *@
-                <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" Offers="acceleratorOffers" NvidiaVulkanReason="@overview.Acceleration?.NvidiaVulkanReason"
-                    NeedsDriver="@(OperatingSystem.IsLinux() && overview.Acceleration is { Probed: true } detection && !detection.Devices.Any(d => d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu && d.Supported))" />
+                <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" Offers="acceleratorOffers" NvidiaVulkanReason="@(overview.Acceleration?.Devices.Any(d => d.Backend == GpuBackends.Cuda) == true ? null : overview.Acceleration?.NvidiaVulkanReason)"
+                    NeedsDriver="@(OperatingSystem.IsLinux() && overview.Acceleration is { Probed: true } detection && !detection.Devices.Any(d => d.Backend is GpuBackends.Cuda || (d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu && d.Supported)))" />
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 
                 <fieldset class="ci-fieldset" data-testid="ai-active-models">

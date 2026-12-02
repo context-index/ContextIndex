@@ -1,0 +1,341 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using System.Text;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Infrastructure.Configuration;
+using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Infrastructure.Extensions;
+using ContextIndex.Infrastructure.LlamaCpp;
+using ContextIndex.IntegrationTests.Chat;
+using ContextIndex.Modules.Chat;
+using ContextIndex.Modules.Chat.Models;
+using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace ContextIndex.IntegrationTests.Extensions;
+
+/// <summary>
+/// A machine whose only GPU path is CUDA (Docker with <c>NVIDIA_DRIVER_CAPABILITIES=compute,utility</c>, Kaggle's two Tesla T4: no Vulkan ICD,
+/// so the Vulkan probe lists no GPU) with the NVIDIA acceleration pack active (a fake pack, no CUDA): the embedding planner plans on the
+/// pack's GPU, the chat runtime's GPU probe lists the pack's CUDA devices and llama.cpp offloads all layers to them, and a provider that
+/// cannot be loaded leaves the CPU with the reason. Every path of other hardware stays what it was.
+/// </summary>
+[Collection(CudaOnlyAccelerationCollection.Name)]
+public sealed class CudaOnlyAccelerationTests : IDisposable
+{
+    private const long Gb = 1L << 30;
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    private readonly string directory = Path.Combine(Path.GetTempPath(), "ci-cuda-" + Guid.NewGuid().ToString("N"));
+
+    public CudaOnlyAccelerationTests() => Directory.CreateDirectory(directory);
+
+    public void Dispose()
+    {
+        ChatNativeBackendHook.DeviceProbe = null;
+        ChatNativeBackendHook.Selector = null;
+        ChatNativeBackendHook.Failed = null;
+        if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+    }
+
+    private static readonly LinuxNvidiaGpu T4First = new(0, "Tesla T4", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "0000:00:04.0", 15L * Gb, null, null, "580.178.04", "nvidia-smi");
+    private static readonly LinuxNvidiaGpu T4Second = new(1, "Tesla T4", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "0000:00:05.0", 15L * Gb, null, null, "580.178.04", "nvidia-smi");
+
+    /// <summary>What a Kaggle T4 x2 notebook shows: a container, libcuda, nvidia-smi with both GPUs.</summary>
+    private static LinuxGpuReport Kaggle { get; } = new(GpuEnvironments.Container, true, "580.178.04", "/usr/lib/x86_64-linux-gnu/libcuda.so.1", [T4First, T4Second],
+        ["libcuda", "nvidia-smi"]);
+
+    private sealed class WebGpuDetector : IEmbeddingGpuDetector
+    {
+        public string? GpuUnsupported() => null;
+        public IReadOnlyList<DxgiAdapter> Adapters() => [];
+        public EmbeddingGpuBackend Backend => EmbeddingGpuBackend.WebGPU;
+    }
+
+    private sealed record Machine(ServiceProvider Services, ExecutionProviderHost Host, EmbeddingHardwareProbe Probe, FakeExtensionResolver Resolver, FakeGpuProbe Vulkan) : IDisposable
+    {
+        public void Dispose() => Services.Dispose();
+    }
+
+    private static Machine Build(GpuProbeResult vulkan, LinuxGpuReport report)
+    {
+        var resolver = new FakeExtensionResolver();
+        var detector = new WebGpuDetector();
+        var fake = new FakeGpuProbe(vulkan);
+        var services = new ServiceCollection();
+        services.AddSingleton<IGpuProbe>(fake);
+        services.AddSingleton(sp => new ExecutionProviderHost(resolver, detector, NullLogger<ExecutionProviderHost>.Instance, null, sp) { LinuxReport = () => report });
+        services.AddSingleton(sp => new EmbeddingHardwareProbe(new ContextIndexOptions(), sp, NullLogger<EmbeddingHardwareProbe>.Instance, detector));
+        var provider = services.BuildServiceProvider();
+        return new Machine(provider, provider.GetRequiredService<ExecutionProviderHost>(), provider.GetRequiredService<EmbeddingHardwareProbe>(), resolver, fake);
+    }
+
+    private static GpuProbeResult NoVulkan { get; } = GpuProbeResult.Unavailable(GpuFallbackReasons.ProbeFailed, "vkCreateInstance failed (VkResult -9).");
+
+    private string Library()
+    {
+        var path = Path.Combine(directory, OperatingSystem.IsWindows() ? "llama.dll" : "libllama.so");
+        File.WriteAllText(path, "");
+        return path;
+    }
+
+    // ---- Embeddings ----
+
+    [Fact]
+    public async Task Embeddings_are_planned_on_the_pack_s_CUDA_GPU_when_Vulkan_lists_none_and_without_the_pack_the_reason_stays()
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+
+        // Without a pack nothing changes: no WebGPU adapter, the CPU, the reason of before.
+        var before = await machine.Probe.GetAsync(cancellationToken: Ct);
+        Assert.Equal(EmbeddingHardwareReasons.NoWebGpu, before.GpuUnsupported);
+        Assert.Empty(before.Gpus);
+        var cpu = EmbeddingHardwareResolver.Resolve(before, EmbeddingDeviceChoices.Auto, EmbeddingDeviceSource.Default, ModelCatalog.Fp16ModelId);
+        Assert.False(cpu.UsesGpu);
+        Assert.Equal(EmbeddingHardwareReasons.NoWebGpu, cpu.Reason);
+
+        // The pack becomes active after the first detection (a plugin that is activated late): the next plan sees it, without a refresh.
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var environment = await machine.Probe.GetAsync(cancellationToken: Ct);
+        Assert.Null(environment.GpuUnsupported);
+        Assert.Equal(["Tesla T4", "Tesla T4"], environment.Gpus.Select(g => g.Name));
+        Assert.All(environment.Gpus, g => Assert.Equal((EmbeddingGpuBackend.ExecutionProvider, 15L * Gb, GpuDeviceKind.Discrete), (g.Backend, g.DedicatedMemoryBytes, g.Kind)));
+        Assert.True(environment.GpuSelectable);
+
+        var plan = EmbeddingHardwareResolver.Resolve(environment, EmbeddingDeviceChoices.Auto, EmbeddingDeviceSource.Default, ModelCatalog.Fp16ModelId);
+        Assert.True(plan.UsesGpu);
+        Assert.Null(plan.Reason);
+        Assert.Equal(EmbeddingGpuBackend.ExecutionProvider, plan.Gpu!.Backend);
+        // The plan says which provider by which pack (the UI shows "CUDA by <pack> pack").
+        Assert.Equal(("cuda", "Test plugin"), machine.Host.EffectiveProvider(plan.Gpu.StableId)!.Value);
+
+        // The pack's GPUs are the host's own: the report the packs see lists them too.
+        Assert.Equal(2, machine.Host.Describe().Devices.Count(d => d.VendorId == 0x10DE));
+    }
+
+    [Fact]
+    public async Task A_GPU_Vulkan_lists_is_not_listed_twice_and_a_pack_that_cannot_use_a_GPU_leaves_the_CPU()
+    {
+        // Vulkan lists the first T4 (by its UUID); the report names both: only the second one is a further GPU.
+        var vulkan = new GpuProbeResult
+        {
+            LoaderFound = true,
+            Devices = [new GpuDevice { Index = 0, Name = "Tesla T4", Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE, DeviceId = 0x1EB8, Uuid = T4First.Uuid, MemoryBytes = 15L * Gb }],
+        };
+        using (var machine = Build(vulkan, Kaggle))
+        {
+            machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+            var environment = await machine.Probe.GetAsync(cancellationToken: Ct);
+            Assert.Equal(2, environment.Gpus.Count);
+            Assert.Equal(2, environment.Gpus.Select(g => g.StableId).Distinct().Count());
+        }
+
+        // A pack that offers no provider for the GPUs (not installed yet): the CPU with the old reason, never a GPU nothing can drive.
+        using var bare = Build(NoVulkan, Kaggle);
+        bare.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library(), installed: false), plugin: "contextindex.nvidia-acceleration");
+        var none = await bare.Probe.GetAsync(cancellationToken: Ct);
+        Assert.Equal(EmbeddingHardwareReasons.NoWebGpu, none.GpuUnsupported);
+        Assert.Empty(none.Gpus);
+
+        // The host lists the GPUs itself (the report), also without a hardware probe result.
+        using var many = Build(NoVulkan, Kaggle);
+        many.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        Assert.Equal(2, many.Host.PackOnlyGpus([]).Count);
+    }
+
+    [Fact]
+    public async Task A_provider_that_fails_on_the_GPU_is_reported_and_no_longer_in_use()
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var environment = await machine.Probe.GetAsync(cancellationToken: Ct);
+        var gpu = environment.Gpus[0];
+        Assert.NotNull(machine.Host.EffectiveProvider(gpu.StableId));
+
+        machine.Host.ReportSessionFailure(gpu, "cuda", "CUDA failure 100: no CUDA-capable device is detected");
+        Assert.Null(machine.Host.EffectiveProvider(gpu.StableId));
+        Assert.Contains(machine.Resolver.Fallbacks, f => f.Reason.Contains("no CUDA-capable device", StringComparison.Ordinal));
+        Assert.Contains("could not run on this GPU", machine.Host.Describe().Choices.First(c => c.DeviceId == gpu.StableId).Reason, StringComparison.Ordinal);
+    }
+
+    // ---- Chat ----
+
+    [Fact]
+    public void The_chat_runtime_gets_the_CUDA_devices_of_the_pack_named_sized_and_numbered_like_llama_cpp()
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS has Metal, never the pack's CUDA devices.");
+        using var machine = Build(NoVulkan, Kaggle);
+        var library = Library();
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(library), plugin: "contextindex.nvidia-acceleration");
+
+        var devices = machine.Host.ChatDevices();
+        Assert.Equal(["Tesla T4", "Tesla T4"], devices.Select(d => d.Name));
+        Assert.Equal([0, 1], devices.Select(d => d.Index));
+        Assert.All(devices, d => Assert.Equal((GpuBackends.Cuda, GpuDeviceKind.Discrete, 15L * Gb, false), (d.Backend, d.Kind, d.MemoryBytes, d.MatchByIndex)));
+        Assert.Equal(["uuid:" + T4First.Uuid, "uuid:" + T4Second.Uuid], devices.Select(d => d.StableId));
+        Assert.All(devices, d => Assert.True(d.Supported));
+
+        // The Vulkan probe adds them when it lists no usable GPU (also the result it cached before the pack was active), never when it lists one.
+        ChatNativeBackendHook.DeviceProbe = machine.Host.ChatDevices;
+        var added = VulkanGpuProbe.WithPackDevices(NoVulkan with { NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." });
+        Assert.Equal(devices.Select(d => d.StableId), added.Devices.Select(d => d.StableId));
+        Assert.True(added.LoaderFound);
+        Assert.Equal("NVIDIA_DRIVER_CAPABILITIES does not include graphics.", added.NvidiaVulkanReason);
+        var vulkan = new GpuProbeResult { LoaderFound = true, Devices = [new GpuDevice { Index = 0, Name = "AMD Radeon", Kind = GpuDeviceKind.Discrete, VendorId = 0x1002, MemoryBytes = 8 * Gb }] };
+        Assert.Same(vulkan, VulkanGpuProbe.WithPackDevices(vulkan));
+    }
+
+    [Fact]
+    public void Without_a_ready_llama_cpp_build_the_chat_runtime_gets_no_devices_and_a_DRM_card_is_named_by_nvidia_smi()
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library(), chatReady: false), plugin: "contextindex.nvidia-acceleration");
+        Assert.Empty(machine.Host.ChatDevices());
+
+        // DRM cards of the NVIDIA driver carry neither name nor memory: nvidia-smi's entry with the same PCI address supplies them, the ids stay.
+        var cards = new List<ExecutionDevice>
+        {
+            new("pci:0000:00:05.0", "NVIDIA (card1)", "nvidia", -1, 0, false) { VendorId = 0x10DE },
+            new("pci:0000:00:04.0", "NVIDIA (card0)", "nvidia", -1, 0, false) { VendorId = 0x10DE },
+        };
+        var named = ExecutionProviderHost.WithLinuxNvidia(cards, Kaggle);
+        Assert.Equal([("pci:0000:00:05.0", "Tesla T4", 15L * Gb), ("pci:0000:00:04.0", "Tesla T4", 15L * Gb)], named.Select(d => (d.Id, d.Name, d.MemoryBytes)));
+
+        // llama.cpp numbers the CUDA devices in PCI order: the first address is CUDA0 whatever order the cards were listed in.
+        var chat = ExecutionProviderHost.CudaChatDevices(named, Kaggle);
+        Assert.Equal([("0000:00:04.0", 0), ("0000:00:05.0", 1)], chat.Select(d => (d.PciAddress!, d.Index)));
+
+        // Without nvidia-smi the name is unknown: the device is matched to llama.cpp's by its position.
+        var unnamed = ExecutionProviderHost.CudaChatDevices(cards, LinuxGpuReport.None);
+        Assert.All(unnamed, d => Assert.True(d.MatchByIndex));
+        Assert.Equal(["0000:00:04.0", "0000:00:05.0"], unnamed.Select(d => d.PciAddress));
+    }
+
+    [Fact]
+    public void Identical_cards_are_matched_to_llama_cpp_s_CUDA_devices_by_position()
+    {
+        var chat = ExecutionProviderHost.CudaChatDevices(
+            [new("nvidia:" + T4Second.Uuid, "Tesla T4", "NVIDIA", -1, 15L * Gb, false) { VendorId = 0x10DE }, new("nvidia:" + T4First.Uuid, "Tesla T4", "NVIDIA", -1, 15L * Gb, false) { VendorId = 0x10DE }],
+            Kaggle);
+        var native = new LlamaNativeInfo
+        {
+            Description = "llama.cpp CUDA 12 (acceleration pack)",
+            Devices = [new LlamaDevice("CPU", "CPU", "cpu", 0, 0), new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb), new LlamaDevice("CUDA1", "Tesla T4", "gpu", 14 * Gb, 15 * Gb)],
+        };
+        Assert.Equal(["CUDA0", "CUDA1"], chat.Select(d => LlamaCppChatBackend.MapDevice(native, d)?.Name));
+        // A name nothing confirms is never matched to a device by name alone, only by the position of a device that is known to be unnamed.
+        Assert.Null(LlamaCppChatBackend.MapDevice(native, chat[0] with { Name = "Other GPU" }));
+        Assert.Equal("CUDA1", LlamaCppChatBackend.MapDevice(native, chat[1] with { Name = "NVIDIA (card1)", MatchByIndex = true })?.Name);
+    }
+
+    private static ChatSettings Auto => new() { Enabled = true, DefaultModel = "local:" + FakeModelStore.Qwen.Id, ContextLength = 8192 };
+
+    private LlamaCppChatBackend CreateBackend(GpuProbeResult probe, FakeLlamaRuntime runtime) =>
+        new(new FakeModelStore(directory), new ChatOptions(), NullLogger<LlamaCppChatBackend>.Instance, runtime, new FakeGpuProbe(probe), runtime.Clock)
+        {
+            SystemMemoryProvider = () => new SystemMemory(32 * Gb, 20 * Gb),
+        };
+
+    private static async Task<GenerationStats> AskAsync(LlamaCppChatBackend backend)
+    {
+        var stats = new GenerationStats();
+        var text = new StringBuilder();
+        await foreach (var piece in backend.GenerateAsync(new GenerationRequest
+                       {
+                           Model = new ChatModelRef("local", FakeModelStore.Qwen.Id), Messages = [new ChatPromptMessage(ChatPromptMessage.User, "hello")], Settings = Auto, MaxOutputTokens = 32,
+                       }, stats, CancellationToken.None))
+            text.Append(piece);
+        Assert.NotEmpty(text.ToString());
+        return stats;
+    }
+
+    [Fact]
+    public async Task Chat_uses_the_pack_s_CUDA_backend_and_offloads_all_layers_without_Vulkan()
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        // What the runtime's GPU probe reports once the pack is active: Vulkan failed, the pack's two CUDA devices stand in.
+        var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices(), NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." };
+        var runtime = new FakeLlamaRuntime();
+        runtime.VulkanDevices.AddRange([new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb), new LlamaDevice("CUDA1", "Tesla T4", "gpu", 14 * Gb, 15 * Gb)]);
+        using var backend = CreateBackend(probe, runtime);
+
+        var stats = await AskAsync(backend);
+        Assert.Equal("cuda:Tesla T4", stats.Accelerator);
+        var gpuLoad = runtime.Loads.First();
+        Assert.StartsWith("CUDA", gpuLoad.Device, StringComparison.Ordinal);
+        Assert.True(gpuLoad.GpuLayers > 0);
+        var status = backend.GetStatus().Acceleration!;
+        Assert.Equal((GpuBackends.Cuda, "Tesla T4", true), (status.Backend, status.DeviceName, status.Effective));
+        Assert.Equal(status.TotalLayers, status.LayersOffloaded);
+        Assert.Null(status.Reason);
+    }
+
+    [Fact]
+    public async Task A_pack_backend_that_cannot_be_loaded_leaves_the_CPU_with_the_reason()
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices() };
+        var runtime = new FakeLlamaRuntime { VulkanLoads = false };
+        runtime.VulkanDevices.Add(new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb));
+        using var backend = CreateBackend(probe, runtime);
+
+        var stats = await AskAsync(backend);
+        Assert.Equal("cpu", stats.Accelerator);
+        var status = backend.GetStatus().Acceleration!;
+        Assert.Equal((GpuBackends.Cpu, GpuFallbackReasons.LibraryFailed), (status.Backend, status.Reason));
+        Assert.All(runtime.Loads, l => Assert.Equal(0, l.GpuLayers));
+
+        // The host reports the failure against the pack (audited like every fallback of an extension point).
+        ChatNativeBackendHook.Failed = machine.Host.ReportChatBackendFailure;
+        ChatNativeBackendHook.ReportFailure("CUDA 12", "the native runtime is llama.cpp CPU (AVX2)");
+        Assert.Contains(machine.Resolver.Fallbacks, f => f.Key == "contextindex.nvidia-acceleration/nvidia" || f.Key == "CUDA 12");
+        Assert.Contains(machine.Resolver.Fallbacks, f => f.Reason.Contains("chat models run on the CPU", StringComparison.Ordinal));
+    }
+
+    // ---- The pack ----
+
+    /// <summary>
+    /// A fake NVIDIA pack: CUDA is ready for its GPUs (or not installed yet), the llama.cpp build is ready (or not); the host finds the GPUs
+    /// itself, the pack never needs a Vulkan device.
+    /// </summary>
+    private sealed class CudaPack(string library, bool installed = true, bool chatReady = true) : IExecutionProviderPack
+    {
+        public string Id => "nvidia";
+        public string DisplayName => "NVIDIA acceleration (CUDA)";
+        public int ContractVersion => 2;
+        public IReadOnlyList<string> Providers => ["cuda"];
+
+        public ExecutionProviderDetection Detect(ExecutionProviderDetectionRequest request)
+        {
+            var mine = request.Devices.Where(d => d.VendorId == 0x10DE).ToList();
+            var state = installed ? ExecutionProviderStates.Ready : ExecutionProviderStates.NotInstalled;
+            return new ExecutionProviderDetection(installed ? mine.ToDictionary(d => d.Id, _ => "cuda") : new Dictionary<string, string>(), [])
+            {
+                Offers = mine.Select(d => new ExecutionProviderOffer(d.Id, "cuda", "CUDA", state, [], null)).ToList(),
+            };
+        }
+
+        public ExecutionProviderResult ConfigureEmbeddingSession(EmbeddingSessionRequest request) => ExecutionProviderResult.Declined;
+
+        public ExecutionProviderSessionPlan? PlanEmbeddingSession(EmbeddingSessionRequest request) =>
+            new("cuda", "CUDAExecutionProvider", new Dictionary<string, string>());
+
+        public ChatNativeBackend? SelectChatBackend(ChatBackendRequest request) =>
+            chatReady && request.Devices.Any(d => d.VendorId == 0x10DE) ? new ChatNativeBackend("CUDA 12", library, UseCuda: true) : null;
+    }
+}
+
+/// <summary>
+/// The tests set the process-wide chat hooks (<see cref="ChatNativeBackendHook"/>), which every test host sets when it starts: the class never runs
+/// in parallel with other tests.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class CudaOnlyAccelerationCollection
+{
+    public const string Name = "CUDA-only acceleration (process-wide chat hooks, not parallel)";
+}

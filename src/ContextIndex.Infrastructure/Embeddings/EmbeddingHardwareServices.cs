@@ -222,6 +222,8 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private EmbeddingHardwareEnvironment? last;
+    // The acceleration packs' state the last detection was made with (Extensions.ExecutionProviderHost.StateKey).
+    private string? lastPacks;
     private long version;
 
     /// <summary>Incremented when a detection finds other GPUs than before.</summary>
@@ -230,13 +232,21 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
     /// <summary>The last detection, or null before the first.</summary>
     public EmbeddingHardwareEnvironment? Last => last;
 
+    /// <summary>
+    /// The detection is kept for the life of the process; it is made again when the acceleration packs changed since (a plugin that became
+    /// active after the first detection, an install, another selection): the GPUs only a pack can use (a CUDA-only machine has no Vulkan GPU)
+    /// are known only with the packs.
+    /// </summary>
+    private bool Current => last is not null && (services.GetService<Extensions.ExecutionProviderHost>() is not { } packs || packs.StateKey == lastPacks);
+
     public async Task<EmbeddingHardwareEnvironment> GetAsync(bool refresh = false, CancellationToken cancellationToken = default)
     {
-        if (!refresh && last is { } cached) return cached;
+        if (!refresh && Current) return last!;
         await gate.WaitAsync(cancellationToken);
         try
         {
-            if (!refresh && last is { } current) return current;
+            if (!refresh && Current) return last!;
+            var packState = services.GetService<Extensions.ExecutionProviderHost>()?.StateKey;
             string? nvidiaReason = null;
             IReadOnlyList<GpuDevice> vulkan = [];
             var unsupported = detector.GpuUnsupported();
@@ -263,10 +273,11 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             {
                 gpus = WebGpuRuntime.Detect(services.GetService<IGpuProbe>() is null ? null : system, out var detail);
                 if (detail is not null) logger.LogInformation("WebGPU discovery: {Reason}", detail);
-                var usable = services.GetService<Extensions.ExecutionProviderHost>()?.PackOnlyDevices(system);
-                if (usable is { Count: > 0 })
-                    gpus = [.. gpus, .. system.Where(g => usable.Contains(g.StableId) && !gpus.Any(core => core.StableId == g.StableId))
-                        .Select(g => g with { Backend = EmbeddingGpuBackend.ExecutionProvider })];
+                // The GPUs an acceleration pack serves although WebGPU does not: also those the Vulkan probe cannot list at all (CUDA-only
+                // machines: Docker with the driver capabilities compute,utility, notebooks), which the host knows from the DRM cards and nvidia-smi.
+                var packGpus = services.GetService<Extensions.ExecutionProviderHost>()?.PackOnlyGpus(system);
+                if (packGpus is { Count: > 0 })
+                    gpus = [.. gpus, .. packGpus.Where(g => !gpus.Any(core => core.StableId == g.StableId))];
                 if (gpus.Count == 0) unsupported = EmbeddingHardwareReasons.NoWebGpu;
             }
             // With a DirectML that is too old the GPUs are still listed (disabled, with the reason).
@@ -277,9 +288,9 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
             // No built-in GPU provider available (e.g. a Windows build without DirectML): the GPUs an acceleration pack can use (CUDA, MIGraphX,
             // OpenVINO; extension point execution-providers) become embedding GPUs of that pack.
             else if (unsupported is EmbeddingHardwareReasons.UnsupportedOs or EmbeddingHardwareReasons.NoDirectMl
-                     && services.GetService<Extensions.ExecutionProviderHost>() is { } packs && packs.PackOnlyDevices(system) is { Count: > 0 } usable)
+                     && services.GetService<Extensions.ExecutionProviderHost>() is { } packs && packs.PackOnlyGpus(system) is { Count: > 0 } packGpus)
             {
-                gpus = system.Where(g => usable.Contains(g.StableId)).Select(g => g with { Backend = EmbeddingGpuBackend.ExecutionProvider }).ToList();
+                gpus = packGpus;
                 unsupported = null;
             }
             var detected = Environment(options.Embeddings, unsupported, gpus, detector.DirectMl(),
@@ -305,6 +316,7 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                         : $"{g.Backend} adapter {g.AdapterIndex}: {g.Name} ({g.StableId})"))) + library);
             }
             last = detected;
+            lastPacks = packState;
             return detected;
         }
         finally
@@ -394,6 +406,16 @@ public sealed class EmbeddingDevicePlanner(EmbeddingHardwareStore store, Embeddi
     /// profile's vector space instead of one whose vectors are known to differ (<see cref="EmbeddingHardwareReasons.VectorSpace"/>).
     /// </summary>
     public EmbeddingDevicePlan Plan(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, EmbeddingProfile profile)
+    {
+        var plan = PlanCore(environment, settings, profile);
+        // A GPU an acceleration pack serves: the plan says which provider by which pack ("CUDA by NVIDIA acceleration pack").
+        if (plan.Gpu is { } gpu && gpu.Backend is not (EmbeddingGpuBackend.CoreML or EmbeddingGpuBackend.Npu)
+            && services?.GetService<Extensions.ExecutionProviderHost>()?.EffectiveProvider(gpu.StableId) is { } effective)
+            return plan with { Provider = effective.Provider, ProviderPack = effective.PackName };
+        return plan;
+    }
+
+    private EmbeddingDevicePlan PlanCore(EmbeddingHardwareEnvironment environment, EmbeddingHardwareSettings settings, EmbeddingProfile profile)
     {
         var plan = EmbeddingHardwareResolver.Resolve(environment, settings, profile.Id, profile.Model);
         if (NpuPlan(environment, plan, profile) is { } npu) return npu;
@@ -733,6 +755,10 @@ public sealed record EmbeddingExecution
     public bool OnGpu { get; init; }
     /// <summary>DirectML's adapter index when on the GPU (0 for CoreML).</summary>
     public int? AdapterIndex { get; init; }
+    /// <summary>The acceleration pack's provider the model runs with on the GPU (<c>cuda</c>), null for a built-in provider and on the CPU.</summary>
+    public string? Provider { get; init; }
+    /// <summary>The name of the pack that serves <see cref="Provider"/>.</summary>
+    public string? ProviderPack { get; init; }
     /// <summary>The execution provider when on the GPU.</summary>
     public EmbeddingGpuBackend? Backend { get; init; }
     public string? DeviceName { get; init; }

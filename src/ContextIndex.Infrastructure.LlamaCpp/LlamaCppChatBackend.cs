@@ -776,7 +776,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // The Vulkan build was asked for and could not be loaded: a restart does not help. Otherwise the process started without a usable
             // GPU (acceleration off, no GPU found, every GPU failed before): a restart loads the Vulkan build.
             return vulkanRequested
-                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded; this process runs the CPU build ({cpuOnly.Description}).")
+                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded{(cpuOnly.PackBackend is { } pack ? $" (the {pack} build of the acceleration pack)" : "")}; this process runs the CPU build ({cpuOnly.Description}).")
                 : (GpuFallbackReasons.RestartRequired, $"This process started without a usable GPU and runs the CPU build ({cpuOnly.Description}).");
         }
         return null;
@@ -848,6 +848,12 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     {
         var candidates = native.Devices.Where(d => GpuBackends.IsGpu(d.Backend)).ToList();
         bool SameName(LlamaDevice d) => string.Equals(d.Description.Trim(), device.Name.Trim(), StringComparison.OrdinalIgnoreCase);
+        // A CUDA device of an acceleration pack's build: llama.cpp numbers them CUDA0, CUDA1, ... in the CUDA runtime's order (PCI bus order, which the
+        // native setup asks for), so identical cards (two T4s) are told apart by their position, confirmed by name unless no name was known.
+        if (device.Backend == GpuBackends.Cuda
+            && candidates.FirstOrDefault(d => d.Backend == GpuBackends.Cuda && d.Name.Equals("CUDA" + device.Index.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase)) is { } byCuda
+            && (SameName(byCuda) || device.MatchByIndex))
+            return byCuda;
         var position = native.VisibleVulkanDevices.ToList().IndexOf(device.Index);
         if (position >= 0 && candidates.FirstOrDefault(d => d.Name.Equals("Vulkan" + position, StringComparison.OrdinalIgnoreCase)) is { } byPosition && SameName(byPosition))
             return byPosition;
