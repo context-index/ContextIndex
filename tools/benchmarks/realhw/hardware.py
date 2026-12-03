@@ -3,17 +3,11 @@
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 """Hardware registry entry without hostnames, paths or serial numbers."""
-import csv
-import hashlib
-import json
 import os
 import platform
 import re
-import shutil
 import subprocess
 from pathlib import Path
-
-import psutil
 
 
 def cpu_model():
@@ -42,38 +36,15 @@ def local_installation_id():
     return path.read_text().strip() if path.is_file() else ""
 
 
-def inventory(probe, label, container, npu=None):
-    cpu = dict(id="cpu", kind="cpu", name=cpu_model(), cores=psutil.cpu_count(logical=False),
-               threads=psutil.cpu_count())
-    devices = [cpu]
-    for gpu in probe.get("detectedGpus") or probe.get("gpus", []):
-        devices.append(dict(id=f"gpu-{len(devices)}", kind="gpu", name=gpu["name"],
-                            vendor_id=gpu.get("vendorId"), vram_bytes=gpu.get("dedicatedMemoryBytes"),
-                            driver=gpu.get("driverVersion")))
-    if shutil.which("nvidia-smi"):
-        query = ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader,nounits"]
-        result = subprocess.run(query, capture_output=True, text=True, timeout=20)
-        matched = set()
-        for name, driver, memory in csv.reader(result.stdout.splitlines(), skipinitialspace=True) if result.returncode == 0 else []:
-            device = next((d for d in devices if d["name"] == name and d["id"] not in matched), None)
-            if device is None:
-                device = dict(id=f"gpu-{len(devices)}", kind="gpu", name=name)
-                devices.append(device)
-            device.update(driver=driver, vram_bytes=int(memory) * 1024**2, vendor_id=0x10DE)
-            matched.add(device["id"])
-    for item in (npu or {}).get("environment", {}).get("devices", []):
-        devices.append(dict(id=f"npu-{len(devices)}", kind="npu", name=item["name"], vendor=item.get("vendor"),
-                            provider=item.get("provider"), driver=item.get("providerVersion")))
-    machine = dict(kind=label, os=platform.system() + " " + platform.release(),
-                   ram_gb=round(psutil.virtual_memory().total / 1024**3, 1), devices=devices,
-                   software=dict(architecture=platform.machine(), container=container,
-                                 os_version=platform.version() if os.name == "nt" else platform.release(),
-                                 npu_detected=(npu or {}).get("npuDetected"),
-                                 filesystem_total_gb=round(shutil.disk_usage(Path.cwd()).total / 1024**3, 1)))
-    # Shared runners are grouped by hardware class. Identical dedicated machines stay distinct.
-    identity = local_installation_id() if label == "Local machine" else ""
-    fingerprint = hashlib.sha256(json.dumps([identity, machine], sort_keys=True).encode()).hexdigest()[:20]
-    return dict(machine, id="bench-" + fingerprint, name=label + " · " + cpu["name"])
+def inventory(probe, label, container, npu=None, env=None):
+    """The machine record of this run (machine.machine_record of one detection). The instance's own probe is preferred; the OS tools fill
+    the gaps. A shared runner (Kaggle, CI) is one hardware class, a dedicated machine is told apart by its installation."""
+    from machine import machine_record, RUNNER_OF_LABEL
+    from matrix_discovery import discover
+    hardware = discover(env=env, probe=probe, npu=npu, runner=RUNNER_OF_LABEL.get(label, "local"))
+    if container and hardware.runner == "local":
+        hardware.container, hardware.identity = True, ""  # a container shares its host's installation id: not an identity
+    return machine_record(hardware, label)
 
 
 def loaded_gpu(machine, name):
@@ -81,5 +52,5 @@ def loaded_gpu(machine, name):
         return value.casefold().removeprefix("nvidia ").strip()
     if not name:
         return None
-    return next((gpu for gpu in machine["devices"] if gpu["kind"] == "gpu"
+    return next((gpu for gpu in machine["devices"] if gpu["kind"] in ("gpu", "igpu")
                  and normalize(gpu["name"]) == normalize(name)), None)

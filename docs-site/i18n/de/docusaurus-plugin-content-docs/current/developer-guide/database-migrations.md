@@ -79,7 +79,14 @@ wird keine Datenbank benötigt.
    Die Dateien werden im Ordner `Migrations` des Provider-Projekts abgelegt (Migration, Designer-Datei und aktualisierter Modell-Snapshot). Die IDs unterscheiden sich
    zwischen den Providern um einige Sekunden (zum Beispiel `20261122170304_UsageBuckets` und `20261122170337_UsageBuckets`); das ist
    zu erwarten.
-4. Prüfe, ob beide Snapshots mit dem Modell übereinstimmen:
+4. **Gib den erzeugten Dateien den Lizenzkopf.** `dotnet ef` schreibt die Migration, ihre Designer-Datei und den Modell-Snapshot ohne ihn, und die Lizenzprüfung (`LicenceHeaderTests` und CI) schlägt sonst fehl. Starte das Header-Skript im Repository-Stamm; es setzt den Kopf in die neuen Dateien und aktualisiert den Jahresbereich des geänderten Snapshots:
+
+   ```bash
+   pwsh scripts/licence-headers.ps1
+   # or: python3 tools/release/licence_headers.py
+   ```
+
+5. Prüfe, ob beide Snapshots mit dem Modell übereinstimmen:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -87,8 +94,8 @@ wird keine Datenbank benötigt.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` listet die Migrationen eines Providers ohne Datenbank auf.
-5. **Erfasse den Migrationsverlauf** (nächster Abschnitt) und committe die Datei `migration-history.json` zusammen mit den Migrationen.
-6. Führe die Upgrade-Tests aus (siehe unten), auch für PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, siehe [Tests](./testing.md#postgresql-tests)).
+6. **Erfasse den Migrationsverlauf** (nächster Abschnitt) und committe die Datei `migration-history.json` zusammen mit den Migrationen.
+7. Führe die Upgrade-Tests aus (siehe unten), auch für PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, siehe [Tests](./testing.md#postgresql-tests)).
 
 ### Der erfasste Migrationsverlauf {#the-recorded-migration-history}
 

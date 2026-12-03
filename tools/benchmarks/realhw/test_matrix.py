@@ -64,6 +64,12 @@ class FakeEnvironment(Environment):
     def container(self):
         return self._container
 
+    def runner(self):
+        return "kaggle" if self._container else "local"
+
+    def installation_id(self):
+        return self.files.get("installation-id", "simulated-installation")
+
 
 def cells(plan, scenario=None, backend=None, status=None, model=None):
     return [c for c in plan.cells if (scenario is None or c.scenario == scenario) and (backend is None or c.backend_label == backend)
@@ -543,7 +549,7 @@ def fake_ops(tmp_path, with_perflib=True, new_record_rule=False):
         {"type": "object", "required": ["id", "metrics"], "additionalProperties": False,
          "properties": {k: {} for k in ("id", "metrics", "date", "category", "title", "group", "variant", "build", "hardware", "device", "dataset",
                                         "model", "precision", "placement", "settings", "source", "status", "outcome", "notes", "visibility",
-                                        "storage", "backend", "provider", "devices", "placement_verified")}}))
+                                        "storage", "backend", "provider", "devices", "placement_verified", "machine")}}))
     (tmp_path / "performance" / "hardware.json").write_text(json.dumps({"machines": [{"id": "other"}]}))
     if with_perflib:
         (tmp_path / "performance" / "tools" / "perflib.py").write_text(
@@ -620,10 +626,8 @@ def test_cells_of_every_profile_match_the_real_ops_schema():
 
 def test_machine_name_separator_is_a_middle_dot_not_mojibake():
     import hardware as hardware_module
-    from unittest.mock import patch
-    with patch.object(hardware_module, "cpu_model", return_value="Example CPU"), patch("hardware.shutil.which", return_value=None), \
-            patch.object(hardware_module, "local_installation_id", return_value="x"):
-        machine = hardware_module.inventory({}, "Local machine", False)
+    machine = hardware_module.inventory({}, "Local machine", False, env=FakeEnvironment("Linux", cpu=dict(
+        model="Example CPU", cores=4, threads=8, architecture="x86_64", avx2=True, avx512=False)))
     assert machine["name"] == "Local machine \u00b7 Example CPU"
 
 
