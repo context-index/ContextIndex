@@ -7785,4 +7785,6 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux détecte le GPU NVIDIA, mais le manifeste du pilote Vulkan de NVIDIA (ICD) manque dans le conteneur.</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux détecte le GPU NVIDIA, mais Vulkan ne le répertorie pas. Vérifiez le paquet du pilote Vulkan de NVIDIA avec vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Recréez le conteneur avec ces options Docker. Si la plateforme impose les capacités du pilote, utilisez le module d’accélération NVIDIA (CUDA) lorsqu’il est disponible.</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 accède au GPU NVIDIA par le pilote de Windows. Vulkan n’y répertorie qu’un moteur de rendu logiciel : le chat local sur Vulkan et les embeddings WebGPU ne peuvent donc pas utiliser le GPU, et installer un pilote Linux n’y change rien. L’état d’un pack d’accélération (le pack NVIDIA CUDA) indique s’il prend en charge WSL 2.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>trouvé via le pilote NVIDIA (NVML), pas par Vulkan : seul un pack d’accélération peut l’utiliser</value></data>
 </root>

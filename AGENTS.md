@@ -4,7 +4,9 @@
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 # Instructions for AI agents
 
-- every new file starts with the licence header (scripts/licence-headers.ps1)
+- every new file starts with the licence header (scripts/licence-headers.ps1). It is added automatically on commit by the tracked hook:
+  `git config core.hooksPath scripts/git-hooks` (once per clone; `CONTEXTINDEX_MEDIA_HOOK=1` also runs the media sync hook). By hand:
+  `python3 tools/release/licence_headers.py --fix <paths>` (no paths: the staged files)
 
 ## UI rules (mandatory, owner decision 2026-11-30)
 

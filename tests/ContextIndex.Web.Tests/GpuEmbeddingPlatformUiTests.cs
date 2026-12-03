@@ -51,6 +51,8 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
     [InlineData(false, "en", NvidiaVulkanDiagnostic.MissingGraphics, "does not include graphics")]
     [InlineData(true, "ar", NvidiaVulkanDiagnostic.MissingContainerIcd, "الحاوية")]
     [InlineData(true, "en", NvidiaVulkanDiagnostic.HostDriver, "vulkaninfo --summary")]
+    [InlineData(false, "en", NvidiaVulkanDiagnostic.Wsl2, "through the Windows driver")]
+    [InlineData(true, "ar", NvidiaVulkanDiagnostic.Wsl2, "WSL 2")]
     public void Nvidia_diagnostic_uses_the_existing_driver_callout(bool chat, string language, string reason, string text)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
@@ -58,7 +60,9 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
         var id = chat ? "admin.ai-models.settings" : "admin.models.hardware-tab";
         var hint = cut.Find($"[data-ui-id='{id}.vulkan-driver'] [data-ui-id='{id}.vulkan-driver.nvidia']");
         Assert.Contains(text, hint.TextContent, StringComparison.Ordinal);
-        Assert.Equal(reason != NvidiaVulkanDiagnostic.HostDriver, hint.TextContent.Contains("--gpus all", StringComparison.Ordinal));
+        Assert.Equal(reason is not (NvidiaVulkanDiagnostic.HostDriver or NvidiaVulkanDiagnostic.Wsl2), hint.TextContent.Contains("--gpus all", StringComparison.Ordinal));
+        // WSL 2: no Linux driver or Vulkan package of the distribution is suggested (they change nothing there).
+        if (reason == NvidiaVulkanDiagnostic.Wsl2) Assert.DoesNotContain("ubuntu-drivers", cut.Markup, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("a"));
     }
 

@@ -7785,4 +7785,6 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak kapsayıcıda NVIDIA Vulkan sürücüsünün bildirim dosyası (ICD) eksik.</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak Vulkan bu aygıtı listeleyemiyor. NVIDIA Vulkan sürücü paketini vulkaninfo --summary komutuyla denetleyin.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Kapsayıcıyı bu Docker seçenekleriyle yeniden oluşturun. Platform sürücü yeteneklerini sabitliyorsa NVIDIA hızlandırma paketini (CUDA) kullanıma sunulduğunda kullanın.</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2, NVIDIA GPU’ya Windows sürücüsü üzerinden erişir. Vulkan orada yalnızca bir yazılım işleyicisi listeler; bu yüzden Vulkan üzerinden yerel sohbet ve WebGPU embedding'leri GPU’yu kullanamaz ve bir Linux sürücüsü kurmak bunu değiştirmez. Bir hızlandırma paketinin (NVIDIA CUDA paketi) durumu, WSL 2’yi destekleyip desteklemediğini gösterir.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>NVIDIA sürücüsü (NVML) üzerinden bulundu, Vulkan tarafından değil: yalnızca bir hızlandırma paketi kullanabilir</value></data>
 </root>
