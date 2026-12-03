@@ -186,8 +186,8 @@ public static class ExtensionPointCommands
     }
 
     /// <summary>The free-plugin terms (the server's FreePluginTerms; the CLI sends the version it showed).</summary>
-    internal const string FreeTermsVersion = "2026-11-26";
-    internal const string FreeTermsText = "This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.";
+    internal const string FreeTermsVersion = "2026-12-03";
+    internal const string FreeTermsText = "This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.";
 
     private static JsonArray Keys(string text) =>
         text == "builtin" ? [] : new JsonArray(text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(k => (JsonNode)k).ToArray());

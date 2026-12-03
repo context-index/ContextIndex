@@ -8,7 +8,7 @@ using ContextIndex.Infrastructure.Extensions;
 namespace ContextIndex.Infrastructure.Plugins;
 
 /// <summary>
-/// The terms of free plugins that may become paid later (manifest and catalog <c>pricing: { model: "free", mayBecomePaid: true }</c>): before a
+/// The terms of free plugins with free-plugin terms (manifest and catalog <c>pricing: { model: "free", mayBecomePaid: true }</c>): before a
 /// download from the catalog or an install the administrator sees <see cref="Text"/> and confirms it; the acceptance (with
 /// <see cref="Version"/>) is stored with the plugin's install record (<see cref="FreePluginTermsStore"/>) and audited
 /// (<c>plugin.free-terms.accepted</c>). A changed text gets a new version and must be accepted again.
@@ -16,10 +16,10 @@ namespace ContextIndex.Infrastructure.Plugins;
 public static class FreePluginTerms
 {
     /// <summary>The version of <see cref="Text"/> (a date; changes with the text).</summary>
-    public const string Version = "2026-11-26";
+    public const string Version = "2026-12-03";
 
     /// <summary>The hint shown before the download or install (English; the UI shows its resource text of the same version).</summary>
-    public const string Text = "This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.";
+    public const string Text = "This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.";
 
     /// <summary>Whether installing a plugin with this pricing requires accepting the terms.</summary>
     public static bool Required(PluginPricing? pricing) => pricing is { Model: PluginPricingModels.Free, MayBecomePaid: true };

@@ -6793,7 +6793,7 @@
   <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Stessi vettori</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>Ho letto queste informazioni e voglio continuare</value></data>
   <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Condizioni per i plugin gratuiti accettate il {0} da {1} (versione {2})</value></data>
-  <data name="FreePluginTermsText" xml:space="preserve"><value>Oggi questo plugin è gratuito. In futuro potrebbe diventare a pagamento; scaricarlo ora non conferisce un diritto permanente di usarlo se diventa a pagamento.</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Questo plugin è gratuito. Ha bisogno di una licenza gratuita per questo computer, che ContextIndex richiede e rinnova automaticamente finché usi il plugin.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Compatibile</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Gratuito</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>Disattivato per impostazione predefinita. Se attivo, ContextIndex scarica il catalogo dall'indirizzo sotto e lo usa solo se firmato da un editore attendibile. I suoi plugin si sfogliano nello store dei plugin (Amministrazione → Store dei plugin): ogni plugin indica se è adatto a questo computer, e un plugin con un download verificato viene installato da lì ed eseguito solo dopo che lo hai approvato.</value></data>
@@ -7521,7 +7521,19 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Store dei plugin</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Impostato dalla configurazione (ContextIndex:Plugins:Catalog): sola lettura qui. Modificarlo nella configurazione e riavviare ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex è in esecuzione nel container ufficiale: l'indirizzo del catalogo proviene solo dalla configurazione (ContextIndex:Plugins:Catalog:Url) e non può essere modificato qui. È comunque possibile attivare o disattivare il catalogo.</value></data>
-  <data name="PluginLicenseFree" xml:space="preserve"><value>Gratuito: nessuna licenza necessaria</value></data>
+  <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Gratuito · licenza gratuita attiva fino al {0} (si rinnova automaticamente)</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Gratuito · licenza gratuita non ancora ottenuta</value></data>
+  <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Gratuito · non è stato possibile rinnovare la licenza gratuita: {0}</value></data>
+  <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>ContextIndex Cloud non era raggiungibile</value></data>
+  <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>l'uso non commerciale va confermato di nuovo</value></data>
+  <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>il plugin non offre più una licenza gratuita</value></data>
+  <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>il rinnovo è stato rifiutato ({0})</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Gratuito · licenza gratuita scaduta il {0}</value></data>
+  <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Gratuito · licenza valida fino al {0} (senza rinnovo automatico)</value></data>
+  <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Gratuito · licenza installata</value></data>
+  <data name="PluginFreeLicenseState" xml:space="preserve"><value>Gratuito · licenza: {0}</value></data>
+  <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Gratuito · nessuna licenza gratuita finché ContextIndex Cloud è disattivato</value></data>
+  <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Gratuito · ContextIndex Cloud non offre una licenza gratuita per questo plugin</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Aggiungi una licenza</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Cerca tra i plugin installati</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Nome, categoria, ID o editore</value></data>

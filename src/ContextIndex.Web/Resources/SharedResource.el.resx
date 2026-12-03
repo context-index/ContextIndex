@@ -6793,7 +6793,7 @@
   <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Ίδια διανύσματα</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>Το διάβασα και θέλω να συνεχίσω</value></data>
   <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Οι όροι δωρεάν προσθέτων έγιναν αποδεκτοί στις {0} από τον χρήστη {1} (έκδοση {2})</value></data>
-  <data name="FreePluginTermsText" xml:space="preserve"><value>Αυτό το πρόσθετο είναι σήμερα δωρεάν. Μπορεί αργότερα να γίνει επί πληρωμή· η λήψη του τώρα δεν παρέχει μόνιμο δικαίωμα χρήσης του αν γίνει επί πληρωμή.</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείτε το πρόσθετο.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Συμβατό</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Δωρεάν</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή. Όταν είναι ενεργό, το ContextIndex κατεβάζει τον κατάλογο από την παρακάτω διεύθυνση και τον χρησιμοποιεί μόνο αν τον έχει υπογράψει αξιόπιστος εκδότης. Στα πρόσθετά του περιηγείστε στο κατάστημα προσθέτων (Διαχείριση → Κατάστημα προσθέτων): κάθε πρόσθετο δείχνει αν ταιριάζει σε αυτόν τον υπολογιστή, και ένα πρόσθετο με επαληθευμένη λήψη εγκαθίσταται από εκεί και εκτελείται μόνο αφού το εγκρίνετε.</value></data>
@@ -7521,7 +7521,19 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Κατάστημα προσθέτων</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Ο κατάλογος προσθέτων ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog): μόνο για ανάγνωση εδώ. Αλλάξτε τον εκεί και επανεκκινήστε το ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>Το ContextIndex εκτελείται στο επίσημο κοντέινερ: η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Url) και δεν μπορεί να αλλάξει εδώ. Μπορείτε ακόμη να ενεργοποιείτε ή να απενεργοποιείτε τον κατάλογο.</value></data>
-  <data name="PluginLicenseFree" xml:space="preserve"><value>Δωρεάν — δεν χρειάζεται άδεια χρήσης</value></data>
+  <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Δωρεάν · δωρεάν άδεια ενεργή έως {0} (ανανεώνεται αυτόματα)</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια δεν έχει αποκτηθεί ακόμη</value></data>
+  <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια δεν μπόρεσε να ανανεωθεί: {0}</value></data>
+  <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>δεν ήταν δυνατή η σύνδεση με το ContextIndex Cloud</value></data>
+  <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>η μη εμπορική χρήση πρέπει να επιβεβαιωθεί ξανά</value></data>
+  <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>το πρόσθετο δεν προσφέρει πλέον δωρεάν άδεια</value></data>
+  <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>η ανανέωση απορρίφθηκε ({0})</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια έληξε στις {0}</value></data>
+  <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Δωρεάν · η άδεια ισχύει έως {0} (χωρίς αυτόματη ανανέωση)</value></data>
+  <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Δωρεάν · η άδεια είναι εγκατεστημένη</value></data>
+  <data name="PluginFreeLicenseState" xml:space="preserve"><value>Δωρεάν · άδεια: {0}</value></data>
+  <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Δωρεάν · χωρίς δωρεάν άδεια όσο το ContextIndex Cloud είναι απενεργοποιημένο</value></data>
+  <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Δωρεάν · το ContextIndex Cloud δεν προσφέρει δωρεάν άδεια για αυτό το πρόσθετο</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Προσθήκη άδειας χρήσης</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Αναζήτηση εγκατεστημένων προσθέτων</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Όνομα, κατηγορία, αναγνωριστικό ή εκδότης</value></data>

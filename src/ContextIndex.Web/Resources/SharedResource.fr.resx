@@ -6793,7 +6793,7 @@
   <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Mêmes vecteurs</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>J'ai lu ces informations et je veux continuer</value></data>
   <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Conditions de plugin gratuit acceptées le {0} par {1} (version {2})</value></data>
-  <data name="FreePluginTermsText" xml:space="preserve"><value>Ce plugin est gratuit aujourd'hui. Il pourra devenir payant plus tard ; le télécharger maintenant ne donne pas un droit permanent de l'utiliser s'il devient payant.</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que vous utilisez le plugin.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Compatible</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Gratuit</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>Désactivé par défaut. Activé, ContextIndex télécharge le catalogue depuis l'adresse ci-dessous et ne l'utilise que s'il est signé par un éditeur de confiance. Ses plugins se parcourent dans la boutique de plugins (Administration → Boutique de plugins) : chaque plugin indique s'il convient à cet ordinateur, et un plugin dont le téléchargement est vérifié s'y installe et ne s'exécute qu'après votre approbation.</value></data>
@@ -7521,7 +7521,19 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Boutique de plugins</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Défini par la configuration (ContextIndex:Plugins:Catalog) : en lecture seule ici. Modifiez-le dans la configuration et redémarrez ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex s'exécute dans le conteneur officiel : l'adresse du catalogue provient uniquement de la configuration (ContextIndex:Plugins:Catalog:Url) et ne peut pas être modifiée ici. Vous pouvez toujours activer ou désactiver le catalogue.</value></data>
-  <data name="PluginLicenseFree" xml:space="preserve"><value>Gratuit — aucune licence nécessaire</value></data>
+  <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Gratuit · licence gratuite active jusqu'au {0} (renouvellement automatique)</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Gratuit · licence gratuite pas encore obtenue</value></data>
+  <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Gratuit · la licence gratuite n'a pas pu être renouvelée : {0}</value></data>
+  <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>ContextIndex Cloud n'a pas pu être joint</value></data>
+  <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>l'usage non commercial doit être confirmé à nouveau</value></data>
+  <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>le plugin ne propose plus de licence gratuite</value></data>
+  <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>le renouvellement a été refusé ({0})</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Gratuit · licence gratuite expirée le {0}</value></data>
+  <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Gratuit · licence valable jusqu'au {0} (sans renouvellement automatique)</value></data>
+  <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Gratuit · licence installée</value></data>
+  <data name="PluginFreeLicenseState" xml:space="preserve"><value>Gratuit · licence : {0}</value></data>
+  <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Gratuit · aucune licence gratuite tant que ContextIndex Cloud est désactivé</value></data>
+  <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Gratuit · ContextIndex Cloud ne propose pas de licence gratuite pour ce plugin</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Ajouter une licence</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Rechercher dans les plugins installés</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Nom, catégorie, identifiant ou éditeur</value></data>

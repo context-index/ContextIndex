@@ -6793,7 +6793,7 @@
   <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>المتجهات نفسها</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>قرأت هذا وأريد المتابعة</value></data>
   <data name="FreePluginTermsAccepted" xml:space="preserve"><value>قبِل {1} شروط المكوّنات الإضافية المجانية في {0} (رقم الإصدار {2})</value></data>
-  <data name="FreePluginTermsText" xml:space="preserve"><value>هذا المكوّن الإضافي مجاني اليوم، وقد يصبح مدفوعًا لاحقًا؛ ولا يمنح تنزيله الآن حقًا دائمًا في استخدامه إن أصبح مدفوعًا.</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>هذا المكوّن الإضافي مجاني. وهو يحتاج إلى ترخيص مجاني لهذا الحاسوب يطلبه ContextIndex ويجدّده تلقائيًا ما دمت تستخدم المكوّن الإضافي.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>متوافق</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>مجاني</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>معطّل افتراضيًا. عند تفعيله ينزّل ContextIndex الدليل من العنوان أدناه ولا يستخدمه إلا إذا وقّعه ناشر موثوق. وتُتصفَّح مكوّناته الإضافية في متجر المكوّنات الإضافية (الإدارة ← متجر المكوّنات الإضافية)، إذ يبيّن كل مكوّن إضافي هل يلائم هذا الحاسوب، ويُثبَّت من هناك المكوّن الإضافي ذو التنزيل المُتحقَّق منه، ولا يعمل إلا بعد أن تعتمده.</value></data>
@@ -7521,7 +7521,19 @@
   <data name="NavPluginStore" xml:space="preserve"><value>متجر المكوّنات الإضافية</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>تحدّد الإعدادات دليلَ المكوّنات الإضافية (ContextIndex:Plugins:Catalog)، لذا فهو للقراءة فقط هنا. غيّره هناك ثم أعد تشغيل ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>يعمل ContextIndex في الحاوية الرسمية: يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها (ContextIndex:Plugins:Catalog:Url) ولا يمكن تغييره هنا. ويظل بإمكانك تفعيل الدليل أو تعطيله.</value></data>
-  <data name="PluginLicenseFree" xml:space="preserve"><value>مجاني — لا حاجة إلى ترخيص</value></data>
+  <data name="PluginFreeLicenseActive" xml:space="preserve"><value>مجاني · الترخيص المجاني نشط حتى {0} (يتجدد تلقائيًا)</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>مجاني · لم يتم الحصول على الترخيص المجاني بعد</value></data>
+  <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>مجاني · تعذّر تجديد الترخيص المجاني: {0}</value></data>
+  <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>تعذّر الوصول إلى ContextIndex Cloud</value></data>
+  <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>يجب تأكيد الاستخدام غير التجاري مجددًا</value></data>
+  <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>لم يعد المكوّن الإضافي يقدّم ترخيصًا مجانيًا</value></data>
+  <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>رُفض التجديد ({0})</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>مجاني · انتهت صلاحية الترخيص المجاني في {0}</value></data>
+  <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>مجاني · الترخيص صالح حتى {0} (دون تجديد تلقائي)</value></data>
+  <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>مجاني · الترخيص مثبّت</value></data>
+  <data name="PluginFreeLicenseState" xml:space="preserve"><value>مجاني · الترخيص: {0}</value></data>
+  <data name="PluginFreeLicenseOff" xml:space="preserve"><value>مجاني · لا يتوفر ترخيص مجاني ما دامت خدمة ContextIndex Cloud متوقفة</value></data>
+  <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>مجاني · لا تقدّم خدمة ContextIndex Cloud ترخيصًا مجانيًا لهذا المكوّن الإضافي</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>إضافة ترخيص</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>البحث في المكوّنات الإضافية المثبّتة</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>الاسم أو الفئة أو المعرّف أو الناشر</value></data>
