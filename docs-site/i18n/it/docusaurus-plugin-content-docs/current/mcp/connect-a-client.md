@@ -53,7 +53,7 @@ web.
 - <span class="ci-ui" data-key="Endpoint">Endpoint</span>: l'indirizzo MCP, `<base URL>/mcp`, con <span class="ci-ui" data-key="CopyUrl">Copia URL</span>.
 - Quando l'endpoint è disattivato, un avviso riporta <span class="ci-msg" data-key="RemoteMcpDisabled">L'endpoint MCP remoto è disattivato (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui" data-key="StepCreateKey">Creare una chiave API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Sostituire cix_YOUR_API_KEY con una chiave della pagina Chiavi API oppure conservarla in una variabile d'ambiente.</span> Il pulsante <span class="ci-ui" data-key="CreateApiKey">Crea chiave API</span> apre
+1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Crea una chiave API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Sostituire cix_YOUR_API_KEY con una chiave della pagina Chiavi API oppure conservarla in una variabile d'ambiente.</span> Il pulsante <span class="ci-ui" data-key="CreateApiKey">Crea chiave API</span> apre
    [Accesso API](../user-guide/api-access.mdx). Quando il server OAuth è attivo (impostazione predefinita), segue il suggerimento
    <span class="ci-ui" data-key="OAuthAlternative">I client che supportano OAuth possono accedere invece di usare una chiave.</span>
 2. **<span class="ci-ui" data-key="StepRegisterServer">Registrare il server nel proprio client</span>**: la configurazione del client selezionato (qui sotto).
