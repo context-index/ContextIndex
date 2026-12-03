@@ -337,9 +337,9 @@ Die Modelle der Screenshots (Granite 3.3 2B, Qwen2.5 0.5B) denken nicht; Qwen3-M
 2. Die formatierte Antwort (Listen, Tabellen, Code mit Hervorhebung und einer Schaltfläche <span class="ci-ui" data-key="ChatCopyCode">Code kopieren</span> pro Block). **Zitate**
    wie `P2` verlinken auf die Stelle, auf die sie sich stützen. Wenn eine Antwort verschiedene Quellenarten mischt, trägt jeder Absatz eine kleine Kennzeichnung: das Projekt (aus
    dem indizierten Projekt), <span class="ci-ui" data-key="AiRtModelColumn">Modell</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Modellwissen, nicht anhand einer Quelle geprüft</span>), die Web-Domain
-   oder <span class="ci-ui" data-key="AiMemorySettings">Gedächtnis</span>.
+   oder <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Aus:</span> die Herkunft der gesamten Antwort: die Projekte, Web-Domains, <span class="ci-ui" data-key="ChatOriginData">Projektdaten</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>, <span class="ci-ui" data-key="AiMemorySettings">Gedächtnis</span> und <span class="ci-ui" data-key="ChatOriginModelLong">Modellwissen (nicht geprüft)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>, <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span> und <span class="ci-ui" data-key="ChatOriginModelLong">Modellwissen (nicht geprüft)</span>.
 4. Die **Quellenkarten**, die du mit <span class="ci-ui">Quellen (…)</span> einblendest: eine pro Quelle mit ihrer Kennung, der Datei und dem Projekt samt Zeilenangaben.
    Quellen, die die Antwort nicht zitiert hat, sind abgeblendet. Eine Karte öffnet die [Quellen](#citations-and-sources) bei dieser Quelle.
 5. <span class="ci-ui">Quellen (…)</span> blendet die Karten ein oder aus.
@@ -393,7 +393,7 @@ Ein Zitat in der Antwort oder eine Quellenkarte öffnet den Seitenbereich <span 
 />
 
 1. Die Gruppen: <span class="ci-ui">Projektdaten (…)</span>, <span class="ci-ui">Projekte (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="AiMemorySettings">Gedächtnis</span> (oder <span class="ci-ui">Versionshinweise (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Gedächtnis</span> (oder <span class="ci-ui">Versionshinweise (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Belege im Prompt</span>: wie viel des Beleg-Budgets die Passagen verwendet haben, in Tokens.
 3. Die ausgewählte Quelle: ihre Kennung (`P1`, `W1` für Web, `D1` für Projektdaten), das Projekt, wie sie gefunden wurde (<span class="ci-ui" data-key="ModeKeyword">Stichwort</span>,
    <span class="ci-ui" data-key="ModeSemantic">Semantisch</span>, <span class="ci-ui" data-key="ModeHybrid">Hybrid</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Beziehung</span>), <span class="ci-ui" data-key="ChatNotCited">nicht
@@ -461,7 +461,7 @@ Einstellung wird im Browser gespeichert. Auf Bildschirmen mit weniger als 860 Pi
 3. Der Titel (<span class="ci-ui" data-key="ChatNewTitle">Neue Unterhaltung</span> vor der ersten Frage) und ✎ <span class="ci-ui" data-key="ChatRename">Unterhaltung umbenennen</span> (1 bis
    200 Zeichen: <span class="ci-msg" data-key="Svc_ChatTitleLength">Der Titel muss 1–200 Zeichen enthalten.</span>).
 4. <span class="ci-ui">Antwortet aus: …</span>
-5. <span class="ci-ui" data-key="AiMemorySettings">Gedächtnis</span> / <span class="ci-ui" data-key="ChatMemoryOn">Gedächtnis an</span>: die [Gedächtnisnotizen](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Gedächtnis</span> / <span class="ci-ui" data-key="ChatMemoryOn">Gedächtnis an</span>: die [Gedächtnisnotizen](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Chat als Markdown exportieren</span>: lädt die Unterhaltung mit ihren Fragen, Antworten und Quellen herunter (ab der ersten
    Antwort).
 7. <span class="ci-ui" data-key="ChatOptions">Optionen</span>: die [Optionen](#options) der Unterhaltung.

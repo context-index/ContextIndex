@@ -36,14 +36,14 @@ sich alle 30 Sekunden, solange der Browser-Tab sichtbar ist; <span class="ci-ui"
 
 1. Die [Kacheln](#tiles).
 2. <span class="ci-ui" data-key="ResourceUsage">Ressourcenauslastung</span> (<span class="ci-ui" data-key="LastHour">Letzte Stunde</span>): <span class="ci-ui" data-key="HostCpu">Host-CPU</span>,
-   <span class="ci-ui" data-key="ProcessCpu">ContextIndex-CPU</span> und <span class="ci-ui" data-key="HostMemory">Host-Arbeitsspeicher</span> in Prozent. <span class="ci-ui" data-key="NavSystemMonitor">Systemmonitor</span>
+   <span class="ci-ui" data-key="MonProcessCpuChart">CPU von ContextIndex</span> und <span class="ci-ui" data-key="HostMemory">Host-Arbeitsspeicher</span> in Prozent. <span class="ci-ui" data-key="NavSystemMonitor">Systemmonitor</span>
    öffnet den [Systemmonitor](./system-monitor).
 3. <span class="ci-ui" data-key="IndexingActivity">Indizierungsaktivität</span> (<span class="ci-ui">Geänderte Dateien pro Lauf · letzte … Läufe · alle lesbaren Projekte</span>):
    ein Balken pro Lauf für die letzten 24 Läufe, mit <span class="ci-ui" data-key="FilesChangedShort">Geändert</span> (hinzugefügte, geänderte, gelöschte und umbenannte Dateien)
-   und <span class="ci-ui" data-key="Failures">Fehler</span> für Dateien mit Fehlern; ein laufender Lauf ist hervorgehoben. <span class="ci-ui" data-key="NavIndexingJobs">Indizierungsjobs</span> öffnet
+   und <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> für Dateien mit Fehlern; ein laufender Lauf ist hervorgehoben. <span class="ci-ui" data-key="NavIndexingJobs">Indizierungsjobs</span> öffnet
    [Indizierungsjobs](./indexing-jobs).
 4. <span class="ci-ui" data-key="McpApiTrends">API- und MCP-Verlauf</span> (<span class="ci-ui" data-key="Last24Hours">Letzte 24 Stunden</span>): <span class="ci-ui" data-key="RequestsPerBucket">Anfragen pro
-   Stunde</span> der <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span> und der <span class="ci-ui" data-key="McpByOperation">MCP-Toolaufrufe</span> sowie deren
+   Stunde</span> der <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span> und der <span class="ci-ui" data-key="ChannelMcpTools">MCP-Tool-Aufrufe</span> sowie deren
    <span class="ci-ui" data-key="Failures">Fehler</span>. Die Schaltflächen öffnen [MCP-Analyse](./mcp-analytics) und [API-Analyse](./api-analytics).
 5. [Dienstzustand](#service-health).
 6. <span class="ci-ui" data-key="IndexingErrors">Indizierungsfehler</span>: die acht neuesten Fehler aller Läufe: <span class="ci-ui" data-key="LogsTimeRange">Zeit</span>,
@@ -106,7 +106,7 @@ berechnet ist. *Dateifehler* betreffen Dateien, die nicht indiziert werden konnt
 
 | Zeile | Status | Detail | Öffnet |
 |---|---|---|---|
-| <span class="ci-ui" data-key="Database">Datenbank</span> | <span class="ci-ui" data-key="DatabaseHealthy">Erreichbar</span> | Der Anbieter (SQLite oder PostgreSQL) | [Datenbank](../administration/database) |
+| <span class="ci-ui" data-key="Database">Datenbank</span> | <span class="ci-ui" data-key="DiagRptReachable">Erreichbar</span> | Der Anbieter (SQLite oder PostgreSQL) | [Datenbank](../administration/database) |
 | <span class="ci-ui" data-key="Monitoring">Überwachung</span> | <span class="ci-ui" data-key="Enabled">Aktiviert</span> oder <span class="ci-ui" data-key="Disabled">Deaktiviert</span> | <span class="ci-ui">Ressourcen: …</span> – <span class="ci-ui" data-key="ResourceStatusOk">innerhalb der Schwellen</span>, <span class="ci-ui" data-key="ResourceStatusWarning">Schwelle überschritten</span> (Warnung) oder <span class="ci-ui" data-key="ResourceStatusUnknown">noch kein Messwert</span> | [Überwachungseinstellungen](../administration/monitoring) |
 | <span class="ci-ui" data-key="IndexRunRetention">Indizierungsläufe</span> | <span class="ci-ui" data-key="Healthy">Fehlerfrei</span> oder <span class="ci-ui">… fehlerhaft</span> (Projekte, deren letzter Lauf fehlgeschlagen ist) | <span class="ci-ui">… laufen · … eingereiht</span> | [Indizierungsjobs](./indexing-jobs) |
 | <span class="ci-ui" data-key="IndexFreshness">Index-Aktualität</span> | <span class="ci-ui" data-key="Fresh">Aktuell</span> oder <span class="ci-ui">… veraltet</span> | <span class="ci-ui">Letzte erfolgreiche Indizierung …</span> | [Projekte](./projects) |

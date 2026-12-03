@@ -338,9 +338,9 @@ bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 t
 2. Biçimlendirilmiş yanıt (listeler, tablolar, sözdizimi vurgulamalı kod ve her blok için bir <span class="ci-ui" data-key="ChatCopyCode">Kodu kopyala</span> düğmesi). `P2` gibi **atıflar**,
    dayandıkları pasaja bağlantı verir. Yanıt farklı kaynakları bir arada kullandığında her paragrafta küçük bir etiket bulunur: proje
    (dizinlenmiş projeden), <span class="ci-ui" data-key="AiRtModelColumn">Model</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Model bilgisi, bir kaynakla doğrulanmadı</span>), web
-   alan adı veya <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span>.
+   alan adı veya <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Kaynak:</span> yanıtın tamamının kaynakları: projeler, web alan adları, <span class="ci-ui" data-key="ChatOriginData">Proje verileri</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>, <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span> ve <span class="ci-ui" data-key="ChatOriginModelLong">Model bilgisi (doğrulanmadı)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>, <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span> ve <span class="ci-ui" data-key="ChatOriginModelLong">Model bilgisi (doğrulanmadı)</span>.
 4. <span class="ci-ui">Kaynaklar (…)</span> ile gösterilen **kaynak kartları**: her kaynak için kimliği, dosyası, projesi ve satırlarıyla bir kart.
    Yanıtın atıf yapmadığı kaynaklar soluk gösterilir. Bir kart, [kaynaklar](#citations-and-sources) panelini ilgili kaynakta açar.
 5. <span class="ci-ui">Kaynaklar (…)</span> kartları gösterir veya gizler.
@@ -394,7 +394,7 @@ Yanıttaki bir atıf veya bir kaynak kartı, modele verilen metni içeren <span 
 />
 
 1. Gruplar: <span class="ci-ui">Proje verileri (…)</span>, <span class="ci-ui">Projeler (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span> (veya <span class="ci-ui">Sürüm notları (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Hafıza</span> (veya <span class="ci-ui">Sürüm notları (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">İstemdeki kanıtlar</span>: pasajların kanıt bütçesinin ne kadarını kullandığı, token cinsinden.
 3. Seçili kaynak: kimliği (`P1`, web için `W1`, proje verileri için `D1`), proje, nasıl bulunduğu (<span class="ci-ui" data-key="ModeKeyword">Anahtar kelime</span>,
    <span class="ci-ui" data-key="ModeSemantic">Anlamsal</span>, <span class="ci-ui" data-key="ModeHybrid">Hibrit</span>, <span class="ci-ui" data-key="ChatMatchRelationship">İlişki</span>), <span class="ci-ui" data-key="ChatNotCited">atıf
@@ -462,7 +462,7 @@ tercih tarayıcıda hatırlanır. 860 pikselden dar ekranlarda liste yan panel o
 3. Başlık (ilk sorudan önce <span class="ci-ui" data-key="ChatNewTitle">Yeni konuşma</span>) ve ✎ <span class="ci-ui" data-key="ChatRename">Konuşmayı yeniden adlandır</span> (1 ile
    200 karakter: <span class="ci-msg" data-key="Svc_ChatTitleLength">Başlık 1-200 karakter içermelidir.</span>).
 4. <span class="ci-ui">Yanıt kaynağı: …</span>
-5. <span class="ci-ui" data-key="AiMemorySettings">Hafıza</span> / <span class="ci-ui" data-key="ChatMemoryOn">Hafıza açık</span>: [hafıza notları](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Hafıza</span> / <span class="ci-ui" data-key="ChatMemoryOn">Hafıza açık</span>: [hafıza notları](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Sohbeti Markdown olarak dışa aktar</span>: konuşmayı soruları, yanıtları ve kaynaklarıyla birlikte indirir (ilk
    yanıttan itibaren).
 7. <span class="ci-ui" data-key="ChatOptions">Seçenekler</span>: konuşmanın [seçenekleri](#options).

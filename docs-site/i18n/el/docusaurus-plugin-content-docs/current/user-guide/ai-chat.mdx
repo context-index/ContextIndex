@@ -335,9 +335,9 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 2. Η απάντηση, μορφοποιημένη (λίστες, πίνακες, κώδικας με επισήμανση σύνταξης και κουμπί <span class="ci-ui" data-key="ChatCopyCode">Αντιγραφή κώδικα</span> ανά μπλοκ). Οι **παραπομπές**
    όπως η `P2` συνδέονται με το απόσπασμα στο οποίο βασίζονται. Όταν μια απάντηση συνδυάζει προελεύσεις, κάθε παράγραφος φέρει μια μικρή ετικέτα: το έργο (από
    το ευρετηριασμένο έργο), <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Γνώση του μοντέλου, μη επαληθευμένη έναντι πηγής</span>), τον τομέα του ιστότοπου
-   ή <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span>.
+   ή <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Από:</span> οι προελεύσεις ολόκληρης της απάντησης: τα έργα, οι τομείς ιστότοπων, <span class="ci-ui" data-key="ChatOriginData">Δεδομένα έργου</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>, <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> και <span class="ci-ui" data-key="ChatOriginModelLong">Γνώση του μοντέλου (μη επαληθευμένη)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>, <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span> και <span class="ci-ui" data-key="ChatOriginModelLong">Γνώση του μοντέλου (μη επαληθευμένη)</span>.
 4. Οι **κάρτες πηγών**, που εμφανίζονται με την επιλογή <span class="ci-ui">Πηγές (…)</span>: μία ανά πηγή με το αναγνωριστικό της, το αρχείο και το έργο με τις γραμμές.
    Οι πηγές στις οποίες δεν παραπέμπει η απάντηση εμφανίζονται αχνές. Μια κάρτα ανοίγει τις [πηγές](#citations-and-sources) στη συγκεκριμένη πηγή.
 5. Η επιλογή <span class="ci-ui">Πηγές (…)</span> εμφανίζει ή αποκρύπτει τις κάρτες.
@@ -388,7 +388,7 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 />
 
 1. Οι ομάδες: <span class="ci-ui">Δεδομένα έργου (…)</span>, <span class="ci-ui">Έργα (…)</span>, <span class="ci-ui">Ιστός (…)</span>,
-   <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> (ή <span class="ci-ui">Σημειώσεις έκδοσης (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Μνήμη</span> (ή <span class="ci-ui">Σημειώσεις έκδοσης (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Τεκμήρια στην προτροπή</span>: πόσο από το όριο τεκμηρίων χρησιμοποίησαν τα αποσπάσματα, σε token.
 3. Η επιλεγμένη πηγή: το αναγνωριστικό της (`P1`, `W1` για τον ιστό, `D1` για τα δεδομένα έργου), το έργο, πώς βρέθηκε (<span class="ci-ui" data-key="ModeKeyword">Λέξεις-κλειδιά</span>,
    <span class="ci-ui" data-key="ModeSemantic">Σημασιολογική</span>, <span class="ci-ui" data-key="ModeHybrid">Υβριδική</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Σχέση</span>), <span class="ci-ui" data-key="ChatNotCited">χωρίς παραπομπή</span>, <span class="ci-ui" data-key="ChatRedacted">Αποκρύφτηκε</span> (<span class="ci-ui" data-key="ChatRedactedHint">Τιμές που μοιάζουν με μυστικά αντικαταστάθηκαν πριν δοθεί το απόσπασμα στο μοντέλο.</span>), <span class="ci-ui" data-key="ChatTruncated">Συντομεύτηκε</span>, <span class="ci-ui" data-key="Uncommitted">χωρίς commit</span>· η αναφορά της πηγής, το απόσπασμα με αριθμούς
@@ -451,10 +451,10 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 
 1. Εμφάνιση ή απόκρυψη των συνομιλιών.
 2. <span class="ci-ui" data-key="ChatNew">Νέα συνομιλία</span>.
-3. Ο τίτλος (<span class="ci-ui" data-key="ChatNew">Νέα συνομιλία</span> πριν από την πρώτη ερώτηση) και ✎ <span class="ci-ui" data-key="ChatRename">Μετονομασία συνομιλίας</span> (1 έως
+3. Ο τίτλος (<span class="ci-ui" data-key="ChatNewTitle">Νέα συνομιλία</span> πριν από την πρώτη ερώτηση) και ✎ <span class="ci-ui" data-key="ChatRename">Μετονομασία συνομιλίας</span> (1 έως
    200 χαρακτήρες: <span class="ci-msg" data-key="Svc_ChatTitleLength">Ο τίτλος πρέπει να περιέχει 1-200 χαρακτήρες.</span>).
 4. <span class="ci-ui">Απάντηση από: …</span>
-5. <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> / <span class="ci-ui" data-key="ChatMemoryOn">Μνήμη ενεργή</span>: οι [σημειώσεις μνήμης](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Μνήμη</span> / <span class="ci-ui" data-key="ChatMemoryOn">Μνήμη ενεργή</span>: οι [σημειώσεις μνήμης](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Εξαγωγή συνομιλίας ως Markdown</span>: πραγματοποιεί λήψη της συνομιλίας με τις ερωτήσεις, τις απαντήσεις και τις πηγές της (από την πρώτη
    απάντηση και μετά).
 7. <span class="ci-ui" data-key="ChatOptions">Επιλογές</span>: οι [επιλογές](#options) της συνομιλίας.
@@ -487,7 +487,7 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 />
 
 1. <span class="ci-ui" data-key="ChatStateUnseen">Νέα απάντηση</span> ή <span class="ci-ui" data-key="ChatStateFailed">Η απάντηση απέτυχε</span>, <span class="ci-ui" data-key="ChatStateInterrupted">Η απάντηση διακόπηκε</span>, <span
-   class="ci-ui">Σταμάτησε</span> με τα δικά τους εικονίδια.
+   class="ci-ui" data-key="ChatStateStopped">Διακόπηκε</span> με τα δικά τους εικονίδια.
 
 Η πλαϊνή στήλη του ContextIndex μετρά αυτές τις απαντήσεις στο <span class="ci-ui" data-key="MyUsageChat">Συνομιλία AI</span> (<span class="ci-ui">… νέες</span>) και τα προγράμματα ανάγνωσης οθόνης
 εκφωνούν <span class="ci-ui">Η απάντηση είναι έτοιμη στο …</span> ή <span class="ci-ui">Η απάντηση απέτυχε στο …</span>. Οι καταστάσεις μεταδίδονται σε πραγματικό χρόνο, και στις άλλες
@@ -499,7 +499,7 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 
 Όρια: μία απάντηση ανά συνομιλία κάθε φορά (<span class="ci-msg" data-key="Svc_ChatGenerationRunning">Δημιουργείται ήδη μια απάντηση σε αυτήν τη συνομιλία.</span>) και
 τρεις απαντήσεις ανά χρήστη κάθε φορά από προεπιλογή (<span class="ci-msg">Έχετε ήδη … απαντήσεις που γράφονται. Περιμένετε να ολοκληρωθεί μία ή διακόψτε μία και ρωτήστε ξανά.</span>). Αν ο διακομιστής επανεκκινηθεί ενώ γράφεται μια απάντηση, το τμήμα που έχει γραφτεί μέχρι εκείνη τη στιγμή διατηρείται και η απάντηση επισημαίνεται ως
-<span class="ci-ui" data-key="ChatStateStopped">Διακόπηκε</span>: <span class="ci-msg" data-key="Svc_ChatAnswerInterrupted">Ο διακομιστής επανεκκινήθηκε ενώ γραφόταν αυτή η απάντηση. Το μέρος που είχε γραφτεί διατηρείται· αναδημιουργήστε την απάντηση για να πάρετε μια πλήρη.</span>
+<span class="ci-ui" data-key="ChatStatusInterrupted">Διακόπηκε</span>: <span class="ci-msg" data-key="Svc_ChatAnswerInterrupted">Ο διακομιστής επανεκκινήθηκε ενώ γραφόταν αυτή η απάντηση. Το μέρος που είχε γραφτεί διατηρείται· αναδημιουργήστε την απάντηση για να πάρετε μια πλήρη.</span>
 
 ### Αναμονή για θέση {#waiting-for-a-slot}
 

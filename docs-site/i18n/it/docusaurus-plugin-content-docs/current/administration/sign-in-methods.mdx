@@ -56,7 +56,7 @@ I **Codici di recupero** sono sempre accettati al posto di un secondo fattore e 
 
 | Opzione | Significato |
 |---|---|
-| <span class="ci-ui" data-key="SignInRequirementOptional">Facoltativo</span> (predefinito) | <span class="ci-ui" data-key="SignInRequirementOptionalHint">Decidono gli utenti. Un secondo fattore configurato viene sempre richiesto.</span> |
+| <span class="ci-ui" data-key="PluginPermissionOptional">Facoltativa</span> (predefinito) | <span class="ci-ui" data-key="SignInRequirementOptionalHint">Decidono gli utenti. Un secondo fattore configurato viene sempre richiesto.</span> |
 | <span class="ci-ui" data-key="SignInRequirementAdministrators">Amministratori</span> | <span class="ci-ui" data-key="SignInRequirementAdministratorsHint">Gli amministratori devono usare un secondo fattore diverso dall'SMS.</span> |
 | <span class="ci-ui" data-key="SignInRequirementEveryone">Tutti</span> | <span class="ci-ui" data-key="SignInRequirementEveryoneHint">Ogni account locale deve usare un secondo fattore.</span> |
 
@@ -124,7 +124,7 @@ ripete l'avviso: <span class="ci-ui" data-key="SmsWeakestFactor">L'SMS è il sec
   ]}
 />
 
-1. <span class="ci-ui" data-key="Provider">Provider</span>: <span class="ci-ui" data-key="SmsProviderNone">Nessuno (SMS disattivato)</span>, Twilio o <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>.
+1. <span class="ci-ui" data-key="AiProvider">Fornitore</span>: <span class="ci-ui" data-key="SmsProviderNone">Nessuno (SMS disattivato)</span>, Twilio o <span class="ci-ui" data-key="SmsProviderHttp">Gateway HTTP</span>.
 2. Twilio: <span class="ci-ui" data-key="SmsTwilioAccountSid">SID dell'account</span> (inizia con `AC`).
 3. <span class="ci-ui" data-key="SmsTwilioFrom">Mittente</span>: <span class="ci-ui" data-key="SmsTwilioFromHint">Un numero di telefono Twilio (+…) o il SID di un servizio di messaggistica (MG…).</span>
 4. <span class="ci-ui" data-key="SmsTwilioToken">Token di autenticazione</span>: <span class="ci-ui" data-key="SmsSecretStored">Memorizzato in forma cifrata. Lasciare vuoto per mantenerlo.</span> (oppure <span

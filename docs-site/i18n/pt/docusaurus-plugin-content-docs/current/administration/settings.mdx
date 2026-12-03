@@ -259,9 +259,9 @@ utilização partilhadas com o programador. As duas coisas não são o mesmo.
   ]}
 />
 
-- **<span class="ci-ui">Registos guardados neste servidor</span>.** <span class="ci-ui">Esta secção define durante quanto tempo este servidor guarda os seus próprios registos: eventos de utilização, análise de tokens, diagnósticos de indexação e o registo de auditoria. O histórico de chat e os ficheiros de registo têm a sua própria retenção (ver abaixo). Tudo fica na base de dados e na pasta de registos desta instalação.</span> Nada disto é enviado para lado nenhum.
-- **Quem os vê.** <span class="ci-ui">Quem os vê: os administradores veem o registo de auditoria, os registos, os diagnósticos e a utilização de todos; cada utilizador vê os seus próprios chats e a sua própria utilização em A minha utilização.</span>
-- **O que sai do servidor.** <span class="ci-ui">O que é partilhado de forma anónima com o programador, se o permitir, é uma definição à parte: Estatísticas de utilização.</span> A nota liga diretamente a elas, à [retenção do chat](../user-guide/ai-chat) e à [retenção de
+- **<span class="ci-ui" data-key="PrivacyScopeTitle">Registos guardados neste servidor</span>.** <span class="ci-ui" data-key="PrivacyScopeLocal">Esta secção define durante quanto tempo este servidor guarda os seus próprios registos: eventos de utilização, análise de tokens, diagnósticos de indexação e o registo de auditoria. O histórico de chat e os ficheiros de registo têm a sua própria retenção (ver abaixo). Tudo fica na base de dados e na pasta de registos desta instalação.</span> Nada disto é enviado para lado nenhum.
+- **Quem os vê.** <span class="ci-ui" data-key="PrivacyScopeWho">Quem os vê: os administradores veem o registo de auditoria, os registos, os diagnósticos e a utilização de todos; cada utilizador vê os seus próprios chats e a sua própria utilização em A minha utilização.</span>
+- **O que sai do servidor.** <span class="ci-ui" data-key="PrivacyScopeShared">O que é partilhado de forma anónima com o programador, se o permitir, é uma definição à parte: Estatísticas de utilização.</span> A nota liga diretamente a elas, à [retenção do chat](../user-guide/ai-chat) e à [retenção de
   registos](./observability#local-log-store), pelo que a página certa está a um clique.
 
 Além disso, cada campo de retenção abaixo tem uma ajuda de uma linha que diz exatamente o que é eliminado e quando.
@@ -360,7 +360,7 @@ O *Limite de CPU da indexação* não é recusado: um valor fora de 10–100 % �
 />
 
 Todos os analisadores que o ContextIndex utiliza, integrados ou provenientes de um plugin: <span class="ci-ui" data-key="Analyzer">Analisador</span> (nome e id),
-<span class="ci-ui" data-key="Type">Tipo</span>, <span class="ci-ui" data-key="DiagRptVersion">Versão</span>, <span class="ci-ui" data-key="AiSource">Origem</span> e <span class="ci-ui" data-key="AiStatus">Estado</span>:
+<span class="ci-ui" data-key="Type">Tipo</span>, <span class="ci-ui" data-key="DiagRptVersion">Versão</span>, <span class="ci-ui" data-key="Origin">Origem</span> e <span class="ci-ui" data-key="AiStatus">Estado</span>:
 <span class="ci-ui" data-key="Active">Ativo</span> ou <span class="ci-ui" data-key="CircuitOpen">Em pausa (falhas repetidas)</span>.
 
 <span class="ci-ui" data-key="DiagRptEmbeddingProviders">Fornecedores de embeddings</span>, no final da página, lista os fornecedores que podem calcular embeddings (nome e

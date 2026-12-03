@@ -36,7 +36,7 @@ görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui" data-key=
 
 1. [Kutucuklar](#tiles).
 2. <span class="ci-ui" data-key="ResourceUsage">Kaynak kullanımı</span> (<span class="ci-ui" data-key="LastHour">Son saat</span>): yüzde olarak <span class="ci-ui" data-key="HostCpu">Ana bilgisayar CPU</span>,
-   <span class="ci-ui" data-key="ProcessCpu">ContextIndex CPU</span> ve <span class="ci-ui" data-key="HostMemory">Ana bilgisayar belleği</span>. <span class="ci-ui" data-key="NavSystemMonitor">Sistem izleyicisi</span>,
+   <span class="ci-ui" data-key="MonProcessCpuChart">ContextIndex CPU'su</span> ve <span class="ci-ui" data-key="HostMemory">Ana bilgisayar belleği</span>. <span class="ci-ui" data-key="NavSystemMonitor">Sistem izleyicisi</span>,
    [Sistem izleyicisi](./system-monitor) sayfasını açar.
 3. <span class="ci-ui" data-key="IndexingActivity">Dizinleme etkinliği</span> (<span class="ci-ui">Çalışma başına değişen dosyalar · son … çalışma · okuyabildiğiniz tüm projeler</span>):
    son 24 çalışmanın her biri için <span class="ci-ui" data-key="FilesChangedShort">Değişen</span> (eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyalar)
@@ -107,7 +107,7 @@ bu parçaları bulamaz. *Dosya hataları*, dizinlenemeyen dosyalardır (bkz. [Di
 |---|---|---|---|
 | <span class="ci-ui" data-key="Database">Veritabanı</span> | <span class="ci-ui" data-key="DiagRptReachable">Erişilebilir</span> | Sağlayıcı (SQLite veya PostgreSQL) | [Veritabanı](../administration/database) |
 | <span class="ci-ui" data-key="Monitoring">İzleme</span> | <span class="ci-ui" data-key="Enabled">Etkin</span> veya <span class="ci-ui" data-key="Disabled">Devre dışı</span> | <span class="ci-ui">Kaynaklar: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">eşikler dahilinde</span>, <span class="ci-ui" data-key="ResourceStatusWarning">eşik aşıldı</span> (uyarı) veya <span class="ci-ui" data-key="ResourceStatusUnknown">henüz örnek yok</span> | [İzleme ayarları](../administration/monitoring) |
-| <span class="ci-ui" data-key="IndexRunRetention">Dizinleme çalışmaları</span> | <span class="ci-ui" data-key="DatabaseHealthy">Sağlıklı</span> veya <span class="ci-ui">… başarısız</span> (son çalışması başarısız olan projeler) | <span class="ci-ui">… çalışıyor · … kuyrukta</span> | [Dizinleme işleri](./indexing-jobs) |
+| <span class="ci-ui" data-key="IndexRunRetention">Dizinleme çalışmaları</span> | <span class="ci-ui" data-key="Healthy">Sağlıklı</span> veya <span class="ci-ui">… başarısız</span> (son çalışması başarısız olan projeler) | <span class="ci-ui">… çalışıyor · … kuyrukta</span> | [Dizinleme işleri](./indexing-jobs) |
 | <span class="ci-ui" data-key="IndexFreshness">Dizin güncelliği</span> | <span class="ci-ui" data-key="Fresh">Güncel</span> veya <span class="ci-ui">… güncel değil</span> | <span class="ci-ui">Son başarılı dizinleme: …</span> | [Projeler](./projects) |
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embedding birikimi</span> | <span class="ci-ui" data-key="BacklogEmpty">Boş</span> veya <span class="ci-ui">… parça</span> | <span class="ci-ui">… parçanın … tanesi için embedding oluşturuldu</span> | [Model performansı](./model-performance) |
 | <span class="ci-ui" data-key="DiagRptOpenAlerts">Açık uyarılar</span> | <span class="ci-ui" data-key="NoneOpen">Açık uyarı yok</span> veya <span class="ci-ui">… açık</span>: alındığı onaylanmış olsun veya olmasın henüz çözümlenmemiş uyarılar (içlerinden biri kritikse kırmızı) | <span class="ci-ui">… kritik · … uyarı</span> | |
