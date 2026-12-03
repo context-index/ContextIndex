@@ -442,6 +442,8 @@ Lorsque la détection trouve un GPU ou un NPU qu’un plugin d’accélération 
 - <span class="ci-ui" data-key="AccPackSuggestNotNow">Pas maintenant</span> masque la suggestion pour cet appareil pendant une semaine, <span class="ci-ui" data-key="AccPackSuggestNever">Ne plus proposer pour cet appareil</span> définitivement. Les deux valent pour votre utilisateur et sont consignées dans le journal d’audit (`plugin.acceleration-suggestion-dismissed`, ancien → nouveau).
 - <span class="ci-ui" data-key="AccPackSuggestHidden">Les suggestions de plugins d’accélération sont masquées.</span> avec <span class="ci-ui" data-key="AccPackSuggestReset">Les afficher à nouveau</span> ramène les suggestions masquées (`plugin.acceleration-suggestion-reset`).
 
+La même chose est disponible par l’API HTTP (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions`, `POST …/pack-suggestions/dismiss`, `DELETE …/pack-suggestions/dismissals`) et par la CLI (`contextindex extensions acceleration-suggestions`, `acceleration-suggestion-dismiss <key> [--for-good]`, `acceleration-suggestions-reset`) ; les entrées d’audit consignent le canal.
+
 ### Cohérence des vecteurs, variantes GPU et sessions GPU {#vector-consistency}
 
 **Automatique utilise le GPU pour chaque modèle qui y fonctionne bien.** Avec un GPU dédié utilisable, *Automatique* y place les modèles

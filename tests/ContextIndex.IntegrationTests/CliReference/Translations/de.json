@@ -852,5 +852,11 @@
   "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).": "Nur dieses Plugin (wiederholbar; Standard: jedes ungetestete Plugin, das noch nicht bestätigt wurde).",
   "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.": "Der Hinweis fragt erst wieder, wenn sich die ContextIndex- oder die Plugin-Version ändert; das Update bleibt angeboten.",
   "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).": "Die mit diesem ContextIndex veröffentlichten Plugin-Versionen aus dem Cloud-Store herunterladen und installieren (danach freigeben).",
-  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Nur dieses Plugin (wiederholbar; Standard: jedes nicht mit dieser Version getestete Plugin, für das der Store eine Version anbietet)."
+  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Nur dieses Plugin (wiederholbar; Standard: jedes nicht mit dieser Version getestete Plugin, für das der Store eine Version anbietet).",
+  "The acceleration packs suggested for the GPUs and NPUs of this machine, with your dismissal state.": "Die für die GPUs und NPUs dieses Rechners vorgeschlagenen Beschleunigungspakete, mit deinem Ausblendstatus.",
+  "A suggestion appears while the pack that serves a GPU or NPU is not installed or not active. The key is what acceleration-suggestion-dismiss takes.": "Ein Vorschlag erscheint, solange das Paket, das eine GPU oder NPU unterstützt, nicht installiert oder nicht aktiv ist. Der Schlüssel ist das, was acceleration-suggestion-dismiss erwartet.",
+  "Dismiss the suggestion of an acceleration pack for one device: for a week, or for good.": "Den Vorschlag eines Beschleunigungspakets für ein Gerät ausblenden: für eine Woche oder dauerhaft.",
+  "Don't suggest it again for this device (default: hide it for a week).": "Für dieses Gerät nicht mehr vorschlagen (Standard: für eine Woche ausblenden).",
+  "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.": "Schlüssel: contextindex extensions acceleration-suggestions. Ausgeblendet wird nur für dich; acceleration-suggestions-reset holt die Vorschläge zurück.",
+  "Show every dismissed acceleration pack suggestion again.": "Jeden ausgeblendeten Vorschlag für ein Beschleunigungspaket wieder anzeigen."
 }

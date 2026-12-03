@@ -852,5 +852,11 @@
   "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).": "Yalnızca bu eklenti (tekrarlanabilir; varsayılan: henüz onaylanmamış tüm test edilmemiş eklentiler).",
   "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.": "Bildirim, ContextIndex veya eklenti sürümü değişene kadar yeniden sormaz; güncelleme sunulmaya devam eder.",
   "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).": "Bu ContextIndex ile yayımlanan eklenti sürümlerini bulut mağazasından indir ve kur (ardından onaylayın).",
-  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Yalnızca bu eklenti (tekrarlanabilir; varsayılan: bu sürümle test edilmemiş ve mağazanın bir sürüm sunduğu tüm eklentiler)."
+  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Yalnızca bu eklenti (tekrarlanabilir; varsayılan: bu sürümle test edilmemiş ve mağazanın bir sürüm sunduğu tüm eklentiler).",
+  "The acceleration packs suggested for the GPUs and NPUs of this machine, with your dismissal state.": "Bu makinenin GPU ve NPU'ları için önerilen hızlandırma paketleri, gizleme durumunuzla birlikte.",
+  "A suggestion appears while the pack that serves a GPU or NPU is not installed or not active. The key is what acceleration-suggestion-dismiss takes.": "Bir GPU veya NPU'yu destekleyen paket kurulu ya da etkin olmadığı sürece bir öneri görünür. Anahtar, acceleration-suggestion-dismiss komutunun aldığı değerdir.",
+  "Dismiss the suggestion of an acceleration pack for one device: for a week, or for good.": "Bir aygıt için hızlandırma paketi önerisini gizler: bir hafta boyunca ya da kalıcı olarak.",
+  "Don't suggest it again for this device (default: hide it for a week).": "Bu aygıt için bir daha önerme (varsayılan: bir hafta gizle).",
+  "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.": "Anahtarlar: contextindex extensions acceleration-suggestions. Gizlemeler size aittir; acceleration-suggestions-reset bunları geri getirir.",
+  "Show every dismissed acceleration pack suggestion again.": "Gizlenen her hızlandırma paketi önerisini yeniden gösterir."
 }
