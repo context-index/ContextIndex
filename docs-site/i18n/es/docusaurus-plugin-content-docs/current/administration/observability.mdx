@@ -233,7 +233,7 @@ Collector o Alloy).
 
 ## Qué se exporta {#what-is-exported}
 
-Al final de la página, un panel gratuito, <span class="ci-ui">Qué se exporta</span>, responde a la única pregunta que un administrador se hace antes de activar el
+Al final de la página, un panel gratuito, <span class="ci-ui" data-key="ObsExportedTitle">Qué se exporta</span>, responde a la única pregunta que un administrador se hace antes de activar el
 exportador: *¿qué sale realmente de este servidor?* Está siempre visible —también mientras los ajustes de arriba aún cargan y esté el
 exportador activado o no— y se construye a partir de los medidores que este proceso registró, de modo que un medidor nuevo aparece aquí
 por sí solo, sin ninguna lista que mantener.
@@ -249,13 +249,13 @@ por sí solo, sin ninguna lista que mantener.
   ]}
 />
 
-1. **Señales.** Una línea por señal — <span class="ci-ui">Métricas</span>, <span class="ci-ui">Trazas</span>, <span class="ci-ui">Registros</span> y el <span class="ci-ui">Registro de seguridad</span> — cada una marcada como <span class="ci-ui">Se envía</span> o <span class="ci-ui">No se envía</span>
+1. **Señales.** Una línea por señal — <span class="ci-ui" data-key="ObsMetricsTitle">Métricas</span>, <span class="ci-ui" data-key="ObsSignalTraces">Trazas</span>, <span class="ci-ui" data-key="GsGroupLogs">Registros</span> y el <span class="ci-ui" data-key="ObsSecurityLog">Registro de seguridad</span> — cada una marcada como <span class="ci-ui" data-key="MonSent">Enviado</span> o <span class="ci-ui" data-key="ObsExportedNotSent">No se envía</span>
    según los ajustes guardados, con la tasa de muestreo de las trazas, el nivel mínimo de los registros y, para las métricas, cuántas de
    las métricas registradas se envían. El registro de seguridad (eventos de auditoría e inicios de sesión) sigue al exportador de
    registros: sale completo cuando el nivel mínimo es Information o inferior, solo sus problemas con un nivel superior, y se queda en el
    servidor cuando los registros no se exportan.
-2. **Nunca se exporta.** Los datos que nunca salen del servidor, sean cuales sean los ajustes: <span class="ci-ui">Contenido de los archivos indexados</span>, <span class="ci-ui">Prompts y preguntas del chat</span>, <span class="ci-ui">Respuestas del chat</span>,
-   <span class="ci-ui">Textos de búsqueda y cadenas de consulta</span> y <span class="ci-ui">Secretos y credenciales: contraseñas, claves de API, tokens y valores de encabezados</span>. Es la lista verificada contra el código (consulte [Privacidad](#privacy)), no una promesa: las
+2. **Nunca se exporta.** Los datos que nunca salen del servidor, sean cuales sean los ajustes: <span class="ci-ui" data-key="ObsNeverExported_file_contents">Contenido de los archivos indexados</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">Prompts y preguntas del chat</span>, <span class="ci-ui" data-key="ObsNeverExported_answers">Respuestas del chat</span>,
+   <span class="ci-ui" data-key="ObsNeverExported_search_texts">Textos de búsqueda y cadenas de consulta</span> y <span class="ci-ui" data-key="ObsNeverExported_secrets">Secretos y credenciales: contraseñas, claves de API, tokens y valores de encabezados</span>. Es la lista verificada contra el código (consulte [Privacidad](#privacy)), no una promesa: las
    etiquetas de las métricas son identificadores de baja cardinalidad, las trazas descartan la cadena de consulta y los mensajes de
    registro se depuran.
 3. **Grupos de métricas.** Cada grupo, con sus métricas registradas tras un desplegable — el nombre de cada métrica, su tipo (contador,

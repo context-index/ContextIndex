@@ -33,7 +33,7 @@ kullanıcı, kendi sohbetleri için aynı göstergeleri [Kullanımım](./my-usag
 
    | Filtre | Değerler | Etki |
    |---|---|---|
-   | <span class="ci-ui" data-key="TimeRange">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui" data-key="ChatOptionCustom">Özel</span> | Varsayılan <span class="ci-ui" data-key="Range30d">30 gün</span>. Bkz. [Zaman aralığı](./api-analytics#the-time-range). Kullanım verilerinin saklandığı süre kadar geriye gider. |
+   | <span class="ci-ui" data-key="TimeRange">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui" data-key="RangeCustom">Özel</span> | Varsayılan <span class="ci-ui" data-key="Range30d">30 gün</span>. Bkz. [Zaman aralığı](./api-analytics#the-time-range). Kullanım verilerinin saklandığı süre kadar geriye gider. |
    | <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span> | <span class="ci-ui" data-key="AllUsers">Tüm kullanıcılar</span> veya tek bir kullanıcı | Yalnızca bu kullanıcının yanıtları. |
    | <span class="ci-ui" data-key="AiRtModelColumn">Model</span> | <span class="ci-ui" data-key="ChatUsageAllModels">Tüm modeller</span> veya bu aralıkta yanıt vermiş bir model | Yalnızca bu modelin yanıtları; örneğin `local:granite-3.3-2b-instruct-q4km`. |
 
@@ -69,7 +69,7 @@ Bu göstergeler, grafikler ve tablolar [Kullanımım](./my-usage) sayfasında da
 
 | # | Gösterge | Gösterdiği bilgi |
 |---|---|---|
-| 1 | <span class="ci-ui" data-key="ChatUsageConversations">Sohbetler</span> | Aralıkta en az bir yanıt içeren konuşmalar. |
+| 1 | <span class="ci-ui" data-key="ChatConversations">Konuşmalar</span> | Aralıkta en az bir yanıt içeren konuşmalar. |
 | 2 | <span class="ci-ui" data-key="ChatUsageQuestions">Sorular</span> | Aralıktaki yanıtlar (başarısız olan veya durdurulanlar da dahil, her soru için bir yanıt). |
 | 3 | <span class="ci-ui" data-key="ChatUsageTokens">Token</span> | İstem ve yanıt token'larının toplamı; altında: <span class="ci-ui">… istem · … yanıt</span>. İstem; soruyu, o ana kadarki konuşmayı ve sohbetin projelerde bulduğu pasajları içerdiğinden genellikle yanıttan çok daha büyüktür. |
 | 4 | <span class="ci-ui" data-key="ChatUsageSpeed">Hız</span> | Yanıt yazılırken <span class="ci-ui" data-key="ChatTokensPerSecond">token/s</span> cinsinden hız: ilkinden sonraki yanıt token'larının sayısının, ilk token'dan yanıtın sonuna kadar geçen süreye bölünmesiyle hesaplanır. Kuyrukta bekleme ve istemi okuma süreleri hesaba katılmaz. |
@@ -89,7 +89,7 @@ Bu göstergeler, grafikler ve tablolar [Kullanımım](./my-usage) sayfasında da
 <Screenshot name="chat-analytics/by-user" alt="Sohbetler, sorular, istem ve yanıt token'ları, hız, yanıt süresi, hatalar, değerlendirmeler ve araç çağrılarını içeren Kullanıcıya göre tablosu" />
 
 <span class="ci-ui" data-key="ByUser">Kullanıcıya göre</span> ve <span class="ci-ui" data-key="ChatUsageByModel">Modele göre</span> tablolarında kullanıcı veya model başına bir satır bulunur (en fazla
-token'a sahip olanlar önce gösterilir, her sütuna göre sıralanabilir, sayfa başına 10 satır): <span class="ci-ui" data-key="ChatUsageConversations">Sohbetler</span>,
+token'a sahip olanlar önce gösterilir, her sütuna göre sıralanabilir, sayfa başına 10 satır): <span class="ci-ui" data-key="ChatConversations">Konuşmalar</span>,
 <span class="ci-ui" data-key="ChatUsageQuestions">Sorular</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">İstem token'ları</span>, <span class="ci-ui" data-key="ChatUsageAnswerTokens">Yanıt token'ları</span>,
 <span class="ci-ui" data-key="ChatUsageSpeed">Hız</span>, <span class="ci-ui" data-key="ChatUsageLatency">Yanıt süresi</span>, <span class="ci-ui" data-key="ChatUsageErrors">Hatalar</span>,
 <span class="ci-ui" data-key="ChatUsageFeedback">Yararlı / yararsız</span> ve <span class="ci-ui" data-key="ChatUsageTools">Araç çağrıları</span>.

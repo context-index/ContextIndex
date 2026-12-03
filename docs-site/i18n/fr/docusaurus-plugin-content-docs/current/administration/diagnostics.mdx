@@ -41,11 +41,11 @@ qui ouvre `/health` dans un nouvel onglet.
 | Information | Affiche |
 |---|---|
 | <span class="ci-ui" data-key="DiagRptVersion">Version</span> | La version et le build de ContextIndex. |
-| <span class="ci-ui" data-key="DiagRptRuntime">Environnement d'exécution</span> | L'environnement d'exécution .NET, par exemple `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="Runtime">Environnement d'exécution</span> | L'environnement d'exécution .NET, par exemple `.NET 11.0.0`. |
 | <span class="ci-ui" data-key="DiagRptOperatingSystem">Système d'exploitation</span> | Le système d'exploitation et l'architecture du processeur. |
 | <span class="ci-ui" data-key="MachineName">Machine</span> | Le nom de l'ordinateur. (Les captures d'écran affichent le nom de l'instance à la place.) |
 | <span class="ci-ui" data-key="ProcessUptime">Durée de fonctionnement</span> | La durée de fonctionnement du processus serveur. |
-| <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span> | La mémoire du processus (jeu de travail) et de son tas managé (`GC`). |
+| <span class="ci-ui" data-key="Memory">Mémoire</span> | La mémoire du processus (jeu de travail) et de son tas managé (`GC`). |
 | <span class="ci-ui" data-key="Processors">Processeurs</span> | Les processeurs logiques que le processus peut utiliser. |
 | <span class="ci-ui" data-key="DeploymentMode">Mode de déploiement</span> | `Local` ou `Central` ([Modes Local et Central](./deployment-modes)). |
 | <span class="ci-ui" data-key="PublicBaseUrl">URL de base publique</span> | `ContextIndex:PublicBaseUrl` ou `–`. |
@@ -100,7 +100,7 @@ dossier ou supprimez le dossier.</span>
 
 ## Erreurs d'indexation récentes {#recent-indexing-errors}
 
-Les 25 dernières erreurs des exécutions d'indexation : <span class="ci-ui" data-key="NtfTime">Heure</span>, <span class="ci-ui" data-key="GroupBy_project">Projet</span>,
+Les 25 dernières erreurs des exécutions d'indexation : <span class="ci-ui" data-key="LogsTimeRange">Période</span>, <span class="ci-ui" data-key="GroupBy_project">Projet</span>,
 <span class="ci-ui" data-key="Stage">Étape</span> (avec l'analyseur ou le composant), <span class="ci-ui" data-key="GxFact_path">Chemin</span> (fichier et ligne) et
 <span class="ci-ui" data-key="LogsMessage">Message</span>. <span class="ci-ui" data-key="NavIndexingJobs">Tâches d'indexation</span> ouvre les exécutions. En l'absence d'erreurs :
 <span class="ci-ui" data-key="NoRecentErrors">Aucune erreur d'indexation récente.</span> Elles sont conservées pendant la durée de rétention des diagnostics définie dans [Paramètres](./settings).

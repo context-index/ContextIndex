@@ -61,8 +61,8 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. Το έργο. Ο σύνδεσμος ανοίγει τη σελίδα του έργου.
-2. Η φάση: <span class="ci-ui" data-key="PhaseScanMs">Σάρωση</span>, <span class="ci-ui" data-key="Phase_indexing">Ευρετηρίαση αρχείων</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Ανάλυση
-   κώδικα</span>, <span class="ci-ui" data-key="PhaseLinkMs">Σύνδεση</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Δημιουργία ενσωματώσεων</span> και στο τέλος
+2. Η φάση: <span class="ci-ui" data-key="Phase_scanning">Σάρωση</span>, <span class="ci-ui" data-key="Phase_indexing">Ευρετηρίαση αρχείων</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Ανάλυση
+   κώδικα</span>, <span class="ci-ui" data-key="PhaseLinkMs">Σύνδεση</span>, <span class="ci-ui" data-key="LuEmbedding">Υπολογισμός διανυσμάτων</span> και στο τέλος
    <span class="ci-ui" data-key="CloudDownloadStatus_completed">Ολοκληρώθηκε</span> ή <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>.
 3. Οι μετρητές: <span class="ci-ui">… / … αρχεία</span>, έπειτα <span class="ci-ui">… / … ενσωματώσεις</span> μόλις υπάρχουν τμήματα που αναμένουν
    διανύσματα και <span class="ci-ui">… σφάλματα</span> με κόκκινο χρώμα όταν απέτυχαν αρχεία.
@@ -122,7 +122,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Στήλη | Εμφανίζει |
 |---|---|
 | <span class="ci-ui" data-key="GroupBy_project">Έργο</span> | Το αναγνωριστικό του έργου· ο σύνδεσμος ανοίγει τη σελίδα του έργου. |
-| <span class="ci-ui" data-key="AiStatus">Κατάσταση</span> | <span class="ci-ui" data-key="JobRunning">Σε εκτέλεση</span> όσο μια εκτέλεση είναι ενεργή, διαφορετικά την κατάσταση της τελευταίας εκτέλεσης που τελείωσε (βλ. [Καταστάσεις εκτελέσεων](#run-statuses)) ή <span class="ci-ui" data-key="NeverIndexed">δεν έχει ευρετηριαστεί ποτέ</span>. Μια σήμανση <span class="ci-ui">… σε αναμονή</span> μετρά τις εκτελέσεις που περιμένουν. |
+| <span class="ci-ui" data-key="AiStatus">Κατάσταση</span> | <span class="ci-ui" data-key="DeletionRunning">Σε εξέλιξη</span> όσο μια εκτέλεση είναι ενεργή, διαφορετικά την κατάσταση της τελευταίας εκτέλεσης που τελείωσε (βλ. [Καταστάσεις εκτελέσεων](#run-statuses)) ή <span class="ci-ui" data-key="NeverIndexed">δεν έχει ευρετηριαστεί ποτέ</span>. Μια σήμανση <span class="ci-ui">… σε αναμονή</span> μετρά τις εκτελέσεις που περιμένουν. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Τελευταία επιτυχής ευρετηρίαση</span> | Πότε τελείωσε η τελευταία εκτέλεση με κατάσταση *Ολοκληρώθηκε* ή *Ολοκληρώθηκε με σφάλματα*. |
 | <span class="ci-ui" data-key="Documents">Έγγραφα</span> | Έγγραφα (αρχεία) στο ευρετήριο. |
 | <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Ενσωματώσεις</span> | Τμήματα με διάνυσμα / όλα τα τμήματα. Λιγότερα διανύσματα από τμήματα: η δημιουργία ενσωματώσεων δεν έχει ολοκληρωθεί ή το μοντέλο ενσωματώσεων άλλαξε (βλ. [Μοντέλα & ενσωματώσεις](./models-and-embeddings)). |
@@ -159,8 +159,8 @@ import Screenshot from '@site/src/components/Screenshot';
 2. <span class="ci-ui" data-key="Trigger">Έναυσμα</span>: <span class="ci-ui" data-key="AllTriggers">Όλα τα εναύσματα</span> ή αυτό που ξεκίνησε την εκτέλεση (βλ. [Εναύσματα](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Είδος εκτέλεσης</span>: <span class="ci-ui" data-key="AllRunKinds">Πλήρεις και σταδιακές</span>, <span class="ci-ui" data-key="FullRebuild">Πλήρης αναδημιουργία</span> ή
    <span class="ci-ui" data-key="Incremental">Σταδιακή</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">Από</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή αργότερα.
-5. <span class="ci-ui" data-key="LogsEmailTo">Προς</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή νωρίτερα (υπολογίζεται ολόκληρη η ημέρα). Οι ημέρες υπολογίζονται με βάση τη ζώνη ώρας του
+4. <span class="ci-ui" data-key="FromDate">Από</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή αργότερα.
+5. <span class="ci-ui" data-key="ToDate">Έως</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή νωρίτερα (υπολογίζεται ολόκληρη η ημέρα). Οι ημέρες υπολογίζονται με βάση τη ζώνη ώρας του
    διακομιστή.
 6. <span class="ci-ui" data-key="FileContains">Η διαδρομή αρχείου περιέχει</span> (για παράδειγμα <span class="ci-ui" data-key="FileContainsPlaceholder">π.χ. orders.sql</span>): μόνο εκτελέσεις που κατέγραψαν ένα
    διαγνωστικό για διαδρομή που περιέχει αυτό το κείμενο. Δεν γίνεται διάκριση πεζών και κεφαλαίων· τα `\` και `/` θεωρούνται ίδια.
@@ -208,7 +208,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | <span class="ci-ui" data-key="JobQueued">Σε αναμονή</span> | Αναμονή για ελεύθερη θέση. Από προεπιλογή, δύο εκτελέσεις διαφορετικών έργων είναι ενεργές ταυτόχρονα, τόσο με το SQLite όσο και με το PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, βλ. την [αναφορά διαμόρφωσης](../administration/configuration-reference)). Η ακύρωση μιας εκτέλεσης που βρίσκεται στην ουρά την τερματίζει αμέσως με τη σύνοψη «Cancelled before start.» |
 | <span class="ci-ui" data-key="JobRunning">Σε εκτέλεση</span> | Ενεργή· βλ. [Ευρετηρίαση σε εξέλιξη](#indexing-now). |
-| <span class="ci-ui" data-key="CloudDownloadStatus_completed">Ολοκληρώθηκε</span> | Τελείωσε χωρίς σφάλματα. |
+| <span class="ci-ui" data-key="RunStatus_Succeeded">Ολοκληρώθηκε</span> | Τελείωσε χωρίς σφάλματα. |
 | <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Ολοκληρώθηκε με σφάλματα</span> | Τελείωσε, αλλά παρουσιάστηκαν σφάλματα σε ορισμένα αρχεία ή βήματα. Το ευρετήριο μπορεί να χρησιμοποιηθεί· τα αρχεία που απέτυχαν παρατίθενται στα διαγνωστικά και στο αρχείο καταγραφής της εκτέλεσης. |
 | <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span> | Η εκτέλεση σταμάτησε με σφάλμα (εμφανίζεται ως <span class="ci-ui" data-key="RunError">Σφάλμα εκτέλεσης</span> στη σελίδα της εκτέλεσης). |
 | <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Ακυρώθηκε</span> | Σταμάτησε από έναν χρήστη. |
@@ -248,7 +248,7 @@ import Screenshot from '@site/src/components/Screenshot';
    <span class="ci-ui" data-key="Diagnostics">Διαγνωστικά</span> στο ιστορικό εκτελέσεων· το × το αφαιρεί. Η επιλογή μιας εκτέλεσης μειώνει επίσης την ελάχιστη σοβαρότητα σε
    <span class="ci-ui" data-key="SeverityInfo">Πληροφορία</span>, ώστε να παρατίθενται όλα τα διαγνωστικά της εκτέλεσης. Χωρίς εκτέλεση: <span class="ci-ui" data-key="SelectRunHint">Επιλέξτε μια εκτέλεση παραπάνω για να
    εμφανιστούν μόνο τα διαγνωστικά της.</span>
-3. Τα διαγνωστικά, με τα νεότερα πρώτα, 25 ανά σελίδα: <span class="ci-ui" data-key="NtfTime">Ώρα</span>, <span class="ci-ui" data-key="Severity">Σοβαρότητα</span>,
+3. Τα διαγνωστικά, με τα νεότερα πρώτα, 25 ανά σελίδα: <span class="ci-ui" data-key="LogsTimeRange">Χρόνος</span>, <span class="ci-ui" data-key="Severity">Σοβαρότητα</span>,
    <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="Stage">Στάδιο</span> (με το στοιχείο, για παράδειγμα έναν αναλυτή),
    <span class="ci-ui" data-key="GxFact_path">Διαδρομή</span> (σχετική με τον φάκελο πηγών, με τη γραμμή όταν είναι γνωστή) και <span class="ci-ui" data-key="LogsMessage">Μήνυμα</span>
    (με <span class="ci-ui">… προσπάθειες</span> όταν το ίδιο πρόβλημα καταγράφηκε πολλές φορές). Παρακάτω: <span class="ci-ui">…
@@ -290,7 +290,7 @@ import Screenshot from '@site/src/components/Screenshot';
      …</span> (μέγιστη μνήμη, byte που διαβάστηκαν από τροποποιημένα αρχεία). Ο χρόνος CPU αφορά ολόκληρη τη διεργασία, επομένως περιλαμβάνονται οι ταυτόχρονες εργασίες (αναζητήσεις,
      συνομιλίες).
 3. <span class="ci-ui" data-key="PhaseTimings">Χρόνοι φάσεων (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Χρόνος που δαπανήθηκε σε κάθε φάση της διοχέτευσης.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Σάρωση</span>, <span class="ci-ui" data-key="AccessRead">Ανάγνωση</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing και ανάλυση</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Σάρωση</span>, <span class="ci-ui" data-key="PhaseReadMs">Ανάγνωση</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing και ανάλυση</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Αποθήκευση</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Ανάλυση σώματος κειμένων</span>, <span class="ci-ui" data-key="PhaseLinkMs">Σύνδεση</span> και
    <span class="ci-ui" data-key="PhaseEmbedMs">Δημιουργία ενσωματώσεων</span>. Οι χρόνοι ανάγνωσης, συντακτικής ανάλυσης και αποθήκευσης αθροίζονται για όλα τα αρχεία. <span class="ci-ui" data-key="NoTimings">Δεν υπάρχουν χρόνοι</span>:
    <span class="ci-ui" data-key="NoTimingsHint">Η εκτέλεση καταγράφηκε πριν από τη μέτρηση των χρόνων φάσεων ή δεν έχει ολοκληρωθεί.</span>

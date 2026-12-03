@@ -48,10 +48,10 @@ A visão geral mostra indicadores em tempo real, tráfego de rede, sensores e se
    | Cartão | Valor | Por baixo |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Todo o computador | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="AiRtMemoryColumn">Memória</span> | Memória em uso | <span class="ci-ui">… de …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Memória</span> | <span class="ci-ui" data-key="DiagRptMemory">Memória em uso</span> | <span class="ci-ui">… de …</span> |
    | <span class="ci-ui" data-key="MonDisks">Discos</span> | Tempo ativo do disco mais ocupado | <span class="ci-ui">Disco mais ocupado · leitura … · escrita …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Rede</span> | Recebido e enviado em conjunto | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | O motor mais ocupado da GPU mais ocupada, ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponível</span> | <span class="ci-ui">… GPU, motor mais ocupado</span>, ou <span class="ci-ui" data-key="MonSeeReason">A secção abaixo explica o motivo</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | O motor mais ocupado da GPU mais ocupada, ou <span class="ci-ui" data-key="Unavailable">Indisponível</span> | <span class="ci-ui">… GPU, motor mais ocupado</span>, ou <span class="ci-ui" data-key="MonSeeReason">A secção abaixo explica o motivo</span> |
    | <span class="ci-ui" data-key="MonSensors">Temperaturas</span> | O sensor mais quente | <span class="ci-ui" data-key="DiagRptTemperature">Sensor mais quente</span>, ou <span class="ci-ui" data-key="MonSeeReason">A secção abaixo explica o motivo</span> |
 
 6. Ligações para as secções: [CPU](#cpu), [Memória](#memory), [Discos](#disks), [Rede](#network), [GPU](#gpu),
@@ -260,7 +260,7 @@ adaptador, a biblioteca do controlador NVIDIA é consultada, no máximo, a cada 
 <span class="ci-ui" data-key="MonSensorsHint">Sensores que o sistema operativo disponibiliza sem direitos de administrador, além das temperaturas das GPU.</span> O gráfico
 mostra o <span class="ci-ui" data-key="DiagRptTemperature">Sensor mais quente</span>; a tabela apresenta <span class="ci-ui" data-key="DiagRptName">Nome</span>, <span class="ci-ui" data-key="AiSource">Origem</span>
 (`acpi`, `hwmon`, `thermal` ou a origem da GPU), <span class="ci-ui" data-key="ChatTemperature">Temperatura</span> (realçada quando está a 5 °C ou menos do valor
-crítico) e <span class="ci-ui" data-key="MonCritical">Crítica</span>. No Windows: <span class="ci-ui" data-key="MonAcpiHint">O Windows reporta as zonas térmicas ACPI da placa principal;
+crítico) e <span class="ci-ui" data-key="LogLevel_Critical">Crítico</span>. No Windows: <span class="ci-ui" data-key="MonAcpiHint">O Windows reporta as zonas térmicas ACPI da placa principal;
 não são necessariamente a temperatura dos núcleos da CPU.</span>
 
 Sem sensores, a secção indica <span class="ci-ui" data-key="MonNoSensors">Sem sensores de temperatura</span> e o motivo — geralmente no macOS, num contentor ou

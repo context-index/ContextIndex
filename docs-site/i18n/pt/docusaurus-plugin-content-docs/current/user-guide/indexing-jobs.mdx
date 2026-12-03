@@ -62,8 +62,8 @@ automaticamente (no máximo a cada 5 segundos) e mais uma vez quando termina.
 />
 
 1. O projeto. A ligação abre a página do projeto.
-2. A fase: <span class="ci-ui" data-key="PhaseScanMs">Análise de pastas</span>, <span class="ci-ui" data-key="Phase_indexing">Indexação de ficheiros</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Análise de código</span>,
-   <span class="ci-ui" data-key="PhaseLinkMs">Ligação</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Geração de embeddings</span> e, no fim,
+2. A fase: <span class="ci-ui" data-key="Phase_scanning">Análise de pastas</span>, <span class="ci-ui" data-key="Phase_indexing">Indexação de ficheiros</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Análise de código</span>,
+   <span class="ci-ui" data-key="PhaseLinkMs">Ligação</span>, <span class="ci-ui" data-key="LuEmbedding">A calcular vetores</span> e, no fim,
    <span class="ci-ui" data-key="CloudDownloadStatus_completed">Concluída</span> ou <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>.
 3. Os contadores: <span class="ci-ui">… / … ficheiros</span>, depois <span class="ci-ui">… / … embeddings</span> quando há fragmentos à espera de
    vetores, e <span class="ci-ui">… erros</span> a vermelho quando há ficheiros com falha.
@@ -123,7 +123,7 @@ A tabela <span class="ci-ui" data-key="ProjectStatus">Estado do projeto</span> t
 | Coluna | Apresenta |
 |---|---|
 | <span class="ci-ui" data-key="GroupBy_project">Projeto</span> | O identificador do projeto; a ligação abre a página do projeto. |
-| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="JobRunning">Em execução</span> enquanto uma execução está ativa; caso contrário, o estado da última execução terminada (consulte [Estados das execuções](#run-statuses)), ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Um distintivo <span class="ci-ui">… em fila</span> conta as execuções em espera. |
+| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="DeletionRunning">Em curso</span> enquanto uma execução está ativa; caso contrário, o estado da última execução terminada (consulte [Estados das execuções](#run-statuses)), ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Um distintivo <span class="ci-ui">… em fila</span> conta as execuções em espera. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice bem-sucedido</span> | Quando terminou a última execução com o estado *Concluída com êxito* ou *Concluída com erros*. |
 | <span class="ci-ui" data-key="Documents">Documentos</span> | Documentos (ficheiros) no índice. |
 | <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Fragmentos com um vetor / todos os fragmentos. Se houver menos vetores do que fragmentos: a geração de embeddings não terminou ou o modelo de embedding foi alterado (consulte [Modelos e embeddings](./models-and-embeddings)). |
@@ -160,7 +160,7 @@ A página carrega as 100 execuções correspondentes mais recentes e apresenta-a
 2. <span class="ci-ui" data-key="Trigger">Trigger</span>: <span class="ci-ui" data-key="AllTriggers">Todos os acionadores</span> ou o que iniciou a execução (consulte [Acionadores](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Tipo de execução</span>: <span class="ci-ui" data-key="AllRunKinds">Completas e incrementais</span>, <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> ou
    <span class="ci-ui" data-key="Incremental">Incremental</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">De</span>: execuções colocadas em fila neste dia ou depois.
+4. <span class="ci-ui" data-key="FromDate">De</span>: execuções colocadas em fila neste dia ou depois.
 5. <span class="ci-ui" data-key="LogsTo">Até</span>: execuções colocadas em fila neste dia ou antes (conta o dia inteiro). Os dias correspondem ao fuso horário
    do servidor.
 6. <span class="ci-ui" data-key="FileContains">O caminho do ficheiro contém</span> (por exemplo, <span class="ci-ui" data-key="FileContainsPlaceholder">p. ex. orders.sql</span>): apenas execuções que registaram uma
@@ -208,7 +208,7 @@ tabelas. O endereço `/indexing?project=eshop` abre a página filtrada para um p
 | Estado | Significado |
 |---|---|
 | <span class="ci-ui" data-key="JobQueued">Em fila</span> | À espera de um lugar livre. Por predefinição, há duas execuções de projetos diferentes ativas em simultâneo, tanto com SQLite como com PostgreSQL (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, consulte a [referência de configuração](../administration/configuration-reference)). Cancelar uma execução em fila termina-a de imediato com o resumo "Cancelled before start." |
-| <span class="ci-ui" data-key="JobRunning">Em execução</span> | Ativa; consulte [A indexar agora](#indexing-now). |
+| <span class="ci-ui" data-key="DeletionRunning">Em curso</span> | Ativa; consulte [A indexar agora](#indexing-now). |
 | <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span> | Terminou sem erros. |
 | <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> | Terminou, mas alguns ficheiros ou passos tiveram erros. O índice pode ser utilizado; os ficheiros com falha estão listados no diagnóstico e no registo da execução. |
 | <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> | A execução parou com um erro (apresentado como <span class="ci-ui" data-key="RunError">Erro da execução</span> na página da execução). |
@@ -248,13 +248,13 @@ O modo de indexação de um projeto (manual, agendado, por alterações de fiche
 2. O filtro de execução: <span class="ci-ui">Execução …</span> com os primeiros oito caracteres do identificador da execução, definido por
    <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span> no histórico de execuções; × remove-o. Selecionar uma execução também reduz a gravidade mínima para
    <span class="ci-ui" data-key="LogLevel_Information">Informação</span>, para listar tudo o que pertence à execução. Sem uma execução: <span class="ci-ui" data-key="SelectRunHint">Selecione uma execução acima para mostrar apenas o respetivo diagnóstico.</span>
-3. O diagnóstico, das entradas mais recentes para as mais antigas, 25 por página: <span class="ci-ui" data-key="NtfTime">Hora</span>, <span class="ci-ui" data-key="Severity">Gravidade</span>,
+3. O diagnóstico, das entradas mais recentes para as mais antigas, 25 por página: <span class="ci-ui" data-key="LogsTimeRange">Período</span>, <span class="ci-ui" data-key="Severity">Gravidade</span>,
    <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="Stage">Fase</span> (com o componente, por exemplo, um analisador),
    <span class="ci-ui" data-key="GxFact_path">Caminho</span> (relativo à pasta de origem, com a linha quando conhecida) e <span class="ci-ui" data-key="LogsMessage">Mensagem</span>
    (com <span class="ci-ui">… tentativas</span> quando o mesmo problema foi registado várias vezes). Abaixo: <span class="ci-ui">… entradas</span>.
 
 Na captura de ecrã, a execução do eShop ignorou ficheiros gerados (instantâneos do modelo do Entity Framework, código gRPC); isso é registado como
-*Informação*. Quando não há correspondências: <span class="ci-ui" data-key="NoDiagnostics">Nenhuma entrada de diagnóstico corresponde aos filtros.</span>
+*<span class="ci-ui" data-key="SeverityInfo">Informação</span>*. Quando não há correspondências: <span class="ci-ui" data-key="NoDiagnostics">Nenhuma entrada de diagnóstico corresponde aos filtros.</span>
 
 As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` e `plugin`.
 
@@ -289,9 +289,9 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
      (pico de memória, bytes lidos dos ficheiros alterados). O tempo de CPU é o do processo inteiro, pelo que inclui trabalho em simultâneo (pesquisas,
      chat).
 3. <span class="ci-ui" data-key="PhaseTimings">Tempos por fase (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Tempo despendido em cada fase do pipeline.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Análise de pastas</span>, <span class="ci-ui" data-key="DiskRead">Leitura</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing e análise</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Análise de pastas</span>, <span class="ci-ui" data-key="PhaseReadMs">Leitura</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing e análise</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Armazenamento</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Análise do corpus</span>, <span class="ci-ui" data-key="PhaseLinkMs">Ligação</span> e
-   <span class="ci-ui" data-key="PhaseEmbedMs">Geração de embeddings</span>. Os tempos de leitura, parsing e armazenamento são somados para todos os ficheiros. <span class="ci-ui" data-key="NoTimings">Sem tempos</span>:
+   <span class="ci-ui" data-key="LuEmbedding">A calcular vetores</span>. Os tempos de leitura, parsing e armazenamento são somados para todos os ficheiros. <span class="ci-ui" data-key="NoTimings">Sem tempos</span>:
    <span class="ci-ui" data-key="NoTimingsHint">A execução foi registada antes de os tempos por fase serem medidos ou ainda não terminou.</span>
 4. <span class="ci-ui" data-key="Results">Resultados</span>: <span class="ci-ui" data-key="Entities">Entidades</span>, <span class="ci-ui" data-key="Edges">Relações</span>,
    <span class="ci-ui" data-key="StartedFinished">Início – fim</span>, <span class="ci-ui" data-key="DiagnosticsBySeverity">Diagnóstico por nível</span>, <span class="ci-ui" data-key="DiagnosticsByStage">Diagnóstico por fase</span>
@@ -352,11 +352,11 @@ definições e o que acontece após uma falha grave: [Desempenho da indexação]
 4. <span class="ci-ui" data-key="FileContains">O caminho do ficheiro contém</span>.
 5. <span class="ci-ui" data-key="LogsText">Pesquisar texto</span> (<span class="ci-ui" data-key="SearchLogPlaceholder">Mensagem ou caminho</span>).
 6. <span class="ci-ui" data-key="Order">Ordem</span>: <span class="ci-ui" data-key="OldestFirst">Mais antigas primeiro</span> ou <span class="ci-ui" data-key="NewestFirst">Mais recentes primeiro</span>.
-7. Uma entrada: <span class="ci-ui" data-key="NtfTime">Hora</span> (ao milissegundo), <span class="ci-ui" data-key="Level">Nível</span>, <span class="ci-ui" data-key="Stage">Fase</span>,
+7. Uma entrada: <span class="ci-ui" data-key="LogsTimeRange">Período</span> (ao milissegundo), <span class="ci-ui" data-key="Level">Nível</span>, <span class="ci-ui" data-key="Stage">Fase</span>,
    <span class="ci-ui" data-key="GxFact_path">Caminho</span> e <span class="ci-ui" data-key="LogsMessage">Mensagem</span>.
 
 Os filtros de ficheiro e texto são aplicados com <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>; os outros, de imediato. O registo mostra 100 entradas por página;
-por baixo: <span class="ci-ui">… entradas</span>. Para utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
+por baixo: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="ToDate">Até</span> utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
 <span class="ci-ui" data-key="LogPathsRedacted">Os caminhos do servidor estão ocultos porque não pode gerir este projeto.</span>
 
 ### Repetir ficheiros com falha {#retry-failed-files}

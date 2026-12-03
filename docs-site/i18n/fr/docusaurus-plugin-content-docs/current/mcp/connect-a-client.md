@@ -56,7 +56,7 @@ web.
 - Lorsque le point de terminaison est désactivé, un avertissement indique <span class="ci-msg" data-key="RemoteMcpDisabled">Le point de terminaison MCP distant est désactivé
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span>** : <span class="ci-ui" data-key="RemoteMcpKeyHint">Remplacez cix_YOUR_API_KEY par une clé de la page Clés d'API,
+1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Créer une clé d'API</span>** : <span class="ci-ui" data-key="RemoteMcpKeyHint">Remplacez cix_YOUR_API_KEY par une clé de la page Clés d'API,
    ou conservez-la dans une variable d'environnement.</span> Le bouton <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> ouvre
    [Accès API](../user-guide/api-access.mdx). Lorsque le serveur OAuth est activé (par défaut), l'indication
    <span class="ci-ui" data-key="OAuthAlternative">Les clients compatibles OAuth peuvent se connecter au lieu d'utiliser une clé.</span> apparaît ensuite.

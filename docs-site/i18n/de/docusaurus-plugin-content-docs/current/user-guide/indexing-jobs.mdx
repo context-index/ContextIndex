@@ -63,7 +63,7 @@ automatisch (höchstens alle 5 Sekunden) und nochmals, wenn er endet.
 
 1. Das Projekt. Der Link öffnet die Projektseite.
 2. Die Phase: <span class="ci-ui" data-key="Phase_scanning">Durchsuchen</span>, <span class="ci-ui" data-key="Phase_indexing">Dateien indizieren</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Code
-   analysieren</span>, <span class="ci-ui" data-key="PhaseLinkMs">Verknüpfen</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Einbetten</span> und am Ende
+   analysieren</span>, <span class="ci-ui" data-key="PhaseLinkMs">Verknüpfen</span>, <span class="ci-ui" data-key="LuEmbedding">Berechnet Vektoren</span> und am Ende
    <span class="ci-ui" data-key="CloudDownloadStatus_completed">Abgeschlossen</span> oder <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span>.
 3. Die Zähler: <span class="ci-ui">… / … Dateien</span>, dann <span class="ci-ui">… / … Embeddings</span>, sobald Chunks auf
    Vektoren warten, und <span class="ci-ui">… Fehler</span> in Rot, wenn Dateien fehlgeschlagen sind.
@@ -160,8 +160,8 @@ Läufen angezeigt (neueste zuerst).</span> Die Seite lädt die 100 neuesten pass
 2. <span class="ci-ui" data-key="Trigger">Auslöser</span>: <span class="ci-ui" data-key="AllTriggers">Alle Auslöser</span> oder das, was den Lauf gestartet hat (siehe [Auslöser](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Laufart</span>: <span class="ci-ui" data-key="AllRunKinds">Vollständig und inkrementell</span>, <span class="ci-ui" data-key="FullRebuild">Neuaufbau</span> oder
    <span class="ci-ui" data-key="Incremental">Inkrementell</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">Von</span>: Läufe, die an diesem Tag oder danach eingereiht wurden.
-5. <span class="ci-ui" data-key="LogsTo">Bis</span>: Läufe, die an diesem Tag oder davor eingereiht wurden (der ganze Tag zählt). Die Tage richten sich nach der Zeitzone
+4. <span class="ci-ui" data-key="FromDate">Von</span>: Läufe, die an diesem Tag oder danach eingereiht wurden.
+5. <span class="ci-ui" data-key="ToDate">Bis</span>: Läufe, die an diesem Tag oder davor eingereiht wurden (der ganze Tag zählt). Die Tage richten sich nach der Zeitzone
    des Servers.
 6. <span class="ci-ui" data-key="FileContains">Dateipfad enthält</span> (zum Beispiel <span class="ci-ui" data-key="FileContainsPlaceholder">z. B. orders.sql</span>): nur Läufe, die eine
    Diagnose für einen Pfad mit diesem Text aufgezeichnet haben. Gross- und Kleinschreibung spielen keine Rolle; `\` und `/` sind gleichwertig.
@@ -214,7 +214,7 @@ Tabellen. Die Adresse `/indexing?project=eshop` öffnet die Seite mit einem Filt
 | <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> | Der Lauf wurde mit einem Fehler beendet (auf der Laufseite als <span class="ci-ui" data-key="RunError">Fehler des Laufs</span> angezeigt). |
 | <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Abgebrochen</span> | Von einem Benutzer gestoppt. |
 | <span class="ci-ui" data-key="ChatStatusInterrupted">Unterbrochen</span> | ContextIndex wurde während des Laufs beendet oder neu gestartet („Interrupted by an application restart.“). Eingereihte Läufe werden nach einem Neustart wieder gestartet. |
-| <span class="ci-ui" data-key="RunStatus_Paused">Pausiert</span> | Von einem Benutzer pausiert, nachdem die laufende Arbeit geschrieben wurde; der Lauf behält seinen Zustand auch über Neustarts hinweg und macht beim Fortsetzen dort weiter, wo er aufgehört hat (siehe [Phasen, Worker, Pausieren und Fortsetzen](#stages-workers-pause)). |
+| <span class="ci-ui" data-key="AiPaused">Angehalten</span> | Von einem Benutzer pausiert, nachdem die laufende Arbeit geschrieben wurde; der Lauf behält seinen Zustand auch über Neustarts hinweg und macht beim Fortsetzen dort weiter, wo er aufgehört hat (siehe [Phasen, Worker, Pausieren und Fortsetzen](#stages-workers-pause)). |
 
 ### Auslöser {#triggers}
 
@@ -291,13 +291,13 @@ Die Phasen sind `scan` (Auflisten der Ordner), `read`, `parse`/`analyze`, `store
      …</span> (höchster Speicherverbrauch, aus geänderten Dateien gelesene Bytes). Die CPU-Zeit bezieht sich auf den gesamten Prozess, umfasst also auch gleichzeitige Aktivitäten (Suchen,
      Chats).
 3. <span class="ci-ui" data-key="PhaseTimings">Phasendauer (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Zeit pro Phase der Verarbeitung.</span> –
-   <span class="ci-ui" data-key="PhaseScanMs">Scannen</span>, <span class="ci-ui" data-key="AccessRead">Lesen</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsen und analysieren</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Scannen</span>, <span class="ci-ui" data-key="PhaseReadMs">Lesen</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsen und analysieren</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Speichern</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Korpusanalyse</span>, <span class="ci-ui" data-key="PhaseLinkMs">Verknüpfen</span> und
    <span class="ci-ui" data-key="PhaseEmbedMs">Einbetten</span>. Lesen, Parsen und Speichern werden über die Dateien summiert. <span class="ci-ui" data-key="NoTimings">Keine Zeitmessung</span>:
    <span class="ci-ui" data-key="NoTimingsHint">Der Lauf wurde vor der Phasenmessung aufgezeichnet oder ist noch nicht abgeschlossen.</span>
 4. <span class="ci-ui" data-key="Results">Ergebnisse</span>: <span class="ci-ui" data-key="Entities">Entitäten</span>, <span class="ci-ui" data-key="Edges">Beziehungen</span>,
    <span class="ci-ui" data-key="StartedFinished">Gestartet – beendet</span>, <span class="ci-ui" data-key="DiagnosticsBySeverity">Diagnosen nach Stufe</span>, <span class="ci-ui" data-key="DiagnosticsByStage">Diagnosen nach
-   Phase</span> und die <span class="ci-ui" data-key="Summary">Zusammenfassung</span> des Laufs.
+   Phase</span> und die <span class="ci-ui" data-key="DiagRptSummary">Übersicht</span> des Laufs.
 5. Das [Laufprotokoll](#the-run-log).
 
 Während der Lauf aktiv ist, zeigt der Abschnitt <span class="ci-ui" data-key="IndexingNow">Aktuelle Indizierung</span> auf dieser Seite seinen Fortschritt live; sobald er
@@ -324,7 +324,7 @@ wird, als eine kompakte Zeile auf (Ergebnis, Projekt, wann er endete, wie lange 
 <span class="ci-ui" data-key="Details">Details</span> für die Laufseite), die neuesten fünf zuerst und die übrigen hinter <span class="ci-ui" data-key="NtfLoadMore">Mehr anzeigen</span>; der
 Pfeil am Anfang einer Zeile zeigt die Phasenbalken dieses Laufs.
 
-<span class="ci-ui" data-key="PauseRun">Pausieren</span> hält einen laufenden oder eingereihten Lauf an, nachdem seine laufende Arbeit geschrieben wurde; sein Status wird
+<span class="ci-ui" data-key="MonPause">Anhalten</span> hält einen laufenden oder eingereihten Lauf an, nachdem seine laufende Arbeit geschrieben wurde; sein Status wird
 <span class="ci-ui" data-key="RunStatus_Paused">Pausiert</span>. <span class="ci-ui" data-key="AiResume">Fortsetzen</span> setzt denselben Lauf fort, ohne fertige Arbeit zu wiederholen. Details,
 Einstellungen und was nach einem Absturz passiert: [Indizierungsleistung](../administration/indexing-performance#pause-resume).
 
