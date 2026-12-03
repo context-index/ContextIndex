@@ -48,7 +48,7 @@ public sealed class CloudPackageDownloads(ContextIndexDbContext db, CloudStateSt
             throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudPackageMissing, name, host));
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         if (store.Unprotect(state.ProtectedToken) is null) throw ValidationException.For("cloud", ServiceMessages.CloudNotLinked);
-        // A free plugin that may become paid: the terms confirmed now, or the current terms accepted for this plugin before (an update).
+        // A free plugin with free-plugin terms: the terms confirmed now, or the current terms accepted for this plugin before (an update).
         var acceptedTerms = request.AcceptFreeTerms ? request.TermsVersion
             : terms?.Latest(id) is { TermsVersion: var earlier } && earlier == FreePluginTerms.Version ? earlier : null;
         var target = $"{id} {package.Version ?? plugin.Version}";

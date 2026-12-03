@@ -10,7 +10,7 @@ namespace ContextIndex.E2ETests.Tests;
 
 /// <summary>
 /// Administration → Plugins with the acceleration and free-plugin features: the GPU acceleration section without a pack (the hint and the
-/// catalog link, every GPU on built-in), and a free plugin that may become paid, which is installed only after its terms are confirmed.
+/// catalog link, every GPU on built-in), and a free plugin with free-plugin terms, which is installed only after its terms are confirmed.
 /// </summary>
 public sealed class AccelerationUiTests(PackageServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<PackageServerFixture>(fixture, playwright), IClassFixture<PackageServerFixture>
@@ -52,7 +52,7 @@ public sealed class AccelerationUiTests(PackageServerFixture fixture, Playwright
         await Page.GetByTestId("plugin-upload-open").ClickAsync();
         await Page.GetByTestId("plugin-upload-input").SetInputFilesAsync(package);
         var terms = Page.GetByTestId("plugin-upload-free-terms");
-        await Expect(terms).ToContainTextAsync("This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.");
+        await Expect(terms).ToContainTextAsync("This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.");
         var install = Page.GetByTestId("plugin-upload-free-terms-install");
         await Expect(install).ToBeDisabledAsync();
         await Page.GetByTestId("plugin-upload-free-terms-accept").CheckAsync();

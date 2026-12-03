@@ -5,23 +5,21 @@
 @inherits AppComponentBase
 @using System.Text
 @using ContextIndex.Core.Plugins
+@using ContextIndex.Infrastructure.Cloud
+@using ContextIndex.Infrastructure.Extensions
 @using ContextIndex.Infrastructure.Plugins
 
 @* License of one plugin: the lifecycle state, the installed license file (format 1 or 2), renewal by upload or paste, removal and, for
-   format-2 licenses, the customer, the account match and the seats. *@
+   format-2 licenses, the customer, the account match and the seats. A free plugin shows the state of its free licence instead. *@
 <div class="ci-pkg-license" data-testid="plugin-license" data-ui-id="admin.plugins.assemblies.card.license" data-free="@(Free ? "true" : null)">
     @if (Free && License?.Installed != true && !addLicence)
     {
-        @* A free plugin (manifest pricing "free") needs no licence: no licence state, no activation warning, no upload buttons - only a quiet
-           link to add one, for a plugin that checks licences (one that may become paid later). *@
+        @* A free plugin (manifest pricing "free"): the state of its free licence, no activation warning, no upload buttons - only a quiet
+           link to add one, for a plugin that checks licences. *@
         <div class="ci-cluster">
             <span class="ci-label">@L["PluginLicenseTitle"]</span>
-            <StatusChip Kind="StatusKind.Success" Label="@L["PluginLicenseFree"]" data-testid="plugin-license-free" data-ui-id="admin.plugins.assemblies.card.license.free" />
+            @FreeLicenseState
         </div>
-        @if (Pricing?.MayBecomePaid == true)
-        {
-            <p class="ci-xs ci-text-2 ci-m0" data-testid="plugin-license-free-may-become-paid">@L["PluginLicenseFreeMayBecomePaid"]</p>
-        }
         @if (License?.Licensed == true)
         {
             <button type="button" class="ci-link ci-link-button ci-xs" @onclick="() => addLicence = true" data-testid="plugin-license-add"
@@ -32,7 +30,14 @@
     {
     <div class="ci-cluster">
         <span class="ci-label">@L["PluginLicenseTitle"]</span>
-        <StatusChip Kind="@KindOf(State)" Label="@StateLabel(State)" data-testid="plugin-license-state" data-ui-id="admin.plugins.assemblies.card.license.state" />
+        @if (Free)
+        {
+            @FreeLicenseState
+        }
+        else
+        {
+            <StatusChip Kind="@KindOf(State)" Label="@StateLabel(State)" data-testid="plugin-license-state" data-ui-id="admin.plugins.assemblies.card.license.state" />
+        }
         @if (License?.HostSignature is { } signature)
         {
             <Badge Variant="BadgeVariant.Outline" Tone="@(signature == "trusted" ? Tone.Success : signature == "invalid" ? Tone.Error : Tone.Neutral)">@L["PluginLicenseHostSignature_" + signature]</Badge>
@@ -215,7 +220,7 @@
     /// <summary>The plugin's pricing from its manifest: a free plugin needs no licence (<see cref="Free"/>).</summary>
     [Parameter] public PluginPricing? Pricing { get; set; }
 
-    /// <summary>The manifest declares the plugin free: no licence is needed, nothing is disabled without one.</summary>
+    /// <summary>The manifest declares the plugin free: nothing is disabled without a licence; the panel shows its free licence.</summary>
     private bool Free => Pricing?.Model == PluginPricingModels.Free;
 
     /// <summary>"Add a licence" was chosen for a free plugin: the upload and paste controls are shown.</summary>
@@ -231,6 +236,73 @@
     private bool Usable => License?.Status is { } status ? status.IsUsable : License?.HostState is { } host && PluginLicenseStates.IsUsable(host);
     [Parameter] public PluginLicenseInfo? License { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
+
+    /// <summary>The free licence as the ContextIndex Cloud client knows it; null while it is read.</summary>
+    private CloudFreeLicenseStatus? freeStatus;
+    private (string PluginId, PluginLicenseInfo? License)? freeReadFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Free || freeReadFor is { } read && read.PluginId == PluginId && ReferenceEquals(read.License, License)) return;
+        freeReadFor = (PluginId, License);
+        var id = PluginId;
+        await TryAsync(async () => freeStatus = await QueryAdminAsync(async (sp, scope, ct) =>
+            sp.GetService<ICloudFreeLicenseReader>() is { } reader ? await reader.GetFreeLicenseStatusAsync(scope, id, ct) : CloudFreeLicenseStatus.Off));
+    }
+
+    /// <summary>What the chip of a free plugin says, and the action next to it (get the free licence, or confirm the non-commercial use).</summary>
+    private (string State, StatusKind Kind, string Label, string? Action) FreeLicense
+    {
+        get
+        {
+            if (freeStatus is null) return ("loading", StatusKind.Neutral, L["PluginCatalogFree"], null);
+            var now = DateTimeOffset.UtcNow;
+            // The renewed licence counts only while it is the installed one (removed or replaced by another file: the file decides).
+            var renewed = freeStatus.License is { } record && (License is null || License.Installed && (License.LicenseId is null || License.LicenseId == record.LicenseId))
+                ? record : null;
+            if (renewed is not null && (renewed.ConfirmationRequired || renewed.BecamePaid || renewed.LastError is not null))
+            {
+                var (reason, action) = renewed.BecamePaid ? (L["PluginFreeLicenseReason_became-paid"].Value, (string?)null)
+                    : renewed.ConfirmationRequired ? (L["PluginFreeLicenseReason_confirm"].Value, "confirm")
+                    : renewed.LastError == "unreachable" ? (L["PluginFreeLicenseReason_unreachable"].Value, "get")
+                    : (L["PluginFreeLicenseReason_refused", renewed.LastError!].Value, "get");
+                return ("failed", renewed.ExpiresAt > now ? StatusKind.Warning : StatusKind.Failed, L["PluginFreeLicenseFailed", reason], action);
+            }
+            if (renewed is not null && renewed.ExpiresAt <= now)
+                return ("expired", StatusKind.Failed, L["PluginFreeLicenseExpired", Ui.Date(renewed.ExpiresAt)], "get");
+            if (License is { Installed: true } && KnownUnusable)
+                return ("unusable", KindOf(State), L["PluginFreeLicenseState", StateLabel(State)], null);
+            if (renewed is not null)
+                return ("active", StatusKind.Success, L["PluginFreeLicenseActive", Ui.Date(renewed.ExpiresAt)], null);
+            if (License is { Installed: true } installed)
+                return installed.ExpiresAt is { } until
+                    ? ("installed", State == PluginLicenseStates.Valid ? StatusKind.Success : KindOf(State), L["PluginFreeLicenseInstalledUntil", Ui.Date(until)], null)
+                    : ("installed", State == PluginLicenseStates.Valid ? StatusKind.Success : KindOf(State), L["PluginFreeLicenseInstalled"], null);
+            if (!freeStatus.Enabled) return ("off", StatusKind.Neutral, L["PluginFreeLicenseOff"], null);
+            return freeStatus.Offered == false
+                ? ("not-offered", StatusKind.Neutral, L["PluginFreeLicenseNotOffered"], null)
+                : ("missing", StatusKind.Warning, L["PluginFreeLicenseMissing"], "get");
+        }
+    }
+
+    private RenderFragment FreeLicenseState => __builder =>
+    {
+        var free = FreeLicense;
+        <StatusChip Kind="free.Kind" Label="@free.Label" data-testid="plugin-license-free" data-state="@free.State" data-ui-id="admin.plugins.assemblies.card.license.free" />
+        @if (free.Action == "get")
+        {
+            <a class="ci-link ci-xs" href="@PluginStoreLinks.For(PluginId)" data-testid="plugin-license-free-get"
+               data-ui-id="admin.plugins.assemblies.card.license.free.get">@L["CloudGetFree"]</a>
+        }
+        else if (free.Action == "confirm")
+        {
+            <a class="ci-link ci-xs" href="@PluginStoreLinks.Cloud" data-testid="plugin-license-free-confirm"
+               data-ui-id="admin.plugins.assemblies.card.license.free.confirm">@L["CloudReconfirm"]</a>
+        }
+    };
+
+    /// <summary>The plugin (else the host) reported the installed licence as not usable; unknown counts as usable.</summary>
+    private bool KnownUnusable => License?.Status is { } status ? !status.IsUsable : License?.HostState is { } host && !PluginLicenseStates.IsUsable(host);
 
     private bool busy;
     private bool pasteOpen;

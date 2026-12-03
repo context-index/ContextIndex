@@ -76,7 +76,7 @@ public sealed class PluginPackageInstaller(
     public const string TrashFolder = ".trash";
 
     /// <param name="acceptedFreeTermsVersion">
-    /// The <see cref="FreePluginTerms.Version"/> the administrator accepted: required for a free plugin that may become paid (manifest
+    /// The <see cref="FreePluginTerms.Version"/> the administrator accepted: required for a free plugin with free-plugin terms (manifest
     /// <c>pricing</c>); the acceptance is stored with the plugin's install record and audited.
     /// </param>
     /// <param name="source">upload or catalog (the install record).</param>
@@ -162,7 +162,7 @@ public sealed class PluginPackageInstaller(
             var host = Core.Versioning.ProductInfo.Current;
             if (PluginManifestReader.CheckCompatibility(manifest, host.Semantic, host.IsDevelopmentBuild, PluginSdk.ApiVersion) is { } incompatible)
                 throw new PluginPackageException("The plugin is not compatible with this ContextIndex: " + incompatible);
-            // A free plugin that may become paid: the administrator confirmed the terms before the install (catalog: before the download).
+            // A free plugin with free-plugin terms: the administrator confirmed the terms before the install (catalog: before the download).
             if (FreePluginTerms.Required(manifest.Pricing) && acceptedFreeTermsVersion != FreePluginTerms.Version)
             {
                 await RejectAsync(scope, name, packageHash, FreePluginTerms.Missing(manifest.Name), cancellationToken);

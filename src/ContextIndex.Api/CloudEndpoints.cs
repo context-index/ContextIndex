@@ -87,7 +87,7 @@ public static class CloudEndpoints
             .WithSummary("Download the plugin's package for exactly this ContextIndex version from the cloud store and install it (approve it afterwards).")
             .WithDescription("Needs a linked account (download session, scope downloads). The parts are checked against the signed catalog of this version " +
                              "(sizes and SHA-256) and installed like an upload. A plugin that is not compatible is refused with its reason (\"This plugin is not " +
-                             "compatible: your ContextIndex version is X, the plugin requires version Y ...\"). A free plugin that may become paid needs " +
+                             "compatible: your ContextIndex version is X, the plugin requires version Y ...\"). A free plugin with free-plugin terms needs " +
                              "acceptFreeTerms with the terms version, unless the current terms were accepted for it before.")
             .Produces<Infrastructure.Plugins.PluginInstallResult>();
 
@@ -189,7 +189,7 @@ public static class CloudEndpoints
         Documentation.ApiRequestExamples.Register(typeof(CloudPackageInstallRequest),
         [
             new("default", "Download and install the package of this version", new CloudPackageInstallRequest()),
-            new("free-terms", "A free plugin that may become paid: the free-plugin terms accepted", new CloudPackageInstallRequest(true, Infrastructure.Plugins.FreePluginTerms.Version)),
+            new("free-terms", "A free plugin with free-plugin terms: the terms accepted", new CloudPackageInstallRequest(true, Infrastructure.Plugins.FreePluginTerms.Version)),
         ]);
         Documentation.ApiRequestExamples.Register(typeof(Infrastructure.Plugins.PluginHostVersionUpdateRequest),
         [

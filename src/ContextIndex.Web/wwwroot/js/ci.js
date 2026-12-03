@@ -247,7 +247,20 @@ function focusTarget(element) {
     return element.querySelector("[aria-invalid='true']") || element.querySelector(FOCUSABLE);
 }
 
+// The last control that had the focus outside a settings save bar: the focus goes back to it when the bar leaves the page.
+let lastOutsideSaveBar = null;
+document.addEventListener("focusin", (event) => {
+    if (event.target instanceof HTMLElement && !event.target.closest(".ci-savebar")) lastOutsideSaveBar = event.target;
+});
+
 const form = {
+    /** After a save bar left the page with the focus on it: back to the control used before it, else the main content. */
+    restoreFocus() {
+        if (document.activeElement && document.activeElement !== document.body) return;
+        const previous = lastOutsideSaveBar;
+        const target = previous?.isConnected && previous.getClientRects().length > 0 && !previous.disabled ? previous : document.getElementById("ci-main");
+        target?.focus({ preventScroll: true });
+    },
     /** Scrolls a field (by id) into view and focuses it; false when it is not on the page. */
     focusField(id) {
         const element = id ? document.getElementById(id) : null;
@@ -878,7 +891,37 @@ const pageTabs = {
     }
 };
 
-window.ci = { pageTabs, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
+// The sidebar of narrow windows is a drawer (UI/AppShell.razor, css/layout.css): while it is open the page behind it is inert, so Tab and
+// screen readers stay in the menu; the focus moves into it and, when it closes, back to the menu button (after a navigation: to the new
+// page). A wide window shows the sidebar beside the page, so nothing is inert there.
+const DRAWER_QUERY = "(max-width: 1023.98px)";
+const shell = {
+    open: false,
+    openedAt: "",
+    apply() {
+        const modal = shell.open && window.matchMedia(DRAWER_QUERY).matches;
+        for (const element of document.querySelectorAll(".ci-shell-main, .ci-skip-link")) element.inert = modal;
+    },
+    drawer(open) {
+        shell.open = open;
+        shell.apply();
+        const sidebar = document.getElementById("ci-sidebar");
+        if (!sidebar) return;
+        if (open) {
+            shell.openedAt = location.pathname;
+            (sidebar.querySelector("[aria-current='page']") || sidebar.querySelector("a[href], button"))?.focus();
+            return;
+        }
+        const active = document.activeElement;
+        if (active && active !== document.body && !sidebar.contains(active)) return;
+        const target = location.pathname === shell.openedAt ? document.querySelector(".ci-topbar-drawer")
+            : document.querySelector("#ci-main h1[tabindex]") || document.getElementById("ci-main");
+        target?.focus({ preventScroll: true });
+    },
+};
+if (window.matchMedia) window.matchMedia(DRAWER_QUERY).addEventListener("change", () => shell.apply());
+
+window.ci = { shell, pageTabs, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
 
 // Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
 // one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or

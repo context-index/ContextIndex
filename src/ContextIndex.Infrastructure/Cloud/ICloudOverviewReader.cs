@@ -10,3 +10,9 @@ public interface ICloudOverviewReader
 {
     Task<CloudOverview> GetAsync(AccessScope scope, bool refresh, CancellationToken cancellationToken);
 }
+
+/// <summary>The state of one free plugin's free licence (<see cref="CloudService.GetFreeLicenseStatusAsync"/>; the same data as the overview and the store).</summary>
+public interface ICloudFreeLicenseReader
+{
+    Task<CloudFreeLicenseStatus> GetFreeLicenseStatusAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken);
+}
