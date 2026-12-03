@@ -350,7 +350,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     [Fact]
     public void A_free_plugin_says_no_licence_is_needed_without_the_activation_warning_and_offers_a_licence_quietly()
     {
-        // The Dark Mode case: free (it may become paid), it checks licences, no licence file, the host reports "missing".
+        // The Dark Mode case: free (with free-plugin terms), it checks licences, no licence file, the host reports "missing".
         var missing = new PluginLicenseInfo(false, true, null, null, null, null, null, null, null, null, [], null, null,
             HostState: PluginLicenseStates.Missing, HostMessage: "No license file is installed for this plugin.");
         var cut = context.Render<PluginLicensePanel>(p => p.Add(c => c.PluginId, "contextindex.dark-mode").Add(c => c.License, missing)
@@ -358,7 +358,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
 
         Assert.Equal("Free — no license needed", One(cut, "[data-testid=plugin-license-free]").TextContent.Trim());
         Assert.Equal("true", One(cut, "[data-testid=plugin-license]").GetAttribute("data-free"));
-        Assert.NotNull(One(cut, "[data-testid=plugin-license-free-may-become-paid]"));
+        Assert.DoesNotContain("become paid", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(All(cut, "[data-testid=plugin-license-internet-required]"));
         Assert.Empty(All(cut, "[data-testid=plugin-license-state]"));
         Assert.Empty(All(cut, "[data-testid=plugin-license-upload]"));

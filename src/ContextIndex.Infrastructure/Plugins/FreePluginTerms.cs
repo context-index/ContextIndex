@@ -26,7 +26,7 @@ public static class FreePluginTerms
 
     /// <summary>The validation message when the terms were not accepted (or an older version was).</summary>
     public static string Missing(string? pluginName) =>
-        $"{(string.IsNullOrWhiteSpace(pluginName) ? "This plugin" : pluginName)} is free today and may become paid later: confirm the free-plugin terms (version {Version}) to install it.";
+        $"{(string.IsNullOrWhiteSpace(pluginName) ? "This plugin" : pluginName)} is a free plugin with free-plugin terms: confirm the free-plugin terms (version {Version}) to install it.";
 }
 
 /// <summary>An administrator's acceptance of the free-plugin terms for one plugin version.</summary>

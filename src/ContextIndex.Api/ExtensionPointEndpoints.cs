@@ -195,7 +195,7 @@ public static class ExtensionPointEndpoints
                 Results.Ok(await service.InstallAsync(await http.GetAccessScopeAsync(), pluginId, request, http.RequestAborted)))
             .Audited("plugin.catalog.installed")
             .WithSummary("Download a plugin of the verified catalog, check its SHA-256 and install it (it still needs an approval to run).")
-            .WithDescription("Refused for a plugin that does not fit this computer. A free plugin that may become paid needs acceptFreeTerms with the terms version " +
+            .WithDescription("Refused for a plugin that does not fit this computer. A free plugin with free-plugin terms needs acceptFreeTerms with the terms version " +
                              "(the acceptance is stored with the plugin's install record and audited).")
             .Produces<Infrastructure.Plugins.PluginInstallResult>();
 
@@ -257,7 +257,7 @@ public static class ExtensionPointEndpoints
         ]);
         Documentation.ApiRequestExamples.Register(typeof(PluginCatalogInstallRequest),
         [
-            new("free", "Install a free plugin that may become paid", new PluginCatalogInstallRequest(true, Infrastructure.Plugins.FreePluginTerms.Version)),
+            new("free", "Install a free plugin with free-plugin terms", new PluginCatalogInstallRequest(true, Infrastructure.Plugins.FreePluginTerms.Version)),
             new("paid", "Install a plugin without free-plugin terms", new PluginCatalogInstallRequest(false, null)),
         ]);
         Documentation.ApiRequestExamples.Register(typeof(ExecutionProviderDeviceRequest),

@@ -137,7 +137,7 @@ public static class SystemCommands
             });
         yield return new("plugins list", "", "List plugin packages with status and publisher verification.", CliModes.Both, [], "GET /api/v1/admin/plugins", [], PluginsListAsync);
         yield return new("plugins install", "<package.cipkg>", "Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval).",
-            CliModes.Both, [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that may become paid): " + ExtensionPointCommands.FreeTermsText)],
+            CliModes.Both, [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms (needed for a free plugin that has them): " + ExtensionPointCommands.FreeTermsText)],
             "POST /api/v1/admin/plugins/packages",
             ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync);
         yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
