@@ -56,7 +56,7 @@ okur.
 - Uç nokta kapalı olduğunda şu uyarı gösterilir: <span class="ci-msg" data-key="RemoteMcpDisabled">Uzak MCP uç noktası devre dışı
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui" data-key="StepCreateKey">API anahtarı oluşturun</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">cix_YOUR_API_KEY değerini API anahtarları sayfasındaki bir anahtarla
+1. **<span class="ci-ui" data-key="GsActionCreateApiKey">API anahtarı oluştur</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">cix_YOUR_API_KEY değerini API anahtarları sayfasındaki bir anahtarla
    değiştirin veya bir ortam değişkeninde tutun.</span> <span class="ci-ui" data-key="CreateApiKey">API anahtarı oluştur</span> düğmesi
    [API Erişimi](../user-guide/api-access.mdx) sayfasını açar. OAuth sunucusu açık olduğunda (varsayılan), ardından
    <span class="ci-ui" data-key="OAuthAlternative">OAuth destekleyen istemciler anahtar kullanmak yerine oturum açabilir.</span> ipucu gösterilir.
