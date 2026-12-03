@@ -87,3 +87,30 @@ step is the dry run: it starts nothing, installs nothing and sends no usage stat
 
 Tests: `python -m pytest tools/benchmarks/realhw` (simulated machines: no GPU, iGPU only, NVIDIA without Vulkan, the owner's PC, Intel iGPU
 and NPU, AMD dGPU on Linux; recorded tool outputs, no hardware needed).
+
+## Machine record and recording a run (machine registry, English only for now)
+
+Every `run` writes `hardware.json` (the machine) next to `result.json`, and the result carries a `machine` object: a stable, privacy-safe
+**fingerprint** and the components as detected that day. One detection (the product's own probe first, the OS tools for the gaps) feeds `run`, the matrix and the `machine`
+command.
+
+```sh
+python benchmark.py machine [--output machine.json]      # print this machine's registry record (CPU, cores, threads, RAM, every GPU with VRAM and driver, NPU, OS, disks)
+python benchmark.py run --release . --corpus petclinic --device nvidia --output results/petclinic-nvidia --record --ops-dir <ops repository>
+python benchmark.py record results/petclinic-nvidia --ops-dir <ops repository> [--apply]   # later, or for a matrix folder written with --write-cells
+```
+
+- **The fingerprint** is `mf1-` and 32 hex characters, a SHA-256 over the hashed OS installation id (a dedicated machine only: Windows
+  MachineGuid, macOS platform UUID, Linux machine-id; the id itself is never stored), the CPU model, cores and threads, the memory class (rounded up to 4 GB), the OS family and the
+  GPU PCI ids. A shared runner (Kaggle, CI, any container) has no identity of its own, so every runner with the same hardware is one machine ("hardware class"). Driver and OS
+  versions, VRAM readings, disks and the NPU are recorded but not part of it: a driver update keeps the machine, a new GPU makes a new one. No host name, user name, serial
+  number or MAC address is read or written. `--label` defaults to what the environment says (Kaggle and CI set theirs).
+- **`--record`** hands the folder to the private ops repository's `performance/db/perf.py record --apply`, which validates against the maintainers' schema, finds the machine by its
+  fingerprint (or registers it: a dedicated machine is registered private, a Kaggle class is not), writes the local database and a D1 statement file and prints the wrangler
+  command. Nothing is sent, no usage statistics; the coordinator runs the printed command. Without `--ops-dir` (Kaggle, other PCs) the harness only writes the folder; record it
+  later on the coordinator's PC. The schema and the database stay in the private repository and are not copied here.
+- **Kaggle**: the notebook above needs nothing new (standard library and psutil). It prints the machine name and fingerprint; download `result.json` and `hardware.json` into one
+  folder and record that folder on the coordinator's PC.
+
+Tests: `python -m pytest tools/benchmarks/realhw/test_machine.py` (simulated machines: stable and changing fingerprints, shared runners, no personal data in the record).
+
