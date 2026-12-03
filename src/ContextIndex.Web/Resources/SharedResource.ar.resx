@@ -7764,9 +7764,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>لبطاقات NVIDIA، ثبّت برنامج تشغيل الرسومات المناسب للبطاقة وحزمة vulkan-tools. في Fedora وRHEL وopenSUSE، فعّل أولًا مستودع NVIDIA المخصص للتوزيعة.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>إضافات التسريع التالية منشورة في متجر هذا المثيل وتدعم العتاد المكتشف.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>استخدم {0} للذكاء الاصطناعي المحلي: ثبّت المكوّن «{1}».</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>المكوّن «{1}» المخصّص لـ {0} مثبّت لكنه غير مفعّل بعد.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>يمكن تشغيل {0} مع المكوّن «{1}». تثبيت المكوّنات غير متاح على هذا الخادم؛ ويشرح الدليل طريقة الإعداد.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>اقرأ الدليل</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>ليس الآن</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>لا تقترح ذلك مجددًا لهذا الجهاز</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>اقتراحات مكوّنات التسريع مخفية.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>إظهارها مجددًا</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>يلتقط خادم بريد التطوير الرسائل الصادرة. افتح صندوق الوارد على</value>
   </data>
@@ -7782,4 +7789,6 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن الحاوية تفتقر إلى ملف تعريف مشغّل Vulkan الخاص ببطاقات NVIDIA ‏(ICD).</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن Vulkan لا يعرضها ضمن الأجهزة. تحقّق من حزمة مشغّل Vulkan لبطاقات NVIDIA باستخدام الأمر vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>أعد إنشاء الحاوية بخيارات Docker الموضّحة أدناه. إذا كانت المنصة تفرض إمكانات محددة للمشغّل، فاستخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows. لا يعرض Vulkan هناك سوى مُصيِّر برمجي، لذلك لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدام البطاقة، ولا يغيّر تثبيت مشغّل لينكس هذا الوضع. وتبيّن حالة حزمة التسريع (حزمة NVIDIA CUDA) ما إذا كانت تدعم WSL 2.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</value></data>
 </root>

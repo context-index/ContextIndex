@@ -1,0 +1,79 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@using ContextIndex.Infrastructure.Extensions
+@inject IStringLocalizer<SharedResource> L
+@* The suggestion to install the acceleration pack that serves a GPU or NPU of this machine (Hardware tab of Embedding models, and the AI models
+   settings: Chat). One calm callout per device and pack, from the catalog's hardware declaration (IAccelerationPackSuggestions); the primary
+   action opens the store's install flow for the pack (Install), the installed pack's row (Activate) or the guide (no installing here).
+   "Not now" hides it for a week, "Don't suggest again for this device" for good; the hidden line brings the suggestions back. *@
+@if (list is { } current)
+{
+    @foreach (var s in current.Suggestions)
+    {
+        var action = s.Action;
+        var docs = action == AccelerationPackActions.Docs ? GuideLink(s) : null;
+        if (Chat)
+        {
+            <Callout @key="s.Key" Tone="Tone.Info" Dense="true" data-ui-id="admin.ai-models.settings.accelerators" data-ui-key="@s.Key" data-testid="acceleration-pack-suggestion" data-action="@action">
+                <ChildContent><span>@Message(s)</span></ChildContent>
+                <Actions>
+                    @if (action == AccelerationPackActions.Install)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="@s.Link" OnClick="() => InstallClicked(s)" data-ui-id="admin.ai-models.settings.accelerators.install">@L["AccPackSuggestInstallButton"]</Button>
+                    }
+                    else if (action == AccelerationPackActions.Activate)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="@s.Link" OnClick="() => InstallClicked(s)" data-ui-id="admin.ai-models.settings.accelerators.activate">@L["AccPackSuggestActivateButton"]</Button>
+                    }
+                    else if (docs is not null)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Href="@docs" Target="_blank" OnClick="DocsClicked" data-ui-id="admin.ai-models.settings.accelerators.docs">@L["AccPackSuggestDocsButton"]</Button>
+                    }
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => DismissAsync(s, false)" data-ui-id="admin.ai-models.settings.accelerators.not-now">@L["AccPackSuggestNotNow"]</Button>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => DismissAsync(s, true)" data-ui-id="admin.ai-models.settings.accelerators.never">@L["AccPackSuggestNever"]</Button>
+                </Actions>
+            </Callout>
+        }
+        else
+        {
+            <Callout @key="s.Key" Tone="Tone.Info" Dense="true" data-ui-id="admin.models.hardware-tab.accelerators" data-ui-key="@s.Key" data-testid="acceleration-pack-suggestion" data-action="@action">
+                <ChildContent><span>@Message(s)</span></ChildContent>
+                <Actions>
+                    @if (action == AccelerationPackActions.Install)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="@s.Link" OnClick="() => InstallClicked(s)" data-ui-id="admin.models.hardware-tab.accelerators.install">@L["AccPackSuggestInstallButton"]</Button>
+                    }
+                    else if (action == AccelerationPackActions.Activate)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Href="@s.Link" OnClick="() => InstallClicked(s)" data-ui-id="admin.models.hardware-tab.accelerators.activate">@L["AccPackSuggestActivateButton"]</Button>
+                    }
+                    else if (docs is not null)
+                    {
+                        <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Href="@docs" Target="_blank" OnClick="DocsClicked" data-ui-id="admin.models.hardware-tab.accelerators.docs">@L["AccPackSuggestDocsButton"]</Button>
+                    }
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => DismissAsync(s, false)" data-ui-id="admin.models.hardware-tab.accelerators.not-now">@L["AccPackSuggestNotNow"]</Button>
+                    <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => DismissAsync(s, true)" data-ui-id="admin.models.hardware-tab.accelerators.never">@L["AccPackSuggestNever"]</Button>
+                </Actions>
+            </Callout>
+        }
+    }
+    @if (current.Hidden > 0)
+    {
+        if (Chat)
+        {
+            <p class="ci-m0 ci-muted ci-xs" data-ui-id="admin.ai-models.settings.accelerators.hidden" data-testid="acceleration-pack-hidden">
+                @L["AccPackSuggestHidden"]
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="ResetAsync" data-ui-id="admin.ai-models.settings.accelerators.reset">@L["AccPackSuggestReset"]</Button>
+            </p>
+        }
+        else
+        {
+            <p class="ci-m0 ci-muted ci-xs" data-ui-id="admin.models.hardware-tab.accelerators.hidden" data-testid="acceleration-pack-hidden">
+                @L["AccPackSuggestHidden"]
+                <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" OnClick="ResetAsync" data-ui-id="admin.models.hardware-tab.accelerators.reset">@L["AccPackSuggestReset"]</Button>
+            </p>
+        }
+    }
+}
