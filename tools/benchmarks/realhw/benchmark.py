@@ -30,6 +30,10 @@ def timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+# Fallback reasons of the chat model that mean "no usable Vulkan GPU" (GpuFallbackReasons); None: no reason reported.
+VULKAN_PATH_REASONS = (None, "no-backend", "no-loader", "probe-failed", "no-device", "library-failed", "device-init-failed")
+
+
 def chat_placement(requested, acceleration, machine, probe):
     backend = acceleration.get("backend")
     if not acceleration.get("effective") or not backend:
@@ -46,8 +50,12 @@ def chat_placement(requested, acceleration, machine, probe):
             raise ValueError("The loaded chat model did not use the CPU")
     elif (cpu or (requested == "metal" and backend.lower() != "metal")
           or (requested == "nvidia" and (not gpu or gpu.get("vendor_id") != 0x10DE))):
-        reason = (acceleration.get("nvidiaVulkanReason") or probe.get("nvidiaVulkanReason")) if requested == "nvidia" else None
-        reason = reason or acceleration.get("reasonDetail") or acceleration.get("reason")
+        own = acceleration.get("reasonDetail") or acceleration.get("reason")
+        # The Vulkan diagnosis explains the fallback only while Vulkan is the way to the GPU: never when an acceleration pack's build
+        # (CUDA) ran the model, nor when the model's own reason is something else (the GPU self-test, a failed load).
+        pack = "acceleration pack" in (acceleration.get("nativeLibrary") or "")
+        vulkan = (acceleration.get("nvidiaVulkanReason") or probe.get("nvidiaVulkanReason"))             if requested == "nvidia" and not pack and acceleration.get("reason") in VULKAN_PATH_REASONS else None
+        reason = vulkan or own
         step["status"] = "GPU not available: " + (reason or f"requested {requested}, used {step['name'] or backend}")
     return step
 
