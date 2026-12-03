@@ -67,6 +67,8 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             // The plugin UI contribution points: an example plugin, offered only during its own captures (plugin-ui/*).
             DocsUiPlugin.Register(services);
             DocsUiContributions.Register(services);
+            // Embedding device pools: an example scheduler, offered only during its own captures (ai-models/device-pool*).
+            DocsDevicePool.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {
@@ -155,7 +157,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             if (!Area(area) || Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is { } selected && !selected.Contains(area, StringComparison.Ordinal))
                 continue;
             try { await capture(browser); }
-            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail(area, ex); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Fail(area, ex); }
             shots.Save();
         }
         // The paid side of the ContextIndex Cloud (purchase, subscriptions, refunds, downloads): a host of its own (DocsPartC.CloudCommerce.cs;
@@ -164,7 +166,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             && (onlyVariants is null || onlyVariants.Contains("cloud-commerce", StringComparison.Ordinal)))
         {
             try { await CaptureCloudCommerceAsync(browser); }
-            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("cloud-commerce", ex); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("cloud-commerce", ex); }
             shots.Save();
         }
         // The offer of the paid Qdrant plugin (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
@@ -172,7 +174,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             && (offerVariants is null || offerVariants.Contains("qdrant-offer", StringComparison.Ordinal)))
         {
             try { await CaptureQdrantOfferAsync(browser); }
-            catch (Exception ex) when (ex is PlaywrightException or TimeoutException or InvalidOperationException) { Fail("qdrant-offer", ex); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("qdrant-offer", ex); }
             shots.Save();
         }
         if (failures.Count > 0)
@@ -198,9 +200,17 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
                || main && areas.Contains("main");
     }
 
+    /// <summary>Runs a group of capture actions; a timeout in it is recorded as a failure and the captures after it go on.</summary>
+    private async Task GuardAsync(string what, Func<Task> actions)
+    {
+        try { await actions(); }
+        catch (Exception ex) when (ex is PlaywrightException or TimeoutException) { Fail(what, ex); }
+    }
+
     private void Fail(string what, Exception ex)
     {
-        var message = $"{what}: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}";
+        // The first lines name what was waited for (Playwright's call log).
+        var message = $"{what}: {ex.GetType().Name}: {string.Join(' ', ex.Message.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(3))}";
         failures.Add(message);
         log("    FAILED " + message);
     }
