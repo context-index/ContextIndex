@@ -327,9 +327,9 @@ per impostazione predefinita), in aggiunta alla lunghezza della risposta.
 2. La risposta, formattata (elenchi, tabelle, codice con evidenziazione della sintassi e un pulsante <span class="ci-ui" data-key="ChatCopyCode">Copia codice</span> per ogni blocco). Le **citazioni**
    come `P2` rimandano al passaggio su cui si basano. Quando una risposta combina più provenienze, ogni paragrafo ha una piccola etichetta: il progetto (dal
    progetto indicizzato), <span class="ci-ui" data-key="AiRtModelColumn">Modello</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Conoscenza del modello, non verificata rispetto a una fonte</span>), il dominio
-   web o <span class="ci-ui" data-key="AiMemorySettings">Memoria della chat</span>.
+   web o <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Da:</span> le provenienze dell'intera risposta: i progetti, i domini web, <span class="ci-ui" data-key="ChatOriginData">Dati del progetto</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Note di rilascio</span>, <span class="ci-ui" data-key="AiMemorySettings">Memoria della chat</span> e <span class="ci-ui" data-key="ChatOriginModelLong">Conoscenza del modello (non verificata)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Note di rilascio</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span> e <span class="ci-ui" data-key="ChatOriginModelLong">Conoscenza del modello (non verificata)</span>.
 4. Le **schede delle sorgenti**, visualizzate con <span class="ci-ui">Sorgenti (…)</span>: una per sorgente con il relativo ID, il file e il progetto con le righe.
    Le sorgenti non citate nella risposta appaiono attenuate. Una scheda apre le [sorgenti](#citations-and-sources) in corrispondenza di quella sorgente.
 5. <span class="ci-ui">Sorgenti (…)</span> mostra o nasconde le schede.
@@ -382,7 +382,7 @@ Una citazione nella risposta o una scheda di una sorgente apre il pannello later
 />
 
 1. I gruppi: <span class="ci-ui">Dati del progetto (…)</span>, <span class="ci-ui">Progetti (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="AiMemorySettings">Memoria della chat</span> (o <span class="ci-ui">Note di rilascio (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Memoria</span> (o <span class="ci-ui">Note di rilascio (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Evidenze nel prompt</span>: quanto budget per le evidenze hanno usato i passaggi, in token.
 3. La sorgente selezionata: il suo ID (`P1`, `W1` per il web, `D1` per i dati del progetto), il progetto, come è stata trovata (<span class="ci-ui" data-key="ModeKeyword">Parole chiave</span>,
    <span class="ci-ui" data-key="ModeSemantic">Semantica</span>, <span class="ci-ui" data-key="ModeHybrid">Ibrida</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relazione</span>), <span class="ci-ui" data-key="ChatNotCited">non citata</span>,
@@ -449,7 +449,7 @@ preferenza viene memorizzata nel browser. Sugli schermi di larghezza inferiore a
 3. Il titolo (<span class="ci-ui" data-key="ChatNewTitle">Nuova conversazione</span> prima della prima domanda) e ✎ <span class="ci-ui" data-key="ChatRename">Rinomina conversazione</span> (da 1 a
    200 caratteri: <span class="ci-msg" data-key="Svc_ChatTitleLength">Il titolo deve contenere da 1 a 200 caratteri.</span>).
 4. <span class="ci-ui">Risposta basata su: …</span>
-5. <span class="ci-ui" data-key="AiMemorySettings">Memoria della chat</span> / <span class="ci-ui" data-key="ChatMemoryOn">Memoria attiva</span>: le [note della memoria](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Memoria</span> / <span class="ci-ui" data-key="ChatMemoryOn">Memoria attiva</span>: le [note della memoria](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Esporta la chat in Markdown</span>: scarica la conversazione con le domande, le risposte e le fonti (dalla prima
    risposta in poi).
 7. <span class="ci-ui" data-key="ChatOptions">Opzioni</span>: le [opzioni](#options) della conversazione.

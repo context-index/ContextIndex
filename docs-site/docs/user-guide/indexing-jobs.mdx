@@ -159,8 +159,8 @@ runs shown (newest first).</span> The page loads the 100 newest matching runs an
 2. <span class="ci-ui" data-key="Trigger">Trigger</span>: <span class="ci-ui" data-key="AllTriggers">All triggers</span> or what started the run (see [Triggers](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Run kind</span>: <span class="ci-ui" data-key="AllRunKinds">Full and incremental</span>, <span class="ci-ui" data-key="FullRebuild">Full rebuild</span> or
    <span class="ci-ui" data-key="Incremental">Incremental</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">From</span>: runs queued on or after this day.
-5. <span class="ci-ui" data-key="LogsEmailTo">To</span>: runs queued on or before this day (the whole day counts). The days are days of the server's time
+4. <span class="ci-ui" data-key="FromDate">From</span>: runs queued on or after this day.
+5. <span class="ci-ui" data-key="ToDate">To</span>: runs queued on or before this day (the whole day counts). The days are days of the server's time
    zone.
 6. <span class="ci-ui" data-key="FileContains">File path contains</span> (for example <span class="ci-ui" data-key="FileContainsPlaceholder">e.g. orders.sql</span>): only runs that recorded a
    diagnostic for a path containing this text. Upper and lower case do not matter; `\` and `/` are the same.
@@ -290,7 +290,7 @@ The stages are `scan` (listing the folders), `read`, `parse`/`analyze`, `store`,
      …</span> (highest memory, bytes read from changed files). The CPU time is that of the whole process, so concurrent work (searches,
      chats) is included.
 3. <span class="ci-ui" data-key="PhaseTimings">Phase timings (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Time spent in each pipeline phase.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Scan</span>, <span class="ci-ui" data-key="AccessRead">Read</span>, <span class="ci-ui" data-key="PhaseParseMs">Parse and analyze</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Scan</span>, <span class="ci-ui" data-key="PhaseReadMs">Read</span>, <span class="ci-ui" data-key="PhaseParseMs">Parse and analyze</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Store</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Corpus analysis</span>, <span class="ci-ui" data-key="PhaseLinkMs">Linking</span> and
    <span class="ci-ui" data-key="LuEmbedding">Embedding</span>. Read, parse and store are summed over files. <span class="ci-ui" data-key="NoTimings">No timings</span>:
    <span class="ci-ui" data-key="NoTimingsHint">The run was recorded before phase timings were measured, or it has not finished.</span>

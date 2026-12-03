@@ -159,8 +159,8 @@ Tam yeniden oluşturma, [proje sayfasında](./projects) başlatılır (<span cla
 2. <span class="ci-ui" data-key="Trigger">Tetikleyici</span>: <span class="ci-ui" data-key="AllTriggers">Tüm tetikleyiciler</span> veya çalışmayı başlatan etken (bkz. [Tetikleyiciler](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Çalışma türü</span>: <span class="ci-ui" data-key="AllRunKinds">Tam ve artımlı</span>, <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span> veya
    <span class="ci-ui" data-key="Incremental">Artımlı</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>: bu gün veya sonrasında kuyruğa alınan çalışmalar.
-5. <span class="ci-ui" data-key="LogsEmailTo">Alıcı</span>: bu gün veya öncesinde kuyruğa alınan çalışmalar (günün tamamı sayılır). Günler, sunucunun saat
+4. <span class="ci-ui" data-key="FromDate">Başlangıç</span>: bu gün veya sonrasında kuyruğa alınan çalışmalar.
+5. <span class="ci-ui" data-key="ToDate">Bitiş</span>: bu gün veya öncesinde kuyruğa alınan çalışmalar (günün tamamı sayılır). Günler, sunucunun saat
    dilimine göredir.
 6. <span class="ci-ui" data-key="FileContains">Dosya yolu şunu içerir</span> (örneğin <span class="ci-ui" data-key="FileContainsPlaceholder">ör. orders.sql</span>): yalnızca bu metni içeren bir
    yol için tanılama kaydı bulunan çalışmalar. Büyük/küçük harf ayrımı yapılmaz; `\` ve `/` aynı kabul edilir.
@@ -290,7 +290,7 @@ projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
      …</span> ile birlikte (en yüksek bellek kullanımı, değişen dosyalardan okunan baytlar). CPU süresi tüm işleme aittir, bu nedenle eşzamanlı işler (aramalar,
      sohbetler) de buna dahildir.
 3. <span class="ci-ui" data-key="PhaseTimings">Aşama süreleri (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Her işlem hattı aşamasında geçen süre.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Tarama</span>, <span class="ci-ui" data-key="AccessRead">Okuma</span>, <span class="ci-ui" data-key="PhaseParseMs">Ayrıştırma ve analiz</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Tarama</span>, <span class="ci-ui" data-key="PhaseReadMs">Okuma</span>, <span class="ci-ui" data-key="PhaseParseMs">Ayrıştırma ve analiz</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Saklama</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Derlem analizi</span>, <span class="ci-ui" data-key="PhaseLinkMs">Bağlama</span> ve
    <span class="ci-ui" data-key="LuEmbedding">Vektör hesaplıyor</span>. Okuma, ayrıştırma ve saklama süreleri tüm dosyalar üzerinden toplanır. <span class="ci-ui" data-key="NoTimings">Süre bilgisi yok</span>:
    <span class="ci-ui" data-key="NoTimingsHint">Çalışma, aşama süreleri ölçülmeye başlanmadan önce kaydedildi veya henüz tamamlanmadı.</span>

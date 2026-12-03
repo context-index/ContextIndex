@@ -353,7 +353,7 @@ et ses données indexées. Les dossiers sources et les dépôts sont en lecture 
 |---|---|
 | <span class="ci-ui" data-key="DiagRptName">Nom</span> | 1 à 120 caractères. |
 | <span class="ci-ui" data-key="ProjectId">Identifiant du projet</span> | Lecture seule : <span class="ci-ui" data-key="ProjectIdImmutable">L'identifiant ne peut pas être modifié.</span> |
-| <span class="ci-ui" data-key="Description">Description</span> | <span class="ci-ui" data-key="AiRtTo">Jusqu'à</span> 2000 caractères. |
+| <span class="ci-ui" data-key="Description">Description</span> | <span class="ci-ui" data-key="RangeUntil">Au</span> 2000 caractères. |
 | <span class="ci-ui" data-key="IndexingMode">Mode d'indexation</span> | <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Par défaut du système</span> (<span class="ci-ui" data-key="IndexingModeInheritHint">Utilise la valeur par défaut des paramètres d'administration.</span>), <span class="ci-ui" data-key="IndexingModeManual">Manuel</span>, <span class="ci-ui" data-key="IndexingModeInterval">Intervalle</span> (<span class="ci-ui" data-key="IndexingModeIntervalHint">Réindexe périodiquement les fichiers modifiés.</span>) ou <span class="ci-ui" data-key="IndexingModeWatch">Surveillance</span>. |
 | <span class="ci-ui" data-key="IntervalMinutes">Intervalle (minutes)</span> | Uniquement pour Intervalle, de 1 à 10 080. <span class="ci-ui" data-key="IntervalMinutesHint">Vide = valeur par défaut du système</span>. Message : <span class="ci-msg" data-key="Svc_ProjectIntervalRange">L'intervalle doit être compris entre 1 et 10080 minutes.</span> |
 | <span class="ci-ui" data-key="Enabled">Activé</span> | Un projet désactivé n'est pas indexé automatiquement et porte la mention <span class="ci-ui" data-key="Disabled">Désactivé</span>. |
@@ -615,7 +615,7 @@ dépendances.</span>
 
 1. <span class="ci-ui" data-key="GxArchitectureTitle">Carte d'architecture</span> : l'[explorateur de graphes](./graph-explorer#architecture-map) de ce projet.
 2. <span class="ci-ui">… sous-projets · … points d'entrée · … projets de test</span>.
-3. Une <span class="ci-ui" data-key="StructureSolution">Solution</span> ou un <span class="ci-ui" data-key="NavWorkspace">Espace de travail</span> avec son manifeste et <span class="ci-ui">… membres</span>.
+3. Une <span class="ci-ui" data-key="StructureSolution">Solution</span> ou un <span class="ci-ui" data-key="StructureWorkspace">Espace de travail</span> avec son manifeste et <span class="ci-ui">… membres</span>.
 4. Un sous-projet : nom, type (<span class="ci-ui" data-key="ChatModeWeb">Web</span>, <span class="ci-ui" data-key="StructureTypeWorker">Worker</span>, <span class="ci-ui" data-key="StructureTypeConsole">Console</span>, <span
    class="ci-ui" data-key="StructureTypeDesktop">Bureau</span>, <span class="ci-ui" data-key="StructureTypeApp">Application</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Hôte d'application</span>, <span class="ci-ui" data-key="StructureTypeTest">Tests</span>, <span
    class="ci-ui" data-key="StructureTypeLibrary">Bibliothèque</span>), frameworks cibles, <span class="ci-ui">… fichiers</span>, chemin et <span class="ci-ui" data-key="LinkDependsOn">Dépend de</span>.
@@ -731,10 +731,10 @@ Le même sélecteur est utilisé sur toutes les pages de supervision.
 />
 
 1. Les périodes prédéfinies <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span> (par défaut), <span class="ci-ui" data-key="Range7d">7 jours</span>, <span
-   class="ci-ui" data-key="Range30d">30 jours</span>, <span class="ci-ui" data-key="Range90d">90 jours</span> et <span class="ci-ui" data-key="AiEventKeep1Year">1 an</span>, et <span class="ci-ui" data-key="ChatOptionCustom">Personnalisé</span>
+   class="ci-ui" data-key="Range30d">30 jours</span>, <span class="ci-ui" data-key="Range90d">90 jours</span> et <span class="ci-ui" data-key="AiEventKeep1Year">1 an</span>, et <span class="ci-ui" data-key="RangeCustom">Personnalisé</span>
    (<span class="ci-ui" data-key="RangeCustomDescription">Choisir un début et une fin (date et heure)</span>). Une période prédéfinie supérieure à la durée de conservation des données est désactivée : <span
    class="ci-ui">Plus long que la conservation de … jours</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">De</span> et 3. <span class="ci-ui" data-key="RangeUntil">Au</span> : date et heure. À l'ouverture, Personnalisé reprend la fenêtre de la
+2. <span class="ci-ui" data-key="RangeFrom">Du</span> et 3. <span class="ci-ui" data-key="RangeUntil">Au</span> : date et heure. À l'ouverture, Personnalisé reprend la fenêtre de la
    période prédéfinie actuelle.
 4. <span class="ci-ui" data-key="RangeApply">Appliquer</span> ou <span class="ci-ui" data-key="Cancel">Annuler</span>. Une période personnalisée appliquée apparaît sous la forme d'un bouton avec ses dates (un clic
    permet de la modifier).

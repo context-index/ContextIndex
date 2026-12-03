@@ -134,8 +134,8 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="AllStatuses">جميع الحالات</span> أو [حالة تشغيل](#run-statuses) واحدة.
 2. <span class="ci-ui" data-key="Trigger">المشغّل</span>: <span class="ci-ui" data-key="AllTriggers">جميع المشغّلات</span> أو ما بدأ التشغيل (راجع [المشغّلات](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">نوع التشغيل</span>: <span class="ci-ui" data-key="AllRunKinds">كامل وتزايدي</span>، أو <span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span>، أو <span class="ci-ui" data-key="Incremental">تزايدي</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">من</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو بعده.
-5. <span class="ci-ui" data-key="LogsEmailTo">إلى</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو قبله (يُحتسب اليوم كاملًا). تعتمد الأيام على المنطقة الزمنية للخادم.
+4. <span class="ci-ui" data-key="FromDate">من</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو بعده.
+5. <span class="ci-ui" data-key="ToDate">إلى</span>: التشغيلات التي أُضيفت إلى قائمة الانتظار في هذا اليوم أو قبله (يُحتسب اليوم كاملًا). تعتمد الأيام على المنطقة الزمنية للخادم.
 6. <span class="ci-ui" data-key="FileContains">مسار الملف يحتوي على</span> (مثل <span class="ci-ui" data-key="FileContainsPlaceholder">مثلًا orders.sql</span>): التشغيلات التي سجّلت إدخال تشخيص لمسار يحتوي على هذا النص فقط. لا يُفرَّق بين الأحرف الكبيرة والصغيرة؛ وتُعامل `\` و`/` بالطريقة نفسها.
 7. يطبّق <span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span> عامل تصفية الملف (تُطبَّق عوامل التصفية الأخرى فورًا). يظهر <span class="ci-ui" data-key="ClearFilters">مسح عوامل التصفية</span> عند تعيين عامل تصفية.
 
@@ -252,7 +252,7 @@ import Screenshot from '@site/src/components/Screenshot';
      (أعلى استهلاك للذاكرة، والبايتات المقروءة من الملفات المتغيّرة). وقت CPU يخص العملية بأكملها، لذا يشمل العمل المتزامن (عمليات البحث
      والمحادثات).
 3. <span class="ci-ui" data-key="PhaseTimings">أزمنة المراحل (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">الوقت المستغرق في كل مرحلة من مراحل المعالجة.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">الفحص</span>، و<span class="ci-ui" data-key="AccessRead">قراءة</span>، و<span class="ci-ui" data-key="PhaseParseMs">التحليل النحوي وتحليل المحتوى</span>،
+   <span class="ci-ui" data-key="PhaseScanMs">الفحص</span>، و<span class="ci-ui" data-key="PhaseReadMs">القراءة</span>، و<span class="ci-ui" data-key="PhaseParseMs">التحليل النحوي وتحليل المحتوى</span>،
    و<span class="ci-ui" data-key="PhaseStoreMs">التخزين</span>، و<span class="ci-ui" data-key="PhaseCorpusMs">تحليل المجموعة النصية</span>، و<span class="ci-ui" data-key="PhaseLinkMs">الربط</span>،
    و<span class="ci-ui" data-key="LuEmbedding">يحسب المتجهات</span>. تُجمع أزمنة القراءة والتحليل النحوي والتخزين لجميع الملفات. <span class="ci-ui" data-key="NoTimings">لا توجد أزمنة</span>:
    <span class="ci-ui" data-key="NoTimingsHint">سُجّل التشغيل قبل بدء قياس أزمنة المراحل، أو أنه لم ينتهِ بعد.</span>

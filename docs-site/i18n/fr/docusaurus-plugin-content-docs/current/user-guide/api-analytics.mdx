@@ -61,7 +61,7 @@ un point par minute.
 
 | # | Filtre | Valeurs | Effet |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Plage de temps</span> | Plages prédéfinies et <span class="ci-ui" data-key="ChatOptionCustom">Personnalisé</span> | Voir [La plage de temps](#the-time-range). Par défaut : <span class="ci-ui" data-key="Range24h">24 h</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Plage de temps</span> | Plages prédéfinies et <span class="ci-ui" data-key="RangeCustom">Personnalisé</span> | Voir [La plage de temps](#the-time-range). Par défaut : <span class="ci-ui" data-key="Range24h">24 h</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> (par défaut), <span class="ci-ui" data-key="ChannelMcpEndpoint">Point de terminaison MCP (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">Serveur OAuth</span> | Les requêtes concernées : l'API HTTP (`/api`), les requêtes HTTP vers le point de terminaison MCP (`/mcp` : authentification, limites de débit, erreurs de transport ; les appels d'outils eux-mêmes figurent sur [Analyse MCP](./mcp-analytics)) ou le serveur d'autorisation OAuth (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">Regrouper par</span> | <span class="ci-ui" data-key="GroupBy_operation">Point de terminaison / outil</span> (par défaut), <span class="ci-ui" data-key="GroupBy_status">Code de statut</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Classe de statut</span>, <span class="ci-ui" data-key="GroupBy_user">Utilisateur</span>, <span class="ci-ui" data-key="ApiKey">Clé d'API</span>, <span class="ci-ui" data-key="GroupBy_client">Client OAuth</span>, <span class="ci-ui" data-key="GroupBy_caller">Appelant</span>, <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="AuthMethod">Méthode d'authentification</span>, <span class="ci-ui" data-key="GroupBy_instance">Instance</span> | La dimension du [tableau](#the-table) et de *Les plus lents par*. *Classe de statut* correspond à `2xx`, `4xx`, `5xx`, etc. *Appelant* désigne l'appelant authentifié : le client OAuth, sinon la clé d'API, sinon l'utilisateur. *Instance* distingue les processus lorsque plusieurs écrivent dans la même base de données. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">Utilisateur</span> | <span class="ci-ui" data-key="AllUsers">Tous les utilisateurs</span> ou un utilisateur | Uniquement les requêtes de cet utilisateur. |
@@ -94,13 +94,13 @@ modèles](./local-ai-models#model-events).
 
 1. Les plages prédéfinies <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 jours</span>,
    <span class="ci-ui" data-key="Range30d">30 jours</span>, <span class="ci-ui" data-key="Range90d">90 jours</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 an</span> et
-   <span class="ci-ui" data-key="ChatOptionCustom">Personnalisé</span> (<span class="ci-ui" data-key="RangeCustomDescription">Choisir un début et une fin (date et heure)</span>). Une page peut proposer moins de
+   <span class="ci-ui" data-key="RangeCustom">Personnalisé</span> (<span class="ci-ui" data-key="RangeCustomDescription">Choisir un début et une fin (date et heure)</span>). Une page peut proposer moins de
    plages prédéfinies ([Qualité de la recherche](./search-quality) commence à 24 h) ou ajouter <span class="ci-ui" data-key="RangeLive5m">Direct (5 min)</span> au début
    ([Moniteur système](./system-monitor)). Une plage prédéfinie plus longue que la durée de conservation des données de la page est désactivée, avec l'infobulle
    <span class="ci-ui">Plus long que la conservation de … jours</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">De</span> : date et heure du début. Lorsque l'éditeur s'ouvre, il contient la plage actuelle (une plage prédéfinie
+2. <span class="ci-ui" data-key="RangeFrom">Du</span> : date et heure du début. Lorsque l'éditeur s'ouvre, il contient la plage actuelle (une plage prédéfinie
    devient une fenêtre de même durée se terminant maintenant).
-3. <span class="ci-ui" data-key="AiRtTo">Jusqu'à</span> : date et heure de la fin. Une fin située dans le futur est ramenée à l'instant présent.
+3. <span class="ci-ui" data-key="RangeUntil">Au</span> : date et heure de la fin. Une fin située dans le futur est ramenée à l'instant présent.
 4. <span class="ci-ui" data-key="RangeApply">Appliquer</span> charge la plage ; <span class="ci-ui" data-key="Cancel">Annuler</span> ferme les champs et conserve la plage précédente.
 5. <span class="ci-ui">Heures en …. Jusqu'à … jours en arrière (durée de conservation de ces données).</span> : le fuseau horaire des champs (celui du
    serveur, comme toutes les heures affichées sur les pages) et jusqu'où remontent les données de cette page.

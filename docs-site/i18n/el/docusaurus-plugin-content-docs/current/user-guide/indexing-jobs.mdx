@@ -159,8 +159,8 @@ import Screenshot from '@site/src/components/Screenshot';
 2. <span class="ci-ui" data-key="Trigger">Έναυσμα</span>: <span class="ci-ui" data-key="AllTriggers">Όλα τα εναύσματα</span> ή αυτό που ξεκίνησε την εκτέλεση (βλ. [Εναύσματα](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Είδος εκτέλεσης</span>: <span class="ci-ui" data-key="AllRunKinds">Πλήρεις και σταδιακές</span>, <span class="ci-ui" data-key="FullRebuild">Πλήρης αναδημιουργία</span> ή
    <span class="ci-ui" data-key="Incremental">Σταδιακή</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">Από</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή αργότερα.
-5. <span class="ci-ui" data-key="LogsEmailTo">Προς</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή νωρίτερα (υπολογίζεται ολόκληρη η ημέρα). Οι ημέρες υπολογίζονται με βάση τη ζώνη ώρας του
+4. <span class="ci-ui" data-key="FromDate">Από</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή αργότερα.
+5. <span class="ci-ui" data-key="ToDate">Έως</span>: εκτελέσεις που προστέθηκαν στην ουρά αυτή την ημέρα ή νωρίτερα (υπολογίζεται ολόκληρη η ημέρα). Οι ημέρες υπολογίζονται με βάση τη ζώνη ώρας του
    διακομιστή.
 6. <span class="ci-ui" data-key="FileContains">Η διαδρομή αρχείου περιέχει</span> (για παράδειγμα <span class="ci-ui" data-key="FileContainsPlaceholder">π.χ. orders.sql</span>): μόνο εκτελέσεις που κατέγραψαν ένα
    διαγνωστικό για διαδρομή που περιέχει αυτό το κείμενο. Δεν γίνεται διάκριση πεζών και κεφαλαίων· τα `\` και `/` θεωρούνται ίδια.
@@ -290,7 +290,7 @@ import Screenshot from '@site/src/components/Screenshot';
      …</span> (μέγιστη μνήμη, byte που διαβάστηκαν από τροποποιημένα αρχεία). Ο χρόνος CPU αφορά ολόκληρη τη διεργασία, επομένως περιλαμβάνονται οι ταυτόχρονες εργασίες (αναζητήσεις,
      συνομιλίες).
 3. <span class="ci-ui" data-key="PhaseTimings">Χρόνοι φάσεων (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Χρόνος που δαπανήθηκε σε κάθε φάση της διοχέτευσης.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Σάρωση</span>, <span class="ci-ui" data-key="AccessRead">Ανάγνωση</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing και ανάλυση</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Σάρωση</span>, <span class="ci-ui" data-key="PhaseReadMs">Ανάγνωση</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing και ανάλυση</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Αποθήκευση</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Ανάλυση σώματος κειμένων</span>, <span class="ci-ui" data-key="PhaseLinkMs">Σύνδεση</span> και
    <span class="ci-ui" data-key="PhaseEmbedMs">Δημιουργία ενσωματώσεων</span>. Οι χρόνοι ανάγνωσης, συντακτικής ανάλυσης και αποθήκευσης αθροίζονται για όλα τα αρχεία. <span class="ci-ui" data-key="NoTimings">Δεν υπάρχουν χρόνοι</span>:
    <span class="ci-ui" data-key="NoTimingsHint">Η εκτέλεση καταγράφηκε πριν από τη μέτρηση των χρόνων φάσεων ή δεν έχει ολοκληρωθεί.</span>

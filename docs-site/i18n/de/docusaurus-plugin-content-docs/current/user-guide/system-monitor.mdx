@@ -48,7 +48,7 @@ In der Übersicht findest du Live-Werte, Netzwerkverkehr, Sensoren und Plugin-Ab
    | Kachel | Wert | Darunter |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Der ganze Computer | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="Memory">Arbeitsspeicher</span> | <span class="ci-ui" data-key="DiagRptMemory">Belegter Arbeitsspeicher</span> | <span class="ci-ui">… von …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Arbeitsspeicher</span> | <span class="ci-ui" data-key="DiagRptMemory">Belegter Arbeitsspeicher</span> | <span class="ci-ui">… von …</span> |
    | <span class="ci-ui" data-key="MonDisks">Datenträger</span> | Aktivzeit des ausgelastetsten Datenträgers | <span class="ci-ui">Ausgelastetster Datenträger · Lesen … · Schreiben …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Netzwerk</span> | Empfangen und gesendet zusammen | <span class="ci-ui">↓ … · ↑ …</span> |
    | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Die ausgelastetste Engine der ausgelastetsten GPU oder <span class="ci-ui" data-key="Unavailable">Nicht verfügbar</span> | <span class="ci-ui">… GPUs, ausgelastetste Engine</span> oder <span class="ci-ui" data-key="MonSeeReason">Der Abschnitt unten nennt den Grund</span> |
@@ -164,7 +164,7 @@ werden die angezeigten Prozesszeilen addiert, jeweils auf 0.1 % abgerundet und o
 1. <span class="ci-ui" data-key="DiskThroughput">Datenträger-Durchsatz (Host)</span> (Lesen und Schreiben) und <span class="ci-ui" data-key="MonDiskActiveChart">Aktivzeit des ausgelastetsten
    Datenträgers</span>, mit der Schwelle für die Datenträger-Aktivzeit, sofern eine gesetzt ist.
 2. <span class="ci-ui" data-key="MonPhysicalDisks">Physische Datenträger</span>: <span class="ci-ui" data-key="MonDisk">Datenträger</span> (mit der Kennzeichnung <span class="ci-ui" data-key="DataDirectory">Datenverzeichnis</span>
-   auf dem Datenträger, der es enthält), <span class="ci-ui" data-key="MonActiveTime">Aktivzeit</span>, <span class="ci-ui" data-key="AccessRead">Lesen</span>,
+   auf dem Datenträger, der es enthält), <span class="ci-ui" data-key="MonActiveTime">Aktivzeit</span>, <span class="ci-ui" data-key="DiskRead">Lesen</span>,
    <span class="ci-ui" data-key="DiskWrite">Schreiben</span>, <span class="ci-ui" data-key="MonIops">Vorgänge/s (Lesen / Schreiben)</span>, <span class="ci-ui" data-key="MonQueue">Warteschlange</span>,
    <span class="ci-ui" data-key="MonLatency">Latenz</span> und <span class="ci-ui" data-key="MonLastMinute">Letzte Minute</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Laufwerke</span>: <span class="ci-ui" data-key="MonVolume">Laufwerk</span> (Name, Bezeichnung, Datenverzeichnis markiert),
@@ -222,7 +222,7 @@ Virtuelle Adapter (Hyper-V, WSL, Docker-Bridges, VPN- und Tunneladapter) werden 
    mehrere Karten, eine NPU allein): sein Name, seine Art <span class="ci-ui" data-key="MonGpuIntegrated">Integrierte GPU</span>, <span class="ci-ui" data-key="MonGpuDiscrete">Dedizierte GPU</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, Typ unbekannt</span> (wenn das Betriebssystem es nicht meldet; es wird nie geraten) oder <span class="ci-ui" data-key="MonGpuKindNpu">NPU · KI-Beschleuniger</span> (ohne
    Bildschirmausgabe), die Quelle der Werte (zum Beispiel `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Auslastung</span>, <span class="ci-ui" data-key="ChatTemperature">Temperatur</span>, <span class="ci-ui" data-key="MonPower">Leistung</span>, die Balken
    <span class="ci-ui" data-key="MonDedicatedMemory">Dedizierter Speicher</span> und <span class="ci-ui" data-key="MonSharedMemory">Gemeinsamer Speicher</span> mit den vollständigen Werten „belegt von gesamt“, ein Balken pro Engine
-   (<span class="ci-ui" data-key="MonEngine3d">3D</span>, <span class="ci-ui" data-key="MonEngineCompute">Compute</span>, <span class="ci-ui" data-key="Copy">Kopieren</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Video-Decodierung</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Video-Codierung</span>, <span class="ci-ui" data-key="MonEngineOther">Andere</span>), <span class="ci-ui" data-key="MonGpuVendor">Hersteller</span> und
+   (<span class="ci-ui" data-key="MonEngine3d">3D</span>, <span class="ci-ui" data-key="MonEngineCompute">Compute</span>, <span class="ci-ui" data-key="MonEngineCopy">Kopieren</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Video-Decodierung</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Video-Codierung</span>, <span class="ci-ui" data-key="MonEngineOther">Andere</span>), <span class="ci-ui" data-key="MonGpuVendor">Hersteller</span> und
    <span class="ci-ui" data-key="MonGpuDriver">Treiberversion</span>. Ein Gerät, das das Betriebssystem ohne Auslastungswerte aufführt, bleibt mit <span class="ci-ui" data-key="MonGpuNoUtilization">Keine Auslastungsdaten auf diesem System</span> auf der Seite.
 
 Bei mehr als zwei Geräten ordnet <span class="ci-ui" data-key="MonGpuSort">Geräte sortieren</span> sie nach <span class="ci-ui" data-key="MonGpuSortBusiest">Am stärksten ausgelastet</span> (der Standard; der Durchschnitt der letzten Minute oder des

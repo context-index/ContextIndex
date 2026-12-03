@@ -48,10 +48,10 @@ Overview shows live indicators, network traffic, sensors and plugin sections. Pr
    | Tile | Value | Below |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | The whole computer | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="AiMemorySettings">Memory</span> | Memory in use | <span class="ci-ui">… of …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Memory</span> | Memory in use | <span class="ci-ui">… of …</span> |
    | <span class="ci-ui" data-key="MonDisks">Disks</span> | Active time of the busiest disk | <span class="ci-ui">Busiest disk · read … · write …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Network</span> | Received and sent together | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | The busiest engine of the busiest GPU, or <span class="ci-ui" data-key="DatabaseUnhealthy">Unavailable</span> | <span class="ci-ui">… GPUs, busiest engine</span>, or <span class="ci-ui" data-key="MonSeeReason">The section below explains why</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | The busiest engine of the busiest GPU, or <span class="ci-ui" data-key="Unavailable">Unavailable</span> | <span class="ci-ui">… GPUs, busiest engine</span>, or <span class="ci-ui" data-key="MonSeeReason">The section below explains why</span> |
    | <span class="ci-ui" data-key="MonSensors">Temperatures</span> | The hottest sensor | <span class="ci-ui" data-key="DiagRptTemperature">Hottest sensor</span>, or <span class="ci-ui" data-key="MonSeeReason">The section below explains why</span> |
 
 6. Links to the sections: [CPU](#cpu), [Memory](#memory), [Disks](#disks), [Network](#network), [GPU](#gpu),
@@ -141,7 +141,7 @@ adds up the process rows as displayed, each rounded down to 0.1 %, without the D
    <span class="ci-ui" data-key="MonFree">Free</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Memory: in use and available cache</span>, stacked, in GB.
 3. The facts: <span class="ci-ui" data-key="HostTotal">Host total</span>, <span class="ci-ui" data-key="AccelerationInEffect">In use</span>, <span class="ci-ui" data-key="HostAvailable">Host available</span>,
-   <span class="ci-ui" data-key="MonCachedOs">Cached (as the OS reports it)</span>, <span class="ci-ui" data-key="MonFree">Free</span>, <span class="ci-ui" data-key="Committed">Committed</span>
+   <span class="ci-ui" data-key="MonCachedOs">Cached (as the OS reports it)</span>, <span class="ci-ui" data-key="MonFree">Free</span>, <span class="ci-ui" data-key="MonCommitted">Committed</span>
    (commit charge of its limit), <span class="ci-ui" data-key="MonSwap">Swap / page file</span> (or <span class="ci-ui" data-key="MonSwapNone">No swap space
    configured</span>) and <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">working set … · private … · GC heap
    …</span>).
@@ -164,7 +164,7 @@ adds up the process rows as displayed, each rounded down to 0.1 %, without the D
 1. <span class="ci-ui" data-key="DiskThroughput">Disk throughput (host)</span> (read and write) and <span class="ci-ui" data-key="MonDiskActiveChart">Active time of the busiest
    disk</span>, with the disk active time threshold when one is set.
 2. <span class="ci-ui" data-key="MonPhysicalDisks">Physical disks</span>: <span class="ci-ui" data-key="MonDisk">Disk</span> (with the badge <span class="ci-ui" data-key="DataDirectory">Data
-   directory</span> on the disk that holds it), <span class="ci-ui" data-key="MonActiveTime">Active time</span>, <span class="ci-ui" data-key="AccessRead">Read</span>,
+   directory</span> on the disk that holds it), <span class="ci-ui" data-key="MonActiveTime">Active time</span>, <span class="ci-ui" data-key="DiskRead">Read</span>,
    <span class="ci-ui" data-key="DiskWrite">Write</span>, <span class="ci-ui" data-key="MonIops">Operations/s (read / write)</span>, <span class="ci-ui" data-key="MonQueue">Queue</span>,
    <span class="ci-ui" data-key="MonLatency">Latency</span> and <span class="ci-ui" data-key="MonLastMinute">Last minute</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Volumes</span>: <span class="ci-ui" data-key="MonVolume">Volume</span> (name, label, the data directory marked),
@@ -222,7 +222,7 @@ Virtual adapters (Hyper-V, WSL, Docker bridges, VPN and tunnel adapters) are sho
    alone): its name, its kind <span class="ci-ui" data-key="MonGpuIntegrated">Integrated GPU</span>, <span class="ci-ui" data-key="MonGpuDiscrete">Discrete GPU</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, type unknown</span> (when the operating system does not report it; it is never guessed) or <span class="ci-ui" data-key="MonGpuKindNpu">NPU · AI accelerator</span> (no display output), the source of the
    figures (for example `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Utilization</span>, <span class="ci-ui" data-key="ChatTemperature">Temperature</span>, <span class="ci-ui" data-key="MonPower">Power</span>, the
    <span class="ci-ui" data-key="MonDedicatedMemory">Dedicated memory</span> and <span class="ci-ui" data-key="MonSharedMemory">Shared memory</span> bars with the full "used of total" values, a bar per engine (<span class="ci-ui" data-key="MonEngine3d">3D</span>, <span class="ci-ui" data-key="MonEngineCompute">Compute</span>,
-   <span class="ci-ui" data-key="Copy">Copy</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Video decode</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Video encode</span>, <span class="ci-ui" data-key="AuthMethodOther">Other</span>), <span class="ci-ui" data-key="MonGpuVendor">Vendor</span> and <span class="ci-ui" data-key="MonGpuDriver">Driver version</span>. A device the operating system lists without utilization figures stays on the page
+   <span class="ci-ui" data-key="MonEngineCopy">Copy</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Video decode</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Video encode</span>, <span class="ci-ui" data-key="AuthMethodOther">Other</span>), <span class="ci-ui" data-key="MonGpuVendor">Vendor</span> and <span class="ci-ui" data-key="MonGpuDriver">Driver version</span>. A device the operating system lists without utilization figures stays on the page
    with <span class="ci-ui" data-key="MonGpuNoUtilization">No utilization data on this system</span>.
 
 With more than two devices, <span class="ci-ui" data-key="MonGpuSort">Sort devices</span> orders them by <span class="ci-ui" data-key="MonGpuSortBusiest">Busiest</span> (the default; the average of the last minute or of the

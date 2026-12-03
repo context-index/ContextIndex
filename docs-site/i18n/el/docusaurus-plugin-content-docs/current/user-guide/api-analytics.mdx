@@ -61,7 +61,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | Φίλτρο | Τιμές | Αποτέλεσμα |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Χρονικό εύρος</span> | Προκαθορισμένες επιλογές και <span class="ci-ui" data-key="ChatOptionCustom">Προσαρμοσμένο</span> | Δείτε την ενότητα [Το χρονικό εύρος](#the-time-range). Προεπιλογή: <span class="ci-ui" data-key="Range24h">24 ώρες</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Χρονικό εύρος</span> | Προκαθορισμένες επιλογές και <span class="ci-ui" data-key="RangeCustom">Προσαρμοσμένο</span> | Δείτε την ενότητα [Το χρονικό εύρος](#the-time-range). Προεπιλογή: <span class="ci-ui" data-key="Range24h">24 ώρες</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">Κανάλι</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (προεπιλογή), <span class="ci-ui" data-key="ChannelMcpEndpoint">Τελικό σημείο MCP (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">Διακομιστής OAuth</span> | Ποια αιτήματα: το HTTP API (`/api`), τα αιτήματα HTTP προς το τελικό σημείο MCP (`/mcp`: έλεγχος ταυτότητας, όρια ρυθμού αιτημάτων, σφάλματα μεταφοράς· οι ίδιες οι κλήσεις εργαλείων βρίσκονται στα [Αναλυτικά στοιχεία MCP](./mcp-analytics)) ή ο διακομιστής εξουσιοδότησης OAuth (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">Ομαδοποίηση κατά</span> | <span class="ci-ui" data-key="GroupBy_operation">Τελικό σημείο / εργαλείο</span> (προεπιλογή), <span class="ci-ui" data-key="GroupBy_status">Κωδικός κατάστασης</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Κλάση κατάστασης</span>, <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span>, <span class="ci-ui" data-key="ApiKey">Κλειδί API</span>, <span class="ci-ui" data-key="GroupBy_client">Πελάτης OAuth</span>, <span class="ci-ui" data-key="GroupBy_caller">Καλών</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>, <span class="ci-ui" data-key="AuthMethod">Μέθοδος πιστοποίησης</span>, <span class="ci-ui" data-key="GroupBy_instance">Εγκατάσταση</span> | Η διάσταση του [πίνακα](#the-table) και του *Πιο αργά κατά*. Η *Κλάση κατάστασης* είναι `2xx`, `4xx`, `5xx` και ούτω καθεξής. Ο *Καλών* είναι ο καλών με επαληθευμένη ταυτότητα: ο πελάτης OAuth, διαφορετικά το κλειδί API, διαφορετικά ο χρήστης. Η *Εγκατάσταση* διαχωρίζει τις διεργασίες όταν πολλές γράφουν στην ίδια βάση δεδομένων. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span> | <span class="ci-ui" data-key="AllUsers">Όλοι οι χρήστες</span> ή ένας χρήστης | Μόνο τα αιτήματα αυτού του χρήστη. |
@@ -94,13 +94,13 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. Οι προκαθορισμένες επιλογές <span class="ci-ui" data-key="Range1h">1 ώρα</span>, <span class="ci-ui" data-key="Range24h">24 ώρες</span>, <span class="ci-ui" data-key="Range7d">7 ημέρες</span>,
    <span class="ci-ui" data-key="Range30d">30 ημέρες</span>, <span class="ci-ui" data-key="Range90d">90 ημέρες</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 έτος</span> και
-   <span class="ci-ui" data-key="ChatOptionCustom">Προσαρμοσμένο</span> (<span class="ci-ui" data-key="RangeCustomDescription">Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</span>). Μια σελίδα μπορεί να προσφέρει λιγότερες
+   <span class="ci-ui" data-key="RangeCustom">Προσαρμοσμένο</span> (<span class="ci-ui" data-key="RangeCustomDescription">Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</span>). Μια σελίδα μπορεί να προσφέρει λιγότερες
    προκαθορισμένες επιλογές (η [Ποιότητα αναζήτησης](./search-quality) ξεκινά από τις 24 ώρες) ή να προσθέτει το <span class="ci-ui" data-key="RangeLive5m">Ζωντανά (5 λεπτά)</span> στην αρχή
    ([Παρακολούθηση συστήματος](./system-monitor)). Μια προκαθορισμένη επιλογή με διάρκεια μεγαλύτερη από τον χρόνο διατήρησης των δεδομένων της σελίδας είναι απενεργοποιημένη, με την επεξήγηση
    <span class="ci-ui">Μεγαλύτερο από τη διατήρηση των … ημερών</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">Από</span>: ημερομηνία και ώρα έναρξης. Όταν ανοίγει το πεδίο επεξεργασίας, περιέχει το τρέχον εύρος (μια προκαθορισμένη επιλογή
+2. <span class="ci-ui" data-key="RangeFrom">Από</span>: ημερομηνία και ώρα έναρξης. Όταν ανοίγει το πεδίο επεξεργασίας, περιέχει το τρέχον εύρος (μια προκαθορισμένη επιλογή
    μετατρέπεται σε χρονικό διάστημα ίδιας διάρκειας που τελειώνει τώρα).
-3. <span class="ci-ui" data-key="AiRtTo">Έως</span>: ημερομηνία και ώρα λήξης. Αν η λήξη είναι στο μέλλον, ορίζεται στην τρέχουσα ώρα.
+3. <span class="ci-ui" data-key="RangeUntil">Έως</span>: ημερομηνία και ώρα λήξης. Αν η λήξη είναι στο μέλλον, ορίζεται στην τρέχουσα ώρα.
 4. Η <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span> φορτώνει το εύρος· η <span class="ci-ui" data-key="Cancel">Ακύρωση</span> κλείνει τα πεδία και διατηρεί το προηγούμενο εύρος.
 5. <span class="ci-ui">Ώρες σε …. Έως … ημέρες πίσω (διατήρηση αυτών των δεδομένων).</span>: η ζώνη ώρας των πεδίων (του
    διακομιστή, όπως κάθε ώρα στις σελίδες) και πόσο πίσω στον χρόνο φτάνουν τα δεδομένα αυτής της σελίδας.
