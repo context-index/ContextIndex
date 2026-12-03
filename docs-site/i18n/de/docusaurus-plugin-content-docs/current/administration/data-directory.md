@@ -61,7 +61,7 @@ leere Installation sehen.
 | `setup-connector.json` | Nur zwischen der Ersteinrichtung und dem Neustart: die verschlüsselte PostgreSQL-Verbindung für Projektdatenbanken, die auf das Speichern wartet. |
 | `projects/` | Eine SQLite-Datenbank pro Projekt (`ContextIndex:Storage:SqliteDirectory` ändert den Speicherort). Projekte mit PostgreSQL haben ihre Datenbank stattdessen auf dem Server. |
 | `models/` | Die Embedding-Modelle, ein Ordner pro Modell (`model.onnx`, `tokenizer.json`, …). |
-| `chat-models/` | Die lokalen Chat-Modelle (GGUF-Dateien) und die Ergebnisse des GPU-Selbsttests (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` ändert den Speicherort. |
+| `chat-models/` | Die lokalen Chat-Modelle (GGUF-Dateien), die Ergebnisse des GPU-Selbsttests (`.gpu-selftest.json`) und die mit dem NVIDIA-Beschleunigungspaket einmal kompilierten CUDA-Kernel (`.cuda-cache/`); `ContextIndex:Chat:ModelsDirectory` ändert den Speicherort. |
 | `keys/` | Der Data-Protection-Schlüsselbund und die generierten OAuth-Signatur- und Verschlüsselungsschlüssel. **Geheim.** |
 | `certificates/` | Stammzertifikate, auf die Datenbankverbindungen über den Dateinamen verweisen können ([Datenbankverbindungen](./database-connections), TLS). |
 | `plugins/` | Installierte Plugins (`ContextIndex:Plugins:Directory` ändert den Speicherort); `plugin-native/` enthält ihre nativen Bibliotheken. |

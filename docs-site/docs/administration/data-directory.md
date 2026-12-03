@@ -61,7 +61,7 @@ empty installation.
 | `setup-connector.json` | Only between the first-run setup and the restart: the PostgreSQL connection for project databases, encrypted, waiting to be saved. |
 | `projects/` | One SQLite database per project (`ContextIndex:Storage:SqliteDirectory` moves it). Projects on PostgreSQL have their database on the server instead. |
 | `models/` | The embedding models, one folder per model (`model.onnx`, `tokenizer.json`, …). |
-| `chat-models/` | The local chat models (GGUF files) and the results of the GPU self-test (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` moves it. |
+| `chat-models/` | The local chat models (GGUF files), the results of the GPU self-test (`.gpu-selftest.json`) and the CUDA kernels compiled once with the NVIDIA acceleration pack (`.cuda-cache/`); `ContextIndex:Chat:ModelsDirectory` moves it. |
 | `keys/` | The Data Protection key ring and the generated OAuth signing and encryption keys. **Secret.** |
 | `certificates/` | Root certificates that database connections may reference by file name ([Database connections](./database-connections), TLS). |
 | `plugins/` | Installed plugins (`ContextIndex:Plugins:Directory` moves it); `plugin-native/` holds their native libraries. |
