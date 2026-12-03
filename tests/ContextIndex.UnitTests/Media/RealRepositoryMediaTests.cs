@@ -7,6 +7,7 @@ using ContextIndex.Media.Analysis;
 using ContextIndex.Media.Changes;
 using ContextIndex.Media.Infrastructure;
 using ContextIndex.Media.Screenshots;
+using ContextIndex.Media.Translations;
 
 namespace ContextIndex.UnitTests.Media;
 
@@ -41,6 +42,20 @@ public sealed class RealRepositoryMediaTests
         var changed = new OverlayFiles(files, new Dictionary<string, string?> { [path] = text.Replace(from, to, StringComparison.Ordinal) });
         return ImpactAnalyzer.Analyze(registry, [path], () => current,
             () => new ShotSet(new UiModel(changed, config, registry.Shots.Select(s => s.Id)), registry), new FileClassifier(config));
+    }
+
+    [Fact]
+    public void The_documentation_quotes_of_the_real_site_match_the_product_and_the_English_page()
+    {
+        var (root, config, _, _) = State.Value;
+        var files = new WorkingTreeFiles(root);
+        var strings = new ResourceStrings(files, config, LanguageCatalog.Discover(files, config));
+        var quotes = DocsQuotes.Scan(files, config.Translations, strings.Languages);
+        Assert.NotEmpty(quotes);
+        // A keyed quote that differs from its resource text in its page's language.
+        Assert.Empty(DocsQuotes.Check(quotes, strings));
+        // An unkeyed quote of a translated page that drifted from the key the English page gives its position.
+        Assert.Empty(DocsQuotes.Align(quotes, strings).Drifted);
     }
 
     [Fact]
