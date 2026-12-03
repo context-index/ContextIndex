@@ -56,13 +56,13 @@ public sealed class LinkedProjectKeyTests
 
         // The key appears in the upstream project: its re-index revives the relation of the project that links to it.
         await File.WriteAllTextAsync(MainFile(env, upstream), "entity type:exists\nentity type:absent\n", Ct);
-        await env.IndexAsync(upstream);
+        await IndexSucceededAsync(env, upstream);
         Assert.Equal(Resolutions.Exact, Assert.Single(await TargetsAsync(env, source), r => r.ToKey == "type:absent").Resolution);
         Assert.Contains("type:absent", (await ReadRelationsAsync(env, source)).Select(r => r.ToKey));
 
         // The key disappears again: the next run of the upstream project drops the existing relation, and the next run of the source reports it.
         await File.WriteAllTextAsync(MainFile(env, upstream), "entity type:exists\n", Ct);
-        await env.IndexAsync(upstream);
+        await IndexSucceededAsync(env, upstream);
         Assert.Equal(KnowledgeResolutions.TargetMissing, Assert.Single(await TargetsAsync(env, source), r => r.ToKey == "type:absent").Resolution);
         Assert.DoesNotContain("type:absent", (await ReadRelationsAsync(env, source)).Select(r => r.ToKey));
         var next = await env.IndexAsync(source);
@@ -234,6 +234,14 @@ public sealed class LinkedProjectKeyTests
 
     private static string ServiceMessages_Format(int count, string plugin) =>
         ContextIndex.Core.Text.ServiceMessages.Format(ContextIndex.Core.Text.ServiceMessages.RelationsDroppedTargetMissingBy, count, plugin);
+
+    /// <summary>Indexes a project and fails with the run's own error when the run did not succeed (a failed run would otherwise show up as a wrong resolution).</summary>
+    private static async Task<IndexRun> IndexSucceededAsync(TestEnvironment env, string project)
+    {
+        var run = await env.IndexAsync(project);
+        Assert.True(run.Status == IndexRunStatus.Succeeded, $"{project}: {run.Status} {run.Error} {run.Summary}");
+        return run;
+    }
 
     private static ProjectLink Link(string id, ProjectLinkKind kind = ProjectLinkKind.DependsOn) => new() { LinkedProjectId = id, Kind = kind };
 
