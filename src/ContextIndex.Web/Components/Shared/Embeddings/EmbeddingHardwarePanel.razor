@@ -96,6 +96,10 @@
                                 {
                                     <span class="ci-muted ci-xs">@L["EmbHwGpuVulkan", chat]</span>
                                 }
+                                @if (gpu.NvmlOnly)
+                                {
+                                    <span class="ci-muted ci-xs" data-testid="embedding-gpu-nvml-only" data-environment="@overview.GpuEnvironment">@L["EmbHwGpuNvmlOnly"]</span>
+                                }
                                 @if (!usable && overview.GpuUnavailableReason is { } why)
                                 {
                                     <span class="ci-ehp-unusable ci-xs" data-testid="embedding-gpu-unusable" data-reason="@why">

@@ -154,6 +154,10 @@ La GPU deve essere accessibile dal processo che esegue ContextIndex:
 
 NVIDIA Container Toolkit usa `compute,utility` per impostazione predefinita. In questo modo `nvidia-smi` può rilevare la GPU anche se mancano il driver Vulkan di NVIDIA e il suo manifesto (ICD). La chat locale e gli embedding WebGPU richiedono questo driver. Quando crei il contenitore, aggiungi `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` a `docker run`. Su Kaggle o in un cluster Kubernetes che impone queste funzionalità, usa il pacchetto di accelerazione NVIDIA (CUDA) quando disponibile.
 
+**GPU NVIDIA senza Vulkan.** Su Linux, ContextIndex chiede le GPU anche alla libreria del driver NVIDIA (NVML, `libnvidia-ml.so.1`) e, in mancanza di risposta, ricorre a `/proc/driver/nvidia` e `nvidia-smi`. Gli elenchi vengono uniti per indirizzo PCI, quindi una GPU non compare mai due volte. Una GPU che elenca solo il driver (un contenitore con `compute,utility`, un host senza il driver Vulkan di NVIDIA, WSL 2) compare nelle pagine dell’hardware con la nota <span class="ci-ui" data-key="EmbHwGpuNvmlOnly">trovata tramite il driver NVIDIA (NVML), non da Vulkan: solo un pacchetto di accelerazione può usarla</span>. La chat locale su Vulkan e gli embedding WebGPU non possono usarla; il pacchetto di accelerazione NVIDIA (CUDA) sì.
+
+**WSL 2.** WSL 2 raggiunge la GPU di Windows tramite `/dev/dxg` e il driver di Windows. Lì Vulkan elenca solo un renderer software, quindi un driver NVIDIA per Linux o un pacchetto Vulkan nella distribuzione non cambiano nulla. Le pagine dell’hardware lo spiegano (<span class="ci-ui" data-key="EmbHwNvidiaWsl2" data-quote="partial">WSL 2 raggiunge la GPU NVIDIA tramite il driver di Windows</span>) invece di chiedere un driver Vulkan, e ContextIndex comunica ai pacchetti di accelerazione di essere eseguito in WSL 2, così un pacchetto può segnalare di non essere disponibile lì.
+
 ## Portatili con due GPU, sistemi con più GPU {#laptops-with-two-gpus-several-gpus}
 
 - **Automatico** dà la precedenza a una GPU dedicata rispetto a una integrata, poi sceglie la GPU con più memoria libera. I nomi non vengono mai interpretati.

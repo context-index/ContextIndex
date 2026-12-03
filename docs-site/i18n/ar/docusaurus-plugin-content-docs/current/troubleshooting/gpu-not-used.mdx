@@ -154,6 +154,10 @@ vulkaninfo --summary          # lists the devices: deviceName, deviceType, apiVe
 
 يستخدم NVIDIA Container Toolkit الإعداد `compute,utility` افتراضيًا. لذا قد يعرض الأمر `nvidia-smi` البطاقة حتى عند غياب مشغّل Vulkan الخاص ببطاقات NVIDIA وملف تعريفه (ICD). تحتاج المحادثة المحلية والتضمينات عبر WebGPU إلى هذا المشغّل. عند إنشاء الحاوية، أضف `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` إلى الأمر `docker run`. على Kaggle أو في عنقود Kubernetes يفرض إمكانات محددة للمشغّل، استخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.
 
+**بطاقات NVIDIA دون Vulkan.** على لينكس يسأل ContextIndex أيضًا مكتبة مشغّل NVIDIA ‏(NVML، أي `libnvidia-ml.so.1`) عن البطاقات، وإن لم تُجب فإنه يرجع إلى `/proc/driver/nvidia` و`nvidia-smi`. تُدمج القوائم بحسب عنوان PCI، فلا تظهر البطاقة مرتين أبدًا. وتظهر البطاقة التي يعرضها المشغّل وحده (حاوية بإعداد `compute,utility`، أو مضيف بلا مشغّل Vulkan من NVIDIA، أو WSL 2) في صفحات العتاد مع الملاحظة <span class="ci-ui" data-key="EmbHwGpuNvmlOnly">عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</span>. لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدامها؛ أما حزمة تسريع NVIDIA ‏(CUDA) فتستطيع.
+
+**WSL 2.** يصل WSL 2 إلى بطاقة Windows الرسومية عبر `/dev/dxg` ومشغّل Windows. ولا يعرض Vulkan هناك سوى مُصيِّر برمجي، فلا يغيّر مشغّل NVIDIA للينكس ولا حزمة Vulkan داخل التوزيعة شيئًا. وتشرح صفحات العتاد ذلك (<span class="ci-ui" data-key="EmbHwNvidiaWsl2" data-quote="partial">يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows</span>) بدل طلب مشغّل Vulkan، ويُعلم ContextIndex حزم التسريع بأنه يعمل داخل WSL 2، فيمكن للحزمة أن تبيّن أنها غير متاحة هناك.
+
 ## الحواسيب المحمولة ذات وحدتي GPU والأنظمة ذات وحدات GPU متعددة {#laptops-with-two-gpus-several-gpus}
 
 - يختار **تلقائي** وحدة GPU منفصلة قبل المدمجة، ثم الوحدة التي تتوفر فيها أكبر ذاكرة حرة. لا يعتمد الاختيار على تفسير الأسماء مطلقًا.
