@@ -260,6 +260,7 @@ Granite) indirilen ve ContextIndex içinde **llama.cpp** tarafından CPU üzerin
 ## İlgili sayfalar {#related-pages}
 
 - [ContextIndex nedir?](./what-is-contextindex)
+- [Dizinleme nasıl çalışır](./how-indexing-works)
 - [Projeler](../user-guide/projects) ve [Ara](../user-guide/search)
 - [Dağıtım modları](../administration/deployment-modes)
 - [Veri dizini](../administration/data-directory)
