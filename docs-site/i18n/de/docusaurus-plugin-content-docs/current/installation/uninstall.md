@@ -77,6 +77,7 @@ sowie den Schlüsselbund, mit dem sie entschlüsselt werden. Backups an anderen 
 | `models/`, `chat-models/` | Embedding-Modelle (jeweils 135 MB bis 2.4 GB) und Chat-Modelle (jeweils 0.5 bis 4.7 GB) | gross |
 | `backups/` | Backups von `contextindex backup` und vor Upgrades erstellte Backups | jeweils eine Kopie der Datenbanken |
 | `keys/`, `database.json` | Schlüsselbund und Datenbankauswahl | sehr klein |
+| `logs/` | Der [Protokollspeicher](../administration/observability#local-log-store): Anwendungs- und Sicherheitsprotokoll | wächst, sofern keine Grenzen gesetzt sind |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Spiegel entfernter Repositorys, Plugins, Berichte, heruntergeladene Update-Archive, Zertifikate, Sperrdateien | unterschiedlich |
 
 Einige Speicherorte können ausserhalb des Datenverzeichnisses konfiguriert sein; prüfe deine Konfiguration auf `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Ohne diese Option behält `down` die Volumes, und ein späteres `up` setzt mit d
 | Cookies und gespeicherte Browsereinstellungen für `127.0.0.1:5184` | Dein Browser | Lösche die Websitedaten im Browser, wenn du möchtest. |
 | MCP-Client-Konfiguration | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, Einstellungen von Claude Code | Entferne den Eintrag `contextindex`. |
 | API-Schlüssel und OAuth-Token, die du Agenten auf anderen Rechnern gegeben hast | Deren Konfiguration | Entferne sie; nach dem Entfernen des Servers funktionieren sie ohnehin nicht mehr. |
-| Protokolle | Die Konsole, das systemd-Journal, `~/Library/Logs/ContextIndex.log` (falls du dies konfiguriert hast), das Docker-Protokoll | Lösche die Protokolldatei, falls du eine erstellt hast. |
+| Protokolle | `<data>/logs/` (wird mit dem Datenverzeichnis entfernt, sofern kein anderer Ordner gewählt wurde), die Konsole, das systemd-Journal, `~/Library/Logs/ContextIndex.log` (falls du dies konfiguriert hast), das Docker-Protokoll | Lösche die Protokolldatei, falls du eine erstellt hast. |
 
 ## Verwandte Seiten {#related-pages}
 

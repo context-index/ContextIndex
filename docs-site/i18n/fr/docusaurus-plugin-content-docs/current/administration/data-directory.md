@@ -65,6 +65,7 @@ installation vide.
 | `keys/` | Le trousseau de clés Data Protection et les clés de signature et de chiffrement OAuth générées. **Secret.** |
 | `certificates/` | Les certificats racines que les connexions aux bases de données peuvent référencer par leur nom de fichier ([Connexions aux bases de données](./database-connections), TLS). |
 | `plugins/` | Les plugins installés (`ContextIndex:Plugins:Directory` permet de déplacer ce dossier) ; `plugin-native/` contient leurs bibliothèques natives. |
+| `plugin-data/` | Valeurs protégées des plugins (par exemple l’horloge des licences), un dossier par plugin. |
 | `git-mirrors/` | Les clones des dépôts Git distants que les projets lisent. |
 | `locks/` | Un fichier de verrouillage par projet pendant son indexation, afin que deux processus n'indexent jamais le même projet simultanément. Le système d'exploitation libère le verrou lorsqu'un processus se termine. |
 | `backups/` | Les sauvegardes vérifiées (`contextindex backup`, et avant chaque mise à niveau du schéma SQLite). **Elles contiennent le trousseau de clés.** `ContextIndex:Database:Migrations:BackupDirectory` permet de les déplacer. |

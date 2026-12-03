@@ -32,7 +32,8 @@ Cette page concerne la **base de données de gestion**. Ouvrez-la dans la barre 
 
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Un changement est une migration, pas un remplacement à chaud</span> : <span class="ci-ui" data-key="DatabaseSwitchWarning">Choisissez avec soin lors de l'installation de ContextIndex. Changer de base de gestion plus tard ne déplace ni les utilisateurs, ni les paramètres, ni les clés d'API, ni les projets, ni l'historique, ni les autres données de gestion : la nouvelle base démarre vide et le changement prend effet après un redémarrage.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Les bases de connaissances des projets sont distinctes : chaque projet peut être déplacé plus tard entre SQLite et PostgreSQL avec « Changer de base de données » sur sa page de projet.</span>
 2. <span class="ci-ui" data-key="AiProvider">Fournisseur</span> : <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Par défaut, local, aucun serveur requis.</span>) ou <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Option centralisée avec pgvector ; nécessite un serveur.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span> et <span class="ci-ui" data-key="SaveSelection">Enregistrer la sélection</span>.
+3. <span class="ci-ui" data-key="TestConnection">Tester la connexion</span>. Après une modification, la barre d'enregistrement apparaît avec <span class="ci-ui" data-key="DiscardChanges">Ignorer les modifications</span> et
+   <span class="ci-ui" data-key="SaveSelection">Enregistrer la sélection</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Base de données actuelle</span> ([ci-dessous](#current-database)).
 
 ## Base de données actuelle {#current-database}
@@ -86,7 +87,7 @@ Pour SQLite, la chaîne de connexion peut rester vide : <span class="ci-ui" dat
    <span class="ci-msg">'…' ne peut pas créer de bases de données. Chaque projet peut avoir sa propre base PostgreSQL, ce rôle a donc besoin de CREATEDB. Accordez-le avec : ALTER ROLE … CREATEDB;</span>
    Lorsque le test détecte l'absence de pgvector, le guide <span class="ci-ui" data-key="PgvGuideTitle">Comment corriger</span> apparaît sous le résultat : voir
    [le guide pgvector](./database-connections#the-pgvector-how-to-fix-guide).
-2. **Enregistrer la sélection** demande <span class="ci-ui">Passer la base de gestion à … ? Après le redémarrage, ContextIndex démarre avec une base de gestion vide : les utilisateurs, paramètres, clés d'API, projets et l'historique ne sont pas déplacés.</span> Le choix est enregistré sous forme chiffrée dans
+2. **Enregistrer la sélection**, dans la barre d'enregistrement, demande <span class="ci-ui">Passer la base de gestion à … ? Après le redémarrage, ContextIndex démarre avec une base de gestion vide : les utilisateurs, paramètres, clés d'API, projets et l'historique ne sont pas déplacés.</span> Le choix est enregistré sous forme chiffrée dans
    `database.json`, dans le répertoire de données, puis confirmé : <span class="ci-ui" data-key="DatabaseSelectionSaved">Sélection enregistrée. Redémarrez ContextIndex, puis réindexez tous les projets – les données existantes ne sont pas migrées.</span> (action d'audit `database.selection-saved`).
 3. **Redémarrez** ContextIndex. Au démarrage, il utilise la nouvelle base de données (une base PostgreSQL vide reçoit son schéma), et la
    [configuration au premier démarrage](../getting-started/first-run-setup) demande à nouveau de créer un administrateur.

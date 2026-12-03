@@ -37,7 +37,8 @@ Più in basso: <span class="ci-ui" data-key="AlertThresholds">Soglie di avviso</
 <span class="ci-ui" data-key="Budgets">Budget di utilizzo e risorse</span>.
 
 <span class="ci-ui" data-key="PluginCredentialSave">Salva</span> nella barra in fondo salva insieme le tre sezioni (<span class="ci-ui" data-key="MonitoringSettingsSaved">Impostazioni di monitoraggio salvate.</span>); <span class="ci-ui" data-key="DiscardChanges">Annulla modifiche</span> le ricarica. Un valore fuori dall'intervallo consentito viene segnalato accanto al relativo campo con
-<span class="ci-msg">Inserire un valore compreso tra … e ….</span> e con il messaggio a comparsa <span class="ci-msg" data-key="ValidationFailedMessage">Correggere i campi evidenziati.</span>; in questo caso non viene salvato nulla. Ogni salvataggio viene registrato nel registro di audit (`monitoring-settings.updated`, con ciascuna modifica nel formato
+<span class="ci-msg">Inserire un valore compreso tra … e ….</span> e con il messaggio a comparsa <span class="ci-msg" data-key="ValidationFailedMessage">Correggere i campi evidenziati.</span>; in questo caso non viene salvato nulla. La barra di salvataggio mostra allora anche <span class="ci-ui" data-key="ValidationProblemsOne">1 problema da risolvere</span> (oppure
+<span class="ci-ui" data-key="ValidationProblemsMany">… problemi da risolvere</span>), e un riepilogo nella pagina li elenca. Ogni salvataggio viene registrato nel registro di audit (`monitoring-settings.updated`, con ciascuna modifica nel formato
 `Name: old → new`). Se non è possibile leggere le impostazioni, la pagina mostra <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Impossibile caricare le impostazioni di monitoraggio.</span> con un pulsante per riprovare.
 
 ## Raccolta {#collection}

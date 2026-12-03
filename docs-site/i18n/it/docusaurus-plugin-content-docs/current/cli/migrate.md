@@ -43,8 +43,8 @@ Usa `migrate` quando l'app web non può aggiornare autonomamente lo schema: Post
 ```text
 ContextIndex 0.9.0
 Management database (Sqlite): up to date
-  applied migrations: 20, latest known: 20261122170304_UsageBuckets
-Project databases: 1 active, knowledge schema version of this build: 1
+  applied migrations: 42, latest known: 20261202120000_KnowledgeSchemaV5
+Project databases: 1 active, knowledge schema version of this build: 5
 ```
 
 | Riga | Significato |
@@ -80,8 +80,8 @@ Output:
 
 ```text
 Verified backup: /srv/contextindex/backups/20261122T211956Z-pre-upgrade-0.9.0
-Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBuckets
-All project databases are at knowledge schema version 4.
+Applied 1 migration(s): 20261202120000_KnowledgeSchemaV5
+All project databases are at knowledge schema version 5.
 ```
 
 oppure, quando non ci sono migrazioni in sospeso, <span class="ci-msg">The management database is up to date.</span> Gli avvisi vengono scritti su stderr come

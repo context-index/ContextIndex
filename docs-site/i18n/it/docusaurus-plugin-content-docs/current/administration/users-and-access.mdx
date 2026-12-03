@@ -58,7 +58,8 @@ su quali progetti.
 
 Un utente che non è amministratore non vede **alcun progetto** finché una concessione non gli dà accesso: <span class="ci-ui" data-key="NoPermissions">Nessun permesso esplicito. Gli amministratori possono accedere a tutto; gli altri utenti necessitano di una concessione.</span>
 
-Le chiavi API e i token OAuth dei client MCP remoti consentono sempre e solo la lettura, qualunque sia il ruolo del proprietario. Una chiave API limitata
+I token OAuth dei client MCP remoti consentono solo la lettura, qualunque sia il ruolo del proprietario, e così una chiave API, a meno che il proprietario non abbia scelto per essa <span class="ci-ui" data-key="ApiKeyAccessWrite">Lettura e scrittura</span>
+o <span class="ci-ui" data-key="Administration">Amministrazione</span> ([ambiti delle chiavi](../http-api/authentication#key-scopes)); l’ambito `mcp:write` riguarda solo gli strumenti MCP dei plugin. Una chiave API limitata
 ad alcuni progetti può leggere solo quelli che il proprietario può ancora leggere. Vedi [Accesso API](../user-guide/api-access).
 
 :::
@@ -77,7 +78,7 @@ ad alcuni progetti può leggere solo quelli che il proprietario può ancora legg
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span> con l'indirizzo e-mail sotto. Il tuo account ha il badge <span class="ci-ui" data-key="You">tu</span>.
+1. <span class="ci-ui" data-key="UserName">Nome utente</span> con l'indirizzo e-mail sotto. Il tuo account ha il badge <span class="ci-ui" data-key="You">tu</span>.
 2. <span class="ci-ui" data-key="PrincipalRole">Ruolo</span>: Amministratore (viola, con uno scudo), Manutentore o Lettore.
 3. <span class="ci-ui" data-key="AiStatus">Stato</span>: <span class="ci-ui" data-key="Active">Attiva</span>, <span class="ci-ui" data-key="Disabled">Disattivato</span> o
    <span class="ci-ui" data-key="LockedOut">Bloccato</span>. Gli account creati tramite [Single Sign-On](./single-sign-on) hanno anche il badge
@@ -110,7 +111,7 @@ per i codici e numeri per gli SMS, oppure <span class="ci-ui" data-key="SignInMe
 4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Rigenera i codici di recupero</span> ([più avanti](#regenerate-recovery-codes)).
 5. <span class="ci-ui" data-key="ResetSignInMethods">Reimposta i metodi di accesso</span> ([più avanti](#reset-sign-in-methods)).
 
-Puoi ordinare le colonne <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>, <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span>, <span class="ci-ui" data-key="LastLogin">Ultimo accesso</span> e
+Puoi ordinare le colonne <span class="ci-ui" data-key="UserName">Nome utente</span>, <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span>, <span class="ci-ui" data-key="LastLogin">Ultimo accesso</span> e
 <span class="ci-ui" data-key="Created">Creato</span>.
 
 | Stato | Significato | Cosa fare |
@@ -144,11 +145,11 @@ viene registrata nel registro di audit come `user.unlocked` e notificata come mo
 
 | # | Campo | Regole | Note |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span> | Obbligatorio, massimo 64 caratteri; lettere, cifre e `- . _ @ +`; univoco. | Usato per accedere. Non può essere modificato in seguito. |
+| 1 | <span class="ci-ui" data-key="UserName">Nome utente</span> | Obbligatorio, massimo 64 caratteri; lettere, cifre e `- . _ @ +`; univoco. | Usato per accedere. Non può essere modificato in seguito. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span> | Facoltativo, massimo 120 caratteri. | Mostrato nell'interfaccia e nel registro di audit. Se vuoto, viene usato il nome utente. |
 | 3 | <span class="ci-ui" data-key="Email">E-mail</span> | Facoltativo, massimo 256 caratteri. | Necessario per le notifiche e-mail. Più account possono condividere lo stesso indirizzo. |
 | 4 | <span class="ci-ui" data-key="PrincipalRole">Ruolo</span> | Amministratore, Manutentore o Lettore (predefinito: Lettore). | Il suggerimento sotto il campo spiega il ruolo selezionato. |
-| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span> | Nessun'altra regola: puoi usare frasi lunghe come password. |
+| 5 | <span class="ci-ui" data-key="Password">Password</span> | <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span> | Nessun'altra regola: puoi usare frasi lunghe come password. |
 | 6 | <span class="ci-ui" data-key="PluginCredentialSave">Salva</span> | Attivo dopo l'inserimento di un nome utente e di una password. | Quindi <span class="ci-ui">Utente … creato.</span> |
 
 Un nuovo utente non vede alcun progetto finché non aggiungi un [permesso sui progetti](#project-permissions). Al primo accesso l'utente salva 10
@@ -167,7 +168,7 @@ accesso](./sign-in-methods). All'indirizzo e-mail vengono inviati anche i link p
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>: sola lettura.
+1. <span class="ci-ui" data-key="UserName">Nome utente</span>: sola lettura.
 2. <span class="ci-ui" data-key="PrincipalRole">Ruolo</span>: ha effetto immediato; le sessioni aperte dell'utente vengono disconnesse al controllo successivo.
 3. <span class="ci-ui" data-key="Enabled">Attivato</span>: se spento, disattiva l'account (stato <span class="ci-ui" data-key="Disabled">Disattivato</span>).
 

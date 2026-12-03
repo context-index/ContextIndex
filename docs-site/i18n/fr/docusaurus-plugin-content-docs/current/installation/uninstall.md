@@ -77,6 +77,7 @@ ainsi que le trousseau de clés qui permet de les déchiffrer. Les sauvegardes s
 | `models/`, `chat-models/` | Modèles d'embedding (135 Mo à 2,4 Go chacun) et modèles de chat (0,5 à 4,7 Go chacun) | volumineuse |
 | `backups/` | Sauvegardes de `contextindex backup` et sauvegardes effectuées avant les mises à niveau | une copie des bases de données par sauvegarde |
 | `keys/`, `database.json` | Trousseau de clés et sélection de la base de données | minuscule |
+| `logs/` | Le [stockage des journaux](../administration/observability#local-log-store) : journal de l’application et journal de sécurité | croît tant qu’aucune limite n’est fixée |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Miroirs de dépôts distants, plugins, rapports, archives de mise à jour téléchargées, certificats, fichiers de verrouillage | variable |
 
 Certains emplacements peuvent être configurés en dehors du répertoire de données ; vérifiez les paramètres `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Sans cette option, `down` les conserve et un `up` ultérieur reprend avec les m�
 | Cookies du navigateur et paramètres enregistrés pour `127.0.0.1:5184` | Votre navigateur | Supprimez les données du site dans le navigateur, si vous le souhaitez. |
 | Configuration du client MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, paramètres de Claude Code | Retirez l'entrée `contextindex`. |
 | Clés d'API et jetons OAuth fournis à des agents sur d'autres machines | Leur configuration | Retirez-les ; une fois le serveur supprimé, ils ne fonctionnent de toute façon plus. |
-| Journaux | La console, le journal systemd, `~/Library/Logs/ContextIndex.log` (si vous l'avez configuré), le journal Docker | Supprimez le fichier journal si vous en avez créé un. |
+| Journaux | `<data>/logs/` (supprimé avec le répertoire de données, sauf si un autre dossier a été choisi), la console, le journal systemd, `~/Library/Logs/ContextIndex.log` (si vous l'avez configuré), le journal Docker | Supprimez le fichier journal si vous en avez créé un. |
 
 ## Pages connexes {#related-pages}
 

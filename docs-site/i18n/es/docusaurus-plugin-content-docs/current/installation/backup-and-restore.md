@@ -21,6 +21,7 @@ claves de API, configuración, definiciones de proyectos, registro de auditoría
 | Modelos de embeddings y de chat | `<data>/models`, `<data>/chat-models` | no: se pueden descargar de nuevo |
 | Plugins, réplicas de Git, informes | `<data>/plugins`, `git-mirrors`, `reports` | no: se pueden volver a generar |
 | Datos de los plugins (reloj de licencia y otros valores de los plugins; hay una segunda copia en la base de datos de gestión) | `<data>/plugin-data` | no |
+| Registros ([almacén de registros](../administration/observability#local-log-store)) | `<data>/logs`, o la carpeta elegida en Observabilidad | no: cópielos usted si debe conservarlos |
 | El certificado PFX del anillo de claves, si ha configurado uno (Linux, macOS) | Donde apunte `ContextIndex:DataProtection:CertificatePath` | no: consérvelo junto con las copias de seguridad |
 | Su configuración (variables de entorno, `appsettings.json`, `.env`) | Fuera del directorio de datos | no |
 

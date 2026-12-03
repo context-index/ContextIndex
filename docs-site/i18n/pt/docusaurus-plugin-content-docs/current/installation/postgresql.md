@@ -131,9 +131,9 @@ Em **Administração → Ligações de base de dados**, a única ligação Postg
 | Campo | Predefinição | Significado |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Nome do anfitrião ou endereço IP</span> | – | O servidor |
-| <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | 5432 | 1 a 65535 |
+| <span class="ci-ui" data-key="Port">Porta</span> | 5432 | 1 a 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Utilizador de aprovisionamento</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Requer CREATEDB; é proprietário das bases de dados de projetos e do respetivo esquema.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Armazenada encriptada; nunca volta a ser mostrada.</span> Vazio ao editar: a palavra-passe guardada é mantida. |
+| <span class="ci-ui" data-key="Password">Palavra-passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Armazenada encriptada; nunca volta a ser mostrada.</span> Vazio ao editar: a palavra-passe guardada é mantida. |
 | <span class="ci-ui" data-key="RuntimeUser">Utilizador de execução (recomendado)</span> | vazio | <span class="ci-ui" data-key="RuntimeUserHint">Uma função restrita sem CREATEDB para todas as leituras e escritas; vazio = o utilizador de aprovisionamento.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Palavra-passe de execução</span> | – | Ativado quando é introduzido um utilizador de execução |
 | <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | Exigir | <span class="ci-ui" data-key="TlsModeHint">Exija TLS para servidores acedidos através de uma rede.</span> |
@@ -142,9 +142,9 @@ Em **Administração → Ligações de base de dados**, a única ligação Postg
 | <span class="ci-ui" data-key="ConnectionTimeout">Tempo limite da ligação</span> | 15 s | 1 a 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Base de dados de manutenção</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Utilizada para verificações ao nível do servidor e CREATE DATABASE (normalmente postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span> executa onze verificações e não altera nada no servidor. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizar um teste de aprovisionamento</span>
+<span class="ci-ui" data-key="TestConnection">Testar ligação</span> executa onze verificações e não altera nada no servidor. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizar um teste de aprovisionamento</span>
 cria adicionalmente uma base de dados temporária `ci_probe_…`, ativa pgvector, utiliza uma tabela (como utilizador de execução)
-e volta a removê-la. <span class="ci-ui" data-key="SaveChanges">Guardar alterações</span> testa primeiro e recusa guardar um utilizador de aprovisionamento sem CREATEDB.
+e volta a removê-la. <span class="ci-ui" data-key="SaveChanges">Guardar alterações</span> (na barra de gravação que aparece após uma alteração) testa primeiro e recusa guardar um utilizador de aprovisionamento sem CREATEDB.
 Todas as verificações e mensagens com a respetiva solução: [As verificações da ligação PostgreSQL falham](../troubleshooting/postgresql-connection). A própria
 página: [Ligações de base de dados](../administration/database-connections).
 

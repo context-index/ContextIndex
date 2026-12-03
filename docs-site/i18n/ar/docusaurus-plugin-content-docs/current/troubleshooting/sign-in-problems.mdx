@@ -30,14 +30,14 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. رسالة المحاولة الأخيرة (راجع [الرسائل](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span>: حتى 64 حرفًا. ليس الاسم المعروض ولا عنوان البريد الإلكتروني.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span>: حتى 256 حرفًا.
-4. <span class="ci-ui" data-key="MailLinkButton">تسجيل الدخول</span>.
+2. <span class="ci-ui" data-key="UserName">اسم المستخدم</span>: حتى 64 حرفًا. ليس الاسم المعروض ولا عنوان البريد الإلكتروني.
+3. <span class="ci-ui" data-key="Password">كلمة المرور</span>: حتى 256 حرفًا.
+4. <span class="ci-ui" data-key="SignIn">تسجيل الدخول</span>.
 5. زر تسجيل الدخول المؤسسي. لا يظهر إلا عند إعداد تسجيل الدخول الموحّد؛ ويحدّد المسؤول نصّه
    (`ContextIndex:Oidc:DisplayName`، والنص الافتراضي هو <span class="ci-ui">Company sign-in</span>).
 
 تعرض الصورة الصفحة من دون الأجزاء الاختيارية. بحسب الخادم، قد تتضمن أيضًا <span class="ci-ui" data-key="SignInWithPasskey">تسجيل الدخول بمفتاح مرور</span>،
-و<span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span>، و<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span> (دائمًا)،
+و<span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span>، و<span class="ci-ui" data-key="UseRecoveryCode">استخدام رمز استرداد</span> (دائمًا)،
 و<span class="ci-ui" data-key="SignInLinkOffer">إرسال رابط لتسجيل الدخول بالبريد الإلكتروني</span>؛ ستجد شرحًا لكل منها في [تسجيل الدخول وأمان الحساب](../user-guide/signing-in#the-sign-in-page).
 لا يوجد خيار *تذكّرني*: يستمر تسجيل الدخول حتى تسجّل الخروج، أو تغلق المتصفح،
 أو تبقى غير نشط لمدة 8 ساعات. (خيار *تذكّر هذا الجهاز* في الخطوة الثانية يتيح تجاوز العامل الثاني فقط.)
@@ -85,7 +85,7 @@ contextindex unlock <user>
 
 | مَن | الطريقة | الأثر |
 |---|---|---|
-| المستخدم، باستخدام رمز استرداد | صفحة تسجيل الدخول ← <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span>: اسم المستخدم، ورمز واحد، وكلمة المرور الجديدة مرتين | كلمة مرور جديدة، وإلغاء القفل، وإنهاء كل الجلسات. يُستهلك الرمز. [التفاصيل](../user-guide/signing-in#reset-with-a-recovery-code). |
+| المستخدم، باستخدام رمز استرداد | صفحة تسجيل الدخول ← <span class="ci-ui" data-key="UseRecoveryCode">استخدام رمز استرداد</span>: اسم المستخدم، ورمز واحد، وكلمة المرور الجديدة مرتين | كلمة مرور جديدة، وإلغاء القفل، وإنهاء كل الجلسات. يُستهلك الرمز. [التفاصيل](../user-guide/signing-in#reset-with-a-recovery-code). |
 | المستخدم، عبر البريد الإلكتروني | صفحة تسجيل الدخول ← <span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span> (فقط عندما يعمل البريد الإلكتروني، انظر [أدناه](#forgot-password-is-missing)) | رابط صالح لمدة 30 دقيقة وللاستخدام مرة واحدة؛ وله الأثر نفسه. |
 | مسؤول، في الواجهة | **المستخدمون والوصول**، وأيقونة المفتاح <span class="ci-ui" data-key="ResetPassword">إعادة تعيين كلمة المرور</span> في صف المستخدم: كلمة المرور الجديدة مرتين | <span class="ci-ui">أُعيد تعيين كلمة مرور ….</span> تنتهي جلسات المستخدم. ويُنهي القفل أيضًا (تعرض القائمة الحالة <span class="ci-ui" data-key="Active">نشط</span> فورًا). يحفظ المستخدم رموز استرداد جديدة عند تسجيل الدخول التالي. لا يتوفر هذا الخيار للحسابات الخارجية (SSO). |
 | مسؤول، على الخادم | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` يُلغي القفل أيضًا؛ وتُنشأ رموز استرداد جديدة عند تسجيل الدخول التالي. لا يُفعّل حسابًا معطَّلًا. |
@@ -279,7 +279,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex reset-pass
 | الاستجابة | السبب | الحل |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | لا يوجد مفتاح، أو المفتاح غير صالح أو منتهي الصلاحية أو مُلغى، أو حساب مالكه معطَّل. | أنشئ مفتاحًا جديدًا ضمن **المطورون ← الوصول عبر API**؛ وأرسله بصيغة `Authorization: Bearer cix_…` أو `X-Api-Key: cix_…`. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | مفاتيح API للقراءة فقط؛ وتتطلب نقاط نهاية الإدارة جلسة متصفح أو دورًا آخر. | استخدم واجهة الويب لإجراء التغييرات، أو اطلب الإذن. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | المفتاح للقراءة فقط، أو يتطلب الإجراء أكثر من ذلك: يتطلب التعديل النطاق `write`، وتتطلب الإدارة النطاق `admin`، ولا يتجاوز المفتاح أبدًا ما يُسمح لمالكه. | أنشئ مفتاحًا يحمل [النطاق](../http-api/authentication#key-scopes) المطلوب، أو استخدم واجهة الويب، أو اطلب الإذن. |
 | `401` على `/mcp` مع `WWW-Authenticate: Bearer resource_metadata="…"` | لم يرسل عميل MCP بيانات اعتماد. ويبدأ العملاء الذين يدعمون OAuth تسجيل الدخول من هنا. | اضبط ترويسة مفتاح API، أو دع العميل يسجّل الدخول عبر OAuth. |
 | `invalid_token`: *The access token is invalid, expired or revoked.* | انتهت صلاحية رمز OAuth (ساعة واحدة)، أو أُلغي: تغيّرت كلمة مرور المستخدم، أو تغيّر دوره، أو عُطّل حسابه أو قُفل. | دع العميل يسجّل الدخول مجددًا. |
 | `429` *Too many requests. Wait before retrying.* | الحد المفروض على كل مفتاح (240 طلبًا في الدقيقة افتراضيًا). | خفّض معدل الطلبات، أو ارفع قيمة `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |

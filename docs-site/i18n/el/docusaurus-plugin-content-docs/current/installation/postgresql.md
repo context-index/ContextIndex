@@ -131,9 +131,9 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | Πεδίο | Προεπιλογή | Σημασία |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | – | Ο διακομιστής |
-| <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | 5432 | 1 έως 65535 |
+| <span class="ci-ui" data-key="Port">Θύρα</span> | 5432 | 1 έως 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</span> Κενό κατά την επεξεργασία: διατηρείται ο αποθηκευμένος κωδικός πρόσβασης. |
+| <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</span> Κενό κατά την επεξεργασία: διατηρείται ο αποθηκευμένος κωδικός πρόσβασης. |
 | <span class="ci-ui" data-key="RuntimeUser">Χρήστης εκτέλεσης (συνιστάται)</span> | κενό | <span class="ci-ui" data-key="RuntimeUserHint">Περιορισμένος ρόλος χωρίς CREATEDB για όλες τις αναγνώσεις και εγγραφές· κενό = ο χρήστης παροχής.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Κωδικός πρόσβασης εκτέλεσης</span> | – | Ενεργοποιείται όταν εισάγεται χρήστης εκτέλεσης |
 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | Απαίτηση | <span class="ci-ui" data-key="TlsModeHint">Απαιτήστε TLS για διακομιστές που προσπελάζονται μέσω δικτύου.</span> |
@@ -142,9 +142,9 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | <span class="ci-ui" data-key="ConnectionTimeout">Χρονικό όριο σύνδεσης</span> | 15 s | 1 έως 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Βάση δεδομένων συντήρησης</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Χρησιμοποιείται για ελέγχους σε επίπεδο διακομιστή και για CREATE DATABASE (συνήθως postgres).</span> |
 
-Η επιλογή <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span> εκτελεί έντεκα ελέγχους και δεν αλλάζει τίποτα στον διακομιστή. Η επιλογή <span class="ci-ui" data-key="AllowProvisioningProbe">Εξουσιοδότηση
+Η επιλογή <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span> εκτελεί έντεκα ελέγχους και δεν αλλάζει τίποτα στον διακομιστή. Η επιλογή <span class="ci-ui" data-key="AllowProvisioningProbe">Εξουσιοδότηση
 δοκιμής παροχής</span> δημιουργεί επιπλέον μια προσωρινή βάση δεδομένων `ci_probe_…`, ενεργοποιεί το pgvector, χρησιμοποιεί έναν πίνακα (ως χρήστης εκτέλεσης)
-και την αφαιρεί ξανά. Η επιλογή <span class="ci-ui" data-key="SaveChanges">Αποθήκευση αλλαγών</span> εκτελεί πρώτα δοκιμή και αρνείται να αποθηκεύσει χρήστη παροχής χωρίς CREATEDB.
+και την αφαιρεί ξανά. Η επιλογή <span class="ci-ui" data-key="SaveChanges">Αποθήκευση αλλαγών</span> (στη γραμμή αποθήκευσης που εμφανίζεται μετά από μια αλλαγή) εκτελεί πρώτα δοκιμή και αρνείται να αποθηκεύσει χρήστη παροχής χωρίς CREATEDB.
 Κάθε έλεγχος και μήνυμα με τη λύση του: [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection). Η ίδια η σελίδα:
 [Συνδέσεις βάσεων δεδομένων](../administration/database-connections).
 

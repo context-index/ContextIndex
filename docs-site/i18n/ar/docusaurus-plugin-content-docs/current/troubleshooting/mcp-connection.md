@@ -42,6 +42,7 @@ description: "خادم MCP لا يبدأ، أو لا يرى الوكيل أدو�
 | `400` *HTTPS is required.* | استخدام OAuth عبر HTTP غير المشفّر من جهاز آخر. | استخدم HTTPS. |
 | `503` *The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. …* | الوضع المركزي دون `PublicBaseUrl` أو تحديد صريح لـ `AllowedHosts`. | اضبط `ContextIndex:PublicBaseUrl`. |
 | لا يستجيب `/mcp` بوصفه نقطة نهاية MCP (بل يعرض صفحة أو رسالة *not found*) | MCP عن بُعد معطَّل (`ContextIndex:RemoteMcp:Enabled=false`). | فعّله، أو استخدم الخادم المحلي. |
+| <span class="ci-msg">The tool '…' changes data: the API key or token needs the scope 'mcp:write'.</span> | استُدعيت أداة MCP لمكوّن إضافي تغيّر البيانات من دون هذا النطاق، ولا يُحتسب النطاقان `write` و`admin` على `/mcp`. | أنشئ مفتاح API مع تفعيل <span class="ci-ui" data-key="ApiKeyMcpWrite">السماح لأدوات MCP في المكوّنات الإضافية بتغيير البيانات (mcp:write)</span>، أو سجّل الدخول من جديد عبر OAuth ووافق. |
 | `429` *Too many requests. Wait before retrying.* | الحد المسموح به لكل مفتاح (240 طلبًا في الدقيقة افتراضيًا). | خفّض معدل الطلبات، أو ارفع قيمة `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
 | يفشل الاتصال قبل تلقي أي استجابة | العنوان غير صحيح، أو أن الخادم يعمل في الوضع المحلي على جهاز آخر، أو أن وكيلًا يحظر الاتصال. | تحقّق من URL في المتصفح: `https://<host>/health`. |
 

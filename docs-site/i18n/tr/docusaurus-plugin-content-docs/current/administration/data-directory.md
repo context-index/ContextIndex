@@ -65,6 +65,7 @@ boş bir kurulum görür.
 | `keys/` | Data Protection anahtar halkası ve oluşturulan OAuth imzalama ve şifreleme anahtarları. **Gizli.** |
 | `certificates/` | Veritabanı bağlantılarının dosya adıyla başvurabileceği kök sertifikalar ([Veritabanı bağlantıları](./database-connections), TLS). |
 | `plugins/` | Yüklü eklentiler (`ContextIndex:Plugins:Directory` ayarıyla taşınır); `plugin-native/` klasörü bunların yerel kitaplıklarını içerir. |
+| `plugin-data/` | Eklentilerin korunan değerleri (örneğin lisans saati), eklenti başına bir klasör. |
 | `git-mirrors/` | Projelerin okuduğu uzak Git depolarının klonları. |
 | `locks/` | Dizinleme sırasında proje başına bir kilit dosyası; böylece iki işlem aynı projeyi aynı anda dizinlemez. İşlem sona erdiğinde işletim sistemi kilidi serbest bırakır. |
 | `backups/` | Doğrulanmış yedekler (`contextindex backup` komutuyla ve SQLite için her şema yükseltmesinden önce oluşturulur). **Anahtar halkasını içerirler.** `ContextIndex:Database:Migrations:BackupDirectory` ayarıyla taşınırlar. |

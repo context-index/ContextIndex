@@ -30,13 +30,13 @@ La pagina di accesso è `/account/login`. Ogni pagina dell'interfaccia ti reindi
 />
 
 1. Il messaggio dell'ultimo tentativo (vedi [i messaggi](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>: fino a 64 caratteri. Non è il nome visualizzato né l'indirizzo e-mail.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Password</span>: fino a 256 caratteri.
-4. <span class="ci-ui" data-key="MailLinkButton">Accedi</span>.
+2. <span class="ci-ui" data-key="UserName">Nome utente</span>: fino a 64 caratteri. Non è il nome visualizzato né l'indirizzo e-mail.
+3. <span class="ci-ui" data-key="Password">Password</span>: fino a 256 caratteri.
+4. <span class="ci-ui" data-key="SignIn">Accedi</span>.
 5. Il pulsante di accesso aziendale. Viene mostrato solo quando è configurato il Single Sign-On; il testo è impostato dall'amministratore
    (`ContextIndex:Oidc:DisplayName`, valore predefinito <span class="ci-ui">Company sign-in</span>).
 
-L'immagine mostra la pagina senza gli elementi facoltativi. A seconda del server, sono presenti anche <span class="ci-ui" data-key="SignInWithPasskey">Accedi con una passkey</span>, <span class="ci-ui" data-key="ForgotPassword">Password dimenticata?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span> (sempre) e
+L'immagine mostra la pagina senza gli elementi facoltativi. A seconda del server, sono presenti anche <span class="ci-ui" data-key="SignInWithPasskey">Accedi con una passkey</span>, <span class="ci-ui" data-key="ForgotPassword">Password dimenticata?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Usa un codice di recupero</span> (sempre) e
 <span class="ci-ui" data-key="SignInLinkOffer">Inviami un link di accesso via e-mail</span>; ciascuno è descritto in [Accesso e sicurezza
 dell'account](../user-guide/signing-in#the-sign-in-page). Non è presente l'opzione *Ricordami*: l'accesso dura finché non esci, chiudi il browser
 o rimani inattivo per 8 ore. (*Ricorda questo dispositivo* nel secondo passaggio permette solo di saltare il secondo fattore.)
@@ -83,7 +83,7 @@ termina semplicemente dopo 15 minuti.
 
 | Chi | Come | Effetto |
 |---|---|---|
-| L'utente, con un codice di recupero | Pagina di accesso → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span>: nome utente, un codice, nuova password inserita due volte | Nuova password, blocco rimosso, tutte le sessioni terminate. Il codice viene consumato. [Dettagli](../user-guide/signing-in#reset-with-a-recovery-code). |
+| L'utente, con un codice di recupero | Pagina di accesso → <span class="ci-ui" data-key="UseRecoveryCode">Usa un codice di recupero</span>: nome utente, un codice, nuova password inserita due volte | Nuova password, blocco rimosso, tutte le sessioni terminate. Il codice viene consumato. [Dettagli](../user-guide/signing-in#reset-with-a-recovery-code). |
 | L'utente, via e-mail | Pagina di accesso → <span class="ci-ui" data-key="ForgotPassword">Password dimenticata?</span> (solo quando l'e-mail funziona, vedi [sotto](#forgot-password-is-missing)) | Un link valido per 30 minuti, utilizzabile una sola volta; stesso effetto. |
 | Un amministratore, nell'interfaccia | **Utenti e accessi**, icona della chiave <span class="ci-ui" data-key="ResetPassword">Reimposta password</span> dell'utente: nuova password inserita due volte | <span class="ci-ui">La password di … è stata reimpostata.</span> Le sessioni dell'utente terminano. Rimuove anche un eventuale blocco (l'elenco mostra subito <span class="ci-ui" data-key="DatabaseActive">Attivo</span>). L'utente salva nuovi codici di recupero al successivo accesso. Non disponibile per gli account esterni (SSO). |
 | Un amministratore, sul server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Sblocca anche l'account; nuovi codici di recupero al successivo accesso. Non attiva un account disattivato. |
@@ -274,7 +274,7 @@ Gli agenti e gli script non usano la pagina di accesso; inviano una chiave API o
 | Risposta | Causa | Soluzione |
 |---|---|---|
 | `401` *È richiesta l'autenticazione: accedi all'interfaccia web (sessione del browser) oppure invia una chiave API come 'Authorization: Bearer cix_...'.* | La chiave è assente, non valida, scaduta o revocata oppure il suo proprietario è disabilitato. | Crea una nuova chiave in **Sviluppatori → Accesso API**; inviala come `Authorization: Bearer cix_…` o `X-Api-Key: cix_…`. |
-| `403` *Sei autenticato ma non hai il permesso di eseguire questa operazione: l'endpoint richiede un altro ruolo o permesso sul progetto, oppure una sessione del browser (le chiavi API sono di sola lettura).* | Le chiavi API sono di sola lettura; gli endpoint di gestione richiedono una sessione del browser o un altro ruolo. | Usa l'interfaccia web per le modifiche oppure richiedi il permesso. |
+| `403` *Sei autenticato ma non hai il permesso di eseguire questa operazione: l'endpoint richiede un altro ruolo o permesso sul progetto, oppure una sessione del browser (le chiavi API sono di sola lettura).* | La chiave è di sola lettura, oppure l'azione richiede di più: la gestione richiede l'ambito `write`, l'amministrazione l'ambito `admin`, e mai più di ciò che può fare il proprietario. | Crea una chiave con l'[ambito](../http-api/authentication#key-scopes) necessario, usa l'interfaccia web oppure richiedi il permesso. |
 | `401` su `/mcp` con `WWW-Authenticate: Bearer resource_metadata="…"` | Il client MCP non ha inviato credenziali. I client con supporto OAuth avviano l'accesso da qui. | Configura un'intestazione con la chiave API oppure lascia che il client acceda tramite OAuth. |
 | `invalid_token`: *Il token di accesso non è valido, è scaduto o è stato revocato.* | Il token OAuth è scaduto (1 ora) oppure è stato revocato: la password o il ruolo dell'utente sono cambiati, l'account è stato disabilitato o bloccato. | Fai accedere nuovamente il client. |
 | `429` *Troppe richieste. Attendi prima di riprovare.* | Il limite per chiave (240 richieste al minuto per impostazione predefinita). | Riduci la frequenza delle richieste oppure aumenta `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |

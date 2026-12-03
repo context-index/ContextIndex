@@ -42,6 +42,7 @@ Les commandes ont la forme `contextindex <noun> <verb> [arguments] [options]`. L
 | `monitoring …`, `logs …`, `observability …`, `audit …` | La supervision, le stockage des journaux, l'export de télémétrie, le journal d'audit | distant (audit : les deux) | [référence des commandes](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Administration | les deux / distant | [référence des commandes](./reference.mdx#settings) |
 | `plugins …` | Paquets de plugins, approbations, licences, clés d'éditeurs | les deux / distant | [contextindex plugins](./plugins.md) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Analyse des jetons, diagnostics, points d’extension et accélération, la barre supérieure, pages et actions de plugins, ContextIndex Cloud | voir la référence | [référence des commandes](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Configuration initiale, migrations de schéma, sauvegardes, détails de l'installation, le service | local | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Affiche le texte d'aide | – | [ci-dessous](#usage-text) |
 
@@ -191,6 +192,8 @@ la CLI sont les suivantes :
 | `CONTEXTINDEX_ADMIN_PASSWORD` | Le mot de passe pour `setup-admin` et `reset-password`, sans invite de saisie. |
 | `CONTEXTINDEX_USER_PASSWORD` | Le mot de passe de `users create`, sans invite de saisie. |
 | `CONTEXTINDEX_SECRET` | La valeur de `sign-in secret-set`, `chat secrets set` et `notifications set --smtp-password`, sans invite de saisie. |
+| `CONTEXTINDEX_DB_CONNECTION_STRING` | La chaîne de connexion de `database test` et `database select` avec `--connection-string`. |
+| `CONTEXTINDEX_DB_PASSWORD`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | Les mots de passe de `connectors save`, pour qu’ils ne figurent pas dans le fichier du connecteur. |
 | `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Mode distant : le serveur et la clé d'API ([Mode distant](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Davantage de journaux, par exemple `Information` ou `Debug` (par défaut : avertissements et erreurs uniquement). |
 

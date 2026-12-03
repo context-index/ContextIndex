@@ -65,6 +65,7 @@ instalação vazia.
 | `keys/` | O conjunto de chaves do Data Protection e as chaves de assinatura e encriptação OAuth geradas. **Secreto.** |
 | `certificates/` | Certificados de raiz que as ligações de base de dados podem referenciar pelo nome do ficheiro ([Ligações de base de dados](./database-connections), TLS). |
 | `plugins/` | Plugins instalados (`ContextIndex:Plugins:Directory` altera a sua localização); `plugin-native/` contém as suas bibliotecas nativas. |
+| `plugin-data/` | Valores protegidos de plugins (por exemplo, o relógio de licenças), uma pasta por plugin. |
 | `git-mirrors/` | Clones de repositórios Git remotos que os projetos leem. |
 | `locks/` | Um ficheiro de bloqueio por projeto enquanto está a ser indexado, para que dois processos nunca indexem o mesmo projeto em simultâneo. O sistema operativo liberta o bloqueio quando um processo termina. |
 | `backups/` | Cópias de segurança verificadas (`contextindex backup` e antes de cada atualização do esquema SQLite). **Contêm o conjunto de chaves.** `ContextIndex:Database:Migrations:BackupDirectory` altera a sua localização. |

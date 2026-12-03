@@ -30,14 +30,14 @@ La page de connexion se trouve à l'adresse `/account/login`. Toutes les pages d
 />
 
 1. Le message de la dernière tentative (voir [les messages](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> : jusqu'à 64 caractères. Il ne s'agit ni du nom d'affichage ni de l'adresse e-mail.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> : jusqu'à 256 caractères.
-4. <span class="ci-ui" data-key="MailLinkButton">Se connecter</span>.
+2. <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span> : jusqu'à 64 caractères. Il ne s'agit ni du nom d'affichage ni de l'adresse e-mail.
+3. <span class="ci-ui" data-key="Password">Mot de passe</span> : jusqu'à 256 caractères.
+4. <span class="ci-ui" data-key="SignIn">Se connecter</span>.
 5. Le bouton de connexion d'entreprise. Il s'affiche uniquement lorsque l'authentification unique est configurée ; son texte est défini par l'administrateur
    (`ContextIndex:Oidc:DisplayName`, par défaut <span class="ci-ui">Company sign-in</span>).
 
 L'image montre la page sans les éléments facultatifs. Selon le serveur, elle propose aussi <span class="ci-ui" data-key="SignInWithPasskey">Se connecter avec une clé d'accès</span>,
-<span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Utiliser un code de récupération</span> (toujours) et
+<span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Utiliser un code de récupération</span> (toujours) et
 <span class="ci-ui" data-key="SignInLinkOffer">M'envoyer un lien de connexion par e-mail</span> ; chacun est expliqué dans [Connexion et sécurité du
 compte](../user-guide/signing-in#the-sign-in-page). Il n'y a pas d'option *Se souvenir de moi* : la connexion dure jusqu'à ce que vous vous déconnectiez, fermiez le navigateur
 ou restiez inactif pendant 8 heures. (*Mémoriser cet appareil* à la deuxième étape permet uniquement de sauter le second facteur.)
@@ -85,7 +85,7 @@ prend simplement fin après 15 minutes.
 
 | Qui | Comment | Effet |
 |---|---|---|
-| L'utilisateur, avec un code de récupération | Page de connexion → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Utiliser un code de récupération</span> : nom d'utilisateur, un code, nouveau mot de passe saisi deux fois | Nouveau mot de passe, verrouillage levé, toutes les sessions se terminent. Le code est consommé. [Détails](../user-guide/signing-in#reset-with-a-recovery-code). |
+| L'utilisateur, avec un code de récupération | Page de connexion → <span class="ci-ui" data-key="UseRecoveryCode">Utiliser un code de récupération</span> : nom d'utilisateur, un code, nouveau mot de passe saisi deux fois | Nouveau mot de passe, verrouillage levé, toutes les sessions se terminent. Le code est consommé. [Détails](../user-guide/signing-in#reset-with-a-recovery-code). |
 | L'utilisateur, par e-mail | Page de connexion → <span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span> (uniquement si l'envoi d'e-mails fonctionne, voir [ci-dessous](#forgot-password-is-missing)) | Un lien valable 30 minutes, à usage unique ; même effet. |
 | Un administrateur, dans l'interface | **Utilisateurs et accès**, l'icône de clé <span class="ci-ui" data-key="ResetPassword">Réinitialiser le mot de passe</span> de l'utilisateur : nouveau mot de passe saisi deux fois | <span class="ci-ui">Le mot de passe de … a été réinitialisé.</span> Les sessions de l'utilisateur se terminent. Met également fin à un verrouillage (la liste affiche immédiatement <span class="ci-ui" data-key="Active">Actif</span>). L'utilisateur enregistre de nouveaux codes de récupération à la prochaine connexion. Non proposé pour les comptes externes (SSO). |
 | Un administrateur, sur le serveur | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Déverrouille également le compte ; nouveaux codes de récupération à la prochaine connexion. N'active pas un compte désactivé. |
@@ -277,7 +277,7 @@ Les agents et les scripts n'utilisent pas la page de connexion ; ils envoient u
 | Réponse | Cause | Solution |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Aucune clé, une clé non valide, expirée ou révoquée, ou le propriétaire de la clé est désactivé. | Créez une nouvelle clé dans **Développeurs → Accès API** ; envoyez-la sous la forme `Authorization: Bearer cix_…` ou `X-Api-Key: cix_…`. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | Les clés d'API sont en lecture seule ; les points de terminaison de gestion nécessitent une session de navigateur ou un autre rôle. | Utilisez l'interface web pour effectuer des modifications, ou demandez l'autorisation. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | La clé est en lecture seule, ou l'action exige davantage : la gestion nécessite la portée `write`, l'administration la portée `admin`, et jamais plus que ce que le propriétaire peut faire. | Créez une clé avec la [portée](../http-api/authentication#key-scopes) nécessaire, utilisez l'interface web, ou demandez l'autorisation. |
 | `401` sur `/mcp` avec `WWW-Authenticate: Bearer resource_metadata="…"` | Le client MCP n'a envoyé aucun identifiant d'authentification. Les clients prenant en charge OAuth démarrent la connexion à partir de cette réponse. | Configurez un en-tête de clé d'API, ou laissez le client se connecter via OAuth. |
 | `invalid_token` : *The access token is invalid, expired or revoked.* | Le jeton OAuth a expiré (1 heure) ou a été révoqué : le mot de passe de l'utilisateur a changé, le rôle a changé, le compte a été désactivé ou verrouillé. | Laissez le client se connecter à nouveau. |
 | `429` *Too many requests. Wait before retrying.* | La limite par clé (240 requêtes par minute par défaut). | Réduisez la fréquence des requêtes, ou augmentez `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
