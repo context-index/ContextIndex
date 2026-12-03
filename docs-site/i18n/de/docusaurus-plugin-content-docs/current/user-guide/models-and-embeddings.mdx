@@ -337,6 +337,8 @@ fordert dann eine Bestätigung an, <span class="ci-ui" data-key="ProjectEmbeddin
 Chunks werden neu eingebettet (≈ …). Bis dahin ist die semantische Suche dieser Projekte unvollständig.</span> Gib `CHANGE ALL` ein
 (<span class="ci-ui">Zur Bestätigung CHANGE ALL eingeben</span>) und wähle <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Alle Projekte ändern</span>.
 
+Eine Auswahl, deren Modell noch nicht installiert ist, zeigt <span class="ci-ui" data-key="EmbeddingChoiceDownloadHint">Lade das Modell zuerst herunter:</span> mit der Schaltfläche <span class="ci-ui" data-key="Download">Herunterladen</span>. Der Klick öffnet *Administration → Embedding-Modelle* in einem neuen Tab, sodass der Dialog oder Assistent, in dem du bist, deine Eingaben behält.
+
 ## Beschleunigung {#hardware}
 
 Lokale (ONNX) Embedding-Modelle laufen innerhalb von ContextIndex auf der CPU oder, sofern unterstützt, auf einer GPU. Im Tab
@@ -432,6 +434,16 @@ fehlt, hat zu wenig Speicher, das Laden oder die GPU selbst schlägt fehl), läu
 dieses Modell erst wieder verwendet, wenn sich seine Hardwareauswahl ändert. Ein Rückfall vermischt nie Vektoren von Geräten, die sich unterscheiden: siehe
 [Vektorkonsistenz](#vector-consistency). Jede Änderung wird im Audit-Protokoll erfasst (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Vorschläge für Beschleunigungs-Plugins {#acceleration-pack-suggestions}
+
+Findet die Erkennung eine GPU oder NPU, die ein offizielles Beschleunigungs-Plugin unterstützt (NVIDIA-, AMD- oder Intel-Beschleunigung), und ist dieses Plugin nicht installiert oder nicht aktiv, erscheint über der GPU-Liste ein ruhiger Vorschlag, für den Chat auch in den KI-Modell-Einstellungen. Welches Plugin welches Gerät unterstützt, steht in der Hardware-Angabe im Katalogeintrag des Plugins (Art, Hersteller und Betriebssysteme), nicht in einer festen Liste; ein Plugin, das nicht zu diesem Betriebssystem oder dieser Architektur passt, wird nie vorgeschlagen. Solange Plugins ausgeschaltet sind oder wenn das Plugin schon aktiv ist, erscheint kein Vorschlag.
+
+- <span class="ci-ui" data-key="AccPackSuggestInstallButton">Installieren</span> öffnet das Plugin im Shop. Freigabe, Signaturprüfung und Herstellerlizenzen laufen genau wie bei jedem anderen Plugin: Der Vorschlag ist keine Abkürzung daran vorbei. Ist das Plugin installiert, aber nicht aktiv, heisst die Schaltfläche <span class="ci-ui" data-key="AccPackSuggestActivateButton">Aktivieren</span> und öffnet die Zeile des Plugins in der Plugin-Liste. Ist das Installieren von Plugins auf dem Server ausgeschaltet, ersetzt ein Link zur Anleitung des Plugins die Schaltfläche.
+- <span class="ci-ui" data-key="AccPackSuggestNotNow">Jetzt nicht</span> blendet den Vorschlag für dieses Gerät eine Woche lang aus, <span class="ci-ui" data-key="AccPackSuggestNever">Für dieses Gerät nicht mehr vorschlagen</span> dauerhaft. Beides gilt für deinen Benutzer und wird im Audit-Protokoll festgehalten (`plugin.acceleration-suggestion-dismissed`, alt → neu).
+- <span class="ci-ui" data-key="AccPackSuggestHidden">Vorschläge für Beschleunigungs-Plugins sind ausgeblendet.</span> mit <span class="ci-ui" data-key="AccPackSuggestReset">Wieder anzeigen</span> holt die ausgeblendeten Vorschläge zurück (`plugin.acceleration-suggestion-reset`).
+
+Dasselbe gibt es über die HTTP-API (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions`, `POST …/pack-suggestions/dismiss`, `DELETE …/pack-suggestions/dismissals`) und die CLI (`contextindex extensions acceleration-suggestions`, `acceleration-suggestion-dismiss <key> [--for-good]`, `acceleration-suggestions-reset`); die Audit-Einträge halten den Kanal fest.
 
 ### Konsistenz der Vektoren, GPU-Varianten und GPU-Sitzungen {#vector-consistency}
 
@@ -811,6 +823,8 @@ erlaubten Downloadhosts, nur öffentliche Adressen, das Hugging-Face-Zugriffstok
 [Lokale KI-Modelle](./local-ai-models) gespeichert) nur an huggingface.co. Grössen und Prüfsummen werden geprüft; <span class="ci-ui" data-key="Cancel">Abbrechen</span> behält
 geprüfte und teilweise heruntergeladene Dateien, <span class="ci-ui" data-key="AiResume">Fortsetzen</span> setzt den Download fort. Nach der Installation muss ein **Probelauf** auf der CPU
 erfolgreich sein (<span class="ci-ui">Probelauf bestanden · …</span>); andernfalls wird das Modell wieder entfernt und der Grund angezeigt.
+
+Die Schaltfläche <span class="ci-ui" data-key="AiHfDownloadVariant">… herunterladen · …</span> der Prüfung nennt Genauigkeit und Grösse; sie bleibt deaktiviert, solange die Datei nicht kompatibel oder eine Lizenz nicht akzeptiert ist. Ein Klick startet den Download im Hintergrund, bestätigt mit <span class="ci-msg" data-key="DownloadStarted">Download von … gestartet.</span> und schliesst den Dialog (auditiert als `model.hf-license-accepted`, wenn eine Lizenz akzeptiert werden musste, und `model.hf-download-started`).
 
 ### Wie ein Katalogmodell {#hf-installed}
 

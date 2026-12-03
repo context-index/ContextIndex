@@ -337,6 +337,8 @@ ardından onay ister, <span class="ci-ui" data-key="ProjectEmbeddingsConfirmTitl
 parçanın embedding'i yeniden oluşturulur (≈ …). O zamana kadar bu projelerin anlamsal araması eksik kalır.</span> `CHANGE ALL` yazın
 (<span class="ci-ui">Onaylamak için CHANGE ALL yazın</span>) ve <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Tüm projeleri değiştir</span> seçeneğini seçin.
 
+Modeli henüz kurulmamış bir seçenek <span class="ci-ui" data-key="EmbeddingChoiceDownloadHint">Önce modeli indirin:</span> metnini <span class="ci-ui" data-key="Download">İndir</span> düğmesiyle gösterir. Düğme *Yönetim → Embedding modelleri* sayfasını yeni bir sekmede açar; böylece bulunduğunuz iletişim kutusu veya sihirbaz girdiklerinizi korur.
+
 ## Hızlandırma {#hardware}
 
 Yerel (ONNX) embedding modelleri ContextIndex içinde, CPU'da veya desteklendiği durumlarda bir GPU'da çalışır.
@@ -436,6 +438,16 @@ yoksa, belleği yetersizse, yükleme başarısız olursa veya GPU'nun kendisi ha
 değişene kadar bu model için GPU tekrar kullanılmaz. Bir geri dönüş, farklı vektörler üreten cihazların vektörlerini hiçbir zaman karıştırmaz: bkz.
 [vektör tutarlılığı](#vector-consistency). Her değişiklik denetim günlüğüne kaydedilir (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Hızlandırma eklentisi önerileri {#acceleration-pack-suggestions}
+
+Algılama, resmî bir hızlandırma eklentisinin desteklediği bir GPU ya da NPU bulduğunda (NVIDIA, AMD veya Intel hızlandırması) ve eklenti kurulu ya da etkin değilse, GPU listesinin üstünde, sohbet için de yapay zekâ modeli ayarlarında sakin bir öneri görünür. Hangi eklentinin hangi aygıtı desteklediği sabit bir listeden değil, eklentinin katalogdaki kaydında yer alan donanım bildiriminden (tür, üreticiler ve işletim sistemleri) okunur; bu işletim sistemine ya da mimariye uymayan bir eklenti hiçbir zaman önerilmez. Eklentiler kapalıyken ya da eklenti zaten etkinse hiçbir şey önerilmez.
+
+- <span class="ci-ui" data-key="AccPackSuggestInstallButton">Kur</span> eklentiyi mağazada açar. Onay, imza denetimi ve üretici lisansları diğer tüm eklentilerde olduğu gibi işler: öneri bunları atlamanın kestirme yolu değildir. Kurulu ama etkin olmayan bir eklentide düğme <span class="ci-ui" data-key="AccPackSuggestActivateButton">Etkinleştir</span> olur ve eklentinin satırını eklenti listesinde açar. Sunucuda eklenti kurulumu kapalıysa düğmenin yerini eklentinin kılavuzuna giden bir bağlantı alır.
+- <span class="ci-ui" data-key="AccPackSuggestNotNow">Şimdi değil</span> öneriyi bu aygıt için bir hafta gizler, <span class="ci-ui" data-key="AccPackSuggestNever">Bu aygıt için bir daha önerme</span> kalıcı olarak gizler. İkisi de kullanıcınız için geçerlidir ve denetim günlüğüne kaydedilir (`plugin.acceleration-suggestion-dismissed`, eski → yeni).
+- <span class="ci-ui" data-key="AccPackSuggestHidden">Hızlandırma eklentisi önerileri gizlendi.</span> ile <span class="ci-ui" data-key="AccPackSuggestReset">Yeniden göster</span> gizlenen önerileri geri getirir (`plugin.acceleration-suggestion-reset`).
+
+Aynısı HTTP API (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions`, `POST …/pack-suggestions/dismiss`, `DELETE …/pack-suggestions/dismissals`) ve CLI (`contextindex extensions acceleration-suggestions`, `acceleration-suggestion-dismiss <key> [--for-good]`, `acceleration-suggestions-reset`) üzerinden de kullanılabilir; denetim kayıtları kanalı da kaydeder.
 
 ### Vektör tutarlılığı, GPU varyantları ve GPU oturumları {#vector-consistency}
 
@@ -810,6 +822,8 @@ depolar için, [Yerel yapay zekâ modelleri](./local-ai-models) altında saklan�
 sağlama toplamları doğrulanır; <span class="ci-ui" data-key="Cancel">İptal</span>, doğrulanmış ve kısmi dosyaları korur, <span class="ci-ui" data-key="AiResume">Devam et</span>
 indirmeyi sürdürür. Kurulumdan sonra CPU üzerinde bir **deneme çıkarımı** başarılı olmalıdır (<span class="ci-ui">Deneme çıkarımı başarılı · …</span>);
 aksi durumda model tekrar kaldırılır ve nedeni gösterilir.
+
+Denetim sonucundaki <span class="ci-ui" data-key="AiHfDownloadVariant">… indir · …</span> düğmesi hassasiyeti ve boyutu belirtir; dosya uyumsuzken veya lisans kabul edilmemişken devre dışı kalır. İndirmeyi arka planda başlatır, <span class="ci-msg" data-key="DownloadStarted">İndirme başlatıldı: ….</span> iletisiyle onaylar ve iletişim kutusunu kapatır (denetim kaydında, lisans kabul edilmesi gerektiyse `model.hf-license-accepted` ve `model.hf-download-started`).
 
 ### Katalog modeli gibi {#hf-installed}
 
