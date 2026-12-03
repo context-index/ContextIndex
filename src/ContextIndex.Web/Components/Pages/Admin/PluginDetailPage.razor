@@ -7,6 +7,7 @@
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits PluginLiveComponent
 @using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Web.Components.Pages.Admin.Plugins
 
 <BrandedPageTitle>@(plugin?.DisplayName ?? PluginId) · @L["Plugins"]</BrandedPageTitle>
@@ -68,6 +69,10 @@
                                 <PluginUiContributionsSection Items="@c.Items" OnChanged="ReloadAsync" />
                             </div>
                         }
+                    </Section>
+                    <Section Title="@L["PluginUsageSharingSection"]" data-ui-id="admin.plugins.detail.usage">
+                        <PluginUsageSharingSwitch PluginId="@PluginId" Share="plugin.SharesUsageStatistics" Active="plugin.UsageStatisticsActive"
+                                                  ByName="PluginUsageSharingService.IsReportedByName(plugin)" UiId="admin.plugins.detail.usage-sharing" OnChanged="ReloadAsync" />
                     </Section>
                     break;
             }

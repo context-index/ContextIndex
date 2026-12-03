@@ -65,7 +65,8 @@
         </Dialog>
 
         <PluginInstalledList Plugins="plugins" Loading="loading" Busy="busy" OnApprove="OpenApprove"
-                             OnRevoke="@(p => RevokeAsync(p.Sha256, p.PluginId ?? p.ExpectedPluginId))" OnUninstall="UninstallAsync" />
+                             OnRevoke="@(p => RevokeAsync(p.Sha256, p.PluginId ?? p.ExpectedPluginId))" OnUninstall="UninstallAsync"
+                             OnUsageSharingChanged="LoadAsync" />
 
         <PluginHostVersionSection OnUpdated="LoadAsync" />
     </section>

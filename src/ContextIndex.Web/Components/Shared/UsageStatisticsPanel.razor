@@ -3,6 +3,8 @@
 @* SPDX-FileCopyrightText: 2026 Husam Ebish *@
 @* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
 @inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.Extensions
+@using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Infrastructure.UsageStatistics
 @inject IStringLocalizer<SharedResource> L
 @* Administration → Usage statistics: on/off, what is (never) sent, status of the receiver and the chain, "Send now", "Delete local
@@ -173,6 +175,44 @@
     {
         <Skeleton Lines="6" />
     }
+    @* The switch "Share this plugin's usage statistics" of every plugin: which plugins the report above leaves out. *@
+    @if (PluginSharing is { } sharing)
+    {
+        <div class="ci-stack ci-stack-xs" data-testid="usage-plugin-sharing" data-ui-id="admin.usage-statistics.preview.plugin-sharing">
+            <strong>@L["UsageStatsPluginSharingTitle"]</strong>
+            <p class="ci-help">@L["UsageStatsPluginSharingHint"]</p>
+            @if (sharing.Plugins.Count == 0)
+            {
+                <p class="ci-muted" data-testid="usage-plugin-sharing-none">@L["UsageStatsPluginSharingNone"]</p>
+            }
+            else
+            {
+                <DataTable Items="sharing.Plugins" Caption="@L["UsageStatsPluginSharingTitle"]" Paginate="false" Dense="true" TestId="usage-plugin-sharing-table"
+                           RowTestId="usage-plugin-sharing-row" Key="@(p => p.PluginId)">
+                    <HeaderContent>
+                        <th scope="col">@L["Plugin"]</th>
+                        <th scope="col">@L["UsageStatsPluginSharingState"]</th>
+                        <th scope="col" class="ci-col-md">@L["UsageStatsPluginSharingReportedAs"]</th>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <td data-state="@SharingState(context, sharing)" data-plugin-id="@context.PluginId">
+                            @if (context.Installed)
+                            {
+                                <a class="ci-link" href="@PluginStoreLinks.Installed(context.PluginId)" data-testid="usage-plugin-sharing-open"><bdi>@(context.DisplayName ?? context.PluginId)</bdi></a>
+                            }
+                            else
+                            {
+                                <bdi>@context.PluginId</bdi>
+                            }
+                            <div class="ci-mono ci-xs ci-muted ci-break" dir="ltr">@context.PluginId</div>
+                        </td>
+                        <td><Badge Tone="@SharingTone(SharingState(context, sharing))" data-testid="usage-plugin-sharing-state">@SharingText(SharingState(context, sharing))</Badge></td>
+                        <td class="ci-col-md">@L[context.Reporting == PluginUsageReporting.ByName ? "UsageStatsPluginSharingByName" : "UsageStatsPluginSharingTotals"]</td>
+                    </RowTemplate>
+                </DataTable>
+            }
+        </div>
+    }
 </Section>
 
 @code {
@@ -194,6 +234,30 @@
     /// <summary>The history entry whose payload is being loaded.</summary>
     [Parameter] public long? LoadingSentId { get; set; }
     [Parameter] public EventCallback<long> SelectSent { get; set; }
+    /// <summary>The switch "Share this plugin's usage statistics" of every plugin (null while loading or when it could not be read: the list is hidden).</summary>
+    [Parameter] public PluginUsageSharingOverview? PluginSharing { get; set; }
+
+    private const string SharedState = "included";
+    private const string ExcludedState = "excluded";
+    private const string GlobalOffState = "global-off";
+
+    /// <summary>Whether the plugin's meters are part of the next report: included, excluded by its own switch, or not sent at all (global setting off).</summary>
+    private static string SharingState(PluginUsageSharingEntry entry, PluginUsageSharingOverview sharing) =>
+        !entry.Share ? ExcludedState : sharing.UsageStatistics && sharing.FeatureUsage ? SharedState : GlobalOffState;
+
+    private static Tone SharingTone(string state) => state switch
+    {
+        SharedState => Tone.Success,
+        ExcludedState => Tone.Warning,
+        _ => Tone.Neutral,
+    };
+
+    private string SharingText(string state) => state switch
+    {
+        SharedState => L["UsageStatsPluginSharingIncluded"],
+        ExcludedState => L["UsageStatsPluginSharingExcluded"],
+        _ => L["UsageStatsPluginSharingGlobalOff"],
+    };
 
     private string? metersFor;
     private IReadOnlyList<KeyValuePair<string, long>>? pluginMeters;

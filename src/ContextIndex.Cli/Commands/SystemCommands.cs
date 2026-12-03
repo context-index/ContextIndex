@@ -117,6 +117,13 @@ public static class SystemCommands
         yield return Api.Send("usage-statistics feature-usage", "<on|off>", "Count which features are used (part of the statistics).", "PUT /api/v1/admin/usage-statistics/feature-usage",
             ["usage-statistics.feature-usage-enabled", "usage-statistics.feature-usage-disabled"], _ => "api/v1/admin/usage-statistics/feature-usage",
             c => new JsonObject { ["enabled"] = c.Argument(0, "on or off") switch { "on" => true, "off" => false, _ => throw new CliException("Give on or off.") } });
+        yield return Api.Get("usage-statistics plugins", "", "The switch \"Share this plugin's usage statistics\" of every plugin and whether it is part of the next report.",
+            "GET /api/v1/admin/usage-statistics/plugins", _ => "api/v1/admin/usage-statistics/plugins");
+        yield return Api.Send("usage-statistics plugin", "<plugin-id> <on|off>",
+            "Share this plugin's usage statistics (on follows the global setting) or exclude the plugin from the report (off).",
+            "PUT /api/v1/admin/usage-statistics/plugins/{pluginId}", ["usage-statistics.plugin-usage-enabled", "usage-statistics.plugin-usage-disabled"],
+            c => $"api/v1/admin/usage-statistics/plugins/{E(c.Argument(0, "plugin id"))}",
+            c => new JsonObject { ["enabled"] = c.Argument(1, "on or off") switch { "on" => true, "off" => false, _ => throw new CliException("Give on or off.") } });
         yield return Api.Send("usage-statistics send", "", "Send the report now.", "POST /api/v1/admin/usage-statistics/send", ["usage-statistics.sent"],
             _ => "api/v1/admin/usage-statistics/send");
         yield return Api.Send("usage-statistics delete-data", "", "Delete the local usage statistics data.", "DELETE /api/v1/admin/usage-statistics/data", ["usage-statistics.deleted"],
