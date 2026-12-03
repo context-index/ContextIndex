@@ -813,3 +813,9 @@ Changes are audited (`project-composition.saved` with the members before and aft
 
 The same actions are available in the HTTP API (`/api/v1/admin/extension-points/…`) and the CLI (`contextindex extensions …`), see
 [Plugins](../administration/plugins).
+
+## <span class="ci-ui" data-key="FeatureMapTitle">Feature map</span> {#feature-map}
+
+The page <span class="ci-ui" data-key="FeatureMapTitle">Feature map</span> of a project (`/projects/<id>/features`) shows the feature map that a feature-map plugin builds from the indexed knowledge. Without one it says <span class="ci-ui" data-key="FeatureMapUnavailable">No feature map is available: it needs a feature-map plugin selected under Administration → Plugins.</span>
+
+With a plugin, <span class="ci-ui" data-key="FeatureMapSearch">Search features</span> finds features by words and lists each hit with its summary. Below it, one section per group, marked <span class="ci-ui" data-key="FeatureMapKind_feature">Feature</span>, <span class="ci-ui" data-key="FeatureMapKind_structure">Structure</span> or <span class="ci-ui" data-key="FeatureMapKind_infrastructure">Infrastructure</span>, lists the items with their summary and up to five references (files or entities). The foot names the plugin: <span class="ci-ui" data-key="FeatureMapProvidedBy">Provided by ….</span>

@@ -219,6 +219,7 @@ Granite)، ويشغّله **llama.cpp** داخل ContextIndex على CPU أو ع
 ## صفحات ذات صلة {#related-pages}
 
 - [ما هو ContextIndex؟](./what-is-contextindex)
+- [كيف تعمل الفهرسة](./how-indexing-works)
 - [المشاريع](../user-guide/projects) و[البحث](../user-guide/search)
 - [أوضاع النشر](../administration/deployment-modes)
 - [دليل البيانات](../administration/data-directory)

@@ -19,6 +19,8 @@
     color: var(--b-fg);
     vertical-align: middle;
 }
+/* At 400 % zoom (320 CSS px, WCAG 1.4.10) a long badge wraps instead of widening the page. */
+@media (max-width: 399.98px) { .ci-badge { white-space: normal; } }
 .ci-badge-mono { font-family: var(--ci-font-mono); border-radius: 6px; }
 .ci-badge-soft { background: var(--b-bg); border: 1px solid var(--b-border); }
 .ci-badge-outline { background: transparent; border: 1px solid var(--b-border); }
