@@ -13,6 +13,7 @@ using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -179,6 +180,12 @@ public interface IEmbeddingGpuDetector
 
     /// <summary>The DirectML library used or to be used (Windows builds with DirectML), else null.</summary>
     DirectMlLibrary? DirectMl() => null;
+
+    /// <summary>
+    /// Linux: the environment (native, WSL 2, container) and the NVIDIA GPUs of the driver (NVML, <c>/proc/driver/nvidia</c>, nvidia-smi), found
+    /// without Vulkan; null elsewhere. Bounded in time and never throws.
+    /// </summary>
+    LinuxGpuReport? LinuxGpus() => null;
 }
 
 /// <summary>
@@ -207,6 +214,8 @@ public sealed class SystemEmbeddingGpuDetector : IEmbeddingGpuDetector
         : OperatingSystem.IsLinux() ? EmbeddingGpuBackend.WebGPU : EmbeddingGpuBackend.DirectML;
 
     public DirectMlLibrary? DirectMl() => OperatingSystem.IsWindows() && EmbeddingGpuSupport.DirectMlProvider ? DirectMlRuntime.Current(Installed) : null;
+
+    public LinuxGpuReport? LinuxGpus() => OperatingSystem.IsLinux() ? LinuxGpuEnvironment.Current() : null;
 
     /// <summary>The installed redistributable (also one installed after this process started).</summary>
     private string? Installed => DirectMlRuntime.InstalledPath ?? installed;
@@ -263,6 +272,10 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { vulkan = []; }
             }
+            // Linux: the NVIDIA GPUs of the driver (NVML, /proc/driver/nvidia) are known without Vulkan: merged into the lists below by PCI address.
+            LinuxGpuReport? linux = null;
+            try { linux = await Task.Run(detector.LinuxGpus, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException) { logger.LogDebug(ex, "Reading the Linux GPU environment failed"); }
             IReadOnlyList<DxgiAdapter> adapters = detector.Backend == EmbeddingGpuBackend.DirectML ? await Task.Run(detector.Adapters, cancellationToken) : [];
             var system = adapters.Any(a => !a.Software) ? EmbeddingHardwareResolver.Match(adapters, vulkan) : EmbeddingHardwareResolver.FromVulkan(vulkan);
             if (detector.Backend == EmbeddingGpuBackend.CoreML)
@@ -301,6 +314,12 @@ public sealed class EmbeddingHardwareProbe(ContextIndexOptions options, IService
                 NvidiaVulkanReason = nvidiaReason,
                 HasVulkanAdapter = vulkan.Any(d => d.Backend == GpuBackends.Vulkan && d.Supported && d.Kind != GpuDeviceKind.Cpu)
                     || gpus.Any(g => g.Backend == EmbeddingGpuBackend.WebGPU),
+                GpuEnvironment = linux?.Environment,
+            };
+            detected = detected with
+            {
+                Gpus = EmbeddingHardwareResolver.MergeNvidiaDriver(detected.Gpus, vulkan, linux, addMissing: false),
+                SystemGpus = EmbeddingHardwareResolver.MergeNvidiaDriver(detected.SystemGpus, vulkan, linux, addMissing: true),
             };
             var changed = last is not null && (!last.Gpus.SequenceEqual(detected.Gpus) || last.GpuUnsupported != detected.GpuUnsupported);
             if (last is null || changed || !last.SystemGpus.SequenceEqual(detected.SystemGpus))
@@ -896,6 +915,11 @@ public sealed record EmbeddingHardwareOverview
     public IReadOnlyList<Cloud.PluginOffer> AcceleratorOffers { get; init; } = [];
     public string? NvidiaVulkanReason { get; init; }
     public bool NeedsVulkanDriver { get; init; }
+    /// <summary>
+    /// Linux: where the host runs as far as the GPUs are concerned: <c>native</c>, <c>wsl2</c> (Windows Subsystem for Linux 2: the GPUs of Windows
+    /// through <c>/dev/dxg</c>; Vulkan lists only a software renderer) or <c>container</c>; null on other systems. The acceleration packs get the same value.
+    /// </summary>
+    public string? GpuEnvironment { get; init; }
     public string Default { get; init; } = EmbeddingDeviceChoices.Auto;
     public string? DefaultDeviceName { get; init; }
     /// <summary>A GPU can be chosen now.</summary>
@@ -1131,7 +1155,8 @@ public sealed class EmbeddingHardwareService(
         {
             AcceleratorOffers = services?.GetService<Cloud.IPluginOffers>() is { } offers ? await offers.AcceleratorsAsync(scope, cancellationToken) : [],
             NvidiaVulkanReason = environment.NvidiaVulkanReason,
-            NeedsVulkanDriver = NeedsVulkanDriver(OperatingSystem.IsLinux(), environment.HasVulkanAdapter),
+            NeedsVulkanDriver = NeedsVulkanDriver(OperatingSystem.IsLinux(), environment.HasVulkanAdapter, environment.SystemGpus.Any(g => g.NvmlOnly)),
+            GpuEnvironment = environment.GpuEnvironment,
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
             GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.Backend == EmbeddingGpuBackend.DirectML,
             Backend = environment.Backend,
@@ -1664,7 +1689,12 @@ public sealed class EmbeddingHardwareService(
         throw Invalid(field, ServiceMessages.Format(ServiceMessages.EmbeddingDeviceNotDetected, id));
     }
 
-    internal static bool NeedsVulkanDriver(bool linux, bool hasVulkanGpu) => linux && !hasVulkanGpu;
+    /// <summary>
+    /// Linux without a Vulkan GPU: the Vulkan driver is to be installed, unless the machine has an NVIDIA GPU the driver lists (NVML) and Vulkan does
+    /// not (a compute-only container, WSL 2, a host without the NVIDIA Vulkan driver): that GPU is not missing a generic Vulkan driver, and the hint
+    /// is the NVIDIA one (<see cref="EmbeddingHardwareEnvironment.NvidiaVulkanReason"/>: graphics capability, WSL 2, the host's driver package).
+    /// </summary>
+    internal static bool NeedsVulkanDriver(bool linux, bool hasVulkanGpu, bool nvidiaOnlyThroughDriver = false) => linux && !hasVulkanGpu && !nvidiaOnlyThroughDriver;
 
     private static string? UnavailableReason(EmbeddingHardwareEnvironment environment) =>
         environment.GpuUnsupported ?? (environment.Configured == EmbeddingAcceleration.Cpu ? EmbeddingHardwareReasons.ConfigurationCpu
