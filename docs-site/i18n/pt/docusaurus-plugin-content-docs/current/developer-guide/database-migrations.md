@@ -80,7 +80,14 @@ para criar uma migração.
    Os ficheiros são colocados na pasta `Migrations` do projeto do fornecedor (migração, ficheiro de conceção e instantâneo atualizado do modelo). Os identificadores diferem
    alguns segundos entre os fornecedores (por exemplo, `20261122170304_UsageBuckets` e `20261122170337_UsageBuckets`); isso é
    esperado.
-4. Verifique se ambos os instantâneos correspondem ao modelo:
+4. **Adicione o cabeçalho de licença aos ficheiros gerados.** O `dotnet ef` escreve a migração, o respetivo ficheiro designer e o instantâneo do modelo sem ele, e a verificação de licença (`LicenceHeaderTests` e CI) falha caso contrário. Execute o script de cabeçalhos a partir da raiz do repositório; adiciona o cabeçalho aos ficheiros novos e atualiza o intervalo de anos do instantâneo modificado:
+
+   ```bash
+   pwsh scripts/licence-headers.ps1
+   # or: python3 tools/release/licence_headers.py
+   ```
+
+5. Verifique se ambos os instantâneos correspondem ao modelo:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -88,8 +95,8 @@ para criar uma migração.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` lista as migrações de um fornecedor sem uma base de dados.
-5. **Registe o histórico de migrações** (secção seguinte) e inclua o ficheiro `migration-history.json` no commit juntamente com as migrações.
-6. Execute os testes de atualização (abaixo), também no PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, consulte [Testes](./testing.md#postgresql-tests)).
+6. **Registe o histórico de migrações** (secção seguinte) e inclua o ficheiro `migration-history.json` no commit juntamente com as migrações.
+7. Execute os testes de atualização (abaixo), também no PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, consulte [Testes](./testing.md#postgresql-tests)).
 
 ### O histórico de migrações registado {#the-recorded-migration-history}
 

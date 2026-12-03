@@ -11,9 +11,10 @@ precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
 SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"
 
-# Generated artifacts and fixed inputs to signature, indexing and ranking tests.
+# Build-output generated files (*.g.cs; EF Core migrations are NOT excluded: run the header script after adding one) and fixed inputs to
+# signature, indexing and ranking tests.
 [[annotations]]
-path = ["**/*.Designer.cs", "**/*ModelSnapshot.cs", "**/*.g.cs", "tests/fixtures/build-attestation/**", "tests/ContextIndex.IntegrationTests/TestData/entity-ranking/**", "tests/ContextIndex.IntegrationTests/TestData/test-file-prior/**", "**/http-api/reference/*.mdx", "**/cli/reference.mdx", "docs/CLI-API-PARITY.md", "tools/media/catalog/CATALOG.md", "tools/media/catalog/TRANSLATIONS.md", "tools/media/screenshots/SCREENSHOT_INDEX.md"]
+path = ["**/*.g.cs", "tests/fixtures/build-attestation/**", "tests/ContextIndex.IntegrationTests/TestData/entity-ranking/**", "tests/ContextIndex.IntegrationTests/TestData/test-file-prior/**", "**/http-api/reference/*.mdx", "**/cli/reference.mdx", "docs/CLI-API-PARITY.md", "tools/media/catalog/CATALOG.md", "tools/media/catalog/TRANSLATIONS.md", "tools/media/screenshots/SCREENSHOT_INDEX.md"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
 SPDX-License-Identifier = "LicenseRef-ContextIndex-SAL-1.0"

@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 from corpus import CORPORA
+from machine import machine_id, machine_record, machine_summary
 
 # The storage backend, the execution backend, the provider, the devices and the placement check are first-class fields of the schema
 # (storage, backend, provider, devices, placement_verified); `settings` repeats the per-device maps for readers of the old shape.
@@ -31,10 +32,6 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
-def machine_id(hardware):
-    return "bench-" + hardware.fingerprint.removeprefix("hw-")
-
-
 def record_id(cell, date):
     """<test date>-<slug>: the schema allows lowercase a-z, 0-9 and hyphens. A short hash keeps ids unique after slugging."""
     digest = hashlib.sha256(cell.id.encode()).hexdigest()[:6]
@@ -46,20 +43,9 @@ def precision_of(model):
 
 
 def ops_machine(hardware):
-    """The machine entry for performance/hardware.json (ids, kind, os, ram, devices) built from the discovery; for the later ingest."""
-    devices = [dict(id="cpu", kind="cpu", name=hardware.cpu["model"], short="CPU", cores=hardware.cpu["cores"], threads=hardware.cpu["threads"],
-                    features=[f for f, on in (("AVX2", hardware.cpu["avx2"]), ("AVX-512", hardware.cpu["avx512"])) if on])]
-    for gpu in hardware.gpus:
-        devices.append({k: v for k, v in dict(id=gpu.id, kind="gpu", name=gpu.name, vendor=gpu.vendor, integrated=gpu.integrated,
-                                              vram_gb=round(gpu.vram_bytes / 1024**3, 1) if gpu.vram_bytes else None,
-                                              pci_id=gpu.pci_id, driver=gpu.driver, apis=dict(vulkan=gpu.vulkan)).items() if v is not None})
-    for npu in hardware.npus:
-        devices.append({k: v for k, v in dict(id=npu.id, kind="npu", name=npu.name, vendor=npu.vendor, provider=npu.provider,
-                                              driver=npu.driver).items() if v})
-    os_info = hardware.os
-    return dict(id=machine_id(hardware), name=f"Benchmark machine · {hardware.cpu['model']}", kind="laptop" if hardware.laptop else "desktop",
-                os=f"{os_info['system']} {os_info['release']} ({os_info['version']})", ram_gb=hardware.ram_gb, devices=devices,
-                software=dict(architecture=hardware.cpu["architecture"], container=hardware.container, kernel=os_info["kernel"]))
+    """The machine entry for performance/hardware.json (ids, kind, os, ram, devices, storage, fingerprint) built from the discovery; the
+    maintainers' ingest (perf.py record) adds it or finds it again by its fingerprint."""
+    return machine_record(hardware, "Benchmark machine")
 
 
 def summarize_runs(wall_seconds, chunks):
@@ -110,7 +96,8 @@ def cell_result(cell, plan, date, outcome=None, build=None, calm=None, visibilit
     record = dict(visibility=visibility, id=record_id(cell, date), date=date, category="indexing",
                   title=f"Device matrix: embedding on {plan.corpus}", group=f"indexing/device-matrix-{plan.mode}",
                   variant=f"{cell.scenario} {cell.backend_label}", build=dict(build or {}),
-                  hardware=machine_id(hardware), device=cell.devices[0] if len(cell.devices) == 1 else None,
+                  hardware=machine_id(hardware), machine=machine_summary(ops_machine(hardware)),
+                  device=cell.devices[0] if len(cell.devices) == 1 else None,
                   dataset=CORPUS_DATASETS.get(plan.corpus), model=model.id if model else None, precision=precision_of(model),
                   storage=cell_storage(cell, (outcome or {}).get("storage")), backend=backend, provider=provider,
                   placement_verified=False, settings=settings, metrics={}, source=dict(doc="tools/benchmarks/realhw/matrix.py"))
@@ -183,7 +170,11 @@ def reference_warnings(record, performance_dir):
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
         items = data.get(listing) if listing else next((v for v in data.values() if isinstance(v, list)), [])
-        if value not in {item["id"] for item in items or []}:
+        known = {item["id"] for item in items or []}
+        fingerprint = (record.get("machine") or {}).get("fingerprint")
+        if key == "hardware" and fingerprint and any(item.get("fingerprint") == fingerprint for item in items or []):
+            known.add(value)  # the ingest finds a registered machine by its fingerprint, whatever id the harness gave it
+        if value not in known:
             warnings.append(f"{key} '{value}' is not in {file}")
     return warnings
 

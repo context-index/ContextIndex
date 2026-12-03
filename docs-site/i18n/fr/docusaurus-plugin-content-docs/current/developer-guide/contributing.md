@@ -97,6 +97,7 @@ Actions, qui est activé lorsque le dépôt devient public.
 - Modifications des analyseurs : augmentez la `Version` de l'analyseur pour que les documents existants soient analysés à nouveau, conservez des clés d'entités stables et ajoutez des tests avec
   des numéros de ligne et un degré de certitude exacts ([Analyseurs et langages](./analyzers.md)).
 - Modifications des bases de données : prévoyez des migrations pour les deux fournisseurs et l'historique enregistré ([Migrations des bases de données](./database-migrations.md)).
+- En-tête de licence : tout nouveau fichier commence par l'en-tête de licence. Activez une fois le hook pre-commit versionné (`git config core.hooksPath scripts/git-hooks`) et chaque commit l'ajoute aux fichiers indexés ; à la main : `python3 tools/release/licence_headers.py --fix <paths>`. La vérification de licence (`LicenceHeaderTests` et CI) échoue sans lui.
 - Textes de l'interface : dans `SharedResource.resx` et les huit traductions ([Localisation](./localization.md)) ; les composants de l'interface suivent le
   [système de conception](./design-system.md).
 - La version de chaque paquet figure dans `Directory.Packages.props` (gestion centralisée des paquets) ; toute nouvelle dépendance nécessite une licence compatible et une

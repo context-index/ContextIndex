@@ -97,6 +97,7 @@ Actions, das aktiviert wird, sobald das Repository öffentlich wird.
 - Analyzer-Änderungen: Erhöhe die `Version` des Analyzers, damit bestehende Dokumente erneut analysiert werden, halte Entitätsschlüssel stabil und ergänze Tests mit
   genauen Zeilennummern und Sicherheitsangaben ([Analyzer und Sprachen](./analyzers.md)).
 - Datenbankänderungen: Migrationen für beide Provider und den aufgezeichneten Verlauf ([Datenbankmigrationen](./database-migrations.md)).
+- Lizenzkopf: Jede neue Datei beginnt mit dem Lizenzkopf. Aktiviere den versionierten Pre-commit-Hook einmalig (`git config core.hooksPath scripts/git-hooks`), dann ergänzt jeder Commit ihn in den vorgemerkten Dateien; von Hand: `python3 tools/release/licence_headers.py --fix <paths>`. Ohne ihn schlägt die Lizenzprüfung (`LicenceHeaderTests` und CI) fehl.
 - UI-Texte: in `SharedResource.resx` und allen acht Übersetzungen ([Lokalisierung](./localization.md)); UI-Komponenten folgen dem
   [Designsystem](./design-system.md).
 - Jede Paketversion steht in `Directory.Packages.props` (zentrale Paketverwaltung); neue Abhängigkeiten benötigen eine kompatible Lizenz und einen

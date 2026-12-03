@@ -19,6 +19,7 @@ from pathlib import Path
 from client import Client
 from corpus import checkout, CORPORA
 from hardware import inventory, loaded_gpu
+from machine import machine_summary
 from host import Archive, Compose, free_port, restored_data
 from storage import chat_backend, instance_storage
 
@@ -132,12 +133,14 @@ def measure(args, root):
     backend, provider = chat_backend(placement)
     result = dict(id=start[:10] + "-" + run_id, date=start, date_end=timestamp(), group="indexing/real-hardware",
                   title="Release indexing, keyword search, MCP search and local chat", category="indexing",
-                  hardware=machine["id"], device=placement["device"],
+                  hardware=machine["id"], machine=machine_summary(machine), device=placement["device"],
                   model=MODEL, precision="Q8_0", placement="chat: " + placement["backend"],
                   storage=storage, backend=backend, provider=provider, placement_verified=True,
                   execution_basis="reported", execution_evidence="loaded chat model of GET /api/v1/admin/chat/models (backend, layers offloaded, device)",
                   dataset=dataset, settings=settings, metrics=metrics, build=build,
                   status="measured", visibility=args.visibility, source=dict(doc="tools/benchmarks/realhw/benchmark.py"))
+    if not result["machine"]:
+        del result["machine"]  # a machine entered by hand has no fingerprint
     if settings["gpu_available"] is False:
         result["notes"] = "\n".join(f"{name}: {step['status']} (device: {step.get('name') or step.get('device') or 'not run'})"
                                     for name, step in steps.items() if "status" in step)
@@ -156,7 +159,11 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "matrix":
         from matrix import main as matrix_main
         sys.exit(matrix_main(sys.argv[2:]))
-    parser = argparse.ArgumentParser(description=__doc__ + " Also: 'matrix --plan' lists the device x backend x model matrix.")
+    if len(sys.argv) > 1 and sys.argv[1] in ("machine", "record"):
+        import perf_record
+        sys.exit(getattr(perf_record, sys.argv[1] + "_main")(sys.argv[2:]))
+    parser = argparse.ArgumentParser(description=__doc__ + " Also: 'matrix --plan' lists the device x backend x model matrix; "
+                                                    "'machine' prints this machine's registry record; 'record' hands a run to the ops database.")
     parser.add_argument("command", choices=["run"])
     install = parser.add_mutually_exclusive_group(required=True)
     install.add_argument("--release", type=Path)
@@ -174,15 +181,27 @@ def main():
     parser.add_argument("--visibility", choices=["public", "private"], default="private")
     parser.add_argument("--knowledge-version", help="SQLite or PostgreSQL version of the instance (the instance does not report it)")
     parser.add_argument("--vector-version", help="pgvector version of the instance (the built-in SQLite index has none)")
-    parser.add_argument("--label", choices=["Local machine", "CI runner (shared)", "Kaggle GPU"], default="Local machine")
+    parser.add_argument("--label", choices=["Local machine", "CI runner (shared)", "Kaggle GPU"],
+                        help="machine class; default: detected (Kaggle and CI runners set their environment, anything else is a local machine)")
+    parser.add_argument("--record", action="store_true",
+                        help="after the run write it into the ops database (the private ops repository: --ops-dir or CONTEXTINDEX_OPS_DIR)")
+    parser.add_argument("--ops-dir", type=Path, default=os.getenv("CONTEXTINDEX_OPS_DIR"), help="the private ops repository (for --record)")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if args.image and (platform.system() != "Linux" or args.cached_model or args.restore or args.previous):
         parser.error("Compose requires a local Linux engine and fresh volumes")
     if args.output.exists():
         parser.error("Choose a new output directory")
+    if args.record and not args.ops_dir:
+        parser.error("--record needs --ops-dir (or CONTEXTINDEX_OPS_DIR): the database is in the private ops repository")
+    args.label = args.label or ("Kaggle GPU" if os.getenv("KAGGLE_KERNEL_RUN_TYPE") else "CI runner (shared)"
+                                if os.getenv("GITHUB_ACTIONS") or os.getenv("CI") else "Local machine")
     with tempfile.TemporaryDirectory(prefix="contextindex-bench-") as work:
         measure(args, Path(work).resolve())
+    if args.record:
+        from perf_record import record
+        sys.exit(record(args.output, args.ops_dir, apply=True))
+    print("Hand it to the performance database: python benchmark.py record", args.output, "--ops-dir <ops repository> --apply")
 
 
 if __name__ == "__main__":
