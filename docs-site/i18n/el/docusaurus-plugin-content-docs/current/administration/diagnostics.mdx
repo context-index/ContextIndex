@@ -63,7 +63,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="GitMirrorsDirectory">Κατοπτρισμοί Git</span> | Κλώνους απομακρυσμένων αποθετηρίων (`<data>/git-mirrors`). | |
 | <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> | `Sqlite` ή `PostgreSql` και πού έχει διαμορφωθεί: `configuration`, `database.json` (επιλέγεται στη σελίδα [Βάση δεδομένων](./database)) ή `default`. | |
 | <span class="ci-ui" data-key="ConnectionString">Συμβολοσειρά σύνδεσης</span> | Τη συμβολοσειρά σύνδεσης της βάσης δεδομένων διαχείρισης με τον κωδικό πρόσβασης αντικατεστημένο. | |
-| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="Healthy">Υγιές</span> με τον χρόνο ενός δοκιμαστικού ερωτήματος ή <span class="ci-ui" data-key="Unhealthy">Μη υγιές</span> με το σφάλμα. | Βλ. [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection). |
+| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="DatabaseHealthy">Υγιής</span> με τον χρόνο ενός δοκιμαστικού ερωτήματος ή <span class="ci-ui" data-key="Unhealthy">Μη υγιές</span> με το σφάλμα. | Βλ. [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection). |
 | Git | <span class="ci-ui" data-key="Available">Διαθέσιμο</span> ή <span class="ci-ui" data-key="AccelerationState_unavailable">Μη διαθέσιμο</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Εγκαταστήστε το Git και κάντε το διαθέσιμο στο PATH για να ευρετηριάζονται refs του Git και να εμφανίζονται πληροφορίες αποθετηρίου.</span> | Εγκαταστήστε το Git· επανεκκινήστε το ContextIndex. |
 | <span class="ci-ui" data-key="RunningIndexRuns">Εκτελέσεις ευρετηρίασης σε εξέλιξη</span> | Τις εκτελέσεις που βρίσκονται σε εξέλιξη αυτή τη στιγμή. | Βλ. [Εργασίες ευρετηρίασης](../user-guide/indexing-jobs). |
 
@@ -95,7 +95,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Πρόσφατα σφάλματα ευρετηρίασης {#recent-indexing-errors}
 
-Τα 25 πιο πρόσφατα σφάλματα εκτελέσεων ευρετηρίασης: <span class="ci-ui" data-key="NtfTime">Ώρα</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>,
+Τα 25 πιο πρόσφατα σφάλματα εκτελέσεων ευρετηρίασης: <span class="ci-ui" data-key="LogsTimeRange">Χρόνος</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>,
 <span class="ci-ui" data-key="Stage">Στάδιο</span> (με τον αναλυτή ή το στοιχείο), <span class="ci-ui" data-key="GxFact_path">Διαδρομή</span> (αρχείο και γραμμή) και
 <span class="ci-ui" data-key="LogsMessage">Μήνυμα</span>. Το κουμπί <span class="ci-ui" data-key="NavIndexingJobs">Εργασίες ευρετηρίασης</span> ανοίγει τις εκτελέσεις. Όταν δεν υπάρχουν σφάλματα:
 <span class="ci-ui" data-key="NoRecentErrors">Δεν υπάρχουν πρόσφατα σφάλματα ευρετηρίασης.</span> Διατηρούνται για όσο διάστημα επιτρέπει η ρύθμιση διατήρησης διαγνωστικών στις [Ρυθμίσεις](./settings).

@@ -79,7 +79,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 
 **Εκτέλεση ευρετηρίασης.** Μία σάρωση των φακέλων ενός έργου. Εντοπίζει νέα, τροποποιημένα, μετονομασμένα και διαγραμμένα αρχεία, διαβάζει και αναλύει τα τροποποιημένα
 αρχεία, συνδέει τις σχέσεις και υπολογίζει τις ενσωματώσεις που λείπουν. Η κατάστασή της είναι <span class="ci-ui" data-key="JobQueued">Σε αναμονή</span>,
-<span class="ci-ui" data-key="JobRunning">Σε εκτέλεση</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Ολοκληρώθηκε</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Ολοκληρώθηκε με σφάλματα</span> (είναι δυνατή η αναζήτηση,
+<span class="ci-ui" data-key="DeletionRunning">Σε εξέλιξη</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Ολοκληρώθηκε</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Ολοκληρώθηκε με σφάλματα</span> (είναι δυνατή η αναζήτηση,
 αλλά η επεξεργασία ορισμένων αρχείων ή φακέλων απέτυχε), <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Ακυρώθηκε</span> ή
 <span class="ci-ui" data-key="ChatStatusInterrupted">Διακόπηκε</span> (η εφαρμογή σταμάτησε κατά την εκτέλεση).
 
