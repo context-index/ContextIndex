@@ -90,6 +90,10 @@ public sealed record LicensePayload
     [JsonIgnore] public bool IsFormat2 => FormatVersion >= 2;
     /// <summary>The free Personal edition (<see cref="LicenseEditions.Personal"/>).</summary>
     [JsonIgnore] public bool IsPersonal => string.Equals(Edition, LicenseEditions.Personal, StringComparison.OrdinalIgnoreCase);
+    /// <summary>The free-plugin licence of a free plugin (<see cref="LicenseEditions.Free"/>; commercial use included).</summary>
+    [JsonIgnore] public bool IsFreePlugin => string.Equals(Edition, LicenseEditions.Free, StringComparison.OrdinalIgnoreCase);
+    /// <summary>A licence that costs nothing (Personal or free-plugin): a paid licence of the plugin replaces it.</summary>
+    [JsonIgnore] public bool IsFreeOfCharge => IsPersonal || IsFreePlugin;
     /// <summary>The licence may be used for non-commercial purposes only (<see cref="NonCommercial"/>).</summary>
     [JsonIgnore] public bool IsNonCommercial => NonCommercial is not null;
     /// <summary>A trial licence (<see cref="Trial"/>).</summary>
@@ -138,6 +142,11 @@ public static class LicenseEditions
 {
     /// <summary>Free, for individuals with non-commercial use only (<see cref="LicensePayload.NonCommercial"/>); renewed automatically while online.</summary>
     public const string Personal = "Personal";
+    /// <summary>
+    /// The free-plugin licence (owner decision 2026-12-03): free plugins only, commercial and non-commercial use, no confirmation; requested
+    /// and renewed automatically while online, with the offline rules of paid licences (expiry plus grace).
+    /// </summary>
+    public const string Free = "Free";
     /// <summary>One person using the plugin commercially (one seat).</summary>
     public const string Professional = "Professional";
     /// <summary>Companies: device seats as a quantity, optional user seats.</summary>

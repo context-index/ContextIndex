@@ -101,7 +101,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     internal static CloudFreeLicenseInfo FreeInfo(CloudFreeLicenseState f, DateTimeOffset now) =>
         new(f.PluginId, f.LicenseId, f.ExpiresAt, f.RenewAfter, (int)Math.Ceiling((f.ExpiresAt - now).TotalDays), f.ConfirmedAt, f.TermsVersion, f.ReconfirmAfter,
             f.ReconfirmAfter is { } reconfirm && reconfirm - now <= ReconfirmNotice, f.LastRenewalAt, f.LastAttemptAt, f.LastError, f.ConfirmationRequired, f.BecamePaid,
-            f.StoreUrl, f.PromotionCode);
+            f.StoreUrl, f.PromotionCode) { Kind = f.Kind };
 
     /// <summary>Asks the cloud for its remote switch (<c>GET /api/v1/status</c>) and stores it with the contact time; false when unreachable.</summary>
     private async Task<bool> RefreshStatusAsync(CancellationToken cancellationToken)
@@ -513,9 +513,12 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var catalog = await VisibleCatalogAsync(cancellationToken);
         bool? offered = null;
         if (catalog.FetchedAt is not null && catalog.HostVersion == CloudClient.HostVersion)
-            offered = catalog.Plugins.FirstOrDefault(p => string.Equals(p.Id, pluginId, StringComparison.Ordinal))
-                is { Personal.Available: true } plugin && plugin.Audience != "business" && plugin.State != "retired";
-        return new CloudFreeLicenseStatus(true, offered, state.FreeLicenses.TryGetValue(pluginId, out var free) ? FreeInfo(free, Now) : null);
+            offered = catalog.Plugins.FirstOrDefault(p => string.Equals(p.Id, pluginId, StringComparison.Ordinal)) is { } plugin && plugin.State != "retired"
+                && (plugin.FreeLicense is { } freeLicense ? freeLicense.Available : plugin.Personal?.Available == true && plugin.Audience != "business");
+        return new CloudFreeLicenseStatus(true, offered, state.FreeLicenses.TryGetValue(pluginId, out var free) ? FreeInfo(free, Now) : null)
+        {
+            Attempt = state.FreePluginAttempts.TryGetValue(pluginId, out var attempt) ? attempt : null,
+        };
     }
 
     /// <summary>
@@ -815,9 +818,9 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 if (payload.IssuedAt < currentPayload.IssuedAt) return Item("skipped", "a newer licence of the subscription is installed");
                 renewal = true;
             }
-            else if (!(currentPayload.IsPersonal || currentPayload.IsTrial) || payload.IsPersonal || payload.IsTrial)
+            else if (!(currentPayload.IsFreeOfCharge || currentPayload.IsTrial) || payload.IsFreeOfCharge || payload.IsTrial)
             {
-                // Another subscription's licence is installed: only a paid licence replaces a free Personal or a trial licence.
+                // Another subscription's licence is installed: only a paid licence replaces a free (Personal or free-plugin) or a trial licence.
                 return Item("skipped", $"the licence {currentPayload.LicenseId} of another subscription is installed");
             }
             else
@@ -830,7 +833,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         {
             var (_, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"cloud-{Safe(payload.LicenseId)}.cilic", seatEmail, null, cancellationToken);
             if (!renewal)
-                await store.UpdateConnectionAsync(db, "system", s => s.FreeLicenses.ContainsKey(pluginId) && !payload.IsPersonal
+                await store.UpdateConnectionAsync(db, "system", s => s.FreeLicenses.ContainsKey(pluginId) && !payload.IsFreeOfCharge
                     ? s with { FreeLicenses = new Dictionary<string, CloudFreeLicenseState>(s.FreeLicenses.Where(f => f.Key != pluginId), StringComparer.Ordinal) }
                     : s, cancellationToken);
             return Item(renewal ? "renewed" : "installed", "seat: " + activation);
@@ -883,7 +886,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     // ------------------------------------------------------------------------------------------------ background maintenance
 
     /// <summary>
-    /// One pass of the background service (system actor): renews the free Personal licences that are due (after <c>renewAfter</c>, at the latest
+    /// One pass of the background service (system actor): requests and renews the free-plugin licences of the installed free plugins
+    /// (<see cref="MaintainFreePluginsAsync"/>), renews the free Personal licences that are due (after <c>renewAfter</c>, at the latest
     /// 7 days before the expiry), fetches the account's licences once a day or when one is in its last 7 days or in grace, and refreshes the
     /// status daily. Offline everything is skipped quietly; the plugin keeps working until its licence (plus grace) ends.
     /// </summary>
@@ -895,8 +899,11 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var now = Now;
         var statusRefreshed = false;
         if (state.StatusAt is null || now - state.StatusAt >= LicenseSyncInterval) statusRefreshed = await RefreshStatusAsync(cancellationToken);
-        int renewed = 0, failed = 0;
-        foreach (var free in state.FreeLicenses.Values.ToList())
+        // Free plugins first: their free-plugin licences (renewal, the first request, a Personal licence turned into one).
+        var (freeDone, freeFailed) = await MaintainFreePluginsAsync(state, now, cancellationToken);
+        int renewed = freeDone, failed = freeFailed;
+        state = await store.ReadConnectionAsync(db, cancellationToken);
+        foreach (var free in state.FreeLicenses.Values.Where(f => f.Kind != CloudFreeLicenseKinds.Free).ToList())
         {
             var due = free.RenewAfter is { } after ? now >= after : now >= free.ExpiresAt - RenewalMargin;
             if (!due || free.BecamePaid || free.ConfirmationRequired && free.LastAttemptAt is { } tried && now - tried < LicenseSyncInterval) continue;
@@ -939,7 +946,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         if (now - last < TimeSpan.FromMinutes(Math.Clamp(Settings.CheckIntervalMinutes, 5, 1440))) return false;
         var rows = await db.PluginLicenses.AsNoTracking().Where(l => l.RemovedAt == null).Select(l => l.Content).ToListAsync(cancellationToken);
         return rows.Select(r => LicenseVerifier.Peek(Encoding.UTF8.GetBytes(r)).Payload).OfType<LicensePayload>()
-            .Any(p => IsCloudLicense(p) && !p.IsPersonal && p.ExpiresAt is { } expires && expires - now <= RenewalMargin);
+            .Any(p => IsCloudLicense(p) && !p.IsFreeOfCharge && p.ExpiresAt is { } expires && expires - now <= RenewalMargin);
     }
 
     // ------------------------------------------------------------------------------------------------ helpers

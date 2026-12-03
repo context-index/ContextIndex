@@ -574,6 +574,9 @@ public static class ParityCatalog
         R("Administration", "PluginCloudSection", "Free Personal licence: licence terms, non-commercial confirmation, install and seat activation, yearly re-confirmation", true,
             "CloudService.GetTermsAsync / RequestFreeLicenseAsync", "GET /api/v1/admin/cloud/terms, POST /api/v1/admin/cloud/store/{pluginId}/free-license",
             "cloud terms, cloud free-license", Admin, "cloud.free-license.requested", "none"),
+        R("Administration", "PluginLicensePanel", "Free-plugin licence of an installed free plugin: requested automatically on install and at the start, renewed while online, " +
+            "or requested now with Get the free licence (commercial use included, no confirmation)", true, "CloudService.RequestFreePluginLicenseAsync",
+            "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", "cloud free-plugin-license", Admin, "cloud.free-plugin-license.requested", "none"),
         R("Administration", "PluginCloudSection", "Start a trial (the cloud's length; hardware hashes only)", true, "CloudService.StartTrialAsync",
             "POST /api/v1/admin/cloud/store/{pluginId}/trial", "cloud trial", Admin, "cloud.trial.started", "none"),
         R("Administration", "PluginCloudSection", "Check the linked account's licences now (install, renew, activate the seats)", true, "CloudService.SyncLicensesAsync",
@@ -717,6 +720,8 @@ public static class ParityCatalog
         ["notification-type.availability-changed"] = "Written by the host when a plugin's notification type becomes unavailable (licence, trial ended, switched off, removed) or available again.",
         ["cloud.download.completed"] = "Written by the background download of the ContextIndex Cloud download manager when a download finishes (every part verified), is interrupted or fails.",
         ["cloud.free-license.renewed"] = "Written by the ContextIndex Cloud background service when it renews a free Personal licence while online (or the renewal fails).",
+        ["cloud.free-plugin-license.renewed"] = "Written by the ContextIndex Cloud background service when it renews the free-plugin licence of a free plugin while online (or the renewal fails).",
+        ["plugin.free-license.state-changed"] = "Written by the host when its verdict on a free plugin's licence changes (the plugin becomes inactive without a valid licence, or works again).",
         ["indexing.embedding-device-pool-used"] = "Written by an indexing run whose embedding stage ran on a device pool (each device's texts, throughput and share; refused and failed devices).",
         ["indexing.embedding-device-failed"] = "Written by an indexing run when a device of its device pool failed or paused and was taken out (its batches went to the other devices).",
         ["indexing.embedding-scheduler-fell-back"] = "Written by an indexing run when the configured embedding scheduler is unknown, inactive or unlicensed (the built-in scheduler runs).",

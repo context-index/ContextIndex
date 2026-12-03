@@ -829,9 +829,27 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
 
     // ------------------------------------------------------------------------------------------------ evaluation
 
+    /// <summary>
+    /// The host's verdict on the installed licence of a free plugin (<see cref="PluginRuntime.FreeLicensesEnforced"/>): the full verification of
+    /// the licence bundle - signature with the trusted and cloud keys, expiry plus grace, this machine's seat and hardware, the account match and
+    /// the tamper-evident clock - the same rules a paid plugin's licence guard applies offline. Missing without a licence.
+    /// </summary>
+    public async Task<PluginLicenseStatus> EvaluateHostAsync(string pluginId, CancellationToken cancellationToken)
+    {
+        var info = await GetAsync(pluginId, cancellationToken);
+        var now = Now;
+        if (!info.Installed) return new PluginLicenseStatus(PluginLicenseStates.Missing, "No licence is installed for this free plugin.", now);
+        var state = info.HostState ?? PluginLicenseStates.Invalid;
+        var message = info.HostState is null ? "The licence is not signed by a trusted key (the ContextIndex Cloud's licence key or a trusted publisher key)." : info.HostMessage;
+        var grace = info.Details?.GraceDays ?? 0;
+        return new PluginLicenseStatus(state, message, now, info.LicenseId, info.Licensee, info.ExpiresAt,
+            info.ExpiresAt is { } expires && grace > 0 ? expires.AddDays(grace) : null, info.BoundInstanceId, info.Features);
+    }
+
     private async Task<PluginLicenseInfo> DescribeAsync(string pluginId, PluginLicenseFile? row, PluginLicenseOptions options, CancellationToken cancellationToken)
     {
-        var status = runtime.LicenseStatus(pluginId);
+        // What the plugin itself reported (the host's verdict on a free plugin's licence is HostState below).
+        var status = runtime.ReportedLicenseStatus(pluginId);
         var licensed = runtime.HasLicenseCheck(pluginId);
         if (row is null)
             return new PluginLicenseInfo(false, licensed, null, null, null, null, null, null, null, null, [], null, status,
