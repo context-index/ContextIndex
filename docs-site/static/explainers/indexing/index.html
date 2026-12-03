@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indexing and search, animated · ContextIndex</title><link rel="icon" href="../../img/brand/favicon.svg">
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="dark.css"><link rel="stylesheet" href="page.css">
+<script defer src="engine.js"></script><script defer src="data.js"></script><script defer src="i18n.js"></script><script defer src="scenes1.js"></script><script defer src="scenes2.js"></script><script defer src="app.js"></script>
+</head>
+<body data-ui-id="explainer.indexing">
+<a class="skip" id="skip" href="#stage">Skip</a>
+<header class="topbar">
+  <a class="brand" dir="ltr" href="#top"><img src="../../img/brand/favicon.svg" width="30" height="30" alt="">Context<span>Index</span></a>
+  <span class="division"></span><span class="crumb" id="crumb"></span>
+  <span class="spacer"></span>
+  <label class="picker"><span class="sr" id="langLabel"></span><select id="lang" data-ui-id="explainer.indexing.language"></select></label>
+  <button id="theme" class="ghost" data-ui-id="explainer.indexing.theme"><span aria-hidden="true" id="themeIcon">◐</span><span id="themeLabel"></span></button>
+</header>
+<main id="top">
+  <section class="hero" data-ui-id="explainer.indexing.hero">
+    <div class="hero-text"><h1 id="title"></h1><p id="subtitle"></p></div>
+    <div class="stream" dir="ltr" aria-hidden="true"><div class="stream-track" id="streamTrack"></div></div>
+  </section>
+  <div class="layout">
+    <nav class="rail" id="rail" aria-labelledby="railTitle" data-ui-id="explainer.indexing.steps"><div class="rail-title" id="railTitle"></div><ol id="railList"></ol></nav>
+    <section class="col">
+      <figure class="stage" id="stage" tabindex="-1" data-ui-id="explainer.indexing.stage">
+        <div class="pipeline-progress" aria-hidden="true"><i id="overall"></i></div>
+        <div class="scene-wrap"><svg id="scene" viewBox="0 0 640 420" role="img" aria-labelledby="sceneTitle"><title id="sceneTitle"></title>
+          <defs>
+            <marker id="mkA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" class="mk a"/></marker>
+            <marker id="mkV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" class="mk v"/></marker>
+            <marker id="mkM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" class="mk m"/></marker>
+            <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" class="gdot"/></pattern>
+          </defs>
+          <rect width="640" height="420" fill="url(#grid)" class="gridrect"/><g id="sceneRoot"></g></svg></div>
+        <figcaption class="stage-foot"><span id="note"></span><span id="swipe" class="swipe"></span></figcaption>
+      </figure>
+      <div class="transport" role="group" data-ui-id="explainer.indexing.transport">
+        <button id="prev" class="ico-btn"></button><button id="play" class="primary"></button><button id="next" class="ico-btn"></button><button id="restart" class="ico-btn"></button>
+        <input id="scrub" type="range" min="0" max="1000" step="1" value="0">
+        <label class="speed"><span id="speedLabel"></span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      </div>
+      <p class="reduced" id="reduced" hidden></p>
+      <article class="explain" id="explain" aria-live="polite" data-ui-id="explainer.indexing.explanation">
+        <div class="kicker" id="kicker"></div><h2 id="stepTitle"></h2><p id="stepBody"></p>
+        <div class="formula-block"><div class="fh" id="formulaHead"></div><div class="formula" dir="ltr" id="formula"></div></div>
+        <details class="source"><summary id="sourceHead"></summary><p class="hint" id="sourceHint"></p><ul dir="ltr" id="sourceList"></ul></details>
+      </article>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,124 @@
+---
+title: "Como funciona a indexação"
+description: "Onze passos desde um ficheiro no disco até um resultado de pesquisa ordenado, com as fórmulas e constantes do ContextIndex e uma explicação animada."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import IndexingExplainer from '@site/src/components/IndexingExplainer';
+import ThemedImage from '@theme/ThemedImage';
+
+O ContextIndex transforma os ficheiros de um projeto em passagens, vetores, termos de pesquisa e um grafo de conhecimento, e combina-os quando
+pesquisa. Esta página acompanha um ficheiro ao longo de onze passos. Os termos estão definidos em [Conceitos e glossário](./concepts).
+
+## A explicação animada {#explainer}
+
+A explicação é uma única página que faz parte desta documentação e não precisa de acesso à rede. Anima cada passo com dados de exemplo; as
+fórmulas e as constantes são as do produto, e cada passo indica os ficheiros de código de onde provêm.
+
+<IndexingExplainer title="Indexação e pesquisa, animadas" openLabel="Abrir a explicação num novo separador" />
+
+<ThemedImage
+  alt="Passo 10 da explicação: a classificação por palavras-chave e a classificação por vetores são fundidas numa só"
+  sources={{
+    light: require('./img/how-indexing-works/fusion-light.png').default,
+    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+  }}
+/>
+
+## Leitura {#read}
+
+Uma execução começa segundo o agendamento ou quando escolhe <span class="ci-ui" data-key="IndexNow">Indexar agora</span> num projeto. O progresso está na página <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span>.
+
+### 1. Varrer e detetar alterações {#scan}
+
+A análise lista todos os ficheiros elegíveis de uma pasta de origem e compara o respetivo token de alteração, ou então o tamanho e a data de
+modificação (com a margem de um segundo), com o estado guardado. Os ficheiros inalterados são ignorados e só continuam os novos e os
+alterados. Um ficheiro relido com o mesmo hash de conteúdo e a mesma versão do analisador também conta como inalterado. As mudanças de nome
+são reconhecidas pelo hash de conteúdo. Os ficheiros em falta só são removidos quando a análise termina sem avisos. <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> volta a
+ler todos os ficheiros.
+
+### 2. Interpretar com um analisador {#parse}
+
+Um analisador para o tipo de ficheiro lê o texto e extrai a estrutura em vez de adivinhar: secções, entidades como classes e métodos e
+relações como chamadas, cada uma com os números de linha. O C# usa o Roslyn: as secções e os fragmentos vêm do próprio ficheiro, e as
+entidades e relações de um modelo de toda a pasta de origem. O que esse modelo comprova fica como <span class="ci-ui" data-key="CertaintyVerified">verificada</span>; as heurísticas são
+marcadas como <span class="ci-ui" data-key="CertaintyInferred">inferida</span>.
+
+## Indexação {#index}
+
+### 3. Dividir em fragmentos {#chunks}
+
+O texto é dividido segundo a sua estrutura. Um título Markdown de nível 1 ou 2 ou um tipo C# inicia um novo fragmento, os vizinhos pequenos
+são unidos até ao tamanho-alvo de 1200 caracteres, e tudo o que ultrapassa o máximo de 2400 caracteres é partido, de preferência numa linha em
+branco. Os blocos de código e as tabelas mantêm-se inteiros sempre que possível. Cada fragmento conserva o intervalo exato de linhas. Os dois
+tamanhos alteram-se em <span class="ci-ui" data-key="Settings">Definições</span> → <span class="ci-ui" data-key="SearchDefaults">Predefinições de pesquisa</span>: <span class="ci-ui" data-key="ChunkTargetCharacters">Tamanho-alvo do fragmento (caracteres)</span> e <span class="ci-ui" data-key="ChunkMaxCharacters">Tamanho máximo do fragmento (caracteres)</span>.
+
+### 4. Compor, dividir em tokens e calcular o hash {#compose}
+
+A entrada do embedding é composta pelo título do documento, pelo caminho dos títulos e pelo texto do fragmento, com o máximo de 4000
+caracteres. O seu hash SHA-256 é a chave de cache: um fragmento cujo texto não mudou mantém o vetor e não é calculado de novo. O modelo recebe
+o texto com o prefixo de passagem, dividido em tokens e cortado aos 512 tokens.
+
+### 5. Calcular o embedding: média e normalização {#embed}
+
+O modelo lê todos os tokens em conjunto e devolve um estado por token. A média (mean pooling) reúne-os num vetor, 384 números com o modelo
+predefinido `multilingual-e5-small`, e a normalização L2 ajusta-o para o comprimento 1, de modo que a semelhança do cosseno passa a ser um
+produto escalar. Os modelos são geridos na página <span class="ci-ui" data-key="NavModels">Modelos e embeddings</span>.
+
+### 6. Guardar texto, termos e vetores {#store}
+
+Os documentos são escritos em transações agrupadas: cada fragmento com o texto, o intervalo de linhas e um texto de pesquisa para o índice de
+palavras-chave (título, caminho dos títulos, texto e, no primeiro fragmento, o caminho do ficheiro). Identificadores como `RefundOrder` são
+também guardados divididos em palavras. Os vetores chegam depois da fase de embedding, um por modelo e hash de texto; até lá, um fragmento só é
+encontrado por palavras-chave. O SQLite usa FTS5 e guarda os vetores como BLOB. O PostgreSQL usa `tsvector` com um índice GIN e pgvector, e
+pesquisa com um índice HNSW acima de 5000 vetores.
+
+### 7. Ligar o grafo de conhecimento {#link}
+
+Depois da indexação, o ligador resolve cada referência pela chave exata e depois por um nome único, em que o próprio projeto ganha aos
+ligados, e deixa por ligar as referências ambíguas e externas. Os nomes encontrados no texto da documentação tornam-se menções, sempre
+marcadas como <span class="ci-ui" data-key="CertaintyInferred">inferida</span>: só contam nomes distintivos com pelo menos quatro caracteres e no máximo três candidatos. O resultado
+percorre-se na página <span class="ci-ui" data-key="Explore">Explorador de conhecimento</span>.
+
+## Pesquisa {#search}
+
+A página <span class="ci-ui" data-key="ObsGroup_search">Pesquisa</span> oferece os modos <span class="ci-ui" data-key="ModeHybrid">Híbrida</span>, <span class="ci-ui" data-key="ModeKeyword">Palavras-chave</span> e <span class="ci-ui" data-key="ModeSemantic">Semântica</span>. O modo <span class="ci-ui" data-key="ModeHybrid">Híbrida</span> usa todos os passos
+seguintes.
+
+### 8. Pesquisar pelo significado {#meaning}
+
+A consulta é transformada em vetor como uma passagem, mas com o prefixo de consulta. Todos os vetores têm comprimento 1, pelo que a
+semelhança do cosseno é um produto escalar e os vetores mais próximos pertencem aos fragmentos mais parecidos. O SQLite pontua primeiro cópias
+compactas `int8` e depois reordena os melhores candidatos com os vetores `float32` exatos. O PostgreSQL usa a distância do cosseno do
+pgvector.
+
+### 9. Pesquisar pelas palavras (BM25) {#words}
+
+A pesquisa por palavras-chave toma as palavras da consulta e as partes dos identificadores (`RefundOrder` pesquisa também `refund` e
+`order`), compara como prefixos os termos com quatro ou mais caracteres e junta os termos com OU. Cada fragmento é pontuado com BM25
+(`k1` = 1,2, `b` = 0,75): os termos raros contam mais e os fragmentos longos são atenuados. O SQLite usa o BM25 do FTS5 e o PostgreSQL calcula
+a mesma fórmula sobre o seu `tsvector`. Um identificador exato é encontrado mesmo quando o significado não é claro.
+
+### 10. Fundir as duas classificações {#fusion}
+
+As pontuações por palavras-chave e as semelhanças entre vetores não são comparáveis, por isso só se combinam as posições. Cada lista dá a um
+fragmento `1 / (60 + posição)`, e um fragmento presente nas duas soma ambos os valores e sobe. Esta fusão por posição recíproca não exige
+qualquer ajuste entre as duas escalas.
+
+### 11. Reforços, pesos prévios e ordem das entidades {#ranking}
+
+Um documento que define uma entidade nomeada na consulta recebe um pequeno reforço. Quando a consulta nomeia um símbolo definido por um
+ficheiro de código e não é sobre testes, os resultados em ficheiros de teste perdem parte da pontuação, 10 % por predefinição
+(<span class="ci-ui" data-key="TestFilePenalty">Penalização de ficheiros de teste</span>), para que a definição fique acima dos testes que a usam. Um plugin de reordenação escolhido em <span class="ci-ui" data-key="RerankTitle">Reordenação da pesquisa</span> pode
+depois reordenar os primeiros resultados. As pesquisas de entidades são ordenadas pela correspondência do nome, pelo tipo e pelo comprimento
+do nome.
+
+## Páginas relacionadas {#related-pages}
+
+- [Conceitos e glossário](./concepts)
+- [Pesquisar](../user-guide/search) e [Tarefas de indexação](../user-guide/indexing-jobs)
+- [Definições](../administration/settings#search-defaults)
+- [Arquitetura](../developer-guide/architecture)
