@@ -7367,12 +7367,11 @@
   <data name="PluginIncompatibleMatching" xml:space="preserve"><value>Bu pano için sürüm</value></data>
   <data name="PluginIncompatibleBlocked" xml:space="preserve"><value>Bu sürüm için indirmeler engelli kalır.</value></data>
   <data name="PluginHostVersionTitle" xml:space="preserve"><value>Bu ContextIndex sürümü için eklentiler</value></data>
-  <data name="PluginHostVersionHint" xml:space="preserve"><value>Birinci taraf eklentiler her ContextIndex sürümüyle aynı sürüm numarasıyla yayımlanır; bu nedenle bu panoyla yalnızca eklentinin {0} sürümü çalışır. ContextIndex güncellendikten sonra eşleşen sürümleri buradan indirin; her biri çalışmadan önce onayınızı gerektirir ve o zamana kadar kurulu sürüm çalışmaya devam eder.</value></data>
+  <data name="PluginHostVersionHint" xml:space="preserve"><value>Birinci taraf eklentiler her ContextIndex sürümüyle aynı sürüm numarasıyla yayımlanır. ContextIndex güncellemesi eklenti güncellemesini zorunlu kılmaz: kurulu bir eklenti, ihtiyaç duyduğu eklenti API'si mevcut olduğu sürece çalışmaya devam eder. ContextIndex {0} ile yayımlanan sürüm sunulduğunda onu indirin veya test edilmemiş bir sürümün çalışmaya devam etmesine izin verin. İndirilen her sürüm çalışmadan önce onayınızı gerektirir.</value></data>
   <data name="PluginHostVersionNone" xml:space="preserve"><value>Kurulu birinci taraf eklenti yok.</value></data>
   <data name="PluginHostVersionAllMatch" xml:space="preserve"><value>Kurulu tüm birinci taraf eklentiler ContextIndex {0} ile eşleşiyor.</value></data>
   <data name="PluginHostVersionBuiltFor" xml:space="preserve"><value>Derlendiği ContextIndex sürümü</value></data>
   <data name="PluginHostVersionAvailable" xml:space="preserve"><value>Eşleşen sürüm</value></data>
-  <data name="PluginHostVersionMatches" xml:space="preserve"><value>Eşleşiyor</value></data>
   <data name="PluginHostVersionNotOffered" xml:space="preserve"><value>Henüz sunulmuyor</value></data>
   <data name="PluginHostVersionUpdate" xml:space="preserve"><value>Eşleşen sürümleri indir</value></data>
   <data name="PluginHostVersionDialogTitle" xml:space="preserve"><value>Eşleşen eklenti sürümlerini indir</value></data>
@@ -7380,15 +7379,21 @@
   <data name="PluginHostVersionConsent" xml:space="preserve"><value>Bu paketlerin ContextIndex Cloud'dan indirilmesini kabul ediyorum.</value></data>
   <data name="PluginHostVersionUpdatedToast" xml:space="preserve"><value>Eşleşen sürümler: {0} kuruldu, {1} başarısız oldu. Yeni sürümleri eklenti listesinde onaylayın.</value></data>
   <data name="PluginHostVersionShowOffer" xml:space="preserve"><value>Eşleşen sürümü göster</value></data>
+  <data name="PluginCompatTested" xml:space="preserve"><value>Uyumlu ve bu sürümle test edildi</value></data>
+  <data name="PluginCompatUntested" xml:space="preserve"><value>Uyumlu, bu sürümle test edilmedi — güncelleme önerilir</value></data>
+  <data name="PluginCompatUntestedText" xml:space="preserve"><value>Eklentinin bu sürümü ContextIndex {0} ile test edilmedi. İhtiyaç duyduğu eklenti API'si mevcut olduğu için çalışmaya devam eder; güncelleme önerilir ve sunulur, ancak hiçbir zaman zorunlu tutulmaz.</value></data>
+  <data name="PluginCompatAcknowledge" xml:space="preserve"><value>Test edilmeden çalışmaya devam etsin</value></data>
+  <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Onaylandı: test edilmeden çalışmaya devam ediyor</value></data>
+  <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Test edilmemiş eklentiler bu ContextIndex sürümüyle çalışmaya devam ediyor.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>İndir</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Satın al</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>İndir: {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>ContextIndex {2} için {0} {1} ContextIndex Cloud'dan indirilir, imzalı katalogla karşılaştırılarak denetlenir ve kurulur. Çalışmadan önce onayınızı gerektirir.</value></data>
   <data name="CloudStoreInstalledToast" xml:space="preserve"><value>{0} {1} kuruldu. Etkinleştirmek için eklenti listesinde onaylayın.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHost" xml:space="preserve"><value>Bu eklenti uyumlu değil: ContextIndex sürümünüz {0}, eklenti {1} sürümünü gerektiriyor. ContextIndex'i {1} sürümüne güncelleyin.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHostOrDownload" xml:space="preserve"><value>Bu eklenti uyumlu değil: ContextIndex sürümünüz {0}, eklenti {1} sürümünü gerektiriyor. ContextIndex'i {1} sürümüne güncelleyin veya eklentinin bu panoyla eşleşen {0} sürümünü indirin.</value></data>
-  <data name="Svc_PluginIncompatibleDownload" xml:space="preserve"><value>Bu eklenti uyumlu değil: ContextIndex sürümünüz {0}, eklenti {1} sürümünü gerektiriyor. Eklentinin bu panoyla eşleşen {0} sürümünü indirin.</value></data>
-  <data name="Svc_PluginIncompatibleNotYet" xml:space="preserve"><value>Bu eklenti uyumlu değil: ContextIndex sürümünüz {0}, eklenti {1} sürümünü gerektiriyor. Eklentinin {0} sürümü henüz mevcut değil; mağazayı daha sonra yeniden denetleyin.</value></data>
+  <data name="Svc_PluginBlockedRevoked" xml:space="preserve"><value>Eklentinin bu sürümü engellendi: Eklentinin {0} sürümü bir güvenlik sorunu nedeniyle ContextIndex tarafından iptal edildi. Eklentiyi daha yeni bir sürüme güncelleyin.</value></data>
+  <data name="Svc_PluginBlockedWithdrawn" xml:space="preserve"><value>Eklentinin bu sürümü engellendi: Eklentinin {0} sürümü ContextIndex tarafından geri çekildi. Eklentinin başka bir sürümünü kurun.</value></data>
+  <data name="Svc_PluginBlockedBelowMinimum" xml:space="preserve"><value>Eklentinin bu sürümü engellendi: Eklentinin {0} sürümü, en düşük sürüm olan {1} sürümünden eskidir (bir güvenlik düzeltmesi). Eklentiyi {1} veya daha yeni bir sürüme güncelleyin.</value></data>
+  <data name="Svc_PluginUntestedNothingToAcknowledge" xml:space="preserve"><value>ContextIndex {0} ile test edilmeden çalışan ve onay bekleyen bir eklenti yok.</value></data>
   <data name="Svc_PluginIncompatibleVersionMissing" xml:space="preserve"><value>Bu eklenti uyumlu değil: ContextIndex sürümünüz {0} ve paket hangi ContextIndex sürümü için derlendiğini belirtmiyor (birinci taraf eklentiler her ContextIndex sürümüyle yayımlanır). Eklentinin bu panoyla eşleşen {0} sürümünü indirin.</value></data>
   <data name="Svc_PluginIncompatiblePluginApi" xml:space="preserve"><value>Bu eklenti uyumlu değil: ContextIndex sürümünüz {0} ve eklenti API'si {1}; eklenti ise eklenti API'si {2} gerektiriyor. ContextIndex'i güncelleyin veya eklentinin eklenti API'si {1} için derlenmiş bir sürümünü kurun.</value></data>
   <data name="Svc_PluginIncompatiblePlatform" xml:space="preserve"><value>Bu eklenti bu bilgisayarla uyumlu değil: {0}</value></data>

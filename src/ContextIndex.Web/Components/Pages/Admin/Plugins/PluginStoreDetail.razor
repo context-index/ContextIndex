@@ -58,6 +58,7 @@
                                    data-testid="plugin-store-detail-compatible" data-compatible="@(item.Compatible ? "true" : "false")">
                                 @(item.Compatible ? item.RequirementsDeclared ? L["PluginCatalogCompatible"] : L["PluginCatalogUndeclared"] : L["PluginCatalogNotCompatible"])
                             </Badge>
+                            <PluginCompatibilityStateBadge Compatibility="item.Compatibility" UiId="admin.plugins.store.detail.tested" />
                             <PluginStatusChip Plugin="item.InstalledPlugin" Lifecycle="item.Lifecycle" UiId="admin.plugins.store.detail.lifecycle" />
                         </div>
                     </div>
@@ -203,6 +204,12 @@
                     else
                     {
                         <p class="ci-m0 ci-small">@(item.RequirementsDeclared ? L["PluginStoreFitsThisComputer"] : L["PluginCatalogUndeclared"])</p>
+                        @if (item.Compatibility is { State: PluginCompatibilityStates.Untested } untested)
+                        {
+                            <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info" data-testid="plugin-store-detail-untested" data-ui-id="admin.plugins.store.detail.untested">
+                                @L["PluginCompatUntestedText", untested.HostVersion]
+                            </Callout>
+                        }
                     }
                     @if (item.Catalog?.Entry.Requirements is { } requirements)
                     {

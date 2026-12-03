@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using Bunit;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Web.Components.Pages.Admin.Plugins;
@@ -15,8 +16,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// The "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens: the reason with what to do, this
-/// ContextIndex's version, the version (or plugin API) the plugin requires and the matching version, in every language (Arabic right to left).
+/// The "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens: the reason with what to do (plugin API
+/// missing, or a first-party version revoked, withdrawn or below the minimum version of the signed catalog), this ContextIndex's version, the
+/// version (or plugin API) the plugin requires and the version for this ContextIndex, in every language (Arabic right to left).
 /// </summary>
 public sealed class PluginIncompatibleUiTests : IAsyncDisposable
 {
@@ -46,18 +48,29 @@ public sealed class PluginIncompatibleUiTests : IAsyncDisposable
     private IRenderedComponent<PluginIncompatibleDialog> Render(PluginCompatibilityInfo verdict) =>
         context.Render<PluginIncompatibleDialog>(p => p.Add(c => c.Open, true).Add(c => c.PluginName, "Lines pack").Add(c => c.Compatibility, verdict));
 
+    private static PluginReleaseInfo Revoked(string version) => new("contextindex.lines", null, [new PluginVersionRecord(version, null, PluginVersionStatuses.Revoked)]);
+
     [Fact]
-    public void The_dialog_names_both_versions_and_what_to_do()
+    public void The_dialog_names_the_reason_the_versions_and_what_to_do()
     {
-        var cut = Render(PluginCompatibility.FirstParty("2.1.0", matchingVersion: "2.0.0", hostVersion: "2.0.0"));
-        Assert.Equal("host-version-mismatch", Dom.One(cut, "[data-ui-id='admin.plugins.incompatible']").GetAttribute("data-code"));
-        Assert.Equal("This plugin is not compatible: your ContextIndex version is 2.0.0, the plugin requires version 2.1.0. Update ContextIndex to version 2.1.0, " +
-                     "or download version 2.0.0 of the plugin that matches this dashboard.", Dom.One(cut, "[data-testid=plugin-incompatible-message]").TextContent.Trim());
+        var cut = Render(PluginCompatibility.FirstParty("1.9.0", "1.9.0", PluginSdk.ApiVersionText, Revoked("1.9.0"), matchingVersion: "2.0.0", hostVersion: "2.0.0"));
+        Assert.Equal("revoked", Dom.One(cut, "[data-ui-id='admin.plugins.incompatible']").GetAttribute("data-code"));
+        Assert.Equal("This plugin version is blocked: version 1.9.0 of the plugin was revoked by ContextIndex because of a security problem. Update the plugin to a newer version.",
+            Dom.One(cut, "[data-testid=plugin-incompatible-message]").TextContent.Trim());
         Assert.Equal("2.0.0", Dom.One(cut, "[data-testid=plugin-incompatible-host]").TextContent.Trim());
-        Assert.Equal("2.1.0", Dom.One(cut, "[data-testid=plugin-incompatible-required]").TextContent.Trim());
+        Assert.Equal("1.9.0", Dom.One(cut, "[data-testid=plugin-incompatible-required]").TextContent.Trim());
         Assert.Equal("2.0.0", Dom.One(cut, "[data-testid=plugin-incompatible-matching]").TextContent.Trim());
         Assert.Contains("Required ContextIndex version", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("Downloads stay blocked for this version.", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_plugin_below_the_minimum_version_names_the_minimum()
+    {
+        var cut = Render(PluginCompatibility.FirstParty("1.9.0", "1.9.0", null, new PluginReleaseInfo("contextindex.lines", "1.9.5", []), hostVersion: "2.0.0"));
+        Assert.Equal("below-minimum", Dom.One(cut, "[data-ui-id='admin.plugins.incompatible']").GetAttribute("data-code"));
+        Assert.Contains("older than the minimum version 1.9.5", Dom.One(cut, "[data-testid=plugin-incompatible-message]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("1.9.5", Dom.One(cut, "[data-testid=plugin-incompatible-required]").TextContent.Trim());
     }
 
     [Fact]
@@ -81,11 +94,12 @@ public sealed class PluginIncompatibleUiTests : IAsyncDisposable
     public void The_reason_is_shown_in_the_language_with_the_versions_unchanged(string code)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
-        var cut = Render(PluginCompatibility.FirstParty("1.9.0", hostVersion: "2.0.0-beta.1"));
+        var cut = Render(PluginCompatibility.FirstParty("1.9.0", "1.9.0", null, new PluginReleaseInfo("contextindex.lines", "1.9.5", []), hostVersion: "2.0.0-beta.1"));
         var message = Dom.One(cut, "[data-testid=plugin-incompatible-message]").TextContent.Trim();
-        Assert.DoesNotContain("This plugin is not compatible", message, StringComparison.Ordinal);
-        Assert.Contains("2.0.0-beta.1", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("This plugin version is blocked", message, StringComparison.Ordinal);
+        Assert.Contains("1.9.5", message, StringComparison.Ordinal);
         Assert.Contains("1.9.0", message, StringComparison.Ordinal);
+        Assert.Equal("2.0.0-beta.1", Dom.One(cut, "[data-testid=plugin-incompatible-host]").TextContent.Trim());
         Assert.DoesNotContain("Your ContextIndex version", cut.Markup, StringComparison.Ordinal);
         Assert.DoesNotContain("stay blocked", cut.Markup, StringComparison.Ordinal);
         // The versions are code: rtl.css keeps .ci-mono left to right on a right-to-left page.

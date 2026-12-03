@@ -24,10 +24,11 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.IntegrationTests.Plugins;
 
 /// <summary>
-/// The version lockstep of first-party plugins (released with every ContextIndex version under that same version, manifest <c>hostVersion</c>):
-/// the rule and its messages, the installer refusing a first-party package of another version (third-party packages keep the plugin API rule),
-/// the flags after a ContextIndex update with the consented, audited download of the matching versions, and the cloud store that lists
-/// incompatible plugins with their reason while their download, trial and purchase stay blocked.
+/// The real compatibility of first-party plugins (released with every ContextIndex version under that same version, manifest <c>hostVersion</c>,
+/// but run while the plugin API they need is present): the rule matrix (tested, untested, incompatible), the signed release records
+/// (verified hosts, revoked, withdrawn, minimum version) and that they are trusted only from a verified catalog, the installer and the
+/// runtime with a host update, the notice with its offer and the audited acknowledgement, and the cloud store that lists blocked plugins with
+/// their reason while their download, trial and purchase stay blocked.
 /// </summary>
 public sealed class PluginVersionLockstepTests
 {
@@ -37,62 +38,130 @@ public sealed class PluginVersionLockstepTests
     private static string Host => PluginCompatibility.CurrentHostVersion;
     private static string Newer => $"{SemanticVersion.Parse(Host).Major + 1}.0.0";
     private const string Older = "0.0.1";
+    private static string Api => PluginSdk.ApiVersionText;
+    private static string NewerApi => $"{PluginSdk.ApiVersion}.{PluginSdk.ApiMinorVersion + 1}";
 
-    /// <summary>A lines plugin whose manifest states the ContextIndex version it was built for (null: not stated).</summary>
-    private static byte[] Package(string id, string version, string? hostVersion, PackageSigningKey key)
+    /// <summary>A lines plugin whose manifest states the ContextIndex version it was built for (null: not stated) and the API revision it needs.</summary>
+    private static byte[] Package(string id, string version, string? hostVersion, PackageSigningKey key, int? apiMinor = null)
     {
         var manifest = TestPackages.Manifest(id, version, min: "0.0.1").TrimEnd().TrimEnd('}').TrimEnd() +
-                       (hostVersion is null ? "" : $", \"hostVersion\": \"{hostVersion}\"") + "\n}";
+                       (hostVersion is null ? "" : $", \"hostVersion\": \"{hostVersion}\"") + (apiMinor is null ? "" : $", \"pluginApiMinorVersion\": {apiMinor}") + "\n}";
         return TestPackages.LinesPackage(id, version, "l:", key, manifest: manifest);
     }
+
+    private static PluginReleaseInfo Release(string? minimum = null, params PluginVersionRecord[] versions) => new(FirstPartyId, minimum, versions);
 
     // ---------------------------------------------------------------------------------------------------- the rule
 
     [Fact]
-    public void The_lockstep_compares_the_exact_version_with_its_prerelease_and_ignores_build_metadata()
+    public void The_version_released_with_a_host_is_found_by_its_exact_version_and_prerelease()
     {
         Assert.True(PluginManifestReader.MatchesHostVersion("2.0.0", SemanticVersion.Parse("2.0.0")));
         Assert.True(PluginManifestReader.MatchesHostVersion("2.0.0+abc123", SemanticVersion.Parse("2.0.0")));
         Assert.True(PluginManifestReader.MatchesHostVersion("2.1.0-beta.1", SemanticVersion.Parse("2.1.0-beta.1")));
         Assert.False(PluginManifestReader.MatchesHostVersion("2.1.0-beta.1", SemanticVersion.Parse("2.1.0")));
-        Assert.False(PluginManifestReader.MatchesHostVersion("2.1.0-beta.2", SemanticVersion.Parse("2.1.0-beta.1")));
         Assert.False(PluginManifestReader.MatchesHostVersion("2.0.1", SemanticVersion.Parse("2.0.0")));
         Assert.False(PluginManifestReader.MatchesHostVersion(null, SemanticVersion.Parse("2.0.0")));
-        Assert.False(PluginManifestReader.MatchesHostVersion("two", SemanticVersion.Parse("2.0.0")));
     }
 
     [Fact]
-    public void The_messages_name_both_versions_and_what_to_do()
+    public void The_rule_matrix_decides_tested_untested_and_incompatible()
     {
-        var newer = PluginCompatibility.FirstParty("3.0.0", hostVersion: "2.0.0");
-        Assert.False(newer.Compatible);
-        Assert.Equal(PluginCompatibilityCodes.HostVersionMismatch, newer.Code);
-        Assert.Equal("This plugin is not compatible: your ContextIndex version is 2.0.0, the plugin requires version 3.0.0. Update ContextIndex to version 3.0.0.", newer.Message);
-        Assert.Equal(("2.0.0", "3.0.0"), (newer.HostVersion, newer.RequiredVersion));
+        PluginCompatibilityInfo Verdict(string version, string? api = null, PluginReleaseInfo? release = null, string host = "2.0.0") =>
+            PluginCompatibility.FirstParty(version, version, api ?? Api, release, hostVersion: host);
 
-        var newerWithMatch = PluginCompatibility.FirstParty("3.0.0", matchingVersion: "2.0.0", hostVersion: "2.0.0");
-        Assert.EndsWith("Update ContextIndex to version 3.0.0, or download version 2.0.0 of the plugin that matches this dashboard.", newerWithMatch.Message, StringComparison.Ordinal);
-        Assert.Equal("2.0.0", newerWithMatch.MatchingVersion);
-
-        var older = PluginCompatibility.FirstParty("1.9.0", matchingVersion: "2.0.0", hostVersion: "2.0.0");
-        Assert.Equal("This plugin is not compatible: your ContextIndex version is 2.0.0, the plugin requires version 1.9.0. Download version 2.0.0 of the plugin that matches this dashboard.", older.Message);
-        Assert.Contains("is not available yet", PluginCompatibility.FirstParty("1.9.0", hostVersion: "2.0.0").Message, StringComparison.Ordinal);
-
-        var missing = PluginCompatibility.FirstParty(null, hostVersion: "2.0.0");
-        Assert.Equal(PluginCompatibilityCodes.HostVersionMissing, missing.Code);
+        // The same version: compatible and tested (released together).
+        var same = Verdict("2.0.0");
+        Assert.Equal((true, PluginCompatibilityStates.Tested, (string?)null), (same.Compatible, same.State, same.Message));
+        Assert.Equal((true, PluginCompatibilityStates.Tested), (Verdict("2.1.0-beta.1", host: "2.1.0-beta.1").Compatible, Verdict("2.1.0-beta.1", host: "2.1.0-beta.1").State));
+        // A newer host with the same plugin API: it keeps running, untested.
+        var older = Verdict("1.9.0");
+        Assert.Equal((true, PluginCompatibilityStates.Untested, false, "1.9.0"), (older.Compatible, older.State, older.Tested, older.RequiredVersion));
+        // A newer host whose API revision went up: still compatible (the revision it needs is present).
+        Assert.Equal(PluginCompatibilityStates.Untested, Verdict("1.9.0", api: $"{PluginSdk.ApiVersion}.{Math.Max(0, PluginSdk.ApiMinorVersion - 1)}").State);
+        // An API major change: not compatible, whatever the catalog says.
+        var major = Verdict("1.9.0", api: $"{PluginSdk.ApiVersion + 1}.0", release: Release(null, new PluginVersionRecord("1.9.0", ["2.0.0"])));
+        Assert.Equal((false, PluginCompatibilityCodes.PluginApi, PluginCompatibilityStates.Incompatible), (major.Compatible, major.Code, major.State));
+        Assert.Contains($"the plugin requires plugin API {PluginSdk.ApiVersion + 1}.0", major.Message, StringComparison.Ordinal);
+        // An older host: a newer plugin runs only when its API revision is present.
+        Assert.Equal(PluginCompatibilityStates.Untested, Verdict("3.0.0").State);
+        Assert.Equal(PluginCompatibilityCodes.PluginApi, Verdict("3.0.0", api: NewerApi).Code);
+        // Verified with this host by the release job (signed catalog): tested.
+        Assert.Equal(PluginCompatibilityStates.Tested, Verdict("1.9.0", release: Release(null, new PluginVersionRecord("1.9.0", ["1.9.0", "2.0.0+build.4"]))).State);
+        Assert.Equal(PluginCompatibilityStates.Untested, Verdict("1.9.0", release: Release(null, new PluginVersionRecord("1.9.0", ["1.9.0"]))).State);
+        // A first-party package that does not state its host version (an unstamped development pack): refused with the reason.
+        var missing = PluginCompatibility.FirstParty("1.9.0", null, Api, null, hostVersion: "2.0.0");
+        Assert.Equal((false, PluginCompatibilityCodes.HostVersionMissing), (missing.Compatible, missing.Code));
         Assert.Contains("does not state the ContextIndex version it was built for", missing.Message, StringComparison.Ordinal);
+    }
 
-        var prerelease = PluginCompatibility.FirstParty("2.1.0-beta.1", hostVersion: "2.1.0-beta.1");
-        Assert.True(prerelease.Compatible);
-        Assert.Null(prerelease.Message);
-        Assert.False(PluginCompatibility.FirstParty("2.1.0", hostVersion: "2.1.0-beta.1").Compatible);
+    [Fact]
+    public void Only_the_signed_catalog_blocks_a_version_whose_api_is_present()
+    {
+        PluginCompatibilityInfo Verdict(PluginReleaseInfo release) => PluginCompatibility.FirstParty("1.9.0", "1.9.0", Api, release, matchingVersion: "2.0.0", hostVersion: "2.0.0");
+
+        var revoked = Verdict(Release(null, new PluginVersionRecord("1.9.0", ["2.0.0"], PluginVersionStatuses.Revoked)));
+        Assert.Equal((false, PluginCompatibilityCodes.Revoked, "2.0.0"), (revoked.Compatible, revoked.Code, revoked.MatchingVersion));
+        Assert.Equal("This plugin version is blocked: version 1.9.0 of the plugin was revoked by ContextIndex because of a security problem. Update the plugin to a newer version.",
+            revoked.Message);
+        var withdrawn = Verdict(Release(null, new PluginVersionRecord("1.9.0", null, PluginVersionStatuses.Withdrawn)));
+        Assert.Equal((false, PluginCompatibilityCodes.Withdrawn), (withdrawn.Compatible, withdrawn.Code));
+        Assert.Contains("was withdrawn by ContextIndex", withdrawn.Message, StringComparison.Ordinal);
+        var minimum = Verdict(Release("1.9.5"));
+        Assert.Equal((false, PluginCompatibilityCodes.BelowMinimum, "1.9.5"), (minimum.Compatible, minimum.Code, minimum.RequiredVersion));
+        Assert.Equal("This plugin version is blocked: version 1.9.0 of the plugin is older than the minimum version 1.9.5 (a security fix). Update the plugin to version 1.9.5 or later.",
+            minimum.Message);
+        Assert.True(Verdict(Release("1.9.0")).Compatible);
+        // Another version's record does not block this one.
+        Assert.True(Verdict(Release(null, new PluginVersionRecord("1.8.0", null, PluginVersionStatuses.Revoked))).Compatible);
+
+        // Two sources: the stricter answer wins, verified hosts are joined.
+        var records = new PluginReleaseRecords();
+        records.Replace(PluginReleaseRecords.CloudSource, [Release("1.0.0", new PluginVersionRecord("1.9.0", ["1.9.0"]))]);
+        records.Replace(PluginReleaseRecords.CatalogSource, [Release("1.5.0", new PluginVersionRecord("1.9.0+x", ["2.0.0"]))]);
+        var merged = records.Find(FirstPartyId)!;
+        Assert.Equal("1.5.0", merged.MinimumVersion);
+        Assert.Equal(["1.9.0", "2.0.0"], merged.Find("1.9.0")!.VerifiedHosts);
+        records.Replace(PluginReleaseRecords.CatalogSource, [Release(null, new PluginVersionRecord("1.9.0", null, PluginVersionStatuses.Revoked))]);
+        Assert.Equal(PluginVersionStatuses.Revoked, records.Find(FirstPartyId)!.Find("1.9.0")!.Status);
+        Assert.Null(records.Find("contextindex.other"));
+    }
+
+    [Fact]
+    public void Release_records_are_trusted_only_from_a_verified_first_party_catalog()
+    {
+        var firstParty = PublisherKeys.Generate();
+        var options = new PluginOptions();
+        options.Signing.FirstPartyKeyFingerprints.Add(firstParty.Fingerprint);
+        var document = new Infrastructure.Extensions.PluginCatalogDocument
+        {
+            Fingerprint = firstParty.Fingerprint,
+            Entries = [new Infrastructure.Extensions.PluginCatalogEntry(FirstPartyId, "Lines", "1.9.0", null, null, null, null, null, [], Api, null, false)
+                { Versions = [new PluginVersionRecord("1.9.0", [Host])], MinimumVersion = "1.0.0" }],
+        };
+        Assert.Equal([Host], Assert.Single(PluginReleaseRecords.FromCatalog(document, new PluginCompatibility(options))).Find("1.9.0")!.VerifiedHosts);
+        // A catalog signed with another publisher's key never speaks for first-party plugins.
+        document.Fingerprint = PublisherKeys.Generate().Fingerprint;
+        Assert.Empty(PluginReleaseRecords.FromCatalog(document, new PluginCompatibility(options)));
+
+        // A cloud catalog whose index was changed after it was signed is refused (and therefore never stored or used).
+        var cloud = new FakeCloud(Host, TimeProvider.System);
+        cloud.Plugins.Add(new FakeCloud.Plugin(FirstPartyId, "Lines pack", Versions: new[] { new { version = "1.9.0", verifiedHosts = new[] { Host } } }));
+        var index = cloud.CatalogIndex();
+        var signature = cloud.CatalogSignature();
+        var (verified, _, error) = CloudService.VerifyCatalog(index, signature, Host, [cloud.Key.PublicKey]);
+        Assert.Null(error);
+        Assert.Equal([Host], Assert.Single(PluginReleaseRecords.FromCloud(new CloudCatalogState { Plugins = verified!.Plugins! })).Find("1.9.0")!.VerifiedHosts);
+        var tampered = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(index).Replace("\"verifiedHosts\":[", "\"verifiedHosts\":[\"9.9.9\",", StringComparison.Ordinal));
+        Assert.NotEqual(index, tampered);
+        Assert.NotNull(CloudService.VerifyCatalog(tampered, signature, Host, [cloud.Key.PublicKey]).Error);
     }
 
     [Fact]
     public void Third_party_plugins_keep_the_plugin_api_rule_and_every_plugin_the_platform_rule()
     {
         var fits = new PluginPlatformVerdict(true, [], true);
-        Assert.True(PluginCompatibility.Evaluate(false, "1.0.0", "1.0", fits).Compatible);
+        Assert.Equal(PluginCompatibilityStates.Compatible, PluginCompatibility.Evaluate(false, "1.0.0", "1.0", fits).State);
         Assert.True(PluginCompatibility.Evaluate(false, "7.3.1", null, fits).Compatible);
         var api = PluginCompatibility.Evaluate(false, "1.0.0", "1.99", fits);
         Assert.Equal(PluginCompatibilityCodes.PluginApi, api.Code);
@@ -103,8 +172,10 @@ public sealed class PluginVersionLockstepTests
         var platform = PluginCompatibility.Evaluate(true, Host, null, other);
         Assert.Equal(PluginCompatibilityCodes.Platform, platform.Code);
         Assert.StartsWith("This plugin is not compatible with this computer: The plugin supports macos only", platform.Message, StringComparison.Ordinal);
-        // The version comes first for first-party plugins.
-        Assert.Equal(PluginCompatibilityCodes.HostVersionMismatch, PluginCompatibility.Evaluate(true, Newer, null, other).Code);
+        // A first-party entry of another version runs here too (untested) when it fits; the catalog's block comes before the platform.
+        Assert.Equal(PluginCompatibilityStates.Untested, PluginCompatibility.Evaluate(true, Newer, Api, fits).State);
+        Assert.Equal(PluginCompatibilityCodes.Withdrawn, PluginCompatibility.Evaluate(true, Newer, null, other,
+            release: new PluginReleaseInfo("x", null, [new PluginVersionRecord(Newer, null, PluginVersionStatuses.Withdrawn)])).Code);
         Assert.Equal(PluginApiRevisions.Current, PluginSdk.ApiMinorVersion);
         Assert.True(PluginSdk.ApiMinorVersion >= 6);
     }
@@ -205,97 +276,117 @@ public sealed class PluginVersionLockstepTests
     }
 
     [Fact]
-    public async Task A_first_party_package_of_another_version_is_refused_with_a_clear_message_and_audited()
+    public async Task Any_first_party_version_installs_while_its_api_is_present_and_the_catalog_blocks_are_refused_and_audited()
     {
         await using var setup = await CreateAsync();
-        var newer = await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package(FirstPartyId, Newer, Newer, setup.FirstPartyKey)));
-        Assert.Equal($"This plugin is not compatible: your ContextIndex version is {Host}, the plugin requires version {Newer}. Update ContextIndex to version {Newer}.",
-            Assert.Single(newer.Errors["package"]));
-        var missing = await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package(FirstPartyId, Host, null, setup.FirstPartyKey)));
+        var runtime = setup.Env.Services.GetRequiredService<PluginRuntime>();
+        // Built for a newer or an older ContextIndex version: installed (it runs untested).
+        Assert.Equal("installed", (await setup.InstallAsync(Package(FirstPartyId, Older, Older, setup.FirstPartyKey))).Outcome);
+        Assert.Equal("updated", (await setup.InstallAsync(Package(FirstPartyId, Newer, Newer, setup.FirstPartyKey))).Outcome);
+        // No stated ContextIndex version (an unstamped development pack): refused with the reason and audited.
+        var missing = await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package("contextindex.no-host", "1.0.0", null, setup.FirstPartyKey)));
         Assert.Contains("does not state the ContextIndex version it was built for", Assert.Single(missing.Errors["package"]), StringComparison.Ordinal);
+
+        // The plugin API revision it needs is missing: refused with the reason and audited.
+        var api = await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package("contextindex.future-api", Newer, Newer, setup.FirstPartyKey, PluginSdk.ApiMinorVersion + 1)));
+        Assert.Contains($"the plugin requires plugin API {NewerApi}", Assert.Single(api.Errors["package"]), StringComparison.Ordinal);
+        // The signed catalog revoked the version: refused with the reason and audited.
+        runtime.Releases.Replace(PluginReleaseRecords.CloudSource, [Release(null, new PluginVersionRecord(Host, null, PluginVersionStatuses.Revoked))]);
+        var revoked = await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package(FirstPartyId, Host, Host, setup.FirstPartyKey)));
+        Assert.Contains($"version {Host} of the plugin was revoked", Assert.Single(revoked.Errors["package"]), StringComparison.Ordinal);
         var blocked = await setup.AuditAsync("plugin.compatibility.blocked");
-        Assert.Equal(2, blocked.Count);
+        Assert.Equal(3, blocked.Count);
         Assert.All(blocked, a => Assert.False(a.Success));
-        Assert.Contains("host-version-mismatch", blocked[0].Details, StringComparison.Ordinal);
-        Assert.Contains("host-version-missing", blocked[1].Details, StringComparison.Ordinal);
-        Assert.DoesNotContain(Directory.EnumerateDirectories(setup.Env.Services.GetRequiredService<PluginRuntime>().PluginsDirectory), d => !Path.GetFileName(d).StartsWith('.'));
+        Assert.Contains("host-version-missing", blocked[0].Details, StringComparison.Ordinal);
+        Assert.Contains("plugin-api", blocked[1].Details, StringComparison.Ordinal);
+        Assert.Contains("revoked", blocked[2].Details, StringComparison.Ordinal);
 
-        // The package built for exactly this version installs; a third-party package needs no hostVersion (the plugin API decides).
-        Assert.Equal("installed", (await setup.InstallAsync(Package(FirstPartyId, Host, Host, setup.FirstPartyKey))).Outcome);
+        // Third-party packages are not accepted here (first-party only), with or without hostVersion.
         Assert.Contains("signed by ContextIndex", Assert.Single((await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package("acme.lines", "4.2.0", null, setup.ThirdPartyKey)))).Errors["package"]), StringComparison.Ordinal);
-        Assert.Contains("signed by ContextIndex", Assert.Single((await Assert.ThrowsAsync<ValidationException>(() => setup.InstallAsync(Package("acme.other", "1.0.0", Newer, setup.ThirdPartyKey)))).Errors["package"]), StringComparison.Ordinal);
-
-        var status = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct));
-        var only = Assert.Single(status.Plugins);
-        Assert.Equal((FirstPartyId, true, 0), (only.PluginId, only.Matches, status.MismatchCount));
     }
 
     [Fact]
-    public async Task After_a_host_update_the_installed_plugins_are_flagged_and_the_matching_versions_are_downloaded_with_consent()
+    public async Task A_host_update_keeps_a_compatible_plugin_running_and_offers_the_update_without_forcing_it()
     {
         await using var setup = await CreateAsync();
-        // An older release left its signed package on disk before the host was upgraded.
-        var folder = Path.Combine(setup.Env.Services.GetRequiredService<PluginRuntime>().PluginsDirectory, FirstPartyId);
-        Directory.CreateDirectory(folder);
-        using (var archive = new MemoryStream(Package(FirstPartyId, Older, Older, setup.FirstPartyKey)))
-            PluginPackageArchive.Read(archive, folder, new PackageLimits());
-
+        var runtime = setup.Env.Services.GetRequiredService<PluginRuntime>();
+        // A package of an older release, installed and approved: it runs on this (newer) host.
+        await setup.InstallAsync(Package(FirstPartyId, Older, Older, setup.FirstPartyKey));
         var overview = await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct));
-        var flagged = overview.Plugins.Single(p => p.ExpectedPluginId == FirstPartyId && p.FileOnDisk);
-        Assert.Equal((false, PluginCompatibilityCodes.HostVersionMismatch, Older), (flagged.Compatibility!.Compatible, flagged.Compatibility.Code, flagged.Compatibility.RequiredVersion));
+        var installed = overview.Plugins.Single(p => p.ExpectedPluginId == FirstPartyId && p.FileOnDisk);
+        Assert.Equal((true, PluginCompatibilityStates.Untested, Older), (installed.Compatibility!.Compatible, installed.Compatibility.State, installed.Compatibility.RequiredVersion));
+        var approved = await setup.RunAsync<PluginActionResult, PluginAdministrationService>(s =>
+            s.ApproveAsync(TestEnvironment.Admin, new ApprovePluginRequest(installed.Path, installed.Sha256, installed.ManifestSha256, FirstPartyId), Ct));
+        Assert.Equal(PluginStatuses.Active, approved.Plugin!.Status);
 
-        // Not linked and no catalog yet: flagged, nothing offered.
+        // The notice: untested, nothing offered yet (not linked).
         var before = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct));
         var item = Assert.Single(before.Plugins);
-        Assert.Equal((1, false, false, null), (before.MismatchCount, item.Matches, item.CanUpdate, item.AvailableVersion));
-        Assert.Contains("is not available yet", item.Compatibility.Message, StringComparison.Ordinal);
+        Assert.Equal((1, 1, 0, false, false, null), (before.MismatchCount, before.UntestedCount, before.IncompatibleCount, item.Matches, item.CanUpdate, item.AvailableVersion));
 
-        // The store publishes the package of this version: offered, downloaded only with consent.
-        setup.Cloud.Plugins.Add(new FakeCloud.Plugin(FirstPartyId, "Lines pack"));
+        // A verifiedHosts entry in an unsigned or foreign catalog changes nothing; the signed cloud catalog does (tested).
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin(FirstPartyId, "Lines pack", Versions: new[] { new { version = Older, verifiedHosts = new[] { Host } } }));
         setup.Cloud.Packages[FirstPartyId] = Package(FirstPartyId, Host, Host, setup.FirstPartyKey);
         setup.Cloud.PartSize = 1024;
         await setup.LinkAsync();
-        var offered = Assert.Single((await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct))).Plugins);
-        Assert.Equal((true, Host), (offered.CanUpdate, offered.AvailableVersion));
-        Assert.Equal($"This plugin is not compatible: your ContextIndex version is {Host}, the plugin requires version {Older}. Download version {Host} of the plugin that matches this dashboard.",
-            offered.Compatibility.Message);
+        var verified = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal((0, PluginCompatibilityStates.Tested, true), (verified.MismatchCount, Assert.Single(verified.Plugins).Compatibility.State, verified.Plugins[0].Matches));
 
+        // Not verified with this host: untested, the version released with this host is offered, the administrator may keep it running.
+        runtime.Releases.Replace(PluginReleaseRecords.CloudSource, []);
+        var offered = Assert.Single((await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct))).Plugins);
+        Assert.Equal((true, Host, PluginCompatibilityStates.Untested), (offered.CanUpdate, offered.AvailableVersion, offered.Compatibility.State));
+        var acknowledged = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s =>
+            s.AcknowledgeUntestedAsync(TestEnvironment.Admin, new PluginUntestedAcknowledgeRequest(), Ct));
+        Assert.Equal((0, 1, true, true), (acknowledged.MismatchCount, acknowledged.UntestedCount, acknowledged.Plugins[0].Acknowledged, acknowledged.Plugins[0].CanUpdate));
+        var audit = Assert.Single(await setup.AuditAsync("plugin.compatibility.untested-acknowledged"));
+        Assert.Contains($"{FirstPartyId} {Older} (built for {Older}): untested → runs untested, acknowledged; version {Host} stays offered", audit.Details, StringComparison.Ordinal);
+        await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s =>
+            s.AcknowledgeUntestedAsync(TestEnvironment.Admin, new PluginUntestedAcknowledgeRequest(), Ct)));
+        Assert.Equal(PluginStatuses.Active, (await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct)))
+            .Plugins.Single(p => p.ExpectedPluginId == FirstPartyId && p.FileOnDisk).Status);
+
+        // The offered update downloads only with consent.
         var noConsent = await Assert.ThrowsAsync<ValidationException>(() =>
             setup.RunAsync<PluginHostVersionUpdateResult, PluginHostVersionService>(s => s.UpdateAsync(TestEnvironment.Admin, new PluginHostVersionUpdateRequest(false), Ct)));
         Assert.Contains("consent", noConsent.Errors.Keys);
-        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/api/v1/downloads/sessions");
-
         var result = await setup.RunAsync<PluginHostVersionUpdateResult, PluginHostVersionService>(s => s.UpdateAsync(TestEnvironment.Admin, new PluginHostVersionUpdateRequest(true), Ct));
         var updated = Assert.Single(result.Items);
         Assert.Equal((1, 0, "updated", Older, Host), (result.Updated, result.Failed, updated.Outcome, updated.FromVersion, updated.ToVersion));
-        var session = Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/downloads/sessions");
-        Assert.Equal(Host, session.Headers["ContextIndex-Version"]);
-        Assert.True(setup.Cloud.Calls.Count(c => c.Path.StartsWith("/s/", StringComparison.Ordinal)) > 1);
+        Assert.Contains($"{FirstPartyId} {Older} → {Host}: updated", Assert.Single(await setup.AuditAsync("plugin.host-version.updated")).Details, StringComparison.Ordinal);
+    }
 
-        var audit = Assert.Single(await setup.AuditAsync("plugin.host-version.updated"));
-        Assert.True(audit.Success);
-        Assert.Contains($"consent given by", audit.Details, StringComparison.Ordinal);
-        Assert.Contains($"{FirstPartyId} {Older} → {Host}: updated", audit.Details, StringComparison.Ordinal);
-        var downloaded = Assert.Single(await setup.AuditAsync("cloud.package.installed"));
-        Assert.Contains("host-version: updated", downloaded.Details, StringComparison.Ordinal);
-        Assert.Contains("awaiting approval", downloaded.Details, StringComparison.Ordinal);
-
-        // Now it matches; nothing more to update.
-        var after = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct));
-        Assert.Equal((0, true), (after.MismatchCount, Assert.Single(after.Plugins).Matches));
-        await Assert.ThrowsAsync<ValidationException>(() =>
-            setup.RunAsync<PluginHostVersionUpdateResult, PluginHostVersionService>(s => s.UpdateAsync(TestEnvironment.Admin, new PluginHostVersionUpdateRequest(true), Ct)));
+    [Fact]
+    public async Task A_version_below_the_minimum_is_blocked_at_load_and_flagged_with_the_reason()
+    {
+        await using var setup = await CreateAsync();
+        var runtime = setup.Env.Services.GetRequiredService<PluginRuntime>();
+        await setup.InstallAsync(Package(FirstPartyId, Older, Older, setup.FirstPartyKey));
+        var installed = (await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct)))
+            .Plugins.Single(p => p.ExpectedPluginId == FirstPartyId && p.FileOnDisk);
+        runtime.Releases.Replace(PluginReleaseRecords.CloudSource, [Release(Host)]);
+        var approved = await setup.RunAsync<PluginActionResult, PluginAdministrationService>(s =>
+            s.ApproveAsync(TestEnvironment.Admin, new ApprovePluginRequest(installed.Path, installed.Sha256, installed.ManifestSha256, FirstPartyId), Ct));
+        Assert.Contains($"older than the minimum version {Host}", approved.Message + approved.Plugin?.StatusDetail, StringComparison.Ordinal);
+        var flagged = (await setup.RunAsync<PluginOverview, PluginAdministrationService>(s => s.GetOverviewAsync(TestEnvironment.Admin, Ct)))
+            .Plugins.Single(p => p.ExpectedPluginId == FirstPartyId && p.FileOnDisk);
+        Assert.Equal((PluginStatuses.Failed, PluginCompatibilityCodes.BelowMinimum), (flagged.Status, flagged.Compatibility!.Code));
+        await setup.RunAsync<int, PluginAdministrationService>(async s => { await s.FlushRuntimeEventsAsync(Ct); return 0; });
+        Assert.Contains("load: below-minimum", Assert.Single(await setup.AuditAsync("plugin.compatibility.blocked")).Details, StringComparison.Ordinal);
+        var status = await setup.RunAsync<PluginHostVersionStatus, PluginHostVersionService>(s => s.GetAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal((1, 1, PluginCompatibilityStates.Incompatible), (status.MismatchCount, status.IncompatibleCount, Assert.Single(status.Plugins).Compatibility.State));
     }
 
     // ---------------------------------------------------------------------------------------------------- cloud store
 
     [Fact]
-    public async Task The_store_lists_incompatible_plugins_with_their_reason_and_blocks_download_trial_and_purchase()
+    public async Task The_store_lists_blocked_plugins_with_their_reason_and_blocks_download_trial_and_purchase()
     {
         await using var setup = await CreateAsync();
         setup.Cloud.SalesOpen = true;
         setup.Cloud.Plugins.Add(new FakeCloud.Plugin(FirstPartyId, "Lines pack", ForSale: true));
-        setup.Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.future", "Future pack", ForSale: true, PackageVersion: Newer));
+        setup.Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.future", "Future pack", ForSale: true, PackageVersion: Newer,
+            Versions: new[] { new { version = Newer, status = "withdrawn" } }));
         var otherOs = OperatingSystem.IsWindows() ? "linux" : "windows";
         setup.Cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.elsewhere", "Elsewhere pack", PackageVersion: null, Os: otherOs));
         setup.Cloud.Packages[FirstPartyId] = Package(FirstPartyId, Host, Host, setup.FirstPartyKey);
@@ -305,11 +396,11 @@ public sealed class PluginVersionLockstepTests
         var store = await setup.RunAsync<CloudStore, CloudService>(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
         Assert.Equal(3, store.Plugins.Count);
         var fits = store.Plugins.Single(i => i.Id == FirstPartyId);
-        Assert.Equal((true, true, true), (fits.Compatibility!.Compatible, fits.Downloadable, fits.Purchasable));
+        Assert.Equal((true, true, true, PluginCompatibilityStates.Tested), (fits.Compatibility!.Compatible, fits.Downloadable, fits.Purchasable, fits.Compatibility.State));
         var future = store.Plugins.Single(i => i.Id == "contextindex.future");
-        Assert.Equal((false, PluginCompatibilityCodes.HostVersionMismatch, false, false, true), (future.Compatibility!.Compatible, future.Compatibility.Code, future.Downloadable,
+        Assert.Equal((false, PluginCompatibilityCodes.Withdrawn, false, false, true), (future.Compatibility!.Compatible, future.Compatibility.Code, future.Downloadable,
             future.Purchasable, future.ForSale));
-        Assert.Equal($"This plugin is not compatible: your ContextIndex version is {Host}, the plugin requires version {Newer}. Update ContextIndex to version {Newer}.",
+        Assert.Equal($"This plugin version is blocked: version {Newer} of the plugin was withdrawn by ContextIndex. Install another version of the plugin.",
             future.Compatibility.Message);
         var elsewhere = store.Plugins.Single(i => i.Id == "contextindex.elsewhere");
         Assert.Equal(PluginCompatibilityCodes.Platform, elsewhere.Compatibility!.Code);

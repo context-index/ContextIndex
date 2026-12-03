@@ -7367,12 +7367,11 @@
   <data name="PluginIncompatibleMatching" xml:space="preserve"><value>Versão para este painel</value></data>
   <data name="PluginIncompatibleBlocked" xml:space="preserve"><value>As transferências continuam bloqueadas para esta versão.</value></data>
   <data name="PluginHostVersionTitle" xml:space="preserve"><value>Plugins para esta versão do ContextIndex</value></data>
-  <data name="PluginHostVersionHint" xml:space="preserve"><value>Os plugins oficiais do ContextIndex são lançados com cada versão do ContextIndex sob essa mesma versão, pelo que só a versão {0} do plugin funciona com este painel. Após uma atualização do ContextIndex, transfira aqui as versões correspondentes; cada uma precisa da sua aprovação antes de ser executada e, até lá, a versão instalada continua em execução.</value></data>
+  <data name="PluginHostVersionHint" xml:space="preserve"><value>Os plugins oficiais do ContextIndex são lançados com cada versão do ContextIndex sob essa mesma versão. Uma atualização do ContextIndex não obriga a atualizar os plugins: um plugin instalado continua em execução enquanto a API de plugins de que precisa estiver disponível. Transfira a versão lançada com o ContextIndex {0} quando for disponibilizada, ou mantenha em execução uma versão não testada. Cada versão transferida precisa da sua aprovação antes de ser executada.</value></data>
   <data name="PluginHostVersionNone" xml:space="preserve"><value>Não está instalado nenhum plugin oficial.</value></data>
   <data name="PluginHostVersionAllMatch" xml:space="preserve"><value>Todos os plugins oficiais instalados correspondem ao ContextIndex {0}.</value></data>
   <data name="PluginHostVersionBuiltFor" xml:space="preserve"><value>Compilado para o ContextIndex</value></data>
   <data name="PluginHostVersionAvailable" xml:space="preserve"><value>Versão correspondente</value></data>
-  <data name="PluginHostVersionMatches" xml:space="preserve"><value>Corresponde</value></data>
   <data name="PluginHostVersionNotOffered" xml:space="preserve"><value>Ainda não disponibilizada</value></data>
   <data name="PluginHostVersionUpdate" xml:space="preserve"><value>Transferir as versões correspondentes</value></data>
   <data name="PluginHostVersionDialogTitle" xml:space="preserve"><value>Transferir as versões de plugins correspondentes</value></data>
@@ -7380,15 +7379,21 @@
   <data name="PluginHostVersionConsent" xml:space="preserve"><value>Concordo em transferir estes pacotes do ContextIndex Cloud.</value></data>
   <data name="PluginHostVersionUpdatedToast" xml:space="preserve"><value>Versões correspondentes: {0} instaladas, {1} falharam. Aprove as novas versões na lista de plugins.</value></data>
   <data name="PluginHostVersionShowOffer" xml:space="preserve"><value>Mostrar a versão correspondente</value></data>
+  <data name="PluginCompatTested" xml:space="preserve"><value>Compatível e testado com esta versão</value></data>
+  <data name="PluginCompatUntested" xml:space="preserve"><value>Compatível, não testado com esta versão — atualização recomendada</value></data>
+  <data name="PluginCompatUntestedText" xml:space="preserve"><value>Esta versão do plugin não foi testada com o ContextIndex {0}. Continua em execução porque a API de plugins de que precisa está disponível; uma atualização é recomendada e disponibilizada, nunca imposta.</value></data>
+  <data name="PluginCompatAcknowledge" xml:space="preserve"><value>Manter em execução sem teste</value></data>
+  <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmado: continua em execução sem teste</value></data>
+  <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Os plugins não testados continuam em execução com esta versão do ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Transferir</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Transferir {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} para o ContextIndex {2} é transferido do ContextIndex Cloud, verificado em relação ao catálogo assinado e instalado. Precisa da sua aprovação antes de ser executado.</value></data>
   <data name="CloudStoreInstalledToast" xml:space="preserve"><value>{0} {1} foi instalado. Aprove-o na lista de plugins para o ativar.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHost" xml:space="preserve"><value>Este plugin não é compatível: a sua versão do ContextIndex é {0} e o plugin requer a versão {1}. Atualize o ContextIndex para a versão {1}.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHostOrDownload" xml:space="preserve"><value>Este plugin não é compatível: a sua versão do ContextIndex é {0} e o plugin requer a versão {1}. Atualize o ContextIndex para a versão {1} ou transfira a versão {0} do plugin que corresponde a este painel.</value></data>
-  <data name="Svc_PluginIncompatibleDownload" xml:space="preserve"><value>Este plugin não é compatível: a sua versão do ContextIndex é {0} e o plugin requer a versão {1}. Transfira a versão {0} do plugin que corresponde a este painel.</value></data>
-  <data name="Svc_PluginIncompatibleNotYet" xml:space="preserve"><value>Este plugin não é compatível: a sua versão do ContextIndex é {0} e o plugin requer a versão {1}. A versão {0} do plugin ainda não está disponível; consulte novamente a loja mais tarde.</value></data>
+  <data name="Svc_PluginBlockedRevoked" xml:space="preserve"><value>Esta versão do plugin está bloqueada: a versão {0} do plugin foi revogada pelo ContextIndex devido a um problema de segurança. Atualize o plugin para uma versão mais recente.</value></data>
+  <data name="Svc_PluginBlockedWithdrawn" xml:space="preserve"><value>Esta versão do plugin está bloqueada: a versão {0} do plugin foi retirada pelo ContextIndex. Instale outra versão do plugin.</value></data>
+  <data name="Svc_PluginBlockedBelowMinimum" xml:space="preserve"><value>Esta versão do plugin está bloqueada: a versão {0} do plugin é anterior à versão mínima {1} (uma correção de segurança). Atualize o plugin para a versão {1} ou posterior.</value></data>
+  <data name="Svc_PluginUntestedNothingToAcknowledge" xml:space="preserve"><value>Nenhum plugin em execução sem teste com o ContextIndex {0} aguarda confirmação.</value></data>
   <data name="Svc_PluginIncompatibleVersionMissing" xml:space="preserve"><value>Este plugin não é compatível: a sua versão do ContextIndex é {0} e o pacote não indica a versão do ContextIndex para a qual foi compilado (os plugins oficiais são lançados com cada versão do ContextIndex). Transfira a versão {0} do plugin que corresponde a este painel.</value></data>
   <data name="Svc_PluginIncompatiblePluginApi" xml:space="preserve"><value>Este plugin não é compatível: a sua versão do ContextIndex é {0} com a API de plugins {1} e o plugin requer a API de plugins {2}. Atualize o ContextIndex ou instale uma versão do plugin compilada para a API de plugins {1}.</value></data>
   <data name="Svc_PluginIncompatiblePlatform" xml:space="preserve"><value>Este plugin não é compatível com este computador: {0}</value></data>
