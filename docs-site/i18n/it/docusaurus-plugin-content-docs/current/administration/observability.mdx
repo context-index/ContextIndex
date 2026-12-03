@@ -216,7 +216,7 @@ Collector o Alloy).
 
 ## Cosa viene esportato {#what-is-exported}
 
-In fondo alla pagina un pannello gratuito, <span class="ci-ui">Cosa viene esportato</span>, risponde all'unica domanda che un amministratore si pone prima di attivare
+In fondo alla pagina un pannello gratuito, <span class="ci-ui" data-key="ObsExportedTitle">Cosa viene esportato</span>, risponde all'unica domanda che un amministratore si pone prima di attivare
 l'esportazione: *che cosa lascia davvero questo server?* È sempre visibile — anche mentre le impostazioni sopra stanno ancora
 caricando, e sia che l'esportazione sia attiva o no — ed è costruito dai meter che questo processo ha registrato, così un nuovo meter
 compare qui da solo, senza alcun elenco da mantenere.
@@ -232,13 +232,13 @@ compare qui da solo, senza alcun elenco da mantenere.
   ]}
 />
 
-1. **Segnali.** Una riga per segnale — <span class="ci-ui">Metriche</span>, <span class="ci-ui">Tracce</span>, <span class="ci-ui">Log</span> e il <span class="ci-ui">Log di sicurezza</span> — ciascuno contrassegnato come <span class="ci-ui">Inviato</span> o
-   <span class="ci-ui">Non inviato</span> per le impostazioni salvate, con la frequenza di campionamento delle tracce, il livello minimo dei log e, per le
+1. **Segnali.** Una riga per segnale — <span class="ci-ui" data-key="ObsMetricsTitle">Metriche</span>, <span class="ci-ui" data-key="ObsSignalTraces">Tracce</span>, <span class="ci-ui" data-key="GsGroupLogs">Log</span> e il <span class="ci-ui" data-key="ObsSecurityLog">Log di sicurezza</span> — ciascuno contrassegnato come <span class="ci-ui" data-key="NtfStatus_sent">Inviato</span> o
+   <span class="ci-ui" data-key="ObsExportedNotSent">Non inviato</span> per le impostazioni salvate, con la frequenza di campionamento delle tracce, il livello minimo dei log e, per le
    metriche, quante delle metriche registrate vengono inviate. Il log di sicurezza (eventi di audit e accessi) segue l'esportazione dei
    log: esce per intero quando il livello minimo è Information o inferiore, solo i suoi problemi a un livello superiore, e resta sul
    server quando i log non vengono esportati.
-2. **Mai esportato.** I dati che non lasciano mai il server, qualunque siano le impostazioni: <span class="ci-ui">Contenuti dei file indicizzati</span>, <span class="ci-ui">Prompt e domande della chat</span>, <span class="ci-ui">Risposte della chat</span>,
-   <span class="ci-ui">Testi di ricerca e query string</span> e <span class="ci-ui">Segreti e credenziali: password, chiavi API, token e valori delle intestazioni</span>. È l'elenco verificato sul codice (vedi [Privacy](#privacy)), non una promessa: le etichette delle
+2. **Mai esportato.** I dati che non lasciano mai il server, qualunque siano le impostazioni: <span class="ci-ui" data-key="ObsNeverExported_file_contents">Contenuti dei file indicizzati</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">Prompt e domande della chat</span>, <span class="ci-ui" data-key="ObsNeverExported_answers">Risposte della chat</span>,
+   <span class="ci-ui" data-key="ObsNeverExported_search_texts">Testi di ricerca e query string</span> e <span class="ci-ui" data-key="ObsNeverExported_secrets">Segreti e credenziali: password, chiavi API, token e valori delle intestazioni</span>. È l'elenco verificato sul codice (vedi [Privacy](#privacy)), non una promessa: le etichette delle
    metriche sono identificatori a bassa cardinalità, le tracce eliminano la query string e i messaggi di log vengono oscurati.
 3. **Gruppi di metriche.** Ogni gruppo, con le sue metriche registrate dietro un elemento richiudibile — il nome di ogni metrica, il
    tipo (contatore, istogramma, gauge, …) e l'unità, e se viene inviata ora. Un gruppo senza alcuna metrica registrata in questo

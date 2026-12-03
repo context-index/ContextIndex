@@ -234,7 +234,7 @@ Collector ou d'Alloy).
 
 ## Ce qui est exporté {#what-is-exported}
 
-En bas de la page, un panneau gratuit, <span class="ci-ui">Ce qui est exporté</span>, répond à la seule question qu'un administrateur se pose avant d'activer l'export :
+En bas de la page, un panneau gratuit, <span class="ci-ui" data-key="ObsExportedTitle">Ce qui est exporté</span>, répond à la seule question qu'un administrateur se pose avant d'activer l'export :
 *qu'est-ce qui quitte réellement ce serveur ?* Il est toujours visible — même pendant que les réglages au-dessus se chargent encore, et
 que l'export soit activé ou non — et il est construit à partir des compteurs que ce processus a enregistrés, si bien qu'un nouveau
 compteur y apparaît de lui-même, sans aucune liste à tenir à jour.
@@ -250,13 +250,13 @@ compteur y apparaît de lui-même, sans aucune liste à tenir à jour.
   ]}
 />
 
-1. **Signaux.** Une ligne par signal — <span class="ci-ui">Métriques</span>, <span class="ci-ui">Traces</span>, <span class="ci-ui">Journaux</span> et le <span class="ci-ui">Journal de sécurité</span> — chacun marqué <span class="ci-ui">Envoyé</span> ou <span class="ci-ui">Non envoyé</span> pour
+1. **Signaux.** Une ligne par signal — <span class="ci-ui" data-key="ObsMetricsTitle">Métriques</span>, <span class="ci-ui" data-key="ObsSignalTraces">Traces</span>, <span class="ci-ui" data-key="GsGroupLogs">Journaux</span> et le <span class="ci-ui" data-key="ObsSecurityLog">Journal de sécurité</span> — chacun marqué <span class="ci-ui" data-key="MonSent">Envoyé</span> ou <span class="ci-ui" data-key="ObsExportedNotSent">Non envoyé</span> pour
    les réglages enregistrés, avec le taux d'échantillonnage des traces, le niveau minimal des journaux et, pour les métriques, combien
    des métriques enregistrées sont envoyées. Le journal de sécurité (événements d'audit et connexions) suit l'export des journaux : il
    sort en entier quand le niveau minimal est Information ou inférieur, seulement ses problèmes à un niveau supérieur, et reste sur le
    serveur quand les journaux ne sont pas exportés.
-2. **Jamais exporté.** Les données qui ne quittent jamais le serveur, quels que soient les réglages : <span class="ci-ui">Contenu des fichiers indexés</span>, <span class="ci-ui">Prompts et questions des conversations</span>,
-   <span class="ci-ui">Réponses des conversations</span>, <span class="ci-ui">Textes de recherche et chaînes de requête</span> et <span class="ci-ui">Secrets et identifiants : mots de passe, clés d'API, jetons et valeurs d'en-têtes</span>. C'est la liste vérifiée dans le code (voir [Confidentialité](#privacy)), pas une
+2. **Jamais exporté.** Les données qui ne quittent jamais le serveur, quels que soient les réglages : <span class="ci-ui" data-key="ObsNeverExported_file_contents">Contenu des fichiers indexés</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">Prompts et questions des conversations</span>,
+   <span class="ci-ui" data-key="ObsNeverExported_answers">Réponses des conversations</span>, <span class="ci-ui" data-key="ObsNeverExported_search_texts">Textes de recherche et chaînes de requête</span> et <span class="ci-ui" data-key="ObsNeverExported_secrets">Secrets et identifiants : mots de passe, clés d'API, jetons et valeurs d'en-têtes</span>. C'est la liste vérifiée dans le code (voir [Confidentialité](#privacy)), pas une
    promesse : les étiquettes des métriques sont des identifiants à faible cardinalité, les traces retirent la chaîne de requête et les
    messages de journal sont expurgés.
 3. **Groupes de métriques.** Chaque groupe, avec ses métriques enregistrées derrière un volet dépliable — le nom de chaque métrique, son
