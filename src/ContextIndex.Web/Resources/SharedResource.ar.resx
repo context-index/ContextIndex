@@ -7794,6 +7794,24 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن الحاوية تفتقر إلى ملف تعريف مشغّل Vulkan الخاص ببطاقات NVIDIA ‏(ICD).</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن Vulkan لا يعرضها ضمن الأجهزة. تحقّق من حزمة مشغّل Vulkan لبطاقات NVIDIA باستخدام الأمر vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>أعد إنشاء الحاوية بخيارات Docker الموضّحة أدناه. إذا كانت المنصة تفرض إمكانات محددة للمشغّل، فاستخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.</value></data>
+  <data name="PluginUsageSharing" xml:space="preserve"><value>مشاركة إحصاءات استخدام هذا المكوّن الإضافي</value></data>
+  <data name="PluginUsageSharingOnHint" xml:space="preserve"><value>يتبع إعداد إحصاءات الاستخدام العام. عند الإيقاف يُستبعد هذا المكوّن الإضافي من كل تقرير وتُحذف أعداده.</value></data>
+  <data name="PluginUsageSharingOnTotalsHint" xml:space="preserve"><value>يتبع إعداد إحصاءات الاستخدام العام. يُضاف هذا المكوّن الإضافي إلى مجاميع المكوّنات الإضافية الخارجية فقط ولا يظهر باسمه أبدًا. عند الإيقاف يُستبعد من التقرير كليًا.</value></data>
+  <data name="PluginUsageSharingOffHint" xml:space="preserve"><value>غير مشارَك: لا يُحتسب استخدام هذا المكوّن الإضافي ولا يدخل في أي تقرير أبدًا.</value></data>
+  <data name="PluginUsageSharingGlobalOff" xml:space="preserve"><value>إحصاءات الاستخدام أو استخدام الميزات متوقفة، لذلك لا يُرسَل شيء عن أي مكوّن إضافي. يسري هذا الاختيار عند تفعيلهما.</value></data>
+  <data name="PluginUsageSharingOnDone" xml:space="preserve"><value>عادت إحصاءات استخدام هذا المكوّن الإضافي تتبع الإعداد العام.</value></data>
+  <data name="PluginUsageSharingOffDone" xml:space="preserve"><value>لم تعد إحصاءات استخدام هذا المكوّن الإضافي تُشارَك.</value></data>
+  <data name="PluginUsageSharingSection" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
+  <data name="UsageStatsPluginSharingTitle" xml:space="preserve"><value>إحصاءات الاستخدام لكل مكوّن إضافي</value></data>
+  <data name="UsageStatsPluginSharingHint" xml:space="preserve"><value>يتبع كل مكوّن إضافي الإعدادات أعلاه إلى أن يُوقَف مفتاحه الخاص «مشاركة إحصاءات استخدام هذا المكوّن الإضافي» في بطاقته. تبقى المكوّنات الإضافية المستثناة خارج التقرير أعلاه ولا تحتفظ بأي أعداد.</value></data>
+  <data name="UsageStatsPluginSharingNone" xml:space="preserve"><value>لا يوجد أي مكوّن إضافي مثبّت.</value></data>
+  <data name="UsageStatsPluginSharingState" xml:space="preserve"><value>في التقرير التالي</value></data>
+  <data name="UsageStatsPluginSharingReportedAs" xml:space="preserve"><value>يُذكر في التقرير بوصفه</value></data>
+  <data name="UsageStatsPluginSharingIncluded" xml:space="preserve"><value>مشمول</value></data>
+  <data name="UsageStatsPluginSharingExcluded" xml:space="preserve"><value>مستبعد</value></data>
+  <data name="UsageStatsPluginSharingGlobalOff" xml:space="preserve"><value>لا يُرسَل (إحصاءات الاستخدام أو استخدام الميزات متوقفة)</value></data>
+  <data name="UsageStatsPluginSharingByName" xml:space="preserve"><value>بالاسم</value></data>
+  <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>ضمن مجاميع المكوّنات الإضافية الخارجية</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows. لا يعرض Vulkan هناك سوى مُصيِّر برمجي، لذلك لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدام البطاقة، ولا يغيّر تثبيت مشغّل لينكس هذا الوضع. وتبيّن حالة حزمة التسريع (حزمة NVIDIA CUDA) ما إذا كانت تدعم WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</value></data>
 </root>

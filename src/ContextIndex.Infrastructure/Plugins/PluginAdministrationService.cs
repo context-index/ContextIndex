@@ -12,6 +12,7 @@ using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.UsageStatistics;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
@@ -96,6 +97,15 @@ public sealed record PluginInfo(
     public bool IsTest { get; init; }
     public string Builds { get; init; } = "official";
     public DateTimeOffset? InstalledAt { get; init; }
+
+    /// <summary>
+    /// "Share this plugin's usage statistics": the plugin follows the global usage statistics settings (the default); false: it is excluded from the
+    /// report (<c>PUT /api/v1/admin/usage-statistics/plugins/{pluginId}</c>).
+    /// </summary>
+    public bool SharesUsageStatistics { get; init; } = true;
+
+    /// <summary>Usage statistics and their feature usage are on: a plugin that shares its usage statistics is part of the next report.</summary>
+    public bool UsageStatisticsActive { get; init; } = true;
     private PluginLifecycle? lifecycle;
     public PluginLifecycle Lifecycle
     {
@@ -508,6 +518,12 @@ public sealed partial class PluginAdministrationService(
     {
         overview = await VisibleInstalledAsync(overview, cancellationToken);
         if (overview.Plugins.Count == 0) return overview;
+        var statistics = await UsageStatisticsService.ReadSettingsAsync(db, cancellationToken);
+        overview = overview with { Plugins = overview.Plugins.Select(plugin => plugin with
+        {
+            SharesUsageStatistics = !statistics.ExcludedPlugins.Contains(plugin.PluginId ?? plugin.ExpectedPluginId, StringComparer.Ordinal),
+            UsageStatisticsActive = statistics.Enabled && statistics.FeatureUsage,
+        }).ToList() };
         var points = await extensionPoints.DescribeAsync(scope, cancellationToken);
         var items = await ui.ListAsync(scope, all: true, cancellationToken);
         var catalogItems = await catalog.ListAsync(scope, cancellationToken);

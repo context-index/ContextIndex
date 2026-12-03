@@ -130,6 +130,20 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         Assert.Equal("Test", Assert.Single(cut.FindAll("[data-ui-id='admin.plugins.assemblies.card.test']")).TextContent.Trim());
     }
 
+    [Fact]
+    public void Every_plugin_card_has_the_usage_sharing_switch_with_the_state_of_its_plugin()
+    {
+        var cut = List([Plugin(1) with { SharesUsageStatistics = false }, Plugin(2), Plugin(3) with { UsageStatisticsActive = false }]);
+        var blocks = All(cut, "[data-ui-id='admin.plugins.assemblies.card.usage-sharing']");
+        Assert.Equal(["acme.plugin-001", "acme.plugin-002", "acme.plugin-003"], blocks.Select(b => b.GetAttribute("data-ui-key")));
+        Assert.Equal(["false", "true", "true"], blocks.Select(b => b.GetAttribute("data-shared")));
+        Assert.Equal(["true", "true", "false"], blocks.Select(b => b.GetAttribute("data-active")));
+        var switches = All(cut, "[data-ui-id='admin.plugins.assemblies.card.usage-sharing.switch']");
+        Assert.Equal([false, true, true], switches.Select(s => s.HasAttribute("checked")));
+        // The switch belongs to the card of its plugin.
+        Assert.All(All(cut, "[data-testid=plugin-card]"), card => Assert.NotNull(card.QuerySelector("[data-testid=plugin-usage-sharing]")));
+    }
+
     private static IReadOnlyList<string> RowIds(IRenderedComponent<PluginInstalledList> cut) =>
         All(cut, "[data-testid=plugin-card]").Select(r => r.GetAttribute("data-plugin-id")!).ToList();
 

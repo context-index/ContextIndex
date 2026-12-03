@@ -82,6 +82,11 @@ public sealed partial class DocsPartC
                 { "tabs", "[data-ui-id='admin.plugins.detail.tabs']" },
             }, pad: PanelPad);
             await DetailAsync(page, variant, "plugins/detail-where", "[data-ui-id='admin.plugins.detail.where']", new Regions(), pad: PanelPad);
+            // "Share this plugin's usage statistics" on the plugin's own page.
+            await DetailAsync(page, variant, "plugins/detail-usage-sharing", "[data-ui-id='admin.plugins.detail.usage']", new Regions
+            {
+                { "switch", "[data-ui-id='admin.plugins.detail.usage-sharing.switch']" },
+            }, pad: PanelPad);
             await GotoAsync(page, "/admin/plugins");
 
             // Plugin assemblies: the compact row of the installed, not yet approved plugin, the hint above the list, its details and the
@@ -95,6 +100,7 @@ public sealed partial class DocsPartC
                 { "status", "[data-ui-id='admin.plugins.assemblies.card.status']" },
                 { "approve", "[data-testid=plugin-card] [data-testid=plugin-approve]" },
                 { "menu", "[data-testid=plugin-card] [data-testid=plugin-actions]" },
+                { "usage-sharing", "[data-testid=plugin-card] [data-ui-id='admin.plugins.assemblies.card.usage-sharing.switch']" },
             }, pad: PanelPad);
             await page.Locator("[data-ui-id='admin.plugins.installed.filter'][data-ui-key='built-in']").ClickAsync();
             await page.GetByTestId("plugin-installed-search").FillAsync("ML");

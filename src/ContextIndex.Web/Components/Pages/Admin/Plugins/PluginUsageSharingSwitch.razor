@@ -1,0 +1,47 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+@using ContextIndex.Infrastructure.UsageStatistics
+
+@* "Share this plugin's usage statistics" of one plugin: follows the global usage statistics settings by default; off excludes the plugin's
+   meters from every report (its counts are not kept). Used on the installed plugin card and in the plugin's own page. *@
+<div class="ci-plugin-usage-sharing" data-testid="plugin-usage-sharing" data-ui-id="@UiId" data-ui-key="@PluginId" data-shared="@(Share ? "true" : "false")"
+     data-active="@(Active ? "true" : "false")">
+    <Checkbox Switch="true" Value="Share" ValueChanged="SetAsync" Disabled="busy" Label="@L["PluginUsageSharing"]" Description="@Hint"
+              data-testid="plugin-usage-sharing-switch" data-ui-id="@(UiId + ".switch")" data-ui-key="@PluginId" />
+</div>
+
+@code {
+    /// <summary>The plugin id.</summary>
+    [Parameter, EditorRequired] public string PluginId { get; set; } = "";
+    /// <summary>The plugin's own switch: on follows the global setting (the default), off excludes the plugin from the report.</summary>
+    [Parameter] public bool Share { get; set; } = true;
+    /// <summary>Usage statistics and their feature usage are on (otherwise nothing is sent for any plugin).</summary>
+    [Parameter] public bool Active { get; set; } = true;
+    /// <summary>The plugin's meters are reported by name (a first-party plugin) rather than only in the third-party totals.</summary>
+    [Parameter] public bool ByName { get; set; }
+    /// <summary>The <c>data-ui-id</c> of the block (the switch adds <c>.switch</c>).</summary>
+    [Parameter] public string UiId { get; set; } = "admin.plugins.assemblies.card.usage-sharing";
+    /// <summary>The choice was saved (the page reloads its plugins).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool busy;
+
+    private string Hint => !Share ? L["PluginUsageSharingOffHint"]
+        : !Active ? L["PluginUsageSharingGlobalOff"]
+        : ByName ? L["PluginUsageSharingOnHint"] : L["PluginUsageSharingOnTotalsHint"];
+
+    private async Task SetAsync(bool share)
+    {
+        busy = true;
+        var request = new SetPluginUsageSharingRequest(share);
+        var ok = await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) =>
+            sp.Get<PluginUsageSharingService>().SetAsync(scope, PluginId, request, UsageAuditChannels.Ui, ct)),
+            share ? L["PluginUsageSharingOnDone"] : L["PluginUsageSharingOffDone"]);
+        busy = false;
+        if (ok) await OnChanged.InvokeAsync();
+    }
+}
