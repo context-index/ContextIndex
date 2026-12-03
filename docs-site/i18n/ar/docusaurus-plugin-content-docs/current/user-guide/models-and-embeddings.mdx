@@ -57,7 +57,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | النموذج | حجم المتجه | المدخلات | التنزيل | الترخيص | التوصية |
 |---|---|---|---|---|---|
-| multilingual-e5-small (int8) | 384 | 512 وحدة نصية | نحو 135 MB | MIT | <span class="ci-ui" data-key="EmbSpeedFastest">الأسرع</span>. الافتراضي. |
+| multilingual-e5-small (int8) | 384 | 512 وحدة نصية | نحو 135 MB | MIT | <span class="ci-ui" data-key="ModelBadgeFast">الأسرع</span>. الافتراضي. |
 | multilingual-e5-small (fp16, GPU) | 384 | 512 وحدة نصية | نحو 252 MB | MIT | لتسريع GPU فقط (DirectML)؛ على CPU يكون نموذج int8 أسرع. |
 | EmbeddingGemma 300M (4 بت) | 768 (وأيضًا 512، 256، 128) | 2,048 وحدة نصية | نحو 217 MB | شروط استخدام Gemma (تتطلب الموافقة) | <span class="ci-ui" data-key="ModelBadgeBest">أفضل جودة، للكود البرمجي أيضًا</span> |
 | Qwen3-Embedding 0.6B (fp32) | 1,024 (وأيضًا 768، 512، 256، 128) | 32,768 وحدة نصية | نحو 2.4 GB | Apache-2.0 | <span class="ci-ui" data-key="ModelBadgeLarge">جودة عالية، كبير الحجم</span> |
@@ -86,15 +86,15 @@ import Screenshot from '@site/src/components/Screenshot';
 تعرض البطاقة في لمحة الاسم والشارات والوصف والحالة والأزرار، وسطرًا مباشرًا عن الملفات التعريفية التي تستخدم النموذج ([أدناه](#live-usage))، وأين يمكن تشغيله على هذا الجهاز ([أدناه](#catalog-compatibility))، وأعلى سرعة متوقعة. أما الباقي فتحت <span class="ci-ui" data-key="Details">التفاصيل</span> (تعرضه الصورة مفتوحًا):
 
 1. الاسم، مع الدقة وحجم المتجه.
-2. الشارات: <span class="ci-ui" data-key="AiDefaultModel">النموذج الافتراضي</span> (يستخدمه الملف التعريفي الافتراضي) أو <span class="ci-ui" data-key="AccelerationInEffect">قيد الاستخدام</span> (يستخدمه ملف تعريفي
-   آخر)، والتوصية (<span class="ci-ui" data-key="EmbSpeedFastest">الأسرع</span>، <span class="ci-ui" data-key="ModelBadgeBest">أفضل جودة، للكود البرمجي أيضًا</span>،
+2. الشارات: <span class="ci-ui" data-key="AiDefaultModel">النموذج الافتراضي</span> (يستخدمه الملف التعريفي الافتراضي) أو <span class="ci-ui" data-key="ModelInUse">قيد الاستخدام</span> (يستخدمه ملف تعريفي
+   آخر)، والتوصية (<span class="ci-ui" data-key="ModelBadgeFast">الأسرع</span>، <span class="ci-ui" data-key="ModelBadgeBest">أفضل جودة، للكود البرمجي أيضًا</span>،
    <span class="ci-ui" data-key="ModelBadgeLarge">جودة عالية، كبير الحجم</span>)، و<span class="ci-ui" data-key="LicenseAcceptanceRequired">تلزم الموافقة على الترخيص</span>.
 3. التوصية (ضمن <span class="ci-ui" data-key="Details">التفاصيل</span>): ما يجيده النموذج، مقارنةً بالنموذج الافتراضي.
 4. الحقائق: <span class="ci-ui">… بُعد · حتى … وحدة نصية · … · …</span> (اللغات والنسخة)، و<span class="ci-ui">أحجام متجهات أصغر: …</span> للنماذج المدرَّبة على هذه الأحجام، ثم <span class="ci-ui">التنزيل … · على القرص …</span>، والترخيص،
    ومستودع المصدر.
 5. <span class="ci-ui">القياس: Recall@10 … · MRR@10 … (البحث الهجين، مجموعة التقييم)</span> والسرعة التقديرية
    <span class="ci-ui">≈ … مقطع/ث على هذا الجهاز</span>. وأسفلها <span class="ci-ui">تستخدمه الملفات التعريفية: …</span>.
-6. الحالة والأزرار: <span class="ci-ui" data-key="AiInstalled">مثبَّت</span> أو <span class="ci-ui" data-key="NotInstalled">غير مثبَّت</span>؛
+6. الحالة والأزرار: <span class="ci-ui" data-key="Installed">مثبَّت</span> أو <span class="ci-ui" data-key="NotInstalled">غير مثبَّت</span>؛
    <span class="ci-ui" data-key="AiVerify">التحقق</span>، و<span class="ci-ui" data-key="DeleteModel">حذف الملفات</span>، و<span class="ci-ui" data-key="AiDownload">تنزيل</span> أو
    <span class="ci-ui" data-key="Redownload">التنزيل مرة أخرى</span>، و<span class="ci-ui" data-key="UseThisModel">استخدام هذا النموذج</span> (لا يظهر للنموذج الافتراضي، الذي يُعدَّل ملفه التعريفي
    في الجدول).
@@ -182,7 +182,7 @@ import Screenshot from '@site/src/components/Screenshot';
    تشغيلها التالي.
 
 إذا لم يُنزَّل النموذج بعد، تُضاف الرسالة: <span class="ci-ui" data-key="UseModelNotInstalled">النموذج غير مثبَّت بعد. نزّله من الكتالوج؛ وبعد ذلك تُضمَّن المشاريع المتأثرة تلقائيًا (الإعداد «الفهرسة تلقائيًا بعد تنزيل نموذج»).</span>
-يحفظ <span class="ci-ui" data-key="RangeApply">تطبيق</span> الملف التعريفي (<span class="ci-ui" data-key="ProfileSaved">حُفظ ملف التضمين التعريفي.</span>)، ومع إعادة التضمين،
+يحفظ <span class="ci-ui" data-key="UseModelApply">تطبيق</span> الملف التعريفي (<span class="ci-ui" data-key="ProfileSaved">حُفظ ملف التضمين التعريفي.</span>)، ومع إعادة التضمين،
 <span class="ci-ui">أُضيف … تشغيل للفهرسة إلى قائمة الانتظار.</span>
 
 ## ملفات التضمين التعريفية {#embedding-profiles}
@@ -199,19 +199,19 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui" data-key="DiagRptName">الاسم</span>: الاسم المعروض، وتحته المعرّف وفضاء المتجهات (*مفتاح النموذج*، مثل
-   `onnx:multilingual-e5-small@…`). تليه أعمدة <span class="ci-ui" data-key="AiProvider">المزوّد</span> و<span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> (مع
+   `onnx:multilingual-e5-small@…`). تليه أعمدة <span class="ci-ui" data-key="Provider">المزوّد</span> و<span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> (مع
    <span class="ci-ui">… بُعد · … وحدة نصية · دفعة …</span>؛ وتظهر <span class="ci-ui" data-key="AutoDetect">تلقائي</span> أثناء اكتشاف الحجم) و<span class="ci-ui" data-key="Endpoint">نقطة النهاية</span>
    (مع <span class="ci-ui" data-key="RemoteAllowed">مسموح عن بُعد</span> عندما يُسمح باستخدام خادم غير محلي).
-2. <span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="AiIsDefault">افتراضي</span> أو <span class="ci-ui" data-key="Enabled">مفعَّل</span> أو
+2. <span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="Default">افتراضي</span> أو <span class="ci-ui" data-key="Enabled">مفعَّل</span> أو
    <span class="ci-ui" data-key="Disabled">معطَّل</span>، ونتيجة آخر اختبار.
 3. <span class="ci-ui" data-key="EmbeddingProgress">تقدم التضمين</span>: <span class="ci-ui">… / … مقطع مضمَّن · … مشاريع</span>، مع
    <span class="ci-ui">… معلّق · ≈ …</span> أثناء انتظار المقاطع؛ أو <span class="ci-ui" data-key="NoProjectsUseProfile">لا يستخدم أي مشروع هذا الملف التعريفي.</span>
    يُحدَّث كل 10 ثوانٍ أثناء انتظار المقاطع.
 4. الأزرار: <span class="ci-ui" data-key="ReembedProfile">إعادة التضمين الآن</span> (يضيف تشغيلات لمشاريع الملف التعريفي إلى قائمة الانتظار؛ <span class="ci-ui">أُضيف … تشغيل للفهرسة إلى قائمة الانتظار.</span>)،
-   و<span class="ci-ui" data-key="NtfTest">اختبار</span> و<span class="ci-ui" data-key="Edit">تعديل</span> و<span class="ci-ui" data-key="Delete">حذف</span>
+   و<span class="ci-ui" data-key="TestProfile">اختبار</span> و<span class="ci-ui" data-key="Edit">تعديل</span> و<span class="ci-ui" data-key="Delete">حذف</span>
    (غير متاح للملف التعريفي الافتراضي؛ ويطلب التأكيد بالسؤال <span class="ci-ui">هل تريد حذف ملف التضمين التعريفي "…"؟ تُزال متجهاته في تشغيل الفهرسة التالي.</span>).
 
-ينشئ <span class="ci-ui" data-key="NtfTest">اختبار</span> تضمينًا لنص تجريبي قصير ويعرض <span class="ci-ui">… · تضمين تجريبي بـ … بُعد</span>،
+ينشئ <span class="ci-ui" data-key="TestProfile">اختبار</span> تضمينًا لنص تجريبي قصير ويعرض <span class="ci-ui">… · تضمين تجريبي بـ … بُعد</span>،
 أو رسالة المزوّد عند الفشل، أو <span class="ci-ui" data-key="ProfileDisabledOrMissing">الملف التعريفي معطَّل أو غير موجود.</span> يتوقف الاختبار عن المحاولة بعد 60
 ثانية.
 
@@ -243,12 +243,12 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">معرّف الملف التعريفي</span> | <span class="ci-ui" data-key="ProfileIdHint">أحرف لاتينية صغيرة أو أرقام أو '-' أو '_' أو '.'</span>، حتى 64 حرفًا | ثابت بعد الإنشاء. |
 | 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | حتى 120 حرفًا | يظهر في كل مكان؛ فارغ = المعرّف. |
-| 3 | <span class="ci-ui" data-key="AiProvider">المزوّد</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، وOllama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، وOpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، ومزوّدو المكوّنات الإضافية | |
+| 3 | <span class="ci-ui" data-key="Provider">المزوّد</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، وOllama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، وOpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">مدمج</span>، ومزوّدو المكوّنات الإضافية | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> | ONNX: نموذج من الكتالوج (<span class="ci-ui" data-key="OnnxModelHint">يعمل بعد تنزيله دون أي اتصال بالإنترنت.</span>) يملأ الحقول الأخرى. المزوّدون الآخرون: اسم النموذج على الخادم، مثل `bge-m3` (Ollama) أو `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">نقطة النهاية</span> (للخوادم فقط) | مثل `http://localhost:11434` (Ollama) أو `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">عناوين الاسترجاع المحلي (loopback) فقط، ما لم يُسمح بنقاط النهاية البعيدة.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">السماح بنقطة نهاية بعيدة</span> (للخوادم فقط) | مفعَّل / متوقف | يعرض التحذير <span class="ci-ui" data-key="AllowRemoteEndpointWarning">سيُرسل النص المصدري إلى نقطة النهاية هذه لإنشاء التضمينات. لا تفعّل هذا الخيار إلا للخوادم التي تثق بها.</span> |
 | 5 | <span class="ci-ui" data-key="Dimensions">الأبعاد</span> | 0–16384 | <span class="ci-ui" data-key="DimensionsHint">0 = الاكتشاف عند أول استخدام</span> |
-| 6 | <span class="ci-ui" data-key="HfEmbMaxTokens">الحد الأقصى للوحدات النصية في الإدخال</span> | 16–8192 | أقصى طول للإدخال الذي يُنشأ تضمينه دفعة واحدة (لا يتجاوز الحد الخاص بالنموذج لنماذج الكتالوج). |
+| 6 | <span class="ci-ui" data-key="MaxInputTokens">الحد الأقصى للوحدات النصية في الإدخال</span> | 16–8192 | أقصى طول للإدخال الذي يُنشأ تضمينه دفعة واحدة (لا يتجاوز الحد الخاص بالنموذج لنماذج الكتالوج). |
 | 7 | <span class="ci-ui" data-key="BatchSize">حجم الدفعة</span> | 1–256 | عدد المقاطع في كل استدعاء لإنشاء التضمينات. |
 | 8 | <span class="ci-ui" data-key="AiRevision">المراجعة</span> | حتى 64 حرفًا | <span class="ci-ui" data-key="RevisionHint">جزء من هوية فضاء المتجهات</span> |
 | 9 | <span class="ci-ui" data-key="QueryPrefix">بادئة الاستعلام</span>، <span class="ci-ui" data-key="PassagePrefix">بادئة المقطع النصي</span> | حتى 100 حرف، مثل `query: ` و`passage: ` | نص يُضاف قبل استعلامات البحث وقبل المقاطع النصية؛ يتوقعه النموذج. |
@@ -290,7 +290,7 @@ import Screenshot from '@site/src/components/Screenshot';
 3. <span class="ci-ui">تغيير المحدد (…)</span> للمشاريع التي حددتها في العمود الأول، و<span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">تغيير جميع المشاريع</span>.
    فوق الجدول: <span class="ci-ui">… من … مشاريع</span> و<span class="ci-ui">… محدد</span>
    و<span class="ci-ui" data-key="ProjectEmbeddingsClearSelection">مسح التحديد</span>.
-4. <span class="ci-ui" data-key="EmbeddingModel">نموذج التضمين</span>: اسم الملف التعريفي، و<span class="ci-ui" data-key="AiIsDefault">افتراضي</span> عندما يتبع المشروع الملف التعريفي
+4. <span class="ci-ui" data-key="EmbeddingModel">نموذج التضمين</span>: اسم الملف التعريفي، و<span class="ci-ui" data-key="Default">افتراضي</span> عندما يتبع المشروع الملف التعريفي
    الافتراضي، و<span class="ci-ui" data-key="NotInstalled">غير مثبَّت</span> أو <span class="ci-ui" data-key="Disabled">معطَّل</span>، وأسفلها المزوّد والنموذج.
    تظهر <span class="ci-ui" data-key="ProjectEmbeddingsNoModel">لا يوجد نموذج (البحث الدلالي معطَّل)</span> عندما لا ينطبق أي ملف تعريفي. يعرض العمود التالي
    <span class="ci-ui" data-key="Dimensions">الأبعاد</span>.
@@ -356,11 +356,11 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui" data-key="EmbHwGpus">وحدات GPU المكتشفة</span>: كل محوّل رسومات مع اسمه وذاكرته وأرقام المحوّل، وخيار
-   <span class="ci-ui" data-key="AccelerationRefresh">إعادة الاكتشاف</span>.
-2. <span class="ci-ui" data-key="EmbHwDefault">الافتراضي لجميع النماذج</span>: <span class="ci-ui" data-key="AutoDetect">تلقائي</span> أو <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> أو وحدة GPU.
+   <span class="ci-ui" data-key="EmbHwDetectAgain">إعادة الاكتشاف</span>.
+2. <span class="ci-ui" data-key="EmbHwDefault">الافتراضي لجميع النماذج</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">تلقائي</span> أو <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> أو وحدة GPU.
    تُعطَّل الخيارات التي لا يمكن استخدامها هنا مع توضيح السبب.
 3. <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">ملفات التضمين التعريفية</span>: عتاد كل ملف تعريفي (أو العتاد الافتراضي)، ومكان تشغيل نموذجه
-   <span class="ci-ui" data-key="EmbHwColPlanned">المخطَّط</span> والمكان الذي <span class="ci-ui" data-key="EmbHwColRunning">يعمل الآن</span> عليه (في شارات تشرح أيقونة (i) فيها السبب)؛ وفي القائمة "⋯" <span class="ci-ui" data-key="EmbHwLoadNow">التحميل الآن</span> و<span class="ci-ui" data-key="AiRtCancelLoad">إلغاء التحميل</span>.
+   <span class="ci-ui" data-key="EmbHwColPlanned">المخطَّط</span> والمكان الذي <span class="ci-ui" data-key="EmbHwColRunning">يعمل الآن</span> عليه (في شارات تشرح أيقونة (i) فيها السبب)؛ وفي القائمة "⋯" <span class="ci-ui" data-key="EmbHwLoadNow">التحميل الآن</span> و<span class="ci-ui" data-key="EmbHwUnload">إلغاء التحميل</span>.
 4. <span class="ci-ui" data-key="LiveUsage">الاستخدام المباشر</span>: جميع عمليات الفهرسة الجارية، وما ينفّذه كل ملف تعريفي الآن وعلى أي جهاز
    ([أدناه](#live-usage)). التُقطت الصورة أثناء فهرسة مشروع.
 5. <span class="ci-ui" data-key="EmbSpeedProfilesTitle">سرعة الفهرسة</span>: السرعة المتوقعة لكل ملف تعريفي (مقيسة أو مقدَّرة)، والعتاد الذي سيكون
@@ -371,8 +371,8 @@ import Screenshot from '@site/src/components/Screenshot';
 - <span class="ci-ui" data-key="EmbHwGpus">وحدات GPU المكتشفة</span>: كل وحدة GPU مع رقم <span class="ci-ui">محوّل DirectML</span> ورقم
   <span class="ci-ui">جهاز المحادثة</span> (Vulkan) لكل منها (جهاز CoreML على Mac)، ومكتبة DirectML المستخدمة
   (<span class="ci-ui">DirectML المستخدم: … (…)</span>: من Windows أو حزمة قابلة لإعادة التوزيع في دليل البيانات). <span class="ci-ui" data-key="EmbHwGpusHint">تُرقّم DirectML وحدات GPU بترتيب المحوّلات في Windows، وقد يختلف عن ترتيب بيئة تشغيل المحادثة (Vulkan)؛ ويُعرض كلاهما.</span> يطابق ContextIndex القائمتين باستخدام معرّف المحوّل،
-  ويحفظ الاختيار باستخدام المعرّف الثابت لوحدة GPU، ولا يستخدم موضعها مطلقًا. يبحث خيار <span class="ci-ui" data-key="AccelerationRefresh">إعادة الاكتشاف</span> عن وحدات GPU مجددًا.
-- <span class="ci-ui" data-key="EmbHwDefault">الافتراضي لجميع النماذج</span>: <span class="ci-ui" data-key="AutoDetect">تلقائي</span> أو <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> أو وحدة GPU واحدة.
+  ويحفظ الاختيار باستخدام المعرّف الثابت لوحدة GPU، ولا يستخدم موضعها مطلقًا. يبحث خيار <span class="ci-ui" data-key="EmbHwDetectAgain">إعادة الاكتشاف</span> عن وحدات GPU مجددًا.
+- <span class="ci-ui" data-key="EmbHwDefault">الافتراضي لجميع النماذج</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">تلقائي</span> أو <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> أو وحدة GPU واحدة.
   <span class="ci-ui" data-key="EmbHwDefaultHint">يستخدم الوضع التلقائي أفضل جهاز: وحدة GPU منفصلة لكل نموذج يعمل عليها جيدًا (نماذج fp32 وfp16 و4-bit)، ووحدة المعالجة المركزية لنماذج int8 وعندما يتعذر استخدام أي وحدة GPU. ويحتفظ الملف التعريفي الذي أُنشئت متجهاته على جهاز آخر بذلك الجهاز. وعند اختيار وحدة GPU افتراضيًا، تعمل النماذج التي لا تستطيع استخدامها على وحدة المعالجة المركزية.</span> لا يختار الوضع التلقائي وحدة GPU مدمجة مطلقًا؛ فقد أظهرت القياسات أنها أبطأ من CPU بعدة مرات.
   ويمكنك اختيارها صراحةً.
 - <span class="ci-ui" data-key="EmbHwIdle">إلغاء التحميل عند الخمول</span>: يحدّد الحقل <span class="ci-ui" data-key="EmbHwIdleLabel">إلغاء التحميل بعد</span> عدد الدقائق دون استخدام التي يُلغى بعدها تحميل النموذج المحلي المحمَّل
@@ -438,7 +438,7 @@ EmbeddingGemma. وتتطلب نسخة fp32، كالنموذج 4-bit، قبول �
 **الاستقلال عن الدفعة.** لا يتوقف متجه أي نص أبدًا على النصوص التي يشاركها الدفعة: إذ يضمّن الاختبار النصوص أيضًا في دفعة واحدة مكمَّلة
 بالحشو، والجهاز الذي يغيّر فيه ذلك أي متجه (نماذج int8 على DirectML: أدنى تشابه جيب التمام 0.9945) يعالج نصًا واحدًا في كل استدعاء.
 
-**جلسات GPU.** <span class="ci-ui" data-key="EmbHwSessionsLabel">الجلسات لكل وحدة GPU</span>: <span class="ci-ui" data-key="AutoDetect">تلقائي</span> (جلسة واحدة على وحدات GPU المدمجة،
+**جلسات GPU.** <span class="ci-ui" data-key="EmbHwSessionsLabel">الجلسات لكل وحدة GPU</span>: <span class="ci-ui" data-key="EmbHwSessionsAuto">تلقائي</span> (جلسة واحدة على وحدات GPU المدمجة،
 و4 جلسات للنماذج حتى 512 ميغابايت إذا سمحت الذاكرة، وجلستان للنماذج الأكبر التي تشبع وحدة GPU بجلستين) أو من 1 إلى 4. وتحتفظ كل جلسة
 بنسخة من الأوزان في ذاكرة الفيديو، وتبقى الأولوية لنماذج المحادثة على وحدة GPU المشتركة. واجهة البرمجة
 `PUT /api/v1/admin/embedding-hardware/sessions`، ويُسجَّل `embedding-hardware.sessions-changed`.
@@ -578,7 +578,7 @@ EmbeddingGemma. وتتطلب نسخة fp32، كالنموذج 4-bit، قبول �
 | <span class="ci-ui" data-key="EmbSpeedConfRough">تقدير تقريبي</span> | مستمدة من حجم النموذج ونوع وحدة المعالجة: نموذج لم يقسه أحد (نموذج من Hugging Face)، أو فئة GPU لا يتوفر لها قياس مرجعي. |
 
 يسرد جدول <span class="ci-ui" data-key="EmbSpeedProfilesTitle">سرعة الفهرسة</span> في علامة التبويب «العتاد» كل ملف تعريفي محلي: <span class="ci-ui" data-key="EmbSpeedColDevice">يعمل على</span>،
-و<span class="ci-ui" data-key="EmbSpeedColExpected">المتوقعة</span>، و<span class="ci-ui" data-key="EmbSpeedConfMeasured">مقيسة هنا</span> (<span class="ci-ui" data-key="EmbSpeedNotMeasured">لم تُقس بعد</span> حتى يُنفَّذ التضمين لعدد كافٍ من
+و<span class="ci-ui" data-key="EmbSpeedColExpected">المتوقعة</span>، و<span class="ci-ui" data-key="EmbSpeedColMeasured">المقيسة هنا</span> (<span class="ci-ui" data-key="EmbSpeedNotMeasured">لم تُقس بعد</span> حتى يُنفَّذ التضمين لعدد كافٍ من
 المقاطع)، و<span class="ci-ui" data-key="EmbSpeedColTypical">مشروع نموذجي</span>، وعند وجود خيار أسرع، <span class="ci-ui">أسرع على …: …</span>.
 
 **كيفية حساب التقدير.** على CPU، يُستمد من معدل المعالجة المقيس في الكتالوج، مع تعديله بحسب عدد مؤشرات ترابط CPU التي تنفّذ التضمين أثناء الفهرسة
@@ -623,19 +623,19 @@ GPU التي كان يعمل عليها لنماذج المحادثة فيعرض
 
 1. ما يفعله النموذج الآن: <span class="ci-ui" data-key="LuIndexing">جارٍ الفهرسة</span> (مع العلامة المتحركة)، أو <span class="ci-ui" data-key="LuSearching">يجيب عن استعلامات البحث</span>
    أو <span class="ci-ui" data-key="LuIdle">خامل</span>.
-2. <span class="ci-ui" data-key="EmbSpeedColDevice">يعمل على</span>: أين يعمل ومدى انشغال ذلك الجهاز (<span class="ci-ui" data-key="LuGpuLoad">حمل GPU</span>، أو CPU مع
+2. <span class="ci-ui" data-key="LuDevice">يعمل على</span>: أين يعمل ومدى انشغال ذلك الجهاز (<span class="ci-ui" data-key="LuGpuLoad">حمل GPU</span>، أو CPU مع
    مؤشرات ترابطه).
-3. <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span>: تقدير النموذج ومجموعة عمل العملية.
+3. <span class="ci-ui" data-key="LuMemory">الذاكرة</span>: تقدير النموذج ومجموعة عمل العملية.
 4. <span class="ci-ui" data-key="LuProjects">المشاريع التي تُفهرس به</span>.
 5. تقدمها الإجمالي والوقت المتبقي.
 
 | الصف | نموذج التضمين | نموذج المحادثة |
 |---|---|---|
 | النشاط | <span class="ci-ui" data-key="LuIndexing">جارٍ الفهرسة</span> (متحركة) أثناء فهرسة مشروع يستخدم الملف التعريفي؛ <span class="ci-ui" data-key="LuEmbedding">يحسب المتجهات</span> أثناء حساب المتجهات خارج تشغيل الفهرسة؛ <span class="ci-ui" data-key="LuSearching">يجيب عن استعلامات البحث</span> لمدة 10 ثوانٍ بعد تضمين استعلام بحث؛ <span class="ci-ui" data-key="LuIdle">خامل</span>؛ <span class="ci-ui" data-key="LuDisabled">الملف التعريفي معطَّل</span>. | <span class="ci-ui" data-key="LuAnswering">يجيب عن المحادثات</span> أثناء بث إجابة؛ <span class="ci-ui" data-key="LuReady">محمَّل، خامل</span>؛ <span class="ci-ui" data-key="LuIdle">خامل</span>. |
-| <span class="ci-ui" data-key="EmbSpeedColDevice">يعمل على</span> | GPU مع اسم الشركة المصنّعة، أو CPU مع مؤشرات ترابطه، أو <span class="ci-ui">خادمه الخاص (…)</span>. تشير <span class="ci-ui" data-key="LuNextLoad">عند التحميل التالي</span> إلى توزيع مخطط له لم يُحمَّل بعد. | GPU المحدد في التوزيع، أو CPU، أو خادم النموذج نفسه. |
+| <span class="ci-ui" data-key="LuDevice">يعمل على</span> | GPU مع اسم الشركة المصنّعة، أو CPU مع مؤشرات ترابطه، أو <span class="ci-ui">خادمه الخاص (…)</span>. تشير <span class="ci-ui" data-key="LuNextLoad">عند التحميل التالي</span> إلى توزيع مخطط له لم يُحمَّل بعد. | GPU المحدد في التوزيع، أو CPU، أو خادم النموذج نفسه. |
 | <span class="ci-ui" data-key="LuGpuLoad">حمل GPU</span> | نسبة الانشغال % والذاكرة المستخدمة **على ذلك GPU** (فقط عندما يعمل النموذج على GPU). | المعلومات نفسها لكل GPU في التوزيع. |
 | <span class="ci-ui" data-key="LuProcessCpu">CPU (العملية)</span> | عملية ContextIndex بأكملها: جميع النماذج والفهرسة والطلبات معًا. لا يملك النموذج قيمة استخدام CPU خاصة به. | كذلك. |
-| <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span> | <span class="ci-ui">النموذج ≈ … (تقدير)</span> استنادًا إلى ملفاته، و<span class="ci-ui">العملية … (مجموعة العمل)</span> وفق القياس. لا تُخلط القيمتان مطلقًا. | تقدير بيئة التشغيل ومجموعة عمل العملية. |
+| <span class="ci-ui" data-key="LuMemory">الذاكرة</span> | <span class="ci-ui">النموذج ≈ … (تقدير)</span> استنادًا إلى ملفاته، و<span class="ci-ui">العملية … (مجموعة العمل)</span> وفق القياس. لا تُخلط القيمتان مطلقًا. | تقدير بيئة التشغيل ومجموعة عمل العملية. |
 | <span class="ci-ui" data-key="LuDbWrites">الكتابة في قاعدة البيانات</span> | عدد الصفوف المكتوبة في الثانية في قواعد بيانات المشاريع التي تُفهرس بهذا النموذج، وحجم البيانات التقديري؛ وإلا فتظهر <span class="ci-ui" data-key="LuDbWritesNone">لا شيء الآن</span>. | – |
 | <span class="ci-ui" data-key="LuProjects">المشاريع التي تُفهرس به</span> | عدد المشاريع وأسماؤها وتقدمها الإجمالي والوقت المتبقي. | – |
 
@@ -688,7 +688,7 @@ DRM في Linux (AMD وبعض أجهزة Intel)؛ ولا يوفّر macOS هذه 
   ]}
 />
 
-1. حقل البحث و<span class="ci-ui" data-key="ObsGroup_search">البحث</span>.
+1. حقل البحث و<span class="ci-ui" data-key="Search">البحث</span>.
 2. عوامل التصفية: الترتيب، واللغة، والدقة، وأكبر ملف، والنماذج متعددة اللغات فقط، والتراخيص المتساهلة.
 3. عدد النماذج التي عُثر عليها.
 4. نتيجة: المستودع مع شاراته (الترخيص وملفات ONNX والمرمِّز واللغات) وحجمه.

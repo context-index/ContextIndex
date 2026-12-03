@@ -91,7 +91,7 @@ import Screenshot from '@site/src/components/Screenshot';
 βρίσκονται πίσω από τις <span class="ci-ui" data-key="Details">Λεπτομέρειες</span> (η εικόνα τις δείχνει ανοιχτές):
 
 1. Το όνομα, με την ακρίβεια και το μέγεθος διανύσματος.
-2. Σημάνσεις: <span class="ci-ui" data-key="AiDefaultModel">Προεπιλεγμένο μοντέλο</span> (το χρησιμοποιεί το προεπιλεγμένο προφίλ) ή <span class="ci-ui" data-key="AccelerationInEffect">Σε χρήση</span> (το χρησιμοποιεί
+2. Σημάνσεις: <span class="ci-ui" data-key="AiDefaultModel">Προεπιλεγμένο μοντέλο</span> (το χρησιμοποιεί το προεπιλεγμένο προφίλ) ή <span class="ci-ui" data-key="ModelInUse">Σε χρήση</span> (το χρησιμοποιεί
    άλλο προφίλ), η σύσταση (<span class="ci-ui" data-key="ModelBadgeFast">Ταχύτερο</span>, <span class="ci-ui" data-key="ModelBadgeBest">Καλύτερη ποιότητα, και για κώδικα</span>,
    <span class="ci-ui" data-key="ModelBadgeLarge">Υψηλή ποιότητα, μεγάλο</span>) και <span class="ci-ui" data-key="LicenseAcceptanceRequired">Απαιτείται αποδοχή άδειας</span>.
 3. Η συμβουλή (στις <span class="ci-ui" data-key="Details">Λεπτομέρειες</span>): για ποιες χρήσεις είναι κατάλληλο το μοντέλο, βάσει μετρήσεων σε σύγκριση με το προεπιλεγμένο.
@@ -99,7 +99,7 @@ import Screenshot from '@site/src/components/Screenshot';
    αποθετήριο προέλευσης.
 5. <span class="ci-ui">μετρημένο: Recall@10 … · MRR@10 … (υβριδική αναζήτηση, σύνολο αξιολόγησης)</span> και η εκτιμώμενη ταχύτητα
    <span class="ci-ui">≈ … τμήματα/s σε αυτό το σύστημα</span>. Από κάτω, <span class="ci-ui">Χρησιμοποιείται από τα προφίλ: …</span>.
-6. Η κατάσταση και τα κουμπιά: <span class="ci-ui" data-key="AccelerationState_installed">Εγκατεστημένο</span> ή <span class="ci-ui" data-key="AccelerationState_not-installed">Δεν έχει εγκατασταθεί</span>·
+6. Η κατάσταση και τα κουμπιά: <span class="ci-ui" data-key="Installed">Εγκατεστημένο</span> ή <span class="ci-ui" data-key="NotInstalled">Δεν έχει εγκατασταθεί</span>·
    <span class="ci-ui" data-key="AiVerify">Επαλήθευση</span>, <span class="ci-ui" data-key="DeleteModel">Διαγραφή αρχείων</span>, <span class="ci-ui" data-key="AiDownload">Λήψη</span> ή
    <span class="ci-ui" data-key="Redownload">Λήψη ξανά</span>, και <span class="ci-ui" data-key="UseThisModel">Χρήση αυτού του μοντέλου</span> (δεν εμφανίζεται στο προεπιλεγμένο μοντέλο, του οποίου το προφίλ
    υποβάλλεται σε επεξεργασία στον πίνακα).
@@ -187,7 +187,7 @@ import Screenshot from '@site/src/components/Screenshot';
    την επόμενη εκτέλεσή τους.
 
 Για ένα μοντέλο που δεν έχει ληφθεί ακόμη προστίθεται: <span class="ci-ui" data-key="UseModelNotInstalled">Το μοντέλο δεν έχει εγκατασταθεί ακόμη. Κάντε λήψη του από τον κατάλογο· στη συνέχεια, τα επηρεαζόμενα έργα λαμβάνουν αυτόματα ενσωματώσεις (ρύθμιση «Αυτόματη ευρετηρίαση μετά από λήψη μοντέλου»).</span>
-Η <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span> αποθηκεύει το προφίλ (<span class="ci-ui" data-key="ProfileSaved">Το προφίλ ενσωματώσεων αποθηκεύτηκε.</span>) και, με τη δημιουργία νέων ενσωματώσεων,
+Η <span class="ci-ui" data-key="UseModelApply">Εφαρμογή</span> αποθηκεύει το προφίλ (<span class="ci-ui" data-key="ProfileSaved">Το προφίλ ενσωματώσεων αποθηκεύτηκε.</span>) και, με τη δημιουργία νέων ενσωματώσεων,
 <span class="ci-ui">Τέθηκαν σε αναμονή … εκτελέσεις ευρετηρίασης.</span>
 
 ## Προφίλ ενσωματώσεων {#embedding-profiles}
@@ -204,18 +204,18 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui" data-key="DiagRptName">Όνομα</span>: το εμφανιζόμενο όνομα, από κάτω το id και ο διανυσματικός χώρος (*κλειδί μοντέλου*, για παράδειγμα
-   `onnx:multilingual-e5-small@…`). Ακολουθούν οι στήλες <span class="ci-ui" data-key="AiProvider">Πάροχος</span>, <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span> (με
+   `onnx:multilingual-e5-small@…`). Ακολουθούν οι στήλες <span class="ci-ui" data-key="Provider">Πάροχος</span>, <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span> (με
    <span class="ci-ui">… διαστάσεις · … tokens · παρτίδα …</span>· <span class="ci-ui" data-key="AutoDetect">αυτόματα</span> όσο ανιχνεύεται το μέγεθος) και
    <span class="ci-ui" data-key="Endpoint">Τελικό σημείο</span> (με <span class="ci-ui" data-key="RemoteAllowed">επιτρέπεται απομακρυσμένο</span> όταν επιτρέπεται η χρήση μη τοπικού διακομιστή).
-2. <span class="ci-ui" data-key="AiStatus">Κατάσταση</span>: <span class="ci-ui" data-key="AiIsDefault">Προεπιλογή</span>, <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span> ή
+2. <span class="ci-ui" data-key="AiStatus">Κατάσταση</span>: <span class="ci-ui" data-key="Default">Προεπιλογή</span>, <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span> ή
    <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span>, και το αποτέλεσμα της τελευταίας δοκιμής.
 3. <span class="ci-ui" data-key="EmbeddingProgress">Πρόοδος ενσωματώσεων</span>: <span class="ci-ui">… / … τμήματα με ενσωμάτωση · … έργα</span>, με
    <span class="ci-ui">… σε εκκρεμότητα · ≈ …</span> όσο υπάρχουν τμήματα σε αναμονή· ή <span class="ci-ui" data-key="NoProjectsUseProfile">Κανένα έργο δεν χρησιμοποιεί αυτό το προφίλ.</span> Ανανεώνεται
    κάθε 10 δευτερόλεπτα όσο υπάρχουν τμήματα σε αναμονή.
-4. Τα κουμπιά: <span class="ci-ui" data-key="ReembedProfile">Νέες ενσωματώσεις τώρα</span> (θέτει σε αναμονή εκτελέσεις για τα έργα του προφίλ· <span class="ci-ui">Τέθηκαν σε αναμονή … εκτελέσεις ευρετηρίασης.</span>), <span class="ci-ui" data-key="NtfTest">Δοκιμή</span>, <span class="ci-ui" data-key="Edit">Επεξεργασία</span> και <span class="ci-ui" data-key="Delete">Διαγραφή</span>
+4. Τα κουμπιά: <span class="ci-ui" data-key="ReembedProfile">Νέες ενσωματώσεις τώρα</span> (θέτει σε αναμονή εκτελέσεις για τα έργα του προφίλ· <span class="ci-ui">Τέθηκαν σε αναμονή … εκτελέσεις ευρετηρίασης.</span>), <span class="ci-ui" data-key="TestProfile">Δοκιμή</span>, <span class="ci-ui" data-key="Edit">Επεξεργασία</span> και <span class="ci-ui" data-key="Delete">Διαγραφή</span>
    (δεν διατίθεται για το προεπιλεγμένο προφίλ· εμφανίζει την ερώτηση <span class="ci-ui">Διαγραφή του προφίλ ενσωματώσεων «…»; Τα διανύσματά του αφαιρούνται στην επόμενη εκτέλεση ευρετηρίασης.</span>).
 
-Η <span class="ci-ui" data-key="NtfTest">Δοκιμή</span> δημιουργεί ενσωμάτωση για ένα σύντομο δείγμα κειμένου και εμφανίζει <span class="ci-ui">… · δείγμα ενσωμάτωσης με … διαστάσεις</span>,
+Η <span class="ci-ui" data-key="TestProfile">Δοκιμή</span> δημιουργεί ενσωμάτωση για ένα σύντομο δείγμα κειμένου και εμφανίζει <span class="ci-ui">… · δείγμα ενσωμάτωσης με … διαστάσεις</span>,
 το μήνυμα του παρόχου σε περίπτωση αποτυχίας ή <span class="ci-ui" data-key="ProfileDisabledOrMissing">Το προφίλ είναι απενεργοποιημένο ή δεν υπάρχει.</span> Η δοκιμή διακόπτεται μετά από 60
 δευτερόλεπτα.
 
@@ -247,7 +247,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">Id προφίλ</span> | <span class="ci-ui" data-key="ProfileIdHint">Πεζά λατινικά γράμματα, ψηφία, '-', '_' ή '.'</span>, έως 64 χαρακτήρες | Δεν αλλάζει μετά τη δημιουργία. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span> | έως 120 χαρακτήρες | Εμφανίζεται παντού· κενό = το id. |
-| 3 | <span class="ci-ui" data-key="AiProvider">Πάροχος</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span> και πάροχοι προσθέτων | |
+| 3 | <span class="ci-ui" data-key="Provider">Πάροχος</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Ενσωματωμένο</span> και πάροχοι προσθέτων | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span> | ONNX: ένα μοντέλο του καταλόγου (<span class="ci-ui" data-key="OnnxModelHint">Λειτουργεί πλήρως εκτός σύνδεσης μετά τη λήψη.</span>), το οποίο συμπληρώνει τα άλλα πεδία. Άλλοι πάροχοι: το όνομα μοντέλου στον διακομιστή, για παράδειγμα `bge-m3` (Ollama) ή `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Τελικό σημείο</span> (μόνο για διακομιστές) | για παράδειγμα `http://localhost:11434` (Ollama) ή `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Μόνο διευθύνσεις loopback, εκτός αν επιτρέπονται απομακρυσμένα τελικά σημεία.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">Να επιτρέπεται απομακρυσμένο τελικό σημείο</span> (μόνο για διακομιστές) | ενεργό / ανενεργό | Εμφανίζει την προειδοποίηση <span class="ci-ui" data-key="AllowRemoteEndpointWarning">Το κείμενο των πηγών θα αποστέλλεται σε αυτό το τελικό σημείο για τη δημιουργία ενσωματώσεων. Ενεργοποιήστε το μόνο για διακομιστές που εμπιστεύεστε.</span> |
@@ -288,16 +288,16 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui" data-key="ProjectEmbeddingsTable">Μοντέλα ενσωματώσεων των έργων</span>: <span class="ci-ui" data-key="ProjectEmbeddingsHint">Ποιο μοντέλο χρησιμοποιεί κάθε έργο, πόσο έχει προχωρήσει η δημιουργία των ενσωματώσεών του και αλλαγές για ένα, πολλά ή όλα τα έργα.</span>
 
 1. <span class="ci-ui" data-key="ProjectEmbeddingsSearch">Αναζήτηση έργων</span> (<span class="ci-ui" data-key="ProjectEmbeddingsSearchPlaceholder">Όνομα, id ή μοντέλο</span>).
-2. <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span>: <span class="ci-ui" data-key="ChatUsageAllModels">Όλα τα μοντέλα</span>, <span class="ci-ui" data-key="ProjectEmbeddingsFollowsDefault">Ακολουθούν την προεπιλογή</span> ή ένα
+2. <span class="ci-ui" data-key="AiRtModelColumn">Μοντέλο</span>: <span class="ci-ui" data-key="ProjectEmbeddingsAllModels">Όλα τα μοντέλα</span>, <span class="ci-ui" data-key="ProjectEmbeddingsFollowsDefault">Ακολουθούν την προεπιλογή</span> ή ένα
    μοντέλο.
 3. <span class="ci-ui">Αλλαγή επιλεγμένων (…)</span> για τα έργα που έχουν επιλεγεί στην πρώτη στήλη, και <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Αλλαγή όλων των
    έργων</span>. Πάνω από τον πίνακα: <span class="ci-ui">… από … έργα</span>, <span class="ci-ui">… επιλεγμένα</span> και
    <span class="ci-ui" data-key="ProjectEmbeddingsClearSelection">Απαλοιφή επιλογής</span>.
-4. <span class="ci-ui" data-key="EmbeddingModel">Μοντέλο ενσωματώσεων</span>: το όνομα του προφίλ, <span class="ci-ui" data-key="AiIsDefault">Προεπιλογή</span> όταν το έργο ακολουθεί την
-   προεπιλογή, <span class="ci-ui" data-key="AccelerationState_not-installed">Δεν έχει εγκατασταθεί</span> ή <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span>, και από κάτω ο πάροχος και το μοντέλο.
+4. <span class="ci-ui" data-key="EmbeddingModel">Μοντέλο ενσωματώσεων</span>: το όνομα του προφίλ, <span class="ci-ui" data-key="Default">Προεπιλογή</span> όταν το έργο ακολουθεί την
+   προεπιλογή, <span class="ci-ui" data-key="NotInstalled">Δεν έχει εγκατασταθεί</span> ή <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span>, και από κάτω ο πάροχος και το μοντέλο.
    <span class="ci-ui" data-key="ProjectEmbeddingsNoModel">Χωρίς μοντέλο (η σημασιολογική αναζήτηση είναι απενεργοποιημένη)</span> όταν δεν εφαρμόζεται κανένα προφίλ. Η επόμενη στήλη εμφανίζει τις
    <span class="ci-ui" data-key="Dimensions">Διαστάσεις</span>.
-5. <span class="ci-ui" data-key="EmbeddingProgress">Πρόοδος ενσωματώσεων</span>: <span class="ci-ui">… / … τμήματα με διανύσματα</span>, <span class="ci-ui">… σε εκκρεμότητα · ≈ …</span>, ή <span class="ci-ui" data-key="GsNotIndexed">Δεν έχει ευρετηριαστεί ακόμη</span>. Ακολουθεί η στήλη <span class="ci-ui" data-key="ProjectEmbeddingsLastIndexing">Τελευταία ευρετηρίαση</span>, με
+5. <span class="ci-ui" data-key="EmbeddingProgress">Πρόοδος ενσωματώσεων</span>: <span class="ci-ui">… / … τμήματα με διανύσματα</span>, <span class="ci-ui">… σε εκκρεμότητα · ≈ …</span>, ή <span class="ci-ui" data-key="ProjectEmbeddingsNoChunks">Δεν έχει ευρετηριαστεί ακόμη</span>. Ακολουθεί η στήλη <span class="ci-ui" data-key="ProjectEmbeddingsLastIndexing">Τελευταία ευρετηρίαση</span>, με
    <span class="ci-ui" data-key="ProjectEmbeddingsIndexingQueued">Ευρετηρίαση σε αναμονή</span> όσο μια εκτέλεση βρίσκεται σε αναμονή, και <span class="ci-ui" data-key="ProjectEmbeddingsApply">Αλλαγή μοντέλου</span> ανά γραμμή.
 
 ### Αλλαγή του μοντέλου των έργων {#changing-the-model-of-projects}
@@ -366,7 +366,7 @@ import Screenshot from '@site/src/components/Screenshot';
    Οι επιλογές που δεν μπορούν να χρησιμοποιηθούν εδώ είναι απενεργοποιημένες και αναφέρουν την αιτία.
 3. <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Προφίλ ενσωματώσεων</span>: για κάθε προφίλ, το υλικό του (ή η προεπιλογή), πού είναι <span class="ci-ui" data-key="EmbHwColPlanned">Προγραμματισμένο</span>
    να εκτελείται το μοντέλο του και πού <span class="ci-ui" data-key="EmbHwColRunning">Εκτελείται τώρα</span> (ενδείξεις· η αιτία είναι στο (i) τους)· το μενού "⋯"
-   περιέχει τα <span class="ci-ui" data-key="EmbHwLoadNow">Φόρτωση τώρα</span> και <span class="ci-ui" data-key="AiUnload">Αποφόρτωση</span>.
+   περιέχει τα <span class="ci-ui" data-key="EmbHwLoadNow">Φόρτωση τώρα</span> και <span class="ci-ui" data-key="EmbHwUnload">Αποφόρτωση</span>.
 4. <span class="ci-ui" data-key="LiveUsage">Χρήση σε πραγματικό χρόνο</span>: όλες οι ευρετηριάσεις που εκτελούνται και, ανά προφίλ, η τρέχουσα δραστηριότητά του και η συσκευή στην οποία εκτελείται
    ([παρακάτω](#live-usage)). Το στιγμιότυπο λήφθηκε κατά την ευρετηρίαση ενός έργου.
 5. <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Ταχύτητα ευρετηρίασης</span>: η αναμενόμενη ταχύτητα κάθε προφίλ (μετρημένη ή εκτιμώμενη) και ποιο υλικό θα ήταν
@@ -386,7 +386,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Προφίλ ενσωματώσεων</span>: κάθε τοπικό προφίλ ακολουθεί την προεπιλογή ή έχει δική του επιλογή. Οι στήλες
   <span class="ci-ui" data-key="EmbHwColPlanned">Προγραμματισμένο</span> (πού θα εκτελεστεί το μοντέλο του, με την αιτία όταν δεν εκτελείται σε GPU) και <span class="ci-ui" data-key="EmbHwColRunning">Εκτελείται τώρα</span>
   (πού εκτελείται το φορτωμένο μοντέλο), ως ενδείξεις των οποίων το (i) δίνει την αιτία. Το μενού "⋯" της γραμμής: η <span class="ci-ui" data-key="EmbHwLoadNow">Φόρτωση τώρα</span> το φορτώνει·
-  η <span class="ci-ui" data-key="AiUnload">Αποφόρτωση</span> ελευθερώνει τη μνήμη του (οι κλήσεις που εκτελούνται ολοκληρώνονται πρώτα· η επόμενη χρήση το φορτώνει ξανά· καταγράφεται ως
+  η <span class="ci-ui" data-key="EmbHwUnload">Αποφόρτωση</span> ελευθερώνει τη μνήμη του (οι κλήσεις που εκτελούνται ολοκληρώνονται πρώτα· η επόμενη χρήση το φορτώνει ξανά· καταγράφεται ως
   `embedding-profile.model-unloaded`, επίσης `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Όσο ένα μοντέλο φορτώνεται, το <span class="ci-ui" data-key="EmbHwColRunning">Εκτελείται τώρα</span> δείχνει <span class="ci-ui" data-key="EmbHwLoading">Φόρτωση…</span> με <span class="ci-ui" data-key="AiRtCancelLoad">Ακύρωση φόρτωσης</span>: οι κλήσεις που το περιμένουν σταματούν αμέσως και οι συνεδρίες που δημιούργησε αποδεσμεύονται μόλις το ONNX Runtime δημιουργήσει την τρέχουσα (καταγράφεται ως `embedding-profile.model-load-cancelled`, επίσης `POST /api/v1/admin/embedding-hardware/profiles/{id}/cancel-load`)· η επόμενη χρήση το φορτώνει ξανά. Ένα φορτωμένο μοντέλο που δεν χρησιμοποιείται
   αποφορτώνεται αυτόματα μετά τον χρόνο αδράνειάς του ([παρακάτω](#idle-unload)): η στήλη <span class="ci-ui" data-key="EmbHwColRunning">Εκτελείται τώρα</span> λέει τότε γιατί δεν είναι
   φορτωμένο, για παράδειγμα <span class="ci-ui">Αποφορτώθηκε μετά από 15 λεπτά
@@ -587,7 +587,7 @@ GPU ταυτόχρονα (<span class="ci-ui" data-key="EmbHwPlacement">Πρόσ
 Κάθε κάρτα καταλόγου και η καρτέλα Υλικό εμφανίζουν την αναμενόμενη ταχύτητα δημιουργίας ενσωματώσεων ενός τοπικού μοντέλου σε αυτό το μηχάνημα
 (<span class="ci-ui" data-key="EmbSpeedTitle">Αναμενόμενη ταχύτητα ευρετηρίασης</span>): τμήματα ανά δευτερόλεπτο στην CPU και σε κάθε GPU, τον χρόνο για ένα τυπικό έργο
 (<span class="ci-ui">Χρόνοι για … τμήματα: ο μέσος όρος … ευρετηριασμένων έργων εδώ</span>, ή ένα παράδειγμα 10.000 τμημάτων όταν δεν έχει
-ευρετηριαστεί ακόμη κανένα έργο) και τη συσκευή με την ένδειξη <span class="ci-ui" data-key="ModelBadgeFast">Ταχύτερο</span>. Μια GPU που δεν μπορεί να εκτελέσει το μοντέλο εδώ (απουσία DirectML ή CoreML στο
+ευρετηριαστεί ακόμη κανένα έργο) και τη συσκευή με την ένδειξη <span class="ci-ui" data-key="EmbSpeedFastest">Ταχύτερη</span>. Μια GPU που δεν μπορεί να εκτελέσει το μοντέλο εδώ (απουσία DirectML ή CoreML στο
 build, Linux, έκδοση DirectML παλαιότερη από 1.14.0, `Embeddings:Acceleration = Cpu`, ανεπαρκής μνήμη GPU, μοντέλο fp16 σε ενσωματωμένη GPU)
 εμφανίζει <span class="ci-ui">μη διαθέσιμη: …</span> με τον λόγο αντί για ταχύτητα.
 
@@ -600,7 +600,7 @@ build, Linux, έκδοση DirectML παλαιότερη από 1.14.0, `Embeddi
 | <span class="ci-ui" data-key="EmbSpeedConfRough">Χονδρική εκτίμηση</span> | Από το μέγεθος του μοντέλου και τον τύπο της συσκευής: μοντέλο που δεν έχει μετρηθεί από κανέναν (μοντέλο από το Hugging Face) ή κατηγορία GPU χωρίς μέτρηση αναφοράς. |
 
 Ο πίνακας <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Ταχύτητα ευρετηρίασης</span> στην καρτέλα Υλικό παραθέτει κάθε τοπικό προφίλ: <span class="ci-ui" data-key="EmbSpeedColDevice">Εκτελείται σε</span>,
-<span class="ci-ui" data-key="EmbSpeedColExpected">Αναμενόμενη</span>, <span class="ci-ui" data-key="EmbSpeedConfMeasured">Μετρήθηκε εδώ</span> (<span class="ci-ui" data-key="EmbSpeedNotMeasured">Δεν έχει μετρηθεί ακόμη</span> μέχρι να δημιουργηθούν ενσωματώσεις για αρκετά
+<span class="ci-ui" data-key="EmbSpeedColExpected">Αναμενόμενη</span>, <span class="ci-ui" data-key="EmbSpeedColMeasured">Μετρημένη εδώ</span> (<span class="ci-ui" data-key="EmbSpeedNotMeasured">Δεν έχει μετρηθεί ακόμη</span> μέχρι να δημιουργηθούν ενσωματώσεις για αρκετά
 τμήματα), <span class="ci-ui" data-key="EmbSpeedColTypical">Τυπικό έργο</span> και, όταν υπάρχει ταχύτερη επιλογή, <span class="ci-ui">Ταχύτερα σε …: …</span>.
 
 **Πώς υπολογίζεται η εκτίμηση.** Στην CPU, από τη μετρημένη ρυθμαπόδοση του καταλόγου, προσαρμοσμένη βάσει των νημάτων CPU που δημιουργούν ενσωματώσεις κατά την ευρετηρίαση και
@@ -645,21 +645,21 @@ GPU</span> ([GPU κοινές με τα μοντέλα συνομιλίας](#id
   ]}
 />
 
-1. Τι κάνει το μοντέλο τώρα: <span class="ci-ui" data-key="BudgetCategoryIndexing">Ευρετηρίαση</span> (με την κινούμενη ένδειξη), <span class="ci-ui" data-key="LuSearching">Απαντά σε αναζητήσεις</span>
+1. Τι κάνει το μοντέλο τώρα: <span class="ci-ui" data-key="LuIndexing">Ευρετηρίαση σε εξέλιξη</span> (με την κινούμενη ένδειξη), <span class="ci-ui" data-key="LuSearching">Απαντά σε αναζητήσεις</span>
    ή <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>.
-2. <span class="ci-ui" data-key="EmbSpeedColDevice">Εκτελείται σε</span>: πού εκτελείται και πόσο απασχολημένη είναι αυτή η συσκευή (<span class="ci-ui" data-key="LuGpuLoad">Φόρτος GPU</span> ή η CPU με
+2. <span class="ci-ui" data-key="LuDevice">Εκτελείται σε</span>: πού εκτελείται και πόσο απασχολημένη είναι αυτή η συσκευή (<span class="ci-ui" data-key="LuGpuLoad">Φόρτος GPU</span> ή η CPU με
    τα νήματά της).
-3. <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span>: η εκτίμηση για το μοντέλο και το σύνολο εργασίας της διεργασίας.
+3. <span class="ci-ui" data-key="LuMemory">Μνήμη</span>: η εκτίμηση για το μοντέλο και το σύνολο εργασίας της διεργασίας.
 4. <span class="ci-ui" data-key="LuProjects">Έργα που ευρετηριάζουν με αυτό</span>.
 5. Η συνολική τους πρόοδος και ο υπολειπόμενος χρόνος.
 
 | Γραμμή | Μοντέλο ενσωματώσεων | Μοντέλο συνομιλίας |
 |---|---|---|
-| Δραστηριότητα | <span class="ci-ui" data-key="BudgetCategoryIndexing">Ευρετηρίαση</span> (με κίνηση) κατά την ευρετηρίαση ενός έργου που χρησιμοποιεί το προφίλ· <span class="ci-ui" data-key="PhaseEmbedMs">Δημιουργία ενσωματώσεων</span> όταν υπολογίζονται διανύσματα εκτός εκτέλεσης· <span class="ci-ui" data-key="LuSearching">Απαντά σε αναζητήσεις</span> για 10 s μετά τη δημιουργία ενσωμάτωσης για ένα ερώτημα αναζήτησης· <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>· <span class="ci-ui" data-key="LuDisabled">Το προφίλ είναι απενεργοποιημένο</span>. | <span class="ci-ui" data-key="LuAnswering">Απαντά σε συνομιλίες</span> κατά τη ροή μιας απάντησης· <span class="ci-ui" data-key="LuReady">Φορτωμένο, αδρανές</span>· <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>. |
-| <span class="ci-ui" data-key="EmbSpeedColDevice">Εκτελείται σε</span> | Η GPU με το όνομα του κατασκευαστή της, η CPU με τα νήματά της ή <span class="ci-ui">Ο δικός του διακομιστής (…)</span>. Η ένδειξη <span class="ci-ui" data-key="LuNextLoad">στην επόμενη φόρτωση</span> επισημαίνει μια τοποθέτηση που έχει προγραμματιστεί αλλά δεν έχει φορτωθεί ακόμη. | Η GPU της τοποθέτησης, η CPU ή ο διακομιστής του ίδιου του μοντέλου. |
+| Δραστηριότητα | <span class="ci-ui" data-key="LuIndexing">Ευρετηρίαση σε εξέλιξη</span> (με κίνηση) κατά την ευρετηρίαση ενός έργου που χρησιμοποιεί το προφίλ· <span class="ci-ui" data-key="LuEmbedding">Υπολογισμός διανυσμάτων</span> εκτός εκτέλεσης· <span class="ci-ui" data-key="LuSearching">Απαντά σε αναζητήσεις</span> για 10 s μετά τη δημιουργία ενσωμάτωσης για ένα ερώτημα αναζήτησης· <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>· <span class="ci-ui" data-key="LuDisabled">Το προφίλ είναι απενεργοποιημένο</span>. | <span class="ci-ui" data-key="LuAnswering">Απαντά σε συνομιλίες</span> κατά τη ροή μιας απάντησης· <span class="ci-ui" data-key="LuReady">Φορτωμένο, αδρανές</span>· <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>. |
+| <span class="ci-ui" data-key="LuDevice">Εκτελείται σε</span> | Η GPU με το όνομα του κατασκευαστή της, η CPU με τα νήματά της ή <span class="ci-ui">Ο δικός του διακομιστής (…)</span>. Η ένδειξη <span class="ci-ui" data-key="LuNextLoad">στην επόμενη φόρτωση</span> επισημαίνει μια τοποθέτηση που έχει προγραμματιστεί αλλά δεν έχει φορτωθεί ακόμη. | Η GPU της τοποθέτησης, η CPU ή ο διακομιστής του ίδιου του μοντέλου. |
 | <span class="ci-ui" data-key="LuGpuLoad">Φόρτος GPU</span> | Ποσοστό απασχόλησης και χρησιμοποιούμενη μνήμη **αυτής της GPU** (μόνο όταν το μοντέλο εκτελείται σε GPU). | Το ίδιο, ανά GPU της τοποθέτησης. |
 | <span class="ci-ui" data-key="LuProcessCpu">CPU (διεργασία)</span> | Ολόκληρη η διεργασία ContextIndex: όλα τα μοντέλα, η ευρετηρίαση και τα αιτήματα μαζί. Ένα μοντέλο δεν έχει δική του τιμή CPU. | Το ίδιο. |
-| <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> | <span class="ci-ui">μοντέλο ≈ … (εκτίμηση)</span> από τα αρχεία του και <span class="ci-ui">διεργασία … (σύνολο εργασίας)</span>, μετρημένο. Τα δύο δεν συγχέονται ποτέ. | Η εκτίμηση του περιβάλλοντος εκτέλεσης και το σύνολο εργασίας της διεργασίας. |
+| <span class="ci-ui" data-key="LuMemory">Μνήμη</span> | <span class="ci-ui">μοντέλο ≈ … (εκτίμηση)</span> από τα αρχεία του και <span class="ci-ui">διεργασία … (σύνολο εργασίας)</span>, μετρημένο. Τα δύο δεν συγχέονται ποτέ. | Η εκτίμηση του περιβάλλοντος εκτέλεσης και το σύνολο εργασίας της διεργασίας. |
 | <span class="ci-ui" data-key="LuDbWrites">Εγγραφές βάσης δεδομένων</span> | Γραμμές ανά δευτερόλεπτο που εγγράφονται στις βάσεις δεδομένων των έργων που ευρετηριάζουν με αυτό το μοντέλο και το εκτιμώμενο ωφέλιμο φορτίο· διαφορετικά, <span class="ci-ui" data-key="LuDbWritesNone">Καμία αυτή τη στιγμή</span>. | – |
 | <span class="ci-ui" data-key="LuProjects">Έργα που ευρετηριάζουν με αυτό</span> | Πόσα και ποια έργα, η συνολική τους πρόοδος και ο υπολειπόμενος χρόνος. | – |
 
@@ -689,7 +689,7 @@ DRM (AMD, ορισμένες Intel)· το macOS δεν αναφέρει τέτ�
 
 ### Αναζήτηση {#hf-search}
 
-Η επιλογή <span class="ci-ui" data-key="AiHfOpenSearch">Εύρεση μοντέλου στο Hugging Face</span> ανοίγει την αναζήτηση. Υποβάλλει ερώτημα στο δημόσιο Hub API (δεν απαιτείται token) για αποθετήρια
+Η επιλογή <span class="ci-ui" data-key="HfEmbOpenSearch">Εύρεση μοντέλου στο Hugging Face</span> ανοίγει την αναζήτηση. Υποβάλλει ερώτημα στο δημόσιο Hub API (δεν απαιτείται token) για αποθετήρια
 με εξαγωγή ONNX των αλυσίδων επεξεργασίας `feature-extraction` και `sentence-similarity`. Φίλτρα: γλώσσα, <span class="ci-ui" data-key="HfEmbMultilingual">Μόνο πολύγλωσσα
 μοντέλα</span>, επιτρεπτική άδεια χρήσης, <span class="ci-ui" data-key="HfEmbMaxSize">Μεγαλύτερο αρχείο (εκτίμηση)</span> και <span class="ci-ui" data-key="HfEmbPrecision">Ακρίβεια</span>
 (int8 για την CPU, fp32, fp16 για την GPU, 4-bit). Ταξινόμηση κατά λήψεις, επισημάνσεις «μου αρέσει» ή τελευταία ενημέρωση. Ένα αποτέλεσμα εμφανίζει την άδεια χρήσης, τους περιορισμούς πρόσβασης, τις γλώσσες,
@@ -714,7 +714,7 @@ bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) και τ
   ]}
 />
 
-1. Το πεδίο αναζήτησης και η επιλογή <span class="ci-ui" data-key="ObsGroup_search">Αναζήτηση</span>.
+1. Το πεδίο αναζήτησης και η επιλογή <span class="ci-ui" data-key="Search">Αναζήτηση</span>.
 2. Τα φίλτρα: ταξινόμηση, γλώσσα, ακρίβεια, μεγαλύτερο αρχείο, μόνο πολύγλωσσα μοντέλα, επιτρεπτικές άδειες χρήσης.
 3. Πόσα μοντέλα βρέθηκαν.
 4. Ένα αποτέλεσμα: το αποθετήριο με τις σημάνσεις του (άδεια χρήσης, αρχεία ONNX, tokenizer, γλώσσες) και το μέγεθός του.
@@ -810,7 +810,7 @@ Unigram, BPE ή WordPiece ή δεν διαθέτει `tokenizer.json`· χρησ
 2. Τα στοιχεία του: διαστάσεις, μέγιστος αριθμός tokens εισόδου, pooling, μέγεθος και προέλευση.
 3. Η <span class="ci-ui" data-key="UseThisModel">Χρήση αυτού του μοντέλου</span> ανοίγει τον επεξεργαστή προφίλ.
 4. <span class="ci-ui" data-key="DeleteModel">Διαγραφή αρχείων</span>.
-5. <span class="ci-ui" data-key="AiHfOpenSearch">Εύρεση μοντέλου στο Hugging Face</span> για άλλο μοντέλο.
+5. <span class="ci-ui" data-key="HfEmbOpenSearch">Εύρεση μοντέλου στο Hugging Face</span> για άλλο μοντέλο.
 
 Το HTTP API προσφέρει τις ίδιες δυνατότητες στους διαχειριστές (`/api/v1/admin/models/huggingface/...`, δείτε την
 [αναφορά HTTP API](../http-api/reference/administration))· η εντολή `contextindex models list` παραθέτει τα εγκατεστημένα μοντέλα.
