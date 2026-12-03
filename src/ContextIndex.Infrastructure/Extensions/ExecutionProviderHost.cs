@@ -12,6 +12,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
+using ContextIndex.Infrastructure.Logging;
 using ContextIndex.Infrastructure.Npu;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Chat.Runtime;
@@ -518,7 +519,7 @@ public sealed class ExecutionProviderHost
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Configuring a session failed: " + ex.GetType().Name + ": " + Clip(ex.Message, 200));
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Configuring a session failed: " + Failure(ex));
             return null;
         }
     }
@@ -667,7 +668,7 @@ public sealed class ExecutionProviderHost
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Choosing the chat backend failed: " + ex.GetType().Name);
+                resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Choosing the chat backend failed: " + Failure(ex));
             }
         }
         return null;
@@ -805,7 +806,7 @@ public sealed class ExecutionProviderHost
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             failure = "The pack's detection failed.";
-            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Detection failed: " + ex.GetType().Name);
+            resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "Detection failed: " + Failure(ex));
         }
         return null;
     }
@@ -925,6 +926,16 @@ public sealed class ExecutionProviderHost
     private static string? Vendor(uint id) => id switch { 0x10DE => "NVIDIA", 0x1002 or 0x1022 => "AMD", 0x8086 => "Intel", 0x106B => "Apple", 0x5143 => "Qualcomm", _ => null };
 
     private static string Clip(string text, int max) => text.Length > max ? text[..max] : text;
+
+    /// <summary>
+    /// What a failed call of a pack says, for the fallback reason (log, audit trail, administration page): the exception type and its message on one
+    /// line, at most 200 characters, passed through <see cref="LogRedactor"/> (a message can carry a URL with credentials or a token).
+    /// </summary>
+    internal static string Failure(Exception ex)
+    {
+        var message = string.Join(" ", ex.Message.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        return message.Length == 0 ? ex.GetType().Name : ex.GetType().Name + ": " + Clip(LogRedactor.Redact(message), 200);
+    }
 
     /// <summary>Reports a pack's install progress into the status (thread-safe; the UI polls it).</summary>
     private sealed class Progress(ExecutionProviderHost host, string key) : IProgress<ExecutionProviderInstallProgress>

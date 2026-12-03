@@ -88,6 +88,8 @@ Submitting a contribution does not grant authorization to develop, create, distr
 4. Database changes: add EF Core migrations for **both** providers:
    `dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite --startup-project src/ContextIndex.Infrastructure.Sqlite --context ContextIndexDbContext --output-dir Migrations`
    and the same for `src/ContextIndex.Infrastructure.PostgreSql`. Knowledge-table changes are provider-specific SQL inside migrations.
+   Then run `pwsh scripts/licence-headers.ps1` (or `python3 tools/release/licence_headers.py`): the generated migration, designer and
+   snapshot files need the licence header, and the licence check fails without it.
 5. Analyzer changes: bump the analyzer `Version` so existing documents are re-analyzed, keep entity keys stable, and add tests with
    exact line numbers and certainty.
 

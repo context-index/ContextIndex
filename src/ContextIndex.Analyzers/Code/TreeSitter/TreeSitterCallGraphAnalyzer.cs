@@ -50,7 +50,7 @@ public sealed class TreeSitterCallGraphAnalyzer : ICorpusAnalyzer
             var fileContext = new AnalysisContext
             {
                 ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
-                DocumentKey = documentKey, FactCertainty = context.FactCertainty, Services = context.Services,
+                DocumentKey = documentKey, FactCertainty = context.FactCertainty, Services = context.Services, LinkedProjects = context.LinkedProjects,
             };
             try
             {

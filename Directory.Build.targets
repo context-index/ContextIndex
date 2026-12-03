@@ -19,10 +19,24 @@
           Condition="'$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.StartsWith('win'))">
     <ItemGroup>
       <_ContextIndexOnnxManaged Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime.Managed'" />
-      <_ContextIndexOnnxNative Include="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime'" />
+      <_ContextIndexOnnxNative Include="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime' or '%(NativeCopyLocalItems.NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime.Gpu.Linux'" />
     </ItemGroup>
-    <Error Condition="'@(_ContextIndexOnnxManaged)' != '' and '@(_ContextIndexOnnxNative)' == ''"
+    <Error Condition="'@(_ContextIndexOnnxManaged)' != '' and '@(_ContextIndexOnnxNative)' == '' and '$(ContextIndexOnnxGpuCore)' != 'true'"
            Text="This build for $(RuntimeIdentifier) has no native ONNX Runtime library: it was restored with the DirectML build, which exists only for Windows (the default on Windows). Build for $(RuntimeIdentifier) with -p:ContextIndexDirectML=false." />
+    <Error Condition="'@(_ContextIndexOnnxManaged)' != '' and '@(_ContextIndexOnnxNative)' == '' and '$(ContextIndexOnnxGpuCore)' == 'true'"
+           Text="This build for $(RuntimeIdentifier) has no native ONNX Runtime library: it was restored with the Linux x64 GPU-core build (Microsoft.ML.OnnxRuntime.Gpu.Linux), which has no native files for $(RuntimeIdentifier). Build for $(RuntimeIdentifier) with -p:ContextIndexOnnxGpuCore=false -p:ContextIndexDirectML=false." />
+  </Target>
+
+  <!-- ONNX Runtime GPU core of Linux x64 (Directory.Build.props, ContextIndexOnnxGpuCore): only the core and the provider-bridge library are
+       shipped. The package's CUDA provider (289 MB) and TensorRT provider stay out of the output, the archive and the image; the NVIDIA
+       acceleration pack downloads the CUDA provider and pairs it with this core. deps.json is generated from the remaining items. -->
+  <Target Name="ContextIndexTrimOnnxGpuProviders" AfterTargets="ResolvePackageAssets" Condition="'$(ContextIndexOnnxGpuCore)' == 'true'">
+    <ItemGroup>
+      <_ContextIndexOnnxGpuProvider Include="@(NativeCopyLocalItems);@(RuntimeTargetsCopyLocalItems)"
+          Condition="'%(NuGetPackageId)' == 'Microsoft.ML.OnnxRuntime.Gpu.Linux' and ('%(Filename)' == 'libonnxruntime_providers_cuda' or '%(Filename)' == 'libonnxruntime_providers_tensorrt')" />
+      <NativeCopyLocalItems Remove="@(_ContextIndexOnnxGpuProvider)" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_ContextIndexOnnxGpuProvider)" />
+    </ItemGroup>
   </Target>
 
   <!-- Tree-sitter (TreeSitter.DotNet, docs/ANALYZERS.md "Tree-sitter"): the package carries the native runtime and 30 grammars for nine

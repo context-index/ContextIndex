@@ -5,6 +5,7 @@
 using System.Text.Json.Serialization;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
@@ -193,6 +194,13 @@ public sealed record EmbeddingGpu
     /// unknown. Part of the identity of the vector-space probes: a driver update measures the probes again.
     /// </summary>
     public string? DriverVersion { get; init; }
+    /// <summary>
+    /// Linux: the NVIDIA driver (NVML, <c>/proc/driver/nvidia</c>) lists this GPU but Vulkan does not (no Vulkan driver, a compute-only container, WSL 2):
+    /// llama.cpp's Vulkan backend and WebGPU cannot use it, an acceleration pack (NVIDIA CUDA) can. Its <see cref="StableId"/> is
+    /// <c>nvidia:&lt;uuid&gt;</c> (or <c>nvidia:&lt;index&gt;</c> in PCI bus order, the <c>CUDA_DEVICE_ORDER=PCI_BUS_ID</c> order).
+    /// </summary>
+    public bool NvmlOnly { get; init; }
+
     /// <summary>The adapter LUID (DXGI; the Windows GPU counters name the adapter by it, so its live load is matched exactly). Changes on reboot: never stored.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string? Luid { get; init; }
@@ -324,6 +332,8 @@ public sealed record EmbeddingHardwareEnvironment
 {
     public string? NvidiaVulkanReason { get; init; }
     public bool HasVulkanAdapter { get; init; }
+    /// <summary>Linux: where the host runs as far as the GPUs are concerned (<c>native</c>, <c>wsl2</c> or <c>container</c>); null elsewhere.</summary>
+    public string? GpuEnvironment { get; init; }
     /// <summary>
     /// Why this build or operating system cannot run embeddings on a GPU at all (<see cref="EmbeddingHardwareReasons.IsPlatform"/>:
     /// unsupported-os, no-directml, directml-outdated, no-coreml); null when DirectML or CoreML is available.
@@ -590,6 +600,68 @@ public static class EmbeddingHardwareResolver
             DedicatedMemoryBytes = d.MemoryBytes, Luid = d.Luid,
             DriverVersion = d.DriverVersion == 0 ? null : d.DriverVersion.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }).ToList();
+
+    /// <summary>
+    /// Pairs the NVIDIA GPUs of the driver (NVML, <c>/proc/driver/nvidia</c>; <see cref="LinuxGpuReport.Nvidia"/>) with the NVIDIA devices of the
+    /// Vulkan list: by PCI address, else by UUID, else the only one left on each side. A GPU only the driver lists has no Vulkan device (null).
+    /// The pairs are in PCI bus order (the <c>CUDA_DEVICE_ORDER=PCI_BUS_ID</c> order).
+    /// </summary>
+    internal static IReadOnlyList<(LinuxNvidiaGpu Driver, GpuDevice? Vulkan)> PairNvidia(IReadOnlyList<GpuDevice> vulkan, IReadOnlyList<LinuxNvidiaGpu> driver)
+    {
+        var free = vulkan.Where(d => d.VendorId == 0x10DE && d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu).ToList();
+        var ordered = driver.OrderBy(g => g.PciAddress ?? "￿", StringComparer.Ordinal).ThenBy(g => g.Index).ToList();
+        var pairs = new GpuDevice?[ordered.Count];
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var g = ordered[i];
+            var match = free.FirstOrDefault(d => g.PciAddress is { } pci && string.Equals(d.PciAddress, pci, StringComparison.OrdinalIgnoreCase))
+                        ?? free.FirstOrDefault(d => g.Uuid is { } uuid && string.Equals(d.Uuid, uuid, StringComparison.OrdinalIgnoreCase));
+            if (match is null) continue;
+            pairs[i] = match;
+            free.Remove(match);
+        }
+        // Neither side knows a PCI address or UUID (an old Vulkan driver): the single NVIDIA GPU on both sides is the same one.
+        var open = Enumerable.Range(0, ordered.Count).Where(i => pairs[i] is null).ToList();
+        if (open.Count == 1 && free.Count == 1) pairs[open[0]] = free[0];
+        return ordered.Select((g, i) => (g, pairs[i])).ToList();
+    }
+
+    /// <summary>
+    /// Linux: merges the NVIDIA GPUs of the driver into a GPU list (<see cref="PairNvidia"/>): a GPU the list has through Vulkan keeps what only
+    /// Vulkan knows (its id, index, kind) and takes the video memory and the driver version from the driver where Vulkan reports none; a GPU the
+    /// list lacks (<paramref name="addMissing"/>; the hardware overview, never the GPUs embedding models are offered) is added as
+    /// <see cref="EmbeddingGpu.NvmlOnly"/> with the id <c>nvidia:&lt;uuid&gt;</c> (<c>nvidia:&lt;index&gt;</c>), the id the acceleration packs
+    /// know it by. Never lists a GPU twice.
+    /// </summary>
+    internal static IReadOnlyList<EmbeddingGpu> MergeNvidiaDriver(IReadOnlyList<EmbeddingGpu> list, IReadOnlyList<GpuDevice> vulkan, LinuxGpuReport? report, bool addMissing)
+    {
+        if (report is null || report.Nvidia.Count == 0) return list;
+        var result = list.ToList();
+        var index = 0;
+        foreach (var (driver, device) in PairNvidia(vulkan, report.Nvidia))
+        {
+            var id = "nvidia:" + (driver.Uuid ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            index++;
+            var at = device is null ? result.FindIndex(g => g.StableId == id) : result.FindIndex(g => g.StableId == device.StableId);
+            if (at >= 0)
+            {
+                var known = result[at];
+                result[at] = known with
+                {
+                    NvmlOnly = device is null || known.NvmlOnly,
+                    DedicatedMemoryBytes = known.DedicatedMemoryBytes > 0 ? known.DedicatedMemoryBytes : driver.MemoryTotalBytes ?? 0,
+                    DriverVersion = known.DriverVersion is { Length: > 0 } and not "0" ? known.DriverVersion : driver.DriverVersion,
+                };
+            }
+            else if (addMissing)
+                result.Add(new EmbeddingGpu
+                {
+                    StableId = id, Name = driver.Name, AdapterIndex = -1, Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE,
+                    DedicatedMemoryBytes = driver.MemoryTotalBytes ?? 0, DriverVersion = driver.DriverVersion, NvmlOnly = true,
+                });
+        }
+        return result;
+    }
 }
 
 /// <summary>Why an option works but may not be a good idea (the UI localizes the codes).</summary>
