@@ -324,6 +324,18 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void A_features_row_keeps_the_price_badge_inline_in_the_row_not_as_a_bar_under_it()
+    {
+        Contribute((PluginExtensionPoints.McpTools, new WaitingBuilder()));
+        var cut = context.Render<PluginExtensionPointsSection>();
+        var row = cut.WaitForElement("[data-testid=extension-feature-row]", TestHost.Wait);
+        var badge = row.QuerySelector("[data-testid=extension-feature-price]")!;
+        Assert.Contains("ci-badge", badge.ClassName);
+        Assert.Contains("ci-feature-row", badge.ParentElement!.ClassName);
+        Assert.NotNull(row.QuerySelector("[data-ui-id='admin.plugins.features.toggle']"));
+    }
+
+    [Fact]
     public void Every_extension_point_is_listed_on_one_page_with_its_title_and_its_built_in_behaviour()
     {
         var cut = context.Render<PluginExtensionPointsSection>();
