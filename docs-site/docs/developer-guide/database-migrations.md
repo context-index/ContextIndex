@@ -75,7 +75,14 @@ needed to create a migration.
    The files go to the provider project's `Migrations` folder (migration, designer file and the updated model snapshot). The ids differ
    by a few seconds between the providers (for example `20261122170304_UsageBuckets` and `20261122170337_UsageBuckets`); that is
    expected.
-4. Check that both snapshots match the model:
+4. **Give the generated files the licence header.** `dotnet ef` writes the migration, its designer file and the model snapshot without it, and the licence check (`LicenceHeaderTests` and CI) fails otherwise. Run the header script from the repository root; it adds the header to the new files and updates the year range of the changed snapshot:
+
+   ```bash
+   pwsh scripts/licence-headers.ps1
+   # or: python3 tools/release/licence_headers.py
+   ```
+
+5. Check that both snapshots match the model:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -83,8 +90,8 @@ needed to create a migration.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` lists the migrations of a provider without a database.
-5. **Record the migration history** (next section) and commit the `migration-history.json` file together with the migrations.
-6. Run the upgrade tests (below), on PostgreSQL too (`CONTEXTINDEX_TEST_POSTGRES`, see [Tests](./testing.md#postgresql-tests)).
+6. **Record the migration history** (next section) and commit the `migration-history.json` file together with the migrations.
+7. Run the upgrade tests (below), on PostgreSQL too (`CONTEXTINDEX_TEST_POSTGRES`, see [Tests](./testing.md#postgresql-tests)).
 
 ### The recorded migration history {#the-recorded-migration-history}
 

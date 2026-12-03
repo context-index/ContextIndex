@@ -44,10 +44,14 @@
          (Microsoft.AI.DirectML, not MIT-licensed) is excluded and the DirectML.dll that ships with Windows (System32) is used. -->
     <!-- Ship just the selected Linux shared library, without the Windows Agility SDK. -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" GeneratePathProperty="true" ExcludeAssets="native;build;buildTransitive" />
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(ContextIndexDirectML)' != 'true'">
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Condition="'$(ContextIndexDirectML)' != 'true' and '$(ContextIndexOnnxGpuCore)' != 'true'">
       <!-- The NuGet runtime assets select the target architecture. The package's legacy MSBuild props also copy Windows DLLs by PlatformTarget. -->
       <ExcludeAssets Condition="'$(RuntimeIdentifier)' != '' or '$(_IsPacking)' == 'true'">build;buildTransitive</ExcludeAssets>
     </PackageReference>
+    <!-- ContextIndexOnnxGpuCore (Directory.Build.props): Linux x64 gets the core and the provider-bridge library of the CUDA-capable build, so that
+         the NVIDIA pack's provider can be paired with it; it depends on the same Microsoft.ML.OnnxRuntime.Managed. Its build assets only describe
+         C++ and Windows projects; its CUDA and TensorRT providers are trimmed in Directory.Build.targets. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Condition="'$(ContextIndexDirectML)' != 'true' and '$(ContextIndexOnnxGpuCore)' == 'true'" ExcludeAssets="build;buildTransitive" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" />
     <PackageReference Include="Microsoft.AI.DirectML" Condition="'$(ContextIndexDirectML)' == 'true'" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="System.Numerics.Tensors" />
