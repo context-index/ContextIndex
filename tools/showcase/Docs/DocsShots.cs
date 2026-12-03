@@ -835,7 +835,7 @@ public sealed class DocsShots
     private void AssertClean(string text, string name)
     {
         // The licence page prints the licensor's public name (LICENSE.md), which can also be the user name of the generating machine.
-        if (name == "license/page") text = text.Replace("Husam Ebish", "", StringComparison.OrdinalIgnoreCase).Replace("husam-ebish", "", StringComparison.OrdinalIgnoreCase);
+        if (name == "license/page") text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ").Replace("Husam Ebish", "", StringComparison.OrdinalIgnoreCase).Replace("husam-ebish", "", StringComparison.OrdinalIgnoreCase);
         foreach (var value in forbidden)
             if (text.Contains(value, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException($"Screenshot {name} would show '{value}' (a local path or the user name).");
