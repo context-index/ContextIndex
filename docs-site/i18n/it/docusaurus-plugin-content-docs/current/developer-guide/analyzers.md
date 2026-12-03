@@ -325,7 +325,34 @@ e livelli di certezza esatti in `tests/ContextIndex.UnitTests/Analyzers` ([Test]
 
 ## Indicare un progetto collegato da un plugin {#linked-project-targets}
 
-Dalla versione 1.7 dell’API dei plugin, imposta `ExtractedRelation.TargetProjectId` con l’identificativo di un progetto collegato direttamente dal progetto di origine. Dichiara `pluginApiMinorVersion: 7` nel manifesto del plugin. L’host cerca una corrispondenza esatta di `ToKey` nel progetto di destinazione, anche se il progetto di origine definisce la stessa chiave. Se la chiave manca nel progetto di destinazione, il riferimento rimane irrisolto. L’host ignora la relazione se l’identificativo del progetto non è valido o se manca un collegamento diretto e registra un avviso nell’esecuzione dell’indicizzazione. Ometti `TargetProjectId` per usare le regole predefinite. I risultati tra progetti richiedono l’accesso in lettura a entrambi.
+Dalla versione 1.7 dell’API dei plugin, imposta `ExtractedRelation.TargetProjectId` con l’identificativo di un progetto collegato direttamente dal progetto di origine. Dichiara `pluginApiMinorVersion: 7` nel manifesto del plugin. L’host cerca una corrispondenza esatta di `ToKey` nel progetto di destinazione, anche se il progetto di origine definisce la stessa chiave. Se la chiave non esiste nel progetto di destinazione, l’host non crea la relazione (vedi [Le relazioni verso una chiave mancante vengono scartate](#dropped-relations)). L’host ignora la relazione se l’identificativo del progetto non è valido o se manca un collegamento diretto e registra un avviso nell’esecuzione dell’indicizzazione. Ometti `TargetProjectId` per usare le regole predefinite. I risultati tra progetti richiedono l’accesso in lettura a entrambi.
+
+## Verificare le chiavi in un progetto collegato {#linked-project-key-lookup}
+
+Dalla versione 1.8 dell’API dei plugin, un analizzatore può chiedere, prima di emettere una relazione, se esistono chiavi in un progetto collegato dal progetto che analizza. Dichiara `pluginApiMinorVersion: 8` nel manifesto del plugin e chiama `LookupKeysAsync` su `context.LinkedProjects`, offerto sia da `AnalysisContext` sia da `CorpusContext`. Una chiamata accetta un elenco di al massimo 1.000 chiavi, quindi non chiamarla una volta per chiave. Per ogni chiave distinta la risposta indica se esiste e, in tal caso, il suo tipo di entità.
+
+Il controllo è di sola lettura ed è limitato rigorosamente al progetto analizzato. Viene letto solo un progetto a cui è collegato. Per qualsiasi altro identificativo di progetto, che il progetto esista o no, la risposta è `Linked = false` senza chiavi, quindi un plugin non può sondare altri progetti. Il collegamento è l’unica autorizzazione necessaria.
+
+```csharp
+var answer = await context.LinkedProjects.LookupKeysAsync("upstream", candidateKeys, cancellationToken);
+foreach (var key in answer.Keys.Where(k => k.Exists))
+{
+    analysis.Relations.Add(new ExtractedRelation
+    {
+        FromKey = ownKey, ToKey = key.Key, TargetProjectId = "upstream", Kind = "translated-from",
+    });
+}
+```
+
+## Le relazioni verso una chiave mancante vengono scartate {#dropped-relations}
+
+L’host non si affida al controllo del plugin. Quando un analizzatore imposta `TargetProjectId` e la chiave non esiste in quel progetto, l’host non crea la relazione. Conta queste relazioni nel riepilogo dell’esecuzione dell’indicizzazione (ad esempio `1 relations dropped: target missing in linked project`), registra un avviso per ogni analizzatore nella diagnostica dell’esecuzione (fase `link`) e scrive l’identificativo dell’analizzatore nel log. Una relazione scartata non è un riferimento irrisolto: non compare da nessuna parte, né nel grafo e negli elenchi delle relazioni né nel conteggio delle relazioni irrisolte.
+
+L’host conserva la relazione scartata come record inattivo e la ricontrolla a ogni esecuzione di collegamento, come tutte le relazioni. Se il progetto collegato viene indicizzato più tardi e ora ha la chiave, la relazione compare. Se la chiave scompare dal progetto collegato dopo che la relazione esisteva, l’esecuzione del progetto collegato la scarta e la successiva esecuzione del progetto che lo collega ne riporta il numero. Una ricostruzione completa analizza di nuovo i file.
+
+## Leggere i collegamenti del progetto {#project-links}
+
+Dalla versione 1.8, `context.LinkedProjects.Links` elenca i collegamenti del progetto analizzato. Ogni voce contiene l’identificativo dell’altro progetto, il tipo (`DependsOn`, `SharesDatabase` o `Related`) e la direzione: `Outgoing` quando il progetto analizzato è collegato all’altro progetto, `Incoming` quando l’altro progetto è collegato a esso. L’elenco è un’istantanea dell’inizio dell’esecuzione e non contiene mai collegamenti tra altri progetti. Le pagine dei plugin ricevono le stesse informazioni per il progetto corrente ([Pagine dei plugin](../administration/plugin-ui.mdx#project-links)).
 
 ## Pagine correlate {#related-pages}
 

@@ -148,9 +148,22 @@ public sealed record EntityCatalogItem(long Id, string ProjectId, long DocumentI
 public sealed record RelationTargetItem(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution)
 {
     public string? TargetProjectId { get; init; }
+    /// <summary>The origin of the fact: <c>file</c>, <c>mentions</c> or <c>corpus:&lt;analyzer id&gt;</c> (which analyzer or plugin extracted the relation).</summary>
+    public string Origin { get; init; } = "";
 }
 
 public sealed record RelationResolution(long RelationId, string? ResolvedKey, string? ResolvedProjectId, string Resolution);
+
+/// <summary>Resolution values that the knowledge stores treat specially.</summary>
+public static class KnowledgeResolutions
+{
+    /// <summary>
+    /// An analyzer named a linked project as the target of the relation (plugin API 1.7) and the key does not exist there. The relation is not
+    /// created: the row is kept inactive (invisible to every relation read and not counted as unresolved) so the next link run can revive it when
+    /// the key appears.
+    /// </summary>
+    public const string TargetMissing = "target-missing";
+}
 
 /// <summary>Common filters for retrieval. <see cref="ProjectIds"/> is mandatory and must already be access-checked.</summary>
 public sealed record KnowledgeFilter

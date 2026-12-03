@@ -45,7 +45,7 @@ public sealed class PluginSdkTests : IDisposable
     private static MetadataReference LegacyCoreReference()
     {
         var sdk = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "src", "ContextIndex.Plugins.Sdk");
-        var sources = new[] { "Plugins/Analyzers.cs", "Plugins/Embeddings.cs", "Plugins/Fragments.cs", "Plugins/PluginEntryPoint.cs", "Plugins/SourceConnectors.cs",
+        var sources = new[] { "Plugins/Analyzers.cs", "Plugins/LinkedProjects.cs", "Plugins/Embeddings.cs", "Plugins/Fragments.cs", "Plugins/PluginEntryPoint.cs", "Plugins/SourceConnectors.cs",
                               "Knowledge/Certainty.cs", "Knowledge/EntityKey.cs", "Knowledge/Extraction.cs", "Knowledge/Kinds.cs", "Text/ChunkBuilder.cs", "Text/LineIndex.cs",
                               "Projects/SourceFolder.cs" }
             // IPluginRegistration.Host (plugin host services) and the Add* methods of later revisions (AddModelPlacementStrategy in 1.1, AddExtension
@@ -193,7 +193,10 @@ public sealed class PluginSdkTests : IDisposable
                           // The plugin usage channel (plugin API 1.6) was added to the SDK only.
                           "IPluginUsage", "PluginUsageMeters",
                           // Plugin UI project state was added to the SDK in plugin API 1.7.
-                          "UiProjectState", "UiProjectIndexingMode", "UiProjectIndexingState"];
+                          "UiProjectState", "UiProjectIndexingMode", "UiProjectIndexingState",
+                          // Linked projects (key lookup, project links; plugin API 1.8) were added to the SDK only.
+                          "ILinkedProjects", "NoLinkedProjects", "PluginProjectLink", "PluginProjectLinkKind", "PluginProjectLinkDirection",
+                          "LinkedProjectKey", "LinkedProjectKeys"];
         // The generic extension points (plugin API 1.3) were added to the SDK only.
         added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();
@@ -319,6 +322,28 @@ public sealed class PluginSdkTests : IDisposable
         Assert.Null(PluginManifestReader.CheckCompatibility(package.Manifest!, host, false, PluginSdk.ApiVersion));
         Assert.Equal("The plugin needs plugin API 1.5; this ContextIndex supports plugin API 1.3.",
             PluginManifestReader.CheckCompatibility(package.Manifest!, host, false, PluginSdk.ApiVersion, PluginApiRevisions.ExtensionPoints));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    public void A_plugin_of_an_earlier_revision_still_loads_on_plugin_api_1_8_and_a_newer_one_is_refused(int revision)
+    {
+        // 1.8 only adds members to the analyzer contexts and to UiRequest: a 1.7 plugin (or any earlier one) needs no change.
+        Assert.Equal(8, PluginSdk.ApiMinorVersion);
+        var package = DeployAndScan("acme", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(minor: revision));
+        Assert.Empty(package.ManifestErrors);
+        var loaded = Load(package);
+        Assert.Single(loaded.ContentAnalyzers);
+        loaded.Unload();
+        var host = Core.Versioning.SemanticVersion.Parse("0.9.0");
+        Assert.Null(PluginManifestReader.CheckCompatibility(package.Manifest!, host, false, PluginSdk.ApiVersion));
+        // A manifest of the next revision is refused by this host.
+        TestPaths.TryDeleteDirectory(Plugins);
+        var next = DeployAndScan("next", "Acme.Lines.dll", CompileSdkPlugin("acme.lines"), Manifest(minor: 9));
+        Assert.Equal("The plugin needs plugin API 1.9; this ContextIndex supports plugin API 1.8.", PluginManifestReader.CheckCompatibility(next.Manifest!, host, false, PluginSdk.ApiVersion));
     }
 
     [Fact]
