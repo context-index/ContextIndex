@@ -356,6 +356,10 @@ form-action 'self' <form targets>; object-src 'none'
   ελέγχει μια περιοχή προβολής 390 px για οριζόντια υπερχείλιση και εκτελεί δομικούς ελέγχους προσβασιμότητας (ονόματα, ετικέτες, περιοχές ορόσημων, αναφορές ARIA,
   διπλότυπα αναγνωριστικά) στις κύριες σελίδες· το `ContentSecurityPolicyTests` ελέγχει την πολιτική σε πραγματικό πρόγραμμα περιήγησης.
 
+## Οι ενότητες της σελίδας στοιχείων {#ui-kit-sections}
+
+Η σελίδα `/ui-kit` (διαχειριστές) χωρίζεται σε αυτές τις ενότητες: <span class="ci-ui" data-key="KitButtons">Κουμπιά και ταυτότητα</span>, <span class="ci-ui" data-key="KitInputs">Πεδία εισαγωγής</span>, <span class="ci-ui" data-key="KitStatus">Κατάσταση, βεβαιότητα και σήματα</span>, <span class="ci-ui" data-key="KitFeedback">Ανατροφοδότηση και επικαλύψεις</span>, <span class="ci-ui" data-key="KitData">Πίνακας δεδομένων</span>, <span class="ci-ui" data-key="KitStates">Καταστάσεις κενού, σφάλματος και άρνησης πρόσβασης</span>, <span class="ci-ui" data-key="KitCharts">Μετρήσεις και γραφήματα</span>, <span class="ci-ui" data-key="KitEvidence">Κώδικας, τεκμήρια και γράφος</span>, <span class="ci-ui" data-key="KitMotion">Εφέ κίνησης</span>.
+
 ## Σχετικές σελίδες {#related-pages}
 
 - [Τοπικοποίηση](./localization.md).

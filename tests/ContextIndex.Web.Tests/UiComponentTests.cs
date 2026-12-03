@@ -445,6 +445,121 @@ public sealed class UiComponentTests : IAsyncDisposable
         Assert.True(cut.Find("input").HasAttribute("checked"));
     }
 
+    [Theory]
+    [InlineData(ChoiceKind.Segmented)]
+    [InlineData(ChoiceKind.RadioCards)]
+    [InlineData(ChoiceKind.Select)]
+    public async Task A_choice_keeps_the_chosen_option_while_its_change_is_saved_and_shows_the_saved_option_afterwards(ChoiceKind kind)
+    {
+        // The same flip-back as the switch: the page re-renders during the save (busy) with the option still saved.
+        var cut = context.Render<SavingChoiceHost>(p => p.Add(c => c.Kind, kind));
+        var host = cut.Instance;
+        Assert.Equal("a", Shown(cut, kind));
+
+        var choose = Choose(cut, kind, "b");
+        Assert.True(host.Busy);
+        Assert.Equal("b", Shown(cut, kind));
+        await cut.InvokeAsync(() => host.Complete(saved: true));
+        await choose;
+        Assert.False(host.Busy);
+        Assert.Equal("b", Shown(cut, kind));
+
+        // A save that fails shows the saved option again once the handler is done.
+        var failed = Choose(cut, kind, "c");
+        Assert.Equal("c", Shown(cut, kind));
+        await cut.InvokeAsync(() => host.Complete(saved: false));
+        await failed;
+        Assert.Equal("b", Shown(cut, kind));
+        Assert.Equal("b", host.Saved);
+    }
+
+    public enum ChoiceKind
+    {
+        Segmented,
+        RadioCards,
+        Select,
+    }
+
+    private static Task Choose(IRenderedComponent<SavingChoiceHost> cut, ChoiceKind kind, string value) => kind switch
+    {
+        ChoiceKind.Segmented => cut.FindAll("button[role=radio]").Single(b => b.TextContent.Trim() == value.ToUpperInvariant()).ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()),
+        ChoiceKind.RadioCards => cut.FindAll("input[type=radio]").Single(i => i.Id!.EndsWith("-" + value, StringComparison.Ordinal)).ChangeAsync(new ChangeEventArgs { Value = "on" }),
+        _ => cut.Find("select").ChangeAsync(new ChangeEventArgs { Value = value }),
+    };
+
+    private static string? Shown(IRenderedComponent<SavingChoiceHost> cut, ChoiceKind kind) => kind switch
+    {
+        ChoiceKind.Segmented => cut.Find("button[aria-checked=true]").TextContent.Trim().ToLowerInvariant(),
+        ChoiceKind.RadioCards => cut.FindAll("input[type=radio]").Single(i => i.HasAttribute("checked")).Id![^1..],
+        _ => cut.Find("select").GetAttribute("value"),
+    };
+
+    /// <summary>A settings page with a single choice that saves asynchronously and re-renders while it saves.</summary>
+    private sealed class SavingChoiceHost : ComponentBase
+    {
+        private static readonly IReadOnlyList<UiOption<string>> Options = [new("a", "A"), new("b", "B"), new("c", "C")];
+        private TaskCompletionSource<bool> save = new();
+
+        [Parameter] public ChoiceKind Kind { get; set; }
+        public string Saved { get; private set; } = "a";
+        public bool Busy { get; private set; }
+
+        public void Complete(bool saved) => save.SetResult(saved);
+
+        protected override void BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder builder)
+        {
+            var changed = EventCallback.Factory.Create<string?>(this, SetAsync);
+            switch (Kind)
+            {
+                case ChoiceKind.Segmented:
+                    builder.OpenComponent<SegmentedControl<string>>(0);
+                    builder.AddAttribute(1, nameof(SegmentedControl<string>.Label), "Mode");
+                    builder.AddAttribute(2, nameof(SegmentedControl<string>.Options), Options);
+                    builder.AddAttribute(3, nameof(SegmentedControl<string>.Value), Saved);
+                    builder.AddAttribute(4, nameof(SegmentedControl<string>.Disabled), Busy);
+                    builder.AddAttribute(5, nameof(SegmentedControl<string>.ValueChanged), changed);
+                    builder.CloseComponent();
+                    break;
+                case ChoiceKind.RadioCards:
+                    builder.OpenComponent<RadioCards<string>>(0);
+                    builder.AddAttribute(1, nameof(RadioCards<string>.Label), "Mode");
+                    builder.AddAttribute(2, nameof(RadioCards<string>.Options), Options);
+                    builder.AddAttribute(3, nameof(RadioCards<string>.Value), Saved);
+                    builder.AddAttribute(4, nameof(RadioCards<string>.Disabled), Busy);
+                    builder.AddAttribute(5, nameof(RadioCards<string>.ValueChanged), changed);
+                    builder.CloseComponent();
+                    break;
+                default:
+                    builder.OpenComponent<Select<string>>(0);
+                    builder.AddAttribute(1, nameof(Select<string>.Label), "Mode");
+                    builder.AddAttribute(3, nameof(Select<string>.Value), Saved);
+                    builder.AddAttribute(4, nameof(Select<string>.Disabled), Busy);
+                    builder.AddAttribute(5, nameof(Select<string>.ValueChanged), changed);
+                    builder.AddAttribute(6, nameof(Select<string>.ChildContent), (RenderFragment)(options =>
+                    {
+                        foreach (var option in Options)
+                        {
+                            options.OpenComponent<SelectOption<string>>(7);
+                            options.SetKey(option.Value);
+                            options.AddAttribute(8, nameof(SelectOption<string>.Value), option.Value);
+                            options.AddAttribute(9, nameof(SelectOption<string>.ChildContent), (RenderFragment)(t => t.AddContent(10, option.Label)));
+                            options.CloseComponent();
+                        }
+                    }));
+                    builder.CloseComponent();
+                    break;
+            }
+        }
+
+        private async Task SetAsync(string? value)
+        {
+            Busy = true;
+            save = new TaskCompletionSource<bool>();
+            if (await save.Task) Saved = value!;
+            Busy = false;
+        }
+    }
+
     private static bool Checked(IRenderedComponent<SavingSwitchHost> cut) => cut.Find("input").HasAttribute("checked");
 
     /// <summary>A settings page with a switch that saves asynchronously and re-renders while it saves.</summary>

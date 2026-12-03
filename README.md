@@ -54,7 +54,8 @@ The archive also includes the CLI in `cli/`. See [Installing the CLI](docs-site/
        alt="How ContextIndex works: your code, documentation and database schemas are analyzed, embedded and indexed into a knowledge graph on your machine; you and AI coding agents (through MCP and the HTTP API) get answers with sources cited to file and line.">
 </picture>
 
-More detail: [Architecture](docs-site/docs/developer-guide/architecture.md).
+Step by step: [How indexing works](docs-site/docs/getting-started/how-indexing-works.mdx), with an [animated offline explainer](docs-site/static/explainers/indexing/index.html)
+(it opens offline from a clone and is part of the documentation site). More detail: [Architecture](docs-site/docs/developer-guide/architecture.md).
 
 ## Key features
 
