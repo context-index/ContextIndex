@@ -10,6 +10,7 @@ using ContextIndex.Core.Usage;
 using ContextIndex.Core.Versioning;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Monitoring;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,11 @@ public sealed record UsageStatisticsSettings
     public bool Enabled { get; init; } = true;
     /// <summary>"Include feature usage": reports carry the feature section (schema 2). Absent: on, the default while statistics are on.</summary>
     public bool FeatureUsage { get; init; } = true;
+    /// <summary>
+    /// The plugins whose "Share this plugin's usage statistics" switch is off (plugin ids, ordinal order). Absent or empty: every plugin follows
+    /// the settings above, the default. An excluded plugin's meters are neither recorded nor reported.
+    /// </summary>
+    public IReadOnlyList<string> ExcludedPlugins { get; init; } = [];
     public DateTimeOffset? ChangedAt { get; init; }
     public string? ChangedBy { get; init; }
 }
@@ -136,7 +142,7 @@ public sealed class UsageStatisticsUnavailableException(string code, string mess
 /// </summary>
 public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextIndexOptions options, DataPaths paths, UsageReceiverClient receiver,
     FeatureUsageCounters featureCounters, FeatureUsageStore featureStore, TimeProvider time, ILogger<UsageStatisticsService> logger,
-    IDataProtectionProvider? dataProtection = null)
+    IDataProtectionProvider? dataProtection = null, PluginUsageSharing? pluginSharing = null)
 {
     internal const string SettingsKey = "usage-statistics";
     internal const string StateKey = "usage-statistics.state";
@@ -163,6 +169,21 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
 
     /// <summary>The receiver of this build (null: nothing is sent).</summary>
     public Uri? Endpoint => UsageStatisticsOptions.ResolveEndpoint(options.UsageStatistics, Build, out _);
+
+    /// <summary>The stored settings (defaults when none or unreadable), read with the caller's own database context.</summary>
+    internal static async Task<UsageStatisticsSettings> ReadSettingsAsync(ContextIndexDbContext db, CancellationToken cancellationToken)
+    {
+        var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == SettingsKey, cancellationToken);
+        if (row is null) return new UsageStatisticsSettings();
+        try
+        {
+            return JsonSerializer.Deserialize<UsageStatisticsSettings>(row.Value, Json) ?? new UsageStatisticsSettings();
+        }
+        catch (JsonException)
+        {
+            return new UsageStatisticsSettings();
+        }
+    }
 
     public async Task<UsageStatisticsSettings> GetSettingsAsync(CancellationToken cancellationToken) =>
         await ReadAsync<UsageStatisticsSettings>(SettingsKey, cancellationToken) ?? new UsageStatisticsSettings();
@@ -237,6 +258,77 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             gate.Release();
         }
         return await GetStatusAsync(cancellationToken);
+    }
+
+    /// <summary>The ids of the plugins that are excluded from the usage statistics (their switch "Share this plugin's usage statistics" is off).</summary>
+    public async Task<IReadOnlyList<string>> GetExcludedPluginsAsync(CancellationToken cancellationToken)
+    {
+        var excluded = (await GetSettingsAsync(cancellationToken)).ExcludedPlugins;
+        pluginSharing?.Update(excluded);
+        return excluded;
+    }
+
+    /// <inheritdoc cref="SetPluginSharingAsync(string, bool, string, string?, string, CancellationToken)"/>
+    public Task<bool> SetPluginSharingAsync(string pluginId, bool share, string actor, string? actorId, CancellationToken cancellationToken) =>
+        SetPluginSharingAsync(pluginId, share, actor, actorId, UsageAuditChannels.System, cancellationToken);
+
+    /// <summary>
+    /// "Share this plugin's usage statistics" of one plugin (audited with the plugin id, the old and the new value and the channel). A plugin
+    /// follows the global settings until it is switched off here; off takes effect at once: its meters stop, and the ones already counted
+    /// (stored, in memory and in a report that is waiting to be delivered) are discarded. On follows the global settings again. Returns whether
+    /// the choice changed.
+    /// </summary>
+    public async Task<bool> SetPluginSharingAsync(string pluginId, bool share, string actor, string? actorId, string channel, CancellationToken cancellationToken)
+    {
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            var settings = await GetSettingsAsync(cancellationToken);
+            var before = !settings.ExcludedPlugins.Contains(pluginId, StringComparer.Ordinal);
+            var excluded = settings.ExcludedPlugins.Where(id => !string.Equals(id, pluginId, StringComparison.Ordinal));
+            if (!share) excluded = excluded.Append(pluginId);
+            var list = excluded.Order(StringComparer.Ordinal).ToList();
+            await WriteAsync(SettingsKey, settings with { ExcludedPlugins = list, ChangedAt = Clock.GetUtcNow(), ChangedBy = actor }, actor, cancellationToken);
+            pluginSharing?.Update(list);
+            var discarded = share ? 0 : await DiscardPluginCountsAsync(pluginId, cancellationToken);
+            if (before != share) featureCounters.Count(FeatureUsageKeys.Feature, share ? "plugins.usage-sharing.enabled" : "plugins.usage-sharing.disabled");
+            await AuditAsync(actor, actorId, share ? "usage-statistics.plugin-usage-enabled" : "usage-statistics.plugin-usage-disabled",
+                Describe(channel, $"Share usage statistics: {Bool(before)} → {Bool(share)}", discarded > 0 ? $"feature usage counts discarded: {discarded} keys" : null),
+                true, cancellationToken, pluginId);
+            return before != share;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Deletes the feature counts of a first-party plugin's meters (stored, in memory and in the section of a report that waits for its
+    /// delivery); returns the number of keys. Nothing to delete for other plugins: their meters are only part of the third-party totals.
+    /// </summary>
+    private async Task<int> DiscardPluginCountsAsync(string pluginId, CancellationToken cancellationToken)
+    {
+        if (PluginUsageSharing.KeyPrefix(pluginId) is not { } prefix) return 0;
+        var matches = (string key) => key.StartsWith(prefix, StringComparison.Ordinal);
+        var memory = featureCounters.Drain();
+        featureCounters.Restore(memory.Where(c => !matches(c.Key)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal));
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+        var stored = (await db.FeatureUsage.AsNoTracking().Select(f => f.Key).ToListAsync(cancellationToken)).Where(matches).ToList();
+        if (stored.Count > 0) await db.FeatureUsage.Where(f => stored.Contains(f.Key)).ExecuteDeleteAsync(cancellationToken);
+        var discarded = new HashSet<string>(stored, StringComparer.Ordinal);
+        discarded.UnionWith(memory.Keys.Where(matches));
+        var state = await GetStateAsync(cancellationToken);
+        if (state.PendingFeatures is { } pending && pending.Counts.Keys.Where(matches).ToList() is { Count: > 0 } pendingKeys)
+        {
+            discarded.UnionWith(pendingKeys);
+            await WriteAsync(StateKey, state with
+            {
+                PendingFeatures = pending with { Counts = new SortedDictionary<string, long>(pending.Counts.Where(c => !matches(c.Key)).ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal), StringComparer.Ordinal) },
+            }, "system", cancellationToken);
+        }
+        return discarded.Count;
     }
 
     public async Task<UsageStatisticsStatus> GetStatusAsync(CancellationToken cancellationToken)
@@ -447,11 +539,14 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
     private async Task<UsageFeatures> CurrentFeaturesAsync(IServiceProvider services, ContextIndexDbContext db, UsageStatisticsState state, CancellationToken cancellationToken)
     {
         var now = Clock.GetUtcNow();
+        // Meters of plugins whose "Share this plugin's usage statistics" switch is off never reach a report, whatever is still stored.
+        var sharing = new PluginUsageSharing();
+        sharing.Update((await GetSettingsAsync(cancellationToken)).ExcludedPlugins);
         return new UsageFeatures
         {
             From = Timestamp(state.FeaturesSince ?? state.CollectingSince ?? now),
             To = Timestamp(now),
-            Counts = await FeatureUsageStore.ReadAsync(db, cancellationToken),
+            Counts = sharing.WithoutExcluded(await FeatureUsageStore.ReadAsync(db, cancellationToken)),
             Settings = await FeatureUsageStore.BuildSettingsAsync(services, db, cancellationToken),
         };
     }
@@ -917,7 +1012,8 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
 
     private static string Bool(bool value) => value ? "true" : "false";
 
-    private async Task AuditAsync(string actor, string? actorId, string action, string? details, bool success, CancellationToken cancellationToken)
+    private async Task AuditAsync(string actor, string? actorId, string action, string? details, bool success, CancellationToken cancellationToken,
+        string target = "usage-statistics")
     {
         try
         {
@@ -925,7 +1021,7 @@ public sealed class UsageStatisticsService(IServiceScopeFactory scopes, ContextI
             if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit)
                 await audit.WriteAsync(new AuditEvent
                 {
-                    Actor = actor, ActorId = actorId, Action = action, Target = "usage-statistics", Details = details, Success = success,
+                    Actor = actor, ActorId = actorId, Action = action, Target = target, Details = details, Success = success,
                 }, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
