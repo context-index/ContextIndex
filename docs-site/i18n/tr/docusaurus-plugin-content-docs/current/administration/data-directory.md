@@ -61,7 +61,7 @@ boş bir kurulum görür.
 | `setup-connector.json` | Yalnızca ilk çalıştırma kurulumu ile yeniden başlatma arasında bulunur: proje veritabanları için şifrelenmiş, kaydedilmeyi bekleyen PostgreSQL bağlantısı. |
 | `projects/` | Proje başına bir SQLite veritabanı (`ContextIndex:Storage:SqliteDirectory` ayarıyla taşınır). PostgreSQL kullanan projelerin veritabanları ise sunucuda bulunur. |
 | `models/` | Embedding modelleri; model başına bir klasör (`model.onnx`, `tokenizer.json`, …). |
-| `chat-models/` | Yerel sohbet modelleri (GGUF dosyaları) ve GPU öz sınamasının sonuçları (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` ayarıyla taşınır. |
+| `chat-models/` | Yerel sohbet modelleri (GGUF dosyaları), GPU öz sınamasının sonuçları (`.gpu-selftest.json`) ve NVIDIA hızlandırma paketiyle bir kez derlenen CUDA çekirdekleri (`.cuda-cache/`); `ContextIndex:Chat:ModelsDirectory` ayarıyla taşınır. |
 | `keys/` | Data Protection anahtar halkası ve oluşturulan OAuth imzalama ve şifreleme anahtarları. **Gizli.** |
 | `certificates/` | Veritabanı bağlantılarının dosya adıyla başvurabileceği kök sertifikalar ([Veritabanı bağlantıları](./database-connections), TLS). |
 | `plugins/` | Yüklü eklentiler (`ContextIndex:Plugins:Directory` ayarıyla taşınır); `plugin-native/` klasörü bunların yerel kitaplıklarını içerir. |

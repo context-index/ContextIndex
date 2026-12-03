@@ -8,7 +8,7 @@
      aria-describedby="@DescribedBy" @attributes="AdditionalAttributes">
     @foreach (var option in Options)
     {
-        var selected = EqualityComparer<TValue?>.Default.Equals(option.Value, Value);
+        var selected = EqualityComparer<TValue?>.Default.Equals(option.Value, Shown);
         var focusable = selected || (!HasSelection && ReferenceEquals(option, FirstEnabled));
         <button type="button" role="radio" class="ci-segment @(selected ? "ci-segment-selected" : "")" aria-checked="@(selected ? "true" : "false")"
                 tabindex="@(focusable ? "0" : "-1")" disabled="@(Disabled || option.Disabled)" data-ci-roving-item
@@ -40,13 +40,36 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private bool HasSelection => Options.Any(o => EqualityComparer<TValue?>.Default.Equals(o.Value, Value));
+    private bool HasSelection => Options.Any(o => EqualityComparer<TValue?>.Default.Equals(o.Value, Shown));
     private UiOption<TValue>? FirstEnabled => Options.FirstOrDefault(o => !o.Disabled);
+
+    /// <summary>
+    /// The option chosen while its <see cref="ValueChanged"/> handler runs (as in <see cref="Checkbox"/>): a page that saves asynchronously
+    /// re-renders during the save with the value still saved, which turned the selection back until the save had ended. The chosen option is
+    /// shown until the handler is done, then the parameter the page passed meanwhile (the saved value, or the old one when the save failed);
+    /// the chosen one stays when the page passed none (a handler that does not re-render its page).
+    /// </summary>
+    private (bool Active, TValue? Value) pending;
+
+    private bool parametersSet;
+
+    private TValue? Shown => pending.Active ? pending.Value : Value;
+
+    protected override void OnParametersSet() => parametersSet = true;
 
     private async Task Choose(TValue value)
     {
-        if (EqualityComparer<TValue?>.Default.Equals(value, Value)) return;
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        if (EqualityComparer<TValue?>.Default.Equals(value, Shown)) return;
+        parametersSet = false;
+        pending = (true, value);
+        try
+        {
+            await ValueChanged.InvokeAsync(value);
+        }
+        finally
+        {
+            pending = default;
+            if (!parametersSet) Value = value;
+        }
     }
 }

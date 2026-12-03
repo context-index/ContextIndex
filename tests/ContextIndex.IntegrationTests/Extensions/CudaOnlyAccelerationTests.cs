@@ -368,6 +368,45 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
         Assert.Null(status.Reason);
     }
 
+    [Theory]
+    // Kaggle run 6: the pack's CUDA build compiled its kernels during the first GPU answer (3.5 tokens/s against 7.7 on two CPU threads) and
+    // the T4 was sent to the CPU, reported as "NVIDIA_DRIVER_CAPABILITIES does not include graphics". The warm-up keeps the GPU; a GPU that
+    // is slow on every token still goes to the CPU, with the self-test's reason and never the Vulkan diagnosis.
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task With_the_pack_s_CUDA_build_kernel_compilation_is_a_warm_up_and_the_status_never_reports_the_Vulkan_reason(bool slowGpu)
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices(), NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." };
+        ChatNativeBackendHook.Selector = machine.Host.SelectChatBackend;
+        var runtime = new FakeLlamaRuntime { Pack = ChatNativeBackendHook.Select, PackGpus = true };
+        runtime.PackDevices.AddRange([new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb), new LlamaDevice("CUDA1", "Tesla T4", "gpu", 14 * Gb, 15 * Gb)]);
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(slowGpu ? 30 : 2);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(13);
+        runtime.TokenDelayAt = (generation, _, gpu) => gpu && generation == 0 ? TimeSpan.FromMilliseconds(290) : null;
+        using var backend = CreateBackend(probe, runtime);
+
+        var stats = await AskAsync(backend);
+        var status = backend.GetStatus().Acceleration!;
+        Assert.Null(status.NvidiaVulkanReason);
+        Assert.Contains("acceleration pack", status.NativeLibrary, StringComparison.Ordinal);
+        if (slowGpu)
+        {
+            Assert.Equal("cpu", stats.Accelerator);
+            Assert.Equal(GpuFallbackReasons.SlowerThanCpu, status.Reason);
+            Assert.StartsWith("Tesla T4: 33.3 tokens/s on the GPU, 76.9 tokens/s on the CPU", status.ReasonDetail, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Equal("cuda:Tesla T4", stats.Accelerator);
+            Assert.Null(status.Reason);
+            Assert.Equal(500, status.SelfTest!.GpuTokensPerSecond);
+        }
+        var described = await backend.DescribeAccelerationAsync(new ChatSettings { Enabled = true }, null, false, CancellationToken.None);
+        Assert.Null(described.NvidiaVulkanReason);
+    }
+
     [Fact]
     public async Task A_pack_backend_that_cannot_be_loaded_leaves_the_CPU_with_the_reason()
     {

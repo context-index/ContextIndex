@@ -3,7 +3,9 @@
 @* SPDX-FileCopyrightText: 2026 Husam Ebish *@
 @* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
 @inject IStringLocalizer<SharedResource> L
-@* Application shell: skip link, sidebar (drawer below 1024 px), sticky top bar and the main landmark. *@
+@inject IJSRuntime JS
+@* Application shell: skip link, sidebar (drawer below 1024 px), sticky top bar and the main landmark. While the drawer is open the page
+   behind it is inert and the focus is in the menu (js/ci.js, shell.drawer). *@
 <a class="ci-skip-link" href="#ci-main">@L["SkipToContent"]</a>
 <div class="ci-shell" data-nav="@(NavCollapsed ? "collapsed" : "expanded")" data-drawer="@(DrawerOpen ? "open" : "closed")" @onkeydown="@(DrawerOpen ? EventCallback.Factory.Create<KeyboardEventArgs>(this, OnKeyDown) : default)">
     <aside id="ci-sidebar" class="ci-shell-sidebar" aria-label="@L["Sidebar"]"><div class="ci-shell-sidebar-inner">@Sidebar</div></aside>
@@ -24,6 +26,22 @@
     [Parameter] public bool NavCollapsed { get; set; }
     [Parameter] public bool DrawerOpen { get; set; }
     [Parameter] public EventCallback<bool> DrawerOpenChanged { get; set; }
+
+    private bool drawerShown;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (drawerShown == DrawerOpen) return;
+        drawerShown = DrawerOpen;
+        try
+        {
+            await JS.InvokeVoidAsync("ci.shell.drawer", DrawerOpen);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit closed while the menu changed.
+        }
+    }
 
     private Task OnKeyDown(KeyboardEventArgs args) =>
         args.Key == "Escape" && DrawerOpen ? DrawerOpenChanged.InvokeAsync(false) : Task.CompletedTask;
