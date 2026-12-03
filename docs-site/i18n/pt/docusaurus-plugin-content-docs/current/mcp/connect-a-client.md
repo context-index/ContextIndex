@@ -59,7 +59,7 @@ web.
 1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Criar uma chave de API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Substitua cix_YOUR_API_KEY por uma chave da página de chaves de API
    ou mantenha-a numa variável de ambiente.</span> O botão <span class="ci-ui" data-key="CreateApiKey">Criar chave de API</span> abre
    [Acesso à API](../user-guide/api-access.mdx). Quando o servidor OAuth está ativado (a predefinição), segue-se a indicação
-   <span class="ci-ui" data-key="OAuthAlternative">Os clientes que suportam OAuth podem iniciar sessão em vez de utilizar uma chave.</span>
+   <span class="ci-ui" data-key="OAuthAlternative">Os clientes que suportam OAuth podem iniciar sessão em vez de utilizar uma chave.</span> Basta uma chave com o acesso <span class="ci-ui" data-key="ApiKeyAccessRead">Só leitura</span>: o acesso de escrita e de administração não tem efeito através do MCP.
 2. **<span class="ci-ui" data-key="StepRegisterServer">Registar o servidor no seu cliente</span>**: a configuração do cliente selecionado (abaixo).
 3. **<span class="ci-ui" data-key="AiVerify">Verificar</span>**: como acima.
 

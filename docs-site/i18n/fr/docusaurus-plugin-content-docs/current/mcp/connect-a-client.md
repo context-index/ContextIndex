@@ -59,7 +59,7 @@ web.
 1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Créer une clé d'API</span>** : <span class="ci-ui" data-key="RemoteMcpKeyHint">Remplacez cix_YOUR_API_KEY par une clé de la page Clés d'API,
    ou conservez-la dans une variable d'environnement.</span> Le bouton <span class="ci-ui" data-key="CreateApiKey">Créer une clé d'API</span> ouvre
    [Accès API](../user-guide/api-access.mdx). Lorsque le serveur OAuth est activé (par défaut), l'indication
-   <span class="ci-ui" data-key="OAuthAlternative">Les clients compatibles OAuth peuvent se connecter au lieu d'utiliser une clé.</span> apparaît ensuite.
+   <span class="ci-ui" data-key="OAuthAlternative">Les clients compatibles OAuth peuvent se connecter au lieu d'utiliser une clé.</span> apparaît ensuite. Une clé avec l'accès <span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span> suffit : les accès en écriture et d'administration n'ont aucun effet par MCP.
 2. **<span class="ci-ui" data-key="StepRegisterServer">Enregistrer le serveur dans votre client</span>** : la configuration du client sélectionné (ci-dessous).
 3. **<span class="ci-ui" data-key="AiVerify">Vérifier</span>** : comme ci-dessus.
 

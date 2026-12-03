@@ -203,7 +203,7 @@ fichier de verrouillage par projet garantit qu'un seul des deux indexe un projet
 **Autorisation de projet** (droit accordé). Accès en lecture ou en gestion à un projet (ou `*` pour tous les projets), accordé à un utilisateur, un rôle ou un groupe du
 fournisseur d'identité.
 
-**Clé d'API.** Une clé en lecture seule (`cix_…`) pour l'API HTTP et le MCP distant, appartenant à un utilisateur et limitée aux projets de cet utilisateur. Révocable.
+**Clé d'API.** Une clé (`cix_…`) pour l'API HTTP et le MCP distant, appartenant à un utilisateur et limitée aux projets de cet utilisateur. En lecture seule, sauf si un accès en écriture ou d'administration a été choisi pour l'API HTTP. Révocable.
 
 **Authentification unique (OIDC).** Connexion avec le fournisseur d'identité de l'entreprise via OpenID Connect, en complément des comptes locaux.
 
@@ -225,7 +225,7 @@ Granite) et exécuté par **llama.cpp** dans ContextIndex, sur le CPU ou sur un 
 | Terme | Définition courte | Section |
 |---|---|---|
 | Analyseur | Comprend un type de fichier et en extrait les fragments et les entités | [Indexation](#indexing) |
-| Clé d'API | Clé `cix_…` en lecture seule pour l'API et le MCP distant | [Utilisateurs et accès](#users-and-access) |
+| Clé d'API | Clé `cix_…` pour l'API et le MCP distant, en lecture seule par défaut | [Utilisateurs et accès](#users-and-access) |
 | Approuvée (portée) | Contenu central et vérifié d'un dossier | [Projets et sources](#projects-and-sources) |
 | Mode Central | Mode serveur d'équipe derrière HTTPS | [Déploiement](#deployment) |
 | Certitude | vérifiée, documentée, déduite, inconnue | [Entités, relations et preuves](#entities-relationships-and-evidence) |

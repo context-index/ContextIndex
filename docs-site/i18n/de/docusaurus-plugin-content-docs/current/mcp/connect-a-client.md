@@ -59,7 +59,7 @@ liest.
 1. **<span class="ci-ui" data-key="CreateApiKey">API-Schlüssel erstellen</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Ersetze cix_YOUR_API_KEY durch einen Schlüssel von der Seite API-Schlüssel
    oder hinterlege ihn in einer Umgebungsvariablen.</span> Die Schaltfläche <span class="ci-ui" data-key="CreateApiKey">API-Schlüssel erstellen</span> öffnet
    [API-Zugriff](../user-guide/api-access.mdx). Wenn der OAuth-Server eingeschaltet ist (standardmässig der Fall), folgt der Hinweis
-   <span class="ci-ui" data-key="OAuthAlternative">Clients mit OAuth-Unterstützung können sich stattdessen anmelden.</span>
+   <span class="ci-ui" data-key="OAuthAlternative">Clients mit OAuth-Unterstützung können sich stattdessen anmelden.</span> Ein Schlüssel mit dem Zugriff <span class="ci-ui" data-key="ApiKeyAccessRead">Nur lesen</span> genügt: Schreib- und Administrationszugriff haben über MCP keine Wirkung.
 2. **<span class="ci-ui" data-key="StepRegisterServer">Server im Client registrieren</span>**: die Konfiguration des ausgewählten Clients (siehe unten).
 3. **<span class="ci-ui" data-key="AiVerify">Prüfen</span>**: wie oben.
 
