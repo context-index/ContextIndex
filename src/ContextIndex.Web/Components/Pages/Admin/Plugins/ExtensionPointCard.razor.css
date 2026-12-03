@@ -14,3 +14,7 @@
 .ci-feature-card.is-linked { outline: 2px solid var(--ci-border-focus); }
 .ci-feature-card ::deep .ci-check { inline-size: fit-content; }
 .ci-feature-card summary { cursor: pointer; }
+/* A feature row: the switch with the feature and plugin name, the licence or price badge sized to its text at the row's end. */
+.ci-feature-row { display: flex; align-items: center; gap: var(--ci-space-2); min-inline-size: 0; }
+.ci-feature-row ::deep .ci-check { margin-inline-end: auto; }
+.ci-feature-row ::deep .ci-badge { flex: none; }

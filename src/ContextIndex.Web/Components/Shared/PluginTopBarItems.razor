@@ -6,7 +6,7 @@
 @using ContextIndex.Core.Extensions
 @using ContextIndex.Core.Plugins
 @inject PageVisibility Visibility
-@* The plugins' items in the top bar (extension point ui-contributions, kind top-bar): "Label value" in the style of the resource indicator,
+@* The plugins' items in the top bar (extension point ui-contributions, kind top-bar): "Label value" in the style of the resource indicator (one line, icon first; the plugin name leads the tooltip),
    with the plugin's detail as tooltip and accessible name, refreshed every 15 seconds while the tab is visible; an item links to the plugin
    page it names. Nothing is rendered without an item; an item whose plugin fails or shows no figure now is left out (never an error here). *@
 @if (items.Count > 0)
@@ -15,7 +15,7 @@
 @foreach (var item in items)
 {
     var figure = item.Figure;
-    var label = $"{figure.Label} {figure.Value}" + (figure.Detail is { Length: > 0 } detail ? ". " + detail : "");
+    var label = $"{item.View.PluginName}: {figure.Label} {figure.Value}" + (figure.Detail is { Length: > 0 } detail ? ". " + detail : "");
     @if (item.View.Route is { } route)
     {
         <a href="@route" class="ci-sysind ci-sysind-extra ci-plugin-topbar ci-plugin-tone-@PluginUi.ToneClass(figure.Tone)" data-testid="plugin-top-bar-item"
