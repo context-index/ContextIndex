@@ -80,7 +80,7 @@ sottoprogetto.
 
 **Esecuzione di indicizzazione.** Un passaggio sulle cartelle di un progetto. Individua i file nuovi, modificati, rinominati ed eliminati, legge e analizza quelli
 modificati, collega le relazioni e calcola gli embedding mancanti. Il suo stato è <span class="ci-ui" data-key="JobQueued">In coda</span>,
-<span class="ci-ui" data-key="JobRunning">In esecuzione</span>, <span class="ci-ui" data-key="StatusSucceeded">Riuscito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completata con errori</span> (i contenuti sono ricercabili,
+<span class="ci-ui" data-key="DeletionRunning">In corso</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Riuscita</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completata con errori</span> (i contenuti sono ricercabili,
 ma l'elaborazione di alcuni file o cartelle non è riuscita), <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annullato</span> o
 <span class="ci-ui" data-key="ChatStatusInterrupted">Interrotta</span> (l'applicazione si è arrestata durante l'esecuzione).
 

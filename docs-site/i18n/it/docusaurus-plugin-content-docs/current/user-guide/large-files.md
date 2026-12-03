@@ -22,7 +22,7 @@ Per impostazione predefinita vengono indicizzati i file fino a **256 MB**. Il li
 | Livello | Dove | Predefinito | Intervallo |
 |---|---|---|---|
 | Server | Amministrazione → Impostazioni → <span class="ci-ui" data-key="MaxFileSizeKb">Dimensione massima del file (KB)</span> | 262144 KB (256 MB) | da 1 KB a 4 GB |
-| Progetto | Pagina del progetto → *Prestazioni dell'indicizzazione* → <span class="ci-ui" data-key="FileLimitReason_streamed">File di grandi dimensioni</span> | vuoto: il valore predefinito del server | da 1 KB a 4 GB |
+| Progetto | Pagina del progetto → *Prestazioni dell'indicizzazione* → <span class="ci-ui" data-key="LargeFilesTitle">File di grandi dimensioni</span> | vuoto: il valore predefinito del server | da 1 KB a 4 GB |
 | Cartella | La <span class="ci-ui" data-key="MaxFileSizeKb">Dimensione massima del file (KB)</span> della cartella | 0: il limite del progetto o del server | 0, oppure da 1 KB a 4 GB |
 
 Perché 256 MB: copre con margine i manuali voluminosi, le evidenze esportate e i file di dati generati, mentre un singolo dump accidentale di
