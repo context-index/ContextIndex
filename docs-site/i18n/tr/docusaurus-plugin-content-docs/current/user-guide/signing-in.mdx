@@ -90,7 +90,7 @@ Bu yolların her biri yeni bir parola belirler, hesap kilidini kaldırır ve hes
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>.
+1. <span class="ci-ui" data-key="UserName">Kullanıcı adı</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Kurtarma kodu</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 karakter, örneğin abcde-fgh23 (büyük/küçük harf ve tireler önemli
    değildir).</span>
 3. <span class="ci-ui" data-key="NewPassword">Yeni parola</span>: <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span>
@@ -127,7 +127,7 @@ genel adresini biliyorsa görünür. Aksi hâlde bağlantı görünmez; kurtarma
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">Kullanıcı adı veya e-posta adresi</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Bağlantıyı gönder</span>. Yanıt her zaman aynıdır:
+2. <span class="ci-ui" data-key="SendResetLink">Bağlantıyı gönder</span>. Yanıt her zaman aynıdır:
    <span class="ci-ui" data-key="ForgotPasswordSent">Bu ad veya adres için bir hesap varsa, e-posta adresine bir bağlantı gönderdik.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">Bağlantı 30 dakika geçerlidir ve bir kez çalışır. Bir şey gelmedi mi? İstenmeyen e-posta klasörünü kontrol edin veya bir kurtarma
    kodu kullanın.</span>
@@ -227,9 +227,9 @@ onaylayın.</span> Bunun için 10 dakikanız vardır.
 2. Seçili yöntemin kodu: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Kimlik doğrulayıcı uygulamasındaki kod</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 hane; uygulama
    her 30 saniyede yeni bir kod gösterir.</span>) veya <span class="ci-ui">… adresine kod gönder</span> seçeneğinden sonra e-posta ya da SMS ile gelen kod
    (<span class="ci-ui">6 hane, 10 dakika geçerli, tek kullanımlık.</span>).
-3. <span class="ci-ui">Bu cihazı … gün hatırla</span>: yalnızca bir yönetici izin veriyorsa. Bu tarayıcı daha sonra belirtilen gün sayısı boyunca ikinci
+3. <span class="ci-ui" data-key="TwoFactorRemember">Bu cihazı … gün hatırla</span>: yalnızca bir yönetici izin veriyorsa. Bu tarayıcı daha sonra belirtilen gün sayısı boyunca ikinci
    adımı atlar.
-4. <span class="ci-ui" data-key="AiVerify">Doğrula</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Doğrula</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Diğer onay yolları</span>: diğer yöntemleriniz ve her zaman <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>.
    <span class="ci-ui" data-key="TwoFactorCancel">Başka bir hesapla oturum aç</span>, oturum açma işlemini iptal eder.
 
