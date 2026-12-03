@@ -35,14 +35,16 @@
         {
             var first = row.First();
             var keys = row.Select(c => c.Key).ToArray();
+            <div class="ci-feature-row" data-testid="extension-feature-row">
             <Checkbox Switch="true" Label="@(GroupByPlugin ? first.PluginName : first.DisplayName)" Description="@(GroupByPlugin ? string.Join(", ", row.Select(c => c.DisplayName)) : first.PluginName)"
                       Value="@(keys.Any(Point.Selected.Contains))" Disabled="@(Busy || row.All(c => !c.Usable) && !keys.Any(Point.Selected.Contains))"
                       ValueChanged="on => ToggleAsync(row, on)" data-ui-id="admin.plugins.features.toggle" data-ui-key="@first.Key" />
             @foreach (var state in row.Select(c => c.LicenseState).Distinct())
             {
                 var label = L[state == ExtensionPointHost.UnlicensedPlugin ? "PluginLicenseShort_free" : "PluginLicenseState_" + state];
-                <Badge>@(label.ResourceNotFound ? state : label.Value)</Badge>
+                <Badge data-testid="extension-feature-price">@(label.ResourceNotFound ? state : label.Value)</Badge>
             }
+            </div>
             @if (GroupByPlugin && keys.Any(Point.Effective.Contains))
             {
                 <PluginUiContributionsSection Items="@Items.Where(i => i.Point == Point.Name && i.PluginId == first.PluginId).ToArray()" OnChanged="OnVisibility" />
