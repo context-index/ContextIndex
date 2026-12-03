@@ -97,6 +97,7 @@ Actions, que é ativado quando o repositório se torna público.
 - Alterações nos analisadores: aumente a `Version` do analisador para que os documentos existentes sejam analisados novamente, mantenha as chaves de entidade estáveis e adicione testes com
   números de linha exatos e grau de certeza ([Analisadores e linguagens](./analyzers.md)).
 - Alterações na base de dados: migrações para ambos os fornecedores e o histórico registado ([Migrações da base de dados](./database-migrations.md)).
+- Cabeçalho de licença: todo o ficheiro novo começa com o cabeçalho de licença. Ative uma vez o hook pre-commit versionado (`git config core.hooksPath scripts/git-hooks`) e cada commit adiciona-o aos ficheiros preparados; à mão: `python3 tools/release/licence_headers.py --fix <paths>`. A verificação de licença (`LicenceHeaderTests` e CI) falha sem ele.
 - Textos da interface: em `SharedResource.resx` e nas oito traduções ([Localização](./localization.md)); os componentes da interface seguem o
   [sistema de design](./design-system.md).
 - A versão de cada pacote encontra-se em `Directory.Packages.props` (gestão central de pacotes); as novas dependências exigem uma licença compatível e uma

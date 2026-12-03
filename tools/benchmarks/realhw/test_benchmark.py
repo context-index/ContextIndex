@@ -16,6 +16,7 @@ from benchmark import chat_placement, measure
 from hardware import inventory, loaded_gpu
 from host import Compose
 from release import previous_tag
+from test_matrix import FakeEnvironment
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -27,10 +28,10 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_shared_runner_is_distinct_from_local(self):
         probe = {"detectedGpus": [{"name": "Example GPU", "driverVersion": "1.0"}]}
-        with patch("hardware.shutil.which", return_value=None):
-            shared = inventory(probe, "CI runner (shared)", False)
-            dedicated = inventory(probe, "Local machine", False)
-            self.assertEqual(shared, inventory(probe, "CI runner (shared)", False))
+        env = FakeEnvironment("Linux")
+        shared = inventory(probe, "CI runner (shared)", False, env=env)
+        dedicated = inventory(probe, "Local machine", False, env=env)
+        self.assertEqual(shared, inventory(probe, "CI runner (shared)", False, env=env))
         self.assertNotEqual(shared["id"], dedicated["id"])
         self.assertEqual("1.0", shared["devices"][1]["driver"])
 

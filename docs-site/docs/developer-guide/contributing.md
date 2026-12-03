@@ -97,6 +97,7 @@ Actions, which is enabled when the repository goes public.
 - Analyzer changes: raise the analyzer `Version` so existing documents are analyzed again, keep entity keys stable, and add tests with
   exact line numbers and certainty ([Analyzers and languages](./analyzers.md)).
 - Database changes: migrations for both providers and the recorded history ([Database migrations](./database-migrations.md)).
+- Licence header: every new file starts with the licence header. Enable the tracked pre-commit hook once (`git config core.hooksPath scripts/git-hooks`) and every commit adds it to the staged files; by hand: `python3 tools/release/licence_headers.py --fix <paths>`. The licence check (`LicenceHeaderTests` and CI) fails without it.
 - UI texts: in `SharedResource.resx` and all eight translations ([Localization](./localization.md)); UI components follow the
   [design system](./design-system.md).
 - Every package version is in `Directory.Packages.props` (central package management); new dependencies need a compatible license and an
