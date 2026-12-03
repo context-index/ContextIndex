@@ -154,6 +154,10 @@ ContextIndex'i çalıştıran süreç GPU'ya erişebilmelidir:
 
 NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
 
+**Vulkan olmadan NVIDIA GPU’lar.** Linux’ta ContextIndex GPU’ları ayrıca NVIDIA sürücü kitaplığına (NVML, `libnvidia-ml.so.1`) sorar; yanıt gelmezse `/proc/driver/nvidia` ve `nvidia-smi` kullanılır. Listeler PCI adresine göre birleştirilir, bu yüzden bir GPU hiçbir zaman iki kez listelenmez. Yalnızca sürücünün listelediği bir GPU (`compute,utility` ile çalışan bir kapsayıcı, NVIDIA Vulkan sürücüsü olmayan bir ana makine, WSL 2) donanım sayfalarında şu notla görünür: <span class="ci-ui" data-key="EmbHwGpuNvmlOnly">NVIDIA sürücüsü (NVML) üzerinden bulundu, Vulkan tarafından değil: yalnızca bir hızlandırma paketi kullanabilir</span>. Vulkan üzerinden yerel sohbet ve WebGPU embedding'leri onu kullanamaz; NVIDIA hızlandırma paketi (CUDA) kullanabilir.
+
+**WSL 2.** WSL 2, Windows’un GPU’suna `/dev/dxg` ve Windows sürücüsü üzerinden erişir. Vulkan orada yalnızca bir yazılım işleyicisi listeler; bu yüzden dağıtımdaki bir Linux NVIDIA sürücüsü ya da Vulkan paketi hiçbir şeyi değiştirmez. Donanım sayfaları Vulkan sürücüsü istemek yerine bunu açıklar (<span class="ci-ui" data-key="EmbHwNvidiaWsl2" data-quote="partial">WSL 2, NVIDIA GPU’ya Windows sürücüsü üzerinden erişir</span>) ve ContextIndex hızlandırma paketlerine WSL 2’de çalıştığını bildirir; böylece bir paket orada kullanılamadığını bildirebilir.
+
 ## İki GPU'lu dizüstü bilgisayarlar, birden çok GPU {#laptops-with-two-gpus-several-gpus}
 
 - **Otomatik**, tümleşik GPU'dan önce harici GPU'yu, ardından en fazla boş belleğe sahip GPU'yu seçer. Adlar hiçbir zaman yorumlanmaz.
