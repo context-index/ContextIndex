@@ -7492,7 +7492,6 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Languages</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Other</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Free for personal use</value></data>
-  <data name="PluginStorePriceFreeMayBecomePaid" xml:space="preserve"><value>Free, may become paid</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Paid · {0, plural, one {# day} other {# days}} trial</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Paid · free for personal use</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Update available (installed: {0})</value></data>
@@ -7505,7 +7504,6 @@
   <data name="PluginStoreLicence" xml:space="preserve"><value>Licence</value></data>
   <data name="PluginStorePriceModel" xml:space="preserve"><value>Price</value></data>
   <data name="PluginStorePriceUnknown" xml:space="preserve"><value>Not stated</value></data>
-  <data name="PluginStoreFreeTermsHint" xml:space="preserve"><value>Free now; it may become paid later. You confirm the free-plugin terms when you install it.</value></data>
   <data name="PluginStoreTrialHint" xml:space="preserve"><value>A trial of {0, plural, one {# day} other {# days}} can be started on this server.</value></data>
   <data name="PluginStoreRequirements" xml:space="preserve"><value>Requirements and compatibility</value></data>
   <data name="PluginStoreFitsThisComputer" xml:space="preserve"><value>Fits this computer (operating system, processor and hardware as declared).</value></data>
@@ -7537,7 +7535,6 @@
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Set by the configuration (ContextIndex:Plugins:Catalog): read-only here. Change it there and restart ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex runs in the official container: the catalog address comes only from the configuration (ContextIndex:Plugins:Catalog:Url) and cannot be changed here. You can still switch the catalog on or off.</value></data>
   <data name="PluginLicenseFree" xml:space="preserve"><value>Free — no license needed</value></data>
-  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>Free now; it may become paid later.</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Add a license</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Search installed plugins</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Name, category, ID or publisher</value></data>

@@ -131,7 +131,7 @@ public static class ExtensionPointCommands
             c => $"api/v1/admin/plugins/catalog/plugins/{E(c.Argument(0, "plugin id"))}/install",
             c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null },
             [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
-            details: "A free plugin that may become paid is installed only with --accept-free-terms. " + FreeTermsText);
+            details: "A free plugin with free-plugin terms is installed only with --accept-free-terms. " + FreeTermsText);
 
         // Favourites of the plugin store (the caller's own)
         yield return Get("plugins favorites", "", "Your favourite plugins of the plugin store and whether they are synced with the linked ContextIndex Cloud account.",

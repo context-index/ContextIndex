@@ -21,7 +21,7 @@ public sealed record PluginHardwareRequirement(string? Kind, IReadOnlyList<strin
 
 /// <summary>Whether a plugin is free (manifest and catalog <c>pricing</c>).</summary>
 /// <param name="Model"><see cref="PluginPricingModels"/>.</param>
-/// <param name="MayBecomePaid">A free plugin that may become paid later: installing it requires accepting <c>FreePluginTerms</c>.</param>
+/// <param name="MayBecomePaid">A free plugin with free-plugin terms: installing it requires accepting <c>FreePluginTerms</c>.</param>
 public sealed record PluginPricing(string? Model, bool MayBecomePaid);
 
 public static class PluginPricingModels

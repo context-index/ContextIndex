@@ -13,15 +13,11 @@
     @if (Free && License?.Installed != true && !addLicence)
     {
         @* A free plugin (manifest pricing "free") needs no licence: no licence state, no activation warning, no upload buttons - only a quiet
-           link to add one, for a plugin that checks licences (one that may become paid later). *@
+           link to add one, for a plugin that checks licences. *@
         <div class="ci-cluster">
             <span class="ci-label">@L["PluginLicenseTitle"]</span>
             <StatusChip Kind="StatusKind.Success" Label="@L["PluginLicenseFree"]" data-testid="plugin-license-free" data-ui-id="admin.plugins.assemblies.card.license.free" />
         </div>
-        @if (Pricing?.MayBecomePaid == true)
-        {
-            <p class="ci-xs ci-text-2 ci-m0" data-testid="plugin-license-free-may-become-paid">@L["PluginLicenseFreeMayBecomePaid"]</p>
-        }
         @if (License?.Licensed == true)
         {
             <button type="button" class="ci-link ci-link-button ci-xs" @onclick="() => addLicence = true" data-testid="plugin-license-add"
