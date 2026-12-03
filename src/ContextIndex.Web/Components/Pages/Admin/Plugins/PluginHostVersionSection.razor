@@ -5,10 +5,13 @@
 @inherits PluginLiveComponent
 @using ContextIndex.Infrastructure.Plugins
 
-@* Version lockstep of first-party plugins: they are released with every ContextIndex version under that same version. After ContextIndex is
-   updated, the installed first-party plugins built for the previous version are flagged here, the matching versions of the cloud store are
-   offered and downloaded after the administrator's consent (audited: plugin.host-version.updated and cloud.package.installed). The downloaded
-   packages need an approval before they run; until then the installed version keeps running. *@
+@* Real compatibility of first-party plugins: they are released with every ContextIndex version under that same version, but an update of
+   ContextIndex does not force a plugin update. Each installed first-party plugin shows its state with this version: compatible and tested
+   (built for it, or verified with it by the release job according to the signed catalog), compatible but untested (it keeps running while the
+   plugin API it needs is present; an update is recommended) or not compatible with the reason (plugin API missing, or the signed catalog
+   revoked or withdrew the version or raised the minimum version). The version of the cloud store is offered and downloaded after the
+   administrator's consent (audited: plugin.host-version.updated and cloud.package.installed), or the administrator confirms that the untested
+   versions keep running (audited: plugin.compatibility.untested-acknowledged). Downloaded packages need an approval before they run. *@
 @if (status is { MismatchCount: > 0 })
 {
 <Section Flush="true" data-testid="plugin-host-version" data-ui-id="admin.plugins.host-version" Id="plugin-host-version">
@@ -17,6 +20,11 @@
         @if (status is { MismatchCount: > 0 } s) { <Badge Tone="Tone.Warning" data-testid="plugin-host-version-mismatches">@s.MismatchCount</Badge> }
     </TitleContent>
     <Actions>
+        @if (Acknowledgeable.Count > 0)
+        {
+            <Button Size="ControlSize.Small" Variant="ButtonVariant.Secondary" Icon="@Icons.Check" OnClick="AcknowledgeAsync" Loading="busy" Disabled="busy"
+                    data-testid="plugin-host-version-acknowledge" data-ui-id="admin.plugins.host-version.acknowledge">@L["PluginCompatAcknowledge"]</Button>
+        }
         <Button Size="ControlSize.Small" Variant="ButtonVariant.Primary" Icon="@Icons.Download" OnClick="OpenUpdate" Disabled="@(busy || Updatable.Count == 0)"
                 data-testid="plugin-host-version-update" data-ui-id="admin.plugins.host-version.update">@L["PluginHostVersionUpdate"]</Button>
     </Actions>
@@ -48,14 +56,18 @@
                     </td>
                     <td class="ci-mono ci-small" data-testid="plugin-host-version-built-for">@(context.BuiltForHostVersion ?? "–")</td>
                     <td class="ci-mono ci-small" data-testid="plugin-host-version-available">@(context.AvailableVersion ?? (context.Matches ? "–" : L["PluginHostVersionNotOffered"]))</td>
-                    <td data-testid="plugin-host-version-state" data-matches="@(context.Matches ? "true" : "false")">
-                        @if (context.Matches)
+                    <td data-testid="plugin-host-version-state" data-matches="@(context.Matches ? "true" : "false")" data-state="@context.Compatibility.State">
+                        @if (context.Compatibility.Compatible)
                         {
-                            <Badge Tone="Tone.Success">@L["PluginHostVersionMatches"]</Badge>
+                            <PluginCompatibilityStateBadge Compatibility="context.Compatibility" UiId="admin.plugins.host-version.entry.state" UiKey="@context.PluginId" />
+                            @if (context.Acknowledged)
+                            {
+                                <div class="ci-xs ci-muted" data-testid="plugin-host-version-acknowledged">@L["PluginCompatAcknowledged"]</div>
+                            }
                         }
                         else
                         {
-                            <Badge Tone="Tone.Warning">@L["PluginCatalogNotCompatible"]</Badge>
+                            <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.host-version.entry.state" data-ui-key="@context.PluginId">@L["PluginCatalogNotCompatible"]</Badge>
                             <div class="ci-cell-sub" data-testid="plugin-host-version-reason">@L.Localize(context.Compatibility.Message)</div>
                             @if (!context.CanUpdate && context.Problem is { } problem && problem != context.Compatibility.Message)
                             {
@@ -119,6 +131,8 @@
     private bool busy, updateOpen, consent, termsAccepted;
 
     private IReadOnlyList<PluginHostVersionItem> Updatable => status?.Plugins.Where(p => p.CanUpdate).ToList() ?? [];
+    private IReadOnlyList<PluginHostVersionItem> Acknowledgeable =>
+        status?.Plugins.Where(p => p.Compatibility.State == PluginCompatibilityStates.Untested && !p.Acknowledged).ToList() ?? [];
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
@@ -128,6 +142,10 @@
         await TryAsync(async () => status = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginHostVersionService>().GetAsync(scope, ct)));
         // Seen with plugins built for another ContextIndex version (after an update), and whether the matching versions can be downloaded.
         if (status is { MismatchCount: > 0 } flagged) CountFeature(flagged.Plugins.Any(p => p.CanUpdate) ? "plugin-host-version.flagged.offered" : "plugin-host-version.flagged.not-offered");
+        // The three states shown (usage statistics, counts only): tested, untested, incompatible.
+        if (status is { MismatchCount: > 0 } shown)
+            foreach (var state in shown.Plugins.Select(p => p.Compatibility.State).Where(s => s != PluginCompatibilityStates.Compatible).Distinct())
+                CountFeature("plugin-compatibility.state." + state);
         StateHasChanged();
     }
 
@@ -153,6 +171,16 @@
             await LoadAsync();
             await OnUpdated.InvokeAsync();
         }
+        busy = false;
+    }
+
+    /// <summary>The untested plugins keep running with this version (audited on the server); the update stays offered.</summary>
+    private async Task AcknowledgeAsync()
+    {
+        busy = true;
+        var request = new PluginUntestedAcknowledgeRequest(Acknowledgeable.Select(p => p.PluginId).ToList());
+        if (await TryAsync(async () => status = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginHostVersionService>().AcknowledgeUntestedAsync(scope, request, ct))))
+            Toast.Success(L["PluginCompatAcknowledgedToast"]);
         busy = false;
     }
 

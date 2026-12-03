@@ -31,11 +31,13 @@ public sealed class FakeCloud : HttpMessageHandler
     }
 
     /// <summary>A plugin of the catalog (<paramref name="Description"/>: the store text, by default "<c>Name</c> for tests.").</summary>
-    /// <param name="PackageVersion">The version of its package (default: the host version, the version lockstep of first-party plugins).</param>
+    /// <param name="PackageVersion">The version of its package (default: the host version: first-party plugins are released with every ContextIndex version).</param>
+    /// <param name="Versions">The signed release records (<c>versions[]</c>: version, verifiedHosts, status).</param>
+    /// <param name="MinimumVersion">The lowest plugin version that may run (signed catalog).</param>
     /// <param name="Os">The only operating system it supports (catalog <c>compatibility.os</c>), null: every system.</param>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
         string Audience = "all", bool ForSale = false, string? Description = null, string Licensing = "device", DateTimeOffset? PublishedAt = null,
-        string? PackageVersion = null, string? Os = null, object? Teaser = null, object? Screenshots = null);
+        string? PackageVersion = null, string? Os = null, object? Teaser = null, object? Screenshots = null, object? Versions = null, string? MinimumVersion = null);
 
     private readonly Dictionary<string, byte[]> imageFiles = new(StringComparer.Ordinal);
 
@@ -609,6 +611,8 @@ public sealed class FakeCloud : HttpMessageHandler
                 },
                 teaser = p.Teaser,
                 screenshots = p.Screenshots,
+                versions = p.Versions,
+                minimumVersion = p.MinimumVersion,
                 storeUrl = Origin + "/store/" + p.Id,
                 package = Packages.TryGetValue(p.Id, out var bytes)
                     ? (object)new { artifactId = "art_" + p.Id, status = "live", version = p.PackageVersion ?? HostVersion, sizeBytes = (long)bytes.Length, parts = PartsOf(bytes).Select(x => new { size = x.Size, sha256 = x.Sha256 }).ToArray() }

@@ -165,10 +165,25 @@ public static class PluginEndpoints
 
         plugins.MapGet("/host-version", async (HttpContext http, PluginHostVersionService service) =>
                 Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
-            .WithSummary("First-party plugins and this ContextIndex version: which installed plugins were built for another version (after an update) and the matching versions the cloud store offers.")
-            .WithDescription("First-party plugins are released with every ContextIndex version under that same version (manifest hostVersion). Each plugin has its " +
-                             "compatibility verdict (code, message: \"This plugin is not compatible: your ContextIndex version is X, the plugin requires version Y\" " +
-                             "and what to do). No request is made to the cloud: the offer comes from the last verified cloud catalog of this version.")
+            .WithSummary("First-party plugins and this ContextIndex version: whether each installed plugin is tested, untested or not compatible with this version, and the version the cloud store offers.")
+            .WithDescription("First-party plugins are released with every ContextIndex version under that same version (manifest hostVersion), but an update of ContextIndex " +
+                             "does not force a plugin update: a plugin runs while the plugin API it needs is present. compatibility.state is tested (built for " +
+                             "this version, or verified with it by the release job according to the signed catalog's versions[].verifiedHosts), untested (it runs, " +
+                             "an update is recommended) or incompatible with code and message (plugin-api, or revoked, withdrawn, below-minimum from the signed " +
+                             "catalog). acknowledged: an administrator confirmed that the untested version keeps running. No request is made to the cloud: the " +
+                             "offer comes from the last verified cloud catalog of this version.")
+            .Produces<PluginHostVersionStatus>();
+        plugins.MapPost("/host-version/acknowledge", async (HttpContext http, PluginHostVersionService service) =>
+                await ReadBoundedJsonAsync<PluginUntestedAcknowledgeRequest>(http) switch
+                {
+                    (_, { } problem) => problem,
+                    ({ } request, _) => Results.Ok(await service.AcknowledgeUntestedAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)),
+                    _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
+                })
+            .Audited("plugin.compatibility.untested-acknowledged").Accepts<PluginUntestedAcknowledgeRequest>("application/json")
+            .WithSummary("Acknowledge that installed first-party plugins not tested with this ContextIndex version keep running.")
+            .WithDescription("pluginIds limits the acknowledgement (default: every untested plugin not acknowledged yet). The notice stops asking until the " +
+                             "ContextIndex or the plugin version changes; the update stays offered. Returns the new status; 400 when nothing is waiting.")
             .Produces<PluginHostVersionStatus>();
         plugins.MapPost("/host-version/update", async (HttpContext http, PluginHostVersionService service) =>
                 await ReadBoundedJsonAsync<PluginHostVersionUpdateRequest>(http) switch
@@ -178,8 +193,9 @@ public static class PluginEndpoints
                     _ => Results.Problem("A JSON request body is required.", statusCode: StatusCodes.Status400BadRequest, title: "Invalid request"),
                 })
             .Audited("plugin.host-version.updated").Accepts<PluginHostVersionUpdateRequest>("application/json")
-            .WithSummary("Download the plugin versions that match this ContextIndex from the cloud store and install them (consent required; approve them afterwards).")
-            .WithDescription("consent must be true (the administrator agreed to the downloads). pluginIds limits the update (default: every flagged plugin). " +
+            .WithSummary("Download the plugin versions released with this ContextIndex from the cloud store and install them (consent required; approve them afterwards).")
+            .WithDescription("consent must be true (the administrator agreed to the downloads). pluginIds limits the update (default: every plugin not tested with this " +
+                             "version for which the store offers a version). " +
                              "Each package is downloaded through a download session of the linked ContextIndex Cloud account, checked against the signed catalog " +
                              "(sizes and SHA-256) and installed like an upload; the running version stays active until the new one is approved. Each plugin is " +
                              "reported on its own (updated, unchanged or failed with the reason).")

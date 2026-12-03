@@ -128,12 +128,25 @@ public static class ExtensionPointCommands
         yield return Send("plugins favorite-remove", "<plugin-id>", "Remove a plugin from your favourites of the store.", "DELETE /api/v1/admin/plugins/store/favorites/{pluginId}",
             ["plugin-store.favorite-changed"], c => $"api/v1/admin/plugins/store/favorites/{E(c.Argument(0, "plugin id"))}");
 
-        // Version lockstep of first-party plugins (released with every ContextIndex version under that same version)
-        yield return Get("plugins host-version", "", "First-party plugins and this ContextIndex version: plugins built for another version and the matching versions offered.",
+        // Real compatibility of first-party plugins (released with every ContextIndex version under that same version; they run while the plugin
+        // API they need is present, tested or untested with this version; only the signed catalog blocks a version)
+        yield return Get("plugins host-version", "", "First-party plugins and this ContextIndex version: tested, untested or not compatible, and the version the store offers.",
             "GET /api/v1/admin/plugins/host-version", _ => "api/v1/admin/plugins/host-version",
-            details: "Each plugin shows its compatibility (code and message: \"This plugin is not compatible: your ContextIndex version is X, the plugin requires " +
-                     "version Y\" and what to do). Download the matching versions with 'contextindex plugins host-version-update --consent'.");
-        yield return Send("plugins host-version-update", "", "Download the plugin versions that match this ContextIndex from the cloud store and install them (approve them afterwards).",
+            details: "Each plugin shows its state (compatibility.state: tested, untested or incompatible with code and message). Untested plugins keep running; " +
+                     "download the offered versions with 'contextindex plugins host-version-update --consent', or confirm that they keep running with " +
+                     "'contextindex plugins host-version-acknowledge'.");
+        yield return Send("plugins host-version-acknowledge", "", "Acknowledge that installed first-party plugins not tested with this ContextIndex version keep running.",
+            "POST /api/v1/admin/plugins/host-version/acknowledge", ["plugin.compatibility.untested-acknowledged"], _ => "api/v1/admin/plugins/host-version/acknowledge",
+            c =>
+            {
+                var body = new JsonObject();
+                if (c.Values("plugin").SelectMany(v => v.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList() is { Count: > 0 } ids)
+                    body["pluginIds"] = new JsonArray(ids.Select(i => (JsonNode?)JsonValue.Create(i)).ToArray());
+                return body;
+            },
+            [CliOption.Text("plugin", "id", "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).", repeatable: true)],
+            details: "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.");
+        yield return Send("plugins host-version-update", "", "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).",
             "POST /api/v1/admin/plugins/host-version/update", ["plugin.host-version.updated", "cloud.package.installed"], _ => "api/v1/admin/plugins/host-version/update",
             c =>
             {
@@ -144,7 +157,7 @@ public static class ExtensionPointCommands
                 return body;
             },
             [CliOption.Flag("consent", "I agree to download the matching plugin packages from the ContextIndex Cloud."),
-             CliOption.Text("plugin", "id", "Only this plugin (repeatable; default: every plugin built for another version).", repeatable: true),
+             CliOption.Text("plugin", "id", "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).", repeatable: true),
              CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
             columns: ["pluginId", "fromVersion", "toVersion", "outcome", "message"],
             details: "The packages are checked against the signed cloud catalog of this version and installed like uploads; the running versions stay active until you approve the new ones.");
