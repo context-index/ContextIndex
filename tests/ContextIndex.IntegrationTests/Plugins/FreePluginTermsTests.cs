@@ -65,9 +65,9 @@ public sealed class FreePluginTermsTests : IAsyncLifetime
         var package = Package("acme.free");
         var refused = await UploadAsync(package, null);
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
-        Assert.Contains("free today and may become paid later", await refused.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+        Assert.Contains("is a free plugin with free-plugin terms", await refused.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.BadRequest, (await UploadAsync(package, "2020-01-01")).StatusCode);
-        Assert.Contains(await factory.AuditAsync("plugin.package.rejected"), a => !a.Success && a.Details!.Contains("free today", StringComparison.Ordinal));
+        Assert.Contains(await factory.AuditAsync("plugin.package.rejected"), a => !a.Success && a.Details!.Contains("free-plugin terms", StringComparison.Ordinal));
 
         var installed = await UploadAsync(package, FreePluginTerms.Version);
         Assert.True(installed.StatusCode == HttpStatusCode.OK, await installed.Content.ReadAsStringAsync(Ct));

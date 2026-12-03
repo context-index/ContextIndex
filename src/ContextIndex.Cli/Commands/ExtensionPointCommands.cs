@@ -131,7 +131,7 @@ public static class ExtensionPointCommands
             c => $"api/v1/admin/plugins/catalog/plugins/{E(c.Argument(0, "plugin id"))}/install",
             c => new JsonObject { ["acceptFreeTerms"] = c.Has("accept-free-terms"), ["termsVersion"] = c.Has("accept-free-terms") ? FreeTermsVersion : null },
             [CliOption.Flag("accept-free-terms", "Accept the free-plugin terms: " + FreeTermsText)],
-            details: "A free plugin that may become paid is installed only with --accept-free-terms. " + FreeTermsText);
+            details: "A free plugin with free-plugin terms is installed only with --accept-free-terms. " + FreeTermsText);
 
         // Favourites of the plugin store (the caller's own)
         yield return Get("plugins favorites", "", "Your favourite plugins of the plugin store and whether they are synced with the linked ContextIndex Cloud account.",
@@ -186,8 +186,8 @@ public static class ExtensionPointCommands
     }
 
     /// <summary>The free-plugin terms (the server's FreePluginTerms; the CLI sends the version it showed).</summary>
-    internal const string FreeTermsVersion = "2026-11-26";
-    internal const string FreeTermsText = "This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.";
+    internal const string FreeTermsVersion = "2026-12-03";
+    internal const string FreeTermsText = "This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.";
 
     private static JsonArray Keys(string text) =>
         text == "builtin" ? [] : new JsonArray(text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(k => (JsonNode)k).ToArray());
