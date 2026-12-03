@@ -184,6 +184,50 @@
 .ci-plugin-tone-error b, .ci-plugin-stat.ci-plugin-tone-error .ci-stat-value { color: var(--ci-error-text); }
 .ci-plugin-tone-info b, .ci-plugin-stat.ci-plugin-tone-info .ci-stat-value { color: var(--ci-info-text); }
 a.ci-plugin-topbar { text-decoration: none; }
+/* The top bar indicators (resource indicator and plugin figures). Global, not component-isolated, so PluginTopBarItems gets the same style. */
+.ci-sysind {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--ci-control-h);
+    padding: 0 10px;
+    border-radius: var(--ci-radius-md);
+    border: 1px solid var(--ci-border);
+    background: var(--ci-surface);
+    color: var(--ci-text-2);
+    font-family: var(--ci-font-mono);
+    font-size: var(--ci-text-xs);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.ci-sysind:hover { border-color: var(--ci-border-strong); color: var(--ci-text); text-decoration: none; }
+/* A plugin's figures (extension point top-bar-indicators): a button in the indicator's style that opens their settings. */
+.ci-sysind-extra { cursor: pointer; margin: 0; line-height: inherit; max-width: 40vw; overflow: hidden; }
+.ci-sysind-more { display: none; color: var(--ci-text-muted); }
+.ci-sysind-text { display: inline-flex; align-items: center; gap: 6px; }
+.ci-sysind-metric b { font-weight: 600; color: var(--ci-text-strong); }
+.ci-sysind-sep { color: var(--ci-text-dim); }
+.ci-sysind .ci-sysind-icon { color: var(--ci-accent); flex: none; }
+.ci-sysind-warning { border-color: var(--ci-warning-border); background: var(--ci-warning-soft); }
+.ci-sysind-warning .ci-sysind-icon { color: var(--ci-warning-text); }
+@media (max-width: 1279.98px) {
+    .ci-sysind { width: var(--ci-control-h); padding: 0; justify-content: center; }
+    .ci-sysind-text { display: none; }
+}
+.ci-sysind-own { color: var(--ci-text-muted); }
+/* Network and the ContextIndex share only where the top bar has room. */
+@media (max-width: 1599.98px) {
+    .ci-sysind-wide { display: none; }
+    .ci-sysind-more { display: inline; }
+}
+/* Plugin figures (extension point ui-contributions, top-bar): one line like the resource indicator, the long label truncates. */
+.ci-sysind-extra .ci-sysind-text { min-width: 0; }
+.ci-sysind-extra .ci-sysind-metric { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ci-sysind.ci-plugin-tone-success b { color: var(--ci-success-text); }
+.ci-sysind.ci-plugin-tone-warning b { color: var(--ci-warning-text); }
+.ci-sysind.ci-plugin-tone-error b { color: var(--ci-error-text); }
+.ci-sysind.ci-plugin-tone-info b { color: var(--ci-info-text); }
+
 /* The items stay flex children of the top bar's status cluster (the wrapper only carries the UI id). */
 .ci-plugin-topbar-items { display: contents; }
 
