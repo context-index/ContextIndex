@@ -16,9 +16,9 @@
 .ci-core-hot { border-color: var(--ci-error-border); }
 .ci-core-hot .ci-core-fill { background: color-mix(in srgb, var(--ci-error) 42%, transparent); }
 .ci-core > span:not(.ci-core-fill) { position: relative; }
-/* The index and the clock are small text that the load tint can lie under: text-2 keeps them at 4.5:1 or more on every tint (WCAG 1.4.3;
-   text-muted on the high-load tint was 3.5:1). */
-.ci-core-index { font-size: 10.5px; color: var(--ci-text-2); font-family: var(--ci-font-mono); }
+/* The index and the clock are small text that the load tint can lie under: the text colour keeps them at 4.5:1 or more on every tint of both
+   themes (WCAG 1.4.3; text-muted on the high-load tint was 3.5:1 in the light theme, text-2 3.0 to 3.5:1 in the dark one). */
+.ci-core-index { font-size: 10.5px; color: var(--ci-text); font-family: var(--ci-font-mono); }
 .ci-core-value { font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-strong); }
-.ci-core-clock { font-size: 10px; white-space: nowrap; color: var(--ci-text-2); font-family: var(--ci-font-mono); }
+.ci-core-clock { font-size: 10px; white-space: nowrap; color: var(--ci-text); font-family: var(--ci-font-mono); }
 @media (prefers-reduced-motion: reduce) { .ci-core-fill { transition: none; } }

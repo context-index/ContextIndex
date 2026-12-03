@@ -31,7 +31,7 @@
 .ci-push { margin-inline-start: auto; }
 .ci-grow { flex: 1 1 auto; min-width: 0; }
 
-.ci-grid { display: grid; gap: var(--ci-gap, var(--ci-space-4)); grid-template-columns: repeat(auto-fit, minmax(var(--ci-min, 260px), 1fr)); }
+.ci-grid { display: grid; gap: var(--ci-gap, var(--ci-space-4)); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ci-min, 260px)), 1fr)); }
 .ci-grid-2 { display: grid; gap: var(--ci-gap, var(--ci-space-4)); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ci-grid-3 { display: grid; gap: var(--ci-gap, var(--ci-space-4)); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 899.98px) { .ci-grid-2, .ci-grid-3 { grid-template-columns: minmax(0, 1fr); } }

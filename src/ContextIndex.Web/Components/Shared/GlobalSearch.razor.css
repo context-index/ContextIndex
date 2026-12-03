@@ -144,7 +144,8 @@
 .ci-gs-option-more { justify-content: center; font-size: var(--ci-text-sm); color: var(--ci-accent-text); min-height: 28px; }
 .ci-gs-enter { flex: none; align-self: center; color: var(--ci-text-dim); opacity: 0; }
 .ci-gs-active .ci-gs-enter { opacity: 1; }
-.ci-gs-option ::deep mark.ci-hl { background: var(--ci-mark-bg); color: inherit; font-weight: 600; border-radius: 3px; padding: 0; }
+/* The mark keeps the text colour of marks: the muted colour of a detail line on the tint is below 4.5:1 in the dark theme (WCAG 1.4.3). */
+.ci-gs-option ::deep mark.ci-hl { background: var(--ci-mark-bg); color: var(--ci-mark-text); font-weight: 600; border-radius: 3px; padding: 0; }
 
 .ci-gs-empty { padding: 22px 20px 18px; text-align: center; color: var(--ci-text-2); font-size: var(--ci-text-md); }
 .ci-gs-empty p { margin: 6px auto 0; max-width: 46ch; }

@@ -9,16 +9,23 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ContextIndex.E2ETests.Tests;
 
+/// <summary>The seeded projects, with the Dark Mode theme and an example plugin offered (the documentation stand-ins).</summary>
+public sealed class AccessibilityServerFixture : SeededServerFixture
+{
+    protected override AppServerOptions Options => new() { ConfigureServices = PageAudit.OfferPluginUi };
+}
+
 /// <summary>
-/// Accessibility audit against WCAG 2.1 AA (eCH-0059; docs/ACCESSIBILITY-AUDIT.md, website page "Accessibility statement"). Every page
-/// and the main dialogs are checked with axe-core in English and in Arabic (right to left) in the light theme (the dark theme is the Dark
-/// Mode plugin's, which the test host does not install): a new serious or critical violation fails, known ones are in the reviewed
-/// baseline (Accessibility/axe-baseline.json). The checks axe cannot make are automated where a browser can decide them: the language
-/// and direction of the page, the skip link and the landmarks, a visible focus, Escape and the focus return of dialogs, and reflow at
-/// 320 CSS pixels (WCAG 1.4.10, which also covers 200 % and 400 % zoom of a 1280 px window).
+/// Accessibility audit against WCAG 2.1 AA (eCH-0059; docs/ACCESSIBILITY-AUDIT.md, website page "Accessibility statement"). Every page,
+/// each of its tabs and the main dialogs are checked with axe-core in English and in Arabic (right to left), in the light and the dark
+/// theme (<see cref="PageAudit"/>): a new serious or critical violation fails, known ones are in the reviewed baseline
+/// (Accessibility/axe-baseline.json). Every view is also checked at 200 % and 400 % zoom (no sideways scrolling) and with reduced motion.
+/// The checks axe cannot make are automated where a browser can decide them: the language and direction of the page, the skip link and the
+/// landmarks, a visible focus, and Escape and the focus return of dialogs. The keyboard flows are in <c>AccessibilityKeyboardTests</c>,
+/// the sign-in and first-run pages that need other fixtures in <c>AccessibilityAccountTests</c>.
 /// </summary>
-public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFixture playwright)
-    : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
+public sealed class AccessibilityTests(AccessibilityServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<AccessibilityServerFixture>(fixture, playwright), IClassFixture<AccessibilityServerFixture>
 {
     /// <summary>The audited pages of a signed-in administrator (route templates; the placeholders are filled from the seeded data).</summary>
     public static readonly IReadOnlyList<string> SignedInPages =
@@ -30,6 +37,8 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         "/developers", "/chat", "/support", "/release-notes", "/license", "/account/api-keys", "/account/profile",
         "/account/notifications", "/account/usage", "/admin/settings", "/admin/database", "/admin/database-connections", "/admin/models",
         "/admin/ai-models", "/admin/ai-models/events", "/admin/users", "/admin/sign-in", "/admin/plugins", "/admin/plugins/store",
+        "/admin/plugins/features", "/admin/plugins/settings", "/admin/plugins/details/example.missing", "/plugins/example.insights/insights",
+        "/account/two-factor/setup", "/account/recovery-codes", "/account/consent", "/account/denied", "/error/404",
         "/admin/audit", "/admin/logs", "/admin/diagnostics", "/admin/notifications", "/admin/observability", "/admin/oauth-clients",
         "/admin/updates", "/admin/usage-statistics", "/admin/monitoring", "/operations", "/monitoring/system", "/monitoring/api",
         "/monitoring/mcp", "/monitoring/search", "/monitoring/models", "/monitoring/chat", "/monitoring/tokens", "/ui-kit",
@@ -37,7 +46,16 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
 
     /// <summary>The audited pages without a sign-in (static server-rendered account pages and the error page).</summary>
     public static readonly IReadOnlyList<string> AnonymousPages =
-        ["/account/login", "/account/forgot-password", "/account/recover", "/account/sign-in-link", "/error"];
+    [
+        "/account/login", "/account/forgot-password", "/account/recover", "/account/sign-in-link", "/account/sign-in-link/confirm",
+        "/account/sign-in-link/confirm?token=audit", "/account/reset-password", "/account/reset-password?userId=audit&token=audit", "/error",
+    ];
+
+    /// <summary>Signed-in pages rendered on the server only (no interactive circuit to wait for).</summary>
+    private static readonly IReadOnlySet<string> StaticPages = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "/account/two-factor/setup", "/account/recovery-codes", "/account/consent", "/account/denied", "/error", "/error/404",
+    };
 
     public static readonly IReadOnlyList<string> Languages = ["en", "ar"];
 
@@ -56,22 +74,39 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
 
     [Theory]
     [MemberData(nameof(SignedInCases))]
-    public async Task Signed_in_page_has_no_new_serious_or_critical_violations(string page, string language)
+    public async Task Signed_in_page_has_no_accessibility_problems(string page, string language)
     {
+        // Pages that answer with an error status on purpose.
+        if (page.StartsWith("/error", StringComparison.Ordinal)) AllowErrorStatus();
         await OpenAsync(page, language);
         await AssertPageLanguageAsync(language);
-        await AssertNoNewViolationsAsync(page, language);
+        var problems = new List<string>();
+        await PageAudit.CheckAsync(Page, page, language, problems);
+        // Every further tab of the page's views (PageTabs), audited as its own view.
+        var tabs = Page.Locator("main [data-ci-page-tabs] [role=tab]");
+        var count = await tabs.CountAsync();
+        for (var i = 0; i < count; i++)
+        {
+            var tab = tabs.Nth(i);
+            if (await tab.GetAttributeAsync("aria-selected") == "true") continue;
+            var id = await tab.GetAttributeAsync("id") ?? i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            await OpenTabAsync(tab);
+            await WaitForLoadedAsync();
+            await PageAudit.CheckAsync(Page, $"{page}#{id}", language, problems);
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
     [Theory]
     [MemberData(nameof(AnonymousCases))]
-    public async Task Anonymous_page_has_no_new_serious_or_critical_violations(string page, string language)
+    public async Task Anonymous_page_has_no_accessibility_problems(string page, string language)
     {
         await SwitchUserAsync(null, null);
         await Page.GotoAsync($"/culture/set?culture={language}&returnUrl={Uri.EscapeDataString(page)}");
-        await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", language);
         await AssertPageLanguageAsync(language);
-        await AssertNoNewViolationsAsync(page, language);
+        var problems = new List<string>();
+        await PageAudit.CheckAsync(Page, page, language, problems);
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
     /// <summary>The main dialogs and popups, each audited while open; Escape closes it and the focus goes back to the control that opened it.</summary>
@@ -181,28 +216,6 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         Assert.True(invisible.Count == 0, $"Focus without a visible indicator on {page} ({language}): {string.Join(", ", invisible)}");
     }
 
-    /// <summary>WCAG 1.4.10 reflow: at 320 CSS pixels (a 1280 px window at 400 % zoom) no page scrolls horizontally; wide tables and code scroll inside their own box.</summary>
-    [Theory]
-    [InlineData("en")]
-    [InlineData("ar")]
-    public async Task Pages_reflow_at_320_css_pixels(string language)
-    {
-        await Page.SetViewportSizeAsync(320, 640);
-        var overflowing = new List<string>();
-        foreach (var page in new[]
-                 {
-                     "/", "/search?q=orders", "/projects", "/projects/shop", "/indexing", "/chat", "/admin/settings", "/admin/users",
-                     "/admin/models", "/admin/ai-models", "/admin/plugins", "/admin/diagnostics", "/admin/audit", "/monitoring/system", "/account/profile",
-                 })
-        {
-            await OpenAsync(page, language);
-            var overflow = await Page.EvaluateAsync<int>("() => document.documentElement.scrollWidth - window.innerWidth");
-            if (overflow > 1)
-                overflowing.Add($"{page} (+{overflow} px: {await Page.EvaluateAsync<string>(WidestElement)})");
-        }
-        Assert.True(overflowing.Count == 0, $"Pages that scroll horizontally at 320 px ({language}): {string.Join(", ", overflowing)}");
-    }
-
     [Theory]
     [InlineData("ar")]
     [InlineData("en")]
@@ -239,7 +252,8 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         var path = await FillAsync(template);
         // Set the language and open the requested route in one navigation, including for a fresh page.
         var target = await IsCultureAsync(language) ? path : $"/culture/set?culture={language}&returnUrl={Uri.EscapeDataString(path)}";
-        await GotoAsync(target);
+        if (StaticPages.Contains(template)) await Page.GotoAsync(target);
+        else await GotoAsync(target);
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", language);
         await Expect(Page.Locator("main").First).ToBeVisibleAsync();
         // The component gallery shows the loading skeletons on purpose.
@@ -269,20 +283,17 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("dir", language == "ar" ? "rtl" : "ltr");
     }
 
-    private async Task AssertNoNewViolationsAsync(string page, string language)
-    {
-        var findings = await AxeAudit.RunAsync(Page);
-        AxeAudit.Save(page, language, "light", findings);
-        var fresh = AxeAudit.NewBlocking(findings, page, language);
-        Assert.True(fresh.Count == 0, AxeAudit.Describe(page, language, fresh));
-    }
-
     private async Task AuditOpenAsync(string name, string language)
     {
-        var findings = await AxeAudit.RunAsync(Page);
-        AxeAudit.Save(name, language, "light", findings);
-        var fresh = AxeAudit.NewBlocking(findings, name, language);
-        Assert.True(fresh.Count == 0, AxeAudit.Describe(name, language, fresh));
+        var problems = new List<string>();
+        await PageAudit.CheckAsync(Page, name, language, problems, reflow: false);
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    private void AllowErrorStatus()
+    {
+        AllowFailedRequest("/error/404.*HTTP 404");
+        AllowConsoleError("status of 404");
     }
 
     private async Task AuditPopupAsync(string name, string language, ILocator opener, ILocator popup)
@@ -297,23 +308,6 @@ public sealed class AccessibilityTests(SeededServerFixture fixture, PlaywrightFi
         Assert.True(await opener.EvaluateAsync<bool>("e => e === document.activeElement || e.contains(document.activeElement)"),
             $"{name}: the focus goes back to the control that opened it.");
     }
-
-    /// <summary>The innermost elements that reach past the window's edge (for the failure message of the reflow test).</summary>
-    private const string WidestElement = """
-        () => {
-          const width = window.innerWidth, rtl = document.documentElement.dir === 'rtl';
-          const beyond = e => { const r = e.getBoundingClientRect(); return r.width > 0 && (rtl ? r.left < -1 : r.right > width + 1); };
-          // Inside a box that scrolls or clips sideways (a table's scroll box) an element may reach past the edge without widening the page.
-          const clipped = e => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) {
-              if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(n).overflowX)) return true; } return false; };
-          const out = [...document.querySelectorAll('body *')].filter(e => beyond(e) && !clipped(e) && ![...e.children].some(beyond));
-          return out.slice(0, 3).map(e => {
-            const named = e.closest('[data-ui-id], [data-testid]');
-            const where = named ? ` in [${named.getAttribute('data-ui-id') || named.getAttribute('data-testid')}]` : '';
-            return e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : '') + where;
-          }).join(', ');
-        }
-        """;
 
     private sealed class FocusState
     {

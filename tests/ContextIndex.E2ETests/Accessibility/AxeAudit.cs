@@ -59,9 +59,9 @@ public static class AxeAudit
     }
 
     /// <summary>The blocking findings the baseline does not list for this page and language.</summary>
-    public static IReadOnlyList<Finding> NewBlocking(IEnumerable<Finding> findings, string page, string language) =>
+    public static IReadOnlyList<Finding> NewBlocking(IEnumerable<Finding> findings, string page, string language, string theme = "light") =>
         findings.Where(f => Blocking.Contains(f.Impact))
-            .Select(f => f with { Nodes = f.Nodes.Where(n => !KnownViolations.Covers(f.Rule, page, language, n.Target)).ToArray() })
+            .Select(f => f with { Nodes = f.Nodes.Where(n => !KnownViolations.Covers(f.Rule, page, language, theme, n.Target)).ToArray() })
             .Where(f => f.Nodes.Count > 0)
             .ToList();
 
@@ -75,12 +75,14 @@ public static class AxeAudit
     }
 
     /// <summary>A readable failure message: rule, impact, help and the first elements of every new finding.</summary>
-    public static string Describe(string page, string language, IEnumerable<Finding> findings) =>
-        $"New serious or critical accessibility violations on {page} ({language}) - fix them, or add a reviewed entry with a reason to " +
+    public static string Describe(string page, string language, IEnumerable<Finding> findings) => Describe(page, language, "light", findings);
+
+    public static string Describe(string page, string language, string theme, IEnumerable<Finding> findings) =>
+        $"New serious or critical accessibility violations on {page} ({language}, {theme}) - fix them, or add a reviewed entry with a reason to " +
         "tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json:" + Environment.NewLine +
         string.Join(Environment.NewLine, findings.Select(f =>
             $"  [{f.Impact}] {f.Rule}: {f.Help} ({f.HelpUrl})" + Environment.NewLine +
-            string.Join(Environment.NewLine, f.Nodes.Take(5).Select(n => $"      {n.Target}  {n.Html}"))));
+            string.Join(Environment.NewLine, f.Nodes.Take(5).Select(n => $"      {n.Target}  {n.Html}  {n.Summary}"))));
 
     private static string? Summary(AxeResultNode node)
     {
@@ -123,17 +125,18 @@ public static class AxeAudit
 
         /// <summary>
         /// True when an entry accepts the rule for the element (its axe target selector contains the entry's target; no target: any element)
-        /// on the page (or on every page: "*") in the language (or every language: "*").
+        /// on the page (or on every page: "*") in the language and the theme (none or "*": every one).
         /// </summary>
-        public bool Covers(string rule, string page, string language, string target) => Entries.Any(e =>
+        public bool Covers(string rule, string page, string language, string theme, string target) => Entries.Any(e =>
             string.Equals(e.Rule, rule, StringComparison.Ordinal) &&
             (e.Page == "*" || string.Equals(e.Page, page, StringComparison.Ordinal)) &&
             (e.Language is null or "*" || string.Equals(e.Language, language, StringComparison.Ordinal)) &&
+            (e.Theme is null or "*" || string.Equals(e.Theme, theme, StringComparison.Ordinal)) &&
             (string.IsNullOrEmpty(e.Target) || target.Contains(e.Target, StringComparison.Ordinal)));
     }
 
     /// <summary>
-    /// One accepted violation: the axe rule, the page (route template, "*": every page), the language ("*" or none: both), the element
+    /// One accepted violation: the axe rule, the page (route template, "*": every page), the language and the theme ("*" or none: all), the element
     /// (a part of its axe target selector; none: every element), why it is accepted and how it will be fixed.
     /// </summary>
     public sealed class BaselineEntry
@@ -141,6 +144,7 @@ public static class AxeAudit
         public string Rule { get; init; } = "";
         public string Page { get; init; } = "";
         public string? Language { get; init; }
+        public string? Theme { get; init; }
         public string? Target { get; init; }
         public string Reason { get; init; } = "";
         public string? Fix { get; init; }
