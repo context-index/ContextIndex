@@ -14,7 +14,8 @@ namespace ContextIndex.Core.Indexing;
 /// The budget is a number of concurrently busy indexing threads (<see cref="MaxThreads"/>): <c>percent × logical
 /// processors</c>, at least one. CPU-heavy indexing work holds a <see cref="Permit"/> while it computes: embedding workers
 /// per text, parallel loops (<see cref="ParallelFor"/>) per item, an indexing run per changed file. Permits are never
-/// nested (a holder never waits for a second permit), so a budget of one thread cannot deadlock. Parallel loops run on
+/// nested (a holder never waits for a second permit), so a budget of one thread cannot deadlock. A holder that awaits work which may wait
+/// (a file's analyzers) does so with <see cref="Permit.AwaitAsync{T}"/>, which hands the slot on while the work waits. Parallel loops run on
 /// dedicated below-normal-priority threads, never on the thread pool that serves requests and Blazor circuits, and no thread-pool thread
 /// waits synchronously for a permit or a parallel loop (<see cref="AcquireAsync"/>, <see cref="ParallelForAsync"/>,
 /// <see cref="RunDedicatedAsync{T}"/>): on two processors the budget is one thread and the pool starts with two. Configured by
@@ -400,18 +401,64 @@ public static class IndexingCpuBudget
         Complete(granted);
     }
 
+    /// <summary>
+    /// How long work awaited under a permit (<see cref="Permit.AwaitAsync{T}"/>) keeps the slot before it is presumed to be waiting rather than
+    /// computing (2 s).
+    /// </summary>
+    public static TimeSpan WaitingGrace => TimeSpan.FromTicks(Interlocked.Read(ref waitingGraceTicks));
+
+    private static readonly TimeSpan DefaultWaitingGrace = TimeSpan.FromSeconds(2);
+    private static long waitingGraceTicks = DefaultWaitingGrace.Ticks;
+
+    /// <summary>Overrides <see cref="WaitingGrace"/> (tests only; null restores the default).</summary>
+    public static void SetWaitingGraceForTesting(TimeSpan? grace) => Interlocked.Exchange(ref waitingGraceTicks, (grace ?? DefaultWaitingGrace).Ticks);
+
     /// <summary>A held indexing thread slot.</summary>
     public sealed class Permit : IDisposable
     {
-        private int released;
+        private const int Held = 0;
+        private const int HandedOn = 1;
+        private const int Disposed = 2;
+        private int state;
 
         internal Permit()
         {
         }
 
+        /// <summary>
+        /// Awaits <paramref name="work"/> that runs elsewhere on behalf of this permit's unit of work (the analyzers of a file run on the thread
+        /// pool under the file's permit). The slot stays taken while the work computes; when it has not finished within <see cref="WaitingGrace"/>,
+        /// it is presumed to be waiting (for I/O, a plugin, a database, or a hang until its time limit) and the slot is handed on meanwhile: a
+        /// permit held across a wait stops the indexing of every other run of the process (two processors: one slot) for as long as the wait
+        /// lasts. When the work succeeds after that, the slot is taken again (in turn) before this call returns, so the caller's further CPU work
+        /// stays within the budget; when it fails, the failure is rethrown at once (the permit then holds no slot, and disposing it releases
+        /// nothing).
+        /// </summary>
+        public async Task<T> AwaitAsync<T>(Task<T> work, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(work);
+            if (work.IsCompleted || Volatile.Read(ref state) != Held) return await work.ConfigureAwait(false);
+            using (var grace = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
+                if (await Task.WhenAny(work, Task.Delay(WaitingGrace, grace.Token)).ConfigureAwait(false) == work)
+                {
+                    await grace.CancelAsync().ConfigureAwait(false); // stops the timer
+                    return await work.ConfigureAwait(false);
+                }
+            }
+            if (Interlocked.CompareExchange(ref state, HandedOn, Held) != Held) return await work.ConfigureAwait(false);
+            Release();
+            var result = await work.ConfigureAwait(false);
+            var again = await AcquireAsync(cancellationToken).ConfigureAwait(false);
+            // The slot of the new permit becomes this permit's (the caller disposes this one).
+            Interlocked.Exchange(ref again.state, Disposed);
+            if (Interlocked.CompareExchange(ref state, Held, HandedOn) != HandedOn) Release();
+            return result;
+        }
+
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref released, 1) == 0) Release();
+            if (Interlocked.Exchange(ref state, Disposed) == Held) Release();
         }
     }
 }
