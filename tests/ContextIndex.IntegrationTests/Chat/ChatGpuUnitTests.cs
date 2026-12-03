@@ -66,6 +66,13 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
     public Func<int, bool, Exception?> TokenFailure { get; set; } = (_, _) => null;
     public TimeSpan GpuTokenDelay { get; set; } = TimeSpan.FromMilliseconds(1);
     public TimeSpan CpuTokenDelay { get; set; } = TimeSpan.FromMilliseconds(40);
+    /// <summary>Tokens of one answer (at most the request's limit).</summary>
+    public int TokensPerAnswer { get; set; } = 10;
+    /// <summary>
+    /// (generation index on this device kind, token index, on the GPU) → the token's delay instead of the fixed one (null: the fixed one):
+    /// simulates one-time work such as CUDA compiling its kernels during the first GPU answer.
+    /// </summary>
+    public Func<int, int, bool, TimeSpan?> TokenDelayAt { get; set; } = (_, _, _) => null;
     public long FreeAfterLoad { get; set; } = 9L << 30;
 
     /// <summary>The acceleration pack's answer when the native runtime loads (null: no pack; e.g. <c>ChatNativeBackendHook.Select</c>).</summary>
@@ -173,12 +180,19 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             ObjectDisposedException.ThrowIf(Disposed, this);
-            lock (runtime.Generations) runtime.Generations.Add(generate);
-            stats.PromptTokens = CountTokens(prompt);
-            for (var i = 0; i < Math.Min(10, request.MaxOutputTokens); i++)
+            int generation;
+            lock (runtime.Generations)
             {
-                var delay = generate.Gpu ? runtime.GpuTokenDelay : runtime.CpuTokenDelay;
-                await Task.Delay(delay, cancellationToken);
+                generation = runtime.Generations.Count(g => g.Gpu == generate.Gpu);
+                runtime.Generations.Add(generate);
+            }
+            stats.PromptTokens = CountTokens(prompt);
+            for (var i = 0; i < Math.Min(runtime.TokensPerAnswer, request.MaxOutputTokens); i++)
+            {
+                var simulated = runtime.TokenDelayAt(generation, i, generate.Gpu);
+                var delay = simulated ?? (generate.Gpu ? runtime.GpuTokenDelay : runtime.CpuTokenDelay);
+                // A simulated delay only moves the token clock (seconds of compilation without waiting for them).
+                await Task.Delay(simulated is null ? delay : TimeSpan.FromMilliseconds(1), cancellationToken);
                 runtime.Clock.Advance(delay);
                 if (runtime.TokenFailure(i, generate.Gpu) is { } failure) throw failure;
                 stats.CompletionTokens++;
@@ -591,6 +605,123 @@ public sealed class ChatGpuUnitTests : IDisposable
         var (third, thirdRuntime, _) = Create(Probe(Rtx), RtxGgml);
         using var owner = third;
         Assert.Equal("vulkan:Discrete Test GPU", (await AskAsync(third)).Stats.Accelerator);
+    }
+
+    [Fact]
+    public async Task One_time_kernel_compilation_in_the_first_gpu_answer_is_a_warm_up_and_never_makes_the_gpu_slower_than_the_cpu()
+    {
+        // Like a CUDA build without native code for the GPU: the driver compiles the kernels during the first GPU answer (seconds per token),
+        // then the GPU is many times faster than the CPU.
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(5);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(40);
+        runtime.TokenDelayAt = (generation, _, gpu) => gpu && generation == 0 ? TimeSpan.FromSeconds(3) : null;
+        var (_, stats) = await AskAsync(backend);
+        Assert.Equal("vulkan:Discrete Test GPU", stats.Accelerator);
+        var test = backend.GetStatus().Acceleration!.SelfTest!;
+        Assert.True(test.Passed);
+        Assert.Equal(200, test.GpuTokensPerSecond);
+        Assert.Equal(25, test.CpuTokensPerSecond);
+        Assert.Null(backend.GetStatus().Acceleration!.Reason);
+    }
+
+    [Fact]
+    public async Task A_single_stall_during_the_measured_gpu_answer_does_not_count()
+    {
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(5);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(100);
+        // A kernel the warm-up did not reach compiles at the measured answer's third token: the median time between tokens ignores it.
+        runtime.TokenDelayAt = (generation, token, gpu) => gpu && generation == 1 && token == 2 ? TimeSpan.FromSeconds(20) : null;
+        var (_, stats) = await AskAsync(backend);
+        Assert.Equal("vulkan:Discrete Test GPU", stats.Accelerator);
+        Assert.Equal(200, backend.GetStatus().Acceleration!.SelfTest!.GpuTokensPerSecond);
+    }
+
+    [Fact]
+    public async Task A_gpu_that_looks_slower_once_is_measured_again_and_kept_when_the_second_measurement_is_fast()
+    {
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(5);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(100);
+        // The whole first measured answer is slow (the warm-up and the measurement both hit one-time work): the second measurement counts.
+        runtime.TokenDelayAt = (generation, _, gpu) => gpu && generation <= 1 ? TimeSpan.FromSeconds(1) : null;
+        var (_, stats) = await AskAsync(backend);
+        Assert.Equal("vulkan:Discrete Test GPU", stats.Accelerator);
+        Assert.Equal(200, backend.GetStatus().Acceleration!.SelfTest!.GpuTokensPerSecond);
+        // Warm-up, first measurement, second measurement on the GPU (before the answer itself).
+        Assert.True(runtime.Generations.Count(g => g.Gpu) >= 3);
+    }
+
+    [Fact]
+    public async Task A_consistently_slow_gpu_goes_to_the_cpu_after_the_warm_up_and_a_second_measurement()
+    {
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(30);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(13);
+        var (_, stats) = await AskAsync(backend);
+        Assert.Equal("cpu", stats.Accelerator);
+        var status = backend.GetStatus().Acceleration!;
+        Assert.Equal(GpuFallbackReasons.SlowerThanCpu, status.Reason);
+        Assert.Equal("Discrete Test GPU: 33.3 tokens/s on the GPU, 76.9 tokens/s on the CPU.", status.ReasonDetail);
+        // Warm-up and two measurements on the GPU, one on the CPU; the answer itself runs on the CPU.
+        Assert.Equal(3, runtime.Generations.Count(g => g.Gpu));
+    }
+
+    [Fact]
+    public async Task Too_few_tokens_to_compare_keep_the_gpu()
+    {
+        var (backend, runtime, _) = Create(Probe(Rtx), RtxGgml);
+        using var owner = backend;
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(30);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(1);
+        // The model stops after four tokens: three times between tokens are not enough to send the GPU to the CPU.
+        runtime.TokensPerAnswer = 4;
+        var (_, stats) = await AskAsync(backend);
+        Assert.Equal("vulkan:Discrete Test GPU", stats.Accelerator);
+        var test = backend.GetStatus().Acceleration!.SelfTest!;
+        Assert.True(test.Passed);
+        Assert.Contains("too few tokens", test.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_CUDA_kernel_cache_is_kept_in_the_data_folder_unless_the_operator_set_one()
+    {
+        var saved = (Path: Environment.GetEnvironmentVariable("CUDA_CACHE_PATH"), Size: Environment.GetEnvironmentVariable("CUDA_CACHE_MAXSIZE"));
+        try
+        {
+            var cache = Path.Combine(directory, LlamaNativeRuntime.CudaCacheFolder);
+            Environment.SetEnvironmentVariable("CUDA_CACHE_PATH", "/operator/cache");
+            Environment.SetEnvironmentVariable("CUDA_CACHE_MAXSIZE", null);
+            LlamaSession.ConfigureCudaCache(cache, NullLogger.Instance);
+            Assert.Equal(("/operator/cache", null), (Environment.GetEnvironmentVariable("CUDA_CACHE_PATH"), Environment.GetEnvironmentVariable("CUDA_CACHE_MAXSIZE")));
+            Assert.False(Directory.Exists(cache));
+
+            Environment.SetEnvironmentVariable("CUDA_CACHE_PATH", null);
+            LlamaSession.ConfigureCudaCache(cache, NullLogger.Instance);
+            Assert.True(Directory.Exists(cache));
+            Assert.Equal(cache, Environment.GetEnvironmentVariable("CUDA_CACHE_PATH"));
+            Assert.Equal("4294967296", Environment.GetEnvironmentVariable("CUDA_CACHE_MAXSIZE"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("CUDA_CACHE_PATH", saved.Path);
+            Environment.SetEnvironmentVariable("CUDA_CACHE_MAXSIZE", saved.Size);
+        }
+    }
+
+    [Fact]
+    public void Speed_is_one_token_per_median_time_between_tokens()
+    {
+        Assert.Equal(0, GpuSelfTest.TokensPerSecond([]));
+        Assert.Equal(10, GpuSelfTest.TokensPerSecond([0.1, 0.1, 30, 0.1, 0.1]), 6);
+        Assert.Equal(4, GpuSelfTest.TokensPerSecond([0.2, 0.3]), 6);
+        Assert.False(GpuSelfTest.Compare("g", true, 1, 10).Passed);
+        Assert.True(GpuSelfTest.Compare("g", true, 1, 10, conclusive: false).Passed);
     }
 
     [Theory]

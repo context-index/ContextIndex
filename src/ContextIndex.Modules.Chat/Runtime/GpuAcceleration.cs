@@ -305,9 +305,37 @@ public sealed record GpuSelfTest
     /// <summary>The GPU must not generate slower than the CPU by more than this share (measurements vary by a few percent).</summary>
     public const double Tolerance = 0.9;
 
-    public static GpuSelfTest Compare(string device, bool allLayers, double gpuTokensPerSecond, double cpuTokensPerSecond) =>
-        gpuTokensPerSecond >= cpuTokensPerSecond * Tolerance
-            ? new GpuSelfTest { Device = device, AllLayers = allLayers, Passed = true, GpuTokensPerSecond = gpuTokensPerSecond, CpuTokensPerSecond = cpuTokensPerSecond }
+    /// <summary>
+    /// Tokens (after the first one) a measurement needs before "slower than the CPU" may be decided from it; a shorter answer (the model stopped
+    /// early) keeps the GPU.
+    /// </summary>
+    public const int MinimumMeasuredTokens = 8;
+
+    /// <summary>
+    /// Tokens per second from the times between tokens (seconds): one token per median time, so a few stalls (a kernel compiled on first use,
+    /// a busy moment) do not count, while a GPU that is slow on every token stays slow. 0 without any time.
+    /// </summary>
+    public static double TokensPerSecond(IReadOnlyList<double> gaps)
+    {
+        if (gaps.Count == 0) return 0;
+        var sorted = gaps.Order().ToArray();
+        var middle = sorted.Length / 2;
+        var median = sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+        return median > 0 ? 1 / median : 0;
+    }
+
+    /// <param name="conclusive">
+    /// Both measurements had enough tokens (<see cref="MinimumMeasuredTokens"/>): without, a slower GPU is kept (passed, with the figures in the
+    /// detail), never sent to the CPU on too little evidence.
+    /// </param>
+    public static GpuSelfTest Compare(string device, bool allLayers, double gpuTokensPerSecond, double cpuTokensPerSecond, bool conclusive = true) =>
+        gpuTokensPerSecond >= cpuTokensPerSecond * Tolerance || !conclusive
+            ? new GpuSelfTest
+            {
+                Device = device, AllLayers = allLayers, Passed = true, GpuTokensPerSecond = gpuTokensPerSecond, CpuTokensPerSecond = cpuTokensPerSecond,
+                Detail = gpuTokensPerSecond >= cpuTokensPerSecond * Tolerance ? null
+                    : string.Create(CultureInfo.InvariantCulture, $"{device}: too few tokens to compare ({gpuTokensPerSecond:0.0} tokens/s on the GPU, {cpuTokensPerSecond:0.0} tokens/s on the CPU); the GPU is kept."),
+            }
             : new GpuSelfTest
             {
                 Device = device, AllLayers = allLayers, Reason = GpuFallbackReasons.SlowerThanCpu, GpuTokensPerSecond = gpuTokensPerSecond, CpuTokensPerSecond = cpuTokensPerSecond,

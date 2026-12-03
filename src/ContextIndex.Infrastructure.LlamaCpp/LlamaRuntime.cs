@@ -158,12 +158,27 @@ public sealed class LlamaNativeRuntime : ILlamaRuntime
 
     public LlamaNativeInfo? Native => native;
 
+    /// <summary>The folder of CUDA's compiled kernels below the chat models folder (a dot folder: never listed as a model).</summary>
+    public const string CudaCacheFolder = ".cuda-cache";
+
+    private readonly string? cudaCacheDirectory;
+
+    public LlamaNativeRuntime() : this(null)
+    {
+    }
+
+    /// <param name="cudaCacheDirectory">
+    /// Where CUDA keeps the kernels it compiled from PTX (<c>CUDA_CACHE_PATH</c>) when an acceleration pack's CUDA build is loaded; null: the
+    /// driver's default.
+    /// </param>
+    public LlamaNativeRuntime(string? cudaCacheDirectory) => this.cudaCacheDirectory = cudaCacheDirectory;
+
     public LlamaNativeInfo Initialize(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger) =>
-        native ??= InitializeCore(preferVulkan, visibleVulkanDevices, logger);
+        native ??= InitializeCore(preferVulkan, visibleVulkanDevices, logger, cudaCacheDirectory);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static LlamaNativeInfo InitializeCore(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger) =>
-        LlamaSession.ConfigureNative(preferVulkan, visibleVulkanDevices, logger);
+    private static LlamaNativeInfo InitializeCore(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger, string? cudaCacheDirectory) =>
+        LlamaSession.ConfigureNative(preferVulkan, visibleVulkanDevices, logger, cudaCacheDirectory);
 
     public IReadOnlyList<LlamaDevice> Devices() => native is null ? [] : ListDevices();
 

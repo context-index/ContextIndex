@@ -61,7 +61,7 @@ instalación vacía.
 | `setup-connector.json` | Solo entre la configuración inicial y el reinicio: la conexión PostgreSQL para las bases de datos de los proyectos, cifrada y pendiente de guardarse. |
 | `projects/` | Una base de datos SQLite por proyecto (`ContextIndex:Storage:SqliteDirectory` cambia su ubicación). Los proyectos que utilizan PostgreSQL tienen su base de datos en el servidor. |
 | `models/` | Los modelos de embeddings, con una carpeta por modelo (`model.onnx`, `tokenizer.json`, …). |
-| `chat-models/` | Los modelos de chat locales (archivos GGUF) y los resultados de la prueba automática de la GPU (`.gpu-selftest.json`); `ContextIndex:Chat:ModelsDirectory` cambia su ubicación. |
+| `chat-models/` | Los modelos de chat locales (archivos GGUF), los resultados de la prueba automática de la GPU (`.gpu-selftest.json`) y los kernels de CUDA compilados una sola vez con el paquete de aceleración NVIDIA (`.cuda-cache/`); `ContextIndex:Chat:ModelsDirectory` cambia su ubicación. |
 | `keys/` | El anillo de claves de Data Protection y las claves de firma y cifrado de OAuth generadas. **Secreto.** |
 | `certificates/` | Certificados raíz a los que las conexiones de base de datos pueden hacer referencia por nombre de archivo ([Conexiones de base de datos](./database-connections), TLS). |
 | `plugins/` | Los plugins instalados (`ContextIndex:Plugins:Directory` cambia su ubicación); `plugin-native/` contiene sus bibliotecas nativas. |
