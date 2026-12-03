@@ -85,6 +85,7 @@ internal sealed class LlamaSession : ILlamaModel
             var vulkan = false;
             var description = "llama.cpp";
             ChatNativeBackend? pack = null;
+            string? packFailure = null;
             if (!NativeLibraryConfig.LLama.LibraryHasLoaded)
             {
                 NativeLibraryConfig.All.WithLogCallback((level, message) =>
@@ -97,14 +98,17 @@ internal sealed class LlamaSession : ILlamaModel
                 // An operator's own GGML_VK_VISIBLE_DEVICES wins.
                 if (preferVulkan && !OperatingSystem.IsMacOS() && visibleVulkanDevices.Count > 0 && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES")))
                     NativeEnvironment.Set("GGML_VK_VISIBLE_DEVICES", string.Join(',', visibleVulkanDevices));
-                // An execution provider pack may choose another llama.cpp build (execution-providers extension point, e.g. CUDA).
-                pack = ChatNativeBackendHook.Select();
+                // An execution provider pack may choose another llama.cpp build (execution-providers extension point, e.g. CUDA); it wins over
+                // Vulkan, and Vulkan never stands in for the pack's GPUs (LlamaNativeSelection).
+                var choice = LlamaNativeSelection.Choose(preferVulkan, ChatNativeBackendHook.Devices().Count > 0, ChatNativeBackendHook.Select);
+                pack = choice.Pack;
+                packFailure = choice.PackFailure;
                 // CUDA numbers its devices fastest first by default: PCI bus order is the order of nvidia-smi and of the host's own device list (an
                 // operator's own CUDA_DEVICE_ORDER wins), so identical cards (two T4s) are told apart by their position.
                 if (pack?.UseCuda == true && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CUDA_DEVICE_ORDER")))
                     NativeEnvironment.Set("CUDA_DEVICE_ORDER", "PCI_BUS_ID");
                 if (pack?.LlamaLibraryPath is { } packLibrary) NativeLibraryConfig.LLama.WithLibrary(packLibrary);
-                NativeLibraryConfig.All.WithCuda(pack?.UseCuda == true).WithVulkan(preferVulkan && !OperatingSystem.IsMacOS() && pack?.UseCuda != true).WithAutoFallback(true);
+                NativeLibraryConfig.All.WithCuda(pack?.UseCuda == true).WithVulkan(choice.Vulkan && !OperatingSystem.IsMacOS()).WithAutoFallback(true);
                 if (NativeLibraryConfig.LLama.DryRun(out var library))
                 {
                     if (library?.Metadata is { } metadata)
@@ -128,10 +132,15 @@ internal sealed class LlamaSession : ILlamaModel
             var visible = vulkan && Environment.GetEnvironmentVariable("GGML_VK_VISIBLE_DEVICES") is { Length: > 0 } list
                 ? list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(v => int.TryParse(v, out var i) ? i : -1).Where(i => i >= 0).ToList()
                 : [];
-            native = new LlamaNativeInfo { Vulkan = vulkan, Description = description, Devices = devices, VisibleVulkanDevices = visible, PackBackend = pack?.Name };
-            // The pack's build was chosen but no GPU backend came up (a missing vendor library, a driver that is too old): the CPU build runs the
-            // chat models, and the pack is told (a visible fallback with the reason).
-            if (pack is not null && !native.HasGpuBackend) ChatNativeBackendHook.ReportFailure(pack.Name, $"the native runtime is {description}");
+            // The pack's build was chosen but no GPU backend came up (a missing vendor library, a driver that is too old), or the pack offered its
+            // GPUs but no build now: the CPU build runs the chat models, and the pack is told (a visible fallback with the reason).
+            if (pack is not null && !devices.Any(d => d.Backend is GpuBackends.Cuda or GpuBackends.Vulkan or GpuBackends.Metal) && !vulkan)
+                packFailure = $"the {pack.Name} build of the acceleration pack lists no GPU (native runtime: {description})";
+            native = new LlamaNativeInfo
+            {
+                Vulkan = vulkan, Description = description, Devices = devices, VisibleVulkanDevices = visible, PackBackend = pack?.Name, PackFailure = packFailure,
+            };
+            if (packFailure is not null) ChatNativeBackendHook.ReportFailure(pack?.Name ?? "acceleration pack", packFailure);
             logger.LogInformation("Native runtime: {Native}; devices: {Devices}", description,
                 string.Join("; ", devices.Select(d => $"{d.Name} = {d.Description} ({d.Type}, {d.FreeBytes / 1048576} of {d.TotalBytes / 1048576} MB free)")));
             return native;
