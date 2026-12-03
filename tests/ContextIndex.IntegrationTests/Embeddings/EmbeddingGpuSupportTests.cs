@@ -19,12 +19,13 @@ namespace ContextIndex.IntegrationTests.Embeddings;
 public sealed class EmbeddingGpuSupportTests
 {
     [Theory]
-    [InlineData(true, false, true)]
-    [InlineData(true, true, false)]
-    [InlineData(false, false, false)]
-    [InlineData(false, true, false)]
-    public void Driver_help_is_only_for_linux_without_a_vulkan_adapter(bool linux, bool hasVulkanGpu, bool expected) =>
-        Assert.Equal(expected, EmbeddingHardwareService.NeedsVulkanDriver(linux, hasVulkanGpu));
+    [InlineData(true, false, true, false)]
+    [InlineData(true, false, false, true)]
+    [InlineData(true, true, false, false)]
+    [InlineData(false, false, false, false)]
+    [InlineData(false, true, false, false)]
+    public void Driver_help_is_only_for_linux_without_a_vulkan_adapter_and_without_an_NVIDIA_GPU_only_the_driver_lists(bool linux, bool hasVulkanGpu, bool expected, bool nvidiaOnlyThroughDriver) =>
+        Assert.Equal(expected, EmbeddingHardwareService.NeedsVulkanDriver(linux, hasVulkanGpu, nvidiaOnlyThroughDriver));
 
     private static DirectMlLibrary Library(string? version, DirectMlSource source = DirectMlSource.System) => new()
     {

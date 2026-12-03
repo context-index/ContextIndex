@@ -155,6 +155,10 @@ The GPU must be reachable from the process that runs ContextIndex:
 
 The NVIDIA Container Toolkit defaults to `compute,utility`. This lets `nvidia-smi` see the GPU while the NVIDIA Vulkan driver and its manifest (ICD) can be missing. Local chat and WebGPU embeddings need that driver. Add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` to `docker run` when creating the container. On Kaggle or a Kubernetes cluster that fixes these capabilities, use the NVIDIA acceleration pack (CUDA) when available.
 
+**NVIDIA GPUs without Vulkan.** On Linux, ContextIndex also asks the NVIDIA driver library (NVML, `libnvidia-ml.so.1`) for GPUs and falls back to `/proc/driver/nvidia` and `nvidia-smi`. The lists are merged by PCI address, so a GPU is never listed twice. A GPU that only the driver lists (a container with `compute,utility`, a host without the NVIDIA Vulkan driver, WSL 2) appears on the hardware pages with the note <span class="ci-ui" data-key="EmbHwGpuNvmlOnly">found through the NVIDIA driver (NVML), not by Vulkan: only an acceleration pack can use it</span>. Local chat on Vulkan and WebGPU embeddings cannot use it; the NVIDIA acceleration pack (CUDA) can.
+
+**WSL 2.** WSL 2 reaches the GPU of Windows through `/dev/dxg` and the Windows driver. Vulkan lists only a software renderer there, so a Linux NVIDIA driver or a Vulkan package in the distribution changes nothing. The hardware pages explain this (<span class="ci-ui" data-key="EmbHwNvidiaWsl2" data-quote="partial">WSL 2 reaches the NVIDIA GPU through the Windows driver</span>) instead of asking for a Vulkan driver, and ContextIndex tells the acceleration packs that it runs in WSL 2, so a pack can report that it is unavailable there.
+
 ## Laptops with two GPUs, several GPUs {#laptops-with-two-gpus-several-gpus}
 
 - **Automatic** chooses a discrete GPU before an integrated one, then the GPU with the most free memory. Names are never interpreted.

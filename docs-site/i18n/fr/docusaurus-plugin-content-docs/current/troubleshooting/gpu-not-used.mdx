@@ -154,6 +154,10 @@ Le GPU doit être accessible depuis le processus qui exécute ContextIndex :
 
 Par défaut, le NVIDIA Container Toolkit utilise `compute,utility`. Ainsi, `nvidia-smi` peut détecter le GPU même si le pilote Vulkan de NVIDIA et son manifeste (ICD) manquent. Le chat local et les embeddings WebGPU ont besoin de ce pilote. À la création du conteneur, ajoutez `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` à `docker run`. Sur Kaggle ou dans un cluster Kubernetes qui impose ces capacités, utilisez le module d’accélération NVIDIA (CUDA) lorsqu’il est disponible.
 
+**GPU NVIDIA sans Vulkan.** Sous Linux, ContextIndex interroge aussi la bibliothèque du pilote NVIDIA (NVML, `libnvidia-ml.so.1`) pour trouver les GPU, puis se rabat sur `/proc/driver/nvidia` et `nvidia-smi`. Les listes sont fusionnées par adresse PCI : un GPU n’apparaît donc jamais deux fois. Un GPU que seul le pilote répertorie (un conteneur avec `compute,utility`, un hôte sans le pilote Vulkan de NVIDIA, WSL 2) apparaît sur les pages matériel avec la remarque <span class="ci-ui" data-key="EmbHwGpuNvmlOnly">trouvé via le pilote NVIDIA (NVML), pas par Vulkan : seul un pack d’accélération peut l’utiliser</span>. Le chat local sur Vulkan et les embeddings WebGPU ne peuvent pas l’utiliser ; le pack d’accélération NVIDIA (CUDA) le peut.
+
+**WSL 2.** WSL 2 accède au GPU de Windows par `/dev/dxg` et le pilote de Windows. Vulkan n’y répertorie qu’un moteur de rendu logiciel : un pilote NVIDIA pour Linux ou un paquet Vulkan dans la distribution n’y change rien. Les pages matériel l’expliquent (<span class="ci-ui" data-key="EmbHwNvidiaWsl2" data-quote="partial">WSL 2 accède au GPU NVIDIA par le pilote de Windows</span>) au lieu de demander un pilote Vulkan, et ContextIndex indique aux packs d’accélération qu’il s’exécute dans WSL 2 : un pack peut ainsi signaler qu’il n’y est pas disponible.
+
 ## Ordinateurs portables avec deux GPU, plusieurs GPU {#laptops-with-two-gpus-several-gpus}
 
 - **Automatique** choisit un GPU dédié avant un GPU intégré, puis le GPU disposant du plus de mémoire libre. Les noms ne sont jamais interprétés.
