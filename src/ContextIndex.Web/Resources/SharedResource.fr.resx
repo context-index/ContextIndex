@@ -7780,4 +7780,22 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux détecte le GPU NVIDIA, mais le manifeste du pilote Vulkan de NVIDIA (ICD) manque dans le conteneur.</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux détecte le GPU NVIDIA, mais Vulkan ne le répertorie pas. Vérifiez le paquet du pilote Vulkan de NVIDIA avec vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Recréez le conteneur avec ces options Docker. Si la plateforme impose les capacités du pilote, utilisez le module d’accélération NVIDIA (CUDA) lorsqu’il est disponible.</value></data>
+  <data name="PluginUsageSharing" xml:space="preserve"><value>Partager les statistiques d'utilisation de ce plugin</value></data>
+  <data name="PluginUsageSharingOnHint" xml:space="preserve"><value>Suit le réglage global des statistiques d'utilisation. Désactivé, ce plugin reste hors de tous les rapports et ses comptages sont supprimés.</value></data>
+  <data name="PluginUsageSharingOnTotalsHint" xml:space="preserve"><value>Suit le réglage global des statistiques d'utilisation. Ce plugin ne s'ajoute qu'aux totaux des plugins tiers, jamais par son nom. Désactivé, il reste entièrement hors du rapport.</value></data>
+  <data name="PluginUsageSharingOffHint" xml:space="preserve"><value>Non partagé : l'utilisation de ce plugin n'est pas comptée et ne fait jamais partie d'un rapport.</value></data>
+  <data name="PluginUsageSharingGlobalOff" xml:space="preserve"><value>Les statistiques d'utilisation ou l'utilisation des fonctionnalités sont désactivées, donc rien n'est envoyé pour aucun plugin. Ce choix s'applique dès qu'elles sont activées.</value></data>
+  <data name="PluginUsageSharingOnDone" xml:space="preserve"><value>Les statistiques d'utilisation de ce plugin suivent de nouveau le réglage global.</value></data>
+  <data name="PluginUsageSharingOffDone" xml:space="preserve"><value>Les statistiques d'utilisation de ce plugin ne sont plus partagées.</value></data>
+  <data name="PluginUsageSharingSection" xml:space="preserve"><value>Statistiques d'utilisation</value></data>
+  <data name="UsageStatsPluginSharingTitle" xml:space="preserve"><value>Statistiques d'utilisation par plugin</value></data>
+  <data name="UsageStatsPluginSharingHint" xml:space="preserve"><value>Chaque plugin suit les réglages ci-dessus tant que son propre interrupteur « Partager les statistiques d'utilisation de ce plugin » n'est pas désactivé sur sa carte. Les plugins exclus restent hors du rapport ci-dessus et ne conservent aucun comptage.</value></data>
+  <data name="UsageStatsPluginSharingNone" xml:space="preserve"><value>Aucun plugin n'est installé.</value></data>
+  <data name="UsageStatsPluginSharingState" xml:space="preserve"><value>Dans le prochain rapport</value></data>
+  <data name="UsageStatsPluginSharingReportedAs" xml:space="preserve"><value>Signalé comme</value></data>
+  <data name="UsageStatsPluginSharingIncluded" xml:space="preserve"><value>Inclus</value></data>
+  <data name="UsageStatsPluginSharingExcluded" xml:space="preserve"><value>Exclu</value></data>
+  <data name="UsageStatsPluginSharingGlobalOff" xml:space="preserve"><value>Non envoyé (les statistiques d'utilisation ou l'utilisation des fonctionnalités sont désactivées)</value></data>
+  <data name="UsageStatsPluginSharingByName" xml:space="preserve"><value>Par son nom</value></data>
+  <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Dans les totaux des plugins tiers</value></data>
 </root>

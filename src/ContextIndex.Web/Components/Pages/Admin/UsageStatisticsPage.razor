@@ -5,6 +5,7 @@
 @page "/admin/usage-statistics"
 @attribute [Authorize(Policy = Policies.Administrator)]
 @inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
 @using ContextIndex.Infrastructure.UsageStatistics
 @inject UsageStatisticsService Usage
 @* Administration → Usage statistics (linked from Settings): a dedicated page because the preview of the real report needs room. *@
@@ -29,7 +30,7 @@
     {
         <UsageStatisticsPanel Status="status" PreviewJson="@preview" Saving="saving" Sending="sending" Deleting="deleting" LoadingPreview="loadingPreview"
                               EnabledChanged="SetEnabledAsync" FeatureUsageChanged="SetFeatureUsageAsync" SendNow="SendNowAsync" DeleteData="DeleteAsync" RefreshPreview="RefreshPreviewAsync"
-                              SentReports="sentReports" SelectedSent="selectedSent" LoadingSentId="loadingSentId" SelectSent="SelectSentAsync" />
+                              SentReports="sentReports" SelectedSent="selectedSent" LoadingSentId="loadingSentId" SelectSent="SelectSentAsync" PluginSharing="pluginSharing" />
     }
 </div>
 
@@ -43,6 +44,7 @@
     private bool loadingPreview;
     private string? announcement;
     private IReadOnlyList<UsageSentReportSummary>? sentReports;
+    private PluginUsageSharingOverview? pluginSharing;
     private UsageSentReportDetail? selectedSent;
     private long? loadingSentId;
     private bool lastSentCounted;
@@ -101,6 +103,7 @@
             preview = await Usage.PreviewJsonAsync(Aborted);
             status = await Usage.GetStatusAsync(Aborted);
         });
+        await TryAsync(async () => pluginSharing = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginUsageSharingService>().GetAsync(scope, ct)));
         loadingPreview = false;
     }
 

@@ -126,6 +126,10 @@
                                 </Menu>
                             </div>
                         </div>
+                        <div class="ci-installed-usage">
+                            <PluginUsageSharingSwitch PluginId="@id" Share="plugin.SharesUsageStatistics" Active="plugin.UsageStatisticsActive"
+                                                      ByName="PluginUsageSharingService.IsReportedByName(plugin)" OnChanged="OnUsageSharingChanged" />
+                        </div>
                     </li>
                 }
             </ul>

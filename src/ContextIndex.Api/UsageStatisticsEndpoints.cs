@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Infrastructure.UsageStatistics;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
@@ -17,7 +18,7 @@ public sealed record UsageStatisticsFeatureUsageRequest(bool Enabled);
 /// <summary>
 /// Anonymous usage statistics under <c>/api/v1/admin/usage-statistics</c>: status, the preview of the next report (the real pending JSON),
 /// the last sent reports (exact payload and the receiver's answer),
-/// on/off, "Include feature usage" on/off, "send now" and deleting the local statistics. Interactive administrator sessions only, CSRF header for state changes; changes
+/// on/off, "Include feature usage" on/off, "Share this plugin's usage statistics" per plugin, "send now" and deleting the local statistics. Interactive administrator sessions only, CSRF header for state changes; changes
 /// are audited.
 /// </summary>
 public static class UsageStatisticsEndpoints
@@ -66,6 +67,16 @@ public static class UsageStatisticsEndpoints
             })
             .Audited("usage-statistics.feature-usage-enabled", "usage statistics").WithSummary("Include feature usage in the reports or not (audited; on by default). Off discards the feature usage counts at once; the basic statistics continue.")
             .Produces<UsageStatisticsStatus>();
+
+        usage.MapGet("/plugins", async (HttpContext http, PluginUsageSharingService service) =>
+                Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))
+            .WithSummary("Whether the usage statistics are on and, per plugin, the switch \"Share this plugin's usage statistics\": on follows the global setting (the default), off excludes the plugin's meters from the report. Also whether the plugin would be part of the next report.")
+            .Produces<PluginUsageSharingOverview>();
+
+        usage.MapPut("/plugins/{pluginId}", async (HttpContext http, PluginUsageSharingService service, string pluginId, SetPluginUsageSharingRequest request) =>
+                Results.Ok(await service.SetAsync(await http.GetAccessScopeAsync(), pluginId, request, UsageAuditChannels.Api, http.RequestAborted)))
+            .Audited("usage-statistics.plugin-usage-enabled", "usage statistics").WithSummary("Share this plugin's usage statistics or not (audited with the plugin id and the old and new value). Off excludes the plugin from the report at once and discards the counts it already made; on follows the global setting again. 404 for a plugin that is not installed.")
+            .Produces<PluginUsageSharingEntry>().ProducesProblem(StatusCodes.Status404NotFound);
 
         usage.MapPost("/send", async (HttpContext http, UsageStatisticsService service) =>
             {

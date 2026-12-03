@@ -7780,4 +7780,22 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Το Linux εντοπίζει την GPU της NVIDIA, αλλά από το κοντέινερ λείπει το αρχείο περιγραφής (ICD) του οδηγού Vulkan της NVIDIA.</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Το Linux εντοπίζει την GPU της NVIDIA, αλλά το Vulkan δεν την εμφανίζει. Ελέγξτε το πακέτο του οδηγού Vulkan της NVIDIA με την εντολή vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Δημιουργήστε ξανά το κοντέινερ με αυτές τις επιλογές του Docker. Αν η πλατφόρμα επιβάλλει τις δυνατότητες του οδηγού, χρησιμοποιήστε το πακέτο επιτάχυνσης NVIDIA (CUDA), εφόσον διατίθεται.</value></data>
+  <data name="PluginUsageSharing" xml:space="preserve"><value>Κοινοποίηση των στατιστικών χρήσης αυτού του προσθέτου</value></data>
+  <data name="PluginUsageSharingOnHint" xml:space="preserve"><value>Ακολουθεί τη γενική ρύθμιση των στατιστικών χρήσης. Όταν είναι απενεργοποιημένο, το πρόσθετο μένει εκτός κάθε αναφοράς και οι μετρήσεις του διαγράφονται.</value></data>
+  <data name="PluginUsageSharingOnTotalsHint" xml:space="preserve"><value>Ακολουθεί τη γενική ρύθμιση των στατιστικών χρήσης. Το πρόσθετο προστίθεται μόνο στα σύνολα των προσθέτων τρίτων, ποτέ με όνομα. Όταν είναι απενεργοποιημένο, μένει εντελώς εκτός της αναφοράς.</value></data>
+  <data name="PluginUsageSharingOffHint" xml:space="preserve"><value>Δεν κοινοποιείται: η χρήση αυτού του προσθέτου δεν μετράται και δεν περιλαμβάνεται ποτέ σε αναφορά.</value></data>
+  <data name="PluginUsageSharingGlobalOff" xml:space="preserve"><value>Τα στατιστικά χρήσης ή η χρήση λειτουργιών είναι απενεργοποιημένα, γι' αυτό δεν αποστέλλεται τίποτα για κανένα πρόσθετο. Η επιλογή ισχύει μόλις ενεργοποιηθούν.</value></data>
+  <data name="PluginUsageSharingOnDone" xml:space="preserve"><value>Τα στατιστικά χρήσης αυτού του προσθέτου ακολουθούν ξανά τη γενική ρύθμιση.</value></data>
+  <data name="PluginUsageSharingOffDone" xml:space="preserve"><value>Τα στατιστικά χρήσης αυτού του προσθέτου δεν κοινοποιούνται πλέον.</value></data>
+  <data name="PluginUsageSharingSection" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="UsageStatsPluginSharingTitle" xml:space="preserve"><value>Στατιστικά χρήσης ανά πρόσθετο</value></data>
+  <data name="UsageStatsPluginSharingHint" xml:space="preserve"><value>Κάθε πρόσθετο ακολουθεί τις παραπάνω ρυθμίσεις μέχρι να απενεργοποιήσεις τον δικό του διακόπτη «Κοινοποίηση των στατιστικών χρήσης αυτού του προσθέτου» στην κάρτα του. Τα πρόσθετα που εξαιρούνται μένουν εκτός της παραπάνω αναφοράς και δεν κρατούν μετρήσεις.</value></data>
+  <data name="UsageStatsPluginSharingNone" xml:space="preserve"><value>Δεν έχει εγκατασταθεί κανένα πρόσθετο.</value></data>
+  <data name="UsageStatsPluginSharingState" xml:space="preserve"><value>Στην επόμενη αναφορά</value></data>
+  <data name="UsageStatsPluginSharingReportedAs" xml:space="preserve"><value>Αναφέρεται ως</value></data>
+  <data name="UsageStatsPluginSharingIncluded" xml:space="preserve"><value>Περιλαμβάνεται</value></data>
+  <data name="UsageStatsPluginSharingExcluded" xml:space="preserve"><value>Εξαιρείται</value></data>
+  <data name="UsageStatsPluginSharingGlobalOff" xml:space="preserve"><value>Δεν αποστέλλεται (τα στατιστικά χρήσης ή η χρήση λειτουργιών είναι απενεργοποιημένα)</value></data>
+  <data name="UsageStatsPluginSharingByName" xml:space="preserve"><value>Με όνομα</value></data>
+  <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Στα σύνολα των προσθέτων τρίτων</value></data>
 </root>

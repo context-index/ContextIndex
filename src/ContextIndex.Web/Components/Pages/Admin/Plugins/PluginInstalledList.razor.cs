@@ -28,6 +28,9 @@ public partial class PluginInstalledList
     public EventCallback<PluginInfo> OnRevoke { get; set; }
     [Parameter]
     public EventCallback<PluginInfo> OnUninstall { get; set; }
+    /// <summary>A plugin's "Share this plugin's usage statistics" switch was changed (the page reloads its plugins).</summary>
+    [Parameter]
+    public EventCallback OnUsageSharingChanged { get; set; }
 
     /// <summary>Rows per page by default; the pager offers <see cref="PageSizes"/>.</summary>
     public const int DefaultPageSize = 25;

@@ -189,6 +189,52 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
     }
 
     [Fact]
+    public async Task The_plugin_sharing_switch_is_read_and_set_through_an_audited_api()
+    {
+        var service = fixture.Services.GetRequiredService<UsageStatisticsService>();
+        service.Clock = new ManualTimeProvider(DateTimeOffset.UtcNow);
+        await service.SetEnabledAsync(true, "test", null, TestContext.Current.CancellationToken);
+        // A plugin that was excluded and is not installed (the web host here has no plugins): it stays listed so that it can be switched on again.
+        await service.SetPluginSharingAsync("acme.sentinel-plugin", share: false, "test", null, TestContext.Current.CancellationToken);
+        using var admin = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+
+        var list = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/usage-statistics/plugins", TestContext.Current.CancellationToken);
+        Assert.True(list.GetProperty("usageStatistics").GetBoolean());
+        Assert.True(list.GetProperty("featureUsage").GetBoolean());
+        var entry = Assert.Single(list.GetProperty("plugins").EnumerateArray());
+        Assert.Equal("acme.sentinel-plugin", entry.GetProperty("pluginId").GetString());
+        Assert.False(entry.GetProperty("share").GetBoolean());
+        Assert.False(entry.GetProperty("installed").GetBoolean());
+        Assert.False(entry.GetProperty("reported").GetBoolean());
+        Assert.Equal("totals", entry.GetProperty("reporting").GetString());
+
+        // Unknown and malformed plugins are refused with a problem, a missing CSRF header with 403; nothing is audited for them.
+        var missing = await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/plugins/acme.not-installed", new { enabled = false }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/plugins/" + Uri.EscapeDataString("bad id"), new { enabled = false }, TestContext.Current.CancellationToken)).StatusCode);
+        using var noCsrf = await fixture.LoginAsync("admin", WebTestFactory.AdminPassword);
+        noCsrf.DefaultRequestHeaders.Remove("X-Requested-With");
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await noCsrf.PutAsJsonAsync("/api/v1/admin/usage-statistics/plugins/acme.sentinel-plugin", new { enabled = true }, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Contains("acme.sentinel-plugin", (await service.GetSettingsAsync(TestContext.Current.CancellationToken)).ExcludedPlugins);
+
+        var on = await admin.PutAsJsonAsync("/api/v1/admin/usage-statistics/plugins/acme.sentinel-plugin", new { enabled = true }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, on.StatusCode);
+        Assert.True((await on.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("share").GetBoolean());
+        Assert.Empty((await service.GetSettingsAsync(TestContext.Current.CancellationToken)).ExcludedPlugins);
+
+        using var scope = fixture.Services.CreateScope();
+        var audit = await scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking()
+            .Where(a => a.Action.StartsWith("usage-statistics.plugin-usage-") && a.Target == "acme.sentinel-plugin").OrderBy(a => a.Id).ToListAsync(TestContext.Current.CancellationToken);
+        var api = Assert.Single(audit, a => a.Details!.StartsWith("channel: api; ", StringComparison.Ordinal));
+        Assert.Equal("usage-statistics.plugin-usage-enabled", api.Action);
+        Assert.Equal("admin", api.Actor);
+        Assert.Equal("channel: api; Share usage statistics: false → true", api.Details);
+        Assert.DoesNotContain(audit, a => a.Target == "acme.not-installed");
+    }
+
+    [Fact]
     public void Every_http_api_route_group_is_allow_listed()
     {
         var groups = fixture.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints

@@ -423,6 +423,8 @@ public static partial class AuditActions
         new("usage-statistics.deleted", "The local usage statistics data was deleted."),
         new("usage-statistics.feature-usage-enabled", "Counting which features are used was switched on in the usage statistics."),
         new("usage-statistics.feature-usage-disabled", "Counting which features are used was switched off in the usage statistics."),
+        new("usage-statistics.plugin-usage-enabled", "A plugin's usage statistics are shared again in the usage statistics report (follows the global setting)."),
+        new("usage-statistics.plugin-usage-disabled", "A plugin's usage statistics were excluded from the usage statistics report."),
         new("usage-statistics.registered", "The installation registered with the usage statistics receiver."),
         new("usage-statistics.registration-failed", "Registering with the usage statistics receiver failed."),
         new("usage-statistics.send-failed", "Sending the usage statistics report failed."),
