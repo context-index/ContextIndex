@@ -7785,4 +7785,6 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن الحاوية تفتقر إلى ملف تعريف مشغّل Vulkan الخاص ببطاقات NVIDIA ‏(ICD).</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>يتعرّف لينكس على بطاقة NVIDIA، لكن Vulkan لا يعرضها ضمن الأجهزة. تحقّق من حزمة مشغّل Vulkan لبطاقات NVIDIA باستخدام الأمر vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>أعد إنشاء الحاوية بخيارات Docker الموضّحة أدناه. إذا كانت المنصة تفرض إمكانات محددة للمشغّل، فاستخدم حزمة تسريع NVIDIA ‏(CUDA) عند توفرها.</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows. لا يعرض Vulkan هناك سوى مُصيِّر برمجي، لذلك لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدام البطاقة، ولا يغيّر تثبيت مشغّل لينكس هذا الوضع. وتبيّن حالة حزمة التسريع (حزمة NVIDIA CUDA) ما إذا كانت تدعم WSL 2.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</value></data>
 </root>
