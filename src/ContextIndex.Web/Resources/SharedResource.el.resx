@@ -7365,12 +7365,11 @@
   <data name="PluginIncompatibleMatching" xml:space="preserve"><value>Έκδοση για αυτόν τον πίνακα ελέγχου</value></data>
   <data name="PluginIncompatibleBlocked" xml:space="preserve"><value>Οι λήψεις παραμένουν αποκλεισμένες για αυτή την έκδοση.</value></data>
   <data name="PluginHostVersionTitle" xml:space="preserve"><value>Πρόσθετα για αυτή την έκδοση του ContextIndex</value></data>
-  <data name="PluginHostVersionHint" xml:space="preserve"><value>Τα επίσημα πρόσθετα του ContextIndex κυκλοφορούν με κάθε έκδοση του ContextIndex με τον ίδιο αριθμό έκδοσης, οπότε με αυτόν τον πίνακα ελέγχου λειτουργεί μόνο η έκδοση {0} του προσθέτου. Μετά από μια ενημέρωση του ContextIndex, κατεβάστε εδώ τις αντίστοιχες εκδόσεις· καθεμία χρειάζεται την έγκρισή σας πριν εκτελεστεί και μέχρι τότε συνεχίζει να εκτελείται η εγκατεστημένη έκδοση.</value></data>
+  <data name="PluginHostVersionHint" xml:space="preserve"><value>Τα επίσημα πρόσθετα του ContextIndex κυκλοφορούν με κάθε έκδοση του ContextIndex με τον ίδιο αριθμό έκδοσης. Μια ενημέρωση του ContextIndex δεν επιβάλλει ενημέρωση των προσθέτων: ένα εγκατεστημένο πρόσθετο συνεχίζει να εκτελείται όσο είναι διαθέσιμο το API προσθέτων που χρειάζεται. Κατεβάστε την έκδοση που κυκλοφόρησε με το ContextIndex {0} όταν προσφέρεται ή αφήστε μια μη δοκιμασμένη έκδοση να συνεχίσει να εκτελείται. Κάθε έκδοση που κατεβάζετε χρειάζεται την έγκρισή σας πριν εκτελεστεί.</value></data>
   <data name="PluginHostVersionNone" xml:space="preserve"><value>Δεν είναι εγκατεστημένο κανένα επίσημο πρόσθετο.</value></data>
   <data name="PluginHostVersionAllMatch" xml:space="preserve"><value>Όλα τα εγκατεστημένα επίσημα πρόσθετα αντιστοιχούν στο ContextIndex {0}.</value></data>
   <data name="PluginHostVersionBuiltFor" xml:space="preserve"><value>Δημιουργήθηκε για το ContextIndex</value></data>
   <data name="PluginHostVersionAvailable" xml:space="preserve"><value>Αντίστοιχη έκδοση</value></data>
-  <data name="PluginHostVersionMatches" xml:space="preserve"><value>Αντιστοιχεί</value></data>
   <data name="PluginHostVersionNotOffered" xml:space="preserve"><value>Δεν προσφέρεται ακόμη</value></data>
   <data name="PluginHostVersionUpdate" xml:space="preserve"><value>Λήψη αντίστοιχων εκδόσεων</value></data>
   <data name="PluginHostVersionDialogTitle" xml:space="preserve"><value>Λήψη των αντίστοιχων εκδόσεων προσθέτων</value></data>
@@ -7378,15 +7377,21 @@
   <data name="PluginHostVersionConsent" xml:space="preserve"><value>Συμφωνώ με τη λήψη αυτών των πακέτων από το ContextIndex Cloud.</value></data>
   <data name="PluginHostVersionUpdatedToast" xml:space="preserve"><value>Αντίστοιχες εκδόσεις: {0} εγκαταστάθηκαν, {1} απέτυχαν. Εγκρίνετε τις νέες εκδόσεις στη λίστα προσθέτων.</value></data>
   <data name="PluginHostVersionShowOffer" xml:space="preserve"><value>Εμφάνιση της αντίστοιχης έκδοσης</value></data>
+  <data name="PluginCompatTested" xml:space="preserve"><value>Συμβατό και δοκιμασμένο με αυτήν την έκδοση</value></data>
+  <data name="PluginCompatUntested" xml:space="preserve"><value>Συμβατό, δεν έχει δοκιμαστεί με αυτήν την έκδοση — συνιστάται ενημέρωση</value></data>
+  <data name="PluginCompatUntestedText" xml:space="preserve"><value>Αυτή η έκδοση του προσθέτου δεν έχει δοκιμαστεί με το ContextIndex {0}. Συνεχίζει να εκτελείται, επειδή το API προσθέτων που χρειάζεται είναι διαθέσιμο· συνιστάται ενημέρωση, η οποία προσφέρεται αλλά δεν επιβάλλεται ποτέ.</value></data>
+  <data name="PluginCompatAcknowledge" xml:space="preserve"><value>Συνέχιση εκτέλεσης χωρίς δοκιμή</value></data>
+  <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Επιβεβαιώθηκε: συνεχίζει να εκτελείται χωρίς δοκιμή</value></data>
+  <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Τα πρόσθετα που δεν έχουν δοκιμαστεί συνεχίζουν να εκτελούνται με αυτήν την έκδοση του ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Λήψη</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Αγορά</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Λήψη του {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>Το {0} {1} για το ContextIndex {2} κατεβαίνει από το ContextIndex Cloud, ελέγχεται με τον υπογεγραμμένο κατάλογο και εγκαθίσταται. Χρειάζεται την έγκρισή σας πριν εκτελεστεί.</value></data>
   <data name="CloudStoreInstalledToast" xml:space="preserve"><value>Το {0} {1} εγκαταστάθηκε. Εγκρίνετέ το στη λίστα προσθέτων για να ενεργοποιηθεί.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHost" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι {0}, ενώ το πρόσθετο απαιτεί την έκδοση {1}. Ενημερώστε το ContextIndex στην έκδοση {1}.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHostOrDownload" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι {0}, ενώ το πρόσθετο απαιτεί την έκδοση {1}. Ενημερώστε το ContextIndex στην έκδοση {1} ή κατεβάστε την έκδοση {0} του προσθέτου που αντιστοιχεί σε αυτόν τον πίνακα ελέγχου.</value></data>
-  <data name="Svc_PluginIncompatibleDownload" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι {0}, ενώ το πρόσθετο απαιτεί την έκδοση {1}. Κατεβάστε την έκδοση {0} του προσθέτου που αντιστοιχεί σε αυτόν τον πίνακα ελέγχου.</value></data>
-  <data name="Svc_PluginIncompatibleNotYet" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι {0}, ενώ το πρόσθετο απαιτεί την έκδοση {1}. Η έκδοση {0} του προσθέτου δεν είναι ακόμη διαθέσιμη· ελέγξτε ξανά το κατάστημα αργότερα.</value></data>
+  <data name="Svc_PluginBlockedRevoked" xml:space="preserve"><value>Αυτή η έκδοση του προσθέτου είναι αποκλεισμένη: η έκδοση {0} του προσθέτου ανακλήθηκε από το ContextIndex λόγω προβλήματος ασφαλείας. Ενημερώστε το πρόσθετο σε νεότερη έκδοση.</value></data>
+  <data name="Svc_PluginBlockedWithdrawn" xml:space="preserve"><value>Αυτή η έκδοση του προσθέτου είναι αποκλεισμένη: η έκδοση {0} του προσθέτου αποσύρθηκε από το ContextIndex. Εγκαταστήστε μια άλλη έκδοση του προσθέτου.</value></data>
+  <data name="Svc_PluginBlockedBelowMinimum" xml:space="preserve"><value>Αυτή η έκδοση του προσθέτου είναι αποκλεισμένη: η έκδοση {0} του προσθέτου είναι παλαιότερη από την ελάχιστη έκδοση {1} (διόρθωση ασφαλείας). Ενημερώστε το πρόσθετο στην έκδοση {1} ή νεότερη.</value></data>
+  <data name="Svc_PluginUntestedNothingToAcknowledge" xml:space="preserve"><value>Κανένα πρόσθετο που εκτελείται χωρίς δοκιμή με το ContextIndex {0} δεν περιμένει επιβεβαίωση.</value></data>
   <data name="Svc_PluginIncompatibleVersionMissing" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι {0} και το πακέτο δεν δηλώνει την έκδοση του ContextIndex για την οποία δημιουργήθηκε (τα επίσημα πρόσθετα κυκλοφορούν με κάθε έκδοση του ContextIndex). Κατεβάστε την έκδοση {0} του προσθέτου που αντιστοιχεί σε αυτόν τον πίνακα ελέγχου.</value></data>
   <data name="Svc_PluginIncompatiblePluginApi" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι {0} με API προσθέτων {1}, ενώ το πρόσθετο απαιτεί API προσθέτων {2}. Ενημερώστε το ContextIndex ή εγκαταστήστε μια έκδοση του προσθέτου που δημιουργήθηκε για API προσθέτων {1}.</value></data>
   <data name="Svc_PluginIncompatiblePlatform" xml:space="preserve"><value>Αυτό το πρόσθετο δεν είναι συμβατό με αυτόν τον υπολογιστή: {0}</value></data>

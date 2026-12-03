@@ -255,6 +255,13 @@ public sealed record CloudCatalogPlugin
     public List<CloudCatalogPrice>? Prices { get; init; }
     public string? StoreUrl { get; init; }
     public CloudCatalogPackage? Package { get; init; }
+    /// <summary>The lowest version that may run (a security fix); older installed versions are blocked. Null: no minimum.</summary>
+    public string? MinimumVersion { get; init; }
+    /// <summary>
+    /// The plugin's versions with the ContextIndex versions each was verified with by the release job and their status (active, revoked,
+    /// withdrawn). Trusted because the catalog is signed, never taken from a package.
+    /// </summary>
+    public List<Plugins.PluginVersionRecord>? Versions { get; init; }
 
     // Store browse additions (optional; an older cloud omits them and nothing changes). The images are the Stripe product images (at most 8:
     // the first is the logo, then the screenshots) mirrored by the cloud on its own origin, each with its SHA-256 in the signed catalog.

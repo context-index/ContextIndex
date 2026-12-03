@@ -149,6 +149,16 @@ public sealed class PluginPackageInstaller(
                 throw new PluginPackageException("The package signature is invalid - the package was modified after it was signed or the signature is damaged: " + verification.Detail);
             if (!runtime.AcceptsSigner(verification))
                 throw new PluginPackageException(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired);
+            // First-party plugins are released with every ContextIndex version under that same version, but any version installs while the
+            // plugin API it needs is present and the signed catalog does not block it (revoked, withdrawn, below the minimum version).
+            var compatibility = new PluginCompatibility(runtime.Options);
+            if (compatibility.IsFirstParty(verification) && PluginCompatibility.FirstParty(manifest, runtime.Releases.Find(manifest.Id)) is { Compatible: false } blocked)
+            {
+                await PluginAccess.AuditAsync(audit, scope, "plugin.compatibility.blocked", $"{manifest.Id} {manifest.Version}", false,
+                    $"{blocked.Code}: {blocked.Message} ({source}, {name})", cancellationToken);
+                usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugin-compatibility.blocked." + blocked.Code);
+                throw new PluginPackageException(blocked.Message!);
+            }
             var host = Core.Versioning.ProductInfo.Current;
             if (PluginManifestReader.CheckCompatibility(manifest, host.Semantic, host.IsDevelopmentBuild, PluginSdk.ApiVersion) is { } incompatible)
                 throw new PluginPackageException("The plugin is not compatible with this ContextIndex: " + incompatible);
@@ -160,16 +170,6 @@ public sealed class PluginPackageInstaller(
             }
             CheckDeclaredFiles(manifest, contents);
             mainAssembly = FindMainAssembly(manifest, contents, extractTo);
-            // First-party plugins are released with every ContextIndex version under that same version: only the package built for exactly
-            // this version is accepted (third-party plugins keep the plugin API rule checked above).
-            var compatibility = new PluginCompatibility(runtime.Options);
-            if (compatibility.IsFirstParty(verification) && PluginCompatibility.FirstParty(manifest.HostVersion) is { Compatible: false } lockstep)
-            {
-                await PluginAccess.AuditAsync(audit, scope, "plugin.compatibility.blocked", $"{manifest.Id} {manifest.Version}", false,
-                    $"{lockstep.Code}: {lockstep.Message} ({source}, {name})", cancellationToken);
-                usage?.Count(ContextIndex.Core.Usage.FeatureUsageKeys.Feature, "plugin-compatibility.blocked." + lockstep.Code);
-                throw new PluginPackageException(lockstep.Message!);
-            }
         }
         catch (PluginPackageException ex)
         {

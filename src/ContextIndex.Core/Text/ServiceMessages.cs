@@ -652,17 +652,16 @@ public static class ServiceMessages
     public const string CloudDownloadNotFinished = "The download is not finished yet.";
     public const string CloudDownloadNotPackage = "Only a downloaded plugin package can be installed.";
 
-    // ------------------------------------------------------------------ plugin compatibility (first-party version lockstep, plugin API, platform)
-    public const string PluginIncompatibleUpdateHost =
-        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Update ContextIndex to version {1}.";
-    public const string PluginIncompatibleUpdateHostOrDownload =
-        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Update ContextIndex to version {1}, or download version {0} of the plugin that matches this dashboard.";
-    public const string PluginIncompatibleDownload =
-        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Download version {0} of the plugin that matches this dashboard.";
-    public const string PluginIncompatibleNotYet =
-        "This plugin is not compatible: your ContextIndex version is {0}, the plugin requires version {1}. Version {0} of the plugin is not available yet; check the store again later.";
+    // ------------------------------------------------------------------ plugin compatibility (first-party release records, plugin API, platform)
+    public const string PluginBlockedRevoked =
+        "This plugin version is blocked: version {0} of the plugin was revoked by ContextIndex because of a security problem. Update the plugin to a newer version.";
+    public const string PluginBlockedWithdrawn =
+        "This plugin version is blocked: version {0} of the plugin was withdrawn by ContextIndex. Install another version of the plugin.";
+    public const string PluginBlockedBelowMinimum =
+        "This plugin version is blocked: version {0} of the plugin is older than the minimum version {1} (a security fix). Update the plugin to version {1} or later.";
     public const string PluginIncompatibleVersionMissing =
         "This plugin is not compatible: your ContextIndex version is {0}, and the package does not state the ContextIndex version it was built for (first-party plugins are released with every ContextIndex version). Download version {0} of the plugin that matches this dashboard.";
+    public const string PluginUntestedNothingToAcknowledge = "No plugin that runs untested with ContextIndex {0} is waiting for an acknowledgement.";
     public const string PluginIncompatiblePluginApi =
         "This plugin is not compatible: your ContextIndex version is {0} with plugin API {1}, the plugin requires plugin API {2}. Update ContextIndex, or install a version of the plugin built for plugin API {1}.";
     public const string PluginIncompatiblePlatform = "This plugin is not compatible with this computer: {0}";
