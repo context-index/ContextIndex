@@ -5,15 +5,16 @@
 using static ContextIndex.Web.Tests.Dom;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ContextIndex.Showcase.Docs;
 using ContextIndex.Web.Components.Shared;
 using ContextIndex.Web.Components.UI;
 
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// Fixes of the accessibility audit (docs/ACCESSIBILITY-AUDIT.md) that a component test can hold: the contrast of the light theme's design
-/// tokens (WCAG 1.4.3 text, 1.4.11 non-text: control borders and focus indicators), the ARIA list of <see cref="BarList"/> (WCAG 1.3.1:
-/// a list owns list items only) and the underline of links inside running text (WCAG 1.4.1). The browser-level checks are the end-to-end
+/// Fixes of the accessibility audit (docs/ACCESSIBILITY-AUDIT.md) that a component test can hold: the contrast of the design
+/// tokens of the light theme and of the dark stand-in (WCAG 1.4.3 text, 1.4.11 non-text: control borders and focus indicators), the ARIA
+/// list of <see cref="BarList"/> (WCAG 1.3.1: a list owns list items only) and the underline of links inside running text (WCAG 1.4.1). The browser-level checks are the end-to-end
 /// <c>AccessibilityTests</c> (axe-core on every page, in English and Arabic, light and dark).
 /// </summary>
 public sealed partial class AccessibilityMarkupTests : IAsyncDisposable
@@ -87,6 +88,32 @@ public sealed partial class AccessibilityMarkupTests : IAsyncDisposable
     {
         var ratio = Contrast(Token(token), Token(surface));
         Assert.True(ratio >= 3, $"{token} on {surface}: {ratio:0.00}:1 (WCAG 1.4.11 needs 3:1)");
+    }
+
+    /// <summary>Every opaque background of the dark theme a control or a focus indicator can be drawn on.</summary>
+    private static readonly string[] DarkSurfaces =
+    [
+        "--ci-bg", "--ci-sidebar", "--ci-surface", "--ci-surface-2", "--ci-surface-3", "--ci-inset", "--ci-hover", "--ci-selected", "--ci-track",
+        "--ci-hero-bg", "--ci-code-bg", "--ci-accent-soft", "--ci-accent-2-soft", "--ci-success-soft", "--ci-info-soft", "--ci-warning-soft",
+        "--ci-error-soft", "--ci-neutral-soft",
+    ];
+
+    /// <summary>
+    /// The dark theme is the Dark Mode plugin's; the in-repository stand-in carries its tokens (the end-to-end audit offers it). Its control
+    /// borders and focus indicator reach 3:1 on every dark background (audit finding F-12).
+    /// </summary>
+    [Theory]
+    [InlineData("--ci-border-focus")]
+    [InlineData("--ci-control-border")]
+    [InlineData("--ci-control-border-hover")]
+    public void Dark_theme_control_borders_and_focus_indicators_reach_3_to_1_on_every_surface(string token)
+    {
+        var dark = DocsDarkModePlugin.Tokens;
+        foreach (var surface in DarkSurfaces)
+        {
+            var ratio = Contrast(dark[token], dark[surface]);
+            Assert.True(ratio >= 3, $"{token} on {surface}: {ratio:0.00}:1 (WCAG 1.4.11 needs 3:1)");
+        }
     }
 
     [Fact]
