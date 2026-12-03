@@ -25,4 +25,59 @@ public sealed class LicenceHeaderTests
         await process.WaitForExitAsync(Xunit.TestContext.Current.CancellationToken);
         Assert.True(process.ExitCode == 0, await output + await error);
     }
+
+    [Fact]
+    public async Task The_pre_commit_hook_adds_the_header_to_a_staged_file_and_the_commit_contains_it()
+    {
+        var root = TestHost.RepositoryRoot();
+        var temp = Path.Combine(Path.GetTempPath(), "ci-header-hook-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(temp, "tools", "release"));
+            Directory.CreateDirectory(Path.Combine(temp, "scripts", "git-hooks"));
+            foreach (var file in new[] { "tools/release/licence_headers.py", "scripts/git-hooks/pre-commit", "REUSE.toml" })
+            {
+                File.Copy(Path.Combine(root, file), Path.Combine(temp, file));
+            }
+
+            await Git(temp, "init", "-q");
+            await File.WriteAllTextAsync(Path.Combine(temp, "Sample.cs"), "namespace Sample;\n\npublic sealed class Sample;\n", Xunit.TestContext.Current.CancellationToken);
+            await Git(temp, "add", "Sample.cs");
+            await Git(temp, "-c", "core.hooksPath=scripts/git-hooks", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-q", "-m", "sample");
+            var committed = await Git(temp, "show", "HEAD:Sample.cs");
+            Assert.StartsWith("// Copyright (c) ", committed);
+            Assert.Contains("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0", committed);
+            Assert.EndsWith("public sealed class Sample;\n", committed.Replace("\r\n", "\n"));
+        }
+        finally
+        {
+            if (Directory.Exists(temp))
+            {
+                foreach (var file in Directory.EnumerateFiles(temp, "*", SearchOption.AllDirectories))
+                {
+                    File.SetAttributes(file, FileAttributes.Normal);
+                }
+
+                Directory.Delete(temp, recursive: true);
+            }
+        }
+    }
+
+    private static async Task<string> Git(string directory, params string[] arguments)
+    {
+        var start = new ProcessStartInfo("git")
+        {
+            WorkingDirectory = directory,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync(Xunit.TestContext.Current.CancellationToken);
+        var error = process.StandardError.ReadToEndAsync(Xunit.TestContext.Current.CancellationToken);
+        await process.WaitForExitAsync(Xunit.TestContext.Current.CancellationToken);
+        Assert.True(process.ExitCode == 0, "git " + string.Join(' ', arguments) + ": " + await output + await error);
+        return await output;
+    }
 }

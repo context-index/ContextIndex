@@ -96,6 +96,7 @@ herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
 - Analizci değişiklikleri: mevcut belgelerin yeniden analiz edilmesi için analizcinin `Version` değerini artırın, varlık anahtarlarını sabit tutun ve
   kesin satır numaraları ve kesinlik bilgisi içeren testler ekleyin ([Analizciler ve diller](./analyzers.md)).
 - Veritabanı değişiklikleri: her iki sağlayıcı için geçişler ve kayıtlı geçmiş ([Veritabanı geçişleri](./database-migrations.md)).
+- Lisans başlığı: her yeni dosya lisans başlığıyla başlar. Sürüm denetimindeki pre-commit kancasını bir kez etkinleştirin (`git config core.hooksPath scripts/git-hooks`); her commit başlığı hazırlanan dosyalara ekler; elle: `python3 tools/release/licence_headers.py --fix <paths>`. Başlık yoksa lisans denetimi (`LicenceHeaderTests` ve CI) başarısız olur.
 - Kullanıcı arayüzü metinleri: `SharedResource.resx` dosyasında ve sekiz çevirinin tamamında ([Yerelleştirme](./localization.md)); kullanıcı arayüzü bileşenleri
   [tasarım sistemine](./design-system.md) uyar.
 - Her paket sürümü `Directory.Packages.props` dosyasındadır (merkezî paket yönetimi); yeni bağımlılıklar için uyumlu bir lisans ve

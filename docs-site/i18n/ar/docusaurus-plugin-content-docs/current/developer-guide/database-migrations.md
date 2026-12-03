@@ -55,7 +55,14 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
    ```
 
    توضع الملفات في مجلد `Migrations` ضمن مشروع المزوّد (الترحيل، وملف المصمّم، ولقطة النموذج المحدَّثة). تختلف المعرّفات ببضع ثوانٍ بين المزوّدَين (مثلًا `20261122170304_UsageBuckets` و`20261122170337_UsageBuckets`)؛ وهذا متوقَّع.
-4. تحقّق من مطابقة كلتا اللقطتين للنموذج:
+4. **امنح الملفات المولَّدة ترويسة الترخيص.** يكتب الأمر `dotnet ef` الترحيل وملف المصمّم ولقطة النموذج من دونها، ويفشل فحص الترخيص (`LicenceHeaderTests` وCI) إن لم تُضَف. شغّل سكربت الترويسات من جذر المستودع؛ فهو يضيف الترويسة إلى الملفات الجديدة ويحدّث نطاق السنوات في اللقطة المعدَّلة:
+
+   ```bash
+   pwsh scripts/licence-headers.ps1
+   # or: python3 tools/release/licence_headers.py
+   ```
+
+5. تحقّق من مطابقة كلتا اللقطتين للنموذج:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -63,8 +70,8 @@ description: "المخططان (الإدارة والمعرفة)، وترحيل�
    ```
 
    يعرض `dotnet ef migrations list --no-connect --project <provider project>` ترحيلات مزوّد دون الحاجة إلى قاعدة بيانات.
-5. **سجّل سجل الترحيلات** (القسم التالي)، وأدرج ملف `migration-history.json` مع الترحيلات في إيداع Git.
-6. شغّل اختبارات الترقية (أدناه)، وعلى PostgreSQL أيضًا (`CONTEXTINDEX_TEST_POSTGRES`، راجع [الاختبارات](./testing.md#postgresql-tests)).
+6. **سجّل سجل الترحيلات** (القسم التالي)، وأدرج ملف `migration-history.json` مع الترحيلات في إيداع Git.
+7. شغّل اختبارات الترقية (أدناه)، وعلى PostgreSQL أيضًا (`CONTEXTINDEX_TEST_POSTGRES`، راجع [الاختبارات](./testing.md#postgresql-tests)).
 
 ### سجل الترحيلات المسجَّل {#the-recorded-migration-history}
 
