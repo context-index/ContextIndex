@@ -73,7 +73,14 @@ per creare una migrazione.
    I file vengono creati nella cartella `Migrations` del progetto del provider (migrazione, file designer e snapshot del modello aggiornato). Gli ID differiscono
    di qualche secondo tra i provider (per esempio `20261122170304_UsageBuckets` e `20261122170337_UsageBuckets`); è
    normale.
-4. Verifica che entrambi gli snapshot corrispondano al modello:
+4. **Aggiungi l'intestazione di licenza ai file generati.** `dotnet ef` scrive la migrazione, il relativo file designer e lo snapshot del modello senza di essa, e il controllo di licenza (`LicenceHeaderTests` e CI) altrimenti fallisce. Esegui lo script delle intestazioni dalla radice del repository; aggiunge l'intestazione ai file nuovi e aggiorna l'intervallo di anni dello snapshot modificato:
+
+   ```bash
+   pwsh scripts/licence-headers.ps1
+   # or: python3 tools/release/licence_headers.py
+   ```
+
+5. Verifica che entrambi gli snapshot corrispondano al modello:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -81,8 +88,8 @@ per creare una migrazione.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` elenca le migrazioni di un provider senza un database.
-5. **Registra la cronologia delle migrazioni** (sezione successiva) e includi il file `migration-history.json` nel commit insieme alle migrazioni.
-6. Esegui i test di aggiornamento (più avanti), anche su PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, vedi [Test](./testing.md#postgresql-tests)).
+6. **Registra la cronologia delle migrazioni** (sezione successiva) e includi il file `migration-history.json` nel commit insieme alle migrazioni.
+7. Esegui i test di aggiornamento (più avanti), anche su PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, vedi [Test](./testing.md#postgresql-tests)).
 
 ### La cronologia delle migrazioni registrata {#the-recorded-migration-history}
 

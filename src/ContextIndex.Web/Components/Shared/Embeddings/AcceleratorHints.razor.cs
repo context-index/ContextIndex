@@ -23,6 +23,9 @@ public partial class AcceleratorHints
     private bool ContainerHint => this.NvidiaVulkanReason is NvidiaVulkanDiagnostic.MissingGraphics
         or NvidiaVulkanDiagnostic.MissingContainerIcd or NvidiaVulkanDiagnostic.ContainerDriver;
 
+    /// <summary>WSL 2: the GPU is the Windows one; no Linux driver or Vulkan package of the distribution changes that.</summary>
+    private bool Wsl2Hint => this.NvidiaVulkanReason is NvidiaVulkanDiagnostic.Wsl2;
+
     private bool ShowDriver => this.NeedsDriver || this.NvidiaVulkanReason is not null;
 
     [Parameter]

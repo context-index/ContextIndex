@@ -7,6 +7,7 @@ using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Runtime;
+using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Web.Components.Shared.Chat;
 using ContextIndex.Web.Components.Shared.Embeddings;
 using static ContextIndex.Web.Tests.Dom;
@@ -196,6 +197,32 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
         var without = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, Overview(Machine(unsupported: EmbeddingHardwareReasons.NoWebGpu))
             with { NeedsVulkanDriver = true, NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." }));
         Assert.NotEmpty(without.FindAll("[data-ui-id='admin.models.hardware-tab.vulkan-driver']"));
+    }
+
+    [Fact]
+    public void A_GPU_only_the_NVIDIA_driver_lists_says_so_and_in_WSL_2_gives_the_WSL_2_reason_instead_of_a_Vulkan_driver_to_install()
+    {
+        var l4 = new EmbeddingGpu
+        {
+            StableId = "nvidia:aaaa", Name = "NVIDIA L4", AdapterIndex = -1, Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE, DedicatedMemoryBytes = 24L << 30, NvmlOnly = true,
+        };
+        var machine = new EmbeddingHardwareEnvironment { Gpus = [], SystemGpus = [l4], GpuUnsupported = EmbeddingHardwareReasons.NoWebGpu, GpuEnvironment = "wsl2" };
+        var overview = Overview(machine) with
+        {
+            DetectedGpus = [l4], GpuEnvironment = "wsl2", NeedsVulkanDriver = false, NvidiaVulkanReason = NvidiaVulkanDiagnostic.Wsl2,
+        };
+        var cut = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, overview));
+        var note = One(cut, "[data-testid=embedding-gpu-nvml-only]");
+        Assert.Equal("wsl2", note.GetAttribute("data-environment"));
+        Assert.Contains("found through the NVIDIA driver (NVML), not by Vulkan", note.TextContent, StringComparison.Ordinal);
+        var reason = One(cut, "[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia']").TextContent;
+        Assert.Contains("through the Windows driver", reason, StringComparison.Ordinal);
+        Assert.DoesNotContain("vulkaninfo", cut.Markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("ubuntu-drivers", cut.Markup, StringComparison.Ordinal);
+
+        // A GPU Vulkan lists too is no such GPU.
+        var both = context.Render<EmbeddingHardwarePanel>(p => p.Add(s => s.Overview, Overview(Machine())));
+        Assert.Empty(both.FindAll("[data-testid=embedding-gpu-nvml-only]"));
     }
 
     [Fact]

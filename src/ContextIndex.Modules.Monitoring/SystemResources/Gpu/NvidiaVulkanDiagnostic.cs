@@ -11,6 +11,7 @@ public static class NvidiaVulkanDiagnostic
     public const string MissingContainerIcd = "The container has no NVIDIA Vulkan ICD.";
     public const string ContainerDriver = "The container exposes an NVIDIA Vulkan ICD, but Vulkan cannot enumerate the NVIDIA GPU.";
     public const string HostDriver = "Vulkan cannot enumerate the NVIDIA GPU. Check the host NVIDIA Vulkan driver package.";
+    public const string Wsl2 = "WSL 2 reaches the NVIDIA GPU through the Windows driver; Vulkan lists only a software renderer there.";
 
     private static readonly Lazy<Nvml?> NvidiaLibrary = new(Nvml.TryLoad);
 
@@ -23,12 +24,13 @@ public static class NvidiaVulkanDiagnostic
         var selected = Environment.GetEnvironmentVariable("VK_DRIVER_FILES");
         if (string.IsNullOrWhiteSpace(selected)) selected = Environment.GetEnvironmentVariable("VK_ICD_FILENAMES");
         return Diagnose(report.Nvidia.Count > 0, nvml, vulkanHasNvidia, LinuxSources.InContainer("/"),
-            Environment.GetEnvironmentVariable("NVIDIA_DRIVER_CAPABILITIES"), HasNvidiaIcd("/", selected));
+            Environment.GetEnvironmentVariable("NVIDIA_DRIVER_CAPABILITIES"), HasNvidiaIcd("/", selected), report.Wsl2);
     }
 
-    internal static string? Diagnose(bool hostGpu, bool nvmlGpu, bool vulkanGpu, bool container, string? capabilities, bool hasIcd)
+    internal static string? Diagnose(bool hostGpu, bool nvmlGpu, bool vulkanGpu, bool container, string? capabilities, bool hasIcd, bool wsl2 = false)
     {
         if (vulkanGpu || !(hostGpu || nvmlGpu)) return null;
+        if (wsl2) return Wsl2;
         if (!container) return HostDriver;
         if (!(capabilities ?? "").Split(',', StringSplitOptions.TrimEntries).Any(c => c is "graphics" or "all"))
             return MissingGraphics;

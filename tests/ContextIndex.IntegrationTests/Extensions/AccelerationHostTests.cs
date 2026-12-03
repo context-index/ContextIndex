@@ -152,6 +152,45 @@ public sealed class AccelerationHostTests
     }
 
     /// <summary>
+    /// A pack's failure reaches the fallback reason (log, audit trail, administration page) with the exception's message, not only its type, so
+    /// that "Choosing the chat backend failed: InvalidOperationException" cannot hide a missing library; a message is one line, clipped, and
+    /// redacted (a URL with credentials, a bearer token).
+    /// </summary>
+    [Fact]
+    public async Task A_failing_pack_reports_the_message_of_its_exception_without_secrets()
+    {
+        var (env, resolver, _) = await CreateAsync();
+        await using (env)
+        {
+            resolver.Add(PluginExtensionPoints.ExecutionProviders, new GpuPack("nvidia", 0x10DE, ["cuda"], null) { Throw = true }, plugin: "acme.nvidia");
+            var host = Host(env, resolver);
+            var device = host.Describe().Devices.Single(d => d.VendorId == 0x10DE);
+            using var options = new SessionOptions();
+            Assert.Null(host.ConfigureEmbeddingSession(options, Gpu(device, Nvidia), "model"));
+            Assert.Contains(resolver.Fallbacks, f => f.Reason == "Detection failed: InvalidOperationException: broken");
+
+            resolver.Clear(PluginExtensionPoints.ExecutionProviders);
+            resolver.Add(PluginExtensionPoints.ExecutionProviders, new GpuPack("nvidia", 0x10DE, ["cuda"], null) { ThrowChat = true }, plugin: "acme.nvidia");
+            await host.InvalidateAsync();
+            Assert.Null(host.SelectChatBackend());
+            var reason = Assert.Single(resolver.Fallbacks, f => f.Reason.StartsWith("Choosing the chat backend failed", StringComparison.Ordinal)).Reason;
+            Assert.StartsWith("Choosing the chat backend failed: InvalidOperationException: libggml-cpu.so is missing", reason, StringComparison.Ordinal);
+            Assert.DoesNotContain("\n", reason, StringComparison.Ordinal);
+            Assert.DoesNotContain("hunter2", reason, StringComparison.Ordinal);
+            Assert.DoesNotContain("0123456789abcdef0123456789abcdef", reason, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void The_failure_text_is_the_type_alone_for_an_empty_message_and_at_most_200_characters_of_the_message()
+    {
+        Assert.Equal("InvalidOperationException", ExecutionProviderHost.Failure(new InvalidOperationException("")));
+        var long200 = ExecutionProviderHost.Failure(new InvalidOperationException(new string('x', 500)));
+        Assert.Equal("InvalidOperationException: ".Length + 200, long200.Length);
+        Assert.Equal("NotSupportedException: a b", ExecutionProviderHost.Failure(new NotSupportedException("a\r\nb")));
+    }
+
+    /// <summary>
     /// WSL 2 (faked report: /dev/dxg, the Windows driver's libcuda.so and nvidia-smi, no DRM card, no Vulkan device): the host lists the NVIDIA
     /// GPU for the packs, tells them the environment, refuses to install a component the pack marks not installable, and audits the offer that
     /// became unavailable once (with the reason), and again when it changes.
@@ -276,6 +315,7 @@ public sealed class AccelerationHostTests
     private sealed class GpuPack(string id, uint vendor, IReadOnlyList<string> providers, string? library) : IExecutionProviderPack
     {
         public bool Throw { get; init; }
+        public bool ThrowChat { get; init; }
         public int Installs;
         public List<ExecutionProviderInstallProgress> Progress { get; } = [];
         public string Id => id;
@@ -297,6 +337,9 @@ public sealed class AccelerationHostTests
         }
 
         public ExecutionProviderResult ConfigureEmbeddingSession(EmbeddingSessionRequest request) => ExecutionProviderResult.Declined;
+
+        public ChatNativeBackend? SelectChatBackend(ChatBackendRequest request) =>
+            ThrowChat ? throw new InvalidOperationException("libggml-cpu.so is missing\r\nfrom https://user:hunter2@example.org/pack with Bearer 0123456789abcdef0123456789abcdef") : null;
 
         public ExecutionProviderSessionPlan? PlanEmbeddingSession(EmbeddingSessionRequest request) =>
             request.Device.VendorId != vendor ? null

@@ -12,6 +12,7 @@
         {
             NvidiaVulkanDiagnostic.MissingGraphics => L["EmbHwNvidiaCapabilities"],
             NvidiaVulkanDiagnostic.MissingContainerIcd => L["EmbHwNvidiaIcd"],
+            NvidiaVulkanDiagnostic.Wsl2 => L["EmbHwNvidiaWsl2"],
             _ => L["EmbHwNvidiaDriver"]
         })</p>
         @if (ContainerHint)
@@ -39,7 +40,7 @@
                 @foreach (var row in VulkanMesaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
             </ul>
         }
-        @if (!ContainerHint)
+        @if (!ContainerHint && !Wsl2Hint)
         {
             <p>@L["EmbHwVulkanNvidia"]</p>
             <ul dir="auto">
