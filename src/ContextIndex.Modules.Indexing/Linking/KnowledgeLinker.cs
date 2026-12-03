@@ -30,7 +30,13 @@ public interface ILinkProgress
     void Resolved(long count);
 }
 
-public sealed record LinkResult(int RelationsResolved, int Unresolved, int Ambiguous, int MentionsCreated, int DocumentsScanned);
+/// <summary>
+/// The outcome of linking a project. <paramref name="Dropped"/> counts the relations whose analyzer named a linked project as the target (plugin API 1.7)
+/// and whose key does not exist there: they are not created (see <see cref="KnowledgeResolutions.TargetMissing"/>), and are counted per origin
+/// (<c>corpus:&lt;analyzer id&gt;</c> or <c>file</c>) in <paramref name="DroppedByOrigin"/>.
+/// </summary>
+public sealed record LinkResult(int RelationsResolved, int Unresolved, int Ambiguous, int MentionsCreated, int DocumentsScanned,
+    int Dropped = 0, IReadOnlyDictionary<string, int>? DroppedByOrigin = null);
 
 /// <summary>
 /// Cross-document and cross-project linking after indexing:
@@ -69,7 +75,7 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
     private static partial Regex TokenRegex();
 
     /// <summary>Raised when the linker's output for the same knowledge changes: every project is linked in full once more.</summary>
-    private const string StateVersion = "2";
+    private const string StateVersion = "3";
     private const string StateKeyPrefix = "linker:state:";
 
     public async Task<LinkResult> LinkProjectAsync(string projectId, IReadOnlyCollection<long> changedDocuments, bool fullMentionScan, CancellationToken cancellationToken,
@@ -91,7 +97,7 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         // the next run, which then had to update all of them).
         progress?.FindingMentions();
         var (mentions, scanned) = await InferMentionsAsync(projectId, resolver, changedDocuments, fullMentionScan, cancellationToken);
-        var (resolved, unresolved, ambiguous) = await ResolveProjectAsync(projectId, resolver, scope, cancellationToken, progress);
+        var (resolved, unresolved, ambiguous, dropped) = await ResolveProjectAsync(projectId, resolver, scope, cancellationToken, progress);
 
         // Projects that link to this one may now be able to resolve their targets.
         var dependents = await projectsDb.ProjectLinks.AsNoTracking().Where(l => l.LinkedProjectId == projectId)
@@ -100,15 +106,17 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         {
             var dependentScope = await ScopeAsync(dependent, cancellationToken);
             var dependentResolver = await CreateResolverAsync(dependent, dependentScope, cancellationToken);
+            // A relation whose target key disappeared from this project (or appeared in it) is dropped (or revived) here, in the dependent project.
             await ResolveProjectAsync(dependent, dependentResolver, dependentScope, cancellationToken);
         }
         // Read after the last write of this run: a later write to any of these databases makes the next run link again.
         if (await FingerprintAsync(scope, cancellationToken) is { } fingerprint)
         {
             await writer.SetMetaAsync(projectId, StateKeyPrefix + projectId, string.Join('|', fingerprint, resolved.ToString(CultureInfo.InvariantCulture),
-                unresolved.ToString(CultureInfo.InvariantCulture), ambiguous.ToString(CultureInfo.InvariantCulture)), cancellationToken);
+                unresolved.ToString(CultureInfo.InvariantCulture), ambiguous.ToString(CultureInfo.InvariantCulture),
+                dropped.Total.ToString(CultureInfo.InvariantCulture), EncodeOrigins(dropped.ByOrigin)), cancellationToken);
         }
-        return new LinkResult(resolved, unresolved, ambiguous, mentions, scanned);
+        return new LinkResult(resolved, unresolved, ambiguous, mentions, scanned, dropped.Total, dropped.ByOrigin);
     }
 
     /// <summary>The project and the projects it links to (whose entities its relations resolve to).</summary>
@@ -152,13 +160,14 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
     {
         var stored = await writer.GetMetaAsync(projectId, StateKeyPrefix + projectId, cancellationToken);
         var parts = stored?.Split('|');
-        if (parts is not { Length: 4 }
+        if (parts is not { Length: 6 }
             || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var resolved)
             || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var unresolved)
-            || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var ambiguous)) return null;
+            || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var ambiguous)
+            || !int.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var droppedTotal)) return null;
         if (!string.Equals(parts[0], await FingerprintAsync(scope, cancellationToken), StringComparison.Ordinal)) return null;
         logger.LogDebug("Links of {Project} are up to date: nothing changed since the last link", projectId);
-        return new LinkResult(resolved, unresolved, ambiguous, 0, 0);
+        return new LinkResult(resolved, unresolved, ambiguous, 0, 0, droppedTotal, DecodeOrigins(parts[5]));
     }
 
     private async Task<EntityResolver> CreateResolverAsync(string projectId, List<string> scope, CancellationToken cancellationToken)
@@ -167,7 +176,7 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         return new EntityResolver(catalog, projectId);
     }
 
-    private async Task<(int Resolved, int Unresolved, int Ambiguous)> ResolveProjectAsync(string projectId, EntityResolver resolver, List<string> scope,
+    private async Task<(int Resolved, int Unresolved, int Ambiguous, (int Total, IReadOnlyDictionary<string, int> ByOrigin) Dropped)> ResolveProjectAsync(string projectId, EntityResolver resolver, List<string> scope,
         CancellationToken cancellationToken,
         ILinkProgress? progress = null)
     {
@@ -176,7 +185,9 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
         // Unchanged references count as resolved while they are checked, changed ones once their resolution is written.
         var upToDate = 0L;
         var updates = new List<RelationResolution>();
-        int resolved = 0, unresolved = 0, ambiguous = 0;
+        int resolved = 0, unresolved = 0, ambiguous = 0, dropped = 0;
+        var droppedByOrigin = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var newlyDroppedByOrigin = new SortedDictionary<string, int>(StringComparer.Ordinal);
         // Untargeted and explicitly targeted references to the same key can resolve to different projects.
         var linkedProjects = scope.Skip(1).ToHashSet(StringComparer.Ordinal);
         var resolutions = new Dictionary<(string Key, string? Project), (string? Key, string? Project, string Resolution)>();
@@ -191,6 +202,10 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
                     var requested when linkedProjects.Contains(requested) => resolver.Resolve(target.ToKey, requested),
                     _ => (null, null, Resolutions.Unresolved),
                 };
+                // Plugin API 1.8: an explicit target that does not resolve (the key is missing in the linked project, or the project is not
+                // linked any more) is not an unresolved reference but a dropped relation: no relation exists, nothing is shown or counted as
+                // unresolved. The row stays inactive so the next link run revives it when the key appears.
+                if (target.TargetProjectId is not null && result.Resolution == Resolutions.Unresolved) result = (null, null, Resolutions.TargetMissing);
                 resolutions.Add(identity, result);
             }
             var (key, project, resolution) = result;
@@ -199,6 +214,12 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
                 case Resolutions.Exact or Resolutions.Name: resolved++; break;
                 case Resolutions.Ambiguous: ambiguous++; break;
                 case Resolutions.Unresolved: unresolved++; break;
+                case Resolutions.TargetMissing:
+                    dropped++;
+                    droppedByOrigin[target.Origin] = droppedByOrigin.GetValueOrDefault(target.Origin) + 1;
+                    if (target.Resolution != Resolutions.TargetMissing)
+                        newlyDroppedByOrigin[target.Origin] = newlyDroppedByOrigin.GetValueOrDefault(target.Origin) + 1;
+                    break;
             }
             if (!string.Equals(target.ResolvedKey, key, StringComparison.Ordinal)
                 || !string.Equals(target.ResolvedProjectId, project, StringComparison.Ordinal)
@@ -214,9 +235,30 @@ public sealed partial class KnowledgeLinker(IKnowledgeIndexWriter writer, IProje
             await writer.UpdateResolutionsAsync(batch, cancellationToken);
             progress?.Resolved(batch.Length);
         }
-        logger.LogDebug("Resolved relations of {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous ({Updates} updated)",
-            projectId, resolved, unresolved, ambiguous, updates.Count);
-        return (resolved, unresolved, ambiguous);
+        logger.LogDebug("Resolved relations of {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Dropped} dropped ({Updates} updated)",
+            projectId, resolved, unresolved, ambiguous, dropped, updates.Count);
+        foreach (var (origin, count) in newlyDroppedByOrigin)
+            logger.LogWarning("Dropped {Count} relation(s) of {Plugin} in {Project}: the target key does not exist in the linked project",
+                count, PluginOf(origin) ?? "the file analyzers", projectId);
+        return (resolved, unresolved, ambiguous, (dropped, droppedByOrigin));
+    }
+
+    /// <summary>The analyzer (plugin) id of a fact origin (<c>corpus:&lt;id&gt;</c>), or null for the file analyzers.</summary>
+    public static string? PluginOf(string origin) => origin.StartsWith("corpus:", StringComparison.Ordinal) ? origin["corpus:".Length..] : null;
+
+    private static string EncodeOrigins(IReadOnlyDictionary<string, int> origins) =>
+        string.Join(',', origins.Select(o => Uri.EscapeDataString(o.Key) + "=" + o.Value.ToString(CultureInfo.InvariantCulture)));
+
+    private static IReadOnlyDictionary<string, int> DecodeOrigins(string text)
+    {
+        var result = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (var part in text.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var separator = part.LastIndexOf('=');
+            if (separator > 0 && int.TryParse(part[(separator + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var count))
+                result[Uri.UnescapeDataString(part[..separator])] = count;
+        }
+        return result;
     }
 
     private async Task<(int Mentions, int Scanned)> InferMentionsAsync(string projectId, EntityResolver resolver,

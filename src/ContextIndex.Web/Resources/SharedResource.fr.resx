@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Le projet '{0}' est introuvable.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Seuls les administrateurs peuvent ajouter des dossiers ou modifier les chemins de dossiers, les modes Git, les URL distantes, les refs Git, les types, les extensions de fichiers, la prise en compte de .gitignore ou les portées des connaissances.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>La relation a été ignorée, car l’identifiant « {0} » du projet cible est invalide ou le projet n’est pas directement lié au projet source.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>{0} relation(s) ont été abandonnées : la clé cible n’existe pas dans le projet lié.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>{0} relation(s) de « {1} » ont été abandonnées : la clé cible n’existe pas dans le projet lié.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Projet inconnu ou aucune autorisation pour le lier : {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Les dossiers {0} sont des worktrees ou des branches différents ({1}) du même dépôt Git, et ce serveur interdit de les mélanger dans un même projet (paramètre « Mélange de worktrees »). Placez chaque worktree/branche dans son propre projet, indexez l'autre branche comme instantané commité (mode Git « Ref » avec le nom de la branche) ou désactivez l'un des dossiers.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Rôle inconnu.</value></data>

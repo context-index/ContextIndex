@@ -88,8 +88,23 @@ public static class PluginApiRevisions
     /// </summary>
     public const int UsageMeters = 6;
 
-    /// <summary>The newest revision this SDK offers, 1.7 (<see cref="ExplicitRelationTargetProject"/>, <see cref="ConditionalDataDelete"/> and <see cref="UiLiveProjectState"/>).</summary>
-    public const int Current = ExplicitRelationTargetProject;
+    /// <summary>
+    /// The newest revision this SDK offers, 1.8 (<see cref="LinkedProjectKeyLookup"/> and <see cref="ProjectLinks"/>; 1.7 added
+    /// <see cref="ExplicitRelationTargetProject"/>, <see cref="ConditionalDataDelete"/> and <see cref="UiLiveProjectState"/>).
+    /// </summary>
+    public const int Current = LinkedProjectKeyLookup;
+
+    /// <summary>
+    /// 1.8: analyzers ask whether keys exist in a project linked from the analyzed project (<see cref="ILinkedProjects.LookupKeysAsync"/> on
+    /// <see cref="AnalysisContext.LinkedProjects"/> and <see cref="CorpusContext.LinkedProjects"/>).
+    /// </summary>
+    public const int LinkedProjectKeyLookup = 8;
+
+    /// <summary>
+    /// 1.8: a plugin reads the links of the project it runs for (<see cref="ILinkedProjects.Links"/> and <see cref="UiRequest.GetProjectLinksAsync"/>):
+    /// the other project, the link kind and the direction. Never the links of another project.
+    /// </summary>
+    public const int ProjectLinks = 8;
 
     /// <summary>1.7: analyzers can name a linked project as the target of an extracted relation.</summary>
     public const int ExplicitRelationTargetProject = 7;

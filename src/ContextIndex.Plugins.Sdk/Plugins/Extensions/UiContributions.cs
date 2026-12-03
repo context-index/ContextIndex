@@ -175,6 +175,8 @@ public sealed record UiRequest(string? ContributionId, string? UserId, bool IsAd
 {
     internal Func<CancellationToken, Task<IReadOnlyList<UiProjectState>>>? ReadProjects { get; init; }
 
+    internal Func<CancellationToken, Task<IReadOnlyList<PluginProjectLink>>>? ReadLinks { get; init; }
+
     /// <summary>
     /// Reads the current state of projects the viewer may read, including disabled projects (plugin API 1.7).
     /// Available during <see cref="IUiContributionProvider.GetAvailabilityAsync"/> and when rendering a page through
@@ -182,6 +184,15 @@ public sealed record UiRequest(string? ContributionId, string? UserId, bool IsAd
     /// </summary>
     public Task<IReadOnlyList<UiProjectState>> GetProjectsAsync(CancellationToken cancellationToken = default) =>
         this.ReadProjects?.Invoke(cancellationToken) ?? Task.FromResult<IReadOnlyList<UiProjectState>>([]);
+
+    /// <summary>
+    /// Reads the links of the project this request is for (<see cref="ProjectId"/>; plugin API 1.8): the other project, the link kind and the direction,
+    /// ordered by project id. Read-only, and never the links of another project. Only links to projects the viewer may read are listed; the list is
+    /// empty without a project (a request outside a project slot), without a signed-in viewer who may read the project, and outside the callbacks
+    /// in which <see cref="ProjectId"/> is set (availability and rendering).
+    /// </summary>
+    public Task<IReadOnlyList<PluginProjectLink>> GetProjectLinksAsync(CancellationToken cancellationToken = default) =>
+        this.ReadLinks?.Invoke(cancellationToken) ?? Task.FromResult<IReadOnlyList<PluginProjectLink>>([]);
 }
 
 /// <summary>Whether the provider's contributions can be shown now. The host may cache answers that do not read live project state.</summary>
