@@ -204,7 +204,7 @@ proje başına bir kilit dosyası, belirli bir anda bir projeyi yalnızca birini
 **Proje izni** (erişim izni). Bir kullanıcıya, role veya kimlik sağlayıcısındaki bir gruba bir proje için (veya tüm projeler için `*`)
 verilen okuma veya yönetme erişimidir.
 
-**API anahtarı.** HTTP API ve uzak MCP için bir kullanıcıya ait olan ve o kullanıcının projeleriyle sınırlı, salt okunur bir anahtardır (`cix_…`). İptal edilebilir.
+**API anahtarı.** HTTP API ve uzak MCP için bir kullanıcıya ait olan ve o kullanıcının projeleriyle sınırlı bir anahtardır (`cix_…`). HTTP API için yazma veya yönetim erişimi seçilmedikçe salt okunurdur. İptal edilebilir.
 
 **Tek oturum açma (OIDC).** Yerel hesapların yanı sıra, OpenID Connect aracılığıyla şirketin kimlik sağlayıcısıyla oturum açmadır.
 
@@ -226,7 +226,7 @@ Granite) indirilen ve ContextIndex içinde **llama.cpp** tarafından CPU üzerin
 | Terim | Kısa tanım | Bölüm |
 |---|---|---|
 | Analizci | Bir dosya türünü anlar, parçaları ve varlıkları çıkarır | [Dizinleme](#indexing) |
-| API anahtarı | API ve uzak MCP için salt okunur `cix_…` anahtarı | [Kullanıcılar ve erişim](#users-and-access) |
+| API anahtarı | API ve uzak MCP için `cix_…` anahtarı, varsayılan olarak salt okunur | [Kullanıcılar ve erişim](#users-and-access) |
 | Onaylı (kapsam) | Bir klasörün gözden geçirilmiş, merkezi içeriği | [Projeler ve kaynaklar](#projects-and-sources) |
 | Merkezi mod | HTTPS arkasındaki ekip sunucusu modu | [Dağıtım](#deployment) |
 | Kesinlik | doğrulanmış, belgelenmiş, çıkarımsal, bilinmiyor | [Varlıklar, ilişkiler ve kanıtlar](#entities-relationships-and-evidence) |

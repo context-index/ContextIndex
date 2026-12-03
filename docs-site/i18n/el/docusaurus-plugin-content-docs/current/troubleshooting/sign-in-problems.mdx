@@ -30,14 +30,14 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. Το μήνυμα της τελευταίας προσπάθειας (δείτε [τα μηνύματα](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span>: έως 64 χαρακτήρες. Δεν είναι το εμφανιζόμενο όνομα ούτε η διεύθυνση email.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span>: έως 256 χαρακτήρες.
-4. <span class="ci-ui" data-key="MailLinkButton">Σύνδεση</span>.
+2. <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span>: έως 64 χαρακτήρες. Δεν είναι το εμφανιζόμενο όνομα ούτε η διεύθυνση email.
+3. <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span>: έως 256 χαρακτήρες.
+4. <span class="ci-ui" data-key="SignIn">Σύνδεση</span>.
 5. Το κουμπί εταιρικής σύνδεσης. Εμφανίζεται μόνο όταν έχει ρυθμιστεί η ενιαία σύνδεση· το κείμενό του ορίζεται από τον διαχειριστή
    (`ContextIndex:Oidc:DisplayName`, προεπιλογή <span class="ci-ui">Εταιρική σύνδεση</span>).
 
 Η εικόνα δείχνει τη σελίδα χωρίς τα προαιρετικά στοιχεία. Ανάλογα με τον διακομιστή, διαθέτει επίσης τις επιλογές <span class="ci-ui" data-key="SignInWithPasskey">Σύνδεση με
-κλειδί πρόσβασης</span>, <span class="ci-ui" data-key="ForgotPassword">Ξεχάσατε τον κωδικό πρόσβασης;</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Χρήση κωδικού ανάκτησης</span> (πάντα) και
+κλειδί πρόσβασης</span>, <span class="ci-ui" data-key="ForgotPassword">Ξεχάσατε τον κωδικό πρόσβασης;</span>, <span class="ci-ui" data-key="UseRecoveryCode">Χρήση κωδικού ανάκτησης</span> (πάντα) και
 <span class="ci-ui" data-key="SignInLinkOffer">Αποστολή συνδέσμου σύνδεσης μέσω email</span>· καθεμία εξηγείται στη σελίδα [Σύνδεση και ασφάλεια
 λογαριασμού](../user-guide/signing-in#the-sign-in-page). Δεν υπάρχει επιλογή *Να με θυμάσαι*: η σύνδεση διαρκεί μέχρι να αποσυνδεθείτε, να κλείσετε το πρόγραμμα περιήγησης
 ή να παραμείνετε ανενεργοί για 8 ώρες. (Η επιλογή *Απομνημόνευση αυτής της συσκευής* στο δεύτερο βήμα παρακάμπτει μόνο τον δεύτερο παράγοντα.)
@@ -85,7 +85,7 @@ contextindex unlock <user>
 
 | Ποιος | Πώς | Αποτέλεσμα |
 |---|---|---|
-| Ο χρήστης, με κωδικό ανάκτησης | Σελίδα σύνδεσης → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Χρήση κωδικού ανάκτησης</span>: όνομα χρήστη, ένας κωδικός, νέος κωδικός πρόσβασης δύο φορές | Νέος κωδικός πρόσβασης, λήξη του κλειδώματος, τερματισμός κάθε συνεδρίας. Ο κωδικός ανάκτησης εξαντλείται. [Στοιχεία](../user-guide/signing-in#reset-with-a-recovery-code). |
+| Ο χρήστης, με κωδικό ανάκτησης | Σελίδα σύνδεσης → <span class="ci-ui" data-key="UseRecoveryCode">Χρήση κωδικού ανάκτησης</span>: όνομα χρήστη, ένας κωδικός, νέος κωδικός πρόσβασης δύο φορές | Νέος κωδικός πρόσβασης, λήξη του κλειδώματος, τερματισμός κάθε συνεδρίας. Ο κωδικός ανάκτησης εξαντλείται. [Στοιχεία](../user-guide/signing-in#reset-with-a-recovery-code). |
 | Ο χρήστης, μέσω email | Σελίδα σύνδεσης → <span class="ci-ui" data-key="ForgotPassword">Ξεχάσατε τον κωδικό πρόσβασης;</span> (μόνο όσο λειτουργεί το email, δείτε [παρακάτω](#forgot-password-is-missing)) | Ένας σύνδεσμος που ισχύει για 30 λεπτά, για μία χρήση· το ίδιο αποτέλεσμα. |
 | Ένας διαχειριστής, στη διεπαφή | **Χρήστες & πρόσβαση**, το εικονίδιο κλειδιού <span class="ci-ui" data-key="ResetPassword">Επαναφορά κωδικού πρόσβασης</span> του χρήστη: νέος κωδικός πρόσβασης δύο φορές | <span class="ci-ui">Ο κωδικός πρόσβασης του … επαναφέρθηκε.</span> Οι συνεδρίες του χρήστη τερματίζονται. Τερματίζεται επίσης τυχόν κλείδωμα (η λίστα εμφανίζει αμέσως την κατάσταση <span class="ci-ui" data-key="Active">Ενεργό</span>). Ο χρήστης αποθηκεύει νέους κωδικούς ανάκτησης στην επόμενη σύνδεση. Δεν παρέχεται για εξωτερικούς λογαριασμούς (SSO). |
 | Ένας διαχειριστής, στον διακομιστή | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Επίσης ξεκλειδώνει τον λογαριασμό· νέοι κωδικοί ανάκτησης στην επόμενη σύνδεση. Δεν ενεργοποιεί έναν απενεργοποιημένο λογαριασμό. |
@@ -278,7 +278,7 @@ IP) ή στο `ContextIndex:TrustedNetworks` (CIDR)· διαφορετικά, ό
 | Απόκριση | Αιτία | Λύση |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Δεν υπάρχει κλειδί, το κλειδί δεν είναι έγκυρο, έχει λήξει ή έχει ανακληθεί ή ο κάτοχός του έχει απενεργοποιηθεί. | Δημιουργήστε νέο κλειδί από την επιλογή **Προγραμματιστές → Πρόσβαση API**· στείλτε το ως `Authorization: Bearer cix_…` ή `X-Api-Key: cix_…`. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | Τα κλειδιά API επιτρέπουν μόνο ανάγνωση· τα τελικά σημεία διαχείρισης απαιτούν συνεδρία προγράμματος περιήγησης ή άλλον ρόλο. | Χρησιμοποιήστε το περιβάλλον web για αλλαγές ή ζητήστε το δικαίωμα. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.* | Το κλειδί επιτρέπει μόνο ανάγνωση ή η ενέργεια απαιτεί περισσότερα: η διαχείριση περιεχομένου χρειάζεται το πεδίο εφαρμογής `write`, η διαχείριση του συστήματος το `admin`, και ποτέ περισσότερα από όσα επιτρέπονται στον κάτοχο. | Δημιουργήστε κλειδί με το απαιτούμενο [πεδίο εφαρμογής](../http-api/authentication#key-scopes), χρησιμοποιήστε το περιβάλλον web ή ζητήστε το δικαίωμα. |
 | `401` στο `/mcp` με `WWW-Authenticate: Bearer resource_metadata="…"` | Ο πελάτης MCP δεν έστειλε διαπιστευτήρια. Οι πελάτες με υποστήριξη OAuth ξεκινούν τη σύνδεση από εδώ. | Ρυθμίστε μια κεφαλίδα κλειδιού API ή αφήστε τον πελάτη να συνδεθεί μέσω OAuth. |
 | `invalid_token`: *The access token is invalid, expired or revoked.* | Το token OAuth έληξε (1 ώρα) ή ανακλήθηκε: άλλαξε ο κωδικός πρόσβασης του χρήστη, άλλαξε ο ρόλος ή ο λογαριασμός απενεργοποιήθηκε ή κλειδώθηκε. | Αφήστε τον πελάτη να συνδεθεί ξανά. |
 | `429` *Too many requests. Wait before retrying.* | Το όριο ανά κλειδί (240 αιτήματα ανά λεπτό από προεπιλογή). | Μειώστε τον ρυθμό των αιτημάτων ή αυξήστε την τιμή `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |

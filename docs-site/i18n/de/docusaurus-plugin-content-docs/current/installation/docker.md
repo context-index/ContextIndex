@@ -195,9 +195,9 @@ unter **Administration → Datenbankverbindungen** speicherst:
 | Feld | Wert |
 |---|---|
 | <span class="ci-ui" data-key="HostOrIp">Hostname oder IP-Adresse</span> | `postgres` (der Dienstname im Compose-Netzwerk) |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | `5432` |
+| <span class="ci-ui" data-key="Port">Port</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">Bereitstellungsbenutzer</span> | `contextindex` (die Anwendungsrolle) |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="Password">Passwort</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui" data-key="RuntimeUser">Laufzeitbenutzer (empfohlen)</span> | `contextindex_runtime`, falls du ihn erstellt hast, andernfalls leer |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS-Modus</span> | <span class="ci-ui" data-key="TlsDisable">Deaktivieren (unverschlüsselt)</span>: Der Datenverkehr bleibt innerhalb des Compose-Netzwerks |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Wartungsdatenbank</span> | `postgres` |

@@ -236,7 +236,7 @@ limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario
 | Estado | Significado | Causas habituales |
 |---|---|---|
 | `401 Unauthorized` | No hay una credencial válida | No hay encabezado ni sesión; una clave de API mal escrita, caducada o revocada; el propietario de la clave está deshabilitado; un token OAuth caducado o revocado |
-| `403 Forbidden` | La credencial es válida, pero no se permite el acceso | Una clave de API o un token OAuth en un endpoint de gestión o administración; falta un rol o un permiso de proyecto; falta el encabezado CSRF |
+| `403 Forbidden` | La credencial es válida, pero no se permite el acceso | Una clave de API sin el ámbito necesario, o un token OAuth, en un endpoint de gestión o administración; falta un rol o un permiso de proyecto; falta el encabezado CSRF |
 | `404 Not Found` | También se utiliza para proyectos y documentos que no puede leer | Para no revelar la existencia de otros proyectos |
 
 Los detalles de los problemas y sus textos se enumeran en [Errores](./errors.md#authentication-and-authorization).

@@ -236,7 +236,7 @@ limita todas as permissões concedidas, independentemente da forma como chegam a
 | Estado | Significado | Causas típicas |
 |---|---|---|
 | `401 Unauthorized` | Nenhuma credencial válida | Sem cabeçalho nem sessão; uma chave de API mal escrita, expirada ou revogada; o proprietário da chave está desativado; um token OAuth expirado ou revogado |
-| `403 Forbidden` | Credencial válida, sem permissão | Uma chave de API ou um token OAuth num endpoint de gestão ou administração; falta de uma função ou permissão de projeto; falta do cabeçalho CSRF |
+| `403 Forbidden` | Credencial válida, sem permissão | Uma chave de API sem o âmbito necessário, ou um token OAuth, num endpoint de gestão ou administração; falta de uma função ou permissão de projeto; falta do cabeçalho CSRF |
 | `404 Not Found` | Também utilizado para projetos e documentos que não pode ler | Para não revelar a existência de outros projetos |
 
 Os detalhes dos problemas e os respetivos textos estão listados em [Erros](./errors.md#authentication-and-authorization).

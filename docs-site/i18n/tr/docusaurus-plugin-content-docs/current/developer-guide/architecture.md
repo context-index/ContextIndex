@@ -347,7 +347,7 @@ flowchart LR
   başlatmadan sonra kurtarılır (`ChatAnswerRecovery`). Akış, sayfaya SignalR üzerinden, API'ye ise sunucu tarafından gönderilen olaylar
   olarak iletilir.
 
-Yalnızca oturum açılmış tarayıcı oturumları sohbet edebilir (API anahtarları ve OAuth token'ları salt okunurdur), konuşmalar sahiplerine
+Yalnızca oturum açılmış tarayıcı oturumları ve HTTP API üzerinden `write` veya `admin` kapsamlı API anahtarları sohbet edebilir (salt okunur anahtarlar ve OAuth token'ları edemez), konuşmalar sahiplerine
 özeldir ve her soruda proje izinleri yeniden denetlenir.
 
 ## MCP {#mcp}

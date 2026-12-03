@@ -130,9 +130,9 @@ Sous **Administration → Connexions aux bases de données**, l'unique connexion
 | Champ | Valeur par défaut | Signification |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Nom d'hôte ou adresse IP</span> | – | Le serveur |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 à 65535 |
+| <span class="ci-ui" data-key="Port">Port</span> | 5432 | 1 à 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Utilisateur de provisionnement</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Nécessite CREATEDB ; possède les bases de données de projet et leur schéma.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Stocké chiffré ; n'est plus jamais affiché.</span> Vide lors de la modification : le mot de passe enregistré est conservé. |
+| <span class="ci-ui" data-key="Password">Mot de passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Stocké chiffré ; n'est plus jamais affiché.</span> Vide lors de la modification : le mot de passe enregistré est conservé. |
 | <span class="ci-ui" data-key="RuntimeUser">Utilisateur d'exécution (recommandé)</span> | vide | <span class="ci-ui" data-key="RuntimeUserHint">Un rôle restreint sans CREATEDB pour toutes les lectures et écritures ; vide = l'utilisateur de provisionnement.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Mot de passe d'exécution</span> | – | Activé lorsqu'un utilisateur d'exécution est saisi |
 | <span class="ci-ui" data-key="TlsMode">Mode SSL/TLS</span> | Exiger | <span class="ci-ui" data-key="TlsModeHint">Exigez TLS pour les serveurs accessibles via un réseau.</span> |
@@ -141,8 +141,8 @@ Sous **Administration → Connexions aux bases de données**, l'unique connexion
 | <span class="ci-ui" data-key="ConnectionTimeout">Délai de connexion</span> | 15 s | 1 à 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Base de données de maintenance</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Utilisée pour les vérifications au niveau du serveur et pour CREATE DATABASE (généralement postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span> exécute onze vérifications et ne modifie rien sur le serveur. <span class="ci-ui" data-key="AllowProvisioningProbe">Autoriser un test de provisionnement</span> crée en plus une base de données temporaire `ci_probe_…`, active pgvector, utilise une table (en tant qu'utilisateur d'exécution)
-et supprime ensuite cette base. <span class="ci-ui" data-key="SaveChanges">Enregistrer les modifications</span> effectue d'abord un test et refuse d'enregistrer un utilisateur de provisionnement sans CREATEDB.
+<span class="ci-ui" data-key="TestConnection">Tester la connexion</span> exécute onze vérifications et ne modifie rien sur le serveur. <span class="ci-ui" data-key="AllowProvisioningProbe">Autoriser un test de provisionnement</span> crée en plus une base de données temporaire `ci_probe_…`, active pgvector, utilise une table (en tant qu'utilisateur d'exécution)
+et supprime ensuite cette base. <span class="ci-ui" data-key="SaveChanges">Enregistrer les modifications</span> (dans la barre d’enregistrement qui apparaît après une modification) effectue d'abord un test et refuse d'enregistrer un utilisateur de provisionnement sans CREATEDB.
 Chaque vérification et chaque message avec sa solution : [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection). La page
 elle-même : [Connexions aux bases de données](../administration/database-connections).
 

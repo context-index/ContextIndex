@@ -342,7 +342,7 @@ flowchart LR
 - **Réponses en arrière-plan** (`Background/ChatAnswerManager`) : la génération des réponses se poursuit après avoir quitté la page, et celles-ci sont récupérées après un
   redémarrage (`ChatAnswerRecovery`). Le flux est transmis à la page via SignalR et à l'API sous forme d'événements envoyés par le serveur.
 
-Seules les sessions de navigateur connectées peuvent utiliser le chat (les clés d'API et les jetons OAuth sont en lecture seule), les conversations sont privées et réservées à leur propriétaire, et les
+Seules les sessions de navigateur connectées et, par l'API HTTP, les clés d'API avec la portée `write` ou `admin` peuvent utiliser le chat (pas les clés en lecture seule ni les jetons OAuth), les conversations sont privées et réservées à leur propriétaire, et les
 autorisations des projets sont revérifiées à chaque question.
 
 ## MCP {#mcp}

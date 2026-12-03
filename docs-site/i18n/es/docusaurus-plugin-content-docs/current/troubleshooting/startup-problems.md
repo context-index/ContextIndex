@@ -9,7 +9,8 @@ description: "El host web se cierra al iniciarse o no se puede acceder a la pág
 
 Cuando ContextIndex no se inicia, el motivo aparece en el **registro** del host web: la ventana de la consola (inícielo desde un terminal para que
 no se cierre), el registro de systemd (`journalctl -u contextindex`), el archivo de registro del agente de inicio o `docker compose logs contextindex`.
-ContextIndex no escribe ningún archivo de registro propio.
+Un ContextIndex en ejecución guarda además su registro en `<data>/logs` ([almacén de registros local](../administration/observability#local-log-store)), pero un inicio que falla
+pronto puede no dejar nada allí, así que consulte primero las salidas anteriores.
 
 ## Las primeras líneas de un inicio correcto {#the-first-lines-of-a-healthy-start}
 

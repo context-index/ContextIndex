@@ -32,7 +32,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">التبديل عملية ترحيل، لا استبدال فوري</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">اختر بعناية عند إعداد ContextIndex. لا ينقل تبديل قاعدة بيانات الإدارة لاحقًا المستخدمين أو الإعدادات أو مفاتيح API أو المشاريع أو السجل أو بيانات الإدارة الأخرى: تبدأ قاعدة البيانات الجديدة فارغة، ويسري التبديل بعد إعادة التشغيل.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">قواعد بيانات معرفة المشاريع منفصلة: يمكن نقل كل مشروع لاحقًا بين SQLite وPostgreSQL باستخدام «تغيير قاعدة البيانات» في صفحة المشروع.</span>
 2. <span class="ci-ui" data-key="AiProvider">المزوّد</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">الخيار الافتراضي: محلي ولا يحتاج إلى خادم.</span>) أو <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">خيار مركزي مع pgvector، ويحتاج إلى خادم.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> و<span class="ci-ui" data-key="SaveSelection">حفظ الاختيار</span>.
+3. <span class="ci-ui" data-key="TestConnection">اختبار الاتصال</span>. بعد إجراء تغيير يظهر شريط الحفظ وفيه <span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>
+   و<span class="ci-ui" data-key="SaveSelection">حفظ الاختيار</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">قاعدة البيانات الحالية</span> ([أدناه](#current-database)).
 
 ## قاعدة البيانات الحالية {#current-database}
@@ -86,7 +87,7 @@ import Screenshot from '@site/src/components/Screenshot';
    <span class="ci-msg">لا يستطيع '…' إنشاء قواعد بيانات. ولأن كل مشروع يمكن أن تكون له قاعدة بيانات PostgreSQL مستقلة، يحتاج هذا الدور إلى CREATEDB. امنحه بالأمر: ALTER ROLE … CREATEDB;</span>
    وعندما يكتشف الاختبار غياب pgvector، يظهر دليل <span class="ci-ui" data-key="PgvGuideTitle">طريقة الإصلاح</span> أسفل النتيجة: راجع
    [دليل pgvector](./database-connections#the-pgvector-how-to-fix-guide).
-2. يطلب **حفظ الاختيار** التأكيد: <span class="ci-ui">هل تريد تبديل قاعدة بيانات الإدارة إلى …؟ بعد إعادة التشغيل يبدأ ContextIndex بقاعدة بيانات إدارة فارغة: لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل.</span> ويحفظ الاختيار مشفّرًا في
+2. يطلب **حفظ الاختيار** في شريط الحفظ التأكيد: <span class="ci-ui">هل تريد تبديل قاعدة بيانات الإدارة إلى …؟ بعد إعادة التشغيل يبدأ ContextIndex بقاعدة بيانات إدارة فارغة: لا يُنقل المستخدمون والإعدادات ومفاتيح API والمشاريع والسجل.</span> ويحفظ الاختيار مشفّرًا في
    `database.json` داخل دليل البيانات، ثم يؤكد: <span class="ci-ui" data-key="DatabaseSelectionSaved">حُفظ الاختيار. أعد تشغيل ContextIndex، ثم أعد فهرسة جميع المشاريع، فالبيانات الموجودة لا تُرحَّل.</span> (إجراء التدقيق `database.selection-saved`).
 3. **أعد تشغيل** ContextIndex. عند بدء التشغيل، يستخدم قاعدة البيانات الجديدة (ويُنشَأ مخطط قاعدة بيانات PostgreSQL الفارغة)، ويطلب
    [إعداد التشغيل الأول](../getting-started/first-run-setup) إنشاء مسؤول مجددًا.

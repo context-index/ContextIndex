@@ -1,6 +1,6 @@
 ---
 title: "Accesso API"
-description: "Chiavi API personali in sola lettura per l'API HTTP e i client MCP remoti: creazione, limitazione ai progetti, scadenza, segreto mostrato una sola volta, elenco delle chiavi e revoca."
+description: "Chiavi API personali per l'API HTTP e i client MCP remoti: creazione, accesso (sola lettura, lettura e scrittura, amministrazione), limitazione ai progetti, scadenza, segreto mostrato una sola volta, elenco delle chiavi e revoca."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,8 +10,9 @@ description: "Chiavi API personali in sola lettura per l'API HTTP e i client MCP
 import Screenshot from '@site/src/components/Screenshot';
 
 **Accesso API** è la pagina in cui crei le tue **chiavi API** personali. Una chiave consente a uno strumento, uno script o un client MCP su un'altra macchina di usare
-ContextIndex a tuo nome: cerca e legge i progetti che puoi leggere. Le chiavi sono **in sola lettura**: non possono mai modificare un progetto,
-un'impostazione o un utente e non hanno mai accesso ai percorsi del server.
+ContextIndex a tuo nome: cerca e legge i progetti che puoi leggere. Per impostazione predefinita una chiave è **in sola lettura** (<span class="ci-ui" data-key="ApiKeyAccessRead">Sola lettura</span>): non può mai modificare un progetto,
+un'impostazione o un utente e non ha mai accesso ai percorsi del server. Una chiave creata con <span class="ci-ui" data-key="ApiKeyAccessWrite">Lettura e scrittura</span> o
+<span class="ci-ui" data-key="Administration">Amministrazione</span> può anche apportare modifiche tramite l'API HTTP, mai più di quanto possa tu.
 
 Apri la pagina dalla barra laterale, sotto **Sviluppatori → Accesso API** (indirizzo `/account/api-keys`). Ogni utente che ha effettuato l'accesso può aprire questa pagina e vedere
 le proprie chiavi; gli amministratori possono vedere anche le chiavi di tutti gli utenti. Il pulsante <span class="ci-ui" data-key="NavIntegrations">Integrazioni e MCP</span>
@@ -29,11 +30,11 @@ nell'intestazione apre le [istruzioni di configurazione per gli agenti](./integr
 1. <span class="ci-ui" data-key="CreateApiKey">Crea chiave API</span>: nome, progetti e scadenza di una nuova chiave. Vedi [Creare una chiave](#creating-a-key).
 2. <span class="ci-ui" data-key="ApiKeys">Chiavi API</span>: le tue chiavi con il relativo stato. Vedi [L'elenco delle chiavi](#the-key-list).
 
-La pagina ha il titolo <span class="ci-ui" data-key="ApiKeys">Chiavi API</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Chiavi personali in sola lettura per l'API HTTP e i client MCP remoti.</span>
+La pagina ha il titolo <span class="ci-ui" data-key="ApiKeys">Chiavi API</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Chiavi personali per l'API HTTP e i client MCP remoti. In sola lettura per impostazione predefinita; l'accesso in scrittura o di amministrazione vale solo per l'API HTTP.</span>
 
 ## Creare una chiave {#creating-a-key}
 
-<span class="ci-ui">Le chiavi API sono in sola lettura. Autenticano strumenti, script e client MCP (X-Api-Key o Authorization: Bearer).</span>
+<span class="ci-ui" data-key="ApiKeyReadOnlyHint">Le chiavi API autenticano strumenti, script, lo strumento da riga di comando e i client MCP (X-Api-Key o Authorization: Bearer). Le chiavi di sola lettura leggono soltanto la conoscenza; le chiavi con accesso in scrittura o di amministrazione possono anche apportare modifiche tramite l'API HTTP, mai più di quanto possa il loro proprietario.</span>
 
 <Screenshot
   name="api-access/create"
@@ -112,6 +113,7 @@ Le altre colonne: <span class="ci-ui" data-key="DiagRptName">Nome</span>, <span 
 tempo relativo, oppure <span class="ci-ui" data-key="NeverUsed">Mai usata</span>; viene aggiornato al massimo ogni cinque minuti) e
 <span class="ci-ui" data-key="Expires">Scadenza</span> (una data, oppure <span class="ci-ui" data-key="AiEventKeepNever">Mai</span>). Puoi ordinare l'elenco per *Nome*, *Creato*, *Ultimo utilizzo* e *<span class="ci-ui" data-key="Expiry">Scadenza</span>*.
 Se non ci sono chiavi: <span class="ci-ui" data-key="NoApiKeys">Ancora nessuna chiave API.</span>
+La colonna <span class="ci-ui" data-key="ApiKeyAccess">Accesso</span> mostra l'accesso di ogni chiave.
 
 ### Revocare una chiave {#revoking-a-key}
 
@@ -154,7 +156,7 @@ disabilitato, anche i permessi della chiave cambiano di conseguenza. Quando un u
 | <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Chiave API non trovata.</span> | Nessuna chiave ha questo ID (è stato inviato un ID errato tramite API). | Ricarica la pagina. |
 | Un client riceve `401` (*Chiave API non valida, scaduta o revocata.*) | La chiave è errata, incompleta, revocata o scaduta. | Copia di nuovo l'intera chiave, oppure creane una nuova. |
 | Un client riceve `401` (*Il proprietario della chiave API è disabilitato.*) | L'account del proprietario è stato disabilitato. | Un amministratore abilita l'account, oppure il client usa la chiave di un altro utente. |
-| Un client riceve `403` | L'endpoint richiede una sessione del browser (le chiavi sono in sola lettura), oppure la chiave non ha il permesso di leggere il progetto. | Usa il browser per la gestione; crea una chiave che includa il progetto. |
+| Un client riceve `403` | L'endpoint richiede una sessione del browser o una chiave con più accesso (ambito `write` o `admin`), oppure la chiave non ha il permesso di leggere il progetto. | Usa il browser, oppure crea una chiave con l'accesso necessario che includa il progetto. |
 
 ## Casi d'uso {#use-cases}
 

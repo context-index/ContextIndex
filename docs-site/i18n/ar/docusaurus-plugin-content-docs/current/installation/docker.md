@@ -195,9 +195,9 @@ docker compose $F logs contextindex          # the setup token
 | الحقل | القيمة |
 |---|---|
 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | `postgres` (اسم الخدمة في شبكة Compose) |
-| <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | `5432` |
+| <span class="ci-ui" data-key="Port">المنفذ</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | `contextindex` (دور التطبيق) |
-| <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="Password">كلمة المرور</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui" data-key="RuntimeUser">مستخدم وقت التشغيل (موصى به)</span> | `contextindex_runtime` إذا أنشأته، وإلا فاتركه فارغًا |
 | <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span>: تبقى حركة البيانات داخل شبكة Compose |
 | <span class="ci-ui" data-key="MaintenanceDatabase">قاعدة بيانات الصيانة</span> | `postgres` |

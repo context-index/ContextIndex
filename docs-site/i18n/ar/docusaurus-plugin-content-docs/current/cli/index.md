@@ -34,6 +34,7 @@ description: "الأمر contextindex: مصدره، وكيفية عثوره عل
 | `monitoring …`, `logs …`, `observability …`, `audit …` | المراقبة، ومخزن السجلات، وتصدير القياس عن بُعد، وسجل التدقيق | بعيد (audit: كلاهما) | [مرجع الأوامر](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | الإدارة | كلاهما / بعيد | [مرجع الأوامر](./reference.mdx#settings) |
 | `plugins …` | حزم المكوّنات الإضافية، والاعتمادات، والتراخيص، ومفاتيح الناشرين | كلاهما / بعيد | [contextindex plugins](./plugins.md) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | تحليلات الرموز المميزة، والتشخيص، ونقاط التوسعة والتسريع، والشريط العلوي، وصفحات المكوّنات الإضافية وإجراءاتها، وContextIndex Cloud | انظر المرجع | [مرجع الأوامر](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | الإعداد، وعمليات ترحيل المخطط، والنسخ الاحتياطية، وتفاصيل التثبيت، والخدمة | محلي | [contextindex migrate](./migrate.md)، [backup](./backup.md)، [info](./info.md)، [service](./service.md) |
 | `help`, `--help`, `-h` | طباعة نص الاستخدام | – | [أدناه](#usage-text) |
 
@@ -155,6 +156,8 @@ Commands (contextindex <command> --help shows the options of a command; L = loca
 | `CONTEXTINDEX_ADMIN_PASSWORD` | كلمة المرور لـ`setup-admin` و`reset-password`، دون مطالبة بإدخالها. |
 | `CONTEXTINDEX_USER_PASSWORD` | كلمة مرور `users create`، دون مطالبة بإدخالها. |
 | `CONTEXTINDEX_SECRET` | قيمة `sign-in secret-set` و`chat secrets set` و`notifications set --smtp-password`، دون مطالبة بإدخالها. |
+| `CONTEXTINDEX_DB_CONNECTION_STRING` | سلسلة الاتصال للأمرين `database test` و`database select` مع `--connection-string`. |
+| `CONTEXTINDEX_DB_PASSWORD`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | كلمات المرور للأمر `connectors save`، كي لا تكون في ملف الموصل. |
 | `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | الوضع البعيد: الخادم ومفتاح API ([الوضع البعيد](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | إخراج مزيد من السجلات، مثل `Information` أو `Debug` (الافتراضي: التحذيرات والأخطاء فقط). |
 

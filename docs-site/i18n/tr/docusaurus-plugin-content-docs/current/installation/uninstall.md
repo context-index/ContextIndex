@@ -77,6 +77,7 @@ Programı kaldırmadan önce `contextindex info` komutu veri dizinini gösterir.
 | `models/`, `chat-models/` | Embedding modelleri (her biri 135 MB ile 2,4 GB arası) ve sohbet modelleri (her biri 0,5 ile 4,7 GB arası) | büyük |
 | `backups/` | `contextindex backup` komutuyla ve yükseltmelerden önce oluşturulan yedekler | her biri veritabanlarının bir kopyası |
 | `keys/`, `database.json` | Anahtar halkası ve veritabanı seçimi | çok küçük |
+| `logs/` | [Günlük deposu](../administration/observability#local-log-store): uygulama ve güvenlik günlüğü | sınır konmadıkça büyür |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Uzak depoların yansıları, eklentiler, raporlar, indirilmiş güncelleme arşivleri, sertifikalar, kilit dosyaları | değişken |
 
 Bazı konumlar veri dizininin dışında olacak şekilde yapılandırılabilir; yapılandırmanızdaki `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Bu seçenek olmadan `down` komutu bunları korur ve daha sonra çalıştırılan
 | Tarayıcının `127.0.0.1:5184` için sakladığı çerezler ve ayarlar | Tarayıcınız | İsterseniz tarayıcıdaki site verilerini silin. |
 | MCP istemcisi yapılandırması | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, Claude Code ayarları | `contextindex` girdisini kaldırın. |
 | Diğer makinelerdeki ajanlara verilen API anahtarları ve OAuth token'ları | Ajanların yapılandırması | Bunları kaldırın; sunucu kaldırıldığında zaten çalışmazlar. |
-| Günlükler | Konsol, systemd günlüğü, `~/Library/Logs/ContextIndex.log` (yapılandırdıysanız), Docker günlüğü | Oluşturduysanız günlük dosyasını silin. |
+| Günlükler | `<data>/logs/` (başka bir klasör seçilmediyse veri dizini ile birlikte silinir), konsol, systemd günlüğü, `~/Library/Logs/ContextIndex.log` (yapılandırdıysanız), Docker günlüğü | Oluşturduysanız günlük dosyasını silin. |
 
 ## İlgili sayfalar {#related-pages}
 

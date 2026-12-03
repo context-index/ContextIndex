@@ -204,7 +204,7 @@ lock file per project makes sure only one of them indexes a project at a time.
 **Project permission** (grant). Read or manage access to a project (or `*` for all projects) for a user, a role or a group of the
 identity provider.
 
-**API key.** A read-only key (`cix_…`) for the HTTP API and remote MCP, owned by a user and limited to that user's projects. Revocable.
+**API key.** A key (`cix_…`) for the HTTP API and remote MCP, owned by a user and limited to that user's projects. Read-only unless write or administration access was chosen for the HTTP API. Revocable.
 
 **Single sign-on (OIDC).** Sign-in with the company's identity provider through OpenID Connect, next to the local accounts.
 
@@ -226,7 +226,7 @@ Granite) and run by **llama.cpp** inside ContextIndex, on the CPU or on a GPU th
 | Term | Short definition | Section |
 |---|---|---|
 | Analyzer | Understands one kind of file and extracts chunks and entities | [Indexing](#indexing) |
-| API key | Read-only `cix_…` key for the API and remote MCP | [Users and access](#users-and-access) |
+| API key | `cix_…` key for the API and remote MCP, read-only by default | [Users and access](#users-and-access) |
 | Approved (scope) | Reviewed, central content of a folder | [Projects and sources](#projects-and-sources) |
 | Central mode | Team-server mode behind HTTPS | [Deployment](#deployment) |
 | Certainty | verified, documented, inferred, unknown | [Entities, relationships and evidence](#entities-relationships-and-evidence) |

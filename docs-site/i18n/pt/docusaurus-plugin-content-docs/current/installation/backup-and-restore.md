@@ -21,6 +21,7 @@ chaves de API, definições, definições de projetos, registo de auditoria** e 
 | Modelos de embedding e de chat | `<data>/models`, `<data>/chat-models` | não: podem ser transferidos novamente |
 | Plugins, espelhos Git, relatórios | `<data>/plugins`, `git-mirrors`, `reports` | não: são reproduzíveis |
 | Dados dos plugins (relógio da licença e outros valores dos plugins; existe uma segunda cópia na base de dados de gestão) | `<data>/plugin-data` | não |
+| Registos ([arquivo de registos](../administration/observability#local-log-store)) | `<data>/logs`, ou a pasta escolhida em Observabilidade | não: copie-os você mesmo se tiver de os conservar |
 | O certificado PFX do conjunto de chaves, se tiver configurado um (Linux, macOS) | Onde quer que `ContextIndex:DataProtection:CertificatePath` aponte | não: guarde-o com as cópias de segurança |
 | A sua configuração (variáveis de ambiente, `appsettings.json`, `.env`) | Fora do diretório de dados | não |
 

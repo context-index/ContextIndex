@@ -157,6 +157,16 @@ Git-Befehle werden nach 5 oder 30 Minuten gestoppt.
 - **Grosse C#-Solutions**: Sehr umfangreicher C#-Code wird nur syntaktisch analysiert (`C# corpus too large for semantic analysis …`), was schneller ist.
 - **Brich einen Lauf ab**, indem du in der Laufhistorie <span class="ci-ui" data-key="CancelRun">Lauf abbrechen</span> wählst; er stoppt bei der nächsten Datei.
 
+## Beziehungen zu einem verknüpften Projekt fehlen {#linked-project-relations}
+
+Ein Analyzer-Plugin kann Beziehungen in ein verknüpftes Projekt erzeugen. Gelingt das nicht, nennt die Diagnose des Laufs den Grund
+([verworfene Beziehungen](../developer-guide/analyzers#dropped-relations)):
+
+| Diagnose | Ursache | Lösung |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_RelationTargetProjectRejected">Die Beziehung wurde übersprungen, weil die Zielprojekt-ID „…“ ungültig ist oder das Zielprojekt nicht direkt mit dem Quellprojekt verknüpft ist.</span> | Der Analyzer hat ein Projekt genannt, das nicht mit diesem verknüpft ist. | Verknüpfe das Projekt, oder korrigiere den Analyzer. |
+| <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissing">… Beziehung(en) wurden verworfen: Der Zielschlüssel existiert im verknüpften Projekt nicht.</span> <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissingBy">… Beziehung(en) von „…“ wurden verworfen: Der Zielschlüssel existiert im verknüpften Projekt nicht.</span> | Das verknüpfte Projekt hat den Schlüssel nicht oder ist noch nicht indexiert. | Indexiere das verknüpfte Projekt und danach dieses erneut. |
+
 ## Datenbanken {#databases}
 
 | Meldung | Ursache | Lösung |

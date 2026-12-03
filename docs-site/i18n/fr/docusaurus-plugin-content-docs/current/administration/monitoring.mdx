@@ -41,7 +41,8 @@ Plus bas : <span class="ci-ui" data-key="AlertThresholds">Seuils d'alerte</span
 Le bouton <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span> de la barre en bas de page enregistre les trois sections ensemble
 (<span class="ci-ui" data-key="MonitoringSettingsSaved">Paramètres de supervision enregistrés.</span>) ; <span class="ci-ui" data-key="DiscardChanges">Ignorer les modifications</span> les recharge.
 Une valeur hors plage est signalée au niveau de son champ par <span class="ci-msg">Saisissez une valeur comprise entre … et ….</span>
-et par la notification <span class="ci-msg" data-key="ValidationFailedMessage">Veuillez corriger les champs mis en évidence.</span> ; rien n'est alors enregistré.
+et par la notification <span class="ci-msg" data-key="ValidationFailedMessage">Veuillez corriger les champs mis en évidence.</span> ; rien n'est alors enregistré. La barre d'enregistrement affiche alors aussi <span class="ci-ui" data-key="ValidationProblemsOne">1 problème à corriger</span> (ou
+<span class="ci-ui" data-key="ValidationProblemsMany">… problèmes à corriger</span>), et un récapitulatif sur la page les énumère.
 Chaque enregistrement est consigné dans le journal d'audit (`monitoring-settings.updated`, avec chaque modification sous la forme
 `Name: old → new`). Si les paramètres ne peuvent pas être lus, la page affiche <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Les paramètres de supervision n'ont pas pu être chargés.</span> avec un bouton permettant de réessayer.
 

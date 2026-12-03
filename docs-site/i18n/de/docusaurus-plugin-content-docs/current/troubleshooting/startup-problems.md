@@ -9,7 +9,8 @@ description: "Der Webhost beendet sich beim Start oder die Seite ist nicht errei
 
 Wenn ContextIndex nicht startet, findest du den Grund im **Protokoll** des Webhosts: im Konsolenfenster (starte ContextIndex in einem Terminal, damit es sich
 nicht schliesst), im systemd-Journal (`journalctl -u contextindex`), in der Protokolldatei des Launch-Agents oder mit `docker compose logs contextindex`.
-ContextIndex schreibt keine eigene Protokolldatei.
+Ein laufendes ContextIndex speichert sein Protokoll ausserdem in `<data>/logs` ([lokaler Protokollspeicher](../administration/observability#local-log-store)); ein Start, der
+früh scheitert, hinterlässt dort aber möglicherweise nichts. Sieh dir deshalb zuerst die oben genannten Ausgaben an.
 
 ## Die ersten Zeilen eines erfolgreichen Starts {#the-first-lines-of-a-healthy-start}
 

@@ -66,9 +66,18 @@ As **bases de dados de projetos** seguem as mesmas regras quando são abertas: u
 `AutomaticUpgrade=Always`), cada uma numa única transação. Uma base de dados de projeto de uma versão mais recente torna indisponível apenas esse projeto; nunca
 é modificada.
 
+### Versão 5 do esquema de conhecimento: relações com projetos ligados {#knowledge-schema-version-5}
+
+A versão 5 do esquema de conhecimento é a atual. Acrescenta a coluna `target_project_id` às relações de cada base de dados de projeto (e das
+tabelas de conhecimento partilhadas da base de dados de gestão): os analisadores podem indicar o projeto ligado para o qual uma relação aponta
+(API de plugins 1.7, [analisadores](../developer-guide/analyzers#dropped-relations)). A coluna fica vazia nas relações existentes, que não mudam.
+
+As bases de dados de projeto SQLite são atualizadas sem cópia de segurança e as PostgreSQL sem `--confirm-backup`. A base de dados de gestão
+recebe uma migração (`KnowledgeSchemaV5`) que segue as [regras habituais](#the-migration-policy).
+
 ### Versão 4 do esquema de conhecimento: pesquisas mais rápidas em projetos grandes {#knowledge-schema-version-4}
 
-A versão 4 do esquema de conhecimento é a atual. Acrescenta a cada base de dados de projeto (e às tabelas de conhecimento partilhadas da
+A versão 4 do esquema de conhecimento acrescenta a cada base de dados de projeto (e às tabelas de conhecimento partilhadas da
 base de dados de gestão) os índices de que os projetos grandes precisam para pesquisas rápidas:
 
 - `ix_kn_entities_name_rank` (SQLite e PostgreSQL): as pesquisas de entidades por nome (`find_entities`, a pesquisa de entidades da API,

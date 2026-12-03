@@ -8,7 +8,8 @@ description: "ينهي مضيف الويب عمله عند بدء التشغيل
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 عندما لا يبدأ ContextIndex التشغيل، تجد السبب في **سجل** مضيف الويب: نافذة وحدة التحكم (شغّله من طرفية كي لا تُغلق النافذة)، أو سجل systemd (`journalctl -u contextindex`)، أو ملف سجل وكيل التشغيل، أو `docker compose logs contextindex`.
-لا يكتب ContextIndex ملف سجل خاصًا به.
+ويخزّن ContextIndex أثناء تشغيله سجله أيضًا في `<data>/logs` ([مخزن السجلات المحلي](../administration/observability#local-log-store))، لكن بدء التشغيل الذي يفشل
+مبكرًا قد لا يترك فيه شيئًا، فاطّلع أولًا على المخرجات المذكورة أعلاه.
 
 ## السطور الأولى عند بدء التشغيل بنجاح {#the-first-lines-of-a-healthy-start}
 

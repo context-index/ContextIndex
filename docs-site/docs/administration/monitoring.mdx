@@ -40,7 +40,9 @@ Further down: <span class="ci-ui" data-key="AlertThresholds">Alert thresholds</s
 <span class="ci-ui" data-key="PluginCredentialSave">Save</span> in the bar at the bottom saves the three sections together (<span class="ci-ui" data-key="MonitoringSettingsSaved">Monitoring settings
 saved.</span>); <span class="ci-ui" data-key="DiscardChanges">Discard changes</span> reloads them. A value out of range is marked at its field with
 <span class="ci-msg">Enter a value between … and ….</span> and the toast <span class="ci-msg" data-key="ValidationFailedMessage">Please correct the highlighted
-fields.</span>; nothing is saved then. Every save is recorded in the audit log (`monitoring-settings.updated`, with each change as
+fields.</span>; nothing is saved then. The save bar
+then also shows <span class="ci-ui" data-key="ValidationProblemsOne">1 problem needs your attention</span> (or
+<span class="ci-ui" data-key="ValidationProblemsMany">… problems need your attention</span>), and a summary on the page lists them. Every save is recorded in the audit log (`monitoring-settings.updated`, with each change as
 `Name: old → new`). If the settings cannot be read, the page shows <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">The monitoring settings could not be
 loaded.</span> with a retry button.
 

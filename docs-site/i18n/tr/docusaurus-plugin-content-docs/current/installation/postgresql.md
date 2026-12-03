@@ -131,9 +131,9 @@ ortam değişkenlerinde veya bir gizli bilgi deposunda tutun. CLI aynı ortam de
 | Alan | Varsayılan | Anlamı |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Ana bilgisayar adı veya IP adresi</span> | – | Sunucu |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 ile 65535 arası |
+| <span class="ci-ui" data-key="Port">Port</span> | 5432 | 1 ile 65535 arası |
 | <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Düzenleme sırasında boş bırakılırsa kayıtlı parola korunur. |
+| <span class="ci-ui" data-key="Password">Parola</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Düzenleme sırasında boş bırakılırsa kayıtlı parola korunur. |
 | <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | boş | <span class="ci-ui" data-key="RuntimeUserHint">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Çalışma zamanı parolası</span> | – | Çalışma zamanı kullanıcısı girildiğinde etkinleşir |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | Zorunlu | <span class="ci-ui" data-key="TlsModeHint">Ağ üzerinden erişilen sunucular için TLS zorunlu tutun.</span> |
@@ -142,9 +142,9 @@ ortam değişkenlerinde veya bir gizli bilgi deposunda tutun. CLI aynı ortam de
 | <span class="ci-ui" data-key="ConnectionTimeout">Bağlantı zaman aşımı</span> | 15 s | 1 ile 300 s arası |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Bakım veritabanı</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Sunucu düzeyindeki denetimler ve CREATE DATABASE için kullanılır (genellikle postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> on bir denetim çalıştırır ve sunucuda hiçbir şeyi değiştirmez. <span class="ci-ui" data-key="AllowProvisioningProbe">Bir hazırlık testine izin ver</span>
+<span class="ci-ui" data-key="TestConnection">Bağlantıyı test et</span> on bir denetim çalıştırır ve sunucuda hiçbir şeyi değiştirmez. <span class="ci-ui" data-key="AllowProvisioningProbe">Bir hazırlık testine izin ver</span>
 ayrıca geçici bir `ci_probe_…` veritabanı oluşturur, pgvector uzantısını etkinleştirir, bir tablo kullanır (çalışma zamanı kullanıcısı olarak)
-ve geçici veritabanını tekrar kaldırır. <span class="ci-ui" data-key="SaveChanges">Değişiklikleri kaydet</span> önce test eder ve CREATEDB yetkisi olmayan bir hazırlık kullanıcısını kaydetmeyi reddeder.
+ve geçici veritabanını tekrar kaldırır. <span class="ci-ui" data-key="SaveChanges">Değişiklikleri kaydet</span> (bir değişiklikten sonra beliren kaydetme çubuğunda) önce test eder ve CREATEDB yetkisi olmayan bir hazırlık kullanıcısını kaydetmeyi reddeder.
 Her denetim ve mesaj ile bunların çözümleri: [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection). Sayfanın
 kendisi: [Veritabanı bağlantıları](../administration/database-connections).
 

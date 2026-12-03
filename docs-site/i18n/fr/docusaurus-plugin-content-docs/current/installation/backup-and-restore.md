@@ -21,6 +21,7 @@ clés d'API, paramètres, définitions de projets, journal d'audit** et les **cl
 | Modèles d'embedding et de chat | `<data>/models`, `<data>/chat-models` | non : ils peuvent être téléchargés à nouveau |
 | Plugins, miroirs Git, rapports | `<data>/plugins`, `git-mirrors`, `reports` | non : reproductibles |
 | Données des plugins (horloge de licence et autres valeurs des plugins ; une seconde copie se trouve dans la base de données de gestion) | `<data>/plugin-data` | non |
+| Journaux ([stockage des journaux](../administration/observability#local-log-store)) | `<data>/logs`, ou le dossier choisi sous Observabilité | non : copiez-les vous-même si vous devez les conserver |
 | Le certificat PFX du trousseau de clés, si vous en avez configuré un (Linux, macOS) | À l'emplacement indiqué par `ContextIndex:DataProtection:CertificatePath` | non : conservez-le avec les sauvegardes |
 | Votre configuration (variables d'environnement, `appsettings.json`, `.env`) | En dehors du répertoire de données | non |
 

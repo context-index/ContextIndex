@@ -34,7 +34,8 @@ import Screenshot from '@site/src/components/Screenshot';
 و<span class="ci-ui" data-key="Budgets">ميزانيات الاستخدام والموارد</span>.
 
 يحفظ <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> في الشريط أسفل الصفحة الأقسام الثلاثة معًا (<span class="ci-ui" data-key="MonitoringSettingsSaved">حُفظت إعدادات المراقبة.</span>)، ويعيد <span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span> تحميلها. تُعلَّم القيمة الخارجة عن النطاق عند حقلها بالرسالة
-<span class="ci-msg">أدخل قيمة بين … و….</span>، ويظهر الإشعار العابر <span class="ci-msg" data-key="ValidationFailedMessage">يُرجى تصحيح الحقول المميَّزة.</span>، ولا يُحفَظ شيء حينئذٍ. تُسجَّل كل عملية حفظ في سجل التدقيق (`monitoring-settings.updated`، مع كل تغيير بالصيغة
+<span class="ci-msg">أدخل قيمة بين … و….</span>، ويظهر الإشعار العابر <span class="ci-msg" data-key="ValidationFailedMessage">يُرجى تصحيح الحقول المميَّزة.</span>، ولا يُحفَظ شيء حينئذٍ. ويعرض شريط الحفظ عندئذٍ أيضًا <span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span> (أو
+<span class="ci-ui" data-key="ValidationProblemsMany">… مشكلة تحتاج إلى انتباهك</span>)، ويسردها ملخص في الصفحة. تُسجَّل كل عملية حفظ في سجل التدقيق (`monitoring-settings.updated`، مع كل تغيير بالصيغة
 `Name: old → new`). وإذا تعذّرت قراءة الإعدادات، تعرض الصفحة <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">تعذّر تحميل إعدادات المراقبة.</span> مع زر لإعادة المحاولة.
 
 ## الجمع {#collection}

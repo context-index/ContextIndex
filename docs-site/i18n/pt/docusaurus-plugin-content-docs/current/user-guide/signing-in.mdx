@@ -37,8 +37,8 @@ não tem sessão iniciada.
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span> (e não o nome a apresentar nem o endereço de e-mail), <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span> e
-   <span class="ci-ui" data-key="MailLinkButton">Iniciar sessão</span>.
+1. <span class="ci-ui" data-key="UserName">Nome de utilizador</span> (e não o nome a apresentar nem o endereço de e-mail), <span class="ci-ui" data-key="Password">Palavra-passe</span> e
+   <span class="ci-ui" data-key="SignIn">Iniciar sessão</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sessão com uma chave de acesso</span>: apenas quando um administrador permite chaves de acesso **e** o endereço utilizado as suporta
    (HTTPS ou `http://localhost` na própria máquina; consulte [Chaves de acesso](#passkeys)). Não é necessário um nome de utilizador.
 3. <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funciona, consulte [abaixo](#forgot-password)) e
@@ -136,7 +136,7 @@ para a ligação. Caso contrário, a ligação não aparece; os códigos de recu
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Só as contas locais com endereço de e-mail recebem uma ligação. As contas de um fornecedor de identidade repõem a palavra-passe
 nesse fornecedor.</span> São enviadas, no máximo, 3 ligações por conta e por hora; o e-mail está no idioma das suas notificações.
 
-A ligação abre <span class="ci-ui" data-key="MailResetButton">Escolher uma nova palavra-passe</span> (`/account/reset-password`): introduza a nova palavra-passe duas vezes e selecione
+A ligação abre <span class="ci-ui" data-key="ResetPasswordTitle">Escolher uma nova palavra-passe</span> (`/account/reset-password`): introduza a nova palavra-passe duas vezes e selecione
 <span class="ci-ui" data-key="SetNewPassword">Definir a nova palavra-passe</span>. Uma ligação que já tenha sido utilizada, tenha expirado ou pertença a uma palavra-passe anterior mostra
 <span class="ci-msg" data-key="ResetLinkInvalid">Esta ligação não é válida, já foi utilizada ou expirou (as ligações são válidas durante 30 minutos).</span> com
 <span class="ci-ui" data-key="RequestNewLink">Pedir uma nova ligação</span>.

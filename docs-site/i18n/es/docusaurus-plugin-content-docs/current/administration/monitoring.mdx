@@ -40,7 +40,8 @@ Más abajo: <span class="ci-ui" data-key="AlertThresholds">Umbrales de alerta</s
 <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span>, en la barra inferior, guarda las tres secciones a la vez (<span class="ci-ui" data-key="MonitoringSettingsSaved">Configuración de supervisión
 guardada.</span>); <span class="ci-ui" data-key="DiscardChanges">Descartar cambios</span> vuelve a cargarlas. Si un valor está fuera del intervalo permitido, se señala en su campo con
 <span class="ci-msg">Introduzca un valor entre … y ….</span> y el aviso emergente <span class="ci-msg" data-key="ValidationFailedMessage">Corrija los campos
-resaltados.</span>; en ese caso no se guarda nada. Cada guardado queda registrado en el registro de auditoría (`monitoring-settings.updated`, con cada cambio en el formato
+resaltados.</span>; en ese caso no se guarda nada. La barra de guardado muestra entonces además <span class="ci-ui" data-key="ValidationProblemsOne">1 problema por corregir</span> (o
+<span class="ci-ui" data-key="ValidationProblemsMany">… problemas por corregir</span>), y un resumen en la página los enumera. Cada guardado queda registrado en el registro de auditoría (`monitoring-settings.updated`, con cada cambio en el formato
 `Name: old → new`). Si no se puede leer la configuración, la página muestra <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">No se pudo cargar la configuración de
 supervisión.</span> con un botón para reintentarlo.
 

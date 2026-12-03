@@ -37,7 +37,8 @@ configuración.</span> La elección suele hacerse una sola vez, durante la [conf
 2. <span class="ci-ui" data-key="AiProvider">Proveedor</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Predeterminado, local, no requiere
    servidor.</span>) o <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Opción centralizada con pgvector; requiere un
    servidor.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Probar conexión</span> y <span class="ci-ui" data-key="SaveSelection">Guardar selección</span>.
+3. <span class="ci-ui" data-key="TestConnection">Probar conexión</span>. Tras un cambio aparece la barra de guardado con <span class="ci-ui" data-key="DiscardChanges">Descartar cambios</span> y
+   <span class="ci-ui" data-key="SaveSelection">Guardar selección</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Base de datos actual</span> ([más abajo](#current-database)).
 
 ## Base de datos actual {#current-database}
@@ -97,7 +98,7 @@ Para SQLite, la cadena de conexión puede dejarse vacía: <span class="ci-ui" da
    Concédalo con: ALTER ROLE … CREATEDB;</span>
    Cuando la prueba detecta que falta pgvector, la guía <span class="ci-ui" data-key="PgvGuideTitle">Cómo solucionarlo</span> aparece debajo del resultado: consulte
    [la guía de pgvector](./database-connections#the-pgvector-how-to-fix-guide).
-2. **Guardar selección** pregunta <span class="ci-ui">¿Cambiar la base de datos de gestión a …? Tras el reinicio, ContextIndex empieza con una base de datos de gestión
+2. **Guardar selección**, en la barra de guardado, pregunta <span class="ci-ui">¿Cambiar la base de datos de gestión a …? Tras el reinicio, ContextIndex empieza con una base de datos de gestión
    vacía: no se trasladan usuarios, configuración, claves de API, proyectos ni historial.</span> Almacena la elección cifrada en
    `database.json`, en el directorio de datos, y confirma: <span class="ci-ui" data-key="DatabaseSelectionSaved">Selección guardada. Reinicie ContextIndex y, después, vuelva a indexar todos los
    proyectos – los datos existentes no se migran.</span> (acción de auditoría `database.selection-saved`).

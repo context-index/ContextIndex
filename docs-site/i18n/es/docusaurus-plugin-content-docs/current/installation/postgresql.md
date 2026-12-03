@@ -131,9 +131,9 @@ En **Administración → Conexiones de base de datos**, la única conexión Post
 | Campo | Predeterminado | Significado |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Nombre de host o dirección IP</span> | – | El servidor |
-| <span class="ci-ui" data-key="NtfSmtpPort">Puerto</span> | 5432 | De 1 a 65535 |
+| <span class="ci-ui" data-key="Port">Puerto</span> | 5432 | De 1 a 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Usuario de aprovisionamiento</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Necesita CREATEDB; es propietario de las bases de datos de proyecto y de su esquema.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Contraseña</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Se almacena cifrada; nunca se vuelve a mostrar.</span> Si se deja vacío al editar, se conserva la contraseña almacenada. |
+| <span class="ci-ui" data-key="Password">Contraseña</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Se almacena cifrada; nunca se vuelve a mostrar.</span> Si se deja vacío al editar, se conserva la contraseña almacenada. |
 | <span class="ci-ui" data-key="RuntimeUser">Usuario en tiempo de ejecución (recomendado)</span> | vacío | <span class="ci-ui" data-key="RuntimeUserHint">Un rol restringido sin CREATEDB para todas las lecturas y escrituras; vacío = el usuario de aprovisionamiento.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Contraseña en tiempo de ejecución</span> | – | Habilitado cuando se introduce un usuario en tiempo de ejecución |
 | <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | Exigir | <span class="ci-ui" data-key="TlsModeHint">Exija TLS para los servidores a los que se accede a través de una red.</span> |
@@ -142,9 +142,9 @@ En **Administración → Conexiones de base de datos**, la única conexión Post
 | <span class="ci-ui" data-key="ConnectionTimeout">Tiempo de espera de conexión</span> | 15 s | De 1 a 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Base de datos de mantenimiento</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Se usa para comprobaciones a nivel de servidor y CREATE DATABASE (normalmente postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Probar conexión</span> ejecuta once comprobaciones y no cambia nada en el servidor. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizar una prueba de aprovisionamiento</span>
+<span class="ci-ui" data-key="TestConnection">Probar conexión</span> ejecuta once comprobaciones y no cambia nada en el servidor. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizar una prueba de aprovisionamiento</span>
 también crea una base de datos temporal `ci_probe_…`, habilita pgvector, utiliza una tabla (como usuario en tiempo de ejecución)
-y vuelve a eliminarla. <span class="ci-ui" data-key="SaveChanges">Guardar cambios</span> realiza primero las comprobaciones y no permite guardar un usuario de aprovisionamiento sin CREATEDB.
+y vuelve a eliminarla. <span class="ci-ui" data-key="SaveChanges">Guardar cambios</span> (en la barra de guardado que aparece tras un cambio) realiza primero las comprobaciones y no permite guardar un usuario de aprovisionamiento sin CREATEDB.
 Todas las comprobaciones y mensajes con sus soluciones: [Fallan las comprobaciones de la conexión PostgreSQL](../troubleshooting/postgresql-connection). La página
 en sí: [Conexiones de base de datos](../administration/database-connections).
 

@@ -1,6 +1,6 @@
 ---
 title: "API Access"
-description: "Personal read-only API keys for the HTTP API and remote MCP clients: creating, limiting to projects, expiry, the one-time secret, the key list and revoking."
+description: "Personal API keys for the HTTP API and remote MCP clients: creating, access (read only, read and write, administration), limiting to projects, expiry, the one-time secret, the key list and revoking."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,8 +10,9 @@ description: "Personal read-only API keys for the HTTP API and remote MCP client
 import Screenshot from '@site/src/components/Screenshot';
 
 **API Access** is where you create your personal **API keys**. A key lets a tool, a script or an MCP client on another machine use
-ContextIndex in your name: it searches and reads the projects you can read. Keys are **read-only**: they can never change a project,
-a setting or a user, and they never see server paths.
+ContextIndex in your name: it searches and reads the projects you can read. By default a key is **read-only** (<span class="ci-ui" data-key="ApiKeyAccessRead">Read only</span>): it can never change a project,
+a setting or a user, and it never sees server paths. A key created with <span class="ci-ui" data-key="ApiKeyAccessWrite">Read and write</span> or
+<span class="ci-ui" data-key="Administration">Administration</span> can also change things over the HTTP API, never more than you may yourself.
 
 Open it in the sidebar under **Developers → API Access** (address `/account/api-keys`). Every signed-in user has this page and sees
 their own keys; administrators can also see the keys of all users. The button <span class="ci-ui" data-key="NavIntegrations">Integrations & MCP</span> in the
@@ -29,12 +30,11 @@ header opens the [setup instructions for agents](./integrations).
 1. <span class="ci-ui" data-key="CreateApiKey">Create API key</span>: name, projects and expiry of a new key. See [Creating a key](#creating-a-key).
 2. <span class="ci-ui" data-key="ApiKeys">API keys</span>: your keys with their state. See [The key list](#the-key-list).
 
-The page is titled <span class="ci-ui" data-key="ApiKeys">API keys</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Personal read-only keys for the HTTP API and remote MCP
-clients.</span>
+The page is titled <span class="ci-ui" data-key="ApiKeys">API keys</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Personal keys for the HTTP API and remote MCP clients. Read only by default; write or administration access applies to the HTTP API only.</span>
 
 ## Creating a key {#creating-a-key}
 
-<span class="ci-ui">API keys are read-only. They authenticate tools, scripts and MCP clients (X-Api-Key or Authorization: Bearer).</span>
+<span class="ci-ui" data-key="ApiKeyReadOnlyHint">API keys authenticate tools, scripts, the command-line tool and MCP clients (X-Api-Key or Authorization: Bearer). Read-only keys only read knowledge; keys with write or admin access can also change things over the HTTP API, never more than their owner may.</span>
 
 <Screenshot
   name="api-access/create"
@@ -114,6 +114,7 @@ The other columns: <span class="ci-ui" data-key="DiagRptName">Name</span>, <span
 relative time, or <span class="ci-ui" data-key="NeverUsed">Never used</span>; it is updated at most every five minutes) and
 <span class="ci-ui" data-key="Expires">Expires</span> (a date, or <span class="ci-ui" data-key="AiEventKeepNever">Never</span>). *Name*, *Created*, *Last used* and *Expires* can be
 sorted. Without keys: <span class="ci-ui" data-key="NoApiKeys">No API keys yet.</span>
+The column <span class="ci-ui" data-key="ApiKeyAccess">Access</span> shows the access of each key.
 
 ### Revoking a key {#revoking-a-key}
 
@@ -156,7 +157,7 @@ disabled, the key changes with it. When a user is deleted, all their keys are re
 | <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API key not found.</span> | No key has this id (a wrong id sent through the API). | Reload the page. |
 | A client gets `401` (*Invalid, expired or revoked API key.*) | Wrong, incomplete, revoked or expired key. | Copy the whole key again, or create a new one. |
 | A client gets `401` (*The API key owner is disabled.*) | The owner's account was disabled. | An administrator enables the account, or the client uses another user's key. |
-| A client gets `403` | The endpoint needs a browser session (keys are read-only), or the key may not read the project. | Use the browser for management; create a key with the project. |
+| A client gets `403` | The endpoint needs a browser session or a key with more access (`write` or `admin` scope), or the key may not read the project. | Use the browser, or create a key with the needed access and project. |
 
 ## Use cases {#use-cases}
 

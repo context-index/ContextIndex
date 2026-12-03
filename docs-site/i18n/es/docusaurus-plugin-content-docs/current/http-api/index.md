@@ -76,9 +76,9 @@ El documento declara tres esquemas de seguridad y cada operación enumera los es
 
 | Esquema | Tipo | Aceptado por |
 |---|---|---|
-| `ApiKey` | encabezado `X-Api-Key` | Endpoints de conocimiento y del explorador de grafos |
-| `Bearer` | `Authorization: Bearer cix_…` (los tokens de acceso OAuth utilizan el mismo encabezado) | Endpoints de conocimiento y del explorador de grafos |
-| `Cookie` | la cookie de sesión del navegador `ContextIndex.Auth` | Todos los endpoints protegidos; el único esquema de los endpoints de gestión y administración |
+| `ApiKey` | encabezado `X-Api-Key` | Endpoints de conocimiento y del explorador de grafos; endpoints de gestión y administración con una clave que tenga el ámbito `write` o `admin` |
+| `Bearer` | `Authorization: Bearer cix_…` (los tokens de acceso OAuth utilizan el mismo encabezado) | Endpoints de conocimiento y del explorador de grafos; endpoints de gestión y administración con una clave que tenga el ámbito `write` o `admin` |
+| `Cookie` | la cookie de sesión del navegador `ContextIndex.Auth` | Todos los endpoints protegidos; el único esquema de los endpoints que exigen una sesión interactiva |
 
 `GET /api/v1/health` no tiene ningún requisito de seguridad. Cada operación también indica quién puede invocarla y su límite de solicitudes en las extensiones
 `x-contextindex-access` y `x-contextindex-rate-limit` (consulte [Acceso en el documento OpenAPI](./http-api/reference#openapi-extensions)).
@@ -86,7 +86,7 @@ El documento declara tres esquemas de seguridad y cada operación enumera los es
 ## Grupos de endpoints {#endpoint-groups}
 
 Los grupos son las etiquetas de la referencia. «Lectura» significa cualquier cliente autenticado con acceso de lectura al proyecto (sesión del navegador, clave de API
-o token OAuth); «Sesión» significa una sesión del navegador con sesión iniciada. Detalles por rol: [Autenticación](./authentication.md#who-may-call-what).
+o token OAuth); «Sesión» significa una sesión del navegador con sesión iniciada o una clave de API con el ámbito `write`. Detalles por rol: [Autenticación](./authentication.md#who-may-call-what).
 
 | Grupo (etiqueta) | Rutas | Acceso | Para qué sirve |
 |---|---|---|---|
@@ -217,8 +217,8 @@ Mermaid.
 
 ### Iniciar la indexación {#example-indexing}
 
-Poner en cola una ejecución de indexación es una operación de **gestión**: requiere una sesión del navegador con sesión iniciada y el permiso de gestión del proyecto,
-además del encabezado CSRF. Las claves de API reciben `403`. Para la indexación desatendida, utilice la programación de indexación del proyecto o la línea de comandos
+Poner en cola una ejecución de indexación es una operación de **gestión**: requiere el permiso de gestión del proyecto, con una sesión del navegador con sesión iniciada
+y el encabezado CSRF o con una clave de API que tenga el ámbito `write` (una clave de solo lectura recibe `403`). Para la indexación desatendida, utilice una clave así, la programación de indexación del proyecto o la línea de comandos
 ([contextindex index](../cli/index-command.md)).
 
 Un script puede iniciar sesión como lo hace el navegador (con una cuenta local; no es posible con el inicio de sesión único):
@@ -240,7 +240,7 @@ La respuesta es `202 Accepted` con la ejecución (`id`, `status` `Queued`, `trig
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 El encabezado `Location` de la respuesta apunta a `GET /api/v1/monitoring/indexing/runs/{runId}`: el estado de la ejecución, los tiempos y el
-progreso en tiempo real, con una sesión del navegador (al igual que *reintentar archivos fallidos*). La creación de un proyecto (`POST /api/v1/manage/projects`) responde con
+progreso en tiempo real, con una sesión del navegador o una clave con el ámbito `write` (al igual que *reintentar archivos fallidos*). La creación de un proyecto (`POST /api/v1/manage/projects`) responde con
 `Location` `GET /api/v1/manage/projects/{id}`, la de una consulta de referencia con `GET /api/v1/admin/monitoring/reference-queries/{id}` y la de un webhook
 del sistema con `GET /api/v1/admin/notifications/webhooks/{id}`; todos ellos responden.
 
