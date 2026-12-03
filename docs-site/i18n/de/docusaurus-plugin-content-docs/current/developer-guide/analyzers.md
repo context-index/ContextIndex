@@ -326,7 +326,34 @@ und Sicherheitswerten in `tests/ContextIndex.UnitTests/Analyzers` hinzu ([Tests]
 
 ## Ein verknüpftes Projekt aus einem Plugin angeben {#linked-project-targets}
 
-Setze ab Plugin-API 1.7 `ExtractedRelation.TargetProjectId` auf die ID eines Projekts, mit dem das Quellprojekt direkt verknüpft ist. Gib `pluginApiMinorVersion: 7` im Plugin-Manifest an. Der Host sucht `ToKey` als exakten Schlüssel im Zielprojekt, auch wenn derselbe Schlüssel im Quellprojekt vorkommt. Fehlt der Schlüssel dort, bleibt die Referenz unaufgelöst. Bei einer ungültigen ID oder einem unverknüpften Projekt überspringt der Host die Beziehung und protokolliert eine Warnung im Indexierungslauf. Lass `TargetProjectId` für die Standardauflösung weg. Projektübergreifende Ergebnisse setzen Lesezugriff auf beide Projekte voraus.
+Setze ab Plugin-API 1.7 `ExtractedRelation.TargetProjectId` auf die ID eines Projekts, mit dem das Quellprojekt direkt verknüpft ist. Gib `pluginApiMinorVersion: 7` im Plugin-Manifest an. Der Host sucht `ToKey` als exakten Schlüssel im Zielprojekt, auch wenn derselbe Schlüssel im Quellprojekt vorkommt. Existiert der Schlüssel dort nicht, legt der Host die Beziehung nicht an (siehe [Beziehungen zu einem fehlenden Schlüssel werden verworfen](#dropped-relations)). Bei einer ungültigen ID oder einem unverknüpften Projekt überspringt der Host die Beziehung und protokolliert eine Warnung im Indexierungslauf. Lass `TargetProjectId` für die Standardauflösung weg. Projektübergreifende Ergebnisse setzen Lesezugriff auf beide Projekte voraus.
+
+## Schlüssel in einem verknüpften Projekt prüfen {#linked-project-key-lookup}
+
+Ab Plugin-API 1.8 kann ein Analyzer vor dem Erzeugen einer Beziehung fragen, ob Schlüssel in einem Projekt existieren, mit dem das analysierte Projekt verknüpft ist. Gib `pluginApiMinorVersion: 8` im Plugin-Manifest an und rufe `LookupKeysAsync` auf `context.LinkedProjects` auf; sowohl `AnalysisContext` als auch `CorpusContext` bieten es an. Ein Aufruf nimmt eine Liste mit bis zu 1.000 Schlüsseln entgegen, rufe ihn also nicht einmal pro Schlüssel auf. Für jeden unterschiedlichen Schlüssel sagt die Antwort, ob er existiert und welchen Entitätstyp er hat.
+
+Die Prüfung ist schreibgeschützt und strikt auf das analysierte Projekt beschränkt. Gelesen wird nur ein Projekt, mit dem es verknüpft ist. Bei jeder anderen Projekt-ID lautet die Antwort `Linked = false` ohne Schlüssel, unabhängig davon, ob das Projekt existiert. Ein Plugin kann andere Projekte also nicht erkunden. Die Verknüpfung ist die einzige nötige Berechtigung.
+
+```csharp
+var answer = await context.LinkedProjects.LookupKeysAsync("upstream", candidateKeys, cancellationToken);
+foreach (var key in answer.Keys.Where(k => k.Exists))
+{
+    analysis.Relations.Add(new ExtractedRelation
+    {
+        FromKey = ownKey, ToKey = key.Key, TargetProjectId = "upstream", Kind = "translated-from",
+    });
+}
+```
+
+## Beziehungen zu einem fehlenden Schlüssel werden verworfen {#dropped-relations}
+
+Der Host verlässt sich nicht darauf, dass das Plugin selbst prüft. Setzt ein Analyzer `TargetProjectId` und der Schlüssel existiert in diesem Projekt nicht, legt der Host die Beziehung nicht an. Er zählt diese Beziehungen in der Zusammenfassung des Indexierungslaufs (zum Beispiel `1 relations dropped: target missing in linked project`), schreibt für jeden Analyzer eine Warnung in die Diagnose des Laufs (Phase `link`) und protokolliert die Analyzer-ID. Eine verworfene Beziehung ist keine unaufgelöste Referenz und erscheint nirgends: weder im Graphen noch in den Beziehungslisten noch in der Zahl der unaufgelösten Beziehungen.
+
+Der Host behält die verworfene Beziehung als inaktiven Eintrag und prüft sie wie alle Beziehungen bei jedem Verknüpfungslauf erneut. Wird das verknüpfte Projekt später indexiert und enthält den Schlüssel jetzt, erscheint die Beziehung. Verschwindet der Schlüssel aus dem verknüpften Projekt, nachdem die Beziehung existierte, verwirft sie der Lauf des verknüpften Projekts, und der nächste Lauf des Projekts, das darauf verweist, meldet die Zahl. Ein vollständiger Neuaufbau analysiert die Dateien erneut.
+
+## Die Verknüpfungen des Projekts lesen {#project-links}
+
+Ab Plugin-API 1.8 listet `context.LinkedProjects.Links` die Verknüpfungen des analysierten Projekts auf. Jeder Eintrag enthält die ID des anderen Projekts, die Art (`DependsOn`, `SharesDatabase` oder `Related`) und die Richtung: `Outgoing`, wenn das analysierte Projekt mit dem anderen Projekt verknüpft ist, `Incoming`, wenn das andere Projekt mit ihm verknüpft ist. Die Liste ist eine Momentaufnahme vom Start des Laufs und enthält nie Verknüpfungen zwischen anderen Projekten. Plugin-Seiten erhalten dieselben Informationen für das aktuelle Projekt ([Plugin-Seiten](../administration/plugin-ui.mdx#project-links)).
 
 ## Verwandte Seiten {#related-pages}
 

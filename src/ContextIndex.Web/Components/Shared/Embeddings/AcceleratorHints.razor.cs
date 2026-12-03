@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Usage;
 using ContextIndex.Modules.Monitoring.SystemResources;
-using ContextIndex.Infrastructure.Cloud;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,22 +31,18 @@ public partial class AcceleratorHints
     [Parameter]
     public bool Chat { get; set; }
 
+    /// <summary>Changes when the hardware was detected again (the overview): the pack suggestions are looked up again.</summary>
     [Parameter]
-    public IReadOnlyList<PluginOffer> Offers { get; set; } = [];
+    public object? Version { get; set; }
 
     private bool showedDriver;
-    private bool showedOffers;
 
     protected override void OnParametersSet()
     {
         var counters = this.Services.GetService<FeatureUsageCounters>();
         if (this.ShowDriver && !this.showedDriver) counters?.Count(FeatureUsageKeys.Feature, "accelerators.vulkan-hint.shown");
-        if (this.Offers.Count > 0 && !this.showedOffers) counters?.Count(FeatureUsageKeys.Feature, "accelerators.suggestions.shown");
         this.showedDriver = this.ShowDriver;
-        this.showedOffers = this.Offers.Count > 0;
     }
-
-    private void CountClick() => this.Services.GetService<FeatureUsageCounters>()?.Count(FeatureUsageKeys.Feature, "accelerators.store.opened");
 
     /// <summary>Distribution and vendor labels with their package commands: proper nouns and shell commands, never translated.</summary>
     internal sealed record DriverCommands(string Label, string[] Commands);

@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>O projeto «{0}» não foi encontrado.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar pastas ou alterar caminhos de pastas, modos Git, URLs remotos, referências Git, tipos, extensões de ficheiro, o tratamento do .gitignore ou âmbitos do conhecimento.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>A relação foi ignorada porque o identificador «{0}» do projeto de destino é inválido ou o projeto não está ligado diretamente ao projeto de origem.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>{0} relação(ões) descartada(s): a chave de destino não existe no projeto ligado.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>{0} relação(ões) de «{1}» descartada(s): a chave de destino não existe no projeto ligado.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Projeto desconhecido ou sem permissão para o ligar: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git e este servidor bloqueia a mistura das mesmas num projeto (definição «Mistura de worktrees»). Coloque cada worktree/branch no seu próprio projeto, indexe o outro branch como snapshot com commit (modo Git «Ref» com o nome do branch) ou desative uma das pastas.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Função desconhecida.</value></data>
@@ -7767,9 +7769,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>Para NVIDIA, instale o controlador gráfico da GPU e o pacote vulkan-tools. Em Fedora, RHEL e openSUSE, ative primeiro o repositório NVIDIA da distribuição.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>Estes plugins de aceleração estão publicados na loja desta instância e são compatíveis com este hardware.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Usa {0} para a IA local: instala o plugin «{1}».</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>O plugin «{1}» para {0} está instalado, mas ainda não está ativo.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>{0} pode ser usado com o plugin «{1}». A instalação de plugins não está disponível neste servidor; o guia explica como o configurar.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Instalar</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Ativar</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Ler o guia</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Agora não</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>Não voltar a sugerir para este dispositivo</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>As sugestões de plugins de aceleração estão ocultas.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Mostrar novamente</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>O servidor de correio de desenvolvimento captura as mensagens de saída. Abra a caixa de entrada em</value>
   </data>

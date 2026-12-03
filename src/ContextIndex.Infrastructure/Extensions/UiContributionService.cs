@@ -607,12 +607,14 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         var now = clock.GetUtcNow();
         if (availability.TryGetValue(cacheKey, out var cached) && now - cached.At < AvailabilityLifetime) return cached.Value;
         using var projects = new UiProjectStateReader(scopes, scope, () => IsCurrent(provider), cancellationToken);
+        using var links = new UiProjectLinkReader(scopes, scope, projectId, () => IsCurrent(provider), cancellationToken);
         Availability value;
         try
         {
             var request = new UiRequest(null, scope.UserId, scope.IsAdministrator, Culture(), Rtl(), projectId, await SettingsAsync(scope, provider.Key, cancellationToken))
             {
                 ReadProjects = projects.ReadAsync,
+                ReadLinks = links.ReadAsync,
             };
             var answer = await Task.Run(() => provider.Extension.GetAvailabilityAsync(request, CancellationToken.None), CancellationToken.None)
                 .WaitAsync(AvailabilityTimeout, cancellationToken);
@@ -638,8 +640,8 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             resolver.ReportFallback(PluginExtensionPoints.UiContributions, provider.Key, "availability: " + ex.GetType().Name + ": " + Clip(ex.Message, 200));
             value = new Availability(false, new HashSet<string>(), "The plugin failed.");
         }
-        // An answer based on live projects is specific to this request's project grants and current state.
-        if (!projects.WasRead) availability[cacheKey] = (now, value);
+        // An answer based on live projects or links is specific to this request's project grants and current state.
+        if (!projects.WasRead && !links.WasRead) availability[cacheKey] = (now, value);
         if (availability.Count > 2000)
             foreach (var old in availability.Where(a => now - a.Value.At >= AvailabilityLifetime).Select(a => a.Key).ToList()) availability.TryRemove(old, out _);
         return value;
@@ -660,6 +662,9 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
             ? new UiProjectStateReader(scopes, scope, () => IsCurrent(entry.Provider), cancellationToken)
             : null;
         if (projects is not null) request = request with { ReadProjects = projects.ReadAsync };
+        // The links of the project the contribution is shown for (plugin API 1.8): only where the request has a project.
+        using var links = request.ProjectId is null ? null : new UiProjectLinkReader(scopes, scope, request.ProjectId, () => IsCurrent(entry.Provider), cancellationToken);
+        if (links is not null) request = request with { ReadLinks = links.ReadAsync };
         return await CallAsync(entry, p => p.RenderAsync(request, CancellationToken.None), cancellationToken);
     }
 
