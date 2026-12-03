@@ -79,7 +79,14 @@ oluşturmak için veritabanı gerekmez.
    Dosyalar, sağlayıcı projesinin `Migrations` klasörüne yerleştirilir (geçiş, tasarımcı dosyası ve güncellenmiş model anlık görüntüsü). Kimlikler,
    sağlayıcılar arasında birkaç saniye farklılık gösterir (örneğin `20261122170304_UsageBuckets` ve `20261122170337_UsageBuckets`); bu
    beklenen bir durumdur.
-4. Her iki anlık görüntünün de modelle eşleştiğini kontrol edin:
+4. **Oluşturulan dosyalara lisans başlığını ekleyin.** `dotnet ef` geçişi, tasarımcı dosyasını ve model anlık görüntüsünü bu başlık olmadan yazar; aksi halde lisans denetimi (`LicenceHeaderTests` ve CI) başarısız olur. Başlık betiğini depo kök dizininden çalıştırın; yeni dosyalara başlığı ekler ve değişen anlık görüntünün yıl aralığını günceller:
+
+   ```bash
+   pwsh scripts/licence-headers.ps1
+   # or: python3 tools/release/licence_headers.py
+   ```
+
+5. Her iki anlık görüntünün de modelle eşleştiğini kontrol edin:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -87,8 +94,8 @@ oluşturmak için veritabanı gerekmez.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` komutu, bir sağlayıcının geçişlerini veritabanı olmadan listeler.
-5. **Geçiş geçmişini kaydedin** (sonraki bölüm) ve `migration-history.json` dosyasını geçişlerle birlikte commit edin.
-6. Yükseltme testlerini (aşağıda) PostgreSQL üzerinde de çalıştırın (`CONTEXTINDEX_TEST_POSTGRES`, bkz. [Testler](./testing.md#postgresql-tests)).
+6. **Geçiş geçmişini kaydedin** (sonraki bölüm) ve `migration-history.json` dosyasını geçişlerle birlikte commit edin.
+7. Yükseltme testlerini (aşağıda) PostgreSQL üzerinde de çalıştırın (`CONTEXTINDEX_TEST_POSTGRES`, bkz. [Testler](./testing.md#postgresql-tests)).
 
 ### Kaydedilen geçiş geçmişi {#the-recorded-migration-history}
 
