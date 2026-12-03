@@ -36,7 +36,23 @@ public interface ILinkProgress
 /// (<c>corpus:&lt;analyzer id&gt;</c> or <c>file</c>) in <paramref name="DroppedByOrigin"/>.
 /// </summary>
 public sealed record LinkResult(int RelationsResolved, int Unresolved, int Ambiguous, int MentionsCreated, int DocumentsScanned,
-    int Dropped = 0, IReadOnlyDictionary<string, int>? DroppedByOrigin = null);
+    int Dropped = 0, IReadOnlyDictionary<string, int>? DroppedByOrigin = null)
+{
+    /// <summary>Value equality: the per-origin counts are compared by content, not by reference.</summary>
+    public bool Equals(LinkResult? other) =>
+        other is not null && RelationsResolved == other.RelationsResolved && Unresolved == other.Unresolved && Ambiguous == other.Ambiguous
+        && MentionsCreated == other.MentionsCreated && DocumentsScanned == other.DocumentsScanned && Dropped == other.Dropped
+        && SameOrigins(DroppedByOrigin, other.DroppedByOrigin);
+
+    public override int GetHashCode() => HashCode.Combine(RelationsResolved, Unresolved, Ambiguous, MentionsCreated, DocumentsScanned, Dropped);
+
+    private static bool SameOrigins(IReadOnlyDictionary<string, int>? left, IReadOnlyDictionary<string, int>? right)
+    {
+        left ??= new Dictionary<string, int>();
+        right ??= new Dictionary<string, int>();
+        return left.Count == right.Count && left.All(o => right.TryGetValue(o.Key, out var count) && count == o.Value);
+    }
+}
 
 /// <summary>
 /// Cross-document and cross-project linking after indexing:
