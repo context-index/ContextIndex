@@ -38,6 +38,31 @@ public sealed record AccelerationPackSuggestion(string Key, string DeviceName, s
     public string Bucket => AccelerationPackSuggestionUsage.BucketOf(DeviceKind, Vendor);
 }
 
+/// <summary>The dismissal states of <see cref="AccelerationPackSuggestionView.Dismissal"/>.</summary>
+public static class AccelerationPackDismissalStates
+{
+    /// <summary>Not dismissed: the suggestion is shown.</summary>
+    public const string None = "none";
+
+    /// <summary>"Not now": hidden until <see cref="AccelerationPackSuggestionView.DismissedUntil"/>.</summary>
+    public const string NotNow = "not-now";
+
+    /// <summary>"Don't suggest again for this device": hidden until it is reset.</summary>
+    public const string ForGood = "for-good";
+}
+
+/// <summary>A suggestion with the calling user's dismissal state (HTTP API and CLI).</summary>
+/// <param name="Key">The suggestion's key (what dismiss takes).</param>
+/// <param name="Dismissal"><see cref="AccelerationPackDismissalStates"/>.</param>
+/// <param name="DismissedUntil">When a "not now" ends; null otherwise.</param>
+public sealed record AccelerationPackSuggestionView(string Key, string DeviceName, string DeviceKind, string Vendor, string PluginId, string PackName, string Action,
+    string? Link, string Dismissal, DateTimeOffset? DismissedUntil);
+
+/// <summary>A user's request to dismiss a suggestion (HTTP API and CLI).</summary>
+/// <param name="Key">The suggestion's key (<see cref="AccelerationPackSuggestionView.Key"/>).</param>
+/// <param name="Forever">True: "Don't suggest again for this device"; false: "Not now" (hidden for a week).</param>
+public sealed record AccelerationPackDismissRequest(string? Key, bool Forever);
+
 /// <summary>The suggestions to show and how many a dismissal hides (the "show again" action appears when it is above zero).</summary>
 public sealed record AccelerationPackSuggestionList(IReadOnlyList<AccelerationPackSuggestion> Suggestions, int Hidden)
 {
@@ -67,6 +92,9 @@ public interface IAccelerationPackSuggestions
 {
     /// <summary>The suggestions for this machine that this user has not dismissed.</summary>
     Task<AccelerationPackSuggestionList> ListAsync(AccessScope scope, CancellationToken cancellationToken);
+
+    /// <summary>Every suggestion for this machine with this user's dismissal state (HTTP API and CLI).</summary>
+    Task<IReadOnlyList<AccelerationPackSuggestionView>> ListAllAsync(AccessScope scope, CancellationToken cancellationToken);
 
     /// <summary>Dismisses a suggestion for this user: for a while ("Not now") or for good ("Don't suggest again for this GPU"). Audited.</summary>
     Task DismissAsync(AccessScope scope, string key, bool forever, CancellationToken cancellationToken);
@@ -102,6 +130,21 @@ public sealed class AccelerationPackSuggestionService(IPluginOffers offers, Exte
         var now = clock.GetUtcNow();
         var visible = all.Where(s => !IsDismissed(dismissed, s.Key, now)).ToArray();
         return new AccelerationPackSuggestionList(visible, all.Count - visible.Length);
+    }
+
+    public async Task<IReadOnlyList<AccelerationPackSuggestionView>> ListAllAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        var all = await FindAsync(scope, cancellationToken);
+        var dismissed = (await state.GetAsync<AccelerationPackDismissals>(DismissalsDocument, cancellationToken)).Users.GetValueOrDefault(UserOf(scope));
+        var now = clock.GetUtcNow();
+        return all.Select(s =>
+        {
+            var d = dismissed?.GetValueOrDefault(s.Key);
+            var active = IsDismissed(dismissed, s.Key, now);
+            return new AccelerationPackSuggestionView(s.Key, s.DeviceName, s.DeviceKind, s.Vendor, s.PluginId, s.PackName, s.Action, s.Link,
+                !active ? AccelerationPackDismissalStates.None : d!.Until is null ? AccelerationPackDismissalStates.ForGood : AccelerationPackDismissalStates.NotNow,
+                active ? d!.Until : null);
+        }).ToList();
     }
 
     public async Task DismissAsync(AccessScope scope, string key, bool forever, CancellationToken cancellationToken)
