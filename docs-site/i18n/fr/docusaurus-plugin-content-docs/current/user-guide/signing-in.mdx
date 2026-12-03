@@ -90,7 +90,7 @@ qu'une fois.</span>
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span>.
+1. <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Code de récupération</span> : <span class="ci-ui" data-key="RecoveryCodeHint">10 caractères, par exemple abcde-fgh23 (majuscules et tirets
    indifférents).</span>
 3. <span class="ci-ui" data-key="NewPassword">Nouveau mot de passe</span> : <span class="ci-ui" data-key="PasswordRules">Au moins 12 caractères, dont au moins 4 caractères différents.</span>
@@ -127,7 +127,7 @@ pour le lien. Sinon, le lien n'apparaît pas ; les codes de récupération fonc
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">Nom d'utilisateur ou adresse e-mail</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Envoyer le lien</span>. La réponse est toujours la même :
+2. <span class="ci-ui" data-key="SendResetLink">Envoyer le lien</span>. La réponse est toujours la même :
    <span class="ci-ui" data-key="ForgotPasswordSent">Si un compte existe pour ce nom ou cette adresse, nous avons envoyé un lien à son adresse e-mail.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">Le lien est valable 30 minutes et ne sert qu'une fois. Rien reçu ? Vérifiez le dossier des indésirables ou utilisez un code de
    récupération.</span>
@@ -228,9 +228,9 @@ facteur.</span> Vous disposez de 10 minutes pour le faire.
 2. Le code de la méthode sélectionnée : <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Code de l'application d'authentification</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 chiffres ; l'application
    affiche un nouveau code toutes les 30 secondes.</span>), ou un code par e-mail ou SMS après <span class="ci-ui">Envoyer un code à …</span>
    (<span class="ci-ui">6 chiffres, valable 10 minutes, une seule fois.</span>).
-3. <span class="ci-ui">Mémoriser cet appareil pendant … jours</span> : uniquement lorsqu'un administrateur l'autorise. Ce navigateur ne demande alors plus la seconde
+3. <span class="ci-ui" data-key="TwoFactorRemember">Mémoriser cet appareil pendant … jours</span> : uniquement lorsqu'un administrateur l'autorise. Ce navigateur ne demande alors plus la seconde
    étape pendant ce nombre de jours.
-4. <span class="ci-ui" data-key="AiVerify">Vérifier</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Vérifier</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Autres moyens de confirmation</span> : vos autres méthodes et, dans tous les cas, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Utiliser un code de récupération</span>.
    <span class="ci-ui" data-key="TwoFactorCancel">Se connecter avec un autre compte</span> annule la connexion.
 

@@ -359,6 +359,10 @@ bir bölüme, 1440 px genişlikte yarım genişlikte bir karta ve bir telefona s
   390 px genişliğindeki bir görüntü alanını yatay taşma açısından kontrol eder ve ana sayfalarda yapısal erişilebilirlik kontrolleri
   (adlar, etiketler, sayfa bölgeleri, ARIA başvuruları, yinelenen kimlikler) çalıştırır; `ContentSecurityPolicyTests`, politikayı gerçek bir tarayıcıda kontrol eder.
 
+## Bileşen sayfasının bölümleri {#ui-kit-sections}
+
+`/ui-kit` sayfası (yöneticiler) şu bölümlere ayrılır: <span class="ci-ui" data-key="KitButtons">Düğmeler ve kimlik</span>, <span class="ci-ui" data-key="KitInputs">Giriş alanları</span>, <span class="ci-ui" data-key="KitStatus">Durum, kesinlik ve rozetler</span>, <span class="ci-ui" data-key="KitFeedback">Geri bildirim ve katmanlar</span>, <span class="ci-ui" data-key="KitData">Veri tablosu</span>, <span class="ci-ui" data-key="KitStates">Boş, hata ve erişim reddedildi durumları</span>, <span class="ci-ui" data-key="KitCharts">Metrikler ve grafikler</span>, <span class="ci-ui" data-key="KitEvidence">Kod, kanıt ve graf</span>, <span class="ci-ui" data-key="KitMotion">Animasyonlar</span>.
+
 ## İlgili sayfalar {#related-pages}
 
 - [Yerelleştirme](./localization.md).

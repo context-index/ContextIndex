@@ -355,6 +355,10 @@ card at 1440 px and a phone. `ResponsiveTableTests` (E2E) checks every page with
   checks a 390 px viewport for horizontal overflow and runs structural accessibility checks (names, labels, landmarks, ARIA references,
   duplicate ids) on the main pages; `ContentSecurityPolicyTests` checks the policy in a real browser.
 
+## The sections of the component page {#ui-kit-sections}
+
+The page `/ui-kit` (administrators) is divided into these sections: <span class="ci-ui" data-key="KitButtons">Buttons and identity</span>, <span class="ci-ui" data-key="KitInputs">Inputs</span>, <span class="ci-ui" data-key="KitStatus">Status, certainty and badges</span>, <span class="ci-ui" data-key="KitFeedback">Feedback and overlays</span>, <span class="ci-ui" data-key="KitData">Data table</span>, <span class="ci-ui" data-key="KitStates">Empty, error and denied states</span>, <span class="ci-ui" data-key="KitCharts">Metrics and charts</span>, <span class="ci-ui" data-key="KitEvidence">Code, evidence and graph</span>, <span class="ci-ui" data-key="KitMotion">Animations</span>.
+
 ## Related pages {#related-pages}
 
 - [Localization](./localization.md).

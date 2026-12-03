@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Text;
+using ContextIndex.Media.Documentation;
 using ContextIndex.Media.Screenshots;
 using ContextIndex.Media.Translations;
 using Microsoft.Data.Sqlite;
@@ -157,6 +158,8 @@ public static class CatalogSync
             foreach (var f in set.Flags.OrderBy(f => f.Asset, StringComparer.Ordinal).ThenBy(f => f.Feature, StringComparer.Ordinal))
                 b.AppendLine($"| `{f.Asset}` | `{f.Feature}` | {Escape(f.Chain)} | {f.RaisedAt}{(f.RaisedCommit is null ? "" : $" ({f.RaisedCommit})")} |");
         }
+        b.AppendLine();
+        b.Append(DocsReport.Markdown(set));
         return b.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 

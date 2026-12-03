@@ -15,6 +15,7 @@ Build the product with `dotnet build ContextIndex.sln`. The nine-language Docusa
 | Plugin publisher tool and publisher tests | Premium | Package signing, license issuance and seat management run in the publisher checkout. |
 | Marketing captures and templates, Remotion scenes, video registry, narration, production plans and render inputs | Media production | These produce promotional images and narrated tours. Published README images stay in `docs/images/`. The documentation build consumes published screenshots and metadata. |
 | `scripts/ci/`, `scripts/release/` and package/verification scripts | Public | Workflows call these for checks, packaging, artifact verification and releases. |
+| `scripts/mirror/` | Public | The backup mirror workflow runs these scripts and CI tests them against local repositories. Targets and tokens are the operator's. |
 | `scripts/perf/` | Public | Contributors can reproduce the load test. |
 | Attested-development fixture, local TLS relay and end-to-end driver | Premium | Exercises the public attestation format alongside a privately signed plugin fixture. |
 | Operator credentials, deployment-specific instructions and release administration | Ops | Installation-specific maintenance belongs with the operator. The public tree carries reproducible build and installation instructions. |

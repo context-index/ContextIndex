@@ -301,6 +301,10 @@ form-action 'self' <form targets>; object-src 'none'
   من عدم تجاوز المحتوى أفقيًا في مساحة عرض بعرض 390 px، ويجري فحوصًا بنيوية لإمكانية الوصول (الأسماء، والتسميات، والمعالم، ومراجع ARIA،
   والمعرّفات المكررة) على الصفحات الرئيسية؛ ويتحقق `ContentSecurityPolicyTests` من السياسة في متصفح فعلي.
 
+## أقسام صفحة المكوّنات {#ui-kit-sections}
+
+تنقسم الصفحة `/ui-kit` (للمسؤولين) إلى الأقسام التالية: <span class="ci-ui" data-key="KitButtons">الأزرار والهوية</span>، <span class="ci-ui" data-key="KitInputs">حقول الإدخال</span>، <span class="ci-ui" data-key="KitStatus">الحالة ودرجة اليقين والشارات</span>، <span class="ci-ui" data-key="KitFeedback">التنبيهات والطبقات المتراكبة</span>، <span class="ci-ui" data-key="KitData">جدول بيانات</span>، <span class="ci-ui" data-key="KitStates">حالات الفراغ والخطأ ورفض الوصول</span>، <span class="ci-ui" data-key="KitCharts">المقاييس والمخططات</span>، <span class="ci-ui" data-key="KitEvidence">الكود البرمجي والأدلة والرسم البياني</span>، <span class="ci-ui" data-key="KitMotion">الرسوم المتحركة</span>.
+
 ## صفحات ذات صلة {#related-pages}
 
 - [التوطين](./localization.md).
