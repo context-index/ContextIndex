@@ -256,7 +256,7 @@ El modo de indexación de un proyecto (manual, programada, al cambiar los archiv
    entradas</span>.
 
 En la captura de pantalla, la ejecución de eShop omitió archivos generados (instantáneas del modelo de Entity Framework, código gRPC); esto se registra como
-*Información*. Cuando no hay coincidencias: <span class="ci-ui" data-key="NoDiagnostics">Ninguna entrada de diagnóstico coincide con los filtros.</span>
+*<span class="ci-ui" data-key="SeverityInfo">Información</span>*. Cuando no hay coincidencias: <span class="ci-ui" data-key="NoDiagnostics">Ninguna entrada de diagnóstico coincide con los filtros.</span>
 
 Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` y `plugin`.
 
@@ -360,7 +360,7 @@ ajustes y qué ocurre tras un fallo: [Rendimiento de la indexación](../administ
    <span class="ci-ui" data-key="GxFact_path">Ruta</span> y <span class="ci-ui" data-key="LogsMessage">Mensaje</span>.
 
 Los filtros de archivo y texto se aplican con <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>; los demás, de inmediato. El registro muestra 100 entradas por página;
-debajo aparece: <span class="ci-ui">… entradas</span>. Para los usuarios que pueden leer el proyecto pero no administrarlo, se ocultan las rutas absolutas:
+debajo aparece: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="LogsEmailTo">Para</span> los usuarios que pueden leer el proyecto pero no administrarlo, se ocultan las rutas absolutas:
 <span class="ci-ui" data-key="LogPathsRedacted">Las rutas del servidor están ocultas porque no puede administrar este proyecto.</span>
 
 ### Reintentar archivos con errores {#retry-failed-files}

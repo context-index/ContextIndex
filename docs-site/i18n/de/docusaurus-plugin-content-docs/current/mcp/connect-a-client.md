@@ -357,5 +357,5 @@ Wenn der Webhost PostgreSQL verwendet, benötigt der lokale Server dieselben Dat
 - [MCP](./index.md): lokal im Vergleich zu remote, was der Server nie tut.
 - [Remote-MCP über HTTP](./remote-mcp.md): API-Schlüssel, OAuth, Limits und Fehler.
 - [Tool-Referenz](./tools.md).
-- [API-Zugriff](../user-guide/api-access.mdx): API-Schlüssel erstellen und widerrufen.
+- [API-Zugriff](../user-guide/api-access.mdx): <span class="ci-ui" data-key="GsActionCreateApiKey">API-Schlüssel erstellen</span> und widerrufen.
 - [contextindex mcp](../cli/mcp.md).

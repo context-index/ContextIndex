@@ -91,7 +91,7 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui" data-key="LuOverall">كل الفهرسة الجارية</span>: شريط واحد لجميع التشغيلات مجتمعة.
-2. التشغيلات، والنسبة المئوية المجمّعة، والوقت حتى اكتمال أبطأ تشغيل (<span class="ci-ui" data-key="LuRemainingUnknown">الوقت المتبقي غير معروف بعد</span> ما دام أحد التشغيلات لا يزال في مرحلة الفحص).
+2. التشغيلات، والنسبة المئوية المجمّعة، والوقت حتى اكتمال أبطأ تشغيل (<span class="ci-ui" data-key="LuRemainingUnknown">الوقت المتبقي غير معروف بعد</span> ما دام أحد التشغيلات لا يزال في مرحلة <span class="ci-ui" data-key="Phase_scanning">الفحص</span>).
 3. التشغيل نفسه: المشروع، والمرحلة، والعدّادات، والنسبة المئوية، و<span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span> ([أعلاه](#indexing-now)).
 
 ## حالة المشروع {#project-status}
@@ -217,7 +217,7 @@ import Screenshot from '@site/src/components/Screenshot';
 2. عامل تصفية التشغيل: <span class="ci-ui">التشغيل …</span> مع أول ثمانية أحرف من معرّف التشغيل، ويُعيَّن بواسطة <span class="ci-ui" data-key="Diagnostics">التشخيص</span> في سجل التشغيلات؛ وتزيله ×. يؤدي اختيار تشغيل أيضًا إلى خفض الحد الأدنى للخطورة إلى <span class="ci-ui" data-key="LogLevel_Information">معلومات</span>، لتُدرج جميع إدخالات التشغيل. دون اختيار تشغيل: <span class="ci-ui" data-key="SelectRunHint">اختر تشغيلًا أعلاه لعرض تشخيصه فقط.</span>
 3. إدخالات التشخيص، بدءًا بالأحدث، بواقع 25 إدخالًا في كل صفحة: <span class="ci-ui" data-key="LogsTimeRange">الوقت</span>، و<span class="ci-ui" data-key="Severity">الخطورة</span>، و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>، و<span class="ci-ui" data-key="Stage">المرحلة</span> (مع المكوّن، مثل محلّل)، و<span class="ci-ui" data-key="GxFact_path">المسار</span> (بالنسبة إلى مجلد المصدر، مع رقم السطر عندما يكون معروفًا)، و<span class="ci-ui" data-key="LogsMessage">الرسالة</span> (مع <span class="ci-ui">… محاولات</span> عندما تُسجَّل المشكلة نفسها عدة مرات). أسفلها: <span class="ci-ui">… إدخالات</span>.
 
-في لقطة الشاشة، تخطّى تشغيل eShop ملفات مولَّدة (لقطات نموذج Entity Framework، وكود gRPC)؛ ويُسجَّل ذلك بمستوى *معلومات*. عندما لا توجد إدخالات مطابقة: <span class="ci-ui" data-key="NoDiagnostics">لا توجد إدخالات تشخيص تطابق عوامل التصفية.</span>
+في لقطة الشاشة، تخطّى تشغيل eShop ملفات مولَّدة (لقطات نموذج Entity Framework، وكود gRPC)؛ ويُسجَّل ذلك بمستوى *<span class="ci-ui" data-key="SeverityInfo">معلومات</span>*. عندما لا توجد إدخالات مطابقة: <span class="ci-ui" data-key="NoDiagnostics">لا توجد إدخالات تشخيص تطابق عوامل التصفية.</span>
 
 المراحل هي `scan` (سرد المجلدات)، و`read`، و`parse`/`analyze`، و`store`، و`corpus`، و`link`، و`embed`، و`plugin`.
 
@@ -241,7 +241,7 @@ import Screenshot from '@site/src/components/Screenshot';
 1. الترويسة <span class="ci-ui">تشغيل الفهرسة · …</span>: الحالة ومعرّف التشغيل المختصر (يظهر المعرّف الكامل في تلميح أداة) وسبب بدء التشغيل،
    و<span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span> أو <span class="ci-ui" data-key="Incremental">تزايدي</span>، و<span class="ci-ui">أدرجه … في قائمة الانتظار …</span>.
    الأزرار: <span class="ci-ui" data-key="ProjectStatistics">الإحصاءات والجودة</span> (إحصاءات المشروع)، و<span class="ci-ui" data-key="CancelRun">إلغاء التشغيل</span>
-   (عندما يكون في قائمة الانتظار أو قيد التنفيذ)، و<span class="ci-ui" data-key="RetryFailedFiles">إعادة محاولة الملفات الفاشلة</span> (راجع [أدناه](#retry-failed-files)).
+   (عندما يكون في قائمة الانتظار أو <span class="ci-ui" data-key="DeletionRunning">قيد التنفيذ</span>)، و<span class="ci-ui" data-key="RetryFailedFiles">إعادة محاولة الملفات الفاشلة</span> (راجع [أدناه](#retry-failed-files)).
 2. الأرقام الرئيسية:
    - <span class="ci-ui" data-key="Duration">المدة</span>، مع <span class="ci-ui">مدة الانتظار …</span>؛
    - <span class="ci-ui" data-key="FileLimitsFiles">الملفات</span>، مع توزيعها إلى ملفات مضافة ومغيّرة ومحذوفة ومعاد تسميتها وغير متغيّرة ومتخطّاة؛
