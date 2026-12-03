@@ -9,7 +9,7 @@
     @foreach (var option in Options)
     {
         var id = $"{name}-{Select<TValue>.KeyOf(option.Value)}";
-        var selected = EqualityComparer<TValue?>.Default.Equals(option.Value, Value);
+        var selected = EqualityComparer<TValue?>.Default.Equals(option.Value, Shown);
         <label class="ci-radio-card @(selected ? "ci-radio-card-selected" : "") @(option.Disabled ? "ci-radio-card-disabled" : "")" for="@id">
             <input data-ui-id="@UiId" data-ui-key="@(UiId is null ? null : Select<TValue>.KeyOf(option.Value))" id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@option.Disabled"
                    aria-describedby="@(string.IsNullOrEmpty(option.Description) ? null : id + "-desc")" @onchange="() => Choose(option.Value)" />
@@ -49,9 +49,32 @@
     [Parameter] public bool Columns { get; set; }
     [Parameter] public string? Class { get; set; }
 
+    /// <summary>
+    /// The option chosen while its <see cref="ValueChanged"/> handler runs (as in <see cref="Checkbox"/>): a page that saves asynchronously
+    /// re-renders during the save with the value still saved, which turned the selection back until the save had ended. The chosen option is
+    /// shown until the handler is done, then the parameter the page passed meanwhile (the saved value, or the old one when the save failed);
+    /// the chosen one stays when the page passed none (a handler that does not re-render its page).
+    /// </summary>
+    private (bool Active, TValue? Value) pending;
+
+    private bool parametersSet;
+
+    private TValue? Shown => pending.Active ? pending.Value : Value;
+
+    protected override void OnParametersSet() => parametersSet = true;
+
     private async Task Choose(TValue value)
     {
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        parametersSet = false;
+        pending = (true, value);
+        try
+        {
+            await ValueChanged.InvokeAsync(value);
+        }
+        finally
+        {
+            pending = default;
+            if (!parametersSet) Value = value;
+        }
     }
 }
