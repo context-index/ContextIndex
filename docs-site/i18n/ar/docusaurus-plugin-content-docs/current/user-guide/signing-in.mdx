@@ -37,7 +37,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> (وليس اسم العرض أو عنوان البريد الإلكتروني)، و<span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span>، و<span class="ci-ui" data-key="MailLinkButton">تسجيل الدخول</span>.
+1. <span class="ci-ui" data-key="UserName">اسم المستخدم</span> (وليس اسم العرض أو عنوان البريد الإلكتروني)، و<span class="ci-ui" data-key="Password">كلمة المرور</span>، و<span class="ci-ui" data-key="SignIn">تسجيل الدخول</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">تسجيل الدخول بمفتاح مرور</span>: يظهر فقط عندما يسمح المسؤول بمفاتيح المرور **ويكون** العنوان الذي تستخدمه داعمًا لها
    (HTTPS، أو `http://localhost` على الجهاز نفسه؛ راجع [مفاتيح المرور](#passkeys)). لا تحتاج إلى اسم مستخدم.
 3. <span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span> (فقط عندما يعمل البريد الإلكتروني، راجع [أدناه](#forgot-password)) و<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span> (دائمًا).
@@ -131,7 +131,7 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">لا تتلقى الرابط إلا الحسابات المحلية التي لها عنوان بريد إلكتروني. أما حسابات موفّر الهوية فتعيد تعيين كلمة المرور لديه.</span>
 يُرسل بحد أقصى 3 روابط لكل حساب في الساعة؛ وتكون الرسالة بلغة إشعاراتك.
 
-يفتح الرابط صفحة <span class="ci-ui" data-key="MailResetButton">اختيار كلمة مرور جديدة</span> (`/account/reset-password`): أدخل كلمة المرور الجديدة مرتين واختر
+يفتح الرابط صفحة <span class="ci-ui" data-key="ResetPasswordTitle">اختيار كلمة مرور جديدة</span> (`/account/reset-password`): أدخل كلمة المرور الجديدة مرتين واختر
 <span class="ci-ui" data-key="SetNewPassword">تعيين كلمة المرور الجديدة</span>. إذا سبق استخدام الرابط، أو انتهت صلاحيته، أو كان مرتبطًا بكلمة مرور أقدم، فستظهر
 <span class="ci-msg" data-key="ResetLinkInvalid">هذا الرابط غير صالح أو سبق استخدامه أو انتهت صلاحيته (الروابط صالحة لمدة 30 دقيقة).</span> مع
 <span class="ci-ui" data-key="RequestNewLink">طلب رابط جديد</span>.

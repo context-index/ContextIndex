@@ -35,7 +35,7 @@ Una cartella `<timestamp>-manual` (ad esempio `20261122T211956Z-manual`; un seco
 | `database.json` | La selezione del database salvata, se presente. |
 | `manifest.json` | Versione del formato, data e ora, versione del prodotto, motivo (`manual`), provider, indicazione dell'inclusione del database di gestione, migrazioni applicate e ogni file con il relativo SHA-256 e la dimensione. Contiene anche le note. |
 
-Non inclusi: modelli, plugin, mirror Git e report (scaricabili di nuovo o riproducibili) e **database PostgreSQL**.
+Non inclusi: modelli, plugin, mirror Git e report (scaricabili di nuovo o riproducibili), i log (`<data>/logs`) e **database PostgreSQL**.
 
 Come viene creato: il backup viene scritto in `<name>.partial`, con accesso limitato all'utente corrente, e rinominato solo dopo la verifica
 di tutte le copie (`PRAGMA integrity_check` e corrispondenza della cronologia delle migrazioni della copia con quella del database). Un backup interrotto

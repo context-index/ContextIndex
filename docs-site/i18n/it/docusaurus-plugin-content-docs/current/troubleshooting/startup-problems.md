@@ -9,7 +9,8 @@ description: "L'host web si chiude all'avvio o la pagina non è raggiungibile: p
 
 Quando ContextIndex non si avvia, il motivo è nel **log** dell'host web: la finestra della console (avvialo da un terminale affinché la finestra
 non si chiuda), il journal di systemd (`journalctl -u contextindex`), il file di log dell'agente di avvio oppure `docker compose logs contextindex`.
-ContextIndex non scrive un proprio file di log.
+Un ContextIndex in esecuzione conserva il suo log anche in `<data>/logs` ([archivio locale dei log](../administration/observability#local-log-store)), ma un avvio che fallisce
+presto può non lasciarvi nulla: guarda quindi prima gli output indicati sopra.
 
 ## Le prime righe di un avvio corretto {#the-first-lines-of-a-healthy-start}
 

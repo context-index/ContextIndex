@@ -342,7 +342,7 @@ flowchart LR
 - **Respuestas en segundo plano** (`Background/ChatAnswerManager`): las respuestas siguen generándose cuando se abandona la página y se recuperan tras un
   reinicio (`ChatAnswerRecovery`). La transmisión llega a la página a través de SignalR y a la API como eventos enviados por el servidor.
 
-Solo las sesiones del navegador con sesión iniciada pueden usar el chat (las claves de API y los tokens OAuth son de solo lectura), las conversaciones son privadas para su propietario y cada
+Solo las sesiones del navegador con sesión iniciada y, mediante la API HTTP, las claves de API con el ámbito `write` o `admin` pueden usar el chat (las claves de solo lectura y los tokens OAuth no), las conversaciones son privadas para su propietario y cada
 pregunta vuelve a comprobar los permisos de los proyectos.
 
 ## MCP {#mcp}

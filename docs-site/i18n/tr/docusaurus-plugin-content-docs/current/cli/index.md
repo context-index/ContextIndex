@@ -43,6 +43,7 @@ Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklinde
 | `monitoring …`, `logs …`, `observability …`, `audit …` | İzleme, günlük deposu, telemetri dışa aktarımı, denetim günlüğü | uzak (audit: ikisi de) | [komut başvurusu](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Sistem yönetimi | ikisi de / uzak | [komut başvurusu](./reference.mdx#settings) |
 | `plugins …` | Eklenti paketleri, onaylar, lisanslar, yayıncı anahtarları | ikisi de / uzak | [contextindex plugins](./plugins.md) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Token analizi, tanılama, uzantı noktaları ve hızlandırma, üst çubuk, eklenti sayfaları ve eylemleri, ContextIndex Cloud | başvuruya bakın | [komut başvurusu](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Kurulum, şema geçişleri, yedekler, kurulum ayrıntıları, hizmet | yerel | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Kullanım metnini yazdırır | – | [aşağıda](#usage-text) |
 
@@ -194,6 +195,8 @@ CLI için en önemli olanlar:
 | `CONTEXTINDEX_ADMIN_PASSWORD` | İstem gösterilmeden kullanılan `setup-admin` ve `reset-password` parolası. |
 | `CONTEXTINDEX_USER_PASSWORD` | İstem gösterilmeden kullanılan `users create` parolası. |
 | `CONTEXTINDEX_SECRET` | İstem gösterilmeden kullanılan `sign-in secret-set`, `chat secrets set` ve `notifications set --smtp-password` değeri. |
+| `CONTEXTINDEX_DB_CONNECTION_STRING` | `--connection-string` ile kullanılan `database test` ve `database select` komutlarının bağlantı dizesi. |
+| `CONTEXTINDEX_DB_PASSWORD`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `connectors save` için parolalar; böylece bağlayıcı dosyasında yer almazlar. |
 | `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Uzak mod: sunucu ve API anahtarı ([Uzak mod](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Daha fazla günlük çıktısı; örneğin `Information` veya `Debug` (varsayılan: yalnızca uyarılar ve hatalar). |
 

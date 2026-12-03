@@ -35,7 +35,7 @@ Una carpeta `<timestamp>-manual` (por ejemplo, `20261122T211956Z-manual`; una se
 | `database.json` | La selección de base de datos guardada, si la hay. |
 | `manifest.json` | La versión del formato, la fecha y hora, la versión del producto, el motivo (`manual`), el proveedor, si se incluye la base de datos de gestión, las migraciones aplicadas y cada archivo con su SHA-256 y su tamaño. También las notas. |
 
-No incluido: modelos, plugins, réplicas de Git e informes (que pueden volver a descargarse o reproducirse), y **bases de datos PostgreSQL**.
+No incluido: modelos, plugins, réplicas de Git e informes (que pueden volver a descargarse o reproducirse), los registros (`<data>/logs`), y **bases de datos PostgreSQL**.
 
 Cómo se crea: la copia de seguridad se escribe en `<name>.partial`, con acceso restringido al usuario actual, y solo se cambia su nombre después de verificar cada copia
 (`PRAGMA integrity_check` y la comprobación de que el historial de migraciones de la copia coincide con el de la base de datos). Por tanto, una copia de seguridad interrumpida

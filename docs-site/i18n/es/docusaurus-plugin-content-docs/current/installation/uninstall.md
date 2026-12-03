@@ -77,6 +77,7 @@ Al eliminar el directorio de datos se eliminan todos los usuarios, las claves de
 | `models/`, `chat-models/` | Modelos de embeddings (de 135 MB a 2.4 GB cada uno) y modelos de chat (de 0.5 a 4.7 GB cada uno) | grande |
 | `backups/` | Copias de seguridad de `contextindex backup` y previas a las actualizaciones | cada una contiene una copia de las bases de datos |
 | `keys/`, `database.json` | Anillo de claves y selección de la base de datos | muy pequeño |
+| `logs/` | El [almacén de registros](../administration/observability#local-log-store): registro de la aplicación y de seguridad | crece salvo que se fijen límites |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Réplicas de repositorios remotos, plugins, informes, archivos de actualización descargados, certificados, archivos de bloqueo | variable |
 
 Algunas ubicaciones se pueden configurar fuera del directorio de datos; revise los valores de `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Sin esta opción, `down` los conserva y una ejecución posterior de `up` contin�
 | Las cookies del navegador y la configuración guardada para `127.0.0.1:5184` | Su navegador | Elimine los datos del sitio en el navegador, si lo desea. |
 | Configuración del cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, configuración de Claude Code | Quite la entrada `contextindex`. |
 | Claves de API y tokens OAuth proporcionados a agentes en otros equipos | Su configuración | Quítelos; sin el servidor, ya no funcionan de todos modos. |
-| Registros | La consola, el registro de systemd, `~/Library/Logs/ContextIndex.log` (si lo configuró), el registro de Docker | Elimine el archivo de registro si creó uno. |
+| Registros | `<data>/logs/` (se elimina con el directorio de datos, salvo que se haya elegido otra carpeta), la consola, el registro de systemd, `~/Library/Logs/ContextIndex.log` (si lo configuró), el registro de Docker | Elimine el archivo de registro si creó uno. |
 
 ## Páginas relacionadas {#related-pages}
 

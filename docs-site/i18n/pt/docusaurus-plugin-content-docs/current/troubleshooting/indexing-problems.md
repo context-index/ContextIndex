@@ -157,6 +157,16 @@ os comandos Git param após 5 ou 30 minutos.
 - **Soluções C# grandes**: o código C# muito grande é analisado apenas ao nível da sintaxe (`C# corpus too large for semantic analysis …`), o que é mais rápido.
 - **Cancele** uma execução com <span class="ci-ui" data-key="CancelRun">Cancelar execução</span> no histórico de execuções; esta para no ficheiro seguinte.
 
+## Faltam relações com um projeto ligado {#linked-project-relations}
+
+Um plugin de análise pode criar relações para um projeto ligado. Quando não consegue, o diagnóstico da execução indica o motivo
+([relações descartadas](../developer-guide/analyzers#dropped-relations)):
+
+| Diagnóstico | Causa | Solução |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_RelationTargetProjectRejected">A relação foi ignorada porque o identificador «…» do projeto de destino é inválido ou o projeto não está ligado diretamente ao projeto de origem.</span> | O analisador indicou um projeto que não está ligado a este. | Ligue o projeto ou corrija o analisador. |
+| <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissing">… relação(ões) descartada(s): a chave de destino não existe no projeto ligado.</span> <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissingBy">… relação(ões) de «…» descartada(s): a chave de destino não existe no projeto ligado.</span> | O projeto ligado não tem a chave ou ainda não está indexado. | Indexe o projeto ligado e depois novamente este. |
+
 ## Bases de dados {#databases}
 
 | Mensagem | Causa | Solução |

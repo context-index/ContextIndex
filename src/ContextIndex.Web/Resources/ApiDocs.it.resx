@@ -545,17 +545,17 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Analizzare di nuovo la directory dei plugin, attivare i plugin approvati non caricati e disattivare i plugin senza approvazione.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Leggere un documento tramite progetto e percorso.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Leggere un documento (paginazione per intervallo di righe).</value></data>
-  <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Recupero della conoscenza in sola lettura (ricerca, documenti, gerarchia, entità, tracce del grafo, analisi dell'impatto, tabelle, esplora grafo) per
-strumenti e assistenti IA e — con una sessione del browser — gestione dei progetti e amministrazione. JSON in camelCase, enum come
+  <data name="Read_only_knowledge_retrieval_01033f4b" xml:space="preserve"><value>Recupero della conoscenza in sola lettura (ricerca, documenti, gerarchia, entità, tracce del grafo, analisi dell'impatto, tabelle, esplora grafo) per
+strumenti e assistenti IA e — con una sessione del browser o una chiave API con l'ambito write o admin — gestione dei progetti e amministrazione. JSON in camelCase, enum come
 stringhe, valori null omessi.
 
 ## Autenticazione
 
 | Metodo | Come inviarlo | Cosa consente |
 |---|---|---|
-| Sessione del browser | Nulla da inserire: se è stato effettuato l'accesso a ContextIndex in questo browser, ogni richiesta inviata da questa pagina include automaticamente il cookie di sessione (`ContextIndex.Auth`, HttpOnly). | Tutto ciò che i ruoli e i permessi di progetto consentono. L'unico modo per chiamare gli endpoint di gestione e amministrazione. Le richieste che modificano lo stato (POST, PUT, PATCH, DELETE) devono inviare anche `X-Requested-With: ContextIndex` — l'header è precompilato in queste operazioni. |
-| Chiave API | `Authorization: Bearer cix_...` — scegliere **Bearer** nel pannello di autenticazione di questa pagina e incollare la chiave. Funziona anche `X-Api-Key: cix_...`. | **Sola lettura**: endpoint della conoscenza e dell'esplora grafo dei progetti che la chiave può leggere (i progetti del proprietario, eventualmente limitati per chiave). Mai gestione o amministrazione. |
-| Token di accesso OAuth | `Authorization: Bearer &lt;access token&gt;` emesso dall'authorization server integrato (client MCP remoti). | Sola lettura, come le chiavi API. |
+| Sessione del browser | Nulla da inserire: se è stato effettuato l'accesso a ContextIndex in questo browser, ogni richiesta inviata da questa pagina include automaticamente il cookie di sessione (`ContextIndex.Auth`, HttpOnly). | Tutto ciò che i ruoli e i permessi di progetto consentono. L'unico modo per cambiare la password, i codici di recupero e i metodi di accesso. Le richieste che modificano lo stato (POST, PUT, PATCH, DELETE) devono inviare anche `X-Requested-With: ContextIndex` — l'header è precompilato in queste operazioni. |
+| Chiave API | `Authorization: Bearer cix_...` — scegliere **Bearer** nel pannello di autenticazione di questa pagina e incollare la chiave. Funziona anche `X-Api-Key: cix_...`. | **Sola lettura** per impostazione predefinita: endpoint della conoscenza e dell'esplora grafo dei progetti che la chiave può leggere (i progetti del proprietario, eventualmente limitati per chiave). L'ambito `write` aggiunge la gestione dei progetti, la chat e il monitoraggio, l'ambito `admin` l'amministrazione; mai oltre ciò che il proprietario può fare. |
+| Token di accesso OAuth | `Authorization: Bearer &lt;access token&gt;` emesso dall'authorization server integrato (client MCP remoti). | Sola lettura, come una chiave API senza l'ambito write o admin. |
 
 **Creare una chiave API:** nell'interfaccia web aprire **Accesso API** (`/account/api-keys`) → *Crea chiave API*, scegliere un nome, eventuali
 progetti e una scadenza, e copiare il segreto — viene mostrato una sola volta e memorizzato solo come hash. Con una sessione del browser lo stesso è possibile con
@@ -568,8 +568,8 @@ progetti e una scadenza, e copiare il segreto — viene mostrato una sola volta 
 
 - **401 Unauthorized** — nessuna credenziale valida: accesso non effettuato, sessione scaduta, oppure la chiave API è sconosciuta, revocata o
   scaduta. Effettuare di nuovo l'accesso o inviare una chiave valida.
-- **403 Forbidden** — le credenziali sono valide ma non sufficienti: l'endpoint richiede una sessione del browser (le chiavi API e i
-  token OAuth sono di sola lettura), un altro ruolo (amministratore, responsabile del progetto), un permesso sul progetto, oppure manca
+- **403 Forbidden** — le credenziali sono valide ma non sufficienti: l'endpoint richiede una sessione del browser o una chiave API con l'ambito write
+  o admin (i token OAuth sono di sola lettura), un altro ruolo (amministratore, responsabile del progetto), un permesso sul progetto, oppure manca
   l'header `X-Requested-With: ContextIndex`.
 - **404 Not found** — anche per i progetti che non si possono leggere: la loro esistenza non viene rivelata.
 

@@ -59,7 +59,7 @@ interface.
 1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Create an API key</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Replace cix_YOUR_API_KEY with a key from the API keys page,
    or keep it in an environment variable.</span> The button <span class="ci-ui" data-key="CreateApiKey">Create API key</span> opens
    [API Access](../user-guide/api-access.mdx). When the OAuth server is on (the default), the hint
-   <span class="ci-ui" data-key="OAuthAlternative">Clients that support OAuth can sign in instead of using a key.</span> follows.
+   <span class="ci-ui" data-key="OAuthAlternative">Clients that support OAuth can sign in instead of using a key.</span> follows. A key with <span class="ci-ui" data-key="ApiKeyAccessRead">Read only</span> access is enough: write and administration access have no effect over MCP.
 2. **<span class="ci-ui" data-key="StepRegisterServer">Register the server with your client</span>**: the configuration of the selected client (below).
 3. **<span class="ci-ui" data-key="AiVerify">Verify</span>**: as above.
 

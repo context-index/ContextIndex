@@ -21,6 +21,7 @@ API-Schlüssel, Einstellungen, Projektdefinitionen, das Audit-Protokoll** und di
 | Embedding- und Chat-Modelle | `<data>/models`, `<data>/chat-models` | nein: können erneut heruntergeladen werden |
 | Plugins, Git-Spiegel, Berichte | `<data>/plugins`, `git-mirrors`, `reports` | nein: reproduzierbar |
 | Plugin-Daten (Lizenzuhr und andere Plugin-Werte; eine zweite Kopie liegt in der Verwaltungsdatenbank) | `<data>/plugin-data` | nein |
+| Protokolle ([Protokollspeicher](../administration/observability#local-log-store)) | `<data>/logs` oder der unter Beobachtbarkeit gewählte Ordner | nein: kopiere sie selbst, wenn du sie behalten musst |
 | Das PFX-Zertifikat des Schlüsselbunds, falls du eines konfiguriert hast (Linux, macOS) | Dort, wo `ContextIndex:DataProtection:CertificatePath` hinzeigt | nein: bewahre es zusammen mit den Sicherungen auf |
 | Deine Konfiguration (Umgebungsvariablen, `appsettings.json`, `.env`) | Ausserhalb des Datenverzeichnisses | nein |
 

@@ -42,6 +42,7 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 | `monitoring …`, `logs …`, `observability …`, `audit …` | Παρακολούθηση, ο χώρος αποθήκευσης καταγραφών, εξαγωγή τηλεμετρίας, το αρχείο ελέγχου | απομακρυσμένη (audit: και οι δύο) | [αναφορά εντολών](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Διαχείριση συστήματος | και οι δύο / απομακρυσμένη | [αναφορά εντολών](./reference.mdx#settings) |
 | `plugins …` | Πακέτα προσθέτων, εγκρίσεις, άδειες, κλειδιά εκδοτών | και οι δύο / απομακρυσμένη | [contextindex plugins](./plugins.md) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Ανάλυση token, διαγνωστικά, σημεία επέκτασης και επιτάχυνση, η επάνω γραμμή, σελίδες και ενέργειες πρόσθετων, ContextIndex Cloud | βλ. την αναφορά | [αναφορά εντολών](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Αρχική ρύθμιση, μετεγκαταστάσεις σχήματος, αντίγραφα ασφαλείας, στοιχεία εγκατάστασης, η υπηρεσία | τοπική | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Εκτυπώνει το κείμενο χρήσης | – | [παρακάτω](#usage-text) |
 
@@ -190,6 +191,8 @@ Commands (contextindex <command> --help shows the options of a command; L = loca
 | `CONTEXTINDEX_ADMIN_PASSWORD` | Ο κωδικός πρόσβασης για τα `setup-admin` και `reset-password`, χωρίς προτροπή εισαγωγής. |
 | `CONTEXTINDEX_USER_PASSWORD` | Ο κωδικός πρόσβασης του `users create`, χωρίς προτροπή εισαγωγής. |
 | `CONTEXTINDEX_SECRET` | Η τιμή των `sign-in secret-set`, `chat secrets set` και `notifications set --smtp-password`, χωρίς προτροπή εισαγωγής. |
+| `CONTEXTINDEX_DB_CONNECTION_STRING` | Η συμβολοσειρά σύνδεσης των `database test` και `database select` με `--connection-string`. |
+| `CONTEXTINDEX_DB_PASSWORD`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | Οι κωδικοί πρόσβασης του `connectors save`, ώστε να μην βρίσκονται στο αρχείο του connector. |
 | `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Απομακρυσμένη λειτουργία: ο διακομιστής και το κλειδί API ([Απομακρυσμένη λειτουργία](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Περισσότερη έξοδος καταγραφής, για παράδειγμα `Information` ή `Debug` (προεπιλογή: μόνο προειδοποιήσεις και σφάλματα). |
 

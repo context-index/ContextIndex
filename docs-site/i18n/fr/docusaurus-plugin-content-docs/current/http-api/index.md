@@ -76,9 +76,9 @@ Le document déclare trois schémas de sécurité, et chaque opération indique 
 
 | Schéma | Type | Accepté par |
 |---|---|---|
-| `ApiKey` | en-tête `X-Api-Key` | Points de terminaison de connaissances et de l'explorateur de graphes |
-| `Bearer` | `Authorization: Bearer cix_…` (les jetons d'accès OAuth utilisent le même en-tête) | Points de terminaison de connaissances et de l'explorateur de graphes |
-| `Cookie` | le cookie de session du navigateur `ContextIndex.Auth` | Chaque point de terminaison protégé ; seul schéma des points de terminaison de gestion et d'administration |
+| `ApiKey` | en-tête `X-Api-Key` | Points de terminaison de connaissances et de l'explorateur de graphes  points de terminaison de gestion et d'administration avec une clé ayant la portée `write` ou `admin` |
+| `Bearer` | `Authorization: Bearer cix_…` (les jetons d'accès OAuth utilisent le même en-tête) | Points de terminaison de connaissances et de l'explorateur de graphes  points de terminaison de gestion et d'administration avec une clé ayant la portée `write` ou `admin` |
+| `Cookie` | le cookie de session du navigateur `ContextIndex.Auth` | Chaque point de terminaison protégé ; seul schéma des points de terminaison qui exigent une session interactive |
 
 `GET /api/v1/health` n'impose aucune exigence de sécurité. Chaque opération indique également qui peut l'appeler et sa limite de débit dans les extensions
 `x-contextindex-access` et `x-contextindex-rate-limit` (voir [Accès dans le document OpenAPI](./http-api/reference#openapi-extensions)).
@@ -86,7 +86,7 @@ Le document déclare trois schémas de sécurité, et chaque opération indique 
 ## Groupes de points de terminaison {#endpoint-groups}
 
 Les groupes correspondent aux tags de la référence. « Lecture » désigne tout appelant authentifié disposant d'un accès en lecture au projet (session du navigateur, clé
-d'API ou jeton OAuth) ; « Session » désigne une session de navigateur connectée. Détails par rôle : [Authentification](./authentication.md#who-may-call-what).
+d'API ou jeton OAuth) ; « Session » désigne une session de navigateur connectée ou une clé d'API ayant la portée `write`. Détails par rôle : [Authentification](./authentication.md#who-may-call-what).
 
 | Groupe (tag) | Chemins | Accès | Utilité |
 |---|---|---|---|
@@ -217,8 +217,8 @@ Mermaid.
 
 ### Déclencher l'indexation {#example-indexing}
 
-La mise en file d'attente d'une exécution d'indexation est une opération de **gestion** : elle nécessite une session de navigateur connectée avec l'autorisation de gestion du projet,
-ainsi que l'en-tête CSRF. Les clés d'API reçoivent `403`. Pour une indexation sans intervention, utilisez la planification d'indexation du projet ou la ligne de commande
+La mise en file d'attente d'une exécution d'indexation est une opération de **gestion** : elle nécessite l'autorisation de gestion du projet, avec une session de navigateur connectée
+et l'en-tête CSRF ou avec une clé d'API ayant la portée `write` (une clé en lecture seule reçoit `403`). Pour une indexation sans intervention, utilisez une telle clé, la planification d'indexation du projet ou la ligne de commande
 ([contextindex index](../cli/index-command.md)).
 
 Un script peut se connecter comme le navigateur (avec un compte local ; impossible avec l'authentification unique) :
@@ -240,7 +240,7 @@ l'index. Suivez l'exécution avec `GET /api/v1/indexing/status?projectId=shop-do
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 L'en-tête `Location` de la réponse pointe vers `GET /api/v1/monitoring/indexing/runs/{runId}` : l'état de l'exécution, ses durées et sa
-progression en direct, avec une session de navigateur (comme pour *réessayer les fichiers en échec*). La création d'un projet (`POST /api/v1/manage/projects`) renvoie un
+progression en direct, avec une session de navigateur ou une clé ayant la portée `write` (comme pour *réessayer les fichiers en échec*). La création d'un projet (`POST /api/v1/manage/projects`) renvoie un
 `Location` vers `GET /api/v1/manage/projects/{id}`, celle d'une requête de référence vers `GET /api/v1/admin/monitoring/reference-queries/{id}` et celle d'un
 webhook système vers `GET /api/v1/admin/notifications/webhooks/{id}` ; tous ces points de terminaison répondent.
 

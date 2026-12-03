@@ -32,7 +32,8 @@ Esta página trata da **base de dados de gestão**. Abra-a na barra lateral em *
 
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Uma mudança é uma migração, não uma troca a quente</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Escolha com cuidado ao configurar o ContextIndex. Mudar a base de dados de gestão mais tarde não transfere utilizadores, definições, chaves de API, projetos, histórico nem outros dados de gestão: a nova base de dados começa vazia e a mudança só tem efeito após um reinício.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">As bases de conhecimento dos projetos são separadas: cada projeto pode ser movido mais tarde entre SQLite e PostgreSQL com «Mudar base de dados» na página do projeto.</span>
 2. <span class="ci-ui" data-key="AiProvider">Fornecedor</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Predefinido, local, sem necessidade de servidor.</span>) ou <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Opção central com pgvector; requer um servidor.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Testar ligação</span> e <span class="ci-ui" data-key="SaveSelection">Guardar seleção</span>.
+3. <span class="ci-ui" data-key="TestConnection">Testar ligação</span>. Após uma alteração aparece a barra de gravação com <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> e
+   <span class="ci-ui" data-key="SaveSelection">Guardar seleção</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Base de dados atual</span> ([abaixo](#current-database)).
 
 ## Base de dados atual {#current-database}
@@ -86,7 +87,7 @@ Para SQLite, a cadeia de ligação pode ficar vazia: <span class="ci-ui" data-ke
    <span class="ci-msg">'…' não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda-o com: ALTER ROLE … CREATEDB;</span>
    Quando o teste deteta que falta o pgvector, o guia <span class="ci-ui" data-key="PgvGuideTitle">Como corrigir</span> aparece abaixo do resultado: consulte
    [o guia do pgvector](./database-connections#the-pgvector-how-to-fix-guide).
-2. **Guardar seleção** pergunta <span class="ci-ui">Mudar a base de dados de gestão para …? Após o reinício, o ContextIndex começa com uma base de dados de gestão vazia: utilizadores, definições, chaves de API, projetos e histórico não são transferidos.</span> Guarda a escolha, cifrada, em
+2. **Guardar seleção**, na barra de gravação, pergunta <span class="ci-ui">Mudar a base de dados de gestão para …? Após o reinício, o ContextIndex começa com uma base de dados de gestão vazia: utilizadores, definições, chaves de API, projetos e histórico não são transferidos.</span> Guarda a escolha, cifrada, em
    `database.json` no diretório de dados e confirma: <span class="ci-ui" data-key="DatabaseSelectionSaved">Seleção guardada. Reinicie o ContextIndex e, em seguida, indexe novamente todos os projetos – os dados existentes não são migrados.</span> (ação de auditoria `database.selection-saved`).
 3. **Reinicie** o ContextIndex. No arranque, utiliza a nova base de dados (uma base de dados PostgreSQL vazia recebe o respetivo esquema), e a
    [configuração inicial](../getting-started/first-run-setup) volta a pedir um administrador.

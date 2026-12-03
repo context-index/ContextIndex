@@ -236,7 +236,7 @@ caps every grant, whichever way it reaches the user: for a Reader a **Manage** g
 | Status | Meaning | Typical causes |
 |---|---|---|
 | `401 Unauthorized` | No valid credential | No header and no session; a mistyped, expired or revoked API key; the key's owner is disabled; an expired or revoked OAuth token |
-| `403 Forbidden` | Valid credential, not allowed | An API key or OAuth token on a management or administration endpoint; a missing role or project permission; a missing CSRF header |
+| `403 Forbidden` | Valid credential, not allowed | An API key without the needed scope, or an OAuth token, on a management or administration endpoint; a missing role or project permission; a missing CSRF header |
 | `404 Not Found` | Also used for projects and documents you cannot read | So that the existence of other projects is not revealed |
 
 The problem details and their texts are listed on [Errors](./errors.md#authentication-and-authorization).

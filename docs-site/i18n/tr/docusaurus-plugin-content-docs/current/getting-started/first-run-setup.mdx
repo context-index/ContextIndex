@@ -122,12 +122,12 @@ geçerse devam edebilirsiniz; bağlantı Veritabanı bağlantıları altında da
 | # | Alan veya düğme | Zorunlu | Varsayılan | Kurallar ve mesajlar |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="HostOrIp">Ana bilgisayar adı veya IP adresi</span> | evet | – | En fazla 253 karakter. Geçersiz veya boş: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Bir ana bilgisayar adı veya IP adresi girin.</span> |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | evet | 5432 | 1 ile 65535 arasında: <span class="ci-msg" data-key="Svc_ConnectorPortRange">Port 1 ile 65535 arasında olmalıdır.</span> |
+| 2 | <span class="ci-ui" data-key="Port">Port</span> | evet | 5432 | 1 ile 65535 arasında: <span class="ci-msg" data-key="Svc_ConnectorPortRange">Port 1 ile 65535 arasında olmalıdır.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span> | evet | – | En fazla 63 karakterlik bir PostgreSQL rolü. Yardım metni: <span class="ci-ui" data-key="ProvisioningUserHint">CREATEDB gerektirir; proje veritabanlarının ve şemalarının sahibidir.</span> Geçersiz: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Geçerli bir PostgreSQL rol adı girin.</span> |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | evet | – | En fazla 1024 karakter. Boş: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Parola gereklidir.</span> Çok uzun: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Parola çok uzun.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Parola</span> | evet | – | En fazla 1024 karakter. Boş: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Parola gereklidir.</span> Çok uzun: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Parola çok uzun.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Yönetim veritabanı adı</span> | evet | `contextindex` | 1 ile 63 karakter arasında: harfler, rakamlar, `_` ve `-`. Mevcut değilse geçişler tarafından oluşturulur. Geçersiz: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Geçerli bir veritabanı adı girin.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | hayır | Tercih et | [TLS modlarına](#tls-modes) bakın. |
-| 7 | <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> | | | [Denetimleri](#what-test-connection-checks) çalıştırır. Hiçbir şey kaydetmez ve sunucuda hiçbir şeyi değiştirmez. |
+| 7 | <span class="ci-ui" data-key="TestConnection">Bağlantıyı test et</span> | | | [Denetimleri](#what-test-connection-checks) çalıştırır. Hiçbir şey kaydetmez ve sunucuda hiçbir şeyi değiştirmez. |
 | 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Test et ve PostgreSQL kullan</span> | | | Denetimleri yeniden çalıştırır. Gerekli tüm denetimler geçtiğinde PostgreSQL seçimini kaydeder ve [ContextIndex'i yeniden başlatır](#after-choosing-postgresql-the-automatic-restart); aksi takdirde seçim [reddedilir](#test-and-use-postgresql-was-refused). |
 | 9 | <span class="ci-ui" data-key="SetupBackToSqlite">SQLite'a dön</span> | | | SQLite görünümüne döner. Hiçbir şey kaydedilmez. |
 
@@ -290,9 +290,9 @@ veritabanının dağıtımın bir parçası olduğu yönetilen dağıtımlar iç
 
 | # | Alan veya düğme | Zorunlu | Varsayılan | Kurallar |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> | evet | `admin` | En fazla 64 karakter: harfler, rakamlar ve `- . _ @ +`. Oturum açmak için kullanılır. |
+| 1 | <span class="ci-ui" data-key="UserName">Kullanıcı adı</span> | evet | `admin` | En fazla 64 karakter: harfler, rakamlar ve `- . _ @ +`. Oturum açmak için kullanılır. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Görünen ad</span> | hayır | `Administrator` | En fazla 120 karakter. Arayüzde ve denetim günlüğünde gösterilir. Boşsa kullanıcı adı kullanılır. |
-| 3 | <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | evet | – | <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span> En fazla 256 karakter. |
+| 3 | <span class="ci-ui" data-key="Password">Parola</span> | evet | – | <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span> En fazla 256 karakter. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Parolayı onaylayın</span> | evet | – | Aynı parolayı yeniden girin. |
 | 5 | <span class="ci-ui" data-key="CreateAdministrator">Yönetici oluştur</span> | | | Hesabı Yönetici rolüyle oluşturur, oturumunuzu açar ve [kurtarma kodlarını](#step-2--recovery-codes) açar. |
 

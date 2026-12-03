@@ -37,8 +37,8 @@ her sayfa sizi buraya yönlendirir.
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> (görünen ad veya e-posta adresi değil), <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> ve
-   <span class="ci-ui" data-key="MailLinkButton">Oturum aç</span>.
+1. <span class="ci-ui" data-key="UserName">Kullanıcı adı</span> (görünen ad veya e-posta adresi değil), <span class="ci-ui" data-key="Password">Parola</span> ve
+   <span class="ci-ui" data-key="SignIn">Oturum aç</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Geçiş anahtarıyla oturum aç</span>: yalnızca bir yönetici geçiş anahtarlarına izin veriyorsa **ve** kullandığınız adres bunları destekliyorsa
    (HTTPS veya makinenin kendisinde `http://localhost`; bkz. [Geçiş anahtarları](#passkeys)). Kullanıcı adı gerekmez.
 3. <span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> (yalnızca e-posta çalışıyorsa, bkz. [aşağıda](#forgot-password)) ve
@@ -136,7 +136,7 @@ genel adresini biliyorsa görünür. Aksi hâlde bağlantı görünmez; kurtarma
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Yalnızca e-posta adresi olan yerel hesaplar bağlantı alır. Kimlik sağlayıcı hesapları parolayı orada
 sıfırlar.</span> Hesap başına saatte en fazla 3 bağlantı gönderilir; e-posta, bildirim dilinizdedir.
 
-Bağlantı, <span class="ci-ui" data-key="MailResetButton">Yeni parola seç</span> (`/account/reset-password`) sayfasını açar: yeni parolayı iki kez girin ve
+Bağlantı, <span class="ci-ui" data-key="ResetPasswordTitle">Yeni parola seçin</span> (`/account/reset-password`) sayfasını açar: yeni parolayı iki kez girin ve
 <span class="ci-ui" data-key="SetNewPassword">Yeni parolayı belirle</span> düğmesini seçin. Kullanılmış, süresi dolmuş veya daha eski bir parolaya ait bağlantıda
 <span class="ci-msg" data-key="ResetLinkInvalid">Bu bağlantı geçersiz, zaten kullanılmış veya süresi dolmuş (bağlantılar 30 dakika geçerlidir).</span> mesajı ve
 <span class="ci-ui" data-key="RequestNewLink">Yeni bağlantı iste</span> gösterilir.

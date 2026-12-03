@@ -42,6 +42,7 @@ Komutu, ajanla aynı ortamda elle test edin:
 | `400` *HTTPS is required.* | Başka bir bilgisayardan şifrelenmemiş HTTP üzerinden OAuth kullanılıyor. | HTTPS kullanın. |
 | `503` *The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. …* | Merkezi mod kullanılıyor ancak `PublicBaseUrl` veya açıkça belirtilmiş bir `AllowedHosts` ayarı yok. | `ContextIndex:PublicBaseUrl` ayarını yapın. |
 | `/mcp`, MCP uç noktası olarak yanıt vermiyor (bunun yerine bir sayfa veya *not found* yanıtı geliyor) | Uzak MCP kapalı (`ContextIndex:RemoteMcp:Enabled=false`). | Uzak MCP'yi açın veya yerel sunucuyu kullanın. |
+| <span class="ci-msg">The tool '…' changes data: the API key or token needs the scope 'mcp:write'.</span> | Veri değiştiren bir eklenti MCP aracı bu kapsam olmadan çağrıldı; `/mcp` üzerinde `write` ve `admin` kapsamları sayılmaz. | <span class="ci-ui" data-key="ApiKeyMcpWrite">Eklentilerin MCP araçları veri değiştirebilir (mcp:write)</span> seçeneğiyle bir API anahtarı oluşturun veya OAuth ile yeniden oturum açıp onay verin. |
 | `429` *Too many requests. Wait before retrying.* | Anahtar başına sınır (varsayılan olarak dakikada 240 istek). | İstek hızını azaltın veya `ContextIndex:RateLimiting:ApiRequestsPerMinute` değerini artırın. |
 | Herhangi bir yanıt alınmadan bağlantı başarısız oluyor | Adres yanlış, sunucu başka bir makinede Yerel modda çalışıyor veya bir proxy bağlantıyı engelliyor. | URL'yi bir tarayıcıda kontrol edin: `https://<host>/health`. |
 

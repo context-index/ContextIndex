@@ -65,6 +65,7 @@ empty installation.
 | `keys/` | The Data Protection key ring and the generated OAuth signing and encryption keys. **Secret.** |
 | `certificates/` | Root certificates that database connections may reference by file name ([Database connections](./database-connections), TLS). |
 | `plugins/` | Installed plugins (`ContextIndex:Plugins:Directory` moves it); `plugin-native/` holds their native libraries. |
+| `plugin-data/` | Protected plugin values (for example the license clock), one folder per plugin. |
 | `git-mirrors/` | Clones of remote Git repositories that projects read. |
 | `locks/` | One lock file per project while it is being indexed, so two processes never index the same project at the same time. The operating system releases it when a process ends. |
 | `backups/` | Verified backups (`contextindex backup`, and before every schema upgrade of SQLite). **They contain the key ring.** `ContextIndex:Database:Migrations:BackupDirectory` moves them. |

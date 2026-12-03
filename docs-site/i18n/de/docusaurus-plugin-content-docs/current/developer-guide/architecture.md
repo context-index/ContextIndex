@@ -342,7 +342,7 @@ flowchart LR
 - **Antworten im Hintergrund** (`Background/ChatAnswerManager`): Antworten werden auch nach dem Verlassen der Seite weiter generiert und nach einem
   Neustart wiederhergestellt (`ChatAnswerRecovery`). Das Streaming erfolgt über SignalR zur Seite und als Server-Sent Events zur API.
 
-Nur angemeldete Browsersitzungen können den Chat nutzen (API-Schlüssel und OAuth-Token sind schreibgeschützt), Unterhaltungen sind nur für ihren Besitzer zugänglich, und bei jeder
+Nur angemeldete Browsersitzungen und, über die HTTP-API, API-Schlüssel mit dem Scope `write` oder `admin` können den Chat nutzen (schreibgeschützte Schlüssel und OAuth-Token nicht), Unterhaltungen sind nur für ihren Besitzer zugänglich, und bei jeder
 Frage werden die Projektberechtigungen erneut geprüft.
 
 ## MCP {#mcp}

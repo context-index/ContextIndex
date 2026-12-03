@@ -34,7 +34,8 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Η αλλαγή είναι μετάβαση, όχι άμεση αντικατάσταση</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Επιλέξτε προσεκτικά κατά την εγκατάσταση του ContextIndex. Η μεταγενέστερη αλλαγή της βάσης δεδομένων διαχείρισης δεν μεταφέρει χρήστες, ρυθμίσεις, κλειδιά API, έργα, ιστορικό ή άλλα δεδομένα διαχείρισης: η νέα βάση ξεκινά κενή και η αλλαγή ισχύει μετά από επανεκκίνηση.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Οι βάσεις γνώσης των έργων είναι ξεχωριστές: κάθε έργο μπορεί αργότερα να μετακινηθεί μεταξύ SQLite και PostgreSQL με «Αλλαγή βάσης δεδομένων» στη σελίδα του.</span>
 2. <span class="ci-ui" data-key="AiProvider">Πάροχος</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Προεπιλογή, τοπικά, χωρίς διακομιστή.</span>) ή <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Κεντρική επιλογή με pgvector· απαιτεί
    διακομιστή.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span> και <span class="ci-ui" data-key="SaveSelection">Αποθήκευση επιλογής</span>.
+3. <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span>. Μετά από μια αλλαγή εμφανίζεται η γραμμή αποθήκευσης με τις επιλογές <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span> και
+   <span class="ci-ui" data-key="SaveSelection">Αποθήκευση επιλογής</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Τρέχουσα βάση δεδομένων</span> ([παρακάτω](#current-database)).
 
 ## Τρέχουσα βάση δεδομένων {#current-database}
@@ -88,7 +89,7 @@ import Screenshot from '@site/src/components/Screenshot';
    <span class="ci-msg">Ο '…' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE … CREATEDB;</span>
    Όταν η δοκιμή διαπιστώσει ότι λείπει το pgvector, ο οδηγός <span class="ci-ui" data-key="PgvGuideTitle">Πώς να το διορθώσετε</span> εμφανίζεται κάτω από το αποτέλεσμα: δείτε
    [τον οδηγό pgvector](./database-connections#the-pgvector-how-to-fix-guide).
-2. Η **Αποθήκευση επιλογής** ρωτά <span class="ci-ui">Αλλαγή της βάσης δεδομένων διαχείρισης σε …; Μετά την επανεκκίνηση το ContextIndex ξεκινά με κενή βάση διαχείρισης: χρήστες, ρυθμίσεις, κλειδιά API, έργα και ιστορικό δεν μεταφέρονται.</span> Αποθηκεύει την επιλογή, κρυπτογραφημένη, στο
+2. Η **Αποθήκευση επιλογής** στη γραμμή αποθήκευσης ρωτά <span class="ci-ui">Αλλαγή της βάσης δεδομένων διαχείρισης σε …; Μετά την επανεκκίνηση το ContextIndex ξεκινά με κενή βάση διαχείρισης: χρήστες, ρυθμίσεις, κλειδιά API, έργα και ιστορικό δεν μεταφέρονται.</span> Αποθηκεύει την επιλογή, κρυπτογραφημένη, στο
    `database.json` στον κατάλογο δεδομένων και επιβεβαιώνει: <span class="ci-ui" data-key="DatabaseSelectionSaved">Η επιλογή αποθηκεύτηκε. Επανεκκινήστε το ContextIndex και, στη συνέχεια, ευρετηριάστε ξανά όλα τα έργα – τα υπάρχοντα δεδομένα δεν μεταφέρονται.</span> (ενέργεια ελέγχου `database.selection-saved`).
 3. **Επανεκκινήστε** το ContextIndex. Κατά την εκκίνηση χρησιμοποιεί τη νέα βάση δεδομένων (σε μια κενή βάση δεδομένων PostgreSQL δημιουργείται το σχήμα της) και η
    [ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup) ζητά ξανά διαχειριστή.
