@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Das Projekt '{0}' wurde nicht gefunden.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Nur Administratoren können Ordner hinzufügen oder Ordnerpfade, Git-Modi, Remote-URLs, Git-Refs, Arten, Dateiendungen, die .gitignore-Behandlung oder Wissensbereiche ändern.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>Die Beziehung wurde übersprungen, weil die Zielprojekt-ID „{0}“ ungültig ist oder das Zielprojekt nicht direkt mit dem Quellprojekt verknüpft ist.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>{0} Beziehung(en) wurden verworfen: Der Zielschlüssel existiert im verknüpften Projekt nicht.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>{0} Beziehung(en) von „{1}“ wurden verworfen: Der Zielschlüssel existiert im verknüpften Projekt nicht.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Unbekanntes Projekt oder keine Berechtigung zum Verknüpfen: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Die Ordner {0} sind verschiedene Worktrees bzw. Branches ({1}) desselben Git-Repositorys, und dieser Server verbietet, sie in einem Projekt zu mischen (Einstellung „Worktree-Mischung“). Lege jeden Worktree/Branch in ein eigenes Projekt, indiziere den anderen Branch als committeten Stand (Git-Modus „Ref“ mit dem Branch-Namen) oder deaktiviere einen der Ordner.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Unbekannte Rolle.</value></data>
@@ -7762,9 +7764,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>Installiere für NVIDIA den Grafiktreiber für deine GPU und das Paket vulkan-tools. Aktiviere unter Fedora, RHEL und openSUSE zuerst das NVIDIA-Repository für deine Distribution.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>Diese Beschleuniger-Plugins sind im Store deiner Instanz veröffentlicht und unterstützen diese Hardware.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Nutze deine {0} für lokale KI: Installiere das Plugin „{1}“.</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>Das Plugin „{1}“ für deine {0} ist installiert, aber noch nicht aktiv.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>Deine {0} lässt sich mit dem Plugin „{1}“ nutzen. Auf diesem Server ist das Installieren von Plugins nicht verfügbar; die Anleitung erklärt die Einrichtung.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Installieren</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Aktivieren</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Anleitung lesen</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Jetzt nicht</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>Für dieses Gerät nicht mehr vorschlagen</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>Vorschläge für Beschleunigungs-Plugins sind ausgeblendet.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Wieder anzeigen</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>Der Entwicklungsserver fängt die E-Mails ab. Öffne den Posteingang unter</value>
   </data>
@@ -7798,4 +7807,6 @@
   <data name="UsageStatsPluginSharingGlobalOff" xml:space="preserve"><value>Nicht gesendet (Nutzungsstatistik oder Funktionsnutzung sind aus)</value></data>
   <data name="UsageStatsPluginSharingByName" xml:space="preserve"><value>Mit Namen</value></data>
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>In den Summen der Plugins von Drittanbietern</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 erreicht die NVIDIA-GPU über den Windows-Treiber. Vulkan listet dort nur einen Software-Renderer auf, deshalb können der lokale Chat über Vulkan und WebGPU-Embeddings die GPU nicht nutzen, und ein Linux-Treiber ändert daran nichts. Der Status eines Beschleunigungspakets (des NVIDIA-CUDA-Pakets) zeigt, ob es WSL 2 unterstützt.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>über den NVIDIA-Treiber (NVML) gefunden, nicht von Vulkan: nur ein Beschleunigungspaket kann sie nutzen</value></data>
 </root>

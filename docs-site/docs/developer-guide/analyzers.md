@@ -326,7 +326,34 @@ and certainty in `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)
 
 ## Target a linked project from a plugin {#linked-project-targets}
 
-With plugin API 1.7, set `ExtractedRelation.TargetProjectId` to the ID of a project directly linked from the emitting project. Declare `pluginApiMinorVersion: 7` in the plugin manifest. The host resolves `ToKey` as an exact key in that project, even when the emitting project defines the same key. If the key is missing there, the reference stays unresolved. The host skips a relation with an invalid or unlinked project ID and records a warning in the indexing run. Leave `TargetProjectId` unset to use the default resolution rules. Cross-project results require read access to both projects.
+With plugin API 1.7, set `ExtractedRelation.TargetProjectId` to the ID of a project directly linked from the emitting project. Declare `pluginApiMinorVersion: 7` in the plugin manifest. The host resolves `ToKey` as an exact key in that project, even when the emitting project defines the same key. If the key does not exist there, the host does not create the relation (see [Relations to a missing key are dropped](#dropped-relations)). The host skips a relation with an invalid or unlinked project ID and records a warning in the indexing run. Leave `TargetProjectId` unset to use the default resolution rules. Cross-project results require read access to both projects.
+
+## Check keys in a linked project {#linked-project-key-lookup}
+
+With plugin API 1.8, an analyzer can ask whether keys exist in a project linked from the project it analyses, before it emits a relation. Declare `pluginApiMinorVersion: 8` in the plugin manifest and call `LookupKeysAsync` on `context.LinkedProjects`, which both `AnalysisContext` and `CorpusContext` offer. One call takes a list of up to 1,000 keys, so do not call it once per key. For every distinct key the answer says whether it exists and, if it does, its entity kind.
+
+The check is read-only and strictly limited to the project being analysed. Only a project that it links to is read. For any other project ID, whether the project exists or not, the answer is `Linked = false` without keys, so a plugin cannot probe other projects. The link is the only permission needed.
+
+```csharp
+var answer = await context.LinkedProjects.LookupKeysAsync("upstream", candidateKeys, cancellationToken);
+foreach (var key in answer.Keys.Where(k => k.Exists))
+{
+    analysis.Relations.Add(new ExtractedRelation
+    {
+        FromKey = ownKey, ToKey = key.Key, TargetProjectId = "upstream", Kind = "translated-from",
+    });
+}
+```
+
+## Relations to a missing key are dropped {#dropped-relations}
+
+The host does not rely on the plugin to check. When an analyzer sets `TargetProjectId` and the key does not exist in that project, the host does not create the relation. It counts these relations in the indexing run summary (for example `1 relations dropped: target missing in linked project`), records a warning for each analyzer in the diagnostics of the run (stage `link`) and logs the analyzer ID. A dropped relation is not an unresolved reference: it appears nowhere, neither in the graph and the relationship lists nor in the count of unresolved relations.
+
+The host keeps the dropped relation as an inactive record and checks it again at every link run, like all relations. If the linked project is indexed later and now has the key, the relation appears. If the key disappears from the linked project after the relation existed, the run of the linked project drops it, and the next run of the project that links to it reports the count. A full rebuild analyses the files again.
+
+## Read the links of the project {#project-links}
+
+With plugin API 1.8, `context.LinkedProjects.Links` lists the links of the project being analysed. Each entry has the ID of the other project, the kind (`DependsOn`, `SharesDatabase` or `Related`) and the direction: `Outgoing` when the analysed project links to the other project, `Incoming` when the other project links to it. The list is a snapshot from the start of the run and never contains links between other projects. Plugin pages get the same information for the current project ([Plugin pages](../administration/plugin-ui.mdx#project-links)).
 
 ## Related pages {#related-pages}
 

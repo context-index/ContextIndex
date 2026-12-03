@@ -33,7 +33,7 @@ public static class GpuEnvironments
 }
 
 /// <summary>An NVIDIA GPU found on Linux without the DRM inventory (nvidia-smi, the NVIDIA kernel driver's procfs, or WSL 2's driver).</summary>
-/// <param name="Source"><c>nvidia-smi</c>, <c>procfs</c> (<c>/proc/driver/nvidia/gpus</c>) or <c>dxg</c> (WSL 2: the Windows driver's CUDA library behind <c>/dev/dxg</c>).</param>
+/// <param name="Source"><c>nvml</c> (the driver library), <c>nvidia-smi</c>, <c>procfs</c> (<c>/proc/driver/nvidia/gpus</c>) or <c>dxg</c> (WSL 2: the Windows driver's CUDA library behind <c>/dev/dxg</c>).</param>
 public sealed record LinuxNvidiaGpu(int Index, string Name, string? Uuid, string? PciAddress, long? MemoryTotalBytes, long? MemoryUsedBytes,
     double? UtilizationPercent, string? DriverVersion, string Source);
 
@@ -58,13 +58,18 @@ public sealed record LinuxGpuReport(string Environment, bool NvidiaDriver, strin
 /// <list type="bullet">
 /// <item>WSL 2: <c>/dev/dxg</c> (the paravirtualized GPU of Windows) or a <c>microsoft-standard</c> kernel in <c>/proc/version</c>; an NVIDIA GPU
 /// when the Windows driver's <c>/usr/lib/wsl/lib/libcuda.so</c> is mapped in.</item>
-/// <item>Native: the NVIDIA kernel module (<c>/proc/driver/nvidia/version</c>, one <c>/proc/driver/nvidia/gpus/&lt;pci&gt;/information</c> per GPU).</item>
-/// <item><c>nvidia-smi --query-gpu</c> (also in WSL 2, <c>/usr/lib/wsl/lib/nvidia-smi</c>) for names, UUIDs, PCI addresses and memory, when asked
+/// <item>NVML (<c>libnvidia-ml.so.1</c>, in WSL 2 the Windows driver's; <see cref="NvmlDiscovery"/>) is asked first, in this process and with a time
+/// limit: names, UUIDs, PCI addresses, memory and the driver version, GPUs in PCI bus order, so no GPU needs Vulkan, CUDA or a process to be found.</item>
+/// <item>Without an NVML answer, native: the NVIDIA kernel module (<c>/proc/driver/nvidia/version</c>, one
+/// <c>/proc/driver/nvidia/gpus/&lt;pci&gt;/information</c> per GPU).</item>
+/// <item>Then <c>nvidia-smi --query-gpu</c> (also in WSL 2, <c>/usr/lib/wsl/lib/nvidia-smi</c>) for names, UUIDs, PCI addresses and memory, when asked
 /// for (it starts a process: the callers cache the report).</item>
 /// </list>
+/// The NVML reader is the real library for this machine (<c>root</c> <c>/</c>), none for a fake tree unless a test passes one.
 /// </summary>
-public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, string?>? run = null)
+public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, string?>? run = null, Func<NvmlAnswer?>? nvmlReader = null)
 {
+    private readonly Func<NvmlAnswer?>? nvml = nvmlReader ?? (root == "/" && OperatingSystem.IsLinux() ? () => NvmlDiscovery.Query(NvmlDiscovery.Read) : null);
     private static readonly TimeSpan SmiTimeout = TimeSpan.FromSeconds(5);
     private static readonly string[] SmiCandidates = ["usr/lib/wsl/lib/nvidia-smi", "usr/bin/nvidia-smi", "usr/local/bin/nvidia-smi", "bin/nvidia-smi"];
     private static readonly string[] WslCuda = ["usr/lib/wsl/lib/libcuda.so.1", "usr/lib/wsl/lib/libcuda.so"];
@@ -105,6 +110,9 @@ public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, 
         var version = LinuxSources.ReadText(Path.Combine(root, "proc/version"));
         if (version is not null && (version.Contains("microsoft-standard", StringComparison.OrdinalIgnoreCase) || version.Contains("WSL2", StringComparison.Ordinal)))
             return GpuEnvironments.Wsl2;
+        // The interop of Windows (binfmt_misc/WSLInterop) exists in WSL 1 too, which has no GPU at all: its kernel is "4.4.0-...-Microsoft".
+        if ((Exists("proc/sys/fs/binfmt_misc/WSLInterop") || Exists("proc/sys/fs/binfmt_misc/WSLInterop-late")) && version?.Contains("-Microsoft", StringComparison.Ordinal) != true)
+            return GpuEnvironments.Wsl2;
         return LinuxSources.InContainer(root) ? GpuEnvironments.Container : GpuEnvironments.Native;
     }
 
@@ -135,8 +143,17 @@ public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, 
         }
         gpus.AddRange(ProcGpus(driver));
 
-        // nvidia-smi (native and WSL 2): the richest source; it replaces the procfs entries when it answers.
-        if (withNvidiaSmi && (driver is not null || cuda is not null || wsl || SmiCandidates.Any(Exists)) && Smi() is { } smi)
+        // NVML (native, containers and WSL 2): in-process and bounded, so it is asked before a process is started; it replaces procfs.
+        var answer = AskNvml() is { Gpus.Count: > 0 } asked ? asked : null;
+        if (answer is not null)
+        {
+            sources.Add("nvml");
+            gpus = answer.Gpus.ToList();
+            driver = answer.DriverVersion ?? driver;
+        }
+
+        // nvidia-smi (native and WSL 2): replaces the procfs entries when it answers and NVML did not.
+        if (answer is null && withNvidiaSmi && (driver is not null || cuda is not null || wsl || SmiCandidates.Any(Exists)) && Smi() is { } smi)
         {
             var parsed = ParseNvidiaSmi(smi);
             if (parsed.Count > 0)
@@ -153,6 +170,13 @@ public sealed class LinuxGpuEnvironment(string root = "/", Func<string, string, 
 
         var hasDriver = driver is not null || (wsl && cuda is not null) || gpus.Count > 0;
         return new LinuxGpuReport(environment, hasDriver, driver, cuda is null ? null : "/" + cuda, gpus, sources);
+    }
+
+    /// <summary>NVML's answer; a reader that fails is no answer (the real one never throws).</summary>
+    private NvmlAnswer? AskNvml()
+    {
+        try { return nvml?.Invoke(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
     }
 
     /// <summary>"NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.95.05  Tue Sep 23 ..." → 580.95.05 (also the open kernel module's line).</summary>

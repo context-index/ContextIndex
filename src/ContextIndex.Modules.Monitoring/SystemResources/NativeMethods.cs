@@ -246,11 +246,16 @@ internal sealed class Nvml : INvidiaLibrary
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PowerFn(IntPtr device, out uint milliwatts);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PciFn(IntPtr device, [Out] byte[] pciInfo);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DriverVersionFn([Out] byte[] version, uint length);
     private readonly PciFn? pci;
+    private readonly DriverVersionFn? driverVersion;
+    private readonly InitFn? shutdown;
 
     private Nvml(IntPtr library)
     {
-        count = Get<CountFn>(library, "nvmlDeviceGetCount_v2");
+        driverVersion = NativeLibrary.TryGetExport(library, "nvmlSystemGetDriverVersion", out var versionExport) ? Marshal.GetDelegateForFunctionPointer<DriverVersionFn>(versionExport) : null;
+        shutdown = NativeLibrary.TryGetExport(library, "nvmlShutdown", out var shutdownExport) ? Marshal.GetDelegateForFunctionPointer<InitFn>(shutdownExport) : null;
+        count =Get<CountFn>(library, "nvmlDeviceGetCount_v2");
         handle = Get<HandleFn>(library, "nvmlDeviceGetHandleByIndex_v2");
         name = Get<NameFn>(library, "nvmlDeviceGetName");
         utilization = Get<UtilizationFn>(library, "nvmlDeviceGetUtilizationRates");
@@ -291,6 +296,22 @@ internal sealed class Nvml : INvidiaLibrary
             }
         }
         return null;
+    }
+
+    /// <summary>The driver version ("580.95.05"), or null.</summary>
+    public string? DriverVersion()
+    {
+        if (driverVersion is null) return null;
+        var buffer = new byte[96];
+        var text = driverVersion(buffer, (uint)buffer.Length) == 0 ? System.Text.Encoding.ASCII.GetString(buffer).TrimEnd('\0').Trim() : "";
+        return text.Length > 0 ? text : null;
+    }
+
+    /// <summary>Releases this instance's NVML initialization (NVML counts them: other instances keep working).</summary>
+    public void Shutdown()
+    {
+        try { _ = shutdown?.Invoke(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* the answer is known; a failing cleanup changes nothing */ }
     }
 
     public IReadOnlyList<NvidiaDevice> Sample()

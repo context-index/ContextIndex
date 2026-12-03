@@ -18,6 +18,8 @@ namespace ContextIndex.Modules.Indexing.Pipeline;
 internal sealed class RunState
 {
     public IReadOnlySet<string> LinkedProjects { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+    /// <summary>Plugin API 1.8: the links of the indexed project and the key lookup in the projects it links to (handed to the analyzers).</summary>
+    public ILinkedProjects Linked { get; set; } = NoLinkedProjects.Instance;
     private const int MaxDiagnosticsPerRun = 5000;
     private readonly IIndexProgressTracker tracker;
     private readonly IIndexingEngineSource engine;

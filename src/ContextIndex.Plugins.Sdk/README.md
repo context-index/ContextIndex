@@ -19,6 +19,22 @@ ETags are opaque and identify an entry even when a key is deleted and recreated 
 Refresh any cached ETags after upgrading a host from plugin API 1.6. Plugins that rely on atomic
 conditional deletion declare `"pluginApiMinorVersion": 7` in their manifest.
 
+## Linked projects in plugin API 1.8
+
+Declare `"pluginApiMinorVersion": 8` in the manifest. An analyzer reads the links of the project it analyses and checks keys of the projects it
+links to through `AnalysisContext.LinkedProjects` or `CorpusContext.LinkedProjects` (`ILinkedProjects`). A plugin page reads the links of the
+current project with `await request.GetProjectLinksAsync(cancellationToken)`. All of it is read-only and limited to the current project.
+
+```csharp
+// One call for all candidates (up to 1,000 keys); a project that is not linked answers Linked = false without data.
+var answer = await context.LinkedProjects.LookupKeysAsync("upstream", candidateKeys, cancellationToken);
+foreach (var key in answer.Keys.Where(k => k.Exists))
+    analysis.Relations.Add(new ExtractedRelation { FromKey = ownKey, ToKey = key.Key, TargetProjectId = "upstream", Kind = "translated-from" });
+```
+
+A relation whose `TargetProjectId` key does not exist in the linked project is dropped by the host and counted in the run summary. Plugins of
+plugin API 1.7 and earlier work unchanged.
+
 ## Live project state in plugin API 1.7
 
 Declare `"pluginApiMinorVersion": 7` in the manifest and call `await request.GetProjectsAsync(cancellationToken)` in

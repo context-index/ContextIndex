@@ -28,17 +28,15 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 
     [Theory]
-    [InlineData(false, false, "en")]
-    [InlineData(true, false, "ar")]
-    [InlineData(false, true, "en")]
-    [InlineData(true, true, "ar")]
-    public void Device_hints_follow_detection_and_available_offers(bool needsDriver, bool hasOffers, string language)
+    [InlineData(false, "en")]
+    [InlineData(true, "ar")]
+    public void Device_hints_follow_detection(bool needsDriver, string language)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
-        var cut = this.context.Render<AcceleratorHints>(p => p.Add(c => c.NeedsDriver, needsDriver)
-            .Add(c => c.Offers, hasOffers ? [new ContextIndex.Infrastructure.Cloud.PluginOffer("demo", "Demo", "/admin/plugins/store?plugin=demo")] : []));
+        var cut = this.context.Render<AcceleratorHints>(p => p.Add(c => c.NeedsDriver, needsDriver));
         Assert.Equal(needsDriver, cut.FindAll("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").Count == 1);
-        Assert.Equal(hasOffers, cut.FindAll("a[href*='plugin=demo']").Count == 1);
+        // The pack suggestions come from their own service (none registered here): no callout, no link.
+        Assert.Empty(cut.FindAll("[data-ui-id='admin.models.hardware-tab.accelerators']"));
         if (needsDriver)
         {
             Assert.Contains("vulkaninfo --summary", cut.Markup);
@@ -51,6 +49,8 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
     [InlineData(false, "en", NvidiaVulkanDiagnostic.MissingGraphics, "does not include graphics")]
     [InlineData(true, "ar", NvidiaVulkanDiagnostic.MissingContainerIcd, "الحاوية")]
     [InlineData(true, "en", NvidiaVulkanDiagnostic.HostDriver, "vulkaninfo --summary")]
+    [InlineData(false, "en", NvidiaVulkanDiagnostic.Wsl2, "through the Windows driver")]
+    [InlineData(true, "ar", NvidiaVulkanDiagnostic.Wsl2, "WSL 2")]
     public void Nvidia_diagnostic_uses_the_existing_driver_callout(bool chat, string language, string reason, string text)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
@@ -58,7 +58,9 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
         var id = chat ? "admin.ai-models.settings" : "admin.models.hardware-tab";
         var hint = cut.Find($"[data-ui-id='{id}.vulkan-driver'] [data-ui-id='{id}.vulkan-driver.nvidia']");
         Assert.Contains(text, hint.TextContent, StringComparison.Ordinal);
-        Assert.Equal(reason != NvidiaVulkanDiagnostic.HostDriver, hint.TextContent.Contains("--gpus all", StringComparison.Ordinal));
+        Assert.Equal(reason is not (NvidiaVulkanDiagnostic.HostDriver or NvidiaVulkanDiagnostic.Wsl2), hint.TextContent.Contains("--gpus all", StringComparison.Ordinal));
+        // WSL 2: no Linux driver or Vulkan package of the distribution is suggested (they change nothing there).
+        if (reason == NvidiaVulkanDiagnostic.Wsl2) Assert.DoesNotContain("ubuntu-drivers", cut.Markup, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("a"));
     }
 

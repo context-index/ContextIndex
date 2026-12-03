@@ -290,6 +290,8 @@ public static partial class AuditActions
         new("plugin.restart-required", "A plugin change takes effect after a restart."),
         new("plugin.update-rolled-back", "A plugin update was rolled back."),
         new("plugin.rescanned", "The plugin directory was rescanned."),
+        new("plugin.acceleration-suggestion-dismissed", "A user dismissed the suggestion to install the acceleration pack that serves a GPU or NPU of this machine, for a while (not now) or for good (old → new)."),
+        new("plugin.acceleration-suggestion-reset", "A user showed the dismissed acceleration pack suggestions again (number of dismissed suggestions, old → new)."),
         new("plugin.reindex-requested", "Re-indexing of all projects was requested after a plugin change."),
         new("plugin.package.installed", "A plugin package was installed."),
         new("plugin.package.updated", "A plugin package was updated."),
