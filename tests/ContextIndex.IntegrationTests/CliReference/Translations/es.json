@@ -850,5 +850,11 @@
   "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).": "Solo este plugin (repetible; predeterminado: todos los plugins sin probar que aún no se han confirmado).",
   "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.": "El aviso deja de preguntar hasta que cambie la versión de ContextIndex o la del plugin; la actualización sigue ofreciéndose.",
   "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).": "Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (apruébelas después).",
-  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Solo este plugin (repetible; predeterminado: todos los plugins no probados con esta versión para los que la tienda ofrece una versión)."
+  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Solo este plugin (repetible; predeterminado: todos los plugins no probados con esta versión para los que la tienda ofrece una versión).",
+  "The acceleration packs suggested for the GPUs and NPUs of this machine, with your dismissal state.": "Los paquetes de aceleración sugeridos para las GPU y NPU de esta máquina, con tu estado de descarte.",
+  "A suggestion appears while the pack that serves a GPU or NPU is not installed or not active. The key is what acceleration-suggestion-dismiss takes.": "Una sugerencia aparece mientras el paquete que sirve a una GPU o NPU no está instalado o no está activo. La clave es lo que recibe acceleration-suggestion-dismiss.",
+  "Dismiss the suggestion of an acceleration pack for one device: for a week, or for good.": "Descarta la sugerencia de un paquete de aceleración para un dispositivo: durante una semana o para siempre.",
+  "Don't suggest it again for this device (default: hide it for a week).": "No volver a sugerirlo para este dispositivo (por defecto: ocultarlo durante una semana).",
+  "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.": "Claves: contextindex extensions acceleration-suggestions. Los descartes son tuyos; acceleration-suggestions-reset los recupera.",
+  "Show every dismissed acceleration pack suggestion again.": "Muestra de nuevo todas las sugerencias descartadas de paquetes de aceleración."
 }

@@ -196,6 +196,11 @@ public static class CloudEndpoints
             new("all", "Download every matching version (consent given)", new Infrastructure.Plugins.PluginHostVersionUpdateRequest(true)),
             new("one", "Only one plugin", new Infrastructure.Plugins.PluginHostVersionUpdateRequest(true, ["contextindex.nvidia-acceleration"])),
         ]);
+        Documentation.ApiRequestExamples.Register(typeof(Infrastructure.Plugins.PluginUntestedAcknowledgeRequest),
+        [
+            new("all", "Every untested plugin keeps running", new Infrastructure.Plugins.PluginUntestedAcknowledgeRequest()),
+            new("one", "Only one plugin", new Infrastructure.Plugins.PluginUntestedAcknowledgeRequest(["contextindex.nvidia-acceleration"])),
+        ]);
         Documentation.ApiRequestExamples.Register(typeof(CloudTrialRequest),
         [
             new("linked", "This installation is linked to an account", new CloudTrialRequest()),
