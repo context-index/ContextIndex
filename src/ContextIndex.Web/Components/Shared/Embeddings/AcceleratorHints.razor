@@ -58,32 +58,4 @@
     }
 }
 
-@if (Offers.Count > 0)
-{
-    RenderFragment suggestions = @<div>
-        <p>@L["EmbHwAccelerators"]</p>
-        <ul>
-            @foreach (var offer in Offers)
-            {
-                <li>
-                    @if (Chat)
-                    {
-                        <a href="@offer.StoreLink" data-ui-id="admin.ai-models.settings.accelerators.open" data-ui-key="@offer.PluginId" @onclick="CountClick">@offer.Name</a>
-                    }
-                    else
-                    {
-                        <a href="@offer.StoreLink" data-ui-id="admin.models.hardware-tab.accelerators.open" data-ui-key="@offer.PluginId" @onclick="CountClick">@offer.Name</a>
-                    }
-                </li>
-            }
-        </ul>
-    </div>;
-    @if (Chat)
-    {
-        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.ai-models.settings.accelerators">@suggestions</Callout>
-    }
-    else
-    {
-        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.models.hardware-tab.accelerators">@suggestions</Callout>
-    }
-}
+<AccelerationPackSuggestions Chat="Chat" Version="Version" />
