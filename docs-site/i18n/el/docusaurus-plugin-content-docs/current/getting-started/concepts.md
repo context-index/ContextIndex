@@ -260,6 +260,7 @@ Granite) και εκτελείται από το **llama.cpp** μέσα στο C
 ## Σχετικές σελίδες {#related-pages}
 
 - [Τι είναι το ContextIndex;](./what-is-contextindex)
+- [Πώς λειτουργεί η ευρετηρίαση](./how-indexing-works)
 - [Έργα](../user-guide/projects) και [Αναζήτηση](../user-guide/search)
 - [Λειτουργίες ανάπτυξης](../administration/deployment-modes)
 - [Ο κατάλογος δεδομένων](../administration/data-directory)

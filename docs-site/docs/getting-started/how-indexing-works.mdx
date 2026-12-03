@@ -1,0 +1,124 @@
+---
+title: How indexing works
+description: Eleven steps from a file on disk to a ranked search answer, with the formulas and constants of ContextIndex and an animated explainer.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import IndexingExplainer from '@site/src/components/IndexingExplainer';
+import ThemedImage from '@theme/ThemedImage';
+
+ContextIndex turns the files of a project into passages, vectors, keyword terms and a knowledge graph, and combines them when you search.
+This page follows one file through eleven steps. The terms are defined in [Concepts and glossary](./concepts).
+
+## The animated explainer {#explainer}
+
+The explainer is a single page that is part of this documentation and needs no network access. It animates every step with example data;
+the formulas and constants are the product's own, and each step lists the source files it comes from.
+
+<IndexingExplainer title="Indexing and search, animated" openLabel="Open the explainer in a new tab" />
+
+<ThemedImage
+  alt="Step 10 of the explainer: the keyword ranking and the vector ranking are fused into one ranking"
+  sources={{
+    light: require('./img/how-indexing-works/fusion-light.png').default,
+    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+  }}
+/>
+
+## Read {#read}
+
+A run starts on a schedule or when you choose <span class="ci-ui" data-key="IndexNow">Index now</span> on a project. Its progress is on the
+page <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span>.
+
+### 1. Scan and detect changes {#scan}
+
+The scan lists every eligible file of a source folder and compares its change token, or else its size and modification time (within one
+second), with the stored state. Unchanged files are skipped and only new and changed files continue. A file that is read again but has the
+same content hash and analyzer version also counts as unchanged. Renames are recognized by the content hash. Files that are missing are
+removed only when the scan finished without warnings. <span class="ci-ui" data-key="FullRebuild">Full rebuild</span> reads every file again.
+
+### 2. Parse with an analyzer {#parse}
+
+An analyzer for the file type reads the text and extracts structure instead of guessing: sections, entities such as classes and methods,
+and relationships such as calls, each with line numbers. C# uses Roslyn: sections and chunks come from the file itself, entities and
+relationships from a model of the whole source folder. What that model proves is <span class="ci-ui" data-key="CertaintyVerified">verified</span>;
+heuristics are marked <span class="ci-ui" data-key="CertaintyInferred">inferred</span>.
+
+## Index {#index}
+
+### 3. Cut into chunks {#chunks}
+
+Text is cut along its structure. A top-level Markdown heading (level 1 or 2) or a C# type starts a new chunk, small neighbours are merged up
+to the target size of 1,200 characters, and anything above the maximum of 2,400 characters is split, preferably at a blank line. Code blocks
+and tables stay whole where possible. Every chunk keeps its exact line range. Both sizes can be changed under
+<span class="ci-ui" data-key="Settings">Settings</span> → <span class="ci-ui" data-key="SearchDefaults">Search defaults</span>:
+<span class="ci-ui" data-key="ChunkTargetCharacters">Target chunk size (characters)</span> and
+<span class="ci-ui" data-key="ChunkMaxCharacters">Maximum chunk size (characters)</span>.
+
+### 4. Compose, tokenize and hash {#compose}
+
+The embedding input is composed from the document title, the heading path and the chunk text, at most 4,000 characters. Its SHA-256 hash is
+the cache key: a chunk whose text did not change keeps its vector and is not embedded again. The model gets the text with its passage prefix,
+tokenized and cut at 512 tokens.
+
+### 5. Embed: pooling and normalization {#embed}
+
+The model reads all tokens together and returns one state per token. Mean pooling averages them into one vector, 384 numbers with the default
+model `multilingual-e5-small`, and L2 normalization scales it to length 1, so that cosine similarity later is a dot product. Models are
+managed on the page <span class="ci-ui" data-key="NavModels">Models &amp; Embeddings</span>.
+
+### 6. Store text, terms and vectors {#store}
+
+Documents are written in batched transactions: each chunk with its text, its line range and a search text for the keyword index (title,
+heading path, text, and the file path for the first chunk). Identifiers such as `RefundOrder` are also stored split into words. The vectors
+follow from the embedding stage, one per model and text hash; until then a chunk is found by keywords only. SQLite uses FTS5 and stores
+vectors as BLOBs. PostgreSQL uses `tsvector` with a GIN index and pgvector, and searches with an HNSW index above 5,000 vectors.
+
+### 7. Link the knowledge graph {#link}
+
+After indexing, the linker resolves each reference by its exact key, then by a unique name, where the own project wins over linked ones, and
+leaves ambiguous and external references unlinked. Names found in documentation text become mentions, always marked
+<span class="ci-ui" data-key="CertaintyInferred">inferred</span>: only distinctive names of at least four characters with at most three
+candidates count. You browse the result in the <span class="ci-ui" data-key="Explore">Knowledge explorer</span>.
+
+## Search {#search}
+
+The page <span class="ci-ui" data-key="ObsGroup_search">Search</span> offers the modes <span class="ci-ui" data-key="ModeHybrid">Hybrid</span>,
+<span class="ci-ui" data-key="ModeKeyword">Keyword</span> and <span class="ci-ui" data-key="ModeSemantic">Semantic</span>. Hybrid uses all the
+following steps.
+
+### 8. Search by meaning {#meaning}
+
+The query is embedded like a passage, but with the query prefix. All vectors have length 1, so cosine similarity is a dot product, and the
+nearest vectors belong to the most similar chunks. SQLite scores compact `int8` copies first and then re-ranks the best candidates with the
+exact `float32` vectors. PostgreSQL uses the cosine distance of pgvector.
+
+### 9. Search by words (BM25) {#words}
+
+Keyword search takes the words of the query and the parts of identifiers (`RefundOrder` also searches `refund` and `order`), matches terms of
+four or more characters as prefixes, and joins the terms with OR. Each chunk is scored with BM25 (`k1` = 1.2, `b` = 0.75): rare terms count
+more and long chunks are damped. SQLite uses the BM25 of FTS5, PostgreSQL computes the same formula over its `tsvector`. An exact identifier
+is found even when its meaning is unclear.
+
+### 10. Fuse both rankings {#fusion}
+
+Keyword scores and vector similarities cannot be compared, so only the ranks are combined. Each list gives a chunk `1 / (60 + rank)`, and a
+chunk found by both lists adds both values and rises. This reciprocal rank fusion needs no tuning between the two scales.
+
+### 11. Boosts, priors and entity ranking {#ranking}
+
+A document that defines an entity named in the query gets a small boost. When the query names a symbol that a source file defines and is not
+about tests, results in test files lose a share of their score, 10 % by default
+(<span class="ci-ui" data-key="TestFilePenalty">Test file penalty</span>), so the definition ranks above the tests that use it. A reranker
+plugin selected under <span class="ci-ui" data-key="RerankTitle">Search reranking</span> may then reorder the leading results. Lookups of
+entities are ordered by name match, kind and name length.
+
+## Related pages {#related-pages}
+
+- [Concepts and glossary](./concepts)
+- [Search](../user-guide/search) and [Indexing jobs](../user-guide/indexing-jobs)
+- [Settings](../administration/settings#search-defaults)
+- [Architecture](../developer-guide/architecture)
