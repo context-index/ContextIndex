@@ -90,7 +90,7 @@ einmal.</span>
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span>.
+1. <span class="ci-ui" data-key="UserName">Benutzername</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Wiederherstellungscode</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 Zeichen, zum Beispiel abcde-fgh23 (Gross-/Kleinschreibung und Bindestriche spielen keine
    Rolle).</span>
 3. <span class="ci-ui" data-key="NewPassword">Neues Passwort</span>: <span class="ci-ui" data-key="PasswordRules">Mindestens 12 Zeichen mit mindestens 4 unterschiedlichen Zeichen.</span>
@@ -127,7 +127,7 @@ für den Link kennt. Andernfalls fehlt der Link; Wiederherstellungscodes funktio
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">Benutzername oder E-Mail-Adresse</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Link senden</span>. Die Antwort ist immer dieselbe:
+2. <span class="ci-ui" data-key="SendResetLink">Link senden</span>. Die Antwort ist immer dieselbe:
    <span class="ci-ui" data-key="ForgotPasswordSent">Falls für diesen Namen oder diese Adresse ein Konto existiert, haben wir einen Link an seine E-Mail-Adresse gesendet.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">Der Link ist 30 Minuten gültig und funktioniert einmal. Nichts angekommen? Prüfe den Spam-Ordner oder verwende einen Wiederherstellungscode.</span>
 3. <span class="ci-ui" data-key="BackToSignIn">Zurück zur Anmeldung</span> und <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Wiederherstellungscode verwenden</span>.
@@ -226,9 +226,9 @@ Faktor.</span> Dafür hast du 10 Minuten Zeit.
 2. Der Code der ausgewählten Methode: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Code aus der Authenticator-App</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 Ziffern; die App
    zeigt alle 30 Sekunden einen neuen Code.</span>) oder ein Code per E-Mail oder SMS nach <span class="ci-ui">Code an … senden</span>
    (<span class="ci-ui">6 Ziffern, 10 Minuten gültig, einmal verwendbar.</span>).
-3. <span class="ci-ui">Dieses Gerät … Tage merken</span>: nur wenn ein Administrator dies erlaubt. Dieser Browser überspringt dann den zweiten
+3. <span class="ci-ui" data-key="TwoFactorRemember">Dieses Gerät … Tage merken</span>: nur wenn ein Administrator dies erlaubt. Dieser Browser überspringt dann den zweiten
    Schritt für die angegebene Anzahl Tage.
-4. <span class="ci-ui" data-key="AiVerify">Prüfen</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Bestätigen</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Andere Wege zur Bestätigung</span>: deine anderen Methoden und immer <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Wiederherstellungscode verwenden</span>.
    <span class="ci-ui" data-key="TwoFactorCancel">Mit einem anderen Konto anmelden</span> bricht die Anmeldung ab.
 

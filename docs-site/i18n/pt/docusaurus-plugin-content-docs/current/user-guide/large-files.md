@@ -101,7 +101,7 @@ Cada ficheiro que uma execução ignorou ou indexou com um limite é um diagnós
 
 | Motivo | Significado |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">Demasiado grande</span> | Maior do que o tamanho máximo do ficheiro; <span class="ci-ui">Aumentar para …</span>, ao lado da pasta, define o limite da pasta para a potência de dois seguinte que o inclui |
+| <span class="ci-ui" data-key="AiHfTooLarge">Demasiado grande</span> | Maior do que o tamanho máximo do ficheiro; <span class="ci-ui" data-key="FileLimitsRaise">Aumentar para …</span>, ao lado da pasta, define o limite da pasta para a potência de dois seguinte que o inclui |
 | <span class="ci-ui" data-key="FileLimitReason_binary">Binário</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Gerado</span> | Excluído pelo conteúdo |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Codificação</span> | Não é UTF-8 válido; lido como Windows-1252 |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Limite do analisador</span> | Estrutura registada em parte (entidades JSON, estrutura), ou código-fonte acima de 16 MB indexado como texto |
@@ -120,7 +120,7 @@ Cada ficheiro que uma execução ignorou ou indexou com um limite é um diagnós
 
 1. Os ficheiros da última execução contados por motivo, ou <span class="ci-ui" data-key="FileLimitsNone">Nenhum ficheiro foi ignorado nem limitado.</span>
 2. <span class="ci-ui" data-key="FileLimitsFolders">Tamanho máximo do ficheiro por pasta</span>: o limite de cada pasta e a sua origem, os
-   ficheiros que ignorou devido ao tamanho e <span class="ci-ui">Aumentar para …</span> quando um limite maior os incluiria. Por baixo, os
+   ficheiros que ignorou devido ao tamanho e <span class="ci-ui" data-key="FileLimitsRaise">Aumentar para …</span> quando um limite maior os incluiria. Por baixo, os
    próprios ficheiros (25 por página) com a pasta, o caminho, o motivo, o tamanho e a mensagem.
 
 `contextindex projects file-limits <project> [--run <run>]` e `GET /api/v1/monitoring/projects/{projectId}/file-limits`
