@@ -122,7 +122,7 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 | F-09 | `/admin/plugins` at 320 CSS px (+43 px in English, +22 px in Arabic) | 1.4.10 Reflow | serious | fixed | `src/ContextIndex.Web/Components/UI/StatusChip.razor.css` |
 | F-10 | all | all | n/a (method gap) | **open** | no screen reader or user test yet |
 | F-11 | first-run, second sign-in step, consent, reset and plugin pages | all | n/a (coverage gap) | closed (second audit) | `tests/ContextIndex.E2ETests/Tests/AccessibilityAccountTests.cs` |
-| F-12 | Dark Mode plugin theme (focus ring, control borders) | 1.4.11, 2.4.7 | serious | **open** | Dark Mode plugin tokens (premium repository), see [Open findings](#open-findings) |
+| F-12 | Dark Mode plugin theme (focus ring, control borders) | 1.4.11, 2.4.7 | serious | fixed | Dark Mode plugin tokens (premium repository) and the stand-in `tools/showcase/Docs/DocsDarkModePlugin.cs` |
 | F-13 | every form with a hint | 3.3.2 Labels or Instructions | minor (advisory) | open | `src/ContextIndex.Web/Components/UI/TextField.razor` (and Select, NumberField): when an error is shown, the hint is replaced by it, so the instruction disappears while the user corrects the field |
 | F-14 | every page | 2.4.3 Focus Order (informative) | none | by design | `src/ContextIndex.Web/Components/Routes.razor`: `FocusOnNavigate` puts the focus on the `h1` after each navigation (screen readers announce the page); the skip link is the first Tab stop from the top of the document |
 
@@ -143,13 +143,16 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
   `--ci-surface`; it is also the 1 px outline of the current sidebar entry, which gets slightly darker.
 - **F-09** A status chip never wrapped (`white-space: nowrap`): "Enabled for approved assemblies" in the Plugin loading section widened the
   plugin page at 320 CSS px. The chip's text wraps now when its box is narrower; the icon stays with it.
+- **F-12** The dark theme's `--ci-border-focus` (#2B3C55 in the stand-in) reached 1.43-1.75:1 and `--ci-control-border` (#5D6880) 2.85:1
+  on `--ci-track` and 2.93:1 on `--ci-surface-3`. axe cannot see either; calculated from the tokens. #647BA3 reaches at least 3.72:1 and
+  #626E87 at least 3.11:1 on every opaque dark background, in the Dark Mode plugin (premium repository) and in the stand-in;
+  `AccessibilityMarkupTests` holds the stand-in.
 
 ### Open findings
 
 | ID | WCAG criterion | Why it is open | Planned fix |
 |---|---|---|---|
 | F-10 | all | No manual test by a person; needs people and assistive technology. | NVDA + Firefox, JAWS + Chrome, VoiceOver + Safari (macOS, iOS), TalkBack + Chrome before the first public release; Arabic with NVDA. |
-| F-12 | 1.4.11, 2.4.7 | Dark Mode plugin tokens: `--ci-border-focus` #2B3C55 reaches 1.47-1.75:1 (16 components use it for their focus ring), `--ci-control-border` #5D6880 2.93:1 on `--ci-surface-3`. axe cannot see either; calculated from the tokens. The tokens belong to the premium repository. | In the plugin (and then in the stand-in): `--ci-border-focus` #647BA3 (at least 3.8:1), `--ci-control-border` #626E87 (at least 3.19:1). |
 | F-13 | 3.3.2 (advisory) | A hint is replaced by the error message while the user corrects the field (`TextField`, `Select`, `NumberField`). | Keep the hint and add the error below it, both in `aria-describedby`. |
 | F-15 | 1.4.12, 1.4.13, 2.2.x, 2.1.1 and others | Not systematically tested: text spacing, content on hover or focus, time limits, wording of text alternatives, headings and error suggestions, text-only enlargement, keyboard operation outside the main flows (for example the graph canvas). | Part of the manual test (F-10). |
 
@@ -195,6 +198,15 @@ Light theme, `src/ContextIndex.Web/wwwroot/css/tokens.css`. Lowest ratio over th
 | `--ci-border-focus` after (#6B7F9E) | 3.46 | surface-3 | 3 | pass |
 | `--ci-chart-1` / `-2` / `-3` / `-4` on surface | 3.30 / 4.81 / 5.63 / 3.64 | surface | 3 | pass (charts also have a data table) |
 | `--ci-border`, `--ci-border-strong`, `--ci-track` | 1.25 / 1.50 / 1.25 | surface | – | decorative (card edges, bar tracks); the information is in the text or the fill |
+
+Dark theme, the stand-in of the Dark Mode plugin's tokens. Lowest ratio over every opaque background (surfaces, `track`, `hero-bg`,
+`code-bg` and the `-soft` backgrounds); `AccessibilityMarkupTests` holds these.
+
+| Token | Lowest ratio | On | Needs | |
+|---|---|---|---|---|
+| `--ci-border-focus` (#647BA3) | 3.72 | track | 3 | pass |
+| `--ci-control-border` (#626E87) | 3.11 | track | 3 | pass |
+| `--ci-control-border-hover` (#75819A) | 4.07 | track | 3 | pass |
 
 ## Not covered
 
