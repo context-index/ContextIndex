@@ -261,6 +261,7 @@ Granite) heruntergeladen und von **llama.cpp** innerhalb von ContextIndex ausgef
 ## Verwandte Seiten {#related-pages}
 
 - [Was ist ContextIndex?](./what-is-contextindex)
+- [So funktioniert die Indizierung](./how-indexing-works)
 - [Projekte](../user-guide/projects) und [Suche](../user-guide/search)
 - [Betriebsmodi](../administration/deployment-modes)
 - [Das Datenverzeichnis](../administration/data-directory)

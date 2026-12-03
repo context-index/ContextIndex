@@ -85,6 +85,27 @@ public partial class SettingsSaveBar
     [Parameter]
     public string? ErrorContainerId { get; set; }
 
+    private bool shown;
+
+    /// <summary>
+    /// The bar leaves the page when its draft is saved or discarded, and with it the button that had the focus: the focus goes back to where
+    /// the user was before (WCAG 2.4.3; js/ci.js, form.restoreFocus).
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var left = this.shown && !this.Dirty;
+        this.shown = this.Dirty;
+        if (!left) return;
+        try
+        {
+            await this.JS.InvokeVoidAsync("ci.form.restoreFocus");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit closed before the focus could be restored.
+        }
+    }
+
     private Task SaveClickedAsync() => this.Submit ? Task.CompletedTask : this.Save.InvokeAsync();
 
     private async Task DiscardAsync()

@@ -33,6 +33,11 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
     /// <summary>The self-test: a fixed prompt, a short greedy answer, measured on the GPU and on the CPU.</summary>
     private const string SelfTestQuestion = "List the planets of the solar system in order, separated by commas.";
     private const int SelfTestTokens = 32;
+    /// <summary>
+    /// The unmeasured warm-up answer on the GPU before the measurement: the first generation on a device includes one-time work (CUDA compiles
+    /// its kernels from PTX on first use when the build has no native code for the GPU, Vulkan compiles its pipelines), never the GPU's speed.
+    /// </summary>
+    private const int WarmUpTokens = 8;
     private readonly IChatModelStore store;
     private readonly ChatOptions options;
     private readonly ILogger<LlamaCppChatBackend> logger;
@@ -384,14 +389,19 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // The Vulkan build is chosen whenever a usable GPU exists (even if this model does not fit), so that later models can use it
             // without a restart; every usable GPU is made visible, the device is chosen per load.
             var usable = next.Reason is GpuFallbackReasons.Off or GpuFallbackReasons.NoBackend or GpuFallbackReasons.PreviousAttemptFailed or GpuFallbackReasons.DeviceLost
-                ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).Select(d => d.Index).ToList() ?? [];
-            var preferVulkan = usable.Count > 0;
-            vulkanRequested = preferVulkan;
+                ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).ToList() ?? [];
+            // An acceleration pack's CUDA devices (a machine without a Vulkan GPU) are served by the pack's build, which the native setup asks
+            // the pack for: they never make the Vulkan build preferred, and their CUDA indices are no Vulkan loader indices.
+            var vulkanUsable = usable.Where(d => d.Backend != GpuBackends.Cuda).Select(d => d.Index).ToList();
+            var gpu = usable.Count > 0;
+            vulkanRequested = gpu;
             LlamaNativeInfo native;
-            if (preferVulkan) guard.Begin("native");
-            try { native = runtime.Initialize(preferVulkan, usable, logger); }
-            finally { if (preferVulkan) guard.Complete(); }
-            if (preferVulkan && !native.HasGpuBackend) logger.LogWarning("The GPU backend of llama.cpp could not be loaded; the CPU build is used ({Native})", native.Description);
+            if (gpu) guard.Begin("native");
+            try { native = runtime.Initialize(vulkanUsable.Count > 0, vulkanUsable, logger); }
+            finally { if (gpu) guard.Complete(); }
+            if (gpu && !native.HasGpuBackend)
+                logger.LogWarning("The GPU backend of llama.cpp could not be loaded; the CPU build is used ({Native}{Failure})", native.Description,
+                    native.PackFailure is { } packFailure ? "; " + packFailure : "");
             return native;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -411,7 +421,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         if (next.UsesGpu)
         {
             if (!native.HasGpuBackend)
-                next = Cpu(next, settings, GpuFallbackReasons.LibraryFailed, $"The GPU backend could not be loaded; native runtime: {native.Description}.");
+                next = Cpu(next, settings, GpuFallbackReasons.LibraryFailed, $"The GPU backend could not be loaded; native runtime: {native.Description}" +
+                    (native.PackFailure is { } packFailure ? $" ({packFailure})." : "."));
             else if ((target = MapDevice(native, next.Device!)) is null)
                 next = Cpu(next, settings, GpuFallbackReasons.DeviceInitFailed,
                     $"llama.cpp lists {string.Join(", ", native.Devices.Where(d => GpuBackends.IsGpu(d.Backend)).Select(d => $"{d.Name} ({d.Description})").DefaultIfEmpty("no GPU"))}.");
@@ -649,12 +660,15 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
 
     /// <summary>
     /// A short greedy generation on the GPU and then on the CPU (the same weights loaded a second time, memory-mapped): the GPU is kept unless
-    /// it failed or generated clearly slower (<see cref="GpuSelfTest.Tolerance"/>). A CPU measurement that fails keeps the working GPU.
+    /// it failed or generated clearly slower (<see cref="GpuSelfTest.Tolerance"/>). The GPU first answers once unmeasured (warm-up: one-time
+    /// kernel compilation), each speed is the median time between tokens (a single stall does not count), and a GPU that looks slower is
+    /// measured once more (the faster of both counts): "slower than the CPU" is never decided from one-time work. A measurement with too few
+    /// tokens (<see cref="GpuSelfTest.MinimumMeasuredTokens"/>) or a CPU measurement that fails keeps the working GPU.
     /// </summary>
     private async Task<GpuSelfTest> SelfTestAsync(ILlamaModel onGpu, InstalledChatModel model, GpuPlan next, ChatSettings settings, IModelLoadProgress? progress,
         CancellationToken cancellationToken)
     {
-        // Its own phase of the load: the GPU answer (0-45 %), the CPU copy of the weights (45-70 %) and the CPU answer (70-100 %).
+        // Its own phase of the load: the GPU warm-up and answer (0-45 %), the CPU copy of the weights (45-70 %) and the CPU answer (70-100 %).
         progress?.ExpectSelfTest();
         progress?.Phase(ModelLoadPhases.SelfTest);
         var device = next.Device?.Name ?? "GPU";
@@ -664,12 +678,18 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             Model = new ChatModelRef(ProviderName, model.Id), Messages = messages, Temperature = 0, MaxOutputTokens = SelfTestTokens, Settings = settings, Seed = 1,
             TopK = 1, RepeatPenalty = 1,
         };
-        double gpuSpeed;
+        var onGpuOptions = new LlamaGenerateOptions(1024, next.Threads, true);
+        SpeedMeasurement gpu;
+        var started = time.GetTimestamp();
         guard.Begin("self-test");
         try
         {
-            gpuSpeed = await MeasureAsync(onGpu, messages, request, new LlamaGenerateOptions(1024, next.Threads, true), cancellationToken,
-                count => progress?.Report(0.45 * Math.Min(1, count / (double)SelfTestTokens)));
+            await MeasureAsync(onGpu, messages, request with { MaxOutputTokens = WarmUpTokens }, onGpuOptions, cancellationToken,
+                count => progress?.Report(0.1 * Math.Min(1, count / (double)WarmUpTokens)));
+            var warmUp = time.GetElapsedTime(started);
+            gpu = await MeasureAsync(onGpu, messages, request, onGpuOptions, cancellationToken,
+                count => progress?.Report(0.1 + 0.35 * Math.Min(1, count / (double)SelfTestTokens)));
+            logger.LogDebug("GPU self-test on {Device}: warm-up {WarmUp:0} ms", device, warmUp.TotalMilliseconds);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -683,42 +703,77 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         {
             guard.Complete();
         }
-        double cpuSpeed = 0;
+        var cpu = SpeedMeasurement.None;
         try
         {
             using var onCpu = await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), progress is null ? null : new ScaledLoadProgress(progress, 0.45, 0.25),
                 cancellationToken);
-            cpuSpeed = await MeasureAsync(onCpu, messages, request, new LlamaGenerateOptions(1024, GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), false), cancellationToken,
+            cpu = await MeasureAsync(onCpu, messages, request, new LlamaGenerateOptions(1024, GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), false), cancellationToken,
                 count => progress?.Report(0.7 + 0.3 * Math.Min(1, count / (double)SelfTestTokens)));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogWarning(ex, "The CPU part of the GPU self-test failed; keeping the GPU");
         }
-        var result = GpuSelfTest.Compare(device, next.AllLayers, Math.Round(gpuSpeed, 1), Math.Round(cpuSpeed, 1)) with { Model = model.Id };
-        logger.LogInformation("GPU self-test on {Device}: {Gpu:0.0} tokens/s on the GPU, {Cpu:0.0} tokens/s on the CPU: {Verdict}", device, gpuSpeed, cpuSpeed,
-            result.Passed ? "GPU" : "CPU");
+        if (cpu.Conclusive && gpu.TokensPerSecond < cpu.TokensPerSecond * GpuSelfTest.Tolerance)
+        {
+            // Looks slower: measured once more (one-time work the warm-up did not reach, a busy moment), the faster measurement counts.
+            guard.Begin("self-test");
+            try
+            {
+                var again = await MeasureAsync(onGpu, messages, request, onGpuOptions, cancellationToken);
+                if (again.TokensPerSecond > gpu.TokensPerSecond || !gpu.Conclusive) gpu = again;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "The GPU self-test on {Device} failed", device);
+                return new GpuSelfTest
+                {
+                    Device = device, Model = model.Id, AllLayers = next.AllLayers, Reason = GpuFallbackReasons.SelfTestFailed, Detail = $"{device}: {ex.GetBaseException().Message}",
+                };
+            }
+            finally
+            {
+                guard.Complete();
+            }
+        }
+        var result = GpuSelfTest.Compare(device, next.AllLayers, Math.Round(gpu.TokensPerSecond, 1), Math.Round(cpu.TokensPerSecond, 1),
+            gpu.Conclusive && cpu.Conclusive) with { Model = model.Id };
+        logger.LogInformation("GPU self-test on {Device}: {Gpu:0.0} tokens/s on the GPU ({GpuTokens} tokens), {Cpu:0.0} tokens/s on the CPU ({CpuTokens} tokens): {Verdict}",
+            device, gpu.TokensPerSecond, gpu.Tokens, cpu.TokensPerSecond, cpu.Tokens, result.Passed ? "GPU" : "CPU");
         return result;
     }
 
-    /// <summary>Generated tokens per second after the first token (the first one includes the prompt), measured with <see cref="time"/>.</summary>
-    private async Task<double> MeasureAsync(ILlamaModel model, IReadOnlyList<ChatPromptMessage> messages, GenerationRequest request, LlamaGenerateOptions generate,
+    /// <summary>A measured generation speed: tokens per second and the number of tokens it is based on.</summary>
+    internal readonly record struct SpeedMeasurement(double TokensPerSecond, int Tokens)
+    {
+        public static SpeedMeasurement None => new(0, 0);
+        /// <summary>Enough tokens after the first one to judge the speed (<see cref="GpuSelfTest.MinimumMeasuredTokens"/>).</summary>
+        public bool Conclusive => Tokens >= GpuSelfTest.MinimumMeasuredTokens && TokensPerSecond > 0;
+    }
+
+    /// <summary>
+    /// Generated tokens per second after the first token (the first one includes the prompt), measured with <see cref="time"/>: one token per
+    /// median time between tokens, so a one-time stall (a kernel compiled on first use) does not count.
+    /// </summary>
+    private async Task<SpeedMeasurement> MeasureAsync(ILlamaModel model, IReadOnlyList<ChatPromptMessage> messages, GenerationRequest request, LlamaGenerateOptions generate,
         CancellationToken cancellationToken, Action<int>? onToken = null)
     {
         var prompt = model.ApplyTemplate(messages);
         var stats = new GenerationStats();
         var started = time.GetTimestamp();
-        double first = -1;
+        var last = started;
+        var gaps = new List<double>();
         var count = 0;
         await foreach (var _ in model.GenerateAsync(prompt, generate, request, stats, cancellationToken))
         {
             count++;
             onToken?.Invoke(count);
-            if (first < 0) first = time.GetElapsedTime(started).TotalSeconds;
+            var now = time.GetTimestamp();
+            if (count > 1) gaps.Add(time.GetElapsedTime(last, now).TotalSeconds);
+            last = now;
         }
-        var elapsed = time.GetElapsedTime(started).TotalSeconds;
-        if (count >= 3 && elapsed - first > 0) return (count - 1) / (elapsed - first);
-        return elapsed > 0 ? count / elapsed : 0;
+        return new SpeedMeasurement(GpuSelfTest.TokensPerSecond(gaps), gaps.Count);
     }
 
     /// <summary>
@@ -776,7 +831,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // The Vulkan build was asked for and could not be loaded: a restart does not help. Otherwise the process started without a usable
             // GPU (acceleration off, no GPU found, every GPU failed before): a restart loads the Vulkan build.
             return vulkanRequested
-                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded{(cpuOnly.PackBackend is { } pack ? $" (the {pack} build of the acceleration pack)" : "")}; this process runs the CPU build ({cpuOnly.Description}).")
+                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded{(cpuOnly.PackFailure is { } packFailure ? $" ({packFailure})" : cpuOnly.PackBackend is { } pack ? $" (the {pack} build of the acceleration pack)" : "")}; this process runs the CPU build ({cpuOnly.Description}).")
                 : (GpuFallbackReasons.RestartRequired, $"This process started without a usable GPU and runs the CPU build ({cpuOnly.Description}).");
         }
         return null;
@@ -881,10 +936,18 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             VramTotalBytes = target?.TotalBytes is > 0 ? target.TotalBytes : next.Device?.MemoryBytes,
             VramFreeBytes = target is null ? null : free ?? target.FreeBytes, EstimatedVramBytes = next.UsesGpu ? next.EstimatedGpuBytes : null, VramUsedBytes = used,
             Threads = settings.Threads > 0 ? settings.Threads : next.Threads, Reason = next.Reason, ReasonDetail = next.Detail, NativeLibrary = native.Description,
-            Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, NvidiaVulkanReason = probe.Last?.NvidiaVulkanReason, SelfTest = entry.SelfTest, CanRetry = CanRetry(next.Reason),
+            Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, NvidiaVulkanReason = VulkanReason(native), SelfTest = entry.SelfTest, CanRetry = CanRetry(next.Reason),
         };
         entry.Estimate = EstimateOf(entry.Model, settings, entry.Slots, next);
     }
+
+    /// <summary>
+    /// Why NVIDIA GPUs have no Vulkan (the probe's diagnosis), only while Vulkan is the way to the GPU: when an acceleration pack's build
+    /// (CUDA) runs the chat models or offers the GPUs, the Vulkan diagnosis is not the reason for anything and is not reported.
+    /// </summary>
+    private string? VulkanReason(LlamaNativeInfo? native) =>
+        native?.PackBackend is not null || native?.Devices.Any(d => d.Backend == GpuBackends.Cuda) == true || probe.Last?.Devices.Any(d => d.Backend == GpuBackends.Cuda) == true
+            ? null : probe.Last?.NvidiaVulkanReason;
 
     private static bool CanRetry(string? reason) => reason is GpuFallbackReasons.PreviousAttemptFailed or GpuFallbackReasons.SelfTestFailed
         or GpuFallbackReasons.SlowerThanCpu or GpuFallbackReasons.DeviceLost or GpuFallbackReasons.LoadFailed or GpuFallbackReasons.ProbeTimeout
@@ -1128,7 +1191,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // A failure after loading (device lost) applies to the next load.
             return current with
             {
-                Mode = settings.GpuAcceleration, Devices = probe.Last?.Devices ?? current.Devices, Probed = probe.Last is not null, NvidiaVulkanReason = probe.Last?.NvidiaVulkanReason,
+                Mode = settings.GpuAcceleration, Devices = probe.Last?.Devices ?? current.Devices, Probed = probe.Last is not null, NvidiaVulkanReason = VulkanReason(runtime.Native),
                 Reason = gpuFailure?.Reason ?? current.Reason, ReasonDetail = gpuFailure?.Detail ?? current.ReasonDetail, CanRetry = current.CanRetry || gpuFailure is not null,
             };
         }
@@ -1160,7 +1223,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             VramTotalBytes = next.Device?.MemoryBytes, VramFreeBytes = next.Device?.FreeMemoryBytes,
             EstimatedVramBytes = next.UsesGpu && shape.WeightBytes > 0 ? next.EstimatedGpuBytes : null,
             Threads = settings.Threads > 0 ? settings.Threads : next.Threads, Reason = next.Reason, ReasonDetail = next.Detail,
-            NativeLibrary = NativeRuntimeTouched ? runtime.Native?.Description : null, Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, NvidiaVulkanReason = probe.Last?.NvidiaVulkanReason,
+            NativeLibrary = NativeRuntimeTouched ? runtime.Native?.Description : null, Devices = probe.Last?.Devices ?? [], Probed = probe.Last is not null, NvidiaVulkanReason = VulkanReason(NativeRuntimeTouched ? runtime.Native : null),
             SelfTest = known, CanRetry = CanRetry(next.Reason),
         };
     }

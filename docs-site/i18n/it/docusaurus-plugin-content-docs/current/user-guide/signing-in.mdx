@@ -89,7 +89,7 @@ Ognuno di questi metodi imposta una nuova password, rimuove un eventuale blocco 
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span>.
+1. <span class="ci-ui" data-key="UserName">Nome utente</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Codice di recupero</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 caratteri, ad esempio abcde-fgh23 (maiuscole e trattini non contano).</span>
 3. <span class="ci-ui" data-key="NewPassword">Nuova password</span>: <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span>
 4. <span class="ci-ui" data-key="ConfirmPassword">Conferma password</span>.
@@ -125,7 +125,7 @@ da usare nel link. Altrimenti il link non compare; i codici di recupero continua
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">Nome utente o indirizzo e-mail</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Invia il link</span>. La risposta è sempre la stessa:
+2. <span class="ci-ui" data-key="SendResetLink">Invia il link</span>. La risposta è sempre la stessa:
    <span class="ci-ui" data-key="ForgotPasswordSent">Se esiste un account per questo nome o indirizzo, abbiamo inviato un link al suo indirizzo e-mail.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">Il link è valido 30 minuti e funziona una volta. Non è arrivato nulla? Controllare la cartella spam o usare un codice di recupero.</span>
 3. <span class="ci-ui" data-key="BackToSignIn">Torna all'accesso</span> e <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span>.
@@ -220,9 +220,9 @@ Quando il tuo account ha un **secondo fattore**, la password corretta non basta:
 1. <span class="ci-ui" data-key="TwoFactorUsePasskey">Usa una passkey</span>, se ne hai una.
 2. Il codice del metodo selezionato: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Codice dell'app di autenticazione</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 cifre; l'app mostra un nuovo codice ogni 30 secondi.</span>), oppure un codice via e-mail o SMS dopo <span class="ci-ui">Invia un codice a …</span>
    (<span class="ci-ui">6 cifre, valido 10 minuti, una sola volta.</span>).
-3. <span class="ci-ui">Ricorda questo dispositivo per … giorni</span>: solo se un amministratore lo consente. Questo browser salta quindi il secondo
+3. <span class="ci-ui" data-key="TwoFactorRemember">Ricorda questo dispositivo per … giorni</span>: solo se un amministratore lo consente. Questo browser salta quindi il secondo
    passaggio per il numero di giorni indicato.
-4. <span class="ci-ui" data-key="AiVerify">Verifica</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Verifica</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Altri modi per confermare</span>: gli altri tuoi metodi e, sempre, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usa un codice di recupero</span>.
    <span class="ci-ui" data-key="TwoFactorCancel">Accedi con un altro account</span> annulla l'accesso.
 

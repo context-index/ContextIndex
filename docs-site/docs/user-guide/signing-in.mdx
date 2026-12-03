@@ -90,7 +90,7 @@ once.</span>
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">User name</span>.
+1. <span class="ci-ui" data-key="UserName">User name</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Recovery code</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 characters, for example abcde-fgh23 (case and dashes do not
    matter).</span>
 3. <span class="ci-ui" data-key="NewPassword">New password</span>: <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span>
@@ -127,7 +127,7 @@ for the link. Otherwise the link is missing; recovery codes still work. Administ
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">User name or e-mail address</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Send the link</span>. The answer is always the same:
+2. <span class="ci-ui" data-key="SendResetLink">Send the link</span>. The answer is always the same:
    <span class="ci-ui" data-key="ForgotPasswordSent">If an account exists for this name or address, we have sent a link to its e-mail address.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">The link is valid for 30 minutes and works once. Nothing arrived? Check the spam folder or use a recovery
    code.</span>
@@ -227,9 +227,9 @@ factor.</span> You have 10 minutes for it.
 2. The code of the selected method: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Code from the authenticator app</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 digits; the app
    shows a new code every 30 seconds.</span>), or a code by e-mail or SMS after <span class="ci-ui">Send a code to …</span>
    (<span class="ci-ui">6 digits, valid for 10 minutes, once.</span>).
-3. <span class="ci-ui">Remember this device for … days</span>: only when an administrator allows it. This browser then skips the second
+3. <span class="ci-ui" data-key="TwoFactorRemember">Remember this device for … days</span>: only when an administrator allows it. This browser then skips the second
    step for that many days.
-4. <span class="ci-ui" data-key="AiVerify">Verify</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Verify</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Other ways to confirm</span>: your other methods and always <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Use a recovery code</span>.
    <span class="ci-ui" data-key="TwoFactorCancel">Sign in as someone else</span> cancels the sign-in.
 

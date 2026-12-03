@@ -262,6 +262,48 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
     }
 
     [Fact]
+    public void The_pack_s_and_the_chat_runtime_s_GPUs_list_each_GPU_once_whichever_ids_the_sources_gave_it()
+    {
+        ExecutionDevice T4(string id) => new(id, "Tesla T4", "NVIDIA", -1, 15L * Gb, false) { VendorId = 0x10DE };
+        // Kaggle run 5 after the restart: the hardware probe's earlier result (uuid:), the driver's ids (nvidia:) and name-only copies.
+        var mixed = new List<ExecutionDevice>
+        {
+            T4("uuid:" + T4First.Uuid), T4("uuid:" + T4Second.Uuid), T4("nvidia:" + T4First.Uuid), T4("nvidia:" + T4Second.Uuid),
+            T4("name:10de:0000:tesla-t4"), T4("name:10de:0000:tesla-t4#2"),
+        };
+        var chat = ExecutionProviderHost.CudaChatDevices(mixed, Kaggle);
+        Assert.Equal(["uuid:" + T4First.Uuid, "uuid:" + T4Second.Uuid], chat.Select(d => d.StableId));
+        Assert.Equal([("0000:00:04.0", 0), ("0000:00:05.0", 1)], chat.Select(d => (d.PciAddress!, d.Index)));
+        Assert.Equal(["uuid:" + T4First.Uuid, "uuid:" + T4Second.Uuid], ExecutionProviderHost.WithLinuxNvidia(mixed, Kaggle).Select(d => d.Id));
+
+        // The ids the hardware probe gave them come back the same: a second round changes nothing.
+        var again = ExecutionProviderHost.CudaChatDevices(chat.Select(d => T4(d.StableId)).ToList(), Kaggle);
+        Assert.Equal(chat.Select(d => d.StableId), again.Select(d => d.StableId));
+
+        // Name-only devices the driver does not account for otherwise stay (paired by name in order).
+        Assert.Equal(2, ExecutionProviderHost.DistinctNvidia([T4("name:10de:0000:tesla-t4"), T4("name:10de:0000:tesla-t4#2")], Kaggle).Count);
+    }
+
+    [Fact]
+    public async Task After_a_restart_with_the_pack_the_hardware_lists_two_T4_not_four()
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS has Metal, never the pack's CUDA devices.");
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        // The chat runtime's GPU probe adds the pack's CUDA devices (Vulkan lists none), as VulkanGpuProbe.WithPackDevices does.
+        ChatNativeBackendHook.DeviceProbe = machine.Host.ChatDevices;
+        for (var round = 0; round < 3; round++)
+        {
+            machine.Vulkan.Result = VulkanGpuProbe.WithPackDevices(NoVulkan);
+            var environment = await machine.Probe.GetAsync(refresh: true, cancellationToken: Ct);
+            Assert.Equal(2, environment.Gpus.Count);
+            Assert.Equal(2, environment.SystemGpus.Count);
+            Assert.Equal(2, machine.Host.ChatDevices().Count);
+            ChatNativeBackendHook.Reset();
+        }
+    }
+
+    [Fact]
     public void Identical_cards_are_matched_to_llama_cpp_s_CUDA_devices_by_position()
     {
         var chat = ExecutionProviderHost.CudaChatDevices(
@@ -306,11 +348,16 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
         machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
         // What the runtime's GPU probe reports once the pack is active: Vulkan failed, the pack's two CUDA devices stand in.
         var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices(), NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." };
-        var runtime = new FakeLlamaRuntime();
-        runtime.VulkanDevices.AddRange([new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb), new LlamaDevice("CUDA1", "Tesla T4", "gpu", 14 * Gb, 15 * Gb)]);
+        ChatNativeBackendHook.Selector = machine.Host.SelectChatBackend;
+        var runtime = new FakeLlamaRuntime { Pack = ChatNativeBackendHook.Select, PackGpus = true };
+        runtime.PackDevices.AddRange([new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb), new LlamaDevice("CUDA1", "Tesla T4", "gpu", 14 * Gb, 15 * Gb)]);
         using var backend = CreateBackend(probe, runtime);
 
         var stats = await AskAsync(backend);
+        // The pack's CUDA build, never the Vulkan build (no Vulkan GPU here), and no CUDA index as a Vulkan loader index.
+        Assert.False(runtime.InitializedWithVulkan);
+        Assert.Empty(runtime.Visible);
+        Assert.Equal("CUDA 12", runtime.Native!.PackBackend);
         Assert.Equal("cuda:Tesla T4", stats.Accelerator);
         var gpuLoad = runtime.Loads.First();
         Assert.StartsWith("CUDA", gpuLoad.Device, StringComparison.Ordinal);
@@ -321,20 +368,61 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
         Assert.Null(status.Reason);
     }
 
+    [Theory]
+    // Kaggle run 6: the pack's CUDA build compiled its kernels during the first GPU answer (3.5 tokens/s against 7.7 on two CPU threads) and
+    // the T4 was sent to the CPU, reported as "NVIDIA_DRIVER_CAPABILITIES does not include graphics". The warm-up keeps the GPU; a GPU that
+    // is slow on every token still goes to the CPU, with the self-test's reason and never the Vulkan diagnosis.
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task With_the_pack_s_CUDA_build_kernel_compilation_is_a_warm_up_and_the_status_never_reports_the_Vulkan_reason(bool slowGpu)
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices(), NvidiaVulkanReason = "NVIDIA_DRIVER_CAPABILITIES does not include graphics." };
+        ChatNativeBackendHook.Selector = machine.Host.SelectChatBackend;
+        var runtime = new FakeLlamaRuntime { Pack = ChatNativeBackendHook.Select, PackGpus = true };
+        runtime.PackDevices.AddRange([new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb), new LlamaDevice("CUDA1", "Tesla T4", "gpu", 14 * Gb, 15 * Gb)]);
+        runtime.GpuTokenDelay = TimeSpan.FromMilliseconds(slowGpu ? 30 : 2);
+        runtime.CpuTokenDelay = TimeSpan.FromMilliseconds(13);
+        runtime.TokenDelayAt = (generation, _, gpu) => gpu && generation == 0 ? TimeSpan.FromMilliseconds(290) : null;
+        using var backend = CreateBackend(probe, runtime);
+
+        var stats = await AskAsync(backend);
+        var status = backend.GetStatus().Acceleration!;
+        Assert.Null(status.NvidiaVulkanReason);
+        Assert.Contains("acceleration pack", status.NativeLibrary, StringComparison.Ordinal);
+        if (slowGpu)
+        {
+            Assert.Equal("cpu", stats.Accelerator);
+            Assert.Equal(GpuFallbackReasons.SlowerThanCpu, status.Reason);
+            Assert.StartsWith("Tesla T4: 33.3 tokens/s on the GPU, 76.9 tokens/s on the CPU", status.ReasonDetail, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Equal("cuda:Tesla T4", stats.Accelerator);
+            Assert.Null(status.Reason);
+            Assert.Equal(500, status.SelfTest!.GpuTokensPerSecond);
+        }
+        var described = await backend.DescribeAccelerationAsync(new ChatSettings { Enabled = true }, null, false, CancellationToken.None);
+        Assert.Null(described.NvidiaVulkanReason);
+    }
+
     [Fact]
     public async Task A_pack_backend_that_cannot_be_loaded_leaves_the_CPU_with_the_reason()
     {
         using var machine = Build(NoVulkan, Kaggle);
         machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
         var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices() };
-        var runtime = new FakeLlamaRuntime { VulkanLoads = false };
-        runtime.VulkanDevices.Add(new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb));
+        ChatNativeBackendHook.Selector = machine.Host.SelectChatBackend;
+        var runtime = new FakeLlamaRuntime { Pack = ChatNativeBackendHook.Select, PackGpus = true, PackLoads = false };
+        runtime.PackDevices.Add(new LlamaDevice("CUDA0", "Tesla T4", "gpu", 14 * Gb, 15 * Gb));
         using var backend = CreateBackend(probe, runtime);
 
         var stats = await AskAsync(backend);
         Assert.Equal("cpu", stats.Accelerator);
         var status = backend.GetStatus().Acceleration!;
         Assert.Equal((GpuBackends.Cpu, GpuFallbackReasons.LibraryFailed), (status.Backend, status.Reason));
+        Assert.Contains("CUDA 12 build of the acceleration pack lists no GPU", status.ReasonDetail, StringComparison.Ordinal);
         Assert.All(runtime.Loads, l => Assert.Equal(0, l.GpuLayers));
 
         // The host reports the failure against the pack (audited like every fallback of an extension point).
@@ -342,6 +430,79 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
         ChatNativeBackendHook.ReportFailure("CUDA 12", "the native runtime is llama.cpp CPU (AVX2)");
         Assert.Contains(machine.Resolver.Fallbacks, f => f.Key == "contextindex.nvidia-acceleration/nvidia" || f.Key == "CUDA 12");
         Assert.Contains(machine.Resolver.Fallbacks, f => f.Reason.Contains("chat models run on the CPU", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_pack_that_offers_its_GPUs_but_no_build_when_the_runtime_loads_leaves_the_CPU_with_the_reason_never_the_Vulkan_build()
+    {
+        // Kaggle run 5: the GPU probe listed the pack's CUDA devices, the pack refused its build when the native runtime loaded, and the
+        // Vulkan build (which lists no GPU here) was loaded instead: "device-init-failed: llama.cpp lists no GPU", 0 layers.
+        using var machine = Build(NoVulkan, Kaggle);
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var probe = new GpuProbeResult { LoaderFound = true, Devices = machine.Host.ChatDevices() };
+        Assert.Equal(2, probe.Devices.Count);
+        ChatNativeBackendHook.Failed = machine.Host.ReportChatBackendFailure;
+        var runtime = new FakeLlamaRuntime { Pack = () => null, PackGpus = true };
+        runtime.VulkanDevices.Add(new LlamaDevice("Vulkan0", "llvmpipe", "cpu", 0, 0));
+        using var backend = CreateBackend(probe, runtime);
+
+        var stats = await AskAsync(backend);
+        Assert.Equal("cpu", stats.Accelerator);
+        Assert.False(runtime.InitializedWithVulkan);
+        Assert.False(runtime.Native!.Vulkan);
+        var status = backend.GetStatus().Acceleration!;
+        Assert.Equal((GpuBackends.Cpu, GpuFallbackReasons.LibraryFailed), (status.Backend, status.Reason));
+        Assert.Contains("offered its GPUs for chat models but no llama.cpp build", status.ReasonDetail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_native_build_is_the_pack_s_without_a_Vulkan_GPU_the_core_s_Vulkan_build_without_a_pack_and_the_CPU_with_the_reason_when_the_pack_fails()
+    {
+        var cuda = new ChatNativeBackend("CUDA 12", "/data/libllama.so", UseCuda: true);
+
+        // No Vulkan GPU, the pack's GPUs and its build: the pack's build.
+        var pack = LlamaNativeSelection.Choose(vulkanGpu: false, packGpus: true, () => cuda);
+        Assert.Equal((cuda, false, (string?)null), (pack.Pack, pack.Vulkan, pack.PackFailure));
+        // A Vulkan GPU too: the pack's CUDA build still wins (it serves the NVIDIA GPU; Vulkan is not loaded beside it).
+        Assert.Equal((cuda, false), (LlamaNativeSelection.Choose(true, true, () => cuda).Pack, LlamaNativeSelection.Choose(true, true, () => cuda).Vulkan));
+        // A Vulkan GPU and no pack: the core's Vulkan build, no failure.
+        Assert.Equal(((ChatNativeBackend?)null, true, (string?)null), ToTuple(LlamaNativeSelection.Choose(true, false, () => null)));
+        // Neither: the CPU build, no failure.
+        Assert.Equal(((ChatNativeBackend?)null, false, (string?)null), ToTuple(LlamaNativeSelection.Choose(false, false, () => null)));
+        // The pack's GPUs but no build now, or the pack throws: the CPU build (never Vulkan for the pack's GPUs) with the reason.
+        var refused = LlamaNativeSelection.Choose(false, true, () => null);
+        Assert.Equal((null, false), (refused.Pack, refused.Vulkan));
+        Assert.Contains("no llama.cpp build", refused.PackFailure, StringComparison.Ordinal);
+        var thrown = LlamaNativeSelection.Choose(false, true, () => throw new InvalidOperationException("broken store"));
+        Assert.Equal((null, false), (thrown.Pack, thrown.Vulkan));
+        Assert.Contains("broken store", thrown.PackFailure, StringComparison.Ordinal);
+
+        static (ChatNativeBackend?, bool, string?) ToTuple(LlamaNativeChoice c) => (c.Pack, c.Vulkan, c.PackFailure);
+    }
+
+    [Fact]
+    public void The_pack_is_told_the_LLamaSharp_package_version_in_the_GPU_probe_and_when_the_runtime_loads()
+    {
+        // LLamaSharp's assembly version is 0.0.0.0: the host names the package version, the same before and after LLamaSharp is loaded.
+        var props = File.ReadAllText(Path.Combine(RepositoryRoot(), "Directory.Packages.props"));
+        var version = System.Text.RegularExpressions.Regex.Match(props, "Include=\"LLamaSharp\" Version=\"([^\"]+)\"").Groups[1].Value;
+        Assert.Equal(ExecutionProviderHost.LlamaSharpVersion, version);
+
+        using var machine = Build(NoVulkan, Kaggle);
+        var seen = new List<string?>();
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()) { Requests = seen }, plugin: "contextindex.nvidia-acceleration");
+        Assert.NotEmpty(machine.Host.ChatDevices());
+        _ = typeof(LLama.Native.NativeApi).Assembly; // LLamaSharp is loaded now, as it is when the native runtime loads
+        Assert.NotNull(machine.Host.SelectChatBackend());
+        Assert.NotEmpty(seen);
+        Assert.All(seen, v => Assert.Equal(version, v));
+    }
+
+    private static string RepositoryRoot()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Directory.Packages.props"))) folder = folder.Parent;
+        return folder?.FullName ?? throw new InvalidOperationException("Directory.Packages.props not found");
     }
 
     // ---- The pack ----
@@ -372,8 +533,14 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
         public ExecutionProviderSessionPlan? PlanEmbeddingSession(EmbeddingSessionRequest request) =>
             new("cuda", "CUDAExecutionProvider", new Dictionary<string, string>());
 
-        public ChatNativeBackend? SelectChatBackend(ChatBackendRequest request) =>
-            chatReady && request.Devices.Any(d => d.VendorId == 0x10DE) ? new ChatNativeBackend("CUDA 12", library, UseCuda: true) : null;
+        /// <summary>Records the LLamaSharp version of every chat backend request.</summary>
+        public List<string?>? Requests { get; init; }
+
+        public ChatNativeBackend? SelectChatBackend(ChatBackendRequest request)
+        {
+            Requests?.Add(request.LlamaSharpVersion);
+            return chatReady && request.Devices.Any(d => d.VendorId == 0x10DE) ? new ChatNativeBackend("CUDA 12", library, UseCuda: true) : null;
+        }
     }
 }
 

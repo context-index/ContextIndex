@@ -100,7 +100,7 @@ Jede Datei, die ein Lauf übersprungen oder mit einem Limit indiziert hat, ist e
 
 | Grund | Bedeutung |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">Zu gross</span> | Grösser als die maximale Dateigrösse; <span class="ci-ui">Auf … erhöhen</span> neben dem Ordner setzt das Limit des Ordners auf die nächste Zweierpotenz, die sie einschliesst |
+| <span class="ci-ui" data-key="AiHfTooLarge">Zu gross</span> | Grösser als die maximale Dateigrösse; <span class="ci-ui" data-key="FileLimitsRaise">Auf … erhöhen</span> neben dem Ordner setzt das Limit des Ordners auf die nächste Zweierpotenz, die sie einschliesst |
 | <span class="ci-ui" data-key="FileLimitReason_binary">Binär</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generiert</span> | Nach Inhalt ausgeschlossen |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Codierung</span> | Kein gültiges UTF-8; als Windows-1252 gelesen |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Analyzer-Limit</span> | Struktur teilweise erfasst (JSON-Entitäten, Gliederung), oder Quellcode über 16 MB als Text indiziert |
@@ -119,7 +119,7 @@ Jede Datei, die ein Lauf übersprungen oder mit einem Limit indiziert hat, ist e
 
 1. Die Dateien des letzten Laufs, gezählt nach Grund, oder <span class="ci-ui" data-key="FileLimitsNone">Keine Datei wurde übersprungen oder begrenzt.</span>
 2. <span class="ci-ui" data-key="FileLimitsFolders">Maximale Dateigrösse pro Ordner</span>: das Limit jedes Ordners und woher es kommt, die Dateien,
-   die es wegen ihrer Grösse übersprungen hat, und <span class="ci-ui">Auf … erhöhen</span>, wenn ein grösseres Limit sie einschliessen würde.
+   die es wegen ihrer Grösse übersprungen hat, und <span class="ci-ui" data-key="FileLimitsRaise">Auf … erhöhen</span>, wenn ein grösseres Limit sie einschliessen würde.
    Darunter die Dateien selbst (25 pro Seite) mit Ordner, Pfad, Grund, Grösse und Meldung.
 
 `contextindex projects file-limits <project> [--run <run>]` und `GET /api/v1/monitoring/projects/{projectId}/file-limits`

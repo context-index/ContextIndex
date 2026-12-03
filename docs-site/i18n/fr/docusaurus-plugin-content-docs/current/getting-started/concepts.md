@@ -259,6 +259,7 @@ Granite) et exécuté par **llama.cpp** dans ContextIndex, sur le CPU ou sur un 
 ## Pages connexes {#related-pages}
 
 - [Qu'est-ce que ContextIndex ?](./what-is-contextindex)
+- [Comment fonctionne l'indexation](./how-indexing-works)
 - [Projets](../user-guide/projects) et [Recherche](../user-guide/search)
 - [Modes de déploiement](../administration/deployment-modes)
 - [Le répertoire de données](../administration/data-directory)

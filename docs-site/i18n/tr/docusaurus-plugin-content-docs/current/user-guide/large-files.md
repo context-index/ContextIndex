@@ -98,7 +98,7 @@ kalite sekmesinde (*Proje istatistikleri → Bilgi kalitesi*) <span class="ci-ui
 
 | Neden | Anlamı |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">Çok büyük</span> | Maksimum dosya boyutundan büyük; klasörün yanındaki <span class="ci-ui">Yükselt: …</span>, klasörün sınırını dosyayı kapsayan bir sonraki ikinin kuvvetine ayarlar |
+| <span class="ci-ui" data-key="AiHfTooLarge">Çok büyük</span> | Maksimum dosya boyutundan büyük; klasörün yanındaki <span class="ci-ui" data-key="FileLimitsRaise">Yükselt: …</span>, klasörün sınırını dosyayı kapsayan bir sonraki ikinin kuvvetine ayarlar |
 | <span class="ci-ui" data-key="FileLimitReason_binary">İkili</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Üretilmiş</span> | İçeriğe göre hariç tutuldu |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Kodlama</span> | Geçerli UTF-8 değil; Windows-1252 olarak okundu |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Analizci sınırı</span> | Yapı kısmen kaydedildi (JSON varlıkları, ana hat) ya da 16 MB üzerindeki kaynak kod metin olarak dizinlendi |
@@ -117,7 +117,7 @@ kalite sekmesinde (*Proje istatistikleri → Bilgi kalitesi*) <span class="ci-ui
 
 1. Son çalıştırmanın dosyaları nedene göre sayılmış olarak ya da <span class="ci-ui" data-key="FileLimitsNone">Hiçbir dosya atlanmadı veya sınırlanmadı.</span>
 2. <span class="ci-ui" data-key="FileLimitsFolders">Klasör başına maksimum dosya boyutu</span>: her klasörün sınırı ve nereden geldiği,
-   boyutları nedeniyle atladığı dosyalar ve daha büyük bir sınır onları kapsayacaksa <span class="ci-ui">Yükselt: …</span>. Altında
+   boyutları nedeniyle atladığı dosyalar ve daha büyük bir sınır onları kapsayacaksa <span class="ci-ui" data-key="FileLimitsRaise">Yükselt: …</span>. Altında
    dosyaların kendisi (sayfa başına 25) klasörü, yolu, nedeni, boyutu ve mesajıyla.
 
 `contextindex projects file-limits <project> [--run <run>]` ve `GET /api/v1/monitoring/projects/{projectId}/file-limits`

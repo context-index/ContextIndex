@@ -715,3 +715,9 @@ class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span
 تُسجَّل التغييرات في سجل التدقيق (`project-composition.saved` مع الأعضاء قبل التغيير وبعده، و`project-composition.deleted`).
 
 تتوفر الإجراءات نفسها في HTTP API (`/api/v1/admin/extension-points/…`) وفي سطر الأوامر (`contextindex extensions …`)، راجع [الإضافات](../administration/plugins).
+
+## <span class="ci-ui" data-key="FeatureMapTitle">خريطة الميزات</span> {#feature-map}
+
+تعرض صفحة <span class="ci-ui" data-key="FeatureMapTitle">خريطة الميزات</span> لمشروع (`/projects/<id>/features`) خريطة الميزات التي يبنيها مكوّن إضافي من نوع feature-map من المعرفة المفهرسة. ودون مكوّن كهذا تظهر العبارة <span class="ci-ui" data-key="FeatureMapUnavailable">لا تتوفر خريطة ميزات: يلزم اختيار مكوّن إضافي من نوع feature-map من الإدارة ← المكوّنات الإضافية.</span>
+
+مع وجود مكوّن إضافي، يعثر <span class="ci-ui" data-key="FeatureMapSearch">البحث في الميزات</span> على الميزات بالكلمات ويسرد كل نتيجة مع ملخصها. وتحته قسم لكل مجموعة، معلَّم بالوسم <span class="ci-ui" data-key="FeatureMapKind_feature">ميزة</span> أو <span class="ci-ui" data-key="FeatureMapKind_structure">البنية</span> أو <span class="ci-ui" data-key="FeatureMapKind_infrastructure">البنية التحتية</span>، يسرد العناصر مع ملخصاتها وما يصل إلى خمسة مراجع (ملفات أو كيانات). ويذكر التذييل المكوّن الإضافي: <span class="ci-ui" data-key="FeatureMapProvidedBy">مقدَّمة من ….</span>

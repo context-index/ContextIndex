@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using ContextIndex.Media.Analysis;
 using ContextIndex.Media.Catalog;
 using ContextIndex.Media.Changes;
+using ContextIndex.Media.Documentation;
 using ContextIndex.Media.Infrastructure;
 using ContextIndex.Media.Screenshots;
 using ContextIndex.Media.Translations;
@@ -99,6 +100,7 @@ public sealed partial class MediaCli
             "catalog" => Catalog(),
             "sync" => Sync(),
             "translations" => Translations(),
+            "docs" => Docs(),
             _ => Help(),
         };
     }
@@ -132,6 +134,9 @@ public sealed partial class MediaCli
               translations status [--strict] | stale [--lang l,..] | context <key> | check | confirm <key|Prefix*> [--lang l,..]
                       | note <key> "<text>" [--clear] | export [--lang l,..] [--pending] [--stale] [--keys Prefix*] [--out f] | import <f>
                       | docs [annotate [--write]] [--lang l,..] | glossary [--lang l,..]   the translation catalog (tools/media/catalog)
+              docs coverage [--kind page,setting,..] [--area id] [--all] [--out file.md] [--fail-on-missing] [--fail-on-stale]
+                                           features without a documentation page, pages whose features changed since their last edit,
+                                           missing language pages (read only; sync records them in the catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
               baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
             """);
@@ -521,6 +526,7 @@ public sealed partial class MediaCli
         findings.AddRange(CatalogSync.Check(root, config, catalog));
         findings.AddRange(CatalogCoverage.UncataloguedUiIds(catalog, files, config));
         findings.AddRange(TranslationFindings(catalog, files));
+        findings.AddRange(DocsFindings(catalog, files));
         foreach (var finding in findings.Where(f => f.Severity == "error")) output(finding.ToString());
         var warnings = findings.Where(f => f.Severity == "warning").ToList();
         foreach (var finding in warnings.Take(Has("--all") ? int.MaxValue : 25)) output(finding.ToString());
@@ -685,6 +691,9 @@ public sealed partial class MediaCli
 
         var (strings, translationReport, quotes) = UpdateTranslations(set, files, model, shots);
         PrintTranslationReport(translationReport, set, strings);
+        var (mapping, _) = UpdateDocsCoverage(set, files, strings, model.Languages, quotes);
+        PrintDocsSummary(set);
+        foreach (var problem in mapping.Problems) output("  error: " + problem);
 
         var gaps = CatalogCoverage.Find(set, files, config, changed);
         foreach (var id in gaps.UiIdsWithoutEntry) output($"  error: data-ui-id \"{id}\" has no catalog entry");
@@ -707,11 +716,11 @@ public sealed partial class MediaCli
         var quoteFindings = DocsQuotes.Check(quotes, strings);
         foreach (var f in quoteFindings.Take(Has("--all") ? int.MaxValue : 20))
             output($"  error: docs quote {f.Quote.File}:{f.Quote.Line} of {f.Quote.Key} {f.Problem}{(f.Expected is null ? "" : $" (the {f.Quote.Language} text is \"{f.Expected}\")")}");
-        if (DryRun) return gaps.UiIdsWithoutEntry.Count > 0 || translationsFail ? 1 : 0;
+        if (DryRun) return gaps.UiIdsWithoutEntry.Count > 0 || translationsFail || mapping.Problems.Count > 0 ? 1 : 0;
         registry.Save(RegistryPath);
         if (File.Exists(VideoRegistryPath)) videos.Save(VideoRegistryPath);
         set.Save(root, config);
-        var failing = gaps.UiIdsWithoutEntry.Count > 0
+        var failing = gaps.UiIdsWithoutEntry.Count > 0 || mapping.Problems.Count > 0
                       || Has("--strict") && (gaps.ComponentsWithoutFeature.Count > 0 || gaps.ComponentsWithoutUiId.Count > 0 || quoteFindings.Count > 0)
                       || translationsFail;
         output(failing ? "sync: gaps to fix (see above)" : "sync: done");
@@ -778,6 +787,7 @@ public sealed partial class MediaCli
                 var findings = CatalogValidator.Validate(set, files, File.Exists(committed) ? File.ReadAllText(committed).Replace("\r\n", "\n", StringComparison.Ordinal) : null);
                 findings.AddRange(CatalogSync.Check(root, config, set));
                 findings.AddRange(TranslationFindings(set, files));
+                findings.AddRange(DocsFindings(set, files));
                 foreach (var f in findings.Take(Has("--all") ? int.MaxValue : 60)) output(f.ToString());
                 output($"catalog validate: {findings.Count(f => f.Severity == "error")} error(s), {findings.Count(f => f.Severity == "warning")} warning(s); {set.Features.Count} features, {set.Tutorials.Count} tutorials");
                 return findings.Any(f => f.Severity == "error") ? 1 : 0;

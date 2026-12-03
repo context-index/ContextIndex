@@ -814,3 +814,9 @@ die gespeicherten Zusammenstellungen (sie funktionieren wieder, sobald das Plugi
 
 Dieselben Aktionen gibt es in der HTTP-API (`/api/v1/admin/extension-points/…`) und der CLI (`contextindex extensions …`), siehe
 [Plugins](../administration/plugins).
+
+## <span class="ci-ui" data-key="FeatureMapTitle">Feature-Karte</span> {#feature-map}
+
+Die Seite <span class="ci-ui" data-key="FeatureMapTitle">Feature-Karte</span> eines Projekts (`/projects/<id>/features`) zeigt die Feature-Karte, die ein Feature-Map-Plugin aus dem indexierten Wissen erstellt. Ohne ein solches Plugin steht dort <span class="ci-ui" data-key="FeatureMapUnavailable">Keine Feature-Karte verfügbar: Dafür muss unter Administration → Plugins ein Feature-Map-Plugin ausgewählt sein.</span>
+
+Mit Plugin findet <span class="ci-ui" data-key="FeatureMapSearch">Features suchen</span> Features anhand von Wörtern und listet jeden Treffer mit seiner Zusammenfassung auf. Darunter listet je ein Abschnitt pro Gruppe, markiert mit <span class="ci-ui" data-key="FeatureMapKind_feature">Feature</span>, <span class="ci-ui" data-key="FeatureMapKind_structure">Struktur</span> oder <span class="ci-ui" data-key="FeatureMapKind_infrastructure">Infrastruktur</span>, die Einträge mit Zusammenfassung und bis zu fünf Verweisen (Dateien oder Entitäten) auf. Die Fusszeile nennt das Plugin: <span class="ci-ui" data-key="FeatureMapProvidedBy">Bereitgestellt von ….</span>

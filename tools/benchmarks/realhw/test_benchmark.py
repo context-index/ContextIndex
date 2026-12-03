@@ -118,6 +118,21 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             chat_placement("nvidia", acceleration, dict(devices=[gpu]), {})
 
+    def test_pack_fallback_reports_the_models_reason_not_the_vulkan_diagnosis(self):
+        gpu = dict(id="gpu-1", kind="gpu", vendor_id=0x10DE, name="Tesla T4")
+        probe = dict(nvidiaVulkanReason="NVIDIA_DRIVER_CAPABILITIES does not include graphics.")
+        detail = "Tesla T4: 3.5 tokens/s on the GPU, 7.7 tokens/s on the CPU."
+        acceleration = dict(effective=True, backend="cpu", layersOffloaded=0, deviceName="Tesla T4", reason="slower-than-cpu",
+                            reasonDetail=detail, nativeLibrary="llama.cpp CUDA 12 (acceleration pack)",
+                            nvidiaVulkanReason=probe["nvidiaVulkanReason"])
+        self.assertEqual("GPU not available: " + detail, chat_placement("nvidia", acceleration, dict(devices=[gpu]), probe)["status"])
+        # Without the pack the self-test verdict is still the reason; the Vulkan diagnosis only explains a GPU Vulkan never offered.
+        acceleration["nativeLibrary"] = "llama.cpp Vulkan (CPU AVX2)"
+        self.assertEqual("GPU not available: " + detail, chat_placement("nvidia", acceleration, dict(devices=[gpu]), probe)["status"])
+        acceleration.update(reason="probe-failed", reasonDetail="vkCreateInstance failed", nativeLibrary="llama.cpp CPU (AVX2)")
+        self.assertEqual("GPU not available: " + probe["nvidiaVulkanReason"],
+                         chat_placement("nvidia", acceleration, dict(devices=[gpu]), probe)["status"])
+
     def test_previous_release_by_publication_time(self):
         releases = [{"tag_name": tag, "draft": False, "published_at": date} for tag, date in
                     [("v1.2.1", "2026-02-03"), ("v1.0.0", "2026-01-01"), ("v1.1.0", "2026-02-01")]]
