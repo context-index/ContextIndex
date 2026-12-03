@@ -127,10 +127,57 @@ def preamble(path, content):
     return offset
 
 
+def recognized_notice(lines):
+    """True when the first four lines are this project's notice (any year range, current or earlier licence line)."""
+    return (len(lines) == 4 and b"Husam Ebish. Part of ContextIndex." in lines[0]
+            and (b"Proprietary and confidential" in lines[1] or b"ContextIndex Source Available License" in lines[1])
+            and b"SPDX-FileCopyrightText:" in lines[2] and b"SPDX-License-Identifier:" in lines[3])
+
+
+def fix(given, args, excluded):
+    """Add or refresh the notice of the given files (default: the staged files). Prints `fixed: <path>` per rewritten file."""
+    today = datetime.date.today().year
+    if given:
+        names = [os.path.relpath(path).replace(os.sep, "/") for path in given]
+    else:
+        names = paths("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
+    errors = 0
+    for name in names:
+        path = Path(name)
+        if name.startswith("LICENSES/") or excluded.fullmatch(name) or not path.is_file():
+            continue
+        try:
+            body = path.read_bytes()
+            style = comment_style(path)
+            offset = preamble(path, body)
+        except (ValueError, OSError) as error:
+            print(f"{name}: cannot add the licence header: {error}")
+            errors += 1
+            continue
+        newline = b"\r\n" if body.partition(b"\n")[0].endswith(b"\r") else b"\n"
+        existing = body[offset:]
+        lines = existing.splitlines(keepends=True)[:4]
+        years = (today, today)
+        if recognized_notice(lines):
+            match = re.search(rb"Copyright \(c\) (\d{4})(?:-(\d{4}))?", lines[0])
+            first = int(match.group(1))
+            years = (first, max(int(match.group(2) or first), today))
+            wanted = notice(style, years, newline)
+            if existing.startswith(wanted):
+                continue
+            existing = existing[sum(map(len, lines)):]
+        path.write_bytes(body[:offset] + notice(style, years, newline) + existing)
+        print(f"fixed: {name}")
+    return int(errors > 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--fix", nargs="*", metavar="PATH",
+                        help="add or refresh the header of the given files (no path: the staged files); never touches excluded files")
     args = parser.parse_args()
+    given = [os.path.abspath(path) for path in args.fix or []]
     os.chdir(os.fsdecode(git("rev-parse", "--show-toplevel").rstrip(b"\r\n")))
     with open("REUSE.toml", "rb") as stream:
         annotations = tomllib.load(stream)["annotations"]
@@ -139,6 +186,9 @@ def main():
         value = annotation["path"]
         patterns.extend(value if isinstance(value, list) else [value])
     excluded = re.compile("|".join(pattern_regex(pattern) for pattern in patterns))
+    if args.fix is not None:
+        given = [os.path.relpath(path).replace(os.sep, "/") for path in given]
+        return fix(given, args, excluded)
     years = history()
     changes = iter(paths("diff", "--name-status", "-M", "-z", "HEAD"))
     dirty = set()

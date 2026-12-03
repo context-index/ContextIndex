@@ -39,6 +39,24 @@
   </PropertyGroup>
 
   <!--
+    ONNX Runtime core of Linux x64: the core and the provider-bridge library (libonnxruntime.so, libonnxruntime_providers_shared.so) of the
+    Microsoft.ML.OnnxRuntime.Gpu.Linux package instead of the CPU package's pair, same version. A vendor execution provider that an
+    acceleration pack downloads (NVIDIA: libonnxruntime_providers_cuda.so) only works with a core of the same build configuration; with the CPU
+    package's core the server dies with SIGSEGV in the first CUDA session. The GPU-core pair has no dependency on a CUDA library (it loads a
+    provider only on request), so it runs on a machine without an NVIDIA GPU exactly like the CPU build. Neither the CUDA nor the TensorRT
+    provider of the package is copied (Directory.Build.targets, ContextIndexTrimOnnxGpuProviders).
+    Default: true for a linux-x64 runtime identifier and for a development build on Linux x64 (the same files as the release); false for every
+    other platform (Linux arm64 has no GPU-core package; macOS and Windows have their own builds), for the CLI tool packages and while DirectML
+    is selected. -p:ContextIndexOnnxGpuCore=false gives a Linux x64 build the CPU package's core.
+  -->
+  <PropertyGroup>
+    <ContextIndexOnnxGpuCore Condition="'$(ContextIndexOnnxGpuCore)' == '' and ('$(ContextIndexDirectML)' == 'true' or '$(_IsPacking)' == 'true')">false</ContextIndexOnnxGpuCore>
+    <ContextIndexOnnxGpuCore Condition="'$(ContextIndexOnnxGpuCore)' == '' and '$(RuntimeIdentifier)' == 'linux-x64'">true</ContextIndexOnnxGpuCore>
+    <ContextIndexOnnxGpuCore Condition="'$(ContextIndexOnnxGpuCore)' == '' and '$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux')) and '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64'">true</ContextIndexOnnxGpuCore>
+    <ContextIndexOnnxGpuCore Condition="'$(ContextIndexOnnxGpuCore)' == ''">false</ContextIndexOnnxGpuCore>
+  </PropertyGroup>
+
+  <!--
     Product version: the single source of truth for every assembly, the CLI, the web host, both MCP transports, the plugin SDK
     package and the container image (docs/VERSIONING.md).
     * Release builds: the release workflow validates the approved tag vX.Y.Z[-pre] and passes -p:ContextIndexReleaseVersion=X.Y.Z[-pre]

@@ -48,11 +48,12 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
     private static LinuxGpuReport Kaggle { get; } = new(GpuEnvironments.Container, true, "580.178.04", "/usr/lib/x86_64-linux-gnu/libcuda.so.1", [T4First, T4Second],
         ["libcuda", "nvidia-smi"]);
 
-    private sealed class WebGpuDetector : IEmbeddingGpuDetector
+    private sealed class WebGpuDetector(LinuxGpuReport? report = null) : IEmbeddingGpuDetector
     {
         public string? GpuUnsupported() => null;
         public IReadOnlyList<DxgiAdapter> Adapters() => [];
         public EmbeddingGpuBackend Backend => EmbeddingGpuBackend.WebGPU;
+        public LinuxGpuReport? LinuxGpus() => report;
     }
 
     private sealed record Machine(ServiceProvider Services, ExecutionProviderHost Host, EmbeddingHardwareProbe Probe, FakeExtensionResolver Resolver, FakeGpuProbe Vulkan) : IDisposable
@@ -63,7 +64,7 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
     private static Machine Build(GpuProbeResult vulkan, LinuxGpuReport report)
     {
         var resolver = new FakeExtensionResolver();
-        var detector = new WebGpuDetector();
+        var detector = new WebGpuDetector(report);
         var fake = new FakeGpuProbe(vulkan);
         var services = new ServiceCollection();
         services.AddSingleton<IGpuProbe>(fake);
@@ -144,6 +145,52 @@ public sealed class CudaOnlyAccelerationTests : IDisposable
         using var many = Build(NoVulkan, Kaggle);
         many.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
         Assert.Equal(2, many.Host.PackOnlyGpus([]).Count);
+    }
+
+    [Fact]
+    public async Task Without_Vulkan_and_without_a_pack_the_overview_still_lists_the_NVIDIA_GPUs_of_the_driver_with_the_environment()
+    {
+        using var machine = Build(NoVulkan, Kaggle);
+        var environment = await machine.Probe.GetAsync(cancellationToken: Ct);
+
+        // Not selectable (nothing can drive them), but listed: PCI bus order, NVML's memory and driver, the id the packs know them by.
+        Assert.Empty(environment.Gpus);
+        Assert.Equal(GpuEnvironments.Container, environment.GpuEnvironment);
+        Assert.False(environment.HasVulkanAdapter);
+        Assert.Equal(["nvidia:" + T4First.Uuid, "nvidia:" + T4Second.Uuid], environment.SystemGpus.Select(g => g.StableId));
+        Assert.All(environment.SystemGpus, g => Assert.Equal((true, 15L * Gb, "580.178.04", GpuDeviceKind.Discrete), (g.NvmlOnly, g.DedicatedMemoryBytes, g.DriverVersion, g.Kind)));
+
+        // The packs' device list is the same one (no GPU twice), whichever of the two builds it.
+        Assert.Equal(2, machine.Host.Devices().Count(d => d.VendorId == 0x10DE));
+        Assert.Equal(["nvidia:" + T4First.Uuid, "nvidia:" + T4Second.Uuid], machine.Host.Devices().Select(d => d.Id));
+    }
+
+    [Fact]
+    public async Task A_GPU_Vulkan_and_the_driver_both_list_is_one_GPU_that_keeps_its_Vulkan_identity_and_gets_NVML_s_memory_and_a_GPU_only_the_driver_lists_is_added()
+    {
+        var vulkan = new GpuProbeResult
+        {
+            LoaderFound = true,
+            Devices = [new GpuDevice { Index = 0, Name = "Tesla T4", Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE, DeviceId = 0x1EB8, PciAddress = T4First.PciAddress, MemoryBytes = 0, DriverVersion = 0 }],
+        };
+        using var machine = Build(vulkan, Kaggle);
+        var environment = await machine.Probe.GetAsync(cancellationToken: Ct);
+        Assert.True(environment.HasVulkanAdapter);
+        Assert.Equal(["pci:" + T4First.PciAddress, "nvidia:" + T4Second.Uuid], environment.SystemGpus.Select(g => g.StableId));
+        Assert.Equal([false, true], environment.SystemGpus.Select(g => g.NvmlOnly));
+        Assert.Equal((0, 15L * Gb, "580.178.04"), (environment.SystemGpus[0].VulkanIndex, environment.SystemGpus[0].DedicatedMemoryBytes, environment.SystemGpus[0].DriverVersion));
+    }
+
+    [Fact]
+    public async Task With_a_pack_the_GPUs_the_driver_alone_lists_are_the_pack_s_GPUs_and_marked_as_found_without_Vulkan()
+    {
+        using var machine = Build(NoVulkan, Kaggle with { Environment = GpuEnvironments.Wsl2 });
+        machine.Resolver.Add(PluginExtensionPoints.ExecutionProviders, new CudaPack(Library()), plugin: "contextindex.nvidia-acceleration");
+        var environment = await machine.Probe.GetAsync(cancellationToken: Ct);
+        Assert.Equal(GpuEnvironments.Wsl2, environment.GpuEnvironment);
+        Assert.Equal(2, environment.Gpus.Count);
+        Assert.All(environment.Gpus, g => Assert.Equal((EmbeddingGpuBackend.ExecutionProvider, true), (g.Backend, g.NvmlOnly)));
+        Assert.Equal(environment.Gpus.Select(g => g.StableId), environment.SystemGpus.Select(g => g.StableId));
     }
 
     [Fact]
