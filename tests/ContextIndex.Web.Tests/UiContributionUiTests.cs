@@ -244,7 +244,13 @@ public sealed class UiContributionUiTests : IAsyncDisposable
         bar.WaitForAssertion(() => One(bar, "[data-testid=plugin-top-bar-item]"), TestHost.Wait);
         var item = One(bar, "[data-testid=plugin-top-bar-item]");
         Assert.Equal(("plugins.example.insights.savings-figure", "/plugins/example.insights/insights"), (item.GetAttribute("data-ui-id"), item.GetAttribute("href")));
-        Assert.Equal("Saved 1.2 M. Saved tokens this week", item.GetAttribute("aria-label"));
+        Assert.Equal("Example insights: Saved 1.2 M. Saved tokens this week", item.GetAttribute("aria-label"));
+        Assert.Equal(item.GetAttribute("aria-label"), item.GetAttribute("title"));
+        // One line like the resource indicator: the shared indicator classes, the icon first, then one text span with the label and the emphasised value.
+        Assert.Contains("ci-sysind", item.ClassName);
+        Assert.Equal(["svg", "span"], item.Children.Select(c => c.LocalName).ToArray());
+        Assert.Equal("Saved 1.2 M", item.QuerySelector(".ci-sysind-metric")!.TextContent.Trim());
+        Assert.Equal("1.2 M", item.QuerySelector(".ci-sysind-metric b")!.TextContent);
     }
 
     [Fact]
