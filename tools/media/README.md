@@ -48,6 +48,7 @@ Every command that writes something has `--dry-run`.
 | The work list of the pre-public translation pass | `media translations export --pending --stale [--lang ar] --out <file>` (pending: keys the language lacks; with `--stale` also stale ones) |
 | UI quotes of the documentation | `media translations docs [--lang ar] [--all]` (check, also unkeyed translated quotes against the English page), `media translations docs annotate [--fix] [--write]` (give quotes their key; `--fix` rewrites drifted translated quotes) |
 | Glossary check | `media translations glossary [--lang ar] [--all]` |
+| Features without a documentation page, pages whose features changed, missing language pages | `media docs coverage [--kind setting,dialog] [--area admin] [--all] [--out <file.md>] [--fail-on-missing] [--fail-on-stale]` |
 
 `regenerate` options: `--work` is the generator's work folder (data directories, clones, raw captures; the workspace, admin and
 troubleshooting steps need the models step's installation in it), `--cache` the model cache (shared read-only), `--target` the checkout
@@ -407,9 +408,48 @@ views `translation_languages`, `stale_translations`, `translation_status` and `t
 `media catalog query "SELECT key FROM translation_usage WHERE kind = 'ui-id' AND value = 'admin.ai-models'"`), and `TRANSLATIONS.md` is
 the readable summary (counts per language, every stale translation with its old and new English text, the glossary, the notes).
 
+## Documentation coverage
+
+Which documentation page documents which feature of the catalog is derived from the repository; `media sync` keeps it current.
+`media docs coverage` reports the gaps and writes nothing (except the file of `--out`).
+
+**Mapping** (a pair keeps its reasons as rules):
+
+| Rule | A page documents a feature when |
+|---|---|
+| `quote <key>` | its English text quotes the key (`ci-ui`, `ci-msg`) and the feature carries that string or is the `data-ui-id` it appears in. A key that names more than four features counts only for those of a product page that the documentation page documents anyway |
+| `setting <key>` | its text writes the configuration key (`ContextIndex:…` or `ContextIndex__…`) of a feature without UI strings |
+| `screenshot <id>` | it embeds a screenshot that shows the feature |
+| `front matter` | its front matter names the feature: `features: [admin.ai-models, search.*]` |
+| `mapping file` | `tools/media/catalog/docs-map.jsonl` names it: `{"page": "user-guide/search", "features": ["search.results.card.title"], "note": "why"}` |
+| `child <id>` | it documents something inside this page, section or dialog |
+
+Use the front matter or the mapping file only where nothing can be derived (a control without a string of its own, a text that is data);
+an unknown page or feature in either is an error of `media sync`, `media validate` and `media catalog validate`.
+
+**Coverage** counts pages, sections, settings, dialogs and actions (`--kind` selects others; `--area admin` one part of the product).
+The summary separates features described in text from those that only appear in an embedded screenshot or are covered by something
+inside them.
+
+**Changed since the page was edited:** for every feature a page's text describes, its English strings, settings and source files in the
+working tree are compared with the same at the page's last commit. Changed strings or settings list the page as possibly out of date;
+changed source files alone are only counted, because they often do not show. A page with uncommitted changes counts as edited; a commit
+listed in `.git-blame-ignore-revs` (mechanical changes such as adding licence headers) is no edit of a page. Needs the Git history (no
+shallow clone).
+
+**Exit code:** 0, whatever is found, so that CI can adopt the gates one at a time. `--fail-on-missing`: 1 for a feature without a page,
+a missing language page or an unknown name in the front matter or mapping file. `--fail-on-stale`: 1 for a page with changed strings or
+settings, or an unknown name.
+
+**Storage:** `feature-docs.jsonl` (feature, page, rules) and `docs-pages.jsonl` (every English page: missing languages, changed
+features), the tables `feature_docs` and `docs_pages`, the view `docs_coverage` (for example
+`media catalog query "SELECT id FROM docs_coverage WHERE kind = 'setting' AND pages = 0"`) and the section *Documentation* of
+`CATALOG.md`.
+
 ## Tests
 
-`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the catalog viewer (summary and coverage queries on the
+`tests/ContextIndex.UnitTests/Media/` (part of the normal unit test run): the documentation coverage (the mapping
+rules, pages changed since their last edit, the stored form, the command and its exit codes in a scratch repository), the catalog viewer (summary and coverage queries on the
 database, the parts, a self-contained page that keeps catalog text inside its data block, the server's routes, loopback binding and host
 check, the read-only database, the command with a report and a served page), the translation catalog (staleness raised, kept with its first
 English text, cleared by re-translation, by the English text returning and by confirmation; seeding; per-set languages; the context of
