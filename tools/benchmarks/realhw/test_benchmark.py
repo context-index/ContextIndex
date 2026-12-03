@@ -50,7 +50,9 @@ class BenchmarkTests(unittest.TestCase):
             client.index.return_value = client.chat.return_value = client.mcp.return_value = client.search.return_value = 1
             probe = dict(nvidiaVulkanReason="NVIDIA_DRIVER_CAPABILITIES does not include graphics.")
             chat = dict(acceleration=dict(effective=True, backend="cpu", layersOffloaded=0))
-            client.request.side_effect = [probe, {}, chat] * 2
+            database = dict(provider="sqlite")
+            project = dict(storage="sqlite", provider="sqlite")
+            client.request.side_effect = [probe, {}, chat, database, project] * 2
             host = Mock(gpu_unavailable=None)
             host.running.side_effect = lambda: nullcontext()
             host.cli.return_value = "1.0.0"
@@ -62,6 +64,11 @@ class BenchmarkTests(unittest.TestCase):
                 self.assertFalse(result["settings"]["gpu_available"])
                 self.assertIn("GPU not available", result["notes"])
                 self.assertEqual("cpu", result["device"])
+                self.assertEqual(("cpu", "llama.cpp CPU", True, "reported"),
+                                 (result["backend"], result["provider"], result["placement_verified"], result["execution_basis"]))
+                self.assertEqual(dict(knowledge="sqlite", vector="sqlite", management="sqlite", basis="reported"),
+                                 {k: result["storage"][k] for k in ("knowledge", "vector", "management", "basis")})
+                self.assertIsNone(result["storage"]["knowledge_version"])
                 self.assertEqual("GPU not available: " + probe["nvidiaVulkanReason"], result["settings"]["steps"]["chat"]["status"])
                 args.require_gpu = True
                 args.output = root / "strict"

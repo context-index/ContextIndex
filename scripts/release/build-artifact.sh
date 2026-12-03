@@ -39,7 +39,10 @@ echo "building $RID with the $FLAVOR build of ONNX Runtime"
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"
 mkdir -p "$STAGE/benchmark"
-cp "$ROOT"/tools/benchmarks/realhw/{benchmark,client,corpus,hardware,host}.py "$STAGE/benchmark/"
+# Every module of the tool (benchmark.py imports client, corpus, hardware, host, storage; the matrix modules load lazily), but no tests.
+for module in "$ROOT"/tools/benchmarks/realhw/*.py; do
+  case "$(basename "$module")" in test_*) ;; *) cp "$module" "$STAGE/benchmark/" ;; esac
+done
 cp "$ROOT"/tools/benchmarks/realhw/{README.md,kaggle.ipynb} "$ROOT/compose.release.yaml" "$STAGE/benchmark/"
 if [[ -n "$build_attestation_pem" ]]; then
   dotnet build "$ROOT/tools/release/ContextIndex.ReleaseTool" -m:2 -c Release -f net11.0

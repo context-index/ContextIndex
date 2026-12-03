@@ -10,6 +10,7 @@ import platform
 import re
 import secrets
 import shutil
+import sys
 import tempfile
 import uuid
 from datetime import datetime, timezone
@@ -19,6 +20,7 @@ from client import Client
 from corpus import checkout, CORPORA
 from hardware import inventory, loaded_gpu
 from host import Archive, Compose, free_port, restored_data
+from storage import chat_backend, instance_storage
 
 MODEL = "qwen3-1.7b-q8"
 
@@ -106,6 +108,8 @@ def measure(args, root):
         steps["chat"] = placement
         if args.require_gpu and "status" in placement:
             raise ValueError(placement["status"])
+        # While the instance runs: the databases it really uses (management database, knowledge database of the project).
+        storage = instance_storage(client, run_id, getattr(args, "knowledge_version", None), getattr(args, "vector_version", None))
         if args.restore:
             restored = restored_data(host, root)
     if args.restore:
@@ -125,10 +129,13 @@ def measure(args, root):
                     chat_layers_offloaded=acceleration.get("layersOffloaded"), backup_restored=args.restore,
                     previous_version=previous_version if args.previous else None,
                     oauth_enabled_override=os.getenv("ContextIndex__OAuth__Enabled"))
+    backend, provider = chat_backend(placement)
     result = dict(id=start[:10] + "-" + run_id, date=start, date_end=timestamp(), group="indexing/real-hardware",
                   title="Release indexing, keyword search, MCP search and local chat", category="indexing",
                   hardware=machine["id"], device=placement["device"],
                   model=MODEL, precision="Q8_0", placement="chat: " + placement["backend"],
+                  storage=storage, backend=backend, provider=provider, placement_verified=True,
+                  execution_basis="reported", execution_evidence="loaded chat model of GET /api/v1/admin/chat/models (backend, layers offloaded, device)",
                   dataset=dataset, settings=settings, metrics=metrics, build=build,
                   status="measured", visibility=args.visibility, source=dict(doc="tools/benchmarks/realhw/benchmark.py"))
     if settings["gpu_available"] is False:
@@ -146,7 +153,10 @@ def measure(args, root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if len(sys.argv) > 1 and sys.argv[1] == "matrix":
+        from matrix import main as matrix_main
+        sys.exit(matrix_main(sys.argv[2:]))
+    parser = argparse.ArgumentParser(description=__doc__ + " Also: 'matrix --plan' lists the device x backend x model matrix.")
     parser.add_argument("command", choices=["run"])
     install = parser.add_mutually_exclusive_group(required=True)
     install.add_argument("--release", type=Path)
@@ -162,6 +172,8 @@ def main():
     parser.add_argument("--device", choices=["cpu", "metal", "nvidia"], default="cpu")
     parser.add_argument("--require-gpu", action="store_true", help="Fail when a requested accelerator is unavailable")
     parser.add_argument("--visibility", choices=["public", "private"], default="private")
+    parser.add_argument("--knowledge-version", help="SQLite or PostgreSQL version of the instance (the instance does not report it)")
+    parser.add_argument("--vector-version", help="pgvector version of the instance (the built-in SQLite index has none)")
     parser.add_argument("--label", choices=["Local machine", "CI runner (shared)", "Kaggle GPU"], default="Local machine")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
