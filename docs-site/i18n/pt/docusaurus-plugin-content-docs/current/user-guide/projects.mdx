@@ -814,3 +814,9 @@ As alterações são auditadas (`project-composition.saved` com os membros anter
 
 As mesmas ações estão disponíveis na API HTTP (`/api/v1/admin/extension-points/…`) e na CLI (`contextindex extensions …`), consulte
 [Extensões](../administration/plugins).
+
+## <span class="ci-ui" data-key="FeatureMapTitle">Mapa de funcionalidades</span> {#feature-map}
+
+A página <span class="ci-ui" data-key="FeatureMapTitle">Mapa de funcionalidades</span> de um projeto (`/projects/<id>/features`) mostra o mapa que um plugin feature-map constrói a partir do conhecimento indexado. Sem esse plugin lê-se <span class="ci-ui" data-key="FeatureMapUnavailable">Não há mapa de funcionalidades: é necessário um plugin feature-map selecionado em Administração → Plugins.</span>
+
+Com um plugin, <span class="ci-ui" data-key="FeatureMapSearch">Pesquisar funcionalidades</span> encontra funcionalidades por palavras e lista cada resultado com o seu resumo. Por baixo, uma secção por grupo, marcada como <span class="ci-ui" data-key="FeatureMapKind_feature">Funcionalidade</span>, <span class="ci-ui" data-key="FeatureMapKind_structure">Estrutura</span> ou <span class="ci-ui" data-key="FeatureMapKind_infrastructure">Infraestrutura</span>, lista os itens com o resumo e até cinco referências (ficheiros ou entidades). O rodapé indica o plugin: <span class="ci-ui" data-key="FeatureMapProvidedBy">Fornecido por ….</span>
