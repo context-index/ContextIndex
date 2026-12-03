@@ -48,7 +48,7 @@ respetivos indicadores.
 
 <span class="ci-ui" data-key="HeroTitle">Pergunte sobre os seus sistemas. Obtenha respostas com citação de ficheiro e linha.</span> O campo (<span class="ci-ui" data-key="HeroPlaceholder">Pesquisar código,
 documentação, tabelas e funcionalidades…</span>) abre a [página de pesquisa](./search) com as palavras introduzidas no modo **Híbrida**, indicado pelo distintivo no
-campo. <span class="ci-ui" data-key="Search">Pesquisar</span> com o campo vazio abre a página de pesquisa vazia.
+campo. <span class="ci-ui" data-key="ObsGroup_search">Pesquisa</span> com o campo vazio abre a página de pesquisa vazia.
 
 Por baixo encontram-se três atalhos: <span class="ci-ui" data-key="HeroExploreEntities">Explorar entidades e relações</span> ([Explorador de conhecimento](./knowledge-explorer)),
 <span class="ci-ui" data-key="HeroImpact">Analisar o impacto de uma alteração</span> ([Análise de impacto](./impact-analysis)) e <span class="ci-ui" data-key="HeroConnectAgent">Ligar um agente de
@@ -72,7 +72,7 @@ Os números grandes são abreviados (`12.4k`). O significado de *verificadas* e 
 
 Uma barra por execução de indexação das últimas 24 execuções de todos os seus projetos (<span class="ci-ui">Ficheiros alterados por execução · últimas … execuções · todos os
 projetos que pode ler</span>): a parte verde conta os ficheiros adicionados, alterados, eliminados ou cujo nome foi mudado (<span
-class="ci-ui" data-key="FilesChangedShort">Alterados</span>), a parte vermelha os ficheiros com falha (<span class="ci-ui" data-key="CloudDownloadStatus_failed">Com falha</span>). Uma execução em curso aparece realçada.
+class="ci-ui" data-key="FilesChangedShort">Alterados</span>), a parte vermelha os ficheiros com falha (<span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>). Uma execução em curso aparece realçada.
 Passe o rato sobre uma barra para ver o projeto, a hora e os números. As execuções em fila não são apresentadas.
 
 ## Estado do sistema {#system-health}
@@ -99,9 +99,9 @@ os restantes utilizadores, <span class="ci-ui" data-key="NavIndexingJobs">Tarefa
 | Coluna | Apresenta |
 |---|---|
 | <span class="ci-ui" data-key="GroupBy_project">Projeto</span> | O nome (uma ligação para a [página do projeto](./projects#the-project-page)) e o início da descrição, ou o respetivo id |
-| <span class="ci-ui" data-key="Sources">Origens</span> | Pastas de origem: <span class="ci-ui">… código · … documentação · … mistas</span> |
+| <span class="ci-ui" data-key="ChatSourcesTitle">Fontes</span> | Pastas de origem: <span class="ci-ui">… código · … documentação · … mistas</span> |
 | <span class="ci-ui" data-key="BranchWorktree">Branch / worktree</span> | A branch indexada e o identificador abreviado do commit da primeira pasta Git; `–` quando não há Git |
-| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="LuIndexing">A indexar</span> com a percentagem enquanto uma execução está ativa; caso contrário, a última execução: indexado, parcial (<span class="ci-ui">… com falha</span>), com falha, em fila, cancelado, ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
+| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexação</span> com a percentagem enquanto uma execução está ativa; caso contrário, a última execução: indexado, parcial (<span class="ci-ui">… com falha</span>), com falha, em fila, cancelado, ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
 | <span class="ci-ui" data-key="AiHfUpdated">Atualizado</span> | Quando o projeto foi indexado com êxito pela última vez |
 
 Ordene por uma coluna através do respetivo cabeçalho. <span class="ci-ui" data-key="AccessManage">Gerir</span> abre a [lista de projetos](./projects).

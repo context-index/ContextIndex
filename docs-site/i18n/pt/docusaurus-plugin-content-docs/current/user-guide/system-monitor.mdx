@@ -48,7 +48,7 @@ A visão geral mostra indicadores em tempo real, tráfego de rede, sensores e se
    | Cartão | Valor | Por baixo |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Todo o computador | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="AiRtMemoryColumn">Memória</span> | <span class="ci-ui" data-key="DiagRptMemory">Memória em uso</span> | <span class="ci-ui">… de …</span> |
+   | <span class="ci-ui" data-key="AiMemorySettings">Memória do chat</span> | <span class="ci-ui" data-key="DiagRptMemory">Memória em uso</span> | <span class="ci-ui">… de …</span> |
    | <span class="ci-ui" data-key="MonDisks">Discos</span> | Tempo ativo do disco mais ocupado | <span class="ci-ui">Disco mais ocupado · leitura … · escrita …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Rede</span> | Recebido e enviado em conjunto | <span class="ci-ui">↓ … · ↑ …</span> |
    | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | O motor mais ocupado da GPU mais ocupada, ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponível</span> | <span class="ci-ui">… GPU, motor mais ocupado</span>, ou <span class="ci-ui" data-key="MonSeeReason">A secção abaixo explica o motivo</span> |
@@ -141,7 +141,7 @@ soma as linhas dos processos tal como são apresentadas, cada uma arredondada po
    <span class="ci-ui" data-key="MonFree">Livre</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Memória: em uso e cache disponível</span>, num gráfico empilhado, em GB.
 3. Os dados: <span class="ci-ui" data-key="HostTotal">Total do anfitrião</span>, <span class="ci-ui" data-key="AccelerationInEffect">Em uso</span>, <span class="ci-ui" data-key="HostAvailable">Disponível no anfitrião</span>,
-   <span class="ci-ui" data-key="MonCachedOs">Em cache (segundo o sistema)</span>, <span class="ci-ui" data-key="MonFree">Livre</span>, <span class="ci-ui" data-key="MonCommitted">Consolidada</span>
+   <span class="ci-ui" data-key="MonCachedOs">Em cache (segundo o sistema)</span>, <span class="ci-ui" data-key="MonFree">Livre</span>, <span class="ci-ui" data-key="Committed">Com commit</span>
    (memória consolidada em relação ao respetivo limite), <span class="ci-ui" data-key="MonSwap">Swap / ficheiro de paginação</span> (ou <span class="ci-ui" data-key="MonSwapNone">Sem espaço de swap
    configurado</span>) e <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">working set … · privada … · heap GC
    …</span>).
@@ -164,7 +164,7 @@ soma as linhas dos processos tal como são apresentadas, cada uma arredondada po
 1. <span class="ci-ui" data-key="DiskThroughput">Débito do disco (anfitrião)</span> (leitura e escrita) e <span class="ci-ui" data-key="MonDiskActiveChart">Tempo ativo do disco mais
    ocupado</span>, com o limiar de tempo ativo do disco quando está definido.
 2. <span class="ci-ui" data-key="MonPhysicalDisks">Discos físicos</span>: <span class="ci-ui" data-key="MonDisk">Disco</span> (com o distintivo <span class="ci-ui" data-key="DataDirectory">Diretório de
-   dados</span> no disco que o contém), <span class="ci-ui" data-key="MonActiveTime">Tempo ativo</span>, <span class="ci-ui" data-key="DiskRead">Leitura</span>,
+   dados</span> no disco que o contém), <span class="ci-ui" data-key="MonActiveTime">Tempo ativo</span>, <span class="ci-ui" data-key="AccessRead">Ler</span>,
    <span class="ci-ui" data-key="DiskWrite">Escrita</span>, <span class="ci-ui" data-key="MonIops">Operações/s (leitura / escrita)</span>, <span class="ci-ui" data-key="MonQueue">Fila</span>,
    <span class="ci-ui" data-key="MonLatency">Latência</span> e <span class="ci-ui" data-key="MonLastMinute">Último minuto</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Volumes</span>: <span class="ci-ui" data-key="MonVolume">Volume</span> (nome, etiqueta, diretório de dados assinalado),
@@ -222,7 +222,7 @@ Os adaptadores virtuais (Hyper-V, WSL, bridges do Docker, adaptadores de VPN e d
    várias placas, uma NPU sozinha). Mostra o nome, o tipo <span class="ci-ui" data-key="MonGpuIntegrated">GPU integrada</span>, <span class="ci-ui" data-key="MonGpuDiscrete">GPU dedicada</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, tipo desconhecido</span> (quando o sistema operativo não o indica; nunca é adivinhado) ou <span class="ci-ui" data-key="MonGpuKindNpu">NPU · acelerador de IA</span> (sem saída de
    ecrã), a origem dos valores (por exemplo `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Utilização</span>, <span class="ci-ui" data-key="ChatTemperature">Temperatura</span>, <span class="ci-ui" data-key="MonPower">Potência</span>, as barras
    <span class="ci-ui" data-key="MonDedicatedMemory">Memória dedicada</span> e <span class="ci-ui" data-key="MonSharedMemory">Memória partilhada</span> com os valores completos «utilizado de total», uma barra por motor (<span class="ci-ui" data-key="MonEngine3d">3D</span>,
-   <span class="ci-ui" data-key="MonEngineCompute">Computação</span>, <span class="ci-ui" data-key="MonEngineCopy">Cópia</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Descodificação de vídeo</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Codificação de vídeo</span>, <span class="ci-ui" data-key="AuthMethodOther">Outro</span>), <span class="ci-ui" data-key="MonGpuVendor">Fabricante</span> e
+   <span class="ci-ui" data-key="MonEngineCompute">Computação</span>, <span class="ci-ui" data-key="Copy">Copiar</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Descodificação de vídeo</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Codificação de vídeo</span>, <span class="ci-ui" data-key="AuthMethodOther">Outro</span>), <span class="ci-ui" data-key="MonGpuVendor">Fabricante</span> e
    <span class="ci-ui" data-key="MonGpuDriver">Versão do controlador</span>. Um dispositivo que o
    sistema operativo lista sem valores de utilização permanece na página com <span class="ci-ui" data-key="MonGpuNoUtilization">Sem dados de utilização neste sistema</span>.
 
@@ -260,7 +260,7 @@ adaptador, a biblioteca do controlador NVIDIA é consultada, no máximo, a cada 
 <span class="ci-ui" data-key="MonSensorsHint">Sensores que o sistema operativo disponibiliza sem direitos de administrador, além das temperaturas das GPU.</span> O gráfico
 mostra o <span class="ci-ui" data-key="DiagRptTemperature">Sensor mais quente</span>; a tabela apresenta <span class="ci-ui" data-key="DiagRptName">Nome</span>, <span class="ci-ui" data-key="AiSource">Origem</span>
 (`acpi`, `hwmon`, `thermal` ou a origem da GPU), <span class="ci-ui" data-key="ChatTemperature">Temperatura</span> (realçada quando está a 5 °C ou menos do valor
-crítico) e <span class="ci-ui" data-key="MonCritical">Crítica</span>. No Windows: <span class="ci-ui" data-key="MonAcpiHint">O Windows reporta as zonas térmicas ACPI da placa principal;
+crítico) e <span class="ci-ui" data-key="LogLevel_Critical">Crítico</span>. No Windows: <span class="ci-ui" data-key="MonAcpiHint">O Windows reporta as zonas térmicas ACPI da placa principal;
 não são necessariamente a temperatura dos núcleos da CPU.</span>
 
 Sem sensores, a secção indica <span class="ci-ui" data-key="MonNoSensors">Sem sensores de temperatura</span> e o motivo — geralmente no macOS, num contentor ou

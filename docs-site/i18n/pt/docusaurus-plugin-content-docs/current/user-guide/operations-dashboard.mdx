@@ -38,12 +38,12 @@ automaticamente a cada 30 segundos enquanto o separador do navegador estiver vis
 2. <span class="ci-ui" data-key="ResourceUsage">Utilização de recursos</span> (<span class="ci-ui" data-key="LastHour">Última hora</span>): <span class="ci-ui" data-key="HostCpu">CPU do anfitrião</span>,
    <span class="ci-ui" data-key="MonProcessCpuChart">CPU do ContextIndex</span> e <span class="ci-ui" data-key="HostMemory">Memória do anfitrião</span> em percentagem. <span class="ci-ui" data-key="NavSystemMonitor">Monitor do sistema</span> abre o [Monitor do sistema](./system-monitor).
 3. <span class="ci-ui" data-key="IndexingActivity">Atividade de indexação</span> (<span class="ci-ui">Ficheiros alterados por execução · últimas … execuções · todos os projetos que pode ler</span>): uma barra por execução das últimas 24 execuções, com os ficheiros <span class="ci-ui" data-key="FilesChangedShort">Alterados</span> (ficheiros adicionados, alterados, eliminados e com o nome mudado)
-   e <span class="ci-ui" data-key="CloudDownloadStatus_failed">Com falha</span>; uma execução em curso fica destacada. <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> abre
+   e <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>; uma execução em curso fica destacada. <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> abre
    [Tarefas de indexação](./indexing-jobs).
 4. <span class="ci-ui" data-key="McpApiTrends">Tendências da API e do MCP</span> (<span class="ci-ui" data-key="Last24Hours">Últimas 24 horas</span>): <span class="ci-ui" data-key="RequestsPerBucket">Pedidos por hora</span> da <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> e das <span class="ci-ui" data-key="ChannelMcpTools">Chamadas de ferramentas MCP</span>, e as respetivas
    <span class="ci-ui" data-key="Failures">Falhas</span>. Os botões abrem [Análise de MCP](./mcp-analytics) e [Análise da API](./api-analytics).
 5. [Estado dos serviços](#service-health).
-6. <span class="ci-ui" data-key="IndexingErrors">Erros de indexação</span>: os oito erros mais recentes de todas as execuções: <span class="ci-ui" data-key="NtfTime">Hora</span>,
+6. <span class="ci-ui" data-key="IndexingErrors">Erros de indexação</span>: os oito erros mais recentes de todas as execuções: <span class="ci-ui" data-key="LogsTimeRange">Período</span>,
    <span class="ci-ui" data-key="GroupBy_project">Projeto</span> (abre a execução) e <span class="ci-ui" data-key="LogsMessage">Mensagem</span> (o ficheiro ou a fase de indexação, e o
    erro). <span class="ci-ui" data-key="NoIndexingErrors">Sem erros de indexação.</span> quando não há erros. <span class="ci-ui" data-key="DiagnosticsTitle">Diagnóstico da indexação</span> abre
    [Tarefas de indexação](./indexing-jobs).
@@ -103,7 +103,7 @@ concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possív
 | <span class="ci-ui" data-key="IndexRunRetention">Execuções de indexação</span> | <span class="ci-ui" data-key="DatabaseHealthy">Em bom estado</span> ou <span class="ci-ui">… com falhas</span> (projetos cuja última execução falhou) | <span class="ci-ui">… em execução · … em fila</span> | [Tarefas de indexação](./indexing-jobs) |
 | <span class="ci-ui" data-key="IndexFreshness">Atualidade do índice</span> | <span class="ci-ui" data-key="Fresh">Atualizado</span> ou <span class="ci-ui">… desatualizados</span> | <span class="ci-ui">Último índice bem-sucedido …</span> | [Projetos](./projects) |
 | <span class="ci-ui" data-key="EmbeddingBacklog">Pendentes de embedding</span> | <span class="ci-ui" data-key="BacklogEmpty">Vazio</span> ou <span class="ci-ui">… fragmentos</span> | <span class="ci-ui">… de … fragmentos com embedding</span> | [Desempenho dos modelos](./model-performance) |
-| <span class="ci-ui" data-key="OpenAlerts">Alertas em aberto</span> | <span class="ci-ui" data-key="NoneOpen">Nenhum em aberto</span> ou <span class="ci-ui">… em aberto</span>: alertas ainda não resolvidos, confirmados ou não (a vermelho quando um deles é crítico) | <span class="ci-ui">… críticos · … avisos</span> | |
+| <span class="ci-ui" data-key="DiagRptOpenAlerts">Alertas abertos</span> | <span class="ci-ui" data-key="NoneOpen">Nenhum em aberto</span> ou <span class="ci-ui">… em aberto</span>: alertas ainda não resolvidos, confirmados ou não (a vermelho quando um deles é crítico) | <span class="ci-ui">… críticos · … avisos</span> | |
 
 *Limiar excedido* significa que a amostra atual é igual ou superior a um dos limiares de alerta das definições de monitorização (CPU,
 memória, espaço livre em disco e os limiares de temperatura e de memória da GPU, quando definidos). O mesmo estado determina a cor do valor da CPU
