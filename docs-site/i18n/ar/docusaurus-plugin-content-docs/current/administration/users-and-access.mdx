@@ -57,7 +57,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 لا يرى المستخدم الذي ليس مسؤولًا **أي مشروع** حتى يمنحه منحٌ حق الوصول: <span class="ci-ui" data-key="NoPermissions">لا توجد أذونات صريحة. يمكن للمسؤولين الوصول إلى كل شيء؛ ويحتاج المستخدمون الآخرون إلى منح إذن.</span>
 
-تكون مفاتيح API ورموز OAuth الخاصة بعملاء MCP عن بُعد للقراءة فقط دائمًا، مهما كان دور مالكها. ولا يقرأ مفتاح API المقيّد بمشاريع محدّدة
+تكون رموز OAuth الخاصة بعملاء MCP عن بُعد للقراءة فقط مهما كان دور مالكها، وكذلك مفتاح API ما لم يختر له مالكه <span class="ci-ui" data-key="ApiKeyAccessWrite">قراءة وكتابة</span>
+أو <span class="ci-ui" data-key="Administration">الإدارة</span> ([نطاقات المفاتيح](../http-api/authentication#key-scopes))، ولا يخص النطاق `mcp:write` إلا أدوات MCP في المكوّنات الإضافية. ولا يقرأ مفتاح API المقيّد بمشاريع محدّدة
 إلا المشاريع التي لا يزال مالكه قادرًا على قراءتها من بينها. راجع [الوصول عبر API](../user-guide/api-access).
 
 :::
@@ -76,7 +77,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> وتحته عنوان البريد الإلكتروني. يحمل حسابك شارة <span class="ci-ui" data-key="You">أنت</span>.
+1. <span class="ci-ui" data-key="UserName">اسم المستخدم</span> وتحته عنوان البريد الإلكتروني. يحمل حسابك شارة <span class="ci-ui" data-key="You">أنت</span>.
 2. <span class="ci-ui" data-key="PrincipalRole">دور</span>: مسؤول (بالبنفسجي مع درع)، أو مشرف، أو قارئ.
 3. <span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="Active">نشط</span> أو <span class="ci-ui" data-key="Disabled">معطَّل</span> أو
    <span class="ci-ui" data-key="LockedOut">مقفل</span>. تحمل الحسابات المنشأة عبر [تسجيل الدخول الموحّد](./single-sign-on) أيضًا شارة
@@ -111,7 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">إعادة إنشاء رموز الاسترداد</span> ([أدناه](#regenerate-recovery-codes)).
 5. <span class="ci-ui" data-key="ResetSignInMethods">إعادة تعيين طرق تسجيل الدخول</span> ([أدناه](#reset-sign-in-methods)).
 
-يمكن فرز أعمدة <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> و<span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> و<span class="ci-ui" data-key="LastLogin">آخر تسجيل دخول</span>
+يمكن فرز أعمدة <span class="ci-ui" data-key="UserName">اسم المستخدم</span> و<span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> و<span class="ci-ui" data-key="LastLogin">آخر تسجيل دخول</span>
 و<span class="ci-ui" data-key="Created">تاريخ الإنشاء</span>.
 
 | الحالة | المعنى | ما ينبغي فعله |
@@ -145,11 +146,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | الحقل | القواعد | ملاحظات |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> | مطلوب، وبحد أقصى 64 حرفًا؛ حروف وأرقام و`- . _ @ +`؛ ويجب أن يكون فريدًا. | يُستخدم لتسجيل الدخول. لا يمكن تغييره لاحقًا. |
+| 1 | <span class="ci-ui" data-key="UserName">اسم المستخدم</span> | مطلوب، وبحد أقصى 64 حرفًا؛ حروف وأرقام و`- . _ @ +`؛ ويجب أن يكون فريدًا. | يُستخدم لتسجيل الدخول. لا يمكن تغييره لاحقًا. |
 | 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | اختياري، وبحد أقصى 120 حرفًا. | يظهر في الواجهة وفي سجل التدقيق. إذا كان فارغًا، يُستخدم اسم المستخدم. |
 | 3 | <span class="ci-ui" data-key="Email">البريد الإلكتروني</span> | اختياري، وبحد أقصى 256 حرفًا. | مطلوب لإشعارات البريد الإلكتروني. يمكن لعدة حسابات مشاركة العنوان نفسه. |
 | 4 | <span class="ci-ui" data-key="PrincipalRole">دور</span> | مسؤول أو مشرف أو قارئ (الافتراضي: قارئ). | يوضّح التلميح أسفل الحقل الدور المختار. |
-| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> | لا توجد قواعد أخرى: يمكنك استخدام عبارات مرور طويلة. |
+| 5 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> | لا توجد قواعد أخرى: يمكنك استخدام عبارات مرور طويلة. |
 | 6 | <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> | مفعَّل عند إدخال اسم مستخدم وكلمة مرور. | ثم تظهر <span class="ci-ui">أُنشئ المستخدم ….</span> |
 
 لا يرى المستخدم الجديد أي مشروع حتى تضيف [إذن مشروع](#project-permissions). عند تسجيل الدخول الأول، يحفظ المستخدم 10
@@ -168,7 +169,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span>: للقراءة فقط.
+1. <span class="ci-ui" data-key="UserName">اسم المستخدم</span>: للقراءة فقط.
 2. <span class="ci-ui" data-key="PrincipalRole">دور</span>: يسري التغيير فورًا؛ ويُسجَّل خروج المستخدم من جلساته المفتوحة عند التحقّق التالي.
 3. <span class="ci-ui" data-key="Enabled">مفعَّل</span>: إيقافه يعطّل الحساب (الحالة <span class="ci-ui" data-key="Disabled">معطَّل</span>).
 

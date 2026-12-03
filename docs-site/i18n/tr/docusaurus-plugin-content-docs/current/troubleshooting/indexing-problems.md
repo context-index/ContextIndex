@@ -154,6 +154,16 @@ Git komutları 5 veya 30 dakika sonra durur.
 - **Büyük C# çözümleri**: çok büyük C# kodu yalnızca sözdizimi bakımından analiz edilir (`C# corpus too large for semantic analysis …`); bu daha hızlıdır.
 - Bir çalışmayı çalışma geçmişindeki <span class="ci-ui" data-key="CancelRun">Çalışmayı iptal et</span> seçeneğiyle **iptal edin**; çalışma bir sonraki dosyada durur.
 
+## Bağlantılı bir projeye ilişkiler eksik {#linked-project-relations}
+
+Bir çözümleyici eklentisi bağlantılı bir projeye ilişkiler oluşturabilir. Oluşturamadığında nedeni çalıştırmanın tanılamalarında yazar
+([atılan ilişkiler](../developer-guide/analyzers#dropped-relations)):
+
+| Tanılama | Neden | Çözüm |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_RelationTargetProjectRejected">Hedef projenin '…' kimliği geçersiz olduğu veya hedef proje kaynak projeye doğrudan bağlı olmadığı için ilişki atlandı.</span> | Çözümleyici bu projeye bağlı olmayan bir proje belirtti. | Projeyi bağlayın veya çözümleyiciyi düzeltin. |
+| <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissing">… ilişki atıldı: hedef anahtar bağlı projede yok.</span> <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissingBy">'…' tarafından üretilen … ilişki atıldı: hedef anahtar bağlı projede yok.</span> | Bağlantılı projede anahtar yok veya proje henüz dizine alınmadı. | Bağlantılı projeyi dizine alın, ardından bunu yeniden dizine alın. |
+
 ## Veritabanları {#databases}
 
 | Mesaj | Sebep | Çözüm |

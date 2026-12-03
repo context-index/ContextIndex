@@ -32,7 +32,8 @@ Questa pagina riguarda il **database di gestione**. Aprila dalla barra laterale 
 
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Un cambio è una migrazione, non una sostituzione a caldo</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Scegli con attenzione quando configuri ContextIndex. Cambiare in seguito il database di gestione non trasferisce utenti, impostazioni, chiavi API, progetti, cronologia o altri dati di gestione: il nuovo database parte vuoto e il cambio ha effetto dopo un riavvio.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">I database di conoscenza dei progetti sono separati: ogni progetto può essere spostato in seguito tra SQLite e PostgreSQL con «Cambia database» nella sua pagina.</span>
 2. <span class="ci-ui" data-key="AiProvider">Fornitore</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Predefinito, locale, nessun server necessario.</span>) oppure <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Opzione centralizzata con pgvector; richiede un server.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> e <span class="ci-ui" data-key="SaveSelection">Salva selezione</span>.
+3. <span class="ci-ui" data-key="TestConnection">Verifica connessione</span>. Dopo una modifica compare la barra di salvataggio con <span class="ci-ui" data-key="DiscardChanges">Annulla modifiche</span> e
+   <span class="ci-ui" data-key="SaveSelection">Salva selezione</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Database attuale</span> ([di seguito](#current-database)).
 
 ## Database attuale {#current-database}
@@ -87,7 +88,7 @@ Per SQLite la stringa di connessione può rimanere vuota: <span class="ci-ui" da
    Concedilo con: ALTER ROLE … CREATEDB;</span>
    Quando la verifica rileva che pgvector è assente, sotto il risultato compare la guida <span class="ci-ui" data-key="PgvGuideTitle">Come risolvere</span>: vedi
    [la guida a pgvector](./database-connections#the-pgvector-how-to-fix-guide).
-2. **Salva selezione** chiede <span class="ci-ui">Passare il database di gestione a …? Dopo il riavvio ContextIndex parte con un database di gestione vuoto: utenti, impostazioni, chiavi API, progetti e cronologia non vengono trasferiti.</span> Memorizza la scelta, cifrata, in
+2. **Salva selezione**, nella barra di salvataggio, chiede <span class="ci-ui">Passare il database di gestione a …? Dopo il riavvio ContextIndex parte con un database di gestione vuoto: utenti, impostazioni, chiavi API, progetti e cronologia non vengono trasferiti.</span> Memorizza la scelta, cifrata, in
    `database.json` nella directory dei dati e conferma: <span class="ci-ui" data-key="DatabaseSelectionSaved">Selezione salvata. Riavviare ContextIndex, quindi reindicizzare tutti i progetti – i dati esistenti non vengono migrati.</span> (azione di audit `database.selection-saved`).
 3. **Riavvia** ContextIndex. All'avvio usa il nuovo database (se il database PostgreSQL è vuoto, ne viene creato lo schema) e la
    [configurazione al primo avvio](../getting-started/first-run-setup) richiede nuovamente un amministratore.

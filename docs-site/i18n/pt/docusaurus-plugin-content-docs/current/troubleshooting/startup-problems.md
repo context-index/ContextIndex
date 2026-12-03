@@ -9,7 +9,8 @@ description: "O anfitrião web termina ao iniciar ou não é possível aceder à
 
 Quando o ContextIndex não inicia, o motivo encontra-se no **registo** do anfitrião web: a janela da consola (inicie-o a partir de um terminal para que esta
 não feche), o journal do systemd (`journalctl -u contextindex`), o ficheiro de registo do agente de lançamento ou `docker compose logs contextindex`.
-O ContextIndex não escreve num ficheiro de registo próprio.
+Um ContextIndex em execução guarda também o seu registo em `<data>/logs` ([arquivo local de registos](../administration/observability#local-log-store)), mas um arranque que falha
+cedo pode não deixar aí nada, por isso veja primeiro as saídas indicadas acima.
 
 ## As primeiras linhas de um arranque normal {#the-first-lines-of-a-healthy-start}
 

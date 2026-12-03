@@ -40,7 +40,8 @@ Weiter unten: <span class="ci-ui" data-key="AlertThresholds">Warnschwellen</span
 <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span> in der Leiste am unteren Rand speichert die drei Abschnitte gemeinsam (<span class="ci-ui" data-key="MonitoringSettingsSaved">Überwachungseinstellungen
 gespeichert.</span>); <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span> lädt sie neu. Ein Wert ausserhalb des zulässigen Bereichs wird am zugehörigen Feld mit
 <span class="ci-msg">Gib einen Wert zwischen … und … ein.</span> und der Toast-Meldung <span class="ci-msg" data-key="ValidationFailedMessage">Bitte korrigiere die markierten
-Felder.</span> gekennzeichnet; dann wird nichts gespeichert. Jeder Speichervorgang wird im Audit-Protokoll aufgezeichnet (`monitoring-settings.updated`, mit jeder Änderung als
+Felder.</span> gekennzeichnet; dann wird nichts gespeichert. Die Speicherleiste zeigt dann ausserdem <span class="ci-ui" data-key="ValidationProblemsOne">1 Problem muss behoben werden</span> (oder
+<span class="ci-ui" data-key="ValidationProblemsMany">… Probleme müssen behoben werden</span>), und eine Zusammenfassung auf der Seite listet die Fehler auf. Jeder Speichervorgang wird im Audit-Protokoll aufgezeichnet (`monitoring-settings.updated`, mit jeder Änderung als
 `Name: old → new`). Wenn die Einstellungen nicht gelesen werden können, zeigt die Seite <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Die Überwachungseinstellungen konnten nicht geladen
 werden.</span> mit einer Schaltfläche zum erneuten Versuchen.
 

@@ -119,12 +119,12 @@ import Screenshot from '@site/src/components/Screenshot';
 | # | Πεδίο ή κουμπί | Υποχρεωτικό | Προεπιλογή | Κανόνες και μηνύματα |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | ναι | – | Έως 253 χαρακτήρες. Μη έγκυρο ή κενό: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισαγάγετε όνομα host ή διεύθυνση IP.</span> |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | ναι | 5432 | 1 έως 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</span> |
+| 2 | <span class="ci-ui" data-key="Port">Θύρα</span> | ναι | 5432 | 1 έως 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | ναι | – | Ένας ρόλος PostgreSQL, έως 63 χαρακτήρες. Κείμενο βοήθειας: <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισαγάγετε έγκυρο όνομα ρόλου PostgreSQL.</span> |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | ναι | – | Έως 1024 χαρακτήρες. Κενό: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> Υπερβολικά μεγάλο: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Ο κωδικός πρόσβασης είναι πολύ μεγάλος.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι | – | Έως 1024 χαρακτήρες. Κενό: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> Υπερβολικά μεγάλο: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Ο κωδικός πρόσβασης είναι πολύ μεγάλος.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Όνομα βάσης δεδομένων διαχείρισης</span> | ναι | `contextindex` | 1 έως 63 χαρακτήρες: γράμματα, ψηφία, `_` και `-`. Δημιουργείται από τις μετεγκαταστάσεις αν δεν υπάρχει. Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισαγάγετε έγκυρο όνομα βάσης δεδομένων.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | όχι | Προτίμηση | Δείτε [Λειτουργίες TLS](#tls-modes). |
-| 7 | <span class="ci-ui" data-key="ObsTestConnection">Δοκιμή σύνδεσης</span> | | | Εκτελεί [τους ελέγχους](#what-test-connection-checks). Δεν αποθηκεύει τίποτα και δεν αλλάζει τίποτα στον διακομιστή. |
+| 7 | <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span> | | | Εκτελεί [τους ελέγχους](#what-test-connection-checks). Δεν αποθηκεύει τίποτα και δεν αλλάζει τίποτα στον διακομιστή. |
 | 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span> | | | Εκτελεί ξανά τους ελέγχους. Όταν ολοκληρωθούν με επιτυχία όλοι οι απαιτούμενοι έλεγχοι, αποθηκεύει το PostgreSQL και [επανεκκινεί το ContextIndex](#after-choosing-postgresql-the-automatic-restart)· διαφορετικά, η ενέργεια [απορρίπτεται](#test-and-use-postgresql-was-refused). |
 | 9 | <span class="ci-ui" data-key="SetupBackToSqlite">Επιστροφή στο SQLite</span> | | | Επιστρέφει στην προβολή του SQLite. Δεν αποθηκεύεται τίποτα. |
 
@@ -280,9 +280,9 @@ connection could not be saved under Database connections; enter it there`), η �
 
 | # | Πεδίο ή κουμπί | Υποχρεωτικό | Προεπιλογή | Κανόνες |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span> | ναι | `admin` | Έως 64 χαρακτήρες: γράμματα, ψηφία και `- . _ @ +`. Χρησιμοποιείται για τη σύνδεση. |
+| 1 | <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span> | ναι | `admin` | Έως 64 χαρακτήρες: γράμματα, ψηφία και `- . _ @ +`. Χρησιμοποιείται για τη σύνδεση. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span> | όχι | `Administrator` | Έως 120 χαρακτήρες. Εμφανίζεται στη διεπαφή και στο αρχείο ελέγχου. Αν είναι κενό: χρησιμοποιείται το όνομα χρήστη. |
-| 3 | <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | ναι | – | <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> Έως 256 χαρακτήρες. |
+| 3 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι | – | <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> Έως 256 χαρακτήρες. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Επιβεβαίωση κωδικού πρόσβασης</span> | ναι | – | Ο ίδιος κωδικός πρόσβασης ξανά. |
 | 5 | <span class="ci-ui" data-key="CreateAdministrator">Δημιουργία διαχειριστή</span> | | | Δημιουργεί τον λογαριασμό με τον ρόλο Διαχειριστής, σας συνδέει και ανοίγει [τους κωδικούς ανάκτησης](#step-2--recovery-codes). |
 

@@ -30,14 +30,14 @@ Oturum açma sayfasının adresi `/account/login` şeklindedir. Oturum açmadı�
 />
 
 1. Son denemenin mesajı (bkz. [mesajlar](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>: en fazla 64 karakter. Görünen ad veya e-posta adresi değildir.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span>: en fazla 256 karakter.
-4. <span class="ci-ui" data-key="MailLinkButton">Oturum aç</span>.
+2. <span class="ci-ui" data-key="UserName">Kullanıcı adı</span>: en fazla 64 karakter. Görünen ad veya e-posta adresi değildir.
+3. <span class="ci-ui" data-key="Password">Parola</span>: en fazla 256 karakter.
+4. <span class="ci-ui" data-key="SignIn">Oturum aç</span>.
 5. Kurumsal oturum açma düğmesi. Yalnızca tek oturum açma yapılandırıldığında gösterilir; metnini yönetici belirler
    (`ContextIndex:Oidc:DisplayName`, varsayılan: <span class="ci-ui">Company sign-in</span>).
 
 Görsel, sayfayı isteğe bağlı bölümler olmadan gösterir. Sunucuya bağlı olarak sayfada <span class="ci-ui" data-key="SignInWithPasskey">Geçiş anahtarıyla oturum aç</span>,
-<span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span> (her zaman) ve
+<span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Kurtarma kodu kullan</span> (her zaman) ve
 <span class="ci-ui" data-key="SignInLinkOffer">Bana e-postayla oturum açma bağlantısı gönder</span> seçenekleri de bulunur; her biri [Oturum açma ve hesap
 güvenliği](../user-guide/signing-in#the-sign-in-page) sayfasında açıklanmıştır. *Beni hatırla* seçeneği yoktur: oturumunuz, siz oturumu kapatana, tarayıcıyı kapatana
 veya 8 saat boyunca işlem yapmayana kadar açık kalır. (İkinci adımdaki *Bu cihazı hatırla* seçeneği yalnızca ikinci faktörü atlar.)
@@ -85,7 +85,7 @@ Parola sıfırlama (arayüzde veya `contextindex reset-password` komutuyla) da h
 
 | Kim | Nasıl | Etki |
 |---|---|---|
-| Kullanıcı, kurtarma koduyla | Oturum açma sayfası → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>: kullanıcı adı, bir kod, iki kez yeni parola | Yeni parola, kilidin kaldırılması, tüm oturumların sona ermesi. Kod tüketilir. [Ayrıntılar](../user-guide/signing-in#reset-with-a-recovery-code). |
+| Kullanıcı, kurtarma koduyla | Oturum açma sayfası → <span class="ci-ui" data-key="UseRecoveryCode">Kurtarma kodu kullan</span>: kullanıcı adı, bir kod, iki kez yeni parola | Yeni parola, kilidin kaldırılması, tüm oturumların sona ermesi. Kod tüketilir. [Ayrıntılar](../user-guide/signing-in#reset-with-a-recovery-code). |
 | Kullanıcı, e-postayla | Oturum açma sayfası → <span class="ci-ui" data-key="ForgotPassword">Parolanızı mı unuttunuz?</span> (yalnızca e-posta çalışırken, [aşağıya](#forgot-password-is-missing) bakın) | 30 dakika geçerli, tek kullanımlık bir bağlantı; aynı etki. |
 | Yönetici, arayüzde | **Kullanıcılar ve Erişim**, kullanıcının <span class="ci-ui" data-key="ResetPassword">Parolayı sıfırla</span> anahtar simgesi: iki kez yeni parola | <span class="ci-ui">Parola sıfırlandı: ….</span> Kullanıcının oturumları sona erer. Hesabın kilidi de kalkar (listede hemen <span class="ci-ui" data-key="Active">Etkin</span> gösterilir). Kullanıcı bir sonraki oturum açmada yeni kurtarma kodlarını kaydeder. Harici (SSO) hesaplar için sunulmaz. |
 | Yönetici, sunucuda | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Kilidi de açar; bir sonraki oturum açmada yeni kurtarma kodları oluşturulur. Devre dışı bir hesabı etkinleştirmez. |
@@ -277,7 +277,7 @@ Ajanlar ve betikler oturum açma sayfasını kullanmaz; bir API anahtarı veya O
 | Yanıt | Neden | Çözüm |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Anahtar yoktur, anahtar geçersizdir, süresi dolmuştur veya iptal edilmiştir ya da anahtarın sahibi devre dışıdır. | **Geliştiriciler → API Erişimi** altında yeni bir anahtar oluşturun; anahtarı `Authorization: Bearer cix_…` veya `X-Api-Key: cix_…` olarak gönderin. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | API anahtarları salt okunurdur; yönetim uç noktaları bir tarayıcı oturumu veya başka bir rol gerektirir. | Değişiklikler için web arayüzünü kullanın veya izin isteyin. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | Anahtar salt okunurdur veya işlem daha fazlasını gerektirir: düzenleme işlemleri `write` kapsamını, yönetim `admin` kapsamını gerektirir ve anahtar hiçbir zaman sahibinin yapabildiğinden fazlasını yapamaz. | Gereken [kapsama](../http-api/authentication#key-scopes) sahip bir anahtar oluşturun, web arayüzünü kullanın veya izin isteyin. |
 | `/mcp` üzerinde `WWW-Authenticate: Bearer resource_metadata="…"` ile `401` | MCP istemcisi kimlik bilgisi göndermemiştir. OAuth desteği olan istemciler oturum açmayı buradan başlatır. | Bir API anahtarı üst bilgisi yapılandırın veya istemcinin OAuth üzerinden oturum açmasını sağlayın. |
 | `invalid_token`: *The access token is invalid, expired or revoked.* | OAuth token'ının süresi dolmuştur (1 saat) veya token iptal edilmiştir: kullanıcının parolası değişmiş, rolü değişmiş, hesabı devre dışı bırakılmış veya kilitlenmiştir. | İstemcinin yeniden oturum açmasını sağlayın. |
 | `429` *Too many requests. Wait before retrying.* | Anahtar başına sınır (varsayılan olarak dakikada 240 istek). | İstekleri yavaşlatın veya `ContextIndex:RateLimiting:ApiRequestsPerMinute` değerini artırın. |

@@ -35,7 +35,7 @@ A folder `<timestamp>-manual` (for example `20261122T211956Z-manual`; a second b
 | `database.json` | The saved database selection, if there is one. |
 | `manifest.json` | Format version, time, product version, reason (`manual`), provider, whether the management database is included, the applied migrations, and every file with its SHA-256 and size. Also the notes. |
 
-Not included: models, plugins, Git mirrors and reports (re-downloadable or reproducible), and **PostgreSQL databases**.
+Not included: models, plugins, Git mirrors and reports (re-downloadable or reproducible), the logs (`<data>/logs`), and **PostgreSQL databases**.
 
 How it is made: the backup is written to `<name>.partial`, restricted to the current user, and renamed only after every copy was
 verified (`PRAGMA integrity_check`, and the copy's migration history equals the database's). An interrupted backup is therefore

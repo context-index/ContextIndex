@@ -30,14 +30,14 @@ A página de início de sessão é `/account/login`. Todas as páginas da interf
 />
 
 1. A mensagem da última tentativa (consulte [as mensagens](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span>: até 64 caracteres. Não é o nome a apresentar nem o endereço de e-mail.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span>: até 256 caracteres.
-4. <span class="ci-ui" data-key="MailLinkButton">Iniciar sessão</span>.
+2. <span class="ci-ui" data-key="UserName">Nome de utilizador</span>: até 64 caracteres. Não é o nome a apresentar nem o endereço de e-mail.
+3. <span class="ci-ui" data-key="Password">Palavra-passe</span>: até 256 caracteres.
+4. <span class="ci-ui" data-key="SignIn">Iniciar sessão</span>.
 5. O botão de início de sessão da empresa. Só é apresentado quando o início de sessão único está configurado; o texto é definido pelo administrador
    (`ContextIndex:Oidc:DisplayName`, predefinição <span class="ci-ui">Início de sessão da empresa</span>).
 
 A imagem mostra a página sem os elementos opcionais. Consoante o servidor, também apresenta <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sessão com uma
-chave de acesso</span>, <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span> (sempre) e
+chave de acesso</span>, <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Usar um código de recuperação</span> (sempre) e
 <span class="ci-ui" data-key="SignInLinkOffer">Enviar-me uma ligação de início de sessão por e-mail</span>; cada um é explicado em [Início de sessão e segurança da
 conta](../user-guide/signing-in#the-sign-in-page). Não existe a opção *Lembrar-me*: a sessão mantém-se até terminar sessão, fechar o navegador
 ou ficar inativo durante 8 horas. (A opção *Memorizar este dispositivo* no segundo passo apenas dispensa o segundo fator.)
@@ -85,7 +85,7 @@ termina simplesmente após 15 minutos.
 
 | Quem | Como | Efeito |
 |---|---|---|
-| O utilizador, com um código de recuperação | Página de início de sessão → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span>: nome de utilizador, um código, nova palavra-passe duas vezes | Nova palavra-passe, bloqueio terminado, todas as sessões terminam. O código fica utilizado. [Detalhes](../user-guide/signing-in#reset-with-a-recovery-code). |
+| O utilizador, com um código de recuperação | Página de início de sessão → <span class="ci-ui" data-key="UseRecoveryCode">Usar um código de recuperação</span>: nome de utilizador, um código, nova palavra-passe duas vezes | Nova palavra-passe, bloqueio terminado, todas as sessões terminam. O código fica utilizado. [Detalhes](../user-guide/signing-in#reset-with-a-recovery-code). |
 | O utilizador, por e-mail | Página de início de sessão → <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> (apenas enquanto o e-mail funcionar, consulte [abaixo](#forgot-password-is-missing)) | Uma ligação válida durante 30 minutos, para uma única utilização; o mesmo efeito. |
 | Um administrador, na interface | **Utilizadores e acesso**, o ícone de chave <span class="ci-ui" data-key="ResetPassword">Repor palavra-passe</span> do utilizador: nova palavra-passe duas vezes | <span class="ci-ui">A palavra-passe de … foi reposta.</span> As sessões do utilizador terminam. Também termina um bloqueio (a lista apresenta <span class="ci-ui" data-key="Active">Ativo</span> de imediato). O utilizador guarda novos códigos de recuperação no início de sessão seguinte. Não está disponível para contas externas (SSO). |
 | Um administrador, no servidor | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Também desbloqueia; novos códigos de recuperação no início de sessão seguinte. Não ativa uma conta desativada. |
@@ -279,7 +279,7 @@ Os agentes e os scripts não utilizam a página de início de sessão; enviam um
 | Resposta | Causa | Solução |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | Não há chave, a chave é inválida, expirou ou foi revogada, ou o proprietário da chave está desativado. | Crie uma nova chave em **Programadores → Acesso à API**; envie-a como `Authorization: Bearer cix_…` ou `X-Api-Key: cix_…`. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | As chaves de API só permitem leitura; os endpoints de gestão requerem uma sessão de navegador ou outra função. | Utilize a interface web para fazer alterações ou peça a permissão. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | A chave é só de leitura, ou a ação exige mais: a gestão precisa do âmbito `write`, a administração do âmbito `admin`, e nunca mais do que o proprietário pode fazer. | Crie uma chave com o [âmbito](../http-api/authentication#key-scopes) necessário, utilize a interface web ou peça a permissão. |
 | `401` em `/mcp` com `WWW-Authenticate: Bearer resource_metadata="…"` | O cliente MCP não enviou credenciais. Os clientes com suporte para OAuth iniciam o início de sessão a partir daqui. | Configure um cabeçalho de chave de API ou permita que o cliente inicie sessão através de OAuth. |
 | `invalid_token`: *The access token is invalid, expired or revoked.* | O token OAuth expirou (1 hora) ou foi revogado: a palavra-passe do utilizador foi alterada, a função foi alterada ou a conta foi desativada ou bloqueada. | Permita que o cliente inicie sessão novamente. |
 | `429` *Too many requests. Wait before retrying.* | O limite por chave (240 pedidos por minuto por predefinição). | Reduza a frequência dos pedidos ou aumente `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |

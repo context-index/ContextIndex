@@ -65,9 +65,18 @@ Ayar anahtarı `ContextIndex:Database:Migrations:AutomaticUpgrade` (ortam deği�
 `AutomaticUpgrade=Always` ile); her veritabanı tek bir işlem içinde yükseltilir. Daha yeni bir sürümün proje veritabanı yalnızca o projeyi kullanılamaz duruma getirir;
 hiçbir zaman değiştirilmez.
 
+### Bilgi şeması sürüm 5: bağlantılı projelere ilişkiler {#knowledge-schema-version-5}
+
+Bilgi şemasının güncel sürümü 5'tir. Her proje veritabanındaki (ve yönetim veritabanının paylaşılan bilgi tablolarındaki) ilişkilere
+`target_project_id` sütununu ekler: çözümleyiciler bir ilişkinin işaret ettiği bağlantılı projeyi belirtebilir
+(eklenti API'si 1.7, [çözümleyiciler](../developer-guide/analyzers#dropped-relations)). Mevcut ilişkilerde sütun boş kalır ve ilişkiler değişmez.
+
+SQLite proje veritabanları yedek kopya alınmadan, PostgreSQL proje veritabanları `--confirm-backup` olmadan yükseltilir. Yönetim veritabanı
+[olağan kurallara](#the-migration-policy) uyan bir geçiş (`KnowledgeSchemaV5`) alır.
+
 ### Bilgi şeması sürüm 4: büyük projelerde daha hızlı aramalar {#knowledge-schema-version-4}
 
-Bilgi şemasının güncel sürümü 4'tür. Her proje veritabanına (ve yönetim veritabanının paylaşılan bilgi tablolarına) büyük projelerin
+Bilgi şemasının 4. sürümü her proje veritabanına (ve yönetim veritabanının paylaşılan bilgi tablolarına) büyük projelerin
 hızlı aramalar için ihtiyaç duyduğu dizinleri ekler:
 
 - `ix_kn_entities_name_rank` (SQLite ve PostgreSQL): ada göre varlık aramaları (`find_entities`; API, CLI ve sohbetteki varlık araması)

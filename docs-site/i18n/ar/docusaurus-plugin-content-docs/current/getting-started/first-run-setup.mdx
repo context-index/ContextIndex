@@ -118,12 +118,12 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
 | # | الحقل أو الزر | مطلوب | افتراضي | القواعد والرسائل |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | نعم | – | حتى 253 حرفًا. وإذا كان غير صالح أو فارغًا: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">أدخل اسم مضيف أو عنوان IP.</span> |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | نعم | 5432 | من 1 إلى 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">يجب أن يكون المنفذ بين 1 و65535.</span> |
+| 2 | <span class="ci-ui" data-key="Port">المنفذ</span> | نعم | 5432 | من 1 إلى 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">يجب أن يكون المنفذ بين 1 و65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | نعم | – | دور PostgreSQL، حتى 63 حرفًا. نص المساعدة: <span class="ci-ui" data-key="ProvisioningUserHint">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> وإذا كان غير صالح: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">أدخل اسم دور PostgreSQL صالحًا.</span> |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | نعم | – | حتى 1024 حرفًا. وإذا كانت فارغة: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">كلمة المرور مطلوبة.</span> وإذا كانت طويلة جدًا: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">كلمة المرور طويلة جدًا.</span> |
+| 4 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم | – | حتى 1024 حرفًا. وإذا كانت فارغة: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">كلمة المرور مطلوبة.</span> وإذا كانت طويلة جدًا: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">كلمة المرور طويلة جدًا.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">اسم قاعدة بيانات الإدارة</span> | نعم | `contextindex` | من 1 إلى 63 حرفًا: أحرف وأرقام و`_` و`-`. وتنشئها عمليات الترحيل إذا لم تكن موجودة. وإذا كان غير صالح: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">أدخل اسم قاعدة بيانات صالحًا.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | لا | تفضيل | انظر [أوضاع TLS](#tls-modes). |
-| 7 | <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> | | | يجري [الفحوص](#what-test-connection-checks)، ولا يحفظ أي شيء ولا يغيّر أي شيء على الخادم. |
+| 7 | <span class="ci-ui" data-key="TestConnection">اختبار الاتصال</span> | | | يجري [الفحوص](#what-test-connection-checks)، ولا يحفظ أي شيء ولا يغيّر أي شيء على الخادم. |
 | 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> | | | يجري الفحوص مرة أخرى، وعند نجاح كل الفحوص المطلوبة يحفظ PostgreSQL ويعيد [تشغيل ContextIndex](#after-choosing-postgresql-the-automatic-restart)؛ وإلا [يُرفض الاختيار](#test-and-use-postgresql-was-refused). |
 | 9 | <span class="ci-ui" data-key="SetupBackToSqlite">العودة إلى SQLite</span> | | | يعود إلى عرض SQLite، ولا يُحفظ أي شيء. |
 
@@ -278,9 +278,9 @@ connection could not be saved under Database connections; enter it there`)، ف�
 
 | # | الحقل أو الزر | مطلوب | افتراضي | القواعد |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span> | نعم | `admin` | حتى 64 حرفًا: أحرف وأرقام و`- . _ @ +`، ويُستخدم لتسجيل الدخول. |
+| 1 | <span class="ci-ui" data-key="UserName">اسم المستخدم</span> | نعم | `admin` | حتى 64 حرفًا: أحرف وأرقام و`- . _ @ +`، ويُستخدم لتسجيل الدخول. |
 | 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | لا | `Administrator` | حتى 120 حرفًا، ويظهر في الواجهة وسجل التدقيق. وإذا تركته فارغًا يُستخدم اسم المستخدم. |
-| 3 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | نعم | – | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
+| 3 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم | – | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span> | نعم | – | كلمة المرور نفسها مرة أخرى. |
 | 5 | <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
 

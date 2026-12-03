@@ -21,6 +21,7 @@ API anahtarları, ayarlar, proje tanımları, denetim günlüğü** ve parolalar
 | Embedding ve sohbet modelleri | `<data>/models`, `<data>/chat-models` | hayır: yeniden indirilebilirler |
 | Eklentiler, Git yansıları, raporlar | `<data>/plugins`, `git-mirrors`, `reports` | hayır: yeniden oluşturulabilirler |
 | Eklenti verileri (lisans saati ve diğer eklenti değerleri; ikinci bir kopyası yönetim veritabanındadır) | `<data>/plugin-data` | hayır |
+| Günlükler ([günlük deposu](../administration/observability#local-log-store)) | `<data>/logs` veya Gözlemlenebilirlik sayfasında seçilen klasör | hayır: saklamanız gerekiyorsa kendiniz kopyalayın |
 | Yapılandırdıysanız anahtar halkasının PFX sertifikası (Linux, macOS) | `ContextIndex:DataProtection:CertificatePath` ayarının gösterdiği konum | hayır: yedeklerle birlikte saklayın |
 | Yapılandırmanız (ortam değişkenleri, `appsettings.json`, `.env`) | Veri dizininin dışında | hayır |
 

@@ -30,14 +30,14 @@ La página de inicio de sesión es `/account/login`. Todas las páginas de la in
 />
 
 1. El mensaje del último intento (consulte [los mensajes](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">Nombre de usuario</span>: hasta 64 caracteres. No es el nombre para mostrar ni la dirección de correo electrónico.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Contraseña</span>: hasta 256 caracteres.
-4. <span class="ci-ui" data-key="MailLinkButton">Iniciar sesión</span>.
+2. <span class="ci-ui" data-key="UserName">Nombre de usuario</span>: hasta 64 caracteres. No es el nombre para mostrar ni la dirección de correo electrónico.
+3. <span class="ci-ui" data-key="Password">Contraseña</span>: hasta 256 caracteres.
+4. <span class="ci-ui" data-key="SignIn">Iniciar sesión</span>.
 5. El botón de inicio de sesión de empresa. Solo se muestra cuando está configurado el inicio de sesión único; el administrador establece su texto
    (`ContextIndex:Oidc:DisplayName`, de forma predeterminada <span class="ci-ui">Company sign-in</span>).
 
 La imagen muestra la página sin los elementos opcionales. Según el servidor, también incluye <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sesión con una
-clave de acceso</span>, <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar un código de recuperación</span> (siempre) y
+clave de acceso</span>, <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Usar un código de recuperación</span> (siempre) y
 <span class="ci-ui" data-key="SignInLinkOffer">Enviarme un enlace por correo</span>; cada uno se explica en [Inicio de sesión y seguridad de la
 cuenta](../user-guide/signing-in#the-sign-in-page). No existe la opción *Recordarme*: la sesión dura hasta que la cierre, cierre el navegador
 o permanezca inactivo durante 8 horas. (*Recordar este dispositivo* en el segundo paso solo permite omitir el segundo factor.)
@@ -85,7 +85,7 @@ simplemente termina al cabo de 15 minutos.
 
 | Quién | Cómo | Efecto |
 |---|---|---|
-| El usuario, con un código de recuperación | Página de inicio de sesión → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar un código de recuperación</span>: nombre de usuario, un código y la nueva contraseña dos veces | Nueva contraseña, fin del bloqueo y finalización de todas las sesiones. El código queda consumido. [Detalles](../user-guide/signing-in#reset-with-a-recovery-code). |
+| El usuario, con un código de recuperación | Página de inicio de sesión → <span class="ci-ui" data-key="UseRecoveryCode">Usar un código de recuperación</span>: nombre de usuario, un código y la nueva contraseña dos veces | Nueva contraseña, fin del bloqueo y finalización de todas las sesiones. El código queda consumido. [Detalles](../user-guide/signing-in#reset-with-a-recovery-code). |
 | El usuario, por correo electrónico | Página de inicio de sesión → <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> (solo mientras el correo electrónico funcione, véase [más abajo](#forgot-password-is-missing)) | Un enlace válido durante 30 minutos y de un solo uso; el mismo efecto. |
 | Un administrador, en la interfaz | **Usuarios y acceso**, el icono de llave <span class="ci-ui" data-key="ResetPassword">Restablecer contraseña</span> del usuario: nueva contraseña dos veces | <span class="ci-ui">Se ha restablecido la contraseña de ….</span> Las sesiones del usuario terminan. También pone fin a un bloqueo (la lista muestra <span class="ci-ui" data-key="Active">Activo</span> de inmediato). El usuario guarda nuevos códigos de recuperación en el siguiente inicio de sesión. No está disponible para cuentas externas (SSO). |
 | Un administrador, en el servidor | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` También desbloquea la cuenta; nuevos códigos de recuperación en el siguiente inicio de sesión. No habilita una cuenta deshabilitada. |
@@ -279,7 +279,7 @@ Los agentes y los scripts no utilizan la página de inicio de sesión; envían u
 | Respuesta | Causa | Solución |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | No se ha enviado ninguna clave, la clave no es válida, ha caducado o se ha revocado, o su propietario está deshabilitado. | Cree una nueva clave en **Desarrolladores → Acceso a la API**; envíela como `Authorization: Bearer cix_…` o `X-Api-Key: cix_…`. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | Las claves de API son de solo lectura; los endpoints de gestión requieren una sesión del navegador u otro rol. | Utilice la interfaz web para realizar cambios o solicite el permiso. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | La clave es de solo lectura, o la acción exige más: la gestión necesita el ámbito `write`, la administración el ámbito `admin`, y nunca más de lo que puede hacer el propietario. | Cree una clave con el [ámbito](../http-api/authentication#key-scopes) necesario, utilice la interfaz web o solicite el permiso. |
 | `401` en `/mcp` con `WWW-Authenticate: Bearer resource_metadata="…"` | El cliente MCP no ha enviado credenciales. Los clientes compatibles con OAuth inician el proceso de inicio de sesión desde aquí. | Configure un encabezado con una clave de API o permita que el cliente inicie sesión mediante OAuth. |
 | `invalid_token`: *The access token is invalid, expired or revoked.* | El token OAuth ha caducado (1 hora) o se ha revocado: ha cambiado la contraseña del usuario, ha cambiado el rol o la cuenta se ha deshabilitado o bloqueado. | Permita que el cliente vuelva a iniciar sesión. |
 | `429` *Too many requests. Wait before retrying.* | El límite por clave (240 solicitudes por minuto de forma predeterminada). | Reduzca la frecuencia de las solicitudes o aumente `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |

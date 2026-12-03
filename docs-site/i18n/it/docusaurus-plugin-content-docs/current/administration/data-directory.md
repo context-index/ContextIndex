@@ -65,6 +65,7 @@ un'installazione vuota.
 | `keys/` | Il portachiavi di Data Protection e le chiavi di firma e crittografia OAuth generate. **Contenuto segreto.** |
 | `certificates/` | Certificati radice a cui le connessioni ai database possono fare riferimento tramite il nome del file ([Connessioni ai database](./database-connections), TLS). |
 | `plugins/` | Plugin installati (`ContextIndex:Plugins:Directory` ne cambia la posizione); `plugin-native/` contiene le loro librerie native. |
+| `plugin-data/` | Valori protetti dei plugin (per esempio l’orologio delle licenze), una cartella per plugin. |
 | `git-mirrors/` | Cloni dei repository Git remoti letti dai progetti. |
 | `locks/` | Un file di blocco per progetto durante l'indicizzazione, per impedire che due processi indicizzino lo stesso progetto contemporaneamente. Il sistema operativo rilascia il blocco quando un processo termina. |
 | `backups/` | Backup verificati (`contextindex backup` e prima di ogni aggiornamento dello schema SQLite). **Contengono il portachiavi.** `ContextIndex:Database:Migrations:BackupDirectory` ne cambia la posizione. |

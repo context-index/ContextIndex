@@ -66,9 +66,9 @@ cannot be created.</span>
 |---|---|---|---|
 | | <span class="ci-ui" data-key="ConnectionName">Connection name</span> | `PostgreSQL` | Read-only: <span class="ci-ui" data-key="ConnectionNameFixed">There is exactly one PostgreSQL connection; it can provision many project databases.</span> |
 | 1 | <span class="ci-ui" data-key="HostOrIp">Host name or IP address</span> | | Required, at most 253 characters. |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1–65535. |
+| 2 | <span class="ci-ui" data-key="Port">Port</span> | 5432 | 1–65535. |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Provisioning user</span> | | <span class="ci-ui" data-key="ProvisioningUserHint">Needs CREATEDB; owns the project databases and their schema.</span> A superuser works but is not recommended. |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">Stored encrypted; never shown again.</span> Once saved: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (stored)</span> and <span class="ci-ui" data-key="PasswordKeepHint">Leave empty to keep the stored password. Saved passwords are never shown again.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Password</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">Stored encrypted; never shown again.</span> Once saved: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (stored)</span> and <span class="ci-ui" data-key="PasswordKeepHint">Leave empty to keep the stored password. Saved passwords are never shown again.</span> |
 | 5 | <span class="ci-ui" data-key="RuntimeUser">Runtime user (recommended)</span> and <span class="ci-ui" data-key="RuntimePassword">Runtime password</span> | empty | <span class="ci-ui" data-key="RuntimeUserHint">A restricted role without CREATEDB for all reads and writes; empty = the provisioning user.</span> It must differ from the provisioning user. |
 | 6 | <span class="ci-ui" data-key="TlsMode">SSL/TLS mode</span> | <span class="ci-ui" data-key="TlsRequire">Require</span> | <span class="ci-ui" data-key="TlsPrefer">Prefer (TLS when offered)</span>, <span class="ci-ui" data-key="TlsDisable">Disable (unencrypted)</span>. <span class="ci-ui" data-key="TlsModeHint">Require TLS for servers reached over a network.</span> |
 | 7 | <span class="ci-ui" data-key="CertificateValidation">Certificate validation</span> | <span class="ci-ui" data-key="ValidateFull">Certificate authority and host name</span> | <span class="ci-ui" data-key="ValidateCa">Certificate authority</span>, <span class="ci-ui" data-key="ValidateNone">None (encrypt only)</span>. Only with Require. |
@@ -76,7 +76,7 @@ cannot be created.</span>
 | 9 | <span class="ci-ui" data-key="ConnectionTimeout">Connection timeout</span> | 15 s | 1–300 s. |
 | 10 | <span class="ci-ui" data-key="MaintenanceDatabase">Maintenance database</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Used for server-level checks and CREATE DATABASE (usually postgres).</span> |
 | 11 | <span class="ci-ui" data-key="AllowProvisioningProbe">Authorize a provisioning test</span> | off | <span class="ci-ui" data-key="AllowProvisioningProbeHint">The test creates a temporary database (ci_probe_…), enables pgvector, creates and uses a table and removes the database again. Without this the server is never modified.</span> It asks first: <span class="ci-ui" data-key="ProvisioningProbeConfirm">The test creates a temporary database on the server and removes it again. Continue?</span> |
-| 12 | The buttons | | <span class="ci-ui" data-key="ObsTestConnection">Test connection</span> (the values in the form, not saved), <span class="ci-ui" data-key="SaveChanges">Save changes</span>, and once saved <span class="ci-ui" data-key="RetestConnection">Re-test saved connection</span> and <span class="ci-ui" data-key="RemoveConnection">Remove connection</span>. |
+| 12 | The buttons | | <span class="ci-ui" data-key="TestConnection">Test connection</span> (the values in the form, not saved), <span class="ci-ui" data-key="SaveChanges">Save changes</span> (in the save bar that appears after a change), and once saved <span class="ci-ui" data-key="RetestConnection">Re-test saved connection</span> and <span class="ci-ui" data-key="RemoveConnection">Remove connection</span>. |
 
 The TLS modes are explained on [First-run setup](../getting-started/first-run-setup#tls-modes).
 
@@ -142,7 +142,7 @@ project uses a PostgreSQL database.</span> While projects use it: <span class="c
 | <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> | <span class="ci-ui" data-key="NewProjectPostgresHint">A separate database on the PostgreSQL server (pgvector, concurrent indexing).</span> Disabled until a connection is saved whose user can create databases. |
 | <span class="ci-ui" data-key="StorageShared">Shared database</span> | <span class="ci-ui" data-key="NewProjectSharedHint">Compatibility mode: the shared tables of the management database.</span> Only with `ContextIndex:Storage:AllowSharedStorage=true`; otherwise: <span class="ci-ui" data-key="SharedStorageDisabledHint">The shared database is available for new projects only in compatibility mode (ContextIndex:Storage:AllowSharedStorage).</span> |
 
-<span class="ci-ui" data-key="SaveDefaults">Save default</span> saves the choice (<span class="ci-ui" data-key="Saved">Saved.</span>, audit action `storage.defaults-updated`).
+<span class="ci-ui" data-key="SaveDefaults">Save default</span> (in the save bar that appears after a change) saves the choice (<span class="ci-ui" data-key="Saved">Saved.</span>, audit action `storage.defaults-updated`).
 Choosing PostgreSQL tests the connection first. The project wizard can still choose another database for each project.
 
 ## Project databases {#project-databases}

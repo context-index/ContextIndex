@@ -60,7 +60,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Ένας χρήστης που δεν είναι διαχειριστής δεν βλέπει **κανένα έργο** μέχρι να του δοθεί πρόσβαση μέσω παραχώρησης: <span class="ci-ui" data-key="NoPermissions">Δεν υπάρχουν ρητά δικαιώματα.
 Οι διαχειριστές έχουν πρόσβαση σε όλα· οι άλλοι χρήστες χρειάζονται παραχώρηση.</span>
 
-Τα κλειδιά API και τα tokens OAuth των απομακρυσμένων πελατών MCP επιτρέπουν πάντα μόνο ανάγνωση, ανεξάρτητα από τον ρόλο του κατόχου τους. Ένα κλειδί API που περιορίζεται σε
+Τα tokens OAuth των απομακρυσμένων πελατών MCP επιτρέπουν μόνο ανάγνωση, ανεξάρτητα από τον ρόλο του κατόχου τους, όπως και ένα κλειδί API, εκτός αν ο κάτοχός του επέλεξε γι’ αυτό <span class="ci-ui" data-key="ApiKeyAccessWrite">Ανάγνωση και εγγραφή</span>
+ή <span class="ci-ui" data-key="Administration">Διαχείριση</span> ([πεδία εφαρμογής κλειδιών](../http-api/authentication#key-scopes))· το πεδίο εφαρμογής `mcp:write` αφορά μόνο τα εργαλεία MCP των πρόσθετων. Ένα κλειδί API που περιορίζεται σε
 ορισμένα έργα διαβάζει μόνο όσα από αυτά μπορεί ακόμη να διαβάζει ο κάτοχός του. Δείτε την [Πρόσβαση API](../user-guide/api-access).
 
 :::
@@ -79,7 +80,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span> με τη διεύθυνση email από κάτω. Ο δικός σας λογαριασμός έχει τη σήμανση <span class="ci-ui" data-key="You">εσείς</span>.
+1. <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span> με τη διεύθυνση email από κάτω. Ο δικός σας λογαριασμός έχει τη σήμανση <span class="ci-ui" data-key="You">εσείς</span>.
 2. <span class="ci-ui" data-key="PrincipalRole">Ρόλος</span>: Διαχειριστής (μοβ, με ασπίδα), Συντηρητής ή Αναγνώστης.
 3. <span class="ci-ui" data-key="AiStatus">Κατάσταση</span>: <span class="ci-ui" data-key="Active">Ενεργό</span>, <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span> ή
    <span class="ci-ui" data-key="LockedOut">Κλειδωμένο</span>. Οι λογαριασμοί που δημιουργούνται μέσω [ενιαίας σύνδεσης](./single-sign-on) φέρουν επίσης τη σήμανση
@@ -115,7 +116,7 @@ import Screenshot from '@site/src/components/Screenshot';
 4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Αναδημιουργία κωδικών ανάκτησης</span> ([παρακάτω](#regenerate-recovery-codes)).
 5. <span class="ci-ui" data-key="ResetSignInMethods">Επαναφορά μεθόδων σύνδεσης</span> ([παρακάτω](#reset-sign-in-methods)).
 
-Οι στήλες <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span>, <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span>, <span class="ci-ui" data-key="LastLogin">Τελευταία σύνδεση</span> και
+Οι στήλες <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span>, <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span>, <span class="ci-ui" data-key="LastLogin">Τελευταία σύνδεση</span> και
 <span class="ci-ui" data-key="Created">Δημιουργήθηκε</span> μπορούν να ταξινομηθούν.
 
 | Κατάσταση | Σημασία | Τι να κάνετε |
@@ -149,11 +150,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | Πεδίο | Κανόνες | Σημειώσεις |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span> | Υποχρεωτικό, έως 64 χαρακτήρες· γράμματα, ψηφία και `- . _ @ +`· μοναδικό. | Χρησιμοποιείται για τη σύνδεση. Δεν μπορεί να αλλάξει αργότερα. |
+| 1 | <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span> | Υποχρεωτικό, έως 64 χαρακτήρες· γράμματα, ψηφία και `- . _ @ +`· μοναδικό. | Χρησιμοποιείται για τη σύνδεση. Δεν μπορεί να αλλάξει αργότερα. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span> | Προαιρετικό, έως 120 χαρακτήρες. | Εμφανίζεται στο περιβάλλον χρήστη και στο αρχείο ελέγχου. Αν είναι κενό: το όνομα χρήστη. |
 | 3 | <span class="ci-ui" data-key="Email">Email</span> | Προαιρετικό, έως 256 χαρακτήρες. | Απαιτείται για ειδοποιήσεις μέσω email. Πολλοί λογαριασμοί μπορούν να έχουν την ίδια διεύθυνση. |
 | 4 | <span class="ci-ui" data-key="PrincipalRole">Ρόλος</span> | Διαχειριστής, Συντηρητής ή Αναγνώστης (προεπιλογή: Αναγνώστης). | Η υπόδειξη κάτω από το πεδίο εξηγεί τον επιλεγμένο ρόλο. |
-| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> | Δεν υπάρχουν άλλοι κανόνες: οι μεγάλες φράσεις πρόσβασης είναι ευπρόσδεκτες. |
+| 5 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> | Δεν υπάρχουν άλλοι κανόνες: οι μεγάλες φράσεις πρόσβασης είναι ευπρόσδεκτες. |
 | 6 | <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span> | Ενεργοποιείται όταν εισαχθούν όνομα χρήστη και κωδικός πρόσβασης. | Στη συνέχεια <span class="ci-ui">Ο χρήστης … δημιουργήθηκε.</span> |
 
 Ένας νέος χρήστης δεν βλέπει κανένα έργο μέχρι να προσθέσετε ένα [δικαίωμα έργου](#project-permissions). Κατά την πρώτη σύνδεση, ο χρήστης αποθηκεύει 10
@@ -172,7 +173,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span>: μόνο για ανάγνωση.
+1. <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span>: μόνο για ανάγνωση.
 2. <span class="ci-ui" data-key="PrincipalRole">Ρόλος</span>: τίθεται σε ισχύ αμέσως· οι ανοιχτές συνεδρίες του χρήστη αποσυνδέονται στον επόμενο έλεγχο.
 3. <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span>: όταν είναι ανενεργό, απενεργοποιεί τον λογαριασμό (κατάσταση <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span>).
 

@@ -42,6 +42,7 @@ Commands are `contextindex <noun> <verb> [arguments] [options]`. The groups (eve
 | `monitoring …`, `logs …`, `observability …`, `audit …` | Monitoring, the log store, telemetry export, the audit log | remote (audit: both) | [command reference](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Administration | both / remote | [command reference](./reference.mdx#settings) |
 | `plugins …` | Plugin packages, approvals, licenses, publisher keys | both / remote | [contextindex plugins](./plugins.md) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Token analytics, diagnostics, extension points and acceleration, the top bar, plugin pages and actions, ContextIndex Cloud | see the reference | [command reference](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Setup, schema migrations, backups, installation details, the service | local | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Print the usage text | – | [below](#usage-text) |
 
@@ -190,6 +191,8 @@ the CLI:
 | `CONTEXTINDEX_ADMIN_PASSWORD` | The password for `setup-admin` and `reset-password`, without a prompt. |
 | `CONTEXTINDEX_USER_PASSWORD` | The password of `users create`, without a prompt. |
 | `CONTEXTINDEX_SECRET` | The value of `sign-in secret-set`, `chat secrets set` and `notifications set --smtp-password`, without a prompt. |
+| `CONTEXTINDEX_DB_CONNECTION_STRING` | The connection string of `database test` and `database select` with `--connection-string`. |
+| `CONTEXTINDEX_DB_PASSWORD`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | The passwords for `connectors save`, so that they are not in the connector file. |
 | `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Remote mode: the server and the API key ([Remote mode](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | More log output, for example `Information` or `Debug` (default: warnings and errors only). |
 

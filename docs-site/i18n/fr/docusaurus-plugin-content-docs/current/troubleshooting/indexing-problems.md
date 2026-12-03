@@ -157,6 +157,16 @@ les commandes Git s'arrêtent après 5 ou 30 minutes.
 - **Les grandes solutions C#** : le code C# très volumineux fait l'objet d'une analyse syntaxique uniquement (`C# corpus too large for semantic analysis …`), ce qui est plus rapide.
 - **Annulez** une exécution avec <span class="ci-ui" data-key="CancelRun">Annuler l'exécution</span> dans l'historique des exécutions ; elle s'arrête au fichier suivant.
 
+## Des relations vers un projet lié manquent {#linked-project-relations}
+
+Un plugin d'analyse peut créer des relations vers un projet lié. Lorsqu'il n'y parvient pas, les diagnostics de l'exécution en indiquent la raison
+([relations abandonnées](../developer-guide/analyzers#dropped-relations)) :
+
+| Diagnostic | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_RelationTargetProjectRejected">La relation a été ignorée, car l’identifiant « … » du projet cible est invalide ou le projet n’est pas directement lié au projet source.</span> | L'analyseur a désigné un projet qui n'est pas lié à celui-ci. | Liez le projet, ou corrigez l'analyseur. |
+| <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissing">… relation(s) ont été abandonnées : la clé cible n’existe pas dans le projet lié.</span> <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissingBy">… relation(s) de « … » ont été abandonnées : la clé cible n’existe pas dans le projet lié.</span> | Le projet lié n'a pas la clé, ou n'est pas encore indexé. | Indexez le projet lié, puis de nouveau celui-ci. |
+
 ## Bases de données {#databases}
 
 | Message | Cause | Solution |

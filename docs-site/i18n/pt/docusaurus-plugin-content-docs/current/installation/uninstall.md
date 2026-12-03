@@ -77,6 +77,7 @@ armazenadas, bem como o conjunto de chaves que as desencripta. As cópias de seg
 | `models/`, `chat-models/` | Modelos de embedding (135 MB a 2,4 GB cada) e modelos de chat (0,5 a 4,7 GB cada) | grande |
 | `backups/` | Cópias de segurança de `contextindex backup` e anteriores às atualizações | cada uma é uma cópia das bases de dados |
 | `keys/`, `database.json` | Conjunto de chaves e seleção da base de dados | muito pequeno |
+| `logs/` | O [arquivo de registos](../administration/observability#local-log-store): registo da aplicação e de segurança | cresce se não forem definidos limites |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Espelhos de repositórios remotos, plugins, relatórios, arquivos de atualizações transferidos, certificados, ficheiros de bloqueio | variável |
 
 Algumas localizações podem ser configuradas fora do diretório de dados; verifique na sua configuração os valores de `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Sem esta opção, `down` mantém-nos e um `up` posterior continua com os mesmos 
 | Os cookies e as definições guardadas no navegador para `127.0.0.1:5184` | O seu navegador | Elimine os dados do site no navegador, se pretender. |
 | Configuração do cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, definições do Claude Code | Remova a entrada `contextindex`. |
 | Chaves de API e tokens OAuth fornecidos a agentes noutras máquinas | A configuração desses agentes | Remova-os; com o servidor removido, deixam de funcionar de qualquer forma. |
-| Registos | A consola, o journal do systemd, `~/Library/Logs/ContextIndex.log` (se o tiver configurado), o registo do Docker | Elimine o ficheiro de registo se tiver criado um. |
+| Registos | `<data>/logs/` (removido com o diretório de dados, a menos que se tenha escolhido outra pasta), a consola, o journal do systemd, `~/Library/Logs/ContextIndex.log` (se o tiver configurado), o registo do Docker | Elimine o ficheiro de registo se tiver criado um. |
 
 ## Páginas relacionadas {#related-pages}
 

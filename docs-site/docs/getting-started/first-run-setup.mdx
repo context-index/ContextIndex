@@ -122,12 +122,12 @@ passes; the connection is also saved under Database connections.</span>
 | # | Field or button | Required | Default | Rules and messages |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="HostOrIp">Host name or IP address</span> | yes | – | Up to 253 characters. Invalid or empty: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Enter a host name or IP address.</span> |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | yes | 5432 | 1 to 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">The port must be between 1 and 65535.</span> |
+| 2 | <span class="ci-ui" data-key="Port">Port</span> | yes | 5432 | 1 to 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">The port must be between 1 and 65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Provisioning user</span> | yes | – | A PostgreSQL role, up to 63 characters. Help text: <span class="ci-ui" data-key="ProvisioningUserHint">Needs CREATEDB; owns the project databases and their schema.</span> Invalid: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Enter a valid PostgreSQL role name.</span> |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | yes | – | Up to 1024 characters. Empty: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">A password is required.</span> Too long: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">The password is too long.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Password</span> | yes | – | Up to 1024 characters. Empty: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">A password is required.</span> Too long: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">The password is too long.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Management database name</span> | yes | `contextindex` | 1 to 63 characters: letters, digits, `_` and `-`. Created by the migrations if it does not exist. Invalid: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Enter a valid database name.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">SSL/TLS mode</span> | no | Prefer | See [TLS modes](#tls-modes). |
-| 7 | <span class="ci-ui" data-key="ObsTestConnection">Test connection</span> | | | Runs [the checks](#what-test-connection-checks). Saves nothing and changes nothing on the server. |
+| 7 | <span class="ci-ui" data-key="TestConnection">Test connection</span> | | | Runs [the checks](#what-test-connection-checks). Saves nothing and changes nothing on the server. |
 | 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Test and use PostgreSQL</span> | | | Runs the checks again. When every required check passes, saves PostgreSQL and [restarts ContextIndex](#after-choosing-postgresql-the-automatic-restart); otherwise it is [refused](#test-and-use-postgresql-was-refused). |
 | 9 | <span class="ci-ui" data-key="SetupBackToSqlite">Back to SQLite</span> | | | Returns to the SQLite view. Nothing is saved. |
 
@@ -290,9 +290,9 @@ managed deployments, where the database is part of the deployment.
 
 | # | Field or button | Required | Default | Rules |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">User name</span> | yes | `admin` | Up to 64 characters: letters, digits and `- . _ @ +`. Used to sign in. |
+| 1 | <span class="ci-ui" data-key="UserName">User name</span> | yes | `admin` | Up to 64 characters: letters, digits and `- . _ @ +`. Used to sign in. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Display name</span> | no | `Administrator` | Up to 120 characters. Shown in the interface and the audit log. Empty: the user name is used. |
-| 3 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | yes | – | <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span> Up to 256 characters. |
+| 3 | <span class="ci-ui" data-key="Password">Password</span> | yes | – | <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span> Up to 256 characters. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Confirm password</span> | yes | – | The same password again. |
 | 5 | <span class="ci-ui" data-key="CreateAdministrator">Create administrator</span> | | | Creates the account with the Administrator role, signs you in and opens [the recovery codes](#step-2--recovery-codes). |
 

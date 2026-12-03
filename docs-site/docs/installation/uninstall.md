@@ -77,6 +77,7 @@ it, and the key ring that decrypts them. Backups stored elsewhere cannot be decr
 | `models/`, `chat-models/` | Embedding models (135 MB to 2.4 GB each) and chat models (0.5 to 4.7 GB each) | large |
 | `backups/` | Backups of `contextindex backup` and before upgrades | a copy of the databases each |
 | `keys/`, `database.json` | Key ring and database selection | tiny |
+| `logs/` | The [log store](../administration/observability#local-log-store): application and security log | grows unless limits are set |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Mirrors of remote repositories, plugins, reports, downloaded update archives, certificates, lock files | varies |
 
 Some locations can be configured outside the data directory; check your configuration for `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Without it, `down` keeps them and a later `up` continues with the same data.
 | The browser's cookies and saved settings for `127.0.0.1:5184` | Your browser | Delete the site data in the browser, if you want. |
 | MCP client configuration | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, Claude Code's settings | Remove the `contextindex` entry. |
 | API keys and OAuth tokens given to agents on other machines | Their configuration | Remove them; with the server gone they no longer work anyway. |
-| Logs | The console, the systemd journal, `~/Library/Logs/ContextIndex.log` (if you configured it), the Docker log | Delete the log file if you created one. |
+| Logs | `<data>/logs/` (removed with the data directory, unless another folder was chosen), the console, the systemd journal, `~/Library/Logs/ContextIndex.log` (if you configured it), the Docker log | Delete the log file if you created one. |
 
 ## Related pages {#related-pages}
 

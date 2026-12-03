@@ -35,7 +35,7 @@ Aşağıdakileri içeren bir `<timestamp>-manual` klasörü (örneğin `20261122
 | `database.json` | Varsa kaydedilmiş veritabanı seçimi. |
 | `manifest.json` | Biçim sürümü, zaman, ürün sürümü, neden (`manual`), sağlayıcı, yönetim veritabanının dahil edilip edilmediği, uygulanmış geçişler ve SHA-256 değeri ile boyutuyla birlikte her dosya. Ayrıca notlar. |
 
-Dahil edilmeyenler: modeller, eklentiler, Git yansıları ve raporlar (yeniden indirilebilir veya yeniden üretilebilir) ve **PostgreSQL veritabanları**.
+Dahil edilmeyenler: modeller, eklentiler, Git yansıları ve raporlar (yeniden indirilebilir veya yeniden üretilebilir), günlükler (`<data>/logs`) ve **PostgreSQL veritabanları**.
 
 Oluşturma yöntemi: yedek, erişimi yalnızca geçerli kullanıcıyla sınırlandırılmış `<name>.partial` klasörüne yazılır ve ancak her kopya
 doğrulandıktan sonra yeniden adlandırılır (`PRAGMA integrity_check` denetimi ve kopyanın geçiş geçmişinin veritabanınınkiyle eşleşmesi). Böylece kesintiye uğramış bir yedek

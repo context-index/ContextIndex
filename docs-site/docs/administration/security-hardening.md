@@ -21,7 +21,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 | First run | Every first-run setup needs a one-time setup token that is printed only in the server's console and log, valid 30 minutes, stored as a hash, and deleted when the first administrator exists. There is no switch to turn it off ([Password recovery](./password-recovery#the-setup-token)). |
 | Forgotten passwords | 10 one-time recovery codes per local account (stored as hashes), a reset link by e-mail only while e-mail demonstrably works, administrator resets and the command line on the server. Answers never tell whether an account exists ([Password recovery](./password-recovery)). |
 | Rate limits | Sign-in, setup, recovery codes, password reset, the second step and sign-in links: 10 attempts per 5 minutes and address; wrong recovery codes and second-step codes additionally 5 per account in 15 minutes. API and MCP: a token bucket per API key, user or address (240 per minute by default). Searches, impact analyses and reports in the UI: 4 at a time per user. Rejected requests get `429` with `Retry-After`. |
-| Access | Project access is denied unless granted and checked in every query; unknown and forbidden projects look the same. API keys and OAuth tokens are read-only and never reach the administration. |
+| Access | Project access is denied unless granted and checked in every query; unknown and forbidden projects look the same. API keys are read-only unless a `write` or `admin` scope was chosen for them (HTTP API only; `admin` only for an administrator); OAuth tokens are read-only. `mcp:write` lets only plugin MCP tools change data. |
 | Sources | Only administrators choose what is read; source folders must lie under the allowed roots; the data directory is always refused. Git runs without a shell, prompts or credential helpers and never runs repository filters or hooks. |
 | Secrets | Passwords of database connections, channel secrets and OAuth keys are encrypted with the Data Protection key ring, never shown again, never logged and never part of diagnostics packages. |
 | Outbound | No external AI services. Outbound connections happen only for actions of an administrator (model downloads with pinned checksums, Git remotes, the update check once enabled, the chat's web search once enabled), for the configured identity provider and notification channels, and for the [anonymous usage statistics](./usage-statistics) while they are on (counts only; the page shows the exact report). |
@@ -55,7 +55,8 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 - Keep `ContextIndex:Oidc:MaxSessionLifetime` short enough that removed group memberships take effect (default one day).
 - Leave `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` off and register MCP clients explicitly
   ([OAuth clients](./oauth-clients)).
-- Ask users to give API keys an expiry and a project restriction ([API Access](../user-guide/api-access)).
+- Ask users to give API keys an expiry and a project restriction, and to keep them read only unless a script must change something
+  ([API Access](../user-guide/api-access)).
 
 ### Sources {#sources}
 

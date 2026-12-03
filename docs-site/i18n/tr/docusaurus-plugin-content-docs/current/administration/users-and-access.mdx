@@ -58,7 +58,8 @@ hangi projelerde yapabileceğini belirler.
 
 Yönetici olmayan bir kullanıcı, bir izinle erişim sağlanana kadar **hiçbir proje** görmez: <span class="ci-ui" data-key="NoPermissions">Açık izin yok. Yöneticiler her şeye erişebilir; diğer kullanıcıların bir izin verilmesine ihtiyacı vardır.</span>
 
-Uzak MCP istemcilerinin API anahtarları ve OAuth token'ları, sahiplerinin rolü ne olursa olsun her zaman salt okunurdur. Belirli projelerle
+Uzak MCP istemcilerinin OAuth token'ları, sahiplerinin rolü ne olursa olsun salt okunurdur; sahibi <span class="ci-ui" data-key="ApiKeyAccessWrite">Okuma ve yazma</span>
+veya <span class="ci-ui" data-key="Administration">Yönetim</span> seçmediyse bir API anahtarı da öyledir ([anahtar kapsamları](../http-api/authentication#key-scopes)); `mcp:write` kapsamı yalnızca eklentilerin MCP araçlarını ilgilendirir. Belirli projelerle
 sınırlandırılmış bir API anahtarı, bu projelerden yalnızca sahibinin hâlâ okuyabildiklerini okur. Bkz. [API Erişimi](../user-guide/api-access).
 
 :::
@@ -77,7 +78,7 @@ sınırlandırılmış bir API anahtarı, bu projelerden yalnızca sahibinin hâ
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> ve altında e-posta adresi. Kendi hesabınızda <span class="ci-ui" data-key="You">siz</span> rozeti bulunur.
+1. <span class="ci-ui" data-key="UserName">Kullanıcı adı</span> ve altında e-posta adresi. Kendi hesabınızda <span class="ci-ui" data-key="You">siz</span> rozeti bulunur.
 2. <span class="ci-ui" data-key="PrincipalRole">Rol</span>: Yönetici (mor, kalkan simgeli), Bakımcı veya Okuyucu.
 3. <span class="ci-ui" data-key="AiStatus">Durum</span>: <span class="ci-ui" data-key="Active">Etkin</span>, <span class="ci-ui" data-key="Disabled">Devre dışı</span> veya
    <span class="ci-ui" data-key="LockedOut">Kilitlendi</span>. [Tek oturum açma](./single-sign-on) ile oluşturulan hesaplarda ayrıca
@@ -113,7 +114,7 @@ kodu adreslerinin ve SMS numaralarının sayısını gösteren rozetler veya <sp
 4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Kurtarma kodlarını yeniden oluştur</span> ([aşağıda](#regenerate-recovery-codes)).
 5. <span class="ci-ui" data-key="ResetSignInMethods">Oturum açma yöntemlerini sıfırla</span> ([aşağıda](#reset-sign-in-methods)).
 
-<span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>, <span class="ci-ui" data-key="DisplayName">Görünen ad</span>, <span class="ci-ui" data-key="LastLogin">Son oturum açma</span> ve
+<span class="ci-ui" data-key="UserName">Kullanıcı adı</span>, <span class="ci-ui" data-key="DisplayName">Görünen ad</span>, <span class="ci-ui" data-key="LastLogin">Son oturum açma</span> ve
 <span class="ci-ui" data-key="Created">Oluşturulma</span> sütunlarına göre sıralama yapılabilir.
 
 | Durum | Anlamı | Yapılacak işlem |
@@ -147,11 +148,11 @@ denetim günlüğüne `user.unlocked` olarak kaydedilir ve yönetim değişikli�
 
 | # | Alan | Kurallar | Notlar |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span> | Zorunlu, en fazla 64 karakter; harfler, rakamlar ve `- . _ @ +`; benzersiz. | Oturum açmak için kullanılır. Daha sonra değiştirilemez. |
+| 1 | <span class="ci-ui" data-key="UserName">Kullanıcı adı</span> | Zorunlu, en fazla 64 karakter; harfler, rakamlar ve `- . _ @ +`; benzersiz. | Oturum açmak için kullanılır. Daha sonra değiştirilemez. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Görünen ad</span> | İsteğe bağlı, en fazla 120 karakter. | Arayüzde ve denetim günlüğünde gösterilir. Boşsa kullanıcı adı kullanılır. |
 | 3 | <span class="ci-ui" data-key="Email">E-posta</span> | İsteğe bağlı, en fazla 256 karakter. | E-posta bildirimleri için gereklidir. Birden fazla hesap aynı adresi paylaşabilir. |
 | 4 | <span class="ci-ui" data-key="PrincipalRole">Rol</span> | Yönetici, Bakımcı veya Okuyucu (varsayılan: Okuyucu). | Alanın altındaki ipucu, seçilen rolü açıklar. |
-| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span> | Başka kural yoktur: uzun parola cümleleri kullanılabilir. |
+| 5 | <span class="ci-ui" data-key="Password">Parola</span> | <span class="ci-ui" data-key="PasswordRules">En az 4 farklı karakter içeren en az 12 karakter.</span> | Başka kural yoktur: uzun parola cümleleri kullanılabilir. |
 | 6 | <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> | Kullanıcı adı ve parola girildiğinde etkinleşir. | Ardından <span class="ci-ui">Kullanıcı oluşturuldu: ….</span> |
 
 Yeni bir kullanıcı, siz bir [proje izni](#project-permissions) ekleyene kadar hiçbir proje görmez. Kullanıcı ilk oturum açışında, başka
@@ -170,7 +171,7 @@ bunu gerektiriyorsa ikinci bir faktör ayarlar. Parola sıfırlama bağlantılar
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Kullanıcı adı</span>: salt okunur.
+1. <span class="ci-ui" data-key="UserName">Kullanıcı adı</span>: salt okunur.
 2. <span class="ci-ui" data-key="PrincipalRole">Rol</span>: hemen geçerli olur; kullanıcının açık oturumları bir sonraki kontrolde kapatılır.
 3. <span class="ci-ui" data-key="Active">Etkin</span>: kapatılması hesabı devre dışı bırakır (durum: <span class="ci-ui" data-key="Disabled">Devre dışı</span>).
 

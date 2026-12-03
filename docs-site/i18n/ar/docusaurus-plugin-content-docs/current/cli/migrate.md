@@ -40,8 +40,8 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 ```text
 ContextIndex 0.9.0
 Management database (Sqlite): up to date
-  applied migrations: 20, latest known: 20261122170304_UsageBuckets
-Project databases: 1 active, knowledge schema version of this build: 2
+  applied migrations: 42, latest known: 20261202120000_KnowledgeSchemaV5
+Project databases: 1 active, knowledge schema version of this build: 5
 ```
 
 | السطر | المعنى |
@@ -69,8 +69,8 @@ Project databases: 1 active, knowledge schema version of this build: 2
 
 ```text
 Verified backup: /srv/contextindex/backups/20261122T211956Z-pre-upgrade-0.9.0
-Applied 2 migration(s): 20261122005153_SearchQualityDays, 20261122170304_UsageBuckets
-All project databases are at knowledge schema version 4.
+Applied 1 migration(s): 20261202120000_KnowledgeSchemaV5
+All project databases are at knowledge schema version 5.
 ```
 
 أو، عندما لا توجد ترحيلات معلّقة، <span class="ci-msg">The management database is up to date.</span> تُطبع التحذيرات إلى stderr بالصيغة `warning: …`، مثل <span class="ci-msg">warning: The pre-upgrade backup was skipped (--skip-backup).</span>، و<span class="ci-msg">warning: ContextIndex did not back up the PostgreSQL database before upgrading it (backup confirmed by the

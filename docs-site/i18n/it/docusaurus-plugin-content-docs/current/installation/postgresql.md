@@ -131,9 +131,9 @@ In **Amministrazione → Connessioni ai database**, l'unica connessione PostgreS
 | Campo | Valore predefinito | Significato |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Nome host o indirizzo IP</span> | – | Il server |
-| <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | 5432 | Da 1 a 65535 |
+| <span class="ci-ui" data-key="Port">Porta</span> | 5432 | Da 1 a 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Utente di provisioning</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Se lasci il campo vuoto durante la modifica, la password memorizzata viene mantenuta. |
+| <span class="ci-ui" data-key="Password">Password</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Memorizzata in forma crittografata; non viene mai più mostrata.</span> Se lasci il campo vuoto durante la modifica, la password memorizzata viene mantenuta. |
 | <span class="ci-ui" data-key="RuntimeUser">Utente di runtime (consigliato)</span> | vuoto | <span class="ci-ui" data-key="RuntimeUserHint">Un ruolo con privilegi limitati, senza CREATEDB, per tutte le letture e scritture; vuoto = l'utente di provisioning.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Password di runtime</span> | – | Abilitata quando viene inserito un utente di runtime |
 | <span class="ci-ui" data-key="TlsMode">Modalità SSL/TLS</span> | Richiedi | <span class="ci-ui" data-key="TlsModeHint">Richiedere TLS per i server raggiunti tramite rete.</span> |
@@ -142,9 +142,9 @@ In **Amministrazione → Connessioni ai database**, l'unica connessione PostgreS
 | <span class="ci-ui" data-key="ConnectionTimeout">Timeout di connessione</span> | 15 s | Da 1 a 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Database di manutenzione</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Usato per le verifiche a livello di server e per CREATE DATABASE (di solito postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> esegue undici verifiche e non modifica nulla sul server. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizza un test di provisioning</span>
+<span class="ci-ui" data-key="TestConnection">Verifica connessione</span> esegue undici verifiche e non modifica nulla sul server. <span class="ci-ui" data-key="AllowProvisioningProbe">Autorizza un test di provisioning</span>
 crea inoltre un database temporaneo `ci_probe_…`, abilita pgvector, usa una tabella (come utente di runtime)
-e infine rimuove il database. <span class="ci-ui" data-key="SaveChanges">Salva modifiche</span> esegue prima le verifiche e rifiuta di salvare un utente di provisioning privo di CREATEDB.
+e infine rimuove il database. <span class="ci-ui" data-key="SaveChanges">Salva modifiche</span> (nella barra di salvataggio che compare dopo una modifica) esegue prima le verifiche e rifiuta di salvare un utente di provisioning privo di CREATEDB.
 Tutte le verifiche e i messaggi con le relative soluzioni: [I controlli della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection). La pagina
 stessa: [Connessioni ai database](../administration/database-connections).
 

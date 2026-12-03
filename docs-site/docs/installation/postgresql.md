@@ -131,9 +131,9 @@ Under **Administration → Database connections**, the one PostgreSQL connection
 | Field | Default | Meaning |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Host name or IP address</span> | – | The server |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 to 65535 |
+| <span class="ci-ui" data-key="Port">Port</span> | 5432 | 1 to 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Provisioning user</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Needs CREATEDB; owns the project databases and their schema.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Stored encrypted; never shown again.</span> Empty when editing: the stored password is kept. |
+| <span class="ci-ui" data-key="Password">Password</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Stored encrypted; never shown again.</span> Empty when editing: the stored password is kept. |
 | <span class="ci-ui" data-key="RuntimeUser">Runtime user (recommended)</span> | empty | <span class="ci-ui" data-key="RuntimeUserHint">A restricted role without CREATEDB for all reads and writes; empty = the provisioning user.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Runtime password</span> | – | Enabled when a runtime user is entered |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS mode</span> | Require | <span class="ci-ui" data-key="TlsModeHint">Require TLS for servers reached over a network.</span> |
@@ -142,9 +142,9 @@ Under **Administration → Database connections**, the one PostgreSQL connection
 | <span class="ci-ui" data-key="ConnectionTimeout">Connection timeout</span> | 15 s | 1 to 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Maintenance database</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Used for server-level checks and CREATE DATABASE (usually postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Test connection</span> runs eleven checks and changes nothing on the server. <span class="ci-ui" data-key="AllowProvisioningProbe">Authorize a
+<span class="ci-ui" data-key="TestConnection">Test connection</span> runs eleven checks and changes nothing on the server. <span class="ci-ui" data-key="AllowProvisioningProbe">Authorize a
 provisioning test</span> additionally creates a temporary database `ci_probe_…`, enables pgvector, uses a table (as the runtime user)
-and removes it again. <span class="ci-ui" data-key="SaveChanges">Save changes</span> tests first and refuses to save a provisioning user without CREATEDB.
+and removes it again. <span class="ci-ui" data-key="SaveChanges">Save changes</span> (in the save bar that appears after a change) tests first and refuses to save a provisioning user without CREATEDB.
 Every check and message with its solution: [PostgreSQL connection checks fail](../troubleshooting/postgresql-connection). The page
 itself: [Database connections](../administration/database-connections).
 

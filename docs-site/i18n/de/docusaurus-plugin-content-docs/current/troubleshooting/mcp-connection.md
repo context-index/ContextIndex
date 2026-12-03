@@ -42,6 +42,7 @@ Teste den Befehl manuell in derselben Umgebung wie der Agent:
 | `400` *HTTPS is required.* | OAuth über unverschlüsseltes HTTP von einem anderen Computer aus. | Verwende HTTPS. |
 | `503` *The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. …* | Central-Modus ohne `PublicBaseUrl` oder explizite `AllowedHosts`. | Setze `ContextIndex:PublicBaseUrl`. |
 | `/mcp` antwortet nicht als MCP-Endpunkt (stattdessen eine Seite oder *not found*) | Remote-MCP ist ausgeschaltet (`ContextIndex:RemoteMcp:Enabled=false`). | Schalte es ein oder verwende den lokalen Server. |
+| <span class="ci-msg">The tool '…' changes data: the API key or token needs the scope 'mcp:write'.</span> | Ein Plugin-MCP-Tool, das Daten ändert, wurde ohne diesen Scope aufgerufen; die Scopes `write` und `admin` zählen auf `/mcp` nicht. | Erstelle einen API-Schlüssel mit <span class="ci-ui" data-key="ApiKeyMcpWrite">MCP-Tools von Plugins dürfen Daten ändern (mcp:write)</span>, oder melde dich erneut über OAuth an und stimme zu. |
 | `429` *Too many requests. Wait before retrying.* | Das Limit pro Schlüssel (standardmässig 240 Anfragen pro Minute). | Sende die Anfragen langsamer oder erhöhe `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |
 | Die Verbindung schlägt fehl, bevor eine Antwort eintrifft | Die Adresse ist falsch, der Server läuft im Local-Modus auf einem anderen Rechner, oder ein Proxy blockiert die Verbindung. | Prüfe die URL in einem Browser: `https://<host>/health`. |
 
