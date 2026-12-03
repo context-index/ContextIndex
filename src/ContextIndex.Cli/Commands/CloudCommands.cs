@@ -58,6 +58,11 @@ public static class CloudCommands
              CliOption.Text("email", "e-mail", "Optional: the e-mail the licence belongs to (not needed).")],
             details: "The free licence renews automatically every 30 days while the server is online. It needs an internet connection from time to time: " +
                      "if the server stays offline, the plugin stops new work when the licence expires; its data stays. The non-commercial use is confirmed again once a year.");
+        yield return Send("cloud free-plugin-license", "<plugin-id>", "Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.",
+            "POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}", ["cloud.free-plugin-license.requested"],
+            c => $"{Base}/free-plugin-licenses/{E(c.Argument(0, "plugin id"))}",
+            details: "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. " +
+                     "A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days.");
         yield return Send("cloud trial", "<plugin-id>", "Start a trial of a plugin (its length is the cloud's) and activate its seat online.",
             "POST /api/v1/admin/cloud/store/{pluginId}/trial", ["cloud.trial.started"], c => $"{Base}/store/{E(c.Argument(0, "plugin id"))}/trial",
             c => new JsonObject { ["email"] = c.Value("email") }, [CliOption.Text("email", "e-mail", "The administrator's e-mail (only when the server is not linked).")],

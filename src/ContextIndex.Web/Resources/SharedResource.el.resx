@@ -7522,18 +7522,24 @@
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Ο κατάλογος προσθέτων ορίζεται από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog): μόνο για ανάγνωση εδώ. Αλλάξτε τον εκεί και επανεκκινήστε το ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>Το ContextIndex εκτελείται στο επίσημο κοντέινερ: η διεύθυνση του καταλόγου προσθέτων προέρχεται μόνο από τις ρυθμίσεις διαμόρφωσης (ContextIndex:Plugins:Catalog:Url) και δεν μπορεί να αλλάξει εδώ. Μπορείτε ακόμη να ενεργοποιείτε ή να απενεργοποιείτε τον κατάλογο.</value></data>
   <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Δωρεάν · δωρεάν άδεια ενεργή έως {0} (ανανεώνεται αυτόματα)</value></data>
-  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια δεν έχει αποκτηθεί ακόμη</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Δωρεάν · δεν υπάρχει ακόμη δωρεάν άδεια: το πρόσθετο παραμένει ανενεργό μέχρι να αποκτήσει άδεια (το ContextIndex τη ζητά αυτόματα όταν είναι συνδεδεμένο)</value></data>
   <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια δεν μπόρεσε να ανανεωθεί: {0}</value></data>
   <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>δεν ήταν δυνατή η σύνδεση με το ContextIndex Cloud</value></data>
   <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>η μη εμπορική χρήση πρέπει να επιβεβαιωθεί ξανά</value></data>
   <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>το πρόσθετο δεν προσφέρει πλέον δωρεάν άδεια</value></data>
   <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>η ανανέωση απορρίφθηκε ({0})</value></data>
-  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια έληξε στις {0}</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια έληξε στις {0}: το πρόσθετο παραμένει ανενεργό μέχρι να ανανεωθεί</value></data>
   <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Δωρεάν · η άδεια ισχύει έως {0} (χωρίς αυτόματη ανανέωση)</value></data>
   <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Δωρεάν · η άδεια είναι εγκατεστημένη</value></data>
   <data name="PluginFreeLicenseState" xml:space="preserve"><value>Δωρεάν · άδεια: {0}</value></data>
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Δωρεάν · χωρίς δωρεάν άδεια όσο το ContextIndex Cloud είναι απενεργοποιημένο</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Δωρεάν · το ContextIndex Cloud δεν προσφέρει δωρεάν άδεια για αυτό το πρόσθετο</value></data>
+  <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>Το {0} δεν λαμβάνει πλέον άδεια δωρεάν προσθέτων. Η τρέχουσα άδεια ισχύει μέχρι να λήξει.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>Το {0} δεν είναι εγκατεστημένο δωρεάν πρόσθετο: η άδεια δωρεάν προσθέτων ισχύει μόνο για δωρεάν πρόσθετα που είναι εγκατεστημένα εδώ.</value></data>
+  <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Η δωρεάν άδεια αποκτήθηκε και ενεργοποιήθηκε για αυτόν τον υπολογιστή.</value></data>
+  <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>το ContextIndex Cloud την απέρριψε ({0})</value></data>
+  <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>κανένας λογαριασμός αυτής της εγκατάστασης δεν έχει διεύθυνση e-mail για τη θέση</value></data>
+  <data name="PluginFreeLicenseRequestFailed" xml:space="preserve"><value>Δωρεάν · η δωρεάν άδεια δεν μπόρεσε ακόμη να αποκτηθεί ({0}): το πρόσθετο παραμένει ανενεργό μέχρι να αποκτήσει άδεια· το ContextIndex θα προσπαθήσει ξανά αυτόματα</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Προσθήκη άδειας χρήσης</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Αναζήτηση εγκατεστημένων προσθέτων</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Όνομα, κατηγορία, αναγνωριστικό ή εκδότης</value></data>

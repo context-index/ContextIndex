@@ -58,7 +58,7 @@ public sealed partial class CloudService
         var rows = await db.PluginLicenses.AsNoTracking().Where(l => l.RemovedAt == null).OrderByDescending(l => l.UploadedAt)
             .Select(l => new { l.PluginId, l.Content }).ToListAsync(cancellationToken);
         return rows.GroupBy(r => r.PluginId, StringComparer.Ordinal).Select(g => (g.Key, LicenseVerifier.Peek(Encoding.UTF8.GetBytes(g.First().Content)).Payload))
-            .Where(x => x.Payload is { IsFormat2: true, IsPersonal: false, IsTrial: false } p && IsCloudLicense(p))
+            .Where(x => x.Payload is { IsFormat2: true, IsFreeOfCharge: false, IsTrial: false } p && IsCloudLicense(p))
             .Select(x => (x.Key, x.Payload!)).ToList();
     }
 

@@ -1,0 +1,255 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.Core.Plugins;
+using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.IntegrationTests.Plugins;
+using ContextIndex.Plugins.Licensing;
+using ContextIndex.Plugins.Signing;
+using ContextIndex.Tests.Shared;
+using Microsoft.Extensions.DependencyInjection;
+using static ContextIndex.IntegrationTests.Cloud.CloudServiceTests;
+
+namespace ContextIndex.IntegrationTests.Cloud;
+
+/// <summary>
+/// Free-plugin licences (owner decision 2026-12-03) against the fake cloud: installing a free plugin requests its free licence automatically
+/// (no extra click; licence kind free, commercial use, no confirmation), the licence is renewed while online, a free plugin without a valid
+/// licence is loaded but inactive with the reason, it works again after "Get the free licence", an activated licence works offline until
+/// its expiry plus grace (the rules of paid licences), free plugins installed before get their licence at the next pass, a Personal licence is
+/// turned into a free-plugin licence, and an older cloud without the endpoint leaves a valid Personal licence working.
+/// </summary>
+public sealed class FreePluginLicenceTests
+{
+    private const string Id = "acme.free-lines";
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+    private static readonly PublisherKeyPair Publisher = PublisherKeys.Generate();
+
+    private static Task<Setup> CreateAsync(bool enabled = true, bool personal = true) => CloudServiceTests.CreateAsync(enabled: enabled,
+        settings: new Dictionary<string, string?>
+        {
+            ["ContextIndex:Plugins:Enabled"] = "true",
+            ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:Name"] = "Acme Ltd",
+            ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = Publisher.PublicKey,
+            ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = PublisherKeys.FormatFingerprint(Publisher.Fingerprint),
+        },
+        catalog: cloud => cloud.Plugins.Add(new FakeCloud.Plugin(Id, "Free lines", Personal: personal, TrialDays: null, FreePlugin: true)), environmentName: "Development");
+
+    private static string Host => PluginCompatibility.CurrentHostVersion;
+
+    // Signed with a first-party key of this development host (released with this version, like the Dark Mode plugin).
+    private static byte[] Package() => TestPackages.LinesPackage(Id, Host, "f:", new PackageSigningKey(Publisher.PrivateKeyPem, "Acme Ltd"), manifest: $$"""
+        {
+          "schemaVersion": 1, "id": "{{Id}}", "name": "Free lines", "version": "{{Host}}", "hostVersion": "{{Host}}", "publisher": { "name": "Acme Ltd" }, "license": "MIT",
+          "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.0.1" }, "capabilities": [ "content-analyzer" ],
+          "activation": { "requiresRestart": false }, "pricing": { "model": "free" }
+        }
+        """);
+
+    private static async Task InstallAsync(Setup setup)
+    {
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(TestEnvironment.Admin, new MemoryStream(Package()), "free-lines.cipkg", Ct);
+    }
+
+    private static PluginRuntime Runtime(Setup setup) => setup.Env.Services.GetRequiredService<PluginRuntime>();
+
+    /// <summary>Activates the installed plugin and waits for the host's verdict on its free licence (checked in the background after the activation).</summary>
+    private static async Task ActivateAsync(Setup setup)
+    {
+        var runtime = Runtime(setup);
+        var package = runtime.Scan().Packages.Single(p => p.Manifest?.Id == Id);
+        var result = runtime.Activate(package, package.Dependencies.Select(d => d.Sha256).ToHashSet(StringComparer.Ordinal));
+        Assert.True(result.Outcome == PluginActivationOutcome.Activated, result.Message);
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (runtime.HostLicenseStatus(Id) is null || runtime.IsCheckingLicense(Id))
+        {
+            if (DateTime.UtcNow > deadline) Assert.Fail("The free licence was not evaluated after the activation.");
+            await Task.Delay(25, Ct);
+        }
+    }
+
+    private static async Task<string?> RecheckAsync(Setup setup)
+    {
+        await Runtime(setup).RunLicenseCheckAsync(Id, Ct);
+        return Runtime(setup).LicenseRefusal(Id);
+    }
+
+    [Fact]
+    public async Task Installing_a_free_plugin_requests_its_free_licence_automatically_and_the_plugin_runs_with_it()
+    {
+        await using var setup = await CreateAsync();
+        await InstallAsync(setup);
+
+        // No extra click: the install asked the cloud for the free-plugin licence (no non-commercial confirmation), installed it and activated the seat.
+        var call = Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
+        Assert.DoesNotContain("nonCommercial", call.Text, StringComparison.Ordinal);
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/api/v1/free-licenses");
+        var licence = await setup.LicenseAsync(Id);
+        Assert.True(licence.Installed);
+        Assert.Equal(LicenseEditions.Free, licence.Details!.Edition);
+        Assert.Null(licence.Details.NonCommercial);
+        Assert.Equal(PluginLicenseStates.Valid, licence.HostState);
+        var audit = Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested"));
+        Assert.True(audit.Success);
+        Assert.Contains("requested automatically after the install", audit.Details!, StringComparison.Ordinal);
+        Assert.Contains("none → free", audit.Details!, StringComparison.Ordinal);
+        Assert.NotEqual("system", audit.Actor);
+        var status = await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.Equal(CloudFreeLicenseKinds.Free, status.License!.Kind);
+
+        // The plugin needs its licence and has one: it works.
+        await ActivateAsync(setup);
+        var runtime = Runtime(setup);
+        Assert.True(runtime.FreeLicensesEnforced);
+        Assert.True(runtime.RequiresLicense(Id));
+        Assert.Equal(PluginLicenseStates.Valid, runtime.HostLicenseStatus(Id)!.State);
+        Assert.Null(runtime.LicenseRefusal(Id));
+    }
+
+    [Fact]
+    public async Task Without_a_valid_licence_a_free_plugin_is_inactive_with_the_reason_and_works_after_get_the_free_licence()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.Offline = true;
+        await InstallAsync(setup);
+        var status = await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.Null(status.License);
+        Assert.Equal(("unreachable", "install"), (status.Attempt!.Error, status.Attempt.Trigger));
+        Assert.False(Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested")).Success);
+
+        // Loaded but inactive, with what to do.
+        await ActivateAsync(setup);
+        var runtime = Runtime(setup);
+        Assert.Contains(runtime.Describe(), p => p.PluginId == Id && p.State == PluginRuntimeState.Active);
+        Assert.Equal(PluginLicenseStates.Missing, runtime.HostLicenseStatus(Id)!.State);
+        Assert.Contains("needs its free licence", runtime.LicenseRefusal(Id), StringComparison.Ordinal);
+        await using (var scope = setup.Env.Services.CreateAsyncScope())
+        {
+            var plugin = (await scope.ServiceProvider.GetRequiredService<PluginAdministrationService>().GetOverviewAsync(TestEnvironment.Admin, Ct)).Plugins
+                .First(p => p.ExpectedPluginId == Id);
+            Assert.Equal("needed", PluginLifecycle.LicenceState(plugin));
+        }
+
+        // "Get the free licence" (the same operation as the API and the CLI): the plugin works.
+        setup.Cloud.Offline = false;
+        var result = await setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.Equal(LicenseEditions.Free, result.Edition);
+        Assert.Null(runtime.LicenseRefusal(Id));
+        Assert.Contains("requested by an administrator", (await setup.AuditAsync("cloud.free-plugin-license.requested")).Last().Details!, StringComparison.Ordinal);
+        Assert.Null((await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct))).Attempt);
+
+        // Only installed free plugins get one.
+        await Assert.ThrowsAsync<ContextIndex.Modules.Projects.ValidationException>(() =>
+            setup.RunAsync(s => s.RequestFreePluginLicenseAsync(TestEnvironment.Admin, PluginId, Ct)));
+    }
+
+    [Fact]
+    public async Task An_activated_free_licence_works_offline_until_its_expiry_plus_grace_and_is_renewed_while_online()
+    {
+        await using var setup = await CreateAsync();
+        await InstallAsync(setup);
+        await ActivateAsync(setup);
+        Assert.Null(Runtime(setup).LicenseRefusal(Id));
+
+        // Offline: 14 days of validity plus 7 days of grace, like a paid licence.
+        setup.Cloud.Offline = true;
+        setup.Time.Now = setup.Time.Now.AddDays(15);
+        Assert.Null(await RecheckAsync(setup));
+        Assert.Equal(PluginLicenseStates.Grace, Runtime(setup).HostLicenseStatus(Id)!.State);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        setup.Time.Now = setup.Time.Now.AddDays(7);
+        Assert.Contains("expired", await RecheckAsync(setup), StringComparison.Ordinal);
+
+        // Online again: the next pass renews it and the plugin works.
+        setup.Cloud.Offline = false;
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        var pass = await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.True(pass.FreeRenewed >= 1);
+        Assert.Null(await RecheckAsync(setup));
+        Assert.Contains(await setup.AuditAsync("cloud.free-plugin-license.renewed"), a => a.Success && a.Details!.Contains("renewed automatically while online", StringComparison.Ordinal));
+        Assert.Contains(await setup.AuditAsync("cloud.free-plugin-license.renewed"), a => !a.Success);
+
+        // Not renewed early: the next pass before renewAfter asks nothing.
+        var calls = setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-plugin-licenses");
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(calls, setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-plugin-licenses"));
+
+        // A plugin that became paid gets no renewal; its licence runs until it expires.
+        setup.Cloud.BecamePaid.Add(Id);
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        var status = await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.True(status.License!.BecamePaid);
+        Assert.Null(await RecheckAsync(setup));
+        calls = setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-plugin-licenses");
+        setup.Time.Now = setup.Time.Now.AddDays(1);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(calls, setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-plugin-licenses"));
+    }
+
+    [Fact]
+    public async Task Free_plugins_installed_before_get_their_licence_at_the_next_pass_and_a_personal_licence_is_turned_into_one()
+    {
+        await using var setup = await CreateAsync();
+        // Installed while the cloud was not reachable (like an installation before this change): the next pass while online requests it.
+        setup.Cloud.Offline = true;
+        await InstallAsync(setup);
+        setup.Cloud.Offline = false;
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(2, setup.Cloud.Calls.Count(c => c.Path == "/api/v1/free-plugin-licenses"));
+        Assert.Contains("first pass while online", (await setup.AuditAsync("cloud.free-plugin-license.requested")).Last().Details!, StringComparison.Ordinal);
+        Assert.Equal(LicenseEditions.Free, (await setup.LicenseAsync(Id)).Details!.Edition);
+    }
+
+    [Fact]
+    public async Task A_personal_licence_of_a_free_plugin_is_turned_into_a_free_plugin_licence_and_keeps_working_with_an_older_cloud()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.NoFreePluginLicenses = true;
+        await InstallAsync(setup);
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, Id, new CloudFreeLicenseRequest(true, setup.Cloud.TermsVersion), Ct));
+        await ActivateAsync(setup);
+        // An older cloud (no free-plugin licences yet): the valid Personal licence keeps the plugin working.
+        Assert.Null(Runtime(setup).LicenseRefusal(Id));
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(CloudFreeLicenseKinds.Personal, (await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct))).License!.Kind);
+        Assert.Null(await RecheckAsync(setup));
+
+        // With the endpoint the next pass turns it into the free-plugin licence (same subscription, audited old → new).
+        setup.Cloud.NoFreePluginLicenses = false;
+        setup.Time.Now = setup.Time.Now.AddHours(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        var status = await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.Equal(CloudFreeLicenseKinds.Free, status.License!.Kind);
+        Assert.True(status.Offered);
+        var audit = (await setup.AuditAsync("cloud.free-plugin-license.requested")).Last();
+        Assert.True(audit.Success);
+        Assert.Contains("in place of the Personal licence", audit.Details!, StringComparison.Ordinal);
+        Assert.Contains("personal LIC-", audit.Details!, StringComparison.Ordinal);
+        Assert.Equal(LicenseEditions.Free, (await setup.LicenseAsync(Id)).Details!.Edition);
+        Assert.Null(await RecheckAsync(setup));
+    }
+
+    [Fact]
+    public async Task Without_the_cloud_a_free_plugin_needs_no_licence_and_nothing_is_requested()
+    {
+        await using var setup = await CreateAsync(enabled: false);
+        await InstallAsync(setup);
+        Assert.Empty(setup.Cloud.Calls);
+        var runtime = Runtime(setup);
+        Assert.False(runtime.FreeLicensesEnforced);
+        var package = runtime.Scan().Packages.Single(p => p.Manifest?.Id == Id);
+        Assert.Equal(PluginActivationOutcome.Activated, runtime.Activate(package, package.Dependencies.Select(d => d.Sha256).ToHashSet(StringComparer.Ordinal)).Outcome);
+        Assert.False(runtime.RequiresLicense(Id));
+        Assert.Null(runtime.LicenseRefusal(Id));
+    }
+}

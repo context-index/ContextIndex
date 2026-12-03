@@ -257,7 +257,7 @@ public sealed partial class CloudService
         var info = await licenses.GetAsync(pluginId, cancellationToken);
         if (!info.Installed || info.Details?.Seats.ThisSeat is null) return false;
         var payload = await InstalledPayloadAsync(pluginId, cancellationToken);
-        return payload is not null && !payload.IsTrial && !payload.IsPersonal;
+        return payload is not null && !payload.IsTrial && !payload.IsFreeOfCharge;
     }
 
     private Exception PurchaseFailure(CloudResult<CloudPurchaseStart> result, string name, int maxSeats) => result.Problem?.Code switch

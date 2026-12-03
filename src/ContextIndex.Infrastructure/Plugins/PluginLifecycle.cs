@@ -34,8 +34,13 @@ public sealed record PluginLifecycle(string State, string? NextStep, IReadOnlyLi
 
     public static string LicenceState(PluginInfo plugin)
     {
-        if (plugin.Free) return "free";
         var licence = plugin.License;
+        if (plugin.Free)
+        {
+            // While the ContextIndex Cloud is on a free plugin needs its free licence (the plugin's own report or the host's verdict).
+            if (!plugin.FreeLicenseRequired) return "free";
+            return licence?.Status is { IsUsable: true } || licence?.HostState is { } verdict && PluginLicenseStates.IsUsable(verdict) ? "licensed" : "needed";
+        }
         if (licence?.Status is { IsUsable: true } reported) return reported.Trial ? "trial" : "licensed";
         if (licence?.Status is null && licence?.HostState is { } host && PluginLicenseStates.IsUsable(host)) return "licensed";
         return licence is { Licensed: true } or { Installed: true } || plugin.Pricing?.Model == PluginPricingModels.Paid ? "needed" : "free";

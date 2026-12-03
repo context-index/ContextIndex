@@ -97,15 +97,22 @@ public sealed record CloudPendingLink(string UserCode, string VerificationUri, s
 /// <param name="ReconfirmSoon">The yearly non-commercial confirmation is due within 30 days (or due now).</param>
 public sealed record CloudFreeLicenseInfo(string PluginId, string LicenseId, DateTimeOffset ExpiresAt, DateTimeOffset? RenewAfter, int DaysLeft,
     DateTimeOffset? ConfirmedAt, string? TermsVersion, DateTimeOffset? ReconfirmAfter, bool ReconfirmSoon, DateTimeOffset? LastRenewalAt, DateTimeOffset? LastAttemptAt,
-    string? LastError, bool ConfirmationRequired, bool BecamePaid, string? StoreUrl, string? PromotionCode);
+    string? LastError, bool ConfirmationRequired, bool BecamePaid, string? StoreUrl, string? PromotionCode)
+{
+    /// <summary><see cref="CloudFreeLicenseKinds"/>: <c>personal</c> (non-commercial, yearly confirmation) or <c>free</c> (free-plugin licence, commercial use included).</summary>
+    public string Kind { get; init; } = CloudFreeLicenseKinds.Personal;
+}
 
 /// <summary>What the licence panel of a free plugin shows about its free licence (read without asking for a licence).</summary>
 /// <param name="Enabled">The release switch of the ContextIndex Cloud is on; off (offline installations): no free licence is requested or renewed.</param>
-/// <param name="Offered">Whether the catalog of this version offers a free Personal licence for the plugin; null while no catalog was loaded.</param>
+/// <param name="Offered">Whether the catalog of this version offers a free licence for the plugin (the free-plugin licence, else the Personal one); null while no catalog was loaded.</param>
 /// <param name="License">The free licence this installation renews automatically, null when none was obtained.</param>
 public sealed record CloudFreeLicenseStatus(bool Enabled, bool? Offered, CloudFreeLicenseInfo? License)
 {
     public static readonly CloudFreeLicenseStatus Off = new(false, null, null);
+
+    /// <summary>The last failed automatic request of the first free-plugin licence (retried automatically); null when none failed.</summary>
+    public CloudFreePluginAttempt? Attempt { get; init; }
 }
 
 /// <summary>A plugin of the cloud store for this ContextIndex version, with what is installed and licensed here.</summary>
