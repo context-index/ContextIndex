@@ -152,6 +152,84 @@ public sealed class IndexingCpuBudgetTests : IDisposable
         Assert.Equal(0, IndexingCpuBudget.Active);
     }
 
+    [Fact]
+    public async Task Work_awaited_under_a_permit_keeps_the_slot_while_it_computes_and_hands_it_on_while_it_waits()
+    {
+        IndexingCpuBudget.SetProcessorCountForTesting(2);
+        IndexingCpuBudget.Configure(50); // 1 thread, as on a two-processor runner
+        IndexingCpuBudget.SetWaitingGraceForTesting(TimeSpan.FromMilliseconds(200));
+        try
+        {
+            // Work that finishes within the grace keeps the slot: the next file still waits.
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var next = IndexingCpuBudget.AcquireAsync(Ct).AsTask();
+                Assert.Equal(7, await file.AwaitAsync(Task.Run(() => 7, Ct), Ct));
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                Assert.False(next.IsCompleted);
+                file.Dispose();
+                (await next.WaitAsync(TimeSpan.FromSeconds(10), Ct)).Dispose();
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // Work that waits hands the slot on to the next file and takes it again, in turn, before the caller continues.
+            var waits = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var awaiting = file.AwaitAsync(waits.Task, Ct);
+                using var next = await IndexingCpuBudget.AcquireAsync(Ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), Ct);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                waits.SetResult(42);
+                await Task.Delay(300, Ct);
+                Assert.False(awaiting.IsCompleted); // the next file holds the slot
+                next.Dispose();
+                Assert.Equal(42, await awaiting.WaitAsync(TimeSpan.FromSeconds(10), Ct));
+                Assert.Equal(1, IndexingCpuBudget.Active);
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // A failure after the slot was handed on is rethrown as itself; the permit holds nothing then.
+            var fails = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var awaiting = file.AwaitAsync(fails.Task, Ct);
+                await WaitUntilAsync(() => IndexingCpuBudget.Active == 0);
+                fails.SetException(new InvalidOperationException("analyzer failed"));
+                var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => awaiting);
+                Assert.Equal("analyzer failed", ex.Message);
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // Cancelled while it waits to take the slot again: the permit holds nothing and the slot is not lost.
+            using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+            var cancelled = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var awaiting = file.AwaitAsync(cancelled.Task, cancel.Token);
+                using var other = await IndexingCpuBudget.AcquireAsync(Ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), Ct);
+                cancelled.SetResult(1);
+                await cancel.CancelAsync();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => awaiting);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+        }
+        finally
+        {
+            IndexingCpuBudget.SetWaitingGraceForTesting(null);
+        }
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "the condition was not met within 10 s");
+            await Task.Delay(10, Ct);
+        }
+    }
+
     private static void InterlockedMax(ref int target, int value)
     {
         int current;
