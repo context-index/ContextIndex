@@ -28,17 +28,15 @@ public sealed class GpuEmbeddingPlatformUiTests : IAsyncDisposable
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 
     [Theory]
-    [InlineData(false, false, "en")]
-    [InlineData(true, false, "ar")]
-    [InlineData(false, true, "en")]
-    [InlineData(true, true, "ar")]
-    public void Device_hints_follow_detection_and_available_offers(bool needsDriver, bool hasOffers, string language)
+    [InlineData(false, "en")]
+    [InlineData(true, "ar")]
+    public void Device_hints_follow_detection(bool needsDriver, string language)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
-        var cut = this.context.Render<AcceleratorHints>(p => p.Add(c => c.NeedsDriver, needsDriver)
-            .Add(c => c.Offers, hasOffers ? [new ContextIndex.Infrastructure.Cloud.PluginOffer("demo", "Demo", "/admin/plugins/store?plugin=demo")] : []));
+        var cut = this.context.Render<AcceleratorHints>(p => p.Add(c => c.NeedsDriver, needsDriver));
         Assert.Equal(needsDriver, cut.FindAll("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").Count == 1);
-        Assert.Equal(hasOffers, cut.FindAll("a[href*='plugin=demo']").Count == 1);
+        // The pack suggestions come from their own service (none registered here): no callout, no link.
+        Assert.Empty(cut.FindAll("[data-ui-id='admin.models.hardware-tab.accelerators']"));
         if (needsDriver)
         {
             Assert.Contains("vulkaninfo --summary", cut.Markup);
