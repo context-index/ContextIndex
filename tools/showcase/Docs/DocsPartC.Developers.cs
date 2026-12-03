@@ -432,9 +432,10 @@ public sealed partial class DocsPartC
     }
 
     /// <summary>
-    /// The version lockstep of first-party plugins: the section "Plugins for this ContextIndex version" (flags after an update, the matching
-    /// versions and the consented download) and the "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens.
-    /// The dialog needs an incompatible plugin in the catalog or the cloud store of the run; without one it is reported and skipped.
+    /// The real compatibility of first-party plugins: the section "Plugins for this ContextIndex version" (tested, untested or not compatible
+    /// after an update, the offered versions, keep running untested and the consented download), the untested note of the store detail and the
+    /// "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens. The dialog and the store note need such a
+    /// plugin in the catalog or the cloud store of the run; without one they are reported and skipped.
     /// </summary>
     private async Task CapturePluginVersionLockstepAsync(IPage page, DocsVariant variant)
     {
@@ -446,12 +447,29 @@ public sealed partial class DocsPartC
         {
             { "hint", ".ci-help" },
             { "update", "[data-testid=plugin-host-version-update]" },
+            { "acknowledge", "[data-ui-id='admin.plugins.host-version.acknowledge']" },
+            { "state", "[data-ui-id='admin.plugins.host-version.entry.state']" },
         });
+
+        // A compatible plugin not tested with this version: its store detail explains that it runs and that an update is recommended.
+        await GotoAsync(page, "/admin/plugins/store");
+        await SettleAsync(page);
+        const string untested = "[data-testid=plugin-store-card]:has([data-ui-id='admin.plugins.store.card.tested'][data-state=untested]) [data-testid=plugin-store-card-open]";
+        if (await page.Locator(untested).CountAsync() > 0)
+        {
+            await page.Locator(untested).First.ClickAsync();
+            await page.Locator("[data-ui-id='admin.plugins.store.detail.untested']").WaitForAsync();
+            await DetailAsync(page, variant, "plugins/store-untested", "[data-testid=plugin-store-detail-requirements]", new Regions
+            {
+                { "untested", "[data-ui-id='admin.plugins.store.detail.untested']" },
+            });
+            await GotoAsync(page, "/admin/plugins/store");
+            await SettleAsync(page);
+        }
+        else log($"    plugins/store-untested [{variant}]: no untested plugin in the store of this run - skipped");
 
         // The incompatible plugins are in the plugin store (catalog cards, cloud table): an incompatible catalog plugin is installed from its
         // detail view, so its card is opened first.
-        await GotoAsync(page, "/admin/plugins/store");
-        await SettleAsync(page);
         if (await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").CountAsync() > 0)
         {
             await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").First.ClickAsync();

@@ -261,9 +261,9 @@ kullanım istatistikleriyle karıştırdı. İkisi aynı şey değildir.
   ]}
 />
 
-- **<span class="ci-ui">Bu sunucuda saklanan kayıtlar</span>.** <span class="ci-ui">Bu bölüm, bu sunucunun kendi kayıtlarını ne kadar süre sakladığını belirler: kullanım olayları, token analizi, dizinleme tanılamaları ve denetim günlüğü. Sohbet geçmişi ve günlük dosyalarının kendi saklama süreleri vardır (aşağıya bakın). Tüm bunlar bu kurulumun veritabanında ve günlük klasöründe kalır.</span> Bunların hiçbiri hiçbir yere gönderilmez.
-- **Kimler görür.** <span class="ci-ui">Kimler görür: yöneticiler denetim günlüğünü, günlükleri, tanılamaları ve herkesin kullanımını görür; her kullanıcı kendi sohbetlerini ve kendi kullanımını Kullanımım sayfasında görür.</span>
-- **Sunucudan ne çıkar.** <span class="ci-ui">İzin verirseniz geliştiriciyle anonim olarak paylaşılanlar ayrı bir ayardır: Kullanım istatistikleri.</span> Not, doğrudan oraya, [sohbet saklamaya](../user-guide/ai-chat) ve [günlük
+- **<span class="ci-ui" data-key="PrivacyScopeTitle">Bu sunucuda saklanan kayıtlar</span>.** <span class="ci-ui" data-key="PrivacyScopeLocal">Bu bölüm, bu sunucunun kendi kayıtlarını ne kadar süre sakladığını belirler: kullanım olayları, token analizi, dizinleme tanılamaları ve denetim günlüğü. Sohbet geçmişi ve günlük dosyalarının kendi saklama süreleri vardır (aşağıya bakın). Tüm bunlar bu kurulumun veritabanında ve günlük klasöründe kalır.</span> Bunların hiçbiri hiçbir yere gönderilmez.
+- **Kimler görür.** <span class="ci-ui" data-key="PrivacyScopeWho">Kimler görür: yöneticiler denetim günlüğünü, günlükleri, tanılamaları ve herkesin kullanımını görür; her kullanıcı kendi sohbetlerini ve kendi kullanımını Kullanımım sayfasında görür.</span>
+- **Sunucudan ne çıkar.** <span class="ci-ui" data-key="PrivacyScopeShared">İzin verirseniz geliştiriciyle anonim olarak paylaşılanlar ayrı bir ayardır: Kullanım istatistikleri.</span> Not, doğrudan oraya, [sohbet saklamaya](../user-guide/ai-chat) ve [günlük
   saklamaya](./observability#local-log-store) bağlanır; böylece doğru sayfa bir tık uzaktadır.
 
 Ayrıca aşağıdaki her saklama alanı, tam olarak neyin ne zaman silindiğini söyleyen tek satırlık bir yardım metni taşır.
@@ -362,7 +362,7 @@ denetlenir (`settings.updated`).
 />
 
 ContextIndex'in kullandığı, yerleşik veya bir eklentiden gelen tüm analizciler: <span class="ci-ui" data-key="Analyzer">Analizci</span> (ad ve kimlik),
-<span class="ci-ui" data-key="Type">Tür</span>, <span class="ci-ui" data-key="CloudEdition">Sürüm</span>, <span class="ci-ui" data-key="Origin">Köken</span> ve <span class="ci-ui" data-key="AiStatus">Durum</span>:
+<span class="ci-ui" data-key="Type">Tür</span>, <span class="ci-ui" data-key="DiagRptVersion">Sürüm</span>, <span class="ci-ui" data-key="Origin">Köken</span> ve <span class="ci-ui" data-key="AiStatus">Durum</span>:
 <span class="ci-ui" data-key="Active">Etkin</span> veya <span class="ci-ui" data-key="CircuitOpen">Duraklatıldı (tekrarlanan hatalar)</span>.
 
 Sayfanın sonundaki <span class="ci-ui" data-key="DiagRptEmbeddingProviders">Embedding sağlayıcıları</span>, embedding hesaplayabilen sağlayıcıları listeler (ad ve

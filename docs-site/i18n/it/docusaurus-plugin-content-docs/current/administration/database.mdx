@@ -31,7 +31,7 @@ Questa pagina riguarda il **database di gestione**. Aprila dalla barra laterale 
 />
 
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Un cambio è una migrazione, non una sostituzione a caldo</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Scegli con attenzione quando configuri ContextIndex. Cambiare in seguito il database di gestione non trasferisce utenti, impostazioni, chiavi API, progetti, cronologia o altri dati di gestione: il nuovo database parte vuoto e il cambio ha effetto dopo un riavvio.</span> — <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">I database di conoscenza dei progetti sono separati: ogni progetto può essere spostato in seguito tra SQLite e PostgreSQL con «Cambia database» nella sua pagina.</span>
-2. <span class="ci-ui" data-key="Provider">Provider</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Predefinito, locale, nessun server necessario.</span>) oppure <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Opzione centralizzata con pgvector; richiede un server.</span>).
+2. <span class="ci-ui" data-key="AiProvider">Fornitore</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Predefinito, locale, nessun server necessario.</span>) oppure <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Opzione centralizzata con pgvector; richiede un server.</span>).
 3. <span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> e <span class="ci-ui" data-key="SaveSelection">Salva selezione</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Database attuale</span> ([di seguito](#current-database)).
 
@@ -39,7 +39,7 @@ Questa pagina riguarda il **database di gestione**. Aprila dalla barra laterale 
 
 | Informazione | Contenuto |
 |---|---|
-| <span class="ci-ui" data-key="Provider">Provider</span> | SQLite o PostgreSQL. |
+| <span class="ci-ui" data-key="AiProvider">Fornitore</span> | SQLite o PostgreSQL. |
 | <span class="ci-ui" data-key="ConfigurationSource">Configurato da</span> | <span class="ci-ui" data-key="SourceDefault">Predefinito (SQLite nella directory dei dati)</span>, <span class="ci-ui" data-key="SourceSelection">Selezione dell'amministratore (database.json)</span> oppure <span class="ci-ui" data-key="SourceConfiguration">Configurazione (appsettings / ambiente)</span>. |
 | <span class="ci-ui" data-key="ConnectionString">Stringa di connessione</span> | Con la password mascherata. Per il database SQLite predefinito: il file `contextindex.db` nella directory dei dati. |
 | <span class="ci-ui" data-key="DataDirectory">Directory dei dati</span> | Vedi [La directory dei dati](./data-directory). |

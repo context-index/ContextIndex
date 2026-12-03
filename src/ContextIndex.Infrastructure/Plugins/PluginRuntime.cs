@@ -86,6 +86,9 @@ public sealed record PluginRuntimeEvent(string Action, string Target, bool Succe
 public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
 {
     private readonly Lock sync = new();
+
+    /// <summary>The release records of the first-party plugins from the verified catalogs (revoked, withdrawn, minimum version, verified hosts).</summary>
+    public PluginReleaseRecords Releases { get; } = new();
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
     private readonly ConcurrentQueue<PluginRuntimeEvent> pendingEvents = new();
     private ILogger logger;
@@ -268,9 +271,10 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     /// embedding providers are registered by the caller. Failures are recorded and never stop the host.
     /// </summary>
     public void LoadAtStartup(Func<IReadOnlyList<PluginApproval>> databaseApprovals, Func<IReadOnlyList<PluginPermissionGrant>>? permissionGrants = null,
-        Func<IReadOnlySet<string>>? blockedTestPackages = null)
+        Func<IReadOnlySet<string>>? blockedTestPackages = null, Func<IReadOnlyDictionary<string, IReadOnlyList<PluginReleaseInfo>>>? releaseRecords = null)
     {
         if (!Options.Enabled) return;
+        foreach (var (source, releases) in releaseRecords?.Invoke() ?? new Dictionary<string, IReadOnlyList<PluginReleaseInfo>>()) Releases.Replace(source, releases);
         PluginScan scan;
         try { scan = Scan(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -373,8 +377,13 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
                     var refused = Record(package, PluginRuntimeState.Failed, null, reason);
                     return new(PluginActivationOutcome.Failed, reason, Describe(refused));
                 }
-                if (firstParty && PluginCompatibility.FirstParty(package.Manifest?.HostVersion) is { Compatible: false } mismatch)
-                    throw new PluginLoadException(mismatch.Message!);
+                // First-party plugins run while the plugin API they need is present; only the signed catalog blocks a version (revoked,
+                // withdrawn, below its minimum version).
+                if (firstParty && PluginCompatibility.FirstParty(package.Manifest, Releases.Find(package.Manifest?.Id)) is { Compatible: false } blocked)
+                {
+                    Event("plugin.compatibility.blocked", package, false, $"load: {blocked.Code}: {blocked.Message}");
+                    throw new PluginLoadException(blocked.Message!);
+                }
                 loaded = PluginLoader.Load(package, PluginsDirectory, approvedDependencyHashes, NativeCacheDirectory, forwardingLogger,
                     TimeSpan.FromSeconds(Math.Clamp(Options.RegistrationTimeoutSeconds, 1, 600)),
                     new PluginHostServices(this, package.Manifest?.Id ?? package.ExpectedPluginId, package.Sha256, package.Manifest?.Permissions,

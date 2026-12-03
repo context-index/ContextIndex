@@ -65,7 +65,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 افتح **http://127.0.0.1:5184** وأكمل [إعداد التشغيل الأول](../getting-started/first-run-setup). يؤدي إغلاق نافذة وحدة التحكم (أو
-الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>) إلى إيقاف ContextIndex؛ وتُوسم تشغيلات الفهرسة الجارية بالحالة <span class="ci-ui" data-key="RunStatus_Interrupted">منقطع</span>،
+الضغط على <kbd>Ctrl</kbd>+<kbd>C</kbd>) إلى إيقاف ContextIndex؛ وتُوسم تشغيلات الفهرسة الجارية بالحالة <span class="ci-ui" data-key="ChatStatusInterrupted">منقطعة</span>،
 ويستأنف البدء التالي الفهرسة تزايديًا.
 
 ### SmartScreen {#smartscreen}

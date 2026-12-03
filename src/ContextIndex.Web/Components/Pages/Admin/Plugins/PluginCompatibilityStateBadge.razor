@@ -1,0 +1,22 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Plugins
+
+@* Whether a compatible first-party plugin version is tested with this ContextIndex version (built for it, or verified with it by the release
+   job according to the signed catalog) or only compatible (the plugin API it needs is present: it runs, an update is recommended, never
+   forced). Nothing for third-party plugins and for incompatible ones (they show "Not compatible" with the reason). *@
+@if (Compatibility?.State is PluginCompatibilityStates.Tested or PluginCompatibilityStates.Untested)
+{
+    var tested = Compatibility.State == PluginCompatibilityStates.Tested;
+    <Badge Tone="@(tested ? Tone.Success : Tone.Warning)" Icon="@(tested ? Icons.Check : Icons.Info)" data-testid="plugin-compatibility-state"
+           data-state="@Compatibility.State" data-ui-id="@UiId" data-ui-key="@UiKey">@L[tested ? "PluginCompatTested" : "PluginCompatUntested"]</Badge>
+}
+
+@code {
+    [Parameter] public PluginCompatibilityInfo? Compatibility { get; set; }
+    [Parameter, EditorRequired] public string UiId { get; set; } = "";
+    [Parameter] public string? UiKey { get; set; }
+}

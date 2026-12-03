@@ -325,9 +325,9 @@ par défaut) en plus de la longueur de la réponse.
 2. La réponse mise en forme (listes, tableaux, code avec coloration syntaxique et un bouton <span class="ci-ui" data-key="ChatCopyCode">Copier le code</span> par bloc). Les **citations**
    telles que `P2` renvoient au passage sur lequel elles s'appuient. Lorsqu'une réponse combine plusieurs origines, chaque paragraphe porte une petite étiquette : le projet (issu
    du projet indexé), <span class="ci-ui" data-key="AiRtModelColumn">Modèle</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Connaissances du modèle, non vérifiées par une source</span>), le domaine
-   web ou <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span>.
+   web ou <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Origine :</span> les origines de l'ensemble de la réponse : les projets, les domaines web, <span class="ci-ui" data-key="ChatOriginData">Données du projet</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span>, <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span> et <span class="ci-ui" data-key="ChatOriginModelLong">Connaissances du modèle (non vérifiées)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span>, <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span> et <span class="ci-ui" data-key="ChatOriginModelLong">Connaissances du modèle (non vérifiées)</span>.
 4. Les **cartes des sources**, affichées avec <span class="ci-ui">Sources (…)</span> : une par source avec son identifiant, le fichier et le projet ainsi que les lignes.
    Les sources que la réponse n'a pas citées sont estompées. Une carte ouvre les [sources](#citations-and-sources) sur la source correspondante.
 5. <span class="ci-ui">Sources (…)</span> affiche ou masque les cartes.
@@ -381,7 +381,7 @@ Une citation dans la réponse, ou une carte de source, ouvre le volet latéral <
 />
 
 1. Les groupes : <span class="ci-ui">Données du projet (…)</span>, <span class="ci-ui">Projets (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Preuves dans le prompt</span> : la part du budget de preuves utilisée par les passages, en jetons.
 3. La source sélectionnée : son identifiant (`P1`, `W1` pour le web, `D1` pour les données du projet), le projet, la façon dont elle a été trouvée (<span class="ci-ui" data-key="ModeKeyword">Mots-clés</span>,
    <span class="ci-ui" data-key="ModeSemantic">Sémantique</span>, <span class="ci-ui" data-key="ModeHybrid">Hybride</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relation</span>), <span class="ci-ui" data-key="ChatNotCited">non
@@ -449,7 +449,7 @@ est mémorisé dans le navigateur. Sur les écrans de moins de 860 pixels de lar
 3. Le titre (<span class="ci-ui" data-key="ChatNewTitle">Nouvelle conversation</span> avant la première question) et ✎ <span class="ci-ui" data-key="ChatRename">Renommer la conversation</span> (1 à
    200 caractères : <span class="ci-msg" data-key="Svc_ChatTitleLength">Le titre doit contenir de 1 à 200 caractères.</span>).
 4. <span class="ci-ui">Réponse à partir de : …</span>
-5. <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span> / <span class="ci-ui" data-key="ChatMemoryOn">Mémoire activée</span> : les [notes de mémoire](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Mémoire</span> / <span class="ci-ui" data-key="ChatMemoryOn">Mémoire activée</span> : les [notes de mémoire](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Exporter le chat en Markdown</span> : télécharge la conversation avec ses questions, réponses et sources (à partir de la première
    réponse).
 7. <span class="ci-ui" data-key="ChatOptions">Options</span> : les [options](#options) de la conversation.

@@ -37,8 +37,8 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 
 | النوع | ما يُفهرس افتراضيًا |
 |---|---|
-| <span class="ci-ui" data-key="KindDocumentation">توثيق</span> | ملفات Markdown والنصوص وHTML وMermaid وSVG، وسكربتات SQL |
-| <span class="ci-ui" data-key="KindCode">كود</span> | ملفات الكود المصدري وملفات الإعداد للغات المدعومة، بالإضافة إلى ملفات Markdown والنصوص، وأسماء الملفات المعروفة مثل `Dockerfile` أو `Makefile` |
+| <span class="ci-ui" data-key="Documentation">التوثيق</span> | ملفات Markdown والنصوص وHTML وMermaid وSVG، وسكربتات SQL |
+| <span class="ci-ui" data-key="Code">الكود البرمجي</span> | ملفات الكود المصدري وملفات الإعداد للغات المدعومة، بالإضافة إلى ملفات Markdown والنصوص، وأسماء الملفات المعروفة مثل `Dockerfile` أو `Makefile` |
 | <span class="ci-ui" data-key="KindMixed">مختلط</span> | كلاهما |
 
 يمكن تغيير أنواع الملفات لكل مجلد (<span class="ci-ui" data-key="IncludeExtensions">الامتدادات المضمَّنة</span>، <span class="ci-ui" data-key="ExcludePatterns">أنماط الاستثناء</span>، <span class="ci-ui" data-key="MaxFileSizeKb">الحد الأقصى لحجم الملف (KB)</span>، <span class="ci-ui" data-key="RespectGitIgnore">احترام .gitignore</span>) وعلى مستوى النظام ضمن
@@ -65,8 +65,8 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 ## الفهرسة {#indexing}
 
 **تشغيل الفهرسة.** مرور واحد على مجلدات المشروع. يكتشف الملفات الجديدة والمعدّلة والمعاد تسميتها والمحذوفة، ويقرأ الملفات المعدّلة ويحلّلها، ويربط العلاقات، ويحسب التضمينات الناقصة. تكون حالته <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span>، أو
-<span class="ci-ui" data-key="JobRunning">قيد التشغيل</span>، أو <span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span>، أو <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span> (يمكن البحث في المحتوى، لكن فشلت معالجة بعض الملفات أو المجلدات)، أو <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>، أو <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span>، أو
-<span class="ci-ui" data-key="RunStatus_Interrupted">منقطع</span> (توقف التطبيق أثناء التشغيل).
+<span class="ci-ui" data-key="DeletionRunning">قيد التنفيذ</span>، أو <span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span>، أو <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span> (يمكن البحث في المحتوى، لكن فشلت معالجة بعض الملفات أو المجلدات)، أو <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>، أو <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span>، أو
+<span class="ci-ui" data-key="ChatStatusInterrupted">منقطعة</span> (توقف التطبيق أثناء التشغيل).
 
 **الفهرسة التزايدية.** لا تُعاد قراءة الملفات وتحليلها إلا إذا تغيّر محتواها (باستخدام بصمات تجزئة المحتوى ومعرّفات كائنات Git blob واكتشاف إعادة التسمية). وتؤدي <span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span> إلى إعادة قراءة كل ملف وتحليله وحساب تضميناته.
 

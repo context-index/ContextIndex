@@ -581,8 +581,11 @@ public static class ParityCatalog
         R("Administration", "PluginCloudSection, PluginIncompatibleDialog", "Download and install a plugin of the cloud store (the package of exactly this version; " +
             "an incompatible plugin is listed with its reason, its download, trial and free licence stay blocked)", true, "CloudPackageDownloads.InstallAsync",
             "POST /api/v1/admin/cloud/store/{pluginId}/install", "cloud install", Admin, "cloud.package.installed plugin.compatibility.blocked", "none"),
-        R("Administration", "PluginHostVersionSection", "First-party plugins and this ContextIndex version: plugins built for another version are flagged, the matching versions offered",
+        R("Administration", "PluginHostVersionSection", "First-party plugins and this ContextIndex version: tested, untested or not compatible, the version released with it offered",
             false, "PluginHostVersionService.GetAsync", "GET /api/v1/admin/plugins/host-version", "plugins host-version", Admin, "", "none"),
+        R("Administration", "PluginHostVersionSection", "Acknowledge that untested first-party plugins keep running with this ContextIndex version", true,
+            "PluginHostVersionService.AcknowledgeUntestedAsync", "POST /api/v1/admin/plugins/host-version/acknowledge", "plugins host-version-acknowledge", Admin,
+            "plugin.compatibility.untested-acknowledged", "none"),
         R("Administration", "PluginHostVersionSection", "Download the matching versions after the administrator's consent (then approve them)", true,
             "PluginHostVersionService.UpdateAsync", "POST /api/v1/admin/plugins/host-version/update", "plugins host-version-update", Admin,
             "plugin.host-version.updated cloud.package.installed", "none"),

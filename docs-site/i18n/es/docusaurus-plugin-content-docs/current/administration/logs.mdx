@@ -36,7 +36,7 @@ La consola, el registro de eventos de Windows (como servicio) y journald (bajo s
    libres</span>), con un enlace a la <span class="ci-ui" data-key="AiSettings">Configuración</span>. Cuando el almacén de registros está desactivado: <span class="ci-msg" data-key="ObsLogStoreOff">El almacén de registros está
    desactivado.</span>
 3. Los filtros ([más abajo](#filters)).
-4. <span class="ci-ui" data-key="LogsEntries">Entradas</span>, de la más reciente a la más antigua: <span class="ci-ui" data-key="NtfTime">Hora</span> (la zona horaria del servidor), <span class="ci-ui" data-key="Level">Nivel</span>,
+4. <span class="ci-ui" data-key="LogsEntries">Entradas</span>, de la más reciente a la más antigua: <span class="ci-ui" data-key="LogsTimeRange">Periodo</span> (la zona horaria del servidor), <span class="ci-ui" data-key="Level">Nivel</span>,
    <span class="ci-ui" data-key="LogsCategory">Categoría</span> (sus dos últimas partes) y <span class="ci-ui" data-key="LogsMessage">Mensaje</span> (para las entradas de auditoría: acción, actor y
    mensaje). Haga clic en un mensaje para abrir la entrada ([más abajo](#an-entry)).
 5. <span class="ci-ui">… entradas mostradas</span> y <span class="ci-ui" data-key="LogsLoadOlder">Cargar entradas más antiguas</span> cuando haya más.
@@ -71,7 +71,7 @@ referencia; cada evento de auditoría corresponde a una entrada del registro de 
 2. <span class="ci-ui" data-key="Level">Nivel</span>: <span class="ci-ui" data-key="LogsAllLevels">Todos los niveles</span> o un mínimo (Seguimiento, Depuración, Información, Advertencia, Error,
    Crítico).
 3. <span class="ci-ui" data-key="NtfTime">Hora</span>: 1 h, 24 h (de forma predeterminada), 7 días, 30 días, <span class="ci-ui" data-key="LogsAllTime">Todo el periodo</span> o <span class="ci-ui" data-key="LogsCustomRange">Intervalo
-   personalizado</span> con <span class="ci-ui" data-key="AiRtFrom">Desde</span> y <span class="ci-ui" data-key="LogsTo">Hasta</span>.
+   personalizado</span> con <span class="ci-ui" data-key="LogsFrom">Desde</span> y <span class="ci-ui" data-key="LogsTo">Hasta</span>.
 4. <span class="ci-ui" data-key="LogsMoreFilters">Más filtros</span>: <span class="ci-ui" data-key="LogsCategory">Categoría</span> (por ejemplo, `ContextIndex.Modules.Indexing`),
    <span class="ci-ui" data-key="LogsTraceId">Id de traza</span> (una solicitud), <span class="ci-ui" data-key="GroupBy_user">Usuario</span> (el id de usuario) y <span class="ci-ui" data-key="GroupBy_project">Proyecto</span>
    (el id del proyecto).
@@ -229,7 +229,7 @@ Incluya la carpeta de registros en sus copias de seguridad cuando deba conservar
 |---|---|---|
 | Puesta en marcha | Integrado, activado de forma predeterminada | Un servidor Loki o Grafana Cloud, y *Enviar registros* en [Observabilidad](./observability#logs-to-opentelemetry) |
 | Funciona sin conexión, sin otros servidores | Sí | No |
-| Búsqueda | Por instancia, búsqueda con lectura progresiva y filtros | LogQL entre instancias, índices de etiquetas, rapidez con grandes volúmenes |
+| <span class="ci-ui" data-key="ObsGroup_search">Búsqueda</span> | Por instancia, búsqueda con lectura progresiva y filtros | LogQL entre instancias, índices de etiquetas, rapidez con grandes volúmenes |
 | Retención y almacenamiento | Archivos en una carpeta o recurso compartido, rotación, compresión, límites opcionales | Retención de Loki, almacenamiento de objetos (S3, MinIO) |
 | Registro de seguridad con cadena de hashes, eliminación con confirmación escrita, exportación por correo electrónico | Sí | Sin integración incorporada |
 | Correlación | Filtro de id de traza | Enlaces de id de traza a Tempo, paneles y alertas |

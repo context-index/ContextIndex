@@ -42,6 +42,34 @@ public static class PluginApprovalBootstrap
                 .Select(row => row.Key).ToList();
         }, "test package links").ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>
+    /// The release records of the stored verified catalogs (the cloud catalog and a plugin catalog signed with a first-party key; both were
+    /// verified before they were stored), so a revoked or withdrawn first-party version is not loaded at startup.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, IReadOnlyList<PluginReleaseInfo>> ReadReleaseRecords(IDatabaseProviderModule module, EffectiveDatabase database,
+        DataPaths paths, ILogger logger, PluginOptions options)
+    {
+        var rows = Read(module, database, paths, logger, db => db.Settings.AsNoTracking()
+            .Where(row => row.Key == Cloud.CloudStateStore.CatalogKey || row.Key == Extensions.ExtensionStateStore.KeyPrefix + Extensions.PluginCatalogService.Document)
+            .Select(row => new KeyValuePair<string, string>(row.Key, row.Value)).ToList(), "release records");
+        var result = new Dictionary<string, IReadOnlyList<PluginReleaseInfo>>(StringComparer.Ordinal);
+        foreach (var (key, value) in rows)
+        {
+            try
+            {
+                if (key == Cloud.CloudStateStore.CatalogKey && System.Text.Json.JsonSerializer.Deserialize<Cloud.CloudCatalogState>(value, Cloud.CloudProtocol.Json) is { } cloud)
+                    result[PluginReleaseRecords.CloudSource] = PluginReleaseRecords.FromCloud(cloud);
+                else if (System.Text.Json.JsonSerializer.Deserialize<Extensions.PluginCatalogDocument>(value, Extensions.ExtensionStateStore.Json) is { } catalog)
+                    result[PluginReleaseRecords.CatalogSource] = PluginReleaseRecords.FromCatalog(catalog, new PluginCompatibility(options));
+            }
+            catch (System.Text.Json.JsonException ex)
+            {
+                logger.LogInformation("Stored catalog {Key} could not be read at startup ({Error})", key, ex.Message);
+            }
+        }
+        return result;
+    }
+
     private static IReadOnlyList<T> Read<T>(IDatabaseProviderModule module, EffectiveDatabase database, DataPaths paths, ILogger logger,
         Func<ContextIndexDbContext, List<T>> query, string what)
     {

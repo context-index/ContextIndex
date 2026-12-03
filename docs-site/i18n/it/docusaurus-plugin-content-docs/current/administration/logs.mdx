@@ -33,7 +33,7 @@ I log vengono inviati anche alla console, al registro eventi di Windows (quando 
 2. <span class="ci-ui" data-key="ObsAppRetention">Log dell'applicazione</span> e <span class="ci-ui" data-key="ObsSecurityLog">Log di sicurezza</span> ([i due log](#the-two-logs)). Sotto le
    schede: la cartella, la dimensione del log, la voce più vecchia e lo spazio libero (<span class="ci-ui">Cartella … · … · voce più vecchia … · … liberi</span>), con un link alle <span class="ci-ui" data-key="AiSettings">Impostazioni</span>. Quando l'archivio dei log è disattivato: <span class="ci-msg" data-key="ObsLogStoreOff">L'archivio dei log è disattivato.</span>
 3. I filtri ([più avanti](#filters)).
-4. <span class="ci-ui" data-key="LogsEntries">Voci</span>, dalla più recente: <span class="ci-ui" data-key="NtfTime">Ora</span> (nel fuso orario del server), <span class="ci-ui" data-key="Level">Livello</span>,
+4. <span class="ci-ui" data-key="LogsEntries">Voci</span>, dalla più recente: <span class="ci-ui" data-key="LogsTimeRange">Periodo</span> (nel fuso orario del server), <span class="ci-ui" data-key="Level">Livello</span>,
    <span class="ci-ui" data-key="LogsCategory">Categoria</span> (le ultime due parti) e <span class="ci-ui" data-key="LogsMessage">Messaggio</span> (per le voci di audit: azione, autore e
    messaggio). Fai clic su un messaggio per aprire la voce ([più avanti](#an-entry)).
 5. <span class="ci-ui">… voci mostrate</span> e <span class="ci-ui" data-key="LogsLoadOlder">Carica voci più vecchie</span> quando ce ne sono altre.
@@ -67,7 +67,7 @@ riferimento; ogni evento di audit corrisponde a una voce del log di sicurezza.
 1. <span class="ci-ui" data-key="LogsText">Cerca testo</span>: una parte del messaggio, dell'eccezione o di un altro campo.
 2. <span class="ci-ui" data-key="Level">Livello</span>: <span class="ci-ui" data-key="LogsAllLevels">Tutti i livelli</span> oppure un livello minimo (Traccia, Debug, Informazione, Avviso, Errore,
    Critico).
-3. <span class="ci-ui" data-key="NtfTime">Ora</span>: 1 h, 24 h (predefinito), 7 giorni, 30 giorni, <span class="ci-ui" data-key="LogsAllTime">Tutto il periodo</span> oppure <span class="ci-ui" data-key="LogsCustomRange">Intervallo personalizzato</span> con <span class="ci-ui" data-key="From">Da</span> e <span class="ci-ui" data-key="LogsEmailTo">A</span>.
+3. <span class="ci-ui" data-key="LogsTimeRange">Periodo</span>: 1 h, 24 h (predefinito), 7 giorni, 30 giorni, <span class="ci-ui" data-key="LogsAllTime">Tutto il periodo</span> oppure <span class="ci-ui" data-key="LogsCustomRange">Intervallo personalizzato</span> con <span class="ci-ui" data-key="LogsFrom">Dal</span> e <span class="ci-ui" data-key="LogsTo">Al</span>.
 4. <span class="ci-ui" data-key="LogsMoreFilters">Altri filtri</span>: <span class="ci-ui" data-key="LogsCategory">Categoria</span> (ad esempio `ContextIndex.Modules.Indexing`),
    <span class="ci-ui" data-key="LogsTraceId">Id della traccia</span> (una richiesta), <span class="ci-ui" data-key="GroupBy_user">Utente</span> (l'id utente) e <span class="ci-ui" data-key="GroupBy_project">Progetto</span>
    (l'id del progetto).
@@ -217,7 +217,7 @@ Includi la cartella dei log nei tuoi backup quando i log devono essere conservat
 |---|---|---|
 | Configurazione | Integrata, attiva per impostazione predefinita | Un server Loki o Grafana Cloud e *Invia log* in [Osservabilità](./observability#logs-to-opentelemetry) |
 | Funziona offline, senza altri server | Sì | No |
-| Ricerca | Per istanza, ricerca in streaming con filtri | LogQL su più istanze, indici delle etichette, veloce con grandi volumi |
+| <span class="ci-ui" data-key="ObsGroup_search">Ricerca</span> | Per istanza, ricerca in streaming con filtri | LogQL su più istanze, indici delle etichette, veloce con grandi volumi |
 | Conservazione e archiviazione | File in una cartella o condivisione, rotazione, compressione, limiti facoltativi | Conservazione di Loki, archiviazione a oggetti (S3, MinIO) |
 | Log di sicurezza con catena di hash, eliminazione con conferma digitata, esportazione per e-mail | Sì | Non integrati |
 | Correlazione | Filtro per id della traccia | Link tramite id della traccia a Tempo, dashboard e avvisi |

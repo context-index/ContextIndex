@@ -79,9 +79,9 @@ alt proje değildir.
 
 **Dizinleme çalışması.** Bir projenin klasörlerinin bir kez taranmasıdır. Yeni, değiştirilmiş, yeniden adlandırılmış ve silinmiş dosyaları bulur, değiştirilenleri
 okur ve analiz eder, ilişkileri bağlar ve eksik embedding'leri hesaplar. Durumu <span class="ci-ui" data-key="JobQueued">Kuyrukta</span>,
-<span class="ci-ui" data-key="JobRunning">Çalışıyor</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span> (arama yapılabilir,
+<span class="ci-ui" data-key="DeletionRunning">Sürüyor</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span> (arama yapılabilir,
 ancak bazı dosyalar veya klasörler işlenememiştir), <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span> veya
-<span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span> (uygulama çalışma sırasında durmuştur) olabilir.
+<span class="ci-ui" data-key="ChatStatusInterrupted">Kesildi</span> (uygulama çalışma sırasında durmuştur) olabilir.
 
 **Artımlı dizinleme.** Yalnızca içeriği değişen dosyalar yeniden okunur ve analiz edilir (içerik özetleri, Git blob kimlikleri, yeniden adlandırma
 tespiti). <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span>, her dosyayı yeniden okur, analiz eder ve her dosyanın embedding'lerini yeniden oluşturur.

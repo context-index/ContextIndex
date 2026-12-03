@@ -259,9 +259,9 @@ Nutzungsstatistik verwechselt haben. Beides ist nicht dasselbe.
   ]}
 />
 
-- **<span class="ci-ui">Aufzeichnungen auf diesem Server</span>.** <span class="ci-ui">Dieser Abschnitt legt fest, wie lange dieser Server seine eigenen Aufzeichnungen aufbewahrt: Nutzungsereignisse, Token-Analyse, Indexierungsdiagnosen und das Audit-Protokoll. Chatverlauf und Protokolldateien haben eine eigene Aufbewahrung (siehe unten). Alles bleibt in der Datenbank und im Protokollordner dieser Installation.</span> Nichts davon wird irgendwohin gesendet.
-- **Wer sie sieht.** <span class="ci-ui">Wer sie sieht: Administratoren sehen das Audit-Protokoll, die Protokolle, die Diagnosen und die Nutzung aller; jeder Benutzer sieht seine eigenen Chats und seine eigene Nutzung unter Meine Nutzung.</span>
-- **Was den Server verlässt.** <span class="ci-ui">Was anonym mit dem Entwickler geteilt wird, wenn du es erlaubst, ist eine eigene Einstellung: Nutzungsstatistik.</span> Der Hinweis verlinkt direkt dorthin, auf die [Chat-Aufbewahrung](../user-guide/ai-chat) und
+- **<span class="ci-ui" data-key="PrivacyScopeTitle">Aufzeichnungen auf diesem Server</span>.** <span class="ci-ui" data-key="PrivacyScopeLocal">Dieser Abschnitt legt fest, wie lange dieser Server seine eigenen Aufzeichnungen aufbewahrt: Nutzungsereignisse, Token-Analyse, Indexierungsdiagnosen und das Audit-Protokoll. Chatverlauf und Protokolldateien haben eine eigene Aufbewahrung (siehe unten). Alles bleibt in der Datenbank und im Protokollordner dieser Installation.</span> Nichts davon wird irgendwohin gesendet.
+- **Wer sie sieht.** <span class="ci-ui" data-key="PrivacyScopeWho">Wer sie sieht: Administratoren sehen das Audit-Protokoll, die Protokolle, die Diagnosen und die Nutzung aller; jeder Benutzer sieht seine eigenen Chats und seine eigene Nutzung unter Meine Nutzung.</span>
+- **Was den Server verlässt.** <span class="ci-ui" data-key="PrivacyScopeShared">Was anonym mit dem Entwickler geteilt wird, wenn du es erlaubst, ist eine eigene Einstellung: Nutzungsstatistik.</span> Der Hinweis verlinkt direkt dorthin, auf die [Chat-Aufbewahrung](../user-guide/ai-chat) und
   auf die [Protokoll-Aufbewahrung](./observability#local-log-store), sodass die richtige Seite einen Klick entfernt ist.
 
 Jedes Aufbewahrungsfeld unten trägt zudem einen einzeiligen Hinweis, der genau sagt, was wann gelöscht wird.
@@ -360,7 +360,7 @@ Das *CPU-Limit für die Indizierung* wird nicht abgelehnt: Ein Wert ausserhalb v
 />
 
 Alle Analyzer, die ContextIndex verwendet, eingebaut oder aus einem Plugin: <span class="ci-ui" data-key="Analyzer">Analyzer</span> (Name und ID),
-<span class="ci-ui" data-key="Type">Typ</span>, <span class="ci-ui" data-key="DiagRptVersion">Version</span>, <span class="ci-ui" data-key="AiSource">Herkunft</span> und <span class="ci-ui" data-key="AiStatus">Status</span>:
+<span class="ci-ui" data-key="Type">Typ</span>, <span class="ci-ui" data-key="DiagRptVersion">Version</span>, <span class="ci-ui" data-key="Origin">Herkunft</span> und <span class="ci-ui" data-key="AiStatus">Status</span>:
 <span class="ci-ui" data-key="Active">Aktiv</span> oder <span class="ci-ui" data-key="CircuitOpen">Pausiert (wiederholte Fehler)</span>.
 
 <span class="ci-ui" data-key="DiagRptEmbeddingProviders">Embedding-Anbieter</span> am Ende der Seite führt die Anbieter auf, die Embeddings berechnen können (Name und
