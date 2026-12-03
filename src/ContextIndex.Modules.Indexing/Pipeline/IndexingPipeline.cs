@@ -217,11 +217,13 @@ public sealed class IndexingPipeline(
             // The linker reads the projects through its own database context: this scope's context is shared by the run row, which the
             // progress loop saves while linking works.
             using (var linkScope = (services.GetService(typeof(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)) as Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)?.CreateScope())
-            using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
+            // Linking alternates CPU work with database reads and writes: its permit is handed on while it waits for the database and taken again
+            // when it computes (judged by its CPU time), so it neither stops the other runs of the process nor exceeds the budget.
+            using (var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken))
             {
                 var scopedLinker = linkScope?.ServiceProvider.GetService(typeof(KnowledgeLinker)) as KnowledgeLinker ?? linker;
-                link = await scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken,
-                    new LinkProgress(state.Link));
+                link = await cpu.AwaitAsync(() => scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken,
+                    new LinkProgress(state.Link)), cancellationToken);
             }
             state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
             if (state.Link.Total is null) state.Link.SetTotal(state.Link.Done);
@@ -656,7 +658,7 @@ public sealed class IndexingPipeline(
                 // Incremental corpus analyzers compare the previous version with the new one.
                 var previousContent = existing.ContentHash == contentHash
                     ? decoded.Content
-                    : await cpu.AwaitAsync(writer.GetDocumentContentAsync(existing.Id, cancellationToken), cancellationToken);
+                    : await cpu.AwaitAsync(() => writer.GetDocumentContentAsync(existing.Id, cancellationToken), cancellationToken);
                 if (previousContent is null) previousComplete = false;
                 else previousVersion = SourceFileOf(entry.RelativePath, previousContent, folder.Kind);
             }
@@ -675,11 +677,13 @@ public sealed class IndexingPipeline(
             };
             var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
             var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            Task<DocumentAnalysis> analyzing;
-            // The analyzers' synchronous work (most of them complete synchronously) runs at background priority.
-            using (BackgroundPriority.Enter()) analyzing = analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
-            // The analyzers run on the thread pool under this file's permit; one that waits (a plugin, a hang until its time limit) hands the slot on.
-            var analysis = await cpu.AwaitAsync(analyzing, cancellationToken);
+            // The analyzers run on the thread pool under this file's permit: one that computes keeps the slot however long it takes, one that
+            // waits (a plugin, a hang until its time limit) hands it on (judged by the analyzers' CPU time). Their synchronous work (most of them
+            // complete synchronously) runs at background priority.
+            var analysis = await cpu.AwaitAsync(() =>
+            {
+                using (BackgroundPriority.Enter()) return analyzers.AnalyzeAsync(analysisContext, file, cancellationToken);
+            }, cancellationToken);
             ValidateRelationTargets(analysis, state.LinkedProjects);
             // Warnings and errors, and every limit an analyzer reports (whatever its severity: never silent).
             var diagnostics = analysis.Diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning || d.Reason is not null).Take(20).ToList();
@@ -783,7 +787,7 @@ public sealed class IndexingPipeline(
                 OpenAsync = source.OpenViewAsync,
             };
             var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            var (result, error, refused) = await cpu.AwaitAsync(analyzers.AnalyzeBinaryAsync(analyzer, analysisContext, file, limits, cancellationToken), cancellationToken);
+            var (result, error, refused) = await cpu.AwaitAsync(() => analyzers.AnalyzeBinaryAsync(analyzer, analysisContext, file, limits, cancellationToken), cancellationToken);
             state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
             if (result is null)
             {
@@ -801,7 +805,7 @@ public sealed class IndexingPipeline(
                 var contributions = new List<AttachmentTextContribution>();
                 foreach (var contributor in contributors)
                 {
-                    var (contribution, failure) = await cpu.AwaitAsync(analyzers.ContributeTextAsync(contributor, analysisContext, file, result, limits, cancellationToken),
+                    var (contribution, failure) = await cpu.AwaitAsync(() => analyzers.ContributeTextAsync(contributor, analysisContext, file, result, limits, cancellationToken),
                         cancellationToken);
                     if (contribution is not null) contributions.Add(contribution);
                     else result.Analysis.Diagnostics.Add(new AnalysisDiagnostic(DiagnosticSeverity.Warning, failure ?? "The text contributor failed.", null, contributor.Id));
