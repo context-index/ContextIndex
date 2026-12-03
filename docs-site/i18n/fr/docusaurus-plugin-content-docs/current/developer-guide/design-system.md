@@ -361,6 +361,10 @@ des lignes s'adaptent à la largeur du conteneur du tableau, et non à celle de 
   vérifie l'absence de débordement horizontal dans une fenêtre d'affichage de 390 px et effectue des contrôles structurels d'accessibilité (noms, libellés, repères, références ARIA,
   identifiants en double) sur les pages principales ; `ContentSecurityPolicyTests` vérifie la politique dans un navigateur réel.
 
+## Les sections de la page des composants {#ui-kit-sections}
+
+La page `/ui-kit` (administrateurs) est divisée en ces sections : <span class="ci-ui" data-key="KitButtons">Boutons et identité</span>, <span class="ci-ui" data-key="KitInputs">Champs de saisie</span>, <span class="ci-ui" data-key="KitStatus">Statut, certitude et badges</span>, <span class="ci-ui" data-key="KitFeedback">Retours et superpositions</span>, <span class="ci-ui" data-key="KitData">Tableau de données</span>, <span class="ci-ui" data-key="KitStates">États vide, erreur et accès refusé</span>, <span class="ci-ui" data-key="KitCharts">Métriques et graphiques</span>, <span class="ci-ui" data-key="KitEvidence">Code, preuves et graphe</span>, <span class="ci-ui" data-key="KitMotion">Animations</span>.
+
 ## Pages connexes {#related-pages}
 
 - [Localisation](./localization.md).

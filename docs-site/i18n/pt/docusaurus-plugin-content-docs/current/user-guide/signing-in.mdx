@@ -90,7 +90,7 @@ uma vez.</span>
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span>.
+1. <span class="ci-ui" data-key="UserName">Nome de utilizador</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Código de recuperação</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 caracteres, por exemplo abcde-fgh23 (maiúsculas e hífenes não
    importam).</span>
 3. <span class="ci-ui" data-key="NewPassword">Nova palavra-passe</span>: <span class="ci-ui" data-key="PasswordRules">Pelo menos 12 caracteres, com pelo menos 4 caracteres diferentes.</span>
@@ -127,7 +127,7 @@ para a ligação. Caso contrário, a ligação não aparece; os códigos de recu
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">Nome de utilizador ou endereço de e-mail</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Enviar a ligação</span>. A resposta é sempre a mesma:
+2. <span class="ci-ui" data-key="SendResetLink">Enviar a ligação</span>. A resposta é sempre a mesma:
    <span class="ci-ui" data-key="ForgotPasswordSent">Se existir uma conta para este nome ou endereço, enviámos uma ligação para o respetivo endereço de e-mail.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">A ligação é válida durante 30 minutos e funciona uma vez. Não recebeu nada? Verifique a pasta de spam ou use um código de
    recuperação.</span>
@@ -228,9 +228,9 @@ fator.</span> Dispõe de 10 minutos para o fazer.
 2. O código do método selecionado: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Código da aplicação de autenticação</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 algarismos; a aplicação
    mostra um novo código a cada 30 segundos.</span>), ou um código por e-mail ou SMS após <span class="ci-ui">Enviar um código para …</span>
    (<span class="ci-ui">6 algarismos, válido durante 10 minutos, uma única vez.</span>).
-3. <span class="ci-ui">Memorizar este dispositivo durante … dias</span>: apenas quando um administrador o permite. Este navegador passa então a dispensar o segundo
+3. <span class="ci-ui" data-key="TwoFactorRemember">Memorizar este dispositivo durante … dias</span>: apenas quando um administrador o permite. Este navegador passa então a dispensar o segundo
    passo durante esse número de dias.
-4. <span class="ci-ui" data-key="AiVerify">Verificar</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Verificar</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Outras formas de confirmar</span>: os seus outros métodos e, sempre, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Usar um código de recuperação</span>.
    <span class="ci-ui" data-key="TwoFactorCancel">Iniciar sessão com outra conta</span> cancela o início de sessão.
 

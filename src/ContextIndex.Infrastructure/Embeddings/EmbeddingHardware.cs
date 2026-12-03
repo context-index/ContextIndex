@@ -608,7 +608,8 @@ public static class EmbeddingHardwareResolver
     /// </summary>
     internal static IReadOnlyList<(LinuxNvidiaGpu Driver, GpuDevice? Vulkan)> PairNvidia(IReadOnlyList<GpuDevice> vulkan, IReadOnlyList<LinuxNvidiaGpu> driver)
     {
-        var free = vulkan.Where(d => d.VendorId == 0x10DE && d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu).ToList();
+        // The chat runtime's devices: Vulkan's, or an acceleration pack's CUDA devices where Vulkan lists none (they carry the driver's UUID).
+        var free = vulkan.Where(d => d.VendorId == 0x10DE && d.Backend is GpuBackends.Vulkan or GpuBackends.Cuda && d.Kind != GpuDeviceKind.Cpu).ToList();
         var ordered = driver.OrderBy(g => g.PciAddress ?? "￿", StringComparer.Ordinal).ThenBy(g => g.Index).ToList();
         var pairs = new GpuDevice?[ordered.Count];
         for (var i = 0; i < ordered.Count; i++)
@@ -637,30 +638,63 @@ public static class EmbeddingHardwareResolver
     {
         if (report is null || report.Nvidia.Count == 0) return list;
         var result = list.ToList();
+        var claimed = new HashSet<int>();
+        var open = new List<(LinuxNvidiaGpu Driver, string Id)>();
         var index = 0;
+        static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
         foreach (var (driver, device) in PairNvidia(vulkan, report.Nvidia))
         {
             var id = "nvidia:" + (driver.Uuid ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture));
             index++;
-            var at = device is null ? result.FindIndex(g => g.StableId == id) : result.FindIndex(g => g.StableId == device.StableId);
-            if (at >= 0)
-            {
-                var known = result[at];
-                result[at] = known with
-                {
-                    NvmlOnly = device is null || known.NvmlOnly,
-                    DedicatedMemoryBytes = known.DedicatedMemoryBytes > 0 ? known.DedicatedMemoryBytes : driver.MemoryTotalBytes ?? 0,
-                    DriverVersion = known.DriverVersion is { Length: > 0 } and not "0" ? known.DriverVersion : driver.DriverVersion,
-                };
-            }
+            // The same GPU by any of its ids: the paired device's, the driver's own, its UUID or PCI address (a list built from an earlier
+            // result, a pack's CUDA device).
+            var at = Find(g => (device is not null && g.StableId == device.StableId) || g.StableId == id
+                || (driver.Uuid is { } uuid && Same(g.StableId, DeviceIdentity.UuidPrefix + uuid))
+                || (driver.PciAddress is { } pci && Same(g.StableId, DeviceIdentity.PciPrefix + pci)));
+            if (at >= 0) Merge(at, driver);
+            else open.Add((driver, id));
+        }
+        // A source without a hardware id names the GPU by its name only (name:10de:0000:tesla-t4, #2): paired with the driver's GPUs of that
+        // name in order. One the driver does not need any more (all its GPUs of that name are listed by a hardware id) is the same GPU listed
+        // twice and is left out: never "4x Tesla T4" for two cards (Kaggle 2x Tesla T4, 2026-12-03).
+        bool NameOnly(EmbeddingGpu g) => g.VendorId == 0x10DE && g.StableId.StartsWith(DeviceIdentity.NamePrefix, StringComparison.Ordinal);
+        foreach (var (driver, id) in open)
+        {
+            var at = Find(g => NameOnly(g) && Same(g.Name.Trim(), driver.Name.Trim()));
+            if (at >= 0) Merge(at, driver);
             else if (addMissing)
+            {
                 result.Add(new EmbeddingGpu
                 {
                     StableId = id, Name = driver.Name, AdapterIndex = -1, Kind = GpuDeviceKind.Discrete, VendorId = 0x10DE,
                     DedicatedMemoryBytes = driver.MemoryTotalBytes ?? 0, DriverVersion = driver.DriverVersion, NvmlOnly = true,
                 });
+                claimed.Add(result.Count - 1);
+            }
         }
-        return result;
+        var duplicates = Enumerable.Range(0, result.Count)
+            .Where(i => NameOnly(result[i]) && !claimed.Contains(i) && report.Nvidia.Any(d => Same(d.Name.Trim(), result[i].Name.Trim()))).ToHashSet();
+        return duplicates.Count == 0 ? result : result.Where((_, i) => !duplicates.Contains(i)).ToList();
+
+        int Find(Func<EmbeddingGpu, bool> match)
+        {
+            for (var i = 0; i < result.Count; i++)
+                if (!claimed.Contains(i) && match(result[i])) return i;
+            return -1;
+        }
+
+        void Merge(int at, LinuxNvidiaGpu driver)
+        {
+            var known = result[at];
+            result[at] = known with
+            {
+                // Found without Vulkan unless it is a Vulkan device (a pack's CUDA device or the driver's own entry is not).
+                NvmlOnly = known.NvmlOnly || !vulkan.Any(v => v.Backend == GpuBackends.Vulkan && v.StableId == known.StableId),
+                DedicatedMemoryBytes = known.DedicatedMemoryBytes > 0 ? known.DedicatedMemoryBytes : driver.MemoryTotalBytes ?? 0,
+                DriverVersion = known.DriverVersion is { Length: > 0 } and not "0" ? known.DriverVersion : driver.DriverVersion,
+            };
+            claimed.Add(at);
+        }
     }
 }
 

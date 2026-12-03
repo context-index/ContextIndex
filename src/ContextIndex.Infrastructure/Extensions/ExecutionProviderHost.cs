@@ -111,6 +111,17 @@ public sealed class ExecutionProviderHost
     private long version;
     // The pack that last chose a native chat build (a failure to load it is reported against it).
     private volatile string? chatPackKey;
+    // The pack that last offered a native chat build to the chat runtime's GPU probe (a build it no longer offers when the runtime loads is
+    // reported against it).
+    private volatile string? offeredChatPackKey;
+
+    /// <summary>
+    /// The LLamaSharp package version this host is built with (<c>Directory.Packages.props</c>; a test keeps them equal). A pack's llama.cpp
+    /// build must match it. Never read from the loaded assembly: LLamaSharp's assembly version is 0.0.0.0, and the assembly is not loaded
+    /// before the first chat model (the pack then saw no version in the GPU probe and "0.0.0" when the native runtime loaded, offered its
+    /// CUDA build to the one and refused it to the other: chat stayed on the CPU, Kaggle 2x Tesla T4, 2026-12-03).
+    /// </summary>
+    public const string LlamaSharpVersion = "0.30.0";
 
     /// <summary>
     /// Linux: the GPU environment and the NVIDIA GPUs found without the DRM inventory (null: this machine's, <see cref="LinuxGpuEnvironment.Current"/>;
@@ -197,7 +208,7 @@ public sealed class ExecutionProviderHost
                         Name = known.Name, MemoryBytes = known.MemoryTotalBytes is > 0 ? known.MemoryTotalBytes.Value : listed[i].MemoryBytes,
                         DriverVersion = listed[i].DriverVersion ?? known.DriverVersion,
                     };
-            return listed;
+            return DistinctNvidia(listed, report);
         }
         foreach (var gpu in report.Nvidia)
             listed.Add(new ExecutionDevice("nvidia:" + (gpu.Uuid ?? gpu.Index.ToString(CultureInfo.InvariantCulture)), gpu.Name, "NVIDIA", -1, gpu.MemoryTotalBytes ?? 0, false)
@@ -205,6 +216,40 @@ public sealed class ExecutionProviderHost
                 VendorId = 0x10DE, DriverVersion = gpu.DriverVersion,
             });
         return listed;
+    }
+
+    /// <summary>
+    /// The driver's GPU (nvidia-smi, NVML) a listed device is: by its id, whichever source named it (<c>pci:&lt;address&gt;</c> of a DRM card,
+    /// <c>nvidia:&lt;uuid&gt;</c> of the driver, <c>uuid:&lt;uuid&gt;</c> of a device the hardware probe numbered, the chat runtime's ids).
+    /// </summary>
+    internal static LinuxNvidiaGpu? KnownNvidia(ExecutionDevice d, LinuxGpuReport? report) => report?.Nvidia.FirstOrDefault(g =>
+        (g.PciAddress is { } pci && string.Equals("pci:" + pci, d.Id, StringComparison.OrdinalIgnoreCase))
+        || (g.Uuid is { } uuid && string.Equals(DeviceIdentity.UuidPrefix + uuid, d.Id, StringComparison.OrdinalIgnoreCase))
+        || string.Equals("nvidia:" + (g.Uuid ?? g.Index.ToString(CultureInfo.InvariantCulture)), d.Id, StringComparison.Ordinal));
+
+    /// <summary>
+    /// Every NVIDIA GPU once: devices that are the same GPU of the driver (one listed by its UUID, the other by its PCI address or the
+    /// driver's id) become the first of them, and a device only known by its name (<c>name:</c>: a source without a hardware id) is left out
+    /// when the driver's GPUs of that name are all listed already. Other devices stay as they are.
+    /// </summary>
+    internal static List<ExecutionDevice> DistinctNvidia(List<ExecutionDevice> listed, LinuxGpuReport? report)
+    {
+        if (report is null || report.Nvidia.Count == 0) return listed;
+        var seen = new HashSet<LinuxNvidiaGpu>();
+        var result = new List<ExecutionDevice>(listed.Count);
+        foreach (var device in listed)
+            if (!IsNvidia(device) || KnownNvidia(device, report) is not { } known || seen.Add(known))
+                result.Add(device);
+        // Name-only devices: one per driver GPU of that name that no hardware id names yet.
+        var free = report.Nvidia.Where(g => !seen.Contains(g)).ToList();
+        return result.Where(d =>
+        {
+            if (!IsNvidia(d) || !d.Id.StartsWith(DeviceIdentity.NamePrefix, StringComparison.Ordinal)) return true;
+            var same = free.FirstOrDefault(g => string.Equals(g.Name.Trim(), d.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (same is null) return !report.Nvidia.Any(g => string.Equals(g.Name.Trim(), d.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+            free.Remove(same);
+            return true;
+        }).ToList();
     }
 
     private static bool IsNvidia(ExecutionDevice d) => d.VendorId == 0x10DE || string.Equals(d.Vendor, "NVIDIA", StringComparison.OrdinalIgnoreCase);
@@ -607,11 +652,9 @@ public sealed class ExecutionProviderHost
     /// </summary>
     internal static IReadOnlyList<GpuDevice> CudaChatDevices(IReadOnlyList<ExecutionDevice> devices, LinuxGpuReport? report)
     {
-        LinuxNvidiaGpu? Known(ExecutionDevice d) => report?.Nvidia.FirstOrDefault(g =>
-            (g.PciAddress is { } pci && string.Equals("pci:" + pci, d.Id, StringComparison.OrdinalIgnoreCase))
-            || string.Equals("nvidia:" + (g.Uuid ?? g.Index.ToString(CultureInfo.InvariantCulture)), d.Id, StringComparison.Ordinal));
+        LinuxNvidiaGpu? Known(ExecutionDevice d) => KnownNvidia(d, report);
         string? Pci(ExecutionDevice d) => Known(d)?.PciAddress ?? (d.Id.StartsWith("pci:", StringComparison.Ordinal) ? d.Id[4..] : null);
-        var listed = devices.Where(IsNvidia).OrderBy(d => Pci(d)?.ToLowerInvariant() ?? "￿", StringComparer.Ordinal).Select((d, i) =>
+        var listed = DistinctNvidia(devices.Where(IsNvidia).ToList(), report).OrderBy(d => Pci(d)?.ToLowerInvariant() ?? "￿", StringComparer.Ordinal).Select((d, i) =>
         {
             var known = Known(d);
             return new GpuDevice
@@ -638,7 +681,7 @@ public sealed class ExecutionProviderHost
     /// is too old): the chat models run on the CPU. Reported as a fallback of the pack (audited, counted) so the page says why.
     /// </summary>
     public void ReportChatBackendFailure(string backend, string reason) =>
-        resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, chatPackKey ?? backend,
+        resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, chatPackKey ?? offeredChatPackKey ?? backend,
             $"The chat backend {Clip(backend, 80)} could not be loaded; chat models run on the CPU ({Clip(reason, 200)}).");
 
     private ChatNativeBackend? SelectChatBackend(IReadOnlyList<ExecutionDevice> devices, bool count)
@@ -651,7 +694,7 @@ public sealed class ExecutionProviderHost
                 var backend = pack.Extension.SelectChatBackend(new ChatBackendRequest(devices, RuntimeInformation.OSDescription, RuntimeInformation.ProcessArchitecture.ToString())
                 {
                     Platform = Platform, DataDirectory = DataDirectory(pack.PluginId),
-                    LlamaSharpVersion = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "LLamaSharp")?.GetName().Version?.ToString(3),
+                    LlamaSharpVersion = LlamaSharpVersion,
                 });
                 if (backend is null) continue;
                 if (backend.LlamaLibraryPath is { } path && (!Path.IsPathFullyQualified(path) || !File.Exists(path)))
@@ -659,6 +702,7 @@ public sealed class ExecutionProviderHost
                     resolver.ReportFallback(PluginExtensionPoints.ExecutionProviders, pack.Key, "The chat backend's library does not exist.");
                     continue;
                 }
+                offeredChatPackKey = pack.Key;
                 if (count)
                 {
                     chatPackKey = pack.Key;
