@@ -25,7 +25,7 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
     /// <summary>Where the plugin runs (copied from its manifest by the catalog's publisher); null: not declared.</summary>
     public string Builds { get; init; } = "official";
     public PluginRequirements? Requirements { get; init; }
-    /// <summary>Free or paid; a free plugin that may become paid needs the free-plugin terms accepted before the download.</summary>
+    /// <summary>Free or paid; a free plugin with free-plugin terms needs the free-plugin terms accepted before the download.</summary>
     public PluginPricing? Pricing { get; init; }
     /// <summary>The package size in bytes, when the catalog states it.</summary>
     public long? SizeBytes { get; init; }
@@ -39,7 +39,7 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
     /// <summary>The plugin's versions with the ContextIndex versions each was verified with and their status (signed catalog only).</summary>
     public IReadOnlyList<PluginVersionRecord>? Versions { get; init; }
 
-    /// <summary>A free plugin that may become paid (<see cref="FreePluginTerms"/>).</summary>
+    /// <summary>A free plugin with free-plugin terms (<see cref="FreePluginTerms"/>).</summary>
     public bool FreeTermsRequired => FreePluginTerms.Required(Pricing);
 
     /// <summary>
@@ -148,7 +148,7 @@ public sealed record PluginCatalogItem(PluginCatalogEntry Entry, PluginPlatformV
 }
 
 /// <summary>An install from the catalog.</summary>
-/// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins that may become paid).</param>
+/// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins with free-plugin terms).</param>
 /// <param name="TermsVersion">The version of the terms that were shown (<see cref="FreePluginTerms.Version"/>).</param>
 public sealed record PluginCatalogInstallRequest(bool AcceptFreeTerms, string? TermsVersion);
 
@@ -508,7 +508,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
 
     /// <summary>
     /// Downloads a plugin of the verified catalog, checks its SHA-256 against the signed catalog and installs it like an upload (it still needs
-    /// an approval to run). A plugin that does not fit this machine is refused with the reason; a free plugin that may become paid needs the
+    /// an approval to run). A plugin that does not fit this machine is refused with the reason; a free plugin with free-plugin terms needs the
     /// free-plugin terms accepted (<see cref="FreePluginTerms"/>) - before anything is downloaded. Audited (<c>plugin.catalog.installed</c>).
     /// </summary>
     public async Task<PluginInstallResult> InstallAsync(AccessScope scope, string pluginId, PluginCatalogInstallRequest request, CancellationToken cancellationToken)

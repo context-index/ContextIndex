@@ -61,7 +61,7 @@ description: أين يحتفظ ContextIndex بقواعد بياناته ونما
 | `setup-connector.json` | لا يوجد إلا بين إعداد التشغيل الأول وإعادة التشغيل: اتصال PostgreSQL لقواعد بيانات المشاريع، مشفّر وفي انتظار الحفظ. |
 | `projects/` | قاعدة بيانات SQLite واحدة لكل مشروع (يغيّر `ContextIndex:Storage:SqliteDirectory` موقعها). أما المشاريع التي تستخدم PostgreSQL فتكون قواعد بياناتها على الخادم. |
 | `models/` | نماذج التضمين، في مجلد واحد لكل نموذج (`model.onnx`، `tokenizer.json`، …). |
-| `chat-models/` | نماذج المحادثة المحلية (ملفات GGUF) ونتائج الاختبار الذاتي لـ GPU (`.gpu-selftest.json`)؛ ويغيّر `ContextIndex:Chat:ModelsDirectory` موقعها. |
+| `chat-models/` | نماذج المحادثة المحلية (ملفات GGUF) ونتائج الاختبار الذاتي لـ GPU (`.gpu-selftest.json`) ونوى CUDA التي تُترجَم مرة واحدة مع حزمة تسريع NVIDIA ‏(`.cuda-cache/`)؛ ويغيّر `ContextIndex:Chat:ModelsDirectory` موقعها. |
 | `keys/` | حلقة مفاتيح Data Protection ومفاتيح توقيع OAuth وتشفيره المُنشأة. **سرّية.** |
 | `certificates/` | شهادات جذر يمكن لاتصالات قواعد البيانات الإشارة إليها باسم الملف ([اتصالات قواعد البيانات](./database-connections)، TLS). |
 | `plugins/` | المكوّنات الإضافية المثبَّتة (يغيّر `ContextIndex:Plugins:Directory` موقعها)؛ ويحتوي `plugin-native/` على مكتباتها الأصلية. |

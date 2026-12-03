@@ -171,5 +171,36 @@ public sealed partial class DocsPartC
             await page.Keyboard.PressAsync("Escape");
             await CapturePluginFeaturesAsync(page, variant);
         }
+
+        // The licence panel of a free plugin (the state of its free licence), with a second stand-in added after the captures above.
+        var free = Path.Combine(data, "plugins", "free");
+        Directory.CreateDirectory(free);
+        File.Copy(assembly, Path.Combine(free, "Example.Free.dll"));
+        await File.WriteAllTextAsync(Path.Combine(free, "contextindex-plugin.json"), FreeStandInManifest);
+        foreach (var variant in DocsVariant.All)
+        {
+            await using var context = await AdminCentralContextAsync(browser, target, variant, state);
+            var page = await context.NewPageAsync();
+            await GotoAsync(page, "/admin/plugins/example.free?tab=licence");
+            const string panel = "[data-ui-id='admin.plugins.assemblies.card.license']";
+            await page.Locator($"{panel} [data-testid=plugin-license-free]:not([data-state=loading])").WaitForAsync(new() { Timeout = 60_000 });
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/free-licence", panel, new Regions
+            {
+                { "state", "[data-ui-id='admin.plugins.assemblies.card.license.free']" },
+            }, pad: PanelPad);
+        }
     }
+
+    /// <summary>The manifest of the free stand-in plugin of <c>plugins/free-licence</c>.</summary>
+    private const string FreeStandInManifest = """
+        {
+          "schemaVersion": 1, "id": "example.free", "name": "Free plugin (example)", "version": "1.0.0",
+          "description": "A free plugin.",
+          "publisher": { "name": "Example Ltd" }, "license": "MIT",
+          "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer" ],
+          "pricing": { "model": "free" },
+          "activation": { "requiresRestart": false }
+        }
+        """;
 }

@@ -137,10 +137,6 @@
                         <dt>@L["PluginStorePriceModel"]</dt>
                         <dd data-testid="plugin-store-detail-pricing" data-ui-id="admin.plugins.store.detail.licensing">
                             <span>@(PluginStoreCard.PriceLabel(L, item) ?? L["PluginStorePriceUnknown"])</span>
-                            @if (item.Price == PluginStorePrices.FreeMayBecomePaid)
-                            {
-                                <div class="ci-help">@L["PluginStoreFreeTermsHint"]</div>
-                            }
                             @if (item.TrialDays is { } days)
                             {
                                 <div class="ci-help" data-testid="plugin-store-detail-trial">@L["PluginStoreTrialHint", days]</div>
