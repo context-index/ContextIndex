@@ -23,10 +23,24 @@
     {
         <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-invalid-signature">@L["PluginInvalidSignatureWarning"] <span class="ci-break">@invalid.Detail</span></Callout>
     }
+    @if (Plugin.Compatibility is { State: PluginCompatibilityStates.Untested })
+    {
+        @* A first-party plugin not tested with this ContextIndex version (after an update): it keeps running; the version released with this
+           ContextIndex is offered under "Plugins for this ContextIndex version", never forced. *@
+        <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info" data-testid="plugin-untested-flag" data-ui-id="admin.plugins.assemblies.card.untested-flag" data-ui-key="@Id">
+            <ChildContent>
+                <strong>@L["PluginCompatUntested"]</strong>
+                <span>@L["PluginCompatUntestedText", Plugin.Compatibility.HostVersion]</span>
+            </ChildContent>
+            <Actions>
+                <a href="#plugin-host-version" data-ui-id="admin.plugins.assemblies.card.untested-flag.offer">@L["PluginHostVersionShowOffer"]</a>
+            </Actions>
+        </Callout>
+    }
     @if (Plugin.Compatibility is { Compatible: false } lockstep)
     {
-        @* A first-party plugin built for another ContextIndex version (after an update): the matching version is offered under
-           "Plugins for this ContextIndex version". *@
+        @* A first-party plugin that cannot run here: the plugin API it needs is missing, or the signed catalog revoked or withdrew its version or
+           raised the minimum version. The version for this ContextIndex is offered under "Plugins for this ContextIndex version". *@
         <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="plugin-host-version-flag" data-ui-id="admin.plugins.assemblies.card.host-version-flag"
                  data-ui-key="@Id">
             <ChildContent>
