@@ -6,6 +6,7 @@ using static ContextIndex.Web.Tests.Dom;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using ContextIndex.Web.Components.Shared;
+using ContextIndex.Web.Components.UI;
 
 namespace ContextIndex.Web.Tests;
 
@@ -13,7 +14,7 @@ namespace ContextIndex.Web.Tests;
 /// Fixes of the accessibility audit (docs/ACCESSIBILITY-AUDIT.md) that a component test can hold: the contrast of the light theme's design
 /// tokens (WCAG 1.4.3 text, 1.4.11 non-text: control borders and focus indicators), the ARIA list of <see cref="BarList"/> (WCAG 1.3.1:
 /// a list owns list items only) and the underline of links inside running text (WCAG 1.4.1). The browser-level checks are the end-to-end
-/// <c>AccessibilityTests</c> (axe-core on every page, in English and Arabic).
+/// <c>AccessibilityTests</c> (axe-core on every page, in English and Arabic, light and dark).
 /// </summary>
 public sealed partial class AccessibilityMarkupTests : IAsyncDisposable
 {
@@ -42,6 +43,33 @@ public sealed partial class AccessibilityMarkupTests : IAsyncDisposable
         foreach (var surface in Surfaces)
             data.Add(foreground, surface);
         return data;
+    }
+
+    /// <summary>
+    /// The drawer of narrow windows is handled by js/ci.js (the page behind it is inert, the focus moves into the menu and back; the browser
+    /// check is <c>AccessibilityKeyboardTests</c>): the shell tells it every change, and only a change.
+    /// </summary>
+    [Fact]
+    public void The_app_shell_tells_the_script_when_the_menu_opens_and_closes()
+    {
+        var cut = context.Render<AppShell>();
+        Assert.Empty(context.JSInterop.Invocations["ci.shell.drawer"]);
+        cut.Render(p => p.Add(s => s.DrawerOpen, true));
+        cut.Render(p => p.Add(s => s.NavCollapsed, true));
+        cut.Render(p => p.Add(s => s.DrawerOpen, false));
+        Assert.Equal([true, false], context.JSInterop.Invocations["ci.shell.drawer"].Select(i => (bool)i.Arguments[0]!));
+    }
+
+    /// <summary>WCAG 2.4.3: when the save bar leaves the page, the focus that was on its button is given back (js/ci.js, form.restoreFocus).</summary>
+    [Fact]
+    public void A_save_bar_that_leaves_the_page_gives_the_focus_back()
+    {
+        var cut = context.Render<SettingsSaveBar>(p => p.Add(b => b.UiId, "test.save-bar").Add(b => b.Save, () => { }).Add(b => b.Discard, () => { }));
+        Assert.Empty(context.JSInterop.Invocations["ci.form.restoreFocus"]);
+        cut.Render(p => p.Add(b => b.Dirty, true));
+        Assert.Empty(context.JSInterop.Invocations["ci.form.restoreFocus"]);
+        cut.Render(p => p.Add(b => b.Dirty, false));
+        Assert.Single(context.JSInterop.Invocations["ci.form.restoreFocus"]);
     }
 
     [Theory]

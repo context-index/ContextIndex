@@ -14,7 +14,26 @@ namespace ContextIndex.Core.Indexing;
 /// The budget is a number of concurrently busy indexing threads (<see cref="MaxThreads"/>): <c>percent × logical
 /// processors</c>, at least one. CPU-heavy indexing work holds a <see cref="Permit"/> while it computes: embedding workers
 /// per text, parallel loops (<see cref="ParallelFor"/>) per item, an indexing run per changed file. Permits are never
-/// nested (a holder never waits for a second permit), so a budget of one thread cannot deadlock. Parallel loops run on
+/// nested (a holder never waits for a second permit), so a budget of one thread cannot deadlock. A holder that awaits work which may wait
+/// (a file's analyzers, the linking of a run) does so with <see cref="Permit.AwaitAsync{T}"/>, which hands the slot on only while the work
+/// waits, judged by the CPU time the work itself uses:
+/// <list type="bullet">
+/// <item>The CPU time of the awaited work is measured per asynchronous flow: every thread that runs a part of it (its synchronous start, its
+/// continuations, the tasks it starts) adds the CPU time it spent there (per-thread CPU clocks, <see cref="ThreadCpuClock"/>). Work under a
+/// permit of its own (the items of a parallel loop) is not counted.</item>
+/// <item>The slot stays taken while the work finishes within <see cref="WaitingGrace"/> (2 s, nearly every file). After that the work's CPU
+/// time is checked every grace period: while it used at least <see cref="ComputingShare"/> of one thread in the last period (a CPU-bound
+/// analysis of a big file), the slot stays taken, however long that lasts, so indexing never uses more CPU than
+/// <c>IndexingMaxCpuPercent</c> allows.</item>
+/// <item>A period with less (the work waits for I/O, a plugin, a database, a lock, or hangs until its time limit) hands the slot on to the
+/// next waiter: a permit held across a wait would stop the indexing of every other run of the process (two processors: one slot).</item>
+/// <item>While the slot is handed on the work is still checked every grace period; when it computes again, or when it has finished, the
+/// slot is taken again (in turn) before the work goes on being measured or the caller continues.</item>
+/// <item>Where threads have no CPU clock (macOS) the time alone decides, as before: the slot is handed on after the grace and taken again
+/// when the work has finished.</item>
+/// </list>
+/// The CPU of the work that was handed on is therefore outside the budget only for at most one grace period after it starts computing again
+/// (plus the time until the slot is free). Parallel loops run on
 /// dedicated below-normal-priority threads, never on the thread pool that serves requests and Blazor circuits, and no thread-pool thread
 /// waits synchronously for a permit or a parallel loop (<see cref="AcquireAsync"/>, <see cref="ParallelForAsync"/>,
 /// <see cref="RunDedicatedAsync{T}"/>): on two processors the budget is one thread and the pool starts with two. Configured by
@@ -329,6 +348,8 @@ public static class IndexingCpuBudget
 
         private void Work()
         {
+            // The items hold permits of their own: their CPU time is not the awaited work's of a permit that started the loop.
+            LeaveAwaitedWork();
             try
             {
                 int item;
@@ -400,18 +421,210 @@ public static class IndexingCpuBudget
         Complete(granted);
     }
 
+    /// <summary>
+    /// How long work awaited under a permit (<see cref="Permit.AwaitAsync{T}"/>) keeps the slot before its CPU time is checked, and the period of
+    /// every further check (2 s).
+    /// </summary>
+    public static TimeSpan WaitingGrace => TimeSpan.FromTicks(Interlocked.Read(ref waitingGraceTicks));
+
+    /// <summary>
+    /// The share of one thread that awaited work must have used in the last <see cref="WaitingGrace"/> to count as computing (it then keeps its
+    /// slot): a tenth. Work that waits uses next to nothing.
+    /// </summary>
+    public const double ComputingShare = 0.1;
+
+    private static readonly TimeSpan DefaultWaitingGrace = TimeSpan.FromSeconds(2);
+    private static long waitingGraceTicks = DefaultWaitingGrace.Ticks;
+
+    /// <summary>Overrides <see cref="WaitingGrace"/> (tests only; null restores the default).</summary>
+    public static void SetWaitingGraceForTesting(TimeSpan? grace) => Interlocked.Exchange(ref waitingGraceTicks, (grace ?? DefaultWaitingGrace).Ticks);
+
+    /// <summary>True when the CPU time of awaited work can be measured on this platform (false: the time alone decides).</summary>
+    public static bool MeasuresAwaitedWork => ThreadCpuClock.IsSupported;
+
+    private static bool IsComputing(long cpuTicks, TimeSpan period) => cpuTicks >= period.Ticks * ComputingShare;
+
+    /// <summary>
+    /// The awaited work of the current asynchronous flow (<see cref="Permit.AwaitAsync{T}"/>): every change of the value on a thread (the flow's
+    /// parts starting and stopping there) moves the thread's CPU time into or out of the meter.
+    /// </summary>
+    private static readonly AsyncLocal<WorkCpuMeter?> Metered = new(OnMeteredChanged);
+
+    private static void OnMeteredChanged(AsyncLocalValueChangedArgs<WorkCpuMeter?> change)
+    {
+        if (ReferenceEquals(change.PreviousValue, change.CurrentValue)) return;
+        try
+        {
+            if (ThreadCpuClock.Current is not { } clock) return;
+            change.PreviousValue?.Leave(clock);
+            change.CurrentValue?.Enter(clock);
+        }
+        catch (Exception)
+        {
+            // Never fail a context switch over a measurement: the meter only reads less.
+        }
+    }
+
+    /// <summary>CPU time used by one awaited unit of work on all the threads that ran parts of it.</summary>
+    private sealed class WorkCpuMeter
+    {
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<ThreadCpuClock, long> running = new();
+        private long finished;
+        private volatile bool closed;
+
+        public void Enter(ThreadCpuClock clock)
+        {
+            if (!closed) running[clock] = clock.ReadTicks();
+        }
+
+        public void Leave(ThreadCpuClock clock)
+        {
+            if (!running.TryGetValue(clock, out var start)) return;
+            // Counted before it is removed: a concurrent Total reads it twice rather than not at all (keeping the slot is the safe side).
+            Interlocked.Add(ref finished, Math.Max(0, clock.ReadTicks() - start));
+            running.TryRemove(clock, out _);
+        }
+
+        /// <summary>CPU time so far, including the parts that are running now (100 ns ticks).</summary>
+        public long Total()
+        {
+            var total = Interlocked.Read(ref finished);
+            foreach (var (clock, start) in running) total += Math.Max(0, clock.ReadTicks() - start);
+            return total;
+        }
+
+        /// <summary>The awaited call has returned: parts of the work that outlive it (abandoned after a time limit) are no longer tracked.</summary>
+        public void Close()
+        {
+            closed = true;
+            running.Clear();
+        }
+    }
+
     /// <summary>A held indexing thread slot.</summary>
     public sealed class Permit : IDisposable
     {
-        private int released;
+        private const int Held = 0;
+        private const int HandedOn = 1;
+        private const int Disposed = 2;
+        private int state;
 
         internal Permit()
         {
         }
 
+        /// <summary>
+        /// Starts and awaits work that runs elsewhere on behalf of this permit's unit of work (the analyzers of a file run on the thread pool
+        /// under the file's permit). The slot stays taken while the work computes, however long; when it has not finished within
+        /// <see cref="WaitingGrace"/> and used less than <see cref="ComputingShare"/> of one thread in the last grace period (measured on every
+        /// thread that ran a part of it), it is waiting (for I/O, a plugin, a database, or a hang until its time limit) and the slot is handed on
+        /// meanwhile: a permit held across a wait stops the indexing of every other run of the process (two processors: one slot) for as long
+        /// as the wait lasts. The slot is taken again (in turn) as soon as the work computes again, and before this call returns, so the
+        /// caller's further CPU work stays within the budget; when the work fails while the slot is handed on, the failure is rethrown at once
+        /// (the permit then holds no slot, and disposing it releases nothing). See the remarks of <see cref="IndexingCpuBudget"/>.
+        /// </summary>
+        /// <param name="start">Starts the work; called once, at once, with the flow marked for the measurement.</param>
+        public async Task<T> AwaitAsync<T>(Func<Task<T>> start, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(start);
+            if (Volatile.Read(ref state) != Held) return await start().ConfigureAwait(false);
+            var meter = ThreadCpuClock.IsSupported ? new WorkCpuMeter() : null;
+            Task<T> work;
+            var outer = Metered.Value;
+            if (meter is not null) Metered.Value = meter;
+            try
+            {
+                work = start();
+            }
+            finally
+            {
+                if (meter is not null) Metered.Value = outer;
+            }
+            try
+            {
+                return await AwaitWorkAsync(work, meter, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                meter?.Close();
+            }
+        }
+
+        private async Task<T> AwaitWorkAsync<T>(Task<T> work, WorkCpuMeter? meter, CancellationToken cancellationToken)
+        {
+            if (work.IsCompleted) return await work.ConfigureAwait(false);
+            var period = WaitingGrace;
+            var measured = meter?.Total() ?? 0;
+            while (true)
+            {
+                // Held: the slot stays taken while the work computes.
+                while (true)
+                {
+                    if (await FinishedWithinAsync(work, period, cancellationToken).ConfigureAwait(false)) return await work.ConfigureAwait(false);
+                    if (meter is null || cancellationToken.IsCancellationRequested) break;
+                    var now = meter.Total();
+                    var used = now - measured;
+                    measured = now;
+                    if (!IsComputing(used, period)) break;
+                }
+                if (Interlocked.CompareExchange(ref state, HandedOn, Held) != Held) return await work.ConfigureAwait(false);
+                Release();
+                // Handed on: taken again when the work computes again or has finished.
+                if (meter is null || cancellationToken.IsCancellationRequested) await work.ConfigureAwait(false);
+                else
+                {
+                    while (!await FinishedWithinAsync(work, period, cancellationToken).ConfigureAwait(false))
+                    {
+                        if (cancellationToken.IsCancellationRequested)
+                        {
+                            await work.ConfigureAwait(false);
+                            break;
+                        }
+                        var now = meter.Total();
+                        var used = now - measured;
+                        measured = now;
+                        if (IsComputing(used, period)) break;
+                    }
+                    // A failure is rethrown at once, without the slot.
+                    if (work.IsCompleted && !work.IsCompletedSuccessfully) return await work.ConfigureAwait(false);
+                }
+                await TakeAgainAsync(cancellationToken).ConfigureAwait(false);
+                if (work.IsCompleted) return await work.ConfigureAwait(false);
+                measured = meter!.Total();
+            }
+        }
+
+        /// <summary>True when the work finished within the period; false after the period (or at once on cancellation).</summary>
+        private static async Task<bool> FinishedWithinAsync(Task work, TimeSpan period, CancellationToken cancellationToken)
+        {
+            if (work.IsCompleted) return true;
+            using var timer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var finished = await Task.WhenAny(work, Task.Delay(period, timer.Token)).ConfigureAwait(false) == work;
+            if (finished) await timer.CancelAsync().ConfigureAwait(false); // stops the timer
+            return finished;
+        }
+
+        /// <summary>Takes a slot again (in turn) for this permit after it was handed on.</summary>
+        private async Task TakeAgainAsync(CancellationToken cancellationToken)
+        {
+            var again = await AcquireAsync(cancellationToken).ConfigureAwait(false);
+            // The slot of the new permit becomes this permit's (the caller disposes this one).
+            Interlocked.Exchange(ref again.state, Disposed);
+            if (Interlocked.CompareExchange(ref state, Held, HandedOn) != HandedOn) Release();
+        }
+
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref released, 1) == 0) Release();
+            if (Interlocked.Exchange(ref state, Disposed) == Held) Release();
         }
+    }
+
+    /// <summary>
+    /// Stops attributing the current thread's CPU time to awaited work (<see cref="Permit.AwaitAsync{T}"/>): for threads that hold a permit
+    /// of their own (the workers of a parallel loop started by the work).
+    /// </summary>
+    private static void LeaveAwaitedWork()
+    {
+        if (Metered.Value is not null) Metered.Value = null;
     }
 }
