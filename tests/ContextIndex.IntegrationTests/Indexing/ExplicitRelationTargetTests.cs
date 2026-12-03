@@ -82,7 +82,8 @@ public sealed class ExplicitRelationTargetTests
         Assert.Equal(Resolutions.Exact, explicitTarget.Resolution);
         var absentKey = Assert.Single(rows, r => r.ToKey == LocalOnlyKey);
         Assert.Null(absentKey.ResolvedProjectId);
-        Assert.Equal(Resolutions.Unresolved, absentKey.Resolution);
+        // Plugin API 1.8: an explicit target whose key is missing in the linked project is dropped, not left as an unresolved reference.
+        Assert.Equal(Resolutions.TargetMissing, absentKey.Resolution);
         foreach (var rejected in new[] { UnlinkedProject, MissingProject, SourceProject })
             Assert.Contains(diagnostics, message => message.Contains($"target project '{rejected}'", StringComparison.Ordinal));
 

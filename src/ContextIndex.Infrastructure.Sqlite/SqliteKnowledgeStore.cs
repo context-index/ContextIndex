@@ -780,12 +780,12 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
     public async Task<IReadOnlyList<RelationTargetItem>> GetRelationTargetsAsync(string projectId, CancellationToken cancellationToken)
     {
         await using var connection = await OpenAsync(cancellationToken);
-        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution, string? TargetProjectId)>(
+        var rows = await connection.QueryAsync<(long Id, string ProjectId, string ToKey, string Kind, string? ResolvedKey, string? ResolvedProjectId, string Resolution, string? TargetProjectId, string Origin)>(
             new CommandDefinition("""
-                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution, target_project_id
+                SELECT id, project_id, to_key, kind, resolved_key, resolved_project_id, resolution, target_project_id, origin
                 FROM kn_relations WHERE project_id = @projectId AND (kind <> 'contains' OR target_project_id IS NOT NULL)
                 """, new { projectId }, cancellationToken: cancellationToken));
-        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution) { TargetProjectId = r.TargetProjectId }).ToList();
+        return rows.Select(r => new RelationTargetItem(r.Id, r.ProjectId, r.ToKey, r.Kind, r.ResolvedKey, r.ResolvedProjectId, r.Resolution) { TargetProjectId = r.TargetProjectId, Origin = r.Origin }).ToList();
     }
 
     public async Task UpdateResolutionsAsync(IReadOnlyList<RelationResolution> resolutions, CancellationToken cancellationToken)
@@ -1317,7 +1317,7 @@ public sealed partial class SqliteKnowledgeStore : IKnowledgeStore, IKeywordCorp
         // "+r.project_id" keeps the planner on the key indexes (from_key / resolved-or-to key, combined as a multi-index OR).
         // Otherwise it prefers ix_kn_relations_project and scans every relation of the project (~200 ms for 280k relations,
         // and search runs this for several entities per request).
-        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND +r.project_id IN ({projects}) AND r.certainty <= $certainty");
+        var sql = new StringBuilder($"SELECT {RelationColumns} FROM kn_relations r JOIN kn_documents d ON d.id = r.document_id WHERE {conditions} AND +r.project_id IN ({projects}) AND r.certainty <= $certainty AND r.resolution <> 'target-missing'");
         command.Parameters.AddWithValue("$certainty", (int)query.MaxCertainty);
         if (query.Kinds is { Count: > 0 }) sql.Append(" AND r.kind IN (").Append(AddList(command, "$t", query.Kinds.Cast<object>())).Append(')');
         AppendEvidence(sql, command, query.Evidence);
