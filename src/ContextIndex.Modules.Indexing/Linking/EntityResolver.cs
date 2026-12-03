@@ -20,6 +20,11 @@ public static class Resolutions
     /// <summary>The target is a known external/framework entity (e.g. System.*), not expected in the index.</summary>
     public const string External = "external";
     public const string Pending = "pending";
+    /// <summary>
+    /// An analyzer named a linked project as the target and the key is not there (or the project is not linked): the relation is dropped
+    /// (<see cref="KnowledgeResolutions.TargetMissing"/>) and the row kept inactive so that it is revived when the key appears.
+    /// </summary>
+    public const string TargetMissing = KnowledgeResolutions.TargetMissing;
 }
 
 /// <summary>Resolves relation target keys against the entity catalog of a project and its linked projects.</summary>

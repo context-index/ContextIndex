@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>'{0}' projesi bulunamadı.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Klasör eklemeyi veya klasör yollarını, Git modlarını, uzak URL'leri, Git ref'lerini, türleri, dosya uzantılarını, .gitignore işlemeyi ya da bilgi kapsamlarını yalnızca yöneticiler değiştirebilir.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>Hedef projenin '{0}' kimliği geçersiz olduğu veya hedef proje kaynak projeye doğrudan bağlı olmadığı için ilişki atlandı.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>{0} ilişki atıldı: hedef anahtar bağlı projede yok.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>'{1}' tarafından üretilen {0} ilişki atıldı: hedef anahtar bağlı projede yok.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Bilinmeyen proje veya bağlantı izni yok: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Şu klasörler aynı Git deposunun farklı çalışma ağaçları veya dallarıdır ({1}): {0}. Bu sunucu bunların tek bir projede karıştırılmasını engelliyor ('Çalışma ağacı karıştırma' ayarı). Her çalışma ağacını/dalı kendi projesine koyun, diğer dalı commit edilmiş bir anlık görüntü olarak dizinleyin (dal adıyla 'Ref' Git modu) veya klasörlerden birini devre dışı bırakın.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Bilinmeyen rol.</value></data>

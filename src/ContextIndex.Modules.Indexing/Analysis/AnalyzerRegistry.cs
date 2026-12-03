@@ -231,7 +231,7 @@ public sealed class AnalyzerRegistry
         {
             ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
             DocumentKey = context.DocumentKey, FactCertainty = context.FactCertainty, Services = context.Services,
-            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters,
+            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters, LinkedProjects = context.LinkedProjects,
             Fragments = new FragmentRouter(this, depth: 0),
         };
         DocumentAnalysis? merged = null;
@@ -296,7 +296,7 @@ public sealed class AnalyzerRegistry
         {
             ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
             DocumentKey = context.DocumentKey, FactCertainty = context.FactCertainty, Services = context.Services,
-            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters,
+            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters, LinkedProjects = context.LinkedProjects,
             Fragments = new FragmentRouter(this, depth: 0),
         };
         var result = await SerializedForPluginsAsync(analyzer, () => RunIsolatedAsync(analyzer.Id, limits.Timeout,
@@ -340,7 +340,7 @@ public sealed class AnalyzerRegistry
         {
             ProjectId = context.ProjectId, SourceName = context.SourceName, SourceKind = context.SourceKind,
             DocumentKey = context.DocumentKey, FactCertainty = context.FactCertainty, Services = context.Services,
-            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters,
+            ChunkTargetCharacters = context.ChunkTargetCharacters, ChunkMaxCharacters = context.ChunkMaxCharacters, LinkedProjects = context.LinkedProjects,
             Fragments = new FragmentRouter(this, depth + 1),
         };
         var catalog = Analyzers;

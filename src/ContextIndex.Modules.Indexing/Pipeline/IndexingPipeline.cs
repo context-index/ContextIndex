@@ -87,9 +87,13 @@ public sealed class IndexingPipeline(
                 project = await projectsDb.Projects.Include(p => p.Folders)
                     .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
                     ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
-                state.LinkedProjects = (await projectsDb.ProjectLinks.AsNoTracking()
-                    .Where(l => l.ProjectId == project.Id && l.LinkedProjectId != project.Id)
-                    .Select(l => l.LinkedProjectId).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
+                // Plugin API 1.8: the links of the project (both directions) and the keys of the projects it links to, for the analyzers.
+                var linkRows = await projectsDb.ProjectLinks.AsNoTracking()
+                    .Where(l => l.ProjectId == project.Id || l.LinkedProjectId == project.Id).ToListAsync(cancellationToken);
+                var linked = new LinkedProjectsAccess(project.Id, LinkedProjectsAccess.ToPluginLinks(project.Id, linkRows),
+                    services.GetService(typeof(IKnowledgeIndexReader)) as IKnowledgeIndexReader ?? writer as IKnowledgeIndexReader);
+                state.Linked = linked;
+                state.LinkedProjects = linked.LinkedProjectIds;
             }
             finally
             {
@@ -225,6 +229,14 @@ public sealed class IndexingPipeline(
             await checkpoints.LinkedAsync(cancellationToken);
             logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
                 project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
+            // Relations whose analyzer named a linked project as the target and whose key is not there are not created: each analyzer (plugin) is named.
+            foreach (var (origin, dropped) in link.DroppedByOrigin ?? new Dictionary<string, int>())
+            {
+                var plugin = KnowledgeLinker.PluginOf(origin);
+                state.Diagnostic(null, null, "link", plugin, DiagnosticSeverity.Warning, plugin is null
+                    ? ServiceMessages.Format(ServiceMessages.RelationsDroppedTargetMissing, dropped)
+                    : ServiceMessages.Format(ServiceMessages.RelationsDroppedTargetMissingBy, dropped, plugin));
+            }
 
             // The run ends when the embedding stage ends too.
             var embedStarted = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -270,7 +282,8 @@ public sealed class IndexingPipeline(
                           (state.StreamedFiles > 0 ? $", {state.StreamedFiles} large file(s) streamed" : "") +
                           (state.AttachmentsIndexed.Count > 0 ? $", {state.AttachmentsIndexed.Values.Sum()} attachment(s) indexed" : "") +
                           (state.LimitedFiles > 0 ? $", {state.LimitedFiles} indexed with a limit" : "") +
-                          $"; {link.Unresolved} unresolved relations; " +
+                          $"; {link.Unresolved} unresolved relations" +
+                          (link.Dropped > 0 ? $", {link.Dropped} relations dropped: target missing in linked project" : "") + "; " +
                           $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
                           (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "") +
                           (state.KeywordOnlyChunks > 0 ? $", {state.KeywordOnlyChunks} keyword-only by the per-file embedding limit" : "");
@@ -656,6 +669,7 @@ public sealed class IndexingPipeline(
                 Services = services,
                 ChunkTargetCharacters = context.Settings.ChunkTargetCharacters,
                 ChunkMaxCharacters = context.Settings.ChunkMaxCharacters,
+                LinkedProjects = state.Linked,
             };
             var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
             var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -758,6 +772,7 @@ public sealed class IndexingPipeline(
                 Services = services,
                 ChunkTargetCharacters = settings.ChunkTargetCharacters,
                 ChunkMaxCharacters = settings.ChunkMaxCharacters,
+                LinkedProjects = state.Linked,
             };
             var file = new BinarySourceFile
             {
@@ -1222,6 +1237,7 @@ public sealed class IndexingPipeline(
                 DocumentKeyFor = path => EntityKey.Document(folder.Name, path),
                 FactCertainty = filter.FactCertaintyFor(files[0].RelativePath),
                 Services = services,
+                LinkedProjects = state.Linked,
             };
             IReadOnlyDictionary<string, DocumentAnalysis>? results;
             string? error;
