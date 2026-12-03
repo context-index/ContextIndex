@@ -6793,7 +6793,7 @@
   <data name="DevicePoolVectorsMatch" xml:space="preserve"><value>Aynı vektörler</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>Bunu okudum ve devam etmek istiyorum</value></data>
   <data name="FreePluginTermsAccepted" xml:space="preserve"><value>Ücretsiz eklenti koşulları {0} tarihinde {1} tarafından kabul edildi (sürüm {2})</value></data>
-  <data name="FreePluginTermsText" xml:space="preserve"><value>Bu eklenti bugün ücretsizdir. İleride ücretli olabilir; şimdi indirmek, ücretli hâle gelirse onu kullanmak için kalıcı bir hak vermez.</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>Bu eklenti ücretsizdir. Bu bilgisayar için ücretsiz bir lisans gerektirir; ContextIndex, eklentiyi kullandığınız sürece bu lisansı otomatik olarak ister ve yeniler.</value></data>
   <data name="PluginCatalogCompatible" xml:space="preserve"><value>Uyumlu</value></data>
   <data name="PluginCatalogFree" xml:space="preserve"><value>Ücretsiz</value></data>
   <data name="PluginCatalogHint" xml:space="preserve"><value>Varsayılan olarak kapalıdır. Açıldığında ContextIndex kataloğu aşağıdaki adresten indirir ve yalnızca güvenilen bir yayıncı imzaladıysa kullanır. Kataloğun eklentilerine eklenti mağazasında (Yönetim → Eklenti mağazası) göz atılır: her eklenti bu bilgisayara uyup uymadığını gösterir ve doğrulanmış bir indirmesi olan eklenti orada kurulur ve yalnızca siz onayladıktan sonra çalışır.</value></data>
@@ -7521,7 +7521,19 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Eklenti mağazası</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Eklenti kataloğu yapılandırma tarafından belirlenir (ContextIndex:Plugins:Catalog): burada salt okunurdur. Yapılandırmada değiştirin ve ContextIndex'i yeniden başlatın.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex resmî kapsayıcıda çalışıyor: eklenti kataloğunun adresi yalnızca yapılandırmadan (ContextIndex:Plugins:Catalog:Url) gelir ve burada değiştirilemez. Kataloğu yine de açıp kapatabilirsiniz.</value></data>
-  <data name="PluginLicenseFree" xml:space="preserve"><value>Ücretsiz — lisans gerekmez</value></data>
+  <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Ücretsiz · ücretsiz lisans {0} tarihine kadar etkin (otomatik yenilenir)</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Ücretsiz · ücretsiz lisans henüz alınmadı</value></data>
+  <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Ücretsiz · ücretsiz lisans yenilenemedi: {0}</value></data>
+  <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>ContextIndex Cloud'a ulaşılamadı</value></data>
+  <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>ticari olmayan kullanımın yeniden onaylanması gerekiyor</value></data>
+  <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>eklenti artık ücretsiz lisans sunmuyor</value></data>
+  <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>yenileme reddedildi ({0})</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Ücretsiz · ücretsiz lisansın süresi {0} tarihinde doldu</value></data>
+  <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Ücretsiz · lisans {0} tarihine kadar geçerli (otomatik yenilenmez)</value></data>
+  <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Ücretsiz · lisans kurulu</value></data>
+  <data name="PluginFreeLicenseState" xml:space="preserve"><value>Ücretsiz · lisans: {0}</value></data>
+  <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Ücretsiz · ContextIndex Cloud kapalıyken ücretsiz lisans yok</value></data>
+  <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Ücretsiz · ContextIndex Cloud bu eklenti için ücretsiz lisans sunmuyor</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Lisans ekle</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Yüklü eklentilerde ara</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Ad, kategori, kimlik veya yayıncı</value></data>

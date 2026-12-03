@@ -12,6 +12,7 @@ using ContextIndex.Modules.Indexing.Analysis;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Plugins;
@@ -348,15 +349,17 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     }
 
     [Fact]
-    public void A_free_plugin_says_no_licence_is_needed_without_the_activation_warning_and_offers_a_licence_quietly()
+    public void A_free_plugin_shows_its_free_licence_without_the_activation_warning_and_offers_a_licence_quietly()
     {
+        FreeLicenceIs(new CloudFreeLicenseStatus(true, true, null));
         // The Dark Mode case: free (with free-plugin terms), it checks licences, no licence file, the host reports "missing".
         var missing = new PluginLicenseInfo(false, true, null, null, null, null, null, null, null, null, [], null, null,
             HostState: PluginLicenseStates.Missing, HostMessage: "No license file is installed for this plugin.");
         var cut = context.Render<PluginLicensePanel>(p => p.Add(c => c.PluginId, "contextindex.dark-mode").Add(c => c.License, missing)
             .Add(c => c.Pricing, new PluginPricing(PluginPricingModels.Free, true)));
 
-        Assert.Equal("Free — no license needed", One(cut, "[data-testid=plugin-license-free]").TextContent.Trim());
+        cut.WaitForState(() => One(cut, "[data-testid=plugin-license-free]").GetAttribute("data-state") != "loading");
+        Assert.Equal("Free · free licence not obtained yet", One(cut, "[data-testid=plugin-license-free]").TextContent.Trim());
         Assert.Equal("true", One(cut, "[data-testid=plugin-license]").GetAttribute("data-free"));
         Assert.DoesNotContain("become paid", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(All(cut, "[data-testid=plugin-license-internet-required]"));
@@ -371,6 +374,105 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         Assert.NotNull(One(cut, "[data-testid=plugin-license-upload]"));
         Assert.Empty(All(cut, "[data-testid=plugin-license-internet-required]"));
         Assert.DoesNotContain("functions are disabled", cut.Markup, StringComparison.Ordinal);
+    }
+
+    private sealed class FreeLicences(CloudFreeLicenseStatus status) : ICloudFreeLicenseReader
+    {
+        public Task<CloudFreeLicenseStatus> GetFreeLicenseStatusAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
+        {
+            Assert.True(scope.IsAdministrator);
+            return Task.FromResult(status);
+        }
+    }
+
+    private void FreeLicenceIs(CloudFreeLicenseStatus status) => context.Services.AddSingleton<ICloudFreeLicenseReader>(new FreeLicences(status));
+
+    private static readonly DateTimeOffset Later = new(2099, 3, 4, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Earlier = new(2020, 3, 4, 12, 0, 0, TimeSpan.Zero);
+
+    private static CloudFreeLicenseInfo Renewed(DateTimeOffset expires, string? error = null, bool confirm = false, bool paid = false) =>
+        new("contextindex.dark-mode", "LIC-1", expires, null, 10, null, "2026-11", null, false, null, null, error, confirm, paid, null, null);
+
+    private static PluginLicenseInfo Free(bool installed, string state = PluginLicenseStates.Missing, DateTimeOffset? expires = null, string? id = null) =>
+        new(installed, true, installed ? "personal.cilic" : null, null, installed ? DateTimeOffset.UtcNow : null, installed ? "admin" : null, id, null, expires, null, [], null, null,
+            Lifecycle: installed ? state : null, HostState: state);
+
+    private IRenderedComponent<PluginLicensePanel> FreePanel(CloudFreeLicenseStatus status, PluginLicenseInfo license)
+    {
+        FreeLicenceIs(status);
+        var cut = context.Render<PluginLicensePanel>(p => p.Add(c => c.PluginId, "contextindex.dark-mode").Add(c => c.License, license)
+            .Add(c => c.Pricing, new PluginPricing(PluginPricingModels.Free, true)));
+        cut.WaitForState(() => One(cut, "[data-testid=plugin-license-free]").GetAttribute("data-state") != "loading");
+        return cut;
+    }
+
+    public static TheoryData<string, string, string, string?> FreeStates => new()
+    {
+        { "active", "success", "Free · free licence active until", null },
+        { "unreachable", "warning", "Free · free licence could not be renewed: ContextIndex Cloud could not be reached", "get" },
+        { "refused", "warning", "Free · free licence could not be renewed: the renewal was refused (rate-limited)", "get" },
+        { "confirm", "warning", "Free · free licence could not be renewed: the non-commercial use must be confirmed again", "confirm" },
+        { "became-paid", "warning", "Free · free licence could not be renewed: the plugin no longer offers a free licence", null },
+        { "failed-and-expired", "failed", "Free · free licence could not be renewed: ContextIndex Cloud could not be reached", "get" },
+        { "expired", "failed", "Free · free licence expired on", "get" },
+        { "unusable", "failed", "Free · licence: Signature invalid", null },
+        { "uploaded", "success", "Free · licence valid until", null },
+        { "perpetual", "success", "Free · licence installed", null },
+        { "removed", "warning", "Free · free licence not obtained yet", "get" },
+        { "unknown-catalog", "warning", "Free · free licence not obtained yet", "get" },
+        { "not-offered", "neutral", "Free · ContextIndex Cloud offers no free licence for this plugin", null },
+        { "off", "neutral", "Free · no free licence while ContextIndex Cloud is switched off", null },
+    };
+
+    [Theory]
+    [MemberData(nameof(FreeStates))]
+    public void The_panel_of_a_free_plugin_shows_the_real_state_of_its_free_licence(string scenario, string kind, string text, string? action)
+    {
+        var installed = Free(true, PluginLicenseStates.Valid, Later, "LIC-1");
+        static CloudFreeLicenseStatus With(CloudFreeLicenseInfo? license, bool? offered = true) => new(true, offered, license);
+        var (status, license) = scenario switch
+        {
+            "active" => (With(Renewed(Later)), installed),
+            "unreachable" => (With(Renewed(Later, "unreachable")), installed),
+            "refused" => (With(Renewed(Later, "rate-limited")), installed),
+            "confirm" => (With(Renewed(Later, "terms-outdated", confirm: true)), installed),
+            "became-paid" => (With(Renewed(Later, "plugin-became-paid", paid: true)), installed),
+            "failed-and-expired" => (With(Renewed(Earlier, "unreachable")), Free(true, PluginLicenseStates.Expired, Earlier, "LIC-1")),
+            "expired" => (With(Renewed(Earlier)), Free(true, PluginLicenseStates.Expired, Earlier, "LIC-1")),
+            "unusable" => (With(Renewed(Later)), Free(true, "signature-invalid", Later, "LIC-1")),
+            "uploaded" => (With(Renewed(Later, "unreachable")), Free(true, PluginLicenseStates.Valid, Later, "LIC-OTHER")),
+            "perpetual" => (CloudFreeLicenseStatus.Off, Free(true, PluginLicenseStates.Valid, null, "LIC-2")),
+            "removed" => (With(Renewed(Later)), Free(false)),
+            "unknown-catalog" => (With(null, null), Free(false)),
+            "not-offered" => (With(null, false), Free(false)),
+            _ => (CloudFreeLicenseStatus.Off, Free(false)),
+        };
+        var cut = FreePanel(status, license);
+
+        var chip = One(cut, "[data-ui-id='admin.plugins.assemblies.card.license.free']");
+        Assert.Equal(kind, chip.GetAttribute("data-status"));
+        Assert.StartsWith(text, chip.TextContent.Trim(), StringComparison.Ordinal);
+        if (scenario == "active") Assert.EndsWith("(renews automatically)", chip.TextContent.Trim(), StringComparison.Ordinal);
+        if (scenario == "uploaded") Assert.EndsWith("(not renewed automatically)", chip.TextContent.Trim(), StringComparison.Ordinal);
+        Assert.Empty(All(cut, "[data-testid=plugin-license-state]"));
+        Assert.Empty(All(cut, "[data-testid=plugin-license-internet-required]"));
+        Assert.DoesNotContain("license needed", cut.Markup, StringComparison.OrdinalIgnoreCase);
+        var get = All(cut, "[data-ui-id='admin.plugins.assemblies.card.license.free.get']");
+        var confirm = All(cut, "[data-ui-id='admin.plugins.assemblies.card.license.free.confirm']");
+        Assert.Equal(action == "get" ? 1 : 0, get.Count);
+        Assert.Equal(action == "confirm" ? 1 : 0, confirm.Count);
+        if (action == "get") Assert.Equal(PluginStoreLinks.For("contextindex.dark-mode"), get[0].GetAttribute("href"));
+        if (action == "confirm") Assert.Equal(PluginStoreLinks.Cloud, confirm[0].GetAttribute("href"));
+    }
+
+    [Fact]
+    public void The_free_plugin_terms_shown_in_the_interface_are_the_servers_terms()
+    {
+        Assert.Equal("2026-12-03", FreePluginTerms.Version);
+        Assert.Equal("This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.",
+            FreePluginTerms.Text);
+        var localizer = context.Services.GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<SharedResource>>();
+        Assert.Equal(FreePluginTerms.Text, localizer["FreePluginTermsText"].Value);
     }
 
     [Fact]

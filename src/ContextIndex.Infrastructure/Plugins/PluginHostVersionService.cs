@@ -34,7 +34,7 @@ public sealed record PluginHostVersionStatus(string HostVersion, bool CloudEnabl
 /// <summary>Download the versions released with this ContextIndex.</summary>
 /// <param name="Consent">The administrator agreed to download the listed packages from the ContextIndex Cloud (required).</param>
 /// <param name="PluginIds">Only these plugins (null or empty: every installed first-party plugin that is not tested with this version).</param>
-/// <param name="AcceptFreeTerms">The free-plugin terms confirmed (for free plugins that may become paid whose current terms were not accepted before).</param>
+/// <param name="AcceptFreeTerms">The free-plugin terms confirmed (for free plugins with free-plugin terms whose current terms were not accepted before).</param>
 public sealed record PluginHostVersionUpdateRequest(bool Consent, IReadOnlyList<string>? PluginIds = null, bool AcceptFreeTerms = false, string? TermsVersion = null);
 
 /// <param name="Outcome"><c>updated</c>, <c>installed</c>, <c>unchanged</c> or <c>failed</c>.</param>
