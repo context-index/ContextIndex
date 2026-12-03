@@ -21,7 +21,7 @@ namespace ContextIndex.E2ETests.Tests;
 /// The seeded projects with the deterministic chat provider (a reasoning model activated), a fake Hugging Face Hub (search, repository, tree,
 /// model card) and a fake SearXNG instance; the Reader may read <c>shop</c> only.
 /// </summary>
-public sealed class AssistantServerFixture : SeededServerFixture
+public class AssistantServerFixture : SeededServerFixture
 {
     public FakeSearxng Searxng { get; private set; } = null!;
 
