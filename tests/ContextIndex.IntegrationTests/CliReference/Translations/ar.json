@@ -852,5 +852,11 @@
   "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).": "هذا المكوّن الإضافي فقط (قابل للتكرار؛ الافتراضي: جميع المكوّنات الإضافية غير المختبَرة التي لم يُؤكَّد تشغيلها بعد).",
   "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.": "يتوقف التنبيه عن السؤال حتى يتغير إصدار ContextIndex أو إصدار المكوّن الإضافي؛ ويبقى التحديث معروضًا.",
   "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).": "تنزيل إصدارات المكوّنات الإضافية الصادرة مع هذا الإصدار من ContextIndex من متجر السحابة وتثبيتها (واعتمدها بعد ذلك).",
-  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "هذا المكوّن الإضافي فقط (قابل للتكرار؛ الافتراضي: جميع المكوّنات الإضافية غير المختبَرة مع هذا الإصدار التي يعرض المتجر إصدارًا لها)."
+  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "هذا المكوّن الإضافي فقط (قابل للتكرار؛ الافتراضي: جميع المكوّنات الإضافية غير المختبَرة مع هذا الإصدار التي يعرض المتجر إصدارًا لها).",
+  "The acceleration packs suggested for the GPUs and NPUs of this machine, with your dismissal state.": "حزم التسريع المقترحة لوحدات GPU وNPU في هذا الجهاز، مع حالة إخفائك لها.",
+  "A suggestion appears while the pack that serves a GPU or NPU is not installed or not active. The key is what acceleration-suggestion-dismiss takes.": "يظهر الاقتراح ما دامت الحزمة التي تخدم وحدة GPU أو NPU غير مثبّتة أو غير مفعّلة. والمفتاح هو ما يطلبه الأمر acceleration-suggestion-dismiss.",
+  "Dismiss the suggestion of an acceleration pack for one device: for a week, or for good.": "إخفاء اقتراح حزمة تسريع لجهاز واحد: لمدة أسبوع أو نهائيًا.",
+  "Don't suggest it again for this device (default: hide it for a week).": "عدم اقتراحها مجددًا لهذا الجهاز (الافتراضي: إخفاؤها لمدة أسبوع).",
+  "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.": "المفاتيح: contextindex extensions acceleration-suggestions. الإخفاء خاص بك وحدك؛ ويعيد الأمر acceleration-suggestions-reset الاقتراحات.",
+  "Show every dismissed acceleration pack suggestion again.": "إظهار كل اقتراح مخفي لحزمة تسريع من جديد."
 }

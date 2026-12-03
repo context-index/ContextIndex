@@ -85,6 +85,19 @@ public static class ExtensionPointCommands
             c => new JsonObject { ["key"] = c.Argument(0, "key"), ["component"] = c.Argument(1, "component"), ["acceptLicenses"] = c.Has("accept-licenses") },
             [CliOption.Flag("accept-licenses", "Accept the vendor licences the component lists (required when it lists any; read them first).")],
             details: "Components and their licences: contextindex extensions acceleration (packs[].components). The progress: installs[] of the same command.");
+        yield return Get("extensions acceleration-suggestions", "", "The acceleration packs suggested for the GPUs and NPUs of this machine, with your dismissal state.",
+            "GET /api/v1/admin/extension-points/execution-providers/pack-suggestions", _ => $"{Base}/execution-providers/pack-suggestions",
+            ["key", "deviceName", "packName", "action", "dismissal", "dismissedUntil"],
+            details: "A suggestion appears while the pack that serves a GPU or NPU is not installed or not active. The key is what acceleration-suggestion-dismiss takes.");
+        yield return Send("extensions acceleration-suggestion-dismiss", "<key>", "Dismiss the suggestion of an acceleration pack for one device: for a week, or for good.",
+            "POST /api/v1/admin/extension-points/execution-providers/pack-suggestions/dismiss", ["plugin.acceleration-suggestion-dismissed"],
+            _ => $"{Base}/execution-providers/pack-suggestions/dismiss",
+            c => new JsonObject { ["key"] = c.Argument(0, "key"), ["forever"] = c.Has("for-good") },
+            [CliOption.Flag("for-good", "Don't suggest it again for this device (default: hide it for a week).")],
+            details: "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.");
+        yield return Send("extensions acceleration-suggestions-reset", "", "Show every dismissed acceleration pack suggestion again.",
+            "DELETE /api/v1/admin/extension-points/execution-providers/pack-suggestions/dismissals", ["plugin.acceleration-suggestion-reset"],
+            _ => $"{Base}/execution-providers/pack-suggestions/dismissals");
         yield return Get("extensions branding", "", "The branding in use and what the validation dropped.", "GET /api/v1/admin/extension-points/branding",
             _ => $"{Base}/branding");
         yield return Get("extensions savings", "", "The measured savings facts per day, channel and operation.", "GET /api/v1/admin/extension-points/savings/facts",

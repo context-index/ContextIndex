@@ -852,5 +852,11 @@
   "Only this plugin (repeatable; default: every untested plugin not acknowledged yet).": "Apenas este plugin (repetível; predefinição: todos os plugins não testados ainda não confirmados).",
   "The notice stops asking until ContextIndex or the plugin version changes; the update stays offered.": "O aviso deixa de perguntar até a versão do ContextIndex ou do plugin mudar; a atualização continua disponível.",
   "Download the plugin versions released with this ContextIndex from the cloud store and install them (approve them afterwards).": "Transferir da loja na nuvem as versões dos plugins lançadas com este ContextIndex e instalá-las (aprove-as depois).",
-  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Apenas este plugin (repetível; predefinição: todos os plugins não testados com esta versão para os quais a loja disponibiliza uma versão)."
+  "Only this plugin (repeatable; default: every plugin not tested with this version that the store offers).": "Apenas este plugin (repetível; predefinição: todos os plugins não testados com esta versão para os quais a loja disponibiliza uma versão).",
+  "The acceleration packs suggested for the GPUs and NPUs of this machine, with your dismissal state.": "Os pacotes de aceleração sugeridos para as GPU e NPU desta máquina, com o teu estado de ocultação.",
+  "A suggestion appears while the pack that serves a GPU or NPU is not installed or not active. The key is what acceleration-suggestion-dismiss takes.": "Uma sugestão aparece enquanto o pacote que serve uma GPU ou NPU não estiver instalado ou ativo. A chave é o que acceleration-suggestion-dismiss recebe.",
+  "Dismiss the suggestion of an acceleration pack for one device: for a week, or for good.": "Oculta a sugestão de um pacote de aceleração para um dispositivo: durante uma semana ou de forma definitiva.",
+  "Don't suggest it again for this device (default: hide it for a week).": "Não voltar a sugerir para este dispositivo (predefinição: ocultar durante uma semana).",
+  "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.": "Chaves: contextindex extensions acceleration-suggestions. As ocultações são tuas; acceleration-suggestions-reset trá-las de volta.",
+  "Show every dismissed acceleration pack suggestion again.": "Mostra novamente todas as sugestões ocultas de pacotes de aceleração."
 }

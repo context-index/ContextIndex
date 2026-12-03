@@ -49,6 +49,9 @@ public sealed class AccelerationPackSuggestionUiTests : IAsyncDisposable
         public Task<AccelerationPackSuggestionList> ListAsync(AccessScope scope, CancellationToken cancellationToken) =>
             Task.FromResult(new AccelerationPackSuggestionList(All.Where(s => !Dismissed.Contains(s.Key)).ToList(), All.Count(s => Dismissed.Contains(s.Key))));
 
+        public Task<IReadOnlyList<AccelerationPackSuggestionView>> ListAllAsync(AccessScope scope, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<AccelerationPackSuggestionView>>([]);
+
         public Task DismissAsync(AccessScope scope, string key, bool forever, CancellationToken cancellationToken)
         {
             Dismissals.Add((key, forever));

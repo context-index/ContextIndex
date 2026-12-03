@@ -622,6 +622,13 @@ public static class ParityCatalog
             "ExecutionProviderHost", "PUT /api/v1/admin/extension-points/execution-providers/devices, POST /api/v1/admin/extension-points/execution-providers/install",
             "extensions acceleration-device, extensions acceleration-install", Admin,
             "execution-provider.device-selection-changed execution-provider.license-accepted execution-provider.component-installed", "none"),
+        R("Administration", "AccelerationPackSuggestions (Embedding models › Hardware, AI models)",
+            "Acceleration pack suggestions: the packs suggested for the GPUs and NPUs with your dismissal state; dismiss one (not now, for good); show the dismissed ones again", true,
+            "AccelerationPackSuggestionService.ListAllAsync / DismissAsync / ResetAsync",
+            "GET /api/v1/admin/extension-points/execution-providers/pack-suggestions, POST /api/v1/admin/extension-points/execution-providers/pack-suggestions/dismiss, " +
+            "DELETE /api/v1/admin/extension-points/execution-providers/pack-suggestions/dismissals",
+            "extensions acceleration-suggestions, extensions acceleration-suggestion-dismiss, extensions acceleration-suggestions-reset", Admin,
+            "plugin.acceleration-suggestion-dismissed plugin.acceleration-suggestion-reset", "none"),
         R("Projects", "ProjectFeaturesPage", "Feature map of a project and feature search (feature-map plugin)", false, "FeatureMapService",
             "GET /api/v1/projects/{projectId}/features, GET /api/v1/projects/{projectId}/features/search", "projects features, projects feature-search", Read, "", "none"),
         R("Administration", "PluginInstalledList", "Plugin lifecycle and next action", false, "PluginAdministrationService.GetLifecycleAsync",

@@ -407,6 +407,8 @@ import Screenshot from '@site/src/components/Screenshot';
 - <span class="ci-ui" data-key="AccPackSuggestNotNow">ليس الآن</span> يخفي الاقتراح لهذا الجهاز أسبوعًا، و<span class="ci-ui" data-key="AccPackSuggestNever">لا تقترح ذلك مجددًا لهذا الجهاز</span> يخفيه نهائيًا. وكلاهما خاص بمستخدمك ويُسجَّل في سجل التدقيق (`plugin.acceleration-suggestion-dismissed`، القديم ← الجديد).
 - <span class="ci-ui" data-key="AccPackSuggestHidden">اقتراحات مكوّنات التسريع مخفية.</span> مع <span class="ci-ui" data-key="AccPackSuggestReset">إظهارها مجددًا</span> يعيد الاقتراحات المخفاة (`plugin.acceleration-suggestion-reset`).
 
+يتوفر الأمر نفسه عبر واجهة HTTP البرمجية (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions` و`POST …/pack-suggestions/dismiss` و`DELETE …/pack-suggestions/dismissals`) وعبر سطر الأوامر (`contextindex extensions acceleration-suggestions` و`acceleration-suggestion-dismiss <key> [--for-good]` و`acceleration-suggestions-reset`)؛ وتسجّل إدخالات التدقيق القناة المستخدمة.
+
 ### اتساق المتجهات ونسخ GPU وجلسات GPU {#vector-consistency}
 
 **يستخدم الوضع التلقائي وحدة GPU لكل نموذج يعمل عليها جيدًا.** عند توفر وحدة GPU منفصلة قابلة للاستخدام، يضع الوضع *التلقائي* عليها

@@ -114,6 +114,40 @@ public static class ExtensionPointEndpoints
             .WithSummary("Install a component an acceleration pack lists (a vendor runtime download, a Windows ML provider) in the background; vendor licences must be accepted.")
             .WithDescription("Answers 202 with the install's status; GET .../detection shows its progress ('installs'). The licence acceptance and the outcome are audited.")
             .Produces<ExecutionProviderInstallStatus>(StatusCodes.Status202Accepted);
+        admin.MapGet("/execution-providers/pack-suggestions", async (HttpContext http, IAccelerationPackSuggestions suggestions) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(scope);
+                return Results.Ok(await suggestions.ListAllAsync(scope, http.RequestAborted));
+            })
+            .WithSummary("The acceleration packs suggested for the GPUs and NPUs of this machine, with the calling user's dismissal state.")
+            .WithDescription("One entry per device and pack that serves it while the pack is not installed or not active (nothing while plugins are off). 'action' is install " +
+                             "(open the pack in the plugin store), activate (the pack is installed but not active) or docs (installing plugins is off). 'dismissal' is none, " +
+                             "not-now (until 'dismissedUntil') or for-good. 'key' is what the dismiss call takes.")
+            .Produces<IReadOnlyList<AccelerationPackSuggestionView>>();
+        admin.MapPost("/execution-providers/pack-suggestions/dismiss", async (HttpContext http, IAccelerationPackSuggestions suggestions, AccelerationPackDismissRequest request) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(scope);
+                if (string.IsNullOrWhiteSpace(request.Key)) throw new ContextIndex.Modules.Projects.ValidationException(new Dictionary<string, string[]> { ["key"] = ["The key of a suggestion is required."] });
+                await suggestions.DismissAsync(scope, request.Key, request.Forever, http.RequestAborted);
+                return Results.Ok(await suggestions.ListAllAsync(scope, http.RequestAborted));
+            })
+            .Audited("plugin.acceleration-suggestion-dismissed")
+            .WithSummary("Dismiss the suggestion of an acceleration pack for one device, for this user: for a week (not now) or for good.")
+            .WithDescription("Answers the updated list. An unknown key answers 404. The dismissal is audited once (old to new); repeating it changes nothing.")
+            .Produces<IReadOnlyList<AccelerationPackSuggestionView>>();
+        admin.MapDelete("/execution-providers/pack-suggestions/dismissals", async (HttpContext http, IAccelerationPackSuggestions suggestions) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(scope);
+                await suggestions.ResetAsync(scope, http.RequestAborted);
+                return Results.Ok(await suggestions.ListAllAsync(scope, http.RequestAborted));
+            })
+            .Audited("plugin.acceleration-suggestion-reset")
+            .WithSummary("Show every dismissed acceleration pack suggestion of this user again.")
+            .WithDescription("Answers the updated list. Audited once with the number of dismissed suggestions (old to new).")
+            .Produces<IReadOnlyList<AccelerationPackSuggestionView>>();
         admin.MapGet("/branding", async (HttpContext http, BrandingService branding) =>
             {
                 Infrastructure.Plugins.PluginAccessGuard.EnsureAdministrator(await http.GetAccessScopeAsync());
@@ -231,6 +265,11 @@ public static class ExtensionPointEndpoints
             new("cuda", "CUDA for a GPU", new ExecutionProviderDeviceRequest("vk:10de-2c59-0", "contextindex.nvidia-acceleration/nvidia#cuda")),
             new("auto", "Back to automatic", new ExecutionProviderDeviceRequest("vk:10de-2c59-0", ExecutionProviderSelections.Auto)),
             new("built-in", "The built-in provider (DirectML)", new ExecutionProviderDeviceRequest("vk:10de-2c59-0", ExecutionProviderSelections.BuiltIn)),
+        ]);
+        Documentation.ApiRequestExamples.Register(typeof(AccelerationPackDismissRequest),
+        [
+            new("not-now", "Not now: hide the suggestion for a week", new AccelerationPackDismissRequest("contextindex.nvidia-acceleration|gpu:nvidia:nvidia geforce rtx 5080", false)),
+            new("for-good", "Don't suggest again for this device", new AccelerationPackDismissRequest("contextindex.nvidia-acceleration|gpu:nvidia:nvidia geforce rtx 5080", true)),
         ]);
         Documentation.ApiRequestExamples.Register(typeof(ExecutionProviderInstallRequestBody),
             [new("cuda", "Download the CUDA runtime", new ExecutionProviderInstallRequestBody("contextindex.nvidia-acceleration/nvidia", "cuda-runtime", true))]);

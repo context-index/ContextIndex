@@ -421,6 +421,8 @@ CPU.</span> (`ContextIndex:Embeddings:Acceleration = Cpu`) ή <span class="ci-ui
 - Το <span class="ci-ui" data-key="AccPackSuggestNotNow">Όχι τώρα</span> κρύβει την πρόταση για αυτή τη συσκευή για μία εβδομάδα και το <span class="ci-ui" data-key="AccPackSuggestNever">Να μην προταθεί ξανά για αυτή τη συσκευή</span> οριστικά. Και τα δύο ισχύουν για τον χρήστη σας και καταγράφονται στο αρχείο καταγραφής ελέγχου (`plugin.acceleration-suggestion-dismissed`, παλιό → νέο).
 - Το <span class="ci-ui" data-key="AccPackSuggestHidden">Οι προτάσεις για πρόσθετα επιτάχυνσης είναι κρυμμένες.</span> μαζί με το <span class="ci-ui" data-key="AccPackSuggestReset">Εμφάνιση ξανά</span> επαναφέρει τις κρυμμένες προτάσεις (`plugin.acceleration-suggestion-reset`).
 
+Το ίδιο διατίθεται μέσω του HTTP API (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions`, `POST …/pack-suggestions/dismiss`, `DELETE …/pack-suggestions/dismissals`) και του CLI (`contextindex extensions acceleration-suggestions`, `acceleration-suggestion-dismiss <key> [--for-good]`, `acceleration-suggestions-reset`)· οι εγγραφές ελέγχου καταγράφουν το κανάλι.
+
 ### Συνέπεια διανυσμάτων, παραλλαγές για GPU και συνεδρίες GPU {#vector-consistency}
 
 **Η αυτόματη επιλογή χρησιμοποιεί την GPU για κάθε μοντέλο που λειτουργεί καλά εκεί.** Με μια χρησιμοποιήσιμη αποκλειστική GPU, η
