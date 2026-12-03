@@ -23,13 +23,19 @@ ARG CONTEXTINDEX_REPOSITORY=
 WORKDIR /src
 COPY . .
 # linux-x64 / linux-arm64 framework-dependent publish: only the target's native libraries (ONNX Runtime) end up in the image.
+# ONNX Runtime core (Directory.Build.props, scripts/release/onnx-flavor.sh): linux/amd64 gets the core and provider-bridge library of the
+# CUDA-capable build (ContextIndexOnnxGpuCore), so that the NVIDIA acceleration pack's CUDA provider, which it downloads, can be paired with it;
+# no CUDA library or provider is part of the image. linux/arm64 has no such build (the CPU package's core). The value is passed explicitly: the
+# restore does not see the runtime identifier, and the build machine may have another architecture than the image.
 # The Vulkan backend can use a physical adapter passed to the container.
-RUN case "$TARGETARCH" in amd64) RID=linux-x64 ;; arm64) RID=linux-arm64 ;; *) echo "unsupported architecture $TARGETARCH" >&2; exit 1 ;; esac \
- && set -- -m:2 -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexLlamaVulkan="$CONTEXTINDEX_LLAMA_VULKAN" \
+RUN case "$TARGETARCH" in amd64) RID=linux-x64; GPU_CORE=true ;; arm64) RID=linux-arm64; GPU_CORE=false ;; *) echo "unsupported architecture $TARGETARCH" >&2; exit 1 ;; esac \
+ && set -- -m:2 -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexOnnxGpuCore="$GPU_CORE" \
+      -p:ContextIndexLlamaVulkan="$CONTEXTINDEX_LLAMA_VULKAN" \
       -p:ContextIndexReleaseVersion="$CONTEXTINDEX_RELEASE_VERSION" -p:ContextIndexBuildTimestamp="$CONTEXTINDEX_BUILD_TIMESTAMP" \
       -p:ContextIndexRepository="$CONTEXTINDEX_REPOSITORY" -p:SourceRevisionId="$CONTEXTINDEX_COMMIT" \
  && dotnet publish src/ContextIndex.Web/ContextIndex.Web.csproj "$@" -o /out/web \
- && dotnet publish src/ContextIndex.Cli/ContextIndex.Cli.csproj "$@" -o /out/cli
+ && dotnet publish src/ContextIndex.Cli/ContextIndex.Cli.csproj "$@" -o /out/cli \
+ && bash scripts/release/check-onnx-runtime.sh /out "$RID" "$([ "$GPU_CORE" = true ] && echo gpu-core || echo cpu)"
 
 # BuildKit exposes the PEM only during this instruction.
 ARG ATTESTATION_KEY_ID=
