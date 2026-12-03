@@ -52,7 +52,7 @@ Los orígenes **nunca se modifican**: ContextIndex solo lee las carpetas y escri
    | <span class="ci-ui" data-key="DatabaseProvider">Proveedor de base de datos</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> o <span class="ci-ui" data-key="StorageSharedSqlite">SQLite compartido</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">PostgreSQL compartido</span> (con borde discontinuo) si el proyecto sigue en la base de datos compartida |
    | <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span> | Archivos y entidades indexados |
    | <span class="ci-ui" data-key="LastIndex">Último índice</span> | Cuándo terminó la última ejecución correcta |
-   | <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexación</span> con una barra de progreso mientras hay una ejecución activa; en caso contrario, el resultado de la última ejecución (<span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span>, <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="JobQueued">En cola</span>, <span class="ci-ui" data-key="JobRunning">En ejecución</span>, <span class="ci-ui" data-key="JobCancelled">Cancelado</span>, <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span>) o <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
+   | <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexación</span> con una barra de progreso mientras hay una ejecución activa; en caso contrario, el resultado de la última ejecución (<span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span>, <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="JobQueued">En cola</span>, <span class="ci-ui" data-key="DeletionRunning">En curso</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrumpida</span>) o <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
 
 4. Los botones de cada fila: ▷ <span class="ci-ui" data-key="IndexNow">Indexar ahora</span> (para quienes pueden gestionar el proyecto; deshabilitado si no hay carpetas), ✎ <span
    class="ci-ui" data-key="AiOpen">Abrir</span> y 🗑 <span class="ci-ui" data-key="Delete">Eliminar</span> (administradores).
@@ -154,7 +154,7 @@ Un id no válido se indica mientras escribe; los valores que faltan solo se indi
    Ruby, Swift, C/C++, shell, PowerShell y más, además de archivos de configuración y lenguajes admitidos por plugins, analizados en clases, funciones, importaciones, tablas y desencadenadores.</span> Esta carpeta está <span class="ci-ui" data-key="PathOk">Aceptada</span>; su nombre sugerido, `gin`, se muestra
    junto al estado.
 3. <span class="ci-ui" data-key="DocumentationFolders">Carpetas de documentación</span>: <span class="ci-ui" data-key="DocumentationFoldersHint">Markdown, texto, Mermaid y diagramas HTML; se admiten
-   exportaciones planas.</span> Esta ruta no existe, por lo que aparece como <span class="ci-ui" data-key="PathMissing">No encontrada</span>.
+   exportaciones planas.</span> Esta ruta no existe, por lo que aparece como <span class="ci-ui" data-key="PageNotFoundTitle">No encontrado</span>.
 4. El resumen cuenta las carpetas aceptadas y rechazadas.
 
 El asistente comienza con una carpeta de código vacía y una carpeta de documentación vacía. <span class="ci-ui" data-key="AddFolder">Añadir carpeta</span> añade más carpetas a un
@@ -326,7 +326,7 @@ class="ci-ui" data-key="ProjectReadOnly">Puede leer este proyecto, pero no cambi
 
    | Botón | Qué hace |
    |---|---|
-   | <span class="ci-ui" data-key="Search">Buscar</span> | La [página de búsqueda](./search), limitada a este proyecto |
+   | <span class="ci-ui" data-key="ObsGroup_search">Búsqueda</span> | La [página de búsqueda](./search), limitada a este proyecto |
    | <span class="ci-ui" data-key="Hierarchy">Jerarquía</span> | La [jerarquía de documentación](./knowledge-explorer#documentation-hierarchy) del proyecto |
    | <span class="ci-ui" data-key="ProjectStatistics">Estadísticas y calidad</span> | La [página de estadísticas](#statistics-and-quality) |
    | <span class="ci-ui" data-key="FullRebuild">Reconstrucción completa</span> | Pregunta <span class="ci-ui" data-key="FullRebuildConfirm">¿Volver a leer, analizar y generar los embeddings de todos los archivos de este proyecto? En proyectos grandes, puede tardar un rato.</span> y después pone en cola una ejecución que vuelve a leerlo todo |
@@ -517,7 +517,7 @@ navegador.
 1. <span class="ci-ui" data-key="CheckConnection">Comprobar conexión</span>: abre y lee la base de datos en ese momento.
 2. <span class="ci-ui" data-key="ChangeDatabase">Cambiar base de datos</span> (administradores): véase más abajo.
 3. <span class="ci-ui" data-key="DatabaseProvider">Proveedor de base de datos</span>.
-4. <span class="ci-ui" data-key="DatabaseHealth">Estado de la base de datos</span>: <span class="ci-ui" data-key="NotChecked">Sin comprobar</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span> (el texto de ayuda indica, por
+4. <span class="ci-ui" data-key="DatabaseHealth">Estado de la base de datos</span>: <span class="ci-ui" data-key="NotChecked">Sin comprobar</span>, <span class="ci-ui" data-key="DatabaseHealthy">Correcta</span> (el texto de ayuda indica, por
    ejemplo, <span class="ci-ui">Conectado y esquema de conocimiento leído en … ms.</span>) o <span class="ci-ui" data-key="DatabaseUnhealthy">No disponible</span> con el
    motivo: <span class="ci-msg" data-key="Svc_StorageHealthTimeout">La base de datos no respondió en 30 segundos.</span> o <span class="ci-msg" data-key="Svc_StorageHealthError">No se pudo abrir
    ni leer la base de datos; consulte el registro del servidor.</span>
@@ -526,7 +526,7 @@ navegador.
 7. <span class="ci-ui" data-key="IndexingStatus">Estado de la indexación</span>.
 8. <span class="ci-ui" data-key="MigrationStatus">Estado de la migración</span>: <span class="ci-ui" data-key="NoMigrations">Aún no hay cambios de base de datos</span> o el último cambio: <span
    class="ci-ui" data-key="JobQueued">En cola</span>, <span class="ci-ui" data-key="JobRunning">En ejecución</span> y <span class="ci-ui" data-key="JobValidating">Validando</span> con una barra de progreso, <span
-   class="ci-ui" data-key="JobSucceeded">Completado</span>, <span class="ci-ui" data-key="JobRolledBack">Revertido</span>, <span class="ci-ui" data-key="JobCancelled">Cancelado</span> o <span
+   class="ci-ui" data-key="CloudDownloadStatus_completed">Completada</span>, <span class="ci-ui" data-key="JobRolledBack">Revertido</span>, <span class="ci-ui" data-key="JobCancelled">Cancelado</span> o <span
    class="ci-ui" data-key="AccelerationState_failed">Error</span>, con su mensaje.
 9. <span class="ci-ui" data-key="DatabaseLocation">Archivo o nombre de la base de datos</span> (administradores).
 

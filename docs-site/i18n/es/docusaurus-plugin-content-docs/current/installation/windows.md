@@ -65,7 +65,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 Abra **http://127.0.0.1:5184** y complete la [configuración inicial](../getting-started/first-run-setup). Al cerrar la ventana de consola (o pulsar
-<kbd>Ctrl</kbd>+<kbd>C</kbd>), ContextIndex se detiene; las ejecuciones de indexación en curso se marcan como <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span> y, en el siguiente
+<kbd>Ctrl</kbd>+<kbd>C</kbd>), ContextIndex se detiene; las ejecuciones de indexación en curso se marcan como <span class="ci-ui" data-key="ChatStatusInterrupted">Interrumpida</span> y, en el siguiente
 inicio, la indexación continúa de forma incremental.
 
 ### SmartScreen {#smartscreen}

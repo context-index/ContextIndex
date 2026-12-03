@@ -79,9 +79,9 @@ subproyecto.
 
 **Ejecución de indexación.** Una pasada por las carpetas de un proyecto. Detecta archivos nuevos, modificados, renombrados y eliminados, lee y analiza los
 modificados, enlaza las relaciones y calcula los embeddings que faltan. Su estado es <span class="ci-ui" data-key="JobQueued">En cola</span>,
-<span class="ci-ui" data-key="JobRunning">En ejecución</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> (el contenido se puede buscar,
-pero se produjeron errores en algunos archivos o carpetas), <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="JobCancelled">Cancelado</span> o
-<span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span> (la aplicación se detuvo durante la ejecución).
+<span class="ci-ui" data-key="DeletionRunning">En curso</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Correcto</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> (el contenido se puede buscar,
+pero se produjeron errores en algunos archivos o carpetas), <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> o
+<span class="ci-ui" data-key="ChatStatusInterrupted">Interrumpida</span> (la aplicación se detuvo durante la ejecución).
 
 **Indexación incremental.** Solo se vuelven a leer y analizar los archivos cuyo contenido ha cambiado (hashes de contenido, identificadores de blobs de Git, detección de
 cambios de nombre). <span class="ci-ui" data-key="FullRebuild">Reconstrucción completa</span> vuelve a leer y analizar cada archivo y a generar sus embeddings.
