@@ -299,10 +299,14 @@ public static class DependencyInjection
         // Feature usage counts (report schema 2): in memory per process, stored every five minutes by the web host and the stdio MCP server
         // (CLI commands store theirs when they end); kept apart from the OpenTelemetry metrics.
         services.AddSingleton<ContextIndex.Core.Usage.FeatureUsageCounters>();
+        services.AddSingleton<Plugins.PluginUsageSharing>();
         services.AddSingleton<UsageStatistics.FeatureUsageStore>();
-        // The plugin usage channel (plugin API 1.6): plugins' own meters become feature usage counts (declared names only).
+        // The plugin usage channel (plugin API 1.6): plugins' own meters become feature usage counts (declared names only; a plugin whose
+        // "Share this plugin's usage statistics" switch is off counts nothing).
         services.AddSingleton(sp => new Plugins.PluginUsageChannel(sp.GetRequiredService<ContextIndex.Core.Usage.FeatureUsageCounters>(),
-            sp.GetService<TimeProvider>(), sp.GetService<Microsoft.Extensions.Logging.ILogger<Plugins.PluginUsageChannel>>()));
+            sp.GetService<TimeProvider>(), sp.GetService<Microsoft.Extensions.Logging.ILogger<Plugins.PluginUsageChannel>>(),
+            sp.GetRequiredService<Plugins.PluginUsageSharing>()));
+        services.AddScoped<Plugins.PluginUsageSharingService>();
         if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<UsageStatistics.FeatureUsageFlushService>();
         services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>, UsageStatistics.FeatureUsageIndexRunCounter>();
         // Which release notes each user has seen (the in-app "What's new"; no network).

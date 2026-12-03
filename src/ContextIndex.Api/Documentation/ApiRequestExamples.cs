@@ -175,6 +175,7 @@ public static class ApiRequestExamples
         [typeof(UsageStatisticsEnabledRequest)] = [new("on", "Enabled", new UsageStatisticsEnabledRequest(true)), new("off", "Disabled", new UsageStatisticsEnabledRequest(false))],
         [typeof(UsageStatisticsFeatureUsageRequest)] = [new("on", "Include feature usage", new UsageStatisticsFeatureUsageRequest(true)),
             new("off", "Basic statistics only", new UsageStatisticsFeatureUsageRequest(false))],
+        [typeof(SetPluginUsageSharingRequest)] = [new("on", "Enabled", new SetPluginUsageSharingRequest(true)), new("off", "Disabled", new SetPluginUsageSharingRequest(false))],
         [typeof(DatabaseConnectorTestRequest)] =
         [
             new("saved", "Test the saved profile (read-only checks)", new DatabaseConnectorTestRequest()),

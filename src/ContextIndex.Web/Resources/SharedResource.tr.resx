@@ -7794,6 +7794,24 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak kapsayıcıda NVIDIA Vulkan sürücüsünün bildirim dosyası (ICD) eksik.</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak Vulkan bu aygıtı listeleyemiyor. NVIDIA Vulkan sürücü paketini vulkaninfo --summary komutuyla denetleyin.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Kapsayıcıyı bu Docker seçenekleriyle yeniden oluşturun. Platform sürücü yeteneklerini sabitliyorsa NVIDIA hızlandırma paketini (CUDA) kullanıma sunulduğunda kullanın.</value></data>
+  <data name="PluginUsageSharing" xml:space="preserve"><value>Bu eklentinin kullanım istatistiklerini paylaş</value></data>
+  <data name="PluginUsageSharingOnHint" xml:space="preserve"><value>Genel kullanım istatistikleri ayarını izler. Kapalıyken bu eklenti hiçbir rapora girmez ve sayımları silinir.</value></data>
+  <data name="PluginUsageSharingOnTotalsHint" xml:space="preserve"><value>Genel kullanım istatistikleri ayarını izler. Bu eklenti yalnızca üçüncü taraf eklentilerin toplamlarına eklenir, adıyla hiçbir zaman görünmez. Kapalıyken rapora hiç girmez.</value></data>
+  <data name="PluginUsageSharingOffHint" xml:space="preserve"><value>Paylaşılmıyor: bu eklentinin kullanımı sayılmaz ve hiçbir zaman bir rapora girmez.</value></data>
+  <data name="PluginUsageSharingGlobalOff" xml:space="preserve"><value>Kullanım istatistikleri veya özellik kullanımı kapalı olduğundan hiçbir eklenti için bir şey gönderilmez. Bu seçim, açıldıklarında geçerli olur.</value></data>
+  <data name="PluginUsageSharingOnDone" xml:space="preserve"><value>Bu eklentinin kullanım istatistikleri yeniden genel ayarı izliyor.</value></data>
+  <data name="PluginUsageSharingOffDone" xml:space="preserve"><value>Bu eklentinin kullanım istatistikleri artık paylaşılmıyor.</value></data>
+  <data name="PluginUsageSharingSection" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
+  <data name="UsageStatsPluginSharingTitle" xml:space="preserve"><value>Eklenti başına kullanım istatistikleri</value></data>
+  <data name="UsageStatsPluginSharingHint" xml:space="preserve"><value>Her eklenti, kartındaki kendi «Bu eklentinin kullanım istatistiklerini paylaş» anahtarı kapatılana kadar yukarıdaki ayarları izler. Hariç tutulan eklentiler yukarıdaki rapora girmez ve sayım tutmaz.</value></data>
+  <data name="UsageStatsPluginSharingNone" xml:space="preserve"><value>Yüklü eklenti yok.</value></data>
+  <data name="UsageStatsPluginSharingState" xml:space="preserve"><value>Sonraki raporda</value></data>
+  <data name="UsageStatsPluginSharingReportedAs" xml:space="preserve"><value>Şu olarak raporlanır</value></data>
+  <data name="UsageStatsPluginSharingIncluded" xml:space="preserve"><value>Dahil</value></data>
+  <data name="UsageStatsPluginSharingExcluded" xml:space="preserve"><value>Hariç</value></data>
+  <data name="UsageStatsPluginSharingGlobalOff" xml:space="preserve"><value>Gönderilmiyor (kullanım istatistikleri veya özellik kullanımı kapalı)</value></data>
+  <data name="UsageStatsPluginSharingByName" xml:space="preserve"><value>Adıyla</value></data>
+  <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Üçüncü taraf eklentilerin toplamlarında</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2, NVIDIA GPU’ya Windows sürücüsü üzerinden erişir. Vulkan orada yalnızca bir yazılım işleyicisi listeler; bu yüzden Vulkan üzerinden yerel sohbet ve WebGPU embedding'leri GPU’yu kullanamaz ve bir Linux sürücüsü kurmak bunu değiştirmez. Bir hızlandırma paketinin (NVIDIA CUDA paketi) durumu, WSL 2’yi destekleyip desteklemediğini gösterir.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>NVIDIA sürücüsü (NVML) üzerinden bulundu, Vulkan tarafından değil: yalnızca bir hızlandırma paketi kullanabilir</value></data>
 </root>
