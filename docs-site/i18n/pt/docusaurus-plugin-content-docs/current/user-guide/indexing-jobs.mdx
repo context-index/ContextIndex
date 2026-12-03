@@ -254,7 +254,7 @@ O modo de indexação de um projeto (manual, agendado, por alterações de fiche
    (com <span class="ci-ui">… tentativas</span> quando o mesmo problema foi registado várias vezes). Abaixo: <span class="ci-ui">… entradas</span>.
 
 Na captura de ecrã, a execução do eShop ignorou ficheiros gerados (instantâneos do modelo do Entity Framework, código gRPC); isso é registado como
-*Informação*. Quando não há correspondências: <span class="ci-ui" data-key="NoDiagnostics">Nenhuma entrada de diagnóstico corresponde aos filtros.</span>
+*<span class="ci-ui" data-key="SeverityInfo">Informação</span>*. Quando não há correspondências: <span class="ci-ui" data-key="NoDiagnostics">Nenhuma entrada de diagnóstico corresponde aos filtros.</span>
 
 As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` e `plugin`.
 
@@ -356,7 +356,7 @@ definições e o que acontece após uma falha grave: [Desempenho da indexação]
    <span class="ci-ui" data-key="GxFact_path">Caminho</span> e <span class="ci-ui" data-key="LogsMessage">Mensagem</span>.
 
 Os filtros de ficheiro e texto são aplicados com <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>; os outros, de imediato. O registo mostra 100 entradas por página;
-por baixo: <span class="ci-ui">… entradas</span>. Para utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
+por baixo: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="LogsEmailTo">Para</span> utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
 <span class="ci-ui" data-key="LogPathsRedacted">Os caminhos do servidor estão ocultos porque não pode gerir este projeto.</span>
 
 ### Repetir ficheiros com falha {#retry-failed-files}
