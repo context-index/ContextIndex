@@ -77,10 +77,13 @@ public static class PluginUsageKeys
 /// <item>Third-party plugins (every other plugin, also one that only calls itself <c>contextindex.*</c>) are aggregated for privacy: their uses add to <c>plugin.third-party.count</c>, their daily states to
 /// <c>plugin.third-party.state</c>, and each plugin that recorded something adds one <c>plugin.third-party.plugin-days</c> per day.</item>
 /// <item>Each plugin records at most <see cref="PluginUsageMeters.MaxNamesPerPlugin"/> distinct names per process.</item>
+/// <item>A plugin whose "Share this plugin's usage statistics" switch is off (<see cref="PluginUsageSharing"/>) counts nothing: no
+/// meter, no state, not even in the third-party totals (its current states are remembered and counted again once the switch is on).</item>
 /// </list>
 /// Memory is bounded: per plugin the distinct names (capped) and the current states; per day the states and plugins already counted.
 /// </summary>
-public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvider? time = null, ILogger<PluginUsageChannel>? logger = null)
+public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvider? time = null, ILogger<PluginUsageChannel>? logger = null,
+    PluginUsageSharing? sharing = null)
 {
     /// <summary>Warnings about dropped names logged per process (plugin authors see why a meter is missing; more are not logged).</summary>
     public const int MaxWarnings = 50;
@@ -96,6 +99,9 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
     /// <summary>True while meters are recorded (usage statistics and their feature usage on).</summary>
     public bool IsEnabled => counters.Enabled;
 
+    /// <summary>Whether the plugin's own switch allows recording (it is not excluded from the usage statistics).</summary>
+    public bool IsShared(string pluginId) => sharing?.IsShared(pluginId) ?? true;
+
     /// <summary>
     /// The usage channel of one plugin with its manifest's declarations. <paramref name="signedFirstParty"/>: the loaded package is signed with a
     /// first-party publisher key (<see cref="PluginCompatibility.IsFirstParty(PluginPackageVerificationInfo?)"/>); only then can its meters be
@@ -107,7 +113,7 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
     /// <summary>Records <paramref name="by"/> uses of <paramref name="name"/> for <paramref name="pluginId"/>; false when nothing was recorded.</summary>
     public bool Count(string pluginId, IReadOnlyList<string>? declarations, string? name, long by = 1, bool signedFirstParty = false)
     {
-        if (!counters.Enabled) return false;
+        if (!counters.Enabled || !IsShared(pluginId)) return false;
         if (by is < 1 or > PluginUsageMeters.MaxCountPerCall || !PluginUsageMeters.IsValidName(name)) return Drop(pluginId, name, PluginUsageKeys.DroppedInvalid);
         if (Admit(pluginId, declarations, name!) is { } dropped) return Drop(pluginId, name, dropped);
         if (PluginUsageKeys.FirstPartyName(pluginId, name!, signedFirstParty) is { } own)
@@ -153,6 +159,7 @@ public sealed class PluginUsageChannel(FeatureUsageCounters counters, TimeProvid
 
     private bool CountState(string pluginId, string meter, bool signedFirstParty)
     {
+        if (!IsShared(pluginId)) return false;
         if (!Today().TryAdd(pluginId + "|" + meter, 0)) return false;
         if (PluginUsageKeys.FirstPartyName(pluginId, meter, signedFirstParty) is { } own)
             return counters.Add(FeatureUsageKeys.Key(FeatureUsageKeys.Feature, own), 1) || Drop(pluginId, meter, PluginUsageKeys.DroppedNotAllowListed);

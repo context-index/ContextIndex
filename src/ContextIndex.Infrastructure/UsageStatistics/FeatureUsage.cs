@@ -8,6 +8,7 @@ using ContextIndex.Core.Events;
 using ContextIndex.Core.Usage;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Modules.Notifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +36,7 @@ public sealed class FeatureUsageCount
 /// atomic (update, else insert-if-missing), so the web host, CLI commands and stdio MCP servers can add to the same rows at the same time.
 /// Nothing is stored while usage statistics or their feature usage are off.
 /// </summary>
-public sealed class FeatureUsageStore(IServiceScopeFactory scopes, FeatureUsageCounters counters, ILogger<FeatureUsageStore> logger)
+public sealed class FeatureUsageStore(IServiceScopeFactory scopes, FeatureUsageCounters counters, ILogger<FeatureUsageStore> logger, PluginUsageSharing? sharing = null)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -51,8 +52,12 @@ public sealed class FeatureUsageStore(IServiceScopeFactory scopes, FeatureUsageC
         var settings = await ReadSettingsAsync(db, cancellationToken);
         var collecting = settings.Enabled && settings.FeatureUsage;
         counters.Enabled = collecting;
+        // Every flush also refreshes this process's copy of the plugins that are excluded from the statistics (the settings page, the API or
+        // another process may have changed it); their meters never reach the table.
+        sharing?.Update(settings.ExcludedPlugins);
         if (!collecting) return 0;
-        var deltas = counters.Drain();
+        var drained = counters.Drain();
+        var deltas = sharing?.WithoutExcluded(drained) ?? drained;
         if (deltas.Count == 0) return 0;
         try
         {

@@ -567,6 +567,13 @@ public sealed partial class DocsPartC
             { "actions", ".ci-cluster" },
             { "hint", "[data-testid=usage-send-now-hint]" },
         });
+        // "Usage statistics per plugin": the switch of every plugin and whether the next report includes it.
+        if (await page.Locator("[data-testid=usage-plugin-sharing]").CountAsync() > 0)
+            await DetailAsync(page, variant, "usage-statistics/plugin-sharing", "[data-testid=usage-plugin-sharing]", new Regions
+            {
+                { "table", "[data-testid=usage-plugin-sharing-table]" },
+                { "state", "[data-testid=usage-plugin-sharing-state]" },
+            });
         // "Last sent report": the newest send with its answer and exact payload, and the history of the last sends (seeded in
         // SeedSentUsageReportsAsync).
         const string lastSent = "[data-testid=usage-last-sent]";

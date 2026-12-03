@@ -28,10 +28,12 @@
 .ci-installed-id { overflow-wrap: anywhere; padding-inline-start: 18px; }
 .ci-installed-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
 .ci-installed-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.ci-installed-usage { padding-block: 0 10px; padding-inline: 56px 12px; min-width: 0; }
 .ci-installed-details { padding: 4px 16px 14px; border-block-start: 1px solid var(--ci-border); }
 ::deep .ci-installed-pager { margin-block-start: 4px; }
 @media (max-width: 599.98px) {
     .ci-installed-head { padding: 10px; }
+    .ci-installed-usage { padding-inline: 10px; }
     .ci-installed-chips { flex-basis: 100%; order: 3; }
     .ci-installed-details { padding: 4px 10px 12px; }
     ::deep .ci-installed-filter { flex: 1 1 140px; }
