@@ -42,6 +42,7 @@ Befehle haben die Form `contextindex <noun> <verb> [arguments] [options]`. Die G
 | `monitoring …`, `logs …`, `observability …`, `audit …` | Überwachung, der Protokollspeicher, Telemetrieexport, das Audit-Protokoll | remote (audit: beide) | [Befehlsreferenz](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Administration | beide / remote | [Befehlsreferenz](./reference.mdx#settings) |
 | `plugins …` | Plugin-Pakete, Freigaben, Lizenzen, Herausgeberschlüssel | beide / remote | [contextindex plugins](./plugins.md) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Token-Analyse, Diagnose, Erweiterungspunkte und Beschleunigung, die obere Leiste, Plugin-Seiten und -Aktionen, ContextIndex Cloud | siehe Referenz | [Befehlsreferenz](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Einrichtung, Schemamigrationen, Backups, Installationsdetails, der Dienst | lokal | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Den Hilfetext ausgeben | – | [unten](#usage-text) |
 
@@ -190,6 +191,8 @@ die CLI:
 | `CONTEXTINDEX_ADMIN_PASSWORD` | Das Passwort für `setup-admin` und `reset-password`, ohne Eingabeaufforderung. |
 | `CONTEXTINDEX_USER_PASSWORD` | Das Passwort für `users create`, ohne Eingabeaufforderung. |
 | `CONTEXTINDEX_SECRET` | Der Wert für `sign-in secret-set`, `chat secrets set` und `notifications set --smtp-password`, ohne Eingabeaufforderung. |
+| `CONTEXTINDEX_DB_CONNECTION_STRING` | Die Verbindungszeichenfolge von `database test` und `database select` mit `--connection-string`. |
+| `CONTEXTINDEX_DB_PASSWORD`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | Die Passwörter für `connectors save`, damit sie nicht in der Connector-Datei stehen. |
 | `CONTEXTINDEX_SERVER`, `CONTEXTINDEX_API_KEY` | Remote-Modus: der Server und der API-Schlüssel ([Remote-Modus](./remote-mode.md)). |
 | `Logging__LogLevel__ContextIndex` | Mehr Protokollausgabe, zum Beispiel `Information` oder `Debug` (Standard: nur Warnungen und Fehler). |
 

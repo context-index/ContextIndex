@@ -19,6 +19,9 @@ contextindex reset-sign-in-methods <user>
 contextindex unlock <user>
 ```
 
+`reset-password`, `unlock` e `reset-sign-in-methods` existem também como comandos `users …` ([referência de comandos](./reference.mdx#users)), que
+funcionam igualmente com um servidor em execução.
+
 Como todos os comandos, aceitam `--data <folder>` para indicar o diretório de dados ([Referência da CLI](./index.md)). Execute-os com a conta que
 executa o anfitrião web, usando o respetivo diretório de dados: caso contrário, alteram outra instalação, possivelmente vazia.
 
@@ -75,8 +78,8 @@ no seu cofre de segredos em vez de num registo de compilação.
 
 :::info[O que a configuração no navegador também teria pedido]
 
-`setup-admin` cria apenas a conta. As outras opções da configuração inicial mantêm as predefinições: a base de dados é a que a
-[configuração](./index.md#the-database) seleciona (SQLite no diretório de dados, salvo configuração em contrário), e as restantes definições são
+`setup-admin` cria apenas a conta. As outras opções da configuração inicial mantêm as predefinições: a base de dados é a que a CLI
+[usa sempre](./index.md#the-database) (definida pela configuração; senão, guardada em `database.json`; senão, SQLite no diretório de dados), e as restantes definições são
 alteradas mais tarde em *Administração*. Para usar PostgreSQL desde o início, defina `ContextIndex__Database__Provider` e
 `ContextIndex__Database__ConnectionString` tanto para a CLI como para a aplicação web antes de executar `setup-admin`.
 

@@ -37,8 +37,8 @@ nicht angemeldet bist.
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Benutzername</span> (nicht der Anzeigename oder die E-Mail-Adresse), <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span> und
-   <span class="ci-ui" data-key="MailLinkButton">Anmelden</span>.
+1. <span class="ci-ui" data-key="UserName">Benutzername</span> (nicht der Anzeigename oder die E-Mail-Adresse), <span class="ci-ui" data-key="Password">Passwort</span> und
+   <span class="ci-ui" data-key="SignIn">Anmelden</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Mit Passkey anmelden</span>: nur wenn ein Administrator Passkeys erlaubt **und** die verwendete Adresse diese unterstützt
    (HTTPS oder `http://localhost` auf dem Rechner selbst; siehe [Passkeys](#passkeys)). Ein Benutzername ist nicht erforderlich.
 3. <span class="ci-ui" data-key="ForgotPassword">Passwort vergessen?</span> (nur solange E-Mail funktioniert, siehe [unten](#forgot-password)) und
@@ -135,7 +135,7 @@ für den Link kennt. Andernfalls fehlt der Link; Wiederherstellungscodes funktio
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Nur lokale Konten mit E-Mail-Adresse erhalten einen Link. Konten eines Identitätsanbieters setzen das Passwort
 dort zurück.</span> Es werden höchstens 3 Links pro Konto und Stunde gesendet; die E-Mail ist in deiner Benachrichtigungssprache verfasst.
 
-Der Link öffnet <span class="ci-ui" data-key="MailResetButton">Neues Passwort wählen</span> (`/account/reset-password`): Gib das neue Passwort zweimal ein und wähle
+Der Link öffnet <span class="ci-ui" data-key="ResetPasswordTitle">Neues Passwort wählen</span> (`/account/reset-password`): Gib das neue Passwort zweimal ein und wähle
 <span class="ci-ui" data-key="SetNewPassword">Neues Passwort festlegen</span>. Ein Link, der bereits verwendet wurde, abgelaufen ist oder zu einem älteren Passwort gehört, zeigt
 <span class="ci-msg" data-key="ResetLinkInvalid">Dieser Link ist ungültig, wurde bereits verwendet oder ist abgelaufen (Links gelten 30 Minuten).</span> mit
 <span class="ci-ui" data-key="RequestNewLink">Neuen Link anfordern</span> an.

@@ -30,14 +30,14 @@ The sign-in page is `/account/login`. Every page of the interface sends you ther
 />
 
 1. The message of the last attempt (see [the messages](#the-messages)).
-2. <span class="ci-ui" data-key="NtfSmtpUser">User name</span>: up to 64 characters. Not the display name, and not the e-mail address.
-3. <span class="ci-ui" data-key="NtfSmtpPassword">Password</span>: up to 256 characters.
-4. <span class="ci-ui" data-key="MailLinkButton">Sign in</span>.
+2. <span class="ci-ui" data-key="UserName">User name</span>: up to 64 characters. Not the display name, and not the e-mail address.
+3. <span class="ci-ui" data-key="Password">Password</span>: up to 256 characters.
+4. <span class="ci-ui" data-key="SignIn">Sign in</span>.
 5. The company sign-in button. It is shown only when single sign-on is configured; its text is set by the administrator
    (`ContextIndex:Oidc:DisplayName`, default <span class="ci-ui">Company sign-in</span>).
 
 The image shows the page without the optional parts. Depending on the server it also has <span class="ci-ui" data-key="SignInWithPasskey">Sign in with a
-passkey</span>, <span class="ci-ui" data-key="ForgotPassword">Forgot password?</span>, <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Use a recovery code</span> (always) and
+passkey</span>, <span class="ci-ui" data-key="ForgotPassword">Forgot password?</span>, <span class="ci-ui" data-key="UseRecoveryCode">Use a recovery code</span> (always) and
 <span class="ci-ui" data-key="SignInLinkOffer">E-mail me a sign-in link</span>; every one is explained in [Signing in and account
 security](../user-guide/signing-in#the-sign-in-page). There is no *Remember me*: the sign-in lasts until you sign out, close the browser,
 or are inactive for 8 hours. (*Remember this device* in the second step only skips the second factor.)
@@ -85,7 +85,7 @@ simply ends after 15 minutes.
 
 | Who | How | Effect |
 |---|---|---|
-| The user, with a recovery code | Sign-in page → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Use a recovery code</span>: user name, one code, new password twice | New password, lockout ended, every session ends. The code is used up. [Details](../user-guide/signing-in#reset-with-a-recovery-code). |
+| The user, with a recovery code | Sign-in page → <span class="ci-ui" data-key="UseRecoveryCode">Use a recovery code</span>: user name, one code, new password twice | New password, lockout ended, every session ends. The code is used up. [Details](../user-guide/signing-in#reset-with-a-recovery-code). |
 | The user, by e-mail | Sign-in page → <span class="ci-ui" data-key="ForgotPassword">Forgot password?</span> (only while e-mail works, see [below](#forgot-password-is-missing)) | A link valid 30 minutes, once; same effect. |
 | An administrator, in the interface | **Users & Access**, the key icon <span class="ci-ui" data-key="ResetPassword">Reset password</span> of the user: new password twice | <span class="ci-ui">The password of … was reset.</span> The user's sessions end. Also ends a lockout (the list shows <span class="ci-ui" data-key="Active">Active</span> at once). The user saves new recovery codes at the next sign-in. Not offered for external (SSO) accounts. |
 | An administrator, on the server | `contextindex reset-password <user>` | `Password reset; the account is unlocked and existing sessions are signed out.` Also unlocks; new recovery codes at the next sign-in. Does not enable a disabled account. |
@@ -279,7 +279,7 @@ Agents and scripts do not use the sign-in page; they send an API key or an OAuth
 | Answer | Cause | Solution |
 |---|---|---|
 | `401` *Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.* | No key, an invalid, expired or revoked key, or the key's owner is disabled. | Create a new key under **Developers → API Access**; send it as `Authorization: Bearer cix_…` or `X-Api-Key: cix_…`. |
-| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).* | API keys are read-only; management endpoints need a browser session or another role. | Use the web interface for changes, or ask for the permission. |
+| `403` *You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.* | The key is read-only, or the action needs more: management needs the `write` scope, administration the `admin` scope, and never more than the owner may do. | Create a key with the needed [scope](../http-api/authentication#key-scopes), use the web interface, or ask for the permission. |
 | `401` on `/mcp` with `WWW-Authenticate: Bearer resource_metadata="…"` | The MCP client sent no credentials. Clients with OAuth support start the sign-in from here. | Configure an API key header, or let the client sign in through OAuth. |
 | `invalid_token`: *The access token is invalid, expired or revoked.* | The OAuth token expired (1 hour) or was revoked: the user's password changed, the role changed, the account was disabled or locked. | Let the client sign in again. |
 | `429` *Too many requests. Wait before retrying.* | The per-key limit (240 requests per minute by default). | Slow down, or raise `ContextIndex:RateLimiting:ApiRequestsPerMinute`. |

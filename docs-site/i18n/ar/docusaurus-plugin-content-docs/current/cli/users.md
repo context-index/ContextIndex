@@ -17,6 +17,9 @@ contextindex reset-sign-in-methods <user>
 contextindex unlock <user>
 ```
 
+تتوفر الأوامر `reset-password` و`unlock` و`reset-sign-in-methods` أيضًا ضمن أوامر `users …` ([مرجع الأوامر](./reference.mdx#users))،
+وهي تعمل كذلك مع خادم قيد التشغيل.
+
 مثل جميع الأوامر، تقبل هذه الأوامر `--data <folder>` لتحديد دليل البيانات ([مرجع CLI](./index.md)). شغّلها باستخدام الحساب الذي يشغّل مضيف الويب، ومع دليل بياناته، وإلا فستُجري تغييرات على تثبيت آخر قد يكون فارغًا.
 
 ## كلمات المرور {#passwords}
@@ -66,7 +69,7 @@ A reset link by e-mail exists only when e-mail (SMTP) is set up under Administra
 
 :::info[ما كان سيطلبه الإعداد عبر المتصفح أيضًا]
 
-ينشئ `setup-admin` الحساب فقط. وتحتفظ الخيارات الأخرى لإعداد التشغيل الأول بقيمها الافتراضية: تُستخدم قاعدة البيانات التي يحددها [التكوين](./index.md#the-database) (SQLite في دليل البيانات ما لم تُضبط قاعدة أخرى)، ويمكنك تغيير بقية الإعدادات لاحقًا ضمن *الإدارة*. لاستخدام PostgreSQL منذ البداية، عيّن `ContextIndex__Database__Provider` و`ContextIndex__Database__ConnectionString` لكلٍّ من CLI وتطبيق الويب قبل تشغيل `setup-admin`.
+ينشئ `setup-admin` الحساب فقط. وتحتفظ الخيارات الأخرى لإعداد التشغيل الأول بقيمها الافتراضية: تُستخدم قاعدة البيانات التي [يستخدمها CLI دائمًا](./index.md#the-database) (المضبوطة في التكوين، وإلا المحفوظة في `database.json`، وإلا SQLite في دليل البيانات)، ويمكنك تغيير بقية الإعدادات لاحقًا ضمن *الإدارة*. لاستخدام PostgreSQL منذ البداية، عيّن `ContextIndex__Database__Provider` و`ContextIndex__Database__ConnectionString` لكلٍّ من CLI وتطبيق الويب قبل تشغيل `setup-admin`.
 
 :::
 

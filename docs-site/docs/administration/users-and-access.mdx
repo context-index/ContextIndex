@@ -61,7 +61,8 @@ which projects.
 A user who is not an administrator sees **no project** until a grant gives access: <span class="ci-ui" data-key="NoPermissions">No explicit permissions.
 Administrators can access everything; other users need a grant.</span>
 
-API keys and OAuth tokens of remote MCP clients are always read-only, whatever the role of their owner. An API key that is limited to
+OAuth tokens of remote MCP clients are read-only, whatever the role of their owner, and so is an API key unless its owner chose <span class="ci-ui" data-key="ApiKeyAccessWrite">Read and write</span>
+or <span class="ci-ui" data-key="Administration">Administration</span> for it ([key scopes](../http-api/authentication#key-scopes)); the scope `mcp:write` concerns only plugin MCP tools. An API key that is limited to
 some projects reads only those of them that its owner can still read. See [API access](../user-guide/api-access).
 
 :::
@@ -80,7 +81,7 @@ some projects reads only those of them that its owner can still read. See [API a
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">User name</span> with the e-mail address below it. Your own account has the badge <span class="ci-ui" data-key="You">you</span>.
+1. <span class="ci-ui" data-key="UserName">User name</span> with the e-mail address below it. Your own account has the badge <span class="ci-ui" data-key="You">you</span>.
 2. <span class="ci-ui" data-key="PrincipalRole">Role</span>: Administrator (violet, with a shield), Maintainer or Reader.
 3. <span class="ci-ui" data-key="AiStatus">Status</span>: <span class="ci-ui" data-key="Active">Active</span>, <span class="ci-ui" data-key="Disabled">Disabled</span> or
    <span class="ci-ui" data-key="LockedOut">Locked out</span>. Accounts created by [single sign-on](./single-sign-on) also carry the badge
@@ -116,7 +117,7 @@ identity provider</span>. Which methods are allowed and required is set under [S
 4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerate recovery codes</span> ([below](#regenerate-recovery-codes)).
 5. <span class="ci-ui" data-key="ResetSignInMethods">Reset sign-in methods</span> ([below](#reset-sign-in-methods)).
 
-The columns <span class="ci-ui" data-key="NtfSmtpUser">User name</span>, <span class="ci-ui" data-key="DisplayName">Display name</span>, <span class="ci-ui" data-key="LastLogin">Last sign-in</span> and
+The columns <span class="ci-ui" data-key="UserName">User name</span>, <span class="ci-ui" data-key="DisplayName">Display name</span>, <span class="ci-ui" data-key="LastLogin">Last sign-in</span> and
 <span class="ci-ui" data-key="Created">Created</span> can be sorted.
 
 | Status | Meaning | What to do |
@@ -150,11 +151,11 @@ is recorded in the audit log as `user.unlocked` and notified as an administrativ
 
 | # | Field | Rules | Notes |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">User name</span> | Required, at most 64 characters; letters, digits and `- . _ @ +`; unique. | Used to sign in. It cannot be changed later. |
+| 1 | <span class="ci-ui" data-key="UserName">User name</span> | Required, at most 64 characters; letters, digits and `- . _ @ +`; unique. | Used to sign in. It cannot be changed later. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Display name</span> | Optional, at most 120 characters. | Shown in the interface and in the audit log. Empty: the user name. |
 | 3 | <span class="ci-ui" data-key="Email">E-mail</span> | Optional, at most 256 characters. | Needed for e-mail notifications. Several accounts may share an address. |
 | 4 | <span class="ci-ui" data-key="PrincipalRole">Role</span> | Administrator, Maintainer or Reader (default: Reader). | The hint below the field explains the selected role. |
-| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span> | No other rules: long passphrases are welcome. |
+| 5 | <span class="ci-ui" data-key="Password">Password</span> | <span class="ci-ui" data-key="PasswordRules">At least 12 characters with at least 4 different characters.</span> | No other rules: long passphrases are welcome. |
 | 6 | <span class="ci-ui" data-key="PluginCredentialSave">Save</span> | Enabled when a user name and a password are entered. | Then <span class="ci-ui">User … created.</span> |
 
 A new user sees no project until you add a [project permission](#project-permissions). At the first sign-in the user saves 10
@@ -173,7 +174,7 @@ methods](./sign-in-methods) requires one. The e-mail address is also where passw
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">User name</span>: read-only.
+1. <span class="ci-ui" data-key="UserName">User name</span>: read-only.
 2. <span class="ci-ui" data-key="PrincipalRole">Role</span>: takes effect at once; open sessions of the user are signed out at the next check.
 3. <span class="ci-ui" data-key="Enabled">Enabled</span>: off disables the account (status <span class="ci-ui" data-key="Disabled">Disabled</span>).
 

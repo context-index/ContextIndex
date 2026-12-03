@@ -56,7 +56,7 @@ description: Η σελίδα Ενοποιήσεις & MCP και έτοιμες 
 
 1. **<span class="ci-ui" data-key="GsActionCreateApiKey">Δημιουργία κλειδιού API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">Αντικαταστήστε το cix_YOUR_API_KEY με ένα κλειδί από τη σελίδα κλειδιών API ή διατηρήστε το σε μεταβλητή περιβάλλοντος.</span> Το κουμπί <span class="ci-ui" data-key="CreateApiKey">Δημιουργία κλειδιού API</span> ανοίγει τη σελίδα
    [Πρόσβαση API](../user-guide/api-access.mdx). Όταν ο διακομιστής OAuth είναι ενεργοποιημένος (η προεπιλογή), ακολουθεί η υπόδειξη
-   <span class="ci-ui" data-key="OAuthAlternative">Οι πελάτες που υποστηρίζουν OAuth μπορούν να συνδεθούν αντί να χρησιμοποιούν κλειδί.</span>
+   <span class="ci-ui" data-key="OAuthAlternative">Οι πελάτες που υποστηρίζουν OAuth μπορούν να συνδεθούν αντί να χρησιμοποιούν κλειδί.</span> Αρκεί ένα κλειδί με πρόσβαση <span class="ci-ui" data-key="ApiKeyAccessRead">Μόνο ανάγνωση</span>: η πρόσβαση εγγραφής και διαχείρισης δεν έχει καμία επίδραση μέσω MCP.
 2. **<span class="ci-ui" data-key="StepRegisterServer">Καταχωρίστε τον διακομιστή στον πελάτη σας</span>**: οι ρυθμίσεις του επιλεγμένου πελάτη (παρακάτω).
 3. **<span class="ci-ui" data-key="AiVerify">Επαλήθευση</span>**: όπως παραπάνω.
 

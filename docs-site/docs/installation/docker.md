@@ -195,9 +195,9 @@ under **Administration → Database connections**:
 | Field | Value |
 |---|---|
 | <span class="ci-ui" data-key="HostOrIp">Host name or IP address</span> | `postgres` (the service name in the Compose network) |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | `5432` |
+| <span class="ci-ui" data-key="Port">Port</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">Provisioning user</span> | `contextindex` (the application role) |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="Password">Password</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui" data-key="RuntimeUser">Runtime user (recommended)</span> | `contextindex_runtime` if you created it, otherwise empty |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS mode</span> | <span class="ci-ui" data-key="TlsDisable">Disable (unencrypted)</span>: the traffic stays inside the Compose network |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Maintenance database</span> | `postgres` |

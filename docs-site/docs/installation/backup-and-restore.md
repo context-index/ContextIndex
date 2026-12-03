@@ -21,6 +21,7 @@ API keys, settings, project definitions, audit log** and the **keys** that encry
 | Embedding and chat models | `<data>/models`, `<data>/chat-models` | no: they can be downloaded again |
 | Plugins, Git mirrors, reports | `<data>/plugins`, `git-mirrors`, `reports` | no: reproducible |
 | Plugin data (license clock and other plugin values; a second copy is in the management database) | `<data>/plugin-data` | no |
+| Logs ([log store](../administration/observability#local-log-store)) | `<data>/logs`, or the folder chosen on Observability | no: copy them yourself if you must keep them |
 | The PFX certificate of the key ring, if you configured one (Linux, macOS) | Wherever `ContextIndex:DataProtection:CertificatePath` points | no: keep it with the backups |
 | Your configuration (environment variables, `appsettings.json`, `.env`) | Outside the data directory | no |
 

@@ -66,9 +66,18 @@ The key is `ContextIndex:Database:Migrations:AutomaticUpgrade` (environment vari
 `AutomaticUpgrade=Always`), each in one transaction. A project database of a newer version makes only that project unavailable; it is
 never modified.
 
+### Knowledge schema version 5: relations to linked projects {#knowledge-schema-version-5}
+
+Version 5 of the knowledge schema is current. It adds the column `target_project_id` to the relations of every project database (and of
+the shared knowledge tables of the management database): analyzers can name the linked project that a relation points to (plugin API 1.7,
+[analyzers](../developer-guide/analyzers#dropped-relations)). The column is empty for existing relations, which stay as they are.
+
+SQLite project databases are upgraded without a backup copy, PostgreSQL project databases without `--confirm-backup`. The management
+database gets a migration (`KnowledgeSchemaV5`) that follows the [usual rules](#the-migration-policy).
+
 ### Knowledge schema version 4: faster searches on large projects {#knowledge-schema-version-4}
 
-Version 4 of the knowledge schema is current. It adds indexes to every project database (and to the shared knowledge tables of the
+Version 4 of the knowledge schema adds indexes to every project database (and to the shared knowledge tables of the
 management database) that large projects need for fast searches:
 
 - `ix_kn_entities_name_rank` (SQLite and PostgreSQL): entity lookups by name (`find_entities`, the entity search of the API, CLI and

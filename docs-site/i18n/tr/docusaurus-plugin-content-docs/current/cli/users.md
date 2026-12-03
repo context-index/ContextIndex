@@ -19,6 +19,9 @@ contextindex reset-sign-in-methods <user>
 contextindex unlock <user>
 ```
 
+`reset-password`, `unlock` ve `reset-sign-in-methods` komutları `users …` komutları olarak da vardır ([komut başvurusu](./reference.mdx#users));
+bunlar çalışan bir sunucuyla da kullanılabilir.
+
 Her komut gibi bunlar da veri dizini için `--data <folder>` seçeneğini kabul eder ([CLI başvurusu](./index.md)). Komutları web
 sunucusunu çalıştıran hesapla ve bu hesabın veri diziniyle çalıştırın: aksi takdirde başka, belki de boş bir kurulumu değiştirirler.
 
@@ -76,7 +79,7 @@ derleme günlüğü yerine gizli bilgi deponuzda saklayın.
 :::info[Tarayıcıdaki kurulumun ayrıca soracağı ayarlar]
 
 `setup-admin` yalnızca hesabı oluşturur. İlk çalıştırma kurulumunun diğer seçimleri varsayılan değerlerinde kalır: veritabanı,
-[yapılandırmanın](./index.md#the-database) seçtiği veritabanıdır (yapılandırılmadığı sürece veri dizininde SQLite) ve kalan ayarlar
+CLI'nin [her zaman kullandığı](./index.md#the-database) veritabanıdır (yapılandırmayla ayarlanan, yoksa `database.json` içinde kayıtlı olan, yoksa veri dizininde SQLite) ve kalan ayarlar
 daha sonra *Yönetim* altında değiştirilir. Başlangıçtan itibaren PostgreSQL kullanmak için `setup-admin` komutunu çalıştırmadan önce
 hem CLI hem de web uygulaması için `ContextIndex__Database__Provider` ve `ContextIndex__Database__ConnectionString` değerlerini ayarlayın.
 

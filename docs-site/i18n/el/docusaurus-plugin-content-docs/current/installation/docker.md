@@ -195,9 +195,9 @@ docker compose $F logs contextindex          # the setup token
 | Πεδίο | Τιμή |
 |---|---|
 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | `postgres` (το όνομα της υπηρεσίας στο δίκτυο Compose) |
-| <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | `5432` |
+| <span class="ci-ui" data-key="Port">Θύρα</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | `contextindex` (ο ρόλος εφαρμογής) |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui" data-key="RuntimeUser">Χρήστης εκτέλεσης (συνιστάται)</span> | `contextindex_runtime` αν τον δημιουργήσατε, διαφορετικά κενό |
 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span>: η κίνηση παραμένει μέσα στο δίκτυο Compose |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Βάση δεδομένων συντήρησης</span> | `postgres` |

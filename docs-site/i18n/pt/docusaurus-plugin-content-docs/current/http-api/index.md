@@ -76,9 +76,9 @@ O documento declara três esquemas de segurança, e cada operação indica os es
 
 | Esquema | Tipo | Aceite por |
 |---|---|---|
-| `ApiKey` | cabeçalho `X-Api-Key` | Endpoints de conhecimento e do explorador de grafos |
-| `Bearer` | `Authorization: Bearer cix_…` (os tokens de acesso OAuth usam o mesmo cabeçalho) | Endpoints de conhecimento e do explorador de grafos |
-| `Cookie` | o cookie de sessão do navegador `ContextIndex.Auth` | Todos os endpoints protegidos; o único esquema dos endpoints de gestão e administração |
+| `ApiKey` | cabeçalho `X-Api-Key` | Endpoints de conhecimento e do explorador de grafos; endpoints de gestão e administração com uma chave que tenha o âmbito `write` ou `admin` |
+| `Bearer` | `Authorization: Bearer cix_…` (os tokens de acesso OAuth usam o mesmo cabeçalho) | Endpoints de conhecimento e do explorador de grafos; endpoints de gestão e administração com uma chave que tenha o âmbito `write` ou `admin` |
+| `Cookie` | o cookie de sessão do navegador `ContextIndex.Auth` | Todos os endpoints protegidos; o único esquema dos endpoints que exigem uma sessão interativa |
 
 `GET /api/v1/health` não tem requisitos de segurança. Cada operação também indica quem a pode invocar e o respetivo limite de pedidos nas extensões
 `x-contextindex-access` e `x-contextindex-rate-limit` (consulte [Acesso no documento OpenAPI](./http-api/reference#openapi-extensions)).
@@ -86,7 +86,7 @@ O documento declara três esquemas de segurança, e cada operação indica os es
 ## Grupos de endpoints {#endpoint-groups}
 
 Os grupos são as etiquetas da referência. «Leitura» significa qualquer cliente autenticado com acesso de leitura ao projeto (sessão do navegador, chave de
-API ou token OAuth); «Sessão» significa uma sessão do navegador com sessão iniciada. Detalhes por função: [Autenticação](./authentication.md#who-may-call-what).
+API ou token OAuth); «Sessão» significa uma sessão do navegador com sessão iniciada ou uma chave de API com o âmbito `write`. Detalhes por função: [Autenticação](./authentication.md#who-may-call-what).
 
 | Grupo (etiqueta) | Caminhos | Acesso | Finalidade |
 |---|---|---|---|
@@ -217,8 +217,8 @@ Mermaid.
 
 ### Desencadear a indexação {#example-indexing}
 
-Colocar uma execução de indexação na fila é uma operação de **gestão**: exige uma sessão do navegador com sessão iniciada e permissão de gestão para o projeto,
-e o cabeçalho CSRF. As chaves de API recebem `403`. Para indexação sem intervenção, use o agendamento de indexação do projeto ou a linha de comandos
+Colocar uma execução de indexação na fila é uma operação de **gestão**: exige permissão de gestão para o projeto, com uma sessão do navegador com sessão iniciada
+e o cabeçalho CSRF ou com uma chave de API que tenha o âmbito `write` (uma chave só de leitura recebe `403`). Para indexação sem intervenção, use uma chave assim, o agendamento de indexação do projeto ou a linha de comandos
 ([contextindex index](../cli/index-command.md)).
 
 Um script pode iniciar sessão da mesma forma que o navegador (uma conta local; não é possível com início de sessão único):
@@ -240,7 +240,7 @@ A resposta é `202 Accepted` com a execução (`id`, `status` `Queued`, `trigger
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 O cabeçalho `Location` da resposta aponta para `GET /api/v1/monitoring/indexing/runs/{runId}`: o estado da execução, os tempos e o progresso
-em tempo real, com uma sessão do navegador (tal como *Repetir ficheiros com falha*). Um projeto criado (`POST /api/v1/manage/projects`) responde com
+em tempo real, com uma sessão do navegador ou uma chave com o âmbito `write` (tal como *Repetir ficheiros com falha*). Um projeto criado (`POST /api/v1/manage/projects`) responde com
 `Location` `GET /api/v1/manage/projects/{id}`, uma consulta de referência com `GET /api/v1/admin/monitoring/reference-queries/{id}` e um
 webhook do sistema com `GET /api/v1/admin/notifications/webhooks/{id}`; todos respondem.
 

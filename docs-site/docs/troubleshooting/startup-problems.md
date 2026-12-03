@@ -9,7 +9,8 @@ description: "The web host exits at start or the page cannot be reached: ports, 
 
 When ContextIndex does not start, the reason is in the **log** of the web host: the console window (start it from a terminal so it does
 not close), the systemd journal (`journalctl -u contextindex`), the launch agent's log file, or `docker compose logs contextindex`.
-ContextIndex writes no log file of its own.
+A running ContextIndex also stores its log in `<data>/logs` ([local log store](../administration/observability#local-log-store)), but a start that fails
+early may leave nothing there, so look at the output above first.
 
 ## The first lines of a healthy start {#the-first-lines-of-a-healthy-start}
 

@@ -56,7 +56,7 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 
 1. **<span class="ci-ui" data-key="GsActionCreateApiKey">إنشاء مفتاح API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</span> يفتح زر <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>
    صفحة [الوصول عبر API](../user-guide/api-access.mdx). عندما يكون خادم OAuth مفعَّلًا (وهو الإعداد الافتراضي)، يتبع ذلك التلميح
-   <span class="ci-ui" data-key="OAuthAlternative">يمكن للعملاء الذين يدعمون OAuth تسجيل الدخول بدلًا من استخدام مفتاح.</span>
+   <span class="ci-ui" data-key="OAuthAlternative">يمكن للعملاء الذين يدعمون OAuth تسجيل الدخول بدلًا من استخدام مفتاح.</span> يكفي مفتاح بصلاحية <span class="ci-ui" data-key="ApiKeyAccessRead">قراءة فقط</span>: فصلاحيتا الكتابة والإدارة لا أثر لهما عبر MCP.
 2. **<span class="ci-ui" data-key="StepRegisterServer">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).
 3. **<span class="ci-ui" data-key="AiVerify">التحقق</span>**: كما سبق.
 

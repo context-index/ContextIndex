@@ -40,7 +40,8 @@ Mais abaixo: <span class="ci-ui" data-key="AlertThresholds">Limiares de alerta</
 <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> na barra inferior guarda as três secções em conjunto (<span class="ci-ui" data-key="MonitoringSettingsSaved">Definições de monitorização
 guardadas.</span>); <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> volta a carregá-las. Um valor fora do intervalo é assinalado no respetivo campo com
 <span class="ci-msg">Introduza um valor entre … e ….</span> e a notificação <span class="ci-msg" data-key="ValidationFailedMessage">Corrija os campos
-assinalados.</span>; nesse caso, nada é guardado. Cada gravação é registada no registo de auditoria (`monitoring-settings.updated`, com cada alteração no formato
+assinalados.</span>; nesse caso, nada é guardado. A barra de gravação mostra então também <span class="ci-ui" data-key="ValidationProblemsOne">1 problema a corrigir</span> (ou
+<span class="ci-ui" data-key="ValidationProblemsMany">… problemas a corrigir</span>), e um resumo na página enumera-os. Cada gravação é registada no registo de auditoria (`monitoring-settings.updated`, com cada alteração no formato
 `Name: old → new`). Se não for possível ler as definições, a página apresenta <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Não foi possível carregar as definições de
 monitorização.</span> com um botão para tentar novamente.
 

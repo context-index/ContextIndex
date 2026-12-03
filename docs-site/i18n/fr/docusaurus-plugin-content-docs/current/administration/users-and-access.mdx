@@ -61,7 +61,8 @@ sur quels projets.
 Un utilisateur qui n'est pas administrateur ne voit **aucun projet** tant qu'une attribution ne lui donne pas accès : <span class="ci-ui" data-key="NoPermissions">Aucune autorisation explicite.
 Les administrateurs ont accès à tout ; les autres utilisateurs ont besoin d'une attribution.</span>
 
-Les clés d'API et les jetons OAuth des clients MCP distants sont toujours en lecture seule, quel que soit le rôle de leur propriétaire. Une clé d'API limitée à
+Les jetons OAuth des clients MCP distants sont en lecture seule, quel que soit le rôle de leur propriétaire, de même qu'une clé d'API, sauf si son propriétaire a choisi pour elle <span class="ci-ui" data-key="ApiKeyAccessWrite">Lecture et écriture</span>
+ou <span class="ci-ui" data-key="Administration">Administration</span> ([portées des clés](../http-api/authentication#key-scopes)) ; la portée `mcp:write` ne concerne que les outils MCP de plugins. Une clé d'API limitée à
 certains projets ne peut lire, parmi ceux-ci, que les projets que son propriétaire peut encore lire. Consultez [Accès API](../user-guide/api-access).
 
 :::
@@ -80,7 +81,7 @@ certains projets ne peut lire, parmi ceux-ci, que les projets que son propriéta
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> avec l'adresse e-mail en dessous. Votre propre compte porte le badge <span class="ci-ui" data-key="You">vous</span>.
+1. <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span> avec l'adresse e-mail en dessous. Votre propre compte porte le badge <span class="ci-ui" data-key="You">vous</span>.
 2. <span class="ci-ui" data-key="PrincipalRole">Rôle</span> : Administrateur (violet, avec un bouclier), Mainteneur ou Lecteur.
 3. <span class="ci-ui" data-key="AiStatus">Statut</span> : <span class="ci-ui" data-key="Active">Actif</span>, <span class="ci-ui" data-key="Disabled">Désactivé</span> ou
    <span class="ci-ui" data-key="LockedOut">Verrouillé</span>. Les comptes créés par [authentification unique](./single-sign-on) portent également le badge
@@ -116,7 +117,7 @@ fournisseur d'identité</span>. Les méthodes autorisées et exigées sont défi
 4. <span class="ci-ui" data-key="RegenerateRecoveryCodes">Régénérer les codes de récupération</span> ([ci-dessous](#regenerate-recovery-codes)).
 5. <span class="ci-ui" data-key="ResetSignInMethods">Réinitialiser les méthodes de connexion</span> ([ci-dessous](#reset-sign-in-methods)).
 
-Les colonnes <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span>, <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span>, <span class="ci-ui" data-key="LastLogin">Dernière connexion</span> et
+Les colonnes <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span>, <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span>, <span class="ci-ui" data-key="LastLogin">Dernière connexion</span> et
 <span class="ci-ui" data-key="Created">Créé</span> peuvent être triées.
 
 | Statut | Signification | Action à effectuer |
@@ -150,11 +151,11 @@ est enregistrée dans le journal d'audit sous `user.unlocked` et fait l'objet d'
 
 | # | Champ | Règles | Remarques |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> | Obligatoire, au plus 64 caractères ; lettres, chiffres et `- . _ @ +` ; unique. | Utilisé pour se connecter. Il ne peut plus être modifié ensuite. |
+| 1 | <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span> | Obligatoire, au plus 64 caractères ; lettres, chiffres et `- . _ @ +` ; unique. | Utilisé pour se connecter. Il ne peut plus être modifié ensuite. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Nom d'affichage</span> | Facultatif, au plus 120 caractères. | Affiché dans l'interface et le journal d'audit. Si le champ est vide : le nom d'utilisateur. |
 | 3 | <span class="ci-ui" data-key="Email">E-mail</span> | Facultatif, au plus 256 caractères. | Nécessaire pour les notifications par e-mail. Plusieurs comptes peuvent partager une adresse. |
 | 4 | <span class="ci-ui" data-key="PrincipalRole">Rôle</span> | Administrateur, Mainteneur ou Lecteur (par défaut : Lecteur). | L'aide sous le champ explique le rôle sélectionné. |
-| 5 | <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> | <span class="ci-ui" data-key="PasswordRules">Au moins 12 caractères, dont au moins 4 caractères différents.</span> | Aucune autre règle : les longues phrases de passe sont les bienvenues. |
+| 5 | <span class="ci-ui" data-key="Password">Mot de passe</span> | <span class="ci-ui" data-key="PasswordRules">Au moins 12 caractères, dont au moins 4 caractères différents.</span> | Aucune autre règle : les longues phrases de passe sont les bienvenues. |
 | 6 | <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span> | Activé lorsqu'un nom d'utilisateur et un mot de passe sont saisis. | Puis <span class="ci-ui">Utilisateur … créé.</span> |
 
 Un nouvel utilisateur ne voit aucun projet tant que vous n'ajoutez pas une [autorisation de projet](#project-permissions). À la première connexion, l'utilisateur enregistre 10
@@ -173,7 +174,7 @@ connexion](./sign-in-methods) l'exige. L'adresse e-mail reçoit également les l
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> : en lecture seule.
+1. <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span> : en lecture seule.
 2. <span class="ci-ui" data-key="PrincipalRole">Rôle</span> : prend effet immédiatement ; les sessions ouvertes de l'utilisateur sont déconnectées à la prochaine vérification.
 3. <span class="ci-ui" data-key="Enabled">Activé</span> : désactiver ce commutateur désactive le compte (statut <span class="ci-ui" data-key="Disabled">Désactivé</span>).
 

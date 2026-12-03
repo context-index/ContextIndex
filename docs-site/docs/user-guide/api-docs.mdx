@@ -33,11 +33,11 @@ column starts with the introduction of the **ContextIndex API** and then describ
 The introduction at the top of the reference is part of the OpenAPI document. It covers:
 
 - **What the API is for**: read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables,
-  graph explorer) for tools and AI assistants, and, with a browser session, project management and administration. JSON in camelCase,
+  graph explorer) for tools and AI assistants, and, with a browser session or an API key with the `write` or `admin` scope, project management and administration. JSON in camelCase,
   enums as strings, nulls omitted.
 - **Authentication**, as a table of the three methods below.
 - **401 or 403?** 401: no valid credentials (not signed in, session expired, key unknown, revoked or expired). 403: valid but not
-  sufficient (the endpoint needs a browser session, another role, permission on the project, or the `X-Requested-With: ContextIndex`
+  sufficient (the endpoint needs a browser session or a key with the needed scope, another role, permission on the project, or the `X-Requested-With: ContextIndex`
   header). 404 also for projects you cannot read: their existence is not revealed.
 - **Errors**: every error is an RFC 7807 problem (`application/problem+json`) with `title`, `status`, `detail` and a `traceId` to quote to
   an administrator; 400 names each invalid field in `errors`; 409 reports conflicting state; 429 the rate limit with `Retry-After`.
@@ -49,9 +49,9 @@ Each endpoint can be tried out with the page's request client. Which credentials
 
 | Method | What to do on the page | What it can do |
 |---|---|---|
-| Browser session | Nothing. You are signed in; the browser sends your session cookie (`ContextIndex.Auth`, HttpOnly) with every request of the page. Leave the token field empty. | Everything your roles and project permissions allow. The only way to call management and administration endpoints. |
-| API key | Choose **Bearer** in the authentication panel (it is preselected) and paste the key (`cix_…`). `X-Api-Key` works as well. | Read-only: the knowledge and graph explorer endpoints of the projects the key may read. |
-| OAuth access token | The same `Authorization: Bearer` header with a token issued to an MCP client. | Read-only, like an API key. |
+| Browser session | Nothing. You are signed in; the browser sends your session cookie (`ContextIndex.Auth`, HttpOnly) with every request of the page. Leave the token field empty. | Everything your roles and project permissions allow. The only way to change your password, recovery codes and sign-in methods. |
+| API key | Choose **Bearer** in the authentication panel (it is preselected) and paste the key (`cix_…`). `X-Api-Key` works as well. | Depends on the key's [scopes](../http-api/authentication#key-scopes): `read` (the default) reaches the knowledge and graph explorer endpoints of the projects the key may read; `write` and `admin` add management and administration, never more than the owner may do. |
+| OAuth access token | The same `Authorization: Bearer` header with a token issued to an MCP client. | Read-only, like a key with the `read` scope. |
 
 - State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) that use the browser session must also send the header
   `X-Requested-With: ContextIndex`. The page prefills it on these operations; it protects against cross-site requests.
@@ -98,7 +98,7 @@ the API into tools such as Postman. <span class="ci-ui">OpenAPI (JSON)</span> on
 |---|---|---|
 | `/api/docs` opens the sign-in page. | You are not signed in, or the session expired. | Sign in; the page opens afterwards. |
 | A request from the page returns 401. | A wrong, revoked or expired key in the token field. | Correct the key, or empty the field to use your session. |
-| A request with an API key returns 403. | The endpoint needs a browser session: keys are read-only. | Empty the token field and send it with your session. |
+| A request with an API key returns 403. | The key lacks the scope the endpoint needs, its owner lacks the permission, or the endpoint needs a browser session. | Use a key with the needed scope, or empty the token field and send the request with your session. |
 | A `POST` with the session returns 403. | `X-Requested-With: ContextIndex` was removed from the request. | Send the header (it is prefilled). |
 | The reference is English although the interface is not. | The language cookie is not set in this browser (for example a new tab in a private window). | Choose the language in ContextIndex once, then open the reference again. |
 

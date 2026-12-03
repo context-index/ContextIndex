@@ -236,7 +236,7 @@ limita ogni concessione, indipendentemente dal modo in cui raggiunge l'utente: p
 | Stato | Significato | Cause tipiche |
 |---|---|---|
 | `401 Unauthorized` | Nessuna credenziale valida | Nessun header e nessuna sessione; una chiave API digitata in modo errato, scaduta o revocata; il proprietario della chiave è disabilitato; un token OAuth scaduto o revocato |
-| `403 Forbidden` | Credenziale valida, operazione non consentita | Una chiave API o un token OAuth su un endpoint di gestione o amministrazione; un ruolo o un permesso sul progetto mancante; un header CSRF mancante |
+| `403 Forbidden` | Credenziale valida, operazione non consentita | Una chiave API senza l'ambito necessario, o un token OAuth, su un endpoint di gestione o amministrazione; un ruolo o un permesso sul progetto mancante; un header CSRF mancante |
 | `404 Not Found` | Usato anche per progetti e documenti che non puoi leggere | Per non rivelare l'esistenza di altri progetti |
 
 I dettagli dei problemi e i relativi testi sono elencati in [Errori](./errors.md#authentication-and-authorization).

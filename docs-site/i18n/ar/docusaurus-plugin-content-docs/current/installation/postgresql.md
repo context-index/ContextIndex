@@ -116,9 +116,9 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | الحقل | القيمة الافتراضية | المعنى |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | – | الخادم |
-| <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | 5432 | من 1 إلى 65535 |
+| <span class="ci-ui" data-key="Port">المنفذ</span> | 5432 | من 1 إلى 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> إذا تركتها فارغة عند التعديل، يُحتفَظ بكلمة المرور المخزّنة. |
+| <span class="ci-ui" data-key="Password">كلمة المرور</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> إذا تركتها فارغة عند التعديل، يُحتفَظ بكلمة المرور المخزّنة. |
 | <span class="ci-ui" data-key="RuntimeUser">مستخدم وقت التشغيل (موصى به)</span> | فارغ | <span class="ci-ui" data-key="RuntimeUserHint">دور مقيَّد دون CREATEDB لجميع عمليات القراءة والكتابة؛ فارغ = مستخدم التهيئة.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">كلمة مرور وقت التشغيل</span> | – | مفعَّل عند إدخال مستخدم وقت التشغيل |
 | <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | اشتراط | <span class="ci-ui" data-key="TlsModeHint">اشترط TLS للخوادم التي تتصل بها عبر الشبكة.</span> |
@@ -127,7 +127,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 | <span class="ci-ui" data-key="ConnectionTimeout">مهلة الاتصال</span> | 15 s | من 1 إلى 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
 
-ينفّذ <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui" data-key="AllowProvisioningProbe">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (باسم مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. ويُجري الزر <span class="ci-ui" data-key="SaveChanges">حفظ التغييرات</span> الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
+ينفّذ <span class="ci-ui" data-key="TestConnection">اختبار الاتصال</span> أحد عشر فحصًا دون تغيير أي شيء على الخادم. ويضيف <span class="ci-ui" data-key="AllowProvisioningProbe">السماح باختبار التهيئة</span> إنشاء قاعدة بيانات مؤقتة باسم `ci_probe_…`، وتفعيل pgvector، واستخدام جدول (باسم مستخدم وقت التشغيل)، ثم إزالة قاعدة البيانات المؤقتة. ويُجري الزر <span class="ci-ui" data-key="SaveChanges">حفظ التغييرات</span> (في شريط الحفظ الذي يظهر بعد إجراء تغيير) الاختبار أولًا، ويرفض حفظ مستخدم تهيئة لا يملك صلاحية CREATEDB. تجد كل فحص ورسالة مع الحل في [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). والصفحة نفسها: [اتصالات قواعد البيانات](../administration/database-connections).
 
 بعد ذلك، اختر PostgreSQL خيارًا افتراضيًا للمشاريع الجديدة في قسم *المشاريع الجديدة* من الصفحة نفسها، أو لكل مشروع في معالج المشروع (<span class="ci-ui" data-key="KnowledgeDatabase">قاعدة بيانات المعرفة</span>).
 

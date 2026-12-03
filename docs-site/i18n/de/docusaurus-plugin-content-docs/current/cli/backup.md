@@ -35,7 +35,7 @@ Ein Ordner `<timestamp>-manual` (zum Beispiel `20261122T211956Z-manual`; ein zwe
 | `database.json` | Die gespeicherte Datenbankauswahl, sofern vorhanden. |
 | `manifest.json` | Formatversion, Zeitpunkt, Produktversion, Grund (`manual`), Anbieter, Angabe, ob die Verwaltungsdatenbank enthalten ist, die angewendeten Migrationen und jede Datei mit ihrem SHA-256-Hash und ihrer Grösse. Ausserdem die Hinweise. |
 
-Nicht enthalten: Modelle, Plugins, Git-Spiegel und Berichte (erneut herunterladbar oder reproduzierbar) sowie **PostgreSQL-Datenbanken**.
+Nicht enthalten: Modelle, Plugins, Git-Spiegel und Berichte (erneut herunterladbar oder reproduzierbar), die Protokolle (`<data>/logs`) sowie **PostgreSQL-Datenbanken**.
 
 So wird es erstellt: Das Backup wird nach `<name>.partial` geschrieben, der Zugriff auf den aktuellen Benutzer beschränkt und der Ordner erst umbenannt, nachdem jede Kopie
 verifiziert wurde (`PRAGMA integrity_check` und Übereinstimmung des Migrationsverlaufs der Kopie mit dem der Datenbank). Ein unterbrochenes Backup wird daher

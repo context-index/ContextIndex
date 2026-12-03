@@ -21,7 +21,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 | İlk çalıştırma | Her ilk çalıştırma kurulumu, yalnızca sunucunun konsoluna ve günlüğüne yazdırılan, 30 dakika geçerli olan, özet olarak saklanan ve ilk yönetici oluşturulduğunda silinen tek kullanımlık bir kurulum token'ı gerektirir. Bunu devre dışı bırakan bir ayar yoktur ([Parola kurtarma](./password-recovery#the-setup-token)). |
 | Unutulan parolalar | Yerel hesap başına 10 tek kullanımlık kurtarma kodu (özet olarak saklanır), yalnızca e-postanın çalıştığı doğrulandığında e-postayla sıfırlama bağlantısı, yönetici tarafından sıfırlama ve sunucudaki komut satırı. Yanıtlar hiçbir zaman bir hesabın var olup olmadığını belirtmez ([Parola kurtarma](./password-recovery)). |
 | Hız sınırları | Oturum açma, kurulum, kurtarma kodları, parola sıfırlama, ikinci adım ve oturum açma bağlantıları: adres başına 5 dakikada 10 deneme; yanlış kurtarma kodları ve ikinci adım kodları için ayrıca hesap başına 15 dakikada 5 deneme. API ve MCP: API anahtarı, kullanıcı veya adres başına bir token kovası (varsayılan olarak dakikada 240). Arayüzdeki aramalar, etki analizleri ve raporlar: kullanıcı başına aynı anda 4 işlem. Reddedilen isteklere `Retry-After` ile birlikte `429` döndürülür. |
-| Erişim | İzin verilmedikçe proje erişimi reddedilir ve her sorguda denetlenir; bilinmeyen ve erişimi yasak projeler aynı görünür. API anahtarları ve OAuth token'ları salt okunurdur ve yönetim işlevlerine hiçbir zaman erişemez. |
+| Erişim | İzin verilmedikçe proje erişimi reddedilir ve her sorguda denetlenir; bilinmeyen ve erişimi yasak projeler aynı görünür. API anahtarları, kendileri için `write` veya `admin` kapsamı seçilmedikçe salt okunurdur (yalnızca HTTP API; `admin` yalnızca bir yönetici için); OAuth token'ları salt okunurdur. `mcp:write` yalnızca eklentilerin MCP araçlarının veri değiştirmesine izin verir. |
 | Kaynaklar | Nelerin okunacağını yalnızca yöneticiler seçer; kaynak klasörler izin verilen köklerin altında bulunmalıdır; veri dizini her zaman reddedilir. Git, kabuk, etkileşimli istemler veya kimlik bilgisi yardımcıları olmadan çalışır ve depo filtrelerini ya da kancalarını hiçbir zaman çalıştırmaz. |
 | Gizli bilgiler | Veritabanı bağlantılarının parolaları, kanal gizli bilgileri ve OAuth anahtarları Data Protection anahtar halkasıyla şifrelenir; bir daha gösterilmez, günlüklere yazılmaz ve tanılama paketlerine hiçbir zaman dahil edilmez. |
 | Dış bağlantılar | Harici yapay zekâ hizmetleri kullanılmaz. Dış bağlantılar yalnızca yönetici işlemleri için (sağlama toplamları sabitlenmiş model indirmeleri, uzak Git depoları, etkinleştirildiğinde güncelleme denetimi, etkinleştirildiğinde sohbetin web araması), yapılandırılmış kimlik sağlayıcısı ve bildirim kanalları için ve açık oldukları sürece [anonim kullanım istatistikleri](./usage-statistics) için kurulur (yalnızca sayılar; sayfa raporun tam içeriğini gösterir). |
@@ -55,7 +55,8 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 - Kaldırılan grup üyeliklerinin etkili olması için `ContextIndex:Oidc:MaxSessionLifetime` süresini yeterince kısa tutun (varsayılan bir gün).
 - `ContextIndex:RemoteMcp:AllowDynamicClientRegistration` ayarını kapalı tutun ve MCP istemcilerini açıkça kaydedin
   ([OAuth istemcileri](./oauth-clients)).
-- Kullanıcılardan API anahtarlarına bir sona erme tarihi ve proje kısıtlaması eklemelerini isteyin ([API Erişimi](../user-guide/api-access)).
+- Kullanıcılardan API anahtarlarına bir sona erme tarihi ve proje kısıtlaması eklemelerini ve bir betiğin bir şey değiştirmesi gerekmedikçe onları salt okunur tutmalarını isteyin
+  ([API Erişimi](../user-guide/api-access)).
 
 ### Kaynaklar {#sources}
 

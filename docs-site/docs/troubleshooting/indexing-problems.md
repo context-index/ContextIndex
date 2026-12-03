@@ -157,6 +157,16 @@ Git commands stop after 5 or 30 minutes.
 - **Large C# solutions**: very large C# code is analyzed syntax-only (`C# corpus too large for semantic analysis …`), which is faster.
 - **Cancel** a run with <span class="ci-ui" data-key="CancelRun">Cancel run</span> in the run history; it stops at the next file.
 
+## Relations to a linked project are missing {#linked-project-relations}
+
+An analyzer plugin can create relations into a linked project. When it cannot, the run's diagnostics say why
+([dropped relations](../developer-guide/analyzers#dropped-relations)):
+
+| Diagnostic | Cause | Solution |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_RelationTargetProjectRejected">Relation skipped because target project '…' is invalid or is not directly linked to the emitting project.</span> | The analyzer named a project that is not linked to this one. | Link the project, or correct the analyzer. |
+| <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissing">… relation(s) were dropped: the target key does not exist in the linked project.</span> <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissingBy">… relation(s) of '…' were dropped: the target key does not exist in the linked project.</span> | The linked project does not have the key, or is not indexed yet. | Index the linked project, then this one again. |
+
 ## Databases {#databases}
 
 | Message | Cause | Solution |

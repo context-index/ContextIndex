@@ -1,6 +1,6 @@
 ---
 title: "الوصول عبر API"
-description: "مفاتيح API شخصية للقراءة فقط لواجهة HTTP API وعملاء MCP عن بُعد: إنشاؤها وقصر نطاقها على مشاريع وانتهاء صلاحيتها والسر الذي يُعرض مرة واحدة وقائمة المفاتيح وإبطالها."
+description: "مفاتيح API شخصية لواجهة HTTP API وعملاء MCP عن بُعد: إنشاؤها وصلاحيتها (قراءة فقط، قراءة وكتابة، الإدارة) وقصر نطاقها على مشاريع وانتهاء صلاحيتها والسر الذي يُعرض مرة واحدة وقائمة المفاتيح وإبطالها."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,8 +10,9 @@ description: "مفاتيح API شخصية للقراءة فقط لواجهة HTT
 import Screenshot from '@site/src/components/Screenshot';
 
 **الوصول عبر API** هو المكان الذي تنشئ فيه **مفاتيح API** الشخصية. يتيح المفتاح لأداة أو برنامج نصي أو عميل MCP على جهاز آخر استخدام
-ContextIndex باسمك للبحث في المشاريع التي يمكنك قراءتها وقراءة محتواها. المفاتيح **للقراءة فقط**: لا يمكنها مطلقًا تغيير مشروع
-أو إعداد أو مستخدم، ولا تطّلع مطلقًا على مسارات الخادم.
+ContextIndex باسمك للبحث في المشاريع التي يمكنك قراءتها وقراءة محتواها. المفتاح **للقراءة فقط** افتراضيًا (<span class="ci-ui" data-key="ApiKeyAccessRead">قراءة فقط</span>): لا يمكنه مطلقًا تغيير مشروع
+أو إعداد أو مستخدم، ولا يطّلع مطلقًا على مسارات الخادم. أما المفتاح المُنشأ بصلاحية <span class="ci-ui" data-key="ApiKeyAccessWrite">قراءة وكتابة</span> أو
+<span class="ci-ui" data-key="Administration">الإدارة</span> فيستطيع أيضًا إجراء تغييرات عبر HTTP API، دون أن يتجاوز أبدًا ما يحق لك.
 
 افتح الصفحة من الشريط الجانبي ضمن **المطورون ← الوصول عبر API** (العنوان `/account/api-keys`). تتوفر هذه الصفحة لكل مستخدم مسجّل الدخول، ويرى فيها
 مفاتيحه؛ ويمكن للمسؤولين أيضًا رؤية مفاتيح جميع المستخدمين. يفتح زر <span class="ci-ui" data-key="NavIntegrations">عمليات التكامل وMCP</span> في
@@ -29,11 +30,11 @@ ContextIndex باسمك للبحث في المشاريع التي يمكنك ق�
 1. <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>: اسم المفتاح الجديد ومشاريعه وانتهاء صلاحيته. راجع [إنشاء مفتاح](#creating-a-key).
 2. <span class="ci-ui" data-key="ApiKeys">مفاتيح API</span>: مفاتيحك وحالاتها. راجع [قائمة المفاتيح](#the-key-list).
 
-عنوان الصفحة هو <span class="ci-ui" data-key="ApiKeys">مفاتيح API</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">مفاتيح شخصية للقراءة فقط، تُستخدم مع HTTP API وعملاء MCP عن بُعد.</span>
+عنوان الصفحة هو <span class="ci-ui" data-key="ApiKeys">مفاتيح API</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">مفاتيح شخصية لواجهة HTTP API وعملاء MCP عن بُعد. للقراءة فقط افتراضيًا؛ أما صلاحية الكتابة أو الإدارة فتسري على HTTP API وحدها.</span>
 
 ## إنشاء مفتاح {#creating-a-key}
 
-<span class="ci-ui">مفاتيح API للقراءة فقط، وتُستخدم لمصادقة الأدوات والبرامج النصية وعملاء MCP (X-Api-Key أو Authorization: Bearer).</span>
+<span class="ci-ui" data-key="ApiKeyReadOnlyHint">تُستخدم مفاتيح API لمصادقة الأدوات والبرامج النصية وأداة سطر الأوامر وعملاء MCP (X-Api-Key أو Authorization: Bearer). تقتصر المفاتيح المخصصة للقراءة على قراءة المعرفة، أما المفاتيح ذات صلاحية الكتابة أو الإدارة فتستطيع أيضًا إجراء تغييرات عبر واجهة HTTP البرمجية، دون أن تتجاوز أبدًا ما يحق لمالكها.</span>
 
 <Screenshot
   name="api-access/create"
@@ -112,6 +113,7 @@ ContextIndex باسمك للبحث في المشاريع التي يمكنك ق�
 نسبي أو <span class="ci-ui" data-key="NeverUsed">لم يُستخدم قط</span>؛ يُحدَّث بحد أقصى مرة كل خمس دقائق)
 و<span class="ci-ui" data-key="Expires">ينتهي في</span> (تاريخ أو <span class="ci-ui" data-key="AiEventKeepNever">أبدًا</span>). يمكن الترتيب حسب *الاسم* و*تاريخ الإنشاء* و*آخر استخدام* و*ينتهي في*.
 عند عدم وجود مفاتيح: <span class="ci-ui" data-key="NoApiKeys">لا توجد مفاتيح API بعد.</span>
+ويعرض العمود <span class="ci-ui" data-key="ApiKeyAccess">الصلاحية</span> صلاحية كل مفتاح.
 
 ### إبطال مفتاح {#revoking-a-key}
 
@@ -154,7 +156,7 @@ Authorization: Bearer cix_…
 | <span class="ci-msg" data-key="Svc_ApiKeyNotFound">لم يُعثر على مفتاح API.</span> | لا يوجد مفتاح بهذا المعرّف (أُرسل معرّف خاطئ عبر API). | أعد تحميل الصفحة. |
 | يتلقى عميل الرمز `401` (*Invalid, expired or revoked API key.*) | المفتاح خاطئ أو غير مكتمل أو مُبطَل أو منتهي الصلاحية. | انسخ المفتاح كاملًا مجددًا، أو أنشئ مفتاحًا جديدًا. |
 | يتلقى عميل الرمز `401` (*The API key owner is disabled.*) | عُطِّل حساب المالك. | يفعّل مسؤول الحساب، أو يستخدم العميل مفتاح مستخدم آخر. |
-| يتلقى عميل الرمز `403` | تتطلب نقطة النهاية جلسة متصفح (المفاتيح للقراءة فقط)، أو ليس للمفتاح إذن بقراءة المشروع. | استخدم المتصفح للإدارة؛ وأنشئ مفتاحًا يشمل المشروع. |
+| يتلقى عميل الرمز `403` | تتطلب نقطة النهاية جلسة متصفح أو مفتاحًا بصلاحية أوسع (النطاق `write` أو `admin`)، أو ليس للمفتاح إذن بقراءة المشروع. | استخدم المتصفح، أو أنشئ مفتاحًا بالصلاحية اللازمة يشمل المشروع. |
 
 ## حالات الاستخدام {#use-cases}
 

@@ -35,7 +35,7 @@ Un dossier `<timestamp>-manual` (par exemple `20261122T211956Z-manual` ; une de
 | `database.json` | La sélection de base de données enregistrée, si elle existe. |
 | `manifest.json` | La version du format, la date et l'heure, la version du produit, le motif (`manual`), le fournisseur, l'inclusion ou non de la base de données de gestion, les migrations appliquées et chaque fichier avec son SHA-256 et sa taille. Également les notes. |
 
-Ne sont pas inclus : les modèles, les plugins, les miroirs Git et les rapports (qui peuvent être téléchargés à nouveau ou reproduits), ainsi que les **bases de données PostgreSQL**.
+Ne sont pas inclus : les modèles, les plugins, les miroirs Git et les rapports (qui peuvent être téléchargés à nouveau ou reproduits), les journaux (`<data>/logs`), ainsi que les **bases de données PostgreSQL**.
 
 Création de la sauvegarde : elle est écrite dans `<name>.partial`, avec un accès limité à l'utilisateur actuel, puis renommée uniquement après vérification de chaque copie
 (`PRAGMA integrity_check` et correspondance de l'historique des migrations de la copie avec celui de la base de données). Une sauvegarde interrompue ne peut donc

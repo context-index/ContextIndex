@@ -501,7 +501,7 @@
   <data name="ApiKeySecret" xml:space="preserve"><value>القيمة السرية لمفتاح API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>انسخ المفتاح الآن. يُعرض مرة واحدة فقط ولا يمكن استرداده.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>أرسله في الترويسة X-Api-Key أو Authorization: Bearer &lt;key&gt;. خزّنه في مخزن أسرار أو في متغير بيئة.</value></data>
-  <data name="ApiKeysSubtitle" xml:space="preserve"><value>مفاتيح شخصية للقراءة فقط، تُستخدم مع HTTP API وعملاء MCP عن بُعد.</value></data>
+  <data name="ApiKeysSubtitle" xml:space="preserve"><value>مفاتيح شخصية لواجهة HTTP API وعملاء MCP عن بُعد. للقراءة فقط افتراضيًا؛ أما صلاحية الكتابة أو الإدارة فتسري على HTTP API وحدها.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>تطبيق عوامل التصفية</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, zero {# تجزئة تجميع معتمدة} one {تجزئة تجميع معتمدة واحدة} two {تجزئتا تجميع معتمدتان} few {# تجزئات تجميع معتمدة} many {# تجزئة تجميع معتمدةً} other {# تجزئة تجميع معتمدة}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>المعرفة المعتمدة فقط</value></data>

@@ -205,7 +205,7 @@ file di blocco per progetto assicura che solo uno dei due indicizzi un progetto 
 **Permesso sul progetto** (concessione). Accesso in lettura o in gestione a un progetto (o `*` per tutti i progetti) per un utente, un ruolo o un gruppo del
 provider di identità.
 
-**Chiave API.** Una chiave di sola lettura (`cix_…`) per l'API HTTP e MCP remoto, appartenente a un utente e limitata ai suoi progetti. Revocabile.
+**Chiave API.** Una chiave (`cix_…`) per l'API HTTP e MCP remoto, appartenente a un utente e limitata ai suoi progetti. In sola lettura, a meno che non sia stato scelto l'accesso in scrittura o di amministrazione per l'API HTTP. Revocabile.
 
 **Single sign-on (OIDC).** Accesso con il provider di identità aziendale tramite OpenID Connect, disponibile insieme agli account locali.
 
@@ -227,7 +227,7 @@ Granite) ed eseguito da **llama.cpp** all'interno di ContextIndex, sulla CPU o s
 | Termine | Definizione breve | Sezione |
 |---|---|---|
 | Analizzatore | Interpreta un tipo di file ed estrae chunk ed entità | [Indicizzazione](#indexing) |
-| Chiave API | Chiave `cix_…` di sola lettura per l'API e MCP remoto | [Utenti e accesso](#users-and-access) |
+| Chiave API | Chiave `cix_…` per l'API e MCP remoto, in sola lettura per impostazione predefinita | [Utenti e accesso](#users-and-access) |
 | Approvato (ambito) | Contenuto centrale di una cartella, sottoposto a revisione | [Progetti e sorgenti](#projects-and-sources) |
 | Modalità centralizzata | Modalità server per il team, accessibile tramite HTTPS | [Distribuzione](#deployment) |
 | Certezza | verificato, documentato, dedotto, sconosciuto | [Entità, relazioni ed evidenze](#entities-relationships-and-evidence) |

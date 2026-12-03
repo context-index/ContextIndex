@@ -236,7 +236,7 @@ plafonne chaque autorisation accordée, quelle que soit la manière dont elle pa
 | Statut | Signification | Causes courantes |
 |---|---|---|
 | `401 Unauthorized` | Aucun identifiant valide | Aucun en-tête ni session ; clé d'API mal saisie, expirée ou révoquée ; propriétaire de la clé désactivé ; jeton OAuth expiré ou révoqué |
-| `403 Forbidden` | Identifiant valide, accès non autorisé | Clé d'API ou jeton OAuth sur un point d'accès de gestion ou d'administration ; rôle ou autorisation sur un projet manquant ; en-tête CSRF manquant |
+| `403 Forbidden` | Identifiant valide, accès non autorisé | Clé d'API sans la portée requise, ou jeton OAuth, sur un point d'accès de gestion ou d'administration ; rôle ou autorisation sur un projet manquant ; en-tête CSRF manquant |
 | `404 Not Found` | Également utilisé pour les projets et documents que vous ne pouvez pas lire | Pour ne pas révéler l'existence d'autres projets |
 
 Les détails des problèmes et leurs textes sont répertoriés sur la page [Erreurs](./errors.md#authentication-and-authorization).

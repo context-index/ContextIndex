@@ -236,7 +236,7 @@ begrenzt jede Freigabe, unabhängig davon, auf welchem Weg sie den Benutzer erre
 | Status | Bedeutung | Typische Ursachen |
 |---|---|---|
 | `401 Unauthorized` | Keine gültigen Anmeldedaten | Kein Header und keine Sitzung; ein falsch eingegebener, abgelaufener oder widerrufener API-Schlüssel; der Eigentümer des Schlüssels ist deaktiviert; ein abgelaufenes oder widerrufenes OAuth-Token |
-| `403 Forbidden` | Gültige Anmeldedaten, Zugriff nicht erlaubt | Ein API-Schlüssel oder OAuth-Token an einem Verwaltungs- oder Administrationsendpunkt; eine fehlende Rolle oder Projektberechtigung; ein fehlender CSRF-Header |
+| `403 Forbidden` | Gültige Anmeldedaten, Zugriff nicht erlaubt | Ein API-Schlüssel ohne den nötigen Scope oder ein OAuth-Token an einem Verwaltungs- oder Administrationsendpunkt; eine fehlende Rolle oder Projektberechtigung; ein fehlender CSRF-Header |
 | `404 Not Found` | Wird auch für Projekte und Dokumente verwendet, die du nicht lesen kannst | Damit die Existenz anderer Projekte nicht offengelegt wird |
 
 Die Problemdetails und ihre Texte sind unter [Fehler](./errors.md#authentication-and-authorization) aufgeführt.
