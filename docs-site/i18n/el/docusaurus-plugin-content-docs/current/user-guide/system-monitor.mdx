@@ -47,7 +47,7 @@ import Screenshot from '@site/src/components/Screenshot';
    | Πλακίδιο | Τιμή | Από κάτω |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Όλος ο υπολογιστής | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> | Μνήμη σε χρήση | <span class="ci-ui">… από …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Μνήμη</span> | Μνήμη σε χρήση | <span class="ci-ui">… από …</span> |
    | <span class="ci-ui" data-key="MonDisks">Δίσκοι</span> | Χρόνος δραστηριότητας του πιο απασχολημένου δίσκου | <span class="ci-ui">Πιο απασχολημένος δίσκος · ανάγνωση … · εγγραφή …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Δίκτυο</span> | Λήψη και αποστολή μαζί | <span class="ci-ui">↓ … · ↑ …</span> |
    | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Η πιο απασχολημένη μηχανή της πιο απασχολημένης GPU, ή <span class="ci-ui" data-key="Unavailable">Μη διαθέσιμο</span> | <span class="ci-ui">… GPU, πιο απασχολημένη μηχανή</span>, ή <span class="ci-ui" data-key="MonSeeReason">Η παρακάτω ενότητα εξηγεί τον λόγο</span> |
@@ -88,7 +88,7 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui" data-key="MonWholeComputer">Όλος ο υπολογιστής</span>, <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Άλλα προγράμματα</span>
    και <span class="ci-ui" data-key="MonClock">Συχνότητα</span> (η τρέχουσα συχνότητα, με <span class="ci-ui">βάση …</span> όταν είναι γνωστή). Ο υπότιτλος της ενότητας
    είναι το μοντέλο του επεξεργαστή.
-2. <span class="ci-ui" data-key="MonCpuShare">Χρήση CPU</span>: μία γραμμή χωρισμένη σε ContextIndex, άλλα προγράμματα και <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>, με
+2. <span class="ci-ui" data-key="MonCpuShare">Χρήση CPU</span>: μία γραμμή χωρισμένη σε ContextIndex, άλλα προγράμματα και <span class="ci-ui" data-key="LuIdle">Αδρανές</span>, με
    τη σημείωση <span class="ci-ui" data-key="MonCpuShareHint">Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Όλες οι τιμές είναι μερίδια του χρόνου επεξεργαστή, όπως τα δείχνει η Διαχείριση εργασιών (η συχνότητα ρολογιού δεν μετράει).</span>
 3. <span class="ci-ui" data-key="MonCpuChart">Χρήση CPU: όλος ο υπολογιστής και ContextIndex</span> στο χρονικό εύρος, με το όριο ειδοποίησης CPU ως
    γραμμή <span class="ci-ui" data-key="WarningThreshold">Όριο προειδοποίησης</span>.
@@ -139,7 +139,7 @@ Utility`, που προσαρμόζεται στη συχνότητα, δεν χ
    <span class="ci-ui" data-key="MonFree">Ελεύθερη</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Μνήμη: σε χρήση και διαθέσιμη κρυφή μνήμη</span>, σε στοίβα, σε GB.
 3. Τα στοιχεία: <span class="ci-ui" data-key="HostTotal">Σύνολο συστήματος υποδοχής</span>, <span class="ci-ui" data-key="AccelerationInEffect">Σε χρήση</span>, <span class="ci-ui" data-key="HostAvailable">Διαθέσιμη στο σύστημα υποδοχής</span>,
-   <span class="ci-ui" data-key="MonCachedOs">Στην κρυφή μνήμη (κατά το σύστημα)</span>, <span class="ci-ui" data-key="MonFree">Ελεύθερη</span>, <span class="ci-ui" data-key="Committed">Με commit</span>
+   <span class="ci-ui" data-key="MonCachedOs">Στην κρυφή μνήμη (κατά το σύστημα)</span>, <span class="ci-ui" data-key="MonFree">Ελεύθερη</span>, <span class="ci-ui" data-key="MonCommitted">Δεσμευμένη</span>
    (δέσμευση commit ως προς το όριό της), <span class="ci-ui" data-key="MonSwap">Swap / αρχείο σελιδοποίησης</span> (ή <span class="ci-ui" data-key="MonSwapNone">Δεν έχει ρυθμιστεί χώρος
    swap</span>) και <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">σύνολο εργασίας … · ιδιωτική … · σωρός GC
    …</span>).
@@ -162,11 +162,11 @@ Utility`, που προσαρμόζεται στη συχνότητα, δεν χ
 1. <span class="ci-ui" data-key="DiskThroughput">Ρυθμαπόδοση δίσκου (σύστημα υποδοχής)</span> (ανάγνωση και εγγραφή) και <span class="ci-ui" data-key="MonDiskActiveChart">Χρόνος δραστηριότητας του πιο απασχολημένου
    δίσκου</span>, με το όριο χρόνου δραστηριότητας δίσκου όταν έχει οριστεί.
 2. <span class="ci-ui" data-key="MonPhysicalDisks">Φυσικοί δίσκοι</span>: <span class="ci-ui" data-key="MonDisk">Δίσκος</span> (με τη σήμανση <span class="ci-ui" data-key="DataDirectory">Κατάλογος
-   δεδομένων</span> στον δίσκο που τον περιέχει), <span class="ci-ui" data-key="MonActiveTime">Χρόνος δραστηριότητας</span>, <span class="ci-ui" data-key="AccessRead">Ανάγνωση</span>,
+   δεδομένων</span> στον δίσκο που τον περιέχει), <span class="ci-ui" data-key="MonActiveTime">Χρόνος δραστηριότητας</span>, <span class="ci-ui" data-key="DiskRead">Ανάγνωση</span>,
    <span class="ci-ui" data-key="DiskWrite">Εγγραφή</span>, <span class="ci-ui" data-key="MonIops">Λειτουργίες/δευτ. (ανάγνωση / εγγραφή)</span>, <span class="ci-ui" data-key="MonQueue">Ουρά</span>,
    <span class="ci-ui" data-key="MonLatency">Καθυστέρηση</span> και <span class="ci-ui" data-key="MonLastMinute">Τελευταίο λεπτό</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Τόμοι</span>: <span class="ci-ui" data-key="MonVolume">Τόμος</span> (όνομα, ετικέτα, σημειωμένος ο κατάλογος δεδομένων),
-   <span class="ci-ui" data-key="AccelerationInEffect">Σε χρήση</span> (αλλάζει σε χρώμα προειδοποίησης κοντά στο όριο ελεύθερου χώρου), <span class="ci-ui" data-key="DiskFree">Ελεύθερος χώρος δίσκου</span>, <span class="ci-ui" data-key="Capacity">Χωρητικότητα</span> και <span class="ci-ui" data-key="MonFileSystem">Σύστημα αρχείων</span>.
+   <span class="ci-ui" data-key="MonUsedSpace">Σε χρήση</span> (αλλάζει σε χρώμα προειδοποίησης κοντά στο όριο ελεύθερου χώρου), <span class="ci-ui" data-key="DiskFree">Ελεύθερος χώρος δίσκου</span>, <span class="ci-ui" data-key="Capacity">Χωρητικότητα</span> και <span class="ci-ui" data-key="MonFileSystem">Σύστημα αρχείων</span>.
 4. <span class="ci-ui" data-key="ProcessDiskIo">I/O διεργασίας</span> του ContextIndex (<span class="ci-ui">Ανάγνωση … · εγγραφή …</span>), ο
    <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> και το <span class="ci-ui" data-key="DatabaseIndexSize">Μέγεθος βάσης δεδομένων και ευρετηρίου</span> (<span class="ci-ui" data-key="SizeUnknown">Το μέγεθος δεν
    αναφέρεται από αυτόν τον πάροχο</span> όταν η βάση δεδομένων δεν μπορεί να το προσδιορίσει).
@@ -220,7 +220,7 @@ Utility`, που προσαρμόζεται στη συχνότητα, δεν χ
    dGPU, πολλές κάρτες, μια NPU μόνη της): το όνομά της, το είδος της <span class="ci-ui" data-key="MonGpuIntegrated">Ενσωματωμένη GPU</span>, <span class="ci-ui" data-key="MonGpuDiscrete">Αυτόνομη GPU</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, άγνωστος τύπος</span> (όταν το λειτουργικό σύστημα δεν το αναφέρει· δεν μαντεύεται ποτέ) ή <span class="ci-ui" data-key="MonGpuKindNpu">NPU · επιταχυντής AI</span> (χωρίς έξοδο
    οθόνης), η πηγή των τιμών (για παράδειγμα `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Αξιοποίηση</span>, <span class="ci-ui" data-key="ChatTemperature">Θερμοκρασία</span>, <span class="ci-ui" data-key="MonPower">Ισχύς</span>, οι μπάρες
    <span class="ci-ui" data-key="MonDedicatedMemory">Αποκλειστική μνήμη</span> και <span class="ci-ui" data-key="MonSharedMemory">Κοινόχρηστη μνήμη</span> με τις πλήρεις τιμές «σε χρήση από το σύνολο», μία μπάρα ανά μηχανή (<span class="ci-ui" data-key="MonEngine3d">3D</span>,
-   <span class="ci-ui" data-key="MonEngineCompute">Υπολογισμός</span>, <span class="ci-ui" data-key="Copy">Αντιγραφή</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Αποκωδικοποίηση βίντεο</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Κωδικοποίηση βίντεο</span>, <span class="ci-ui" data-key="AuthMethodOther">Άλλη</span>), <span class="ci-ui" data-key="MonGpuVendor">Κατασκευαστής</span> και
+   <span class="ci-ui" data-key="MonEngineCompute">Υπολογισμός</span>, <span class="ci-ui" data-key="MonEngineCopy">Αντιγραφή</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Αποκωδικοποίηση βίντεο</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Κωδικοποίηση βίντεο</span>, <span class="ci-ui" data-key="AuthMethodOther">Άλλη</span>), <span class="ci-ui" data-key="MonGpuVendor">Κατασκευαστής</span> και
    <span class="ci-ui" data-key="MonGpuDriver">Έκδοση προγράμματος οδήγησης</span>. Μια συσκευή που το λειτουργικό σύστημα εμφανίζει χωρίς τιμές αξιοποίησης παραμένει στη σελίδα με την ένδειξη
    <span class="ci-ui" data-key="MonGpuNoUtilization">Δεν υπάρχουν δεδομένα αξιοποίησης σε αυτό το σύστημα</span>.
 

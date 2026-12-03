@@ -37,7 +37,7 @@ Genel bakışta canlı göstergeler, ağ trafiği, sensörler ve eklenti bölüm
 1. [Zaman aralığı](#time-range-and-history): <span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> (varsayılan) veya kayıtlı bir aralık.
 2. <span class="ci-ui" data-key="MonViewMode">Görünüm</span>: <span class="ci-ui" data-key="MonViewCharts">Grafikler</span> veya <span class="ci-ui" data-key="MonViewTables">Tablolar</span>. *Tablolar*, her
    grafiğin altına değerleri içeren bir tablo ekler (kesin değerleri okumak ve ekran okuyucular için yararlıdır).
-3. <span class="ci-ui" data-key="MonPause">Duraklat</span> / <span class="ci-ui" data-key="MonResume">Sürdür</span> (yalnızca canlı görünümde): değerleri okuyabilmeniz için
+3. <span class="ci-ui" data-key="MonPause">Duraklat</span> / <span class="ci-ui" data-key="AiResume">Devam et</span> (yalnızca canlı görünümde): değerleri okuyabilmeniz için
    canlı güncellemeyi durdurur; bu sırada alınan ölçümler saklanır ve *Sürdür* seçeneği tüm pencereyi yeniden gösterir. Yanındaki <span class="ci-ui" data-key="AiSettings">Ayarlar</span>
    seçeneği [izleme ayarlarını](../administration/monitoring) açar.
 4. Durum satırı: <span class="ci-ui">Örnekleme: …</span> ve ardından <span class="ci-ui">canlı, her … sn'de bir ölçüm (bu sekme
@@ -48,10 +48,10 @@ Genel bakışta canlı göstergeler, ağ trafiği, sensörler ve eklenti bölüm
    | Kutucuk | Değer | Altında |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Tüm bilgisayar | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="AiRtMemoryColumn">Bellek</span> | Kullanımdaki bellek | <span class="ci-ui">… / …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Bellek</span> | Kullanımdaki bellek | <span class="ci-ui">… / …</span> |
    | <span class="ci-ui" data-key="MonDisks">Diskler</span> | En meşgul diskin etkin süresi | <span class="ci-ui">En meşgul disk · okuma … · yazma …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Ağ</span> | Alınan ve gönderilen toplamı | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | En meşgul GPU'nun en meşgul motoru veya <span class="ci-ui" data-key="DatabaseUnhealthy">Kullanılamıyor</span> | <span class="ci-ui">… GPU, en meşgul motor</span> veya <span class="ci-ui" data-key="MonSeeReason">Nedeni aşağıdaki bölümde açıklanıyor</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | En meşgul GPU'nun en meşgul motoru veya <span class="ci-ui" data-key="Unavailable">Kullanılamıyor</span> | <span class="ci-ui">… GPU, en meşgul motor</span> veya <span class="ci-ui" data-key="MonSeeReason">Nedeni aşağıdaki bölümde açıklanıyor</span> |
    | <span class="ci-ui" data-key="MonSensors">Sıcaklıklar</span> | En sıcak sensör | <span class="ci-ui" data-key="DiagRptTemperature">En sıcak sensör</span> veya <span class="ci-ui" data-key="MonSeeReason">Nedeni aşağıdaki bölümde açıklanıyor</span> |
 
 6. Bölümlere bağlantılar: [CPU](#cpu), [Bellek](#memory), [Diskler](#disks), [Ağ](#network), [GPU](#gpu),
@@ -164,10 +164,10 @@ her biri %0,1'e aşağı yuvarlanmış işlem satırlarını gösterildikleri h�
 1. <span class="ci-ui" data-key="DiskThroughput">Disk aktarım hızı (ana bilgisayar)</span> (okuma ve yazma) ve <span class="ci-ui" data-key="MonDiskActiveChart">En meşgul diskin etkin
    süresi</span>; ayarlanmışsa disk etkin süresi eşiğiyle birlikte.
 2. <span class="ci-ui" data-key="MonPhysicalDisks">Fiziksel diskler</span>: <span class="ci-ui" data-key="MonDisk">Disk</span> (veri dizinini barındıran diskte <span class="ci-ui" data-key="DataDirectory">Veri
-   dizini</span> rozetiyle), <span class="ci-ui" data-key="MonActiveTime">Etkin süre</span>, <span class="ci-ui" data-key="AccessRead">Okuma</span>,
+   dizini</span> rozetiyle), <span class="ci-ui" data-key="MonActiveTime">Etkin süre</span>, <span class="ci-ui" data-key="DiskRead">Okuma</span>,
    <span class="ci-ui" data-key="DiskWrite">Yazma</span>, <span class="ci-ui" data-key="MonIops">İşlem/sn (okuma / yazma)</span>, <span class="ci-ui" data-key="MonQueue">Kuyruk</span>,
    <span class="ci-ui" data-key="MonLatency">Gecikme</span> ve <span class="ci-ui" data-key="MonLastMinute">Son dakika</span>.
-3. <span class="ci-ui" data-key="MonVolumes">Birimler</span>: <span class="ci-ui" data-key="MonNetworkUnit">Birim</span> (ad, etiket, veri dizini işaretli),
+3. <span class="ci-ui" data-key="MonVolumes">Birimler</span>: <span class="ci-ui" data-key="MonVolume">Birim</span> (ad, etiket, veri dizini işaretli),
    <span class="ci-ui" data-key="MonUsedSpace">Kullanılan</span> (boş alan eşiğine yakınken uyarı rengine döner), <span class="ci-ui" data-key="DiskFree">Boş disk
    alanı</span>, <span class="ci-ui" data-key="Capacity">Kapasite</span> ve <span class="ci-ui" data-key="MonFileSystem">Dosya sistemi</span>.
 4. ContextIndex'in <span class="ci-ui" data-key="ProcessDiskIo">İşlem G/Ç</span> değerleri (<span class="ci-ui">Okuma … · yazma …</span>),

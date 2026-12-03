@@ -14,16 +14,34 @@ namespace ContextIndex.Infrastructure.Plugins;
 public static class PluginCompatibilityCodes
 {
     public const string Compatible = "compatible";
-    /// <summary>A first-party plugin built for another ContextIndex version (version lockstep).</summary>
-    public const string HostVersionMismatch = "host-version-mismatch";
-    /// <summary>A first-party package that does not state the ContextIndex version it was built for.</summary>
+    /// <summary>The signed catalog marks this version of a first-party plugin as revoked (a security problem): blocked.</summary>
+    public const string Revoked = "revoked";
+    /// <summary>The owner withdrew this version of a first-party plugin (signed catalog): blocked.</summary>
+    public const string Withdrawn = "withdrawn";
+    /// <summary>The version is below the minimum version of the signed catalog (a security fix): blocked.</summary>
+    public const string BelowMinimum = "below-minimum";
+    /// <summary>A first-party package that does not state the ContextIndex version it was built for (manifest <c>hostVersion</c>): refused.</summary>
     public const string HostVersionMissing = "host-version-missing";
-    /// <summary>A third-party plugin that needs another plugin API (major version or a newer revision).</summary>
+    /// <summary>The plugin needs another plugin API (major version or a newer revision).</summary>
     public const string PluginApi = "plugin-api";
     /// <summary>The operating system, the architecture or the hardware of this computer does not fit.</summary>
     public const string Platform = "platform";
 
-    public static IReadOnlyList<string> All { get; } = [Compatible, HostVersionMismatch, HostVersionMissing, PluginApi, Platform];
+    public static IReadOnlyList<string> All { get; } = [Compatible, Revoked, Withdrawn, BelowMinimum, HostVersionMissing, PluginApi, Platform];
+}
+
+/// <summary>The three states the plugin page, the store and the host-update notice show for a first-party plugin (and <c>compatible</c> for others).</summary>
+public static class PluginCompatibilityStates
+{
+    /// <summary>Compatible and tested with this ContextIndex version (built for it, or listed in the signed catalog's verified hosts).</summary>
+    public const string Tested = "tested";
+    /// <summary>Compatible (the plugin API it needs is present), not tested with this version: it runs, an update is recommended.</summary>
+    public const string Untested = "untested";
+    public const string Incompatible = "incompatible";
+    /// <summary>A third-party plugin that is compatible (no release records exist for it).</summary>
+    public const string Compatible = "compatible";
+
+    public static IReadOnlyList<string> All { get; } = [Tested, Untested, Incompatible, Compatible];
 }
 
 /// <summary>
@@ -34,19 +52,31 @@ public static class PluginCompatibilityCodes
 /// <param name="Message">What is wrong and what to do (null when compatible): "This plugin is not compatible: your ContextIndex version is X, the
 /// plugin requires version Y. ..." with the next step (update ContextIndex, or download the matching version when one exists).</param>
 /// <param name="HostVersion">The exact version of this ContextIndex (without build metadata).</param>
-/// <param name="RequiredVersion">The ContextIndex version the plugin requires (first-party: the version its package was built for), or the plugin API it needs.</param>
+/// <param name="RequiredVersion">First-party: the ContextIndex version its package was built for; plugin API verdicts: the plugin API it needs;
+/// below-minimum: the minimum plugin version.</param>
 /// <param name="FirstParty">A first-party plugin (signed with the official key or a configured first-party key): released with every ContextIndex
 /// version under that same version.</param>
-/// <param name="MatchingVersion">The version of the plugin that matches this ContextIndex and can be downloaded, null when none is offered.</param>
+/// <param name="MatchingVersion">The version of the plugin released with this ContextIndex that can be downloaded, null when none is offered.</param>
 public sealed record PluginCompatibilityInfo(bool Compatible, string Code, string? Message, string HostVersion, string? RequiredVersion, bool FirstParty,
-    string? MatchingVersion = null);
+    string? MatchingVersion = null)
+{
+    /// <summary>First-party and compatible: tested with this ContextIndex version (true) or not (false); null otherwise.</summary>
+    public bool? Tested { get; init; }
+
+    /// <summary><see cref="PluginCompatibilityStates"/>: tested, untested, incompatible or compatible (third-party).</summary>
+    public string State => !Compatible ? PluginCompatibilityStates.Incompatible
+        : Tested switch { true => PluginCompatibilityStates.Tested, false => PluginCompatibilityStates.Untested, null => PluginCompatibilityStates.Compatible };
+}
 
 /// <summary>
 /// The compatibility rules. <b>First-party plugins</b> (identified by the publisher key that signed them: the official key of an official build or a
-/// key listed in <c>ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints</c>) are released with every ContextIndex version under exactly that
-/// version (manifest <c>hostVersion</c>, plugin API 1.6): only a package built for this exact version is accepted. <b>Third-party plugins</b> keep
-/// the plugin API rule (<see cref="PluginManifestReader.CheckCompatibility(PluginManifest, SemanticVersion, bool, int)"/>) and their declared
-/// platform requirements.
+/// key listed in <c>ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints</c>) are released with every ContextIndex version under that same
+/// version (manifest <c>hostVersion</c>), but whether one may run is decided by real compatibility: the plugin API it needs must be present
+/// (the same major version, a revision at most this host's). It is <i>tested</i> with this ContextIndex when it was built for exactly this
+/// version or when the signed catalog lists this version among the hosts it was verified with (<c>versions[].verifiedHosts</c>, written by the
+/// release job); otherwise it is compatible and untested (it runs, an update is recommended, never forced). Only the signed catalog can block a
+/// version whose API is present: revoked, withdrawn, or below its <c>minimumVersion</c>; a package without <c>hostVersion</c> is refused. <b>Third-party plugins</b> keep the plugin API rule
+/// (<see cref="PluginManifestReader.CheckCompatibility(PluginManifest, SemanticVersion, bool, int)"/>) and their declared platform requirements.
 /// </summary>
 public sealed class PluginCompatibility(PluginOptions options)
 {
@@ -75,7 +105,7 @@ public sealed class PluginCompatibility(PluginOptions options)
 
     /// <summary>
     /// Whether a discovered package is a first-party plugin: its signature file verifies (<see cref="PluginPackageSignatures.Verify"/>, over the
-    /// file hashes the approval binds) with a key whose fingerprint is a first-party fingerprint. The same rule as the version lockstep, so the
+    /// file hashes the approval binds) with a key whose fingerprint is a first-party fingerprint. The same rule as the compatibility verdict, so the
     /// plugin usage channel reports a plugin by name only when it is signed by the ContextIndex publisher, never because of its id. False for
     /// unsigned packages, invalid signatures and every other key; never throws.
     /// </summary>
@@ -94,32 +124,43 @@ public sealed class PluginCompatibility(PluginOptions options)
     }
 
     /// <summary>
-    /// The version lockstep of a first-party plugin built for <paramref name="builtFor"/>: compatible only for exactly this ContextIndex version.
-    /// <paramref name="matchingVersion"/> is the plugin version for this ContextIndex the store offers (null: none), which decides the advice.
+    /// The verdict of a first-party plugin: version <paramref name="pluginVersion"/>, built for ContextIndex <paramref name="builtFor"/>, needing
+    /// plugin API <paramref name="pluginApi"/> ("1.6"; null: not stated), with what the signed catalogs say about its versions
+    /// (<paramref name="release"/>, null: nothing). <paramref name="matchingVersion"/> is the version released with this ContextIndex the store
+    /// offers (null: none).
     /// </summary>
-    public static PluginCompatibilityInfo FirstParty(string? builtFor, string? matchingVersion = null, string? hostVersion = null)
+    public static PluginCompatibilityInfo FirstParty(string? pluginVersion, string? builtFor, string? pluginApi, PluginReleaseInfo? release,
+        string? matchingVersion = null, string? hostVersion = null)
     {
         var host = hostVersion ?? CurrentHostVersion;
-        var hostSemantic = SemanticVersion.Parse(host);
-        if (PluginManifestReader.MatchesHostVersion(builtFor, hostSemantic))
-            return new PluginCompatibilityInfo(true, PluginCompatibilityCodes.Compatible, null, host, Clean(builtFor), true, matchingVersion);
-        if (!SemanticVersion.TryParse(builtFor, out var built))
-            return new PluginCompatibilityInfo(false, PluginCompatibilityCodes.HostVersionMissing, ServiceMessages.Format(ServiceMessages.PluginIncompatibleVersionMissing, host),
-                host, null, true, matchingVersion);
-        var required = built.Core;
-        var newer = built > hostSemantic;
-        var template = (newer, matchingVersion is not null) switch
+        var version = Clean(pluginVersion) ?? Clip(pluginVersion ?? "?");
+        var record = release?.Find(pluginVersion);
+        if (record?.Status is PluginVersionStatuses.Revoked or PluginVersionStatuses.Withdrawn)
         {
-            (true, true) => ServiceMessages.PluginIncompatibleUpdateHostOrDownload,
-            (true, false) => ServiceMessages.PluginIncompatibleUpdateHost,
-            (false, true) => ServiceMessages.PluginIncompatibleDownload,
-            (false, false) => ServiceMessages.PluginIncompatibleNotYet,
-        };
-        return new PluginCompatibilityInfo(false, PluginCompatibilityCodes.HostVersionMismatch, ServiceMessages.Format(template, host, required), host, required, true,
-            matchingVersion);
+            var revoked = record.Status == PluginVersionStatuses.Revoked;
+            return new PluginCompatibilityInfo(false, revoked ? PluginCompatibilityCodes.Revoked : PluginCompatibilityCodes.Withdrawn,
+                ServiceMessages.Format(revoked ? ServiceMessages.PluginBlockedRevoked : ServiceMessages.PluginBlockedWithdrawn, version), host, Clean(builtFor), true,
+                matchingVersion);
+        }
+        if (SemanticVersion.TryParse(release?.MinimumVersion, out var minimum) && SemanticVersion.TryParse(pluginVersion, out var current) && current < minimum)
+            return new PluginCompatibilityInfo(false, PluginCompatibilityCodes.BelowMinimum,
+                ServiceMessages.Format(ServiceMessages.PluginBlockedBelowMinimum, version, minimum.Core), host, minimum.Core, true, matchingVersion);
+        if (PluginApi(pluginApi, host) is { } api) return api with { FirstParty = true, MatchingVersion = matchingVersion };
+        var built = Clean(builtFor);
+        // Every first-party package states the ContextIndex version it was built for; one that does not (an unstamped development pack) is refused.
+        if (built is null)
+            return new PluginCompatibilityInfo(false, PluginCompatibilityCodes.HostVersionMissing,
+                ServiceMessages.Format(ServiceMessages.PluginIncompatibleVersionMissing, host), host, null, true, matchingVersion);
+        var tested = built == SemanticVersion.Parse(host).Core || record?.VerifiedHosts?.Any(h => Clean(h) == SemanticVersion.Parse(host).Core) == true;
+        return new PluginCompatibilityInfo(true, PluginCompatibilityCodes.Compatible, null, host, built, true, matchingVersion) { Tested = tested };
     }
 
-    /// <summary>The plugin API rule of third-party plugins: the API major version must be this host's, the revision at most this host's.</summary>
+    /// <summary>The verdict of an installed or uploaded first-party package (its manifest) with the signed release records.</summary>
+    public static PluginCompatibilityInfo FirstParty(PluginManifest? manifest, PluginReleaseInfo? release, string? matchingVersion = null, string? hostVersion = null) =>
+        FirstParty(manifest?.Version, manifest?.HostVersion, manifest is null ? null : $"{manifest.PluginApiVersion}.{manifest.PluginApiMinorVersion}", release,
+            matchingVersion, hostVersion);
+
+    /// <summary>The plugin API rule (every plugin): the API major version must be this host's, the revision at most this host's.</summary>
     /// <param name="pluginApi">"1.5" (catalog) or null (not stated: compatible).</param>
     public static PluginCompatibilityInfo? PluginApi(string? pluginApi, string? hostVersion = null)
     {
@@ -143,16 +184,17 @@ public sealed class PluginCompatibility(PluginOptions options)
                 hostVersion ?? CurrentHostVersion, null, firstParty);
 
     /// <summary>
-    /// The verdict of a store or catalog entry: first-party entries by the version lockstep (<paramref name="version"/> is the package's host
-    /// version, which is the plugin version), third-party entries by the plugin API, then the platform for both.
+    /// The verdict of a store or catalog entry: first-party entries by <see cref="FirstParty(string?, string?, string?, PluginReleaseInfo?, string?, string?)"/>
+    /// (<paramref name="version"/> is the package's version, which is the ContextIndex version it was built for), third-party entries by the
+    /// plugin API, then the platform for both.
     /// </summary>
-    public static PluginCompatibilityInfo Evaluate(bool firstParty, string? version, string? pluginApi, PluginPlatformVerdict platform, string? matchingVersion = null)
+    public static PluginCompatibilityInfo Evaluate(bool firstParty, string? version, string? pluginApi, PluginPlatformVerdict platform, string? matchingVersion = null,
+        PluginReleaseInfo? release = null)
     {
         var host = CurrentHostVersion;
-        var verdict = firstParty ? FirstParty(version, matchingVersion, host) : PluginApi(pluginApi, host);
+        var verdict = firstParty ? FirstParty(version, version, pluginApi, release, matchingVersion, host) : PluginApi(pluginApi, host);
         if (verdict is { Compatible: false }) return verdict;
-        return Platform(platform, firstParty, host) ?? new PluginCompatibilityInfo(true, PluginCompatibilityCodes.Compatible, null, host,
-            firstParty ? Clean(version) : null, firstParty, matchingVersion);
+        return Platform(platform, firstParty, host) ?? verdict ?? new PluginCompatibilityInfo(true, PluginCompatibilityCodes.Compatible, null, host, null, false);
     }
 
     private static string? Clean(string? version) => SemanticVersion.TryParse(version, out var parsed) ? parsed.Core : null;

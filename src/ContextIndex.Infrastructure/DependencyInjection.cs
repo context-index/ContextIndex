@@ -91,7 +91,8 @@ public static class DependencyInjection
             startupLogger ?? NullLogger.Instance, string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase));
         plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance),
             () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance),
-            () => PluginApprovalBootstrap.BlockedTestPackages(module, database, paths, startupLogger ?? NullLogger.Instance, options.Commerce));
+            () => PluginApprovalBootstrap.BlockedTestPackages(module, database, paths, startupLogger ?? NullLogger.Instance, options.Commerce),
+            () => PluginApprovalBootstrap.ReadReleaseRecords(module, database, paths, startupLogger ?? NullLogger.Instance, options.Plugins));
 
         services.AddSingleton(plugins.Build);
         services.AddSingleton(options);

@@ -41,11 +41,11 @@ import Screenshot from '@site/src/components/Screenshot';
 | Στοιχείο | Τι εμφανίζει |
 |---|---|
 | <span class="ci-ui" data-key="DiagRptVersion">Έκδοση</span> | Την έκδοση και το build του ContextIndex. |
-| <span class="ci-ui" data-key="DiagRptRuntime">Περιβάλλον εκτέλεσης</span> | Το περιβάλλον εκτέλεσης .NET, για παράδειγμα `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="Runtime">Περιβάλλον εκτέλεσης</span> | Το περιβάλλον εκτέλεσης .NET, για παράδειγμα `.NET 11.0.0`. |
 | <span class="ci-ui" data-key="DiagRptOperatingSystem">Λειτουργικό σύστημα</span> | Το λειτουργικό σύστημα και την αρχιτεκτονική του επεξεργαστή. |
 | <span class="ci-ui" data-key="MachineName">Υπολογιστής</span> | Το όνομα του υπολογιστή. (Τα στιγμιότυπα οθόνης εμφανίζουν το όνομα της εγκατάστασης στη θέση του.) |
 | <span class="ci-ui" data-key="ProcessUptime">Χρόνος λειτουργίας</span> | Πόσο χρόνο εκτελείται η διεργασία του διακομιστή. |
-| <span class="ci-ui" data-key="AiRtMemoryColumn">Μνήμη</span> | Τη μνήμη της διεργασίας (σύνολο εργασίας) και του διαχειριζόμενου σωρού της (`GC`). |
+| <span class="ci-ui" data-key="Memory">Μνήμη</span> | Τη μνήμη της διεργασίας (σύνολο εργασίας) και του διαχειριζόμενου σωρού της (`GC`). |
 | <span class="ci-ui" data-key="Processors">Επεξεργαστές</span> | Τους λογικούς επεξεργαστές που μπορεί να χρησιμοποιεί η διεργασία. |
 | <span class="ci-ui" data-key="DeploymentMode">Λειτουργία ανάπτυξης</span> | `Local` ή `Central` ([Τοπική και κεντρική λειτουργία](./deployment-modes)). |
 | <span class="ci-ui" data-key="PublicBaseUrl">Δημόσιο βασικό URL</span> | `ContextIndex:PublicBaseUrl` ή `–`. |
@@ -63,7 +63,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="GitMirrorsDirectory">Κατοπτρισμοί Git</span> | Κλώνους απομακρυσμένων αποθετηρίων (`<data>/git-mirrors`). | |
 | <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> | `Sqlite` ή `PostgreSql` και πού έχει διαμορφωθεί: `configuration`, `database.json` (επιλέγεται στη σελίδα [Βάση δεδομένων](./database)) ή `default`. | |
 | <span class="ci-ui" data-key="ConnectionString">Συμβολοσειρά σύνδεσης</span> | Τη συμβολοσειρά σύνδεσης της βάσης δεδομένων διαχείρισης με τον κωδικό πρόσβασης αντικατεστημένο. | |
-| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="Healthy">Υγιές</span> με τον χρόνο ενός δοκιμαστικού ερωτήματος ή <span class="ci-ui" data-key="Unhealthy">Μη υγιές</span> με το σφάλμα. | Βλ. [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection). |
+| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="DatabaseHealthy">Υγιής</span> με τον χρόνο ενός δοκιμαστικού ερωτήματος ή <span class="ci-ui" data-key="Unhealthy">Μη υγιές</span> με το σφάλμα. | Βλ. [Σύνδεση PostgreSQL](../troubleshooting/postgresql-connection). |
 | Git | <span class="ci-ui" data-key="Available">Διαθέσιμο</span> ή <span class="ci-ui" data-key="AccelerationState_unavailable">Μη διαθέσιμο</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Εγκαταστήστε το Git και κάντε το διαθέσιμο στο PATH για να ευρετηριάζονται refs του Git και να εμφανίζονται πληροφορίες αποθετηρίου.</span> | Εγκαταστήστε το Git· επανεκκινήστε το ContextIndex. |
 | <span class="ci-ui" data-key="RunningIndexRuns">Εκτελέσεις ευρετηρίασης σε εξέλιξη</span> | Τις εκτελέσεις που βρίσκονται σε εξέλιξη αυτή τη στιγμή. | Βλ. [Εργασίες ευρετηρίασης](../user-guide/indexing-jobs). |
 
@@ -95,7 +95,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 ## Πρόσφατα σφάλματα ευρετηρίασης {#recent-indexing-errors}
 
-Τα 25 πιο πρόσφατα σφάλματα εκτελέσεων ευρετηρίασης: <span class="ci-ui" data-key="NtfTime">Ώρα</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>,
+Τα 25 πιο πρόσφατα σφάλματα εκτελέσεων ευρετηρίασης: <span class="ci-ui" data-key="LogsTimeRange">Χρόνος</span>, <span class="ci-ui" data-key="GroupBy_project">Έργο</span>,
 <span class="ci-ui" data-key="Stage">Στάδιο</span> (με τον αναλυτή ή το στοιχείο), <span class="ci-ui" data-key="GxFact_path">Διαδρομή</span> (αρχείο και γραμμή) και
 <span class="ci-ui" data-key="LogsMessage">Μήνυμα</span>. Το κουμπί <span class="ci-ui" data-key="NavIndexingJobs">Εργασίες ευρετηρίασης</span> ανοίγει τις εκτελέσεις. Όταν δεν υπάρχουν σφάλματα:
 <span class="ci-ui" data-key="NoRecentErrors">Δεν υπάρχουν πρόσφατα σφάλματα ευρετηρίασης.</span> Διατηρούνται για όσο διάστημα επιτρέπει η ρύθμιση διατήρησης διαγνωστικών στις [Ρυθμίσεις](./settings).

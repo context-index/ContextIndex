@@ -409,13 +409,31 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     public void An_incompatible_plugin_shows_the_reason_and_its_install_opens_the_incompatible_dialog()
     {
         PluginCompatibilityInfo? shown = null;
-        var verdict = PluginCompatibility.FirstParty("2.1.0", hostVersion: "2.0.0");
+        var verdict = PluginCompatibility.FirstParty("2.1.0", "2.1.0", null,
+            new PluginReleaseInfo("contextindex.lines", null, [new PluginVersionRecord("2.1.0", null, PluginVersionStatuses.Withdrawn)]), hostVersion: "2.0.0");
         var item = Catalog("contextindex.lines", "Lines", "2.1.0") with { Installable = false, Compatibility = verdict, NotInstallable = verdict.Message };
         var cut = Detail(new PluginStoreListing(item.Entry.Id, item, null), incompatible: v => shown = v);
-        Assert.Contains("your ContextIndex version is 2.0.0", Dom.One(cut, "[data-testid=plugin-store-detail-incompatible]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("version 2.1.0 of the plugin was withdrawn", Dom.One(cut, "[data-testid=plugin-store-detail-incompatible]").TextContent, StringComparison.Ordinal);
         Assert.Empty(Dom.All(cut, "[data-testid=plugin-catalog-install]"));
+        Assert.Empty(Dom.All(cut, "[data-testid=plugin-compatibility-state]"));
         Dom.One(cut, "[data-testid=plugin-catalog-install-incompatible]").Click();
-        Assert.Equal("host-version-mismatch", shown?.Code);
+        Assert.Equal("withdrawn", shown?.Code);
+    }
+
+    [Theory]
+    [InlineData("2.0.0", "tested")]
+    [InlineData("1.9.0", "untested")]
+    public void A_compatible_first_party_plugin_shows_whether_it_is_tested_with_this_version(string version, string state)
+    {
+        var verdict = PluginCompatibility.FirstParty(version, version, null, null, hostVersion: "2.0.0");
+        var item = Catalog("contextindex.lines", "Lines", version) with { Compatibility = verdict };
+        var cut = Detail(new PluginStoreListing(item.Entry.Id, item, null));
+        var badge = Dom.One(cut, "[data-ui-id='admin.plugins.store.detail.tested']");
+        Assert.Equal(state, badge.GetAttribute("data-state"));
+        Assert.Equal(state == "tested" ? "Compatible and tested with this version" : "Compatible, not tested with this version — update recommended", badge.TextContent.Trim());
+        Assert.Equal(state == "untested", Dom.All(cut, "[data-ui-id='admin.plugins.store.detail.untested']").Count == 1);
+        if (state == "untested")
+            Assert.Contains("was not tested with ContextIndex 2.0.0", Dom.One(cut, "[data-testid=plugin-store-detail-untested]").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]

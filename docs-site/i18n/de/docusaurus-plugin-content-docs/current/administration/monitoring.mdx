@@ -156,7 +156,7 @@ Webhooks zugestellt, wie unter [Benachrichtigungen](./notifications) konfigurier
 3. <span class="ci-ui" data-key="Budgets">Nutzungs- und Ressourcenbudgets</span>: <span class="ci-ui" data-key="BudgetsHint">Geltende Grenzen (nur lesend).</span> Die Beschreibung
    nennt den Modus, die bisherigen Drosselungspausen der Indizierung, die CPU-Auslastung und den Arbeitssatz des Prozesses.
 
-| Budget | Standardwert | <span class="ci-ui" data-key="ConfiguredBy">Festgelegt durch</span> |
+| Budget | Standardwert | <span class="ci-ui" data-key="ConfigurationSource">Konfiguriert durch</span> |
 |---|---|---|
 | <span class="ci-ui" data-key="BudgetConcurrentRuns">Gleichzeitige Indizierungsläufe</span> | 2 | `ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns` |
 | <span class="ci-ui" data-key="BudgetIndexingCpu">CPU-Budget der Indizierung</span> | <span class="ci-ui" data-key="Unlimited">Unbegrenzt</span> | `ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` (die Indizierung im Hintergrund pausiert zwischen Dateien, solange der Prozess mehr CPU beansprucht) |

@@ -579,8 +579,8 @@ public sealed partial class PluginAdministrationService(
                 InstalledAt = File.GetCreationTimeUtc(package.FullPath),
                 Verification = verification,
                 CanApprove = info.CanApprove && runtime.AcceptsSigner(verification),
-                // First-party plugins built for another ContextIndex version (after an update of ContextIndex) are flagged here.
-                Compatibility = compatibility.IsFirstParty(verification) ? PluginCompatibility.FirstParty(package.Manifest?.HostVersion) : null,
+                // First-party plugins: tested with this ContextIndex, compatible but untested (after an update), or blocked by the signed catalog.
+                Compatibility = compatibility.IsFirstParty(verification) ? PluginCompatibility.FirstParty(package.Manifest, runtime.Releases.Find(id)) : null,
                 License = licenseInfos.GetValueOrDefault(id),
                 Folder = Folder(package),
                 CanUninstall = Folder(package) is { } folder && scan.Packages.Where(p => Folder(p) == folder).All(p => (p.Manifest?.Id ?? p.ExpectedPluginId) == id),

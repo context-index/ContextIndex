@@ -143,8 +143,8 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. <span class="ci-ui">العقد (…)</span> مع <span class="ci-ui" data-key="DiagRptName">الاسم</span>، و<span class="ci-ui" data-key="GxGroupKind">النوع</span>، و<span class="ci-ui" data-key="PrincipalGroup">مجموعة</span>،
    و<span class="ci-ui" data-key="GroupBy_project">المشروع</span>، و<span class="ci-ui" data-key="GxDegree">العلاقات</span>، و<span class="ci-ui" data-key="Certainty">درجة اليقين</span>، و<span
-   class="ci-ui" data-key="Location">الموقع</span>، ثم <span class="ci-ui">العلاقات (…)</span> مع <span class="ci-ui" data-key="AiRtFrom">من</span>، و<span
-   class="ci-ui" data-key="RelationKind">العلاقة</span>، و<span class="ci-ui" data-key="LogsEmailTo">إلى</span>، و<span class="ci-ui" data-key="GxRelationCountHeader">العدد</span>، ودرجة اليقين. يُميَّز الهدف بعلامة <span
+   class="ci-ui" data-key="Location">الموقع</span>، ثم <span class="ci-ui">العلاقات (…)</span> مع <span class="ci-ui" data-key="From">من</span>، و<span
+   class="ci-ui" data-key="RelationKind">العلاقة</span>، و<span class="ci-ui" data-key="To">إلى</span>، و<span class="ci-ui" data-key="GxRelationCountHeader">العدد</span>، ودرجة اليقين. يُميَّز الهدف بعلامة <span
    class="ci-ui" data-key="GxFocus">التركيز</span>. يؤدي النقر على اسم إلى تحديده، كما في لوحة الرسم.
 2. أدلة العنصر المحدد.
 
@@ -159,12 +159,12 @@ import Screenshot from '@site/src/components/Screenshot';
 
 بالنسبة إلى **العقدة**: اسمها ونوعها، ودورها مع درجة اليقين (<span class="ci-ui">الدور: …</span>)، و<span class="ci-ui" data-key="Unresolved">غير محلول</span> أو <span
 class="ci-ui" data-key="GxProjectFailed">قاعدة البيانات غير متاحة</span> عند انطباق ذلك، والحقائق (<span class="ci-ui" data-key="GxDefinedIn">معرَّف في</span>، و<span class="ci-ui" data-key="GxKey">المفتاح</span>،
-و<span class="ci-ui" data-key="Database">قاعدة البيانات</span>، و<span class="ci-ui" data-key="Children">الأعضاء</span>)، ومحتويات المجموعة، و<span class="ci-ui">العلاقات في العرض (…)</span>. الإجراءات:
+و<span class="ci-ui" data-key="Database">قاعدة البيانات</span>، و<span class="ci-ui" data-key="GxMembers">الأعضاء</span>)، ومحتويات المجموعة، و<span class="ci-ui">العلاقات في العرض (…)</span>. الإجراءات:
 
 | الإجراء | ما يفعله |
 |---|---|
 | <span class="ci-ui" data-key="GxExpandOutgoing">توسيع الصادرة</span> / <span class="ci-ui" data-key="GxExpandIncoming">توسيع الواردة</span> | يحمّل مزيدًا من علاقات العقدة إلى الرسم البياني (40 توسيعًا على الأكثر: <span class="ci-ui">لا يمكن توسيع أكثر من 40 عقدةً. أعد تعيين التوسيعات أو ركّز على عقدة.</span>) |
-| <span class="ci-ui" data-key="GxLoadMembers">تحميل المحتويات</span> | يحمّل أعضاء المجموعة (ملفات المجلد، وأعضاء الصنف) |
+| <span class="ci-ui" data-key="GxLoadMembers">تحميل المحتويات</span> | يحمّل أعضاء <span class="ci-ui" data-key="GxGroup">المجموعة</span> (ملفات المجلد، وأعضاء الصنف) |
 | <span class="ci-ui" data-key="GxCollapseGroup">طي المجموعة</span> / <span class="ci-ui" data-key="GxExpandGroup">توسيع المجموعة</span> | يطوي هذه المجموعة أو يفتحها |
 | <span class="ci-ui" data-key="GxFocusHere">التركيز هنا</span> | يجعل العقدة مركزًا لرسم بياني جديد |
 | <span class="ci-ui" data-key="OpenSourceFile">فتح الملف</span> | [المستند](./search#the-document-view) عند موضع التعريف |

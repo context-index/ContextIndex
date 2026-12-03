@@ -54,7 +54,7 @@ description: صفحة عمليات التكامل وMCP وإعدادات MCP ج�
 - عند تعطيل نقطة النهاية، يظهر تحذير يقول <span class="ci-msg" data-key="RemoteMcpDisabled">نقطة نهاية MCP عن بُعد معطَّلة
   (ContextIndex:RemoteMcp:Enabled = false).</span>
 
-1. **<span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</span> يفتح زر <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>
+1. **<span class="ci-ui" data-key="GsActionCreateApiKey">إنشاء مفتاح API</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">استبدل cix_YOUR_API_KEY بمفتاح من صفحة مفاتيح API، أو احتفظ به في متغير بيئة.</span> يفتح زر <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>
    صفحة [الوصول عبر API](../user-guide/api-access.mdx). عندما يكون خادم OAuth مفعَّلًا (وهو الإعداد الافتراضي)، يتبع ذلك التلميح
    <span class="ci-ui" data-key="OAuthAlternative">يمكن للعملاء الذين يدعمون OAuth تسجيل الدخول بدلًا من استخدام مفتاح.</span>
 2. **<span class="ci-ui" data-key="StepRegisterServer">تسجيل الخادم لدى العميل</span>**: إعدادات العميل المحدد (أدناه).

@@ -337,9 +337,9 @@ by default) on top of the answer length.
 2. The answer, formatted (lists, tables, code with highlighting and a <span class="ci-ui" data-key="ChatCopyCode">Copy code</span> button per block). **Citations**
    such as `P2` link to the passage they rely on. When an answer mixes origins, each paragraph carries a small label: the project (from
    the indexed project), <span class="ci-ui" data-key="AiRtModelColumn">Model</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Model knowledge, not verified against a source</span>), the web
-   domain or <span class="ci-ui" data-key="AiMemorySettings">Memory</span>.
+   domain or <span class="ci-ui" data-key="ChatOriginMemory">Memory</span>.
 3. <span class="ci-ui" data-key="ChatFrom">From:</span> the origins of the whole answer: the projects, web domains, <span class="ci-ui" data-key="ChatOriginData">Project data</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Release notes</span>, <span class="ci-ui" data-key="AiMemorySettings">Memory</span> and <span class="ci-ui" data-key="ChatOriginModelLong">Model knowledge (not verified)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Release notes</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memory</span> and <span class="ci-ui" data-key="ChatOriginModelLong">Model knowledge (not verified)</span>.
 4. The **source cards**, shown with <span class="ci-ui">Sources (…)</span>: one per source with its id, the file and project with the lines.
    Sources the answer did not cite are dimmed. A card opens the [sources](#citations-and-sources) at that source.
 5. <span class="ci-ui">Sources (…)</span> shows or hides the cards.
@@ -393,7 +393,7 @@ A citation in the answer, or a source card, opens the <span class="ci-ui" data-k
 />
 
 1. The groups: <span class="ci-ui">Project data (…)</span>, <span class="ci-ui">Projects (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="AiMemorySettings">Memory</span> (or <span class="ci-ui">Release notes (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Memory</span> (or <span class="ci-ui">Release notes (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Evidence in the prompt</span>: how much of the evidence budget the passages used, in tokens.
 3. The selected source: its id (`P1`, `W1` for web, `D1` for project data), the project, how it was found (<span class="ci-ui" data-key="ModeKeyword">Keyword</span>,
    <span class="ci-ui" data-key="ModeSemantic">Semantic</span>, <span class="ci-ui" data-key="ModeHybrid">Hybrid</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relationship</span>), <span class="ci-ui" data-key="ChatNotCited">not
@@ -461,7 +461,7 @@ is remembered in the browser. On screens narrower than 860 pixels the list opens
 3. The title (<span class="ci-ui" data-key="ChatNewTitle">New conversation</span> before the first question) and ✎ <span class="ci-ui" data-key="ChatRename">Rename conversation</span> (1 to
    200 characters: <span class="ci-msg" data-key="Svc_ChatTitleLength">The title must contain 1-200 characters.</span>).
 4. <span class="ci-ui">Answering from: …</span>
-5. <span class="ci-ui" data-key="AiMemorySettings">Memory</span> / <span class="ci-ui" data-key="ChatMemoryOn">Memory on</span>: the [memory notes](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Memory</span> / <span class="ci-ui" data-key="ChatMemoryOn">Memory on</span>: the [memory notes](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Export chat as Markdown</span>: downloads the conversation with its questions, answers and sources (from the first
    answer on).
 7. <span class="ci-ui" data-key="ChatOptions">Options</span>: the [options](#options) of the conversation.

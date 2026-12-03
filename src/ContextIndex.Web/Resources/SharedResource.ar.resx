@@ -7367,12 +7367,11 @@
   <data name="PluginIncompatibleMatching" xml:space="preserve"><value>الإصدار المناسب للوحة المعلومات هذه</value></data>
   <data name="PluginIncompatibleBlocked" xml:space="preserve"><value>يبقى التنزيل محظورًا لهذا الإصدار.</value></data>
   <data name="PluginHostVersionTitle" xml:space="preserve"><value>المكوّنات الإضافية لهذا الإصدار من ContextIndex</value></data>
-  <data name="PluginHostVersionHint" xml:space="preserve"><value>تصدر المكوّنات الإضافية الرسمية مع كل إصدار من ContextIndex وبرقم الإصدار نفسه، لذا لا يعمل مع لوحة المعلومات هذه إلا الإصدار {0} من المكوّن الإضافي. بعد تحديث ContextIndex نزّل الإصدارات المطابقة من هنا؛ ويحتاج كل منها إلى اعتمادك قبل أن يعمل، ويواصل الإصدار المثبَّت عمله حتى ذلك الحين.</value></data>
+  <data name="PluginHostVersionHint" xml:space="preserve"><value>تصدر المكوّنات الإضافية الرسمية مع كل إصدار من ContextIndex وبرقم الإصدار نفسه. ولا يفرض تحديث ContextIndex تحديث المكوّنات الإضافية: فالمكوّن الإضافي المثبَّت يواصل عمله ما دامت واجهة API للمكوّنات الإضافية التي يحتاج إليها متوفرة. نزّل الإصدار الصادر مع ContextIndex {0} عندما يُعرض، أو أبقِ الإصدار غير المختبَر قيد التشغيل. ويحتاج كل إصدار تنزّله إلى اعتمادك قبل أن يعمل.</value></data>
   <data name="PluginHostVersionNone" xml:space="preserve"><value>لا يوجد أي مكوّن إضافي رسمي مثبَّت.</value></data>
   <data name="PluginHostVersionAllMatch" xml:space="preserve"><value>جميع المكوّنات الإضافية الرسمية المثبَّتة مطابقة لإصدار ContextIndex {0}.</value></data>
   <data name="PluginHostVersionBuiltFor" xml:space="preserve"><value>مبنيّ لإصدار ContextIndex</value></data>
   <data name="PluginHostVersionAvailable" xml:space="preserve"><value>الإصدار المطابق</value></data>
-  <data name="PluginHostVersionMatches" xml:space="preserve"><value>مطابق</value></data>
   <data name="PluginHostVersionNotOffered" xml:space="preserve"><value>غير متاح بعد</value></data>
   <data name="PluginHostVersionUpdate" xml:space="preserve"><value>تنزيل الإصدارات المطابقة</value></data>
   <data name="PluginHostVersionDialogTitle" xml:space="preserve"><value>تنزيل الإصدارات المطابقة من المكوّنات الإضافية</value></data>
@@ -7380,15 +7379,21 @@
   <data name="PluginHostVersionConsent" xml:space="preserve"><value>أوافق على تنزيل هذه الحزم من ContextIndex Cloud.</value></data>
   <data name="PluginHostVersionUpdatedToast" xml:space="preserve"><value>الإصدارات المطابقة: ثُبِّت {0}، وفشل {1}. اعتمد الإصدارات الجديدة في قائمة المكوّنات الإضافية.</value></data>
   <data name="PluginHostVersionShowOffer" xml:space="preserve"><value>عرض الإصدار المطابق</value></data>
+  <data name="PluginCompatTested" xml:space="preserve"><value>متوافق ومختبَر مع هذا الإصدار</value></data>
+  <data name="PluginCompatUntested" xml:space="preserve"><value>متوافق، لكنه غير مختبَر مع هذا الإصدار — يوصى بالتحديث</value></data>
+  <data name="PluginCompatUntestedText" xml:space="preserve"><value>لم يُختبَر هذا الإصدار من المكوّن الإضافي مع ContextIndex {0}. ويواصل عمله لأن واجهة API للمكوّنات الإضافية التي يحتاج إليها متوفرة؛ ويوصى بالتحديث، وهو معروض عليك دون أن يُفرض.</value></data>
+  <data name="PluginCompatAcknowledge" xml:space="preserve"><value>متابعة التشغيل دون اختبار</value></data>
+  <data name="PluginCompatAcknowledged" xml:space="preserve"><value>تم التأكيد: يواصل العمل دون اختبار</value></data>
+  <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>تواصل المكوّنات الإضافية غير المختبَرة عملها مع هذا الإصدار من ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>تنزيل</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>شراء</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>تنزيل {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>يُنزَّل {0} {1} لإصدار ContextIndex {2} من ContextIndex Cloud، ويُتحقَّق منه وفق الكتالوج الموقَّع ثم يُثبَّت. ويحتاج إلى اعتمادك قبل أن يعمل.</value></data>
   <data name="CloudStoreInstalledToast" xml:space="preserve"><value>ثُبِّت {0} {1}. اعتمده في قائمة المكوّنات الإضافية لتفعيله.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHost" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو {0}، والمكوّن الإضافي يتطلب الإصدار {1}. حدّث ContextIndex إلى الإصدار {1}.</value></data>
-  <data name="Svc_PluginIncompatibleUpdateHostOrDownload" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو {0}، والمكوّن الإضافي يتطلب الإصدار {1}. حدّث ContextIndex إلى الإصدار {1}، أو نزّل الإصدار {0} من المكوّن الإضافي المطابق للوحة المعلومات هذه.</value></data>
-  <data name="Svc_PluginIncompatibleDownload" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو {0}، والمكوّن الإضافي يتطلب الإصدار {1}. نزّل الإصدار {0} من المكوّن الإضافي المطابق للوحة المعلومات هذه.</value></data>
-  <data name="Svc_PluginIncompatibleNotYet" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو {0}، والمكوّن الإضافي يتطلب الإصدار {1}. الإصدار {0} من المكوّن الإضافي غير متاح بعد؛ راجع المتجر لاحقًا.</value></data>
+  <data name="Svc_PluginBlockedRevoked" xml:space="preserve"><value>هذا الإصدار من المكوّن الإضافي محظور: ألغت ContextIndex رقم الإصدار {0} من المكوّن الإضافي بسبب مشكلة أمنية. حدّث المكوّن الإضافي إلى إصدار أحدث.</value></data>
+  <data name="Svc_PluginBlockedWithdrawn" xml:space="preserve"><value>هذا الإصدار من المكوّن الإضافي محظور: سحبت ContextIndex رقم الإصدار {0} من المكوّن الإضافي. ثبّت إصدارًا آخر من المكوّن الإضافي.</value></data>
+  <data name="Svc_PluginBlockedBelowMinimum" xml:space="preserve"><value>هذا الإصدار من المكوّن الإضافي محظور: رقم الإصدار {0} من المكوّن الإضافي أقدم من الحد الأدنى لرقم الإصدار {1} (إصلاح أمني). حدّث المكوّن الإضافي إلى رقم الإصدار {1} أو أحدث.</value></data>
+  <data name="Svc_PluginUntestedNothingToAcknowledge" xml:space="preserve"><value>لا يوجد مكوّن إضافي يعمل دون اختبار مع ContextIndex {0} بانتظار التأكيد.</value></data>
   <data name="Svc_PluginIncompatibleVersionMissing" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو {0}، ولا تذكر الحزمة إصدار ContextIndex الذي بُنيت له (تصدر المكوّنات الإضافية الرسمية مع كل إصدار من ContextIndex). نزّل الإصدار {0} من المكوّن الإضافي المطابق للوحة المعلومات هذه.</value></data>
   <data name="Svc_PluginIncompatiblePluginApi" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق: إصدار ContextIndex لديك هو {0} بواجهة API للمكوّنات الإضافية {1}، والمكوّن الإضافي يتطلب واجهة API للمكوّنات الإضافية {2}. حدّث ContextIndex، أو ثبّت إصدارًا من المكوّن الإضافي مبنيًّا لواجهة API للمكوّنات الإضافية {1}.</value></data>
   <data name="Svc_PluginIncompatiblePlatform" xml:space="preserve"><value>هذا المكوّن الإضافي غير متوافق مع هذا الحاسوب: {0}</value></data>

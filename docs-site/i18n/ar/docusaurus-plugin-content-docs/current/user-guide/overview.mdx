@@ -69,7 +69,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ## إنتاجية الفهرسة {#indexing-throughput}
 
 شريط لكل تشغيل فهرسة من آخر 24 تشغيلًا في جميع مشاريعك (<span class="ci-ui">الملفات المتغيرة لكل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك قراءتها</span>): يحصي الجزء الأخضر الملفات التي أُضيفت أو عُدّلت أو حُذفت أو أُعيدت تسميتها (<span
-class="ci-ui" data-key="FilesChangedShort">المتغيرة</span>)، ويحصي الجزء الأحمر الملفات التي فشلت (<span class="ci-ui" data-key="FilesFailed">الفاشلة</span>). يُبرَز التشغيل الجاري.
+class="ci-ui" data-key="FilesChangedShort">المتغيرة</span>)، ويحصي الجزء الأحمر الملفات التي فشلت (<span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>). يُبرَز التشغيل الجاري.
 مرّر المؤشر فوق شريط لعرض المشروع والوقت والأرقام. لا تظهر التشغيلات الموجودة في قائمة الانتظار.
 
 ## صحة النظام {#system-health}
@@ -99,7 +99,7 @@ class="ci-ui" data-key="FilesChangedShort">المتغيرة</span>)، ويحصي
 | <span class="ci-ui" data-key="ChatSourcesTitle">المصادر</span> | مجلدات المصادر: <span class="ci-ui">… كود · … توثيق · … مختلط</span> |
 | <span class="ci-ui" data-key="BranchWorktree">الفرع / شجرة العمل</span> | الفرع المفهرس ومعرّف الإيداع المختصر لأول مجلد Git، أو `–` عند عدم وجود Git |
 | <span class="ci-ui" data-key="AiStatus">الحالة</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span> مع النسبة المئوية أثناء وجود تشغيل نشط؛ وإلا فحالة آخر تشغيل: مفهرس، أو جزئي (<span class="ci-ui">… فاشل</span>)، أو فشل، أو في قائمة الانتظار، أو ملغى، أو <span class="ci-ui" data-key="NeverIndexed">لم يُفهرس قط</span> |
-| <span class="ci-ui" data-key="Updated">تاريخ التحديث</span> | وقت آخر فهرسة ناجحة للمشروع |
+| <span class="ci-ui" data-key="AiHfUpdated">آخر تحديث</span> | وقت آخر فهرسة ناجحة للمشروع |
 
 رتّب حسب عمود بالنقر على عنوانه. يفتح <span class="ci-ui" data-key="AccessManage">إدارة</span> [قائمة المشاريع](./projects).
 

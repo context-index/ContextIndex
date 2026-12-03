@@ -340,6 +340,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 {
                     Status = (s.Status ?? new CloudStatus()) with { SalesOpen = commerce.SalesOpen, TrialsOpen = commerce.TrialsOpen, SignupOpen = commerce.SignupOpen },
                 }, cancellationToken);
+            services.GetService<PluginRuntime>()?.Releases.Replace(PluginReleaseRecords.CloudSource, PluginReleaseRecords.FromCloud(new CloudCatalogState { Plugins = plugins }));
             Count("commerce.catalog.refreshed.ok");
             await AuditAsync(scope, "cloud.catalog-refreshed", client.Host, true,
                 $"catalog {parsed.Version} for ContextIndex {version}: {plugins.Count} plugin(s); signed by the cloud key {PublisherKeys.FormatFingerprint(fingerprint!)}", cancellationToken);
@@ -1026,13 +1027,15 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         PluginAccess.AuditAsync(audit, scope, action, target, success, details, cancellationToken);
 
     /// <summary>
-    /// Whether a plugin of the cloud catalog can be used here: the cloud's plugins are first-party, so its package must be built for exactly
-    /// this ContextIndex version (version lockstep), and its declared operating systems and architectures must fit this computer.
+    /// Whether a plugin of the cloud catalog can be used here: the cloud's plugins are first-party, so the plugin API its package needs must be
+    /// present and the signed catalog must not block its version (revoked, withdrawn, below the minimum version); it is tested with this
+    /// ContextIndex when it was built for it or verified with it. Its declared operating systems and architectures must fit this computer.
     /// </summary>
     internal static PluginCompatibilityInfo CompatibilityOf(CloudCatalogPlugin plugin)
     {
         var platform = PluginPlatformCompatibility.Evaluate(Requirements(plugin.Compatibility), PluginHostPlatformProvider.Current());
-        return PluginCompatibility.Evaluate(firstParty: true, plugin.Package?.Version ?? plugin.Version, plugin.PluginApi, platform);
+        return PluginCompatibility.Evaluate(firstParty: true, plugin.Package?.Version ?? plugin.Version, plugin.PluginApi, platform,
+            release: PluginReleaseInfo.From(plugin.Id, plugin.MinimumVersion, plugin.Versions));
     }
 
     /// <summary>The catalog's <c>compatibility {os, arch}</c> (strings or lists) as plugin requirements; null when nothing is declared.</summary>

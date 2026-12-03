@@ -74,6 +74,7 @@
             <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="plugin-catalog-platform" data-compatible="true" data-ui-id="admin.plugins.catalog.platform"
                    data-ui-key="@Listing.Id">@L["PluginCatalogCompatible"]</Badge>
         }
+        <PluginCompatibilityStateBadge Compatibility="Listing.Compatibility" UiId="admin.plugins.store.card.tested" UiKey="@Listing.Id" />
         <PluginStatusChip Plugin="Listing.InstalledPlugin" Lifecycle="Listing.Lifecycle" UiId="admin.plugins.store.card.status" />
     </div>
     @if (Listing.Lifecycle.NextStep is { } step)

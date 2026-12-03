@@ -233,7 +233,7 @@ Collector ya da Alloy aracılığıyla).
 
 ## Neler dışa aktarılır {#what-is-exported}
 
-Sayfanın altında ücretsiz bir panel olan <span class="ci-ui">Neler dışa aktarılır</span>, bir yöneticinin dışa aktarmayı açmadan önce sorduğu tek soruyu yanıtlar: *bu
+Sayfanın altında ücretsiz bir panel olan <span class="ci-ui" data-key="ObsExportedTitle">Neler dışa aktarılır</span>, bir yöneticinin dışa aktarmayı açmadan önce sorduğu tek soruyu yanıtlar: *bu
 sunucudan gerçekte ne çıkıyor?* Her zaman görünür — yukarıdaki ayarlar hâlâ yüklenirken de, dışa aktarma açık olsa da olmasa da — ve bu
 sürecin kaydettiği sayaçlardan oluşturulur; böylece yeni bir sayaç, bakımı gereken bir liste olmadan burada kendiliğinden belirir.
 
@@ -248,13 +248,13 @@ sürecin kaydettiği sayaçlardan oluşturulur; böylece yeni bir sayaç, bakım
   ]}
 />
 
-1. **Sinyaller.** Her sinyal için bir satır — <span class="ci-ui">Metrikler</span>, <span class="ci-ui">İzler</span>, <span class="ci-ui">Günlükler</span> ve <span class="ci-ui">Güvenlik günlüğü</span> — kaydedilmiş ayarlara göre her biri
-   <span class="ci-ui">Gönderilir</span> veya <span class="ci-ui">Gönderilmez</span> olarak işaretlenir; izler için örnekleme oranı, günlükler için en düşük düzey ve metrikler için kayıtlı
+1. **Sinyaller.** Her sinyal için bir satır — <span class="ci-ui" data-key="ObsMetricsTitle">Metrikler</span>, <span class="ci-ui" data-key="ObsSignalTraces">İzler</span>, <span class="ci-ui" data-key="GsGroupLogs">Günlükler</span> ve <span class="ci-ui" data-key="ObsSecurityLog">Güvenlik günlüğü</span> — kaydedilmiş ayarlara göre her biri
+   <span class="ci-ui" data-key="MonSent">Gönderilen</span> veya <span class="ci-ui" data-key="ObsExportedNotSent">Gönderilmez</span> olarak işaretlenir; izler için örnekleme oranı, günlükler için en düşük düzey ve metrikler için kayıtlı
    metriklerin kaçının gönderildiği belirtilir. Güvenlik günlüğü (denetim olayları ve oturum açmalar) günlük dışa aktarımını izler: en
    düşük düzey Information veya daha düşükken tam olarak çıkar, daha yüksek bir düzeyde yalnızca sorunları çıkar ve günlükler dışa
    aktarılmadığında sunucuda kalır.
-2. **Hiçbir zaman dışa aktarılmaz.** Ayarlar ne olursa olsun sunucudan asla çıkmayan veriler: <span class="ci-ui">Dizinlenen dosyaların içerikleri</span>, <span class="ci-ui">İstemler ve sohbet soruları</span>, <span class="ci-ui">Sohbet yanıtları</span>,
-   <span class="ci-ui">Arama metinleri ve sorgu dizeleri</span> ve <span class="ci-ui">Gizli bilgiler ve kimlik bilgileri: parolalar, API anahtarları, token'lar ve başlık değerleri</span>. Bu, kod üzerinde doğrulanmış listedir (bkz. [Gizlilik](#privacy)), bir söz değil: metrik etiketleri
+2. **Hiçbir zaman dışa aktarılmaz.** Ayarlar ne olursa olsun sunucudan asla çıkmayan veriler: <span class="ci-ui" data-key="ObsNeverExported_file_contents">Dizinlenen dosyaların içerikleri</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">İstemler ve sohbet soruları</span>, <span class="ci-ui" data-key="ObsNeverExported_answers">Sohbet yanıtları</span>,
+   <span class="ci-ui" data-key="ObsNeverExported_search_texts">Arama metinleri ve sorgu dizeleri</span> ve <span class="ci-ui" data-key="ObsNeverExported_secrets">Gizli bilgiler ve kimlik bilgileri: parolalar, API anahtarları, token'lar ve başlık değerleri</span>. Bu, kod üzerinde doğrulanmış listedir (bkz. [Gizlilik](#privacy)), bir söz değil: metrik etiketleri
    düşük kardinaliteli kimliklerdir, izler sorgu dizesini atar ve günlük iletileri maskelenir.
 3. **Metrik grupları.** Her grup, kayıtlı metrikleriyle birlikte katlanabilir bir öğenin ardında — her metriğin adı, türü (sayaç,
    histogram, gösterge, …) ve birimi ve şu anda gönderilip gönderilmediği. Bu süreçte kayıtlı metriği olmayan bir grup bunu belirtir.

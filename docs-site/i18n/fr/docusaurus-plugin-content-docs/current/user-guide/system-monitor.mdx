@@ -47,11 +47,11 @@ La vue d’ensemble présente les indicateurs en direct, le trafic réseau, les 
 
    | Tuile | Valeur | En dessous |
    |---|---|---|
-   | <span class="ci-ui" data-key="MonCpu">Processeur</span> | Tout l'ordinateur | <span class="ci-ui">ContextIndex : …</span> |
-   | <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span> | Mémoire utilisée | <span class="ci-ui">… sur …</span> |
+   | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Tout l'ordinateur | <span class="ci-ui">ContextIndex : …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Mémoire</span> | Mémoire utilisée | <span class="ci-ui">… sur …</span> |
    | <span class="ci-ui" data-key="MonDisks">Disques</span> | Temps d'activité du disque le plus occupé | <span class="ci-ui">Disque le plus occupé · lecture … · écriture …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Réseau</span> | Total reçu et envoyé | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Le moteur le plus occupé du GPU le plus occupé, ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponible</span> | <span class="ci-ui">… GPU, moteur le plus occupé</span>, ou <span class="ci-ui" data-key="MonSeeReason">La section ci-dessous en donne la raison</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Le moteur le plus occupé du GPU le plus occupé, ou <span class="ci-ui" data-key="Unavailable">Indisponible</span> | <span class="ci-ui">… GPU, moteur le plus occupé</span>, ou <span class="ci-ui" data-key="MonSeeReason">La section ci-dessous en donne la raison</span> |
    | <span class="ci-ui" data-key="MonSensors">Températures</span> | Le capteur le plus chaud | <span class="ci-ui" data-key="DiagRptTemperature">Capteur le plus chaud</span>, ou <span class="ci-ui" data-key="MonSeeReason">La section ci-dessous en donne la raison</span> |
 
 6. Les liens vers les sections : [Processeur](#cpu), [Mémoire](#memory), [Disques](#disks), [Réseau](#network), [GPU](#gpu),
@@ -140,7 +140,7 @@ additionne les lignes des processus telles qu'elles sont affichées, chacune arr
    <span class="ci-ui" data-key="MonCacheAvailable">Cache (disponible)</span> (mémoire que le système utilise comme cache et restitue immédiatement) et
    <span class="ci-ui" data-key="MonFree">Libre</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Mémoire : utilisée et cache disponible</span>, en valeurs empilées, en Go.
-3. Les caractéristiques : <span class="ci-ui" data-key="HostTotal">Total de l'hôte</span>, <span class="ci-ui" data-key="MonInUse">Utilisée</span>, <span class="ci-ui" data-key="HostAvailable">Disponible sur l'hôte</span>,
+3. Les caractéristiques : <span class="ci-ui" data-key="HostTotal">Total de l'hôte</span>, <span class="ci-ui" data-key="AccelerationInEffect">Utilisé</span>, <span class="ci-ui" data-key="HostAvailable">Disponible sur l'hôte</span>,
    <span class="ci-ui" data-key="MonCachedOs">En cache (selon le système)</span>, <span class="ci-ui" data-key="MonFree">Libre</span>, <span class="ci-ui" data-key="MonCommitted">Validée</span>
    (mémoire engagée par rapport à sa limite), <span class="ci-ui" data-key="MonSwap">Swap / fichier d'échange</span> (ou <span class="ci-ui" data-key="MonSwapNone">Aucun espace d'échange
    configuré</span>) et <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">plage de travail … · privée … · tas GC
@@ -168,7 +168,7 @@ additionne les lignes des processus telles qu'elles sont affichées, chacune arr
    <span class="ci-ui" data-key="DiskWrite">Écriture</span>, <span class="ci-ui" data-key="MonIops">Opérations/s (lecture / écriture)</span>, <span class="ci-ui" data-key="MonQueue">File d'attente</span>,
    <span class="ci-ui" data-key="MonLatency">Latence</span> et <span class="ci-ui" data-key="MonLastMinute">Dernière minute</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Volumes</span> : <span class="ci-ui" data-key="MonVolume">Volume</span> (nom, étiquette, repère du répertoire de données),
-   <span class="ci-ui" data-key="AccelerationInEffect">Utilisé</span> (prend une couleur d'avertissement à l'approche du seuil d'espace libre), <span class="ci-ui" data-key="DiskFree">Espace disque
+   <span class="ci-ui" data-key="MonUsedSpace">Utilisé</span> (prend une couleur d'avertissement à l'approche du seuil d'espace libre), <span class="ci-ui" data-key="DiskFree">Espace disque
    libre</span>, <span class="ci-ui" data-key="Capacity">Capacité</span> et <span class="ci-ui" data-key="MonFileSystem">Système de fichiers</span>.
 4. <span class="ci-ui" data-key="ProcessDiskIo">E/S du processus</span> ContextIndex (<span class="ci-ui">Lecture … · écriture …</span>), le
    <span class="ci-ui" data-key="DatabaseProvider">Fournisseur de base de données</span> et la <span class="ci-ui" data-key="DatabaseIndexSize">Taille de la base de données et de l'index</span> (<span class="ci-ui" data-key="SizeUnknown">Taille non

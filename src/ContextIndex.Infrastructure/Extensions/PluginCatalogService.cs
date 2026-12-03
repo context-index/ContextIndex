@@ -34,6 +34,11 @@ public sealed record PluginCatalogEntry(string Id, string Name, string Version, 
     /// <summary>The signed production catalog lists this package as active or live.</summary>
     public bool ProductionRelease { get; init; }
 
+    /// <summary>The lowest version of the plugin that may run (a security fix), from the signed catalog; null: no minimum.</summary>
+    public string? MinimumVersion { get; init; }
+    /// <summary>The plugin's versions with the ContextIndex versions each was verified with and their status (signed catalog only).</summary>
+    public IReadOnlyList<PluginVersionRecord>? Versions { get; init; }
+
     /// <summary>A free plugin that may become paid (<see cref="FreePluginTerms"/>).</summary>
     public bool FreeTermsRequired => FreePluginTerms.Required(Pricing);
 
@@ -133,7 +138,8 @@ public static class PluginStoreCategories
 /// <param name="Installable">It can be installed from the catalog here (a download and its SHA-256 are published, it fits, plugin installs are on).</param>
 /// <param name="InstalledVersion">The version installed here, null when none.</param>
 /// <param name="Compatibility">Whether the plugin can be used with this ContextIndex and why not: first-party plugins (a catalog signed with a
-/// first-party key) by the version lockstep, third-party plugins by the plugin API, both by the platform. Incompatible entries are listed, never hidden.</param>
+/// first-party key) by the plugin API and the catalog's release records (tested, untested, revoked, withdrawn, below the minimum version),
+/// third-party plugins by the plugin API, both by the platform. Incompatible entries are listed, never hidden.</param>
 public sealed record PluginCatalogItem(PluginCatalogEntry Entry, PluginPlatformVerdict Platform, bool Installable, string? NotInstallable, string? InstalledVersion,
     FreePluginTermsAcceptance? TermsAccepted, PluginCompatibilityInfo? Compatibility = null)
 {
@@ -454,6 +460,9 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             }
             return document;
         }, cancellationToken);
+        if (error is null && services.ServiceProvider.GetService<PluginRuntime>() is { } releasesOf)
+            releasesOf.Releases.Replace(PluginReleaseRecords.CatalogSource,
+                PluginReleaseRecords.FromCatalog(new PluginCatalogDocument { Fingerprint = verification?.Fingerprint, Entries = entries }, new PluginCompatibility(releasesOf.Options)));
         await PluginAccess.AuditAsync(services.ServiceProvider.GetRequiredService<IAuditLog>(), scope, "plugin.catalog.refreshed", current.Url, error is null,
             error ?? $"{entries.Count} plugins; catalog {version}; publisher {verification?.Publisher}", cancellationToken);
         meter?.Count("plugin-catalog.refreshed." + (error is null ? "ok" : "failed"));
@@ -471,8 +480,11 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         var installed = InstalledVersions(runtime);
         var terms = services.ServiceProvider.GetService<FreePluginTermsStore>();
         var platform = PluginHostPlatformProvider.Current();
-        // A catalog signed with a first-party key lists first-party plugins: released with every ContextIndex version under that same version.
-        var firstParty = new PluginCompatibility(runtime?.Options ?? new Configuration.PluginOptions()).IsFirstParty(document.Fingerprint);
+        // A catalog signed with a first-party key lists first-party plugins: released with every ContextIndex version under that same version,
+        // compatible while the plugin API they need is present, blocked only by the catalog's release records.
+        var compatibilityRules = new PluginCompatibility(runtime?.Options ?? new Configuration.PluginOptions());
+        var firstParty = compatibilityRules.IsFirstParty(document.Fingerprint);
+        var releases = PluginReleaseRecords.FromCatalog(document, compatibilityRules).ToDictionary(r => r.PluginId, StringComparer.Ordinal);
         var host = PluginCompatibility.CurrentHostVersion;
         var hostSemantic = Core.Versioning.SemanticVersion.Parse(host);
         return document.Entries.Select(entry =>
@@ -481,7 +493,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             var matching = firstParty
                 ? document.Entries.FirstOrDefault(e => e.Id == entry.Id && e.Download is not null && PluginManifestReader.MatchesHostVersion(e.Version, hostSemantic))?.Version
                 : null;
-            var compatibility = PluginCompatibility.Evaluate(firstParty, entry.Version, entry.PluginApi, verdict, matching);
+            var compatibility = PluginCompatibility.Evaluate(firstParty, entry.Version, entry.PluginApi, verdict, matching, releases.GetValueOrDefault(entry.Id));
             var problem = !document.Enabled ? "The catalog is off."
                 : !installAvailable ? "Installing plugin packages is off on this server (ContextIndex:Plugins:PackageInstallAvailable)."
                 : entry.Download is null || entry.Sha256 is null ? "The catalog publishes no verified download for this plugin; install its package by upload."
@@ -505,7 +517,7 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         var items = await ListAsync(scope, cancellationToken);
         // A first-party catalog can list a plugin for several ContextIndex versions: the entry for this version is the one installed.
         var item = items.Where(i => string.Equals(i.Entry.Id, pluginId?.Trim(), StringComparison.Ordinal)).OrderByDescending(i => i.Installable)
-                       .ThenByDescending(i => i.Compatibility?.Compatible == true).FirstOrDefault()
+                       .ThenByDescending(i => i.Compatibility?.Compatible == true).ThenByDescending(i => i.Compatibility?.Tested == true).FirstOrDefault()
                    ?? throw new NotFoundException($"The catalog lists no plugin '{Clip(pluginId ?? "", 100)}'.");
         if (item.Compatibility is { Compatible: false } incompatible && item.Entry.Download is not null)
         {
@@ -706,6 +718,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 (p.Capabilities ?? []).Where(PluginCapabilities.IsKnown).ToList(), p.PluginApi, p.HostMinVersion, p.Premium)
             {
                 ProductionRelease = parsed.Deployment == "production" && p.State is "active" or "live",
+                MinimumVersion = p.MinimumVersion,
+                Versions = p.Versions,
                 Requirements = PluginPlatformCompatibility.Validate(p.Requirements).Count == 0 ? p.Requirements : null,
                 Pricing = p.Pricing is { Model: PluginPricingModels.Free or PluginPricingModels.Paid } ? p.Pricing : null,
                 PublishedAt = p.PublishedAt is { ValueKind: JsonValueKind.String } published && published.TryGetDateTimeOffset(out var date) ? date : null,
@@ -770,5 +784,6 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
         List<string>? Capabilities, string? PluginApi, string? HostMinVersion, bool Premium, PluginRequirements? Requirements = null, PluginPricing? Pricing = null,
         long? Size = null, string? Category = null, string? StoreCategory = null, string? LongDescription = null, string? License = null, PluginPermissionDeclarations? Permissions = null,
         PluginCatalogImages.CatalogImage? Logo = null, PluginCatalogImages.CatalogImage? Icon = null, List<PluginCatalogImages.CatalogImage>? Screenshots = null, JsonElement? PublishedAt = null, string? Builds = null, string? State = null,
-        bool Test = false, Cloud.CloudVersionStatus? LatestVersion = null, Cloud.CloudVersionStatus? Package = null);
+        bool Test = false, Cloud.CloudVersionStatus? LatestVersion = null, Cloud.CloudVersionStatus? Package = null, string? MinimumVersion = null,
+        List<PluginVersionRecord>? Versions = null);
 }

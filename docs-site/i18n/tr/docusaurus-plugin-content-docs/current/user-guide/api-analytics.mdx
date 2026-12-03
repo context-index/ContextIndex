@@ -61,7 +61,7 @@ bir noktayla son saati (`?range=1h`) gösterir.
 
 | # | Filtre | Değerler | Etkisi |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui" data-key="ChatOptionCustom">Özel</span> | Bkz. [Zaman aralığı](#the-time-range). Varsayılan <span class="ci-ui" data-key="Range24h">24 sa</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Zaman aralığı</span> | Hazır seçenekler ve <span class="ci-ui" data-key="RangeCustom">Özel</span> | Bkz. [Zaman aralığı](#the-time-range). Varsayılan <span class="ci-ui" data-key="Range24h">24 sa</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (varsayılan), <span class="ci-ui" data-key="ChannelMcpEndpoint">MCP uç noktası (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">OAuth sunucusu</span> | Hangi isteklerin gösterileceği: HTTP API (`/api`), MCP uç noktasına gelen HTTP istekleri (`/mcp`: kimlik doğrulama, hız sınırları, aktarım hataları; araç çağrılarının kendisi [MCP analizi](./mcp-analytics) sayfasındadır) veya OAuth yetkilendirme sunucusu (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">Gruplandırma ölçütü</span> | <span class="ci-ui" data-key="GroupBy_operation">Uç nokta / araç</span> (varsayılan), <span class="ci-ui" data-key="GroupBy_status">Durum kodu</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Durum sınıfı</span>, <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span>, <span class="ci-ui" data-key="ApiKey">API anahtarı</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth istemcisi</span>, <span class="ci-ui" data-key="GroupBy_caller">Çağıran</span>, <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="AuthMethod">Kimlik doğrulama yöntemi</span>, <span class="ci-ui" data-key="GroupBy_instance">Örnek</span> | [Tablonun](#the-table) ve *… bazında en yavaşlar* grafiğinin boyutu. *Durum sınıfı*, `2xx`, `4xx`, `5xx` gibi değerlerdir. *Çağıran*, kimliği doğrulanmış çağırandır: OAuth istemcisi, yoksa API anahtarı, o da yoksa kullanıcı. *Örnek*, birden fazla işlem aynı veritabanına yazdığında işlemleri birbirinden ayırır. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span> | <span class="ci-ui" data-key="AllUsers">Tüm kullanıcılar</span> veya tek bir kullanıcı | Yalnızca bu kullanıcının istekleri. |
@@ -94,13 +94,13 @@ olayları](./local-ai-models#model-events).
 
 1. Hazır seçenekler: <span class="ci-ui" data-key="Range1h">1 sa</span>, <span class="ci-ui" data-key="Range24h">24 sa</span>, <span class="ci-ui" data-key="Range7d">7 gün</span>,
    <span class="ci-ui" data-key="Range30d">30 gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span> ve
-   <span class="ci-ui" data-key="ChatOptionCustom">Özel</span> (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Bir sayfa daha az
+   <span class="ci-ui" data-key="RangeCustom">Özel</span> (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Bir sayfa daha az
    hazır seçenek sunabilir ([Arama kalitesi](./search-quality) 24 saatten başlar) veya en başa <span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> seçeneğini ekleyebilir
    ([Sistem izleyicisi](./system-monitor)). Sayfanın verilerinin saklama süresinden daha uzun bir hazır seçenek devre dışı bırakılır ve
    <span class="ci-ui">… günlük saklama süresinden uzun</span> araç ipucu gösterilir.
-2. <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>: başlangıç tarihi ve saati. Düzenleyici açıldığında geçerli aralığı içerir (hazır seçenek,
+2. <span class="ci-ui" data-key="RangeFrom">Başlangıç</span>: başlangıç tarihi ve saati. Düzenleyici açıldığında geçerli aralığı içerir (hazır seçenek,
    şimdi biten aynı uzunluktaki zaman aralığına dönüşür).
-3. <span class="ci-ui" data-key="AiRtTo">Bitiş</span>: bitiş tarihi ve saati. Gelecekteki bir bitiş, şu anki zamana ayarlanır.
+3. <span class="ci-ui" data-key="RangeUntil">Bitiş</span>: bitiş tarihi ve saati. Gelecekteki bir bitiş, şu anki zamana ayarlanır.
 4. <span class="ci-ui" data-key="RangeApply">Uygula</span> aralığı yükler; <span class="ci-ui" data-key="Cancel">İptal</span> alanları kapatır ve önceki aralığı korur.
 5. <span class="ci-ui">Saatler … saat diliminde. En fazla … gün geriye (bu verilerin saklama süresi).</span>: alanların saat dilimi (sayfalardaki
    tüm saatler gibi sunucunun saat dilimi) ve bu sayfanın verilerinin ne kadar geriye gittiği.

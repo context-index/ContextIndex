@@ -178,7 +178,7 @@ Por predefinição, o NVIDIA Container Toolkit usa `compute,utility`. Assim, o `
 | Observação | Explicação |
 |---|---|
 | A primeira resposta após instalar o ContextIndex ou um novo controlador demora cerca de 13 s mais | O controlador compila os shaders do llama.cpp uma vez por tipo de quantização e guarda-os em cache. |
-| <span class="ci-ui" data-key="AiGpuLayers">Camadas na GPU</span> apresenta menos camadas do que o total | As restantes são executadas na CPU. Liberte memória de vídeo, utilize um modelo mais pequeno ou um contexto mais curto. |
+| <span class="ci-ui" data-key="AiGpuLayersLabel">Camadas na GPU</span> apresenta menos camadas do que o total | As restantes são executadas na CPU. Liberte memória de vídeo, utilize um modelo mais pequeno ou um contexto mais curto. |
 | Uma GPU integrada é pouco mais rápida do que a CPU | As GPU integradas partilham a largura de banda da memória com a CPU. O autoteste só mantém a GPU se esta atingir 90 % da velocidade da CPU. |
 | Os prompts muito curtos começam ligeiramente mais tarde na GPU | Cada resposta cria o seu próprio contexto, o que demora cerca de 0,2 a 0,3 s mais na GPU. |
 | Várias conversas em simultâneo são individualmente mais lentas | As conversas em paralelo partilham a GPU; no total, produzem mais tokens por segundo (medido: cerca de 13 % mais para duas conversas em paralelo). |
