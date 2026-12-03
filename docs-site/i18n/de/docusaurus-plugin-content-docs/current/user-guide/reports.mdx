@@ -37,7 +37,7 @@ Unter Suche findest du Anfragen, Antwortzeiten und tägliche Suchvorgänge. Unte
    <span class="ci-ui" data-key="Period">Zeitraum</span> (<span class="ci-ui" data-key="Range7d">7 Tage</span>, <span class="ci-ui" data-key="Range30d">30 Tage</span> (Standard),
    <span class="ci-ui" data-key="Range90d">90 Tage</span>, <span class="ci-ui">365 Tage</span>). Rechts: <span class="ci-ui">Erstellt …</span>.
 3. Die [Kennzahlen](#key-figures).
-4. <span class="ci-ui" data-key="SearchesPerDay">Suchanfragen pro Tag</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Suchanfragen pro Tag im gewählten Zeitraum.</span> Bewege den Mauszeiger über einen Balken,
+4. <span class="ci-ui" data-key="SearchSignalsPerDay">Suchen pro Tag</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Suchanfragen pro Tag im gewählten Zeitraum.</span> Bewege den Mauszeiger über einen Balken,
    um die Anzahl und die durchschnittliche Dauer des Tages zu sehen (`Ø …`, in Millisekunden oder ab einer Sekunde in Sekunden). Ohne Suchanfragen: <span class="ci-ui" data-key="NoSearchesInPeriod">Keine Suchanfragen in diesem Zeitraum.</span>
 
 Die Adresse behält die Auswahl bei: `/reports?project=gin&days=90` öffnet die Seite für Gin über 90 Tage.
@@ -71,7 +71,7 @@ Zahlen ohne Zeitraum zeigen den aktuellen Stand des Index.
 | <span class="ci-ui" data-key="EntitiesByKind">Entitäten nach Art</span> | Entitäten pro Art. |
 | <span class="ci-ui" data-key="RelationshipsByCertainty">Beziehungen nach Sicherheit</span> | Beziehungen nach Sicherheit: <span class="ci-ui" data-key="CertaintyVerified">verifiziert</span> (durch einen Parser oder Compiler belegt), <span class="ci-ui" data-key="CertaintyDocumented">dokumentiert</span> (in der Dokumentation angegeben), <span class="ci-ui" data-key="CertaintyInferred">abgeleitet</span> (heuristisch abgeleitet, nur eine mögliche Beziehung) und <span class="ci-ui" data-key="CertaintyUnknown">unbekannt</span>. |
 | <span class="ci-ui" data-key="RequestsByChannel">Anfragen nach Kanal</span> | Erfasste Anfragen pro Kanal im Zeitraum: <span class="ci-ui" data-key="UsageChannelUi">Weboberfläche</span> (einschliesslich KI-Chat), <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="UsageChannelMcp">MCP (KI-Agenten)</span> und <span class="ci-ui" data-key="UsageChannelCli">Kommandozeile (CLI)</span>. |
-| <span class="ci-ui" data-key="McpByOperation">MCP-Toolaufrufe</span> | MCP-Aufrufe pro Tool im Zeitraum. |
+| <span class="ci-ui" data-key="ChannelMcpTools">MCP-Tool-Aufrufe</span> | MCP-Aufrufe pro Tool im Zeitraum. |
 | <span class="ci-ui" data-key="RunsByStatus">Läufe nach Status</span> | Läufe des Zeitraums pro Status. |
 | <span class="ci-ui" data-key="EmbeddingsByModel">Embeddings nach Modell</span> | Vektoren pro Embedding-Modell (Vektorraum), einschliesslich noch nicht entfernter Vektoren eines vorherigen Modells. |
 

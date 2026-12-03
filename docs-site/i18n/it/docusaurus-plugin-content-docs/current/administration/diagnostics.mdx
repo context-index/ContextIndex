@@ -39,11 +39,11 @@ L'intestazione contiene <span class="ci-ui" data-key="Refresh">Aggiorna</span> (
 | Dato | Cosa mostra |
 |---|---|
 | <span class="ci-ui" data-key="DiagRptVersion">Versione</span> | La versione e la build di ContextIndex. |
-| <span class="ci-ui" data-key="DiagRptRuntime">Runtime</span> | Il runtime .NET, ad esempio `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="Runtime">Runtime</span> | Il runtime .NET, ad esempio `.NET 11.0.0`. |
 | <span class="ci-ui" data-key="DiagRptOperatingSystem">Sistema operativo</span> | Il sistema operativo e l'architettura del processore. |
 | <span class="ci-ui" data-key="MachineName">Macchina</span> | Il nome del computer. (Gli screenshot mostrano invece il nome dell'istanza.) |
 | <span class="ci-ui" data-key="ProcessUptime">Tempo di attività</span> | Da quanto tempo è in esecuzione il processo del server. |
-| <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> | La memoria del processo (working set) e del relativo heap gestito (`GC`). |
+| <span class="ci-ui" data-key="Memory">Memoria</span> | La memoria del processo (working set) e del relativo heap gestito (`GC`). |
 | <span class="ci-ui" data-key="Processors">Processori</span> | I processori logici che il processo può usare. |
 | <span class="ci-ui" data-key="DeploymentMode">Modalità di distribuzione</span> | `Local` o `Central` ([Modalità locale e centralizzata](./deployment-modes)). |
 | <span class="ci-ui" data-key="PublicBaseUrl">URL di base pubblico</span> | `ContextIndex:PublicBaseUrl` o `–`. |
@@ -92,7 +92,7 @@ consentire, viene mostrato <span class="ci-ui" data-key="SourcePolicyNotFixable"
 
 ## Errori di indicizzazione recenti {#recent-indexing-errors}
 
-Gli ultimi 25 errori delle esecuzioni di indicizzazione: <span class="ci-ui" data-key="NtfTime">Ora</span>, <span class="ci-ui" data-key="GroupBy_project">Progetto</span>,
+Gli ultimi 25 errori delle esecuzioni di indicizzazione: <span class="ci-ui" data-key="LogsTimeRange">Periodo</span>, <span class="ci-ui" data-key="GroupBy_project">Progetto</span>,
 <span class="ci-ui" data-key="Stage">Fase</span> (con l'analizzatore o il componente), <span class="ci-ui" data-key="GxFact_path">Percorso</span> (file e riga) e
 <span class="ci-ui" data-key="LogsMessage">Messaggio</span>. <span class="ci-ui" data-key="NavIndexingJobs">Processi di indicizzazione</span> apre le esecuzioni. In assenza di errori:
 <span class="ci-ui" data-key="NoRecentErrors">Nessun errore di indicizzazione recente.</span> Vengono conservati per il periodo consentito dalla conservazione dei dati diagnostici in [Impostazioni](./settings).

@@ -79,7 +79,7 @@ sous-projet.
 **Exécution d'indexation.** Un passage sur les dossiers d'un projet. Elle détecte les fichiers nouveaux, modifiés, renommés et supprimés, lit et analyse les fichiers
 modifiés, établit les relations et calcule les embeddings manquants. Son statut est <span class="ci-ui" data-key="JobQueued">En file d'attente</span>,
 <span class="ci-ui" data-key="DeletionRunning">En cours</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Réussie</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Terminée avec des erreurs</span> (les recherches sont possibles,
-mais certains fichiers ou dossiers n'ont pas pu être traités), <span class="ci-ui" data-key="AccelerationState_failed">Échec</span>, <span class="ci-ui" data-key="RunStatus_Cancelled">Annulée</span> ou
+mais certains fichiers ou dossiers n'ont pas pu être traités), <span class="ci-ui" data-key="AccelerationState_failed">Échec</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annulé</span> ou
 <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompue</span> (l'application s'est arrêtée pendant l'exécution).
 
 **Indexation incrémentale.** Seuls les fichiers dont le contenu a changé sont relus et analysés à nouveau (empreintes du contenu, identifiants de blobs Git, détection des
@@ -92,7 +92,7 @@ renommages). <span class="ci-ui" data-key="FullRebuild">Reconstruction complète
 | <span class="ci-ui" data-key="IndexingModeManual">Manuel</span> | Uniquement lorsqu'un utilisateur ou l'API la démarre. |
 | <span class="ci-ui" data-key="IndexingModeInterval">Intervalle</span> | Réindexe périodiquement les fichiers modifiés (toutes les 30 minutes par défaut). |
 | <span class="ci-ui" data-key="IndexingModeWatch">Surveillance</span> | Surveille les dossiers et les réindexe peu après les modifications. |
-| <span class="ci-ui" data-key="IndexingModeInherit">Valeur par défaut du système</span> | Utilise la valeur par défaut des paramètres d'administration. |
+| <span class="ci-ui" data-key="EmbeddingChoiceDefaultProfile">Par défaut du système</span> | Utilise la valeur par défaut des paramètres d'administration. |
 
 Les exécutions démarrent aussi au démarrage de l'application (<span class="ci-ui" data-key="IndexOnStartup">Indexer au démarrage</span>), à l'enregistrement de la configuration d'un projet
 et après le téléchargement d'un modèle d'embedding.

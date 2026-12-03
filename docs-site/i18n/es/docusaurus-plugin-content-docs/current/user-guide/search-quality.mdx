@@ -36,7 +36,7 @@ de las consultas.
 />
 
 1. El intervalo de tiempo: <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 días</span> (predeterminado), <span class="ci-ui" data-key="Range30d">30
-   días</span>, <span class="ci-ui" data-key="Range90d">90 días</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 año</span> o <span class="ci-ui" data-key="ChatOptionCustom">Personalizado</span>, hasta
+   días</span>, <span class="ci-ui" data-key="Range90d">90 días</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 año</span> o <span class="ci-ui" data-key="RangeCustom">Personalizado</span>, hasta
    donde lleguen los datos de uso conservados (<span class="ci-ui" data-key="UsageRetentionDays">Retención de datos de uso (días)</span> en la [configuración](../administration/settings),
    90 de forma predeterminada). Consulte [El intervalo de tiempo](./api-analytics#the-time-range). La opción <span class="ci-ui" data-key="Refresh">Actualizar</span>, situada al lado, vuelve a cargar la
    página.
@@ -45,12 +45,12 @@ de las consultas.
    (<span class="ci-ui" data-key="ResolutionDailyTotals">Totales diarios</span>, por día UTC).
 4. <span class="ci-ui" data-key="LatencyByMode">Latencia por modo</span> (`hybrid`, `keyword`, `semantic`) y <span class="ci-ui" data-key="LatencyByChannel">Latencia por canal</span>
    (<span class="ci-ui" data-key="UsageChannelUi">Interfaz web</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="UsageChannelMcp">MCP (agentes de IA)</span>, <span class="ci-ui" data-key="UsageChannelCli">Línea de comandos (CLI)</span> y <span class="ci-ui" data-key="UsageChannelEvaluation">Evaluación de la calidad de búsqueda</span> para las consultas de referencia): <span class="ci-ui" data-key="BudgetCategoryRequests">Solicitudes</span>,
-   <span class="ci-ui" data-key="LatencyAverage">Media</span>, <span class="ci-ui" data-key="LatencyP50">P50</span> y <span class="ci-ui" data-key="LatencyP95">P95</span>. Estos percentiles son
+   <span class="ci-ui" data-key="DiagRptAverage">Promedio</span>, <span class="ci-ui" data-key="LatencyP50">P50</span> y <span class="ci-ui" data-key="LatencyP95">P95</span>. Estos percentiles son
    exactos.
 5. <span class="ci-ui" data-key="TopZeroResultQueries">Consultas sin resultados más frecuentes</span>: las 20 consultas más frecuentes que no encontraron nada, con su
    recuento (se comparan sin distinguir mayúsculas de minúsculas e ignorando los espacios al principio y al final). Solo mientras se registra el texto de las consultas; consulte [más abajo](#query-text).
 6. <span class="ci-ui" data-key="IndexFreshness">Actualidad del índice</span>: para cada proyecto, el <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice correcto</span> y
-   <span class="ci-ui" data-key="IndexedAt">Indexado</span>, <span class="ci-ui" data-key="StatusStale">Desactualizado</span> o <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. El identificador del proyecto abre
+   <span class="ci-ui" data-key="StatusIndexed">Indexado</span>, <span class="ci-ui" data-key="StatusStale">Desactualizado</span> o <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. El identificador del proyecto abre
    sus estadísticas. El estado *Desactualizado* se explica en el [Panel de operaciones](./operations-dashboard#tiles).
 7. Las [consultas de referencia](#reference-queries).
 

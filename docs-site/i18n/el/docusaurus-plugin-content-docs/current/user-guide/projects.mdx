@@ -52,7 +52,7 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> ή <span class="ci-ui" data-key="StorageSharedSqlite">Κοινόχρηστο SQLite</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">Κοινόχρηστο PostgreSQL</span> (με διακεκομμένο περίγραμμα) για έργο που παραμένει στην κοινόχρηστη βάση δεδομένων |
    | <span class="ci-ui" data-key="Documents">Έγγραφα</span>, <span class="ci-ui" data-key="Entities">Οντότητες</span> | Ευρετηριασμένα αρχεία και οντότητες |
    | <span class="ci-ui" data-key="LastIndex">Τελευταία ευρετηρίαση</span> | Πότε ολοκληρώθηκε η τελευταία επιτυχής εκτέλεση |
-   | <span class="ci-ui" data-key="AiStatus">Κατάσταση</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Ευρετηρίαση</span> με γραμμή προόδου όσο μια εκτέλεση είναι ενεργή· διαφορετικά, το αποτέλεσμα της τελευταίας εκτέλεσης (<span class="ci-ui" data-key="CloudDownloadStatus_completed">Ολοκληρώθηκε</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Ολοκληρώθηκε με σφάλματα</span>, <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>, <span class="ci-ui" data-key="JobQueued">Σε αναμονή</span>, <span class="ci-ui" data-key="JobRunning">Σε εκτέλεση</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Ακυρώθηκε</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Διακόπηκε</span>) ή <span class="ci-ui" data-key="NeverIndexed">δεν έχει ευρετηριαστεί ποτέ</span> |
+   | <span class="ci-ui" data-key="AiStatus">Κατάσταση</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Ευρετηρίαση</span> με γραμμή προόδου όσο μια εκτέλεση είναι ενεργή· διαφορετικά, το αποτέλεσμα της τελευταίας εκτέλεσης (<span class="ci-ui" data-key="RunStatus_Succeeded">Ολοκληρώθηκε</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Ολοκληρώθηκε με σφάλματα</span>, <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>, <span class="ci-ui" data-key="JobQueued">Σε αναμονή</span>, <span class="ci-ui" data-key="DeletionRunning">Σε εξέλιξη</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Ακυρώθηκε</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Διακόπηκε</span>) ή <span class="ci-ui" data-key="NeverIndexed">δεν έχει ευρετηριαστεί ποτέ</span> |
 
 4. Τα κουμπιά της γραμμής: ▷ <span class="ci-ui" data-key="IndexNow">Ευρετηρίαση τώρα</span> (όσοι μπορούν να διαχειρίζονται το έργο· απενεργοποιημένο χωρίς φακέλους), ✎ <span
    class="ci-ui" data-key="AiOpen">Άνοιγμα</span> και 🗑 <span class="ci-ui" data-key="Delete">Διαγραφή</span> (διαχειριστές).
@@ -496,8 +496,8 @@ class="ci-ui" data-key="LeaveWithoutSaving">Αποχώρηση χωρίς απο
 1. <span class="ci-ui" data-key="CheckConnection">Έλεγχος σύνδεσης</span>: ανοίγει και διαβάζει τη βάση δεδομένων αμέσως.
 2. <span class="ci-ui" data-key="ChangeDatabase">Αλλαγή βάσης δεδομένων</span> (διαχειριστές): δείτε παρακάτω.
 3. <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span>.
-4. <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span>: <span class="ci-ui" data-key="NotChecked">Δεν ελέγχθηκε</span>, <span class="ci-ui" data-key="Healthy">Υγιές</span> (η συμβουλή εργαλείου αναφέρει, για
-   παράδειγμα, <span class="ci-ui">Έγινε σύνδεση και ανάγνωση του σχήματος γνώσης σε … ms.</span>) ή <span class="ci-ui" data-key="Unavailable">Μη διαθέσιμο</span> με την
+4. <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span>: <span class="ci-ui" data-key="NotChecked">Δεν ελέγχθηκε</span>, <span class="ci-ui" data-key="DatabaseHealthy">Υγιής</span> (η συμβουλή εργαλείου αναφέρει, για
+   παράδειγμα, <span class="ci-ui">Έγινε σύνδεση και ανάγνωση του σχήματος γνώσης σε … ms.</span>) ή <span class="ci-ui" data-key="DatabaseUnhealthy">Μη διαθέσιμη</span> με την
    αιτία: <span class="ci-msg" data-key="Svc_StorageHealthTimeout">Η βάση δεδομένων δεν απάντησε εντός 30 δευτερολέπτων.</span> ή <span class="ci-msg" data-key="Svc_StorageHealthError">Δεν ήταν δυνατό το άνοιγμα
    ή η ανάγνωση της βάσης δεδομένων· δείτε το αρχείο καταγραφής του διακομιστή.</span>
 5. <span class="ci-ui" data-key="DatabaseSizeLabel">Μέγεθος βάσης δεδομένων</span> (<span class="ci-ui">· ολόκληρη η κοινόχρηστη βάση δεδομένων</span> για κοινόχρηστη βάση).
@@ -586,9 +586,9 @@ class="ci-ui" data-key="LeaveWithoutSaving">Αποχώρηση χωρίς απο
 
 1. <span class="ci-ui" data-key="GxArchitectureTitle">Χάρτης αρχιτεκτονικής</span>: ο [εξερευνητής γράφων](./graph-explorer#architecture-map) για αυτό το έργο.
 2. <span class="ci-ui">… υποέργα · … σημεία εισόδου · … έργα δοκιμών</span>.
-3. Μια <span class="ci-ui" data-key="StructureSolution">Λύση</span> ή ένας <span class="ci-ui" data-key="NavWorkspace">Χώρος εργασίας</span> με το αρχείο δηλώσεών του και <span class="ci-ui">… μέλη</span>.
+3. Μια <span class="ci-ui" data-key="StructureSolution">Λύση</span> ή ένας <span class="ci-ui" data-key="StructureWorkspace">Χώρος εργασίας</span> με το αρχείο δηλώσεών του και <span class="ci-ui">… μέλη</span>.
 4. Ένα υποέργο: όνομα, τύπος (<span class="ci-ui" data-key="ChatModeWeb">Ιστός</span>, <span class="ci-ui" data-key="StructureTypeWorker">Worker</span>, <span class="ci-ui" data-key="StructureTypeConsole">Κονσόλα</span>, <span
-   class="ci-ui" data-key="StructureTypeDesktop">Desktop</span>, <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Host εφαρμογής</span>, <span class="ci-ui" data-key="StructureTypeTest">Δοκιμές</span>, <span
+   class="ci-ui" data-key="StructureTypeDesktop">Desktop</span>, <span class="ci-ui" data-key="StructureTypeApp">Εφαρμογή</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Host εφαρμογής</span>, <span class="ci-ui" data-key="StructureTypeTest">Δοκιμές</span>, <span
    class="ci-ui" data-key="StructureTypeLibrary">Βιβλιοθήκη</span>), πλαίσια προορισμού, <span class="ci-ui">… αρχεία</span>, η διαδρομή του και <span class="ci-ui" data-key="LinkDependsOn">Εξαρτάται από</span>.
 5. <span class="ci-ui">Εμφάνιση όλων (…)</span> / <span class="ci-ui" data-key="ShowFewerFinishedRuns">Εμφάνιση λιγότερων</span> (αρχικά εμφανίζονται 12).
 
@@ -695,10 +695,10 @@ class="ci-ui" data-key="EntitiesByKind">Οντότητες ανά είδος</sp
 />
 
 1. Οι προκαθορισμένες επιλογές <span class="ci-ui" data-key="Range1h">1 ώρα</span>, <span class="ci-ui" data-key="Range24h">24 ώρες</span> (η προεπιλογή), <span class="ci-ui" data-key="Range7d">7 ημέρες</span>, <span
-   class="ci-ui" data-key="Range30d">30 ημέρες</span>, <span class="ci-ui" data-key="Range90d">90 ημέρες</span> και <span class="ci-ui" data-key="AiEventKeep1Year">1 έτος</span>, και η επιλογή <span class="ci-ui" data-key="ChatOptionCustom">Προσαρμοσμένο</span>
+   class="ci-ui" data-key="Range30d">30 ημέρες</span>, <span class="ci-ui" data-key="Range90d">90 ημέρες</span> και <span class="ci-ui" data-key="AiEventKeep1Year">1 έτος</span>, και η επιλογή <span class="ci-ui" data-key="RangeCustom">Προσαρμοσμένο</span>
    (<span class="ci-ui" data-key="RangeCustomDescription">Επιλογή αρχής και τέλους (ημερομηνία και ώρα)</span>). Μια προκαθορισμένη επιλογή που υπερβαίνει τη διάρκεια διατήρησης των δεδομένων είναι απενεργοποιημένη: <span
    class="ci-ui">Μεγαλύτερο από τη διατήρηση των … ημερών</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">Από</span> και 3. <span class="ci-ui" data-key="AiRtTo">Έως</span>: ημερομηνία και ώρα. Το άνοιγμα της επιλογής Προσαρμοσμένο ξεκινά από το χρονικό διάστημα της
+2. <span class="ci-ui" data-key="RangeFrom">Από</span> και 3. <span class="ci-ui" data-key="RangeUntil">Έως</span>: ημερομηνία και ώρα. Το άνοιγμα της επιλογής Προσαρμοσμένο ξεκινά από το χρονικό διάστημα της
    τρέχουσας προκαθορισμένης επιλογής.
 4. <span class="ci-ui" data-key="RangeApply">Εφαρμογή</span> ή <span class="ci-ui" data-key="Cancel">Ακύρωση</span>. Ένα προσαρμοσμένο εύρος που έχει εφαρμοστεί εμφανίζεται ως κουμπί με τις ημερομηνίες του (με ένα κλικ
    μπορείτε να το επεξεργαστείτε).

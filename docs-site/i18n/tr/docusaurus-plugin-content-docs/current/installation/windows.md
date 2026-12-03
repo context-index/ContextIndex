@@ -65,7 +65,7 @@ info: Microsoft.Hosting.Lifetime[14]
 ```
 
 **http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın. Konsol penceresini kapatmak (veya
-<kbd>Ctrl</kbd>+<kbd>C</kbd>) ContextIndex'i durdurur; devam eden dizinleme çalışmaları <span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span> olarak işaretlenir ve sonraki
+<kbd>Ctrl</kbd>+<kbd>C</kbd>) ContextIndex'i durdurur; devam eden dizinleme çalışmaları <span class="ci-ui" data-key="ChatStatusInterrupted">Kesildi</span> olarak işaretlenir ve sonraki
 başlatmada artımlı olarak devam eder.
 
 ### SmartScreen {#smartscreen}

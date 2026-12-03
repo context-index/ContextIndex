@@ -70,7 +70,7 @@ referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kay
 1. <span class="ci-ui" data-key="LogsText">Metin ara</span>: mesajın, özel durumun veya başka bir alanın bir bölümü.
 2. <span class="ci-ui" data-key="Level">Düzey</span>: <span class="ci-ui" data-key="LogsAllLevels">Tüm düzeyler</span> veya bir minimum düzey (İzleme, Hata ayıklama, Bilgi, Uyarı, Hata,
    Kritik).
-3. <span class="ci-ui" data-key="LogsTimeRange">Zaman</span>: 1 sa, 24 sa (varsayılan), 7 gün, 30 gün, <span class="ci-ui" data-key="LogsAllTime">Tüm zamanlar</span> veya <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>
+3. <span class="ci-ui" data-key="LogsTimeRange">Zaman</span>: 1 sa, 24 sa (varsayılan), 7 gün, 30 gün, <span class="ci-ui" data-key="LogsAllTime">Tüm zamanlar</span> veya <span class="ci-ui" data-key="LogsFrom">Başlangıç</span>
    ve <span class="ci-ui" data-key="LogsTo">Bitiş</span> ile <span class="ci-ui" data-key="LogsCustomRange">Özel aralık</span>.
 4. <span class="ci-ui" data-key="LogsMoreFilters">Diğer filtreler</span>: <span class="ci-ui" data-key="LogsCategory">Kategori</span> (örneğin `ContextIndex.Modules.Indexing`),
    <span class="ci-ui" data-key="LogsTraceId">İz kimliği</span> (tek bir istek), <span class="ci-ui" data-key="GroupBy_user">Kullanıcı</span> (kullanıcı kimliği) ve <span class="ci-ui" data-key="GroupBy_project">Proje</span>
@@ -79,7 +79,7 @@ referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kay
    <span class="ci-ui" data-key="LogsChannel_oauth">OAuth</span> veya <span class="ci-ui" data-key="LogsChannel_background">Arka plan</span> (zamanlayıcı, dizinleme, bakım).
 6. <span class="ci-ui" data-key="Search">Ara</span> filtreleri uygular, <span class="ci-ui" data-key="LogsReset">Filtreleri sıfırla</span> filtreleri temizler.
 
-Arama sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: dosyalar en yenisi önce okunur, zaman aralığı dışındaki günlere ait dosyalar atlanır ve
+<span class="ci-ui" data-key="ObsGroup_search">Arama</span> sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: dosyalar en yenisi önce okunur, zaman aralığı dışındaki günlere ait dosyalar atlanır ve
 kayıtlar akış hâlinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
 <span class="ci-ui" data-key="LogsTruncated">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui" data-key="LogsNoEntries">Kayıt
 yok</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
