@@ -94,7 +94,7 @@ limited files</span> on the run page and on the project's quality tab (*Project 
 
 | Reason | Meaning |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">Too large</span> | Larger than the maximum file size; <span class="ci-ui">Raise to …</span> next to the folder sets the folder's limit to the next power of two that includes it |
+| <span class="ci-ui" data-key="AiHfTooLarge">Too large</span> | Larger than the maximum file size; <span class="ci-ui" data-key="FileLimitsRaise">Raise to …</span> next to the folder sets the folder's limit to the next power of two that includes it |
 | <span class="ci-ui" data-key="FileLimitReason_binary">Binary</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generated</span> | Excluded by content |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Encoding</span> | Not valid UTF-8; read as Windows-1252 |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Analyzer limit</span> | Structure recorded in part (JSON entities, outline), or source code above 16 MB indexed as text |
@@ -113,7 +113,7 @@ limited files</span> on the run page and on the project's quality tab (*Project 
 
 1. The files of the latest run counted by reason, or <span class="ci-ui" data-key="FileLimitsNone">No file was skipped or limited.</span>
 2. <span class="ci-ui" data-key="FileLimitsFolders">Maximum file size per folder</span>: each folder's limit and where it comes from, the
-   files it skipped for their size, and <span class="ci-ui">Raise to …</span> when a larger limit would include them. Below, the files
+   files it skipped for their size, and <span class="ci-ui" data-key="FileLimitsRaise">Raise to …</span> when a larger limit would include them. Below, the files
    themselves (25 per page) with their folder, path, reason, size and message.
 
 `contextindex projects file-limits <project> [--run <run>]` and `GET /api/v1/monitoring/projects/{projectId}/file-limits`

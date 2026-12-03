@@ -369,6 +369,10 @@ bei 1440 px und auf ein Smartphone. `ResponsiveTableTests` (E2E) prüft jede Sei
   prüft einen Viewport von 390 px auf horizontalen Überlauf und führt strukturelle Prüfungen der Barrierefreiheit (Namen, Beschriftungen, Orientierungspunkte, ARIA-Verweise,
   doppelte IDs) auf den Hauptseiten durch; `ContentSecurityPolicyTests` prüft die Richtlinie in einem echten Browser.
 
+## Die Abschnitte der Komponentenseite {#ui-kit-sections}
+
+Die Seite `/ui-kit` (Administratoren) ist in diese Abschnitte gegliedert: <span class="ci-ui" data-key="KitButtons">Schaltflächen und Identität</span>, <span class="ci-ui" data-key="KitInputs">Eingaben</span>, <span class="ci-ui" data-key="KitStatus">Status, Sicherheit und Badges</span>, <span class="ci-ui" data-key="KitFeedback">Rückmeldungen und Overlays</span>, <span class="ci-ui" data-key="KitData">Datentabelle</span>, <span class="ci-ui" data-key="KitStates">Leer-, Fehler- und Zugriffszustände</span>, <span class="ci-ui" data-key="KitCharts">Kennzahlen und Diagramme</span>, <span class="ci-ui" data-key="KitEvidence">Code, Belege und Graph</span>, <span class="ci-ui" data-key="KitMotion">Animationen</span>.
+
 ## Verwandte Seiten {#related-pages}
 
 - [Lokalisierung](./localization.md).

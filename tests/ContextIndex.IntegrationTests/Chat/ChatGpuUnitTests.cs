@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Runtime.CompilerServices;
 using System.Text;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
@@ -67,15 +68,34 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
     public TimeSpan CpuTokenDelay { get; set; } = TimeSpan.FromMilliseconds(40);
     public long FreeAfterLoad { get; set; } = 9L << 30;
 
+    /// <summary>The acceleration pack's answer when the native runtime loads (null: no pack; e.g. <c>ChatNativeBackendHook.Select</c>).</summary>
+    public Func<ChatNativeBackend?>? Pack { get; set; }
+    /// <summary>The chat runtime's GPUs are the pack's (the native setup asks <c>ChatNativeBackendHook.Devices()</c>).</summary>
+    public bool PackGpus { get; set; }
+    /// <summary>False: the pack's build is chosen but lists no GPU (a missing vendor library, a driver that is too old).</summary>
+    public bool PackLoads { get; set; } = true;
+    /// <summary>The ggml devices the pack's build registers ("CUDA0", ...).</summary>
+    public List<LlamaDevice> PackDevices { get; } = [];
+
+    /// <summary>Like <c>LlamaSession.ConfigureNative</c>: the choice of <see cref="LlamaNativeSelection"/>, then the build it loads.</summary>
     public LlamaNativeInfo Initialize(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger)
     {
         if (Native is not null) return Native;
         InitializedWithVulkan = preferVulkan;
         Visible = visibleVulkanDevices;
         var cpu = new LlamaDevice("CPU", "Test CPU", "cpu", 0, 0);
-        Native = preferVulkan && VulkanLoads
-            ? new LlamaNativeInfo { Vulkan = true, Description = "llama.cpp Vulkan (CPU AVX2)", Devices = [cpu, .. VulkanDevices], VisibleVulkanDevices = visibleVulkanDevices }
-            : new LlamaNativeInfo { Vulkan = false, Description = "llama.cpp CPU (AVX2)", Devices = [cpu] };
+        var choice = LlamaNativeSelection.Choose(preferVulkan, PackGpus, Pack ?? (() => null));
+        Native = choice.Pack is { } pack
+            ? PackLoads
+                ? new LlamaNativeInfo { Description = $"llama.cpp {pack.Name} (acceleration pack)", Devices = [cpu, .. PackDevices], PackBackend = pack.Name }
+                : new LlamaNativeInfo
+                {
+                    Description = "llama.cpp CPU (AVX2)", Devices = [cpu], PackBackend = pack.Name,
+                    PackFailure = $"the {pack.Name} build of the acceleration pack lists no GPU (native runtime: llama.cpp CPU (AVX2))",
+                }
+            : choice.Vulkan && VulkanLoads
+                ? new LlamaNativeInfo { Vulkan = true, Description = "llama.cpp Vulkan (CPU AVX2)", Devices = [cpu, .. VulkanDevices], VisibleVulkanDevices = visibleVulkanDevices }
+                : new LlamaNativeInfo { Vulkan = false, Description = "llama.cpp CPU (AVX2)", Devices = [cpu], PackFailure = choice.PackFailure };
         return Native;
     }
 
