@@ -67,6 +67,21 @@ class Npu:
     sources: list = field(default_factory=list)
 
 
+FINGERPRINT_PREFIX = "mf1-"  # machine fingerprint, version 1 (machine.py documents the inputs)
+RUNNERS = ("local", "kaggle", "ci")
+
+
+def canonical(text):
+    """Spelling-independent form of a hardware name: lower case, no (R)/(TM), single spaces."""
+    text = re.sub(r"\((r|tm)\)", " ", (text or "").lower())
+    return " ".join(re.sub(r"[^a-z0-9.]+", " ", text).split())
+
+
+def ram_class_gb(ram_gb):
+    """Installed memory as seen by the OS is a little below the installed size (shared video memory, firmware): round up to 4 GB."""
+    return int(-(-float(ram_gb) // 4) * 4)
+
+
 @dataclass
 class Hardware:
     cpu: dict
@@ -78,6 +93,9 @@ class Hardware:
     container: bool = False
     product_probe: bool = False  # a running instance answered: its detection was used
     notes: list = field(default_factory=list)
+    runner: str = "local"  # local | kaggle | ci: shared runners are grouped by hardware class, never by installation
+    identity: str = ""  # SHA-256 of the installation id (empty for shared runners and containers); never the id itself
+    storage: list = field(default_factory=list)  # [{kind: nvme|ssd|hdd|unknown, size_gb, bus}]: no serial numbers, no names
 
     def to_dict(self):
         return asdict(self)
@@ -87,10 +105,19 @@ class Hardware:
         return self.os.get("system") == "Windows"
 
     @property
+    def fingerprint_basis(self):
+        return "installation" if self.identity else "hardware-class"
+
+    @property
     def fingerprint(self):
-        stable = dict(cpu=self.cpu.get("model"), ram=round(self.ram_gb), os=self.os.get("system"),
-                      gpus=[(g.vendor, g.name, g.vram_bytes) for g in self.gpus], npus=[(n.vendor, n.name) for n in self.npus])
-        return "hw-" + hashlib.sha256(json.dumps(stable, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        """Stable, privacy-safe machine fingerprint: SHA-256 over the hashed installation id (local machines only), the CPU model,
+        cores and threads, the memory class, the OS family and the sorted GPU models (PCI ids). The NPU is not part of it (it is part of the
+        processor, and the OS tools and the product's probe do not always see it). Driver and OS versions, VRAM readings,
+        storage and host names are not part of it, so a driver update or a new disk keeps the machine; a new GPU makes it a new one."""
+        stable = dict(v=1, identity=self.identity, cpu=canonical(self.cpu.get("model")), cores=self.cpu.get("cores"),
+                      threads=self.cpu.get("threads"), ram=ram_class_gb(self.ram_gb), os=self.os.get("system"),
+                      gpus=sorted((g.vendor, g.pci_id or canonical(g.name)) for g in self.gpus))
+        return FINGERPRINT_PREFIX + hashlib.sha256(json.dumps(stable, sort_keys=True).encode()).hexdigest()[:32]
 
     @classmethod
     def from_dict(cls, data):
@@ -106,8 +133,8 @@ class Environment:
     def system(self):
         return platform.system()
 
-    def run(self, argv, timeout=20):
-        """Standard output of a command, or None when it is missing or fails."""
+    def run(self, argv, timeout=90):
+        """Standard output of a command, or None when it is missing, fails or does not answer in time (PowerShell can take a minute on a busy machine)."""
         if shutil.which(argv[0]) is None:
             return None
         try:
@@ -170,6 +197,27 @@ class Environment:
     def container(self):
         return Path("/.dockerenv").exists() or bool(os.getenv("KAGGLE_KERNEL_RUN_TYPE"))
 
+    def runner(self):
+        """local, kaggle or ci: shared runners have no installation of their own to identify."""
+        if os.getenv("KAGGLE_KERNEL_RUN_TYPE"):
+            return "kaggle"
+        return "ci" if os.getenv("GITHUB_ACTIONS") or os.getenv("CI") else "local"
+
+    def installation_id(self):
+        """The OS installation id (Windows MachineGuid, macOS platform UUID, Linux machine-id); '' when the OS does not tell."""
+        try:
+            from hardware import local_installation_id
+            return local_installation_id() or ""
+        except (OSError, ImportError, subprocess.SubprocessError):
+            return ""
+
+    def storage(self):
+        """Physical disks without serial numbers or names: kind (nvme, ssd, hdd, unknown), size in GB, bus."""
+        if self.system() == "Windows":
+            return storage_from_windows(self.run(["powershell", "-NoProfile", "-Command",
+                                                  "Get-PhysicalDisk | Select-Object MediaType, BusType, Size | ConvertTo-Json"]))
+        return storage_from_lsblk(self.run(["lsblk", "-b", "-d", "-n", "-o", "NAME,SIZE,ROTA,TRAN,TYPE"]))
+
 
 # ---------- product probe ----------
 
@@ -207,6 +255,39 @@ def gpus_from_nvidia_smi(output):
         found.append(Gpu(vendor="nvidia", name=row[0].strip(), driver=row[1].strip(), vram_bytes=int(float(row[2])) * 1024**2,
                          pci_id=pci, integrated=False, sources=["nvidia-smi"]))
     return found
+
+
+def _disk(kind, size_bytes, bus):
+    return dict(kind=kind, size_gb=round(int(size_bytes) / 1000**3), bus=bus or None)
+
+
+def storage_from_windows(output):
+    """Get-PhysicalDisk | Select MediaType, BusType, Size | ConvertTo-Json."""
+    try:
+        data = json.loads(output) if output and output.strip() else []
+    except ValueError:
+        return []
+    found = []
+    for item in [data] if isinstance(data, dict) else data:
+        size, bus, media = item.get("Size"), str(item.get("BusType") or ""), str(item.get("MediaType") or "")
+        if not size:
+            continue
+        kind = "nvme" if bus.lower() == "nvme" else {"ssd": "ssd", "hdd": "hdd"}.get(media.lower(), "unknown")
+        found.append(_disk(kind, size, bus.lower()))
+    return sorted(found, key=lambda d: (d["kind"], -d["size_gb"]))
+
+
+def storage_from_lsblk(output):
+    """lsblk -b -d -n -o NAME,SIZE,ROTA,TRAN,TYPE: whole disks only; RAM, loop and optical devices are not storage."""
+    found = []
+    for line in (output or "").splitlines():
+        columns = line.split()
+        if len(columns) < 3 or columns[-1] != "disk" or columns[0].startswith(("zram", "ram", "loop", "nbd", "sr")) or not columns[1].isdigit():
+            continue
+        transport = columns[3] if len(columns) == 5 else None
+        kind = "nvme" if transport == "nvme" else "hdd" if columns[2] == "1" else "ssd" if columns[2] == "0" else "unknown"
+        found.append(_disk(kind, columns[1], transport))
+    return sorted(found, key=lambda d: (d["kind"], -d["size_gb"]))
 
 
 def gpus_from_cim(output):
@@ -375,8 +456,9 @@ def vulkan_vendors(env):
     return {v for v in map(_icd_vendor, names) if v}, True
 
 
-def discover(env=None, probe=None, npu=None):
-    """probe / npu: live or recorded answers of /api/v1/admin/embedding-hardware and /api/v1/admin/npu (None: no instance)."""
+def discover(env=None, probe=None, npu=None, runner=None):
+    """probe / npu: live or recorded answers of /api/v1/admin/embedding-hardware and /api/v1/admin/npu (None: no instance).
+    runner: local, kaggle or ci (default: the environment says); only a local, non-container machine is identified by its installation."""
     env = env or Environment()
     system = env.system()
     smi = env.run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total,pci.device_id", "--format=csv,noheader,nounits"])
@@ -406,5 +488,10 @@ def discover(env=None, probe=None, npu=None):
     for index, item in enumerate(npus):
         item.id = f"npu{index + 1}"
     notes = [] if probe is not None else ["no running instance: GPU and NPU support is inferred from the OS tools"]
+    runner = runner or env.runner()
+    container = env.container()
+    raw_identity = env.installation_id() if runner == "local" and not container else ""
+    identity = hashlib.sha256(("contextindex-machine-v1:" + raw_identity).encode()).hexdigest() if raw_identity else ""
     return Hardware(cpu=env.cpu(), ram_gb=round(env.ram_bytes() / 1024**3, 1), os=env.os_info(), gpus=gpus, npus=npus,
-                    laptop=env.battery()[0], container=env.container(), product_probe=probe is not None, notes=notes)
+                    laptop=env.battery()[0], container=container, product_probe=probe is not None, notes=notes,
+                    runner=runner, identity=identity, storage=env.storage())
