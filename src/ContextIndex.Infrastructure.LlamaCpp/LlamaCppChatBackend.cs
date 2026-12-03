@@ -384,14 +384,19 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // The Vulkan build is chosen whenever a usable GPU exists (even if this model does not fit), so that later models can use it
             // without a restart; every usable GPU is made visible, the device is chosen per load.
             var usable = next.Reason is GpuFallbackReasons.Off or GpuFallbackReasons.NoBackend or GpuFallbackReasons.PreviousAttemptFailed or GpuFallbackReasons.DeviceLost
-                ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).Select(d => d.Index).ToList() ?? [];
-            var preferVulkan = usable.Count > 0;
-            vulkanRequested = preferVulkan;
+                ? [] : probed?.Devices.Where(d => d.Supported && selfTests.Blocked(d) is null).ToList() ?? [];
+            // An acceleration pack's CUDA devices (a machine without a Vulkan GPU) are served by the pack's build, which the native setup asks
+            // the pack for: they never make the Vulkan build preferred, and their CUDA indices are no Vulkan loader indices.
+            var vulkanUsable = usable.Where(d => d.Backend != GpuBackends.Cuda).Select(d => d.Index).ToList();
+            var gpu = usable.Count > 0;
+            vulkanRequested = gpu;
             LlamaNativeInfo native;
-            if (preferVulkan) guard.Begin("native");
-            try { native = runtime.Initialize(preferVulkan, usable, logger); }
-            finally { if (preferVulkan) guard.Complete(); }
-            if (preferVulkan && !native.HasGpuBackend) logger.LogWarning("The GPU backend of llama.cpp could not be loaded; the CPU build is used ({Native})", native.Description);
+            if (gpu) guard.Begin("native");
+            try { native = runtime.Initialize(vulkanUsable.Count > 0, vulkanUsable, logger); }
+            finally { if (gpu) guard.Complete(); }
+            if (gpu && !native.HasGpuBackend)
+                logger.LogWarning("The GPU backend of llama.cpp could not be loaded; the CPU build is used ({Native}{Failure})", native.Description,
+                    native.PackFailure is { } packFailure ? "; " + packFailure : "");
             return native;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -411,7 +416,8 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         if (next.UsesGpu)
         {
             if (!native.HasGpuBackend)
-                next = Cpu(next, settings, GpuFallbackReasons.LibraryFailed, $"The GPU backend could not be loaded; native runtime: {native.Description}.");
+                next = Cpu(next, settings, GpuFallbackReasons.LibraryFailed, $"The GPU backend could not be loaded; native runtime: {native.Description}" +
+                    (native.PackFailure is { } packFailure ? $" ({packFailure})." : "."));
             else if ((target = MapDevice(native, next.Device!)) is null)
                 next = Cpu(next, settings, GpuFallbackReasons.DeviceInitFailed,
                     $"llama.cpp lists {string.Join(", ", native.Devices.Where(d => GpuBackends.IsGpu(d.Backend)).Select(d => $"{d.Name} ({d.Description})").DefaultIfEmpty("no GPU"))}.");
@@ -776,7 +782,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             // The Vulkan build was asked for and could not be loaded: a restart does not help. Otherwise the process started without a usable
             // GPU (acceleration off, no GPU found, every GPU failed before): a restart loads the Vulkan build.
             return vulkanRequested
-                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded{(cpuOnly.PackBackend is { } pack ? $" (the {pack} build of the acceleration pack)" : "")}; this process runs the CPU build ({cpuOnly.Description}).")
+                ? (GpuFallbackReasons.LibraryFailed, $"The GPU backend of llama.cpp could not be loaded{(cpuOnly.PackFailure is { } packFailure ? $" ({packFailure})" : cpuOnly.PackBackend is { } pack ? $" (the {pack} build of the acceleration pack)" : "")}; this process runs the CPU build ({cpuOnly.Description}).")
                 : (GpuFallbackReasons.RestartRequired, $"This process started without a usable GPU and runs the CPU build ({cpuOnly.Description}).");
         }
         return null;

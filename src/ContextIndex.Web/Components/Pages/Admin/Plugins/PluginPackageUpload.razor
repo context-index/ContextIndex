@@ -6,7 +6,7 @@
 @using ContextIndex.Infrastructure.Plugins
 
 @* Upload of a plugin package (.cipkg): drag & drop or file picker, streamed to the installer with a determinate progress bar. A free plugin
-   that may become paid is refused until the administrator confirms the free-plugin terms shown here; the same file is then sent again. *@
+   with free-plugin terms is refused until the administrator confirms the free-plugin terms shown here; the same file is then sent again. *@
 <div class="ci-pkg-upload @(dragging ? "ci-pkg-upload-drag" : "") @(busy ? "ci-pkg-upload-busy" : "")" data-testid="plugin-upload">
     <div class="ci-pkg-drop">
         <span class="ci-pkg-drop-icon" aria-hidden="true"><Icon Path="@Icons.Upload" Size="22" /></span>
@@ -110,7 +110,7 @@
                 acceptedTerms));
         });
         busy = false;
-        // A free plugin that may become paid: keep the file and ask for the terms.
+        // A free plugin with free-plugin terms: keep the file and ask for the terms.
         pending = result is null && ErrorFor("acceptFreeTerms") is not null ? file : null;
         if (result is not null)
         {

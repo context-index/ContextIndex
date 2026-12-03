@@ -205,10 +205,10 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Equal(expected, PluginStoreCategories.Resolve(declared, [capability]));
 
     [Fact]
-    public void The_price_model_distinguishes_free_free_that_may_become_paid_and_paid()
+    public void The_price_model_distinguishes_free_and_paid_and_free_plugins_with_terms_are_simply_free()
     {
         Assert.Equal(PluginStorePrices.Free, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("free", false)), null).Price);
-        Assert.Equal(PluginStorePrices.FreeMayBecomePaid, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("free", true)), null).Price);
+        Assert.Equal(PluginStorePrices.Free, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("free", true)), null).Price);
         Assert.Equal(PluginStorePrices.Paid, new PluginStoreListing("a", Catalog("a", "A", pricing: new PluginPricing("paid", false)), null).Price);
         Assert.Equal(PluginStorePrices.Unknown, new PluginStoreListing("a", Catalog("a", "A"), null).Price);
         Assert.Equal(PluginStorePrices.Free, new PluginStoreListing("b", null, Cloud("b", "B", forSale: false, trialDays: null, personal: true)).Price);
@@ -290,7 +290,8 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Contains("Lines pack", lines.TextContent, StringComparison.Ordinal);
         Assert.Contains("Acme Ltd", lines.QuerySelector("[data-testid=plugin-store-card-publisher]")!.TextContent, StringComparison.Ordinal);
         Assert.NotNull(lines.QuerySelector("[data-testid=plugin-store-first-party]"));
-        Assert.Equal("Free, may become paid", lines.QuerySelector("[data-testid=plugin-store-price]")!.TextContent.Trim());
+        Assert.Equal("Free", lines.QuerySelector("[data-testid=plugin-store-price]")!.TextContent.Trim());
+        Assert.DoesNotContain("become paid", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("Languages", lines.QuerySelector("[data-testid=plugin-store-category-badge]")!.TextContent.Trim());
         Assert.Equal("update-available", lines.QuerySelector("[data-ui-id='admin.plugins.store.card.status']")!.GetAttribute("data-lifecycle"));
         Assert.Equal("true", lines.QuerySelector("[data-testid=plugin-catalog-platform]")!.GetAttribute("data-compatible"));
@@ -374,7 +375,8 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Equal(2, granted.Count);
         Assert.Contains("api.example.org", granted[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("MIT", Dom.One(cut, "[data-testid=plugin-store-detail-licence]").TextContent, StringComparison.Ordinal);
-        Assert.Contains("free-plugin terms", Dom.One(cut, "[data-testid=plugin-store-detail-pricing]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("Free", Dom.One(cut, "[data-testid=plugin-store-detail-pricing]").TextContent.Trim());
+        Assert.DoesNotContain("become paid", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Dom.One(cut, "[data-testid=plugin-catalog-install]").Click();
         Assert.Equal("acme.lines", installed?.Entry.Id);
         Assert.Equal(1, usage.Snapshot().GetValueOrDefault("feature:plugin-store.action.install"));

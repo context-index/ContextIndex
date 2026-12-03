@@ -1,0 +1,119 @@
+---
+title: "Dizinleme nasıl çalışır"
+description: "Diskteki bir dosyadan sıralanmış bir arama sonucuna uzanan on bir adım: ContextIndex'in formülleri ve sabitleri ile animasyonlu bir anlatım."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import IndexingExplainer from '@site/src/components/IndexingExplainer';
+import ThemedImage from '@theme/ThemedImage';
+
+ContextIndex bir projenin dosyalarını metin bölümlerine, vektörlere, arama terimlerine ve bir bilgi grafiğine dönüştürür ve arama yaptığınızda
+bunları birleştirir. Bu sayfa bir dosyayı on bir adım boyunca izler. Terimler [Kavramlar ve sözlük](./concepts) sayfasında tanımlanır.
+
+## Animasyonlu anlatım {#explainer}
+
+Anlatım, bu belgelerin parçası olan ve ağ erişimi gerektirmeyen tek bir sayfadır. Her adımı örnek verilerle canlandırır; formüller ve sabitler
+ürünün kendisine aittir ve her adım bunların geldiği kaynak dosyaları listeler.
+
+<IndexingExplainer title="Animasyonlu dizinleme ve arama" openLabel="Anlatımı yeni sekmede aç" />
+
+<ThemedImage
+  alt="Anlatımın 10. adımı: anahtar kelime sıralaması ile vektör sıralaması tek bir sıralamada birleştirilir"
+  sources={{
+    light: require('./img/how-indexing-works/fusion-light.png').default,
+    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+  }}
+/>
+
+## Okuma {#read}
+
+Bir çalışma zamanlamaya göre veya bir projede <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span> seçtiğinizde başlar. İlerlemesi <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span> sayfasındadır.
+
+### 1. Tara ve değişiklikleri algıla {#scan}
+
+Tarama, bir kaynak klasörün uygun her dosyasını listeler ve değişiklik belirtecini, yoksa boyutunu ve değiştirilme zamanını (bir saniye
+toleransla), saklanan durumla karşılaştırır. Değişmeyen dosyalar atlanır, yalnızca yeni ve değişen dosyalar devam eder. Yeniden okunan ama
+içerik özeti ve çözümleyici sürümü aynı kalan bir dosya da değişmemiş sayılır. Yeniden adlandırmalar içerik özetinden tanınır. Eksik dosyalar
+yalnızca tarama uyarısız tamamlandığında kaldırılır. <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span> her dosyayı yeniden okur.
+
+### 2. Bir çözümleyiciyle ayrıştır {#parse}
+
+Dosya türüne uygun bir çözümleyici metni okur ve tahmin etmek yerine yapıyı çıkarır: bölümler, sınıflar ve yöntemler gibi varlıklar ve
+çağrılar gibi ilişkiler, her biri satır numaralarıyla. C#, Roslyn kullanır: bölümler ve parçalar dosyanın kendisinden, varlıklar ve ilişkiler
+ise tüm kaynak klasörün bir modelinden gelir. Bu modelin kanıtladıkları <span class="ci-ui" data-key="CertaintyVerified">doğrulanmış</span> olur; sezgisel bulgular <span class="ci-ui" data-key="CertaintyInferred">çıkarımsal</span>
+olarak işaretlenir.
+
+## Dizinleme {#index}
+
+### 3. Parçalara ayır {#chunks}
+
+Metin yapısına göre bölünür. 1. veya 2. düzey bir Markdown başlığı ya da bir C# türü yeni bir parça başlatır, küçük komşular 1.200 karakterlik
+hedef boyuta kadar birleştirilir ve 2.400 karakterlik üst sınırı aşan her şey, tercihen boş bir satırdan bölünür. Kod blokları ve tablolar
+mümkün olduğunda bütün kalır. Her parça tam satır aralığını korur. İki boyut da <span class="ci-ui" data-key="Settings">Ayarlar</span> → <span class="ci-ui" data-key="SearchDefaults">Arama varsayılanları</span> altında değiştirilir:
+<span class="ci-ui" data-key="ChunkTargetCharacters">Hedef parça boyutu (karakter)</span> ve <span class="ci-ui" data-key="ChunkMaxCharacters">Maksimum parça boyutu (karakter)</span>.
+
+### 4. Birleştir, belirteçlere ayır ve özetle {#compose}
+
+Embedding girdisi belge başlığı, başlık yolu ve parça metninden oluşturulur; en fazla 4.000 karakterdir. SHA-256 özeti önbellek anahtarıdır:
+metni değişmeyen bir parça vektörünü korur ve yeniden hesaplanmaz. Model metni pasaj önekiyle, belirteçlere ayrılmış ve 512 belirteçte
+kesilmiş olarak alır.
+
+### 5. Embedding: havuzlama ve normalleştirme {#embed}
+
+Model tüm belirteçleri birlikte okur ve her belirteç için bir durum döndürür. Ortalama havuzlama bunları tek bir vektörde toplar; varsayılan
+`multilingual-e5-small` modelinde 384 sayıdır. L2 normalleştirmesi vektörü 1 uzunluğuna getirir, böylece kosinüs benzerliği sonradan bir nokta
+çarpımı olur. Modeller <span class="ci-ui" data-key="NavModels">Modeller ve Embedding'ler</span> sayfasında yönetilir.
+
+### 6. Metni, terimleri ve vektörleri sakla {#store}
+
+Belgeler toplu işlemlerle yazılır: her parça metni, satır aralığı ve anahtar kelime dizini için bir arama metniyle (başlık, başlık yolu, metin
+ve ilk parça için dosya yolu). `RefundOrder` gibi tanımlayıcılar sözcüklerine ayrılmış olarak da saklanır. Vektörler embedding aşamasından
+sonra gelir; her model ve metin özeti için bir tane. O zamana kadar bir parça yalnızca anahtar kelimelerle bulunur. SQLite FTS5 kullanır ve
+vektörleri BLOB olarak saklar. PostgreSQL, GIN dizinli `tsvector` ve pgvector kullanır; 5.000 vektörün üzerinde HNSW diziniyle arar.
+
+### 7. Bilgi grafiğini bağla {#link}
+
+Dizinlemeden sonra bağlayıcı her başvuruyu önce tam anahtarla, sonra benzersiz bir adla çözer (kendi projesi bağlı projelerin önüne geçer);
+belirsiz ve dış başvuruları bağlamadan bırakır. Belge metninde bulunan adlar, her zaman <span class="ci-ui" data-key="CertaintyInferred">çıkarımsal</span> olarak işaretlenen anmalara
+dönüşür: yalnızca en az dört karakterli ve en çok üç adayı olan ayırt edici adlar sayılır. Sonucu <span class="ci-ui" data-key="Explore">Bilgi gezgini</span> sayfasında gezersiniz.
+
+## Arama {#search}
+
+<span class="ci-ui" data-key="ObsGroup_search">Arama</span> sayfası <span class="ci-ui" data-key="ModeHybrid">Hibrit</span>, <span class="ci-ui" data-key="ModeKeyword">Anahtar kelime</span> ve <span class="ci-ui" data-key="ModeSemantic">Anlamsal</span> modlarını sunar. <span class="ci-ui" data-key="ModeHybrid">Hibrit</span> modu aşağıdaki adımların
+tümünü kullanır.
+
+### 8. Anlama göre ara {#meaning}
+
+Sorgu, bir pasaj gibi ancak sorgu önekiyle vektöre dönüştürülür. Tüm vektörlerin uzunluğu 1 olduğundan kosinüs benzerliği bir nokta
+çarpımıdır ve en yakın vektörler en benzer parçalara aittir. SQLite önce sıkıştırılmış `int8` kopyaları puanlar, sonra en iyi adayları tam
+`float32` vektörlerle yeniden sıralar. PostgreSQL, pgvector'ün kosinüs uzaklığını kullanır.
+
+### 9. Sözcüklere göre ara (BM25) {#words}
+
+Anahtar kelime araması sorgunun sözcüklerini ve tanımlayıcıların parçalarını alır (`RefundOrder`, `refund` ve `order` için de arar), dört veya
+daha fazla karakterli terimleri önek olarak eşleştirir ve terimleri VEYA ile birleştirir. Her parça BM25 ile puanlanır (`k1` = 1,2,
+`b` = 0,75): nadir terimler daha çok sayılır, uzun parçaların ağırlığı azaltılır. SQLite, FTS5'in BM25'ini kullanır; PostgreSQL aynı formülü
+kendi `tsvector` verisi üzerinde hesaplar. Tam bir tanımlayıcı, anlamı belirsiz olsa da bulunur.
+
+### 10. İki sıralamayı birleştir {#fusion}
+
+Anahtar kelime puanları ile vektör benzerlikleri karşılaştırılamaz, bu yüzden yalnızca sıralar birleştirilir. Her liste bir parçaya
+`1 / (60 + sıra)` verir; iki listede de bulunan parça iki değeri toplar ve yükselir. Bu karşılıklı sıra birleştirmesi iki ölçek arasında hiçbir
+ayar gerektirmez.
+
+### 11. Destekler, ön ağırlıklar ve varlık sıralaması {#ranking}
+
+Sorguda adı geçen bir varlığı tanımlayan belge küçük bir destek alır. Sorgu bir kaynak dosyanın tanımladığı bir sembolü adlandırıyorsa ve
+testlerle ilgili değilse, test dosyalarındaki sonuçlar puanlarının bir bölümünü, varsayılan olarak %10'unu (<span class="ci-ui" data-key="TestFilePenalty">Test dosyası sıralama cezası</span>) kaybeder;
+böylece tanım, onu kullanan testlerin üstünde yer alır. <span class="ci-ui" data-key="RerankTitle">Aramayı yeniden sıralama</span> altında seçilen bir yeniden sıralama eklentisi ardından öndeki
+sonuçları yeniden sıralayabilir. Varlık aramaları ad eşleşmesine, türe ve ad uzunluğuna göre sıralanır.
+
+## İlgili sayfalar {#related-pages}
+
+- [Kavramlar ve sözlük](./concepts)
+- [Ara](../user-guide/search) ve [Dizinleme İşleri](../user-guide/indexing-jobs)
+- [Ayarlar](../administration/settings#search-defaults)
+- [Mimari](../developer-guide/architecture)

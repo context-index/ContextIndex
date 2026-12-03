@@ -100,7 +100,7 @@ ContextIndex δεν κρατά ποτέ ολόκληρο το αρχείο στ�
 
 | Αιτία | Σημασία |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">Πολύ μεγάλο</span> | Μεγαλύτερο από το μέγιστο μέγεθος αρχείου· το <span class="ci-ui">Αύξηση σε …</span> δίπλα στον φάκελο ορίζει το όριο του φακέλου στην επόμενη δύναμη του δύο που το περιλαμβάνει |
+| <span class="ci-ui" data-key="AiHfTooLarge">Πολύ μεγάλο</span> | Μεγαλύτερο από το μέγιστο μέγεθος αρχείου· το <span class="ci-ui" data-key="FileLimitsRaise">Αύξηση σε …</span> δίπλα στον φάκελο ορίζει το όριο του φακέλου στην επόμενη δύναμη του δύο που το περιλαμβάνει |
 | <span class="ci-ui" data-key="FileLimitReason_binary">Δυαδικό</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Παραγόμενο</span> | Εξαιρείται λόγω περιεχομένου |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Κωδικοποίηση</span> | Μη έγκυρο UTF-8· διαβάζεται ως Windows-1252 |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Όριο αναλυτή</span> | Η δομή καταγράφηκε εν μέρει (οντότητες JSON, διάρθρωση) ή πηγαίος κώδικας πάνω από 16 MB ευρετηριάστηκε ως κείμενο |

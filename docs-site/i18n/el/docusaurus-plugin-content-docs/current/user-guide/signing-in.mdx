@@ -89,7 +89,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span>.
+1. <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">Κωδικός ανάκτησης</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 χαρακτήρες, για παράδειγμα abcde-fgh23 (κεφαλαία και παύλες δεν έχουν σημασία).</span>
 3. <span class="ci-ui" data-key="NewPassword">Νέος κωδικός πρόσβασης</span>: <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span>
 4. <span class="ci-ui" data-key="ConfirmPassword">Επιβεβαίωση κωδικού πρόσβασης</span>.
@@ -125,7 +125,7 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">Όνομα χρήστη ή διεύθυνση email</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">Αποστολή συνδέσμου</span>. Η απάντηση είναι πάντα η ίδια:
+2. <span class="ci-ui" data-key="SendResetLink">Αποστολή συνδέσμου</span>. Η απάντηση είναι πάντα η ίδια:
    <span class="ci-ui" data-key="ForgotPasswordSent">Αν υπάρχει λογαριασμός για αυτό το όνομα ή τη διεύθυνση, στείλαμε σύνδεσμο στη διεύθυνση email του.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">Ο σύνδεσμος ισχύει 30 λεπτά και λειτουργεί μία φορά. Δεν ήρθε τίποτα; Ελέγξτε τον φάκελο ανεπιθύμητων ή χρησιμοποιήστε κωδικό ανάκτησης.</span>
 3. <span class="ci-ui" data-key="BackToSignIn">Επιστροφή στη σύνδεση</span> και <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Χρήση κωδικού ανάκτησης</span>.
@@ -221,9 +221,9 @@ import Screenshot from '@site/src/components/Screenshot';
 2. Ο κωδικός της επιλεγμένης μεθόδου: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">Κωδικός από την εφαρμογή ελέγχου ταυτότητας</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 ψηφία· η εφαρμογή
    εμφανίζει νέο κωδικό κάθε 30 δευτερόλεπτα.</span>) ή κωδικός μέσω email ή SMS μετά την επιλογή <span class="ci-ui">Αποστολή κωδικού στο …</span>
    (<span class="ci-ui">6 ψηφία, ισχύει για 10 λεπτά, για μία χρήση.</span>).
-3. <span class="ci-ui">Απομνημόνευση αυτής της συσκευής για … ημέρες</span>: μόνο όταν το επιτρέπει ένας διαχειριστής. Στη συνέχεια, αυτό το πρόγραμμα περιήγησης παραλείπει το δεύτερο
+3. <span class="ci-ui" data-key="TwoFactorRemember">Απομνημόνευση αυτής της συσκευής για … ημέρες</span>: μόνο όταν το επιτρέπει ένας διαχειριστής. Στη συνέχεια, αυτό το πρόγραμμα περιήγησης παραλείπει το δεύτερο
    βήμα για τόσες ημέρες.
-4. <span class="ci-ui" data-key="AiVerify">Επαλήθευση</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">Επαλήθευση</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">Άλλοι τρόποι επιβεβαίωσης</span>: οι άλλες μέθοδοί σας και πάντα η επιλογή <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Χρήση κωδικού ανάκτησης</span>.
    Η επιλογή <span class="ci-ui" data-key="TwoFactorCancel">Σύνδεση με άλλον λογαριασμό</span> ακυρώνει τη σύνδεση.
 

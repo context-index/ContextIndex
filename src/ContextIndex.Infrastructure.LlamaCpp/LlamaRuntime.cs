@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using ContextIndex.Core.Plugins;
 using ContextIndex.Modules.Chat.Runtime;
 using Microsoft.Extensions.Logging;
 
@@ -22,6 +23,43 @@ public sealed record LlamaNativeInfo
     public IReadOnlyList<int> VisibleVulkanDevices { get; init; } = [];
     /// <summary>The name of the llama.cpp build an acceleration pack chose ("CUDA 12"), null when none did (Vulkan or the CPU build).</summary>
     public string? PackBackend { get; init; }
+    /// <summary>
+    /// Why the GPUs of an acceleration pack have no GPU backend in this process (the pack offered them, but offered no build when the native
+    /// runtime loaded, or its build could not be loaded); null otherwise. Part of the chat model's fallback detail.
+    /// </summary>
+    public string? PackFailure { get; init; }
+}
+
+/// <summary>Which native llama.cpp build a process loads for chat models (<see cref="LlamaNativeSelection.Choose"/>).</summary>
+/// <param name="Pack">The acceleration pack's build (CUDA), which wins over Vulkan; null: none.</param>
+/// <param name="Vulkan">The built-in Vulkan build (only when Vulkan lists a usable GPU and no pack build was chosen).</param>
+/// <param name="PackFailure">The pack offered GPUs for chat models but no build now: why the CPU build runs (null otherwise).</param>
+public sealed record LlamaNativeChoice(ChatNativeBackend? Pack, bool Vulkan, string? PackFailure);
+
+/// <summary>
+/// The choice of the native llama.cpp build, once per process before the first chat model loads: the build of an active acceleration pack when
+/// it offers one (llama.cpp's CUDA build: the pack's GPUs are CUDA devices), else the built-in Vulkan build when Vulkan lists a usable GPU,
+/// else the CPU build. Vulkan never stands in for a pack's GPUs: on a CUDA-only machine (no Vulkan ICD) the Vulkan build lists no GPU.
+/// </summary>
+public static class LlamaNativeSelection
+{
+    /// <param name="vulkanGpu">The Vulkan probe lists a usable GPU (macOS: Metal, which the CPU/Metal build serves).</param>
+    /// <param name="packGpus">The chat runtime's GPUs are an acceleration pack's (<see cref="ChatNativeBackendHook.Devices"/>).</param>
+    /// <param name="select">Asks the packs for their build (<see cref="ChatNativeBackendHook.Select"/>).</param>
+    public static LlamaNativeChoice Choose(bool vulkanGpu, bool packGpus, Func<ChatNativeBackend?> select)
+    {
+        ChatNativeBackend? pack;
+        string? failure = null;
+        try { pack = select(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            pack = null;
+            failure = "choosing the acceleration pack's llama.cpp build failed: " + ex.Message;
+        }
+        if (pack is null && packGpus)
+            failure ??= "the acceleration pack offered its GPUs for chat models but no llama.cpp build when the native runtime was loaded";
+        return new LlamaNativeChoice(pack, vulkanGpu && pack?.UseCuda != true, pack is null ? failure : null);
+    }
 }
 
 /// <summary>A ggml compute device: name ("Vulkan0", "CPU"), description (the GPU's name), type and memory.</summary>

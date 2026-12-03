@@ -6840,7 +6840,7 @@
   <data name="PluginCatalogInstallTitle" xml:space="preserve"><value>Install {0}</value></data>
   <data name="PluginCatalogInstallText" xml:space="preserve"><value>{0} {1} (publisher: {2}) is downloaded, checked against the signed catalog (SHA-256) and installed. It runs only after you approve it.</value></data>
   <data name="PluginCatalogInstallSize" xml:space="preserve"><value>Download size: {0}</value></data>
-  <data name="FreePluginTermsText" xml:space="preserve"><value>This plugin is free today. It may become paid later; downloading it now does not grant a permanent right to use it if it becomes paid.</value></data>
+  <data name="FreePluginTermsText" xml:space="preserve"><value>This plugin is free. It needs a free licence for this computer, which ContextIndex requests and renews automatically while you use the plugin.</value></data>
   <data name="FreePluginTermsAccept" xml:space="preserve"><value>I have read this and want to continue</value></data>
   <data name="PluginCatalogInstallButton" xml:space="preserve"><value>Download and install</value></data>
   <data name="PluginCatalogInstalledToast" xml:space="preserve"><value>Installed {0} {1}. Review its permissions in the store.</value></data>
@@ -7492,7 +7492,6 @@
   <data name="PluginStoreCategory_languages" xml:space="preserve"><value>Languages</value></data>
   <data name="PluginStoreCategory_other" xml:space="preserve"><value>Other</value></data>
   <data name="PluginStorePriceFreePersonal" xml:space="preserve"><value>Free for personal use</value></data>
-  <data name="PluginStorePriceFreeMayBecomePaid" xml:space="preserve"><value>Free, may become paid</value></data>
   <data name="PluginStorePricePaidTrial" xml:space="preserve"><value>Paid · {0, plural, one {# day} other {# days}} trial</value></data>
   <data name="PluginStorePricePaidPersonal" xml:space="preserve"><value>Paid · free for personal use</value></data>
   <data name="PluginStoreUpdateAvailable" xml:space="preserve"><value>Update available (installed: {0})</value></data>
@@ -7505,7 +7504,6 @@
   <data name="PluginStoreLicence" xml:space="preserve"><value>Licence</value></data>
   <data name="PluginStorePriceModel" xml:space="preserve"><value>Price</value></data>
   <data name="PluginStorePriceUnknown" xml:space="preserve"><value>Not stated</value></data>
-  <data name="PluginStoreFreeTermsHint" xml:space="preserve"><value>Free now; it may become paid later. You confirm the free-plugin terms when you install it.</value></data>
   <data name="PluginStoreTrialHint" xml:space="preserve"><value>A trial of {0, plural, one {# day} other {# days}} can be started on this server.</value></data>
   <data name="PluginStoreRequirements" xml:space="preserve"><value>Requirements and compatibility</value></data>
   <data name="PluginStoreFitsThisComputer" xml:space="preserve"><value>Fits this computer (operating system, processor and hardware as declared).</value></data>
@@ -7536,8 +7534,19 @@
   <data name="NavPluginStore" xml:space="preserve"><value>Plugin store</value></data>
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Set by the configuration (ContextIndex:Plugins:Catalog): read-only here. Change it there and restart ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex runs in the official container: the catalog address comes only from the configuration (ContextIndex:Plugins:Catalog:Url) and cannot be changed here. You can still switch the catalog on or off.</value></data>
-  <data name="PluginLicenseFree" xml:space="preserve"><value>Free — no license needed</value></data>
-  <data name="PluginLicenseFreeMayBecomePaid" xml:space="preserve"><value>Free now; it may become paid later.</value></data>
+  <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Free · free licence active until {0} (renews automatically)</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Free · free licence not obtained yet</value></data>
+  <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Free · free licence could not be renewed: {0}</value></data>
+  <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>ContextIndex Cloud could not be reached</value></data>
+  <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>the non-commercial use must be confirmed again</value></data>
+  <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>the plugin no longer offers a free licence</value></data>
+  <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>the renewal was refused ({0})</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Free · free licence expired on {0}</value></data>
+  <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Free · licence valid until {0} (not renewed automatically)</value></data>
+  <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Free · licence installed</value></data>
+  <data name="PluginFreeLicenseState" xml:space="preserve"><value>Free · licence: {0}</value></data>
+  <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Free · no free licence while ContextIndex Cloud is switched off</value></data>
+  <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Free · ContextIndex Cloud offers no free licence for this plugin</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Add a license</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Search installed plugins</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Name, category, ID or publisher</value></data>

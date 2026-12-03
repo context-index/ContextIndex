@@ -197,6 +197,8 @@ jobs:
         run: scripts/ci/check-vulnerable-packages.sh
       - name: Release script self-test (tag validation, release notes, checksums)
         run: scripts/release/self-test.sh
+      - name: Backup mirror self-test (local repositories, force-push, restore, metadata export)
+        run: bash scripts/mirror/test-mirror.sh
       - name: Build the sample plugin against the SDK contracts
         run: dotnet build samples/ContextIndex.Samples.ProtoAnalyzer -c Release
       # The job keeps its name (a required status check, docs/RELEASING.md); it also checks the CLI's .NET tool packages.

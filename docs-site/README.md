@@ -52,6 +52,7 @@ npm run serve                    # http://127.0.0.1:3000/ContextIndex/ (German a
 | `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
 | `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
+| `static/explainers/indexing/` | The animated offline explainer of indexing and search, embedded by the page *How indexing works* (plain HTML, CSS, JavaScript and fonts, nine languages, light and dark). Its **Source** lists name code files and constants: update them when the pipeline changes. `npm start` and the published site serve it; `npm run serve` redirects its `.html` address away, so try it with `npm start`. |
 
 The **License** link of the header and footer opens the published license text, `LICENSE.md` on the repository's main branch
 (`LICENSE_URL` at the top of `docusaurus.config.ts`).
