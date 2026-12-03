@@ -61,7 +61,7 @@ one point per minute.
 
 | # | Filter | Values | Effect |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Time range</span> | Presets and <span class="ci-ui" data-key="ChatOptionCustom">Custom</span> | See [The time range](#the-time-range). Default <span class="ci-ui" data-key="Range24h">24 h</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Time range</span> | Presets and <span class="ci-ui" data-key="RangeCustom">Custom</span> | See [The time range](#the-time-range). Default <span class="ci-ui" data-key="Range24h">24 h</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (default), <span class="ci-ui" data-key="ChannelMcpEndpoint">MCP endpoint (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">OAuth server</span> | Which requests: the HTTP API (`/api`), the HTTP requests to the MCP endpoint (`/mcp`: authentication, rate limits, transport errors; the tool calls themselves are on [MCP analytics](./mcp-analytics)) or the OAuth authorization server (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">Group by</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpoint / tool</span> (default), <span class="ci-ui" data-key="GroupBy_status">Status code</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Status class</span>, <span class="ci-ui" data-key="GroupBy_user">User</span>, <span class="ci-ui" data-key="ApiKey">API key</span>, <span class="ci-ui" data-key="GroupBy_client">OAuth client</span>, <span class="ci-ui" data-key="GroupBy_caller">Caller</span>, <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span class="ci-ui" data-key="AuthMethod">Authentication method</span>, <span class="ci-ui" data-key="GroupBy_instance">Instance</span> | The dimension of the [table](#the-table) and of *Slowest by*. *Status class* is `2xx`, `4xx`, `5xx` and so on. *Caller* is the authenticated caller: the OAuth client, otherwise the API key, otherwise the user. *Instance* separates the processes when several write into the same database. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">User</span> | <span class="ci-ui" data-key="AllUsers">All users</span> or one user | Only the requests of this user. |
@@ -94,13 +94,13 @@ events](./local-ai-models#model-events).
 
 1. The presets <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 days</span>,
    <span class="ci-ui" data-key="Range30d">30 days</span>, <span class="ci-ui" data-key="Range90d">90 days</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 year</span> and
-   <span class="ci-ui" data-key="ChatOptionCustom">Custom</span> (<span class="ci-ui" data-key="RangeCustomDescription">Choose a start and an end (date and time)</span>). A page can offer fewer
+   <span class="ci-ui" data-key="RangeCustom">Custom</span> (<span class="ci-ui" data-key="RangeCustomDescription">Choose a start and an end (date and time)</span>). A page can offer fewer
    presets ([Search quality](./search-quality) starts at 24 h) or add <span class="ci-ui" data-key="RangeLive5m">Live (5 min)</span> in front
    ([System monitor](./system-monitor)). A preset longer than the page's data is kept is disabled, with the tooltip
    <span class="ci-ui">Longer than the retention of … days</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">From</span>: date and time of the start. When the editor opens, it holds the current range (a preset
+2. <span class="ci-ui" data-key="RangeFrom">From</span>: date and time of the start. When the editor opens, it holds the current range (a preset
    becomes the same window ending now).
-3. <span class="ci-ui" data-key="AiRtTo">Until</span>: date and time of the end. An end in the future is set to now.
+3. <span class="ci-ui" data-key="RangeUntil">Until</span>: date and time of the end. An end in the future is set to now.
 4. <span class="ci-ui" data-key="RangeApply">Apply</span> loads the range; <span class="ci-ui" data-key="Cancel">Cancel</span> closes the fields and keeps the previous range.
 5. <span class="ci-ui">Times in …. Up to … days back (the retention of this data).</span>: the time zone of the fields (the
    server's, like every time on the pages) and how far back the data of this page goes.

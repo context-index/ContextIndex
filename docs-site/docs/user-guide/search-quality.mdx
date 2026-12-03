@@ -36,7 +36,7 @@ text.
 />
 
 1. The time range: <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 days</span> (default), <span class="ci-ui" data-key="Range30d">30
-   days</span>, <span class="ci-ui" data-key="Range90d">90 days</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 year</span> or <span class="ci-ui" data-key="ChatOptionCustom">Custom</span>, as far
+   days</span>, <span class="ci-ui" data-key="Range90d">90 days</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 year</span> or <span class="ci-ui" data-key="RangeCustom">Custom</span>, as far
    back as the usage data is kept (<span class="ci-ui" data-key="UsageRetentionDays">Usage retention (days)</span> in the [settings](../administration/settings),
    default 90). See [The time range](./api-analytics#the-time-range). <span class="ci-ui" data-key="Refresh">Refresh</span> next to it reads the page
    again.
@@ -50,7 +50,7 @@ text.
 5. <span class="ci-ui" data-key="TopZeroResultQueries">Most frequent queries without results</span>: the 20 most frequent queries that found nothing, with their
    count (compared without case and surrounding spaces). Only while query text is recorded, see [below](#query-text).
 6. <span class="ci-ui" data-key="IndexFreshness">Index freshness</span>: per project the <span class="ci-ui" data-key="LastSuccessfulIndex">Last successful index</span> and
-   <span class="ci-ui" data-key="IndexedAt">Indexed</span>, <span class="ci-ui" data-key="StatusStale">Stale</span> or <span class="ci-ui" data-key="NeverIndexed">never indexed</span>. The project id opens
+   <span class="ci-ui" data-key="StatusIndexed">Indexed</span>, <span class="ci-ui" data-key="StatusStale">Stale</span> or <span class="ci-ui" data-key="NeverIndexed">never indexed</span>. The project id opens
    its statistics. *Stale* is explained on the [Operations dashboard](./operations-dashboard#tiles).
 7. The [reference queries](#reference-queries).
 

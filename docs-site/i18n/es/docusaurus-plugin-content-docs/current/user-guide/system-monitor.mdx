@@ -48,10 +48,10 @@ La vista general muestra indicadores en directo, tráfico de red, sensores y sec
    | Tarjeta | Valor | Debajo |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Todo el equipo | <span class="ci-ui">ContextIndex: …</span> |
-   | <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> | Memoria en uso | <span class="ci-ui">… de …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Memoria</span> | Memoria en uso | <span class="ci-ui">… de …</span> |
    | <span class="ci-ui" data-key="MonDisks">Discos</span> | Tiempo activo del disco más ocupado | <span class="ci-ui">Disco más ocupado · lectura … · escritura …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Red</span> | Suma de lo recibido y lo enviado | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | El motor más ocupado de la GPU más ocupada, o <span class="ci-ui" data-key="DatabaseUnhealthy">No disponible</span> | <span class="ci-ui">… GPU, motor más ocupado</span>, o <span class="ci-ui" data-key="MonSeeReason">La sección de abajo explica el motivo</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | El motor más ocupado de la GPU más ocupada, o <span class="ci-ui" data-key="Unavailable">No disponible</span> | <span class="ci-ui">… GPU, motor más ocupado</span>, o <span class="ci-ui" data-key="MonSeeReason">La sección de abajo explica el motivo</span> |
    | <span class="ci-ui" data-key="MonSensors">Temperaturas</span> | El sensor más caliente | <span class="ci-ui" data-key="DiagRptTemperature">Sensor más caliente</span>, o <span class="ci-ui" data-key="MonSeeReason">La sección de abajo explica el motivo</span> |
 
 6. Enlaces a las secciones: [CPU](#cpu), [Memoria](#memory), [Discos](#disks), [Red](#network), [GPU](#gpu),
@@ -141,7 +141,7 @@ las filas de procesos tal como se muestran, cada una redondeada hacia abajo a 0.
    <span class="ci-ui" data-key="MonFree">Libre</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Memoria: en uso y caché disponible</span>, apiladas, en GB.
 3. Los datos: <span class="ci-ui" data-key="HostTotal">Total del host</span>, <span class="ci-ui" data-key="AccelerationInEffect">En uso</span>, <span class="ci-ui" data-key="HostAvailable">Disponible en el host</span>,
-   <span class="ci-ui" data-key="MonCachedOs">En caché (según el sistema)</span>, <span class="ci-ui" data-key="MonFree">Libre</span>, <span class="ci-ui" data-key="Committed">Confirmado</span>
+   <span class="ci-ui" data-key="MonCachedOs">En caché (según el sistema)</span>, <span class="ci-ui" data-key="MonFree">Libre</span>, <span class="ci-ui" data-key="MonCommitted">Confirmada</span>
    (memoria comprometida respecto a su límite), <span class="ci-ui" data-key="MonSwap">Swap / archivo de paginación</span> (o <span class="ci-ui" data-key="MonSwapNone">No hay espacio de
    intercambio configurado</span>) y <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">espacio de trabajo … · privada … · montón GC
    …</span>).

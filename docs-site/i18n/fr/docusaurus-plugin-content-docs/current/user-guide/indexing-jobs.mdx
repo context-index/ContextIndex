@@ -160,8 +160,8 @@ affichées (les plus récentes en premier).</span> La page charge les 100 exécu
 2. <span class="ci-ui" data-key="Trigger">Déclencheur</span> : <span class="ci-ui" data-key="AllTriggers">Tous les déclencheurs</span> ou ce qui a lancé l'exécution (voir [Déclencheurs](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Type d'exécution</span> : <span class="ci-ui" data-key="AllRunKinds">Complètes et incrémentielles</span>, <span class="ci-ui" data-key="FullRebuild">Reconstruction complète</span> ou
    <span class="ci-ui" data-key="Incremental">Incrémentielle</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">De</span> : les exécutions mises en file d'attente à cette date ou après.
-5. <span class="ci-ui" data-key="LogsEmailTo">À</span> : les exécutions mises en file d'attente à cette date ou avant (la journée entière est incluse). Les jours sont définis selon le fuseau horaire
+4. <span class="ci-ui" data-key="FromDate">Du</span> : les exécutions mises en file d'attente à cette date ou après.
+5. <span class="ci-ui" data-key="ToDate">Au</span> : les exécutions mises en file d'attente à cette date ou avant (la journée entière est incluse). Les jours sont définis selon le fuseau horaire
    du serveur.
 6. <span class="ci-ui" data-key="FileContains">Le chemin du fichier contient</span> (par exemple <span class="ci-ui" data-key="FileContainsPlaceholder">p. ex. orders.sql</span>) : uniquement les exécutions ayant enregistré un
    diagnostic pour un chemin contenant ce texte. La casse est ignorée ; `\` et `/` sont équivalents.
@@ -291,7 +291,7 @@ Les étapes sont `scan` (énumération des dossiers), `read`, `parse`/`analyze`,
      …</span> (pic d'utilisation de la mémoire, octets lus dans les fichiers modifiés). Le temps CPU est celui de l'ensemble du processus : les activités simultanées (recherches,
      chats) sont donc incluses.
 3. <span class="ci-ui" data-key="PhaseTimings">Durées des phases (ms)</span> : <span class="ci-ui" data-key="PhaseTimingsHint">Temps passé dans chaque phase du pipeline.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Analyse des dossiers</span>, <span class="ci-ui" data-key="AccessRead">Lire</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing et analyse</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Analyse des dossiers</span>, <span class="ci-ui" data-key="PhaseReadMs">Lecture</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing et analyse</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Enregistrement</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Analyse du corpus</span>, <span class="ci-ui" data-key="PhaseLinkMs">Liaison</span> et
    <span class="ci-ui" data-key="LuEmbedding">Calcul des vecteurs</span>. Les durées de lecture, de parsing et d'enregistrement sont cumulées pour tous les fichiers. <span class="ci-ui" data-key="NoTimings">Aucune durée</span> :
    <span class="ci-ui" data-key="NoTimingsHint">L'exécution a été enregistrée avant la mesure des durées des phases, ou elle n'est pas terminée.</span>

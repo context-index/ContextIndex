@@ -160,7 +160,7 @@ A página carrega as 100 execuções correspondentes mais recentes e apresenta-a
 2. <span class="ci-ui" data-key="Trigger">Trigger</span>: <span class="ci-ui" data-key="AllTriggers">Todos os acionadores</span> ou o que iniciou a execução (consulte [Acionadores](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Tipo de execução</span>: <span class="ci-ui" data-key="AllRunKinds">Completas e incrementais</span>, <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> ou
    <span class="ci-ui" data-key="Incremental">Incremental</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">De</span>: execuções colocadas em fila neste dia ou depois.
+4. <span class="ci-ui" data-key="FromDate">De</span>: execuções colocadas em fila neste dia ou depois.
 5. <span class="ci-ui" data-key="LogsTo">Até</span>: execuções colocadas em fila neste dia ou antes (conta o dia inteiro). Os dias correspondem ao fuso horário
    do servidor.
 6. <span class="ci-ui" data-key="FileContains">O caminho do ficheiro contém</span> (por exemplo, <span class="ci-ui" data-key="FileContainsPlaceholder">p. ex. orders.sql</span>): apenas execuções que registaram uma
@@ -289,7 +289,7 @@ As fases são `scan` (listagem das pastas), `read`, `parse`/`analyze`, `store`, 
      (pico de memória, bytes lidos dos ficheiros alterados). O tempo de CPU é o do processo inteiro, pelo que inclui trabalho em simultâneo (pesquisas,
      chat).
 3. <span class="ci-ui" data-key="PhaseTimings">Tempos por fase (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Tempo despendido em cada fase do pipeline.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Análise de pastas</span>, <span class="ci-ui" data-key="AccessRead">Ler</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing e análise</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Análise de pastas</span>, <span class="ci-ui" data-key="PhaseReadMs">Leitura</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing e análise</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Armazenamento</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Análise do corpus</span>, <span class="ci-ui" data-key="PhaseLinkMs">Ligação</span> e
    <span class="ci-ui" data-key="LuEmbedding">A calcular vetores</span>. Os tempos de leitura, parsing e armazenamento são somados para todos os ficheiros. <span class="ci-ui" data-key="NoTimings">Sem tempos</span>:
    <span class="ci-ui" data-key="NoTimingsHint">A execução foi registada antes de os tempos por fase serem medidos ou ainda não terminou.</span>
@@ -356,7 +356,7 @@ definições e o que acontece após uma falha grave: [Desempenho da indexação]
    <span class="ci-ui" data-key="GxFact_path">Caminho</span> e <span class="ci-ui" data-key="LogsMessage">Mensagem</span>.
 
 Os filtros de ficheiro e texto são aplicados com <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>; os outros, de imediato. O registo mostra 100 entradas por página;
-por baixo: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="LogsEmailTo">Para</span> utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
+por baixo: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="ToDate">Até</span> utilizadores que podem ler mas não gerir o projeto, os caminhos absolutos ficam ocultos:
 <span class="ci-ui" data-key="LogPathsRedacted">Os caminhos do servidor estão ocultos porque não pode gerir este projeto.</span>
 
 ### Repetir ficheiros com falha {#retry-failed-files}

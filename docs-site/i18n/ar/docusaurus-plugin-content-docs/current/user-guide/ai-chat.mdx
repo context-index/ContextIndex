@@ -305,9 +305,9 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
 
 1. <span class="ci-ui" data-key="ChatAssistant">المساعد</span>، والنموذج، والوقت المستغرق بعد اكتمال الإجابة. وتظهر حالة عند عدم اكتمال الإجابة: <span
    class="ci-ui" data-key="ChatStateStopped">متوقف</span>، أو <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>، أو <span class="ci-ui" data-key="ChatStatusInterrupted">منقطعة</span>، أو <span class="ci-ui" data-key="ChatStatusNoEvidence">لا توجد أدلة</span>.
-2. الإجابة، منسَّقة (قوائم، وجداول، وكود برمجي مع تمييز الصياغة وزر <span class="ci-ui" data-key="ChatCopyCode">نسخ الكود</span> لكل كتلة). تربط **الاستشهادات** مثل `P2` بالمقطع الذي تستند إليه. عندما تجمع الإجابة بين مصادر مختلفة، تحمل كل فقرة تسمية صغيرة: المشروع (من المشروع المفهرس)، أو <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> (<span class="ci-ui" data-key="ChatOriginModelHint">معرفة النموذج، غير متحقَّق منها مقابل مصدر</span>)، أو نطاق الويب، أو <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span>.
+2. الإجابة، منسَّقة (قوائم، وجداول، وكود برمجي مع تمييز الصياغة وزر <span class="ci-ui" data-key="ChatCopyCode">نسخ الكود</span> لكل كتلة). تربط **الاستشهادات** مثل `P2` بالمقطع الذي تستند إليه. عندما تجمع الإجابة بين مصادر مختلفة، تحمل كل فقرة تسمية صغيرة: المشروع (من المشروع المفهرس)، أو <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span> (<span class="ci-ui" data-key="ChatOriginModelHint">معرفة النموذج، غير متحقَّق منها مقابل مصدر</span>)، أو نطاق الويب، أو <span class="ci-ui" data-key="ChatOriginMemory">الذاكرة</span>.
 3. <span class="ci-ui" data-key="ChatFrom">من:</span> مصادر الإجابة كاملةً: المشاريع، ونطاقات الويب، و<span class="ci-ui" data-key="ChatOriginData">بيانات المشروع</span>، و<span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>، و<span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span>، و<span class="ci-ui" data-key="ChatOriginModelLong">معرفة النموذج (غير متحقَّق منها)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>، و<span class="ci-ui" data-key="ChatOriginMemory">الذاكرة</span>، و<span class="ci-ui" data-key="ChatOriginModelLong">معرفة النموذج (غير متحقَّق منها)</span>.
 4. **بطاقات المصادر**، التي تظهر عبر <span class="ci-ui">المصادر (…)</span>: بطاقة لكل مصدر مع معرّفه، والملف والمشروع، وأرقام الأسطر.
    تظهر المصادر التي لم تستشهد بها الإجابة باهتةً. تفتح البطاقة [المصادر](#citations-and-sources) عند ذلك المصدر.
 5. يعرض <span class="ci-ui">المصادر (…)</span> البطاقات أو يخفيها.
@@ -354,7 +354,7 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
 />
 
 1. المجموعات: <span class="ci-ui">بيانات المشروع (…)</span>، <span class="ci-ui">المشاريع (…)</span>، <span class="ci-ui">الويب (…)</span>،
-   <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span> (أو <span class="ci-ui">ملاحظات الإصدار (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">الذاكرة</span> (أو <span class="ci-ui">ملاحظات الإصدار (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">الأدلة في الموجّه</span>: مقدار ما استخدمته المقاطع النصية من ميزانية الأدلة، بالوحدات النصية.
 3. المصدر المحدد: معرّفه (`P1`، و`W1` للويب، و`D1` لبيانات المشروع)، والمشروع، وكيفية العثور عليه (<span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span>،
    <span class="ci-ui" data-key="ModeSemantic">دلالي</span>، <span class="ci-ui" data-key="ModeHybrid">هجين</span>، <span class="ci-ui" data-key="ChatMatchRelationship">علاقة</span>)، و<span class="ci-ui" data-key="ChatNotCited">غير مستشهَد به</span>، و<span class="ci-ui" data-key="ChatRedacted">منقّح</span> (<span class="ci-ui" data-key="ChatRedactedHint">استُبدلت القيم التي تشبه الأسرار قبل تقديم المقطع النصي إلى النموذج.</span>)، و<span class="ci-ui" data-key="ChatTruncated">مختصر</span>، و<span class="ci-ui" data-key="Uncommitted">غير مودَع</span>؛ ومرجع المصدر، والمقتطف مع أرقام الأسطر،
@@ -416,7 +416,7 @@ class="ci-ui">لا يُرسَل محتوى المشاريع أبدًا.</span> �
 3. العنوان (<span class="ci-ui" data-key="ChatNewTitle">محادثة جديدة</span> قبل السؤال الأول) و✎ <span class="ci-ui" data-key="ChatRename">إعادة تسمية المحادثة</span> (من 1 إلى
    200 حرف: <span class="ci-msg" data-key="Svc_ChatTitleLength">يجب أن يتراوح طول العنوان بين 1 و200 حرف.</span>).
 4. <span class="ci-ui">مصدر الإجابة: …</span>
-5. <span class="ci-ui" data-key="AiMemorySettings">الذاكرة</span> / <span class="ci-ui" data-key="ChatMemoryOn">الذاكرة مفعَّلة</span>: [ملاحظات الذاكرة](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">الذاكرة</span> / <span class="ci-ui" data-key="ChatMemoryOn">الذاكرة مفعَّلة</span>: [ملاحظات الذاكرة](#memory).
 6. <span class="ci-ui" data-key="ChatExport">تصدير المحادثة بصيغة Markdown</span>: يُنزّل المحادثة بأسئلتها وإجاباتها ومصادرها (ابتداءً من الإجابة
    الأولى).
 7. <span class="ci-ui" data-key="ChatOptions">الخيارات</span>: [خيارات](#options) المحادثة.

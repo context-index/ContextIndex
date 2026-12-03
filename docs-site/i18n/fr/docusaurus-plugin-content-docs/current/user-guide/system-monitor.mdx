@@ -48,10 +48,10 @@ La vue d’ensemble présente les indicateurs en direct, le trafic réseau, les 
    | Tuile | Valeur | En dessous |
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Tout l'ordinateur | <span class="ci-ui">ContextIndex : …</span> |
-   | <span class="ci-ui" data-key="AiMemorySettings">Mémoire</span> | Mémoire utilisée | <span class="ci-ui">… sur …</span> |
+   | <span class="ci-ui" data-key="MonMemory">Mémoire</span> | Mémoire utilisée | <span class="ci-ui">… sur …</span> |
    | <span class="ci-ui" data-key="MonDisks">Disques</span> | Temps d'activité du disque le plus occupé | <span class="ci-ui">Disque le plus occupé · lecture … · écriture …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Réseau</span> | Total reçu et envoyé | <span class="ci-ui">↓ … · ↑ …</span> |
-   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Le moteur le plus occupé du GPU le plus occupé, ou <span class="ci-ui" data-key="DatabaseUnhealthy">Indisponible</span> | <span class="ci-ui">… GPU, moteur le plus occupé</span>, ou <span class="ci-ui" data-key="MonSeeReason">La section ci-dessous en donne la raison</span> |
+   | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Le moteur le plus occupé du GPU le plus occupé, ou <span class="ci-ui" data-key="Unavailable">Indisponible</span> | <span class="ci-ui">… GPU, moteur le plus occupé</span>, ou <span class="ci-ui" data-key="MonSeeReason">La section ci-dessous en donne la raison</span> |
    | <span class="ci-ui" data-key="MonSensors">Températures</span> | Le capteur le plus chaud | <span class="ci-ui" data-key="DiagRptTemperature">Capteur le plus chaud</span>, ou <span class="ci-ui" data-key="MonSeeReason">La section ci-dessous en donne la raison</span> |
 
 6. Les liens vers les sections : [Processeur](#cpu), [Mémoire](#memory), [Disques](#disks), [Réseau](#network), [GPU](#gpu),
@@ -141,7 +141,7 @@ additionne les lignes des processus telles qu'elles sont affichées, chacune arr
    <span class="ci-ui" data-key="MonFree">Libre</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Mémoire : utilisée et cache disponible</span>, en valeurs empilées, en Go.
 3. Les caractéristiques : <span class="ci-ui" data-key="HostTotal">Total de l'hôte</span>, <span class="ci-ui" data-key="AccelerationInEffect">Utilisé</span>, <span class="ci-ui" data-key="HostAvailable">Disponible sur l'hôte</span>,
-   <span class="ci-ui" data-key="MonCachedOs">En cache (selon le système)</span>, <span class="ci-ui" data-key="MonFree">Libre</span>, <span class="ci-ui" data-key="Committed">Commité</span>
+   <span class="ci-ui" data-key="MonCachedOs">En cache (selon le système)</span>, <span class="ci-ui" data-key="MonFree">Libre</span>, <span class="ci-ui" data-key="MonCommitted">Validée</span>
    (mémoire engagée par rapport à sa limite), <span class="ci-ui" data-key="MonSwap">Swap / fichier d'échange</span> (ou <span class="ci-ui" data-key="MonSwapNone">Aucun espace d'échange
    configuré</span>) et <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">plage de travail … · privée … · tas GC
    …</span>).
@@ -164,7 +164,7 @@ additionne les lignes des processus telles qu'elles sont affichées, chacune arr
 1. <span class="ci-ui" data-key="DiskThroughput">Débit disque (hôte)</span> (lecture et écriture) et <span class="ci-ui" data-key="MonDiskActiveChart">Temps d'activité du disque le plus
    occupé</span>, avec le seuil de temps d'activité du disque lorsqu'il est défini.
 2. <span class="ci-ui" data-key="MonPhysicalDisks">Disques physiques</span> : <span class="ci-ui" data-key="MonDisk">Disque</span> (avec le badge <span class="ci-ui" data-key="DataDirectory">Répertoire de
-   données</span> sur le disque qui le contient), <span class="ci-ui" data-key="MonActiveTime">Temps d'activité</span>, <span class="ci-ui" data-key="AccessRead">Lire</span>,
+   données</span> sur le disque qui le contient), <span class="ci-ui" data-key="MonActiveTime">Temps d'activité</span>, <span class="ci-ui" data-key="DiskRead">Lecture</span>,
    <span class="ci-ui" data-key="DiskWrite">Écriture</span>, <span class="ci-ui" data-key="MonIops">Opérations/s (lecture / écriture)</span>, <span class="ci-ui" data-key="MonQueue">File d'attente</span>,
    <span class="ci-ui" data-key="MonLatency">Latence</span> et <span class="ci-ui" data-key="MonLastMinute">Dernière minute</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Volumes</span> : <span class="ci-ui" data-key="MonVolume">Volume</span> (nom, étiquette, repère du répertoire de données),
@@ -222,7 +222,7 @@ Les adaptateurs virtuels (Hyper-V, WSL, ponts Docker, adaptateurs VPN et de tunn
    un NPU seul) : son nom, son type <span class="ci-ui" data-key="MonGpuIntegrated">GPU intégré</span>, <span class="ci-ui" data-key="MonGpuDiscrete">GPU dédié</span>, <span class="ci-ui" data-key="MonGpuKindUnknown">GPU, type inconnu</span> (quand le système d'exploitation ne l'indique pas ; il n'est jamais deviné) ou <span class="ci-ui" data-key="MonGpuKindNpu">NPU · accélérateur d'IA</span> (sans sortie d'affichage), la source des valeurs
    (par exemple `dxcore+pdh+kmt+nvml`), <span class="ci-ui" data-key="GpuUtilization">Utilisation</span>, <span class="ci-ui" data-key="ChatTemperature">Température</span>, <span class="ci-ui" data-key="MonPower">Puissance</span>, les barres
    <span class="ci-ui" data-key="MonDedicatedMemory">Mémoire dédiée</span> et <span class="ci-ui" data-key="MonSharedMemory">Mémoire partagée</span> avec les valeurs complètes « utilisé sur total », une barre par moteur (<span class="ci-ui" data-key="MonEngine3d">3D</span>, <span class="ci-ui" data-key="MonEngineCompute">Calcul</span>,
-   <span class="ci-ui" data-key="Copy">Copier</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Décodage vidéo</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Encodage vidéo</span>, <span class="ci-ui" data-key="AuthMethodOther">Autre</span>), <span class="ci-ui" data-key="MonGpuVendor">Fabricant</span> et <span class="ci-ui" data-key="MonGpuDriver">Version du pilote</span>. Un appareil que le système d'exploitation répertorie sans valeurs d'utilisation
+   <span class="ci-ui" data-key="MonEngineCopy">Copie</span>, <span class="ci-ui" data-key="MonEngineVideoDecode">Décodage vidéo</span>, <span class="ci-ui" data-key="MonEngineVideoEncode">Encodage vidéo</span>, <span class="ci-ui" data-key="AuthMethodOther">Autre</span>), <span class="ci-ui" data-key="MonGpuVendor">Fabricant</span> et <span class="ci-ui" data-key="MonGpuDriver">Version du pilote</span>. Un appareil que le système d'exploitation répertorie sans valeurs d'utilisation
    reste sur la page avec <span class="ci-ui" data-key="MonGpuNoUtilization">Aucune donnée d'utilisation sur ce système</span>.
 
 Avec plus de deux appareils, <span class="ci-ui" data-key="MonGpuSort">Trier les appareils</span> les ordonne par <span class="ci-ui" data-key="MonGpuSortBusiest">Les plus occupés</span> (par défaut ; la moyenne de la dernière minute ou de la

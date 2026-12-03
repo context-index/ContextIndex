@@ -325,9 +325,9 @@ de forma predeterminada), además de la longitud de la respuesta.
 2. La respuesta, con formato (listas, tablas, código con resaltado y un botón <span class="ci-ui" data-key="ChatCopyCode">Copiar código</span> por bloque). Las **citas**
    como `P2` enlazan al pasaje en el que se basan. Cuando una respuesta combina distintas procedencias, cada párrafo lleva una pequeña etiqueta: el proyecto (si procede
    del proyecto indexado), <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Conocimiento del modelo, no verificado con ninguna fuente</span>), el dominio
-   web o <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span>.
+   web o <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span>.
 3. <span class="ci-ui" data-key="ChatFrom">De:</span> las procedencias de la respuesta completa: los proyectos, los dominios web, <span class="ci-ui" data-key="ChatOriginData">Datos del proyecto</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de la versión</span>, <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> y <span class="ci-ui" data-key="ChatOriginModelLong">Conocimiento del modelo (no verificado)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de la versión</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memoria</span> y <span class="ci-ui" data-key="ChatOriginModelLong">Conocimiento del modelo (no verificado)</span>.
 4. Las **tarjetas de fuentes**, que se muestran con <span class="ci-ui">Fuentes (…)</span>: una por fuente con su identificador, el archivo y el proyecto con las líneas.
    Las fuentes que la respuesta no ha citado aparecen atenuadas. Una tarjeta abre los [orígenes](#citations-and-sources) en esa fuente.
 5. <span class="ci-ui">Fuentes (…)</span> muestra u oculta las tarjetas.
@@ -377,7 +377,7 @@ Una cita en la respuesta o una tarjeta de fuente abre el panel lateral <span cla
 />
 
 1. Los grupos: <span class="ci-ui">Datos del proyecto (…)</span>, <span class="ci-ui">Proyectos (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> (o <span class="ci-ui">Notas de la versión (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Memoria</span> (o <span class="ci-ui">Notas de la versión (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Evidencias en el prompt</span>: cuánto presupuesto de evidencias han utilizado los pasajes, en tokens.
 3. La fuente seleccionada: su identificador (`P1`, `W1` para la web, `D1` para los datos del proyecto), el proyecto, cómo se encontró (<span class="ci-ui" data-key="ModeKeyword">Palabras clave</span>,
    <span class="ci-ui" data-key="ModeSemantic">Semántica</span>, <span class="ci-ui" data-key="ModeHybrid">Híbrida</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relación</span>), <span class="ci-ui" data-key="ChatNotCited">no citado</span>, <span class="ci-ui" data-key="ChatRedacted">Enmascarado</span> (<span class="ci-ui" data-key="ChatRedactedHint">Los valores con aspecto de secreto se sustituyeron antes de proporcionar el pasaje al modelo.</span>), <span class="ci-ui" data-key="ChatTruncated">Acortado</span>, <span class="ci-ui" data-key="Uncommitted">sin confirmar</span>; la referencia de la fuente, el extracto con números de
@@ -442,7 +442,7 @@ preferencia se recuerda en el navegador. En pantallas de menos de 860 píxeles d
 3. El título (<span class="ci-ui" data-key="ChatNewTitle">Nueva conversación</span> antes de la primera pregunta) y ✎ <span class="ci-ui" data-key="ChatRename">Cambiar nombre de la conversación</span> (de 1 a
    200 caracteres: <span class="ci-msg" data-key="Svc_ChatTitleLength">El título debe contener entre 1 y 200 caracteres.</span>).
 4. <span class="ci-ui">Respondiendo desde: …</span>
-5. <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> / <span class="ci-ui" data-key="ChatMemoryOn">Memoria activada</span>: las [notas de memoria](#memory).
+5. <span class="ci-ui" data-key="ChatMemoryTitle">Memoria</span> / <span class="ci-ui" data-key="ChatMemoryOn">Memoria activada</span>: las [notas de memoria](#memory).
 6. <span class="ci-ui" data-key="ChatExport">Exportar el chat como Markdown</span>: descarga la conversación con sus preguntas, respuestas y fuentes (a partir de la primera
    respuesta).
 7. <span class="ci-ui" data-key="ChatOptions">Opciones</span>: las [opciones](#options) de la conversación.

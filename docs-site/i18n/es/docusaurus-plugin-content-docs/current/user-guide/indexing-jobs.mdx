@@ -160,8 +160,8 @@ coincidentes (las más recientes primero).</span> La página carga las 100 ejecu
 2. <span class="ci-ui" data-key="Trigger">Desencadenante</span>: <span class="ci-ui" data-key="AllTriggers">Todos los desencadenantes</span> o lo que inició la ejecución (véase [Desencadenadores](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Tipo de ejecución</span>: <span class="ci-ui" data-key="AllRunKinds">Completas e incrementales</span>, <span class="ci-ui" data-key="FullRebuild">Reconstrucción completa</span> o
    <span class="ci-ui" data-key="Incremental">Incremental</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">Desde</span>: ejecuciones puestas en cola ese día o después.
-5. <span class="ci-ui" data-key="LogsTo">Hasta</span>: ejecuciones puestas en cola ese día o antes (se incluye el día completo). Los días corresponden a la zona horaria
+4. <span class="ci-ui" data-key="FromDate">Desde</span>: ejecuciones puestas en cola ese día o después.
+5. <span class="ci-ui" data-key="ToDate">Hasta</span>: ejecuciones puestas en cola ese día o antes (se incluye el día completo). Los días corresponden a la zona horaria
    del servidor.
 6. <span class="ci-ui" data-key="FileContains">La ruta del archivo contiene</span> (por ejemplo, <span class="ci-ui" data-key="FileContainsPlaceholder">p. ej., orders.sql</span>): solo las ejecuciones que hayan registrado una
    entrada de diagnóstico para una ruta que contenga este texto. No se distingue entre mayúsculas y minúsculas; `\` y `/` son equivalentes.
@@ -291,7 +291,7 @@ Las fases son `scan` (enumeración de las carpetas), `read`, `parse`/`analyze`, 
      …</span> (máximo de memoria, bytes leídos de los archivos modificados). El tiempo de CPU corresponde a todo el proceso, por lo que se incluye el trabajo simultáneo (búsquedas,
      chats).
 3. <span class="ci-ui" data-key="PhaseTimings">Tiempos por fase (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Tiempo empleado en cada fase de la canalización.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Examen</span>, <span class="ci-ui" data-key="DiskRead">Lectura</span>, <span class="ci-ui" data-key="PhaseParseMs">Análisis sintáctico y semántico</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Examen</span>, <span class="ci-ui" data-key="PhaseReadMs">Lectura</span>, <span class="ci-ui" data-key="PhaseParseMs">Análisis sintáctico y semántico</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Almacenamiento</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Análisis del corpus</span>, <span class="ci-ui" data-key="Phase_linking">Vinculando</span> y
    <span class="ci-ui" data-key="Phase_embedding">Generando embeddings</span>. Los tiempos de lectura, análisis sintáctico y almacenamiento se suman para todos los archivos. <span class="ci-ui" data-key="NoTimings">No hay tiempos</span>:
    <span class="ci-ui" data-key="NoTimingsHint">La ejecución se registró antes de que se midieran los tiempos por fase, o aún no ha finalizado.</span>
@@ -360,7 +360,7 @@ ajustes y qué ocurre tras un fallo: [Rendimiento de la indexación](../administ
    <span class="ci-ui" data-key="GxFact_path">Ruta</span> y <span class="ci-ui" data-key="LogsMessage">Mensaje</span>.
 
 Los filtros de archivo y texto se aplican con <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>; los demás, de inmediato. El registro muestra 100 entradas por página;
-debajo aparece: <span class="ci-ui">… entradas</span>. <span class="ci-ui" data-key="LogsEmailTo">Para</span> los usuarios que pueden leer el proyecto pero no administrarlo, se ocultan las rutas absolutas:
+debajo aparece: <span class="ci-ui">… entradas</span>. Para los usuarios que pueden leer el proyecto pero no administrarlo, se ocultan las rutas absolutas:
 <span class="ci-ui" data-key="LogPathsRedacted">Las rutas del servidor están ocultas porque no puede administrar este proyecto.</span>
 
 ### Reintentar archivos con errores {#retry-failed-files}
