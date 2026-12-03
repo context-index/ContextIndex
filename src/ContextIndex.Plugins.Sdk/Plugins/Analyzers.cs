@@ -39,12 +39,17 @@ public sealed class AnalysisContext
     public int ChunkTargetCharacters { get; init; } = Text.ChunkBuilder.DefaultTargetCharacters;
     /// <summary>Maximum chunk size in characters.</summary>
     public int ChunkMaxCharacters { get; init; } = Text.ChunkBuilder.DefaultMaxCharacters;
+    /// <summary>
+    /// Plugin API 1.8: read-only access to the links of this project and to the keys of the projects it links to (never any other project).
+    /// Never null; a context the host did not fill has no links.
+    /// </summary>
+    public ILinkedProjects LinkedProjects { get; init; } = NoLinkedProjects.Instance;
 
     public AnalysisContext WithCertainty(Certainty certainty) => new()
     {
         ProjectId = ProjectId, SourceName = SourceName, SourceKind = SourceKind, DocumentKey = DocumentKey,
         FactCertainty = certainty, Fragments = Fragments, Services = Services,
-        ChunkTargetCharacters = ChunkTargetCharacters, ChunkMaxCharacters = ChunkMaxCharacters,
+        ChunkTargetCharacters = ChunkTargetCharacters, ChunkMaxCharacters = ChunkMaxCharacters, LinkedProjects = LinkedProjects,
     };
 }
 
@@ -127,6 +132,11 @@ public sealed class CorpusContext
     public required Func<string, string> DocumentKeyFor { get; init; }
     public Certainty FactCertainty { get; init; } = Certainty.Verified;
     public IServiceProvider? Services { get; init; }
+    /// <summary>
+    /// Plugin API 1.8: read-only access to the links of this project and to the keys of the projects it links to (never any other project).
+    /// Never null; a context the host did not fill has no links.
+    /// </summary>
+    public ILinkedProjects LinkedProjects { get; init; } = NoLinkedProjects.Instance;
 }
 
 /// <summary>Analyzes embedded fragments (fenced code blocks, HTML script blocks) by language tag.</summary>

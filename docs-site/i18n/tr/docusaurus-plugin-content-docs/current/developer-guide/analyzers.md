@@ -328,7 +328,34 @@ değiştirdiğinizde, mevcut belgelerin yeniden analiz edilmesi için `Version` 
 
 ## Eklentiden bağlantılı bir projeyi hedefleme {#linked-project-targets}
 
-Eklenti API’sinin 1.7 sürümünden itibaren `ExtractedRelation.TargetProjectId` alanına kaynak projeden doğrudan bağlantı verilen projenin kimliğini yaz. Eklenti bildiriminde `pluginApiMinorVersion: 7` değerini belirt. Kaynak proje de aynı anahtarı tanımlasa bile ana makine hedef projede `ToKey` ile tam eşleşme arar. Anahtar hedefte yoksa başvuru çözümlenmeden kalır. Proje kimliği geçersizse veya doğrudan bağlantı yoksa ana makine ilişkiyi atlar ve indeksleme çalışmasına bir uyarı kaydeder. Varsayılan çözümleme kuralları için `TargetProjectId` alanını boş bırak. Projeler arası sonuçları okumak için her iki projede de okuma izni gerekir.
+Eklenti API’sinin 1.7 sürümünden itibaren `ExtractedRelation.TargetProjectId` alanına kaynak projeden doğrudan bağlantı verilen projenin kimliğini yaz. Eklenti bildiriminde `pluginApiMinorVersion: 7` değerini belirt. Kaynak proje de aynı anahtarı tanımlasa bile ana makine hedef projede `ToKey` ile tam eşleşme arar. Anahtar hedefte yoksa ana makine ilişkiyi oluşturmaz (bkz. [Eksik anahtara giden ilişkiler atılır](#dropped-relations)). Proje kimliği geçersizse veya doğrudan bağlantı yoksa ana makine ilişkiyi atlar ve indeksleme çalışmasına bir uyarı kaydeder. Varsayılan çözümleme kuralları için `TargetProjectId` alanını boş bırak. Projeler arası sonuçları okumak için her iki projede de okuma izni gerekir.
+
+## Bağlantılı projedeki anahtarları denetleme {#linked-project-key-lookup}
+
+Eklenti API’sinin 1.8 sürümünden itibaren bir çözümleyici, bir ilişki üretmeden önce, çözümlediği projeden bağlantı verilen bir projede anahtarların bulunup bulunmadığını sorabilir. Eklenti bildiriminde `pluginApiMinorVersion: 8` değerini belirt ve hem `AnalysisContext` hem de `CorpusContext` tarafından sunulan `context.LinkedProjects` üzerinde `LookupKeysAsync` çağır. Tek bir çağrı en fazla 1.000 anahtarlık bir liste alır; bu yüzden her anahtar için ayrı çağırma. Her ayrı anahtar için yanıt, anahtarın var olup olmadığını ve varsa varlık türünü bildirir.
+
+Denetim salt okunurdur ve kesinlikle çözümlenen projeyle sınırlıdır. Yalnızca çözümlenen projenin bağlantı verdiği bir proje okunur. Başka herhangi bir proje kimliği için, proje var olsun ya da olmasın, yanıt anahtarsız `Linked = false` olur; bu yüzden bir eklenti başka projeleri yoklayamaz. Gereken tek izin bağlantıdır.
+
+```csharp
+var answer = await context.LinkedProjects.LookupKeysAsync("upstream", candidateKeys, cancellationToken);
+foreach (var key in answer.Keys.Where(k => k.Exists))
+{
+    analysis.Relations.Add(new ExtractedRelation
+    {
+        FromKey = ownKey, ToKey = key.Key, TargetProjectId = "upstream", Kind = "translated-from",
+    });
+}
+```
+
+## Eksik anahtara giden ilişkiler atılır {#dropped-relations}
+
+Ana makine, denetimi eklentinin yapacağına güvenmez. Bir çözümleyici `TargetProjectId` belirler ve anahtar o projede yoksa ana makine ilişkiyi oluşturmaz. Bu ilişkileri indeksleme çalışmasının özetinde sayar (örneğin `1 relations dropped: target missing in linked project`), çalışmanın tanılarına her çözümleyici için bir uyarı yazar (`link` aşaması) ve çözümleyici kimliğini günlüğe kaydeder. Atılan ilişki çözümlenmemiş bir başvuru değildir: grafikte ve ilişki listelerinde de çözümlenmemiş ilişki sayısında da hiçbir yerde görünmez.
+
+Ana makine atılan ilişkiyi etkin olmayan bir kayıt olarak saklar ve tüm ilişkiler gibi her bağlama çalışmasında yeniden denetler. Bağlantılı proje daha sonra indekslenir ve artık anahtarı içerirse ilişki görünür. İlişki varken anahtar bağlantılı projeden kaybolursa bağlantılı projenin çalışması ilişkiyi atar, ona bağlanan projenin bir sonraki çalışması da sayıyı bildirir. Tam yeniden oluşturma dosyaları yeniden çözümler.
+
+## Projenin bağlantılarını okuma {#project-links}
+
+1.8 sürümünden itibaren `context.LinkedProjects.Links`, çözümlenen projenin bağlantılarını listeler. Her girişte diğer projenin kimliği, bağlantı türü (`DependsOn`, `SharesDatabase` veya `Related`) ve yön bulunur: çözümlenen proje diğer projeye bağlıysa `Outgoing`, diğer proje ona bağlıysa `Incoming`. Liste, çalışmanın başlangıcından alınmış bir anlık görüntüdür ve başka projeler arasındaki bağlantıları asla içermez. Eklenti sayfaları aynı bilgiyi geçerli proje için alır ([Eklenti sayfaları](../administration/plugin-ui.mdx#project-links)).
 
 ## İlgili sayfalar {#related-pages}
 

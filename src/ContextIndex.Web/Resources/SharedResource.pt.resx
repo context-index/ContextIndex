@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>O projeto «{0}» não foi encontrado.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Só os administradores podem adicionar pastas ou alterar caminhos de pastas, modos Git, URLs remotos, referências Git, tipos, extensões de ficheiro, o tratamento do .gitignore ou âmbitos do conhecimento.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>A relação foi ignorada porque o identificador «{0}» do projeto de destino é inválido ou o projeto não está ligado diretamente ao projeto de origem.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>{0} relação(ões) descartada(s): a chave de destino não existe no projeto ligado.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>{0} relação(ões) de «{1}» descartada(s): a chave de destino não existe no projeto ligado.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Projeto desconhecido ou sem permissão para o ligar: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>As pastas {0} são worktrees ou branches diferentes ({1}) do mesmo repositório Git e este servidor bloqueia a mistura das mesmas num projeto (definição «Mistura de worktrees»). Coloque cada worktree/branch no seu próprio projeto, indexe o outro branch como snapshot com commit (modo Git «Ref» com o nome do branch) ou desative uma das pastas.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Função desconhecida.</value></data>
