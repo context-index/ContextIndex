@@ -262,10 +262,10 @@
                 ? record : null;
             if (renewed is not null && (renewed.ConfirmationRequired || renewed.BecamePaid || renewed.LastError is not null))
             {
+                // The confirmation of the non-commercial use concerns only the Personal licence; the free-plugin licence needs none.
                 var (reason, action) = renewed.BecamePaid ? (L["PluginFreeLicenseReason_became-paid"].Value, (string?)null)
-                    : renewed.ConfirmationRequired ? (L["PluginFreeLicenseReason_confirm"].Value, "confirm")
-                    : renewed.LastError == "unreachable" ? (L["PluginFreeLicenseReason_unreachable"].Value, "get")
-                    : (L["PluginFreeLicenseReason_refused", renewed.LastError!].Value, "get");
+                    : renewed.ConfirmationRequired && renewed.Kind != CloudFreeLicenseKinds.Free ? (L["PluginFreeLicenseReason_confirm"].Value, "confirm")
+                    : (Reason(renewed.LastError ?? "refused"), "get");
                 return ("failed", renewed.ExpiresAt > now ? StatusKind.Warning : StatusKind.Failed, L["PluginFreeLicenseFailed", reason], action);
             }
             if (renewed is not null && renewed.ExpiresAt <= now)
@@ -279,10 +279,33 @@
                     ? ("installed", State == PluginLicenseStates.Valid ? StatusKind.Success : KindOf(State), L["PluginFreeLicenseInstalledUntil", Ui.Date(until)], null)
                     : ("installed", State == PluginLicenseStates.Valid ? StatusKind.Success : KindOf(State), L["PluginFreeLicenseInstalled"], null);
             if (!freeStatus.Enabled) return ("off", StatusKind.Neutral, L["PluginFreeLicenseOff"], null);
-            return freeStatus.Offered == false
-                ? ("not-offered", StatusKind.Neutral, L["PluginFreeLicenseNotOffered"], null)
+            if (freeStatus.Offered == false) return ("not-offered", StatusKind.Neutral, L["PluginFreeLicenseNotOffered"], null);
+            // The automatic request after the install or at the start failed: the plugin is inactive until it has its licence.
+            return freeStatus.Attempt is { } attempt
+                ? ("request-failed", StatusKind.Warning, L["PluginFreeLicenseRequestFailed", Reason(attempt.Error, request: true)], "get")
                 : ("missing", StatusKind.Warning, L["PluginFreeLicenseMissing"], "get");
         }
+    }
+
+    /// <summary>Why the free licence could not be requested or renewed (a problem code of the cloud, <c>unreachable</c> or <c>no-seat-email</c>).</summary>
+    private string Reason(string code, bool request = false) => code switch
+    {
+        "unreachable" => L["PluginFreeLicenseReason_unreachable"].Value,
+        "no-seat-email" => L["PluginFreeLicenseReason_no-seat-email"].Value,
+        _ => L[request ? "PluginFreeLicenseReason_request-refused" : "PluginFreeLicenseReason_refused", code].Value,
+    };
+
+    /// <summary>"Get the free licence": requests the free-plugin licence now (the same request ContextIndex makes automatically). Audited.</summary>
+    private async Task GetFreeLicenseAsync()
+    {
+        busy = true;
+        var id = PluginId;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<CloudService>().RequestFreePluginLicenseAsync(scope, id, ct)), L["PluginFreeLicenseObtained"]))
+        {
+            freeReadFor = null;
+            await OnChanged.InvokeAsync();
+        }
+        busy = false;
     }
 
     private RenderFragment FreeLicenseState => __builder =>
@@ -291,8 +314,8 @@
         <StatusChip Kind="free.Kind" Label="@free.Label" data-testid="plugin-license-free" data-state="@free.State" data-ui-id="admin.plugins.assemblies.card.license.free" />
         @if (free.Action == "get")
         {
-            <a class="ci-link ci-xs" href="@PluginStoreLinks.For(PluginId)" data-testid="plugin-license-free-get"
-               data-ui-id="admin.plugins.assemblies.card.license.free.get">@L["CloudGetFree"]</a>
+            <button type="button" class="ci-link ci-link-button ci-xs" @onclick="GetFreeLicenseAsync" disabled="@busy" data-testid="plugin-license-free-get"
+                    data-ui-id="admin.plugins.assemblies.card.license.free.get">@L["CloudGetFree"]</button>
         }
         else if (free.Action == "confirm")
         {

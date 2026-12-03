@@ -86,13 +86,23 @@ public sealed class CloudServiceTests
         }
     }
 
-    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true, Action<IServiceCollection>? configure = null, bool attested = false)
+    internal static async Task<Setup> CreateAsync(TestDatabase database = TestDatabase.Sqlite, bool enabled = true, Action<IServiceCollection>? configure = null, bool attested = false,
+        IReadOnlyDictionary<string, string?>? settings = null, Action<FakeCloud>? catalog = null, string? environmentName = null)
     {
         var time = new ManualTime(DateTimeOffset.UtcNow);
         var cloud = new FakeCloud(CloudClient.HostVersion, time);
         cloud.Plugins.Add(new FakeCloud.Plugin(PluginId, "NPU acceleration", Personal: true, TrialDays: 3));
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.dark-mode", "Dark mode", Personal: false, TrialDays: 30, Category: "ui"));
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.old-plugin", "Old plugin", State: "retired"));
+        catalog?.Invoke(cloud);
+        var overrides = new Dictionary<string, string?>
+        {
+            ["ContextIndex:Commerce:Enabled"] = enabled ? "true" : "false",
+            ["ContextIndex:Commerce:CloudUrl"] = FakeCloud.Origin,
+            ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
+            ["ContextIndex:Plugins:Licensing:ServiceAttempts"] = "1",
+        };
+        foreach (var (key, value) in settings ?? new Dictionary<string, string?>()) overrides[key] = value;
         var env = await TestEnvironment.CreateAsync(database: database, configureServices: services =>
         {
             services.AddSingleton<TimeProvider>(time);
@@ -102,13 +112,7 @@ public sealed class CloudServiceTests
             services.AddHttpClient(LicenseServiceClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => cloud);
             if (attested) services.AddSingleton(new HostBuildState("development", ReleaseEnvelope));
             configure?.Invoke(services);
-        }, settingsOverrides: new Dictionary<string, string?>
-        {
-            ["ContextIndex:Commerce:Enabled"] = enabled ? "true" : "false",
-            ["ContextIndex:Commerce:CloudUrl"] = FakeCloud.Origin,
-            ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
-            ["ContextIndex:Plugins:Licensing:ServiceAttempts"] = "1",
-        });
+        }, settingsOverrides: overrides, environmentName: environmentName);
         await env.WithScopeAsync(async sp =>
         {
             await sp.GetRequiredService<SetupService>().EnsureRolesAsync();

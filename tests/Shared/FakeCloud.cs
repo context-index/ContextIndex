@@ -37,7 +37,8 @@ public sealed class FakeCloud : HttpMessageHandler
     /// <param name="Os">The only operating system it supports (catalog <c>compatibility.os</c>), null: every system.</param>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
         string Audience = "all", bool ForSale = false, string? Description = null, string Licensing = "device", DateTimeOffset? PublishedAt = null,
-        string? PackageVersion = null, string? Os = null, object? Teaser = null, object? Screenshots = null, object? Versions = null, string? MinimumVersion = null);
+        string? PackageVersion = null, string? Os = null, object? Teaser = null, object? Screenshots = null, object? Versions = null, string? MinimumVersion = null,
+        bool FreePlugin = false);
 
     private readonly Dictionary<string, byte[]> imageFiles = new(StringComparer.Ordinal);
 
@@ -132,6 +133,13 @@ public sealed class FakeCloud : HttpMessageHandler
     public string InstanceName { get; set; } = "ContextIndex test";
     public string Token { get; } = "cit_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
     public int FreeLicenseDays { get; set; } = 30;
+    /// <summary>The validity of a free-plugin licence (licence kind free) and its offline grace (the paid licences' grace).</summary>
+    public int FreePluginLicenseDays { get; set; } = 14;
+    public int FreePluginGraceDays { get; set; } = 7;
+    /// <summary>A cloud without the free-plugin licence endpoint (an older deployment): <c>404</c>.</summary>
+    public bool NoFreePluginLicenses { get; set; }
+    /// <summary>The kind of each installation's free licence record (<c>plugin|instance</c> → personal or free).</summary>
+    public Dictionary<string, string> FreeKinds { get; } = new(StringComparer.Ordinal);
     /// <summary>Plugins whose free licence was withdrawn (<c>plugin-became-paid</c>).</summary>
     public HashSet<string> BecamePaid { get; } = new(StringComparer.Ordinal);
     /// <summary>The next free-licence request asks for the yearly re-confirmation (until confirmed with the current terms).</summary>
@@ -292,6 +300,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json.sig" => CatalogResponse(CatalogSignature(authorized && Tester), authorized && Tester),
                 ("GET", _) when path.StartsWith("/catalog/v1/hosts/", StringComparison.Ordinal) => Problem(404, "not-found", "No catalog for this version."),
                 ("POST", "/api/v1/free-licenses") => FreeLicense(body, authorized),
+                ("POST", "/api/v1/free-plugin-licenses") when !NoFreePluginLicenses => FreePluginLicense(body),
                 ("GET", "/api/v1/trials/policy") => TrialPolicy(uri.Query),
                 ("POST", "/api/v1/trials") => Trial(body, authorized),
                 ("GET" or "POST", "/api/v1/licenses") => authorized ? Json(new { licenses = LicensesJson() }) : Problem(401, "unauthorized", "An instance token is required."),
@@ -599,6 +608,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = PublishedAtOf(p),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
+                freeLicense = new { available = p.FreePlugin && !BecamePaid.Contains(p.Id) && p.State == "active", commercialUse = true, licenseDays = FreePluginLicenseDays, graceDays = FreePluginGraceDays },
                 compatibility = p.Os is null ? (object)new { } : new { os = new[] { p.Os } },
                 prices = new[]
                 {
@@ -688,6 +698,7 @@ public sealed class FakeCloud : HttpMessageHandler
             : existing;
         record = record with { Issued = record.Issued + 1 };
         free[key] = record;
+        FreeKinds[key] = "personal";
         hardware[subscription] = record.Hardware;
         var license = Issue(new LicensePayload
         {
@@ -703,6 +714,42 @@ public sealed class FakeCloud : HttpMessageHandler
             licenseId = payload.LicenseId, subscriptionId = subscription, edition = "Personal", expiresAt = payload.ExpiresAt, renewAfter = now.AddDays(FreeLicenseDays / 2.0),
             renewed = existing is not null,
             nonCommercial = new { confirmedAt = record.ConfirmedAt, termsVersion = record.TermsVersion, reconfirmAfter = record.ReconfirmAfter },
+            renewal = new { automatic = true, needsInternet = true }, file = Convert.ToBase64String(license),
+        }, existing is null ? 201 : 200);
+    }
+
+    /// <summary>The free-plugin licence (licence kind free): free plugins only, no confirmation, edition Free, commercial use included.</summary>
+    private HttpResponseMessage FreePluginLicense(byte[] body)
+    {
+        var json = JsonNode.Parse(body)!;
+        var pluginId = json["pluginId"]?.GetValue<string>() ?? "";
+        var instanceId = json["instanceId"]?.GetValue<string>() ?? "";
+        var plugin = Plugins.FirstOrDefault(p => p.Id == pluginId);
+        if (plugin is null) return Problem(404, "plugin-unavailable", "This plugin is not available.");
+        if (!plugin.FreePlugin || BecamePaid.Contains(pluginId))
+            return Problem(409, "plugin-became-paid", "The plugin is not free (any more).", new { storeUrl = Origin + "/store/" + pluginId, promotionCode = "WELCOME20" });
+        var key = pluginId + "|" + instanceId.ToLowerInvariant();
+        free.TryGetValue(key, out var existing);
+        var previousKind = existing is null ? null : FreeKinds.GetValueOrDefault(key, "personal");
+        var now = Now;
+        var subscription = existing?.Subscription ?? "SUB-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
+        var record = (existing ?? new Free(subscription, now, TermsVersion, now.AddYears(1), LicenseHardwarePolicy.Create(iterations: LicenseHardwarePolicy.MinIterations), 0));
+        record = record with { Issued = record.Issued + 1 };
+        free[key] = record;
+        FreeKinds[key] = "free";
+        hardware[subscription] = record.Hardware;
+        var license = Issue(new LicensePayload
+        {
+            FormatVersion = 2, LicenseId = "LIC-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), PluginIds = [pluginId],
+            Customer = new LicenseCustomer($"installation-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8))}@{LicenseEditions.AnonymousPersonalDomain}"),
+            Licensee = "ContextIndex free plugin", IssuedAt = now.AddSeconds(-5), ExpiresAt = now.AddDays(FreePluginLicenseDays), GraceDays = FreePluginGraceDays,
+            Features = [pluginId], Edition = LicenseEditions.Free, Seats = new LicenseSeats(), SubscriptionId = subscription,
+        });
+        var payload = LicenseVerifier.Peek(license).Payload!;
+        return Json(new
+        {
+            licenseId = payload.LicenseId, subscriptionId = subscription, edition = "Free", kind = "free", commercialUse = true, expiresAt = payload.ExpiresAt,
+            renewAfter = now.AddDays(FreePluginLicenseDays / 2.0), graceDays = FreePluginGraceDays, renewed = existing is not null, previousKind,
             renewal = new { automatic = true, needsInternet = true }, file = Convert.ToBase64String(license),
         }, existing is null ? 201 : 200);
     }

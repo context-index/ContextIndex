@@ -70,7 +70,7 @@ public sealed class PluginPackageInstaller(
     IAuditLog audit,
     ILogger<PluginPackageInstaller> logger,
     FreePluginTermsStore? terms = null,
-    ContextIndex.Core.Usage.FeatureUsageCounters? usage = null, Cloud.CloudStateStore? cloudState = null)
+    ContextIndex.Core.Usage.FeatureUsageCounters? usage = null, Cloud.CloudStateStore? cloudState = null, IServiceProvider? services = null)
 {
     public const string StagingFolder = ".staging";
     public const string TrashFolder = ".trash";
@@ -256,6 +256,15 @@ public sealed class PluginPackageInstaller(
             (previousVersion is null ? "" : $"replaces {previousVersion}; ") +
             $"publisher: {verification.State}" + (verification.Publisher is null ? "" : $" '{verification.Publisher}'") + (verification.Fingerprint is null ? "" : $" ({verification.Fingerprint})") +
             "; awaiting approval", cancellationToken);
+        // A free plugin needs a free licence for this computer: requested automatically now (no extra click); a failure is retried later.
+        if (manifest.Pricing?.Model == PluginPricingModels.Free && services?.GetService(typeof(IFreePluginLicenseRequester)) is IFreePluginLicenseRequester requester)
+        {
+            try { await requester.RequestAfterInstallAsync(scope, pluginId, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+            {
+                logger.LogWarning(ex, "Requesting the free licence of {Plugin} after the install failed; it is retried automatically", pluginId);
+            }
+        }
         var message = outcome == "updated"
             ? active.Count > 0
                 ? $"Version {manifest.Version} was installed. Version {string.Join(", ", active.Select(a => a.Version).Distinct())} stays active until you approve the update; approving switches without a restart."

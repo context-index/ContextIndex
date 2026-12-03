@@ -113,8 +113,14 @@ public sealed record PluginInfo(
         init => this.lifecycle = value;
     }
 
-    /// <summary>The manifest declares the plugin free (<c>pricing.model</c> <c>free</c>): it needs no licence.</summary>
+    /// <summary>The manifest declares the plugin free (<c>pricing.model</c> <c>free</c>).</summary>
     public bool Free => Pricing?.Model == PluginPricingModels.Free;
+
+    /// <summary>
+    /// A free plugin needs its free licence to run (<see cref="PluginRuntime.FreeLicensesEnforced"/>: while the ContextIndex Cloud is on);
+    /// without it a free plugin needs no licence.
+    /// </summary>
+    public bool FreeLicenseRequired { get; init; }
 }
 
 public sealed record PluginOverview(
@@ -691,7 +697,7 @@ public sealed partial class PluginAdministrationService(
             Publisher: package.Manifest?.Publisher?.Name,
             PermissionSummary: ManifestOf(package) is null ? null : runtime.EvaluatePermissions(package).Summary,
             Pricing: package.Manifest?.Pricing,
-            Capabilities: package.Manifest?.Capabilities) { Builds = package.Manifest?.Builds ?? "official" };
+            Capabilities: package.Manifest?.Capabilities) { Builds = package.Manifest?.Builds ?? "official", FreeLicenseRequired = runtime.FreeLicensesEnforced };
     }
 
     /// <summary>The permission details of the packages (declarations, decisions, whether credentials are set; never their values).</summary>

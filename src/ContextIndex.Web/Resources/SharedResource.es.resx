@@ -7522,18 +7522,24 @@
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>Lo establece la configuración (ContextIndex:Plugins:Catalog): solo lectura aquí. Cámbielo allí y reinicie ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>ContextIndex se ejecuta en el contenedor oficial: la dirección del catálogo solo procede de la configuración (ContextIndex:Plugins:Catalog:Url) y no se puede cambiar aquí. Puede seguir activando o desactivando el catálogo.</value></data>
   <data name="PluginFreeLicenseActive" xml:space="preserve"><value>Gratuito · licencia gratuita activa hasta el {0} (se renueva automáticamente)</value></data>
-  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Gratuito · licencia gratuita aún no obtenida</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>Gratuito · aún no hay licencia gratuita: el plugin está inactivo hasta que tenga una (ContextIndex la solicita automáticamente mientras esté en línea)</value></data>
   <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>Gratuito · no se pudo renovar la licencia gratuita: {0}</value></data>
   <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>no se pudo conectar con ContextIndex Cloud</value></data>
   <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>hay que confirmar de nuevo el uso no comercial</value></data>
   <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>el plugin ya no ofrece una licencia gratuita</value></data>
   <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>se rechazó la renovación ({0})</value></data>
-  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Gratuito · la licencia gratuita caducó el {0}</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>Gratuito · la licencia gratuita caducó el {0}: el plugin está inactivo hasta que se renueve</value></data>
   <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>Gratuito · licencia válida hasta el {0} (sin renovación automática)</value></data>
   <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>Gratuito · licencia instalada</value></data>
   <data name="PluginFreeLicenseState" xml:space="preserve"><value>Gratuito · licencia: {0}</value></data>
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>Gratuito · sin licencia gratuita mientras ContextIndex Cloud esté desactivado</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>Gratuito · ContextIndex Cloud no ofrece una licencia gratuita para este plugin</value></data>
+  <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>{0} ya no recibe la licencia de plugins gratuitos. La licencia actual sigue vigente hasta que caduque.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} no es un plugin gratuito instalado: la licencia de plugins gratuitos es solo para plugins gratuitos instalados aquí.</value></data>
+  <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>Se obtuvo la licencia gratuita y se activó para este equipo.</value></data>
+  <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>ContextIndex Cloud la rechazó ({0})</value></data>
+  <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>ninguna cuenta de esta instalación tiene una dirección de correo electrónico para el puesto</value></data>
+  <data name="PluginFreeLicenseRequestFailed" xml:space="preserve"><value>Gratuito · aún no se pudo obtener la licencia gratuita ({0}): el plugin está inactivo hasta que tenga una; ContextIndex lo vuelve a intentar automáticamente</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>Añadir una licencia</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>Buscar plugins instalados</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>Nombre, categoría, identificador o editor</value></data>

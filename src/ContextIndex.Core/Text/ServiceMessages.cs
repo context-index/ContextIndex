@@ -613,6 +613,8 @@ public static class ServiceMessages
     public const string CloudFreeLicenseOwned = "The free licence of this installation belongs to another ContextIndex Cloud account: link this installation to that account or enter its e-mail.";
     public const string CloudPluginBecamePaid = "{0} no longer offers a free Personal licence. The current licence runs until it expires.";
     public const string CloudPersonalUnavailable = "{0} offers no free Personal licence.";
+    public const string CloudFreePluginLicenseNotFree = "{0} is not an installed free plugin: the free-plugin licence is only for free plugins installed here.";
+    public const string CloudFreePluginBecamePaid = "{0} no longer gets a free-plugin licence. The current licence runs until it expires.";
     public const string CloudTrialUnavailable = "{0} offers no trial.";
     public const string CloudTrialsClosed = "Trials are not available.";
     public const string CloudTrialAlreadyUsed = "This computer, this account or this installation already had a trial of {0}.";
