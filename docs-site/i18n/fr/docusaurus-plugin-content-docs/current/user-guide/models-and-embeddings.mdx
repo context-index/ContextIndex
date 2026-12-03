@@ -434,6 +434,14 @@ ce modèle jusqu'à ce que son choix de matériel change. Un repli ne mélange j
 [cohérence des vecteurs](#vector-consistency). Chaque modification est consignée dans le journal d'audit (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
 
+### Suggestions de plugins d’accélération {#acceleration-pack-suggestions}
+
+Lorsque la détection trouve un GPU ou un NPU qu’un plugin d’accélération officiel prend en charge (accélération NVIDIA, AMD, Intel ou NPU) et que le plugin n’est pas installé ou pas actif, une suggestion discrète apparaît au-dessus de la liste des GPU et, pour le chat, dans les paramètres des modèles d’IA. Le plugin qui prend en charge un appareil est lu dans la déclaration matérielle de son entrée du catalogue (type, fabricants et systèmes d’exploitation), et non dans une liste figée ; un plugin qui ne convient pas à ce système d’exploitation ou à cette architecture n’est jamais suggéré. Rien n’est suggéré tant que les plugins sont désactivés, ni pour un plugin déjà actif.
+
+- <span class="ci-ui" data-key="AccPackSuggestInstallButton">Installer</span> ouvre le plugin dans la boutique. L’approbation, la vérification de la signature et les licences du fabricant fonctionnent exactement comme pour tout autre plugin : la suggestion n’est pas un raccourci pour les contourner. Pour un plugin installé mais pas actif, le bouton indique <span class="ci-ui" data-key="AccPackSuggestActivateButton">Activer</span> et ouvre la ligne du plugin dans la liste des plugins. Là où l’installation de plugins est désactivée sur le serveur, un lien vers le guide du plugin le remplace.
+- <span class="ci-ui" data-key="AccPackSuggestNotNow">Pas maintenant</span> masque la suggestion pour cet appareil pendant une semaine, <span class="ci-ui" data-key="AccPackSuggestNever">Ne plus proposer pour cet appareil</span> définitivement. Les deux valent pour votre utilisateur et sont consignées dans le journal d’audit (`plugin.acceleration-suggestion-dismissed`, ancien → nouveau).
+- <span class="ci-ui" data-key="AccPackSuggestHidden">Les suggestions de plugins d’accélération sont masquées.</span> avec <span class="ci-ui" data-key="AccPackSuggestReset">Les afficher à nouveau</span> ramène les suggestions masquées (`plugin.acceleration-suggestion-reset`).
+
 ### Cohérence des vecteurs, variantes GPU et sessions GPU {#vector-consistency}
 
 **Automatique utilise le GPU pour chaque modèle qui y fonctionne bien.** Avec un GPU dédié utilisable, *Automatique* y place les modèles

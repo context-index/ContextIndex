@@ -436,7 +436,7 @@
                                        OnSave="SaveFromEditorAsync" />
 
                 @* The GPU defaults for all models (models set to Automatic), apart from the default-model choice so that it is not read as that model's. *@
-                <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" Offers="acceleratorOffers" NvidiaVulkanReason="@(overview.Acceleration?.Devices.Any(d => d.Backend == GpuBackends.Cuda) == true ? null : overview.Acceleration?.NvidiaVulkanReason)"
+                <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" NvidiaVulkanReason="@(overview.Acceleration?.Devices.Any(d => d.Backend == GpuBackends.Cuda) == true ? null : overview.Acceleration?.NvidiaVulkanReason)"
                     NeedsDriver="@(OperatingSystem.IsLinux() && overview.Acceleration is { Probed: true } detection && !detection.Devices.Any(d => d.Backend is GpuBackends.Cuda || (d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu && d.Supported)))" />
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 
@@ -1025,16 +1025,12 @@
         await RefreshAsync();
     }
 
-    private IReadOnlyList<ContextIndex.Infrastructure.Cloud.PluginOffer> acceleratorOffers = [];
-
     private async Task LoadAsync()
     {
         loadFailed = false;
         var ok = await TryAsync(async () =>
         {
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<ChatAdministrationService>().GetOverviewAsync(scope, ct));
-            acceleratorOffers = await QueryAdminAsync((sp, scope, ct) => sp.GetService<ContextIndex.Infrastructure.Cloud.IPluginOffers>()?.AcceleratorsAsync(scope, ct)
-                ?? Task.FromResult<IReadOnlyList<ContextIndex.Infrastructure.Cloud.PluginOffer>>([]));
             projects = await QueryAdminAsync((sp, scope, ct) => sp.Get<ProjectService>().ListAsync(scope, ct));
             settings = overview.Settings;
             draft = settings;

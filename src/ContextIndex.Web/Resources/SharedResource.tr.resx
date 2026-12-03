@@ -7762,9 +7762,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>NVIDIA için GPU’nuza uygun grafik sürücüsünü ve vulkan-tools paketini kurun. Fedora, RHEL ve openSUSE kullanıyorsanız önce dağıtımınıza uygun NVIDIA deposunu etkinleştirin.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>Bu hızlandırma eklentileri, kullandığınız mağazada yayımlanmıştır ve bu donanımı destekler.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Yerel yapay zekâ için {0} aygıtını kullanın: “{1}” eklentisini kurun.</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>{0} için “{1}” eklentisi kurulu, ancak henüz etkin değil.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>{0} aygıtı “{1}” eklentisiyle kullanılabilir. Bu sunucuda eklenti kurulumu kullanılamıyor; kurulumun nasıl yapılacağı kılavuzda anlatılıyor.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Kur</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Kılavuzu oku</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Şimdi değil</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>Bu aygıt için bir daha önerme</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>Hızlandırma eklentisi önerileri gizlendi.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Yeniden göster</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>Geliştirme posta sunucusu giden e-postaları yakalıyor. Gelen kutusunu şu adreste açın</value>
   </data>
@@ -7780,4 +7787,6 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak kapsayıcıda NVIDIA Vulkan sürücüsünün bildirim dosyası (ICD) eksik.</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux NVIDIA GPU’yu algıladı ancak Vulkan bu aygıtı listeleyemiyor. NVIDIA Vulkan sürücü paketini vulkaninfo --summary komutuyla denetleyin.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Kapsayıcıyı bu Docker seçenekleriyle yeniden oluşturun. Platform sürücü yeteneklerini sabitliyorsa NVIDIA hızlandırma paketini (CUDA) kullanıma sunulduğunda kullanın.</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2, NVIDIA GPU’ya Windows sürücüsü üzerinden erişir. Vulkan orada yalnızca bir yazılım işleyicisi listeler; bu yüzden Vulkan üzerinden yerel sohbet ve WebGPU embedding'leri GPU’yu kullanamaz ve bir Linux sürücüsü kurmak bunu değiştirmez. Bir hızlandırma paketinin (NVIDIA CUDA paketi) durumu, WSL 2’yi destekleyip desteklemediğini gösterir.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>NVIDIA sürücüsü (NVML) üzerinden bulundu, Vulkan tarafından değil: yalnızca bir hızlandırma paketi kullanabilir</value></data>
 </root>

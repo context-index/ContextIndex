@@ -262,20 +262,29 @@ must_fail "a body without digest" bash -c "echo 'no image here' | scripts/releas
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
 must_fail "another image's digest" bash -c "echo 'ghcr.io/other/contextindex-x@$D1' | scripts/release/release-body.sh digest $IMG"
 
-# ---- ONNX Runtime of the release archives (onnx-flavor.sh, check-onnx-runtime.sh): DirectML for win-*, the CPU build elsewhere, never DirectML.dll
-flavor() { env -u CONTEXTINDEX_DIRECTML ${1:+CONTEXTINDEX_DIRECTML=$1} scripts/release/onnx-flavor.sh "$2"; }
+# ---- ONNX Runtime of the release archives (onnx-flavor.sh, check-onnx-runtime.sh): DirectML for win-*, the CUDA-capable core for linux-x64, the CPU build elsewhere, never DirectML.dll
+flavor() { env -u CONTEXTINDEX_DIRECTML -u CONTEXTINDEX_ONNX_GPU_CORE ${1:+CONTEXTINDEX_DIRECTML=$1} ${3:+CONTEXTINDEX_ONNX_GPU_CORE=$3} scripts/release/onnx-flavor.sh "$2"; }
 [ "$(flavor "" win-x64)" = directml ] || fail "flavor: win-x64 gets the DirectML build by default"
 [ "$(flavor "" win-arm64)" = directml ] || fail "flavor: win-arm64 gets the DirectML build by default"
 [ "$(flavor auto win-x64)" = directml ] || fail "flavor: auto"
 [ "$(flavor true win-x64)" = directml ] || fail "flavor: true"
 [ "$(flavor false win-x64)" = cpu ] || fail "flavor: false builds win-x64 with the CPU build"
-for rid in linux-x64 linux-arm64 osx-arm64 osx-x64; do
+[ "$(flavor "" win-x64 false)" = directml ] || fail "flavor: the GPU-core switch does not touch win-x64"
+for rid in linux-arm64 osx-arm64 osx-x64; do
   [ "$(flavor "" "$rid")" = cpu ] || fail "flavor: $rid gets the CPU build"
   [ "$(flavor true "$rid")" = cpu ] || fail "flavor: true never gives $rid DirectML"
+  [ "$(flavor "" "$rid" true)" = cpu ] || fail "flavor: the GPU core exists only for linux-x64 (not $rid)"
 done
+[ "$(flavor "" linux-x64)" = gpu-core ] || fail "flavor: linux-x64 gets the CUDA-capable core by default"
+[ "$(flavor true linux-x64)" = gpu-core ] || fail "flavor: true never gives linux-x64 DirectML"
+[ "$(flavor "" linux-x64 auto)" = gpu-core ] || fail "flavor: auto gives linux-x64 the CUDA-capable core"
+[ "$(flavor "" linux-x64 true)" = gpu-core ] || fail "flavor: true gives linux-x64 the CUDA-capable core"
+[ "$(flavor "" linux-x64 false)" = cpu ] || fail "flavor: false builds linux-x64 with the CPU package's core"
 must_fail "flavor: an unknown CONTEXTINDEX_DIRECTML value" env CONTEXTINDEX_DIRECTML=yes scripts/release/onnx-flavor.sh win-x64
-ort_stage() { # <folder> <library name> <content>: web/ and cli/ with a stand-in native ONNX Runtime library
+must_fail "flavor: an unknown CONTEXTINDEX_ONNX_GPU_CORE value" env CONTEXTINDEX_ONNX_GPU_CORE=yes scripts/release/onnx-flavor.sh linux-x64
+ort_stage() { # <folder> <library name> <content>: web/ and cli/ with a stand-in native ONNX Runtime library (Linux: with its provider-bridge library)
   rm -rf "$1"; mkdir -p "$1/web" "$1/cli"; printf '%s' "$3" > "$1/web/$2"; printf '%s' "$3" > "$1/cli/$2"
+  case "$2" in libonnxruntime.so) printf 'bridge' > "$1/web/libonnxruntime_providers_shared.so"; printf 'bridge' > "$1/cli/libonnxruntime_providers_shared.so" ;; esac
 }
 ORT="$TMP/ort"
 ort_stage "$ORT" onnxruntime.dll "MZ ... delay import DirectML.dll ..."
@@ -288,8 +297,28 @@ scripts/release/check-onnx-runtime.sh "$ORT" win-x64 cpu >/dev/null || fail "che
 must_fail "check-onnx-runtime: the CPU build where DirectML is expected" scripts/release/check-onnx-runtime.sh "$ORT" win-x64 directml
 rm "$ORT/cli/onnxruntime.dll"
 must_fail "check-onnx-runtime: cli/ without ONNX Runtime" scripts/release/check-onnx-runtime.sh "$ORT" win-x64 cpu
-ort_stage "$ORT" libonnxruntime.so "ELF"
-scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 cpu >/dev/null || fail "check-onnx-runtime: a Linux archive is rejected"
+# Linux: the CUDA-capable core exports OrtSessionOptionsAppendExecutionProvider_CUDA, the CPU package's core does not.
+ort_stage "$ORT" libonnxruntime.so "ELF OrtGetApiBase OrtSessionOptionsAppendExecutionProvider_CPU OrtSessionOptionsAppendExecutionProvider_CUDA OrtSessionOptionsAppendExecutionProvider_Tensorrt"
+scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core >/dev/null || fail "check-onnx-runtime: the linux-x64 GPU-core build is rejected"
+must_fail "check-onnx-runtime: the GPU-core build where the CPU core is expected" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 cpu
+must_fail "check-onnx-runtime: the GPU-core build for linux-arm64" scripts/release/check-onnx-runtime.sh "$ORT" linux-arm64 gpu-core
+rm "$ORT/cli/libonnxruntime_providers_shared.so"
+must_fail "check-onnx-runtime: cli/ without the provider-bridge library" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core
+printf 'bridge2' > "$ORT/cli/libonnxruntime_providers_shared.so"
+must_fail "check-onnx-runtime: web/ and cli/ with different provider-bridge libraries" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core
+printf 'bridge' > "$ORT/cli/libonnxruntime_providers_shared.so"
+for shipped in libonnxruntime_providers_cuda.so libonnxruntime_providers_tensorrt.so libcudart.so.13 libcublas.so.13 libcudnn.so.9 libnvrtc.so.13; do
+  printf 'x' > "$ORT/web/$shipped"
+  must_fail "check-onnx-runtime: a shipped $shipped" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core
+  rm "$ORT/web/$shipped"
+done
+scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core >/dev/null || fail "check-onnx-runtime: the linux-x64 GPU-core build is rejected after the removals"
+printf 'x' > "$ORT/web/libonnxruntime_providers_webgpu.so"
+scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core >/dev/null || fail "check-onnx-runtime: the WebGPU plug-in library next to the core is rejected"
+ort_stage "$ORT" libonnxruntime.so "ELF OrtGetApiBase OrtSessionOptionsAppendExecutionProvider_CPU"
+scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 cpu >/dev/null || fail "check-onnx-runtime: a Linux CPU core is rejected where the CPU core is expected"
+scripts/release/check-onnx-runtime.sh "$ORT" linux-arm64 cpu >/dev/null || fail "check-onnx-runtime: a linux-arm64 archive is rejected"
+must_fail "check-onnx-runtime: the CPU core where the GPU core is expected" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 gpu-core
 must_fail "check-onnx-runtime: DirectML for Linux" scripts/release/check-onnx-runtime.sh "$ORT" linux-x64 directml
 ort_stage "$ORT" libonnxruntime.dylib "Mach-O"
 scripts/release/check-onnx-runtime.sh "$ORT" osx-arm64 cpu >/dev/null || fail "check-onnx-runtime: a macOS archive is rejected"
@@ -298,6 +327,9 @@ grep -q 'check-onnx-runtime.sh' scripts/release/build-artifact.sh || fail "build
 # The build's own default follows the build machine (DirectML on Windows, Directory.Build.props): both values are passed explicitly.
 grep -q -- '-p:ContextIndexDirectML=true' scripts/release/build-artifact.sh || fail "build-artifact.sh does not pass ContextIndexDirectML=true for directml"
 grep -q -- '-p:ContextIndexDirectML=false' scripts/release/build-artifact.sh || fail "build-artifact.sh does not pass ContextIndexDirectML=false for cpu"
+grep -q -- '-p:ContextIndexOnnxGpuCore=true' scripts/release/build-artifact.sh || fail "build-artifact.sh does not pass ContextIndexOnnxGpuCore=true for gpu-core"
+grep -q -- '-p:ContextIndexOnnxGpuCore=false' scripts/release/build-artifact.sh || fail "build-artifact.sh does not pass ContextIndexOnnxGpuCore=false for the other builds"
+grep -q -- 'ContextIndexOnnxGpuCore=' docker/Dockerfile || fail "docker/Dockerfile does not choose the ONNX Runtime core of linux/amd64"
 if grep -Eq 'CONTEXTINDEX_DIRECTML: *"?false' .github/workflows/release.yml; then fail "release.yml builds the Windows archive without GPU embeddings"; fi
 
 # ---- GitHub steps against a stub of gh (no network) -----------------------------------------------------------------------------------

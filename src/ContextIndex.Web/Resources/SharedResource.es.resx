@@ -7762,9 +7762,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>Para NVIDIA, instale el controlador gráfico de su GPU y el paquete vulkan-tools. En Fedora, RHEL y openSUSE, active primero el repositorio de NVIDIA para su distribución.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>Estos complementos de aceleración están publicados en la tienda de esta instancia y son compatibles con este hardware.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Usa tu {0} para la IA local: instala el plugin «{1}».</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>El plugin «{1}» para tu {0} está instalado, pero todavía no está activo.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>Tu {0} se puede usar con el plugin «{1}». En este servidor no se pueden instalar plugins; la guía explica cómo configurarlo.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Instalar</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Activar</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Leer la guía</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Ahora no</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>No volver a sugerir para este dispositivo</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>Las sugerencias de plugins de aceleración están ocultas.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Mostrarlas de nuevo</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>El servidor de correo de desarrollo captura los mensajes salientes. Abre la bandeja de entrada en</value>
   </data>
@@ -7780,4 +7787,6 @@
   <data name="EmbHwNvidiaIcd" xml:space="preserve"><value>Linux detecta la GPU NVIDIA, pero el contenedor carece del manifiesto del controlador Vulkan de NVIDIA (ICD).</value></data>
   <data name="EmbHwNvidiaDriver" xml:space="preserve"><value>Linux detecta la GPU NVIDIA, pero Vulkan no la enumera. Comprueba el paquete del controlador Vulkan de NVIDIA con vulkaninfo --summary.</value></data>
   <data name="EmbHwNvidiaContainerFix" xml:space="preserve"><value>Vuelve a crear el contenedor con estas opciones de Docker. Si la plataforma fija las capacidades del controlador, usa el paquete de aceleración NVIDIA (CUDA) cuando esté disponible.</value></data>
+  <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 accede a la GPU NVIDIA a través del controlador de Windows. Vulkan solo enumera allí un renderizador por software, así que el chat local sobre Vulkan y los embeddings con WebGPU no pueden usar la GPU, y instalar un controlador de Linux no lo cambia. El estado de un paquete de aceleración (el paquete NVIDIA CUDA) indica si admite WSL 2.</value></data>
+  <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>encontrada mediante el controlador de NVIDIA (NVML), no por Vulkan: solo un paquete de aceleración puede usarla</value></data>
 </root>

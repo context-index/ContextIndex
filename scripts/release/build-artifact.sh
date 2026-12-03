@@ -13,9 +13,11 @@
 # Usage: scripts/release/build-artifact.sh <version> <rid> <output-dir> [commit] [build-timestamp] [repository]
 #   version: X.Y.Z[-pre] for releases, "dev" for a development build (dry runs)
 # ONNX Runtime (scripts/release/onnx-flavor.sh): the win-* archives use the DirectML build (GPU embeddings, -p:ContextIndexDirectML=true;
-#   DirectML.dll is never shipped), every other archive the CPU build (-p:ContextIndexDirectML=false). The value is always passed: the
-#   build's own default follows the build machine (DirectML on Windows), not the archive's runtime identifier. CONTEXTINDEX_DIRECTML=false
-#   (environment) builds win-* with the CPU build too; docs/RELEASING.md, "GPU embeddings in the release archives", explains the trade-offs.
+#   DirectML.dll is never shipped), linux-x64 the core and provider-bridge library of the CUDA-capable build (-p:ContextIndexOnnxGpuCore=true; no
+#   CUDA provider or CUDA library is shipped, the NVIDIA acceleration pack downloads its provider), every other archive the CPU build. Both
+#   values are always passed: the build's own defaults follow the build machine (DirectML on Windows), not the archive's runtime identifier.
+#   CONTEXTINDEX_DIRECTML=false (environment) builds win-* with the CPU build too, CONTEXTINDEX_ONNX_GPU_CORE=false linux-x64 with the CPU
+#   package's core; docs/RELEASING.md, "GPU embeddings in the release archives", explains the trade-offs.
 set -euo pipefail
 # Keep the key out of publish, smoke checks, archive tools and their child processes.
 build_attestation_pem=${CONTEXTINDEX_BUILD_ATTESTATION_KEY:-}
@@ -35,6 +37,7 @@ PROPS=(-m:2 -c Release -r "$RID" --self-contained true -p:ContextIndexReleaseVer
        -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$REPOSITORY" -p:ContinuousIntegrationBuild=true)
 FLAVOR=$("$ROOT/scripts/release/onnx-flavor.sh" "$RID")
 if [ "$FLAVOR" = directml ]; then PROPS+=(-p:ContextIndexDirectML=true); else PROPS+=(-p:ContextIndexDirectML=false); fi
+if [ "$FLAVOR" = gpu-core ]; then PROPS+=(-p:ContextIndexOnnxGpuCore=true); else PROPS+=(-p:ContextIndexOnnxGpuCore=false); fi
 echo "building $RID with the $FLAVOR build of ONNX Runtime"
 dotnet publish "$ROOT/src/ContextIndex.Web/ContextIndex.Web.csproj" "${PROPS[@]}" -o "$STAGE/web"
 dotnet publish "$ROOT/src/ContextIndex.Cli/ContextIndex.Cli.csproj" "${PROPS[@]}" -o "$STAGE/cli"

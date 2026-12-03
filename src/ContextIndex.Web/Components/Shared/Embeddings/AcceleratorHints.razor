@@ -12,6 +12,7 @@
         {
             NvidiaVulkanDiagnostic.MissingGraphics => L["EmbHwNvidiaCapabilities"],
             NvidiaVulkanDiagnostic.MissingContainerIcd => L["EmbHwNvidiaIcd"],
+            NvidiaVulkanDiagnostic.Wsl2 => L["EmbHwNvidiaWsl2"],
             _ => L["EmbHwNvidiaDriver"]
         })</p>
         @if (ContainerHint)
@@ -39,7 +40,7 @@
                 @foreach (var row in VulkanMesaCommands) { <li>@row.Label @foreach (var cmd in row.Commands) { <code dir="ltr">@cmd</code> }</li> }
             </ul>
         }
-        @if (!ContainerHint)
+        @if (!ContainerHint && !Wsl2Hint)
         {
             <p>@L["EmbHwVulkanNvidia"]</p>
             <ul dir="auto">
@@ -57,32 +58,4 @@
     }
 }
 
-@if (Offers.Count > 0)
-{
-    RenderFragment suggestions = @<div>
-        <p>@L["EmbHwAccelerators"]</p>
-        <ul>
-            @foreach (var offer in Offers)
-            {
-                <li>
-                    @if (Chat)
-                    {
-                        <a href="@offer.StoreLink" data-ui-id="admin.ai-models.settings.accelerators.open" data-ui-key="@offer.PluginId" @onclick="CountClick">@offer.Name</a>
-                    }
-                    else
-                    {
-                        <a href="@offer.StoreLink" data-ui-id="admin.models.hardware-tab.accelerators.open" data-ui-key="@offer.PluginId" @onclick="CountClick">@offer.Name</a>
-                    }
-                </li>
-            }
-        </ul>
-    </div>;
-    @if (Chat)
-    {
-        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.ai-models.settings.accelerators">@suggestions</Callout>
-    }
-    else
-    {
-        <Callout Tone="Tone.Info" Dense="true" data-ui-id="admin.models.hardware-tab.accelerators">@suggestions</Callout>
-    }
-}
+<AccelerationPackSuggestions Chat="Chat" Version="Version" />

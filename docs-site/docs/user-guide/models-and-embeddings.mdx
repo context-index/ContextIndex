@@ -338,6 +338,8 @@ then asks for a confirmation, <span class="ci-ui" data-key="ProjectEmbeddingsCon
 chunks are re-embedded (≈ …). Semantic search of these projects is incomplete until then.</span> Type `CHANGE ALL`
 (<span class="ci-ui">Type CHANGE ALL to confirm</span>) and select <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Change all projects</span>.
 
+A choice whose model is not installed yet says <span class="ci-ui" data-key="EmbeddingChoiceDownloadHint">Download the model first:</span> with a <span class="ci-ui" data-key="Download">Download</span> button. It opens *Administration → Embedding models* in a new tab, so the dialog or the wizard you are in keeps what you entered.
+
 ## Acceleration {#hardware}
 
 Local (ONNX) embedding models run inside ContextIndex, on the CPU or on a GPU where supported. The tab
@@ -436,6 +438,16 @@ on the new hardware.</span> Calls that are running finish on the old hardware. I
 missing, has too little memory, loading or the GPU itself fails), it runs on the CPU, the tab shows why, and the GPU is not used again for
 that model until its hardware choice changes. A fallback never mixes vectors of devices that differ: see [vector consistency](#vector-consistency). Every change is audited (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
+
+### Acceleration pack suggestions {#acceleration-pack-suggestions}
+
+When the detection finds a GPU or an NPU that an official acceleration pack serves (NVIDIA, AMD or Intel acceleration) and the pack is not installed or not active, a calm suggestion appears above the GPU list, and in the AI models settings for chat. Which pack serves which device is read from the hardware declaration in the pack's catalog entry (kind, vendors and operating systems), not from a fixed list, and a pack that does not fit this operating system or architecture is never suggested. Nothing is suggested while plugins are off or for a pack that is already active.
+
+- <span class="ci-ui" data-key="AccPackSuggestInstallButton">Install</span> opens the pack in the plugin store. Approval, the signature check and the vendor licences work exactly as for any other plugin: the suggestion is no shortcut around them. For an installed pack that is not active the button reads <span class="ci-ui" data-key="AccPackSuggestActivateButton">Activate</span> and opens the pack's row in the plugin list. Where installing plugins is switched off on the server, a link to the pack's guide replaces it.
+- <span class="ci-ui" data-key="AccPackSuggestNotNow">Not now</span> hides the suggestion for this device for a week, <span class="ci-ui" data-key="AccPackSuggestNever">Don’t suggest again for this device</span> for good. Both apply to your user and are recorded in the audit log (`plugin.acceleration-suggestion-dismissed`, old → new).
+- <span class="ci-ui" data-key="AccPackSuggestHidden">Suggestions for acceleration plugins are hidden.</span> with <span class="ci-ui" data-key="AccPackSuggestReset">Show them again</span> brings the dismissed suggestions back (`plugin.acceleration-suggestion-reset`).
+
+The same is available over the HTTP API (`GET /api/v1/admin/extension-points/execution-providers/pack-suggestions`, `POST …/pack-suggestions/dismiss`, `DELETE …/pack-suggestions/dismissals`) and the CLI (`contextindex extensions acceleration-suggestions`, `acceleration-suggestion-dismiss <key> [--for-good]`, `acceleration-suggestions-reset`); the audit entries record the channel.
 
 ### Vector consistency, GPU variants and GPU sessions {#vector-consistency}
 
@@ -817,6 +829,8 @@ allowed download hosts, public addresses only, the Hugging Face access token (fo
 [Local AI models](./local-ai-models)) only to huggingface.co. Sizes and checksums are verified; <span class="ci-ui" data-key="Cancel">Cancel</span> keeps
 verified and partial files, <span class="ci-ui" data-key="AiResume">Resume</span> continues. After the installation a **trial inference** on the CPU must
 succeed (<span class="ci-ui">Trial inference passed · …</span>); otherwise the model is removed again and the reason is shown.
+
+The button <span class="ci-ui" data-key="AiHfDownloadVariant">Download … · …</span> of the check names the precision and the size; it stays disabled while the file is incompatible or a license is not accepted. It starts the download in the background, confirms with <span class="ci-msg" data-key="DownloadStarted">Download of … started.</span> and closes the dialog (audited as `model.hf-license-accepted`, when a license had to be accepted, and `model.hf-download-started`).
 
 ### Like a catalog model {#hf-installed}
 
