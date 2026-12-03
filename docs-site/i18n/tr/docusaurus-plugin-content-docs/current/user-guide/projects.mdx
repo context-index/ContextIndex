@@ -52,7 +52,7 @@ Kaynaklar **asla değiştirilmez**: ContextIndex yalnızca klasörleri okur ve k
    | <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> veya hâlâ paylaşılan veritabanında olan bir proje için <span class="ci-ui" data-key="StorageSharedSqlite">Paylaşılan SQLite</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">Paylaşılan PostgreSQL</span> (kesik çizgili) |
    | <span class="ci-ui" data-key="Documents">Belgeler</span>, <span class="ci-ui" data-key="Entities">Varlıklar</span> | Dizinlenen dosyalar ve varlıklar |
    | <span class="ci-ui" data-key="LastIndex">Son dizinleme</span> | Son başarılı çalışmanın bitiş zamanı |
-   | <span class="ci-ui" data-key="AiStatus">Durum</span> | Bir çalışma etkinken ilerleme çubuğuyla birlikte <span class="ci-ui" data-key="LuIndexing">Dizinleniyor</span>; aksi hâlde son çalışmanın sonucu (<span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span>, <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>, <span class="ci-ui" data-key="JobQueued">Kuyrukta</span>, <span class="ci-ui" data-key="JobRunning">Çalışıyor</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span>, <span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span>) veya <span class="ci-ui" data-key="NeverIndexed">hiç dizinlenmedi</span> |
+   | <span class="ci-ui" data-key="AiStatus">Durum</span> | Bir çalışma etkinken ilerleme çubuğuyla birlikte <span class="ci-ui" data-key="BudgetCategoryIndexing">Dizinleme</span>; aksi hâlde son çalışmanın sonucu (<span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span>, <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>, <span class="ci-ui" data-key="JobQueued">Kuyrukta</span>, <span class="ci-ui" data-key="DeletionRunning">Sürüyor</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Kesildi</span>) veya <span class="ci-ui" data-key="NeverIndexed">hiç dizinlenmedi</span> |
 
 4. Satır düğmeleri: ▷ <span class="ci-ui" data-key="IndexNow">Şimdi dizinle</span> (projeyi yönetme yetkisi olanlar; klasör yoksa devre dışı), ✎ <span
    class="ci-ui" data-key="AiOpen">Aç</span> ve 🗑 <span class="ci-ui" data-key="Delete">Sil</span> (yöneticiler).
@@ -525,10 +525,10 @@ sorusu gösterilir.
    <span class="ci-msg" data-key="Svc_StorageHealthTimeout">Veritabanı 30 saniye içinde yanıt vermedi.</span> veya <span class="ci-msg" data-key="Svc_StorageHealthError">Veritabanı açılamadı
    veya okunamadı; sunucu günlüğüne bakın.</span>
 5. <span class="ci-ui" data-key="DatabaseSizeLabel">Veritabanı boyutu</span> (paylaşılan veritabanı için <span class="ci-ui">· paylaşılan veritabanının tamamı</span>).
-6. <span class="ci-ui" data-key="LastConnectionCheck">Son bağlantı denetimi</span> (ilk denetimden önce <span class="ci-ui" data-key="Never">Hiçbir zaman</span>).
+6. <span class="ci-ui" data-key="LastConnectionCheck">Son bağlantı denetimi</span> (ilk denetimden önce <span class="ci-ui" data-key="AiEventKeepNever">Asla</span>).
 7. <span class="ci-ui" data-key="IndexingStatus">Dizinleme durumu</span>.
 8. <span class="ci-ui" data-key="MigrationStatus">Taşıma durumu</span>: <span class="ci-ui" data-key="NoMigrations">Henüz veritabanı değişikliği yok</span> veya son değişiklik: <span
-   class="ci-ui" data-key="JobQueued">Kuyrukta</span>, ilerleme çubuğuyla <span class="ci-ui" data-key="JobRunning">Çalışıyor</span> ve <span class="ci-ui" data-key="JobValidating">Doğrulanıyor</span>, <span
+   class="ci-ui" data-key="JobQueued">Kuyrukta</span>, ilerleme çubuğuyla <span class="ci-ui" data-key="DeletionRunning">Sürüyor</span> ve <span class="ci-ui" data-key="JobValidating">Doğrulanıyor</span>, <span
    class="ci-ui" data-key="CloudDownloadStatus_completed">Tamamlandı</span>, <span class="ci-ui" data-key="JobRolledBack">Geri alındı</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span> veya <span
    class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>; ilgili mesajla birlikte.
 9. <span class="ci-ui" data-key="DatabaseLocation">Veritabanı dosyası veya adı</span> (yöneticiler).
@@ -614,7 +614,7 @@ başlat</span>, <span class="ci-ui" data-key="DatabaseChangeStarted">Veritabanı
 <span class="ci-ui" data-key="ProjectStructureHint">Dizinlenen derleme dosyalarında (çözümler, proje ve paket dosyaları) bulunan alt projeler ve birbirlerine
 bağımlılıkları.</span>
 
-1. <span class="ci-ui" data-key="StructureArchitectureMap">Mimari harita</span>: bu projenin [graf gezgini](./graph-explorer#architecture-map).
+1. <span class="ci-ui" data-key="GxArchitectureTitle">Mimari haritası</span>: bu projenin [graf gezgini](./graph-explorer#architecture-map).
 2. <span class="ci-ui">… alt proje · … giriş noktası · … test projesi</span>.
 3. Bildirim dosyası ve <span class="ci-ui">… üye</span> ile bir <span class="ci-ui" data-key="StructureSolution">Çözüm</span> veya <span class="ci-ui" data-key="NavWorkspace">Çalışma alanı</span>.
 4. Bir alt proje: adı, türü (<span class="ci-ui" data-key="ChatModeWeb">Web</span>, <span class="ci-ui" data-key="StructureTypeWorker">Arka plan hizmeti</span>, <span class="ci-ui" data-key="StructureTypeConsole">Konsol</span>, <span
