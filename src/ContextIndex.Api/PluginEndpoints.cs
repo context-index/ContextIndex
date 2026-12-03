@@ -154,7 +154,7 @@ public static class PluginEndpoints
                              "new version is approved; approving swaps it without a restart. Rejections return 400 and are audited. " +
                              "While no plugins are published (ContextIndex:Plugins:PackageInstallAvailable is off, the default) the endpoint returns 409 " +
                              "with the problem code plugin-install-unavailable and, when known, the release page (releasesUrl) where new plugins are announced. " +
-                             "A free plugin that may become paid (manifest pricing) needs acceptFreeTerms=<terms version> (the free-plugin terms were shown and accepted).")
+                             "A free plugin with free-plugin terms (manifest pricing) needs acceptFreeTerms=<terms version> (the free-plugin terms were shown and accepted).")
             .Produces<PluginInstallResult>();
 
         plugins.MapDelete("/packages/{pluginId}", async (HttpContext http, PluginPackageInstaller installer, string pluginId) =>

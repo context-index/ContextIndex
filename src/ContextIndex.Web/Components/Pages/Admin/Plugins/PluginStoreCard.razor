@@ -100,12 +100,11 @@
     /// <summary>The ★ button (above the card's open button); without a handler no button is shown.</summary>
     [Parameter] public EventCallback<PluginStoreListing> OnToggleFavorite { get; set; }
 
-    /// <summary>The price model of a listing ("Free", "Free, may become paid", "Paid · 30-day trial", ...), null when the catalog does not say.</summary>
+    /// <summary>The price model of a listing ("Free", "Paid · 30-day trial", ...), null when the catalog does not say.</summary>
     internal static string? PriceLabel(IStringLocalizer<SharedResource> L, PluginStoreListing listing) => listing.Price switch
     {
         PluginStorePrices.Free when listing.Cloud is { PersonalAvailable: true } && listing.Catalog?.Entry.Pricing is null => L["PluginStorePriceFreePersonal"].Value,
         PluginStorePrices.Free => L["PluginCatalogFree"].Value,
-        PluginStorePrices.FreeMayBecomePaid => L["PluginStorePriceFreeMayBecomePaid"].Value,
         PluginStorePrices.Paid when listing.TrialDays is { } days => L["PluginStorePricePaidTrial", days].Value,
         PluginStorePrices.Paid when listing.PersonalFree => L["PluginStorePricePaidPersonal"].Value,
         PluginStorePrices.Paid => L["PluginCatalogPaid"].Value,
@@ -115,7 +114,6 @@
     internal static Tone PriceTone(PluginStoreListing listing) => listing.Price switch
     {
         PluginStorePrices.Free => Tone.Success,
-        PluginStorePrices.FreeMayBecomePaid => Tone.Info,
         _ => Tone.Accent,
     };
 }

@@ -35,7 +35,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// </summary>
 public sealed partial class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
     InstanceIdentity identity, PluginLicenseService licenses, ILicenseAccountProvider accounts, IServiceProvider services, IAuditLog audit,
-    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader
+    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader, ICloudFreeLicenseReader
 {
     /// <summary>The actor of the background service's renewals.</summary>
     public static readonly AccessScope SystemScope = new()
@@ -503,6 +503,20 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     }
 
     // ------------------------------------------------------------------------------------------------ free Personal licences
+
+    /// <summary>The free licence of one plugin and whether the catalog offers one: a read of the stored state (no licence is requested).</summary>
+    public async Task<CloudFreeLicenseStatus> GetFreeLicenseStatusAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        if (!Enabled) return CloudFreeLicenseStatus.Off;
+        var state = await store.ReadConnectionAsync(db, cancellationToken);
+        var catalog = await VisibleCatalogAsync(cancellationToken);
+        bool? offered = null;
+        if (catalog.FetchedAt is not null && catalog.HostVersion == CloudClient.HostVersion)
+            offered = catalog.Plugins.FirstOrDefault(p => string.Equals(p.Id, pluginId, StringComparison.Ordinal))
+                is { Personal.Available: true } plugin && plugin.Audience != "business" && plugin.State != "retired";
+        return new CloudFreeLicenseStatus(true, offered, state.FreeLicenses.TryGetValue(pluginId, out var free) ? FreeInfo(free, Now) : null);
+    }
 
     /// <summary>
     /// Requests (or renews) the free Personal licence of a plugin: no account and no payment, the non-commercial confirmation with the shown
