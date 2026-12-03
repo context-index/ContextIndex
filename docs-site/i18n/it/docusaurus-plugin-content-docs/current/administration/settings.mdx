@@ -260,9 +260,9 @@ statistiche d'uso condivise con lo sviluppatore. Le due cose non sono la stessa.
   ]}
 />
 
-- **<span class="ci-ui">Dati conservati su questo server</span>.** <span class="ci-ui">Questa sezione stabilisce per quanto tempo questo server conserva i propri dati: eventi di utilizzo, analisi dei token, diagnostica dell'indicizzazione e registro di audit. La cronologia delle chat e i file di log hanno una conservazione propria (vedi sotto). Tutto resta nel database e nella cartella dei log di questa installazione.</span> Nulla di tutto ciò viene inviato da nessuna parte.
-- **Chi li vede.** <span class="ci-ui">Chi li vede: gli amministratori vedono il registro di audit, i log, la diagnostica e l'utilizzo di tutti; ogni utente vede le proprie chat e il proprio utilizzo in Il mio utilizzo.</span>
-- **Cosa lascia il server.** <span class="ci-ui">Ciò che viene condiviso in forma anonima con lo sviluppatore, se lo consenti, è un'impostazione a parte: Statistiche d'uso.</span> La nota rimanda direttamente ad esse, alla [conservazione delle chat](../user-guide/ai-chat) e
+- **<span class="ci-ui" data-key="PrivacyScopeTitle">Dati conservati su questo server</span>.** <span class="ci-ui" data-key="PrivacyScopeLocal">Questa sezione stabilisce per quanto tempo questo server conserva i propri dati: eventi di utilizzo, analisi dei token, diagnostica dell'indicizzazione e registro di audit. La cronologia delle chat e i file di log hanno una conservazione propria (vedi sotto). Tutto resta nel database e nella cartella dei log di questa installazione.</span> Nulla di tutto ciò viene inviato da nessuna parte.
+- **Chi li vede.** <span class="ci-ui" data-key="PrivacyScopeWho">Chi li vede: gli amministratori vedono il registro di audit, i log, la diagnostica e l'utilizzo di tutti; ogni utente vede le proprie chat e il proprio utilizzo in Il mio utilizzo.</span>
+- **Cosa lascia il server.** <span class="ci-ui" data-key="PrivacyScopeShared">Ciò che viene condiviso in forma anonima con lo sviluppatore, se lo consenti, è un'impostazione a parte: Statistiche d'uso.</span> La nota rimanda direttamente ad esse, alla [conservazione delle chat](../user-guide/ai-chat) e
   alla [conservazione dei log](./observability#local-log-store), così la pagina giusta è a un clic.
 
 Inoltre ogni campo di conservazione qui sotto porta un aiuto di una riga che dice esattamente cosa viene eliminato e quando.
@@ -362,7 +362,7 @@ Il *Limite CPU per l'indicizzazione* non viene rifiutato: un valore al di fuori 
 
 Tutti gli analizzatori usati da ContextIndex, integrati o forniti da un plugin: <span class="ci-ui" data-key="Analyzer">Analizzatore</span> (nome e ID),
 <span class="ci-ui" data-key="Type">Tipo</span>, <span class="ci-ui" data-key="DiagRptVersion">Versione</span>, <span class="ci-ui" data-key="AiSource">Origine</span> e <span class="ci-ui" data-key="AiStatus">Stato</span>:
-<span class="ci-ui">Attivo</span> oppure <span class="ci-ui" data-key="CircuitOpen">In pausa (errori ripetuti)</span>.
+<span class="ci-ui" data-key="DatabaseActive">Attivo</span> oppure <span class="ci-ui" data-key="CircuitOpen">In pausa (errori ripetuti)</span>.
 
 <span class="ci-ui" data-key="DiagRptEmbeddingProviders">Provider di embedding</span> in fondo alla pagina elenca i provider che possono calcolare gli embedding (nome e
 ID del provider).

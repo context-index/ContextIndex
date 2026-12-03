@@ -234,7 +234,7 @@ Collector or Alloy).
 
 ## What is exported {#what-is-exported}
 
-At the bottom of the page a free panel, <span class="ci-ui">What is exported</span>, answers the one question an administrator asks
+At the bottom of the page a free panel, <span class="ci-ui" data-key="ObsExportedTitle">What is exported</span>, answers the one question an administrator asks
 before turning the export on: *what actually leaves this server?* It is always visible — also while the settings above still load, and
 whether the export is on or off — and it is built from the meters this process registered, so a new meter appears here on its own, with
 nothing to maintain by hand.
@@ -250,15 +250,15 @@ nothing to maintain by hand.
   ]}
 />
 
-1. **Signals.** One line per signal — <span class="ci-ui">Metrics</span>, <span class="ci-ui">Traces</span>,
-   <span class="ci-ui">Logs</span> and the <span class="ci-ui">Security log</span> — each marked <span class="ci-ui">Sent</span> or
-   <span class="ci-ui">Not sent</span> for the saved settings, with the sampling rate for traces, the minimum level for logs and, for
+1. **Signals.** One line per signal — <span class="ci-ui" data-key="ObsMetricsTitle">Metrics</span>, <span class="ci-ui" data-key="ObsSignalTraces">Traces</span>,
+   <span class="ci-ui" data-key="GsGroupLogs">Logs</span> and the <span class="ci-ui" data-key="ObsSecurityLog">Security log</span> — each marked <span class="ci-ui" data-key="MonSent">Sent</span> or
+   <span class="ci-ui" data-key="ObsExportedNotSent">Not sent</span> for the saved settings, with the sampling rate for traces, the minimum level for logs and, for
    metrics, how many of the registered metrics are sent. The security log (audit events and sign-ins) follows the log export: it goes
    out in full when the minimum level is Information or lower, only its problems at a higher level, and stays on the server when logs are
    not exported.
-2. **Never exported.** The data that never leaves the server, whatever the settings: <span class="ci-ui">Contents of indexed
-   files</span>, <span class="ci-ui">Prompts and chat questions</span>, <span class="ci-ui">Chat answers</span>, <span class="ci-ui">Search
-   texts and query strings</span> and <span class="ci-ui">Secrets and credentials: passwords, API keys, tokens and header values</span>.
+2. **Never exported.** The data that never leaves the server, whatever the settings: <span class="ci-ui" data-key="ObsNeverExported_file_contents">Contents of indexed
+   files</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">Prompts and chat questions</span>, <span class="ci-ui" data-key="ObsNeverExported_answers">Chat answers</span>, <span class="ci-ui" data-key="ObsNeverExported_search_texts">Search
+   texts and query strings</span> and <span class="ci-ui" data-key="ObsNeverExported_secrets">Secrets and credentials: passwords, API keys, tokens and header values</span>.
    This is the list verified against the code (see [Privacy](#privacy)), not a promise to keep: metric labels are low-cardinality ids,
    spans drop the query string, and log messages are redacted.
 3. **Metric groups.** Every group, with its registered metrics behind a disclosure — each metric's name, kind (counter, histogram,
