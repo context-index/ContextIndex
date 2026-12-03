@@ -209,4 +209,50 @@ public sealed class NvmlDiscoveryTests : IDisposable
         var gpu = Assert.Single(system);
         Assert.Equal(("nvidia:" + Uuid, true), (gpu.StableId, gpu.NvmlOnly));
     }
+    // ---- Kaggle run 5 (2x Tesla T4, no Vulkan, the NVIDIA pack's CUDA devices): every GPU once ----
+
+    private const string T4A = "81a33d1e5d090367a3ff79ee64c26efe";
+    private const string T4B = "f63091e4c7cab45b93faa4180e23b084";
+
+    private static LinuxGpuReport KaggleReport { get; } = new(GpuEnvironments.Container, true, "580.178.04", null,
+        [Gpu(0, "Tesla T4", T4A, "0000:00:04.0", gb: 15, driver: "580.178.04"), Gpu(1, "Tesla T4", T4B, "0000:00:05.0", gb: 15, driver: "580.178.04")], ["nvml"]);
+
+    private static GpuDevice Cuda(int index, string? uuid, string? pci, int ordinal = 0) =>
+        Vulkan(index, "Tesla T4", uuid: uuid, pci: pci, memory: 15L << 30) with { Backend = GpuBackends.Cuda, NameOrdinal = ordinal };
+
+    [Fact]
+    public void A_GPU_the_pack_and_the_driver_both_list_is_listed_once_and_name_only_copies_of_listed_GPUs_are_dropped()
+    {
+        // What run 5 listed after the restart: both T4 by their UUID (the pack's CUDA devices) and again by their name only.
+        var chat = new[] { Cuda(0, T4A, "0000:00:04.0"), Cuda(1, T4B, "0000:00:05.0"), Cuda(2, null, null, 1), Cuda(3, null, null, 2) };
+        var listed = EmbeddingHardwareResolver.FromVulkan(chat);
+        Assert.Equal(["uuid:" + T4A, "uuid:" + T4B, "name:10de:0000:tesla-t4", "name:10de:0000:tesla-t4#2"], listed.Select(g => g.StableId));
+
+        foreach (var addMissing in new[] { true, false })
+        {
+            var merged = EmbeddingHardwareResolver.MergeNvidiaDriver(listed, chat, KaggleReport, addMissing);
+            Assert.Equal(["uuid:" + T4A, "uuid:" + T4B], merged.Select(g => g.StableId));
+            // Found without Vulkan (the pack's CUDA devices): the overview says so.
+            Assert.All(merged, g => Assert.True(g.NvmlOnly));
+        }
+
+        // The first detection after the pack became active: the pack's two CUDA devices, the driver's two GPUs: two GPUs, not four.
+        var first = EmbeddingHardwareResolver.MergeNvidiaDriver(EmbeddingHardwareResolver.FromVulkan(chat[..2]), chat[..2], KaggleReport, addMissing: true);
+        Assert.Equal(["uuid:" + T4A, "uuid:" + T4B], first.Select(g => g.StableId));
+        // A list built from an earlier result (no devices to pair with): matched by the UUID in the id, still two.
+        Assert.Equal(first.Select(g => g.StableId), EmbeddingHardwareResolver.MergeNvidiaDriver(first, [], KaggleReport, addMissing: true).Select(g => g.StableId));
+    }
+
+    [Fact]
+    public void GPUs_a_source_knows_by_name_only_are_paired_with_the_driver_s_GPUs_of_that_name_in_order()
+    {
+        var chat = new[] { Cuda(0, null, null, 1), Cuda(1, null, null, 2) };
+        var merged = EmbeddingHardwareResolver.MergeNvidiaDriver(EmbeddingHardwareResolver.FromVulkan(chat), chat, KaggleReport, addMissing: true);
+        Assert.Equal(["name:10de:0000:tesla-t4", "name:10de:0000:tesla-t4#2"], merged.Select(g => g.StableId));
+        Assert.All(merged, g => Assert.Equal("580.178.04", g.DriverVersion));
+
+        // One known by name, the driver lists two: the other is added once by the driver's id.
+        var one = EmbeddingHardwareResolver.MergeNvidiaDriver(EmbeddingHardwareResolver.FromVulkan(chat[..1]), chat[..1], KaggleReport, addMissing: true);
+        Assert.Equal(["name:10de:0000:tesla-t4", "nvidia:" + T4B], one.Select(g => g.StableId));
+    }
 }
