@@ -29,7 +29,7 @@ namespace ContextIndex.Web.Tests;
 /// <summary>
 /// Administration → Plugins → Plugin assemblies for hundreds of plugins: compact rows (status, verified publisher, licence in short, update
 /// available, Approve and a menu), search, filters and pages of 25 rows; a row expands to its details with shortened hashes and the dependency
-/// files behind one summary; a deep link opens, scrolls to and highlights a plugin's row; a free plugin's licence says "no licence needed"
+/// files behind one summary; a deep link opens, scrolls to and highlights a plugin's row; a free plugin's licence shows the state of its free licence
 /// without the activation warning; right to left in Arabic.
 /// </summary>
 public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
@@ -359,7 +359,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
             .Add(c => c.Pricing, new PluginPricing(PluginPricingModels.Free, true)));
 
         cut.WaitForState(() => One(cut, "[data-testid=plugin-license-free]").GetAttribute("data-state") != "loading");
-        Assert.Equal("Free · free licence not obtained yet", One(cut, "[data-testid=plugin-license-free]").TextContent.Trim());
+        Assert.Equal("Free · no free licence yet: the plugin is inactive until it has one (ContextIndex requests it automatically while online)", One(cut, "[data-testid=plugin-license-free]").TextContent.Trim());
         Assert.Equal("true", One(cut, "[data-testid=plugin-license]").GetAttribute("data-free"));
         Assert.DoesNotContain("become paid", cut.Markup, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(All(cut, "[data-testid=plugin-license-internet-required]"));
@@ -393,6 +393,8 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
     private static CloudFreeLicenseInfo Renewed(DateTimeOffset expires, string? error = null, bool confirm = false, bool paid = false) =>
         new("contextindex.dark-mode", "LIC-1", expires, null, 10, null, "2026-11", null, false, null, null, error, confirm, paid, null, null);
 
+    private static CloudFreePluginAttempt Attempt(string error) => new(DateTimeOffset.UtcNow, error, "install");
+
     private static PluginLicenseInfo Free(bool installed, string state = PluginLicenseStates.Missing, DateTimeOffset? expires = null, string? id = null) =>
         new(installed, true, installed ? "personal.cilic" : null, null, installed ? DateTimeOffset.UtcNow : null, installed ? "admin" : null, id, null, expires, null, [], null, null,
             Lifecycle: installed ? state : null, HostState: state);
@@ -415,11 +417,16 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         { "became-paid", "warning", "Free · free licence could not be renewed: the plugin no longer offers a free licence", null },
         { "failed-and-expired", "failed", "Free · free licence could not be renewed: ContextIndex Cloud could not be reached", "get" },
         { "expired", "failed", "Free · free licence expired on", "get" },
+        { "free-kind-active", "success", "Free · free licence active until", null },
         { "unusable", "failed", "Free · licence: Signature invalid", null },
         { "uploaded", "success", "Free · licence valid until", null },
         { "perpetual", "success", "Free · licence installed", null },
-        { "removed", "warning", "Free · free licence not obtained yet", "get" },
-        { "unknown-catalog", "warning", "Free · free licence not obtained yet", "get" },
+        { "removed", "warning", "Free · no free licence yet: the plugin is inactive until it has one (ContextIndex requests it automatically while online)", "get" },
+        { "unknown-catalog", "warning", "Free · no free licence yet: the plugin is inactive until it has one (ContextIndex requests it automatically while online)", "get" },
+        { "request-failed", "warning", "Free · the free licence could not be obtained yet (ContextIndex Cloud could not be reached): the plugin is inactive until it has one", "get" },
+        { "request-no-email", "warning", "Free · the free licence could not be obtained yet (no account of this installation has an e-mail address", "get" },
+        { "request-refused", "warning", "Free · the free licence could not be obtained yet (the ContextIndex Cloud refused it (rate-limited))", "get" },
+        { "free-kind-renewal", "warning", "Free · free licence could not be renewed: the renewal was refused (terms-outdated)", "get" },
         { "not-offered", "neutral", "Free · ContextIndex Cloud offers no free licence for this plugin", null },
         { "off", "neutral", "Free · no free licence while ContextIndex Cloud is switched off", null },
     };
@@ -444,6 +451,12 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
             "perpetual" => (CloudFreeLicenseStatus.Off, Free(true, PluginLicenseStates.Valid, null, "LIC-2")),
             "removed" => (With(Renewed(Later)), Free(false)),
             "unknown-catalog" => (With(null, null), Free(false)),
+            "request-failed" => (With(null) with { Attempt = Attempt("unreachable") }, Free(false)),
+            "request-no-email" => (With(null) with { Attempt = Attempt("no-seat-email") }, Free(false)),
+            "request-refused" => (With(null) with { Attempt = Attempt("rate-limited") }, Free(false)),
+            // The free-plugin licence (kind free) never asks for the non-commercial confirmation: a refused renewal offers "Get the free licence".
+            "free-kind-renewal" => (With(Renewed(Later, "terms-outdated", confirm: true) with { Kind = CloudFreeLicenseKinds.Free }), installed),
+            "free-kind-active" => (With(Renewed(Later) with { Kind = CloudFreeLicenseKinds.Free }), installed),
             "not-offered" => (With(null, false), Free(false)),
             _ => (CloudFreeLicenseStatus.Off, Free(false)),
         };
@@ -461,7 +474,8 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         var confirm = All(cut, "[data-ui-id='admin.plugins.assemblies.card.license.free.confirm']");
         Assert.Equal(action == "get" ? 1 : 0, get.Count);
         Assert.Equal(action == "confirm" ? 1 : 0, confirm.Count);
-        if (action == "get") Assert.Equal(PluginStoreLinks.For("contextindex.dark-mode"), get[0].GetAttribute("href"));
+        // "Get the free licence" requests the licence in place (the same request ContextIndex makes automatically), no detour via the store.
+        if (action == "get") Assert.Equal("BUTTON", get[0].TagName);
         if (action == "confirm") Assert.Equal(PluginStoreLinks.Cloud, confirm[0].GetAttribute("href"));
     }
 

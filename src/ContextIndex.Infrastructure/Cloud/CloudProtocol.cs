@@ -194,6 +194,12 @@ public sealed record CloudFreeLicense
     public CloudNonCommercial? NonCommercial { get; init; }
     public CloudRenewal? Renewal { get; init; }
     public string File { get; init; } = "";
+    /// <summary>The free-plugin licence (<c>POST /api/v1/free-plugin-licenses</c>): <c>free</c>; null for the Personal licence.</summary>
+    public string? Kind { get; init; }
+    /// <summary>The free-plugin licence: the offline days after the expiry (the paid licences' grace).</summary>
+    public int? GraceDays { get; init; }
+    /// <summary>The free-plugin licence: the kind of the installation's record before (<c>personal</c> when a Personal licence was turned into it).</summary>
+    public string? PreviousKind { get; init; }
 }
 
 public sealed record CloudNonCommercial(DateTimeOffset ConfirmedAt, string TermsVersion, DateTimeOffset ReconfirmAfter);
@@ -251,6 +257,8 @@ public sealed record CloudCatalogPlugin
     public DateTimeOffset? PublishedAt { get; init; }
     public CloudCatalogTrial? Trial { get; init; }
     public CloudCatalogPersonal? Personal { get; init; }
+    /// <summary>The free-plugin licence (<c>POST /api/v1/free-plugin-licenses</c>); null from a cloud without it.</summary>
+    public CloudCatalogFreeLicense? FreeLicense { get; init; }
     public JsonElement? Compatibility { get; init; }
     public List<CloudCatalogPrice>? Prices { get; init; }
     public string? StoreUrl { get; init; }
@@ -276,6 +284,9 @@ public sealed record CloudCatalogPlugin
 public sealed record CloudCatalogTrial(bool Available, int? Days);
 
 public sealed record CloudCatalogPersonal(bool Available, bool NonCommercialOnly, int LicenseDays);
+
+/// <summary>The free-plugin licence of a free plugin (licence kind <c>free</c>: commercial use included, no confirmation; offline: days plus grace).</summary>
+public sealed record CloudCatalogFreeLicense(bool Available, bool CommercialUse, int LicenseDays, int GraceDays);
 
 /// <summary>A price of an edition: amounts in the smallest unit per currency (<c>chf</c>, <c>usd</c>).</summary>
 public sealed record CloudCatalogPrice

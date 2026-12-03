@@ -31,6 +31,8 @@ public sealed record CloudPendingLinkState
 /// <param name="SeatEmail">The e-mail the seat is activated for (an account of this installation).</param>
 public sealed record CloudFreeLicenseState
 {
+    /// <summary><see cref="CloudFreeLicenseKinds"/>: the Personal licence (non-commercial) or the free-plugin licence of a free plugin.</summary>
+    public string Kind { get; init; } = CloudFreeLicenseKinds.Personal;
     public string PluginId { get; init; } = "";
     public string SubscriptionId { get; init; } = "";
     public string LicenseId { get; init; } = "";
@@ -133,6 +135,8 @@ public sealed record CloudConnectionState
     public string? LastLicenseSyncResult { get; init; }
     public DateTimeOffset? LastReconnectAt { get; init; }
     public Dictionary<string, CloudFreeLicenseState> FreeLicenses { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>Free plugins whose first free-plugin licence could not be obtained yet (the last attempt and its error code); retried automatically.</summary>
+    public Dictionary<string, CloudFreePluginAttempt> FreePluginAttempts { get; init; } = new(StringComparer.Ordinal);
     public CloudPendingPurchaseState? PendingPurchase { get; init; }
     public CloudCompletedPurchaseState? CompletedPurchase { get; init; }
     /// <summary>Refund requests per subscription id.</summary>
@@ -305,3 +309,15 @@ public sealed class CloudStateStore(IServiceProvider services)
         await db.SaveChangesAsync(cancellationToken);
     }
 }
+
+/// <summary>The kinds of free licences the cloud client requests and renews.</summary>
+public static class CloudFreeLicenseKinds
+{
+    /// <summary>The free Personal licence (non-commercial use only, <c>POST /api/v1/free-licenses</c>; also offered by paid plugins).</summary>
+    public const string Personal = "personal";
+    /// <summary>The free-plugin licence of a free plugin (commercial use included, no confirmation, <c>POST /api/v1/free-plugin-licenses</c>).</summary>
+    public const string Free = "free";
+}
+
+/// <summary>A failed automatic request of a free plugin's first free-plugin licence (retried at the next maintenance pass after the interval).</summary>
+public sealed record CloudFreePluginAttempt(DateTimeOffset At, string Error, string Trigger);

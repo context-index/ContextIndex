@@ -88,7 +88,11 @@ public static class DependencyInjection
         // Approved plugins are loaded before services are registered: source connectors and embedding providers of plugins
         // become services. Analyzer plugins can also be (de)activated later at runtime (Administration → Plugins).
         var plugins = new PluginRuntime(options.Plugins, options.Plugins.ResolveDirectory(paths), Path.Combine(paths.DataDirectory, "plugin-native"),
-            startupLogger ?? NullLogger.Instance, string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase));
+            startupLogger ?? NullLogger.Instance, string.Equals(environmentName, "Development", StringComparison.OrdinalIgnoreCase))
+        {
+            // Free plugins need their free licence while the ContextIndex Cloud is on (owner decision 2026-12-03).
+            FreeLicensesEnforced = options.Commerce.Enabled,
+        };
         plugins.LoadAtStartup(() => PluginApprovalBootstrap.ReadApprovals(module, database, paths, startupLogger ?? NullLogger.Instance),
             () => PluginApprovalBootstrap.ReadPermissionGrants(module, database, paths, startupLogger ?? NullLogger.Instance),
             () => PluginApprovalBootstrap.BlockedTestPackages(module, database, paths, startupLogger ?? NullLogger.Instance, options.Commerce),
@@ -159,6 +163,7 @@ public static class DependencyInjection
         services.AddScoped<Cloud.CloudService>();
         services.AddScoped<Cloud.ICloudOverviewReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Cloud.ICloudFreeLicenseReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
+        services.AddScoped<Plugins.IFreePluginLicenseRequester>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Extensions.IPluginFavoritesCloud>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Cloud.IPluginOffers, Cloud.CloudPluginOffers>();
         // Part downloads of the cloud's download manager: presigned storage links (HTTPS, no redirects); the manager sets its own time limits.

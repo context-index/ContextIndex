@@ -7522,18 +7522,24 @@
   <data name="PluginCatalogLockedConfiguration" xml:space="preserve"><value>تحدّد الإعدادات دليلَ المكوّنات الإضافية (ContextIndex:Plugins:Catalog)، لذا فهو للقراءة فقط هنا. غيّره هناك ثم أعد تشغيل ContextIndex.</value></data>
   <data name="PluginCatalogLockedContainer" xml:space="preserve"><value>يعمل ContextIndex في الحاوية الرسمية: يأتي عنوان دليل المكوّنات الإضافية من الإعدادات وحدها (ContextIndex:Plugins:Catalog:Url) ولا يمكن تغييره هنا. ويظل بإمكانك تفعيل الدليل أو تعطيله.</value></data>
   <data name="PluginFreeLicenseActive" xml:space="preserve"><value>مجاني · الترخيص المجاني نشط حتى {0} (يتجدد تلقائيًا)</value></data>
-  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>مجاني · لم يتم الحصول على الترخيص المجاني بعد</value></data>
+  <data name="PluginFreeLicenseMissing" xml:space="preserve"><value>مجاني · لا يوجد ترخيص مجاني بعد: يظل المكوّن الإضافي غير نشط حتى يحصل على ترخيص (يطلبه ContextIndex تلقائيًا عند الاتصال بالإنترنت)</value></data>
   <data name="PluginFreeLicenseFailed" xml:space="preserve"><value>مجاني · تعذّر تجديد الترخيص المجاني: {0}</value></data>
   <data name="PluginFreeLicenseReason_unreachable" xml:space="preserve"><value>تعذّر الوصول إلى ContextIndex Cloud</value></data>
   <data name="PluginFreeLicenseReason_confirm" xml:space="preserve"><value>يجب تأكيد الاستخدام غير التجاري مجددًا</value></data>
   <data name="PluginFreeLicenseReason_became-paid" xml:space="preserve"><value>لم يعد المكوّن الإضافي يقدّم ترخيصًا مجانيًا</value></data>
   <data name="PluginFreeLicenseReason_refused" xml:space="preserve"><value>رُفض التجديد ({0})</value></data>
-  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>مجاني · انتهت صلاحية الترخيص المجاني في {0}</value></data>
+  <data name="PluginFreeLicenseExpired" xml:space="preserve"><value>مجاني · انتهت صلاحية الترخيص المجاني في {0}: يظل المكوّن الإضافي غير نشط حتى يُجدَّد الترخيص</value></data>
   <data name="PluginFreeLicenseInstalledUntil" xml:space="preserve"><value>مجاني · الترخيص صالح حتى {0} (دون تجديد تلقائي)</value></data>
   <data name="PluginFreeLicenseInstalled" xml:space="preserve"><value>مجاني · الترخيص مثبّت</value></data>
   <data name="PluginFreeLicenseState" xml:space="preserve"><value>مجاني · الترخيص: {0}</value></data>
   <data name="PluginFreeLicenseOff" xml:space="preserve"><value>مجاني · لا يتوفر ترخيص مجاني ما دامت خدمة ContextIndex Cloud متوقفة</value></data>
   <data name="PluginFreeLicenseNotOffered" xml:space="preserve"><value>مجاني · لا تقدّم خدمة ContextIndex Cloud ترخيصًا مجانيًا لهذا المكوّن الإضافي</value></data>
+  <data name="Svc_CloudFreePluginBecamePaid" xml:space="preserve"><value>لم يعد {0} يحصل على ترخيص المكوّنات الإضافية المجانية. يستمر الترخيص الحالي حتى انتهاء صلاحيته.</value></data>
+  <data name="Svc_CloudFreePluginLicenseNotFree" xml:space="preserve"><value>{0} ليس مكوّنًا إضافيًا مجانيًا مثبّتًا: ترخيص المكوّنات الإضافية المجانية مخصّص فقط للمكوّنات الإضافية المجانية المثبّتة هنا.</value></data>
+  <data name="PluginFreeLicenseObtained" xml:space="preserve"><value>تم الحصول على الترخيص المجاني وتفعيله لهذا الحاسوب.</value></data>
+  <data name="PluginFreeLicenseReason_request-refused" xml:space="preserve"><value>رفضته خدمة ContextIndex Cloud ({0})</value></data>
+  <data name="PluginFreeLicenseReason_no-seat-email" xml:space="preserve"><value>لا يوجد في هذا التثبيت حساب ببريد إلكتروني يمكن تفعيل المقعد له</value></data>
+  <data name="PluginFreeLicenseRequestFailed" xml:space="preserve"><value>مجاني · تعذّر الحصول على الترخيص المجاني حتى الآن ({0}): يظل المكوّن الإضافي غير نشط حتى يحصل على ترخيص، وسيعيد ContextIndex المحاولة تلقائيًا</value></data>
   <data name="PluginLicenseAdd" xml:space="preserve"><value>إضافة ترخيص</value></data>
   <data name="PluginInstalledSearchLabel" xml:space="preserve"><value>البحث في المكوّنات الإضافية المثبّتة</value></data>
   <data name="PluginInstalledSearchPlaceholder" xml:space="preserve"><value>الاسم أو الفئة أو المعرّف أو الناشر</value></data>
