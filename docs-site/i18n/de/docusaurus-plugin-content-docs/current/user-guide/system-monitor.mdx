@@ -49,7 +49,7 @@ In der Übersicht findest du Live-Werte, Netzwerkverkehr, Sensoren und Plugin-Ab
    |---|---|---|
    | <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span> | Der ganze Computer | <span class="ci-ui">ContextIndex: …</span> |
    | <span class="ci-ui" data-key="Memory">Arbeitsspeicher</span> | <span class="ci-ui" data-key="DiagRptMemory">Belegter Arbeitsspeicher</span> | <span class="ci-ui">… von …</span> |
-   | <span class="ci-ui" data-key="MonDisk">Datenträger</span> | Aktivzeit des ausgelastetsten Datenträgers | <span class="ci-ui">Ausgelastetster Datenträger · Lesen … · Schreiben …</span> |
+   | <span class="ci-ui" data-key="MonDisks">Datenträger</span> | Aktivzeit des ausgelastetsten Datenträgers | <span class="ci-ui">Ausgelastetster Datenträger · Lesen … · Schreiben …</span> |
    | <span class="ci-ui" data-key="MonNetwork">Netzwerk</span> | Empfangen und gesendet zusammen | <span class="ci-ui">↓ … · ↑ …</span> |
    | <span class="ci-ui" data-key="AccelerationDevice">GPU</span> | Die ausgelastetste Engine der ausgelastetsten GPU oder <span class="ci-ui" data-key="Unavailable">Nicht verfügbar</span> | <span class="ci-ui">… GPUs, ausgelastetste Engine</span> oder <span class="ci-ui" data-key="MonSeeReason">Der Abschnitt unten nennt den Grund</span> |
    | <span class="ci-ui" data-key="MonSensors">Temperaturen</span> | Der heisseste Sensor | <span class="ci-ui" data-key="DiagRptTemperature">Heissester Sensor</span> oder <span class="ci-ui" data-key="MonSeeReason">Der Abschnitt unten nennt den Grund</span> |
@@ -89,7 +89,7 @@ Diese Warnungen beschreiben die angezeigte Messung. Alarme (Benachrichtigungen a
 1. <span class="ci-ui" data-key="MonWholeComputer">Ganzer Computer</span>, <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Andere Programme</span>
    und <span class="ci-ui" data-key="MonClock">Takt</span> (der aktuelle Takt, mit <span class="ci-ui">Basis …</span>, sofern bekannt). Der Untertitel des
    Abschnitts nennt das Prozessormodell.
-2. <span class="ci-ui" data-key="MonCpuShare">CPU-Nutzung</span>: ein Balken, aufgeteilt in ContextIndex, andere Programme und <span class="ci-ui" data-key="MonIdle">Leerlauf</span>, mit
+2. <span class="ci-ui" data-key="MonCpuShare">CPU-Nutzung</span>: ein Balken, aufgeteilt in ContextIndex, andere Programme und <span class="ci-ui" data-key="LuIdle">Im Leerlauf</span>, mit
    dem Hinweis <span class="ci-ui" data-key="MonCpuShareHint">Andere Programme = ganzer Computer minus ContextIndex. Alle Werte sind Anteile der Prozessorzeit, wie
    der Task-Manager sie zeigt (der Takt zählt nicht mit).</span>
 3. <span class="ci-ui" data-key="MonCpuChart">CPU-Nutzung: ganzer Computer und ContextIndex</span> über den Zeitraum, mit der CPU-Alarmschwelle als
@@ -101,7 +101,7 @@ Diese Warnungen beschreiben die angezeigte Messung. Alarme (Benachrichtigungen a
    · Kernel … · Interrupts …</span>, unter Linux auch <span class="ci-ui">E/A-Wartezeit … · Steal …</span>),
    <span class="ci-ui" data-key="MonProcessesThreads">Prozesse · Threads · Handles</span>, <span class="ci-ui" data-key="MonLoadAverage">Durchschnittslast (1 · 5 · 15 min)</span> (Linux und
    macOS), <span class="ci-ui" data-key="MonSystemUptime">Systemlaufzeit</span>, <span class="ci-ui" data-key="AiHfArchitecture">Architektur</span>, <span class="ci-ui" data-key="DiagRptOperatingSystem">Betriebssystem</span>
-   und <span class="ci-ui" data-key="Runtime">Laufzeitumgebung</span>.
+   und <span class="ci-ui" data-key="DiagRptRuntime">Laufzeit</span>.
 
 ### Wie der CPU-Wert gemessen wird {#how-the-cpu-value-is-measured}
 
@@ -140,7 +140,7 @@ werden die angezeigten Prozesszeilen addiert, jeweils auf 0.1 % abgerundet und o
    <span class="ci-ui" data-key="MonCacheAvailable">Cache (verfügbar)</span> (Arbeitsspeicher, den das System als Cache nutzt und sofort wieder freigibt) und
    <span class="ci-ui" data-key="MonFree">Frei</span>.
 2. <span class="ci-ui" data-key="MonMemoryChart">Arbeitsspeicher: belegt und verfügbarer Cache</span>, gestapelt, in GB.
-3. Die Daten: <span class="ci-ui" data-key="HostTotal">Host gesamt</span>, <span class="ci-ui" data-key="MonUsedSpace">Belegt</span>, <span class="ci-ui" data-key="HostAvailable">Host verfügbar</span>,
+3. Die Daten: <span class="ci-ui" data-key="HostTotal">Host gesamt</span>, <span class="ci-ui" data-key="AccelerationInEffect">In Verwendung</span>, <span class="ci-ui" data-key="HostAvailable">Host verfügbar</span>,
    <span class="ci-ui" data-key="MonCachedOs">Im Cache (laut Betriebssystem)</span>, <span class="ci-ui" data-key="MonFree">Frei</span>, <span class="ci-ui" data-key="MonCommitted">Zugesichert</span>
    (zugesicherter Speicher im Verhältnis zu seiner Grenze), <span class="ci-ui" data-key="MonSwap">Auslagerung / Auslagerungsdatei</span> (oder <span class="ci-ui" data-key="MonSwapNone">Kein Auslagerungsspeicher
    eingerichtet</span>) und <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span> (<span class="ci-ui">Arbeitssatz … · privat … · GC-Heap
@@ -192,7 +192,7 @@ werden die angezeigten Prozesszeilen addiert, jeweils auf 0.1 % abgerundet und o
    <span class="ci-ui" data-key="MonUnitBytes">Byte/s</span>.
 2. <span class="ci-ui" data-key="MonNetworkChart">Netzwerkverkehr (alle angezeigten Schnittstellen)</span>: empfangen und gesendet.
 3. <span class="ci-ui" data-key="MonInterfaces">Netzwerkschnittstellen</span>: <span class="ci-ui" data-key="MonInterface">Schnittstelle</span> (Name, Typ <span class="ci-ui" data-key="MonNicEthernet">Ethernet</span>,
-   <span class="ci-ui" data-key="MonNicWifi">WLAN</span>, <span class="ci-ui" data-key="MonNicCellular">Mobilfunk</span>, <span class="ci-ui" data-key="MonNicVirtual">Virtuell</span> oder <span class="ci-ui" data-key="MonEngineOther">Andere</span>
+   <span class="ci-ui" data-key="MonNicWifi">WLAN</span>, <span class="ci-ui" data-key="MonNicCellular">Mobilfunk</span>, <span class="ci-ui" data-key="MonNicVirtual">Virtuell</span> oder <span class="ci-ui" data-key="AuthMethodOther">Sonstige</span>
    und die Beschreibung des Adapters), <span class="ci-ui" data-key="MonReceived">Empfangen</span>, <span class="ci-ui" data-key="MonSent">Gesendet</span>,
    <span class="ci-ui" data-key="MonPackets">Pakete/s (ein / aus)</span>, <span class="ci-ui" data-key="MonErrorsDrops">Fehler/s · verworfen/s</span> (bei Fehlern hervorgehoben),
    <span class="ci-ui" data-key="MonLinkSpeed">Verbindungsgeschwindigkeit</span> und <span class="ci-ui" data-key="MonLastMinute">Letzte Minute</span>.
@@ -257,7 +257,7 @@ die NVIDIA-Treiberbibliothek höchstens alle `ContextIndex:Monitoring:SystemMoni
 <Screenshot name="system-monitor/sensors" alt="Der Temperaturabschnitt: der heisseste Sensor im Zeitverlauf und die Sensortabelle oder der Grund, warum keine Sensoren vorhanden sind" />
 
 <span class="ci-ui" data-key="MonSensorsHint">Sensoren, die das Betriebssystem ohne Administratorrechte bereitstellt, dazu die GPU-Temperaturen.</span> Das Diagramm
-zeigt den <span class="ci-ui" data-key="DiagRptTemperature">Heissester Sensor</span>; die Tabelle enthält <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="ChatSource">Quelle</span>
+zeigt den <span class="ci-ui" data-key="DiagRptTemperature">Heissester Sensor</span>; die Tabelle enthält <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="AiSource">Herkunft</span>
 (`acpi`, `hwmon`, `thermal` oder die Quelle der GPU), <span class="ci-ui" data-key="ChatTemperature">Temperatur</span> (bei einem Abstand von höchstens 5 °C zum kritischen
 Wert hervorgehoben) und <span class="ci-ui" data-key="LogLevel_Critical">Kritisch</span>. Unter Windows: <span class="ci-ui" data-key="MonAcpiHint">Windows meldet die ACPI-Thermalzonen des Mainboards;
 das ist nicht unbedingt die Temperatur der CPU-Kerne.</span>
@@ -295,7 +295,7 @@ Containers</span>, <span class="ci-ui" data-key="ContainerMemory">Container-Spei
    …</span>), <span class="ci-ui" data-key="Threads">Threads</span>, <span class="ci-ui" data-key="MonHandles">Handles</span>, <span class="ci-ui" data-key="ThreadPool">Threadpool</span>
    (<span class="ci-ui">… Threads · … wartende Arbeitselemente</span>), <span class="ci-ui" data-key="GarbageCollections">Speicherbereinigungen</span>,
    <span class="ci-ui" data-key="MonGcPause">GC-Pausenzeit</span> (mit der Zuweisungsrate), <span class="ci-ui" data-key="ProcessDiskIo">Prozess-E/A</span>,
-   <span class="ci-ui" data-key="DiagRptRuntime">Laufzeit</span>, <span class="ci-ui" data-key="ProcessId">Prozess-ID</span>, <span class="ci-ui" data-key="DiagRptVersion">Version</span> und
+   <span class="ci-ui" data-key="ProcessUptime">Laufzeit</span>, <span class="ci-ui" data-key="ProcessId">Prozess-ID</span>, <span class="ci-ui" data-key="DiagRptVersion">Version</span> und
    <span class="ci-ui" data-key="ActiveIndexingRuns">Aktive Indizierungsläufe</span> (jeweils mit Projekt und Fortschritt, mit dem Lauf verlinkt).
 3. <span class="ci-ui" data-key="MonCollectionCost">Kosten der Überwachung</span>: <span class="ci-ui">… pro Messung, alle … s</span> – die Dauer der letzten
    Messung. Bei einer Messung pro Sekunde sind es wenige Millisekunden, deutlich unter einem Prozent eines Prozessors.
