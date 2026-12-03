@@ -88,7 +88,7 @@ import Screenshot from '@site/src/components/Screenshot';
 1. <span class="ci-ui" data-key="MonWholeComputer">Όλος ο υπολογιστής</span>, <span class="ci-ui" data-key="AiRtSystemActor">ContextIndex</span>, <span class="ci-ui" data-key="MonOtherPrograms">Άλλα προγράμματα</span>
    και <span class="ci-ui" data-key="MonClock">Συχνότητα</span> (η τρέχουσα συχνότητα, με <span class="ci-ui">βάση …</span> όταν είναι γνωστή). Ο υπότιτλος της ενότητας
    είναι το μοντέλο του επεξεργαστή.
-2. <span class="ci-ui" data-key="MonCpuShare">Χρήση CPU</span>: μία γραμμή χωρισμένη σε ContextIndex, άλλα προγράμματα και <span class="ci-ui" data-key="MonIdle">Αδράνεια</span>, με
+2. <span class="ci-ui" data-key="MonCpuShare">Χρήση CPU</span>: μία γραμμή χωρισμένη σε ContextIndex, άλλα προγράμματα και <span class="ci-ui" data-key="LuIdle">Αδρανές</span>, με
    τη σημείωση <span class="ci-ui" data-key="MonCpuShareHint">Άλλα προγράμματα = όλος ο υπολογιστής μείον το ContextIndex. Όλες οι τιμές είναι μερίδια του χρόνου επεξεργαστή, όπως τα δείχνει η Διαχείριση εργασιών (η συχνότητα ρολογιού δεν μετράει).</span>
 3. <span class="ci-ui" data-key="MonCpuChart">Χρήση CPU: όλος ο υπολογιστής και ContextIndex</span> στο χρονικό εύρος, με το όριο ειδοποίησης CPU ως
    γραμμή <span class="ci-ui" data-key="WarningThreshold">Όριο προειδοποίησης</span>.
@@ -166,7 +166,7 @@ Utility`, που προσαρμόζεται στη συχνότητα, δεν χ
    <span class="ci-ui" data-key="DiskWrite">Εγγραφή</span>, <span class="ci-ui" data-key="MonIops">Λειτουργίες/δευτ. (ανάγνωση / εγγραφή)</span>, <span class="ci-ui" data-key="MonQueue">Ουρά</span>,
    <span class="ci-ui" data-key="MonLatency">Καθυστέρηση</span> και <span class="ci-ui" data-key="MonLastMinute">Τελευταίο λεπτό</span>.
 3. <span class="ci-ui" data-key="MonVolumes">Τόμοι</span>: <span class="ci-ui" data-key="MonVolume">Τόμος</span> (όνομα, ετικέτα, σημειωμένος ο κατάλογος δεδομένων),
-   <span class="ci-ui" data-key="AccelerationInEffect">Σε χρήση</span> (αλλάζει σε χρώμα προειδοποίησης κοντά στο όριο ελεύθερου χώρου), <span class="ci-ui" data-key="DiskFree">Ελεύθερος χώρος δίσκου</span>, <span class="ci-ui" data-key="Capacity">Χωρητικότητα</span> και <span class="ci-ui" data-key="MonFileSystem">Σύστημα αρχείων</span>.
+   <span class="ci-ui" data-key="MonUsedSpace">Σε χρήση</span> (αλλάζει σε χρώμα προειδοποίησης κοντά στο όριο ελεύθερου χώρου), <span class="ci-ui" data-key="DiskFree">Ελεύθερος χώρος δίσκου</span>, <span class="ci-ui" data-key="Capacity">Χωρητικότητα</span> και <span class="ci-ui" data-key="MonFileSystem">Σύστημα αρχείων</span>.
 4. <span class="ci-ui" data-key="ProcessDiskIo">I/O διεργασίας</span> του ContextIndex (<span class="ci-ui">Ανάγνωση … · εγγραφή …</span>), ο
    <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span> και το <span class="ci-ui" data-key="DatabaseIndexSize">Μέγεθος βάσης δεδομένων και ευρετηρίου</span> (<span class="ci-ui" data-key="SizeUnknown">Το μέγεθος δεν
    αναφέρεται από αυτόν τον πάροχο</span> όταν η βάση δεδομένων δεν μπορεί να το προσδιορίσει).

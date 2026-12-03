@@ -44,14 +44,14 @@ import Screenshot from '@site/src/components/Screenshot';
    ώρα</span> για το <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> και τις <span class="ci-ui" data-key="ChannelMcpTools">Κλήσεις εργαλείων MCP</span>, καθώς και οι
    <span class="ci-ui" data-key="Failures">Αποτυχίες</span> τους. Τα κουμπιά ανοίγουν τα [Αναλυτικά στοιχεία MCP](./mcp-analytics) και τα [Αναλυτικά στοιχεία API](./api-analytics).
 5. [Υγεία υπηρεσιών](#service-health).
-6. <span class="ci-ui" data-key="IndexingErrors">Σφάλματα ευρετηρίασης</span>: τα οκτώ πιο πρόσφατα σφάλματα όλων των εκτελέσεων: <span class="ci-ui" data-key="NtfTime">Ώρα</span>,
+6. <span class="ci-ui" data-key="IndexingErrors">Σφάλματα ευρετηρίασης</span>: τα οκτώ πιο πρόσφατα σφάλματα όλων των εκτελέσεων: <span class="ci-ui" data-key="LogsTimeRange">Χρόνος</span>,
    <span class="ci-ui" data-key="GroupBy_project">Έργο</span> (ανοίγει την εκτέλεση) και <span class="ci-ui" data-key="LogsMessage">Μήνυμα</span> (το αρχείο ή το στάδιο ευρετηρίασης και το
    σφάλμα). Εμφανίζεται το μήνυμα <span class="ci-ui" data-key="NoIndexingErrors">Δεν υπάρχουν σφάλματα ευρετηρίασης.</span> όταν δεν υπάρχει κανένα. Η επιλογή <span class="ci-ui" data-key="DiagnosticsTitle">Διαγνωστικά ευρετηρίασης</span> ανοίγει τις
    [Εργασίες ευρετηρίασης](./indexing-jobs).
 7. <span class="ci-ui" data-key="RecentEvents">Πρόσφατα συμβάντα</span>: οι πέντε ειδοποιήσεις που ενημερώθηκαν πιο πρόσφατα και δεν έχουν επιλυθεί ακόμη (σοβαρότητα, τίτλος, χρόνος·
    οι ειδοποιήσεις των οποίων η λήψη έχει επιβεβαιωθεί παραμένουν εδώ μέχρι να επιλυθούν) και έπειτα οι τελευταίες έξι ολοκληρωμένες
    εκτελέσεις: <span class="ci-ui">… · …</span> (κατάσταση και έργο) με <span class="ci-ui">… αρχεία άλλαξαν · … τμήματα με ενσωμάτωση · …</span> (η διάρκεια). Κάθε εκτέλεση ανοίγει τις λεπτομέρειές της. Σε μια νέα εγκατάσταση εμφανίζεται το μήνυμα <span class="ci-ui" data-key="NoRecentEvents">Δεν υπάρχουν ακόμη ολοκληρωμένες εκτελέσεις.</span>
-8. <span class="ci-ui" data-key="Storage">Αποθηκευτικός χώρος</span>: <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span>, <span class="ci-ui" data-key="DatabaseIndexSize">Μέγεθος βάσης δεδομένων και ευρετηρίου</span>,
+8. <span class="ci-ui" data-key="DiagRptStorage">Αποθήκευση</span>: <span class="ci-ui" data-key="DatabaseProvider">Πάροχος βάσης δεδομένων</span>, <span class="ci-ui" data-key="DatabaseIndexSize">Μέγεθος βάσης δεδομένων και ευρετηρίου</span>,
    <span class="ci-ui" data-key="AiEndpointModels">Μοντέλα</span> (το μέγεθος του φακέλου μοντέλων), <span class="ci-ui" data-key="DataVolumeFree">Ελεύθερος χώρος στον τόμο δεδομένων</span>
    και <span class="ci-ui" data-key="ContentSize">Μέγεθος περιεχομένου</span> (το κείμενο όλων των ευρετηριασμένων εγγράφων, με <span class="ci-ui">… από … τμήματα με ενσωμάτωση</span>).
 
@@ -102,7 +102,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | Γραμμή | Κατάσταση | Λεπτομέρεια | Ανοίγει |
 |---|---|---|---|
-| <span class="ci-ui" data-key="Database">Βάση δεδομένων</span> | <span class="ci-ui" data-key="Reachable">Προσβάσιμο</span> | Ο πάροχος (SQLite ή PostgreSQL) | [Βάση δεδομένων](../administration/database) |
+| <span class="ci-ui" data-key="Database">Βάση δεδομένων</span> | <span class="ci-ui" data-key="DiagRptReachable">Προσβάσιμη</span> | Ο πάροχος (SQLite ή PostgreSQL) | [Βάση δεδομένων](../administration/database) |
 | <span class="ci-ui" data-key="Monitoring">Παρακολούθηση</span> | <span class="ci-ui" data-key="Enabled">Ενεργοποιημένο</span> ή <span class="ci-ui" data-key="Disabled">Απενεργοποιημένο</span> | <span class="ci-ui">Πόροι: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">εντός ορίων</span>, <span class="ci-ui" data-key="ResourceStatusWarning">υπέρβαση ορίου</span> (προειδοποίηση) ή <span class="ci-ui" data-key="ResourceStatusUnknown">δεν υπάρχει ακόμη δείγμα</span> | [Ρυθμίσεις παρακολούθησης](../administration/monitoring) |
 | <span class="ci-ui" data-key="IndexRunRetention">Εκτελέσεις ευρετηρίασης</span> | <span class="ci-ui" data-key="Healthy">Υγιές</span> ή <span class="ci-ui">… με αποτυχίες</span> (έργα των οποίων η τελευταία εκτέλεση απέτυχε) | <span class="ci-ui">… σε εκτέλεση · … σε αναμονή</span> | [Εργασίες ευρετηρίασης](./indexing-jobs) |
 | <span class="ci-ui" data-key="IndexFreshness">Επικαιρότητα ευρετηρίου</span> | <span class="ci-ui" data-key="Fresh">Ενημερωμένο</span> ή <span class="ci-ui">… παρωχημένα</span> | <span class="ci-ui">Τελευταία επιτυχής ευρετηρίαση …</span> | [Έργα](./projects) |

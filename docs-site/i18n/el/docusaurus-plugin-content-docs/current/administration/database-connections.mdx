@@ -29,10 +29,10 @@ import Screenshot from '@site/src/components/Screenshot';
    στα δεξιά αναγράφει <span class="ci-ui" data-key="NotConfigured">Δεν έχει διαμορφωθεί</span>, <span class="ci-ui" data-key="ConnectionNotTested">Δεν έχει δοκιμαστεί ακόμη</span> ή <span class="ci-ui">Δοκιμάστηκε
    …</span> (με πράσινο χρώμα όταν η τελευταία δοκιμή ήταν επιτυχής).
 2. <span class="ci-ui" data-key="NewProjectDefaults">Νέα έργα</span>: <span class="ci-ui" data-key="NewProjectDefaultsHint">Η βάση δεδομένων που χρησιμοποιούν ο οδηγός έργων και το API όταν δεν επιλέγεται πάροχος.</span> ([παρακάτω](#new-projects)).
-3. <span class="ci-ui" data-key="ManagementDatabase">Βάση δεδομένων διαχείρισης</span>: <span class="ci-ui" data-key="ManagementDatabaseHint">Οι χρήστες, τα έργα, τα δικαιώματα, οι ρυθμίσεις, το αρχείο ελέγχου και οι εργασίες αποθηκεύονται χωριστά από τις βάσεις δεδομένων έργων.</span> Η επιλογή <span class="ci-ui" data-key="ManagementDatabaseOpen">Ρυθμίσεις βάσης δεδομένων διαχείρισης</span> ανοίγει τη σελίδα
+3. <span class="ci-ui" data-key="DbPoolManagement">Βάση διαχείρισης</span>: <span class="ci-ui" data-key="ManagementDatabaseHint">Οι χρήστες, τα έργα, τα δικαιώματα, οι ρυθμίσεις, το αρχείο ελέγχου και οι εργασίες αποθηκεύονται χωριστά από τις βάσεις δεδομένων έργων.</span> Η επιλογή <span class="ci-ui" data-key="ManagementDatabaseOpen">Ρυθμίσεις βάσης δεδομένων διαχείρισης</span> ανοίγει τη σελίδα
    [Βάση δεδομένων](./database).
 
-Πιο κάτω: <span class="ci-ui" data-key="ProjectDatabases">Βάσεις δεδομένων έργων</span> και <span class="ci-ui" data-key="DbConnUsage">Συνδέσεις</span>.
+Πιο κάτω: <span class="ci-ui" data-key="DbPoolProjects">Βάσεις έργων</span> και <span class="ci-ui" data-key="DbConnUsage">Συνδέσεις</span>.
 
 ## Η σύνδεση PostgreSQL {#the-postgresql-connection}
 
@@ -151,7 +151,7 @@ PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρή
 | <span class="ci-ui" data-key="AiStatus">Κατάσταση</span> | <span class="ci-ui" data-key="Active">Ενεργό</span>, <span class="ci-ui" data-key="DatabasePreparing">Προετοιμασία</span>, <span class="ci-ui" data-key="DatabaseProvisioning">Παροχή</span>, <span class="ci-ui" data-key="DatabaseRetired">Αποσυρμένη</span> (διατηρήθηκε μετά από αλλαγή βάσης δεδομένων ή διαγραφή του έργου) ή <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>. |
 | <span class="ci-ui" data-key="DatabaseLocation">Αρχείο ή όνομα βάσης δεδομένων</span> | Το αρχείο SQLite ή το όνομα της βάσης δεδομένων PostgreSQL. |
 | <span class="ci-ui" data-key="Created">Δημιουργήθηκε</span> | Πότε δημιουργήθηκε. |
-| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="Healthy">Υγιές</span>, <span class="ci-ui" data-key="Unavailable">Μη διαθέσιμο</span> (το σφάλμα ως συμβουλή εργαλείου) ή <span class="ci-ui" data-key="NotChecked">Δεν ελέγχθηκε</span>. |
+| <span class="ci-ui" data-key="DatabaseHealth">Υγεία βάσης δεδομένων</span> | <span class="ci-ui" data-key="DatabaseHealthy">Υγιής</span>, <span class="ci-ui" data-key="DatabaseUnhealthy">Μη διαθέσιμη</span> (το σφάλμα ως συμβουλή εργαλείου) ή <span class="ci-ui" data-key="NotChecked">Δεν ελέγχθηκε</span>. |
 
 Χωρίς έργα: <span class="ci-ui" data-key="NoProjectDatabases">Δεν υπάρχουν ακόμη βάσεις δεδομένων έργων.</span> Ένα έργο μεταφέρεται σε άλλη βάση δεδομένων με την επιλογή *Αλλαγή βάσης δεδομένων* στη
 σελίδα του έργου ([Έργα](../user-guide/projects)).
