@@ -1,0 +1,92 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+name: Backup mirrors
+
+# Private backup mirrors of this repository: all branches and tags on every push, a nightly full sync with an export of issues, pull
+# requests, discussions, releases and settings, and a weekly integrity check (scripts/mirror/README.md).
+#
+# Nothing runs until the maintainers set the repository variable MIRROR_ENABLED=true; without the secrets a run ends as a no-op.
+# The mirror tokens are secrets of the environment "mirror", whose deployment rule admits only main. Pushes elsewhere therefore only
+# start this workflow on main (job "relay"), so a workflow changed on another branch never sees them.
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  # Deletions of branches and tags (runs the workflow of the default branch).
+  delete:
+  schedule:
+    - cron: "17 2 * * *" # nightly: full sync and metadata export
+    - cron: "47 3 * * 0" # weekly: integrity check (fresh clones)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "sync, nightly (sync and export) or weekly (sync and integrity check)"
+        type: choice
+        options: [sync, nightly, weekly]
+        default: sync
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    name: Start the mirror run on main
+    if: >-
+      vars.MIRROR_ENABLED == 'true' && github.event_name == 'push' && github.ref != 'refs/heads/main' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run mirror.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=sync
+
+  mirror:
+    name: Mirror
+    if: >-
+      vars.MIRROR_ENABLED == 'true' &&
+      (github.event_name != 'push' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: mirror
+    permissions:
+      contents: read
+      discussions: read
+      issues: write # the alert issue
+      pull-requests: read
+    # Runs wait for each other. The integrity check has its own group, so a queued push run never replaces it.
+    concurrency:
+      group: mirror-${{ (github.event.schedule == '47 3 * * 0' || inputs.mode == 'weekly') && 'integrity' || (github.event.schedule == '17 2 * * *' || inputs.mode == 'nightly') && 'nightly' || 'sync' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Mirror
+        id: run
+        env:
+          MODE: ${{ github.event.schedule == '47 3 * * 0' && 'weekly' || github.event.schedule == '17 2 * * *' && 'nightly' || inputs.mode || 'sync' }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}.git
+          SOURCE_TOKEN: ${{ github.token }}
+          EXPORT_TOKEN: ${{ github.token }}
+          SETTINGS_TOKEN: ${{ secrets.MIRROR_SETTINGS_TOKEN }}
+          MIRROR_GITHUB_URL: ${{ secrets.MIRROR_GITHUB_URL }}
+          MIRROR_GITHUB_TOKEN: ${{ secrets.MIRROR_GITHUB_TOKEN }}
+          MIRROR_AZURE_URL: ${{ secrets.MIRROR_AZURE_URL }}
+          MIRROR_AZURE_TOKEN: ${{ secrets.MIRROR_AZURE_TOKEN }}
+          MIRROR_WORK: ${{ runner.temp }}/mirror
+        run: bash scripts/mirror/run.sh "$MODE"
+      - name: Alert
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.run.outputs.state || 'error' }}
+          SUMMARY: ${{ runner.temp }}/mirror/summary.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/mirror/alert.sh "$STATE" "$SUMMARY"
