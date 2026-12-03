@@ -233,6 +233,37 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         Assert.True(current == generated, "security-and-audit.mdx is out of date: run the test with CONTEXTINDEX_UPDATE_AUDIT_DOCS=1.");
     }
 
+    /// <summary>
+    /// Every translated audit page (docs-site/i18n/&lt;code&gt;/...) has a row for every action id of the English table: the translated tables are
+    /// written by hand, so a new action must be added to all of them in the same change.
+    /// </summary>
+    [Fact]
+    public void Translated_security_documentation_lists_every_action_of_the_english_table()
+    {
+        var site = Path.Combine(PluginLoaderTests.FindRepositoryRoot()!, "docs-site");
+        var english = ActionTableIds(Path.Combine(site, "docs", "administration", "security-and-audit.mdx"));
+        Assert.NotEmpty(english);
+        var languages = Directory.GetDirectories(Path.Combine(site, "i18n"));
+        Assert.True(languages.Length >= 8, $"Only {languages.Length} translations of the documentation were found.");
+        var missing = new List<string>();
+        foreach (var language in languages.Order(StringComparer.Ordinal))
+        {
+            var ids = ActionTableIds(Path.Combine(language, "docusaurus-plugin-content-docs", "current", "administration", "security-and-audit.mdx"));
+            missing.AddRange(english.Where(id => !ids.Contains(id)).Select(id => $"{Path.GetFileName(language)}: {id}"));
+        }
+        Assert.True(missing.Count == 0, "Translated security-and-audit.mdx pages lack actions of the English table:\n" + string.Join("\n", missing));
+    }
+
+    /// <summary>The action ids of the table rows between the action list markers of an audit page.</summary>
+    private static HashSet<string> ActionTableIds(string path)
+    {
+        var text = File.ReadAllText(path).ReplaceLineEndings("\n");
+        var from = text.IndexOf("{/* audit-actions:start */}", StringComparison.Ordinal);
+        var to = text.IndexOf("{/* audit-actions:end */}", StringComparison.Ordinal);
+        Assert.True(from >= 0 && to > from, path + " has no audit action list markers.");
+        return Regex.Matches(text[from..to], @"^\| `(?<id>[^`]+)` \|", RegexOptions.Multiline).Select(m => m.Groups["id"].Value).ToHashSet(StringComparer.Ordinal);
+    }
+
     /// <summary>The Markdown list of the catalog (one table per area, in catalog order).</summary>
     public static string GenerateActionList()
     {
