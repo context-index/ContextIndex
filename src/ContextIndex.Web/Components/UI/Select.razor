@@ -11,7 +11,7 @@
         <label for="@InputId" class="ci-label @(Required ? "ci-label-required" : "") @(HideLabel ? "visually-hidden" : "")">@Label</label>
     }
     <select id="@InputId" class="ci-select @(HasError ? "ci-select-invalid" : "")" disabled="@(Disabled || ReadOnly)" required="@Required"
-            aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy" value="@KeyOf(Value)" @onchange="OnChange" @attributes="AdditionalAttributes">
+            aria-invalid="@(HasError ? "true" : null)" aria-describedby="@DescribedBy" value="@KeyOf(Shown)" @onchange="OnChange" @attributes="AdditionalAttributes">
         <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
     </select>
     @if (HasError)
@@ -50,7 +50,7 @@
     internal static string KeyOf(TValue? value) =>
         value is null ? "" : Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "";
 
-    internal bool IsSelected(TValue? value) => EqualityComparer<TValue?>.Default.Equals(value, Value);
+    internal bool IsSelected(TValue? value) => EqualityComparer<TValue?>.Default.Equals(value, Shown);
 
     internal void Register(TValue? value) => options[KeyOf(value)] = value;
 
@@ -60,7 +60,30 @@
     {
         var key = args.Value?.ToString() ?? "";
         if (!options.TryGetValue(key, out var value)) return;
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        parametersSet = false;
+        pending = (true, value);
+        try
+        {
+            await ValueChanged.InvokeAsync(value);
+        }
+        finally
+        {
+            pending = default;
+            if (!parametersSet) Value = value;
+        }
     }
+
+    /// <summary>
+    /// The option chosen while its <see cref="ValueChanged"/> handler runs (as in <see cref="Checkbox"/>): a page that saves asynchronously
+    /// re-renders during the save with the value still saved, which turned the selection back until the save had ended. The chosen option is
+    /// shown until the handler is done, then the parameter the page passed meanwhile (the saved value, or the old one when the save failed);
+    /// the chosen one stays when the page passed none (a handler that does not re-render its page).
+    /// </summary>
+    private (bool Active, TValue? Value) pending;
+
+    private bool parametersSet;
+
+    private TValue? Shown => pending.Active ? pending.Value : Value;
+
+    protected override void OnParametersSet() => parametersSet = true;
 }
