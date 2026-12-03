@@ -7,36 +7,43 @@
 Internal findings of the accessibility audit of the web interface. The public summary is the accessibility statement of the documentation
 site (`docs-site/docs/about/accessibility.md`, "Accessibility statement"); keep both in step.
 
-- **Date:** 2026-11-28, development version (branch `feature/accessibility-audit`, based on `main` at `287358517`).
+- **Date:** first audit 2026-11-28 (branch `feature/accessibility-audit`, based on `main` at `287358517`); extended and repeated 2026-12-03
+  (branch `feature/a11y-audit`, based on `main` at `67f842ea4`).
 - **Target:** WCAG 2.1 level AA, the level eCH-0059 version 3 (and EN 301 549) refers to.
 - **Result:** **partially conforms.** No serious or critical axe-core violation is left that is not in the reviewed baseline; the open
-  points are listed under [Open findings](#open-findings).
-- **Scope:** every routable page of the application (60 signed in as an administrator, 5 anonymous), the main dialogs and popups, in English
-  and Arabic (right to left), light theme. The dark theme is the Dark Mode plugin's (premium repository); the end-to-end host does not
-  install it, so it was not audited (see [Not covered](#not-covered)).
+  points are listed under [Open findings](#open-findings). Not every success criterion was tested.
+- **Scope:** the routable pages of the application (69 signed in as an administrator, 9 anonymous) with every tab, the first-run setup,
+  the second sign-in step, the OAuth consent page, a chat conversation, the plugin store with plugins, the main dialogs and popups, in
+  English and Arabic (right to left), light and dark theme. The dark theme is the Dark Mode plugin's (premium repository); the tests offer
+  the in-repository documentation stand-in with the same colour tokens (`tools/showcase/Docs/DocsDarkModePlugin.cs`).
 
 ## Method
 
-| Part | Tool | What |
+| Part | Where | What |
 |---|---|---|
-| Automated rules | axe-core 4.13 (`Deque.AxeCore.Playwright` 4.13.0) in Chromium through Playwright | Rule tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` on 65 pages and 5 popups × 2 languages = 140 runs |
-| Automated browser checks | `AccessibilityTests` (Playwright) | `lang` / `dir` on every page; skip link is the first Tab stop and moves the focus to `#ci-main`; one `main`, one `h1`, a navigation landmark; the first 40 Tab stops show a focus indicator and never get stuck; Escape closes dialogs, side sheets, the global search and the user menu, and the focus returns to the opener; no horizontal page scroll at 320 CSS px on 14 representative pages |
-| Design tokens | `AccessibilityMarkupTests` (component tests) | contrast of every text token on every surface (4.5:1), control borders, the focus indicator and the accent (3:1) |
-| Manual review | code review | shared components (Dialog, Drawer, Menu, TextField, Select, NumberField, Checkbox, PathInput, RadioCards, SegmentedControl, ToastHost, ProgressBar, BarChart, BarList, DataTable, StatusChip, GlobalSearch, NotificationBell), `css/rtl.css`, `css/tokens.css`, `Routes.razor` (FocusOnNavigate) |
+| Automated rules | `PageAudit` (axe-core 4.13, `Deque.AxeCore.Playwright` 4.13.0, bundled with the test package: no CDN) | Rule tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`; every view in the light and the dark theme; a new serious or critical violation fails |
+| Reflow and zoom | `PageAudit` | No horizontal page scroll at 640 x 512 and 320 x 640 CSS px (a 1280 x 1024 window at 200 % and 400 %) on every page and tab |
+| Reduced motion | `PageAudit` | With `prefers-reduced-motion: reduce` no endless animation moves or scales a box (`MotionTests` checks every animation of the catalogue) |
+| Pages and dialogs | `AccessibilityTests` | Every page and tab; `lang` / `dir`; skip link, landmarks; visible focus on the first 40 Tab stops of three pages (light); Escape and focus return of dialogs, side sheet, global search, user menu |
+| Pages that need other fixtures | `AccessibilityAccountTests`, `AccessibilityFeatureTests` | First-run setup, recovery codes, authenticator setup and second step, required second factor, OAuth consent; an answered chat conversation; the plugin store with plugins and its detail sheet (keyboard) |
+| Keyboard flows | `AccessibilityKeyboardTests`, `SettingsConsistencyTests` | Sidebar navigation without reloading the shell, the menu of narrow windows, saving and discarding settings |
+| Design tokens | `AccessibilityMarkupTests` (component tests) | Contrast of every text token on every surface (4.5:1), control borders, focus indicator and accent (3:1) of the light theme |
+| Code review | shared components | Dialog, Drawer, Menu, TextField, Select, NumberField, Checkbox, PathInput, RadioCards, SegmentedControl, ToastHost, ProgressBar, BarChart, BarList, DataTable, StatusChip, GlobalSearch, NotificationBell, `css/rtl.css`, `css/tokens.css`, `Routes.razor` |
 
-Not done (stated as an open point in the statement): testing with screen readers (NVDA, JAWS, VoiceOver, TalkBack) and with people with
-disabilities.
+Not done (open points of the statement): any manual test by a person, screen readers (NVDA, JAWS, VoiceOver, TalkBack), tests with people
+with disabilities, and criteria a machine cannot decide (F-15).
 
 ### Re-running
 
 ```
-dotnet test --project tests/ContextIndex.E2ETests -c Release --filter-class "ContextIndex.E2ETests.Tests.AccessibilityTests"
+dotnet test --project tests/ContextIndex.E2ETests -c Release --filter-class "ContextIndex.E2ETests.Tests.Accessibility*"
 dotnet test --project tests/ContextIndex.Web.Tests -c Release --filter-class "ContextIndex.Web.Tests.AccessibilityMarkupTests"
 ```
 
-Every axe run writes its findings (all impacts) to `tests/ContextIndex.E2ETests/bin/<config>/net11.0/playwright-artifacts/axe/<lang>-light-<page>.json`.
-A new serious or critical violation fails the test unless `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json` lists it (rule, page,
-optional language and element) with a reason and a planned fix. Remove the entry in the change that fixes it.
+Every axe run writes its findings (all impacts) to
+`tests/ContextIndex.E2ETests/bin/<config>/net11.0/playwright-artifacts/axe/<lang>-<theme>-<view>.json`. A new serious or critical violation
+fails the test unless `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json` lists it (rule, page, optional language, theme and
+element) with a reason and a planned fix. Remove the entry in the change that fixes it.
 
 ### How to check accessibility yourself
 
@@ -50,7 +57,7 @@ Checks anyone can do, without tools, on every page and dialog a change touches:
    out with a meaningful name; toasts and progress are announced.
 3. **Zoom and reflow:** zoom to 200 % (Ctrl/Cmd and +) or make the window 320 px wide: nothing may disappear, be cut off or overlap, and
    the page must not scroll sideways (wide tables and code scroll in their own box).
-4. **Automatic scan:** the free browser extension *axe DevTools*, "Scan all of my page" (the same engine as `AccessibilityTests`).
+4. **Automatic scan:** the free browser extension *axe DevTools*, "Scan all of my page" (the same engine as the automated tests).
 
 **For developers:** run the commands under [Re-running](#re-running) (the `--filter-class` syntax of this repository). The reviewed
 baseline `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json` lists the serious or critical axe violations accepted for now, each
@@ -60,7 +67,24 @@ planned fix. Anything else fails the test; the change that fixes a baseline entr
 **Report problems:** GitHub issues in context-index/ContextIndex with the label `accessibility`. The public statement
 (`docs-site/docs/about/accessibility.md`, section "Check accessibility yourself") has the same guide for users in all nine languages.
 
-## axe-core numbers
+## Second audit (2026-12-03)
+
+The first run of the extended tests (light and dark theme, every tab, zoom, reduced motion, keyboard flows) had 19 failing test cases out
+of 178. Eight of them were errors of the new tests (server-rendered account pages never become interactive). The other eleven showed
+these product problems, all fixed:
+
+| ID | Page(s) | WCAG criterion | Severity | State | File |
+|---|---|---|---|---|---|
+| F-16 | `/monitoring/system` (Processor tab), dark theme | 1.4.3 Contrast (Minimum) | serious (2.96-3.5:1) | fixed: the core index and clock use `--ci-text` | `Components/Shared/SystemMonitor/CoreGrid.razor.css` |
+| F-17 | global search results, dark theme | 1.4.3 Contrast (Minimum) | serious (4.22:1) | fixed: highlighted words use `--ci-mark-text` | `Components/Shared/GlobalSearch.razor.css` |
+| F-18 | `/explore/table` (Relationships tab) at 320 CSS px (+216 px) | 1.4.10 Reflow | serious | fixed: a `.ci-grid` column is never wider than its box | `wwwroot/css/utilities.css` |
+| F-19 | `/release-notes` at 320 CSS px (+5-7 px) | 1.4.10 Reflow | moderate | fixed: below 400 px a long badge wraps | `Components/UI/Badge.razor.css` |
+| F-20 | every page below 1024 px (also 200 % zoom): opening the menu left the focus on the page behind it, Tab walked behind the scrim | 2.4.3 Focus Order | serious | fixed: the page is inert while the menu is open, the focus moves into the menu and back | `Components/UI/AppShell.razor`, `wwwroot/js/ci.js` |
+| F-21 | every settings page: after Save or Discard the focus was lost (the bar with the button leaves the page) | 2.4.3 Focus Order | serious | fixed: the focus goes back to the control used before | `Components/UI/SettingsSaveBar.razor.cs`, `wwwroot/js/ci.js` |
+
+The only accepted axe violation is still the wordmark (A11Y-02, light theme, logotype exception).
+
+## First audit (2026-11-28): axe-core numbers
 
 Violations are counted as rule × page × language (an "instance"), with the number of elements ("nodes"). axe found no violation of impact
 moderate or minor on any page.
@@ -97,8 +121,8 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 | F-08 | every page (16 components: store cards and thumbnails, disclosures, info hints, global search box, graph links and canvas, error summary, chat reasoning, plugin upload drops, current sidebar entry) | 2.4.7 Focus Visible, 1.4.11 Non-text Contrast | serious | fixed | `src/ContextIndex.Web/wwwroot/css/tokens.css` (`--ci-border-focus` #8FA3C0 → #6B7F9E) |
 | F-09 | `/admin/plugins` at 320 CSS px (+43 px in English, +22 px in Arabic) | 1.4.10 Reflow | serious | fixed | `src/ContextIndex.Web/Components/UI/StatusChip.razor.css` |
 | F-10 | all | all | n/a (method gap) | **open** | no screen reader or user test yet |
-| F-11 | `/account/setup`, `/account/setup/*`, `/account/two-factor`, `/account/two-factor/setup`, `/account/recovery-codes`, `/account/consent`, `/account/reset-password`, `/plugins/{id}/{page}` | all | n/a (coverage gap) | **open** | `tests/ContextIndex.E2ETests/Tests/AccessibilityTests.cs` (needs a first-run fixture, a second factor, a reset token or a plugin page) |
-| F-12 | Dark Mode plugin theme | 1.4.3, 1.4.11 | not audited | **open** (out of scope) | premium repository (its `--ci-border-focus` must meet 3:1 on its surfaces as well) |
+| F-11 | first-run, second sign-in step, consent, reset and plugin pages | all | n/a (coverage gap) | closed (second audit) | `tests/ContextIndex.E2ETests/Tests/AccessibilityAccountTests.cs` |
+| F-12 | Dark Mode plugin theme (focus ring, control borders) | 1.4.11, 2.4.7 | serious | **open** | Dark Mode plugin tokens (premium repository), see [Open findings](#open-findings) |
 | F-13 | every form with a hint | 3.3.2 Labels or Instructions | minor (advisory) | open | `src/ContextIndex.Web/Components/UI/TextField.razor` (and Select, NumberField): when an error is shown, the hint is replaced by it, so the instruction disappears while the user corrects the field |
 | F-14 | every page | 2.4.3 Focus Order (informative) | none | by design | `src/ContextIndex.Web/Components/Routes.razor`: `FocusOnNavigate` puts the focus on the `h1` after each navigation (screen readers announce the page); the skip link is the first Tab stop from the top of the document |
 
@@ -122,111 +146,28 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 
 ### Open findings
 
-| ID | Why it is open | Planned fix |
-|---|---|---|
-| F-10 | Needs people and assistive technology. | NVDA + Firefox, JAWS + Chrome, VoiceOver + Safari (macOS, iOS), TalkBack + Chrome before the first public release; Arabic with NVDA. |
-| F-11 | Needs other fixtures. | A first-run fixture for setup, a user with an authenticator for the second step, a reset token, and a test plugin page. |
-| F-12 | The theme lives in the premium repository. | Run `AccessibilityTests` with the Dark Mode plugin installed; check its tokens with the same contrast rules. |
-| F-13 | Advisory, not a failure (the label stays). | Keep the hint and add the error below it, both in `aria-describedby`. |
+| ID | WCAG criterion | Why it is open | Planned fix |
+|---|---|---|---|
+| F-10 | all | No manual test by a person; needs people and assistive technology. | NVDA + Firefox, JAWS + Chrome, VoiceOver + Safari (macOS, iOS), TalkBack + Chrome before the first public release; Arabic with NVDA. |
+| F-12 | 1.4.11, 2.4.7 | Dark Mode plugin tokens: `--ci-border-focus` #2B3C55 reaches 1.47-1.75:1 (16 components use it for their focus ring), `--ci-control-border` #5D6880 2.93:1 on `--ci-surface-3`. axe cannot see either; calculated from the tokens. The tokens belong to the premium repository. | In the plugin (and then in the stand-in): `--ci-border-focus` #647BA3 (at least 3.8:1), `--ci-control-border` #626E87 (at least 3.19:1). |
+| F-13 | 3.3.2 (advisory) | A hint is replaced by the error message while the user corrects the field (`TextField`, `Select`, `NumberField`). | Keep the hint and add the error below it, both in `aria-describedby`. |
+| F-15 | 1.4.12, 1.4.13, 2.2.x, 2.1.1 and others | Not systematically tested: text spacing, content on hover or focus, time limits, wording of text alternatives, headings and error suggestions, text-only enlargement, keyboard operation outside the main flows (for example the graph canvas). | Part of the manual test (F-10). |
 
-## Manual checks per page
+F-11 (pages that need other fixtures) is closed: `AccessibilityAccountTests` audits them.
 
-A: checked automatically in the browser (`AccessibilityTests`); R: reviewed through the shared shell and components (the same AppShell,
-TopBar, SideNav, Dialog, Drawer, Menu and form components on every page) without a page-specific browser check. "0 new" means no serious or
-critical axe violation outside the baseline; "A11Y-01, A11Y-02" were the two baseline entries at the audit (A11Y-01 was fixed when the branch was merged: `role="region"` on the toast region, its baseline entry removed).
+## Manual checks
 
-Checks that hold for every page (shared shell, reviewed and tested on the representative pages):
+None by a person. Keyboard, zoom and reduced-motion behaviour is checked by the browser tests above; right-to-left, landmarks, names and
+live regions by those tests and the code review of the shared components:
 
-- **Skip link and landmarks:** `<a class="ci-skip-link" href="#ci-main">` first in the document, `aside#ci-sidebar` (complementary, named),
-  `nav` in the sidebar, `role="search"` around the global search, `main#ci-main` (`tabindex="-1"` so the skip link moves the focus).
-- **Icon-only buttons:** `Button IconOnly` requires `AriaLabel`; axe `button-name` found no violation on any page.
-- **Form labels and errors:** TextField, Select, NumberField, PathInput, SearchField render a `<label for>`; Checkbox and RadioCards wrap the
-  input in a label; hints and errors are linked with `aria-describedby`, invalid fields get `aria-invalid="true"`; ErrorSummary links to
-  the fields. axe `label` found no violation.
-- **Live regions:** ToastHost `role="status"` (polite) and `role="alert"` (assertive, errors stay until dismissed); the global search,
-  the notification bell, the indexing page, the index run page, the chat and the model downloads announce through `aria-live` regions;
-  ProgressBar is `role="progressbar"` with `aria-valuenow` / `aria-valuetext`.
-- **Contrast of the design tokens:** see [below](#design-token-contrast).
-- **Reflow and zoom:** 320 CSS px checked on 14 pages in English and Arabic (A); 200 % zoom of a 1280 px window is a 640 px viewport, covered
-  by the existing responsive tests (`ResponsiveTableTests`, `TopBarLayoutTests`, `LanguageTests` at 390 px).
-- **RTL mirroring:** `css/rtl.css` mirrors directional icons, the drawer and the switch, keeps code, paths, numbers and chart plots left to
-  right; `LanguageTests.Arabic_is_laid_out_right_to_left` checks the sidebar side, the mirrored collapse icon and the drawer; axe ran on every
-  page in Arabic.
-- **`lang` and `dir`:** `<html lang dir>` from the UI culture, asserted on every audited page in both languages (A); the wordmark has
-  `lang="en" dir="ltr"`.
-
-| Page | axe en (after) | axe ar (after) | Fixed in this audit | Keyboard | Reflow 320 px | lang / dir |
-|---|---|---|---|---|---|---|
-| `/` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | Tab walk (A), skip link (A) | A | A (en, ar) |
-| `/search` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/search?q=orders` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | Tab walk (A) | A | A (en, ar) |
-| `/documents/{document}` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/explore` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/explore?q=Orders` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/explore/entity?key={entity}` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/explore/table?name=sales.Orders` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/explore/hierarchy?project=shop` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/impact?key={entity}` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/graph` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/graph/architecture` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/graph/files?project=shop` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/graph/knowledge?focus=table%3Asales.orders` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/graph/cross-project` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/projects` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | A | A (en, ar) |
-| `/projects/new` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/projects/shop` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | A | A (en, ar) |
-| `/projects/shop/features` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/projects/shop/statistics` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/indexing` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | A | A (en, ar) |
-| `/indexing/runs/{run}` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/reports` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | aria-required-children | shell + components (R) | R | A (en, ar) |
-| `/developers` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | link-in-text-block | shell + components (R) | R | A (en, ar) |
-| `/chat` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | link-in-text-block | shell + components (R) | A | A (en, ar) |
-| `/support` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/release-notes` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/license` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/account/api-keys` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/account/profile` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | A | A (en, ar) |
-| `/account/notifications` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/account/usage` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/settings` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | link-in-text-block | Tab walk (A), skip link (A) | A | A (en, ar) |
-| `/admin/database` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/database-connections` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/models` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | A | A (en, ar) |
-| `/admin/ai-models` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | aria-valid-attr-value | shell + components (R) | A | A (en, ar) |
-| `/admin/ai-models/events` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/users` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | link-in-text-block | shell + components (R) | A | A (en, ar) |
-| `/admin/sign-in` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/plugins` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | link-in-text-block, reflow (status chip) | shell + components (R) | A | A (en, ar) |
-| `/admin/plugins/store` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/audit` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | A | A (en, ar) |
-| `/admin/logs` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | link-in-text-block | shell + components (R) | R | A (en, ar) |
-| `/admin/diagnostics` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/notifications` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/observability` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | nested-interactive | shell + components (R) | R | A (en, ar) |
-| `/admin/oauth-clients` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/updates` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/usage-statistics` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/admin/monitoring` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/operations` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/monitoring/system` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | color-contrast | shell + components (R) | A | A (en, ar) |
-| `/monitoring/api` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | aria-required-children | shell + components (R) | R | A (en, ar) |
-| `/monitoring/mcp` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | aria-required-children | shell + components (R) | R | A (en, ar) |
-| `/monitoring/search` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/monitoring/models` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/monitoring/chat` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/monitoring/tokens` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | shell + components (R) | R | A (en, ar) |
-| `/ui-kit` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - (before: not run, skeletons) | shell + components (R) | R | A (en, ar) |
-| `/account/login` | 0 new | 0 new | - | shell + components (R) | R | A (en, ar) |
-| `/account/forgot-password` | 0 new | 0 new | - | shell + components (R) | R | A (en, ar) |
-| `/account/recover` | 0 new | 0 new | - | shell + components (R) | R | A (en, ar) |
-| `/account/sign-in-link` | 0 new | 0 new | - | shell + components (R) | R | A (en, ar) |
-| `/error` | 0 new | 0 new | - | shell + components (R) | R | A (en, ar) |
-| `dialog:user` | 0 new | 0 new | - | Esc + focus return (A) | n/a | n/a |
-| `dialog:embedding-profile` | 0 new | 0 new | - | Esc + focus return (A) | n/a | n/a |
-| `drawer:notifications` | 0 new | 0 new | - | Esc + focus return (A) | n/a | n/a |
-| `popup:global-search` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | Esc + focus return (A) | n/a | n/a |
-| `popup:user-menu` | 0 new · A11Y-01, A11Y-02 | 0 new · A11Y-01, A11Y-02 | - | Esc + focus return (A) | n/a | n/a |
+- **Skip link and landmarks:** `<a class="ci-skip-link" href="#ci-main">` first in the document, `aside#ci-sidebar`, `nav` in the sidebar,
+  `role="search"` around the global search, `main#ci-main` (`tabindex="-1"`).
+- **Icon-only buttons:** `Button IconOnly` requires `AriaLabel`.
+- **Form labels and errors:** the form components render labels; hints and errors are linked with `aria-describedby`, invalid fields get
+  `aria-invalid="true"`; ErrorSummary links to the fields.
+- **Live regions:** ToastHost `role="status"` / `role="alert"`; global search, notification bell, indexing pages, chat and model downloads
+  announce through `aria-live`; ProgressBar is `role="progressbar"`.
+- **RTL mirroring:** `css/rtl.css`; code, paths, numbers and chart plots stay left to right.
 
 ## Design token contrast
 
@@ -257,19 +198,8 @@ Light theme, `src/ContextIndex.Web/wwwroot/css/tokens.css`. Lowest ratio over th
 
 ## Not covered
 
-- The Dark Mode plugin theme (F-12), third-party plugin pages and settings, the Scalar API reference at `/api/docs`, the documentation
-  website, the CLI and the MCP / HTTP interfaces.
-- Pages that need another fixture (F-11).
+- Third-party plugin pages and settings (the host frame is checked with the example stand-in), the Scalar API reference at `/api/docs`, the
+  documentation website, the CLI and the MCP / HTTP interfaces.
+- The seven UI languages other than English and Arabic (same pages and left-to-right layout).
+- Passkey ceremonies in the audit (`SignInMethodTests` covers their function).
 - Screen readers and user testing (F-10).
-
-## Files other branches are changing (not edited here)
-
-These files were on the busy list of this ticket. Their findings are recorded here instead of being fixed:
-
-| File | Finding |
-|---|---|
-| `src/ContextIndex.Web/Components/UI/ToastHost.razor` | A11Y-01: `aria-label` on a `<div>` without a role (fixed at the merge with `role="region"`). |
-| `src/ContextIndex.Web/Resources/SharedResource*.resx` | No new UI strings were added, so no fix depended on them. A future fix of F-13 or a better disclosure label for the observability groups ("Show the parts") needs a new key. |
-| `src/ContextIndex.Web/wwwroot/css/base.css` | `a { text-decoration: none }` is where links lose their underline; the in-text underline (F-07) is added in `utilities.css` instead. |
-| `src/ContextIndex.Web/Components/Pages/Admin/PluginsPage.razor` and the plugin sections | Only affected through shared components (F-07, F-09); no page-specific finding. |
-| `tools/media/**` catalog and registry files | Written by `media sync`; not committed in this branch (the coordinator's media sync after the merge regenerates them). |
