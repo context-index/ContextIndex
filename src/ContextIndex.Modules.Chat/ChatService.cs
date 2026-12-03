@@ -639,9 +639,12 @@ public sealed class ChatService(
         }
 
         var warnings = new List<string>();
+        // A message that is only a request for a reply language ("can you answer in Arabic?") is not a question: nothing is searched or
+        // looked up for it, and the answer confirms the switch. Later answers follow it (ReplyLanguage.Resolve).
+        var languageSwitch = ReplyLanguage.FindRequest(question) is { IsWholeMessage: true };
         var projectSearch = conversation.ProjectSearch;
         var web = WebSearchAvailable(settings) && conversation.WebSearch;
-        if (conversation.WebSearch && !web) warnings.Add(ServiceMessages.ChatWebSearchSkipped);
+        if (conversation.WebSearch && !web && !languageSwitch) warnings.Add(ServiceMessages.ChatWebSearchSkipped);
         var requested = JsonSerializer.Deserialize<List<string>>(conversation.ProjectIdsJson, Json) ?? [];
         IReadOnlyList<string> projects = projectSearch
             ? await projectScope.ResolveAsync(scope, conversation.ScopeMode == ChatScopeModes.All ? null : requested, false, cancellationToken)
@@ -667,6 +670,11 @@ public sealed class ChatService(
         try
         {
             var stopwatch = Stopwatch.StartNew();
+            if (languageSwitch)
+            {
+                // The conversation keeps its search choices; only this answer reads no project and no web page.
+                (projectSearch, web, projects) = (false, false, []);
+            }
             var effective = settings.Effective(Options(conversation));
             var history = await HistoryAsync(scope, conversationId, effective.HistoryTurns!.Value, regenerated?.Id, cancellationToken);
             var questionMessage = regenerated;
@@ -694,7 +702,7 @@ public sealed class ChatService(
 
             // A question about the user's own projects in a conversation without project search: ask for access first. The model is not
             // asked, and nothing about the projects reaches it before the user allows it (the request lists the readable projects only).
-            if (!projectSearch && answeredConsent is null && ProjectQuestionRouter.AsksAboutOwnProjects(question))
+            if (!projectSearch && !languageSwitch && answeredConsent is null && ProjectQuestionRouter.AsksAboutOwnProjects(question))
             {
                 var card = await ConsentRequestAsync(scope, conversationId, ChatConsentReasons.Question, generation.Token);
                 await SaveConsentRequestAsync(conversation, card, replaced);
@@ -776,7 +784,7 @@ public sealed class ChatService(
 
             // Release notes: "what's new in this version?" is answered from the installed build's changelog in every mode (public to every
             // signed-in user: no project is read, no permission needed). Highlights of the installed version first.
-            if (releaseNotes is not null && ReleaseNotesTool.Plan(question, releaseNotes) is { } notesQuery)
+            if (releaseNotes is not null && !languageSwitch && ReleaseNotesTool.Plan(question, releaseNotes) is { } notesQuery)
             {
                 var stopwatchNotes = Stopwatch.StartNew();
                 var notes = ReleaseNotesTool.Execute(releaseNotes, notesQuery) with
@@ -846,10 +854,10 @@ public sealed class ChatService(
                          // Hybrid reasoning models (Qwen3): thinking only when the conversation shows it; otherwise off for speed.
                          + (capabilities.ReasoningSwitch ? showReasoning ? " /think" : " /no_think" : "");
             var reasoningTokens = showReasoning ? settings.ReasoningBudgetTokens : 0;
-            var accessDeclined = !projectSearch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
+            var accessDeclined = !projectSearch && !languageSwitch && answeredConsent?.State is ChatConsentStates.Declined or ChatConsentStates.NoProjects;
             IReadOnlyList<ChatToolDefinition>? offered = offerTools ? releaseNotes is null ? ProjectKnowledgeTools.Definitions : [.. ProjectKnowledgeTools.Definitions, ReleaseNotesTool.Definition] : null;
             var messages = FitPrompt(question, language, evidence, webSources, memory, projectData, offered, projectSearch,
-                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings, accessDeclined);
+                web, history, suffix, settings, effective.MaxOutputTokens!.Value + reasoningTokens, count, warnings, accessDeclined, languageSwitch);
             // General chat (no sources) uses the model's recommended chat temperature unless the conversation sets its own; answers grounded
             // in sources keep the configured (lower) temperature. Sampling follows the model card of catalog models (thinking mode: its own).
             var ownTemperature = Options(conversation).Temperature is not null;
@@ -1074,7 +1082,7 @@ public sealed class ChatService(
             // The model answered that it cannot see the user's projects although the question was about them: offer access after the answer.
             // Both signals are required (the question mentions projects, the answer's first sentences say "no access") to keep this rare.
             ChatMessageView? followUp = null;
-            if (status == ChatMessageStatus.Complete && !projectSearch && answeredConsent is null && ProjectQuestionRouter.MentionsProjects(question)
+            if (status == ChatMessageStatus.Complete && !projectSearch && !languageSwitch && answeredConsent is null && ProjectQuestionRouter.MentionsProjects(question)
                 && ProjectQuestionRouter.SaysNoProjectAccess(content))
             {
                 try
@@ -1188,7 +1196,7 @@ public sealed class ChatService(
     /// </summary>
     private static IReadOnlyList<ChatPromptMessage> FitPrompt(string question, string language, List<ChatEvidence> evidence, List<ChatWebSource> web,
         List<ChatMemorySource> memory, IReadOnlyList<ChatProjectData> projectData, IReadOnlyList<ChatToolDefinition>? tools, bool projectSearch, bool webSearch,
-        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings, bool accessDeclined)
+        List<HistoryTurn> history, string? suffix, ChatSettings settings, int outputTokens, Func<string, int> count, List<string> warnings, bool accessDeclined, bool languageSwitch)
     {
         var limit = settings.ContextLength - outputTokens - 64;
         while (true)
@@ -1197,6 +1205,7 @@ public sealed class ChatService(
                 new PromptSources(evidence, web, projectSearch, webSearch)
                 {
                     Memory = memory, Data = projectData.Where(d => d.Tool != ChatTools.ReleaseNotes).ToList(), Tools = tools, AccessDeclined = accessDeclined,
+                    LanguageSwitch = languageSwitch,
                     ReleaseNotes = projectData.Where(d => d.Tool == ChatTools.ReleaseNotes).ToList(),
                 },
                 history, suffix);

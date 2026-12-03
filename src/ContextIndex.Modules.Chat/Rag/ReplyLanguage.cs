@@ -138,25 +138,6 @@ public static partial class ReplyLanguage
         return best.Key;
     }
 
-    /// <summary>A language the message explicitly asks the assistant to use, or null.</summary>
-    public static string? ExplicitRequest(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return null;
-        var value = text.Trim();
-        if (value.Length > 400) value = value[..400];
-        foreach (var (pattern, names) in Requests)
-        {
-            Match match;
-            // A timeout (very long input on a busy machine) means "no request recognized", never a failed answer.
-            try { match = pattern.Match(value); }
-            catch (RegexMatchTimeoutException) { continue; }
-            if (!match.Success) continue;
-            var name = match.Groups["lang"].Value.ToLower(CultureInfo.InvariantCulture);
-            if (names.TryGetValue(name, out var code)) return code;
-        }
-        return null;
-    }
-
     private static string? Script(string text)
     {
         int letters = 0, arabic = 0, persian = 0, greek = 0, cyrillic = 0, ukrainian = 0, hebrew = 0, han = 0, kana = 0, hangul = 0, devanagari = 0, thai = 0;
@@ -196,73 +177,6 @@ public static partial class ReplyLanguage
         if (Major(thai)) return "th";
         return null;
     }
-
-    private static readonly IReadOnlyList<(Regex Pattern, IReadOnlyDictionary<string, string> Names)> Requests =
-    [
-        (EnglishRequest(), Map(("english", "en"), ("german", "de"), ("arabic", "ar"), ("greek", "el"), ("spanish", "es"), ("french", "fr"), ("italian", "it"),
-            ("portuguese", "pt"), ("turkish", "tr"), ("dutch", "nl"), ("polish", "pl"), ("russian", "ru"), ("ukrainian", "uk"), ("persian", "fa"), ("farsi", "fa"),
-            ("hebrew", "he"), ("chinese", "zh"), ("japanese", "ja"), ("korean", "ko"), ("hindi", "hi"), ("thai", "th"))),
-        (GermanRequest(), Map(("englisch", "en"), ("deutsch", "de"), ("arabisch", "ar"), ("griechisch", "el"), ("spanisch", "es"), ("französisch", "fr"),
-            ("italienisch", "it"), ("portugiesisch", "pt"), ("türkisch", "tr"), ("niederländisch", "nl"), ("polnisch", "pl"), ("russisch", "ru"))),
-        (FrenchRequest(), Map(("anglais", "en"), ("allemand", "de"), ("arabe", "ar"), ("grec", "el"), ("espagnol", "es"), ("français", "fr"), ("francais", "fr"),
-            ("italien", "it"), ("portugais", "pt"), ("turc", "tr"))),
-        (SpanishRequest(), Map(("inglés", "en"), ("ingles", "en"), ("alemán", "de"), ("aleman", "de"), ("árabe", "ar"), ("arabe", "ar"), ("griego", "el"),
-            ("español", "es"), ("espanol", "es"), ("francés", "fr"), ("frances", "fr"), ("italiano", "it"), ("portugués", "pt"), ("portugues", "pt"), ("turco", "tr"))),
-        (ItalianRequest(), Map(("inglese", "en"), ("tedesco", "de"), ("arabo", "ar"), ("greco", "el"), ("spagnolo", "es"), ("francese", "fr"), ("italiano", "it"),
-            ("portoghese", "pt"), ("turco", "tr"))),
-        (PortugueseRequest(), Map(("inglês", "en"), ("ingles", "en"), ("alemão", "de"), ("alemao", "de"), ("árabe", "ar"), ("arabe", "ar"), ("grego", "el"),
-            ("espanhol", "es"), ("francês", "fr"), ("frances", "fr"), ("italiano", "it"), ("português", "pt"), ("portugues", "pt"), ("turco", "tr"))),
-        (TurkishRequest(), Map(("ingilizce", "en"), ("almanca", "de"), ("arapça", "ar"), ("yunanca", "el"), ("ispanyolca", "es"), ("fransızca", "fr"),
-            ("italyanca", "it"), ("portekizce", "pt"), ("türkçe", "tr"))),
-        (GreekRequest(), Map(("αγγλικά", "en"), ("γερμανικά", "de"), ("αραβικά", "ar"), ("ελληνικά", "el"), ("ισπανικά", "es"), ("γαλλικά", "fr"),
-            ("ιταλικά", "it"), ("πορτογαλικά", "pt"), ("τουρκικά", "tr"))),
-        (ArabicRequest(), Map(("الإنجليزية", "en"), ("الانجليزية", "en"), ("الإنكليزية", "en"), ("الانكليزي", "en"), ("الانجليزي", "en"), ("الإنجليزي", "en"),
-            ("الألمانية", "de"), ("الالمانية", "de"), ("الألماني", "de"), ("العربية", "ar"), ("العربي", "ar"), ("اليونانية", "el"), ("الإسبانية", "es"),
-            ("الاسبانية", "es"), ("الفرنسية", "fr"), ("الفرنسي", "fr"), ("الإيطالية", "it"), ("الايطالية", "it"), ("البرتغالية", "pt"), ("التركية", "tr"),
-            ("التركي", "tr"))),
-    ];
-
-    private static IReadOnlyDictionary<string, string> Map(params (string Name, string Code)[] names) =>
-        names.ToDictionary(n => n.Name, n => n.Code, StringComparer.OrdinalIgnoreCase);
-
-    // "answer in German", "please reply in English", "switch to Arabic", "from now on in Spanish", "in English please", "English please",
-    // "can you answer in German?", "speak French" - but not "how do I say hello in German?".
-    [GeneratedRegex(@"(?:^|[\s,.!?(])(?:(?:please\s+|pls\s+|can\s+you\s+|could\s+you\s+|would\s+you\s+)?(?:answer|reply|respond|write|talk|speak|continue|chat)(?:\s+(?:to\s+me|me|back))?(?:\s+only)?\s+(?:in|using)\s+(?<lang>[a-z]+)|(?:switch|change)\s+(?:the\s+language\s+)?to\s+(?<lang>[a-z]+)|from\s+now\s+on\s+(?:only\s+)?(?:in\s+)?(?<lang>[a-z]+)|^(?:in\s+)?(?<lang>[a-z]+)\s+(?:please|pls)[.!]?$|^in\s+(?<lang>[a-z]+)(?:\s+please)?[.!]?$|^(?:speak|use)\s+(?<lang>[a-z]+)[.!?]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex EnglishRequest();
-
-    [GeneratedRegex(@"(?:(?:antworte|antwortest|antworten|schreib|schreibe|schreibst|sprich|sprichst|sprechen|rede|redest|erkläre|erklär)(?:\s+(?:mir|du|bitte|ab\s+jetzt|nur|ruhig))*\s+(?:auf|in)\s+(?<lang>\p{L}+)|(?:wechsle|wechsel|wechseln)\s+(?:bitte\s+)?(?:zu|auf|ins)\s+(?<lang>\p{L}+)|^(?:bitte\s+)?(?:auf|in)\s+(?<lang>\p{L}+)(?:\s+bitte)?[.!]?$|ab\s+jetzt\s+(?:bitte\s+)?(?:auf|in)\s+(?<lang>\p{L}+)|(?:auf|in)\s+(?<lang>\p{L}+)\s+(?:antworten|antwortest|schreiben|sprechen|weiter|weitermachen))",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex GermanRequest();
-
-    [GeneratedRegex(@"(?:(?:réponds|répondez|reponds|repondez|écris|écrivez|parle|parlez)(?:\s+(?:moi|-moi|s'il\s+te\s+plaît|s'il\s+vous\s+plaît|uniquement))*\s+en\s+(?<lang>\p{L}+)|^(?:en\s+)(?<lang>\p{L}+)(?:\s+s'il\s+(?:te|vous)\s+pla[iî]t)?[.!]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex FrenchRequest();
-
-    [GeneratedRegex(@"(?:(?:responde|respóndeme|respondeme|contesta|escribe|escríbeme|habla|háblame)(?:\s+(?:me|por\s+favor|solo|sólo))*\s+en\s+(?<lang>\p{L}+)|^en\s+(?<lang>\p{L}+)(?:\s+por\s+favor)?[.!]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex SpanishRequest();
-
-    [GeneratedRegex(@"(?:(?:rispondi|rispondimi|risponda|scrivi|scrivimi|parla|parlami)(?:\s+(?:mi|per\s+favore|solo))*\s+in\s+(?<lang>\p{L}+)|^in\s+(?<lang>\p{L}+)(?:\s+per\s+favore)?[.!]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex ItalianRequest();
-
-    [GeneratedRegex(@"(?:(?:responda|responde|escreva|escreve|fale|fala)(?:\s+(?:me|por\s+favor|só|apenas))*\s+em\s+(?<lang>\p{L}+)|^em\s+(?<lang>\p{L}+)(?:\s+por\s+favor)?[.!]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex PortugueseRequest();
-
-    [GeneratedRegex(@"(?:\b(?<lang>ingilizce|almanca|arapça|yunanca|ispanyolca|fransızca|italyanca|portekizce|türkçe)\s+(?:cevap\s+ver|cevapla|yanıtla|yanıt\s+ver|yaz|konuş)|^(?<lang>ingilizce|almanca|arapça|yunanca|ispanyolca|fransızca|italyanca|portekizce|türkçe)\s+lütfen[.!]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex TurkishRequest();
-
-    [GeneratedRegex(@"(?:(?:απάντησε|απαντήστε|γράψε|γράψτε|μίλα|μιλήστε)(?:\s+(?:μου|παρακαλώ))*\s+(?:στα|σε)\s+(?<lang>\p{L}+)|^στα\s+(?<lang>\p{L}+)(?:\s+παρακαλώ)?[.!]?$)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex GreekRequest();
-
-    // "أجب بالعربية", "تكلم بالإنجليزية", "بالعربي من فضلك", "باللغة الألمانية" (a message that is only the request, or a verb + the language).
-    [GeneratedRegex(@"(?:(?:أجب|اجب|أجبني|اجبني|رد|ردّ|تكلم|تحدث|اكتب|جاوب|جاوبني)(?:\s+(?:علي|عليّ|معي|لي))?\s+(?:ب|باللغة\s+)(?<lang>ال\p{L}+)|^(?:من\s+فضلك\s+|رجاء\s+)?(?:ب|باللغة\s+)(?<lang>ال\p{L}+)(?:\s+(?:من\s+فضلك|رجاء|لو\s+سمحت))?[.!؟]?$)",
-        RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 250)]
-    private static partial Regex ArabicRequest();
 
     [GeneratedRegex(@"[\p{L}\p{N}_'’]+", RegexOptions.CultureInvariant)]
     private static partial Regex Word();

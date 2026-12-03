@@ -317,6 +317,36 @@ public sealed class ChatAssistantPipelineTests(AssistantFixture fixture) : IClas
         Assert.Contains("Answer in English", Factory.Fake.Requests.Last().Messages[0].Content, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("can you answer in Arabic", "en", "Arabic")]
+    [InlineData("هل يمكنك الإجابة بالإنجليزية؟", "ar", "English")]
+    [InlineData("kannst du auf Französisch antworten?", "de", "French")]
+    public async Task A_message_that_only_asks_for_a_language_searches_nothing_and_is_confirmed_in_it(string request, string ui, string language)
+    {
+        var alice = await fixture.ScopeAsync(fixture.AliceId);
+        var conversation = await fixture.CreateAsync(alice);
+        var events = await fixture.AskAsync(alice, conversation.Conversation.Id, request, ui);
+
+        Assert.DoesNotContain(events, e => e.Type is ChatStreamEventTypes.Tool or ChatStreamEventTypes.Web or ChatStreamEventTypes.ConsentRequired);
+        Assert.Empty(Assert.Single(events, e => e.Type == ChatStreamEventTypes.Evidence).Evidence!);
+        var prompt = Factory.Fake.Requests.Last().Messages;
+        Assert.Contains($"Answer in {language}", prompt[0].Content, StringComparison.Ordinal);
+        Assert.Contains($"only asks you to change the reply language. Confirm in one short sentence, written in {language}", prompt[0].Content, StringComparison.Ordinal);
+        // The message alone: no sources, no project data, no "nothing found".
+        Assert.Equal(request, prompt[^1].Content);
+        var answer = Final(events).Message!;
+        Assert.Empty(answer.Evidence);
+        Assert.Empty(answer.ProjectData);
+        Assert.Empty(answer.Warnings);
+
+        // The next question searches the projects again, and its answer follows the request.
+        var next = await fixture.AskAsync(alice, conversation.Conversation.Id, "How does the invoice export work?", ui);
+        Assert.NotEmpty(Assert.Single(next, e => e.Type == ChatStreamEventTypes.Evidence).Evidence!);
+        var following = Factory.Fake.Requests.Last().Messages;
+        Assert.Contains($"Answer in {language}", following[0].Content, StringComparison.Ordinal);
+        Assert.DoesNotContain("only asks you to change the reply language", following[0].Content, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Several_projects_are_balanced_so_a_large_one_cannot_crowd_out_the_small_ones()
     {
