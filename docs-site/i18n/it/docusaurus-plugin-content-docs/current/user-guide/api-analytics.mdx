@@ -61,7 +61,7 @@ un punto al minuto.
 
 | # | Filtro | Valori | Effetto |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Intervallo di tempo</span> | Intervalli predefiniti e <span class="ci-ui" data-key="ChatOptionCustom">Personalizzato</span> | Vedi [L'intervallo di tempo](#the-time-range). Valore predefinito: <span class="ci-ui" data-key="Range24h">24 h</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">Intervallo di tempo</span> | Intervalli predefiniti e <span class="ci-ui" data-key="RangeCustom">Personalizzato</span> | Vedi [L'intervallo di tempo](#the-time-range). Valore predefinito: <span class="ci-ui" data-key="Range24h">24 h</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">Canale</span> | <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> (predefinito), <span class="ci-ui" data-key="ChannelMcpEndpoint">Endpoint MCP (HTTP)</span>, <span class="ci-ui" data-key="ChannelOAuth">Server OAuth</span> | Quali richieste includere: quelle all'API HTTP (`/api`), le richieste HTTP all'endpoint MCP (`/mcp`: autenticazione, limiti di frequenza, errori di trasporto; le chiamate agli strumenti sono invece in [Analisi MCP](./mcp-analytics)) o quelle al server di autorizzazione OAuth (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">Raggruppa per</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpoint / strumento</span> (predefinito), <span class="ci-ui" data-key="GroupBy_status">Codice di stato</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Classe di stato</span>, <span class="ci-ui" data-key="GroupBy_user">Utente</span>, <span class="ci-ui" data-key="ApiKey">Chiave API</span>, <span class="ci-ui" data-key="GroupBy_client">Client OAuth</span>, <span class="ci-ui" data-key="GroupBy_caller">Chiamante</span>, <span class="ci-ui" data-key="GroupBy_project">Progetto</span>, <span class="ci-ui" data-key="AuthMethod">Metodo di autenticazione</span>, <span class="ci-ui" data-key="GroupBy_instance">Istanza</span> | La dimensione della [tabella](#the-table) e di *Più lenti per*. *Classe di stato* corrisponde a `2xx`, `4xx`, `5xx` e così via. *Chiamante* è il chiamante autenticato: il client OAuth, altrimenti la chiave API, altrimenti l'utente. *Istanza* distingue i processi quando più processi scrivono nello stesso database. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">Utente</span> | <span class="ci-ui" data-key="AllUsers">Tutti gli utenti</span> o un utente | Solo le richieste di questo utente. |
@@ -94,13 +94,13 @@ modelli](./local-ai-models#model-events).
 
 1. Gli intervalli predefiniti <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 giorni</span>,
    <span class="ci-ui" data-key="Range30d">30 giorni</span>, <span class="ci-ui" data-key="Range90d">90 giorni</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 anno</span> e
-   <span class="ci-ui" data-key="ChatOptionCustom">Personalizzato</span> (<span class="ci-ui" data-key="RangeCustomDescription">Scegli un inizio e una fine (data e ora)</span>). Una pagina può offrire meno
+   <span class="ci-ui" data-key="RangeCustom">Personalizzato</span> (<span class="ci-ui" data-key="RangeCustomDescription">Scegli un inizio e una fine (data e ora)</span>). Una pagina può offrire meno
    intervalli predefiniti ([Qualità della ricerca](./search-quality) parte da 24 h) oppure aggiungere <span class="ci-ui" data-key="RangeLive5m">In tempo reale (5 min)</span> all'inizio
    ([Monitor di sistema](./system-monitor)). Un intervallo predefinito più lungo del periodo di conservazione dei dati della pagina viene disabilitato, con il suggerimento
    <span class="ci-ui">Superiore al periodo di conservazione di … giorni</span>.
-2. <span class="ci-ui" data-key="From">Da</span>: data e ora di inizio. Quando apri l'editor, contiene l'intervallo corrente (un intervallo predefinito
+2. <span class="ci-ui" data-key="RangeFrom">Da</span>: data e ora di inizio. Quando apri l'editor, contiene l'intervallo corrente (un intervallo predefinito
    diventa un intervallo della stessa durata che termina al momento attuale).
-3. <span class="ci-ui" data-key="AiRtTo">Alle</span>: data e ora di fine. Una fine nel futuro viene impostata al momento attuale.
+3. <span class="ci-ui" data-key="RangeUntil">A</span>: data e ora di fine. Una fine nel futuro viene impostata al momento attuale.
 4. <span class="ci-ui" data-key="RangeApply">Applica</span> carica l'intervallo; <span class="ci-ui" data-key="Cancel">Annulla</span> chiude i campi e mantiene l'intervallo precedente.
 5. <span class="ci-ui">Orari in …. Fino a … giorni fa (periodo di conservazione di questi dati).</span>: il fuso orario dei campi (quello
    del server, come tutti gli orari nelle pagine) e fino a quanto indietro sono disponibili i dati di questa pagina.

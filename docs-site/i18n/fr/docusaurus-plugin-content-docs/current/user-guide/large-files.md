@@ -99,7 +99,7 @@ ignorés et limités</span> sur la page de l'exécution et dans l'onglet qualit�
 
 | Motif | Signification |
 |---|---|
-| <span class="ci-ui" data-key="FileLimitReason_size">Trop volumineux</span> | Plus grand que la taille de fichier maximale ; <span class="ci-ui">Porter à …</span>, à côté du dossier, fixe la limite du dossier à la puissance de deux suivante qui l'inclut |
+| <span class="ci-ui" data-key="AiHfTooLarge">Trop grand</span> | Plus grand que la taille de fichier maximale ; <span class="ci-ui">Porter à …</span>, à côté du dossier, fixe la limite du dossier à la puissance de deux suivante qui l'inclut |
 | <span class="ci-ui" data-key="FileLimitReason_binary">Binaire</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Généré</span> | Exclu d'après son contenu |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Encodage</span> | UTF-8 non valide ; lu en Windows-1252 |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Limite de l'analyseur</span> | Structure enregistrée en partie (entités JSON, plan), ou code source de plus de 16 Mo indexé comme texte |

@@ -63,7 +63,7 @@ kendiliğinden (en sık 5 saniyede bir) ve çalışma sona erdiğinde bir kez da
 
 1. Proje. Bağlantı, proje sayfasını açar.
 2. Aşama: <span class="ci-ui" data-key="Phase_scanning">Taranıyor</span>, <span class="ci-ui" data-key="Phase_indexing">Dosyalar dizinleniyor</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Kod analiz
-   ediliyor</span>, <span class="ci-ui" data-key="Phase_linking">Bağlanıyor</span>, <span class="ci-ui" data-key="Phase_embedding">Embedding oluşturuluyor</span> ve sonunda
+   ediliyor</span>, <span class="ci-ui" data-key="Phase_linking">Bağlanıyor</span>, <span class="ci-ui" data-key="LuEmbedding">Vektör hesaplıyor</span> ve sonunda
    <span class="ci-ui" data-key="CloudDownloadStatus_completed">Tamamlandı</span> veya <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>.
 3. Sayaçlar: <span class="ci-ui">… / … dosya</span>, ardından parçalar vektör beklemeye başladığında <span class="ci-ui">… / … embedding</span>
    ve başarısız dosyalar olduğunda kırmızı renkte <span class="ci-ui">… hata</span>.
@@ -122,7 +122,7 @@ henüz yazılmamış vektörlerdir; bu yüzden çubuk her toplu işle ilerler. K
 | Sütun | Gösterilen |
 |---|---|
 | <span class="ci-ui" data-key="GroupBy_project">Proje</span> | Proje kimliği; bağlantı, proje sayfasını açar. |
-| <span class="ci-ui" data-key="AiStatus">Durum</span> | Bir çalışma etkinken <span class="ci-ui" data-key="JobRunning">Çalışıyor</span>, diğer durumlarda son biten çalışmanın durumu (bkz. [Çalışma durumları](#run-statuses)) veya <span class="ci-ui" data-key="NeverIndexed">hiç dizinlenmedi</span>. <span class="ci-ui">… kuyrukta</span> rozeti, bekleyen çalışmaların sayısını gösterir. |
+| <span class="ci-ui" data-key="AiStatus">Durum</span> | Bir çalışma etkinken <span class="ci-ui" data-key="DeletionRunning">Sürüyor</span>, diğer durumlarda son biten çalışmanın durumu (bkz. [Çalışma durumları](#run-statuses)) veya <span class="ci-ui" data-key="NeverIndexed">hiç dizinlenmedi</span>. <span class="ci-ui">… kuyrukta</span> rozeti, bekleyen çalışmaların sayısını gösterir. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Son başarılı dizinleme</span> | *Başarılı* veya *Hatalarla tamamlandı* durumuyla sona eren son çalışmanın bitiş zamanı. |
 | <span class="ci-ui" data-key="Documents">Belgeler</span> | Dizindeki belgeler (dosyalar). |
 | <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embedding'ler</span> | Vektörü olan parçalar / tüm parçalar. Vektör sayısı parça sayısından azsa embedding oluşturma tamamlanmamıştır veya embedding modeli değiştirilmiştir (bkz. [Modeller ve Embedding'ler](./models-and-embeddings)). |
@@ -159,8 +159,8 @@ Tam yeniden oluşturma, [proje sayfasında](./projects) başlatılır (<span cla
 2. <span class="ci-ui" data-key="Trigger">Tetikleyici</span>: <span class="ci-ui" data-key="AllTriggers">Tüm tetikleyiciler</span> veya çalışmayı başlatan etken (bkz. [Tetikleyiciler](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Çalışma türü</span>: <span class="ci-ui" data-key="AllRunKinds">Tam ve artımlı</span>, <span class="ci-ui" data-key="FullRebuild">Tam yeniden oluşturma</span> veya
    <span class="ci-ui" data-key="Incremental">Artımlı</span>.
-4. <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span>: bu gün veya sonrasında kuyruğa alınan çalışmalar.
-5. <span class="ci-ui" data-key="LogsTo">Bitiş</span>: bu gün veya öncesinde kuyruğa alınan çalışmalar (günün tamamı sayılır). Günler, sunucunun saat
+4. <span class="ci-ui" data-key="FromDate">Başlangıç</span>: bu gün veya sonrasında kuyruğa alınan çalışmalar.
+5. <span class="ci-ui" data-key="ToDate">Bitiş</span>: bu gün veya öncesinde kuyruğa alınan çalışmalar (günün tamamı sayılır). Günler, sunucunun saat
    dilimine göredir.
 6. <span class="ci-ui" data-key="FileContains">Dosya yolu şunu içerir</span> (örneğin <span class="ci-ui" data-key="FileContainsPlaceholder">ör. orders.sql</span>): yalnızca bu metni içeren bir
    yol için tanılama kaydı bulunan çalışmalar. Büyük/küçük harf ayrımı yapılmaz; `\` ve `/` aynı kabul edilir.
@@ -207,12 +207,12 @@ Proje, [tanılama](#indexing-diagnostics) bölümündeki <span class="ci-ui" dat
 | Durum | Anlamı |
 |---|---|
 | <span class="ci-ui" data-key="JobQueued">Kuyrukta</span> | Boş bir çalışma yuvası bekliyor. Varsayılan olarak, hem SQLite hem de PostgreSQL ile farklı projelerin iki çalışması aynı anda etkin olur (`ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns`, bkz. [yapılandırma başvurusu](../administration/configuration-reference)). Kuyruktaki bir çalışmayı iptal etmek, çalışmayı "Cancelled before start." özetiyle hemen sonlandırır. |
-| <span class="ci-ui" data-key="JobRunning">Çalışıyor</span> | Etkin; bkz. [Şu anda dizinleniyor](#indexing-now). |
+| <span class="ci-ui" data-key="DeletionRunning">Sürüyor</span> | Etkin; bkz. [Şu anda dizinleniyor](#indexing-now). |
 | <span class="ci-ui" data-key="RunStatus_Succeeded">Başarılı</span> | Hatasız bitti. |
 | <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Hatalarla tamamlandı</span> | Bitti, ancak bazı dosyalarda veya adımlarda hatalar oluştu. Dizin kullanılabilir; başarısız dosyalar tanılamada ve çalışma günlüğünde listelenir. |
 | <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> | Çalışma bir hatayla durdu (çalışma sayfasında <span class="ci-ui" data-key="RunError">Çalışma hatası</span> olarak gösterilir). |
 | <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">İptal edildi</span> | Bir kullanıcı tarafından durduruldu. |
-| <span class="ci-ui" data-key="RunStatus_Interrupted">Kesintiye uğradı</span> | Çalışma sırasında ContextIndex durdu veya yeniden başlatıldı ("Interrupted by an application restart."). Kuyruktaki çalışmalar yeniden başlatmadan sonra tekrar başlatılır. |
+| <span class="ci-ui" data-key="ChatStatusInterrupted">Kesildi</span> | Çalışma sırasında ContextIndex durdu veya yeniden başlatıldı ("Interrupted by an application restart."). Kuyruktaki çalışmalar yeniden başlatmadan sonra tekrar başlatılır. |
 | <span class="ci-ui" data-key="AiPaused">Duraklatıldı</span> | İşlemdeki işi yazıldıktan sonra bir kullanıcı tarafından duraklatıldı; durumunu yeniden başlatmalar boyunca korur ve sürdürüldüğünde kaldığı yerden devam eder (bkz. [Aşamalar, işçiler, duraklatma ve sürdürme](#stages-workers-pause)). |
 
 ### Tetikleyiciler {#triggers}
@@ -222,7 +222,7 @@ Proje, [tanılama](#indexing-diagnostics) bölümündeki <span class="ci-ui" dat
 | <span class="ci-ui" data-key="IndexingModeManual">Manuel</span> | Web arayüzündeki bir kullanıcı (Şimdi dizinle, Tam yeniden oluşturma, yeni bir proje, embedding modelinin değiştirilmesi). |
 | <span class="ci-ui" data-key="Trigger_Schedule">Zamanlama</span> | Projenin dizinleme zamanlaması. |
 | <span class="ci-ui" data-key="Trigger_Watch">Dosya değişikliği</span> | Değişikliklerde dizinleme yapan bir projenin dosya izleyicisi. |
-| <span class="ci-ui" data-key="AiRtFrom">Başlangıç</span> | [Ayarlarda](../administration/settings) *Başlangıçta dizinle* açıkken, manuel olarak dizinlenmeyen projeler için başlangıçta ContextIndex. *İsteyen* değeri `system` olur. |
+| <span class="ci-ui" data-key="Trigger_Startup">Başlangıç</span> | [Ayarlarda](../administration/settings) *Başlangıçta dizinle* açıkken, manuel olarak dizinlenmeyen projeler için başlangıçta ContextIndex. *İsteyen* değeri `system` olur. |
 | <span class="ci-ui" data-key="Trigger_Api">API</span> | [HTTP API](../http-api/index.md). |
 | <span class="ci-ui" data-key="Trigger_Cli">CLI</span> | [Komut satırı](../cli/index-command). |
 | <span class="ci-ui" data-key="Trigger_ConfigurationChange">Yapılandırma değişikliği</span> | Projenin yapılandırmasında yeni bir çalışma gerektiren bir değişiklik. |
@@ -255,7 +255,7 @@ Bir projenin dizinleme modu (manuel, zamanlanmış, dosya değişikliklerinde), 
    kayıt</span>.
 
 Ekran görüntüsünde eShop çalışması, oluşturulmuş dosyaları (Entity Framework model anlık görüntüleri, gRPC kodu) atlamıştır; bu,
-*Bilgi* olarak kaydedilir. Hiçbir kayıt eşleşmediğinde: <span class="ci-ui" data-key="NoDiagnostics">Filtrelerle eşleşen tanılama kaydı yok.</span>
+*<span class="ci-ui" data-key="SeverityInfo">Bilgi</span>* olarak kaydedilir. Hiçbir kayıt eşleşmediğinde: <span class="ci-ui" data-key="NoDiagnostics">Filtrelerle eşleşen tanılama kaydı yok.</span>
 
 Aşamalar `scan` (klasörleri listeleme), `read`, `parse`/`analyze`, `store`, `corpus`, `link`, `embed` ve `plugin` şeklindedir.
 
@@ -290,9 +290,9 @@ projenin altında <span class="ci-ui">Çalışma …</span> gösterir.
      …</span> ile birlikte (en yüksek bellek kullanımı, değişen dosyalardan okunan baytlar). CPU süresi tüm işleme aittir, bu nedenle eşzamanlı işler (aramalar,
      sohbetler) de buna dahildir.
 3. <span class="ci-ui" data-key="PhaseTimings">Aşama süreleri (ms)</span>: <span class="ci-ui" data-key="PhaseTimingsHint">Her işlem hattı aşamasında geçen süre.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Tarama</span>, <span class="ci-ui" data-key="AccessRead">Okuma</span>, <span class="ci-ui" data-key="PhaseParseMs">Ayrıştırma ve analiz</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Tarama</span>, <span class="ci-ui" data-key="PhaseReadMs">Okuma</span>, <span class="ci-ui" data-key="PhaseParseMs">Ayrıştırma ve analiz</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Saklama</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Derlem analizi</span>, <span class="ci-ui" data-key="PhaseLinkMs">Bağlama</span> ve
-   <span class="ci-ui" data-key="PhaseEmbedMs">Embedding</span>. Okuma, ayrıştırma ve saklama süreleri tüm dosyalar üzerinden toplanır. <span class="ci-ui" data-key="NoTimings">Süre bilgisi yok</span>:
+   <span class="ci-ui" data-key="LuEmbedding">Vektör hesaplıyor</span>. Okuma, ayrıştırma ve saklama süreleri tüm dosyalar üzerinden toplanır. <span class="ci-ui" data-key="NoTimings">Süre bilgisi yok</span>:
    <span class="ci-ui" data-key="NoTimingsHint">Çalışma, aşama süreleri ölçülmeye başlanmadan önce kaydedildi veya henüz tamamlanmadı.</span>
 4. <span class="ci-ui" data-key="Results">Sonuçlar</span>: <span class="ci-ui" data-key="Entities">Varlıklar</span>, <span class="ci-ui" data-key="Edges">İlişkiler</span>,
    <span class="ci-ui" data-key="StartedFinished">Başlangıç – bitiş</span>, <span class="ci-ui" data-key="DiagnosticsBySeverity">Düzeye göre tanılama</span>, <span class="ci-ui" data-key="DiagnosticsByStage">Aşamaya göre

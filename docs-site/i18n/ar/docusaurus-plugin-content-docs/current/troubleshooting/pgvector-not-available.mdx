@@ -31,7 +31,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الفحص | الحالة | الرسالة | المعنى |
 |---|---|---|---|
-| pgvector متاح | <span class="ci-ui" data-key="ChatStatusError">فشل</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> | لا توجد ملفات pgvector على الخادم. [ثبّت pgvector](#install-pgvector). |
+| pgvector متاح | <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> | لا توجد ملفات pgvector على الخادم. [ثبّت pgvector](#install-pgvector). |
 | pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckUnknown">غير معروف – لم يُختبر</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">لم يُختبر (pgvector غير متاح).</span> | ناتج عن السطر أعلاه. |
 | pgvector متاح | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 متاح.</span> | مثبَّت (الإصدار المتوفر على الخادم). |
 | pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 مثبَّت في template1: ترثه قواعد بيانات المشاريع الجديدة.</span> | الحالة الموصى بها لدور لديه CREATEDB. |

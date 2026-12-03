@@ -61,7 +61,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | # | عامل التصفية | القيم | التأثير |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">النطاق الزمني</span> | نطاقات محددة مسبقًا و<span class="ci-ui" data-key="ChatOptionCustom">مخصص</span> | انظر [النطاق الزمني](#the-time-range). الافتراضي <span class="ci-ui" data-key="Range24h">24 ساعة</span>. |
+| 1 | <span class="ci-ui" data-key="TimeRange">النطاق الزمني</span> | نطاقات محددة مسبقًا و<span class="ci-ui" data-key="RangeCustom">مخصص</span> | انظر [النطاق الزمني](#the-time-range). الافتراضي <span class="ci-ui" data-key="Range24h">24 ساعة</span>. |
 | 2 | <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> (الافتراضي)، <span class="ci-ui" data-key="ChannelMcpEndpoint">نقطة نهاية MCP (HTTP)</span>، <span class="ci-ui" data-key="ChannelOAuth">خادم OAuth</span> | الطلبات المراد عرضها: HTTP API (`/api`)، أو طلبات HTTP إلى نقطة نهاية MCP (`/mcp`: المصادقة وحدود المعدل وأخطاء النقل؛ أما استدعاءات الأدوات نفسها فتظهر في [تحليلات MCP](./mcp-analytics))، أو خادم تفويض OAuth (`/connect`). |
 | 3 | <span class="ci-ui" data-key="GroupBy">التجميع حسب</span> | <span class="ci-ui" data-key="GroupBy_operation">نقطة النهاية / الأداة</span> (الافتراضي)، <span class="ci-ui" data-key="GroupBy_status">رمز الحالة</span>، <span class="ci-ui" data-key="GroupBy_statusClass">فئة الحالة</span>، <span class="ci-ui" data-key="GroupBy_user">المستخدم</span>، <span class="ci-ui" data-key="ApiKey">مفتاح API</span>، <span class="ci-ui" data-key="GroupBy_client">عميل OAuth</span>، <span class="ci-ui" data-key="GroupBy_caller">المستدعي</span>، <span class="ci-ui" data-key="GroupBy_project">المشروع</span>، <span class="ci-ui" data-key="AuthMethod">طريقة المصادقة</span>، <span class="ci-ui" data-key="GroupBy_instance">المثيل</span> | بُعد التجميع في [الجدول](#the-table) وفي *الأبطأ حسب*. تشير *فئة الحالة* إلى `2xx` و`4xx` و`5xx` وما إلى ذلك. *المستدعي* هو المستدعي المصادَق عليه: عميل OAuth، وإلا فمفتاح API، وإلا فالمستخدم. يفصل *المثيل* بين العمليات عندما تكتب عدة عمليات في قاعدة البيانات نفسها. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">المستخدم</span> | <span class="ci-ui" data-key="AllUsers">جميع المستخدمين</span> أو مستخدم واحد | طلبات هذا المستخدم فقط. |
@@ -94,11 +94,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. النطاقات المحددة مسبقًا <span class="ci-ui" data-key="Range1h">ساعة واحدة</span> و<span class="ci-ui" data-key="Range24h">24 ساعة</span> و<span class="ci-ui" data-key="Range7d">7 أيام</span>
    و<span class="ci-ui" data-key="Range30d">30 يومًا</span> و<span class="ci-ui" data-key="Range90d">90 يومًا</span> و<span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span>
-   و<span class="ci-ui" data-key="ChatOptionCustom">مخصص</span> (<span class="ci-ui" data-key="RangeCustomDescription">اختر البداية والنهاية (التاريخ والوقت)</span>). قد توفّر الصفحة عددًا أقل
+   و<span class="ci-ui" data-key="RangeCustom">مخصص</span> (<span class="ci-ui" data-key="RangeCustomDescription">اختر البداية والنهاية (التاريخ والوقت)</span>). قد توفّر الصفحة عددًا أقل
    من النطاقات المحددة مسبقًا (تبدأ [جودة البحث](./search-quality) من 24 ساعة)، أو تضيف <span class="ci-ui" data-key="RangeLive5m">مباشر (5 دقائق)</span> في البداية
    ([مراقب النظام](./system-monitor)). يُعطَّل أي نطاق محدد مسبقًا يتجاوز مدة الاحتفاظ ببيانات الصفحة، ويظهر له التلميح
    <span class="ci-ui">أطول من مدة الاحتفاظ البالغة … يومًا</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">من</span>: تاريخ البداية ووقتها. عند فتح المحرر، يعرض النطاق الحالي (ويتحول النطاق المحدد مسبقًا
+2. <span class="ci-ui" data-key="RangeFrom">من</span>: تاريخ البداية ووقتها. عند فتح المحرر، يعرض النطاق الحالي (ويتحول النطاق المحدد مسبقًا
    إلى فترة بالمدة نفسها تنتهي الآن).
 3. <span class="ci-ui" data-key="RangeUntil">إلى</span>: تاريخ النهاية ووقتها. إذا كانت النهاية في المستقبل، تُضبط على الوقت الحالي.
 4. يحمّل <span class="ci-ui" data-key="RangeApply">تطبيق</span> النطاق؛ ويغلق <span class="ci-ui" data-key="Cancel">إلغاء</span> الحقول مع الإبقاء على النطاق السابق.

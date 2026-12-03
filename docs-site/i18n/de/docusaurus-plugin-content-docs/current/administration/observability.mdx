@@ -216,7 +216,7 @@ Collector oder Alloy).
 
 ## Was exportiert wird {#what-is-exported}
 
-Am Ende der Seite beantwortet ein kostenloses Feld, <span class="ci-ui">Was exportiert wird</span>, die eine Frage, die ein Administrator vor dem Einschalten des Exports
+Am Ende der Seite beantwortet ein kostenloses Feld, <span class="ci-ui" data-key="ObsExportedTitle">Was exportiert wird</span>, die eine Frage, die ein Administrator vor dem Einschalten des Exports
 stellt: *Was verlässt diesen Server tatsächlich?* Es ist immer sichtbar — auch während die Einstellungen darüber noch laden und ob der
 Export an oder aus ist — und es wird aus den Metern aufgebaut, die dieser Prozess registriert hat, sodass ein neues Meter hier von selbst
 erscheint, ganz ohne Liste zum Pflegen.
@@ -232,13 +232,13 @@ erscheint, ganz ohne Liste zum Pflegen.
   ]}
 />
 
-1. **Signale.** Eine Zeile je Signal — <span class="ci-ui">Metriken</span>, <span class="ci-ui">Traces</span>, <span class="ci-ui">Protokolle</span> und das <span class="ci-ui">Sicherheitsprotokoll</span> — jeweils als <span class="ci-ui">Wird gesendet</span> oder <span class="ci-ui">Wird nicht gesendet</span> für
+1. **Signale.** Eine Zeile je Signal — <span class="ci-ui" data-key="ObsMetricsTitle">Metriken</span>, <span class="ci-ui" data-key="ObsSignalTraces">Traces</span>, <span class="ci-ui" data-key="GsGroupLogs">Protokolle</span> und das <span class="ci-ui" data-key="ObsSecurityLog">Sicherheitsprotokoll</span> — jeweils als <span class="ci-ui" data-key="MonSent">Gesendet</span> oder <span class="ci-ui" data-key="ObsExportedNotSent">Wird nicht gesendet</span> für
    die gespeicherten Einstellungen markiert, mit der Sampling-Rate für Traces, dem Mindestlevel für Protokolle und, für Metriken, wie
    viele der registrierten Metriken gesendet werden. Das Sicherheitsprotokoll (Audit-Ereignisse und Anmeldungen) folgt dem
    Protokoll-Export: Es geht vollständig hinaus, wenn das Mindestlevel Information oder niedriger ist, bei höherem Level nur seine
    Probleme, und es bleibt auf dem Server, wenn Protokolle nicht exportiert werden.
-2. **Nie exportiert.** Die Daten, die den Server nie verlassen, egal welche Einstellungen: <span class="ci-ui">Inhalte indexierter Dateien</span>, <span class="ci-ui">Prompts und Chatfragen</span>, <span class="ci-ui">Chatantworten</span>,
-   <span class="ci-ui">Suchtexte und Query-Strings</span> und <span class="ci-ui">Geheimnisse und Zugangsdaten: Passwörter, API-Schlüssel, Tokens und Header-Werte</span>. Diese Liste ist am Code geprüft (siehe [Datenschutz](#privacy)), kein Versprechen: Metrik-Labels sind
+2. **Nie exportiert.** Die Daten, die den Server nie verlassen, egal welche Einstellungen: <span class="ci-ui" data-key="ObsNeverExported_file_contents">Inhalte indexierter Dateien</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">Prompts und Chatfragen</span>, <span class="ci-ui" data-key="ObsNeverExported_answers">Chatantworten</span>,
+   <span class="ci-ui" data-key="ObsNeverExported_search_texts">Suchtexte und Query-Strings</span> und <span class="ci-ui" data-key="ObsNeverExported_secrets">Geheimnisse und Zugangsdaten: Passwörter, API-Schlüssel, Tokens und Header-Werte</span>. Diese Liste ist am Code geprüft (siehe [Datenschutz](#privacy)), kein Versprechen: Metrik-Labels sind
    IDs mit geringer Kardinalität, Spans lassen den Query-String weg, und Protokollmeldungen werden redigiert.
 3. **Metrikgruppen.** Jede Gruppe, mit ihren registrierten Metriken hinter einem aufklappbaren Bereich — Name, Art (Counter, Histogramm,
    Gauge, …) und Einheit jeder Metrik und ob sie gerade gesendet wird. Eine Gruppe ohne registrierte Metrik in diesem Prozess sagt das.
