@@ -230,7 +230,7 @@ El selector muestra el modelo de la conversación con un punto de color que indi
    | Verde | <span class="ci-ui">Cargado en …</span> (la GPU), <span class="ci-ui" data-key="ModelPickerLoadedCpu">Cargado en la CPU</span> |
    | Ámbar | <span class="ci-ui" data-key="EmbHwLoading">Cargando…</span> con el porcentaje, <span class="ci-ui" data-key="ModelLoadPhase_queued">Esperando para cargar</span>, <span class="ci-ui" data-key="ModelPickerUnloading">Descargando de memoria…</span> |
    | Gris | <span class="ci-ui" data-key="ModelPickerNotLoadedAuto">No cargado — se carga automáticamente al enviar</span>, <span class="ci-ui" data-key="ModelPickerNotLoadedManual">No cargado — la carga automática está desactivada</span>, <span class="ci-ui" data-key="AccelerationState_unavailable">No disponible</span> |
-   | Rojo | <span class="ci-ui">Error: …</span>, <span class="ci-ui" data-key="AiEvtLoadFailed">Error al cargar</span> |
+   | Rojo | <span class="ci-ui">Error: …</span>, <span class="ci-ui" data-key="AiEvtKind_load_failed">Falló la carga</span> |
    | Azul | <span class="ci-ui">Se ejecuta en un endpoint externo (…)</span> |
 
 3. Los **chats disponibles**: los puntos rellenos representan chats ocupados y los huecos, chats libres, con `free/total` y `+n` preguntas en espera. La descripción emergente lo expresa
@@ -321,7 +321,7 @@ de forma predeterminada), además de la longitud de la respuesta.
 />
 
 1. <span class="ci-ui" data-key="ChatAssistant">Asistente</span>, el modelo y, tras la respuesta, su hora. Un estado cuando la respuesta no se ha completado: <span
-   class="ci-ui" data-key="ChatStateStopped">Detenido</span>, <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span> o <span class="ci-ui" data-key="ChatStatusNoEvidence">Sin evidencias</span>.
+   class="ci-ui" data-key="ChatStateStopped">Detenido</span>, <span class="ci-ui" data-key="AccelerationState_failed">Error</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrumpida</span> o <span class="ci-ui" data-key="ChatStatusNoEvidence">Sin evidencias</span>.
 2. La respuesta, con formato (listas, tablas, código con resaltado y un botón <span class="ci-ui" data-key="ChatCopyCode">Copiar código</span> por bloque). Las **citas**
    como `P2` enlazan al pasaje en el que se basan. Cuando una respuesta combina distintas procedencias, cada párrafo lleva una pequeña etiqueta: el proyecto (si procede
    del proyecto indexado), <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Conocimiento del modelo, no verificado con ninguna fuente</span>), el dominio
@@ -363,7 +363,7 @@ los datos exactos. Las preguntas sobre el propio ContextIndex utilizan las notas
 
 ## Citas y orígenes {#citations-and-sources}
 
-Una cita en la respuesta o una tarjeta de fuente abre el panel lateral <span class="ci-ui" data-key="Sources">Orígenes</span> con el texto que se proporcionó al modelo:
+Una cita en la respuesta o una tarjeta de fuente abre el panel lateral <span class="ci-ui" data-key="ChatSourcesTitle">Fuentes</span> con el texto que se proporcionó al modelo:
 
 <Screenshot
   name="chat/sources"

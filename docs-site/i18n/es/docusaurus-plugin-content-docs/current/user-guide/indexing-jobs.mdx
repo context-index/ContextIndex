@@ -63,14 +63,14 @@ automáticamente (como máximo cada 5 segundos) y una vez más cuando termina.
 
 1. El proyecto. El enlace abre la página del proyecto.
 2. La fase: <span class="ci-ui" data-key="Phase_scanning">Examinando</span>, <span class="ci-ui" data-key="Phase_indexing">Indexando archivos</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Analizando
-   código</span>, <span class="ci-ui" data-key="Phase_linking">Vinculando</span>, <span class="ci-ui" data-key="Phase_embedding">Generando embeddings</span> y, al final,
-   <span class="ci-ui" data-key="JobSucceeded">Completado</span> o <span class="ci-ui" data-key="AccelerationState_failed">Error</span>.
+   código</span>, <span class="ci-ui" data-key="PhaseLinkMs">Vinculación</span>, <span class="ci-ui" data-key="LuEmbedding">Calculando vectores</span> y, al final,
+   <span class="ci-ui" data-key="CloudDownloadStatus_completed">Completada</span> o <span class="ci-ui" data-key="AccelerationState_failed">Error</span>.
 3. Los contadores: <span class="ci-ui">… / … archivos</span>, después <span class="ci-ui">… / … embeddings</span> cuando hay fragmentos pendientes de
    vectores, y <span class="ci-ui">… errores</span> en rojo cuando se han producido errores en los archivos.
 4. El progreso en porcentaje: archivos procesados más embeddings generados, respecto al total de archivos más embeddings. La barra inferior muestra el mismo
    valor; debajo aparece el archivo que se está procesando, como *carpeta de origen/ruta*.
 5. <span class="ci-ui" data-key="CancelRun">Cancelar ejecución</span> detiene la ejecución (en los proyectos que puede administrar). A continuación: <span class="ci-ui" data-key="RunCancelRequested">Cancelación
-   solicitada.</span> La ejecución termina con el estado <span class="ci-ui" data-key="JobCancelled">Cancelado</span>; se conserva lo que haya almacenado hasta ese momento, y la siguiente ejecución continúa
+   solicitada.</span> La ejecución termina con el estado <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span>; se conserva lo que haya almacenado hasta ese momento, y la siguiente ejecución continúa
    desde ahí.
 
 Si no hay ninguna ejecución activa, la sección indica <span class="ci-ui" data-key="NothingIndexing">No hay ninguna ejecución de indexación activa.</span>
@@ -123,7 +123,7 @@ La tabla <span class="ci-ui" data-key="ProjectStatus">Estado del proyecto</span>
 | Columna | Muestra |
 |---|---|
 | <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> | El identificador del proyecto; el enlace abre la página del proyecto. |
-| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="JobRunning">En ejecución</span> mientras hay una ejecución activa; en caso contrario, el estado de la última ejecución finalizada (véase [Estados de las ejecuciones](#run-statuses)), o <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Una insignia <span class="ci-ui">… en cola</span> indica el número de ejecuciones en espera. |
+| <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="DeletionRunning">En curso</span> mientras hay una ejecución activa; en caso contrario, el estado de la última ejecución finalizada (véase [Estados de las ejecuciones](#run-statuses)), o <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span>. Una insignia <span class="ci-ui">… en cola</span> indica el número de ejecuciones en espera. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice correcto</span> | Cuándo terminó la última ejecución con el estado *Correcto* o *Completado con errores*. |
 | <span class="ci-ui" data-key="Documents">Documentos</span> | Documentos (archivos) en el índice. |
 | <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Fragmentos con un vector / todos los fragmentos. Si hay menos vectores que fragmentos, la generación de embeddings no ha terminado o se ha cambiado el modelo de embeddings (véase [Modelos y embeddings](./models-and-embeddings)). |
@@ -213,7 +213,7 @@ tablas. La dirección `/indexing?project=eshop` abre la página filtrada por un 
 | <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completado con errores</span> | Finalizada, pero se han producido errores en algunos archivos o pasos. El índice se puede utilizar; los archivos con errores se enumeran en el diagnóstico y en el registro de ejecución. |
 | <span class="ci-ui" data-key="AccelerationState_failed">Error</span> | La ejecución se detuvo por un error (que se muestra como <span class="ci-ui" data-key="RunError">Error de ejecución</span> en la página de la ejecución). |
 | <span class="ci-ui" data-key="JobCancelled">Cancelado</span> | Detenida por un usuario. |
-| <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span> | ContextIndex se detuvo o se reinició durante la ejecución («Interrupted by an application restart.»). Las ejecuciones en cola se vuelven a iniciar tras un reinicio. |
+| <span class="ci-ui" data-key="ChatStatusInterrupted">Interrumpida</span> | ContextIndex se detuvo o se reinició durante la ejecución («Interrupted by an application restart.»). Las ejecuciones en cola se vuelven a iniciar tras un reinicio. |
 | <span class="ci-ui" data-key="AiPaused">En pausa</span> | Pausada por un usuario después de escribir el trabajo en curso; conserva su estado entre reinicios y, al reanudarse, continúa donde se detuvo (véase [Etapas, trabajadores, pausa y reanudación](#stages-workers-pause)). |
 
 ### Desencadenadores {#triggers}
@@ -244,12 +244,12 @@ El modo de indexación de un proyecto (manual, programada, al cambiar los archiv
 />
 
 1. <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> (<span class="ci-ui" data-key="AllProjects">Todos los proyectos</span> o uno) y <span class="ci-ui" data-key="MinimumSeverity">Gravedad
-   mínima</span>: <span class="ci-ui" data-key="LogLevel_Information">Información</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> (valor predeterminado) o <span class="ci-ui" data-key="AccelerationState_failed">Error</span>.
+   mínima</span>: <span class="ci-ui" data-key="LogLevel_Information">Información</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> (valor predeterminado) o <span class="ci-ui" data-key="Error">Error</span>.
 2. El filtro de ejecución: <span class="ci-ui">Ejecución …</span> con los ocho primeros caracteres del identificador de la ejecución, establecido mediante
    <span class="ci-ui" data-key="Diagnostics">Diagnóstico</span> en el historial de ejecuciones; × lo quita. Al seleccionar una ejecución, también se reduce la gravedad mínima a
    <span class="ci-ui" data-key="LogLevel_Information">Información</span>, para que se muestre todo el diagnóstico de la ejecución. Sin una ejecución seleccionada: <span class="ci-ui" data-key="SelectRunHint">Seleccione una ejecución arriba para
    mostrar solo su diagnóstico.</span>
-3. Las entradas de diagnóstico, con las más recientes primero, 25 por página: <span class="ci-ui" data-key="NtfTime">Hora</span>, <span class="ci-ui" data-key="Severity">Gravedad</span>,
+3. Las entradas de diagnóstico, con las más recientes primero, 25 por página: <span class="ci-ui" data-key="LogsTimeRange">Periodo</span>, <span class="ci-ui" data-key="Severity">Gravedad</span>,
    <span class="ci-ui" data-key="GroupBy_project">Proyecto</span>, <span class="ci-ui" data-key="Stage">Fase</span> (con el componente, por ejemplo, un analizador),
    <span class="ci-ui" data-key="GxFact_path">Ruta</span> (relativa a la carpeta de origen, con la línea cuando se conoce) y <span class="ci-ui" data-key="LogsMessage">Mensaje</span>
    (con <span class="ci-ui">… intentos</span> cuando el mismo problema se ha registrado varias veces). Debajo: <span class="ci-ui">…
@@ -314,7 +314,7 @@ lectura y análisis, escritura de documentos, análisis de código, vinculación
 estimación, y bajo cada etapa una barra por trabajador (cada trabajador de análisis con el archivo que lee, cada sesión de embeddings con su dispositivo y su
 lote). Cada etapa tiene su barra desde el inicio de la ejecución: antes de empezar (<span class="ci-ui" data-key="StageState_pending">sin iniciar</span>), mientras trabaja y después de
 terminar (<span class="ci-ui" data-key="StageState_done">terminado</span> con una marca de verificación y lo que tardó, <span class="ci-ui" data-key="StageState_skipped">omitido</span> cuando la ejecución no la
-necesitaba, <span class="ci-ui" data-key="StageState_failed">fallido</span>, o <span class="ci-ui" data-key="StageState_stopped">detenido</span> cuando la ejecución se canceló o se pausó). Ninguna barra aparece ni
+necesitaba, <span class="ci-ui" data-key="ChatToolFailed">falló</span>, o <span class="ci-ui" data-key="StageState_stopped">detenido</span> cuando la ejecución se canceló o se pausó). Ninguna barra aparece ni
 desaparece mientras la ejecución trabaja, y la tarjeta conserva su tamaño. Las etapas se solapan: los embeddings se calculan mientras todavía se guardan
 archivos. La página de indexación y la página del proyecto muestran las mismas barras sin los trabajadores y las conservan cuando la ejecución termina: la
 página de indexación en <span class="ci-ui" data-key="RecentlyFinishedRuns">Finalizadas recientemente</span>, la página del proyecto y sus
