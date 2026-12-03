@@ -52,7 +52,7 @@ import Screenshot from '@site/src/components/Screenshot';
    | <span class="ci-ui" data-key="DatabaseProvider">مزوّد قاعدة البيانات</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span> أو <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> أو <span class="ci-ui" data-key="StorageSharedSqlite">SQLite مشتركة</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">PostgreSQL مشتركة</span> (بحدود متقطعة) للمشروع الذي لا يزال في قاعدة البيانات المشتركة |
    | <span class="ci-ui" data-key="Documents">المستندات</span>، <span class="ci-ui" data-key="Entities">الكيانات</span> | الملفات والكيانات المفهرسة |
    | <span class="ci-ui" data-key="LastIndex">آخر فهرسة</span> | وقت انتهاء آخر تشغيل ناجح |
-   | <span class="ci-ui" data-key="AiStatus">الحالة</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span> مع شريط تقدم أثناء وجود تشغيل نشط؛ وإلا فنتيجة آخر تشغيل (<span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span>، <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span>، <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>، <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span>، <span class="ci-ui" data-key="JobRunning">قيد التشغيل</span>، <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span>، <span class="ci-ui" data-key="RunStatus_Interrupted">منقطع</span>) أو <span class="ci-ui" data-key="NeverIndexed">لم يُفهرس قط</span> |
+   | <span class="ci-ui" data-key="AiStatus">الحالة</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">الفهرسة</span> مع شريط تقدم أثناء وجود تشغيل نشط؛ وإلا فنتيجة آخر تشغيل (<span class="ci-ui" data-key="RunStatus_Succeeded">ناجح</span>، <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">مكتمل مع أخطاء</span>، <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span>، <span class="ci-ui" data-key="JobQueued">في قائمة الانتظار</span>، <span class="ci-ui" data-key="DeletionRunning">قيد التنفيذ</span>، <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">ملغى</span>، <span class="ci-ui" data-key="ChatStatusInterrupted">منقطعة</span>) أو <span class="ci-ui" data-key="NeverIndexed">لم يُفهرس قط</span> |
 
 4. أزرار الصف: ▷ <span class="ci-ui" data-key="IndexNow">الفهرسة الآن</span> (لمن يمكنه إدارة المشروع؛ معطَّل عند عدم وجود مجلدات)، و✎ <span
    class="ci-ui" data-key="AiOpen">فتح</span>، و🗑 <span class="ci-ui" data-key="Delete">حذف</span> (للمسؤولين).
@@ -170,9 +170,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
    | الحالة | المعنى |
    |---|---|
-   | <span class="ci-ui" data-key="NotCheckedYet">لم يُفحص</span> | لم تُدخل شيئًا أو لم يُفحص بعد |
+   | <span class="ci-ui" data-key="NotChecked">لم يُتحقق منه</span> | لم تُدخل شيئًا أو لم يُفحص بعد |
    | <span class="ci-ui" data-key="PathChecking">جارٍ الفحص…</span> | يفحص الخادم المسار |
-   | <span class="ci-ui" data-key="FoldersAccepted">مقبول</span> | المجلد موجود وقابل للقراءة ومسموح به |
+   | <span class="ci-ui" data-key="PathOk">مقبول</span> | المجلد موجود وقابل للقراءة ومسموح به |
    | <span class="ci-ui" data-key="PageNotFoundTitle">غير موجود</span> | المجلد غير موجود أو لا يستطيع الخادم الوصول إليه |
    | <span class="ci-ui" data-key="PathUnreadable">غير قابل للقراءة</span> | يتعذر تحديد وجهة رابط أو وصلة في المسار |
    | <span class="ci-ui" data-key="PathNotAllowed">غير مسموح</span> | خارج جذور المصادر المسموح بها، أو في موقع محمي |
@@ -362,7 +362,7 @@ class="ci-ui" data-key="AddFolder">إضافة مجلد</span>. يقرأ <span cl
 2. <span class="ci-ui" data-key="AbsolutePath">المسار المطلق</span>: <span class="ci-ui" data-key="AbsolutePathHint">كما يراه الخادم. يُقرأ المجلد فقط ولا يُعدَّل أبدًا.</span>
    يُفحص كما في المعالج؛ وعند قبوله: <span class="ci-ui" data-key="SourcePathAccepted">مقبول وفق سياسة المصادر على هذا الخادم.</span> للنسخة المرآتية البعيدة، يكون الحقل <span class="ci-ui" data-key="RemoteUrl">عنوان URL البعيد</span> (<span class="ci-ui" data-key="RemoteUrlHint">https://, ssh://, git@host:path أو file://</span>).
 3. <span class="ci-ui" data-key="FolderName">اسم المجلد</span> (مطلوب).
-4. <span class="ci-ui" data-key="GxGroupKind">النوع</span>: <span class="ci-ui" data-key="KindDocumentation">توثيق</span> أو <span class="ci-ui" data-key="KindCode">كود</span> أو <span class="ci-ui" data-key="KindMixed">مختلط</span>.
+4. <span class="ci-ui" data-key="GxGroupKind">النوع</span>: <span class="ci-ui" data-key="Documentation">التوثيق</span> أو <span class="ci-ui" data-key="Code">الكود البرمجي</span> أو <span class="ci-ui" data-key="KindMixed">مختلط</span>.
 5. <span class="ci-ui" data-key="GitMode">وضع Git</span>:
 
    | الوضع | المعنى |
@@ -550,7 +550,7 @@ class="ci-ui" data-key="LeaveWithoutSaving">المغادرة دون حفظ</span
 1. <span class="ci-ui" data-key="GxArchitectureTitle">خريطة البنية</span>: [مستكشف الرسم البياني](./graph-explorer#architecture-map) لهذا المشروع.
 2. <span class="ci-ui">… مشروع فرعي · … نقاط دخول · … مشاريع اختبار</span>.
 3. <span class="ci-ui" data-key="StructureSolution">حل</span> أو <span class="ci-ui" data-key="StructureWorkspace">مساحة عمل</span> مع ملف تعريفه و<span class="ci-ui">… أعضاء</span>.
-4. مشروع فرعي: الاسم والنوع (<span class="ci-ui" data-key="StructureTypeWeb">ويب</span>، <span class="ci-ui" data-key="StructureTypeWorker">عامل خلفية</span>، <span class="ci-ui" data-key="StructureTypeConsole">تطبيق وحدة التحكم</span>، <span
+4. مشروع فرعي: الاسم والنوع (<span class="ci-ui" data-key="ChatModeWeb">الويب</span>، <span class="ci-ui" data-key="StructureTypeWorker">عامل خلفية</span>، <span class="ci-ui" data-key="StructureTypeConsole">تطبيق وحدة التحكم</span>، <span
    class="ci-ui" data-key="StructureTypeDesktop">سطح المكتب</span>، <span class="ci-ui" data-key="RangeApply">تطبيق</span>، <span class="ci-ui" data-key="StructureTypeAppHost">مضيف التطبيق</span>، <span class="ci-ui" data-key="StructureTypeTest">اختبارات</span>، <span
    class="ci-ui" data-key="StructureTypeLibrary">مكتبة</span>)، وأطر العمل المستهدفة، و<span class="ci-ui">… ملفات</span>، ومساره و<span class="ci-ui" data-key="LinkDependsOn">يعتمد على</span>.
 5. <span class="ci-ui">عرض الكل (…)</span> / <span class="ci-ui" data-key="ShowFewerFinishedRuns">عرض أقل</span> (يظهر 12 في البداية).
@@ -656,7 +656,7 @@ class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span
    class="ci-ui" data-key="Range30d">30 يومًا</span> و<span class="ci-ui" data-key="Range90d">90 يومًا</span> و<span class="ci-ui" data-key="AiEventKeep1Year">سنة واحدة</span>، وخيار <span class="ci-ui" data-key="ChatOptionCustom">مخصص</span>
    (<span class="ci-ui" data-key="RangeCustomDescription">اختر البداية والنهاية (التاريخ والوقت)</span>). يُعطَّل أي خيار محدد مسبقًا تتجاوز مدته مدة الاحتفاظ بالبيانات: <span
    class="ci-ui">أطول من مدة الاحتفاظ البالغة … أيام</span>.
-2. <span class="ci-ui" data-key="AiRtFrom">من</span> و3. <span class="ci-ui" data-key="RangeUntil">إلى</span>: التاريخ والوقت. عند فتح «مخصص»، يبدأ النطاق بالفترة الزمنية
+2. <span class="ci-ui" data-key="AiRtFrom">من</span> و3. <span class="ci-ui" data-key="AiRtTo">حتى</span>: التاريخ والوقت. عند فتح «مخصص»، يبدأ النطاق بالفترة الزمنية
    للخيار المحدد مسبقًا الحالي.
 4. <span class="ci-ui" data-key="RangeApply">تطبيق</span> أو <span class="ci-ui" data-key="Cancel">إلغاء</span>. يظهر النطاق المخصص بعد تطبيقه على هيئة زر يعرض تاريخيه (انقر عليه
    لتعديله).
@@ -710,7 +710,7 @@ class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span
 
 - يفتح <span class="ci-ui" data-key="CompositionNew">تركيبة جديدة</span> و<span class="ci-ui" data-key="Edit">تعديل</span> نافذة حوار فيها <span class="ci-ui" data-key="CompositionId">معرّف التركيبة</span> (يُستخدم كمعرّف المشروع: من 1 إلى 64 حرفًا لاتينيًا صغيرًا أو رقمًا أو `-` أو `_`، ولا يجوز أن يكون معرّف مشروع قائم)، و<span class="ci-ui" data-key="DiagRptName">الاسم</span>، و<span class="ci-ui" data-key="CompositionMembers">المشاريع الأعضاء</span> (من 1 إلى 200).
 - يزيل <span class="ci-ui" data-key="Delete">حذف</span> التركيبة بعد التأكيد، وتبقى المشاريع الأعضاء.
-- <span class="ci-ui" data-key="CompositionProposalTitle">اقتراح التقسيم</span>: اختر مشروعًا ثم <span class="ci-ui" data-key="CompositionProposalTitle">اقتراح التقسيم</span> لترى كيف سيقسّمه المكوّن الإضافي (المشروع المقترح، والمجلد والمسارات، والمسؤول). ولا يُنشأ شيء.
+- <span class="ci-ui" data-key="CompositionProposalTitle">اقتراح التقسيم</span>: اختر مشروعًا ثم <span class="ci-ui" data-key="CompositionPropose">اقتراح التقسيم</span> لترى كيف سيقسّمه المكوّن الإضافي (المشروع المقترح، والمجلد والمسارات، والمسؤول). ولا يُنشأ شيء.
 
 تُسجَّل التغييرات في سجل التدقيق (`project-composition.saved` مع الأعضاء قبل التغيير وبعده، و`project-composition.deleted`).
 

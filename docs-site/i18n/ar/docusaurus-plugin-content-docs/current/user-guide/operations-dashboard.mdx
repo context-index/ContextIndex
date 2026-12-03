@@ -36,7 +36,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 1. [البطاقات](#tiles).
 2. <span class="ci-ui" data-key="ResourceUsage">استخدام الموارد</span> (<span class="ci-ui" data-key="LastHour">الساعة الأخيرة</span>): <span class="ci-ui" data-key="HostCpu">CPU المضيف</span>،
-   و<span class="ci-ui" data-key="ProcessCpu">CPU لـ ContextIndex</span> و<span class="ci-ui" data-key="HostMemory">ذاكرة المضيف</span> بالنسب المئوية. يفتح <span class="ci-ui" data-key="NavSystemMonitor">مراقب النظام</span>
+   و<span class="ci-ui" data-key="MonProcessCpuChart">معالج ContextIndex</span> و<span class="ci-ui" data-key="HostMemory">ذاكرة المضيف</span> بالنسب المئوية. يفتح <span class="ci-ui" data-key="NavSystemMonitor">مراقب النظام</span>
    [مراقب النظام](./system-monitor).
 3. <span class="ci-ui" data-key="IndexingActivity">نشاط الفهرسة</span> (<span class="ci-ui">الملفات المتغيرة في كل تشغيل · آخر … تشغيلات · جميع المشاريع التي يمكنك
    قراءتها</span>): شريط لكل تشغيل من آخر 24 تشغيلًا، يعرض الملفات <span class="ci-ui" data-key="FilesChangedShort">المتغيرة</span> (الملفات المضافة والمعدَّلة والمحذوفة والمعاد تسميتها)
@@ -105,7 +105,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | الصف | الحالة | التفاصيل | يفتح |
 |---|---|---|---|
-| <span class="ci-ui" data-key="Database">قاعدة البيانات</span> | <span class="ci-ui" data-key="Reachable">قابل للوصول</span> | المزوّد (SQLite أو PostgreSQL) | [قاعدة البيانات](../administration/database) |
+| <span class="ci-ui" data-key="Database">قاعدة البيانات</span> | <span class="ci-ui" data-key="DiagRptReachable">متاحة</span> | المزوّد (SQLite أو PostgreSQL) | [قاعدة البيانات](../administration/database) |
 | <span class="ci-ui" data-key="Monitoring">المراقبة</span> | <span class="ci-ui" data-key="Enabled">مفعَّل</span> أو <span class="ci-ui" data-key="Disabled">معطَّل</span> | <span class="ci-ui">الموارد: …</span> — <span class="ci-ui" data-key="ResourceStatusOk">ضمن العتبات</span>، أو <span class="ci-ui" data-key="ResourceStatusWarning">فوق العتبة</span> (تحذير)، أو <span class="ci-ui" data-key="ResourceStatusUnknown">لا توجد عينة بعد</span> | [إعدادات المراقبة](../administration/monitoring) |
 | <span class="ci-ui" data-key="IndexRunRetention">تشغيلات الفهرسة</span> | <span class="ci-ui" data-key="Healthy">سليم</span> أو <span class="ci-ui">… فاشل</span> (المشاريع التي فشل آخر تشغيل لها) | <span class="ci-ui">… قيد التشغيل · … في قائمة الانتظار</span> | [مهام الفهرسة](./indexing-jobs) |
 | <span class="ci-ui" data-key="IndexFreshness">حداثة الفهرس</span> | <span class="ci-ui" data-key="Fresh">محدَّث</span> أو <span class="ci-ui">… قديم</span> | <span class="ci-ui">آخر فهرسة ناجحة …</span> | [المشاريع](./projects) |
