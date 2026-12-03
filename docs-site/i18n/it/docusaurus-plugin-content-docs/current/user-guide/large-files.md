@@ -100,7 +100,7 @@ Ogni file che un'esecuzione ha ignorato o indicizzato con un limite è una voce 
 
 | Motivo | Significato |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">Troppo grande</span> | Più grande della dimensione massima dei file; <span class="ci-ui">Aumenta a …</span> accanto alla cartella imposta il limite della cartella alla successiva potenza di due che lo include |
+| <span class="ci-ui" data-key="AiHfTooLarge">Troppo grande</span> | Più grande della dimensione massima dei file; <span class="ci-ui" data-key="FileLimitsRaise">Aumenta a …</span> accanto alla cartella imposta il limite della cartella alla successiva potenza di due che lo include |
 | <span class="ci-ui" data-key="FileLimitReason_binary">Binario</span>, <span class="ci-ui" data-key="FileLimitReason_generated">Generato</span> | Escluso in base al contenuto |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">Codifica</span> | UTF-8 non valido; letto come Windows-1252 |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">Limite dell'analizzatore</span> | Struttura registrata in parte (entità JSON, struttura dei titoli), oppure codice sorgente oltre 16 MB indicizzato come testo |
@@ -119,7 +119,7 @@ Ogni file che un'esecuzione ha ignorato o indicizzato con un limite è una voce 
 
 1. I file dell'ultima esecuzione contati per motivo, oppure <span class="ci-ui" data-key="FileLimitsNone">Nessun file è stato ignorato o limitato.</span>
 2. <span class="ci-ui" data-key="FileLimitsFolders">Dimensione massima dei file per cartella</span>: il limite di ogni cartella e la sua
-   provenienza, i file ignorati per la loro dimensione e <span class="ci-ui">Aumenta a …</span> quando un limite più alto li includerebbe.
+   provenienza, i file ignorati per la loro dimensione e <span class="ci-ui" data-key="FileLimitsRaise">Aumenta a …</span> quando un limite più alto li includerebbe.
    Sotto, i file stessi (25 per pagina) con cartella, percorso, motivo, dimensione e messaggio.
 
 `contextindex projects file-limits <project> [--run <run>]` e `GET /api/v1/monitoring/projects/{projectId}/file-limits`

@@ -356,6 +356,10 @@ a 1440 px y a un teléfono. `ResponsiveTableTests` (E2E) comprueba todas las pá
   comprueba si hay desbordamiento horizontal en un área de visualización de 390 px y ejecuta comprobaciones estructurales de accesibilidad (nombres, etiquetas, regiones de referencia, referencias ARIA,
   identificadores duplicados) en las páginas principales; `ContentSecurityPolicyTests` comprueba la política en un navegador real.
 
+## Las secciones de la página de componentes {#ui-kit-sections}
+
+La página `/ui-kit` (administradores) se divide en estas secciones: <span class="ci-ui" data-key="KitButtons">Botones e identidad</span>, <span class="ci-ui" data-key="KitInputs">Campos de entrada</span>, <span class="ci-ui" data-key="KitStatus">Estado, certeza e insignias</span>, <span class="ci-ui" data-key="KitFeedback">Respuesta visual y superposiciones</span>, <span class="ci-ui" data-key="KitData">Tabla de datos</span>, <span class="ci-ui" data-key="KitStates">Estados vacío, de error y de acceso denegado</span>, <span class="ci-ui" data-key="KitCharts">Métricas y gráficos</span>, <span class="ci-ui" data-key="KitEvidence">Código, evidencias y grafo</span>, <span class="ci-ui" data-key="KitMotion">Animaciones</span>.
+
 ## Páginas relacionadas {#related-pages}
 
 - [Localización](./localization.md).
