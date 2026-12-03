@@ -203,7 +203,7 @@ public static partial class ApiProblems
             "Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.",
             statusCode: status, title: "Unauthorized"),
         StatusCodes.Status403Forbidden => Results.Problem(
-            "You are authenticated but not allowed to do this: the endpoint needs another role or project permission, or a browser session (API keys are read-only).",
+            "You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.",
             statusCode: status, title: "Forbidden"),
         StatusCodes.Status404NotFound when context.GetEndpoint() is null => Results.Problem(
             $"No API endpoint matches {context.Request.Method} {context.Request.Path}. See /api/docs for the available endpoints.", statusCode: status, title: "Not found"),

@@ -238,7 +238,7 @@ kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Oku
 | Durum | Anlamı | Tipik nedenler |
 |---|---|---|
 | `401 Unauthorized` | Geçerli kimlik bilgisi yok | Üst bilgi ve oturum yok; yanlış yazılmış, süresi dolmuş veya iptal edilmiş bir API anahtarı; anahtarın sahibi devre dışı bırakılmış; süresi dolmuş veya iptal edilmiş bir OAuth token'ı |
-| `403 Forbidden` | Kimlik bilgisi geçerli, izin yok | Proje yönetimi veya sistem yönetimi uç noktasında bir API anahtarı veya OAuth token'ı kullanılması; gerekli rolün veya proje izninin olmaması; CSRF üst bilgisinin eksik olması |
+| `403 Forbidden` | Kimlik bilgisi geçerli, izin yok | Proje yönetimi veya sistem yönetimi uç noktasında gerekli kapsama sahip olmayan bir API anahtarı ya da bir OAuth token'ı kullanılması; gerekli rolün veya proje izninin olmaması; CSRF üst bilgisinin eksik olması |
 | `404 Not Found` | Okuyamadığınız projeler ve belgeler için de kullanılır | Diğer projelerin varlığının açığa çıkmaması için |
 
 Sorun ayrıntıları ve metinleri [Hatalar](./errors.md#authentication-and-authorization) sayfasında listelenmiştir.

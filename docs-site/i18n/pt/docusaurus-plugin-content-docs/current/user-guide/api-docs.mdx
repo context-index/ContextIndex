@@ -33,11 +33,11 @@ principal começa com a introdução à **ContextIndex API** e depois descreve c
 A introdução no topo da referência faz parte do documento OpenAPI. Abrange:
 
 - **Para que serve a API**: consulta de conhecimento apenas de leitura (pesquisa, documentos, hierarquia, entidades, percursos no grafo, análise de impacto, tabelas,
-  explorador de grafos) para ferramentas e assistentes de IA e, com uma sessão do navegador, gestão de projetos e administração. JSON em camelCase,
+  explorador de grafos) para ferramentas e assistentes de IA e, com uma sessão do navegador ou uma chave de API com o âmbito `write` ou `admin`, gestão de projetos e administração. JSON em camelCase,
   enumerações como cadeias de caracteres, valores nulos omitidos.
 - **Autenticação**, numa tabela com os três métodos abaixo.
 - **401 ou 403?** 401: sem credenciais válidas (sessão não iniciada, sessão expirada, chave desconhecida, revogada ou expirada). 403: credenciais válidas, mas
-  insuficientes (o endpoint requer uma sessão do navegador, outra função, permissão no projeto ou o cabeçalho `X-Requested-With: ContextIndex`).
+  insuficientes (o endpoint requer uma sessão do navegador ou uma chave com o âmbito necessário, outra função, permissão no projeto ou o cabeçalho `X-Requested-With: ContextIndex`).
   Também é devolvido 404 para projetos que não pode ler: a sua existência não é revelada.
 - **Erros**: cada erro é um problema RFC 7807 (`application/problem+json`) com `title`, `status`, `detail` e um `traceId` para indicar a
   um administrador; 400 identifica cada campo inválido em `errors`; 409 comunica um conflito de estado; 429 indica o limite de pedidos com `Retry-After`.
@@ -49,9 +49,9 @@ Pode experimentar cada endpoint com o cliente de pedidos da página. As credenci
 
 | Método | O que fazer na página | O que permite fazer |
 |---|---|---|
-| Sessão do navegador | Nada. Tem sessão iniciada; o navegador envia o cookie de sessão (`ContextIndex.Auth`, HttpOnly) com cada pedido da página. Deixe o campo do token vazio. | Tudo o que as suas funções e permissões de projeto permitem. É a única forma de invocar endpoints de gestão e administração. |
-| Chave de API | Escolha **Bearer** no painel de autenticação (está pré-selecionado) e cole a chave (`cix_…`). `X-Api-Key` também funciona. | Apenas leitura: os endpoints de conhecimento e do explorador de grafos dos projetos que a chave pode ler. |
-| Token de acesso OAuth | O mesmo cabeçalho `Authorization: Bearer` com um token emitido para um cliente MCP. | Apenas leitura, como uma chave de API. |
+| Sessão do navegador | Nada. Tem sessão iniciada; o navegador envia o cookie de sessão (`ContextIndex.Auth`, HttpOnly) com cada pedido da página. Deixe o campo do token vazio. | Tudo o que as suas funções e permissões de projeto permitem. É a única forma de alterar a sua palavra-passe, os códigos de recuperação e os métodos de início de sessão. |
+| Chave de API | Escolha **Bearer** no painel de autenticação (está pré-selecionado) e cole a chave (`cix_…`). `X-Api-Key` também funciona. | Depende dos [âmbitos](../http-api/authentication#key-scopes) da chave: `read` (predefinição) chega aos endpoints de conhecimento e do explorador de grafos dos projetos que a chave pode ler; `write` e `admin` acrescentam a gestão e a administração, nunca mais do que o proprietário pode fazer. |
+| Token de acesso OAuth | O mesmo cabeçalho `Authorization: Bearer` com um token emitido para um cliente MCP. | Apenas leitura, como uma chave com o âmbito `read`. |
 
 - Os pedidos que alteram o estado (`POST`, `PUT`, `PATCH`, `DELETE`) e utilizam a sessão do navegador também têm de enviar o cabeçalho
   `X-Requested-With: ContextIndex`. A página preenche-o previamente nestas operações; protege contra pedidos entre sites.
@@ -98,7 +98,7 @@ a API para ferramentas como o Postman. <span class="ci-ui">OpenAPI (JSON)</span>
 |---|---|---|
 | `/api/docs` abre a página de início de sessão. | Não tem sessão iniciada ou a sessão expirou. | Inicie sessão; a página abre-se em seguida. |
 | Um pedido enviado a partir da página devolve 401. | Uma chave incorreta, revogada ou expirada no campo do token. | Corrija a chave ou esvazie o campo para utilizar a sua sessão. |
-| Um pedido com uma chave de API devolve 403. | O endpoint requer uma sessão do navegador: as chaves permitem apenas leitura. | Esvazie o campo do token e envie o pedido com a sua sessão. |
+| Um pedido com uma chave de API devolve 403. | A chave não tem o âmbito de que o endpoint precisa, o proprietário não tem a permissão ou o endpoint requer uma sessão do navegador. | Utilize uma chave com o âmbito necessário, ou esvazie o campo do token e envie o pedido com a sua sessão. |
 | Um `POST` com a sessão devolve 403. | `X-Requested-With: ContextIndex` foi removido do pedido. | Envie o cabeçalho (é preenchido previamente). |
 | A referência está em inglês, embora a interface não esteja. | O cookie de idioma não está definido neste navegador (por exemplo, um novo separador numa janela privada). | Escolha o idioma uma vez no ContextIndex e volte a abrir a referência. |
 

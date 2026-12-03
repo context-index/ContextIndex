@@ -33,11 +33,11 @@ sütun **ContextIndex API** tanıtımıyla başlar ve ardından her uç noktayı
 Başvuru kaynağının üst kısmındaki tanıtım, OpenAPI belgesinin bir parçasıdır. Şunları kapsar:
 
 - **API'nin kullanım amacı**: araçlar ve yapay zekâ asistanları için salt okunur bilgi alma (arama, belgeler, hiyerarşi, varlıklar, graf izleri, etki analizi, tablolar,
-  graf gezgini) ve tarayıcı oturumuyla proje yönetimi ve yönetim işlemleri. JSON camelCase biçimindedir,
+  graf gezgini) ve tarayıcı oturumuyla ya da `write` veya `admin` kapsamlı bir API anahtarıyla proje yönetimi ve yönetim işlemleri. JSON camelCase biçimindedir,
   enum değerleri dize olarak gösterilir, null değerler dahil edilmez.
 - **Kimlik doğrulama**, aşağıdaki üç yöntemi içeren bir tablo olarak sunulur.
 - **401 mi, 403 mü?** 401: geçerli kimlik bilgileri yoktur (oturum açılmamış, oturumun süresi dolmuş, anahtar bilinmiyor, iptal edilmiş veya süresi dolmuş). 403: kimlik bilgileri geçerlidir ancak
-  yeterli değildir (uç nokta bir tarayıcı oturumu, başka bir rol, proje üzerinde izin veya `X-Requested-With: ContextIndex`
+  yeterli değildir (uç nokta bir tarayıcı oturumu veya gerekli kapsama sahip bir anahtar, başka bir rol, proje üzerinde izin veya `X-Requested-With: ContextIndex`
   üst bilgisini gerektirir). Okuyamadığınız projeler için de 404 döndürülür: bu projelerin varlığı açıklanmaz.
 - **Hatalar**: her hata, `title`, `status`, `detail` ve yöneticiye iletebileceğiniz bir `traceId` içeren RFC 7807 biçiminde bir sorun yanıtıdır (`application/problem+json`);
   400, geçersiz her alanı `errors` içinde belirtir; 409, çakışan durumu bildirir; 429, `Retry-After` ile hız sınırını bildirir.
@@ -49,9 +49,9 @@ Her uç nokta, sayfanın istek istemcisiyle denenebilir. İsteğin taşıdığı
 
 | Yöntem | Sayfada yapılması gereken | Yapabilecekleri |
 |---|---|---|
-| Tarayıcı oturumu | Hiçbir şey. Oturum açmış durumdasınız; tarayıcı, sayfanın her isteğiyle oturum çerezinizi (`ContextIndex.Auth`, HttpOnly) gönderir. Token alanını boş bırakın. | Rollerinizin ve proje izinlerinizin izin verdiği her şey. Proje yönetimi ve yönetim uç noktalarını çağırmanın tek yoludur. |
-| API anahtarı | Kimlik doğrulama panelinde **Bearer** seçeneğini seçin (önceden seçilidir) ve anahtarı (`cix_…`) yapıştırın. `X-Api-Key` de kullanılabilir. | Salt okunur: anahtarın okuma izni olan projelerin bilgi ve graf gezgini uç noktaları. |
-| OAuth erişim token'ı | Bir MCP istemcisine verilen token ile aynı `Authorization: Bearer` üst bilgisi. | API anahtarı gibi salt okunur. |
+| Tarayıcı oturumu | Hiçbir şey. Oturum açmış durumdasınız; tarayıcı, sayfanın her isteğiyle oturum çerezinizi (`ContextIndex.Auth`, HttpOnly) gönderir. Token alanını boş bırakın. | Rollerinizin ve proje izinlerinizin izin verdiği her şey. Parolanızı, kurtarma kodlarınızı ve oturum açma yöntemlerinizi değiştirmenin tek yoludur. |
+| API anahtarı | Kimlik doğrulama panelinde **Bearer** seçeneğini seçin (önceden seçilidir) ve anahtarı (`cix_…`) yapıştırın. `X-Api-Key` de kullanılabilir. | Anahtarın [kapsamlarına](../http-api/authentication#key-scopes) bağlıdır: `read` (varsayılan) anahtarın okuma izni olan projelerin bilgi ve graf gezgini uç noktalarına erişir; `write` ve `admin` proje yönetimi ile sistem yönetimini ekler, ancak sahibinin yapabildiğinden fazlasını asla yapamaz. |
+| OAuth erişim token'ı | Bir MCP istemcisine verilen token ile aynı `Authorization: Bearer` üst bilgisi. | `read` kapsamlı bir anahtar gibi salt okunur. |
 
 - Tarayıcı oturumunu kullanan, durumu değiştiren istekler (`POST`, `PUT`, `PATCH`, `DELETE`) ayrıca
   `X-Requested-With: ContextIndex` üst bilgisini göndermelidir. Sayfa, bu işlemler için üst bilgiyi önceden doldurur; bu üst bilgi siteler arası isteklere karşı koruma sağlar.
@@ -98,7 +98,7 @@ API'yi Postman gibi araçlara aktarmak için kullanın. [Entegrasyonlar ve MCP](
 |---|---|---|
 | `/api/docs` adresi oturum açma sayfasını açıyor. | Oturum açmamışsınız veya oturumun süresi dolmuş. | Oturum açın; ardından sayfa açılır. |
 | Sayfadan gönderilen bir istek 401 döndürüyor. | Token alanında yanlış, iptal edilmiş veya süresi dolmuş bir anahtar var. | Anahtarı düzeltin veya oturumunuzu kullanmak için alanı boşaltın. |
-| API anahtarıyla gönderilen bir istek 403 döndürüyor. | Uç nokta bir tarayıcı oturumu gerektiriyor: anahtarlar salt okunurdur. | Token alanını boşaltın ve isteği oturumunuzla gönderin. |
+| API anahtarıyla gönderilen bir istek 403 döndürüyor. | Anahtarda uç noktanın gerektirdiği kapsam yok, sahibinin izni yok veya uç nokta bir tarayıcı oturumu gerektiriyor. | Gerekli kapsama sahip bir anahtar kullanın ya da token alanını boşaltıp isteği oturumunuzla gönderin. |
 | Oturumla gönderilen bir `POST` isteği 403 döndürüyor. | `X-Requested-With: ContextIndex` üst bilgisi istekten kaldırılmış. | Üst bilgiyi gönderin (önceden doldurulur). |
 | Arayüz İngilizce olmadığı hâlde başvuru kaynağı İngilizce. | Bu tarayıcıda dil çerezi ayarlanmamış (örneğin gizli pencerede açılan yeni bir sekmede). | ContextIndex'te dili bir kez seçin, ardından başvuru kaynağını yeniden açın. |
 

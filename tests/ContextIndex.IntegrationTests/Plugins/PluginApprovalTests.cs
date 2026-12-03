@@ -373,7 +373,7 @@ public sealed class PluginApprovalTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, (await ApproveAsync(plugin, client: maintainer)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await maintainer.PostAsync("/api/v1/admin/plugins/rescan", null, Ct)).StatusCode);
 
-        // API keys are read-only, even an administrator's.
+        // A key without the admin scope (read-only by default) is refused, even an administrator's.
         using var key = factory.CreateKeyClient(await factory.CreateKeyAsync(adminId));
         Assert.Equal(HttpStatusCode.Forbidden, (await key.GetAsync("/api/v1/admin/plugins", Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await ApproveAsync(plugin, client: key)).StatusCode);
