@@ -52,7 +52,7 @@ Le sorgenti **non vengono mai modificate**: ContextIndex si limita a leggere le 
    | <span class="ci-ui" data-key="DatabaseProvider">Provider del database</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> oppure <span class="ci-ui" data-key="StorageSharedSqlite">SQLite condiviso</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">PostgreSQL condiviso</span> (con bordo tratteggiato) per un progetto ancora nel database condiviso |
    | <span class="ci-ui" data-key="Documents">Documenti</span>, <span class="ci-ui" data-key="Entities">Entità</span> | File ed entità indicizzati |
    | <span class="ci-ui" data-key="LastIndex">Ultima indicizzazione</span> | Quando è terminata l'ultima esecuzione riuscita |
-   | <span class="ci-ui" data-key="AiStatus">Stato</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indicizzazione</span> con una barra di avanzamento durante un'esecuzione attiva; altrimenti il risultato dell'ultima esecuzione (<span class="ci-ui" data-key="StatusSucceeded">Riuscito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completata con errori</span>, <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>, <span class="ci-ui" data-key="JobQueued">In coda</span>, <span class="ci-ui" data-key="JobRunning">In esecuzione</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annullato</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrotta</span>) oppure <span class="ci-ui" data-key="NeverIndexed">mai indicizzato</span> |
+   | <span class="ci-ui" data-key="AiStatus">Stato</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indicizzazione</span> con una barra di avanzamento durante un'esecuzione attiva; altrimenti il risultato dell'ultima esecuzione (<span class="ci-ui" data-key="RunStatus_Succeeded">Riuscita</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Completata con errori</span>, <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>, <span class="ci-ui" data-key="JobQueued">In coda</span>, <span class="ci-ui" data-key="DeletionRunning">In corso</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annullato</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrotta</span>) oppure <span class="ci-ui" data-key="NeverIndexed">mai indicizzato</span> |
 
 4. I pulsanti della riga: ▷ <span class="ci-ui" data-key="IndexNow">Indicizza ora</span> (per chi può gestire il progetto; disattivato se non ci sono cartelle), ✎ <span
    class="ci-ui" data-key="AiOpen">Apri</span> e 🗑 <span class="ci-ui" data-key="Delete">Elimina</span> (amministratori).
@@ -146,7 +146,7 @@ Un id non valido viene segnalato durante la digitazione; i valori mancanti solo 
    del server, oppure <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">qualsiasi percorso fisso locale (modalità locale, ContextIndex:AllowedSourceRoots è vuoto)</span>.
 2. <span class="ci-ui" data-key="CodeFolders">Cartelle di codice</span>: <span class="ci-ui" data-key="CodeFoldersHint">C#, SQL, Dart, TypeScript, JavaScript, Python, Java, Kotlin, Go, Rust, PHP, Ruby, Swift, C/C++, shell, PowerShell e altri, oltre ai file di configurazione e ai linguaggi supportati da plugin — analizzati in classi, funzioni, import, tabelle e trigger.</span> Questa cartella ha lo stato <span class="ci-ui" data-key="PathOk">Accettata</span>; il nome suggerito `gin` compare
    accanto allo stato.
-3. <span class="ci-ui" data-key="DocumentationFolders">Cartelle di documentazione</span>: <span class="ci-ui" data-key="DocumentationFoldersHint">Markdown, testo, diagrammi Mermaid e HTML — sono supportate anche esportazioni piatte.</span> Questo percorso non esiste, quindi lo stato è <span class="ci-ui" data-key="PathMissing">Non trovata</span>.
+3. <span class="ci-ui" data-key="DocumentationFolders">Cartelle di documentazione</span>: <span class="ci-ui" data-key="DocumentationFoldersHint">Markdown, testo, diagrammi Mermaid e HTML — sono supportate anche esportazioni piatte.</span> Questo percorso non esiste, quindi lo stato è <span class="ci-ui" data-key="PageNotFoundTitle">Non trovato</span>.
 4. Il riepilogo conta le cartelle accettate e rifiutate.
 
 La procedura guidata inizia con una cartella di codice vuota e una cartella di documentazione vuota. <span class="ci-ui" data-key="AddFolder">Aggiungi cartella</span> ne aggiunge altre a un
@@ -174,7 +174,7 @@ essere **indicizzato**: <span class="ci-ui" data-key="CreateOnly">Crea progetto<
    | <span class="ci-ui" data-key="NotChecked">Non verificato</span> | Nessun valore inserito o verifica non ancora eseguita |
    | <span class="ci-ui" data-key="PathChecking">Verifica in corso…</span> | Il server sta verificando il percorso |
    | <span class="ci-ui" data-key="PathOk">Accettata</span> | La cartella esiste, è leggibile ed è consentita |
-   | <span class="ci-ui" data-key="PathMissing">Non trovata</span> | La cartella non esiste o il server non può accedervi |
+   | <span class="ci-ui" data-key="PageNotFoundTitle">Non trovato</span> | La cartella non esiste o il server non può accedervi |
    | <span class="ci-ui" data-key="PathUnreadable">Non leggibile</span> | Impossibile risolvere un collegamento o una giunzione nel percorso |
    | <span class="ci-ui" data-key="PathNotAllowed">Non consentita</span> | Fuori dalle radici delle sorgenti consentite o in una posizione protetta |
    | <span class="ci-ui" data-key="PathInvalid">Non valida</span> | Vuota dopo un tentativo non riuscito di proseguire con Avanti, relativa o con caratteri non validi |
@@ -308,7 +308,7 @@ class="ci-ui" data-key="ProjectReadOnly">È possibile leggere questo progetto ma
 
    | Pulsante | Funzione |
    |---|---|
-   | <span class="ci-ui" data-key="Search">Cerca</span> | La [pagina di ricerca](./search), limitata a questo progetto |
+   | <span class="ci-ui" data-key="ObsGroup_search">Ricerca</span> | La [pagina di ricerca](./search), limitata a questo progetto |
    | <span class="ci-ui" data-key="Hierarchy">Gerarchia</span> | La [gerarchia della documentazione](./knowledge-explorer#documentation-hierarchy) del progetto |
    | <span class="ci-ui" data-key="ProjectStatistics">Statistiche e qualità</span> | La [pagina delle statistiche](#statistics-and-quality) |
    | <span class="ci-ui" data-key="FullRebuild">Ricostruzione completa</span> | Chiede <span class="ci-ui" data-key="FullRebuildConfirm">Rileggere, rianalizzare e ricalcolare gli embedding di ogni file di questo progetto? Per progetti di grandi dimensioni può richiedere del tempo.</span>, poi mette in coda un'esecuzione che rilegge tutto |
@@ -499,7 +499,7 @@ del browser.
 6. <span class="ci-ui" data-key="LastConnectionCheck">Ultima verifica della connessione</span> (<span class="ci-ui" data-key="AiEventKeepNever">Mai</span> prima della prima verifica).
 7. <span class="ci-ui" data-key="IndexingStatus">Stato dell'indicizzazione</span>.
 8. <span class="ci-ui" data-key="MigrationStatus">Stato della migrazione</span>: <span class="ci-ui" data-key="NoMigrations">Ancora nessun cambio di database</span>, oppure l'ultimo cambio: <span
-   class="ci-ui" data-key="JobQueued">In coda</span>, <span class="ci-ui" data-key="JobRunning">In esecuzione</span> e <span class="ci-ui" data-key="JobValidating">Convalida in corso</span> con una barra di avanzamento, <span
+   class="ci-ui" data-key="JobQueued">In coda</span>, <span class="ci-ui" data-key="DeletionRunning">In corso</span> e <span class="ci-ui" data-key="JobValidating">Convalida in corso</span> con una barra di avanzamento, <span
    class="ci-ui" data-key="CloudDownloadStatus_completed">Completato</span>, <span class="ci-ui" data-key="JobRolledBack">Annullato con rollback</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annullato</span> o <span
    class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>, con il relativo messaggio.
 9. <span class="ci-ui" data-key="DatabaseLocation">File o nome del database</span> (amministratori).
@@ -702,7 +702,7 @@ Lo stesso selettore viene usato in tutte le pagine di monitoraggio.
    class="ci-ui" data-key="Range30d">30 giorni</span>, <span class="ci-ui" data-key="Range90d">90 giorni</span> e <span class="ci-ui" data-key="AiEventKeep1Year">1 anno</span>, e <span class="ci-ui" data-key="ChatOptionCustom">Personalizzato</span>
    (<span class="ci-ui" data-key="RangeCustomDescription">Scegli un inizio e una fine (data e ora)</span>). Un intervallo predefinito più lungo del periodo di conservazione dei dati è disabilitato: <span
    class="ci-ui">Superiore al periodo di conservazione di … giorni</span>.
-2. <span class="ci-ui" data-key="From">Da</span> e 3. <span class="ci-ui" data-key="AiRtTo">Alle</span>: data e ora. Aprendo Personalizzato, parti dall'intervallo
+2. <span class="ci-ui" data-key="AiRtFrom">Dalle</span> e 3. <span class="ci-ui" data-key="AiRtTo">Alle</span>: data e ora. Aprendo Personalizzato, parti dall'intervallo
    predefinito attualmente selezionato.
 4. <span class="ci-ui" data-key="RangeApply">Applica</span> o <span class="ci-ui" data-key="Cancel">Annulla</span>. Un intervallo personalizzato applicato viene mostrato come pulsante con le sue date (fai clic
    per modificarlo).
@@ -754,9 +754,9 @@ passaggio, e la versione precedente resta disponibile per un ripristino.
    ripristinare e rimuovere.</span> La prima costruzione registra lo spazio vettoriale in uso come versione 1.
 4. <span class="ci-ui" data-key="VectorSpaceRollback">Ripristina la versione precedente</span>: riporta il progetto alla versione precedente dopo una conferma.
 5. Le versioni, dalla più recente, con il modello di embedding, lo stato (<span class="ci-ui" data-key="VectorSpaceState_building">In costruzione</span>,
-   <span class="ci-ui" data-key="AccelerationState_ready">Pronto</span>, <span class="ci-ui" data-key="DatabaseActive">Attivo</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Sostituito</span>,
+   <span class="ci-ui" data-key="AccelerationState_ready">Pronto</span>, <span class="ci-ui" data-key="Active">Attiva</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Sostituito</span>,
    <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>), l'avanzamento (<span class="ci-ui">… di … (…%)</span>) e le azioni
-   <span class="ci-ui" data-key="Cancel">Annulla</span> (in costruzione), <span class="ci-ui" data-key="Active">Attiva</span> (pronto) e <span class="ci-ui" data-key="PluginUninstall">Rimuovi</span>
+   <span class="ci-ui" data-key="Cancel">Annulla</span> (in costruzione), <span class="ci-ui" data-key="VectorSpaceActivate">Attiva</span> (pronto) e <span class="ci-ui" data-key="PluginUninstall">Rimuovi</span>
    (sostituito o non riuscito; i vettori vengono eliminati dalla prossima manutenzione). <span class="ci-ui" data-key="Refresh">Aggiorna</span> ricarica
    l'avanzamento.
 

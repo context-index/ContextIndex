@@ -62,8 +62,8 @@ automatiquement (au plus toutes les 5 secondes), puis une dernière fois lorsqu'
 />
 
 1. Le projet. Le lien ouvre la page du projet.
-2. La phase : <span class="ci-ui" data-key="PhaseScanMs">Analyse des dossiers</span>, <span class="ci-ui" data-key="Phase_indexing">Indexation des fichiers</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Analyse du
-   code</span>, <span class="ci-ui" data-key="PhaseLinkMs">Liaison</span>, <span class="ci-ui" data-key="PhaseEmbedMs">Calcul des embeddings</span>, puis, à la fin,
+2. La phase : <span class="ci-ui" data-key="Phase_scanning">Analyse des dossiers</span>, <span class="ci-ui" data-key="Phase_indexing">Indexation des fichiers</span>, <span class="ci-ui" data-key="Phase_analyzing-corpus">Analyse du
+   code</span>, <span class="ci-ui" data-key="PhaseLinkMs">Liaison</span>, <span class="ci-ui" data-key="LuEmbedding">Calcul des vecteurs</span>, puis, à la fin,
    <span class="ci-ui" data-key="CloudDownloadStatus_completed">Terminé</span> ou <span class="ci-ui" data-key="AccelerationState_failed">Échec</span>.
 3. Les compteurs : <span class="ci-ui">… / … fichiers</span>, puis <span class="ci-ui">… / … embeddings</span> lorsque des fragments attendent leurs
    vecteurs, et <span class="ci-ui">… erreurs</span> en rouge si des fichiers sont en échec.
@@ -160,8 +160,8 @@ affichées (les plus récentes en premier).</span> La page charge les 100 exécu
 2. <span class="ci-ui" data-key="Trigger">Déclencheur</span> : <span class="ci-ui" data-key="AllTriggers">Tous les déclencheurs</span> ou ce qui a lancé l'exécution (voir [Déclencheurs](#triggers)).
 3. <span class="ci-ui" data-key="RunKind">Type d'exécution</span> : <span class="ci-ui" data-key="AllRunKinds">Complètes et incrémentielles</span>, <span class="ci-ui" data-key="FullRebuild">Reconstruction complète</span> ou
    <span class="ci-ui" data-key="Incremental">Incrémentielle</span>.
-4. <span class="ci-ui" data-key="FromDate">Du</span> : les exécutions mises en file d'attente à cette date ou après.
-5. <span class="ci-ui" data-key="LogsTo">Au</span> : les exécutions mises en file d'attente à cette date ou avant (la journée entière est incluse). Les jours sont définis selon le fuseau horaire
+4. <span class="ci-ui" data-key="AiRtFrom">De</span> : les exécutions mises en file d'attente à cette date ou après.
+5. <span class="ci-ui" data-key="LogsEmailTo">À</span> : les exécutions mises en file d'attente à cette date ou avant (la journée entière est incluse). Les jours sont définis selon le fuseau horaire
    du serveur.
 6. <span class="ci-ui" data-key="FileContains">Le chemin du fichier contient</span> (par exemple <span class="ci-ui" data-key="FileContainsPlaceholder">p. ex. orders.sql</span>) : uniquement les exécutions ayant enregistré un
    diagnostic pour un chemin contenant ce texte. La casse est ignorée ; `\` et `/` sont équivalents.
@@ -249,7 +249,7 @@ Le mode d'indexation d'un projet (manuel, planifié, à chaque modification de f
    <span class="ci-ui" data-key="Diagnostics">Diagnostics</span> dans l'historique des exécutions ; × le retire. La sélection d'une exécution abaisse également la gravité minimale à
    <span class="ci-ui" data-key="SeverityInfo">Info</span>, afin d'afficher tous les diagnostics de l'exécution. Sans exécution : <span class="ci-ui" data-key="SelectRunHint">Sélectionnez une exécution ci-dessus pour
    n'afficher que ses diagnostics.</span>
-3. Les diagnostics, les plus récents en premier, 25 par page : <span class="ci-ui" data-key="NtfTime">Heure</span>, <span class="ci-ui" data-key="Severity">Gravité</span>,
+3. Les diagnostics, les plus récents en premier, 25 par page : <span class="ci-ui" data-key="LogsTimeRange">Période</span>, <span class="ci-ui" data-key="Severity">Gravité</span>,
    <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="Stage">Étape</span> (avec le composant, par exemple un analyseur),
    <span class="ci-ui" data-key="GxFact_path">Chemin</span> (relatif au dossier source, avec le numéro de ligne lorsqu'il est connu) et <span class="ci-ui" data-key="LogsMessage">Message</span>
    (avec <span class="ci-ui">… tentatives</span> lorsque le même problème a été enregistré plusieurs fois). En dessous : <span class="ci-ui">…
@@ -291,9 +291,9 @@ Les étapes sont `scan` (énumération des dossiers), `read`, `parse`/`analyze`,
      …</span> (pic d'utilisation de la mémoire, octets lus dans les fichiers modifiés). Le temps CPU est celui de l'ensemble du processus : les activités simultanées (recherches,
      chats) sont donc incluses.
 3. <span class="ci-ui" data-key="PhaseTimings">Durées des phases (ms)</span> : <span class="ci-ui" data-key="PhaseTimingsHint">Temps passé dans chaque phase du pipeline.</span> —
-   <span class="ci-ui" data-key="PhaseScanMs">Analyse des dossiers</span>, <span class="ci-ui" data-key="DiskRead">Lecture</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing et analyse</span>,
+   <span class="ci-ui" data-key="PhaseScanMs">Analyse des dossiers</span>, <span class="ci-ui" data-key="AccessRead">Lire</span>, <span class="ci-ui" data-key="PhaseParseMs">Parsing et analyse</span>,
    <span class="ci-ui" data-key="PhaseStoreMs">Enregistrement</span>, <span class="ci-ui" data-key="PhaseCorpusMs">Analyse du corpus</span>, <span class="ci-ui" data-key="PhaseLinkMs">Liaison</span> et
-   <span class="ci-ui" data-key="PhaseEmbedMs">Calcul des embeddings</span>. Les durées de lecture, de parsing et d'enregistrement sont cumulées pour tous les fichiers. <span class="ci-ui" data-key="NoTimings">Aucune durée</span> :
+   <span class="ci-ui" data-key="LuEmbedding">Calcul des vecteurs</span>. Les durées de lecture, de parsing et d'enregistrement sont cumulées pour tous les fichiers. <span class="ci-ui" data-key="NoTimings">Aucune durée</span> :
    <span class="ci-ui" data-key="NoTimingsHint">L'exécution a été enregistrée avant la mesure des durées des phases, ou elle n'est pas terminée.</span>
 4. <span class="ci-ui" data-key="Results">Résultats</span> : <span class="ci-ui" data-key="Entities">Entités</span>, <span class="ci-ui" data-key="Edges">Relations</span>,
    <span class="ci-ui" data-key="StartedFinished">Début – fin</span>, <span class="ci-ui" data-key="DiagnosticsBySeverity">Diagnostics par niveau</span>, <span class="ci-ui" data-key="DiagnosticsByStage">Diagnostics par
@@ -314,7 +314,7 @@ des dossiers, lecture et analyse, écriture des documents, analyse du code, liai
 son estimation, et, sous chaque étape, une barre par processus (chaque processus d'analyse avec le fichier qu'il lit, chaque session d'embedding avec son
 appareil et son lot). Chaque étape a sa barre dès le début de l'exécution : avant de commencer (<span class="ci-ui" data-key="StageState_pending">pas commencée</span>), pendant son
 travail et après sa fin (<span class="ci-ui" data-key="StageState_done">terminée</span> avec une coche et sa durée, <span class="ci-ui" data-key="StageState_skipped">ignorée</span> lorsque l'exécution n'en avait
-pas besoin, <span class="ci-ui" data-key="StageState_failed">en échec</span>, ou <span class="ci-ui" data-key="StageState_stopped">arrêtée</span> lorsque l'exécution a été annulée ou mise en pause). Aucune barre
+pas besoin, <span class="ci-ui" data-key="ChatToolFailed">échec</span>, ou <span class="ci-ui" data-key="StageState_stopped">arrêtée</span> lorsque l'exécution a été annulée ou mise en pause). Aucune barre
 n'apparaît ni ne disparaît pendant que l'exécution travaille, et la carte garde sa taille. Les étapes se chevauchent : les embeddings sont calculés pendant
 que des fichiers sont encore enregistrés. La page d'indexation et la page du projet affichent les mêmes barres sans les processus et les conservent à la fin
 de l'exécution : la page d'indexation sous <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminées récemment</span>, la page du projet et ses statistiques sous
@@ -324,7 +324,7 @@ sous forme d'une ligne compacte (résultat, projet, fin de l'exécution, durée,
 l'exécution), les cinq plus récentes d'abord et les autres derrière <span class="ci-ui" data-key="NtfLoadMore">Afficher plus</span> ; la flèche au début d'une ligne affiche les barres
 des étapes de cette exécution.
 
-<span class="ci-ui" data-key="PauseRun">Mettre en pause</span> arrête une exécution en cours ou en file d'attente après l'écriture de son travail en cours ; son statut devient
+<span class="ci-ui" data-key="MonPause">Pause</span> arrête une exécution en cours ou en file d'attente après l'écriture de son travail en cours ; son statut devient
 <span class="ci-ui" data-key="AiPaused">En pause</span>. <span class="ci-ui" data-key="AiResume">Reprendre</span> poursuit la même exécution sans refaire le travail déjà terminé. Détails,
 paramètres et ce qui se passe après un plantage : [Performances de l'indexation](../administration/indexing-performance#pause-resume).
 
@@ -356,7 +356,7 @@ paramètres et ce qui se passe après un plantage : [Performances de l'indexati
 4. <span class="ci-ui" data-key="FileContains">Le chemin du fichier contient</span>.
 5. <span class="ci-ui" data-key="LogsText">Rechercher du texte</span> (<span class="ci-ui" data-key="SearchLogPlaceholder">Message ou chemin</span>).
 6. <span class="ci-ui" data-key="Order">Ordre</span> : <span class="ci-ui" data-key="OldestFirst">Les plus anciennes en premier</span> ou <span class="ci-ui" data-key="NewestFirst">Les plus récentes en premier</span>.
-7. Une entrée : <span class="ci-ui" data-key="NtfTime">Heure</span> (à la milliseconde près), <span class="ci-ui" data-key="Level">Niveau</span>, <span class="ci-ui" data-key="Stage">Étape</span>,
+7. Une entrée : <span class="ci-ui" data-key="LogsTimeRange">Période</span> (à la milliseconde près), <span class="ci-ui" data-key="Level">Niveau</span>, <span class="ci-ui" data-key="Stage">Étape</span>,
    <span class="ci-ui" data-key="GxFact_path">Chemin</span> et <span class="ci-ui" data-key="LogsMessage">Message</span>.
 
 Les filtres de fichier et de texte s'appliquent avec <span class="ci-ui" data-key="ApplyFilters">Appliquer les filtres</span>, les autres immédiatement. Le journal affiche 100 entrées par page ;

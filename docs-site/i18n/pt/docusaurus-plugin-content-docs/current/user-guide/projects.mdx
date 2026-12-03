@@ -52,7 +52,7 @@ As origens **nunca são modificadas**: o ContextIndex apenas lê as pastas e esc
    | <span class="ci-ui" data-key="DatabaseProvider">Fornecedor de base de dados</span> | <span class="ci-ui" data-key="StorageSqlite">SQLite</span>, <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> ou <span class="ci-ui" data-key="StorageSharedSqlite">SQLite partilhado</span> / <span class="ci-ui" data-key="StorageSharedPostgreSql">PostgreSQL partilhado</span> (tracejado) para um projeto ainda na base de dados partilhada |
    | <span class="ci-ui" data-key="Documents">Documentos</span>, <span class="ci-ui" data-key="Entities">Entidades</span> | Ficheiros e entidades indexados |
    | <span class="ci-ui" data-key="LastIndex">Último índice</span> | Quando terminou a última execução concluída com êxito |
-   | <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="LuIndexing">A indexar</span> com uma barra de progresso enquanto uma execução está ativa; caso contrário, o resultado da última execução (<span class="ci-ui" data-key="StatusSucceeded">Concluído com êxito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span>, <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, <span class="ci-ui" data-key="JobQueued">Em fila</span>, <span class="ci-ui" data-key="JobRunning">Em execução</span>, <span class="ci-ui" data-key="StatusCancelled">Cancelado</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span>) ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
+   | <span class="ci-ui" data-key="AiStatus">Estado</span> | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexação</span> com uma barra de progresso enquanto uma execução está ativa; caso contrário, o resultado da última execução (<span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span>, <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, <span class="ci-ui" data-key="JobQueued">Em fila</span>, <span class="ci-ui" data-key="DeletionRunning">Em curso</span>, <span class="ci-ui" data-key="StatusCancelled">Cancelado</span>, <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span>) ou <span class="ci-ui" data-key="NeverIndexed">nunca indexado</span> |
 
 4. Os botões da linha: ▷ <span class="ci-ui" data-key="IndexNow">Indexar agora</span> (quem pode gerir o projeto; desativado sem pastas), ✎ <span
    class="ci-ui" data-key="AiOpen">Abrir</span> e 🗑 <span class="ci-ui" data-key="Delete">Eliminar</span> (administradores).
@@ -327,7 +327,7 @@ class="ci-ui" data-key="ProjectReadOnly">Pode ler este projeto, mas não alterar
 
    | Botão | O que faz |
    |---|---|
-   | <span class="ci-ui" data-key="Search">Pesquisar</span> | A [página de pesquisa](./search), limitada a este projeto |
+   | <span class="ci-ui" data-key="ObsGroup_search">Pesquisa</span> | A [página de pesquisa](./search), limitada a este projeto |
    | <span class="ci-ui" data-key="Hierarchy">Hierarquia</span> | A [hierarquia da documentação](./knowledge-explorer#documentation-hierarchy) do projeto |
    | <span class="ci-ui" data-key="ProjectStatistics">Estatísticas e qualidade</span> | A [página de estatísticas](#statistics-and-quality) |
    | <span class="ci-ui" data-key="FullRebuild">Reconstrução completa</span> | Pergunta <span class="ci-ui" data-key="FullRebuildConfirm">Voltar a ler, analisar e gerar embeddings de todos os ficheiros deste projeto? Isto pode demorar algum tempo em projetos grandes.</span> e coloca em fila uma execução que volta a ler tudo |
@@ -527,7 +527,7 @@ navegador.
 6. <span class="ci-ui" data-key="LastConnectionCheck">Última verificação da ligação</span> (<span class="ci-ui" data-key="AiEventKeepNever">Nunca</span> antes da primeira).
 7. <span class="ci-ui" data-key="IndexingStatus">Estado da indexação</span>.
 8. <span class="ci-ui" data-key="MigrationStatus">Estado da migração</span>: <span class="ci-ui" data-key="NoMigrations">Ainda não há mudanças de base de dados</span> ou a última mudança: <span
-   class="ci-ui" data-key="JobQueued">Em fila</span>, <span class="ci-ui" data-key="JobRunning">Em execução</span> e <span class="ci-ui" data-key="JobValidating">A validar</span> com uma barra de progresso, <span
+   class="ci-ui" data-key="JobQueued">Em fila</span>, <span class="ci-ui" data-key="DeletionRunning">Em curso</span> e <span class="ci-ui" data-key="JobValidating">A validar</span> com uma barra de progresso, <span
    class="ci-ui" data-key="CloudDownloadStatus_completed">Concluída</span>, <span class="ci-ui" data-key="JobRolledBack">Revertida</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> ou <span
    class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, com a respetiva mensagem.
 9. <span class="ci-ui" data-key="DatabaseLocation">Ficheiro ou nome da base de dados</span> (administradores).
@@ -615,7 +615,7 @@ dependências.</span>
 
 1. <span class="ci-ui" data-key="GxArchitectureTitle">Mapa de arquitetura</span>: o [explorador de grafos](./graph-explorer#architecture-map) deste projeto.
 2. <span class="ci-ui">… subprojetos · … pontos de entrada · … projetos de teste</span>.
-3. Uma <span class="ci-ui" data-key="StructureSolution">Solução</span> ou um <span class="ci-ui" data-key="StructureWorkspace">Workspace</span> com o respetivo manifesto e <span class="ci-ui">… membros</span>.
+3. Uma <span class="ci-ui" data-key="StructureSolution">Solução</span> ou um <span class="ci-ui" data-key="NavWorkspace">Área de trabalho</span> com o respetivo manifesto e <span class="ci-ui">… membros</span>.
 4. Um subprojeto: nome, tipo (<span class="ci-ui" data-key="ChatModeWeb">Web</span>, <span class="ci-ui" data-key="StructureTypeWorker">Worker</span>, <span class="ci-ui" data-key="StructureTypeConsole">Consola</span>, <span
    class="ci-ui" data-key="StructureTypeDesktop">Desktop</span>, <span class="ci-ui" data-key="StructureTypeApp">App</span>, <span class="ci-ui" data-key="StructureTypeAppHost">Anfitrião da aplicação</span>, <span class="ci-ui" data-key="StructureTypeTest">Testes</span>, <span
    class="ci-ui" data-key="StructureTypeLibrary">Biblioteca</span>), frameworks de destino, <span class="ci-ui">… ficheiros</span>, o respetivo caminho e <span class="ci-ui" data-key="LinkDependsOn">Depende de</span>.
@@ -656,7 +656,7 @@ atualidade, estimativa de reindexação, qualidade do conhecimento e utilizaçã
    e <span class="ci-ui" data-key="ObsSet_embeddings_throughput">Débito</span> (<span class="ci-ui">… ficheiros/s · … MB/s lidos · … embeddings/s</span>).
 5. <span class="ci-ui" data-key="ReindexEstimate">Estimativa de reindexação</span>: <span class="ci-ui" data-key="EstimatedDuration">Reconstrução completa estimada</span> (ou <span class="ci-ui" data-key="NotEnoughData">Ainda não há dados
    suficientes</span>), a respetiva <span class="ci-ui" data-key="Basis">Base</span>, documentos, fragmentos e o modo de indexação efetivo.
-6. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embedding</span>: perfil (<span class="ci-ui" data-key="ChatOptionDefault">Predefinição</span> quando segue a predefinição), fornecedor, modelo,
+6. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embedding</span>: perfil (<span class="ci-ui" data-key="AiIsDefault">Predefinido</span> quando segue a predefinição), fornecedor, modelo,
    dimensões, estado e <span class="ci-ui" data-key="PendingEmbeddings">Embeddings pendentes</span>.
 
 **Vista geral** — <span class="ci-ui" data-key="ContentByKind">Conteúdo por tipo</span> (<span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span>, <span

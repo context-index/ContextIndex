@@ -79,7 +79,7 @@ subprojeto.
 
 **Execução de indexação.** Uma passagem pelas pastas de um projeto. Encontra ficheiros novos, alterados, com nome alterado e eliminados, lê e analisa os
 alterados, estabelece as relações e calcula os embeddings em falta. O seu estado é <span class="ci-ui" data-key="JobQueued">Em fila</span>,
-<span class="ci-ui" data-key="JobRunning">Em execução</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> (o conteúdo pode ser pesquisado,
+<span class="ci-ui" data-key="DeletionRunning">Em curso</span>, <span class="ci-ui" data-key="RunStatus_Succeeded">Concluída com êxito</span>, <span class="ci-ui" data-key="RunStatus_CompletedWithErrors">Concluída com erros</span> (o conteúdo pode ser pesquisado,
 mas houve falhas em alguns ficheiros ou pastas), <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>, <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Cancelada</span> ou
 <span class="ci-ui" data-key="ChatStatusInterrupted">Interrompida</span> (a aplicação parou durante a execução).
 
