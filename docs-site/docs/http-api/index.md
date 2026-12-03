@@ -76,9 +76,9 @@ The document declares three security schemes, and every operation lists the sche
 
 | Scheme | Type | Accepted by |
 |---|---|---|
-| `ApiKey` | header `X-Api-Key` | Knowledge and graph explorer endpoints |
-| `Bearer` | `Authorization: Bearer cix_…` (OAuth access tokens use the same header) | Knowledge and graph explorer endpoints |
-| `Cookie` | the browser session cookie `ContextIndex.Auth` | Every protected endpoint; the only scheme of management and administration endpoints |
+| `ApiKey` | header `X-Api-Key` | Knowledge and graph explorer endpoints; management and administration endpoints with a key that has the `write` or `admin` scope |
+| `Bearer` | `Authorization: Bearer cix_…` (OAuth access tokens use the same header) | Knowledge and graph explorer endpoints; management and administration endpoints with a key that has the `write` or `admin` scope |
+| `Cookie` | the browser session cookie `ContextIndex.Auth` | Every protected endpoint; the only scheme of the endpoints that need an interactive session |
 
 `GET /api/v1/health` has no security requirement. Every operation also names who may call it and its rate limit in the extensions
 `x-contextindex-access` and `x-contextindex-rate-limit` (see [Access in the OpenAPI document](./http-api/reference#openapi-extensions)).
@@ -86,7 +86,7 @@ The document declares three security schemes, and every operation lists the sche
 ## Endpoint groups {#endpoint-groups}
 
 The groups are the tags of the reference. "Read" means any authenticated caller with read access to the project (browser session, API
-key or OAuth token); "Session" means a signed-in browser session. Details per role: [Authentication](./authentication.md#who-may-call-what).
+key or OAuth token); "Session" means a signed-in browser session or an API key with the `write` scope. Details per role: [Authentication](./authentication.md#who-may-call-what).
 
 | Group (tag) | Paths | Access | What it is for |
 |---|---|---|---|
@@ -217,8 +217,8 @@ diagram.
 
 ### Trigger indexing {#example-indexing}
 
-Queuing an indexing run is a **management** operation: it needs a signed-in browser session with the manage permission for the project,
-and the CSRF header. API keys get `403`. For unattended indexing, use the indexing schedule of the project or the command line
+Queuing an indexing run is a **management** operation: it needs the manage permission for the project, with a signed-in browser session
+and the CSRF header or with an API key that has the `write` scope (a read-only key gets `403`). For unattended indexing, use such a key, the indexing schedule of the project or the command line
 ([contextindex index](../cli/index-command.md)).
 
 A script can sign in like the browser does (a local account; not possible with single sign-on):
@@ -240,7 +240,7 @@ index. Follow the run with `GET /api/v1/indexing/status?projectId=shop-docs` (al
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 The `Location` header of the answer points to `GET /api/v1/monitoring/indexing/runs/{runId}`: the run's status, timings and live
-progress, with a browser session (like *retry failed files*). A created project (`POST /api/v1/manage/projects`) answers with the
+progress, with a browser session or a key with the `write` scope (like *retry failed files*). A created project (`POST /api/v1/manage/projects`) answers with the
 `Location` `GET /api/v1/manage/projects/{id}`, a reference query with `GET /api/v1/admin/monitoring/reference-queries/{id}` and a system
 webhook with `GET /api/v1/admin/notifications/webhooks/{id}`; all of them answer.
 

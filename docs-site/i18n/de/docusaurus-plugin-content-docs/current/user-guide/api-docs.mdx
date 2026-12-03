@@ -33,11 +33,11 @@ beginnt mit der Einführung zur **ContextIndex API** und beschreibt anschliessen
 Die Einführung oben in der Referenz ist Teil des OpenAPI-Dokuments und behandelt:
 
 - **Wozu die API dient**: ausschliesslich lesender Wissensabruf (Suche, Dokumente, Hierarchie, Entitäten, Graph-Traces, Auswirkungsanalyse, Tabellen,
-  Graph-Explorer) für Tools und KI-Assistenten sowie, mit einer Browsersitzung, Projektverwaltung und Administration. JSON in camelCase,
+  Graph-Explorer) für Tools und KI-Assistenten sowie, mit einer Browsersitzung oder einem API-Schlüssel mit dem Scope `write` oder `admin`, Projektverwaltung und Administration. JSON in camelCase,
   Enums als Zeichenfolgen, null-Werte werden weggelassen.
 - **Authentifizierung**, als Tabelle mit den drei unten aufgeführten Methoden.
 - **401 oder 403?** 401: keine gültigen Anmeldedaten (nicht angemeldet, Sitzung abgelaufen, Schlüssel unbekannt, widerrufen oder abgelaufen). 403: gültig, aber nicht
-  ausreichend (der Endpunkt erfordert eine Browsersitzung, eine andere Rolle, eine Berechtigung für das Projekt oder den Header `X-Requested-With: ContextIndex`).
+  ausreichend (der Endpunkt erfordert eine Browsersitzung oder einen Schlüssel mit dem nötigen Scope, eine andere Rolle, eine Berechtigung für das Projekt oder den Header `X-Requested-With: ContextIndex`).
   404 gilt auch für Projekte, die du nicht lesen darfst: Deren Existenz wird nicht offengelegt.
 - **Fehler**: Jeder Fehler ist ein Problem nach RFC 7807 (`application/problem+json`) mit `title`, `status`, `detail` und einer `traceId`, die du
   einem Administrator angeben kannst; 400 nennt jedes ungültige Feld in `errors`; 409 meldet einen widersprüchlichen Zustand; 429 die Ratenbegrenzung mit `Retry-After`.
@@ -49,9 +49,9 @@ Jeder Endpunkt lässt sich mit dem Anfrageclient der Seite ausprobieren. Welche 
 
 | Methode | Was du auf der Seite tun musst | Was damit möglich ist |
 |---|---|---|
-| Browsersitzung | Nichts. Du bist angemeldet; der Browser sendet dein Sitzungscookie (`ContextIndex.Auth`, HttpOnly) bei jeder Anfrage der Seite mit. Lass das Token-Feld leer. | Alles, was deine Rollen und Projektberechtigungen erlauben. Die einzige Möglichkeit, Endpunkte für Verwaltung und Administration aufzurufen. |
-| API-Schlüssel | Wähle **Bearer** im Anmeldebereich (bereits vorausgewählt) und füge den Schlüssel ein (`cix_…`). `X-Api-Key` funktioniert ebenfalls. | Ausschliesslich lesend: die Endpunkte für Wissen und den Graph-Explorer der Projekte, die der Schlüssel lesen darf. |
-| OAuth-Zugriffstoken | Derselbe Header `Authorization: Bearer` mit einem Token, das für einen MCP-Client ausgestellt wurde. | Ausschliesslich lesend, wie ein API-Schlüssel. |
+| Browsersitzung | Nichts. Du bist angemeldet; der Browser sendet dein Sitzungscookie (`ContextIndex.Auth`, HttpOnly) bei jeder Anfrage der Seite mit. Lass das Token-Feld leer. | Alles, was deine Rollen und Projektberechtigungen erlauben. Die einzige Möglichkeit, dein Passwort, deine Wiederherstellungscodes und Anmeldemethoden zu ändern. |
+| API-Schlüssel | Wähle **Bearer** im Anmeldebereich (bereits vorausgewählt) und füge den Schlüssel ein (`cix_…`). `X-Api-Key` funktioniert ebenfalls. | Hängt von den [Scopes](../http-api/authentication#key-scopes) des Schlüssels ab: `read` (Standard) erreicht die Endpunkte für Wissen und den Graph-Explorer der Projekte, die der Schlüssel lesen darf; `write` und `admin` ergänzen Verwaltung und Administration, nie mehr, als der Besitzer darf. |
+| OAuth-Zugriffstoken | Derselbe Header `Authorization: Bearer` mit einem Token, das für einen MCP-Client ausgestellt wurde. | Ausschliesslich lesend, wie ein Schlüssel mit dem Scope `read`. |
 
 - Anfragen, die den Zustand ändern (`POST`, `PUT`, `PATCH`, `DELETE`) und die Browsersitzung verwenden, müssen zusätzlich den Header
   `X-Requested-With: ContextIndex` senden. Die Seite füllt ihn für diese Operationen vorab aus; er schützt vor websiteübergreifenden Anfragen.
@@ -98,7 +98,7 @@ die API in Tools wie Postman zu importieren. <span class="ci-ui">OpenAPI (JSON)<
 |---|---|---|
 | `/api/docs` öffnet die Anmeldeseite. | Du bist nicht angemeldet oder die Sitzung ist abgelaufen. | Melde dich an; danach öffnet sich die Seite. |
 | Eine Anfrage von der Seite gibt 401 zurück. | Ein falscher, widerrufener oder abgelaufener Schlüssel im Token-Feld. | Korrigiere den Schlüssel oder leere das Feld, um deine Sitzung zu verwenden. |
-| Eine Anfrage mit einem API-Schlüssel gibt 403 zurück. | Der Endpunkt erfordert eine Browsersitzung: Schlüssel erlauben nur Lesezugriffe. | Leere das Token-Feld und sende die Anfrage mit deiner Sitzung. |
+| Eine Anfrage mit einem API-Schlüssel gibt 403 zurück. | Dem Schlüssel fehlt der Scope, den der Endpunkt verlangt, seinem Besitzer fehlt die Berechtigung, oder der Endpunkt erfordert eine Browsersitzung. | Verwende einen Schlüssel mit dem nötigen Scope, oder leere das Token-Feld und sende die Anfrage mit deiner Sitzung. |
 | Ein `POST` mit der Sitzung gibt 403 zurück. | `X-Requested-With: ContextIndex` wurde aus der Anfrage entfernt. | Sende den Header mit (er ist vorab ausgefüllt). |
 | Die Referenz ist auf Englisch, obwohl die Benutzeroberfläche eine andere Sprache verwendet. | Das Sprachcookie ist in diesem Browser nicht gesetzt (zum Beispiel bei einem neuen Tab in einem privaten Fenster). | Wähle die Sprache einmal in ContextIndex und öffne dann die Referenz erneut. |
 

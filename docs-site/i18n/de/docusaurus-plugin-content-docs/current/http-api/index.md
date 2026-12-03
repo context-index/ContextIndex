@@ -76,9 +76,9 @@ Das Dokument deklariert drei Sicherheitsschemas, und jede Operation führt die S
 
 | Schema | Typ | Akzeptiert von |
 |---|---|---|
-| `ApiKey` | Header `X-Api-Key` | Wissens- und Graph-Explorer-Endpunkten |
-| `Bearer` | `Authorization: Bearer cix_…` (OAuth-Zugriffstoken verwenden denselben Header) | Wissens- und Graph-Explorer-Endpunkten |
-| `Cookie` | dem Browsersitzungscookie `ContextIndex.Auth` | Jedem geschützten Endpunkt; das einzige Schema der Verwaltungs- und Administrationsendpunkte |
+| `ApiKey` | Header `X-Api-Key` | Wissens- und Graph-Explorer-Endpunkten; Verwaltungs- und Administrationsendpunkten mit einem Schlüssel, der den Scope `write` oder `admin` hat |
+| `Bearer` | `Authorization: Bearer cix_…` (OAuth-Zugriffstoken verwenden denselben Header) | Wissens- und Graph-Explorer-Endpunkten; Verwaltungs- und Administrationsendpunkten mit einem Schlüssel, der den Scope `write` oder `admin` hat |
+| `Cookie` | dem Browsersitzungscookie `ContextIndex.Auth` | Jedem geschützten Endpunkt; das einzige Schema der Endpunkte, die eine interaktive Sitzung verlangen |
 
 `GET /api/v1/health` hat keine Sicherheitsanforderung. Jede Operation nennt ausserdem in den Erweiterungen
 `x-contextindex-access` und `x-contextindex-rate-limit`, wer sie aufrufen darf und welche Ratenbegrenzung gilt (siehe [Zugriff im OpenAPI-Dokument](./http-api/reference#openapi-extensions)).
@@ -86,7 +86,7 @@ Das Dokument deklariert drei Sicherheitsschemas, und jede Operation führt die S
 ## Endpunktgruppen {#endpoint-groups}
 
 Die Gruppen sind die Tags der Referenz. „Lesen“ bedeutet jeder authentifizierte Aufrufer mit Lesezugriff auf das Projekt (Browsersitzung, API-Schlüssel
-oder OAuth-Token); „Sitzung“ bedeutet eine angemeldete Browsersitzung. Details pro Rolle: [Authentifizierung](./authentication.md#who-may-call-what).
+oder OAuth-Token); „Sitzung“ bedeutet eine angemeldete Browsersitzung oder einen API-Schlüssel mit dem Scope `write`. Details pro Rolle: [Authentifizierung](./authentication.md#who-may-call-what).
 
 | Gruppe (Tag) | Pfade | Zugriff | Zweck |
 |---|---|---|---|
@@ -217,8 +217,8 @@ hinzu.
 
 ### Indizierung auslösen {#example-indexing}
 
-Das Einreihen eines Indizierungslaufs ist eine **Verwaltungsoperation**: Dafür sind eine angemeldete Browsersitzung mit Verwaltungsberechtigung für das Projekt
-und der CSRF-Header erforderlich. API-Schlüssel erhalten `403`. Verwende für eine unbeaufsichtigte Indizierung den Indizierungszeitplan des Projekts oder die Befehlszeile
+Das Einreihen eines Indizierungslaufs ist eine **Verwaltungsoperation**: Dafür brauchst du die Verwaltungsberechtigung für das Projekt, mit einer angemeldeten Browsersitzung
+und dem CSRF-Header oder mit einem API-Schlüssel mit dem Scope `write` (ein nur lesender Schlüssel erhält `403`). Verwende für eine unbeaufsichtigte Indizierung einen solchen Schlüssel, den Indizierungszeitplan des Projekts oder die Befehlszeile
 ([contextindex index](../cli/index-command.md)).
 
 Ein Skript kann sich wie der Browser anmelden (mit einem lokalen Konto; mit Single Sign-on nicht möglich):
@@ -240,7 +240,7 @@ Index neu auf. Verfolge den Lauf mit `GET /api/v1/indexing/status?projectId=shop
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 Der `Location`-Header der Antwort verweist auf `GET /api/v1/monitoring/indexing/runs/{runId}`: Status, Zeitmessungen und Live-Fortschritt
-des Laufs, mit einer Browsersitzung (wie *Fehlgeschlagene Dateien wiederholen*). Ein erstelltes Projekt (`POST /api/v1/manage/projects`) antwortet mit
+des Laufs, mit einer Browsersitzung oder einem Schlüssel mit dem Scope `write` (wie *Fehlgeschlagene Dateien wiederholen*). Ein erstelltes Projekt (`POST /api/v1/manage/projects`) antwortet mit
 `Location` `GET /api/v1/manage/projects/{id}`, eine Referenzanfrage mit `GET /api/v1/admin/monitoring/reference-queries/{id}` und ein System-Webhook
 mit `GET /api/v1/admin/notifications/webhooks/{id}`; alle diese Endpunkte antworten.
 

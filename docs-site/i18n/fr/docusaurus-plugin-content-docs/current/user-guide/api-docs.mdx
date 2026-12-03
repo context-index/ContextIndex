@@ -33,11 +33,11 @@ colonne principale commence par la présentation de la **ContextIndex API**, pui
 L'introduction en haut de la référence fait partie du document OpenAPI. Elle présente :
 
 - **À quoi sert l'API** : la consultation des connaissances en lecture seule (recherche, documents, hiérarchie, entités, traces dans le graphe, analyse d'impact, tableaux,
-  explorateur de graphes) pour les outils et les assistants IA et, avec une session de navigateur, la gestion des projets et l'administration. JSON en camelCase,
+  explorateur de graphes) pour les outils et les assistants IA et, avec une session de navigateur ou une clé d'API ayant la portée `write` ou `admin`, la gestion des projets et l'administration. JSON en camelCase,
   énumérations sous forme de chaînes, valeurs null omises.
 - **Authentification**, sous la forme d'un tableau des trois méthodes ci-dessous.
 - **401 ou 403 ?** 401 : aucun identifiant valide (utilisateur non connecté, session expirée, clé inconnue, révoquée ou expirée). 403 : identifiants valides, mais
-  insuffisants (le point de terminaison nécessite une session de navigateur, un autre rôle, une autorisation sur le projet ou l'en-tête `X-Requested-With: ContextIndex`).
+  insuffisants (le point de terminaison nécessite une session de navigateur ou une clé ayant la portée requise, un autre rôle, une autorisation sur le projet ou l'en-tête `X-Requested-With: ContextIndex`).
   Le code 404 est également renvoyé pour les projets que vous ne pouvez pas consulter : leur existence n'est pas révélée.
 - **Erreurs** : chaque erreur est un problème conforme à la RFC 7807 (`application/problem+json`) avec `title`, `status`, `detail` et un `traceId` à communiquer à
   un administrateur ; le code 400 indique chaque champ invalide dans `errors` ; le code 409 signale un conflit d'état ; le code 429 signale la limite de débit avec `Retry-After`.
@@ -49,9 +49,9 @@ Vous pouvez tester chaque point de terminaison avec le client de requêtes de la
 
 | Méthode | Que faire sur la page | Ce qu'elle permet |
 |---|---|---|
-| Session de navigateur | Rien. Vous êtes connecté ; le navigateur envoie votre cookie de session (`ContextIndex.Auth`, HttpOnly) avec chaque requête de la page. Laissez le champ du jeton vide. | Tout ce que vos rôles et vos autorisations sur les projets permettent. C'est le seul moyen d'appeler les points de terminaison de gestion et d'administration. |
-| Clé d'API | Choisissez **Bearer** dans le panneau d'authentification (cette option est présélectionnée) et collez la clé (`cix_…`). `X-Api-Key` fonctionne également. | Lecture seule : les points de terminaison de connaissances et de l'explorateur de graphes des projets que la clé autorise à consulter. |
-| Jeton d'accès OAuth | Le même en-tête `Authorization: Bearer` avec un jeton délivré à un client MCP. | Lecture seule, comme une clé d'API. |
+| Session de navigateur | Rien. Vous êtes connecté ; le navigateur envoie votre cookie de session (`ContextIndex.Auth`, HttpOnly) avec chaque requête de la page. Laissez le champ du jeton vide. | Tout ce que vos rôles et vos autorisations sur les projets permettent. C'est le seul moyen de modifier votre mot de passe, vos codes de récupération et vos méthodes de connexion. |
+| Clé d'API | Choisissez **Bearer** dans le panneau d'authentification (cette option est présélectionnée) et collez la clé (`cix_…`). `X-Api-Key` fonctionne également. | Dépend des [portées](../http-api/authentication#key-scopes) de la clé : `read` (par défaut) donne accès aux points de terminaison de connaissances et de l'explorateur de graphes des projets que la clé autorise à consulter ; `write` et `admin` y ajoutent la gestion et l'administration, jamais au-delà de ce que le propriétaire peut faire. |
+| Jeton d'accès OAuth | Le même en-tête `Authorization: Bearer` avec un jeton délivré à un client MCP. | Lecture seule, comme une clé ayant la portée `read`. |
 
 - Les requêtes qui modifient l'état (`POST`, `PUT`, `PATCH`, `DELETE`) et utilisent la session de navigateur doivent également envoyer l'en-tête
   `X-Requested-With: ContextIndex`. La page le préremplit pour ces opérations ; il protège contre les requêtes intersites.
@@ -98,7 +98,7 @@ l'API dans des outils comme Postman. Le lien <span class="ci-ui">OpenAPI (JSON)<
 |---|---|---|
 | `/api/docs` ouvre la page de connexion. | Vous n'êtes pas connecté ou la session a expiré. | Connectez-vous ; la page s'ouvre ensuite. |
 | Une requête envoyée depuis la page renvoie 401. | Une clé incorrecte, révoquée ou expirée se trouve dans le champ du jeton. | Corrigez la clé ou videz le champ pour utiliser votre session. |
-| Une requête avec une clé d'API renvoie 403. | Le point de terminaison nécessite une session de navigateur : les clés donnent uniquement un accès en lecture seule. | Videz le champ du jeton et envoyez la requête avec votre session. |
+| Une requête avec une clé d'API renvoie 403. | La clé n'a pas la portée requise par le point de terminaison, son propriétaire n'a pas l'autorisation, ou le point de terminaison nécessite une session de navigateur. | Utilisez une clé ayant la portée requise, ou videz le champ du jeton et envoyez la requête avec votre session. |
 | Une requête `POST` avec la session renvoie 403. | `X-Requested-With: ContextIndex` a été retiré de la requête. | Envoyez l'en-tête (il est prérempli). |
 | La référence est en anglais alors que l'interface ne l'est pas. | Le cookie de langue n'est pas défini dans ce navigateur (par exemple, dans un nouvel onglet d'une fenêtre de navigation privée). | Choisissez une fois la langue dans ContextIndex, puis ouvrez à nouveau la référence. |
 

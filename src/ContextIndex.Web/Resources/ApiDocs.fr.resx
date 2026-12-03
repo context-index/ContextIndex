@@ -545,17 +545,17 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Réanalyser le répertoire des plugins, activer les plugins approuvés qui ne sont pas chargés et désactiver les plugins sans approbation.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Lire un document par projet et chemin.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Lire un document (pagination par plages de lignes).</value></data>
-  <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Récupération des connaissances en lecture seule (recherche, documents, hiérarchie, entités, traces de graphe, analyse d'impact, tables, explorateur de graphes) pour
-les outils et assistants IA, et — avec une session du navigateur — gestion des projets et administration. JSON en camelCase, enums sous forme de
+  <data name="Read_only_knowledge_retrieval_01033f4b" xml:space="preserve"><value>Récupération des connaissances en lecture seule (recherche, documents, hiérarchie, entités, traces de graphe, analyse d'impact, tables, explorateur de graphes) pour
+les outils et assistants IA, et — avec une session du navigateur ou une clé d'API ayant la portée write ou admin — gestion des projets et administration. JSON en camelCase, enums sous forme de
 chaînes, valeurs null omises.
 
 ## Authentification
 
 | Méthode | Comment l'envoyer | Ce qu'elle permet |
 |---|---|---|
-| Session du navigateur | Rien à saisir : lorsque vous êtes connecté à ContextIndex dans ce navigateur, chaque requête envoyée depuis cette page transmet automatiquement votre cookie de session (`ContextIndex.Auth`, HttpOnly). | Tout ce que vos rôles et vos autorisations sur les projets autorisent. Seul moyen d'appeler les points de terminaison de gestion et d'administration. Les requêtes qui modifient l'état (POST, PUT, PATCH, DELETE) doivent aussi envoyer `X-Requested-With: ContextIndex` — l'en-tête est prérempli sur ces opérations. |
-| Clé d'API | `Authorization: Bearer cix_...` — choisissez **Bearer** dans le panneau d'authentification de cette page et collez la clé. `X-Api-Key: cix_...` fonctionne également. | **Lecture seule** : points de terminaison des connaissances et de l'explorateur de graphes des projets que la clé peut lire (les projets du propriétaire, éventuellement restreints par clé). Jamais la gestion ni l'administration. |
-| Jeton d'accès OAuth | `Authorization: Bearer &lt;access token&gt;` délivré par le serveur d'autorisation intégré (clients MCP distants). | Lecture seule, comme les clés d'API. |
+| Session du navigateur | Rien à saisir : lorsque vous êtes connecté à ContextIndex dans ce navigateur, chaque requête envoyée depuis cette page transmet automatiquement votre cookie de session (`ContextIndex.Auth`, HttpOnly). | Tout ce que vos rôles et vos autorisations sur les projets autorisent. Seul moyen de modifier votre mot de passe, vos codes de récupération et vos méthodes de connexion. Les requêtes qui modifient l'état (POST, PUT, PATCH, DELETE) doivent aussi envoyer `X-Requested-With: ContextIndex` — l'en-tête est prérempli sur ces opérations. |
+| Clé d'API | `Authorization: Bearer cix_...` — choisissez **Bearer** dans le panneau d'authentification de cette page et collez la clé. `X-Api-Key: cix_...` fonctionne également. | **Lecture seule** par défaut : points de terminaison des connaissances et de l'explorateur de graphes des projets que la clé peut lire (les projets du propriétaire, éventuellement restreints par clé). La portée `write` ajoute la gestion des projets, le chat et la supervision, la portée `admin` l'administration ; jamais au-delà de ce que le propriétaire peut faire. |
+| Jeton d'accès OAuth | `Authorization: Bearer &lt;access token&gt;` délivré par le serveur d'autorisation intégré (clients MCP distants). | Lecture seule, comme une clé d'API sans la portée write ou admin. |
 
 **Créer une clé d'API :** dans l'interface web, ouvrez **Accès API** (`/account/api-keys`) → *Créer une clé d'API*, choisissez un nom, des
 projets facultatifs et une date d'expiration, puis copiez le secret — il n'est affiché qu'une seule fois et n'est stocké que sous forme de hachage. Avec une session du navigateur, la même opération est possible avec
@@ -568,8 +568,8 @@ projets facultatifs et une date d'expiration, puis copiez le secret — il n'est
 
 - **401 Unauthorized** — aucun identifiant valide : non connecté, session expirée, ou clé d'API inconnue, révoquée ou
   expirée. Reconnectez-vous ou envoyez une clé valide.
-- **403 Forbidden** — les identifiants sont valides mais insuffisants : le point de terminaison nécessite une session du navigateur (les clés d'API et
-  les jetons OAuth sont en lecture seule), un autre rôle (administrateur, gestionnaire de projet), une autorisation sur le projet, ou l'en-tête
+- **403 Forbidden** — les identifiants sont valides mais insuffisants : le point de terminaison nécessite une session du navigateur ou une clé d'API ayant la portée write
+  ou admin (les jetons OAuth sont en lecture seule), un autre rôle (administrateur, gestionnaire de projet), une autorisation sur le projet, ou l'en-tête
   `X-Requested-With: ContextIndex` est manquant.
 - **404 Not found** — également pour les projets que vous ne pouvez pas lire : leur existence n'est pas révélée.
 

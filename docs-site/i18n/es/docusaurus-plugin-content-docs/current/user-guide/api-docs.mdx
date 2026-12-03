@@ -33,11 +33,11 @@ principal comienza con la introducción de **ContextIndex API** y después descr
 La introducción situada al principio de la referencia forma parte del documento OpenAPI. Incluye:
 
 - **Para qué sirve la API**: recuperación de conocimiento en modo de solo lectura (búsqueda, documentos, jerarquía, entidades, rastreos del grafo, análisis de impacto, tablas,
-  explorador de grafos) para herramientas y asistentes de IA y, con una sesión del navegador, gestión de proyectos y administración. JSON en camelCase,
+  explorador de grafos) para herramientas y asistentes de IA y, con una sesión del navegador o una clave de API con el ámbito `write` o `admin`, gestión de proyectos y administración. JSON en camelCase,
   enumeraciones como cadenas y valores nulos omitidos.
 - **Autenticación**, en una tabla con los tres métodos que se indican a continuación.
 - **¿401 o 403?** 401: no hay credenciales válidas (no se ha iniciado sesión, la sesión ha caducado, la clave es desconocida, está revocada o ha caducado). 403: las credenciales son válidas, pero no
-  suficientes (el endpoint requiere una sesión del navegador, otro rol, permiso sobre el proyecto o el encabezado `X-Requested-With: ContextIndex`
+  suficientes (el endpoint requiere una sesión del navegador o una clave con el ámbito necesario, otro rol, permiso sobre el proyecto o el encabezado `X-Requested-With: ContextIndex`
   ). También se devuelve 404 para los proyectos que no puede leer: no se revela su existencia.
 - **Errores**: cada error es un problema conforme a RFC 7807 (`application/problem+json`) con `title`, `status`, `detail` y un `traceId` que puede facilitar a
   un administrador; 400 identifica cada campo no válido en `errors`; 409 informa de un conflicto de estado; 429 indica el límite de solicitudes con `Retry-After`.
@@ -49,9 +49,9 @@ Puede probar cada endpoint con el cliente de solicitudes de la página. Estas so
 
 | Método | Qué hacer en la página | Qué permite hacer |
 |---|---|---|
-| Sesión del navegador | Nada. Ya ha iniciado sesión; el navegador envía su cookie de sesión (`ContextIndex.Auth`, HttpOnly) con cada solicitud de la página. Deje vacío el campo del token. | Todo lo que permitan sus roles y permisos sobre los proyectos. Es la única forma de llamar a los endpoints de gestión y administración. |
-| Clave de API | Seleccione **Bearer** en el panel de autenticación (es la opción preseleccionada) y pegue la clave (`cix_…`). `X-Api-Key` también funciona. | Solo lectura: los endpoints de conocimiento y del explorador de grafos de los proyectos que la clave permite leer. |
-| Token de acceso OAuth | El mismo encabezado `Authorization: Bearer` con un token emitido para un cliente MCP. | Solo lectura, como una clave de API. |
+| Sesión del navegador | Nada. Ya ha iniciado sesión; el navegador envía su cookie de sesión (`ContextIndex.Auth`, HttpOnly) con cada solicitud de la página. Deje vacío el campo del token. | Todo lo que permitan sus roles y permisos sobre los proyectos. Es la única forma de cambiar su contraseña, sus códigos de recuperación y sus métodos de inicio de sesión. |
+| Clave de API | Seleccione **Bearer** en el panel de autenticación (es la opción preseleccionada) y pegue la clave (`cix_…`). `X-Api-Key` también funciona. | Depende de los [ámbitos](../http-api/authentication#key-scopes) de la clave: `read` (predeterminado) llega a los endpoints de conocimiento y del explorador de grafos de los proyectos que la clave permite leer; `write` y `admin` añaden la gestión y la administración, nunca más de lo que puede hacer el propietario. |
+| Token de acceso OAuth | El mismo encabezado `Authorization: Bearer` con un token emitido para un cliente MCP. | Solo lectura, como una clave con el ámbito `read`. |
 
 - Las solicitudes que modifican el estado (`POST`, `PUT`, `PATCH`, `DELETE`) y utilizan la sesión del navegador también deben enviar el encabezado
   `X-Requested-With: ContextIndex`. La página lo rellena de forma predeterminada en estas operaciones; protege frente a solicitudes entre sitios.
@@ -98,7 +98,7 @@ la API en herramientas como Postman. <span class="ci-ui">OpenAPI (JSON)</span> e
 |---|---|---|
 | `/api/docs` abre la página de inicio de sesión. | No ha iniciado sesión o la sesión ha caducado. | Inicie sesión; la página se abrirá después. |
 | Una solicitud desde la página devuelve 401. | Hay una clave incorrecta, revocada o caducada en el campo del token. | Corrija la clave o vacíe el campo para utilizar su sesión. |
-| Una solicitud con una clave de API devuelve 403. | El endpoint requiere una sesión del navegador: las claves son de solo lectura. | Vacíe el campo del token y envíe la solicitud con su sesión. |
+| Una solicitud con una clave de API devuelve 403. | La clave no tiene el ámbito que necesita el endpoint, su propietario no tiene el permiso o el endpoint requiere una sesión del navegador. | Use una clave con el ámbito necesario, o vacíe el campo del token y envíe la solicitud con su sesión. |
 | Un `POST` con la sesión devuelve 403. | Se ha quitado `X-Requested-With: ContextIndex` de la solicitud. | Envíe el encabezado (está rellenado de forma predeterminada). |
 | La referencia está en inglés aunque la interfaz esté en otro idioma. | La cookie de idioma no está configurada en este navegador (por ejemplo, en una pestaña nueva de una ventana privada). | Seleccione el idioma en ContextIndex una vez y vuelva a abrir la referencia. |
 

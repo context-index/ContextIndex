@@ -545,17 +545,17 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Eklentiler dizinini yeniden tara, yüklenmemiş onaylı eklentileri etkinleştir ve onayı olmayan eklentileri devre dışı bırak.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Bir belgeyi proje ve yola göre oku.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Bir belgeyi oku (satır aralığıyla sayfalama).</value></data>
-  <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Araçlar ve yapay zekâ asistanları için salt okunur bilgi erişimi (arama, belgeler, hiyerarşi, varlıklar, graf izleri, etki analizi, tablolar, graf gezgini);
-tarayıcı oturumuyla ise ayrıca proje yönetimi ve sistem yönetimi. JSON alan adları camelCase biçimindedir, enum değerleri
+  <data name="Read_only_knowledge_retrieval_01033f4b" xml:space="preserve"><value>Araçlar ve yapay zekâ asistanları için salt okunur bilgi erişimi (arama, belgeler, hiyerarşi, varlıklar, graf izleri, etki analizi, tablolar, graf gezgini);
+tarayıcı oturumuyla veya write ya da admin kapsamlı bir API anahtarıyla ise ayrıca proje yönetimi ve sistem yönetimi. JSON alan adları camelCase biçimindedir, enum değerleri
 string olarak döner, null değerler atlanır.
 
 ## Kimlik doğrulama
 
 | Yöntem | Nasıl gönderilir | Neler yapabilir |
 |---|---|---|
-| Tarayıcı oturumu | Girilecek bir şey yoktur: bu tarayıcıda ContextIndex oturumunuz açıksa, bu sayfadan gönderilen her istek oturum çerezinizi (`ContextIndex.Auth`, HttpOnly) otomatik olarak taşır. | Rollerinizin ve proje izinlerinizin izin verdiği her şey. Proje yönetimi ve sistem yönetimi uç noktalarını çağırmanın tek yolu budur. Durum değiştiren istekler (POST, PUT, PATCH, DELETE) ayrıca `X-Requested-With: ContextIndex` göndermelidir — bu başlık ilgili işlemlerde önceden doldurulmuştur. |
-| API anahtarı | `Authorization: Bearer cix_...` — bu sayfanın kimlik doğrulama panelinde **Bearer** seçeneğini seçin ve anahtarı yapıştırın. `X-Api-Key: cix_...` de çalışır. | **Salt okunur**: anahtarın okuyabildiği projelerin bilgi ve graf gezgini uç noktaları (sahibinin projeleri, isteğe bağlı olarak anahtar bazında kısıtlanabilir). Proje yönetimi veya sistem yönetimi asla yapılamaz. |
-| OAuth erişim token'ı | Gömülü yetkilendirme sunucusunun (uzak MCP istemcileri için) verdiği `Authorization: Bearer &lt;access token&gt;`. | API anahtarları gibi salt okunur. |
+| Tarayıcı oturumu | Girilecek bir şey yoktur: bu tarayıcıda ContextIndex oturumunuz açıksa, bu sayfadan gönderilen her istek oturum çerezinizi (`ContextIndex.Auth`, HttpOnly) otomatik olarak taşır. | Rollerinizin ve proje izinlerinizin izin verdiği her şey. Parolanızı, kurtarma kodlarınızı ve oturum açma yöntemlerinizi değiştirmenin tek yolu budur. Durum değiştiren istekler (POST, PUT, PATCH, DELETE) ayrıca `X-Requested-With: ContextIndex` göndermelidir — bu başlık ilgili işlemlerde önceden doldurulmuştur. |
+| API anahtarı | `Authorization: Bearer cix_...` — bu sayfanın kimlik doğrulama panelinde **Bearer** seçeneğini seçin ve anahtarı yapıştırın. `X-Api-Key: cix_...` de çalışır. | Varsayılan olarak **salt okunur**: anahtarın okuyabildiği projelerin bilgi ve graf gezgini uç noktaları (sahibinin projeleri, isteğe bağlı olarak anahtar bazında kısıtlanabilir). `write` kapsamı proje yönetimi, sohbet ve izlemeyi, `admin` kapsamı sistem yönetimini ekler; sahibinin yapabildiğinden fazlası asla yapılamaz. |
+| OAuth erişim token'ı | Gömülü yetkilendirme sunucusunun (uzak MCP istemcileri için) verdiği `Authorization: Bearer &lt;access token&gt;`. | write veya admin kapsamı olmayan bir API anahtarı gibi salt okunur. |
 
 **API anahtarı oluşturma:** web arayüzünde **API Erişimi** (`/account/api-keys`) → *API anahtarı oluştur* yolunu izleyin, bir ad, isteğe bağlı
 projeler ve bir geçerlilik süresi seçin, ardından gizli değeri kopyalayın — yalnızca bir kez gösterilir ve yalnızca hash olarak saklanır. Tarayıcı oturumuyla aynı işlem
@@ -568,8 +568,8 @@ projeler ve bir geçerlilik süresi seçin, ardından gizli değeri kopyalayın 
 
 - **401 Unauthorized** — geçerli kimlik bilgisi yok: oturum açılmamış, oturumun süresi dolmuş ya da API anahtarı bilinmiyor, iptal edilmiş veya
   süresi dolmuş. Yeniden oturum açın veya geçerli bir anahtar gönderin.
-- **403 Forbidden** — kimlik bilgileri geçerli ancak yeterli değil: uç nokta bir tarayıcı oturumu (API anahtarları ve
-  OAuth token'ları salt okunurdur), başka bir rol (yönetici, proje bakımcısı) veya projede izin gerektiriyor ya da
+- **403 Forbidden** — kimlik bilgileri geçerli ancak yeterli değil: uç nokta bir tarayıcı oturumu veya write ya da admin kapsamlı bir API anahtarı
+  (OAuth token'ları salt okunurdur), başka bir rol (yönetici, proje bakımcısı) veya projede izin gerektiriyor ya da
   `X-Requested-With: ContextIndex` başlığı eksik.
 - **404 Not found** — okuyamadığınız projeler için de döner: bu projelerin var olup olmadığı açığa çıkarılmaz.
 
