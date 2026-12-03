@@ -60,7 +60,7 @@ Debajo del catálogo: los [perfiles de embeddings](#embedding-profiles).
 
 | Modelo | Tamaño de vector | Entrada | Descarga | Licencia | Recomendación |
 |---|---|---|---|---|---|
-| multilingual-e5-small (int8) | 384 | 512 tokens | unos 135 MB | MIT | <span class="ci-ui" data-key="EmbSpeedFastest">El más rápido</span>. El predeterminado. |
+| multilingual-e5-small (int8) | 384 | 512 tokens | unos 135 MB | MIT | <span class="ci-ui" data-key="ModelBadgeFast">El más rápido</span>. El predeterminado. |
 | multilingual-e5-small (fp16, GPU) | 384 | 512 tokens | unos 252 MB | MIT | Solo para aceleración por GPU (DirectML); en la CPU, el modelo int8 es más rápido. |
 | EmbeddingGemma 300M (4 bits) | 768 (también 512, 256, 128) | 2048 tokens | unos 217 MB | Condiciones de uso de Gemma (deben aceptarse) | <span class="ci-ui" data-key="ModelBadgeBest">Mejor calidad, también para código</span> |
 | Qwen3-Embedding 0.6B (fp32) | 1024 (también 768, 512, 256, 128) | 32 768 tokens | unos 2.4 GB | Apache-2.0 | <span class="ci-ui" data-key="ModelBadgeLarge">Alta calidad, grande</span> |
@@ -91,8 +91,8 @@ que utilizan el modelo ([más abajo](#live-usage)), dónde puede ejecutarse en e
 velocidad prevista más alta. El resto está tras <span class="ci-ui" data-key="Details">Detalles</span> (la imagen lo muestra abierto):
 
 1. El nombre, con la precisión y el tamaño de vector.
-2. Distintivos: <span class="ci-ui" data-key="AiDefaultModel">Modelo predeterminado</span> (lo utiliza el perfil predeterminado) o <span class="ci-ui" data-key="AccelerationInEffect">En uso</span> (lo utiliza otro
-   perfil), la recomendación (<span class="ci-ui" data-key="EmbSpeedFastest">El más rápido</span>, <span class="ci-ui" data-key="ModelBadgeBest">Mejor calidad, también para código</span>,
+2. Distintivos: <span class="ci-ui" data-key="AiDefaultModel">Modelo predeterminado</span> (lo utiliza el perfil predeterminado) o <span class="ci-ui" data-key="ModelInUse">En uso</span> (lo utiliza otro
+   perfil), la recomendación (<span class="ci-ui" data-key="ModelBadgeFast">El más rápido</span>, <span class="ci-ui" data-key="ModelBadgeBest">Mejor calidad, también para código</span>,
    <span class="ci-ui" data-key="ModelBadgeLarge">Alta calidad, grande</span>) y <span class="ci-ui" data-key="LicenseAcceptanceRequired">Requiere aceptar la licencia</span>.
 3. La recomendación (en <span class="ci-ui" data-key="Details">Detalles</span>): para qué resulta adecuado el modelo, según las mediciones respecto al predeterminado.
 4. Los datos: <span class="ci-ui">… dimensiones · hasta … tokens · … · …</span> (idiomas y variante), <span class="ci-ui">tamaños de
@@ -100,7 +100,7 @@ velocidad prevista más alta. El resto está tras <span class="ci-ui" data-key="
    repositorio de origen.
 5. <span class="ci-ui">medido: Recall@10 … · MRR@10 … (búsqueda híbrida, conjunto de evaluación)</span> y la velocidad estimada
    <span class="ci-ui">≈ … fragmentos/s en este equipo</span>. Debajo, <span class="ci-ui">Usado por los perfiles: …</span>.
-6. El estado y los botones: <span class="ci-ui" data-key="AccelerationState_installed">Instalado</span> o <span class="ci-ui" data-key="AccelerationState_not-installed">No instalado</span>;
+6. El estado y los botones: <span class="ci-ui" data-key="Installed">Instalado</span> o <span class="ci-ui" data-key="NotInstalled">No instalado</span>;
    <span class="ci-ui" data-key="AiVerify">Verificar</span>, <span class="ci-ui" data-key="DeleteModel">Eliminar archivos</span>, <span class="ci-ui" data-key="AiDownload">Descargar</span> o
    <span class="ci-ui" data-key="Redownload">Volver a descargar</span>, y <span class="ci-ui" data-key="UseThisModel">Usar este modelo</span> (no aparece en el modelo predeterminado, cuyo perfil se
    edita en la tabla).
@@ -195,7 +195,7 @@ tarea, pooling, longitud de entrada). Los proyectos lo usan cuando es el predete
 
 Si el modelo aún no se ha descargado, se añade: <span class="ci-ui" data-key="UseModelNotInstalled">El modelo aún no está instalado. Descárguelo en el catálogo; después, los embeddings de los proyectos afectados se generan
 automáticamente (opción «Indexar automáticamente tras descargar un modelo»).</span>
-<span class="ci-ui" data-key="RangeApply">Aplicar</span> guarda el perfil (<span class="ci-ui" data-key="ProfileSaved">Perfil de embeddings guardado.</span>) y, si se regeneran los embeddings,
+<span class="ci-ui" data-key="UseModelApply">Aplicar</span> guarda el perfil (<span class="ci-ui" data-key="ProfileSaved">Perfil de embeddings guardado.</span>) y, si se regeneran los embeddings,
 <span class="ci-ui">… ejecuciones de indexación en cola.</span>
 
 ## Perfiles de embeddings {#embedding-profiles}
@@ -212,20 +212,20 @@ automáticamente (opción «Indexar automáticamente tras descargar un modelo»)
 />
 
 1. <span class="ci-ui" data-key="DiagRptName">Nombre</span>: el nombre para mostrar y, debajo, el id y el espacio vectorial (*clave del modelo*, por ejemplo
-   `onnx:multilingual-e5-small@…`). A continuación aparecen las columnas <span class="ci-ui" data-key="AiProvider">Proveedor</span>, <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> (con
+   `onnx:multilingual-e5-small@…`). A continuación aparecen las columnas <span class="ci-ui" data-key="Provider">Proveedor</span>, <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> (con
    <span class="ci-ui">… dimensiones · … tokens · lote …</span>; <span class="ci-ui" data-key="AutoDetect">automático</span> mientras se detecta el tamaño) y
    <span class="ci-ui" data-key="Endpoint">Endpoint</span> (con <span class="ci-ui" data-key="RemoteAllowed">remoto permitido</span> cuando se puede utilizar un servidor no local).
-2. <span class="ci-ui" data-key="AiStatus">Estado</span>: <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span>, <span class="ci-ui" data-key="Enabled">Habilitado</span> o
+2. <span class="ci-ui" data-key="AiStatus">Estado</span>: <span class="ci-ui" data-key="Default">Predeterminado</span>, <span class="ci-ui" data-key="Enabled">Habilitado</span> o
    <span class="ci-ui" data-key="Disabled">Deshabilitado</span>, y el resultado de la última prueba.
 3. <span class="ci-ui" data-key="EmbeddingProgress">Progreso de los embeddings</span>: <span class="ci-ui">… / … fragmentos con embeddings · … proyectos</span>, con
    <span class="ci-ui">… pendientes · ≈ …</span> mientras haya fragmentos en espera; o <span class="ci-ui" data-key="NoProjectsUseProfile">Ningún proyecto usa este perfil.</span> Se
    actualiza cada 10 segundos mientras haya fragmentos en espera.
 4. Los botones: <span class="ci-ui" data-key="ReembedProfile">Regenerar embeddings ahora</span> (pone en cola ejecuciones para los proyectos del perfil; <span class="ci-ui">… ejecuciones de indexación
-   en cola.</span>), <span class="ci-ui" data-key="NtfTest">Probar</span>, <span class="ci-ui" data-key="Edit">Editar</span> y <span class="ci-ui" data-key="Delete">Eliminar</span>
+   en cola.</span>), <span class="ci-ui" data-key="TestProfile">Probar</span>, <span class="ci-ui" data-key="Edit">Editar</span> y <span class="ci-ui" data-key="Delete">Eliminar</span>
    (no aparece para el perfil predeterminado; pregunta <span class="ci-ui">¿Eliminar el perfil de embeddings «…»? Sus vectores se eliminan en la siguiente ejecución de
    indexación.</span>).
 
-<span class="ci-ui" data-key="NtfTest">Probar</span> genera el embedding de un breve texto de muestra y muestra <span class="ci-ui">… · embedding de muestra con … dimensiones</span>,
+<span class="ci-ui" data-key="TestProfile">Probar</span> genera el embedding de un breve texto de muestra y muestra <span class="ci-ui">… · embedding de muestra con … dimensiones</span>,
 el mensaje del proveedor si se produce un error, o <span class="ci-ui" data-key="ProfileDisabledOrMissing">El perfil está deshabilitado o no existe.</span> La prueba se interrumpe tras 60
 segundos.
 
@@ -257,7 +257,7 @@ La captura de pantalla muestra un segundo perfil deshabilitado para un servidor 
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="ProfileId">Id del perfil</span> | <span class="ci-ui" data-key="ProfileIdHint">Letras minúsculas, dígitos, '-', '_' o '.'</span>, hasta 64 caracteres | No se puede cambiar tras la creación. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Nombre para mostrar</span> | hasta 120 caracteres | Se muestra en todas partes; vacío = el id. |
-| 3 | <span class="ci-ui" data-key="AiProvider">Proveedor</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span> y proveedores de plugins | |
+| 3 | <span class="ci-ui" data-key="Provider">Proveedor</span> | ONNX Runtime · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span>, Ollama · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span>, OpenAI API (LM Studio, llama.cpp, vLLM) · <span class="ci-ui" data-key="ExtensionPointBuiltIn">Integrado</span> y proveedores de plugins | |
 | 4 | <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> | ONNX: un modelo del catálogo (<span class="ci-ui" data-key="OnnxModelHint">Funciona totalmente sin conexión una vez descargado.</span>), que rellena los demás campos. Otros proveedores: el nombre del modelo en el servidor, por ejemplo `bge-m3` (Ollama) o `text-embedding-nomic-embed-text-v1.5`. | |
 | | <span class="ci-ui" data-key="Endpoint">Endpoint</span> (solo servidores) | por ejemplo `http://localhost:11434` (Ollama) o `http://localhost:1234/v1` | <span class="ci-ui" data-key="EndpointHint">Solo direcciones de bucle invertido (loopback), salvo que se permitan endpoints remotos.</span> |
 | | <span class="ci-ui" data-key="AllowRemoteEndpoint">Permitir endpoint remoto</span> (solo servidores) | activado / desactivado | Advierte <span class="ci-ui" data-key="AllowRemoteEndpointWarning">El texto fuente se enviará a este endpoint para generar embeddings. Habilítelo solo para servidores de confianza.</span> |
@@ -300,17 +300,17 @@ en su siguiente ejecución de indexación.</span> <span class="ci-ui" data-key="
 de sus embeddings y cambios para uno, varios o todos los proyectos.</span>
 
 1. <span class="ci-ui" data-key="ProjectEmbeddingsSearch">Buscar proyectos</span> (<span class="ci-ui" data-key="ProjectEmbeddingsSearchPlaceholder">Nombre, id o modelo</span>).
-2. <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span>: <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span>, <span class="ci-ui" data-key="ProjectEmbeddingsFollowsDefault">Siguen el predeterminado</span> o un
+2. <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span>: <span class="ci-ui" data-key="ProjectEmbeddingsAllModels">Todos los modelos</span>, <span class="ci-ui" data-key="ProjectEmbeddingsFollowsDefault">Siguen el predeterminado</span> o un
    modelo.
 3. <span class="ci-ui">Cambiar seleccionados (…)</span> para los proyectos marcados en la primera columna, y <span class="ci-ui" data-key="ProjectEmbeddingsChangeAll">Cambiar todos los
    proyectos</span>. Encima de la tabla: <span class="ci-ui">… de … proyectos</span>, <span class="ci-ui">… seleccionado(s)</span> y
    <span class="ci-ui" data-key="ProjectEmbeddingsClearSelection">Borrar selección</span>.
-4. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embeddings</span>: el nombre del perfil, <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> cuando el proyecto sigue el
-   predeterminado, <span class="ci-ui" data-key="AccelerationState_not-installed">No instalado</span> o <span class="ci-ui" data-key="Disabled">Deshabilitado</span> y, debajo, el proveedor y el modelo.
+4. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embeddings</span>: el nombre del perfil, <span class="ci-ui" data-key="Default">Predeterminado</span> cuando el proyecto sigue el
+   predeterminado, <span class="ci-ui" data-key="NotInstalled">No instalado</span> o <span class="ci-ui" data-key="Disabled">Deshabilitado</span> y, debajo, el proveedor y el modelo.
    <span class="ci-ui" data-key="ProjectEmbeddingsNoModel">Sin modelo (búsqueda semántica deshabilitada)</span> cuando no se aplica ningún perfil. La siguiente columna muestra las
    <span class="ci-ui" data-key="Dimensions">Dimensiones</span>.
 5. <span class="ci-ui" data-key="EmbeddingProgress">Progreso de los embeddings</span>: <span class="ci-ui">… / … fragmentos con vectores</span>, <span class="ci-ui">… pendientes ·
-   ≈ …</span>, o <span class="ci-ui" data-key="GsNotIndexed">Aún no indexado</span>. A continuación aparece la columna <span class="ci-ui" data-key="ProjectEmbeddingsLastIndexing">Última indexación</span>, con
+   ≈ …</span>, o <span class="ci-ui" data-key="ProjectEmbeddingsNoChunks">Aún no indexado</span>. A continuación aparece la columna <span class="ci-ui" data-key="ProjectEmbeddingsLastIndexing">Última indexación</span>, con
    <span class="ci-ui" data-key="ProjectEmbeddingsIndexingQueued">Indexación en cola</span> mientras una ejecución está en espera, y <span class="ci-ui" data-key="ProjectEmbeddingsApply">Cambiar modelo</span> en cada fila.
 
 ### Cambiar el modelo de los proyectos {#changing-the-model-of-projects}
@@ -380,7 +380,7 @@ poco rendimiento con él.
    Las opciones que no se pueden utilizar aquí están deshabilitadas e indican el motivo.
 3. <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Perfiles de embeddings</span>: el hardware de cada perfil (o el predeterminado), dónde está
    <span class="ci-ui" data-key="EmbHwColPlanned">Previsto</span> que se ejecute su modelo y dónde <span class="ci-ui" data-key="EmbHwColRunning">Se ejecuta en</span> (etiquetas cuyo (i) da el motivo); el menú "⋯"
-   contiene <span class="ci-ui" data-key="EmbHwLoadNow">Cargar ahora</span> y <span class="ci-ui" data-key="AiUnload">Descargar de memoria</span>.
+   contiene <span class="ci-ui" data-key="EmbHwLoadNow">Cargar ahora</span> y <span class="ci-ui" data-key="EmbHwUnload">Descargar de memoria</span>.
 4. <span class="ci-ui" data-key="LiveUsage">Uso en directo</span>: toda la indexación en curso y, para cada perfil, qué hace ahora y en qué dispositivo
    ([más abajo](#live-usage)). La imagen se tomó mientras se indexaba un proyecto.
 5. <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Velocidad de indexación</span>: la velocidad prevista de cada perfil (medida o estimada) y qué hardware sería
@@ -401,7 +401,7 @@ Contenido de la pestaña, de arriba abajo:
 - <span class="ci-ui" data-key="DiagRptEmbeddingProfiles">Perfiles de embeddings</span>: cada perfil local sigue la opción predeterminada o tiene su propia selección. Las columnas
   <span class="ci-ui" data-key="EmbHwColPlanned">Previsto</span> (dónde se ejecutará su modelo, con el motivo cuando no sea en una GPU) y <span class="ci-ui" data-key="EmbHwColRunning">Se ejecuta en</span>
   (dónde se ejecuta el modelo cargado), como etiquetas cuyo (i) da el motivo. El menú "⋯" de la fila: <span class="ci-ui" data-key="EmbHwLoadNow">Cargar ahora</span>
-  lo carga; <span class="ci-ui" data-key="AiUnload">Descargar de memoria</span> libera su memoria (las llamadas en curso terminan primero; el próximo uso lo vuelve a
+  lo carga; <span class="ci-ui" data-key="EmbHwUnload">Descargar de memoria</span> libera su memoria (las llamadas en curso terminan primero; el próximo uso lo vuelve a
   cargar; auditado como `embedding-profile.model-unloaded`, también `POST /api/v1/admin/embedding-hardware/profiles/{id}/unload`). Mientras
   un modelo se carga, <span class="ci-ui" data-key="EmbHwColRunning">Se ejecuta en</span> indica <span class="ci-ui" data-key="EmbHwLoading">Cargando…</span> con <span class="ci-ui" data-key="AiRtCancelLoad">Cancelar la carga</span>:
   las llamadas que lo esperan se detienen de inmediato y las sesiones ya creadas se liberan en cuanto ONNX Runtime haya creado la actual
@@ -476,7 +476,7 @@ de los vectores</span>. API: `PUT /api/v1/admin/embedding-hardware/consistency` 
 textos en un lote rellenado, y un dispositivo donde eso cambia un vector (modelos int8 con DirectML: coseno mínimo 0,9945) procesa un
 texto por llamada.
 
-**Sesiones de GPU.** <span class="ci-ui" data-key="EmbHwSessionsLabel">Sesiones por GPU</span>: <span class="ci-ui" data-key="EmbHwOptionAuto">Automático</span> (1 en GPU integradas; 4 para
+**Sesiones de GPU.** <span class="ci-ui" data-key="EmbHwSessionsLabel">Sesiones por GPU</span>: <span class="ci-ui" data-key="EmbHwSessionsAuto">Automático</span> (1 en GPU integradas; 4 para
 modelos de hasta 512 MB si la memoria lo permite; 2 para modelos mayores, que saturan la GPU con dos) o de 1 a 4. Cada sesión guarda una
 copia de los pesos en la memoria de vídeo; los modelos de chat conservan la prioridad en una GPU compartida. API
 `PUT /api/v1/admin/embedding-hardware/sessions`, auditado `embedding-hardware.sessions-changed`.
@@ -590,7 +590,7 @@ motivo), y <span class="ci-ui">Con el valor predeterminado: …</span> cierra la
 2. Cada GPU: la memoria de GPU que necesita o (✗) el motivo por el que no puede ejecutarse en ella en este equipo; el motivo está tras el (i) de la etiqueta.
 3. <span class="ci-ui">Con el valor predeterminado: …</span>
 4. <span class="ci-ui">Lo más rápido aquí: …</span>: la velocidad en el dispositivo más rápido y el tiempo para un proyecto típico.
-5. El grado de confianza de las cifras: <span class="ci-ui" data-key="EmbSpeedColMeasured">Medida aquí</span>, <span class="ci-ui" data-key="EmbSpeedConfEstimated">Estimada</span> o
+5. El grado de confianza de las cifras: <span class="ci-ui" data-key="EmbSpeedConfMeasured">Medida aquí</span>, <span class="ci-ui" data-key="EmbSpeedConfEstimated">Estimada</span> o
    <span class="ci-ui" data-key="EmbSpeedConfRough">Estimación aproximada</span> ([más abajo](#expected-indexing-speed)).
 
 Medido en un portátil (Ryzen AI 9 HX 370, RTX 5080 Laptop GPU, Radeon 890M; 774 pasajes de 1000 caracteres; había otros programas
@@ -616,11 +616,11 @@ Cada cifra indica su grado de confianza; las estimaciones se marcan con «≈» 
 
 | Grado de confianza | Significado |
 |---|---|
-| <span class="ci-ui" data-key="EmbSpeedColMeasured">Medida aquí</span> | Medida en este equipo con este modelo en este dispositivo durante la indexación (al menos 200 fragmentos; en la CPU, con el número de hilos actual). |
+| <span class="ci-ui" data-key="EmbSpeedConfMeasured">Medida aquí</span> | Medida en este equipo con este modelo en este dispositivo durante la indexación (al menos 200 fragmentos; en la CPU, con el número de hilos actual). |
 | <span class="ci-ui" data-key="EmbSpeedConfEstimated">Estimada</span> | A partir de una medición de referencia de este modelo en el mismo tipo de dispositivo, ajustada a este equipo; o corregida con modelos de la misma precisión medidos en este dispositivo aquí. |
 | <span class="ci-ui" data-key="EmbSpeedConfRough">Estimación aproximada</span> | A partir del tamaño del modelo y del tipo de dispositivo: un modelo que nadie ha medido (un modelo de Hugging Face) o una categoría de GPU sin una medición de referencia. |
 
-La tabla <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Velocidad de indexación</span> de la pestaña Hardware enumera todos los perfiles locales: <span class="ci-ui" data-key="EmbHwColRunning">Se ejecuta en</span>,
+La tabla <span class="ci-ui" data-key="EmbSpeedProfilesTitle">Velocidad de indexación</span> de la pestaña Hardware enumera todos los perfiles locales: <span class="ci-ui" data-key="EmbSpeedColDevice">Se ejecuta en</span>,
 <span class="ci-ui" data-key="EmbSpeedColExpected">Prevista</span>, <span class="ci-ui" data-key="EmbSpeedColMeasured">Medida aquí</span> (<span class="ci-ui" data-key="EmbSpeedNotMeasured">Aún no medida</span> hasta que se hayan generado embeddings de suficientes
 fragmentos), <span class="ci-ui" data-key="EmbSpeedColTypical">Proyecto típico</span> y, cuando lo hay, <span class="ci-ui">Más rápido en …: …</span>.
 
@@ -653,7 +653,7 @@ los modelos de chat indica <span class="ci-ui" data-key="LuCpuForChat">En la CPU
 
 Mientras todo está inactivo, la sección es una fila de resumen cerrada (<span class="ci-ui">Inactivos: … · Ninguna
 indexación ahora</span>) y cada perfil, una línea (<span class="ci-ui" data-key="LuIdle">Inactivo</span>, dónde se ejecuta, <span class="ci-ui">modelo ≈ … (estimación)</span>
-o <span class="ci-ui" data-key="AiNativeNotLoaded">no cargado</span>). Cuando un perfil empieza a trabajar, la sección se abre sola y ese perfil muestra el bloque completo
+o <span class="ci-ui" data-key="LuNotLoaded">no cargado</span>). Cuando un perfil empieza a trabajar, la sección se abre sola y ese perfil muestra el bloque completo
 que se describe a continuación.
 
 <Screenshot
@@ -668,21 +668,21 @@ que se describe a continuación.
   ]}
 />
 
-1. Qué hace el modelo ahora: <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexación</span> (con el indicador animado), <span class="ci-ui" data-key="LuSearching">Respondiendo búsquedas</span>
+1. Qué hace el modelo ahora: <span class="ci-ui" data-key="LuIndexing">Indexando</span> (con el indicador animado), <span class="ci-ui" data-key="LuSearching">Respondiendo búsquedas</span>
    o <span class="ci-ui" data-key="LuIdle">Inactivo</span>.
-2. <span class="ci-ui" data-key="EmbHwColRunning">Se ejecuta en</span>: dónde se ejecuta y el grado de ocupación de ese dispositivo (<span class="ci-ui" data-key="LuGpuLoad">Carga de la GPU</span>, o la CPU con
+2. <span class="ci-ui" data-key="LuDevice">Se ejecuta en</span>: dónde se ejecuta y el grado de ocupación de ese dispositivo (<span class="ci-ui" data-key="LuGpuLoad">Carga de la GPU</span>, o la CPU con
    sus hilos).
-3. <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span>: la estimación del modelo y el conjunto de trabajo del proceso.
+3. <span class="ci-ui" data-key="LuMemory">Memoria</span>: la estimación del modelo y el conjunto de trabajo del proceso.
 4. <span class="ci-ui" data-key="LuProjects">Proyectos que indexan con él</span>.
 5. Su progreso combinado y el tiempo restante.
 
 | Fila | Modelo de embeddings | Modelo de chat |
 |---|---|---|
-| Actividad | <span class="ci-ui" data-key="BudgetCategoryIndexing">Indexación</span> (animado) mientras se indexa un proyecto que utiliza el perfil; <span class="ci-ui" data-key="Phase_embedding">Generando embeddings</span> mientras se calculan vectores fuera de una ejecución; <span class="ci-ui" data-key="LuSearching">Respondiendo búsquedas</span> durante 10 s después de generar el embedding de una consulta de búsqueda; <span class="ci-ui" data-key="LuIdle">Inactivo</span>; <span class="ci-ui" data-key="LuDisabled">Perfil desactivado</span>. | <span class="ci-ui" data-key="LuAnswering">Respondiendo chats</span> mientras se transmite una respuesta; <span class="ci-ui" data-key="LuReady">Cargado, inactivo</span>; <span class="ci-ui" data-key="LuIdle">Inactivo</span>. |
-| <span class="ci-ui" data-key="EmbHwColRunning">Se ejecuta en</span> | La GPU con el nombre de su fabricante, la CPU con sus hilos o <span class="ci-ui">Su propio servidor (…)</span>. <span class="ci-ui" data-key="LuNextLoad">en la próxima carga</span> indica una asignación prevista que aún no se ha cargado. | La GPU de la asignación, la CPU o el propio servidor del modelo. |
+| Actividad | <span class="ci-ui" data-key="LuIndexing">Indexando</span> (animado) mientras se indexa un proyecto que utiliza el perfil; <span class="ci-ui" data-key="LuEmbedding">Calculando vectores</span> fuera de una ejecución; <span class="ci-ui" data-key="LuSearching">Respondiendo búsquedas</span> durante 10 s después de generar el embedding de una consulta de búsqueda; <span class="ci-ui" data-key="LuIdle">Inactivo</span>; <span class="ci-ui" data-key="LuDisabled">Perfil desactivado</span>. | <span class="ci-ui" data-key="LuAnswering">Respondiendo chats</span> mientras se transmite una respuesta; <span class="ci-ui" data-key="LuReady">Cargado, inactivo</span>; <span class="ci-ui" data-key="LuIdle">Inactivo</span>. |
+| <span class="ci-ui" data-key="LuDevice">Se ejecuta en</span> | La GPU con el nombre de su fabricante, la CPU con sus hilos o <span class="ci-ui">Su propio servidor (…)</span>. <span class="ci-ui" data-key="LuNextLoad">en la próxima carga</span> indica una asignación prevista que aún no se ha cargado. | La GPU de la asignación, la CPU o el propio servidor del modelo. |
 | <span class="ci-ui" data-key="LuGpuLoad">Carga de la GPU</span> | Porcentaje de ocupación y memoria utilizada **de esa GPU** (solo cuando el modelo se ejecuta en una GPU). | Lo mismo, por cada GPU de la asignación. |
 | <span class="ci-ui" data-key="LuProcessCpu">CPU (proceso)</span> | Todo el proceso de ContextIndex: todos los modelos, la indexación y las solicitudes juntos. Un modelo no tiene una cifra de CPU propia. | Lo mismo. |
-| <span class="ci-ui" data-key="AiRtMemoryColumn">Memoria</span> | <span class="ci-ui">modelo ≈ … (estimación)</span> a partir de sus archivos y <span class="ci-ui">proceso … (conjunto de trabajo)</span>, medido. Nunca se mezclan ambos valores. | La estimación del entorno de ejecución y el conjunto de trabajo del proceso. |
+| <span class="ci-ui" data-key="LuMemory">Memoria</span> | <span class="ci-ui">modelo ≈ … (estimación)</span> a partir de sus archivos y <span class="ci-ui">proceso … (conjunto de trabajo)</span>, medido. Nunca se mezclan ambos valores. | La estimación del entorno de ejecución y el conjunto de trabajo del proceso. |
 | <span class="ci-ui" data-key="LuDbWrites">Escrituras en la base de datos</span> | Filas por segundo escritas en las bases de datos de los proyectos que indexan con este modelo y la carga útil estimada; <span class="ci-ui" data-key="LuDbWritesNone">Ninguna ahora</span> en caso contrario. | – |
 | <span class="ci-ui" data-key="LuProjects">Proyectos que indexan con él</span> | Cuántos proyectos y cuáles, su progreso combinado y el tiempo restante. | – |
 
@@ -712,7 +712,7 @@ cuando realiza una búsqueda.</span>
 
 ### Buscar {#hf-search}
 
-<span class="ci-ui" data-key="AiHfOpenSearch">Buscar un modelo en Hugging Face</span> abre la búsqueda. Consulta la API pública del Hub (no se necesita token) para buscar repositorios
+<span class="ci-ui" data-key="HfEmbOpenSearch">Buscar un modelo en Hugging Face</span> abre la búsqueda. Consulta la API pública del Hub (no se necesita token) para buscar repositorios
 con una exportación ONNX de las canalizaciones `feature-extraction` y `sentence-similarity`. Filtros: idioma, <span class="ci-ui" data-key="HfEmbMultilingual">Solo modelos
 multilingües</span>, licencia permisiva, <span class="ci-ui" data-key="HfEmbMaxSize">Archivo más grande (estimado)</span> y <span class="ci-ui" data-key="HfEmbPrecision">Precisión</span>
 (int8 para la CPU, fp32, fp16 para la GPU, 4 bits). Ordene por descargas, Me gusta o última actualización. Cada resultado muestra la licencia, las restricciones de acceso, los idiomas,
@@ -794,7 +794,7 @@ Un archivo que no se puede utilizar; aquí, un repositorio de ejemplo sin tokeni
 4. La comprobación fallida: el repositorio no tiene `tokenizer.json`.
 5. La descarga está deshabilitada.
 
-Cada comprobación indica qué ha encontrado y dónde (<span class="ci-ui" data-key="ApiDocs:OK_565339bc">OK</span>, <span class="ci-ui" data-key="HfEmbLevelInfo">Nota</span>, <span class="ci-ui" data-key="HfEmbLevelUnknown">Aún
+Cada comprobación indica qué ha encontrado y dónde (<span class="ci-ui" data-key="HfEmbLevelOk">Correcto</span>, <span class="ci-ui" data-key="HfEmbLevelInfo">Nota</span>, <span class="ci-ui" data-key="HfEmbLevelUnknown">Aún
 desconocido</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span>). Un archivo queda **bloqueado**, por ejemplo, si necesita entradas distintas de los identificadores de tokens, la máscara
 de atención, los tipos de tokens y las posiciones; no tiene una salida de estados de tokens ni de embeddings de frases; necesita extensiones de ONNX Runtime; tiene un tokenizador distinto de
 Unigram, BPE o WordPiece, o carece de `tokenizer.json`; utiliza un pooling que el proveedor no admite; tiene una proyección Dense fuera del grafo; le faltan
@@ -835,7 +835,7 @@ modelos del catálogo: los archivos de media precisión están diseñados para l
 2. Sus datos: dimensiones, número máximo de tokens de entrada, pooling, tamaño y procedencia.
 3. <span class="ci-ui" data-key="UseThisModel">Usar este modelo</span> abre el editor de perfiles.
 4. <span class="ci-ui" data-key="DeleteModel">Eliminar archivos</span>.
-5. <span class="ci-ui" data-key="AiHfOpenSearch">Buscar un modelo en Hugging Face</span> para buscar otro modelo.
+5. <span class="ci-ui" data-key="HfEmbOpenSearch">Buscar un modelo en Hugging Face</span> para buscar otro modelo.
 
 La API HTTP ofrece las mismas funciones a los administradores (`/api/v1/admin/models/huggingface/...`, consulte la
 [referencia de la API HTTP](../http-api/reference/administration)); `contextindex models list` enumera los modelos instalados.
