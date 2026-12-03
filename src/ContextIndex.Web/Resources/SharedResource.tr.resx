@@ -501,7 +501,7 @@
   <data name="ApiKeySecret" xml:space="preserve"><value>API anahtarı gizli değeri</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Anahtarı şimdi kopyalayın. Yalnızca bir kez gösterilir ve kurtarılamaz.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>X-Api-Key veya Authorization: Bearer &lt;key&gt; başlığı olarak gönderin. Bir gizli bilgi deposunda veya ortam değişkeninde saklayın.</value></data>
-  <data name="ApiKeysSubtitle" xml:space="preserve"><value>HTTP API ve uzak MCP istemcileri için kişisel salt okunur anahtarlar.</value></data>
+  <data name="ApiKeysSubtitle" xml:space="preserve"><value>HTTP API ve uzak MCP istemcileri için kişisel anahtarlar. Varsayılan olarak salt okunurdur; yazma veya yönetim erişimi yalnızca HTTP API için geçerlidir.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Filtreleri uygula</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, one {# onaylı derleme özeti} other {# onaylı derleme özeti}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Yalnızca onaylı bilgi</value></data>

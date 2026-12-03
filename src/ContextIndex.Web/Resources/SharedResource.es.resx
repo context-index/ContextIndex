@@ -501,7 +501,7 @@
   <data name="ApiKeySecret" xml:space="preserve"><value>Secreto de la clave de API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copie la clave ahora. Solo se muestra una vez y no se puede recuperar.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Envíela como encabezado X-Api-Key o Authorization: Bearer &lt;key&gt;. Guárdela en un almacén de secretos o en una variable de entorno.</value></data>
-  <data name="ApiKeysSubtitle" xml:space="preserve"><value>Claves personales de solo lectura para la API HTTP y los clientes MCP remotos.</value></data>
+  <data name="ApiKeysSubtitle" xml:space="preserve"><value>Claves personales para la API HTTP y los clientes MCP remotos. De solo lectura de forma predeterminada; el acceso de escritura o de administración solo se aplica a la API HTTP.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Aplicar filtros</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, one {# hash de ensamblado aprobado} other {# hashes de ensamblado aprobados}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Solo conocimiento aprobado</value></data>
