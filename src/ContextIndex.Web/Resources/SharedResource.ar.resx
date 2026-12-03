@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>لم يُعثر على المشروع '{0}'.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين إضافة مجلدات أو تغيير مسارات المجلدات أو أوضاع Git أو عناوين URL البعيدة أو مراجع Git أو الأنواع أو امتدادات الملفات أو التعامل مع .gitignore أو نطاقات المعرفة.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>تم تجاوز العلاقة لأن معرّف المشروع المستهدف «{0}» غير صالح أو لأن المشروع غير مرتبط مباشرةً بالمشروع الذي أصدر العلاقة.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>تم إسقاط {0} من العلاقات: مفتاح الهدف غير موجود في المشروع المرتبط.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>تم إسقاط {0} من علاقات «{1}»: مفتاح الهدف غير موجود في المشروع المرتبط.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>مشروع غير معروف أو لا تملك إذنًا بربطه: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>المجلدات {0} هي أشجار عمل أو فروع مختلفة ({1}) من مستودع Git نفسه، ويحظر هذا الخادم خلطها في مشروع واحد (الإعداد «خلط أشجار العمل»). ضع كل شجرة عمل أو فرع في مشروع مستقل، أو فهرِس الفرع الآخر بوصفه لقطة مودَعة (وضع Git 'Ref' مع اسم الفرع)، أو عطّل أحد المجلدات.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>دور غير معروف.</value></data>
@@ -7767,9 +7769,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>لبطاقات NVIDIA، ثبّت برنامج تشغيل الرسومات المناسب للبطاقة وحزمة vulkan-tools. في Fedora وRHEL وopenSUSE، فعّل أولًا مستودع NVIDIA المخصص للتوزيعة.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>إضافات التسريع التالية منشورة في متجر هذا المثيل وتدعم العتاد المكتشف.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>استخدم {0} للذكاء الاصطناعي المحلي: ثبّت المكوّن «{1}».</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>المكوّن «{1}» المخصّص لـ {0} مثبّت لكنه غير مفعّل بعد.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>يمكن تشغيل {0} مع المكوّن «{1}». تثبيت المكوّنات غير متاح على هذا الخادم؛ ويشرح الدليل طريقة الإعداد.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>اقرأ الدليل</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>ليس الآن</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>لا تقترح ذلك مجددًا لهذا الجهاز</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>اقتراحات مكوّنات التسريع مخفية.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>إظهارها مجددًا</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>يلتقط خادم بريد التطوير الرسائل الصادرة. افتح صندوق الوارد على</value>
   </data>

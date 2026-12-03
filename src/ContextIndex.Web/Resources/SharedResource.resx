@@ -1329,6 +1329,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Project '{0}' was not found.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Only administrators can add folders or change folder paths, Git modes, remote URLs, Git refs, kinds, file extensions, .gitignore handling or knowledge scopes.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>Relation skipped because target project '{0}' is invalid or is not directly linked to the emitting project.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>{0} relation(s) were dropped: the target key does not exist in the linked project.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>{0} relation(s) of '{1}' were dropped: the target key does not exist in the linked project.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Unknown project or no permission to link it: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Folders {0} are different worktrees or branches ({1}) of the same Git repository, and this server blocks mixing them in one project (setting 'Worktree mixing'). Put each worktree/branch into its own project, index the other branch as a committed snapshot (Git mode 'Ref' with the branch name), or disable one of the folders.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Unknown role.</value></data>
@@ -7780,9 +7782,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>For NVIDIA, install the graphics driver for your GPU and the vulkan-tools package. On Fedora, RHEL and openSUSE, enable the NVIDIA repository for your distribution first.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>These accelerator plugins are published in your store and support this hardware.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Use your {0} for local AI: install the “{1}” plugin.</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>The “{1}” plugin for your {0} is installed but not active yet.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>Your {0} can be used with the “{1}” plugin. Installing plugins is not available on this server; the guide explains how to set it up.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Install</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Activate</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Read the guide</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Not now</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>Don’t suggest again for this device</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>Suggestions for acceleration plugins are hidden.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Show them again</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>E-mail is captured by the development mail server. Open the inbox at</value>
   </data>

@@ -1325,6 +1325,8 @@
   <data name="Svc_ProjectNotFound" xml:space="preserve"><value>Il progetto «{0}» non è stato trovato.</value></data>
   <data name="Svc_ProjectLocationAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono aggiungere cartelle o modificare percorsi delle cartelle, modalità Git, URL remoti, riferimenti Git, tipi, estensioni dei file, la gestione di .gitignore o gli ambiti della conoscenza.</value></data>
   <data name="Svc_RelationTargetProjectRejected" xml:space="preserve"><value>La relazione è stata ignorata perché l’identificativo «{0}» del progetto di destinazione non è valido o il progetto non è collegato direttamente al progetto di origine.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissing" xml:space="preserve"><value>Scartate {0} relazione/i: la chiave di destinazione non esiste nel progetto collegato.</value></data>
+  <data name="Svc_RelationsDroppedTargetMissingBy" xml:space="preserve"><value>Scartate {0} relazione/i di «{1}»: la chiave di destinazione non esiste nel progetto collegato.</value></data>
   <data name="Svc_ProjectLinkRejected" xml:space="preserve"><value>Progetto sconosciuto o nessun permesso per collegarlo: {0}</value></data>
   <data name="Svc_WorktreeMixingBlocked" xml:space="preserve"><value>Le cartelle {0} sono worktree o branch diversi ({1}) dello stesso repository Git, e questo server blocca la loro combinazione in un unico progetto (impostazione «Combinazione di worktree»). Inserire ogni worktree/branch in un proprio progetto, indicizzare l'altro branch come snapshot sottoposto a commit (modalità Git «Ref» con il nome del branch) oppure disattivare una delle cartelle.</value></data>
   <data name="Svc_RoleUnknown" xml:space="preserve"><value>Ruolo sconosciuto.</value></data>
@@ -7767,9 +7769,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>Per NVIDIA, installa il driver grafico della GPU e il pacchetto vulkan-tools. Su Fedora, RHEL e openSUSE, abilita prima il repository NVIDIA per la tua distribuzione.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>Questi plugin di accelerazione sono pubblicati nello store di questa istanza e supportano questo hardware.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Usa {0} per l’IA locale: installa il plugin «{1}».</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>Il plugin «{1}» per {0} è installato ma non ancora attivo.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>{0} può essere usato con il plugin «{1}». L’installazione dei plugin non è disponibile su questo server; la guida spiega come configurarlo.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Installa</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Attiva</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Leggi la guida</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Non ora</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>Non suggerire più per questo dispositivo</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>I suggerimenti dei plugin di accelerazione sono nascosti.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Mostrali di nuovo</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>Il server di posta di sviluppo intercetta le email in uscita. Apri la posta in arrivo all’indirizzo</value>
   </data>

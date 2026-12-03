@@ -326,7 +326,34 @@ exacts et un degré de certitude dans `tests/ContextIndex.UnitTests/Analyzers` (
 
 ## Cibler un projet lié depuis un plugin {#linked-project-targets}
 
-À partir de l’API de plugins 1.7, renseignez `ExtractedRelation.TargetProjectId` avec l’identifiant d’un projet lié directement depuis le projet source. Déclarez `pluginApiMinorVersion: 7` dans le manifeste du plugin. L’hôte recherche la clé exacte `ToKey` dans le projet cible, même si le projet source définit la même clé. Si la clé est absente du projet cible, la référence reste non résolue. L’hôte ignore la relation si l’identifiant du projet est invalide ou si le projet ne fait pas l’objet d’un lien direct, puis consigne un avertissement dans l’exécution d’indexation. Omettez `TargetProjectId` pour appliquer les règles par défaut. Les résultats interprojets nécessitent un accès en lecture aux deux projets.
+À partir de l’API de plugins 1.7, renseignez `ExtractedRelation.TargetProjectId` avec l’identifiant d’un projet lié directement depuis le projet source. Déclarez `pluginApiMinorVersion: 7` dans le manifeste du plugin. L’hôte recherche la clé exacte `ToKey` dans le projet cible, même si le projet source définit la même clé. Si la clé n’existe pas dans le projet cible, l’hôte ne crée pas la relation (voir [Les relations vers une clé absente sont abandonnées](#dropped-relations)). L’hôte ignore la relation si l’identifiant du projet est invalide ou si le projet ne fait pas l’objet d’un lien direct, puis consigne un avertissement dans l’exécution d’indexation. Omettez `TargetProjectId` pour appliquer les règles par défaut. Les résultats interprojets nécessitent un accès en lecture aux deux projets.
+
+## Vérifier des clés dans un projet lié {#linked-project-key-lookup}
+
+À partir de l’API de plugins 1.8, un analyseur peut demander, avant d’émettre une relation, si des clés existent dans un projet lié depuis le projet qu’il analyse. Déclarez `pluginApiMinorVersion: 8` dans le manifeste du plugin et appelez `LookupKeysAsync` sur `context.LinkedProjects`, que proposent `AnalysisContext` et `CorpusContext`. Un appel accepte une liste de 1 000 clés au maximum ; ne l’appelez donc pas une fois par clé. Pour chaque clé distincte, la réponse indique si elle existe et, le cas échéant, son type d’entité.
+
+La vérification est en lecture seule et strictement limitée au projet analysé. Seul un projet auquel il est lié est lu. Pour tout autre identifiant de projet, que ce projet existe ou non, la réponse est `Linked = false` sans clés : un plugin ne peut donc pas sonder d’autres projets. Le lien est la seule autorisation nécessaire.
+
+```csharp
+var answer = await context.LinkedProjects.LookupKeysAsync("upstream", candidateKeys, cancellationToken);
+foreach (var key in answer.Keys.Where(k => k.Exists))
+{
+    analysis.Relations.Add(new ExtractedRelation
+    {
+        FromKey = ownKey, ToKey = key.Key, TargetProjectId = "upstream", Kind = "translated-from",
+    });
+}
+```
+
+## Les relations vers une clé absente sont abandonnées {#dropped-relations}
+
+L’hôte ne compte pas sur le plugin pour vérifier. Lorsqu’un analyseur renseigne `TargetProjectId` et que la clé n’existe pas dans ce projet, l’hôte ne crée pas la relation. Il compte ces relations dans le résumé de l’exécution d’indexation (par exemple `1 relations dropped: target missing in linked project`), consigne un avertissement par analyseur dans les diagnostics de l’exécution (étape `link`) et écrit l’identifiant de l’analyseur dans le journal. Une relation abandonnée n’est pas une référence non résolue : elle n’apparaît nulle part, ni dans le graphe ni dans les listes de relations ni dans le nombre de relations non résolues.
+
+L’hôte conserve la relation abandonnée comme enregistrement inactif et la vérifie de nouveau à chaque exécution de liaison, comme toutes les relations. Si le projet lié est indexé plus tard et possède désormais la clé, la relation apparaît. Si la clé disparaît du projet lié alors que la relation existait, l’exécution du projet lié l’abandonne, et la prochaine exécution du projet qui le référence indique le nombre. Une reconstruction complète analyse de nouveau les fichiers.
+
+## Lire les liens du projet {#project-links}
+
+À partir de l’API de plugins 1.8, `context.LinkedProjects.Links` énumère les liens du projet analysé. Chaque entrée contient l’identifiant de l’autre projet, le type (`DependsOn`, `SharesDatabase` ou `Related`) et le sens : `Outgoing` lorsque le projet analysé est lié à l’autre projet, `Incoming` lorsque l’autre projet est lié à lui. La liste est un instantané pris au début de l’exécution et ne contient jamais de liens entre d’autres projets. Les pages de plugins reçoivent les mêmes informations pour le projet actuel ([Pages de plugins](../administration/plugin-ui.mdx#project-links)).
 
 ## Pages connexes {#related-pages}
 

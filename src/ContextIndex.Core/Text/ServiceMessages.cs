@@ -49,6 +49,8 @@ public static class ServiceMessages
     public const string ProjectDeletionFailed = "Deleting project '{0}' failed: {1} It is retried when the server starts or when you delete the project again.";
     public const string ProjectDeletionStorageFailed = "The database {0} could not be removed ({1}).";
     public const string ProjectLocationAdminOnly = "Only administrators can add folders or change folder paths, Git modes, remote URLs, Git refs, kinds, file extensions, .gitignore handling or knowledge scopes.";
+    public const string RelationsDroppedTargetMissing = "{0} relation(s) were dropped: the target key does not exist in the linked project.";
+    public const string RelationsDroppedTargetMissingBy = "{0} relation(s) of '{1}' were dropped: the target key does not exist in the linked project.";
     public const string RelationTargetProjectRejected = "Relation skipped because target project '{0}' is invalid or is not directly linked to the emitting project.";
     public const string ProjectLinkRejected = "Unknown project or no permission to link it: {0}";
     public const string WorktreeMixingBlocked =
