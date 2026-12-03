@@ -204,7 +204,7 @@ ficheiro de bloqueio por projeto garante que apenas um deles indexa um projeto d
 **Permissão de projeto** (concessão). Acesso de leitura ou de gestão a um projeto (ou `*` para todos os projetos) para um utilizador, uma função ou um grupo do
 fornecedor de identidade.
 
-**Chave de API.** Uma chave apenas de leitura (`cix_…`) para a HTTP API e o MCP remoto, pertencente a um utilizador e limitada aos projetos desse utilizador. Revogável.
+**Chave de API.** Uma chave (`cix_…`) para a HTTP API e o MCP remoto, pertencente a um utilizador e limitada aos projetos desse utilizador. Só de leitura, salvo se tiver sido escolhido acesso de escrita ou de administração para a HTTP API. Revogável.
 
 **Início de sessão único (OIDC).** Início de sessão com o fornecedor de identidade da empresa através de OpenID Connect, a par das contas locais.
 
@@ -226,7 +226,7 @@ Granite) e executado pelo **llama.cpp** dentro do ContextIndex, na CPU ou numa G
 | Termo | Definição breve | Secção |
 |---|---|---|
 | Analisador | Compreende um tipo de ficheiro e extrai fragmentos e entidades | [Indexação](#indexing) |
-| Chave de API | Chave `cix_…` apenas de leitura para a API e o MCP remoto | [Utilizadores e acesso](#users-and-access) |
+| Chave de API | Chave `cix_…` para a API e o MCP remoto, só de leitura por predefinição | [Utilizadores e acesso](#users-and-access) |
 | Aprovado (âmbito) | Conteúdo revisto e central de uma pasta | [Projetos e origens](#projects-and-sources) |
 | Modo Central | Modo de servidor de equipa por trás de HTTPS | [Implementação](#deployment) |
 | Certeza | verificada, documentada, inferida, desconhecida | [Entidades, relações e evidências](#entities-relationships-and-evidence) |

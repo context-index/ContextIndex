@@ -32,7 +32,8 @@ Diese Seite behandelt die **Verwaltungsdatenbank**. Öffne sie in der Seitenleis
 
 1. <span class="ci-ui" data-key="DatabaseSwitchIsMigration">Ein Wechsel ist eine Migration, kein fliegender Wechsel</span>: <span class="ci-ui" data-key="DatabaseSwitchWarning">Wähle sorgfältig, wenn du ContextIndex einrichtest. Ein späterer Wechsel der Verwaltungsdatenbank überträgt keine Benutzer, Einstellungen, API-Schlüssel, Projekte, Verläufe oder anderen Verwaltungsdaten: Die neue Datenbank beginnt leer, und der Wechsel wird nach einem Neustart wirksam.</span> – <span class="ci-ui" data-key="DatabaseSwitchProjectsHint">Die Wissensdatenbanken der Projekte sind davon getrennt: Jedes Projekt kann später mit „Datenbank wechseln“ auf seiner Projektseite zwischen SQLite und PostgreSQL verschoben werden.</span>
 2. <span class="ci-ui" data-key="AiProvider">Anbieter</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Standard, lokal, kein Server nötig.</span>) oder <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Zentrale Option mit pgvector; benötigt einen Server.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Verbindung testen</span> und <span class="ci-ui" data-key="SaveSelection">Auswahl speichern</span>.
+3. <span class="ci-ui" data-key="TestConnection">Verbindung testen</span>. Nach einer Änderung erscheint die Speicherleiste mit <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span> und
+   <span class="ci-ui" data-key="SaveSelection">Auswahl speichern</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Aktuelle Datenbank</span> ([unten](#current-database)).
 
 ## Aktuelle Datenbank {#current-database}
@@ -86,7 +87,7 @@ Für SQLite kann die Verbindungszeichenfolge leer bleiben: <span class="ci-ui" d
    <span class="ci-msg">'…' kann keine Datenbanken anlegen. Jedes Projekt kann eine eigene PostgreSQL-Datenbank erhalten, daher braucht diese Rolle CREATEDB. Erteile das Recht mit: ALTER ROLE … CREATEDB;</span>
    Wenn der Test feststellt, dass pgvector fehlt, erscheint unter dem Ergebnis die Anleitung <span class="ci-ui" data-key="PgvGuideTitle">So behebst du es</span>: siehe
    [die pgvector-Anleitung](./database-connections#the-pgvector-how-to-fix-guide).
-2. **Auswahl speichern** fragt <span class="ci-ui">Verwaltungsdatenbank auf … umstellen? Nach dem Neustart beginnt ContextIndex mit einer leeren Verwaltungsdatenbank: Benutzer, Einstellungen, API-Schlüssel, Projekte und Verläufe werden nicht übertragen.</span> Die Auswahl wird verschlüsselt in
+2. **Auswahl speichern** in der Speicherleiste fragt <span class="ci-ui">Verwaltungsdatenbank auf … umstellen? Nach dem Neustart beginnt ContextIndex mit einer leeren Verwaltungsdatenbank: Benutzer, Einstellungen, API-Schlüssel, Projekte und Verläufe werden nicht übertragen.</span> Die Auswahl wird verschlüsselt in
    `database.json` im Datenverzeichnis gespeichert und bestätigt: <span class="ci-ui" data-key="DatabaseSelectionSaved">Auswahl gespeichert. Starte ContextIndex neu und indiziere danach alle Projekte neu – vorhandene Daten werden nicht migriert.</span> (Audit-Aktion `database.selection-saved`).
 3. **Starte** ContextIndex **neu**. Beim Start verwendet ContextIndex die neue Datenbank (eine leere PostgreSQL-Datenbank erhält ihr Schema), und die
    [Ersteinrichtung](../getting-started/first-run-setup) fordert erneut dazu auf, einen Administrator anzulegen.

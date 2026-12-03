@@ -39,7 +39,8 @@ settings.</span> The choice is usually made once, in the [first-run setup](../ge
 2. <span class="ci-ui" data-key="AiProvider">Provider</span>: <span class="ci-ui" data-key="StorageSqlite">SQLite</span> (<span class="ci-ui" data-key="SqliteProviderHint">Default, local, no server
    needed.</span>) or <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> (<span class="ci-ui" data-key="PostgresProviderHint">Central option with pgvector; needs a
    server.</span>).
-3. <span class="ci-ui" data-key="ObsTestConnection">Test connection</span> and <span class="ci-ui" data-key="SaveSelection">Save selection</span>.
+3. <span class="ci-ui" data-key="TestConnection">Test connection</span>. After a change, the save bar appears with <span class="ci-ui" data-key="DiscardChanges">Discard changes</span> and
+   <span class="ci-ui" data-key="SaveSelection">Save selection</span>.
 4. <span class="ci-ui" data-key="CurrentDatabase">Current database</span> ([below](#current-database)).
 
 ## Current database {#current-database}
@@ -100,7 +101,7 @@ For SQLite the connection string may stay empty: <span class="ci-ui" data-key="S
    Grant it with: ALTER ROLE … CREATEDB;</span>
    When the test finds that pgvector is missing, the guide <span class="ci-ui" data-key="PgvGuideTitle">How to fix</span> appears below the result: see
    [the pgvector guide](./database-connections#the-pgvector-how-to-fix-guide).
-2. **Save selection** asks <span class="ci-ui">Switch the management database to …? After the restart ContextIndex starts with an empty
+2. **Save selection** in the save bar asks <span class="ci-ui">Switch the management database to …? After the restart ContextIndex starts with an empty
    management database: users, settings, API keys, projects and history are not moved.</span> It stores the choice, encrypted, in
    `database.json` in the data directory and confirms: <span class="ci-ui" data-key="DatabaseSelectionSaved">Selection saved. Restart ContextIndex, then re-index all
    projects – existing data is not migrated.</span> (audit action `database.selection-saved`).

@@ -131,9 +131,9 @@ Unter **Administration → Datenbankverbindungen** hat die einzige PostgreSQL-Ve
 | Feld | Standardwert | Bedeutung |
 |---|---|---|
 | <span class="ci-ui" data-key="HostOrIp">Hostname oder IP-Adresse</span> | – | Der Server |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | 5432 | 1 bis 65535 |
+| <span class="ci-ui" data-key="Port">Port</span> | 5432 | 1 bis 65535 |
 | <span class="ci-ui" data-key="ProvisioningUser">Bereitstellungsbenutzer</span> | – | <span class="ci-ui" data-key="ProvisioningUserHint">Benötigt CREATEDB; besitzt die Projektdatenbanken und ihr Schema.</span> |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Passwort</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Wird verschlüsselt gespeichert und nie wieder angezeigt.</span> Beim Bearbeiten leer: Das gespeicherte Passwort bleibt erhalten. |
+| <span class="ci-ui" data-key="Password">Passwort</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Wird verschlüsselt gespeichert und nie wieder angezeigt.</span> Beim Bearbeiten leer: Das gespeicherte Passwort bleibt erhalten. |
 | <span class="ci-ui" data-key="RuntimeUser">Laufzeitbenutzer (empfohlen)</span> | leer | <span class="ci-ui" data-key="RuntimeUserHint">Eine eingeschränkte Rolle ohne CREATEDB für alle Lese- und Schreibzugriffe; leer = Bereitstellungsbenutzer.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Passwort der Laufzeitrolle</span> | – | Aktiviert, wenn ein Laufzeitbenutzer eingegeben ist |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS-Modus</span> | Verlangen | <span class="ci-ui" data-key="TlsModeHint">TLS für Server, die über ein Netzwerk erreicht werden, verlangen.</span> |
@@ -142,9 +142,9 @@ Unter **Administration → Datenbankverbindungen** hat die einzige PostgreSQL-Ve
 | <span class="ci-ui" data-key="ConnectionTimeout">Verbindungs-Timeout</span> | 15 s | 1 bis 300 s |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Wartungsdatenbank</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">Für serverweite Prüfungen und CREATE DATABASE (meist postgres).</span> |
 
-<span class="ci-ui" data-key="ObsTestConnection">Verbindung testen</span> führt elf Prüfungen durch und ändert nichts auf dem Server. <span class="ci-ui" data-key="AllowProvisioningProbe">Bereitstellungstest erlauben</span>
+<span class="ci-ui" data-key="TestConnection">Verbindung testen</span> führt elf Prüfungen durch und ändert nichts auf dem Server. <span class="ci-ui" data-key="AllowProvisioningProbe">Bereitstellungstest erlauben</span>
 erstellt zusätzlich eine temporäre Datenbank `ci_probe_…`, aktiviert pgvector, verwendet eine Tabelle (als Laufzeitbenutzer)
-und entfernt sie wieder. <span class="ci-ui" data-key="SaveChanges">Änderungen speichern</span> prüft zuerst und verweigert das Speichern eines Bereitstellungsbenutzers ohne CREATEDB.
+und entfernt sie wieder. <span class="ci-ui" data-key="SaveChanges">Änderungen speichern</span> (in der Speicherleiste, die nach einer Änderung erscheint) prüft zuerst und verweigert das Speichern eines Bereitstellungsbenutzers ohne CREATEDB.
 Alle Prüfungen und Meldungen mit ihrer Lösung: [PostgreSQL-Verbindungsprüfungen schlagen fehl](../troubleshooting/postgresql-connection). Die Seite
 selbst: [Datenbankverbindungen](../administration/database-connections).
 

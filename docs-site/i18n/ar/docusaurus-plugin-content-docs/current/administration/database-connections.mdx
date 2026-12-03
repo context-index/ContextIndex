@@ -61,9 +61,9 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|
 | | <span class="ci-ui" data-key="ConnectionName">اسم الاتصال</span> | `PostgreSQL` | للقراءة فقط: <span class="ci-ui" data-key="ConnectionNameFixed">يوجد اتصال PostgreSQL واحد بالضبط؛ ويمكنه تهيئة العديد من قواعد بيانات المشاريع.</span> |
 | 1 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | | مطلوب، بحد أقصى 253 حرفًا. |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">المنفذ</span> | 5432 | 1–65535. |
+| 2 | <span class="ci-ui" data-key="Port">المنفذ</span> | 5432 | 1–65535. |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | | <span class="ci-ui" data-key="ProvisioningUserHint">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> يمكن استخدام مستخدم فائق، لكن لا يُوصى بذلك. |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">كلمة المرور</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> بعد الحفظ: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (مخزَّنة)</span> و<span class="ci-ui" data-key="PasswordKeepHint">اتركه فارغًا للإبقاء على كلمة المرور المخزَّنة. لا تُعرض كلمات المرور المحفوظة مرة أخرى أبدًا.</span> |
+| 4 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">تُخزَّن مشفّرة؛ ولا تُعرض مرة أخرى أبدًا.</span> بعد الحفظ: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (مخزَّنة)</span> و<span class="ci-ui" data-key="PasswordKeepHint">اتركه فارغًا للإبقاء على كلمة المرور المخزَّنة. لا تُعرض كلمات المرور المحفوظة مرة أخرى أبدًا.</span> |
 | 5 | <span class="ci-ui" data-key="RuntimeUser">مستخدم وقت التشغيل (موصى به)</span> و<span class="ci-ui" data-key="RuntimePassword">كلمة مرور وقت التشغيل</span> | فارغ | <span class="ci-ui" data-key="RuntimeUserHint">دور مقيَّد دون CREATEDB لجميع عمليات القراءة والكتابة؛ فارغ = مستخدم التهيئة.</span> يجب أن يختلف عن مستخدم التهيئة. |
 | 6 | <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | <span class="ci-ui" data-key="TlsRequire">اشتراط</span> | <span class="ci-ui" data-key="TlsPrefer">تفضيل (TLS عند توفره)</span>، <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span>. <span class="ci-ui" data-key="TlsModeHint">اشترط TLS للخوادم التي تتصل بها عبر الشبكة.</span> |
 | 7 | <span class="ci-ui" data-key="CertificateValidation">التحقق من الشهادة</span> | <span class="ci-ui" data-key="ValidateFull">جهة إصدار الشهادات واسم المضيف</span> | <span class="ci-ui" data-key="ValidateCa">جهة إصدار الشهادات</span>، <span class="ci-ui" data-key="ValidateNone">لا شيء (التشفير فقط)</span>. لا يتاح إلا مع «اشتراط». |
@@ -71,7 +71,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | 9 | <span class="ci-ui" data-key="ConnectionTimeout">مهلة الاتصال</span> | 15 s | 1–300 s. |
 | 10 | <span class="ci-ui" data-key="MaintenanceDatabase">قاعدة بيانات الصيانة</span> | `postgres` | <span class="ci-ui" data-key="MaintenanceDatabaseHint">تُستخدم للفحوصات على مستوى الخادم ولـ CREATE DATABASE (عادةً postgres).</span> |
 | 11 | <span class="ci-ui" data-key="AllowProvisioningProbe">السماح باختبار التهيئة</span> | متوقف | <span class="ci-ui" data-key="AllowProvisioningProbeHint">ينشئ الاختبار قاعدة بيانات مؤقتة (ci_probe_…)، ويفعّل pgvector، وينشئ جدولًا ويستخدمه، ثم يزيل قاعدة البيانات. ودون هذا الإذن لا يُعدَّل الخادم أبدًا.</span> يطلب التأكيد أولًا: <span class="ci-ui" data-key="ProvisioningProbeConfirm">ينشئ الاختبار قاعدة بيانات مؤقتة على الخادم ثم يزيلها. هل تريد المتابعة؟</span> |
-| 12 | الأزرار | | <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> (القيم في النموذج، دون حفظها)، و<span class="ci-ui" data-key="SaveChanges">حفظ التغييرات</span>، وبعد الحفظ <span class="ci-ui" data-key="RetestConnection">إعادة اختبار الاتصال المحفوظ</span> و<span class="ci-ui" data-key="RemoveConnection">إزالة الاتصال</span>. |
+| 12 | الأزرار | | <span class="ci-ui" data-key="TestConnection">اختبار الاتصال</span> (القيم في النموذج، دون حفظها)، و<span class="ci-ui" data-key="SaveChanges">حفظ التغييرات</span> (في شريط الحفظ الذي يظهر بعد إجراء تغيير)، وبعد الحفظ <span class="ci-ui" data-key="RetestConnection">إعادة اختبار الاتصال المحفوظ</span> و<span class="ci-ui" data-key="RemoveConnection">إزالة الاتصال</span>. |
 
 تجد شرح أوضاع TLS في [إعداد التشغيل الأول](../getting-started/first-run-setup#tls-modes).
 
@@ -129,7 +129,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="StoragePostgreSql">PostgreSQL</span> | <span class="ci-ui" data-key="NewProjectPostgresHint">قاعدة بيانات منفصلة على خادم PostgreSQL (pgvector، فهرسة متزامنة).</span> يبقى معطَّلًا حتى يُحفظ اتصال يستطيع مستخدمه إنشاء قواعد بيانات. |
 | <span class="ci-ui" data-key="StorageShared">قاعدة بيانات مشتركة</span> | <span class="ci-ui" data-key="NewProjectSharedHint">وضع التوافق: الجداول المشتركة في قاعدة بيانات الإدارة.</span> متاح فقط مع `ContextIndex:Storage:AllowSharedStorage=true`؛ وإلا: <span class="ci-ui" data-key="SharedStorageDisabledHint">قاعدة البيانات المشتركة متاحة للمشاريع الجديدة في وضع التوافق فقط (ContextIndex:Storage:AllowSharedStorage).</span> |
 
-يحفظ الزر <span class="ci-ui" data-key="SaveDefaults">حفظ الإعداد الافتراضي</span> الاختيار (<span class="ci-ui" data-key="Saved">تم الحفظ.</span>، إجراء التدقيق `storage.defaults-updated`).
+يحفظ الزر <span class="ci-ui" data-key="SaveDefaults">حفظ الإعداد الافتراضي</span> (في شريط الحفظ الذي يظهر بعد إجراء تغيير) الاختيار (<span class="ci-ui" data-key="Saved">تم الحفظ.</span>، إجراء التدقيق `storage.defaults-updated`).
 ويُختبر الاتصال أولًا عند اختيار PostgreSQL. ويظل بإمكانك اختيار قاعدة بيانات أخرى لكل مشروع في معالج المشروع.
 
 ## قواعد بيانات المشاريع {#project-databases}

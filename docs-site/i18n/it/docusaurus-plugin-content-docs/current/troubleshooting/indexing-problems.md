@@ -154,6 +154,16 @@ i comandi Git si arrestano dopo 5 o 30 minuti.
 - **Soluzioni C# di grandi dimensioni**: quando il codice C# è molto esteso, viene eseguita solo l'analisi sintattica (`C# corpus too large for semantic analysis …`), che è più veloce.
 - **Annulla** un'esecuzione con <span class="ci-ui" data-key="CancelRun">Annulla esecuzione</span> nella cronologia delle esecuzioni; si arresta al file successivo.
 
+## Mancano relazioni verso un progetto collegato {#linked-project-relations}
+
+Un plugin di analisi può creare relazioni verso un progetto collegato. Quando non ci riesce, la diagnostica dell'esecuzione ne indica il motivo
+([relazioni scartate](../developer-guide/analyzers#dropped-relations)):
+
+| Diagnostica | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_RelationTargetProjectRejected">La relazione è stata ignorata perché l’identificativo «…» del progetto di destinazione non è valido o il progetto non è collegato direttamente al progetto di origine.</span> | L'analizzatore ha indicato un progetto non collegato a questo. | Collega il progetto oppure correggi l'analizzatore. |
+| <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissing">Scartate … relazione/i: la chiave di destinazione non esiste nel progetto collegato.</span> <span class="ci-msg" data-key="Svc_RelationsDroppedTargetMissingBy">Scartate … relazione/i di «…»: la chiave di destinazione non esiste nel progetto collegato.</span> | Il progetto collegato non ha la chiave o non è ancora indicizzato. | Indicizza il progetto collegato, poi di nuovo questo. |
+
 ## Database {#databases}
 
 | Messaggio | Causa | Soluzione |

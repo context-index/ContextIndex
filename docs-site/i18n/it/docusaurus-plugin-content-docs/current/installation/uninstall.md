@@ -77,6 +77,7 @@ interno, oltre al portachiavi che li decrittografa. I backup archiviati altrove 
 | `models/`, `chat-models/` | Modelli di embedding (da 135 MB a 2,4 GB ciascuno) e modelli di chat (da 0,5 a 4,7 GB ciascuno) | grandi |
 | `backups/` | Backup creati da `contextindex backup` e prima degli aggiornamenti | una copia dei database per ciascun backup |
 | `keys/`, `database.json` | Portachiavi e selezione del database | minime |
+| `logs/` | L'[archivio dei log](../administration/observability#local-log-store): log dell'applicazione e di sicurezza | cresce se non si impostano limiti |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Mirror dei repository remoti, plugin, report, archivi di aggiornamento scaricati, certificati, file di blocco | variabili |
 
 Alcuni percorsi possono essere configurati al di fuori della directory dei dati; controlla nella tua configurazione `ContextIndex:Chat:ModelsDirectory`,
@@ -135,7 +136,7 @@ Senza questa opzione, `down` li mantiene e un successivo `up` riprende con gli s
 | Cookie e impostazioni salvate dal browser per `127.0.0.1:5184` | Il tuo browser | Elimina i dati del sito nel browser, se vuoi. |
 | Configurazione del client MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, impostazioni di Claude Code | Rimuovi la voce `contextindex`. |
 | Chiavi API e token OAuth forniti agli agenti su altre macchine | La loro configurazione | Rimuovili; senza il server non funzionano comunque più. |
-| Log | La console, il journal di systemd, `~/Library/Logs/ContextIndex.log` (se l'hai configurato), il log di Docker | Elimina il file di log se ne hai creato uno. |
+| Log | `<data>/logs/` (rimosso con la directory dei dati, a meno che sia stata scelta un'altra cartella), la console, il journal di systemd, `~/Library/Logs/ContextIndex.log` (se l'hai configurato), il log di Docker | Elimina il file di log se ne hai creato uno. |
 
 ## Pagine correlate {#related-pages}
 

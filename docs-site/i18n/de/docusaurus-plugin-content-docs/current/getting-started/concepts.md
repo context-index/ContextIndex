@@ -205,7 +205,7 @@ Sperrdatei pro Projekt stellt sicher, dass jeweils nur einer von beiden ein Proj
 **Projektberechtigung** (Freigabe). Lese- oder Verwaltungszugriff auf ein Projekt (oder `*` für alle Projekte) für einen Benutzer, eine Rolle oder eine Gruppe des
 Identitätsanbieters.
 
-**API-Schlüssel.** Ein schreibgeschützter Schlüssel (`cix_…`) für die HTTP-API und Remote-MCP, der einem Benutzer gehört und auf dessen Projekte beschränkt ist. Widerrufbar.
+**API-Schlüssel.** Ein Schlüssel (`cix_…`) für die HTTP-API und Remote-MCP, der einem Benutzer gehört und auf dessen Projekte beschränkt ist. Schreibgeschützt, sofern nicht Schreib- oder Administrationszugriff für die HTTP-API gewählt wurde. Widerrufbar.
 
 **Single Sign-on (OIDC).** Anmeldung über den Identitätsanbieter des Unternehmens mit OpenID Connect, zusätzlich zu den lokalen Konten.
 
@@ -227,7 +227,7 @@ Granite) heruntergeladen und von **llama.cpp** innerhalb von ContextIndex ausgef
 | Begriff | Kurzdefinition | Abschnitt |
 |---|---|---|
 | Analyzer | Versteht eine Dateiart und extrahiert Chunks und Entitäten | [Indizierung](#indexing) |
-| API-Schlüssel | Schreibgeschützter `cix_…`-Schlüssel für die API und Remote-MCP | [Benutzer & Zugriff](#users-and-access) |
+| API-Schlüssel | `cix_…`-Schlüssel für die API und Remote-MCP, standardmässig schreibgeschützt | [Benutzer & Zugriff](#users-and-access) |
 | Freigegeben (Wissensbereich) | Geprüfte, zentrale Inhalte eines Ordners | [Projekte und Quellen](#projects-and-sources) |
 | Central-Modus | Teamserver-Modus hinter HTTPS | [Bereitstellung](#deployment) |
 | Sicherheit | verifiziert, dokumentiert, abgeleitet, unbekannt | [Entitäten, Beziehungen und Belege](#entities-relationships-and-evidence) |

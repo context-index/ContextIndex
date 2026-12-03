@@ -65,6 +65,7 @@ leere Installation sehen.
 | `keys/` | Der Data-Protection-Schlüsselbund und die generierten OAuth-Signatur- und Verschlüsselungsschlüssel. **Geheim.** |
 | `certificates/` | Stammzertifikate, auf die Datenbankverbindungen über den Dateinamen verweisen können ([Datenbankverbindungen](./database-connections), TLS). |
 | `plugins/` | Installierte Plugins (`ContextIndex:Plugins:Directory` ändert den Speicherort); `plugin-native/` enthält ihre nativen Bibliotheken. |
+| `plugin-data/` | Geschützte Plugin-Werte (zum Beispiel die Lizenzuhr), ein Ordner je Plugin. |
 | `git-mirrors/` | Klone entfernter Git-Repositorys, aus denen Projekte lesen. |
 | `locks/` | Eine Sperrdatei pro Projekt während der Indizierung, damit nie zwei Prozesse dasselbe Projekt gleichzeitig indizieren. Das Betriebssystem gibt die Sperre frei, wenn ein Prozess endet. |
 | `backups/` | Verifizierte Sicherungen (`contextindex backup` und vor jedem Schema-Upgrade von SQLite). **Diese enthalten den Schlüsselbund.** `ContextIndex:Database:Migrations:BackupDirectory` ändert den Speicherort. |

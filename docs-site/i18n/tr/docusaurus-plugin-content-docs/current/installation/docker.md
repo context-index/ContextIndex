@@ -195,9 +195,9 @@ kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşt
 | Alan | Değer |
 |---|---|
 | <span class="ci-ui" data-key="HostOrIp">Ana bilgisayar adı veya IP adresi</span> | `postgres` (Compose ağındaki hizmet adı) |
-| <span class="ci-ui" data-key="NtfSmtpPort">Port</span> | `5432` |
+| <span class="ci-ui" data-key="Port">Port</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span> | `contextindex` (uygulama rolü) |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Parola</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="Password">Parola</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | Oluşturduysanız `contextindex_runtime`, aksi hâlde boş |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | <span class="ci-ui" data-key="TlsDisable">Devre dışı (şifresiz)</span>: trafik Compose ağı içinde kalır |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Bakım veritabanı</span> | `postgres` |

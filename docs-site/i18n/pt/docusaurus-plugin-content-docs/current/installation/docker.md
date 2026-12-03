@@ -195,9 +195,9 @@ em **Administração → Ligações de base de dados**:
 | Campo | Valor |
 |---|---|
 | <span class="ci-ui" data-key="HostOrIp">Nome do anfitrião ou endereço IP</span> | `postgres` (o nome do serviço na rede Compose) |
-| <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | `5432` |
+| <span class="ci-ui" data-key="Port">Porta</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">Utilizador de aprovisionamento</span> | `contextindex` (a função da aplicação) |
-| <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span> | `CONTEXTINDEX_DB_PASSWORD` |
+| <span class="ci-ui" data-key="Password">Palavra-passe</span> | `CONTEXTINDEX_DB_PASSWORD` |
 | <span class="ci-ui" data-key="RuntimeUser">Utilizador de execução (recomendado)</span> | `contextindex_runtime` se o criou; caso contrário, vazio |
 | <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> | <span class="ci-ui" data-key="TlsDisable">Desativar (sem encriptação)</span>: o tráfego permanece dentro da rede Compose |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Base de dados de manutenção</span> | `postgres` |

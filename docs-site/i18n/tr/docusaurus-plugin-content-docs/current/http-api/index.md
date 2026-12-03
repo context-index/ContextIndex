@@ -75,9 +75,9 @@ Belge üç güvenlik şeması tanımlar ve her işlem kabul ettiği şemaları l
 
 | Şema | Tür | Kabul edenler |
 |---|---|---|
-| `ApiKey` | `X-Api-Key` üst bilgisi | Bilgi ve graf gezgini uç noktaları |
-| `Bearer` | `Authorization: Bearer cix_…` (OAuth erişim token'ları aynı üst bilgiyi kullanır) | Bilgi ve graf gezgini uç noktaları |
-| `Cookie` | `ContextIndex.Auth` tarayıcı oturumu çerezi | Korunan her uç nokta; proje yönetimi ve sistem yönetimi uç noktalarının tek şeması |
+| `ApiKey` | `X-Api-Key` üst bilgisi | Bilgi ve graf gezgini uç noktaları; `write` veya `admin` kapsamlı bir anahtarla proje yönetimi ve sistem yönetimi uç noktaları |
+| `Bearer` | `Authorization: Bearer cix_…` (OAuth erişim token'ları aynı üst bilgiyi kullanır) | Bilgi ve graf gezgini uç noktaları; `write` veya `admin` kapsamlı bir anahtarla proje yönetimi ve sistem yönetimi uç noktaları |
+| `Cookie` | `ContextIndex.Auth` tarayıcı oturumu çerezi | Korunan her uç nokta; etkileşimli oturum gerektiren uç noktaların tek şeması |
 
 `GET /api/v1/health` için güvenlik gereksinimi yoktur. Her işlem ayrıca `x-contextindex-access` ve `x-contextindex-rate-limit`
 uzantılarında kimlerin çağrı yapabileceğini ve hız sınırını belirtir (bkz. [OpenAPI belgesinde erişim](./http-api/reference#openapi-extensions)).
@@ -85,7 +85,7 @@ uzantılarında kimlerin çağrı yapabileceğini ve hız sınırını belirtir 
 ## Uç nokta grupları {#endpoint-groups}
 
 Gruplar, başvurunun etiketleridir. "Okuma", projeye okuma erişimi olan, kimliği doğrulanmış herhangi bir çağıran (tarayıcı oturumu, API
-anahtarı veya OAuth token'ı); "Oturum" ise oturum açılmış bir tarayıcı oturumu anlamına gelir. Rollere göre ayrıntılar: [Kimlik doğrulama](./authentication.md#who-may-call-what).
+anahtarı veya OAuth token'ı); "Oturum" ise oturum açılmış bir tarayıcı oturumu veya `write` kapsamlı bir API anahtarı anlamına gelir. Rollere göre ayrıntılar: [Kimlik doğrulama](./authentication.md#who-may-call-what).
 
 | Grup (etiket) | Yollar | Erişim | Kullanım amacı |
 |---|---|---|---|
@@ -216,8 +216,8 @@ diyagramı ekler.
 
 ### Dizinlemeyi tetikleme {#example-indexing}
 
-Bir dizinleme çalışmasını kuyruğa almak bir **proje yönetimi** işlemidir: proje için yönetme iznine sahip, oturum açılmış bir tarayıcı oturumu
-ve CSRF üst bilgisi gerektirir. API anahtarları `403` yanıtı alır. Gözetimsiz dizinleme için projenin dizinleme zamanlamasını veya komut satırını
+Bir dizinleme çalışmasını kuyruğa almak bir **proje yönetimi** işlemidir: proje için yönetme izni gerektirir; bunun için oturum açılmış bir tarayıcı oturumu
+ve CSRF üst bilgisi ya da `write` kapsamlı bir API anahtarı kullanılır (salt okunur bir anahtar `403` yanıtı alır). Gözetimsiz dizinleme için böyle bir anahtarı, projenin dizinleme zamanlamasını veya komut satırını
 kullanın ([contextindex index](../cli/index-command.md)).
 
 Bir betik, tarayıcı gibi oturum açabilir (yerel bir hesapla; tek oturum açma ile mümkün değildir):
@@ -238,7 +238,7 @@ Yanıt, çalışma bilgileriyle (`id`, `status` değeri `Queued`, `trigger` değ
 dizini yeniden oluşturur. Çalışmayı `GET /api/v1/indexing/status?projectId=shop-docs` (API anahtarıyla da kullanılabilir) veya
 `GET /api/v1/manage/runs?projectId=shop-docs` ile takip edin.
 
-Yanıtın `Location` üst bilgisi, `GET /api/v1/monitoring/indexing/runs/{runId}` adresini gösterir: tarayıcı oturumuyla çalışmanın durumu, süreleri ve canlı
+Yanıtın `Location` üst bilgisi, `GET /api/v1/monitoring/indexing/runs/{runId}` adresini gösterir: tarayıcı oturumuyla veya `write` kapsamlı bir anahtarla çalışmanın durumu, süreleri ve canlı
 ilerlemesi (*Başarısız dosyaları yeniden dene* gibi). Oluşturulan bir proje (`POST /api/v1/manage/projects`), `Location` olarak
 `GET /api/v1/manage/projects/{id}`; bir başvuru sorgusu, `GET /api/v1/admin/monitoring/reference-queries/{id}` ve bir sistem
 webhook'u, `GET /api/v1/admin/notifications/webhooks/{id}` adresini döndürür; bunların tümü yanıt verir.

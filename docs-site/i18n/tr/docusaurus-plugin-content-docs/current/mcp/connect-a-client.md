@@ -59,7 +59,7 @@ okur.
 1. **<span class="ci-ui" data-key="GsActionCreateApiKey">API anahtarı oluştur</span>**: <span class="ci-ui" data-key="RemoteMcpKeyHint">cix_YOUR_API_KEY değerini API anahtarları sayfasındaki bir anahtarla
    değiştirin veya bir ortam değişkeninde tutun.</span> <span class="ci-ui" data-key="CreateApiKey">API anahtarı oluştur</span> düğmesi
    [API Erişimi](../user-guide/api-access.mdx) sayfasını açar. OAuth sunucusu açık olduğunda (varsayılan), ardından
-   <span class="ci-ui" data-key="OAuthAlternative">OAuth destekleyen istemciler anahtar kullanmak yerine oturum açabilir.</span> ipucu gösterilir.
+   <span class="ci-ui" data-key="OAuthAlternative">OAuth destekleyen istemciler anahtar kullanmak yerine oturum açabilir.</span> ipucu gösterilir. <span class="ci-ui" data-key="ApiKeyAccessRead">Salt okunur</span> erişimli bir anahtar yeterlidir: yazma ve yönetim erişiminin MCP üzerinden bir etkisi yoktur.
 2. **<span class="ci-ui" data-key="StepRegisterServer">Sunucuyu istemcinize kaydedin</span>**: seçilen istemcinin yapılandırması (aşağıda).
 3. **<span class="ci-ui" data-key="AiVerify">Doğrula</span>**: yukarıdaki gibi.
 

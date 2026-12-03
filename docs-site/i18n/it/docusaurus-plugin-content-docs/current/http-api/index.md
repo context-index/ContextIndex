@@ -76,9 +76,9 @@ Il documento dichiara tre schemi di sicurezza e ogni operazione elenca gli schem
 
 | Schema | Tipo | Accettato da |
 |---|---|---|
-| `ApiKey` | intestazione `X-Api-Key` | Endpoint della conoscenza e di Esplora grafo |
-| `Bearer` | `Authorization: Bearer cix_…` (i token di accesso OAuth usano la stessa intestazione) | Endpoint della conoscenza e di Esplora grafo |
-| `Cookie` | il cookie della sessione del browser `ContextIndex.Auth` | Ogni endpoint protetto; l'unico schema per gli endpoint di gestione e amministrazione |
+| `ApiKey` | intestazione `X-Api-Key` | Endpoint della conoscenza e di Esplora grafo; endpoint di gestione e amministrazione con una chiave che ha l'ambito `write` o `admin` |
+| `Bearer` | `Authorization: Bearer cix_…` (i token di accesso OAuth usano la stessa intestazione) | Endpoint della conoscenza e di Esplora grafo; endpoint di gestione e amministrazione con una chiave che ha l'ambito `write` o `admin` |
+| `Cookie` | il cookie della sessione del browser `ContextIndex.Auth` | Ogni endpoint protetto; l'unico schema per gli endpoint che richiedono una sessione interattiva |
 
 `GET /api/v1/health` non richiede autenticazione. Ogni operazione indica anche chi può chiamarla e il relativo limite di frequenza nelle estensioni
 `x-contextindex-access` e `x-contextindex-rate-limit` (vedi [Accesso nel documento OpenAPI](./http-api/reference#openapi-extensions)).
@@ -86,7 +86,7 @@ Il documento dichiara tre schemi di sicurezza e ogni operazione elenca gli schem
 ## Gruppi di endpoint {#endpoint-groups}
 
 I gruppi corrispondono ai tag del riferimento. «Lettura» indica qualsiasi chiamante autenticato con accesso in lettura al progetto (sessione del browser, chiave
-API o token OAuth); «Sessione» indica una sessione del browser autenticata. Dettagli per ruolo: [Autenticazione](./authentication.md#who-may-call-what).
+API o token OAuth); «Sessione» indica una sessione del browser autenticata o una chiave API con l'ambito `write`. Dettagli per ruolo: [Autenticazione](./authentication.md#who-may-call-what).
 
 | Gruppo (tag) | Percorsi | Accesso | A cosa serve |
 |---|---|---|---|
@@ -217,8 +217,8 @@ Mermaid.
 
 ### Avviare l'indicizzazione {#example-indexing}
 
-Mettere in coda un'esecuzione di indicizzazione è un'operazione di **gestione**: richiede una sessione del browser autenticata con il permesso di gestione del progetto,
-e l'header CSRF. Le chiavi API ricevono `403`. Per l'indicizzazione automatica, usa la pianificazione dell'indicizzazione del progetto o la riga di comando
+Mettere in coda un'esecuzione di indicizzazione è un'operazione di **gestione**: richiede il permesso di gestione del progetto, con una sessione del browser autenticata
+e l'header CSRF oppure con una chiave API che ha l'ambito `write` (una chiave di sola lettura riceve `403`). Per l'indicizzazione automatica, usa una chiave di questo tipo, la pianificazione dell'indicizzazione del progetto o la riga di comando
 ([contextindex index](../cli/index-command.md)).
 
 Uno script può accedere come fa il browser (con un account locale; non è possibile con il Single Sign-On):
@@ -240,7 +240,7 @@ indice. Segui l'esecuzione con `GET /api/v1/indexing/status?projectId=shop-docs`
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 L'header `Location` della risposta rimanda a `GET /api/v1/monitoring/indexing/runs/{runId}`: stato, tempi e avanzamento in tempo reale
-dell'esecuzione, accessibili con una sessione del browser (come per *Riprova i file con errori*). La creazione di un progetto (`POST /api/v1/manage/projects`) restituisce
+dell'esecuzione, accessibili con una sessione del browser o una chiave con l'ambito `write` (come per *Riprova i file con errori*). La creazione di un progetto (`POST /api/v1/manage/projects`) restituisce
 `Location` con `GET /api/v1/manage/projects/{id}`, quella di una query di riferimento con `GET /api/v1/admin/monitoring/reference-queries/{id}` e quella di un
 webhook di sistema con `GET /api/v1/admin/notifications/webhooks/{id}`; tutti questi endpoint restituiscono una risposta.
 

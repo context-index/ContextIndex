@@ -37,8 +37,8 @@ are not signed in.
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">User name</span> (not the display name or the e-mail address), <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> and
-   <span class="ci-ui" data-key="MailLinkButton">Sign in</span>.
+1. <span class="ci-ui" data-key="UserName">User name</span> (not the display name or the e-mail address), <span class="ci-ui" data-key="Password">Password</span> and
+   <span class="ci-ui" data-key="SignIn">Sign in</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Sign in with a passkey</span>: only when an administrator allows passkeys **and** the address you use supports them
    (HTTPS, or `http://localhost` on the machine itself; see [Passkeys](#passkeys)). No user name is needed.
 3. <span class="ci-ui" data-key="ForgotPassword">Forgot password?</span> (only while e-mail works, see [below](#forgot-password)) and
@@ -136,7 +136,7 @@ for the link. Otherwise the link is missing; recovery codes still work. Administ
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Only local accounts with an e-mail address receive a link. Accounts of an identity provider reset the password
 there.</span> At most 3 links per account and hour are sent; the e-mail is in your notification language.
 
-The link opens <span class="ci-ui" data-key="MailResetButton">Choose a new password</span> (`/account/reset-password`): enter the new password twice and select
+The link opens <span class="ci-ui" data-key="ResetPasswordTitle">Choose a new password</span> (`/account/reset-password`): enter the new password twice and select
 <span class="ci-ui" data-key="SetNewPassword">Set the new password</span>. A link that was used, has expired or belongs to an older password shows
 <span class="ci-msg" data-key="ResetLinkInvalid">This link is invalid, was already used or has expired (links are valid for 30 minutes).</span> with
 <span class="ci-ui" data-key="RequestNewLink">Request a new link</span>.

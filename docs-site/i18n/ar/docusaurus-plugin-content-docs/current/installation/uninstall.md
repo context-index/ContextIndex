@@ -77,6 +77,7 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 | `models/`، `chat-models/` | نماذج التضمين (من 135 MB إلى 2.4 GB لكل نموذج) ونماذج المحادثة (من 0.5 إلى 4.7 GB لكل نموذج) | كبير |
 | `backups/` | نسخ احتياطية ينشئها `contextindex backup` ونسخ احتياطية تُنشأ قبل الترقيات | نسخة من قواعد البيانات لكل نسخة احتياطية |
 | `keys/`، `database.json` | حلقة المفاتيح واختيار قاعدة البيانات | صغير جدًا |
+| `logs/` | [مخزن السجلات](../administration/observability#local-log-store): سجل التطبيق وسجل الأمان | يكبر ما لم تُضبط حدود |
 | `git-mirrors/`، `plugins/`، `plugin-data/`، `plugin-native/`، `reports/`، `updates/`، `certificates/`، `locks/` | نسخ مرآة من المستودعات البعيدة، ومكوّنات إضافية، وتقارير، وأرشيفات التحديثات المنزّلة، وشهادات، وملفات قفل | متغيّر |
 
 يمكن ضبط بعض المواقع خارج دليل البيانات؛ تحقّق في إعداداتك من `ContextIndex:Chat:ModelsDirectory`،
@@ -135,7 +136,7 @@ docker compose -f compose.release.yaml -f compose.release.postgres.yaml down --v
 | ملفات تعريف الارتباط في المتصفح والإعدادات المحفوظة للموقع `127.0.0.1:5184` | متصفحك | احذف بيانات الموقع في المتصفح إذا أردت. |
 | إعدادات عميل MCP | `.mcp.json`، `.vscode/mcp.json`، `.cursor/mcp.json`، `claude_desktop_config.json`، إعدادات Claude Code | أزل إدخال `contextindex`. |
 | مفاتيح API ورموز OAuth الممنوحة للوكلاء على أجهزة أخرى | إعدادات هؤلاء الوكلاء | أزلها؛ فهي لن تعمل بعد إزالة الخادم على أي حال. |
-| السجلات | وحدة التحكم، وسجل systemd، و`~/Library/Logs/ContextIndex.log` (إذا أعددته)، وسجل Docker | احذف ملف السجل إذا أنشأت واحدًا. |
+| السجلات | `<data>/logs/` (يُزال مع دليل البيانات ما لم يُختر مجلد آخر)، وحدة التحكم، وسجل systemd، و`~/Library/Logs/ContextIndex.log` (إذا أعددته)، وسجل Docker | احذف ملف السجل إذا أنشأت واحدًا. |
 
 ## صفحات ذات صلة {#related-pages}
 

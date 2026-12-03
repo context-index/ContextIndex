@@ -9,7 +9,8 @@ description: "L'hôte web s'arrête au démarrage ou la page est inaccessible :
 
 Lorsque ContextIndex ne démarre pas, la raison figure dans le **journal** de l'hôte web : la fenêtre de console (lancez-le depuis un terminal pour qu'elle ne se
 ferme pas), le journal systemd (`journalctl -u contextindex`), le fichier journal de l'agent launchd ou `docker compose logs contextindex`.
-ContextIndex n'écrit aucun fichier journal propre.
+Un ContextIndex en cours d'exécution enregistre aussi son journal dans `<data>/logs` ([stockage local des journaux](../administration/observability#local-log-store)), mais un démarrage qui échoue
+tôt peut n'y rien laisser ; consultez donc d'abord les sorties ci-dessus.
 
 ## Les premières lignes d'un démarrage normal {#the-first-lines-of-a-healthy-start}
 

@@ -119,12 +119,12 @@ ContextIndex, come avviene [scegliendo PostgreSQL](#after-choosing-postgresql-th
 | # | Campo o pulsante | Obbligatorio | Valore predefinito | Regole e messaggi |
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="HostOrIp">Nome host o indirizzo IP</span> | sì | – | Fino a 253 caratteri. Non valido o vuoto: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Inserire un nome host o un indirizzo IP.</span> |
-| 2 | <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | sì | 5432 | Da 1 a 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">La porta deve essere compresa tra 1 e 65535.</span> |
+| 2 | <span class="ci-ui" data-key="Port">Porta</span> | sì | 5432 | Da 1 a 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">La porta deve essere compresa tra 1 e 65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Utente di provisioning</span> | sì | – | Un ruolo PostgreSQL, fino a 63 caratteri. Testo di aiuto: <span class="ci-ui" data-key="ProvisioningUserHint">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> Non valido: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Inserire un nome di ruolo PostgreSQL valido.</span> |
-| 4 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | sì | – | Fino a 1024 caratteri. Vuota: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">È richiesta una password.</span> Troppo lunga: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">La password è troppo lunga.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Password</span> | sì | – | Fino a 1024 caratteri. Vuota: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">È richiesta una password.</span> Troppo lunga: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">La password è troppo lunga.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Nome del database di gestione</span> | sì | `contextindex` | Da 1 a 63 caratteri: lettere, cifre, `_` e `-`. Creato dalle migrazioni se non esiste. Non valido: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Inserire un nome di database valido.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">Modalità SSL/TLS</span> | no | Preferisci | Vedi [Modalità TLS](#tls-modes). |
-| 7 | <span class="ci-ui" data-key="ObsTestConnection">Verifica connessione</span> | | | Esegue [i controlli](#what-test-connection-checks). Non salva nulla e non modifica nulla sul server. |
+| 7 | <span class="ci-ui" data-key="TestConnection">Verifica connessione</span> | | | Esegue [i controlli](#what-test-connection-checks). Non salva nulla e non modifica nulla sul server. |
 | 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Verifica e usa PostgreSQL</span> | | | Esegue di nuovo i controlli. Se tutti i controlli obbligatori riescono, salva PostgreSQL e [riavvia ContextIndex](#after-choosing-postgresql-the-automatic-restart); altrimenti la scelta viene [rifiutata](#test-and-use-postgresql-was-refused). |
 | 9 | <span class="ci-ui" data-key="SetupBackToSqlite">Torna a SQLite</span> | | | Torna alla vista SQLite. Non viene salvato nulla. |
 
@@ -279,9 +279,9 @@ le distribuzioni gestite, in cui il database fa parte della distribuzione.
 
 | # | Campo o pulsante | Obbligatorio | Valore predefinito | Regole |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span> | sì | `admin` | Fino a 64 caratteri: lettere, cifre e `- . _ @ +`. Usato per accedere. |
+| 1 | <span class="ci-ui" data-key="UserName">Nome utente</span> | sì | `admin` | Fino a 64 caratteri: lettere, cifre e `- . _ @ +`. Usato per accedere. |
 | 2 | <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span> | no | `Administrator` | Fino a 120 caratteri. Mostrato nell'interfaccia e nel registro di audit. Se vuoto, viene usato il nome utente. |
-| 3 | <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> | sì | – | <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span> Fino a 256 caratteri. |
+| 3 | <span class="ci-ui" data-key="Password">Password</span> | sì | – | <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span> Fino a 256 caratteri. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Conferma password</span> | sì | – | La stessa password, inserita di nuovo. |
 | 5 | <span class="ci-ui" data-key="CreateAdministrator">Crea amministratore</span> | | | Crea l'account con il ruolo Amministratore, ti fa accedere e apre [i codici di recupero](#step-2--recovery-codes). |
 

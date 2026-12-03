@@ -1,6 +1,6 @@
 ---
 title: "API Erişimi"
-description: "HTTP API ve uzak MCP istemcileri için kişisel salt okunur API anahtarları: oluşturma, projelerle sınırlandırma, geçerlilik süresi, bir kez gösterilen gizli değer, anahtar listesi ve iptal etme."
+description: "HTTP API ve uzak MCP istemcileri için kişisel API anahtarları: oluşturma, erişim (salt okunur, okuma ve yazma, yönetim), projelerle sınırlandırma, geçerlilik süresi, bir kez gösterilen gizli değer, anahtar listesi ve iptal etme."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,8 +10,9 @@ description: "HTTP API ve uzak MCP istemcileri için kişisel salt okunur API an
 import Screenshot from '@site/src/components/Screenshot';
 
 **API Erişimi**, kişisel **API anahtarlarınızı** oluşturduğunuz yerdir. Bir anahtar, başka bir makinedeki bir aracın, betiğin veya MCP istemcisinin
-ContextIndex'i sizin adınıza kullanmasını sağlar: okuyabildiğiniz projelerde arama yapar ve bu projeleri okur. Anahtarlar **salt okunurdur**: hiçbir zaman bir projeyi,
-ayarı veya kullanıcıyı değiştiremez ve sunucu yollarını göremezler.
+ContextIndex'i sizin adınıza kullanmasını sağlar: okuyabildiğiniz projelerde arama yapar ve bu projeleri okur. Bir anahtar varsayılan olarak **salt okunurdur** (<span class="ci-ui" data-key="ApiKeyAccessRead">Salt okunur</span>): hiçbir zaman bir projeyi,
+ayarı veya kullanıcıyı değiştiremez ve sunucu yollarını göremez. <span class="ci-ui" data-key="ApiKeyAccessWrite">Okuma ve yazma</span> veya
+<span class="ci-ui" data-key="Administration">Yönetim</span> erişimiyle oluşturulan bir anahtar HTTP API üzerinden değişiklik de yapabilir, ancak hiçbir zaman sizin yapabileceğinizden fazlasını yapamaz.
 
 Kenar çubuğunda **Geliştiriciler → API Erişimi** altında açın (adres `/account/api-keys`). Oturum açmış her kullanıcı bu sayfaya erişebilir ve
 kendi anahtarlarını görür; yöneticiler ayrıca tüm kullanıcıların anahtarlarını görebilir. Üst kısımdaki <span class="ci-ui" data-key="NavIntegrations">Entegrasyonlar ve MCP</span> düğmesi
@@ -29,11 +30,11 @@ kendi anahtarlarını görür; yöneticiler ayrıca tüm kullanıcıların anaht
 1. <span class="ci-ui" data-key="CreateApiKey">API anahtarı oluştur</span>: yeni anahtarın adı, projeleri ve geçerlilik süresi. Bkz. [Anahtar oluşturma](#creating-a-key).
 2. <span class="ci-ui" data-key="ApiKeys">API anahtarları</span>: anahtarlarınız ve durumları. Bkz. [Anahtar listesi](#the-key-list).
 
-Sayfanın başlığı <span class="ci-ui" data-key="ApiKeys">API anahtarları</span>, alt başlığı ise <span class="ci-ui" data-key="ApiKeysSubtitle">HTTP API ve uzak MCP istemcileri için kişisel salt okunur anahtarlar.</span> şeklindedir.
+Sayfanın başlığı <span class="ci-ui" data-key="ApiKeys">API anahtarları</span>, alt başlığı ise <span class="ci-ui" data-key="ApiKeysSubtitle">HTTP API ve uzak MCP istemcileri için kişisel anahtarlar. Varsayılan olarak salt okunurdur; yazma veya yönetim erişimi yalnızca HTTP API için geçerlidir.</span> şeklindedir.
 
 ## Anahtar oluşturma {#creating-a-key}
 
-<span class="ci-ui">API anahtarları salt okunurdur. Araçların, betiklerin ve MCP istemcilerinin kimliğini doğrular (X-Api-Key veya Authorization: Bearer).</span>
+<span class="ci-ui" data-key="ApiKeyReadOnlyHint">API anahtarları araçların, betiklerin, komut satırı aracının ve MCP istemcilerinin kimliğini doğrular (X-Api-Key veya Authorization: Bearer). Salt okunur anahtarlar yalnızca bilgi okur; yazma veya yönetim erişimi olan anahtarlar HTTP API üzerinden değişiklik de yapabilir, ancak hiçbir zaman sahibinin yapabileceğinden fazlasını yapamaz.</span>
 
 <Screenshot
   name="api-access/create"
@@ -113,6 +114,7 @@ Diğer sütunlar: <span class="ci-ui" data-key="DiagRptName">Ad</span>, <span cl
 bir zaman veya <span class="ci-ui" data-key="NeverUsed">Hiç kullanılmadı</span>; en fazla beş dakikada bir güncellenir) ve
 <span class="ci-ui" data-key="Expires">Bitiş</span> (bir tarih veya <span class="ci-ui" data-key="AiEventKeepNever">Asla</span>). *Ad*, *Oluşturulma*, *Son kullanım* ve *Bitiş* sütunlarına göre
 sıralama yapılabilir. Anahtar yoksa: <span class="ci-ui" data-key="NoApiKeys">Henüz API anahtarı yok.</span>
+<span class="ci-ui" data-key="ApiKeyAccess">Erişim</span> sütunu her anahtarın erişimini gösterir.
 
 ### Anahtarı iptal etme {#revoking-a-key}
 
@@ -155,7 +157,7 @@ devre dışı bırakıldığında anahtarın erişimi de buna göre değişir. B
 | <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API anahtarı bulunamadı.</span> | Bu kimliğe sahip bir anahtar yok (API üzerinden yanlış bir kimlik gönderilmiş). | Sayfayı yeniden yükleyin. |
 | Bir istemci `401` yanıtı alıyor (*Invalid, expired or revoked API key.*) | Anahtar yanlış, eksik, iptal edilmiş veya süresi dolmuş. | Anahtarın tamamını yeniden kopyalayın veya yeni bir anahtar oluşturun. |
 | Bir istemci `401` yanıtı alıyor (*The API key owner is disabled.*) | Anahtar sahibinin hesabı devre dışı bırakılmış. | Bir yönetici hesabı etkinleştirir veya istemci başka bir kullanıcının anahtarını kullanır. |
-| Bir istemci `403` yanıtı alıyor | Uç nokta bir tarayıcı oturumu gerektiriyor (anahtarlar salt okunurdur) veya anahtarın projeyi okuma izni yok. | Yönetim için tarayıcıyı kullanın; projeyi seçerek bir anahtar oluşturun. |
+| Bir istemci `403` yanıtı alıyor | Uç nokta bir tarayıcı oturumu veya daha fazla erişime sahip bir anahtar (`write` ya da `admin` kapsamı) gerektiriyor veya anahtarın projeyi okuma izni yok. | Tarayıcıyı kullanın ya da gerekli erişime sahip ve projeyi içeren bir anahtar oluşturun. |
 
 ## Kullanım senaryoları {#use-cases}
 

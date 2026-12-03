@@ -66,9 +66,18 @@ Der Schlüssel lautet `ContextIndex:Database:Migrations:AutomaticUpgrade` (Umgeb
 `AutomaticUpgrade=Always`), jeweils in einer Transaktion. Eine Projektdatenbank einer neueren Version macht nur dieses Projekt nicht verfügbar; die Datenbank
 wird nie verändert.
 
+### Wissensschema-Version 5: Beziehungen zu verknüpften Projekten {#knowledge-schema-version-5}
+
+Version 5 des Wissensschemas ist aktuell. Diese Version ergänzt die Spalte `target_project_id` in den Beziehungen jeder Projektdatenbank (und der
+gemeinsamen Wissenstabellen der Verwaltungsdatenbank): Analyzer können das verknüpfte Projekt benennen, auf das eine Beziehung zeigt
+(Plugin-API 1.7, [Analyzer](../developer-guide/analyzers#dropped-relations)). Bei vorhandenen Beziehungen bleibt die Spalte leer; sie bleiben unverändert.
+
+SQLite-Projektdatenbanken werden ohne Sicherungskopie aktualisiert, PostgreSQL-Projektdatenbanken ohne `--confirm-backup`. Die Verwaltungsdatenbank
+erhält eine Migration (`KnowledgeSchemaV5`), für die die [üblichen Regeln](#the-migration-policy) gelten.
+
 ### Wissensschema-Version 4: schnellere Suchen in grossen Projekten {#knowledge-schema-version-4}
 
-Version 4 des Wissensschemas ist aktuell; sie legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
+Version 4 des Wissensschemas legt in jeder Projektdatenbank (und in den gemeinsamen Wissenstabellen der
 Verwaltungsdatenbank) Indizes an, die grosse Projekte für schnelle Suchen brauchen:
 
 - `ix_kn_entities_name_rank` (SQLite und PostgreSQL): Entitätssuchen nach Namen (`find_entities`, die Entitätssuche von API, CLI und

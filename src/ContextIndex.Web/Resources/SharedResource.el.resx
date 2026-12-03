@@ -501,7 +501,7 @@
   <data name="ApiKeySecret" xml:space="preserve"><value>Μυστικό κλειδιού API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Αντιγράψτε το κλειδί τώρα. Εμφανίζεται μόνο μία φορά και δεν μπορεί να ανακτηθεί.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Στείλτε το ως κεφαλίδα X-Api-Key ή Authorization: Bearer &lt;key&gt;. Αποθηκεύστε το σε χώρο αποθήκευσης μυστικών ή σε μεταβλητή περιβάλλοντος.</value></data>
-  <data name="ApiKeysSubtitle" xml:space="preserve"><value>Προσωπικά κλειδιά μόνο για ανάγνωση για το HTTP API και απομακρυσμένους πελάτες MCP.</value></data>
+  <data name="ApiKeysSubtitle" xml:space="preserve"><value>Προσωπικά κλειδιά για το HTTP API και απομακρυσμένους πελάτες MCP. Από προεπιλογή μόνο για ανάγνωση· η πρόσβαση εγγραφής ή διαχείρισης ισχύει μόνο για το HTTP API.</value></data>
   <data name="ApplyFilters" xml:space="preserve"><value>Εφαρμογή φίλτρων</value></data>
   <data name="ApprovedHashes" xml:space="preserve"><value>{0, plural, one {# εγκεκριμένο hash συγκροτήματος} other {# εγκεκριμένα hash συγκροτημάτων}}</value></data>
   <data name="ApprovedOnly" xml:space="preserve"><value>Μόνο εγκεκριμένη γνώση</value></data>

@@ -342,7 +342,7 @@ flowchart LR
 - **Background answers** (`Background/ChatAnswerManager`): answers keep generating when the page is left and are recovered after a
   restart (`ChatAnswerRecovery`). Streaming goes to the page over SignalR and to the API as server-sent events.
 
-Only signed-in browser sessions can chat (API keys and OAuth tokens are read-only), conversations are private to their owner, and every
+Only signed-in browser sessions and, over the HTTP API, API keys with the `write` or `admin` scope can chat (read-only keys and OAuth tokens cannot), conversations are private to their owner, and every
 question re-checks the project permissions.
 
 ## MCP {#mcp}

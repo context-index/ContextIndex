@@ -21,6 +21,7 @@ chiavi API, impostazioni, definizioni dei progetti, registro di audit** e le **c
 | Modelli di embedding e di chat | `<data>/models`, `<data>/chat-models` | no: possono essere scaricati di nuovo |
 | Plugin, mirror Git, report | `<data>/plugins`, `git-mirrors`, `reports` | no: riproducibili |
 | Dati dei plugin (orologio della licenza e altri valori dei plugin; una seconda copia si trova nel database di gestione) | `<data>/plugin-data` | no |
+| Log ([archivio dei log](../administration/observability#local-log-store)) | `<data>/logs`, o la cartella scelta in Osservabilità | no: copiali tu se devi conservarli |
 | Il certificato PFX del portachiavi, se ne hai configurato uno (Linux, macOS) | Nel percorso indicato da `ContextIndex:DataProtection:CertificatePath` | no: conservalo insieme ai backup |
 | La tua configurazione (variabili d'ambiente, `appsettings.json`, `.env`) | Fuori dalla directory dei dati | no |
 

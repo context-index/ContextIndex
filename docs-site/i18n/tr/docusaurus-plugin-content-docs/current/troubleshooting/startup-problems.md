@@ -9,7 +9,8 @@ description: "Web sunucusu başlangıçta kapanıyor veya sayfaya erişilemiyor:
 
 ContextIndex başlamadığında, nedenini web sunucusunun **günlüğünde** bulabilirsiniz: konsol penceresinde (kapanmaması için bir terminalden başlatın),
 systemd günlüğünde (`journalctl -u contextindex`), başlatma aracısının günlük dosyasında veya `docker compose logs contextindex` çıktısında.
-ContextIndex kendi günlük dosyasını yazmaz.
+Çalışan bir ContextIndex günlüğünü ayrıca `<data>/logs` klasöründe saklar ([yerel günlük deposu](../administration/observability#local-log-store)), ancak erken başarısız olan bir
+başlatma orada hiçbir şey bırakmayabilir; bu yüzden önce yukarıdaki çıktılara bakın.
 
 ## Sorunsuz bir başlangıcın ilk satırları {#the-first-lines-of-a-healthy-start}
 

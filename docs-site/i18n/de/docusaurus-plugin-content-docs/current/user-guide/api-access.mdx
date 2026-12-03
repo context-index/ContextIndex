@@ -1,6 +1,6 @@
 ---
 title: "API-Zugriff"
-description: "Persönliche, schreibgeschützte API-Schlüssel für die HTTP-API und Remote-MCP-Clients: Erstellung, Beschränkung auf Projekte, Ablauf, das einmalig angezeigte Geheimnis, die Schlüsselliste und Widerruf."
+description: "Persönliche API-Schlüssel für die HTTP-API und Remote-MCP-Clients: Erstellung, Zugriff (nur lesen, lesen und schreiben, Administration), Beschränkung auf Projekte, Ablauf, das einmalig angezeigte Geheimnis, die Schlüsselliste und Widerruf."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,8 +10,9 @@ description: "Persönliche, schreibgeschützte API-Schlüssel für die HTTP-API 
 import Screenshot from '@site/src/components/Screenshot';
 
 Unter **API-Zugriff** erstellst du deine persönlichen **API-Schlüssel**. Mit einem Schlüssel kann ein Tool, ein Skript oder ein MCP-Client auf einem anderen Rechner
-ContextIndex in deinem Namen verwenden: Er durchsucht und liest die Projekte, die du lesen darfst. Schlüssel sind **schreibgeschützt**: Ein Schlüssel kann niemals ein Projekt,
-eine Einstellung oder einen Benutzer ändern und erhalten niemals Einblick in Serverpfade.
+ContextIndex in deinem Namen verwenden: Er durchsucht und liest die Projekte, die du lesen darfst. Standardmässig ist ein Schlüssel **schreibgeschützt** (<span class="ci-ui" data-key="ApiKeyAccessRead">Nur lesen</span>): Er kann niemals ein Projekt,
+eine Einstellung oder einen Benutzer ändern und erhält niemals Einblick in Serverpfade. Ein Schlüssel mit <span class="ci-ui" data-key="ApiKeyAccessWrite">Lesen und schreiben</span> oder
+<span class="ci-ui" data-key="Administration">Administration</span> kann über die HTTP-API auch Änderungen vornehmen, nie mehr, als du selbst darfst.
 
 Öffne die Seite in der Seitenleiste unter **Entwickler → API-Zugriff** (Adresse `/account/api-keys`). Jeder angemeldete Benutzer hat diese Seite und sieht
 seine eigenen Schlüssel; Administratoren können auch die Schlüssel aller Benutzer sehen. Die Schaltfläche <span class="ci-ui" data-key="NavIntegrations">Integrationen & MCP</span> im
@@ -29,11 +30,11 @@ Kopfbereich öffnet die [Einrichtungsanleitung für Agenten](./integrations).
 1. <span class="ci-ui" data-key="CreateApiKey">API-Schlüssel erstellen</span>: Name, Projekte und Ablauf eines neuen Schlüssels. Siehe [Schlüssel erstellen](#creating-a-key).
 2. <span class="ci-ui" data-key="ApiKeys">API-Schlüssel</span>: deine Schlüssel mit ihrem Status. Siehe [Die Schlüsselliste](#the-key-list).
 
-Die Seite trägt den Titel <span class="ci-ui" data-key="ApiKeys">API-Schlüssel</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Persönliche, schreibgeschützte Schlüssel für die HTTP-API und Remote-MCP-Clients.</span>
+Die Seite trägt den Titel <span class="ci-ui" data-key="ApiKeys">API-Schlüssel</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">Persönliche Schlüssel für die HTTP-API und Remote-MCP-Clients. Standardmässig nur lesend; Schreib- oder Administrationszugriff gilt nur für die HTTP-API.</span>
 
 ## Schlüssel erstellen {#creating-a-key}
 
-<span class="ci-ui">API-Schlüssel sind schreibgeschützt. Damit authentifizieren sich Tools, Skripte und MCP-Clients (X-Api-Key oder Authorization: Bearer).</span>
+<span class="ci-ui" data-key="ApiKeyReadOnlyHint">API-Schlüssel authentifizieren Tools, Skripte, das Kommandozeilen-Tool und MCP-Clients (X-Api-Key oder Authorization: Bearer). Schlüssel nur zum Lesen lesen Wissen; Schlüssel mit Schreib- oder Administrationszugriff können über die HTTP-API auch Änderungen vornehmen, nie mehr, als ihr Besitzer darf.</span>
 
 <Screenshot
   name="api-access/create"
@@ -113,6 +114,7 @@ Die weiteren Spalten: <span class="ci-ui" data-key="DiagRptName">Name</span>, <s
 relative Zeitangabe oder <span class="ci-ui" data-key="NeverUsed">Nie verwendet</span>; wird höchstens alle fünf Minuten aktualisiert) und
 <span class="ci-ui" data-key="Expires">Läuft ab</span> (ein Datum oder <span class="ci-ui" data-key="AiEventKeepNever">Nie</span>). Nach *Name*, *Erstellt*, *Zuletzt verwendet* und *Läuft ab* kann
 sortiert werden. Ohne Schlüssel: <span class="ci-ui" data-key="NoApiKeys">Noch keine API-Schlüssel.</span>
+Die Spalte <span class="ci-ui" data-key="ApiKeyAccess">Zugriff</span> zeigt den Zugriff jedes Schlüssels.
 
 ### Schlüssel widerrufen {#revoking-a-key}
 
@@ -155,7 +157,7 @@ deaktiviert wird, wirkt sich das entsprechend auf den Schlüssel aus. Wenn ein B
 | <span class="ci-msg" data-key="Svc_ApiKeyNotFound">API-Schlüssel nicht gefunden.</span> | Kein Schlüssel hat diese ID (eine falsche ID wurde über die API gesendet). | Lade die Seite neu. |
 | Ein Client erhält `401` (*Invalid, expired or revoked API key.*) | Falscher, unvollständiger, widerrufener oder abgelaufener Schlüssel. | Kopiere den gesamten Schlüssel erneut oder erstelle einen neuen. |
 | Ein Client erhält `401` (*The API key owner is disabled.*) | Das Konto des Besitzers wurde deaktiviert. | Ein Administrator aktiviert das Konto, oder der Client verwendet den Schlüssel eines anderen Benutzers. |
-| Ein Client erhält `403` | Der Endpunkt benötigt eine Browsersitzung (Schlüssel sind schreibgeschützt), oder der Schlüssel darf das Projekt nicht lesen. | Verwende zur Verwaltung den Browser; erstelle einen Schlüssel mit dem Projekt. |
+| Ein Client erhält `403` | Der Endpunkt benötigt eine Browsersitzung oder einen Schlüssel mit mehr Zugriff (Scope `write` oder `admin`), oder der Schlüssel darf das Projekt nicht lesen. | Verwende den Browser oder erstelle einen Schlüssel mit dem nötigen Zugriff und dem Projekt. |
 
 ## Anwendungsfälle {#use-cases}
 

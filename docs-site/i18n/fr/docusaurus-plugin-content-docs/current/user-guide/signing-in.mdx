@@ -37,8 +37,8 @@ n'êtes pas connecté.
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nom d'utilisateur</span> (et non le nom affiché ou l'adresse e-mail), <span class="ci-ui" data-key="NtfSmtpPassword">Mot de passe</span> et
-   <span class="ci-ui" data-key="MailLinkButton">Se connecter</span>.
+1. <span class="ci-ui" data-key="UserName">Nom d'utilisateur</span> (et non le nom affiché ou l'adresse e-mail), <span class="ci-ui" data-key="Password">Mot de passe</span> et
+   <span class="ci-ui" data-key="SignIn">Se connecter</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Se connecter avec une clé d'accès</span> : uniquement lorsqu'un administrateur autorise les clés d'accès **et** que l'adresse que vous utilisez les prend en charge
    (HTTPS, ou `http://localhost` sur la machine elle-même ; voir [Clés d'accès](#passkeys)). Aucun nom d'utilisateur n'est nécessaire.
 3. <span class="ci-ui" data-key="ForgotPassword">Mot de passe oublié ?</span> (uniquement lorsque l'envoi d'e-mails fonctionne, voir [ci-dessous](#forgot-password)) et
@@ -136,7 +136,7 @@ pour le lien. Sinon, le lien n'apparaît pas ; les codes de récupération fonc
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Seuls les comptes locaux ayant une adresse e-mail reçoivent un lien. Les comptes d'un fournisseur d'identité réinitialisent le mot de passe
 chez celui-ci.</span> Au maximum 3 liens sont envoyés par compte et par heure ; l'e-mail est rédigé dans la langue de vos notifications.
 
-Le lien ouvre <span class="ci-ui" data-key="MailResetButton">Choisir un nouveau mot de passe</span> (`/account/reset-password`) : saisissez deux fois le nouveau mot de passe et sélectionnez
+Le lien ouvre <span class="ci-ui" data-key="ResetPasswordTitle">Choisir un nouveau mot de passe</span> (`/account/reset-password`) : saisissez deux fois le nouveau mot de passe et sélectionnez
 <span class="ci-ui" data-key="SetNewPassword">Définir le nouveau mot de passe</span>. Un lien déjà utilisé, expiré ou associé à un ancien mot de passe affiche
 <span class="ci-msg" data-key="ResetLinkInvalid">Ce lien n'est pas valide, a déjà été utilisé ou a expiré (les liens sont valables 30 minutes).</span> avec
 <span class="ci-ui" data-key="RequestNewLink">Demander un nouveau lien</span>.

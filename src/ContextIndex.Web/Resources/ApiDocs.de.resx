@@ -545,17 +545,17 @@
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Das Plugin-Verzeichnis erneut durchsuchen, freigegebene, nicht geladene Plugins aktivieren und Plugins ohne Freigabe deaktivieren.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Ein Dokument nach Projekt und Pfad lesen.</value></data>
   <data name="Read_a_document_line_c38018fc" xml:space="preserve"><value>Ein Dokument lesen (Paging nach Zeilenbereich).</value></data>
-  <data name="Read_only_knowledge_retrieval_fb957027" xml:space="preserve"><value>Schreibgeschützter Wissensabruf (Suche, Dokumente, Hierarchie, Entitäten, Graph-Traces, Auswirkungsanalyse, Tabellen, Graph-Explorer) für
-Tools und KI-Assistenten und — mit einer Browser-Sitzung — Projektverwaltung und Administration. JSON in camelCase, Enums als
+  <data name="Read_only_knowledge_retrieval_01033f4b" xml:space="preserve"><value>Schreibgeschützter Wissensabruf (Suche, Dokumente, Hierarchie, Entitäten, Graph-Traces, Auswirkungsanalyse, Tabellen, Graph-Explorer) für
+Tools und KI-Assistenten und — mit einer Browser-Sitzung oder einem API-Schlüssel mit dem Scope write oder admin — Projektverwaltung und Administration. JSON in camelCase, Enums als
 Strings, null-Werte werden weggelassen.
 
 ## Authentifizierung
 
 | Methode | So sendest du sie | Was sie kann |
 |---|---|---|
-| Browser-Sitzung | Nichts einzugeben: Wenn du in diesem Browser bei ContextIndex angemeldet bist, trägt jede Anfrage dieser Seite automatisch dein Sitzungscookie (`ContextIndex.Auth`, HttpOnly). | Alles, was deine Rollen und Projektberechtigungen erlauben. Der einzige Weg, Verwaltungs- und Administrationsendpunkte aufzurufen. Zustandsändernde Anfragen (POST, PUT, PATCH, DELETE) müssen zusätzlich `X-Requested-With: ContextIndex` senden — der Header ist bei diesen Operationen vorausgefüllt. |
-| API-Schlüssel | `Authorization: Bearer cix_...` — wähle im Authentifizierungsbereich dieser Seite **Bearer** und füge den Schlüssel ein. `X-Api-Key: cix_...` funktioniert ebenfalls. | **Nur lesend**: Wissens- und Graph-Explorer-Endpunkte der Projekte, die der Schlüssel lesen darf (die Projekte des Besitzers, optional pro Schlüssel eingeschränkt). Nie Verwaltung oder Administration. |
-| OAuth-Zugriffstoken | `Authorization: Bearer &lt;access token&gt;`, ausgestellt vom eingebauten Autorisierungsserver (Remote-MCP-Clients). | Nur lesend, wie API-Schlüssel. |
+| Browser-Sitzung | Nichts einzugeben: Wenn du in diesem Browser bei ContextIndex angemeldet bist, trägt jede Anfrage dieser Seite automatisch dein Sitzungscookie (`ContextIndex.Auth`, HttpOnly). | Alles, was deine Rollen und Projektberechtigungen erlauben. Der einzige Weg, dein Passwort, deine Wiederherstellungscodes und Anmeldemethoden zu ändern. Zustandsändernde Anfragen (POST, PUT, PATCH, DELETE) müssen zusätzlich `X-Requested-With: ContextIndex` senden — der Header ist bei diesen Operationen vorausgefüllt. |
+| API-Schlüssel | `Authorization: Bearer cix_...` — wähle im Authentifizierungsbereich dieser Seite **Bearer** und füge den Schlüssel ein. `X-Api-Key: cix_...` funktioniert ebenfalls. | Standardmässig **nur lesend**: Wissens- und Graph-Explorer-Endpunkte der Projekte, die der Schlüssel lesen darf (die Projekte des Besitzers, optional pro Schlüssel eingeschränkt). Der Scope `write` ergänzt Projektverwaltung, Chat und Überwachung, der Scope `admin` die Administration; nie mehr, als der Besitzer darf. |
+| OAuth-Zugriffstoken | `Authorization: Bearer &lt;access token&gt;`, ausgestellt vom eingebauten Autorisierungsserver (Remote-MCP-Clients). | Nur lesend, wie ein API-Schlüssel ohne den Scope write oder admin. |
 
 **API-Schlüssel erstellen:** Öffne in der Web-Oberfläche **API-Zugriff** (`/account/api-keys`) → *API-Schlüssel erstellen*, wähle einen Namen, optional
 Projekte und ein Ablaufdatum, und kopiere das Geheimnis — es wird nur einmal angezeigt und nur als Hash gespeichert. Mit einer Browser-Sitzung geht dasselbe über
@@ -568,8 +568,8 @@ Projekte und ein Ablaufdatum, und kopiere das Geheimnis — es wird nur einmal a
 
 - **401 Unauthorized** — keine gültigen Zugangsdaten: nicht angemeldet, die Sitzung ist abgelaufen, oder der API-Schlüssel ist unbekannt, widerrufen oder
   abgelaufen. Melde dich erneut an oder sende einen gültigen Schlüssel.
-- **403 Forbidden** — die Zugangsdaten sind gültig, reichen aber nicht aus: Der Endpunkt braucht eine Browser-Sitzung (API-Schlüssel und
-  OAuth-Tokens sind nur lesend), eine andere Rolle (Administrator, Projektverwalter), eine Berechtigung für das Projekt, oder der
+- **403 Forbidden** — die Zugangsdaten sind gültig, reichen aber nicht aus: Der Endpunkt braucht eine Browser-Sitzung oder einen API-Schlüssel mit dem Scope write
+  oder admin (OAuth-Tokens sind nur lesend), eine andere Rolle (Administrator, Projektverwalter), eine Berechtigung für das Projekt, oder der
   Header `X-Requested-With: ContextIndex` fehlt.
 - **404 Not found** — auch für Projekte, die du nicht lesen darfst: Ob es sie gibt, wird nicht preisgegeben.
 

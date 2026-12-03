@@ -37,8 +37,8 @@ no ha iniciado sesión.
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">Nombre de usuario</span> (no el nombre para mostrar ni la dirección de correo electrónico), <span class="ci-ui" data-key="NtfSmtpPassword">Contraseña</span> e
-   <span class="ci-ui" data-key="MailLinkButton">Iniciar sesión</span>.
+1. <span class="ci-ui" data-key="UserName">Nombre de usuario</span> (no el nombre para mostrar ni la dirección de correo electrónico), <span class="ci-ui" data-key="Password">Contraseña</span> e
+   <span class="ci-ui" data-key="SignIn">Iniciar sesión</span>.
 2. <span class="ci-ui" data-key="SignInWithPasskey">Iniciar sesión con una clave de acceso</span>: solo cuando un administrador permite las claves de acceso **y** la dirección que utiliza las admite
    (HTTPS, o `http://localhost` en el propio equipo; consulte [Claves de acceso](#passkeys)). No se necesita un nombre de usuario.
 3. <span class="ci-ui" data-key="ForgotPassword">¿Ha olvidado su contraseña?</span> (solo mientras funcione el correo electrónico, consulte [más abajo](#forgot-password)) y
@@ -136,7 +136,7 @@ para el enlace. En caso contrario, el enlace no aparece; los códigos de recuper
 <span class="ci-ui" data-key="ForgotPasswordLocalOnly">Solo las cuentas locales con dirección de correo reciben un enlace. Las cuentas de un proveedor de identidad restablecen la contraseña
 allí.</span> Se envían como máximo 3 enlaces por cuenta y hora; el correo electrónico está en el idioma de sus notificaciones.
 
-El enlace abre <span class="ci-ui" data-key="MailResetButton">Elegir una contraseña nueva</span> (`/account/reset-password`): introduzca la contraseña nueva dos veces y seleccione
+El enlace abre <span class="ci-ui" data-key="ResetPasswordTitle">Elegir una contraseña nueva</span> (`/account/reset-password`): introduzca la contraseña nueva dos veces y seleccione
 <span class="ci-ui" data-key="SetNewPassword">Establecer la contraseña nueva</span>. Un enlace que ya se ha usado, ha caducado o corresponde a una contraseña anterior muestra
 <span class="ci-msg" data-key="ResetLinkInvalid">Este enlace no es válido, ya se ha usado o ha caducado (los enlaces son válidos durante 30 minutos).</span> junto con
 <span class="ci-ui" data-key="RequestNewLink">Solicitar un enlace nuevo</span>.

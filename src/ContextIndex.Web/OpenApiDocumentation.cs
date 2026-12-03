@@ -198,16 +198,16 @@ public static class OpenApiDocumentation
     /// <summary>The description of the document (Markdown; the introduction of the API reference).</summary>
     public const string Introduction = """
         Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) for
-        tools and AI assistants, and — with a browser session — project management and administration. JSON in camelCase, enums as
+        tools and AI assistants, and — with a browser session or an API key with the write or admin scope — project management and administration. JSON in camelCase, enums as
         strings, nulls omitted.
 
         ## Authentication
 
         | Method | How to send it | What it can do |
         |---|---|---|
-        | Browser session | Nothing to enter: when you are signed in to ContextIndex in this browser, every request sent from this page carries your session cookie (`ContextIndex.Auth`, HttpOnly) automatically. | Everything your roles and project permissions allow. The only way to call management and administration endpoints. State-changing requests (POST, PUT, PATCH, DELETE) must also send `X-Requested-With: ContextIndex` — the header is prefilled on those operations. |
-        | API key | `Authorization: Bearer cix_...` — choose **Bearer** in the authentication panel of this page and paste the key. `X-Api-Key: cix_...` works as well. | **Read-only**: knowledge and graph explorer endpoints of the projects the key may read (the owner's projects, optionally restricted per key). Never management or administration. |
-        | OAuth access token | `Authorization: Bearer <access token>` issued by the embedded authorization server (remote MCP clients). | Read-only, like API keys. |
+        | Browser session | Nothing to enter: when you are signed in to ContextIndex in this browser, every request sent from this page carries your session cookie (`ContextIndex.Auth`, HttpOnly) automatically. | Everything your roles and project permissions allow. The only way to change your password, recovery codes and sign-in methods. State-changing requests (POST, PUT, PATCH, DELETE) must also send `X-Requested-With: ContextIndex` — the header is prefilled on those operations. |
+        | API key | `Authorization: Bearer cix_...` — choose **Bearer** in the authentication panel of this page and paste the key. `X-Api-Key: cix_...` works as well. | **Read-only** by default: knowledge and graph explorer endpoints of the projects the key may read (the owner's projects, optionally restricted per key). The `write` scope adds project management, chat and monitoring, the `admin` scope administration; never more than the owner may do. |
+        | OAuth access token | `Authorization: Bearer <access token>` issued by the embedded authorization server (remote MCP clients). | Read-only, like an API key without the write or admin scope. |
 
         **Creating an API key:** in the web UI open **API Access** (`/account/api-keys`) → *Create API key*, choose a name, optional
         projects and an expiry, and copy the secret — it is shown once and stored only as a hash. With a browser session the same works with
@@ -220,8 +220,8 @@ public static class OpenApiDocumentation
 
         - **401 Unauthorized** — no valid credentials: not signed in, the session expired, or the API key is unknown, revoked or
           expired. Sign in again or send a valid key.
-        - **403 Forbidden** — the credentials are valid but not sufficient: the endpoint needs a browser session (API keys and
-          OAuth tokens are read-only), another role (administrator, project manager), permission on the project, or the
+        - **403 Forbidden** — the credentials are valid but not sufficient: the endpoint needs a browser session or an API key with the write or admin
+          scope (OAuth tokens are read-only), another role (administrator, project manager), permission on the project, or the
           `X-Requested-With: ContextIndex` header is missing.
         - **404 Not found** — also for projects you cannot read: their existence is not revealed.
 
