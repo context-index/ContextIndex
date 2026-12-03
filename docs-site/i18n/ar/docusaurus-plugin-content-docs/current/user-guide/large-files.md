@@ -92,7 +92,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 | السبب | المعنى |
 |---|---|
-| <span class="ci-ui" data-key="AiHfTooLarge">كبير جدًا</span> | أكبر من الحد الأقصى لحجم الملف؛ ويضبط <span class="ci-ui">رفع الحد إلى …</span> بجانب المجلد حدَّ المجلد على أول قوة للعدد اثنين تتسع للملف |
+| <span class="ci-ui" data-key="AiHfTooLarge">كبير جدًا</span> | أكبر من الحد الأقصى لحجم الملف؛ ويضبط <span class="ci-ui" data-key="FileLimitsRaise">رفع الحد إلى …</span> بجانب المجلد حدَّ المجلد على أول قوة للعدد اثنين تتسع للملف |
 | <span class="ci-ui" data-key="FileLimitReason_binary">ملف ثنائي</span>، <span class="ci-ui" data-key="FileLimitReason_generated">ملف مولَّد</span> | مستبعد بسبب محتواه |
 | <span class="ci-ui" data-key="FileLimitReason_encoding">الترميز</span> | ليس UTF-8 صالحًا؛ فيُقرأ بترميز Windows-1252 |
 | <span class="ci-ui" data-key="FileLimitReason_analyzer">حد المحلّل</span> | سُجّلت البنية جزئيًا (كيانات JSON، والمخطط)، أو فُهرس كود مصدري يتجاوز 16 MB نصًّا |

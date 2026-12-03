@@ -87,7 +87,7 @@ import Screenshot from '@site/src/components/Screenshot';
   ]}
 />
 
-1. <span class="ci-ui" data-key="NtfSmtpUser">اسم المستخدم</span>.
+1. <span class="ci-ui" data-key="UserName">اسم المستخدم</span>.
 2. <span class="ci-ui" data-key="RecoveryCode">رمز الاسترداد</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 أحرف، مثل abcde-fgh23 (لا يهم حالة الأحرف ولا الشرطات).</span>
 3. <span class="ci-ui" data-key="NewPassword">كلمة المرور الجديدة</span>: <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span>
 4. <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span>.
@@ -123,7 +123,7 @@ import Screenshot from '@site/src/components/Screenshot';
 />
 
 1. <span class="ci-ui" data-key="UserNameOrEmail">اسم المستخدم أو عنوان البريد الإلكتروني</span>.
-2. <span class="ci-ui" data-key="SignInLinkSend">إرسال الرابط</span>. الإجابة هي نفسها دائمًا:
+2. <span class="ci-ui" data-key="SendResetLink">إرسال الرابط</span>. الإجابة هي نفسها دائمًا:
    <span class="ci-ui" data-key="ForgotPasswordSent">إذا كان هناك حساب بهذا الاسم أو العنوان، فقد أرسلنا رابطًا إلى عنوان بريده الإلكتروني.</span>
    <span class="ci-ui" data-key="ForgotPasswordSentHint">الرابط صالح لمدة 30 دقيقة ويعمل مرة واحدة. لم يصل شيء؟ تحقّق من مجلد الرسائل غير المرغوب فيها أو استخدم رمز استرداد.</span>
 3. <span class="ci-ui" data-key="BackToSignIn">العودة إلى تسجيل الدخول</span> و<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span>.
@@ -220,9 +220,9 @@ import Screenshot from '@site/src/components/Screenshot';
 2. رمز الطريقة المحدّدة: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">الرمز من تطبيق المصادقة</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 أرقام؛ يعرض التطبيق رمزًا جديدًا كل 30 ثانية.</span>)،
    أو رمز عبر البريد الإلكتروني أو SMS بعد <span class="ci-ui">إرسال رمز إلى …</span>
    (<span class="ci-ui">6 أرقام، صالح لمدة 10 دقائق ولمرة واحدة.</span>).
-3. <span class="ci-ui">تذكّر هذا الجهاز لمدة … أيام</span>: يظهر فقط عندما يسمح المسؤول بذلك. يتخطّى هذا المتصفح عندئذٍ الخطوة
+3. <span class="ci-ui" data-key="TwoFactorRemember">تذكّر هذا الجهاز لمدة … أيام</span>: يظهر فقط عندما يسمح المسؤول بذلك. يتخطّى هذا المتصفح عندئذٍ الخطوة
    الثانية طوال هذه المدة.
-4. <span class="ci-ui" data-key="AiVerify">التحقق</span>.
+4. <span class="ci-ui" data-key="TwoFactorVerify">التحقق</span>.
 5. <span class="ci-ui" data-key="TwoFactorOtherWays">طرق أخرى للتأكيد</span>: طرقك الأخرى، ويتوفر دائمًا <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span>.
    يلغي <span class="ci-ui" data-key="TwoFactorCancel">تسجيل الدخول بحساب آخر</span> عملية تسجيل الدخول.
 

@@ -79,6 +79,8 @@ import Screenshot from '@site/src/components/Screenshot';
 4. <span class="ci-ui" data-key="DiagRptProcessors">المعالجات المنطقية</span>: بطاقة لكل معالج منطقي، يُحدَّد مقدار امتلائها ولونها حسب حمله، مع رقمه وقيمته (وتردده في التلميح عندما يكون معروفًا).
 5. المعلومات: <span class="ci-ui" data-key="AiRtModelColumn">النموذج</span>، و<span class="ci-ui" data-key="MonCores">الأنوية</span> (<span class="ci-ui">… نوى فعلية · … نوى منطقية</span>)، و<span class="ci-ui" data-key="MonMaxClock">أقصى تردد</span>، و<span class="ci-ui" data-key="MonCpuModes">وقت المعالج حسب الوضع</span> (<span class="ci-ui">المستخدم … · النواة … · المقاطعات …</span>، وعلى Linux أيضًا <span class="ci-ui">انتظار الإدخال/الإخراج … · المسروق …</span>)، و<span class="ci-ui" data-key="MonProcessesThreads">العمليات · مؤشرات الترابط · المقابض</span>، و<span class="ci-ui" data-key="MonLoadAverage">متوسط الحمل (1 · 5 · 15 دقيقة)</span> (على Linux وmacOS)، و<span class="ci-ui" data-key="MonSystemUptime">مدة تشغيل النظام</span>، و<span class="ci-ui" data-key="AiHfArchitecture">البنية</span>، و<span class="ci-ui" data-key="DiagRptOperatingSystem">نظام التشغيل</span>، و<span class="ci-ui" data-key="DiagRptRuntime">بيئة التشغيل</span>.
 
+في الحاسوب ذي المعالجات المنطقية الكثيرة، يعرض حقل البحث أعلاها (<span class="ci-ui" data-key="Search">البحث</span> · <span class="ci-ui" data-key="MonCpu">المعالج</span>) المعالجات التي يحتوي رقمها على النص المكتوب فقط.
+
 ### كيف تُقاس قيمة CPU {#how-the-cpu-value-is-measured}
 
 قيم CPU هي نفسها التي يعرضها مراقب نظام التشغيل: **إدارة المهام** (تبويب «الأداء») على Windows، وActivity Monitor على macOS، و`top` ومراقبات النظام على Linux. وهي **حصة وقت انشغال المعالج** بين عينتين:

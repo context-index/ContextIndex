@@ -814,3 +814,9 @@ Değişiklikler denetim günlüğüne kaydedilir (önceki ve sonraki üyelerle `
 
 Aynı eylemler HTTP API'de (`/api/v1/admin/extension-points/…`) ve CLI'da (`contextindex extensions …`) da vardır; bkz.
 [Eklentiler](../administration/plugins).
+
+## <span class="ci-ui" data-key="FeatureMapTitle">Özellik haritası</span> {#feature-map}
+
+Bir projenin <span class="ci-ui" data-key="FeatureMapTitle">Özellik haritası</span> sayfası (`/projects/<id>/features`), bir feature-map eklentisinin dizinlenen bilgiden oluşturduğu özellik haritasını gösterir. Böyle bir eklenti yoksa <span class="ci-ui" data-key="FeatureMapUnavailable">Özellik haritası yok: Yönetim → Eklentiler altında seçilmiş bir feature-map eklentisi gerekir.</span> yazar.
+
+Eklenti varsa <span class="ci-ui" data-key="FeatureMapSearch">Özellik ara</span> alanı özellikleri sözcüklerle bulur ve her sonucu özetiyle listeler. Altında, <span class="ci-ui" data-key="FeatureMapKind_feature">Özellik</span>, <span class="ci-ui" data-key="FeatureMapKind_structure">Yapı</span> veya <span class="ci-ui" data-key="FeatureMapKind_infrastructure">Altyapı</span> olarak işaretlenen her grup için bir bölüm, öğeleri özetleri ve en fazla beş başvuruyla (dosyalar veya varlıklar) listeler. Alt bilgi eklentiyi belirtir: <span class="ci-ui" data-key="FeatureMapProvidedBy">… tarafından sağlanır.</span>
