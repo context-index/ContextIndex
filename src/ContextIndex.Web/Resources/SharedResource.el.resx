@@ -7762,9 +7762,16 @@
   <data name="EmbHwVulkanNvidia" xml:space="preserve">
     <value>Για NVIDIA, εγκαταστήστε το πρόγραμμα οδήγησης γραφικών για τη GPU σας και το πακέτο vulkan-tools. Σε Fedora, RHEL και openSUSE, ενεργοποιήστε πρώτα το αποθετήριο NVIDIA για τη διανομή σας.</value>
   </data>
-  <data name="EmbHwAccelerators" xml:space="preserve">
-    <value>Αυτά τα πρόσθετα επιτάχυνσης έχουν δημοσιευτεί στο κατάστημα της εγκατάστασης και υποστηρίζουν αυτό το υλικό.</value>
-  </data>
+  <data name="AccPackSuggestInstall" xml:space="preserve"><value>Χρησιμοποιήστε τη συσκευή {0} για τοπική τεχνητή νοημοσύνη: εγκαταστήστε το πρόσθετο «{1}».</value></data>
+  <data name="AccPackSuggestActivate" xml:space="preserve"><value>Το πρόσθετο «{1}» για τη συσκευή {0} είναι εγκατεστημένο, αλλά δεν είναι ακόμη ενεργό.</value></data>
+  <data name="AccPackSuggestDocs" xml:space="preserve"><value>Η συσκευή {0} μπορεί να χρησιμοποιηθεί με το πρόσθετο «{1}». Η εγκατάσταση προσθέτων δεν είναι διαθέσιμη σε αυτόν τον διακομιστή· ο οδηγός εξηγεί πώς γίνεται η ρύθμιση.</value></data>
+  <data name="AccPackSuggestInstallButton" xml:space="preserve"><value>Εγκατάσταση</value></data>
+  <data name="AccPackSuggestActivateButton" xml:space="preserve"><value>Ενεργοποίηση</value></data>
+  <data name="AccPackSuggestDocsButton" xml:space="preserve"><value>Ανάγνωση του οδηγού</value></data>
+  <data name="AccPackSuggestNotNow" xml:space="preserve"><value>Όχι τώρα</value></data>
+  <data name="AccPackSuggestNever" xml:space="preserve"><value>Να μην προταθεί ξανά για αυτή τη συσκευή</value></data>
+  <data name="AccPackSuggestHidden" xml:space="preserve"><value>Οι προτάσεις για πρόσθετα επιτάχυνσης είναι κρυμμένες.</value></data>
+  <data name="AccPackSuggestReset" xml:space="preserve"><value>Εμφάνιση ξανά</value></data>
   <data name="NotifDevMailCapture" xml:space="preserve">
     <value>Ο διακομιστής αλληλογραφίας ανάπτυξης συλλέγει τα εξερχόμενα μηνύματα. Ανοίξτε τα εισερχόμενα στη διεύθυνση</value>
   </data>
