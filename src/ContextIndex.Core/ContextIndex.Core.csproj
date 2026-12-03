@@ -8,6 +8,8 @@
     <Description>ContextIndex domain model and ports. The plugin contracts live in ContextIndex.Plugins.Sdk (forwarded from here for plugins built against earlier versions).</Description>
     <!-- Plugins built before the SDK existed reference this assembly: keep its binding identity on the plugin API version. -->
     <AssemblyVersion>$(ContextIndexPluginApiVersion).0.0.0</AssemblyVersion>
+    <!-- The per-thread CPU clocks of the indexing CPU budget (Indexing/ThreadCpuClock.cs) use generated P/Invoke marshalling. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Plugins.Sdk\ContextIndex.Plugins.Sdk.csproj" />

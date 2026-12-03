@@ -152,6 +152,201 @@ public sealed class IndexingCpuBudgetTests : IDisposable
         Assert.Equal(0, IndexingCpuBudget.Active);
     }
 
+    [Fact]
+    public async Task Work_awaited_under_a_permit_keeps_the_slot_while_it_computes_and_hands_it_on_while_it_waits()
+    {
+        IndexingCpuBudget.SetProcessorCountForTesting(2);
+        IndexingCpuBudget.Configure(50); // 1 thread, as on a two-processor runner
+        IndexingCpuBudget.SetWaitingGraceForTesting(TimeSpan.FromMilliseconds(200));
+        try
+        {
+            // Work that finishes within the grace keeps the slot: the next file still waits.
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var next = IndexingCpuBudget.AcquireAsync(Ct).AsTask();
+                Assert.Equal(7, await file.AwaitAsync(() => Task.Run(() => 7, Ct), Ct));
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                Assert.False(next.IsCompleted);
+                file.Dispose();
+                (await next.WaitAsync(TimeSpan.FromSeconds(10), Ct)).Dispose();
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // Work that waits hands the slot on to the next file and takes it again, in turn, before the caller continues.
+            var waits = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var awaiting = file.AwaitAsync(() => waits.Task, Ct);
+                using var next = await IndexingCpuBudget.AcquireAsync(Ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), Ct);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                waits.SetResult(42);
+                await Task.Delay(300, Ct);
+                Assert.False(awaiting.IsCompleted); // the next file holds the slot
+                next.Dispose();
+                Assert.Equal(42, await awaiting.WaitAsync(TimeSpan.FromSeconds(10), Ct));
+                Assert.Equal(1, IndexingCpuBudget.Active);
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // A failure after the slot was handed on is rethrown as itself; the permit holds nothing then.
+            var fails = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var awaiting = file.AwaitAsync(() => fails.Task, Ct);
+                await WaitUntilAsync(() => IndexingCpuBudget.Active == 0);
+                fails.SetException(new InvalidOperationException("analyzer failed"));
+                var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => awaiting);
+                Assert.Equal("analyzer failed", ex.Message);
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // Cancelled while it waits to take the slot again: the permit holds nothing and the slot is not lost.
+            using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+            var cancelled = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var awaiting = file.AwaitAsync(() => cancelled.Task, cancel.Token);
+                using var other = await IndexingCpuBudget.AcquireAsync(Ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), Ct);
+                cancelled.SetResult(1);
+                await cancel.CancelAsync();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => awaiting);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+        }
+        finally
+        {
+            IndexingCpuBudget.SetWaitingGraceForTesting(null);
+        }
+    }
+
+    [Fact]
+    public async Task Work_awaited_under_a_permit_that_keeps_computing_past_the_grace_keeps_the_slot()
+    {
+        Assert.SkipUnless(IndexingCpuBudget.MeasuresAwaitedWork, "no per-thread CPU clock on this platform: the time alone decides");
+        IndexingCpuBudget.SetProcessorCountForTesting(2);
+        IndexingCpuBudget.Configure(50); // 1 thread
+        IndexingCpuBudget.SetWaitingGraceForTesting(TimeSpan.FromMilliseconds(300));
+        try
+        {
+            // CPU-bound work for ten grace periods (a big file's analysis): the next file waits the whole time.
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var next = IndexingCpuBudget.AcquireAsync(Ct).AsTask();
+                var computing = file.AwaitAsync(() => Task.Run(() => Spin(TimeSpan.FromSeconds(3)), Ct), Ct);
+                while (!computing.IsCompleted)
+                {
+                    Assert.False(next.IsCompleted, "the slot was handed on while the awaited work computed");
+                    Assert.Equal(1, IndexingCpuBudget.Active);
+                    await Task.Delay(50, Ct);
+                }
+                Assert.True(await computing > 0);
+                Assert.False(next.IsCompleted);
+                file.Dispose();
+                (await next.WaitAsync(TimeSpan.FromSeconds(10), Ct)).Dispose();
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+
+            // CPU work in the continuations of the started method (not in a task of its own) is measured as well.
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                var next = IndexingCpuBudget.AcquireAsync(Ct).AsTask();
+                var computing = Task.Run(() => file.AwaitAsync(async () =>
+                {
+                    await Task.Yield();
+                    return Spin(TimeSpan.FromSeconds(2));
+                }, Ct), Ct);
+                while (!computing.IsCompleted)
+                {
+                    Assert.False(next.IsCompleted, "the slot was handed on while the awaited work computed");
+                    await Task.Delay(50, Ct);
+                }
+                await computing;
+                file.Dispose();
+                (await next.WaitAsync(TimeSpan.FromSeconds(10), Ct)).Dispose();
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+        }
+        finally
+        {
+            IndexingCpuBudget.SetWaitingGraceForTesting(null);
+        }
+    }
+
+    [Fact]
+    public async Task Work_awaited_under_a_permit_takes_its_slot_again_when_it_computes_after_a_wait()
+    {
+        Assert.SkipUnless(IndexingCpuBudget.MeasuresAwaitedWork, "no per-thread CPU clock on this platform: the time alone decides");
+        IndexingCpuBudget.SetProcessorCountForTesting(2);
+        IndexingCpuBudget.Configure(50); // 1 thread
+        IndexingCpuBudget.SetWaitingGraceForTesting(TimeSpan.FromMilliseconds(300));
+        try
+        {
+            var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var spinning = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using var stop = new CancellationTokenSource();
+            using (var file = await IndexingCpuBudget.AcquireAsync(Ct))
+            {
+                // Waits first (the slot is handed on), then computes until stopped.
+                var awaiting = file.AwaitAsync(async () =>
+                {
+                    await resume.Task;
+                    spinning.TrySetResult();
+                    var spun = 0L;
+                    while (!stop.IsCancellationRequested) spun += Spin(TimeSpan.FromMilliseconds(20));
+                    return spun;
+                }, Ct);
+                var other = await IndexingCpuBudget.AcquireAsync(Ct).AsTask().WaitAsync(TimeSpan.FromSeconds(10), Ct);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                resume.SetResult();
+                await spinning.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct);
+                // Computing again: the permit queues for its slot within a grace period or two.
+                await WaitUntilAsync(() => IndexingCpuBudget.Waiting == 1);
+                other.Dispose();
+                await WaitUntilAsync(() => IndexingCpuBudget.Waiting == 0);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                // It holds the slot again while it computes: the next one waits.
+                var next = IndexingCpuBudget.AcquireAsync(Ct).AsTask();
+                await Task.Delay(1000, Ct);
+                Assert.False(next.IsCompleted, "the slot was handed on while the awaited work computed");
+                await stop.CancelAsync();
+                Assert.True(await awaiting.WaitAsync(TimeSpan.FromSeconds(10), Ct) >= 0);
+                Assert.Equal(1, IndexingCpuBudget.Active);
+                file.Dispose();
+                (await next.WaitAsync(TimeSpan.FromSeconds(10), Ct)).Dispose();
+            }
+            Assert.Equal(0, IndexingCpuBudget.Active);
+        }
+        finally
+        {
+            IndexingCpuBudget.SetWaitingGraceForTesting(null);
+        }
+    }
+
+    /// <summary>Computes (no waiting) for the given time; returns the iterations.</summary>
+    private static long Spin(TimeSpan duration)
+    {
+        var until = System.Diagnostics.Stopwatch.GetTimestamp() + (long)(duration.TotalSeconds * System.Diagnostics.Stopwatch.Frequency);
+        long n = 0;
+        var x = 1.0;
+        while (System.Diagnostics.Stopwatch.GetTimestamp() < until)
+        {
+            for (var i = 0; i < 1000; i++) x = Math.Sqrt(x + i);
+            n++;
+        }
+        return n + (x < 0 ? 1 : 0);
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (!condition())
+        {
+            Assert.True(DateTime.UtcNow < deadline, "the condition was not met within 10 s");
+            await Task.Delay(10, Ct);
+        }
+    }
+
     private static void InterlockedMax(ref int target, int value)
     {
         int current;

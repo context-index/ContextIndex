@@ -16,8 +16,6 @@ public static class PluginStorePrices
 {
     /// <summary>Free (catalog <c>pricing.model</c> free).</summary>
     public const string Free = "free";
-    /// <summary>Free now, may become paid later (the free-plugin terms are confirmed on install).</summary>
-    public const string FreeMayBecomePaid = "free-may-become-paid";
     /// <summary>Paid (catalog <c>pricing.model</c> paid, a premium entry, or for sale in the ContextIndex Cloud store).</summary>
     public const string Paid = "paid";
     /// <summary>The catalog does not say.</summary>
@@ -53,7 +51,6 @@ public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, C
     public string Price =>
         Cloud is { ForSale: true } || Catalog?.Entry.Pricing?.Model == PluginPricingModels.Paid || (Catalog is { Entry: { Premium: true, Pricing: null } } && Cloud is null)
             ? PluginStorePrices.Paid
-            : Catalog?.Entry.Pricing is { Model: PluginPricingModels.Free, MayBecomePaid: true } ? PluginStorePrices.FreeMayBecomePaid
             : Catalog?.Entry.Pricing?.Model == PluginPricingModels.Free || Cloud is { PersonalAvailable: true } ? PluginStorePrices.Free
             : PluginStorePrices.Unknown;
 
@@ -122,7 +119,7 @@ public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, C
 /// <summary>The filters of the browse view.</summary>
 /// <param name="Text">The search text (name, id, description, publisher, capability).</param>
 /// <param name="Category">One of <see cref="PluginStoreCategories.All"/>, null: every category.</param>
-/// <param name="Price">"free" (free and free-may-become-paid), "paid", or null: both.</param>
+/// <param name="Price">"free", "paid", or null: both.</param>
 /// <param name="CompatibleOnly">Only plugins compatible with this computer.</param>
 /// <param name="FavoritesOnly">Only the caller's favourites (★).</param>
 public sealed record PluginStoreQuery(string? Text = null, string? Category = null, string? Price = null, bool CompatibleOnly = false, bool FavoritesOnly = false)
@@ -135,7 +132,7 @@ public sealed record PluginStoreQuery(string? Text = null, string? Category = nu
             .Where(l => Category is null || l.Category == Category)
             .Where(l => Price switch
             {
-                PluginStorePrices.Free => l.Price is PluginStorePrices.Free or PluginStorePrices.FreeMayBecomePaid,
+                PluginStorePrices.Free => l.Price == PluginStorePrices.Free,
                 PluginStorePrices.Paid => l.Price == PluginStorePrices.Paid,
                 _ => true,
             })

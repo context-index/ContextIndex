@@ -99,6 +99,15 @@ public sealed record CloudFreeLicenseInfo(string PluginId, string LicenseId, Dat
     DateTimeOffset? ConfirmedAt, string? TermsVersion, DateTimeOffset? ReconfirmAfter, bool ReconfirmSoon, DateTimeOffset? LastRenewalAt, DateTimeOffset? LastAttemptAt,
     string? LastError, bool ConfirmationRequired, bool BecamePaid, string? StoreUrl, string? PromotionCode);
 
+/// <summary>What the licence panel of a free plugin shows about its free licence (read without asking for a licence).</summary>
+/// <param name="Enabled">The release switch of the ContextIndex Cloud is on; off (offline installations): no free licence is requested or renewed.</param>
+/// <param name="Offered">Whether the catalog of this version offers a free Personal licence for the plugin; null while no catalog was loaded.</param>
+/// <param name="License">The free licence this installation renews automatically, null when none was obtained.</param>
+public sealed record CloudFreeLicenseStatus(bool Enabled, bool? Offered, CloudFreeLicenseInfo? License)
+{
+    public static readonly CloudFreeLicenseStatus Off = new(false, null, null);
+}
+
 /// <summary>A plugin of the cloud store for this ContextIndex version, with what is installed and licensed here.</summary>
 /// <param name="Retired">No longer sold; subscriptions end with the paid period, downloads stay available until then.</param>
 /// <param name="PersonalAvailable">A free Personal licence (non-commercial) can be requested.</param>
@@ -164,7 +173,7 @@ public sealed record CloudStoreItem(
 }
 
 /// <summary>A download and install from the cloud store (the package of exactly this ContextIndex version).</summary>
-/// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins that may become paid, unless the
+/// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins with free-plugin terms, unless the
 /// current terms were accepted for this plugin before).</param>
 /// <param name="TermsVersion">The version of the free-plugin terms that were shown.</param>
 public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, string? TermsVersion = null);
