@@ -86,6 +86,37 @@ public sealed class NotificationTests(NotificationServerFixture fixture, Playwri
         await AssertHealthyAsync();
     }
 
+    [Theory]
+    [InlineData("ntf-mandatory")]
+    [InlineData("ntf-admin-only")]
+    [InlineData("ntf-default-webhook")]
+    public async Task A_box_of_the_event_type_matrix_shows_the_save_bar_that_saves_and_discards(string box)
+    {
+        await GotoAsync("/admin/notifications?tab=types");
+        var cell = Page.Locator($"[data-testid=ntf-type-row][data-type='{NotificationEventTypes.CpuHigh}'] input[data-testid={box}]");
+        var bar = Page.Locator("[data-ui-id='admin.notifications.event-types.save-bar']");
+        var before = await cell.IsCheckedAsync();
+        await Expect(bar).ToHaveCountAsync(0);
+
+        await cell.ClickAsync();
+        await Expect(bar).ToBeVisibleAsync();
+        await Page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
+        await Expect(bar).ToHaveCountAsync(0);
+        await Expect(cell).ToBeCheckedAsync(new() { Checked = before });
+
+        await cell.ClickAsync();
+        await Page.GetByTestId("ntf-save-matrix").ClickAsync();
+        await Expect(bar).ToHaveCountAsync(0);
+        await Page.ReloadAsync();
+        await WaitForInteractiveAsync();
+        await Expect(cell).ToBeCheckedAsync(new() { Checked = !before });
+        // The server is shared: the box goes back to what it was.
+        await cell.ClickAsync();
+        await Page.GetByTestId("ntf-save-matrix").ClickAsync();
+        await Expect(bar).ToHaveCountAsync(0);
+        await AssertHealthyAsync();
+    }
+
     [Fact]
     public async Task A_user_turns_on_email_for_an_event_type()
     {

@@ -18,7 +18,7 @@
 
 <BrandedPageTitle>@L["Settings"]</BrandedPageTitle>
 
-<div @oninput="StateHasChanged" @onchange="StateHasChanged" class="ci-page" data-ui-id="admin.settings">
+<div @oninput="StateHasChanged" class="ci-page" data-ui-id="admin.settings">
     <PageHeader Title="@L["Settings"]" Subtitle="@L["SettingsSubtitle"]">
         <Button Variant="ButtonVariant.Ghost" Icon="@Icons.History" data-ui-id="admin.settings.restore-defaults" OnClick="ResetToDefaultsAsync" Disabled="@(settings is null)">@L["RestoreDefaults"]</Button>
     </PageHeader>
@@ -135,7 +135,7 @@
                 @* The search reranker (extension point search-reranker): which one, for all projects and per project, its top-k and time limit. *@
                 <SearchRerankingSection Settings="settings" FieldError="ErrorFor" ErrorCount="@ErrorCountFor("SearchRerankTopK", "SearchRerankTimeoutMs")" />
                 @* CPU and GPU limits of every consumer (system → feature → device), with the live use per device and the warnings above 80 %. *@
-                <ResourceLimitsPanel Settings="settings" FieldError="ErrorFor"
+                <ResourceLimitsPanel Settings="settings" FieldError="ErrorFor" Changed="StateHasChanged"
                                      ErrorCount="@ErrorCountFor("GpuLimitPercent", "CpuLimitPercent", "EmbeddingGpuLimitPercent", "EmbeddingCpuLimitPercent", "ChatGpuLimitPercent", "ChatCpuLimitPercent", "GpuDeviceLimits", "ModelResourceLimits")" />
                 <Section Title="@L["IndexingPerformance"]" Description="@L["IndexingPerformanceHint"]" data-testid="settings-indexing-performance" data-ui-id="admin.settings.indexing-performance"
                          ErrorCount="@ErrorCountFor("IndexingParseWorkers", "IndexingWriteBatchSize", "IndexingProgressPersistSeconds", "EmbeddingBatchSize", "EmbeddingQueueDepth", "EmbeddingSessionsPerDevice", "EmbeddingSessionsMin", "EmbeddingSessionsMax", "EmbeddingScheduler", "EmbeddingSkipMinChunks", "EmbeddingSkipFolders", "EmbeddingMaxChunksPerFile", "VectorIndexDeferMinVectors", "VectorIndexBuildMemoryMb")">

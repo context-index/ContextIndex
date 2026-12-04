@@ -43,6 +43,7 @@ public partial class PluginExtensionPointsSection
     private bool offerOpen;
     private PluginApprovalDialog? approval;
     private PluginInfo? licence;
+    private string licenceId = "";
 
     private IEnumerable<ExtensionPointInfo> Visible => this.points.Where(p => MatchesFilter(p, this.filter) && MatchesSearch(p));
 
@@ -167,31 +168,51 @@ public partial class PluginExtensionPointsSection
         await OnChanged.InvokeAsync();
     }
 
-    private Task<PluginInfo?> FindPluginAsync(string id) => QueryAdminAsync(async (sp, scope, ct) =>
-        (await sp.GetRequiredService<PluginAdministrationService>().GetOverviewAsync(scope, ct)).Plugins.FirstOrDefault(p => p.FileOnDisk && PluginInstalledList.IdOf(p) == id));
+    /// <summary>
+    /// The installed package behind a plugin id of this page. A waiting package is listed under its manifest's id, which the plugin overview
+    /// does not know before the plugin is loaded (it names the package after its assembly): such a package is found by its file.
+    /// </summary>
+    private async Task<PluginInfo?> FindPluginAsync(string id)
+    {
+        var path = this.points.SelectMany(p => p.Pending).FirstOrDefault(p => p.PluginId == id)?.PackagePath;
+        var plugins = await QueryAdminAsync(async (sp, scope, ct) =>
+            (await sp.GetRequiredService<PluginAdministrationService>().GetOverviewAsync(scope, ct)).Plugins.Where(p => p.FileOnDisk).ToList());
+        return plugins.FirstOrDefault(p => PluginInstalledList.IdOf(p) == id) ?? plugins.FirstOrDefault(p => p.Path == path);
+    }
 
     private async Task OpenApproveAsync(string id)
     {
-        await TryAsync(async () =>
+        PluginInfo? plugin = null;
+        if (!await TryAsync(async () => plugin = await FindPluginAsync(id))) return;
+        if (plugin is null)
         {
-            if (await FindPluginAsync(id) is { CanApprove: true } plugin)
-            {
-                CountFeature("plugins.features.approve");
-                this.approval?.Open(plugin);
-            }
-        });
+            // The package is gone: the list shows what is there now.
+            await LoadAsync();
+        }
+        else if (plugin.Lifecycle.NextStep == "approve")
+        {
+            CountFeature("plugins.features.approve");
+            // Also for a package this installation refuses: the dialog says why.
+            this.approval?.Open(plugin);
+        }
+        else
+        {
+            // Approved but not running (permissions to decide, not loaded yet) or plugin loading is off: the plugin's page has the next step.
+            Navigation.NavigateTo(PluginStoreLinks.Installed(PluginInstalledList.IdOf(plugin)));
+        }
     }
 
     private async Task OpenLicenceAsync(string id)
     {
         CountFeature("plugins.features.licence");
+        this.licenceId = id;
         await TryAsync(async () => this.licence = await FindPluginAsync(id));
     }
 
     private async Task RefreshLicenceAsync()
     {
-        if (this.licence is { } plugin)
-            await TryAsync(async () => this.licence = await FindPluginAsync(PluginInstalledList.IdOf(plugin)));
+        if (this.licence is not null)
+            await TryAsync(async () => this.licence = await FindPluginAsync(this.licenceId));
         await LoadAsync();
     }
 
