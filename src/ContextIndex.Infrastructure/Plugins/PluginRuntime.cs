@@ -102,6 +102,11 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     private readonly List<PendingUnload> unloading = [];
     /// <summary>Latest license status reported by each plugin (by plugin id; survives updates of the plugin).</summary>
     private readonly ConcurrentDictionary<string, PluginLicenseStatus> licenseStatuses = new(StringComparer.Ordinal);
+    /// <summary>
+    /// Plugins whose latest report came before the host's services were attached (<see cref="AttachServices"/>): such a report can only say
+    /// that the licence cannot be checked yet (plugins built with an older licensing package report it), so the startup pass checks them again.
+    /// </summary>
+    private readonly ConcurrentDictionary<string, bool> provisionalLicenseStatuses = new(StringComparer.Ordinal);
     /// <summary>The host's own verdict on the installed licence of each free plugin (<see cref="FreeLicensesEnforced"/>).</summary>
     private readonly ConcurrentDictionary<string, PluginLicenseStatus> hostLicenseStatuses = new(StringComparer.Ordinal);
     /// <summary>License-check delegates of loaded plugins (by package SHA-256); dropped when the plugin is unloaded.</summary>
@@ -632,7 +637,15 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     }
 
     /// <summary>Stores the license status a plugin reported.</summary>
-    internal void RecordLicenseStatus(string pluginId, PluginLicenseStatus status) => licenseStatuses[pluginId] = status;
+    internal void RecordLicenseStatus(string pluginId, PluginLicenseStatus status)
+    {
+        licenseStatuses[pluginId] = status;
+        if (services is null) provisionalLicenseStatuses[pluginId] = true;
+        else provisionalLicenseStatuses.TryRemove(pluginId, out _);
+    }
+
+    /// <summary>True when the plugin's latest licence report came before the host had started (it is checked again once it has).</summary>
+    public bool IsLicenseStatusProvisional(string pluginId) => provisionalLicenseStatuses.ContainsKey(pluginId);
 
     /// <summary>
     /// Free plugins need a valid licence to run (owner decision 2026-12-03): a free-plugin licence the ContextIndex Cloud issues and renews
@@ -779,7 +792,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         var now = Clock.GetUtcNow();
         lock (sync)
             ids = licenseChecks.Where(c => entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active).Select(c => c.Value.PluginId)
-                .Distinct(StringComparer.Ordinal).Where(id => ReportedLicenseStatus(id) is null)
+                .Distinct(StringComparer.Ordinal).Where(id => ReportedLicenseStatus(id) is null || IsLicenseStatusProvisional(id))
                 // Free plugins that need their free licence: evaluated at the start and again every pass (an expiry happens offline too).
                 .Concat(FreeLicensesEnforced
                     ? entries.Values.Where(e => e.State == PluginRuntimeState.Active && e.Free && e.PluginId is not null).Select(e => e.PluginId!)
