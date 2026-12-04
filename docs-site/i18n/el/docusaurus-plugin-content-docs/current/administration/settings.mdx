@@ -172,7 +172,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Όταν ο αναταξινομητής είναι πολύ αργός, αποτυγχάνει ή δίνει μη έγκυρη απάντηση, η αναζήτηση κρατά σιωπηλά τη συγχωνευμένη σειρά και το αρχείο ελέγχου καταγράφει την εναλλακτική λύση (το πολύ μία φορά την ώρα). Ο αναταξινομητής χρησιμοποιεί τα όρια CPU και GPU της ενσωμάτωσης και την προτεραιότητα παρασκηνίου (Όρια πόρων).</span> |
 
 Όσο ένα πρόσθετο παρέχει αναταξινομητή, η επιλογή <span class="ci-ui" data-key="ObsSet_knowledge_size">Ανά έργο</span> επιτρέπει σε ένα έργο να χρησιμοποιεί άλλον: επιλέξτε το
-<span class="ci-ui" data-key="GroupBy_project">Έργο</span> και το πεδίο <span class="ci-ui" data-key="RerankProjectReranker">Αναταξινομητής αυτού του έργου</span> ή την επιλογή <span class="ci-ui" data-quote="partial">Όπως όλα τα έργα</span>
+<span class="ci-ui" data-key="Project">Έργο</span> και το πεδίο <span class="ci-ui" data-key="RerankProjectReranker">Αναταξινομητής αυτού του έργου</span> ή την επιλογή <span class="ci-ui" data-quote="partial">Όπως όλα τα έργα</span>
 για να ακολουθεί την παραπάνω επιλογή. <span class="ci-ui" data-key="RerankProjectOverrideHint">Ένα έργο μπορεί να χρησιμοποιεί άλλον αναταξινομητή. Μια αναζήτηση σε πολλά έργα αναταξινομείται μόνο όταν όλα χρησιμοποιούν τον ίδιο αναταξινομητή.</span>
 Οι ίδιες επιλογές γίνονται στην ενότητα **Διαχείριση → Πρόσθετα → Σημεία επέκτασης**, με
 `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ή με `contextindex extensions select search-reranker <key> [--project <id>]`.

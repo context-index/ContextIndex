@@ -173,7 +173,7 @@ class="ci-ui" data-key="PlusLinked">+ ligados</span> quando são incluídos proj
 4. <span class="ci-ui" data-key="ApprovedOnly">Apenas conhecimento aprovado</span>: apenas pastas com o âmbito *aprovado*. <span class="ci-ui" data-key="CommittedOnly">Excluir alterações sem
    commit</span>: sem passagens de ficheiros sem commit de uma árvore de trabalho. <span class="ci-ui" data-key="CollapseDuplicates">Combinar passagens idênticas</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">As passagens que ocorrem de forma idêntica em vários projetos são mostradas uma vez, com as outras localizações.</span>
-5. <span class="ci-ui" data-key="LogsReset">Repor filtros</span> e <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Repor filtros</span> e <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>. A reposição limpa todos os filtros e restaura o tamanho de página predefinido; não efetua a pesquisa por si.
 
 Os filtros ativos permanecem visíveis sob a forma de etiquetas acima dos resultados; o ✕ de uma etiqueta remove esse filtro e volta a pesquisar. Os filtros definidos
 no endereço abrem o painel de filtros.
@@ -245,9 +245,16 @@ Um resultado abre o documento indexado (`/documents/<id>`), na passagem se tiver
    class="ci-ui" data-key="ModifiedAt">Modificado</span>, <span class="ci-ui" data-key="IndexedAt">Indexado</span> e o <span class="ci-ui" data-key="AnalysisStatus">Estado da análise</span>.
 4. A <span class="ci-ui" data-key="Outline">Estrutura</span> de um ficheiro de documentação: os seus títulos com numeração e linha; um clique leva à localização correspondente.
 
-O conteúdo é apresentado com números de linha e a passagem realçada. Os ficheiros longos são carregados por partes: <span class="ci-ui">Carregar mais (… linhas
-restantes)</span> no final. Quando o documento já não existe: <span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span> — <span
+O conteúdo é apresentado com números de linha e a passagem realçada. Os ficheiros longos são carregados por partes: <span class="ci-ui" data-key="LoadMoreLines">Carregar mais (… linhas restantes)</span> no final. Quando o documento já não existe: <span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">O documento pode ter sido removido por uma execução de indexação posterior, ou pode não ter acesso ao respetivo projeto.</span>
+
+Cada clique no botão acrescenta as 400 linhas seguintes.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="O fim de um documento longo com o botão que carrega mais linhas"
+/>
 
 ## Teclado {#keyboard}
 

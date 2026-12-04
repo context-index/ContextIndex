@@ -340,6 +340,15 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "plugins/license-settings-save-bar", "[data-ui-id='admin.plugins.licenses.settings.save-bar']");
         await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar.discard']").ClickAsync();
         await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await GuardAsync($"plugins/license-settings-account [{variant}]", async () =>
+        {
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.email-rule']").SelectOptionAsync("specific-user");
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.user']").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/license-settings-account", ".ci-section:has([data-ui-id='admin.plugins.licenses.settings.user'])", pad: PanelPad);
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar.discard']").ClickAsync();
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        });
         await DetailAsync(page, variant, "plugins/settings", "[data-ui-id='admin.plugins.settings']");
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {

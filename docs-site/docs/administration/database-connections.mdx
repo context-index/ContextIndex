@@ -43,6 +43,8 @@ Further down: <span class="ci-ui" data-key="DbPoolProjects">Project databases</s
 <span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex keeps exactly one connection per database type. Edit or replace it here; a second PostgreSQL connection
 cannot be created.</span>
 
+When a value is not valid, the save bar shows <span class="ci-ui" data-key="ValidationProblemsOne">1 problem needs your attention</span> or <span class="ci-ui" data-key="ValidationProblemsMany">… problems need your attention</span>; a click moves to the field.
+
 <Screenshot
   name="database-connections/form"
   alt="The PostgreSQL connection form: host, port, provisioning user, password, runtime user, TLS mode, certificate validation, root certificate, timeout, maintenance database, the provisioning test and the buttons"
@@ -166,6 +168,8 @@ Choosing PostgreSQL tests the connection first. The project wizard can still cho
 Without projects: <span class="ci-ui" data-key="NoProjectDatabases">No project databases yet.</span> A project moves to another database with *Change database* on
 its project page ([Projects](../user-guide/projects)).
 
+<span class="ci-ui" data-key="RowsPerPage">Rows per page</span> below a table sets how many rows a page shows; the tables of unfinished deletions, leftover databases and server sessions have it too.
+
 ## Storage cleanup {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Leftovers of project deletions: deletions that have not finished and project databases without a project. Only databases that this installation created are listed.</span>
@@ -179,7 +183,7 @@ a change of database.
 | Part | Content |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Unfinished deletions</span> | Project, state (<span class="ci-ui" data-key="DeletionPending">Waiting</span>, <span class="ci-ui" data-key="DeletionRunning">Running</span>, <span class="ci-ui" data-key="AccelerationState_failed">Failed</span> with the reason), who requested it and when. <span class="ci-ui" data-key="RetryDeletion">Retry deletion</span> deletes the project again. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Leftover databases</span> | Databases whose project no longer exists (left by an interrupted deletion of an earlier version) and SQLite files or PostgreSQL databases of this installation that no project uses. Select them and choose <span class="ci-ui">Remove selected</span>; the confirmation lists what is removed. Each removal is audited (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Leftover databases</span> | Databases whose project no longer exists (left by an interrupted deletion of an earlier version) and SQLite files or PostgreSQL databases of this installation that no project uses. Select them and choose <span class="ci-ui" data-key="RemoveSelectedOrphans">Remove selected (…)</span>; the confirmation lists what is removed. Each removal is audited (`project.storage.orphan-removed`). The dialog <span class="ci-ui" data-key="RemoveOrphansTitle">Remove leftover databases</span> asks <span class="ci-msg" data-key="RemoveOrphansConfirm">Permanently remove the selected leftover databases (…)? This cannot be undone.</span> A message then reports the result: <span class="ci-msg" data-key="OrphansRemoved">Leftover databases removed: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Removed: …. Could not be removed: … (…).</span> or, for a file still in use that is deleted at the next start of the server, <span class="ci-msg" data-key="OrphansRemoveScheduled">Removed: …. Still in use, deleted at the next start of the server: … (…).</span> |
 
 A file or database counts as this installation's only when its name is exactly the name ContextIndex generates for one of its
 projects (the name contains a hash of the installation id). Files of other installations or programs are never listed or removed, only

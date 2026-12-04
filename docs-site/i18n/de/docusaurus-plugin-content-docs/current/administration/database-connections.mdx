@@ -39,6 +39,8 @@ Weiter unten: <span class="ci-ui" data-key="DbPoolProjects">Projektdatenbanken</
 <span class="ci-ui" data-key="PostgresConnectorHint">Server, Zugangsdaten und TLS-Einstellungen zum Anlegen von und Zugriff auf Projektdatenbanken.</span>
 <span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex speichert genau eine Verbindung je Datenbanktyp. Bearbeite oder ersetze sie hier; eine zweite PostgreSQL-Verbindung kann nicht angelegt werden.</span>
 
+Ist ein Wert ungültig, zeigt die Speicherleiste <span class="ci-ui" data-key="ValidationProblemsOne">1 Problem muss behoben werden</span> oder <span class="ci-ui" data-key="ValidationProblemsMany">… Probleme müssen behoben werden</span>; ein Klick springt zum Feld.
+
 <Screenshot
   name="database-connections/form"
   alt="Das Formular der PostgreSQL-Verbindung: Host, Port, Bereitstellungsbenutzer, Passwort, Laufzeitbenutzer, TLS-Modus, Zertifikatsprüfung, Stammzertifikat, Timeout, Wartungsdatenbank, Bereitstellungstest und Schaltflächen"
@@ -152,6 +154,8 @@ Bei der Auswahl von PostgreSQL wird zuerst die Verbindung getestet. Im Projektas
 Ohne Projekte: <span class="ci-ui" data-key="NoProjectDatabases">Noch keine Projektdatenbanken.</span> Ein Projekt wird mit *Datenbank wechseln* auf
 seiner Projektseite in eine andere Datenbank verschoben ([Projekte](../user-guide/projects)).
 
+<span class="ci-ui" data-key="RowsPerPage">Zeilen pro Seite</span> unter einer Tabelle legt fest, wie viele Zeilen eine Seite zeigt; die Tabellen der unvollendeten Löschungen, der verwaisten Datenbanken und der Serversitzungen haben das ebenfalls.
+
 ## Speicherbereinigung {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Reste von Projektlöschungen: nicht abgeschlossene Löschungen und Projektdatenbanken ohne Projekt. Aufgeführt werden nur Datenbanken, die diese Installation angelegt hat.</span>
@@ -166,7 +170,7 @@ Datenbankwechsel erhalten.
 | Teil | Inhalt |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Nicht abgeschlossene Löschungen</span> | Projekt, Zustand (<span class="ci-ui" data-key="DeletionPending">Wartet</span>, <span class="ci-ui" data-key="DeletionRunning">Läuft</span>, <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span> mit dem Grund), wer sie wann angefordert hat. <span class="ci-ui" data-key="RetryDeletion">Löschung wiederholen</span> löscht das Projekt erneut. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Verwaiste Datenbanken</span> | Datenbanken, deren Projekt nicht mehr existiert (von einer unterbrochenen Löschung einer früheren Version), sowie SQLite-Dateien oder PostgreSQL-Datenbanken dieser Installation, die kein Projekt verwendet. Wähle sie aus und klicke auf <span class="ci-ui">Ausgewählte entfernen</span>; die Bestätigung listet auf, was entfernt wird. Jedes Entfernen wird protokolliert (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Verwaiste Datenbanken</span> | Datenbanken, deren Projekt nicht mehr existiert (von einer unterbrochenen Löschung einer früheren Version), sowie SQLite-Dateien oder PostgreSQL-Datenbanken dieser Installation, die kein Projekt verwendet. Wähle sie aus und klicke auf <span class="ci-ui" data-key="RemoveSelectedOrphans">Ausgewählte entfernen (…)</span>; die Bestätigung listet auf, was entfernt wird. Jedes Entfernen wird protokolliert (`project.storage.orphan-removed`). Der Dialog <span class="ci-ui" data-key="RemoveOrphansTitle">Verwaiste Datenbanken entfernen</span> fragt: <span class="ci-msg" data-key="RemoveOrphansConfirm">Die ausgewählten verwaisten Datenbanken (…) endgültig entfernen? Das kann nicht rückgängig gemacht werden.</span> Danach meldet eine Nachricht das Ergebnis: <span class="ci-msg" data-key="OrphansRemoved">Verwaiste Datenbanken entfernt: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Entfernt: …. Nicht entfernt: … (…).</span> oder, bei einer noch verwendeten Datei, die beim nächsten Start des Servers gelöscht wird, <span class="ci-msg" data-key="OrphansRemoveScheduled">Entfernt: …. Noch in Verwendung, wird beim nächsten Start des Servers gelöscht: … (…).</span> |
 
 Eine Datei oder Datenbank gilt nur dann als Teil dieser Installation, wenn ihr Name genau dem Namen entspricht, den ContextIndex für
 eines ihrer Projekte erzeugt (der Name enthält einen Hash der Installations-ID). Dateien anderer Installationen oder Programme werden

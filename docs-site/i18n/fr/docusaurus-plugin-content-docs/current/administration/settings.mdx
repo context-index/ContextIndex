@@ -172,7 +172,7 @@ ne fournit aucun réordonnanceur propre : <span class="ci-ui" data-key="RerankN
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Si le réordonnanceur est trop lent, échoue ou donne une réponse invalide, la recherche garde sans bruit l'ordre fusionné et le journal d'audit enregistre le repli (au plus une fois par heure). Le réordonnanceur utilise les limites CPU et GPU de l'embedding et la priorité d'arrière-plan (Limites de ressources).</span> |
 
 Lorsqu'un plugin fournit un réordonnanceur, <span class="ci-ui" data-key="ObsSet_knowledge_size">Par projet</span> permet à un projet d'en utiliser un autre : choisissez le
-<span class="ci-ui" data-key="GroupBy_project">Projet</span> et son <span class="ci-ui" data-key="RerankProjectReranker">Réordonnanceur de ce projet</span>, ou <span class="ci-ui" data-quote="partial">Comme tous les projets</span>
+<span class="ci-ui" data-key="Project">Projet</span> et son <span class="ci-ui" data-key="RerankProjectReranker">Réordonnanceur de ce projet</span>, ou <span class="ci-ui" data-quote="partial">Comme tous les projets</span>
 pour suivre le choix ci-dessus. <span class="ci-ui" data-key="RerankProjectOverrideHint">Un projet peut utiliser un autre réordonnanceur. Une recherche sur plusieurs projets n'est réordonnée que si tous utilisent le même réordonnanceur.</span>
 Les mêmes sélections se font sous **Administration → Plugins → Points d'extension**, avec
 `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ou `contextindex extensions select search-reranker <key> [--project <id>]`.

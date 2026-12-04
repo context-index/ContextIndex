@@ -170,7 +170,7 @@ class="ci-ui" data-key="PlusLinked">+ المرتبطة</span> عند تضمين 
 4. <span class="ci-ui" data-key="ApprovedOnly">المعرفة المعتمدة فقط</span>: المجلدات ذات النطاق *معتمد* فقط. <span class="ci-ui" data-key="CommittedOnly">استبعاد التغييرات غير المودَعة</span>:
    يستبعد المقاطع من الملفات غير المودَعة في شجرة العمل. <span class="ci-ui" data-key="CollapseDuplicates">دمج المقاطع النصية المتطابقة</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">تُعرض المقاطع النصية المتطابقة في عدة مشاريع مرة واحدة، مع المواقع الأخرى.</span>
-5. <span class="ci-ui" data-key="LogsReset">إعادة تعيين عوامل التصفية</span> و<span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span>.
+5. <span class="ci-ui" data-key="ResetFilters">إعادة تعيين عوامل التصفية</span> و<span class="ci-ui" data-key="ApplyFilters">تطبيق عوامل التصفية</span>. تمسح إعادة الضبط كل عوامل التصفية وتستعيد حجم الصفحة الافتراضي؛ ولا تُجري بحثًا من تلقاء نفسها.
 
 تبقى عوامل التصفية النشطة ظاهرة على هيئة شرائح فوق النتائج؛ وتؤدي علامة ✕ في الشريحة إلى إزالة عامل التصفية ذاك وإجراء البحث مجددًا. تفتح عوامل التصفية المحددة في
 العنوان لوحة عوامل التصفية.
@@ -242,9 +242,17 @@ class="ci-ui" data-key="PlusLinked">+ المرتبطة</span> عند تضمين 
    class="ci-ui" data-key="ModifiedAt">تاريخ التعديل</span>، و<span class="ci-ui" data-key="IndexedAt">تاريخ الفهرسة</span>، و<span class="ci-ui" data-key="AnalysisStatus">حالة التحليل</span>.
 4. <span class="ci-ui" data-key="Outline">المخطط التفصيلي</span> لملف توثيق: عناوينه مع الترقيم والسطر؛ انقر على عنوان للانتقال إليه.
 
-يُعرض المحتوى مع أرقام الأسطر، ويُميَّز المقطع. تُحمَّل الملفات الطويلة على أجزاء: <span class="ci-ui">تحميل المزيد (… أسطر متبقية)</span>
+يُعرض المحتوى مع أرقام الأسطر، ويُميَّز المقطع. تُحمَّل الملفات الطويلة على أجزاء: <span class="ci-ui" data-key="LoadMoreLines">تحميل المزيد (… أسطر متبقية)</span>
 في النهاية. عندما لا يعود المستند موجودًا: <span class="ci-msg" data-key="DocumentNotFound">لم يُعثر على المستند أو ليس لديك حق الوصول إليه.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">ربما أُزيل المستند في تشغيل فهرسة لاحق، أو ربما لا تملك صلاحية الوصول إلى مشروعه.</span>
+
+وتضيف كل نقرة على الزر الأسطر الـ400 التالية.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="نهاية مستند طويل مع الزر الذي يحمِّل أسطرًا إضافية"
+/>
 
 ## لوحة المفاتيح {#keyboard}
 

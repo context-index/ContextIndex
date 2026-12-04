@@ -310,6 +310,14 @@ Overview shows project totals and structure. Open Sources to edit folders and li
 A click on a project opens its page (`/projects/<id>`). Readers see the same page read-only, with the note <span
 class="ci-ui" data-key="ProjectReadOnly">You can read this project but not change its configuration.</span>
 
+On the Indexing tab, <span class="ci-ui" data-key="ResLimProjectTitle">Resource limits (this project)</span> has the field <span class="ci-ui" data-key="ResLimCpu">CPU limit</span> (10 to 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Lowers this project's workers; the indexing CPU limit shared by all runs still applies.</span> Left empty, it shows the inherited value (<span class="ci-ui" data-key="ResLimInherited">Inherited: …</span>). Saving is audited (`project.updated`); see [Resource limits](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="The Indexing tab of a project with its schedule and resource limits"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="The project page of FastAPI: header with buttons, the four figures and the General section"
@@ -788,8 +796,8 @@ available for a rollback.
 5. The versions, newest first, with the embedding model, the state (<span class="ci-ui" data-key="VectorSpaceState_building">Building</span>,
    <span class="ci-ui" data-key="AccelerationState_ready">Ready</span>, <span class="ci-ui" data-key="Active">Active</span>, <span class="ci-ui" data-key="DatabaseRetired">Retired</span>,
    <span class="ci-ui" data-key="AccelerationState_failed">Failed</span>), the progress (<span class="ci-ui">… of … (…%)</span>) and the actions
-   <span class="ci-ui" data-key="Cancel">Cancel</span> (building), <span class="ci-ui" data-key="VectorSpaceActivate">Activate</span> (ready) and <span class="ci-ui" data-key="PluginUninstall">Remove</span>
-   (retired or failed; the vectors are deleted by the next maintenance). <span class="ci-ui" data-key="Refresh">Refresh</span> reloads the progress.
+   <span class="ci-ui" data-key="Cancel">Cancel</span> (building), <span class="ci-ui" data-key="VectorSpaceActivate">Activate</span> (ready) and <span class="ci-ui" data-key="Remove">Remove</span>
+   (retired or failed; the vectors are deleted by the next maintenance). <span class="ci-ui" data-key="Refresh">Refresh</span> reloads the progress. Removing asks <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">Remove version …? Its vectors are deleted by the next maintenance and it can no longer be activated.</span> and confirms with <span class="ci-msg" data-key="VectorSpaceRemoved">Version … was removed.</span>
 
 Activating makes the version's embedding profile the project's profile; searches and indexing use it from their next call. Every step
 is audited (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`, `vector-space.rolled-back`,

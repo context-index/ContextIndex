@@ -172,7 +172,7 @@ class="ci-ui" data-key="PlusLinked">+ collegati</span> quando sono inclusi i pro
 4. <span class="ci-ui" data-key="ApprovedOnly">Solo conoscenza approvata</span>: solo le cartelle con ambito *approvato*. <span class="ci-ui" data-key="CommittedOnly">Escludi modifiche non sottoposte a commit</span>:
    nessun passaggio da file non sottoposti a commit in una directory di lavoro. <span class="ci-ui" data-key="CollapseDuplicates">Unisci passaggi identici</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">I passaggi presenti in forma identica in più progetti vengono mostrati una sola volta, con le altre posizioni.</span>
-5. <span class="ci-ui" data-key="LogsReset">Reimposta filtri</span> e <span class="ci-ui" data-key="ApplyFilters">Applica filtri</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Reimposta filtri</span> e <span class="ci-ui" data-key="ApplyFilters">Applica filtri</span>. La reimpostazione cancella tutti i filtri e ripristina la dimensione di pagina predefinita; non avvia da sé la ricerca.
 
 I filtri attivi restano visibili come chip sopra i risultati; la ✕ di un chip rimuove quel filtro ed esegue di nuovo la ricerca. I filtri impostati
 nell'indirizzo aprono il pannello dei filtri.
@@ -244,9 +244,17 @@ Un risultato apre il documento indicizzato (`/documents/<id>`), in corrispondenz
    class="ci-ui" data-key="ModifiedAt">Modificato</span>, <span class="ci-ui" data-key="IndexedAt">Indicizzato</span> e lo <span class="ci-ui" data-key="AnalysisStatus">Stato dell'analisi</span>.
 4. La <span class="ci-ui" data-key="Outline">Struttura</span> di un file di documentazione: le sue intestazioni con numerazione e riga; un clic porta al punto corrispondente.
 
-Il contenuto viene mostrato con i numeri di riga e il passaggio evidenziato. I file lunghi vengono caricati a blocchi: <span class="ci-ui">Carica altro (… righe rimanenti)</span>
+Il contenuto viene mostrato con i numeri di riga e il passaggio evidenziato. I file lunghi vengono caricati a blocchi: <span class="ci-ui" data-key="LoadMoreLines">Carica altre (… righe rimanenti)</span>
 in fondo. Quando il documento non è più disponibile: <span class="ci-msg" data-key="DocumentNotFound">Il documento non è stato trovato oppure non si dispone dell'accesso.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">Il documento potrebbe essere stato rimosso da un'esecuzione di indicizzazione successiva, oppure non si dispone dell'accesso al suo progetto.</span>
+
+Ogni clic sul pulsante aggiunge le 400 righe successive.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="La fine di un documento lungo con il pulsante che carica altre righe"
+/>
 
 ## Tastiera {#keyboard}
 

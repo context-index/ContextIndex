@@ -172,7 +172,7 @@ class="ci-ui" data-key="PlusLinked">+ bağlantılı</span> görünür.
 4. <span class="ci-ui" data-key="ApprovedOnly">Yalnızca onaylı bilgi</span>: yalnızca kapsamı *onaylı* olan klasörler. <span class="ci-ui" data-key="CommittedOnly">Commit edilmemiş değişiklikleri hariç tut</span>:
    çalışma ağacındaki commit edilmemiş dosyalardan pasaj alınmaz. <span class="ci-ui" data-key="CollapseDuplicates">Aynı pasajları birleştir</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">Birden fazla projede aynı şekilde geçen pasajlar, diğer konumlarıyla birlikte bir kez gösterilir.</span>
-5. <span class="ci-ui" data-key="LogsReset">Filtreleri sıfırla</span> ve <span class="ci-ui" data-key="ApplyFilters">Filtreleri uygula</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Filtreleri sıfırla</span> ve <span class="ci-ui" data-key="ApplyFilters">Filtreleri uygula</span>. Sıfırlama tüm filtreleri temizler ve varsayılan sayfa boyutunu geri getirir; kendiliğinden arama yapmaz.
 
 Etkin filtreler, sonuçların üzerinde etiketler hâlinde görünür kalır; etiketteki ✕, o filtreyi kaldırır ve yeniden arar. Adreste ayarlanan
 filtreler, filtre panelini açar.
@@ -244,9 +244,17 @@ Bir sonuç, dizinlenmiş belgeyi (`/documents/<id>`) açar; *Satırda aç* seçe
    class="ci-ui" data-key="ModifiedAt">Değiştirilme</span>, <span class="ci-ui" data-key="IndexedAt">Dizinlenme</span> ve <span class="ci-ui" data-key="AnalysisStatus">Analiz durumu</span>.
 4. Bir dokümantasyon dosyasının <span class="ci-ui" data-key="Outline">Ana hat</span> bölümü: numaralandırma ve satır bilgisiyle birlikte başlıkları; tıklandığında oraya atlanır.
 
-İçerik, satır numaralarıyla gösterilir ve pasaj vurgulanır. Uzun dosyalar parçalar hâlinde yüklenir: sonda <span class="ci-ui">Daha fazla yükle (… satır kaldı)</span>
+İçerik, satır numaralarıyla gösterilir ve pasaj vurgulanır. Uzun dosyalar parçalar hâlinde yüklenir: sonda <span class="ci-ui" data-key="LoadMoreLines">Daha fazla yükle (… satır kaldı)</span>
 bulunur. Belge artık yoksa: <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">Belge daha sonraki bir dizinleme çalışmasıyla kaldırılmış olabilir veya projesine erişiminiz olmayabilir.</span>
+
+Düğmeye her tıklama sonraki 400 satırı ekler.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="Daha fazla satır yükleyen düğmeyle uzun bir belgenin sonu"
+/>
 
 ## Klavye {#keyboard}
 
