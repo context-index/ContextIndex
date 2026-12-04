@@ -22,7 +22,7 @@ namespace ContextIndex.Showcase.Docs;
 /// <see cref="GitHubReleaseClient.HttpClientName"/>); everything above the handler (parsing, compatibility checks, checksums, the
 /// download, the trial inference, the security flag of a release) is the product's real code.
 /// <para>
-/// The Hub holds three repositories:
+/// The Hub holds four repositories:
 /// <list type="bullet">
 /// <item><c>Xenova/multilingual-e5-small</c>: the ONNX conversion of the catalog's default model, served from the files of the model cache
 /// (the int8 graph and the real tokenizer), with the configuration of the original model; compatible, so it can be checked and
@@ -31,6 +31,8 @@ namespace ContextIndex.Showcase.Docs;
 /// 512 tokens), which the check reads for the conversion.</item>
 /// <item><c>example-org/e5-small-onnx-no-tokenizer</c>: an example repository (named as such) with the same graph but without a
 /// tokenizer: the check refuses it.</item>
+/// <item><c>example-org/Example-Chat-4B-Instruct-GGUF</c>: an example chat repository (named as such) for the chat model search; its files
+/// are never downloaded.</item>
 /// </list>
 /// The release feed lists one newer release whose notes have a Security section; its notes say that it is an example of this feed.
 /// </para>
@@ -42,6 +44,10 @@ public sealed class DocsStandIns
     public const string BaseRepository = "intfloat/multilingual-e5-small";
     public const string IncompatibleRepository = "example-org/e5-small-onnx-no-tokenizer";
     public const string SearchQuery = "e5-small";
+    /// <summary>The example GGUF repository of the chat model search (named as such), and its recommended file.</summary>
+    public const string ChatRepository = "example-org/Example-Chat-4B-Instruct-GGUF";
+    public const string ChatSearchQuery = "Example-Chat";
+    private const long ChatParameters = 4_020_000_000;
 
     /// <summary>The repository of the update check (the product's GitHub repository).</summary>
     public const string ReleaseRepository = "context-index/ContextIndex";
@@ -93,6 +99,7 @@ public sealed class DocsStandIns
                 })),
                 ["sentence_bert_config.json"] = Text(Json(new JsonObject { ["max_seq_length"] = 512, ["do_lower_case"] = false })),
             });
+        AddChatRepository();
         Add(IncompatibleRepository, "mit", "feature-extraction", "transformers.js",
             ["transformers.js", "onnx", "bert", "feature-extraction", .. languages, "license:mit", "base_model:" + BaseRepository], BaseRepository,
             new()
@@ -100,6 +107,19 @@ public sealed class DocsStandIns
                 ["config.json"] = Text(config),
                 [CompatibleFile] = () => File.OpenRead(onnx),
             });
+    }
+
+    /// <summary>The example chat repository: its listed file sizes are those of a 4 B model; nothing of it is ever downloaded.</summary>
+    private void AddChatRepository()
+    {
+        var files = new Dictionary<string, long>(StringComparer.Ordinal)
+        {
+            ["Example-Chat-4B-Instruct-Q4_K_M.gguf"] = 2_497_280_256,
+            ["Example-Chat-4B-Instruct-Q8_0.gguf"] = 4_280_405_600,
+        };
+        Add(ChatRepository, "apache-2.0", "text-generation", "gguf", ["gguf", "conversational", "en", "license:apache-2.0"], null,
+            files.Keys.ToDictionary(f => f, f => Text("example " + f), StringComparer.Ordinal));
+        foreach (var (file, size) in files) repos[ChatRepository].Sizes[file] = size;
     }
 
     /// <summary>False when the model cache lacks the default model's files (the Hugging Face shots are then skipped).</summary>
@@ -149,6 +169,8 @@ public sealed class DocsStandIns
                 ? new JsonObject { ["license"] = repo.License }
                 : new JsonObject { ["license"] = repo.License, ["base_model"] = repo.BaseModel },
         };
+        if (repo.Id == ChatRepository)
+            hit["gguf"] = new JsonObject { ["total"] = ChatParameters, ["architecture"] = "llama", ["context_length"] = 32768 };
         if (revision) hit["sha"] = repo.Sha;
         return hit;
     }
