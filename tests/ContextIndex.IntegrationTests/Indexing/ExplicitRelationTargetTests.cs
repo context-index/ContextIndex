@@ -44,7 +44,7 @@ public sealed class ExplicitRelationTargetTests
     {
         var explicitReference = new RelationRecord
         {
-            ProjectId = SourceProject, DocumentPath = "port.txt", SourceName = "code",
+            ProjectId = SourceProject, DocumentPath = "linked.txt", SourceName = "code",
             FromKey = SourceKey, ToKey = SharedKey, Kind = RelationKind, TargetProjectId = TargetProject,
             ResolvedProjectId = TargetProject, ResolvedKey = SharedKey, Resolution = Resolutions.Exact,
         };
