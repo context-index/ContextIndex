@@ -92,7 +92,7 @@ public sealed partial class DocsPartC
             featuresLiveCaptured = true;
             await CaptureFeaturesLiveAsync(page);
         }
-        await CaptureCatalogCompatibilityAsync(page, variant);
+        await GuardAsync($"embeddings/catalog-compatibility [{variant}]", () => CaptureCatalogCompatibilityAsync(page, variant));
         if (StandIns.Available) await CaptureHuggingFaceAsync(page, variant);
         await CaptureSecurityReleaseAsync(page, variant);
         await CaptureNewForYouAsync(page, variant);

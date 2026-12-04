@@ -35,25 +35,43 @@ public sealed partial class DocsPartC
 
     /// <summary>
     /// The permission panel of a plugin card, the address dialog of a network endpoint and the permissions of the approval dialog, on a
-    /// short-lived host with plugin loading enabled and a stand-in plugin folder (the built sample assembly with the manifest above; the
+    /// short-lived host with plugin loading enabled and a stand-in plugin folder (a compiled empty plugin with the manifest above; the
     /// plugin is never approved or loaded). Call it after the part's own host has stopped, like <see cref="CaptureCentralAsync"/>.
     /// </summary>
+    private static byte[] StandInAssembly(string assemblyName, string id, string displayName)
+    {
+        // An entry point of its own: a plugin that is not approved is named by the constants of its assembly, not by its manifest.
+        var source = $$"""
+            using ContextIndex.Core.Plugins;
+            public sealed class StandInPlugin : IContextIndexPlugin
+            {
+                public string Id => "{{id}}";
+                public string DisplayName => "{{displayName}}";
+                public string Version => "1.0.0";
+                public void Register(IPluginRegistration registration) { }
+            }
+            """;
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+            .Where(p => Path.GetFileName(p).StartsWith("System.", StringComparison.Ordinal) || Path.GetFileName(p) is "netstandard.dll" or "mscorlib.dll")
+            .Append(typeof(ContextIndex.Core.Plugins.IContextIndexPlugin).Assembly.Location)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(p => Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(p));
+        var compilation = Microsoft.CodeAnalysis.CSharp.CSharpCompilation.Create(assemblyName,
+            [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source)], references,
+            new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(Microsoft.CodeAnalysis.OutputKind.DynamicallyLinkedLibrary, deterministic: true));
+        using var output = new MemoryStream();
+        var result = compilation.Emit(output);
+        if (!result.Success) throw new InvalidOperationException("The stand-in plugin did not compile: " + string.Join("; ", result.Diagnostics));
+        return output.ToArray();
+    }
+
     public async Task CapturePluginPermissionsAsync(IBrowser browser)
     {
-        var bin = Path.Combine(options.RepositoryRoot, "samples", "ContextIndex.Samples.ProtoAnalyzer", "bin");
-        var assembly = Directory.Exists(bin)
-            ? Directory.EnumerateFiles(bin, "ContextIndex.Samples.ProtoAnalyzer.dll", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault()
-            : null;
-        if (assembly is null)
-        {
-            log("    plugin permissions: the sample plugin is not built (dotnet build samples/ContextIndex.Samples.ProtoAnalyzer); skipped");
-            return;
-        }
         var data = Path.Combine(options.WorkDirectory, "data-plugin-permissions");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         var folder = Path.Combine(data, "plugins", "qdrant");
         Directory.CreateDirectory(folder);
-        File.Copy(assembly, Path.Combine(folder, "Example.SearchConnector.dll"));
+        await File.WriteAllBytesAsync(Path.Combine(folder, "Example.SearchConnector.dll"), StandInAssembly("Example.SearchConnector", "example.search-connector", "Search service connector (example)"));
         await File.WriteAllTextAsync(Path.Combine(folder, "contextindex-plugin.json"), PermissionsStandInManifest);
         log("Plugin permissions (fresh data directory data-plugin-permissions, stand-in plugin folder)");
         // A development host: a production one refuses the unsigned stand-in, and the approval dialog would only say so.
@@ -83,6 +101,20 @@ public sealed partial class DocsPartC
                 { "tabs", "[data-ui-id='admin.plugins.detail.tabs']" },
             }, pad: PanelPad);
             await DetailAsync(page, variant, "plugins/detail-where", "[data-ui-id='admin.plugins.detail.where']", new Regions(), pad: PanelPad);
+            // "Usage statistics per plugin" (the table needs an installed plugin): the switch of every plugin and whether the next report
+            // includes it.
+            if (shots.Wanted("usage-statistics/plugin-sharing"))
+            {
+                await GotoAsync(page, "/admin/usage-statistics");
+                await page.Locator("[data-testid=usage-plugin-sharing-table]").WaitForAsync(new() { Timeout = 60_000 });
+                await SettleAsync(page);
+                await DetailAsync(page, variant, "usage-statistics/plugin-sharing", "[data-testid=usage-plugin-sharing]", new Regions
+                {
+                    { "table", "[data-testid=usage-plugin-sharing-table]" },
+                    { "state", "[data-testid=usage-plugin-sharing-state]" },
+                });
+                await GotoAsync(page, "/admin/plugins/example.search-connector");
+            }
             // "Share this plugin's usage statistics" on the plugin's own page.
             await DetailAsync(page, variant, "plugins/detail-usage-sharing", "[data-ui-id='admin.plugins.detail.usage']", new Regions
             {
@@ -129,7 +161,7 @@ public sealed partial class DocsPartC
             await DetailAsync(page, variant, "plugins/installed-details", "[data-testid=plugin-details]", new Regions
             {
                 { "hash", "[data-testid=plugin-sha256]" },
-                { "path", "[data-ui-id='admin.plugins.assemblies.card.details'] .ci-facts > div:nth-child(1)" },
+                { "path", ".ci-facts > div:has(> dd > span[dir=ltr])" },
             }, pad: PanelPad);
             await GotoAsync(page, "/admin/plugins/example.search-connector?tab=permissions");
             await DetailAsync(page, variant, "plugins/permissions", "[data-testid=plugin-permissions]", new Regions
@@ -176,7 +208,7 @@ public sealed partial class DocsPartC
         // The licence panel of a free plugin (the state of its free licence), with a second stand-in added after the captures above.
         var free = Path.Combine(data, "plugins", "free");
         Directory.CreateDirectory(free);
-        File.Copy(assembly, Path.Combine(free, "Example.Free.dll"));
+        await File.WriteAllBytesAsync(Path.Combine(free, "Example.Free.dll"), StandInAssembly("Example.Free", "example.free", "Free plugin (example)"));
         await File.WriteAllTextAsync(Path.Combine(free, "contextindex-plugin.json"), FreeStandInManifest);
         foreach (var variant in DocsVariant.All)
         {
