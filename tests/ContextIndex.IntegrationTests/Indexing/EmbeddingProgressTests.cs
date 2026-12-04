@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Collections.Concurrent;
+using System.Reflection;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
@@ -206,6 +207,88 @@ public sealed class EmbeddingProgressTests(SqliteTestDatabase database) : IClass
         Assert.Equal(All, end.Total);
         Assert.Equal(All, end.Done);
         Assert.Equal(0, await store.CountPendingEmbeddingsAsync(model, [project], Ct));
+    }
+
+    /// <summary>
+    /// A page of pending work is a snapshot: a vector stored while it is read is missing from it. A later chunk with the same text as one in
+    /// flight then shows up as pending, and must not be embedded (and counted) a second time.
+    /// </summary>
+    [Fact]
+    public async Task A_text_stored_while_the_next_page_is_read_is_not_embedded_or_counted_again()
+    {
+        var store = await database.CreateStoreAsync();
+        var project = PipelineStore.NewProject();
+        var source = Guid.NewGuid();
+        const string model = "test:progress-twice@1";
+        // The first page of the fetcher (64 chunks) is one file; the next file repeats four of its texts.
+        var first = Enumerable.Range(0, 64).Select(t => $"first {t}").ToList();
+        var second = Enumerable.Range(0, 60).Select(t => $"second {t}").Concat(first.Take(4)).ToList();
+        await store.UpsertDocumentsAsync([PipelineStore.Document(project, source, "src/a.cs", first), PipelineStore.Document(project, source, "src/b.cs", second)], Ct);
+        const int distinct = 124;
+
+        var writer = DispatchProxy.Create<IKnowledgeIndexWriter, SlowPageWriter>();
+        var pages = (SlowPageWriter)(object)writer;
+        pages.Inner = store;
+        var provider = new GatedGpuProvider(model, pages.SecondPageRead);
+        var indexer = new EmbeddingIndexer(writer, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance);
+        // The second page is returned only once every vector of the first one is stored and reported.
+        var context = new EmbeddingStageContext { OnProgress = (done, _) => { if (done >= 64) pages.FirstPageStored(); } };
+        var options = new EmbeddingStageOptions { BatchSize = 8, QueueDepth = 16, RecountInterval = TimeSpan.FromHours(1) };
+
+        var result = await indexer.EmbedProjectAsync(project, options, EmbeddingWorkSignal.Finished(), context, Ct).WaitAsync(TimeSpan.FromSeconds(60), Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(distinct, provider.Texts.Count);
+        Assert.Equal(distinct, provider.Texts.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(distinct, result.Embedded);
+        Assert.Equal((distinct, (long?)distinct), (context.Embed.Snapshot().Done, context.Embed.Snapshot().Total));
+        Assert.Equal(0, await store.CountPendingEmbeddingsAsync(model, [project], Ct));
+    }
+
+    /// <summary>The real store, with the second page of pending work handed out only after the first page's vectors were stored.</summary>
+    public class SlowPageWriter : DispatchProxy
+    {
+        private readonly TaskCompletionSource read = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource stored = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int calls;
+        public IKnowledgeIndexWriter Inner { get; set; } = null!;
+        /// <summary>The second page was read from the database (nothing of the first one is stored yet).</summary>
+        public Task SecondPageRead => read.Task;
+        public void FirstPageStored() => stored.TrySetResult();
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            var result = targetMethod!.Invoke(Inner, args);
+            return targetMethod.Name == nameof(IKnowledgeIndexWriter.GetPendingEmbeddingsPageAsync) && Interlocked.Increment(ref calls) == 2
+                ? HoldAsync((Task<EmbeddingWorkPage>)result!)
+                : result;
+        }
+
+        private async Task<EmbeddingWorkPage> HoldAsync(Task<EmbeddingWorkPage> query)
+        {
+            var page = await query;
+            read.TrySetResult();
+            await stored.Task;
+            return page;
+        }
+    }
+
+    /// <summary>A GPU that computes nothing before <paramref name="open"/> and records every text it is sent.</summary>
+    private sealed class GatedGpuProvider(string modelKey, Task open) : IEmbeddingProvider
+    {
+        public ConcurrentQueue<string> Texts { get; } = new();
+        public string ModelKey => modelKey;
+        public int Dimensions => 8;
+        public int PreferredBatchSize => 8;
+        public int MaxConcurrentCalls => 1;
+        public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => Task.FromResult(new EmbeddingAvailability(true, "ok"));
+
+        public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+        {
+            await open.WaitAsync(cancellationToken);
+            foreach (var input in inputs) Texts.Enqueue(input);
+            return inputs.Select((_, i) => PipelineStore.Vector(i)).ToList();
+        }
     }
 
     [Fact]
