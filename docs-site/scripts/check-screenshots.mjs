@@ -5,5 +5,8 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 import screenshots from './current-screenshots.cjs';
 
-const {available, total} = screenshots.readScreenshots();
+const {available, total, themes} = screenshots.readScreenshots();
 console.log(`Screenshots: ${available.length} ready, ${total - available.length} awaiting an updated capture.`);
+for (const [theme, counts] of Object.entries(themes)) {
+  console.log(`  ${theme}: ${counts.available} of ${counts.total} ready` + (theme === 'dark' ? ' (the light capture shows in the dark theme meanwhile)' : ''));
+}

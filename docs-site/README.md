@@ -94,7 +94,10 @@ cause and its solution, readable by users and by new developers.
   generator, which also decides which regions are numbered (`tools/showcase/Docs/DocsScenario.cs`). `marks` repeats those numbers
   for the reader of the source. The page displays a capture when the registry marks that language and theme valid, the
   image matches its registered SHA-256, and its numbered regions match the page. Otherwise readers see a translated
-  availability notice and the original caption. A light-only capture is shared across both site themes.
+  availability notice and the original caption. Every screenshot has a light and a dark capture: the dark site theme shows the dark
+  capture, and the light one while there is no usable dark capture (not generated yet, not valid, or its marks differ from the page);
+  the few screenshots of ContextIndex without a dark theme are light only and show their light capture in both themes
+  (`src/components/screenshotThemes.ts`, tested with `npm test`).
 
   Use `pending` for a planned screenshot until its capture is registered. An unknown name without `pending` fails the build.
 
@@ -108,7 +111,8 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 ```
 
 It writes the images to `screenshots/img/docs` and their sizes and marks to `src/data/screenshots.json`, in light and dark and in the
-nine languages. `--langs de,fr` limits a run to some languages (the others are kept); `--docs-steps setup` or `--docs-steps models`
+nine languages (the dark theme is the Dark Mode plugin's, taken with its documentation stand-in). `--langs de,fr` limits a run to some
+languages and `--themes dark` to one theme (the others are kept); `--docs-steps setup` or `--docs-steps models`
 renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
 
 **The images are not in main.** They change with every UI change and exist in nine languages and two themes (about 2,000 files), so
