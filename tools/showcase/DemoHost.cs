@@ -59,6 +59,12 @@ public sealed class DemoHost : IAsyncDisposable
     /// <summary>Runs after every host has started (the docs scenario quiets the resource alerts of the generating machine).</summary>
     public static Func<DemoHost, Task>? AfterStart { get; set; }
 
+    /// <summary>
+    /// Registers services in every host, after the host's own (the docs scenario offers the Dark Mode stand-in to the dark variants'
+    /// browsers in every host of a run that takes dark variants).
+    /// </summary>
+    public static Action<IServiceCollection>? ConfigureEvery { get; set; }
+
     public async Task<T> WithScopeAsync<T>(Func<IServiceProvider, Task<T>> action)
     {
         await using var scope = Services.CreateAsyncScope();
@@ -131,6 +137,7 @@ public sealed class DemoHost : IAsyncDisposable
                 if (Environment.GetEnvironmentVariable("CONTEXTINDEX_SHOWCASE_EPHEMERAL_KEYS") == "1")
                     ShowcaseSecretProtector.Register(services);
                 configureServices?.Invoke(services);
+                ConfigureEvery?.Invoke(services);
             });
         }
     }

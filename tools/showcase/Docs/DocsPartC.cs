@@ -257,7 +257,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     private async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
-        if (!shots.Wanted(name)) return;
+        if (!shots.Wanted(name) || !variant.Takes(name)) return;
         try
         {
             await PrepareAsync(page, name);
@@ -270,7 +270,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     private async Task DetailAsync(IPage page, DocsVariant variant, string name, string selector, Regions? regions = null, string[]? marks = null,
         double pad = 0, bool focus = false)
     {
-        if (!shots.Wanted(name)) return;
+        if (!shots.Wanted(name) || !variant.Takes(name)) return;
         var resized = false;
         try
         {
@@ -361,8 +361,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             ReducedMotion = ReducedMotion.Reduce,
         });
         context.SetDefaultTimeout(30_000);
-        await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
-        await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+        await variant.PrepareAsync(context, host.BaseUrl);
         return context;
     }
 

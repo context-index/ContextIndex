@@ -347,13 +347,16 @@ public sealed class VideoDependencyTests
     }
 
     [Fact]
-    public void Core_screenshots_are_light_only_and_the_dark_mode_page_also_dark()
+    public void Every_screenshot_is_taken_in_light_and_dark_except_the_ones_without_a_dark_theme()
     {
         var config = new MediaConfig();
-        Assert.Equal(["light"], config.Screenshots.Themes);
+        Assert.Equal(["light", "dark"], config.Screenshots.Themes);
         Assert.Equal(["light", "dark"], config.Screenshots.AllThemes);
-        Assert.Null(config.Screenshots.ThemesOf("overview"));
-        Assert.Equal(["light", "dark"], config.Screenshots.ThemesOf("dark-mode"));
+        Assert.Null(config.Screenshots.ThemesOf("overview/page", "overview"));
+        Assert.Null(config.Screenshots.ThemesOf("dark-mode/overview", "dark-mode"));
+        Assert.All(ScreenshotThemes.LightOnly, id => Assert.Equal(["light"], config.Screenshots.ThemesOf(id, id.Split('/')[0])));
+        Assert.Equal(["light"], ScreenshotThemes.Of("interface/theme-switch"));
+        Assert.Equal(["light", "dark"], ScreenshotThemes.Of("overview/page"));
         var registry = new ScreenshotRegistry
         {
             Languages = [new LanguageInfo { Code = "en", Direction = "ltr" }, new LanguageInfo { Code = "ar", Direction = "rtl" }],
@@ -361,10 +364,45 @@ public sealed class VideoDependencyTests
             DefaultThemes = [.. config.Screenshots.Themes],
         };
         var core = new ShotEntry { Id = "overview/page" };
-        var plugin = new ShotEntry { Id = "dark-mode/overview", Themes = config.Screenshots.ThemesOf("dark-mode") };
-        Assert.Equal([("en", "light"), ("ar", "light")], RegistryBuilder.NeededVariants(registry, core).ToList());
-        Assert.Equal([("en", "light"), ("en", "dark"), ("ar", "light"), ("ar", "dark")], RegistryBuilder.NeededVariants(registry, plugin).ToList());
+        var withoutDark = new ShotEntry { Id = "interface/theme-switch", Themes = config.Screenshots.ThemesOf("interface/theme-switch", "interface") };
+        Assert.Equal([("en", "light"), ("en", "dark"), ("ar", "light"), ("ar", "dark")], RegistryBuilder.NeededVariants(registry, core).ToList());
+        Assert.Equal([("en", "light"), ("ar", "light")], RegistryBuilder.NeededVariants(registry, withoutDark).ToList());
         // A registry written before the default themes existed: every theme.
         Assert.Equal(4, RegistryBuilder.NeededVariants(new ScreenshotRegistry { Languages = registry.Languages, Themes = ["light", "dark"] }, core).Count());
+    }
+
+    [Fact]
+    public void A_dark_variant_added_to_a_light_registry_is_missing_until_generated_and_validation_passes()
+    {
+        // The registry as it was before every screenshot had a dark variant: light only, every variant generated.
+        var light = new MediaConfig { Screenshots = new ScreenshotStorageConfig { Themes = ["light"] } };
+        var registry = new ScreenshotRegistry();
+        new RegistryBuilder(light, ".").Scan(registry, new ContextIndex.Media.Analysis.UiModel(repo, light, null), []);
+        Generate(registry, repo);
+        Assert.All(registry.Shots, s => Assert.All(s.Variants.Keys, k => Assert.EndsWith(".light", k, StringComparison.Ordinal)));
+
+        // Scanned with light and dark: the light variants stay valid, every dark variant is registered as missing.
+        var builder = new RegistryBuilder(Config(), ".");
+        builder.Scan(registry, Model(repo, registry), []);
+        foreach (var shot in registry.Shots)
+        {
+            Assert.Equal(6, shot.Variants.Count);
+            foreach (var (key, variant) in shot.Variants)
+            {
+                Assert.Equal(key.EndsWith(".dark", StringComparison.Ordinal) ? Statuses.Missing : Statuses.Valid, variant.Status);
+                Assert.Equal(builder.FileOf(shot.Id, RegistryBuilder.Split(key).Language, RegistryBuilder.Split(key).Theme), variant.File);
+            }
+        }
+        // Missing is not an error: validation passes.
+        var findings = RegistryValidator.Validate(registry, Model(repo, registry), builder, ScreenshotIndexWriter.Write(registry), null, null);
+        Assert.DoesNotContain(findings, f => f.Severity == "error");
+
+        // Generating the missing variants plans dark-only generator runs (--themes dark), the light images stay as they are.
+        var missing = registry.Shots.SelectMany(s => s.Variants.Where(v => v.Value.Status == Statuses.Missing).Select(v =>
+            new PlannedVariant(s.Id, RegistryBuilder.Split(v.Key).Language, RegistryBuilder.Split(v.Key).Theme, "recapture", "not generated yet"))).ToList();
+        var plan = RegenerationPlanner.Plan(registry, missing, Config());
+        Assert.NotEmpty(plan.Runs);
+        Assert.All(plan.Runs, run => Assert.Equal(["dark"], run.Themes));
+        Assert.Equal(missing.Count, plan.Runs.Sum(run => run.Variants));
     }
 }

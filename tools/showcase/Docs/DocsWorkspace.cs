@@ -457,8 +457,7 @@ public sealed partial class DocsScenario
                 ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light, ViewportSize = new ViewportSize { Width = 390, Height = 844 },
                 DeviceScaleFactor = Capture.Scale, ReducedMotion = ReducedMotion.Reduce, IsMobile = true, HasTouch = true,
             });
-            await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
-            await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+            await variant.PrepareAsync(context, host.BaseUrl);
             var page = await context.NewPageAsync();
             await TryShotAsync("interface/phone", variant, async () =>
             {
