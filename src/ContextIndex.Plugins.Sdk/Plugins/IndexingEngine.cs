@@ -168,6 +168,29 @@ public sealed record EmbeddingDevicePoolRequest(string ProjectId, string ModelKe
     /// from their sizes once the files are listed. Decide on the size of the stage with <c>PlannedTexts ?? PendingTexts</c>.
     /// </summary>
     public long? PlannedTexts { get; init; }
+    /// <summary>
+    /// The whole embedding stage's throughput the host measured for this model (<see cref="ModelKey"/>) per device set in earlier stages, kept
+    /// across restarts: the provider's own placement alone (<see cref="EmbeddingDeviceSetRate.Single"/>) and every pool set it ran (null: the
+    /// host does not measure them; hosts before this member always leave it null). A scheduler compares the sets with it instead of measuring
+    /// them again in every new process.
+    /// </summary>
+    public IReadOnlyList<EmbeddingDeviceSetRate>? MeasuredSetRates { get; init; }
+}
+
+/// <summary>The measured throughput of a whole embedding stage on a device set (<see cref="EmbeddingDevicePoolRequest.MeasuredSetRates"/>).</summary>
+/// <param name="DeviceIds">The set's devices (<see cref="EmbeddingPoolDevice.Id"/>, sorted ordinally); for <see cref="Single"/> the device of the
+/// provider's own sessions when the host knows it, else empty.</param>
+/// <param name="TextsPerSecond">Texts embedded over the stage's embedding time (moving average of the set's recent stages).</param>
+public sealed record EmbeddingDeviceSetRate(IReadOnlyList<string> DeviceIds, double TextsPerSecond)
+{
+    /// <summary>The provider's own placement without a device pool (one device).</summary>
+    public bool Single { get; init; }
+    /// <summary>Stages the rate is averaged over.</summary>
+    public int Stages { get; init; } = 1;
+    /// <summary>Texts of the last measured stage.</summary>
+    public long Texts { get; init; }
+    /// <summary>When the last stage of the set was measured.</summary>
+    public DateTimeOffset MeasuredAt { get; init; }
 }
 
 /// <summary>A scheduler's device pool for one embedding stage. Values are clamped to the API limits.</summary>
