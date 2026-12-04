@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
-using ContextIndex.Media.Screenshots;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +25,10 @@ public sealed class DocsDarkModePlugin : IUiContributionProvider
     public const string PluginId = "contextindex.dark-mode";
     public const string PluginName = "Dark Mode";
     public const string ThemeId = "dark";
+
+    // The variant themes as tools/media ScreenshotThemes names them, kept as literals: the Web and E2E test projects compile this file
+    // without a reference to the media tool.
+    private const string LightVariant = "light";
 
     /// <summary>Whether every browser sees the stand-in, light variants too (set around the captures of the Dark Mode page only).</summary>
     public static volatile bool Enabled;
@@ -52,11 +55,11 @@ public sealed class DocsDarkModePlugin : IUiContributionProvider
         if (Enabled) return true;
         if (!DarkVariants) return false;
         var theme = ThemeOf(request) ?? circuitTheme.Value;
-        return theme != ScreenshotThemes.Light;
+        return theme != LightVariant;
     }
 
     private static string? ThemeOf(HttpContext? request) =>
-        request?.Request.Cookies.TryGetValue(VariantCookie, out var value) == true && value is ScreenshotThemes.Light or ScreenshotThemes.Dark ? value : null;
+        request?.Request.Cookies.TryGetValue(VariantCookie, out var value) == true && value is LightVariant or ThemeId ? value : null;
 
     /// <summary>
     /// Offers the stand-in in a documentation host (through <see cref="DocsUiPlugin.Register"/>, which also wraps the host's resolver for
