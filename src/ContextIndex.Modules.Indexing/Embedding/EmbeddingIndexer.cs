@@ -72,6 +72,12 @@ public sealed record EmbeddingStageOptions
     /// </summary>
     public TimeSpan RecountInterval { get; init; } = TimeSpan.FromSeconds(10);
     internal const int RecountCostFactor = 20;
+    /// <summary>
+    /// How long a stage that starts while the file stage still lists its files waits for the list before it plans a device pool (only with a
+    /// device pool scheduler): the pool's size decision needs the texts the run will store (<see cref="EmbeddingDevicePoolRequest.PlannedTexts"/>),
+    /// not the few stored when the stage starts. Listing is the first step of the file stage; after the wait the stage plans with what it knows.
+    /// </summary>
+    public TimeSpan PoolPlanWait { get; init; } = TimeSpan.FromSeconds(30);
 
     internal const int DefaultQueueDepth = 4;
 
@@ -122,9 +128,38 @@ public sealed class EmbeddingWorkSignal
     /// <summary>The file stage finished (or failed, or was cancelled): no more chunks come.</summary>
     public void Complete()
     {
+        planned.TrySetResult();
         completed.TrySetResult();
         Volatile.Read(ref pulse).TrySetResult();
     }
+
+    private readonly TaskCompletionSource planned = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private long plannedChunks;
+
+    /// <summary>
+    /// The chunks the file stage expects to store in this run (an estimate from the sizes of the files it has still to read; see
+    /// <see cref="EstimateChunks"/>), complete once <see cref="PlanCompletion"/> has finished.
+    /// </summary>
+    public long PlannedChunks => Interlocked.Read(ref plannedChunks);
+
+    /// <summary>Finishes when every folder is listed (<see cref="PlanComplete"/>) or the file stage completed.</summary>
+    public Task PlanCompletion => planned.Task;
+
+    /// <summary>The file stage listed files it will read; <paramref name="chunks"/> is their estimated chunk count.</summary>
+    public void AddPlanned(long chunks)
+    {
+        if (chunks > 0) Interlocked.Add(ref plannedChunks, chunks);
+    }
+
+    /// <summary>Every folder of the run is listed: <see cref="PlannedChunks"/> is complete.</summary>
+    public void PlanComplete() => planned.TrySetResult();
+
+    /// <summary>
+    /// The chunks a file of this size is expected to give: its size over the chunk target (characters; at least one chunk per file). An
+    /// estimate for planning only (binary, generated or empty files give fewer, dense code more); never used as a progress total.
+    /// </summary>
+    public static long EstimateChunks(long sizeBytes, int chunkTargetCharacters) =>
+        sizeBytes <= 0 ? 0 : Math.Max(1, (sizeBytes + Math.Max(1, chunkTargetCharacters) - 1) / Math.Max(1, chunkTargetCharacters));
 
     /// <summary>Waits until new chunks were stored, the producer completed, or the timeout passed.</summary>
     public async Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
@@ -236,12 +271,16 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         var choice = EmbeddingSchedulerResolver.Resolve(options.SchedulerId, engine ?? new EmptyIndexingEngineSource());
         if (choice.FallbackReason is not null) logger.LogWarning("{Reason}", choice.FallbackReason);
 
+        // A device pool scheduler decides by the stage's size: a stage that starts with the file stage waits (bounded) until the files are
+        // listed, so the plan sees the texts the run will store, not the few (often none) stored so far.
+        if (choice.Plugin is IEmbeddingDevicePoolScheduler && !signal.IsCompleted) await WaitForPlanAsync(signal, options.PoolPlanWait, cancellationToken);
         var pending = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, projects, cancellationToken);
         var keywordOnly = excluded is null ? 0 : await writer.CountExcludedPendingEmbeddingsAsync(provider.ModelKey, projects, excluded, cancellationToken);
         var toEmbed = Math.Max(0, pending - keywordOnly);
+        var planned = PlannedTexts(signal, toEmbed);
         var defaultBatch = Math.Clamp(executors[0].Capacity.PreferredBatchSize ?? provider.PreferredBatchSize, 1, IndexingEngineApi.MaxBatchSize);
         // A device pool (the configured scheduler runs the stage on several devices at once): its executors replace the provider's.
-        using var pool = toEmbed > 0 ? await OpenPoolAsync(provider, projectId, choice, toEmbed, defaultBatch, cancellationToken) : null;
+        using var pool = planned > 0 ? await OpenPoolAsync(provider, projectId, choice, toEmbed, planned, defaultBatch, cancellationToken) : null;
         if (pool is not null)
         {
             executors = pool.Executors;
@@ -362,13 +401,30 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
     private static string Join(string? first, string second) => string.IsNullOrEmpty(first) ? second : first + " " + second;
 
+    /// <summary>Waits until the file stage has listed every folder (or completed), at most <paramref name="wait"/>.</summary>
+    internal static async Task WaitForPlanAsync(EmbeddingWorkSignal signal, TimeSpan wait, CancellationToken cancellationToken)
+    {
+        if (signal.PlanCompletion.IsCompleted || wait <= TimeSpan.Zero) return;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await Task.WhenAny(signal.PlanCompletion, Task.Delay(wait, stop.Token)).ConfigureAwait(false);
+        await stop.CancelAsync();
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>
+    /// The texts the stage expects to embed: the pending texts, plus (while the file stage still stores chunks) the chunks it planned and has
+    /// not stored yet. Once the file stage completed, the pending texts are the whole work.
+    /// </summary>
+    internal static long PlannedTexts(EmbeddingWorkSignal signal, long pending) =>
+        signal.IsCompleted ? pending : pending + Math.Max(0, signal.PlannedChunks - signal.ChunksWritten);
+
     /// <summary>
     /// Opens the device pool of a stage when the configured scheduler plans one (<see cref="IEmbeddingDevicePoolScheduler"/>, contract 2) and the
     /// provider can open one (<see cref="IEmbeddingDevicePoolSource"/>). Null keeps the provider's single placement: no pool scheduler, no pool
     /// support, a plan without valid devices, a failing or slow plugin, or no device that passed the consistency check.
     /// </summary>
-    private async Task<OpenedPool?> OpenPoolAsync(IEmbeddingProvider provider, string projectId, EmbeddingSchedulerChoice choice, long toEmbed, int defaultBatch,
-        CancellationToken cancellationToken)
+    private async Task<OpenedPool?> OpenPoolAsync(IEmbeddingProvider provider, string projectId, EmbeddingSchedulerChoice choice, long toEmbed, long planned,
+        int defaultBatch, CancellationToken cancellationToken)
     {
         if (choice.Plugin is not IEmbeddingDevicePoolScheduler scheduler || provider is not IEmbeddingDevicePoolSource { SupportsDevicePools: true } source) return null;
         int version;
@@ -394,7 +450,9 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         {
             Precision = candidates.Precision, SelectedDeviceIds = selected, ConsistencyThreshold = candidates.ConsistencyThreshold,
             LogicalProcessors = Environment.ProcessorCount, CpuBudgetThreads = IndexingCpuBudget.MaxThreads, DefaultBatchSize = defaultBatch,
+            PlannedTexts = planned,
         };
+        logger.LogInformation("Planning the embedding device pool of {Project}: {Pending} pending texts, {Planned} planned", projectId, toEmbed, planned);
         var plan = PluginCall.InvokePlan(() => scheduler.PlanDevices(request), logger, "PlanDevices");
         if (plan is null) return null;
         var (uses, refused) = ValidatePoolPlan(plan, devices);
