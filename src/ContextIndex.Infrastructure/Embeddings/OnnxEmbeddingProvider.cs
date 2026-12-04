@@ -964,9 +964,17 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         }
     }
 
-    /// <summary>Sessions that are no longer current are disposed as soon as no call uses them.</summary>
-    private static void Retire(LoadedSessions sessions)
+    /// <summary>
+    /// Sessions that are no longer current are disposed as soon as no call uses them. A device pool kept for the next indexing run on them is
+    /// freed too (it would hold them).
+    /// </summary>
+    private void Retire(LoadedSessions sessions)
     {
+        if (keptPool is { } kept && ReferenceEquals(kept.Own, sessions))
+        {
+            keptPool = null;
+            _ = Task.Run(kept.Close);
+        }
         sessions.Retired = true;
         sessions.CalibrationLifetime?.Cancel();
         if (sessions.Users == 0) sessions.DisposeSessions();
@@ -1704,7 +1712,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             lock (loadLock)
             {
                 var sessions = current;
-                return new EmbeddingResidency(sessions is not null && !disposed, sessions is { Users: > 0 }, lastUsedAt, sessions is null ? null : loadedAt,
+                return new EmbeddingResidency(sessions is not null && !disposed, sessions is not null && ActiveUsers(sessions) > 0, lastUsedAt, sessions is null ? null : loadedAt,
                     sessions is null ? null : loadedPlan, Volatile.Read(ref execution), lastUnload)
                 {
                     LoadingSince = pending?.StartedAt, Cancelling = stopping is not null,
@@ -1725,7 +1733,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         lock (loadLock)
         {
             if (disposed || current is not { } sessions) return null;
-            if (request.OnlyIdle && sessions.Users > 0) return null;
+            if (request.OnlyIdle && ActiveUsers(sessions) > 0) return null;
             if (request.NotUsedSince is { } since && lastUsedAt is { } used && used > since) return null;
             var was = Volatile.Read(ref execution);
             if (request.OnGpu is { } gpu && !(was.OnGpu && loadedPlan?.Gpu?.StableId == gpu)) return null;
@@ -1750,6 +1758,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         {
             disposed = true;
             if (current is { } sessions) Retire(sessions);
+            if (TakeKeptPool() is { } kept) _ = Task.Run(kept.Close);
             Volatile.Write(ref current, null);
             Volatile.Write(ref loaded, false);
             load = pending;
