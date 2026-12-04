@@ -106,7 +106,7 @@
         }
     </div>
     <NpuPluginDialog Open="pluginDialog" OpenChanged="v => pluginDialog = v" Reason="@EmbeddingNpuReason" UiId="admin.settings.resource-limits.npu.plugin" />
-    <Checkbox Switch="true" @bind-Value="Settings.BackgroundPriority" Label="@L["ResLimBackgroundPriority"]" Description="@L["ResLimBackgroundPriorityHint"]"
+    <Checkbox Switch="true" Value="Settings.BackgroundPriority" ValueChanged="SetBackgroundPriority" Label="@L["ResLimBackgroundPriority"]" Description="@L["ResLimBackgroundPriorityHint"]"
               Id="settings-background-priority" data-ui-id="admin.settings.resource-limits.background-priority" />
 
     <h3 class="ci-settings-sub">@L["ResLimFeatures"]</h3>
@@ -151,6 +151,9 @@
 @code {
     /// <summary>The settings being edited (the page saves them).</summary>
     [Parameter, EditorRequired] public SystemSettings Settings { get; set; } = default!;
+
+    /// <summary>A switch of this section changed the draft: the page renders its save bar.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
 
     /// <summary>The page's validation message of a setting.</summary>
     [Parameter] public Func<string, string?> FieldError { get; set; } = _ => null;
@@ -210,16 +213,23 @@
     /// Switching the NPU on where only an NPU plugin is missing (or its licence) shows where to get one and leaves the option off;
     /// otherwise it changes the setting (saved with the page).
     /// </summary>
-    private void SetUseNpu(bool value)
+    private Task SetUseNpu(bool value)
     {
         if (value && NpuSupportReasons.OffersPlugin(EmbeddingNpuReason))
         {
             pluginDialog = true;
             // The switch the browser already moved is rendered anew, off.
             npuRender++;
-            return;
+            return Task.CompletedTask;
         }
         Settings.UseNpu = value;
+        return Changed.InvokeAsync();
+    }
+
+    private Task SetBackgroundPriority(bool value)
+    {
+        Settings.BackgroundPriority = value;
+        return Changed.InvokeAsync();
     }
 
     protected override async Task OnInitializedAsync()

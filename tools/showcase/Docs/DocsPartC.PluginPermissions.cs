@@ -56,12 +56,13 @@ public sealed partial class DocsPartC
         File.Copy(assembly, Path.Combine(folder, "Example.SearchConnector.dll"));
         await File.WriteAllTextAsync(Path.Combine(folder, "contextindex-plugin.json"), PermissionsStandInManifest);
         log("Plugin permissions (fresh data directory data-plugin-permissions, stand-in plugin folder)");
+        // A development host: a production one refuses the unsigned stand-in, and the approval dialog would only say so.
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, DocsResourceProbe.Register, new Dictionary<string, string>
         {
             ["ContextIndex:Plugins:Enabled"] = "true",
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
             ["ContextIndex:RateLimiting:AuthPermitLimit"] = "1000",
-        });
+        }, "Development");
         await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, null);
         var state = await AdminCentralSignInAsync(browser, target);
         const string endpoint = "[data-testid=plugin-permission][data-permission-id='network:@qdrant']";
