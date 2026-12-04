@@ -49,6 +49,10 @@ public sealed record PendingExtensionContribution(string PluginId, string Plugin
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Paid { get; init; }
+
+    /// <summary>The package's assembly below the plugins directory.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? PackagePath { get; init; }
 }
 
 /// <summary>A selection change (API, UI, CLI).</summary>
@@ -164,7 +168,7 @@ public sealed class ExtensionPointHost(PluginRuntime plugins, ExtensionStateStor
                         _ => "not-approved",
                     };
                     return (new PendingExtensionContribution(p.Manifest!.Id!, p.Manifest.Name ?? p.DisplayName ?? p.Manifest.Id!, p.Manifest.Version, status)
-                        { Paid = p.Manifest.Pricing?.Model == PluginPricingModels.Paid },
+                        { Paid = p.Manifest.Pricing?.Model == PluginPricingModels.Paid, PackagePath = p.RelativePath },
                         (IReadOnlyList<string>)p.Manifest.Capabilities);
                 })
                 .GroupBy(p => p.Item1.PluginId, StringComparer.Ordinal).Select(g => g.First())
