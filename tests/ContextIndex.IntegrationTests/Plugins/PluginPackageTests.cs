@@ -29,7 +29,8 @@ namespace ContextIndex.IntegrationTests.Plugins;
 
 /// <param name="extra">More settings (for example the licensing options).</param>
 /// <param name="services">More test services (for example a fake license service behind the license service's HTTP client).</param>
-public sealed class PackageWebFactory(IReadOnlyDictionary<string, string?>? extra = null, Action<IServiceCollection>? services = null) : WebTestFactory
+public sealed class PackageWebFactory(IReadOnlyDictionary<string, string?>? extra = null, Action<IServiceCollection>? services = null, string? root = null)
+    : WebTestFactory(root)
 {
     protected override IReadOnlyDictionary<string, string?> Settings { get; } = new Dictionary<string, string?>
     {
