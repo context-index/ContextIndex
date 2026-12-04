@@ -10,7 +10,8 @@ namespace ContextIndex.E2ETests.Tests;
 
 /// <summary>
 /// Text direction of chat answers in the Arabic interface, measured in the browser: an English answer reads left-to-right (the final period
-/// at the right end, list markers on the left), an Arabic answer right-to-left, code blocks left-to-right.
+/// at the right end, list markers on the left), an Arabic answer right-to-left (also a sentence that starts with a Latin name), code blocks
+/// left-to-right; the question and the conversation's title follow their own words.
 /// </summary>
 public sealed class ChatDirectionTests(ChatServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<ChatServerFixture>(fixture, playwright), IClassFixture<ChatServerFixture>
@@ -52,10 +53,23 @@ public sealed class ChatDirectionTests(ChatServerFixture fixture, PlaywrightFixt
         var ends = await english.EvaluateAsync<double[]>(Ends);
         Assert.True(ends[0] < ends[1] && ends[0] < ends[2], $"The English paragraph does not read left-to-right: {string.Join(", ", ends)}");
 
-        // Arabic: right-to-left, in the paragraph and in a list item that starts with code (marker and code on the right).
-        var arabic = await AskAsync("أجب بالعربية");
-        ends = await arabic.Locator("p").First.EvaluateAsync<double[]>(Ends);
-        Assert.True(ends[0] > ends[1] && ends[0] > ends[2], $"The Arabic paragraph does not read right-to-left: {string.Join(", ", ends)}");
+        // The English question and the conversation's title read left-to-right too (the period after the words).
+        foreach (var text in (ILocator[])[Page.GetByTestId("chat-question").Last.Locator("p"), Page.GetByTestId("chat-title")])
+        {
+            await Expect(text).ToHaveTextAsync("Close it.");
+            await Expect(text).ToHaveCSSAsync("direction", "ltr");
+        }
+
+        // Arabic: right-to-left, in the paragraphs (also one that starts with a Latin name) and in a list item that starts with code
+        // (marker and code on the right). The question starts with a Latin name too.
+        var arabic = await AskAsync("ContextIndex أجب بالعربية الآن");
+        await Expect(Page.GetByTestId("chat-question").Last.Locator("p")).ToHaveCSSAsync("direction", "rtl");
+        foreach (var index in (int[])[0, 1])
+        {
+            ends = await arabic.Locator("p").Nth(index).EvaluateAsync<double[]>(Ends);
+            Assert.True(ends[0] > ends[1] && ends[0] > ends[2], $"Arabic paragraph {index} does not read right-to-left: {string.Join(", ", ends)}");
+        }
+        await Expect(arabic.Locator("p").Nth(1)).ToContainTextAsync("ContextIndex يقوم");
         await Expect(arabic.Locator("ul")).ToHaveCSSAsync("direction", "rtl");
         ends = await arabic.Locator("li").First.EvaluateAsync<double[]>(Ends);
         Assert.True(ends[0] > ends[1], $"The Arabic list item does not read right-to-left: {string.Join(", ", ends)}");

@@ -137,7 +137,7 @@
                                 <Badge Tone="Tone.Warning" Icon="@Icons.Lock" Title="@L["ChatRedactedHint"]">@L["ChatRedacted"]</Badge>
                             }
                         </div>
-                        <a class="ci-link ci-chat-web-title" href="@web.Url" target="_blank" rel="noopener noreferrer nofollow">
+                        <a class="ci-link ci-chat-web-title" dir="@TextDirection.Of(web.Title)" href="@web.Url" target="_blank" rel="noopener noreferrer nofollow">
                             @(web.Title ?? web.Url) <Icon Path="@Icons.External" Size="12" />
                             <span class="visually-hidden">@L["ChatOpensInNewTab"]</span>
                         </a>

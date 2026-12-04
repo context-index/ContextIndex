@@ -82,8 +82,8 @@ public sealed partial class FakeChatBackend : IChatBackend
         var parts = new List<string>();
         if (question.Contains("بالعربية", StringComparison.Ordinal))
         {
-            // An answer in Arabic (text direction checks): a paragraph and a list item that starts with code.
-            foreach (var part in (string[])["يُغلق الطلب بعد الدفع.\n\n", "- `orders.cs` يبدأ بالطلب.\n"])
+            // An answer in Arabic (text direction checks): a paragraph, one that starts with a Latin name and a list item that starts with code.
+            foreach (var part in (string[])["يُغلق الطلب بعد الدفع.\n\n", "ContextIndex يقوم بفهرسة الكود البرمجي في المشروع.\n\n", "- `orders.cs` يبدأ بالطلب.\n"])
             {
                 await Task.Delay(15, cancellationToken);
                 stats.CompletionTokens++;

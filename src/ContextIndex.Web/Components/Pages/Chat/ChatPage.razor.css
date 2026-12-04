@@ -96,7 +96,7 @@
 .ci-chat-conversation:hover > a { background: var(--ci-hover); color: var(--ci-text-strong); }
 .ci-chat-conversation.is-active > a { background: var(--ci-accent-soft); color: var(--ci-accent-text); font-weight: 600; }
 .ci-chat-conversation.is-active > a ::deep .ci-icon { color: var(--ci-accent-text); }
-.ci-chat-conversation-title { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ci-chat-conversation-title { flex: 1 1 auto; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .ci-chat-conversation-actions {
     position: absolute;
     inset-block: 0;
@@ -143,7 +143,7 @@
 .ci-chat-page[data-sidebar="expanded"] ::deep .ci-chat-header-new { display: none; }
 .ci-chat-heading { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-inline-start: 2px; }
 .ci-chat-title-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.ci-chat-title { font-size: 14.5px; font-weight: 600; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ci-text-strong); }
+.ci-chat-title { font-size: 14.5px; font-weight: 600; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; color: var(--ci-text-strong); }
 .ci-chat-subtitle {
     display: flex;
     align-items: center;
@@ -195,7 +195,7 @@
     border: 1px solid var(--ci-border-subtle);
     color: var(--ci-text-strong);
 }
-.ci-chat-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 14.5px; }
+.ci-chat-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; line-height: 1.6; font-size: 14.5px; }
 
 /* Welcome screen: what the chat can do, the modes as cards and a few suggestions. */
 .ci-chat-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 6vh 0 8px; }
