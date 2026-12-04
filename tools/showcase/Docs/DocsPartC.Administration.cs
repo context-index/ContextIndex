@@ -404,7 +404,7 @@ public sealed partial class DocsPartC
             {
                 await GuardAsync($"notifications/rules-save-bar [{variant}]", async () =>
                 {
-                    await page.Locator("[data-testid=ntf-channel-policies] label:has(input:enabled)").First.ClickAsync();
+                    await page.Locator("label:has([data-testid=ntf-mandatory]:enabled)").First.ClickAsync();
                     await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar']").WaitForAsync();
                     await DetailAsync(page, variant, "notifications/rules-save-bar", "[data-ui-id='admin.notifications.event-types.save-bar']");
                     await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
