@@ -6815,6 +6815,46 @@
   <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>Not used in the last run</value></data>
   <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>Paused in the last run</value></data>
   <data name="DevicePoolChooseOne" xml:space="preserve"><value>Choose at least one device.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches and moves its work to the other devices if it resets.</value></data>
+  <data name="DevicePoolReasonNpuOptionOff" xml:space="preserve"><value>the NPU option is off for this model (Resource limits: Use the NPU)</value></data>
+  <data name="DevicePoolReasonNpuModelNotPrepared" xml:space="preserve"><value>the model is not prepared for this NPU</value></data>
+  <data name="DevicePoolReasonNpuNotPrepared" xml:space="preserve"><value>the model has not been prepared for the NPU</value></data>
+  <data name="DevicePoolReasonModelNotInCatalog" xml:space="preserve"><value>the model is not in the catalog</value></data>
+  <data name="DevicePoolReasonNpuUnavailable" xml:space="preserve"><value>the NPU it was prepared for is not available in this process</value></data>
+  <data name="DevicePoolReasonNpuShapesTooShort" xml:space="preserve"><value>the profile embeds up to {0} tokens; the NPU shapes were compiled for {1}</value></data>
+  <data name="DevicePoolReasonNpuChanged" xml:space="preserve"><value>the model file, the NPU or its execution provider changed since the preparation</value></data>
+  <data name="DevicePoolReasonNpuNoSupport" xml:space="preserve"><value>this host has no NPU support</value></data>
+  <data name="DevicePoolReasonNpuNotEnabled" xml:space="preserve"><value>the NPU is not enabled for this model</value></data>
+  <data name="DevicePoolReasonNpuOther" xml:space="preserve"><value>the model was prepared for another NPU ({0})</value></data>
+  <data name="DevicePoolReasonNpuLoadFailed" xml:space="preserve"><value>loading the model on the NPU failed: {0}</value></data>
+  <data name="DevicePoolReasonNpuNotLoaded" xml:space="preserve"><value>the model could not be loaded on the NPU</value></data>
+  <data name="DevicePoolReasonGpuMemory" xml:space="preserve"><value>the model needs more memory than the GPU has</value></data>
+  <data name="DevicePoolReasonGpuNotLoaded" xml:space="preserve"><value>the model could not be loaded on the GPU</value></data>
+  <data name="DevicePoolReasonCoreMlNeedsMacOs" xml:space="preserve"><value>CoreML is only available on macOS</value></data>
+  <data name="DevicePoolReasonCoreMlMissing" xml:space="preserve"><value>this build's ONNX Runtime has no CoreML execution provider</value></data>
+  <data name="DevicePoolReasonDirectMlNeedsWindows" xml:space="preserve"><value>DirectML is only available on Windows</value></data>
+  <data name="DevicePoolReasonDirectMlMissing" xml:space="preserve"><value>this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)</value></data>
+  <data name="DevicePoolReasonNoPackSession" xml:space="preserve"><value>no acceleration pack configured a session for this GPU</value></data>
+  <data name="DevicePoolReasonNotFound" xml:space="preserve"><value>not found on this computer</value></data>
+  <data name="DevicePoolReasonNotAvailable" xml:space="preserve"><value>the device is not available</value></data>
+  <data name="DevicePoolReasonCannotRunModel" xml:space="preserve"><value>the device cannot run the model</value></data>
+  <data name="DevicePoolReasonLeftOut" xml:space="preserve"><value>left out by the scheduler</value></data>
+  <data name="DevicePoolReasonPoolFull" xml:space="preserve"><value>a device pool has at most {0} devices</value></data>
+  <data name="DevicePoolReasonLoadFailed" xml:space="preserve"><value>loading the model failed: {0}</value></data>
+  <data name="DevicePoolReasonProbeFailed" xml:space="preserve"><value>the probe texts could not be embedded on the device</value></data>
+  <data name="DevicePoolReasonNotCompared" xml:space="preserve"><value>its vectors could not be compared with the vector space's device ({0})</value></data>
+  <data name="DevicePoolReasonVectorsDiffer" xml:space="preserve"><value>its vectors differ from the vector space's</value></data>
+  <data name="DevicePoolReasonVectorsDifferCosine" xml:space="preserve"><value>its vectors differ from the vector space's (minimum cosine {0} &lt; {1})</value></data>
+  <data name="DevicePoolReasonDeviceFailed" xml:space="preserve"><value>{0} failed: {1}</value></data>
+  <data name="DevicePoolReasonPausedSwitchingSpace" xml:space="preserve"><value>Embedding paused: the vector space of '{0}' is being switched to {1}; the chunks are embedded again there.</value></data>
+  <data name="DevicePoolReasonPausedDrifted" xml:space="preserve"><value>Embedding paused: {0} now produces other vectors than this vector space holds ({1}; minimum cosine {2}). Re-embed on this device or choose another fallback policy on the Hardware tab.</value></data>
+  <data name="DevicePoolReasonPausedOtherVectors" xml:space="preserve"><value>Embedding paused: {0} would produce other vectors than {1}, which made this vector space (minimum cosine {2}); embedding resumes when that device is back.</value></data>
+  <data name="DevicePoolReasonNotMeasured" xml:space="preserve"><value>not measured</value></data>
+  <data name="DevicePoolInactiveOtherScheduler" xml:space="preserve"><value>The embedding scheduler is '{0}'; choose a device-pool scheduler ({1}) under Settings › Indexing performance.</value></data>
+  <data name="DevicePoolInactiveTrialEnded" xml:space="preserve"><value>The trial of {0} has ended: embeddings run on one device; the selection is kept.</value></data>
+  <data name="DevicePoolInactiveNoLicence" xml:space="preserve"><value>{0} has no usable licence ({1}): embeddings run on one device; the selection is kept.</value></data>
+  <data name="DevicePoolNoLocalModel" xml:space="preserve"><value>Device pools need a local embedding model (ONNX).</value></data>
+  <data name="DevicePoolModelNotSupported" xml:space="preserve"><value>This embedding model cannot run on several devices at once.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>Devices for parallel embedding saved.</value></data>
   <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>

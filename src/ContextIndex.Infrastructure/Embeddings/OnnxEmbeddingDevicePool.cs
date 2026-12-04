@@ -61,12 +61,12 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             {
                 // The administrators' NPU option for the model decides here too ("Use the NPU", or the model's own setting).
                 string? reason = Core.Resources.ResourceLimits.Policy.ResolveNpu(Core.Resources.ModelKinds.Embedding, profile.Model).Enabled ? null
-                    : "the NPU option is off for this model (Resource limits: Use the NPU)";
+                    : EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuOptionOff);
                 var usable = reason is null && NpuModelPreparationService.Shared is { } npu && npu.SessionPlan(profile.Model, maxTokens, out reason) is { } plan
                              && plan.Device.Id == gpu.StableId;
                 devices.Add(WithConsistency(new EmbeddingPoolDevice(id, EmbeddingPoolDeviceKinds.Npu, gpu.Name)
                 {
-                    Vendor = VendorOf(gpu.VendorId), Usable = usable, UnusableReason = usable ? null : reason ?? "the model is not prepared for this NPU", DefaultSessions = 1,
+                    Vendor = VendorOf(gpu.VendorId), Usable = usable, UnusableReason = usable ? null : reason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuModelNotPrepared), DefaultSessions = 1,
                 }));
                 continue;
             }
@@ -75,8 +75,8 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             devices.Add(WithConsistency(new EmbeddingPoolDevice(id, EmbeddingPoolDeviceKinds.Gpu, gpu.Name)
             {
                 Vendor = VendorOf(gpu.VendorId), Integrated = !gpu.DiscreteLike, MemoryBytes = gpu.UsableMemoryBytes > 0 ? gpu.UsableMemoryBytes : null,
-                Usable = fits, UnusableReason = fits ? null : "the model needs more memory than the GPU has",
-                Warning = gpu.ResetRisk ? "Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches and moves its work to the other devices if it resets." : null,
+                Usable = fits, UnusableReason = fits ? null : EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.GpuMemory),
+                Warning = gpu.ResetRisk ? EmbeddingPoolWarnings.Describe(EmbeddingPoolWarnings.IntegratedGpuReset) : null,
                 DefaultSessions = EmbeddingSessionPolicy.Sessions(gpu, bytes, planner.SessionsPerGpu),
             }));
         }
@@ -148,7 +148,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                 catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException
                                                or ArgumentException or InvalidOperationException or PluginWorkRefusedException or IOException)
                 {
-                    pool.Refuse(use.Id, "loading the model failed: " + ex.Message);
+                    pool.Refuse(use.Id, EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.LoadFailed, ex.Message));
                 }
             }
             logger.LogInformation("Embedding model {Model}: device pool of {Count} device(s) ({Devices}); refused: {Refused}.", profile.Model, pool.Executors.Count,
@@ -181,7 +181,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             pool.Add(executor);
             return null;
         }
-        if (planner.FindGpu(use.Id) is not { } gpu) return "the device is not available";
+        if (planner.FindGpu(use.Id) is not { } gpu) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NotAvailable);
         EmbeddingSessionPool sessions;
         var ownsPool = true;
         if (shared == use.Id && own.Pool is { Replicas.Count: 1 } existing)
@@ -191,13 +191,13 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         }
         else if (gpu.Backend == EmbeddingGpuBackend.Npu)
         {
-            if (TryLoadNpu(modelPath, gpu, out var reason) is not { } replica) return reason ?? "the model could not be loaded on the NPU";
+            if (TryLoadNpu(modelPath, gpu, out var reason) is not { } replica) return reason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuNotLoaded);
             sessions = new EmbeddingSessionPool([replica]);
         }
         else
         {
             var count = Math.Clamp(use.Sessions ?? EmbeddingSessionPolicy.Sessions(gpu, catalogModel?.TotalBytes ?? 0, planner.SessionsPerGpu), 1, IndexingEngineApi.MaxPoolSessionsPerDevice);
-            if (TryLoadGpu(modelPath, gpu, count, out var reason, out var packProvider) is not { } loaded) return reason ?? "the model could not be loaded on the GPU";
+            if (TryLoadGpu(modelPath, gpu, count, out var reason, out var packProvider) is not { } loaded) return reason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.GpuNotLoaded);
             var probe = planner.Guard?.Probe(profile.Model, EmbeddingDevices.Of(gpu));
             var independent = probe?.BatchIndependent ?? catalogModel?.Precision != EmbeddingPrecisions.Int8;
             sessions = new EmbeddingSessionPool([new EmbeddingGpuReplica(gpu, loaded, gpu.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens, independent)
@@ -232,17 +232,17 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         // The reference device makes the space's vectors: nothing to compare (its own spot check is the provider's).
         if (reference == device.DeviceId) return null;
         var probe = device.MeasureProbe();
-        if (probe is null) return "the probe texts could not be embedded on the device";
+        if (probe is null) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ProbeFailed);
         guard.Record(probe);
         if (device.Sessions is { } pool && pool.Replicas[0].BatchIndependent != probe.BatchIndependent)
             device.UseBatchIndependence(probe.BatchIndependent);
         var cosine = space is not null ? guard.CompareWithSpace(space, device.DeviceId) : guard.Compare(profile.Model, device.DeviceId, reference);
         var threshold = planner.ConsistencyThreshold;
-        if (cosine is not { } c) return $"its vectors could not be compared with the vector space's device ({EmbeddingVectorSpaceService.Describe(reference, null)})";
+        if (cosine is not { } c) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NotCompared, EmbeddingVectorSpaceService.Describe(reference, null));
         if (c.Min >= threshold) return null;
         logger.LogWarning("Embedding model {Model}: {Device} produces other vectors than the vector space's device {Reference} (min cosine {Cosine}); it is left out of the device pool.",
             profile.Model, device.DeviceId, reference, c.Min.ToString("0.000000", CultureInfo.InvariantCulture));
-        return $"its vectors differ from the vector space's (minimum cosine {c.Min.ToString("0.0000", CultureInfo.InvariantCulture)} < {threshold.ToString("0.####", CultureInfo.InvariantCulture)})";
+        return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.VectorsDifferCosine, c.Min.ToString("0.0000", CultureInfo.InvariantCulture), threshold.ToString("0.####", CultureInfo.InvariantCulture));
     }
 
     private static string? VendorOf(uint vendorId) => vendorId switch
@@ -376,7 +376,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                 {
                     Volatile.Write(ref failed, 1);
                     owner.logger.LogWarning(ex, "Embedding model {Model}: the device {Device} failed in the device pool", owner.profile.Model, name);
-                    throw new EmbeddingDeviceFailedException(deviceId, $"{name} failed: {ex.Message}", ex);
+                    throw new EmbeddingDeviceFailedException(deviceId, EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.DeviceFailed, name, ex.Message), ex);
                 }
             }, OnnxEmbeddingProvider.EmbeddingThreadName, cancellationToken);
         }

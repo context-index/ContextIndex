@@ -6787,6 +6787,46 @@
   <data name="DevicePoolNotMeasured" xml:space="preserve"><value>لم يُقَس بعد: تقيسه أول عملية تستخدم هذا الجهاز.</value></data>
   <data name="DevicePoolReference" xml:space="preserve"><value>فضاء المتجهات</value></data>
   <data name="DevicePoolReferenceHint" xml:space="preserve"><value>أنتج هذا الجهاز فضاء المتجهات، وتُقارَن به الأجهزة الأخرى.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>يعيد Windows ضبط وحدة GPU المدمجة إذا استغرق العمل عليها وقتًا أطول من المهلة المحددة؛ لذلك يرسل إليها ContextIndex دُفعات صغيرة، وإذا أُعيد ضبطها نقل العمل منها إلى الأجهزة الأخرى.</value></data>
+  <data name="DevicePoolReasonNpuOptionOff" xml:space="preserve"><value>خيار NPU متوقف لهذا النموذج (حدود الموارد: استخدام NPU)</value></data>
+  <data name="DevicePoolReasonNpuModelNotPrepared" xml:space="preserve"><value>النموذج غير مُهيّأ لوحدة NPU هذه</value></data>
+  <data name="DevicePoolReasonNpuNotPrepared" xml:space="preserve"><value>لم يُهيّأ النموذج لوحدة NPU</value></data>
+  <data name="DevicePoolReasonModelNotInCatalog" xml:space="preserve"><value>النموذج غير موجود في دليل النماذج</value></data>
+  <data name="DevicePoolReasonNpuUnavailable" xml:space="preserve"><value>وحدة NPU التي هُيّئ لها النموذج غير متاحة في هذه العملية</value></data>
+  <data name="DevicePoolReasonNpuShapesTooShort" xml:space="preserve"><value>يضمّن ملف التعريف ما يصل إلى {0} من الرموز، بينما صُرِّفت أشكال NPU لعدد {1}</value></data>
+  <data name="DevicePoolReasonNpuChanged" xml:space="preserve"><value>تغيّر ملف النموذج أو وحدة NPU أو مزوّد تنفيذها منذ التهيئة</value></data>
+  <data name="DevicePoolReasonNpuNoSupport" xml:space="preserve"><value>لا يدعم هذا المضيف وحدات NPU</value></data>
+  <data name="DevicePoolReasonNpuNotEnabled" xml:space="preserve"><value>وحدة NPU غير مفعّلة لهذا النموذج</value></data>
+  <data name="DevicePoolReasonNpuOther" xml:space="preserve"><value>هُيّئ النموذج لوحدة NPU أخرى ({0})</value></data>
+  <data name="DevicePoolReasonNpuLoadFailed" xml:space="preserve"><value>فشل تحميل النموذج على وحدة NPU: {0}</value></data>
+  <data name="DevicePoolReasonNpuNotLoaded" xml:space="preserve"><value>تعذّر تحميل النموذج على وحدة NPU</value></data>
+  <data name="DevicePoolReasonGpuMemory" xml:space="preserve"><value>يحتاج النموذج إلى ذاكرة أكبر من ذاكرة وحدة GPU</value></data>
+  <data name="DevicePoolReasonGpuNotLoaded" xml:space="preserve"><value>تعذّر تحميل النموذج على وحدة GPU</value></data>
+  <data name="DevicePoolReasonCoreMlNeedsMacOs" xml:space="preserve"><value>لا يتوفر CoreML إلا على macOS</value></data>
+  <data name="DevicePoolReasonCoreMlMissing" xml:space="preserve"><value>لا تتضمن مكتبة ONNX Runtime في هذه النسخة المبنية مزوّد تنفيذ CoreML</value></data>
+  <data name="DevicePoolReasonDirectMlNeedsWindows" xml:space="preserve"><value>لا يتوفر DirectML إلا على Windows</value></data>
+  <data name="DevicePoolReasonDirectMlMissing" xml:space="preserve"><value>لا تتضمن هذه النسخة المبنية DirectML (إذ بُنيت باستخدام ‎-p:ContextIndexDirectML=false)</value></data>
+  <data name="DevicePoolReasonNoPackSession" xml:space="preserve"><value>لم تُعِدّ أي حزمة تسريع جلسة لوحدة GPU هذه</value></data>
+  <data name="DevicePoolReasonNotFound" xml:space="preserve"><value>غير موجود على هذا الحاسوب</value></data>
+  <data name="DevicePoolReasonNotAvailable" xml:space="preserve"><value>الجهاز غير متاح</value></data>
+  <data name="DevicePoolReasonCannotRunModel" xml:space="preserve"><value>لا يستطيع الجهاز تشغيل النموذج</value></data>
+  <data name="DevicePoolReasonLeftOut" xml:space="preserve"><value>استبعده المجدول</value></data>
+  <data name="DevicePoolReasonPoolFull" xml:space="preserve"><value>الحد الأقصى لعدد الأجهزة في مجمّع الأجهزة هو {0}</value></data>
+  <data name="DevicePoolReasonLoadFailed" xml:space="preserve"><value>فشل تحميل النموذج: {0}</value></data>
+  <data name="DevicePoolReasonProbeFailed" xml:space="preserve"><value>تعذّر تضمين نصوص الاختبار على الجهاز</value></data>
+  <data name="DevicePoolReasonNotCompared" xml:space="preserve"><value>تعذّرت مقارنة متجهات الجهاز بمتجهات جهاز فضاء المتجهات ({0})</value></data>
+  <data name="DevicePoolReasonVectorsDiffer" xml:space="preserve"><value>تختلف متجهات الجهاز عن متجهات فضاء المتجهات</value></data>
+  <data name="DevicePoolReasonVectorsDifferCosine" xml:space="preserve"><value>تختلف متجهات الجهاز عن متجهات فضاء المتجهات (أدنى تشابه جيب التمام {0} &lt; {1})</value></data>
+  <data name="DevicePoolReasonDeviceFailed" xml:space="preserve"><value>فشل الجهاز {0}: {1}</value></data>
+  <data name="DevicePoolReasonPausedSwitchingSpace" xml:space="preserve"><value>التضمين متوقف مؤقتًا: يجري تبديل فضاء المتجهات للنموذج '{0}' إلى {1}، ويُعاد تضمين المقاطع هناك.</value></data>
+  <data name="DevicePoolReasonPausedDrifted" xml:space="preserve"><value>التضمين متوقف مؤقتًا: صار {0} ينتج متجهات تختلف عن المتجهات التي يحويها فضاء المتجهات هذا ({1}، أدنى تشابه جيب التمام {2}). أعد التضمين على هذا الجهاز أو اختر سياسة بديل أخرى من تبويب العتاد.</value></data>
+  <data name="DevicePoolReasonPausedOtherVectors" xml:space="preserve"><value>التضمين متوقف مؤقتًا: سينتج {0} متجهات تختلف عن متجهات {1} الذي أنشأ فضاء المتجهات هذا (أدنى تشابه جيب التمام {2})، ويُستأنف التضمين عند عودة ذلك الجهاز.</value></data>
+  <data name="DevicePoolReasonNotMeasured" xml:space="preserve"><value>لم يُقَس</value></data>
+  <data name="DevicePoolInactiveOtherScheduler" xml:space="preserve"><value>مجدول التضمين الحالي هو '{0}'، اختر مجدول مجمّعات الأجهزة ({1}) من الإعدادات › أداء الفهرسة.</value></data>
+  <data name="DevicePoolInactiveTrialEnded" xml:space="preserve"><value>انتهت الفترة التجريبية للمكوّن الإضافي {0}: يعمل التضمين على جهاز واحد، ويبقى الاختيار محفوظًا.</value></data>
+  <data name="DevicePoolInactiveNoLicence" xml:space="preserve"><value>لا يوجد ترخيص صالح للاستخدام للمكوّن الإضافي {0} ({1}): يعمل التضمين على جهاز واحد، ويبقى الاختيار محفوظًا.</value></data>
+  <data name="DevicePoolNoLocalModel" xml:space="preserve"><value>تتطلب مجمّعات الأجهزة نموذج تضمين محليًا (ONNX).</value></data>
+  <data name="DevicePoolModelNotSupported" xml:space="preserve"><value>لا يمكن تشغيل نموذج التضمين هذا على عدة أجهزة في آن واحد.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>حُفظت أجهزة التضمين المتوازي.</value></data>
   <data name="DevicePoolTitle" xml:space="preserve"><value>التضمين المتوازي: الأجهزة</value></data>
   <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>متجهات مختلفة</value></data>

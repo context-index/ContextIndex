@@ -3,6 +3,7 @@
 @* SPDX-FileCopyrightText: 2026 Husam Ebish *@
 @* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
 @using ContextIndex.Core.Indexing
+@using ContextIndex.Web.Components.Shared.Embeddings
 @inject IStringLocalizer<SharedResource> L
 
 @* An indexing run, live and after it ended: on the indexing page a card of its own with a coloured accent stripe (Accent: each running project
@@ -166,7 +167,7 @@
                                              Animated="@(device.State == "active" && stage.State == IndexStageStates.Running)" Tone="@PoolTone(device.State)"
                                              ValueText="@(busy is { } b ? Percent(b) : "–")" Class="ci-device-bar" />
                                 <span class="ci-num ci-muted ci-device-rate" data-testid="pool-device-rate">@PoolRate(device)</span>
-                                <span class="ci-device-note" title="@device.Note" data-testid="pool-device-note">@PoolNote(device)</span>
+                                <span class="ci-device-note" title="@PoolNote(device)" data-testid="pool-device-note">@PoolNote(device)</span>
                             </div>
                         }
                     </div>
@@ -384,9 +385,9 @@
 
     private string PoolNote(IndexDeviceProgress device) => device.State switch
     {
-        "failed" => L["PoolDeviceFailed", device.Note ?? ""].Value,
-        "paused" => L["PoolDevicePaused", device.Note ?? ""].Value,
-        "refused" => L["PoolDeviceRefused", device.Note ?? ""].Value,
+        "failed" => L["PoolDeviceFailed", EmbeddingHardwareUi.PoolReason(L, device.Note, device.Label)].Value,
+        "paused" => L["PoolDevicePaused", EmbeddingHardwareUi.PoolReason(L, device.Note, device.Label)].Value,
+        "refused" => L["PoolDeviceRefused", EmbeddingHardwareUi.PoolReason(L, device.Note, device.Label)].Value,
         _ => L["PoolDeviceSessions", device.Sessions].Value,
     };
 

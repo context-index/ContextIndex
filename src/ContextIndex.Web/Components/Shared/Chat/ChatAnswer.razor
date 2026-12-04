@@ -91,7 +91,7 @@
                         }
                         <Icon Path="@Icons.ChevronDown" Size="14" Class="ci-chat-reasoning-chevron" />
                     </summary>
-                    <div class="ci-chat-reasoning-text" data-testid="chat-reasoning-text">@ReasoningText</div>
+                    <div class="ci-chat-reasoning-text" dir="@TextDirection.Of(ReasoningText)" data-testid="chat-reasoning-text">@ReasoningText</div>
                 </details>
             }
             @if (Message.EvidenceHidden)
@@ -228,7 +228,7 @@
                                     @onclick="() => OnOpenSources.InvokeAsync(web.Id)">
                                 <span class="ci-chat-source-id is-web">@web.Id</span>
                                 <Icon Path="@Icons.Globe" Size="13" />
-                                <span class="ci-chat-source-name">@(string.IsNullOrWhiteSpace(web.Title) ? web.Domain : web.Title)</span>
+                                <span class="ci-chat-source-name" dir="@TextDirection.Of(web.Title)">@(string.IsNullOrWhiteSpace(web.Title) ? web.Domain : web.Title)</span>
                                 <span class="ci-chat-source-meta ci-mono">@web.Domain</span>
                             </button>
                         </div>
