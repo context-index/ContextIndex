@@ -22,7 +22,10 @@ public sealed class PluginLicenseStartupTests : IDisposable
     private readonly string directory = Path.Combine(Path.GetTempPath(), "ci-licence-startup-" + Guid.NewGuid().ToString("N"));
     private readonly PluginRuntime runtime;
     private PluginLicenseStatus answer = new(PluginLicenseStates.Valid, null, DateTimeOffset.UtcNow);
+    /// <summary>When set, the plugin's check answers with this instead of <see cref="answer"/> (the number of the check, from 1).</summary>
+    private Func<int, PluginLicenseStatus>? respond;
     private int checks;
+    private readonly ManualClock clock = new(DateTimeOffset.UtcNow);
 
     public PluginLicenseStartupTests()
     {
@@ -30,8 +33,8 @@ public sealed class PluginLicenseStartupTests : IDisposable
         runtime.RegisterLicensedPluginForTests(Sha, Plugin);
         runtime.SetLicenseCheck(Sha, Plugin, _ =>
         {
-            Interlocked.Increment(ref checks);
-            return Task.FromResult(answer);
+            var number = Interlocked.Increment(ref checks);
+            return Task.FromResult(respond?.Invoke(number) ?? answer);
         });
     }
 
@@ -74,5 +77,94 @@ public sealed class PluginLicenseStartupTests : IDisposable
         Assert.False(runtime.IsLicenseStatusProvisional(Plugin));
         Assert.Equal(0, await runtime.RunUnreportedLicenseChecksAsync("startup", Ct));
         Assert.Equal(1, checks);
+    }
+    /// <summary>The host's services with <see cref="clock"/> as their time (the runtime's <see cref="PluginRuntime.Clock"/>).</summary>
+    private IServiceProvider Services() => new ServiceCollection().AddSingleton<TimeProvider>(clock).BuildServiceProvider();
+
+    /// <summary>What the licence guard reports when its check failed (an exception reading the licence or the database).</summary>
+    private PluginLicenseStatus Failed() =>
+        new(PluginLicenseStates.Invalid, "The license could not be checked (SqliteException: SQLite Error 5: 'database is locked').", clock.GetUtcNow());
+
+    private PluginLicenseStatus Valid() => new(PluginLicenseStates.Valid, null, clock.GetUtcNow());
+
+    [Fact]
+    public async Task A_check_that_failed_at_the_start_is_checked_again_and_a_valid_licence_becomes_usable()
+    {
+        respond = n => n == 1 ? Failed() : Valid();
+        runtime.AttachServices(Services());
+        Assert.Equal(1, await runtime.RunUnreportedLicenseChecksAsync("startup", Ct));
+        Assert.Equal(PluginLicenseStates.Invalid, runtime.LicenseStatus(Plugin)!.State);
+        Assert.NotNull(runtime.LicenseRefusal(Plugin));
+        Assert.False(runtime.IsLicenseStatusProvisional(Plugin));
+
+        // Not at once (the guard is not asked in a loop), but once the report is a few seconds old.
+        Assert.Empty(runtime.LicenseChecksDue());
+        clock.Advance(PluginRuntime.InvalidRecheckAfter);
+        Assert.Equal(new[] { Plugin }, runtime.LicenseChecksDue());
+        Assert.Equal(1, await runtime.RunUnreportedLicenseChecksAsync("startup (repeated)", Ct));
+        Assert.Equal(2, checks);
+        Assert.Equal(PluginLicenseStates.Valid, runtime.LicenseStatus(Plugin)!.State);
+        Assert.Null(runtime.LicenseRefusal(Plugin));
+        clock.Advance(TimeSpan.FromHours(1));
+        Assert.Equal(0, await runtime.RunUnreportedLicenseChecksAsync("hourly pass", Ct));
+    }
+
+    [Fact]
+    public async Task A_licence_that_stays_invalid_is_refused_after_every_check_and_other_refusals_are_not_repeated()
+    {
+        respond = _ => Failed();
+        runtime.AttachServices(Services());
+        for (var pass = 1; pass <= 3; pass++)
+        {
+            Assert.Equal(1, await runtime.RunUnreportedLicenseChecksAsync("startup", Ct));
+            Assert.Equal(PluginLicenseStates.Invalid, runtime.LicenseStatus(Plugin)!.State);
+            Assert.NotNull(runtime.LicenseRefusal(Plugin));
+            clock.Advance(TimeSpan.FromSeconds(10));
+        }
+        Assert.Equal(3, checks);
+
+        // Missing, expired, another instance, tampering: states of the licence itself, found by a check that worked; not repeated.
+        foreach (var state in new[] { PluginLicenseStates.Missing, PluginLicenseStates.Expired, PluginLicenseStates.WrongInstance, PluginLicenseStates.TamperingSuspected })
+        {
+            respond = _ => new PluginLicenseStatus(state, null, clock.GetUtcNow());
+            clock.Advance(TimeSpan.FromSeconds(10));
+            Assert.Equal(1, await runtime.RunUnreportedLicenseChecksAsync("hourly pass", Ct));
+            Assert.Equal(state, runtime.LicenseStatus(Plugin)!.State);
+            Assert.NotNull(runtime.LicenseRefusal(Plugin));
+            clock.Advance(TimeSpan.FromHours(1));
+            Assert.Empty(runtime.LicenseChecksDue());
+            // The next state is reported by a check after an upload.
+            runtime.RecordLicenseStatus(Plugin, Failed() with { CheckedAt = clock.GetUtcNow() - TimeSpan.FromMinutes(1) });
+        }
+    }
+
+    [Fact]
+    public async Task The_startup_service_repeats_the_pass_after_a_failed_check_until_the_licence_is_usable()
+    {
+        // The second check (the first repetition) still fails, the third finds the valid licence; time passes between the checks.
+        respond = n =>
+        {
+            var status = n <= 2 ? Failed() : Valid();
+            clock.Advance(TimeSpan.FromSeconds(6));
+            return status;
+        };
+        runtime.AttachServices(Services());
+        var service = new PluginLicenseStartupChecks(runtime, NullLogger<PluginLicenseStartupChecks>.Instance)
+        {
+            RetryDelays = [TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero],
+        };
+        await service.StartAsync(Ct);
+        await service.Running!.WaitAsync(TimeSpan.FromSeconds(20), Ct);
+        Assert.Equal(3, checks);
+        Assert.Equal(PluginLicenseStates.Valid, runtime.LicenseStatus(Plugin)!.State);
+        Assert.Null(runtime.LicenseRefusal(Plugin));
+        await service.StopAsync(Ct);
+    }
+
+    private sealed class ManualClock(DateTimeOffset now) : TimeProvider
+    {
+        private DateTimeOffset now = now;
+        public override DateTimeOffset GetUtcNow() => now;
+        public void Advance(TimeSpan by) => now += by;
     }
 }
