@@ -24,7 +24,7 @@
 
 <BrandedPageTitle>@(original?.Name ?? L["Project"])</BrandedPageTitle>
 
-<div @onchange="StateHasChanged" class="ci-page" data-ui-id="projects.id">
+<div class="ci-page" data-ui-id="projects.id">
 @if (loading && original is null)
 {
     <PageHeader Title="@L["Project"]" />
