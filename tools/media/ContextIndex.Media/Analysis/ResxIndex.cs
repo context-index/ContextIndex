@@ -87,9 +87,16 @@ public sealed partial class ResxIndex
             if (wanted.Contains(normal)) { result.Add(key); continue; }
             if (!normal.Contains('{')) continue;
             var pattern = PatternOf(normal);
-            if (pattern is not null && wanted.Any(pattern.IsMatch)) result.Add(key);
+            if (pattern is not null && wanted.Any(t => Matches(pattern, t))) result.Add(key);
         }
         return result.ToList();
+    }
+
+    /// <summary>A very long text run (the licence text) can exceed the match time of a pattern with placeholders: it is then no match.</summary>
+    private static bool Matches(Regex pattern, string text)
+    {
+        try { return pattern.IsMatch(text); }
+        catch (RegexMatchTimeoutException) { return false; }
     }
 
     private readonly Dictionary<string, Regex?> patterns = new(StringComparer.Ordinal);
