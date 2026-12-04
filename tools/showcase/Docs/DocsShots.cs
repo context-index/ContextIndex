@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using ContextIndex.Media.Screenshots;
 
 namespace ContextIndex.Showcase.Docs;
 
@@ -17,35 +18,33 @@ public sealed record DocsVariant(string Language, string Theme)
     public static readonly IReadOnlyList<string> Languages = ["en", "de", "fr", "es", "it", "pt", "tr", "el", "ar"];
 
     /// <summary>
-    /// The themes of the documentation screenshots: ContextIndex has the light theme only, so every screenshot is light. The dark theme is
-    /// the Dark Mode plugin's: only the screenshots of its documentation page (<see cref="PluginThemed"/>) are taken in the light and
-    /// the dark theme, with the plugin's stand-in (<see cref="DocsDarkModePlugin"/>).
+    /// The themes of the documentation screenshots (owner decision 2026-12-04, <see cref="ScreenshotThemes"/>): every screenshot in the
+    /// light theme (ContextIndex's own) and in the dark theme, the Dark Mode plugin's, taken with its documentation stand-in
+    /// (<see cref="DocsDarkModePlugin"/>), except the screenshots of ContextIndex without a dark theme (<see cref="ScreenshotThemes.LightOnly"/>).
     /// </summary>
-    public static readonly IReadOnlyList<string> Themes = ["light"];
+    public static readonly IReadOnlyList<string> Themes = ScreenshotThemes.All;
 
     /// <summary>Every theme a capture may have (<c>--themes</c> accepts these): the light theme and the Dark Mode plugin's dark theme.</summary>
-    public static readonly IReadOnlyList<string> KnownThemes = ["light", "dark"];
+    public static readonly IReadOnlyList<string> KnownThemes = ScreenshotThemes.All;
 
     private static IReadOnlyList<string> themes = KnownThemes;
 
     private static IReadOnlyList<string> languages = Languages;
 
-    private static bool everyCaptureThemed;
+    /// <summary>The variants of this run: every language (or the <c>--langs</c> of the run) in the light and the dark theme (or the <c>--themes</c> of the run).</summary>
+    public static IReadOnlyList<DocsVariant> All => Of(languages, Themes);
 
     /// <summary>
-    /// The variants of this run: every language (or the <c>--langs</c> of the run) in the light theme (unless <c>--themes</c> leaves it out);
-    /// after <see cref="ThemeEveryCapture"/> in the light and the dark theme.
+    /// The variants of the screenshots that show ContextIndex without a dark theme (<see cref="ScreenshotThemes.LightOnly"/>): every language
+    /// of the run in the light theme (none with <c>--themes dark</c>).
     /// </summary>
-    public static IReadOnlyList<DocsVariant> All => Of(languages, everyCaptureThemed ? KnownThemes : Themes);
+    public static IReadOnlyList<DocsVariant> WithoutDarkTheme => Of(languages, [ScreenshotThemes.Light]);
 
-    /// <summary>
-    /// Every capture of the run also in the Dark Mode plugin's theme (<c>CONTEXTINDEX_DOCS_EVERY_THEME=1</c>, for the product videos, which
-    /// show the app in the dark theme); with <c>--themes dark</c> only in that theme. Not for the documentation images, which are light.
-    /// </summary>
-    public static void ThemeEveryCapture() => everyCaptureThemed = true;
+    /// <summary>Whether the run takes dark variants: the hosts then offer the Dark Mode stand-in to the dark variants' browsers.</summary>
+    public static bool AnyDark => themes.Contains(ScreenshotThemes.Dark);
 
-    /// <summary>The variants of the Dark Mode plugin's screenshots: every language of the run in the light and the dark theme (or <c>--themes</c>).</summary>
-    public static IReadOnlyList<DocsVariant> PluginThemed => Of(languages, KnownThemes);
+    /// <summary>Whether the screenshot <paramref name="name"/> is taken in this variant's theme (<see cref="ScreenshotThemes.Of"/>).</summary>
+    public bool Takes(string name) => ScreenshotThemes.Of(name).Contains(Theme);
 
     /// <summary>The English light variant: the browser context of actions that type into or click English labels (sign-ins, set-ups).</summary>
     public static DocsVariant English { get; } = new("en", "light");
@@ -58,7 +57,8 @@ public sealed record DocsVariant(string Language, string Theme)
         languages = Languages.Where(selected.Contains).ToArray();
     }
 
-    /// <summary>Limits the run to some themes (<c>--themes dark</c>: the Dark Mode page's dark variants only); the captures of the other theme are kept.</summary>
+    /// <summary>Limits the run to some themes (<c>--themes light</c>: the light variants only, as before the dark screenshots; <c>--themes dark</c>:
+    /// the dark variants only); the captures of the other theme are kept.</summary>
     public static void LimitThemes(IReadOnlyCollection<string> selected)
     {
         var unknown = selected.Where(t => !KnownThemes.Contains(t)).ToArray();
@@ -76,6 +76,22 @@ public sealed record DocsVariant(string Language, string Theme)
     public string Locale => Language switch { "en" => "en-US", "pt" => "pt-PT", _ => Language };
 
     public override string ToString() => $"{Language}.{Theme}";
+
+    /// <summary>
+    /// Prepares a browser context of this variant on the host at <paramref name="baseUrl"/>: the UI language (culture cookie), the theme
+    /// the variant chose in this browser (<c>ci-theme</c>, before the first page, as js/theme-init.js reads it; the dark choice moves to the
+    /// Dark Mode plugin's theme, which the host offers this browser) and the cookie by which the host tells the variant's theme
+    /// (<see cref="DocsDarkModePlugin.VariantCookie"/>).
+    /// </summary>
+    public async Task PrepareAsync(IBrowserContext context, string baseUrl)
+    {
+        await context.AddCookiesAsync(
+        [
+            new Microsoft.Playwright.Cookie { Name = ".AspNetCore.Culture", Value = $"c={Language}|uic={Language}", Url = baseUrl },
+            new Microsoft.Playwright.Cookie { Name = DocsDarkModePlugin.VariantCookie, Value = Theme, Url = baseUrl },
+        ]);
+        await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{Theme}'); }} catch (e) {{}}");
+    }
 }
 
 /// <summary>
@@ -182,7 +198,7 @@ public sealed class DocsShots
     public async Task DetailAsync(IPage page, DocsVariant variant, string name, string selector, Regions? regions = null, string[]? marks = null,
         double pad = 0, bool focus = false)
     {
-        if (!Wanted(name)) return;
+        if (!Wanted(name) || !variant.Takes(name)) return;
         var element = page.Locator(selector).First;
         await element.WaitForAsync(new() { State = WaitForSelectorState.Visible });
         // A table in the element wider than its box: a wider window for this capture only (restored afterwards).
@@ -296,7 +312,7 @@ public sealed class DocsShots
     public async Task PageAsync(IPage page, DocsVariant variant, string name, string url, Regions? regions = null, string[]? marks = null,
         string? until = null, double below = 0, bool fade = false)
     {
-        if (!Wanted(name)) return;
+        if (!Wanted(name) || !variant.Takes(name)) return;
         // A table wider than the page at 1200 px would scroll sideways and hide its last columns: a window just wide enough for it.
         // The composition scales every window to the same 1100 px.
         var width = await WidenForTablesAsync(page, page.Locator("body"), ViewportHeight, name, until is null ? null : page.Locator(until).First, below);
