@@ -161,6 +161,13 @@ public sealed record EmbeddingDevicePoolRequest(string ProjectId, string ModelKe
     public int CpuBudgetThreads { get; init; } = Environment.ProcessorCount;
     /// <summary>The batch size the host would use.</summary>
     public int DefaultBatchSize { get; init; }
+    /// <summary>
+    /// The texts the stage expects to embed in total (null: unknown; hosts before this member always leave it null). <see cref="PendingTexts"/>
+    /// counts only the texts already stored when the stage starts; while the run's file stage still stores chunks (a full index embeds while
+    /// it reads the files) that is a fraction of the work, often none. This adds the texts of the files the run has still to store, estimated
+    /// from their sizes once the files are listed. Decide on the size of the stage with <c>PlannedTexts ?? PendingTexts</c>.
+    /// </summary>
+    public long? PlannedTexts { get; init; }
 }
 
 /// <summary>A scheduler's device pool for one embedding stage. Values are clamped to the API limits.</summary>

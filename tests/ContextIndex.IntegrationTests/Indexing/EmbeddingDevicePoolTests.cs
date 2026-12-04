@@ -233,7 +233,88 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         Assert.Equal(1234, request.Devices.Single(d => d.Id == "gpu:a").MeasuredTextsPerSecond);
         Assert.Null(request.Devices.Single(d => d.Id == "cpu").MeasuredTextsPerSecond);
         Assert.Equal(32, request.PendingTexts);
+        // The file stage had finished: the pending texts are the whole work.
+        Assert.Equal(32, request.PlannedTexts);
         Assert.Equal("fake-model", request.Model);
+    }
+
+    [Fact]
+    public async Task A_stage_that_starts_with_the_file_stage_plans_its_pool_by_the_texts_the_run_will_store()
+    {
+        // A full index of a new project: nothing is stored when the embedding stage starts (P-24: the pool saw 0 pending texts).
+        var store = await database.CreateStoreAsync();
+        var project = PipelineStore.NewProject();
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero));
+        var scheduler = new PoolScheduler();
+        var signal = new EmbeddingWorkSignal();
+        var stage = Indexer(store, provider, scheduler).EmbedProjectAsync(project, Options(), signal, new EmbeddingStageContext(), Ct);
+
+        // The stage waits for the file list before it plans the pool.
+        await Task.Delay(200, Ct);
+        Assert.Empty(scheduler.Requests);
+        signal.AddPlanned(3000);
+        signal.PlanComplete();
+        await WaitUntilAsync(() => !scheduler.Requests.IsEmpty);
+        var request = scheduler.Requests.Single();
+        Assert.Equal(0, request.PendingTexts);
+        Assert.Equal(3000, request.PlannedTexts);
+
+        // The file stage stores its chunks; the pool embeds them.
+        var source = Guid.NewGuid();
+        await store.UpsertDocumentsAsync(Enumerable.Range(0, 5).Select(d => PipelineStore.Document(project, source, $"src/late{d}.cs",
+            Enumerable.Range(0, 10).Select(t => $"{project} late {d}-{t}").ToList())).ToList(), Ct);
+        signal.Pulse(50);
+        signal.Complete();
+        var result = await stage;
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(50, result.Embedded);
+        Assert.Equal(0, provider.OwnPassages);
+        Assert.Equal(50, provider.Devices.Sum(d => d.Texts.Count));
+        Assert.Equal(2, result.PoolDevices!.Count);
+    }
+
+    [Fact]
+    public async Task The_wait_for_the_file_list_is_bounded_and_the_planned_texts_count_what_is_known()
+    {
+        var (store, project) = await ProjectAsync(texts: 20);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero));
+        var scheduler = new PoolScheduler();
+        var signal = new EmbeddingWorkSignal();
+        // One folder of two is listed (its estimate 500 chunks, 20 of them stored already); the second never finishes listing in time.
+        signal.AddPlanned(500);
+        signal.Pulse(20);
+        var stage = Indexer(store, provider, scheduler).EmbedProjectAsync(project, Options() with { PoolPlanWait = TimeSpan.FromMilliseconds(100) }, signal,
+            new EmbeddingStageContext(), Ct);
+        await WaitUntilAsync(() => !scheduler.Requests.IsEmpty);
+        var request = scheduler.Requests.Single();
+        Assert.Equal(20, request.PendingTexts);
+        Assert.Equal(20 + 480, request.PlannedTexts);
+        signal.Complete();
+        Assert.Equal(20, (await stage).Embedded);
+    }
+
+    [Fact]
+    public void The_planned_texts_of_a_file_follow_its_size_and_the_chunk_target()
+    {
+        Assert.Equal(0, EmbeddingWorkSignal.EstimateChunks(0, 1200));
+        Assert.Equal(1, EmbeddingWorkSignal.EstimateChunks(10, 1200));
+        Assert.Equal(1, EmbeddingWorkSignal.EstimateChunks(1200, 1200));
+        Assert.Equal(2, EmbeddingWorkSignal.EstimateChunks(1201, 1200));
+        Assert.Equal(84, EmbeddingWorkSignal.EstimateChunks(100_000, 1200));
+        // A finished signal: the plan is complete, and the pending texts are the whole work.
+        var finished = EmbeddingWorkSignal.Finished();
+        Assert.True(finished.PlanCompletion.IsCompleted);
+        Assert.Equal(7, EmbeddingIndexer.PlannedTexts(finished, 7));
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (!condition())
+        {
+            if (DateTime.UtcNow > deadline) Assert.Fail("The condition was not met in time.");
+            await Task.Delay(10, Ct);
+        }
     }
 
     [Fact]
