@@ -116,6 +116,17 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
         Assert.False(One(cut, "[data-testid=plugin-approve-confirm]").HasAttribute("disabled"));
     }
 
+    [Fact]
+    public async Task A_package_this_installation_refuses_opens_a_dialog_that_says_why_and_offers_no_approval()
+    {
+        var plugin = Plugin(5) with { CanApprove = false };
+        var cut = context.Render<PluginApprovalDialog>();
+        await cut.InvokeAsync(() => cut.Instance.Open(plugin));
+        Assert.Contains(ContextIndex.Core.Text.ServiceMessages.PluginFirstPartyRequired, One(cut, "[data-testid=plugin-approve-refused]").TextContent, StringComparison.Ordinal);
+        Assert.True(One(cut, "[data-testid=plugin-approve-confirm]").HasAttribute("disabled"));
+        Assert.Empty(All(cut, "[data-testid=plugin-confirm-id], [data-testid=plugin-reviewed], [data-ui-id='admin.plugins.approve-dialog.note']"));
+    }
+
     private static IReadOnlyList<PluginInfo> Many(int count) => Enumerable.Range(1, count).Select(i => Plugin(i)).ToList();
 
     private IRenderedComponent<PluginInstalledList> List(IReadOnlyList<PluginInfo> plugins, string? focus = null, IReadOnlyDictionary<string, string>? updates = null,

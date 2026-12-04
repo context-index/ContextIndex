@@ -24,8 +24,8 @@ public partial class PluginApprovePanel
     private bool reviewed;
     private PluginInfo? completed;
     private string? displayed;
-    private bool Confirmed => this.Candidate.Verification?.State == PluginPackageVerificationInfo.Trusted
-        ? this.reviewed : string.Equals(this.confirmId?.Trim(), this.Candidate.ExpectedPluginId, StringComparison.Ordinal);
+    private bool Confirmed => this.Candidate.CanApprove && (this.Candidate.Verification?.State == PluginPackageVerificationInfo.Trusted
+        ? this.reviewed : string.Equals(this.confirmId?.Trim(), this.Candidate.ExpectedPluginId, StringComparison.Ordinal));
 
     private string? confirmId;
     private string? approvalNote;
