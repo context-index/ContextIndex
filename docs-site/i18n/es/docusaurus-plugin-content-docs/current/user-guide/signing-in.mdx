@@ -46,6 +46,8 @@ no ha iniciado sesión.
 4. <span class="ci-ui" data-key="SignInLinkOffer">Enviarme un enlace por correo</span>: solo cuando un administrador permite los [enlaces de inicio de sesión](#sign-in-links) y funciona el correo electrónico.
 5. El botón de inicio de sesión de la empresa, cuando está configurado el inicio de sesión único.
 
+Cada página de inicio de sesión tiene además un selector <span class="ci-ui" data-key="Language">Idioma</span>. La elección se guarda en una cookie de este navegador durante un año; para un usuario con la sesión iniciada pasa a ser también el idioma de sus notificaciones (auditado como `user.language-changed`). Véase [Idioma](./interface#language).
+
 Mientras se envía un formulario, su botón muestra una pequeña animación de actividad en lugar de su icono; si la opción de *reducir movimiento* está activada en el sistema
 operativo, muestra un indicador estático.
 
@@ -347,6 +349,14 @@ El enlace del correo abre esta página en el mismo navegador:
 Abra el menú de usuario en la parte superior derecha → **Perfil** (`/account/profile`). Junto a <span class="ci-ui" data-key="ChangePassword">Cambiar contraseña</span> hay dos
 secciones para las cuentas locales.
 
+En la parte superior, el perfil muestra su cuenta: su rol, su acceso a los proyectos y el selector <span class="ci-ui" data-key="Language">Idioma</span> de la interfaz, que también define el idioma de sus notificaciones.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="La sección de la cuenta del perfil: rol, acceso a proyectos e idioma"
+/>
+
 ### Códigos de recuperación en el perfil {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -390,9 +400,8 @@ de recuperación.</span>
    hasta ….</span> (10 minutos).
 2. Sus métodos: tipo, nombre, la dirección o el número parcialmente ocultos, cuándo se añadió y cuándo se usó por última vez. Si no tiene ninguno:
    <span class="ci-ui" data-key="SecurityNoMethods">Aún no hay claves de acceso ni segundos factores.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Cambiar nombre</span> y <span class="ci-ui" data-key="PluginUninstall">Quitar</span> (<span class="ci-ui">¿Quitar …? Ya no se podrá usar para
-   iniciar sesión. Los dispositivos recordados volverán a pedir un segundo factor.</span>). No puede quitar el último segundo factor exigido por la política:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Su cuenta requiere un segundo factor: añada otro antes de quitar este.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Cambiar nombre</span> y <span class="ci-ui" data-key="SecurityRemove">Quitar</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">¿Quitar …? Ya no se podrá usar para iniciar sesión. Los dispositivos recordados volverán a pedir un segundo factor.</span>). No puede quitar el último segundo factor exigido por la política:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Su cuenta requiere un segundo factor: añada otro antes de quitar este.</span> Tras quitarlo, la página indica <span class="ci-msg" data-key="SecurityRemoved">Se ha quitado el método de inicio de sesión.</span> Quitar un método olvida también los dispositivos recordados, y un administrador no puede quedarse solo con SMS.
 4. <span class="ci-ui" data-key="PasskeyAdd">Añadir una clave de acceso</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Añadir una aplicación de autenticación</span>, <span class="ci-ui" data-key="EmailCodeAdd">Añadir códigos por
    correo</span>, <span class="ci-ui" data-key="SmsCodeAdd">Añadir códigos por SMS</span>: solo los tipos que un administrador permita y que funcionen en este servidor.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Olvidar los dispositivos recordados</span>: todos los navegadores recordados vuelven a solicitar el segundo factor. Solo se muestra cuando
@@ -408,6 +417,14 @@ Cómo se añade cada método:
 | <span class="ci-ui" data-key="SignInKindSms">Código por SMS</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Número de teléfono móvil</span> en formato internacional (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Enviar un código de confirmación</span>, introduzca el código. | <span class="ci-ui" data-key="SmsWeakestHint">El SMS es el segundo factor más débil (duplicado de SIM, interceptación). Los administradores necesitan otro factor además del SMS.</span> |
 
 Hasta 10 métodos de cada tipo. Todos los cambios se registran en el [registro de auditoría](../administration/security-and-audit), sin incluir nunca códigos ni claves.
+
+Una aplicación de autenticación y los códigos por SMS reciben un nombre en el campo <span class="ci-ui" data-key="SignInMethodName">Nombre (opcional)</span> al añadirlos, y <span class="ci-ui" data-key="SecurityRename">Cambiar nombre</span> cambia el nombre de un método en un diálogo (<span class="ci-ui" data-key="Save">Guardar</span>, 64 caracteres como máximo). El código que recibe por correo o SMS se introduce en el campo <span class="ci-ui" data-key="TwoFactorReceivedCode">Código</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="El diálogo para renombrar un método de inicio de sesión"
+/>
 
 ## Páginas relacionadas {#related-pages}
 

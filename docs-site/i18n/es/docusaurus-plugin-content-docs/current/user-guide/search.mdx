@@ -35,7 +35,7 @@ global](./interface#the-global-search).
 3. <span class="ci-ui" data-key="ChatScope">Buscar en</span>: [dónde buscar](#where-to-search).
 4. Los [filtros](#filters) activos en forma de etiquetas y <span class="ci-ui" data-key="AiHfFilters">Filtros</span> para abrirlos todos.
 5. **Tipos de resultado** (<span class="ci-ui" data-key="AiRtFilterAll">Todos</span>, <span class="ci-ui" data-key="Documentation">Documentación</span>, <span class="ci-ui" data-key="Code">Código</span>, <span
-   class="ci-ui" data-key="Outline">Esquema</span>) con el tiempo (<span class="ci-ui">… ms</span>) y <span class="ci-ui">… proyectos buscados</span>. Debajo:
+   class="ci-ui" data-key="Outline">Esquema</span>) con el tiempo (<span class="ci-ui" data-key="LoadMoreLines">Cargar más (… líneas restantes)</span>) y <span class="ci-ui">… proyectos buscados</span>. Debajo:
    <span class="ci-ui">… resultados para «…»</span> y el modo utilizado.
 6. Un [resultado](#reading-a-result).
 7. <span class="ci-ui" data-key="RelatedEntities">Entidades relacionadas</span>: <span class="ci-ui" data-key="RelatedEntitiesHint">Entidades definidas en los resultados o referenciadas por ellos.</span>
@@ -174,7 +174,7 @@ class="ci-ui" data-key="PlusLinked">+ vinculados</span> cuando se incluyen los p
 4. <span class="ci-ui" data-key="ApprovedOnly">Solo conocimiento aprobado</span>: solo las carpetas con el ámbito *aprobado*. <span class="ci-ui" data-key="CommittedOnly">Excluir cambios sin
    confirmar</span>: ningún pasaje de archivos sin confirmar de un árbol de trabajo. <span class="ci-ui" data-key="CollapseDuplicates">Combinar pasajes idénticos</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">Los pasajes que aparecen idénticos en varios proyectos se muestran una sola vez, con las demás ubicaciones.</span>
-5. <span class="ci-ui" data-key="LogsReset">Restablecer filtros</span> y <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Restablecer filtros</span> y <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>. Al restablecer se borran todos los filtros y se recupera el tamaño de página predeterminado; no se busca automáticamente.
 
 Los filtros activos permanecen visibles como etiquetas encima de los resultados; la ✕ de una etiqueta quita ese filtro y vuelve a buscar. Los filtros establecidos en
 la dirección abren el panel de filtros.
@@ -249,6 +249,14 @@ Un resultado abre el documento indexado (`/documents/<id>`), en el pasaje si ha 
 El contenido se muestra con números de línea y el pasaje resaltado. Los archivos largos se cargan por partes: <span class="ci-ui">Cargar más (… líneas
 restantes)</span> al final. Cuando el documento ya no está: <span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tiene acceso a él.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">Es posible que una ejecución de indexación posterior haya eliminado el documento o que usted no tenga acceso a su proyecto.</span>
+
+Cada clic en el botón añade las 400 líneas siguientes.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="El final de un documento largo con el botón que carga más líneas"
+/>
 
 ## Teclado {#keyboard}
 

@@ -172,7 +172,7 @@ class="ci-ui" data-key="PlusLinked">+ verknüpfte</span>, wenn verknüpfte Proje
 4. <span class="ci-ui" data-key="ApprovedOnly">Nur freigegebenes Wissen</span>: nur Ordner mit dem Wissensbereich *freigegeben*. <span class="ci-ui" data-key="CommittedOnly">Nicht committete Änderungen ausschliessen</span>:
    keine Passagen aus nicht committeten Dateien eines Arbeitsbaums. <span class="ci-ui" data-key="CollapseDuplicates">Identische Passagen zusammenfassen</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">Passagen, die in mehreren Projekten identisch vorkommen, erscheinen einmal mit den übrigen Fundstellen.</span>
-5. <span class="ci-ui" data-key="LogsReset">Filter zurücksetzen</span> und <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Filter zurücksetzen</span> und <span class="ci-ui" data-key="ApplyFilters">Filter anwenden</span>. Das Zurücksetzen löscht alle Filter und stellt die Standardgrösse der Seite wieder her; es sucht nicht von selbst.
 
 Aktive Filter bleiben als Chips über den Ergebnissen sichtbar; das ✕ eines Chips entfernt diesen Filter und sucht erneut. Filter, die in
 der Adresse gesetzt sind, öffnen den Filterbereich.
@@ -244,9 +244,17 @@ Ein Ergebnis öffnet das indizierte Dokument (`/documents/<id>`), bei der Passag
    class="ci-ui" data-key="ModifiedAt">Geändert</span>, <span class="ci-ui" data-key="IndexedAt">Indiziert</span> und der <span class="ci-ui" data-key="AnalysisStatus">Analysestatus</span>.
 4. Die <span class="ci-ui" data-key="Outline">Gliederung</span> einer Dokumentationsdatei: ihre Überschriften mit Nummerierung und Zeile; ein Klick springt dorthin.
 
-Der Inhalt wird mit Zeilennummern angezeigt, die Passage ist hervorgehoben. Lange Dateien werden in Teilen geladen: <span class="ci-ui">Mehr laden (… Zeilen verbleibend)</span>
+Der Inhalt wird mit Zeilennummern angezeigt, die Passage ist hervorgehoben. Lange Dateien werden in Teilen geladen: <span class="ci-ui" data-key="LoadMoreLines">Mehr laden (… Zeilen verbleibend)</span>
 am Ende. Wenn das Dokument nicht mehr vorhanden ist: <span class="ci-msg" data-key="DocumentNotFound">Das Dokument wurde nicht gefunden oder du hast keinen Zugriff darauf.</span> – <span
 class="ci-msg" data-key="DocumentNotFoundHint">Das Dokument wurde möglicherweise durch einen späteren Indizierungslauf entfernt, oder du hast keinen Zugriff auf das Projekt.</span>
+
+Jeder Klick auf die Schaltfläche hängt die nächsten 400 Zeilen an.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="Das Ende eines langen Dokuments mit der Schaltfläche, die weitere Zeilen lädt"
+/>
 
 ## Tastatur {#keyboard}
 

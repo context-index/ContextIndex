@@ -46,6 +46,8 @@ nicht angemeldet bist.
 4. <span class="ci-ui" data-key="SignInLinkOffer">Anmeldelink per E-Mail senden</span>: nur wenn ein Administrator [Anmeldelinks](#sign-in-links) erlaubt und E-Mail funktioniert.
 5. Die Schaltfläche für die Unternehmensanmeldung, wenn Single Sign-on konfiguriert ist.
 
+Jede Anmeldeseite hat ausserdem einen Umschalter <span class="ci-ui" data-key="Language">Sprache</span>. Die Wahl wird für ein Jahr in einem Cookie dieses Browsers gespeichert; bei angemeldeten Benutzern wird sie auch die Sprache ihrer Benachrichtigungen (auditiert als `user.language-changed`). Siehe [Sprache](./interface#language).
+
 Während ein Formular gesendet wird, zeigt die zugehörige Schaltfläche statt ihres Symbols eine kleine Aktivitätsanimation an; wenn im Betriebssystem
 *Bewegung reduzieren* aktiviert ist, erscheint ein unbewegtes Zeichen.
 
@@ -340,6 +342,14 @@ Der Link aus der E-Mail öffnet diese Seite im selben Browser:
 Öffne das Benutzermenü oben rechts → **Profil** (`/account/profile`). Neben <span class="ci-ui" data-key="ChangePassword">Passwort ändern</span> findest du zwei
 Abschnitte für lokale Konten.
 
+Oben zeigt das Profil dein Konto: deine Rolle, deinen Zugriff auf Projekte und den Umschalter <span class="ci-ui" data-key="Language">Sprache</span> der Oberfläche, der auch die Sprache deiner Benachrichtigungen festlegt.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="Der Kontobereich des Profils: Rolle, Projektzugriff und Sprache"
+/>
+
 ### Wiederherstellungscodes im Profil {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -383,9 +393,8 @@ stattdessen immer.</span>
    bis … möglich.</span> (10 Minuten).
 2. Deine Methoden: Art, Name, die maskierte Adresse oder Nummer, Zeitpunkt des Hinzufügens und der letzten Verwendung. Wenn keine vorhanden sind:
    <span class="ci-ui" data-key="SecurityNoMethods">Noch keine Passkeys oder zweiten Faktoren.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Umbenennen</span> und <span class="ci-ui" data-key="PluginUninstall">Entfernen</span> (<span class="ci-ui">… entfernen? Diese Methode kann dann nicht mehr zur Anmeldung
-   verwendet werden. Gemerkte Geräte fragen wieder nach einem zweiten Faktor.</span>). Du kannst den letzten von der Richtlinie vorgeschriebenen zweiten Faktor nicht entfernen:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Für dein Konto ist ein zweiter Faktor erforderlich: Füge einen weiteren hinzu, bevor du diesen entfernst.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Umbenennen</span> und <span class="ci-ui" data-key="SecurityRemove">Entfernen</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">… entfernen? Diese Methode kann dann nicht mehr zur Anmeldung verwendet werden. Gemerkte Geräte fragen wieder nach einem zweiten Faktor.</span>). Du kannst den letzten von der Richtlinie vorgeschriebenen zweiten Faktor nicht entfernen:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Für dein Konto ist ein zweiter Faktor erforderlich: Füge einen weiteren hinzu, bevor du diesen entfernst.</span> Nach dem Entfernen meldet die Seite <span class="ci-msg" data-key="SecurityRemoved">Die Anmeldemethode wurde entfernt.</span> Das Entfernen einer Methode vergisst auch die gemerkten Geräte, und eine Administratorin oder ein Administrator kann nicht nur SMS behalten.
 4. <span class="ci-ui" data-key="PasskeyAdd">Passkey hinzufügen</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Authenticator-App hinzufügen</span>, <span class="ci-ui" data-key="EmailCodeAdd">Codes per E-Mail
    hinzufügen</span>, <span class="ci-ui" data-key="SmsCodeAdd">Codes per SMS hinzufügen</span>: nur die Arten, die ein Administrator erlaubt und die auf diesem Server funktionieren.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Gemerkte Geräte vergessen</span>: jeder gemerkte Browser fragt erneut nach dem zweiten Faktor. Wird nur angezeigt, wenn
@@ -401,6 +410,14 @@ So fügst du die einzelnen Methoden hinzu:
 | <span class="ci-ui" data-key="SignInKindSms">Code per SMS</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Mobilnummer</span> im internationalen Format (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Bestätigungscode senden</span>, Code eingeben. | <span class="ci-ui" data-key="SmsWeakestHint">SMS ist der schwächste zweite Faktor (SIM-Swapping, Abfangen). Administratoren brauchen neben SMS einen weiteren Faktor.</span> |
 
 Bis zu 10 Methoden pro Art. Jede Änderung wird im [Audit-Protokoll](../administration/security-and-audit) erfasst, niemals mit einem Code oder einem Schlüssel.
+
+Eine Authenticator-App und Codes per SMS bekommen beim Hinzufügen im Feld <span class="ci-ui" data-key="SignInMethodName">Name (optional)</span> einen Namen, und <span class="ci-ui" data-key="SecurityRename">Umbenennen</span> ändert den Namen einer Methode in einem Dialog (<span class="ci-ui" data-key="Save">Speichern</span>, höchstens 64 Zeichen). Der Code, den du per E-Mail oder SMS erhältst, kommt in das Feld <span class="ci-ui" data-key="TwoFactorReceivedCode">Code</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="Der Dialog zum Umbenennen einer Anmeldemethode"
+/>
 
 ## Verwandte Seiten {#related-pages}
 

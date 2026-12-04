@@ -172,7 +172,7 @@ un riordinatore proprio: <span class="ci-ui" data-key="RerankNoPlugins">Nessun p
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Se il riordinatore è troppo lento, non riesce o dà una risposta non valida, la ricerca mantiene in silenzio l'ordine fuso e il registro di audit annota il ripiego (al massimo una volta all'ora). Il riordinatore usa i limiti di CPU e GPU dell'embedding e la priorità in background (Limiti delle risorse).</span> |
 
 Quando un plugin fornisce un riordinatore, <span class="ci-ui" data-key="ObsSet_knowledge_size">Per progetto</span> consente a un progetto di usarne un altro: scegli il
-<span class="ci-ui" data-key="GroupBy_project">Progetto</span> e il suo <span class="ci-ui" data-key="RerankProjectReranker">Riordinatore di questo progetto</span>, oppure <span class="ci-ui" data-quote="partial">Come tutti i progetti</span>
+<span class="ci-ui" data-key="Project">Progetto</span> e il suo <span class="ci-ui" data-key="RerankProjectReranker">Riordinatore di questo progetto</span>, oppure <span class="ci-ui" data-quote="partial">Come tutti i progetti</span>
 per seguire la scelta precedente. <span class="ci-ui" data-key="RerankProjectOverrideHint">Un progetto può usare un altro riordinatore. Una ricerca su più progetti viene riordinata solo se tutti usano lo stesso riordinatore.</span>
 Le stesse selezioni si fanno in **Amministrazione → Plugin → Punti di estensione**, con
 `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) oppure `contextindex extensions select search-reranker <key> [--project <id>]`.

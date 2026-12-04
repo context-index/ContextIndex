@@ -46,6 +46,8 @@ her sayfa sizi buraya yönlendirir.
 4. <span class="ci-ui" data-key="SignInLinkOffer">Bana e-postayla oturum açma bağlantısı gönder</span>: yalnızca bir yönetici [oturum açma bağlantılarına](#sign-in-links) izin veriyorsa ve e-posta çalışıyorsa.
 5. Tek oturum açma yapılandırıldığında kurumsal oturum açma düğmesi.
 
+Her oturum açma sayfasında ayrıca bir <span class="ci-ui" data-key="Language">Dil</span> seçici bulunur. Seçim bu tarayıcının bir çerezinde bir yıl saklanır; oturum açmış bir kullanıcı için aynı zamanda bildirimlerinin dili olur (denetim kaydında `user.language-changed`). Bkz. [Dil](./interface#language).
+
 Bir form gönderilirken düğmesinde simgenin yerine küçük bir meşgul animasyonu gösterilir; işletim sisteminde *hareketi azalt* açıkken
 sabit bir işaret gösterilir.
 
@@ -345,6 +347,14 @@ E-postadaki bağlantı bu sayfayı aynı tarayıcıda açar:
 Sağ üstteki kullanıcı menüsünü açın → **Profil** (`/account/profile`). <span class="ci-ui" data-key="ChangePassword">Parolayı değiştir</span> seçeneğinin yanında yerel hesaplar için iki
 bölüm bulunur.
 
+Profilin üst kısmında hesabınız gösterilir: rolünüz, projelere erişiminiz ve arayüzün <span class="ci-ui" data-key="Language">Dil</span> seçicisi; bu seçici bildirimlerinizin dilini de belirler.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="Profilin hesap bölümü: rol, proje erişimi ve dil"
+/>
+
 ### Profildeki kurtarma kodları {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -388,9 +398,8 @@ bölüm bulunur.
    yapılabilir: ….</span> (10 dakika).
 2. Yöntemleriniz: türü, adı, maskelenmiş adres veya numara, eklenme ve son kullanılma zamanı. Hiçbiri yoksa:
    <span class="ci-ui" data-key="SecurityNoMethods">Henüz geçiş anahtarı veya ikinci faktör yok.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Yeniden adlandır</span> ve <span class="ci-ui" data-key="PluginUninstall">Kaldır</span> (<span class="ci-ui">… kaldırılsın mı? Artık oturum açmak için
-   kullanılamaz. Hatırlanan cihazlar yeniden ikinci bir faktör ister.</span>). Politikanın gerektirdiği son ikinci faktörü kaldıramazsınız:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Hesabınız için ikinci bir faktör gereklidir: bunu kaldırmadan önce başka bir tane ekleyin.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Yeniden adlandır</span> ve <span class="ci-ui" data-key="SecurityRemove">Kaldır</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">… kaldırılsın mı? Artık oturum açmak için kullanılamaz. Hatırlanan cihazlar yeniden ikinci bir faktör ister.</span>). Politikanın gerektirdiği son ikinci faktörü kaldıramazsınız:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Hesabınız için ikinci bir faktör gereklidir: bunu kaldırmadan önce başka bir tane ekleyin.</span> Kaldırdıktan sonra sayfa şunu bildirir: <span class="ci-msg" data-key="SecurityRemoved">Oturum açma yöntemi kaldırıldı.</span> Bir yöntemi kaldırmak hatırlanan aygıtları da unutturur; bir yönetici yalnızca SMS ile kalamaz.
 4. <span class="ci-ui" data-key="PasskeyAdd">Geçiş anahtarı ekle</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Kimlik doğrulayıcı uygulaması ekle</span>, <span class="ci-ui" data-key="EmailCodeAdd">E-postayla
    kodları ekle</span>, <span class="ci-ui" data-key="SmsCodeAdd">SMS ile kodları ekle</span>: yalnızca yöneticinin izin verdiği ve bu sunucuda çalışan türler.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Hatırlanan cihazları unut</span>: hatırlanan her tarayıcı ikinci faktörü yeniden ister. Yalnızca cihazların
@@ -406,6 +415,14 @@ Her yöntemin eklenme adımları:
 | <span class="ci-ui" data-key="SignInKindSms">SMS ile kod</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Cep telefonu numarası</span> alanına numaranızı uluslararası biçimde girin (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Onay kodu gönder</span> seçeneğini seçin, kodu girin. | <span class="ci-ui" data-key="SmsWeakestHint">SMS en zayıf ikinci faktördür (SIM kartı değiştirme, araya girme). Yöneticilerin SMS'in yanında başka bir faktöre ihtiyacı vardır.</span> |
 
 Her tür için en fazla 10 yöntem eklenebilir. Her değişiklik [denetim günlüğüne](../administration/security-and-audit) kaydedilir; kayıtlara hiçbir zaman kod veya anahtar dahil edilmez.
+
+Bir kimlik doğrulayıcı uygulamaya ve SMS kodlarına eklerken <span class="ci-ui" data-key="SignInMethodName">Ad (isteğe bağlı)</span> alanında ad verilir; <span class="ci-ui" data-key="SecurityRename">Yeniden adlandır</span> bir yöntemin adını bir iletişim kutusunda değiştirir (<span class="ci-ui" data-key="Save">Kaydet</span>, en fazla 64 karakter). E-posta veya SMS ile aldığınız kod <span class="ci-ui" data-key="TwoFactorReceivedCode">Kod</span> alanına yazılır.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="Bir oturum açma yöntemini yeniden adlandırma iletişim kutusu"
+/>
 
 ## İlgili sayfalar {#related-pages}
 

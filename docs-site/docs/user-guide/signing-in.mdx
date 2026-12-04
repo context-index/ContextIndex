@@ -46,6 +46,8 @@ are not signed in.
 4. <span class="ci-ui" data-key="SignInLinkOffer">E-mail me a sign-in link</span>: only when an administrator allows [sign-in links](#sign-in-links) and e-mail works.
 5. The company sign-in button, when single sign-on is configured.
 
+Every sign-in page also has a <span class="ci-ui" data-key="Language">Language</span> switch. The choice is stored in a cookie of this browser for one year; for a signed-in user it also becomes the language of their notifications (audited as `user.language-changed`). See [Language](./interface#language).
+
 While a form is being sent, its button shows a small busy animation instead of its icon; with *reduce motion* turned on in the operating
 system it shows a still mark.
 
@@ -345,6 +347,14 @@ The e-mail's link opens this page in the same browser:
 Open the user menu at the top right → **Profile** (`/account/profile`). Next to <span class="ci-ui" data-key="ChangePassword">Change password</span> it has two
 sections for local accounts.
 
+At the top, the profile shows your account: your role, your access to projects and the <span class="ci-ui" data-key="Language">Language</span> switch of the interface, which also sets the language of your notifications.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="The account section of the profile: role, project access and language"
+/>
+
 ### Recovery codes in the profile {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -388,9 +398,8 @@ work instead.</span>
    possible until ….</span> (10 minutes).
 2. Your methods: kind, name, the masked address or number, when it was added and last used. Without any:
    <span class="ci-ui" data-key="SecurityNoMethods">No passkeys or second factors yet.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Rename</span> and <span class="ci-ui" data-key="PluginUninstall">Remove</span> (<span class="ci-ui">Remove …? It can no longer be used to
-   sign in. Remembered devices will ask for a second factor again.</span>). You cannot remove the last second factor the policy requires:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">A second factor is required for your account: add another one before you remove this one.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Rename</span> and <span class="ci-ui" data-key="SecurityRemove">Remove</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">Remove …? It can no longer be used to sign in. Remembered devices will ask for a second factor again.</span>). You cannot remove the last second factor the policy requires:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">A second factor is required for your account: add another one before you remove this one.</span> After a removal the page says <span class="ci-msg" data-key="SecurityRemoved">The sign-in method was removed.</span> Removing a method also forgets the remembered devices, and an administrator cannot keep SMS as the only one.
 4. <span class="ci-ui" data-key="PasskeyAdd">Add a passkey</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Add an authenticator app</span>, <span class="ci-ui" data-key="EmailCodeAdd">Add codes by
    e-mail</span>, <span class="ci-ui" data-key="SmsCodeAdd">Add codes by SMS</span>: only the kinds an administrator allows and that work on this server.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Forget remembered devices</span>: every remembered browser asks for the second factor again. Shown only when
@@ -406,6 +415,14 @@ How each method is added:
 | <span class="ci-ui" data-key="SignInKindSms">Code by SMS</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Mobile phone number</span> in international format (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Send a confirmation code</span>, enter the code. | <span class="ci-ui" data-key="SmsWeakestHint">SMS is the weakest second factor (SIM swapping, interception). Administrators need another factor besides SMS.</span> |
 
 Up to 10 methods per kind. Every change is recorded in the [audit log](../administration/security-and-audit), never with a code or a key.
+
+An authenticator app and codes by SMS take a name in the field <span class="ci-ui" data-key="SignInMethodName">Name (optional)</span> when you add them, and <span class="ci-ui" data-key="SecurityRename">Rename</span> changes the name of a method in a dialog (<span class="ci-ui" data-key="Save">Save</span>, at most 64 characters). The code you receive by e-mail or SMS goes into the field <span class="ci-ui" data-key="TwoFactorReceivedCode">Code</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="The dialog to rename a sign-in method"
+/>
 
 ## Related pages {#related-pages}
 

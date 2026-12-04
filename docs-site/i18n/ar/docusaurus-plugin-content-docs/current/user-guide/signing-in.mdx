@@ -44,6 +44,8 @@ import Screenshot from '@site/src/components/Screenshot';
 4. <span class="ci-ui" data-key="SignInLinkOffer">إرسال رابط لتسجيل الدخول بالبريد الإلكتروني</span>: يظهر فقط عندما يسمح المسؤول بـ[روابط تسجيل الدخول](#sign-in-links) ويعمل البريد الإلكتروني.
 5. زر تسجيل الدخول عبر موفّر الهوية في الشركة، عند إعداد تسجيل الدخول الموحّد.
 
+تحتوي كل صفحة من صفحات تسجيل الدخول أيضًا على مبدِّل <span class="ci-ui" data-key="Language">اللغة</span>. يُحفظ الاختيار في ملف تعريف ارتباط في هذا المتصفح لمدة سنة؛ ولدى المستخدم المسجَّل دخوله يصبح أيضًا لغة إشعاراته (ويُسجَّل في سجل التدقيق باسم `user.language-changed`). انظر [اللغة](./interface#language).
+
 أثناء إرسال نموذج، يعرض زره رسمًا متحركًا صغيرًا يشير إلى الانشغال بدلًا من أيقونته؛ وعند تفعيل *تقليل الحركة* في نظام التشغيل،
 يعرض علامة ثابتة.
 
@@ -326,6 +328,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 افتح قائمة المستخدم في أعلى اليسار ← **الملف التعريفي** (`/account/profile`). إلى جانب <span class="ci-ui" data-key="ChangePassword">تغيير كلمة المرور</span>، تحتوي الصفحة على قسمين للحسابات المحلية.
 
+في أعلى الملف الشخصي يظهر حسابك: دورك، وصلاحية وصولك إلى المشاريع، ومبدِّل <span class="ci-ui" data-key="Language">اللغة</span> للواجهة، وهو يحدِّد أيضًا لغة إشعاراتك.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="قسم الحساب في الملف الشخصي: الدور والوصول إلى المشاريع واللغة"
+/>
+
 ### رموز الاسترداد في الملف التعريفي {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -365,8 +375,8 @@ import Screenshot from '@site/src/components/Screenshot';
    <span class="ci-ui" data-key="CurrentPassword">كلمة المرور الحالية</span> واختر <span class="ci-ui" data-key="Confirm">تأكيد</span>، أو <span class="ci-ui" data-key="SecurityConfirmWithPasskey">التأكيد بمفتاح مرور</span>. لا يلزم ذلك خلال 10 دقائق من تسجيل الدخول. بعد ذلك: <span class="ci-ui">أُكّدت الهوية: يمكن إجراء التغييرات حتى ….</span> (10 دقائق).
 2. طرقك: النوع، والاسم، والعنوان أو الرقم المحجوب جزئيًا، ووقت الإضافة وآخر استخدام. إذا لم توجد أي طريقة:
    <span class="ci-ui" data-key="SecurityNoMethods">لا توجد مفاتيح مرور أو عوامل ثانية بعد.</span>
-3. <span class="ci-ui" data-key="SecurityRename">إعادة تسمية</span> و<span class="ci-ui" data-key="PluginUninstall">إزالة</span> (<span class="ci-ui">هل تريد إزالة …؟ لن تعود هذه الطريقة صالحة لتسجيل الدخول، وستطلب الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</span>). لا يمكنك إزالة آخر عامل ثانٍ تفرضه السياسة:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">حسابك يتطلب عاملًا ثانيًا: أضف عاملًا آخر قبل إزالة هذا العامل.</span>
+3. <span class="ci-ui" data-key="SecurityRename">إعادة تسمية</span> و<span class="ci-ui" data-key="SecurityRemove">إزالة</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">هل تريد إزالة …؟ لن تعود هذه الطريقة صالحة لتسجيل الدخول، وستطلب الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</span>). لا يمكنك إزالة آخر عامل ثانٍ تفرضه السياسة:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">حسابك يتطلب عاملًا ثانيًا: أضف عاملًا آخر قبل إزالة هذا العامل.</span> بعد الإزالة تعرض الصفحة <span class="ci-msg" data-key="SecurityRemoved">أُزيلت طريقة تسجيل الدخول.</span> وتؤدي إزالة طريقة إلى نسيان الأجهزة المتذكَّرة أيضًا، ولا يمكن لمسؤول أن يبقي على الرسائل القصيرة SMS وحدها.
 4. <span class="ci-ui" data-key="PasskeyAdd">إضافة مفتاح مرور</span>، <span class="ci-ui" data-key="AuthenticatorAdd">إضافة تطبيق مصادقة</span>، <span class="ci-ui" data-key="EmailCodeAdd">إضافة الرموز عبر البريد الإلكتروني</span>، <span class="ci-ui" data-key="SmsCodeAdd">إضافة الرموز عبر SMS</span>: تظهر فقط الأنواع التي يسمح بها المسؤول وتعمل على هذا الخادم.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">نسيان الأجهزة المتذكَّرة</span>: يطلب كل متصفح متذكَّر العامل الثاني من جديد. يظهر هذا الخيار فقط عندما يُسمح بتذكّر الأجهزة.
 
@@ -380,6 +390,14 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="SignInKindSms">رمز عبر SMS</span> | أدخل <span class="ci-ui" data-key="SmsPhoneNumber">رقم الهاتف المحمول</span> بالصيغة الدولية (<span class="ci-ui">+41 79 123 45 67</span>)، واختر <span class="ci-ui" data-key="EmailCodeSend">إرسال رمز تأكيد</span>، ثم أدخل الرمز. | <span class="ci-ui" data-key="SmsWeakestHint">SMS هي أضعف عامل ثانٍ (تبديل شريحة SIM، والاعتراض). يحتاج المسؤولون إلى عامل آخر إلى جانب SMS.</span> |
 
 يمكن إضافة ما يصل إلى 10 طرق من كل نوع. يُسجّل كل تغيير في [سجل التدقيق](../administration/security-and-audit)، دون تسجيل أي رمز أو مفتاح.
+
+عند إضافة تطبيق مصادقة أو رموز عبر SMS يمكن تسميتهما في الحقل <span class="ci-ui" data-key="SignInMethodName">الاسم (اختياري)</span>، ويغيِّر <span class="ci-ui" data-key="SecurityRename">إعادة تسمية</span> اسم الطريقة في مربع حوار (<span class="ci-ui" data-key="Save">حفظ</span>، بحد أقصى 64 حرفًا). أما الرمز الذي يصلك بالبريد الإلكتروني أو برسالة SMS فيُدخل في الحقل <span class="ci-ui" data-key="TwoFactorReceivedCode">الرمز</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="مربع حوار إعادة تسمية طريقة تسجيل الدخول"
+/>
 
 ## صفحات ذات صلة {#related-pages}
 

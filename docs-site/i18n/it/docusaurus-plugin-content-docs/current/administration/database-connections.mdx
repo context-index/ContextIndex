@@ -39,6 +39,8 @@ Più in basso: <span class="ci-ui" data-key="DbPoolProjects">Database di progett
 <span class="ci-ui" data-key="PostgresConnectorHint">Server, credenziali e impostazioni TLS usati per creare e accedere ai database di progetto.</span>
 <span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex mantiene esattamente una connessione per tipo di database. Modificarla o sostituirla qui; non è possibile creare una seconda connessione PostgreSQL.</span>
 
+Quando un valore non è valido, la barra di salvataggio mostra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema da risolvere</span> o <span class="ci-ui" data-key="ValidationProblemsMany">… problemi da risolvere</span>; un clic porta al campo.
+
 <Screenshot
   name="database-connections/form"
   alt="Il modulo della connessione PostgreSQL: host, porta, utente di provisioning, password, utente di runtime, modalità TLS, convalida del certificato, certificato radice, timeout, database di manutenzione, test di provisioning e pulsanti"
@@ -159,6 +161,8 @@ Se scegli PostgreSQL, viene prima verificata la connessione. Nella procedura gui
 Senza progetti: <span class="ci-ui" data-key="NoProjectDatabases">Ancora nessun database di progetto.</span> Puoi spostare un progetto in un altro database con *Cambia database* nella
 sua pagina ([Progetti](../user-guide/projects)).
 
+<span class="ci-ui" data-key="RowsPerPage">Righe per pagina</span> sotto una tabella stabilisce quante righe mostra una pagina; lo hanno anche le tabelle delle eliminazioni non concluse, dei database orfani e delle sessioni del server.
+
 ## Pulizia dell'archiviazione {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Residui di eliminazioni di progetti: eliminazioni non completate e database di progetto senza progetto. Vengono elencati solo i database creati da questa installazione.</span>
@@ -172,7 +176,7 @@ per un nuovo progetto. I database dismessi vengono conservati solo dopo un cambi
 | Parte | Contenuto |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Eliminazioni non completate</span> | Progetto, stato (<span class="ci-ui" data-key="DeletionPending">In attesa</span>, <span class="ci-ui" data-key="DeletionRunning">In corso</span>, <span class="ci-ui" data-key="ChatStatusError">Non riuscita</span> con il motivo), chi l'ha richiesta e quando. <span class="ci-ui" data-key="RetryDeletion">Riprova eliminazione</span> elimina di nuovo il progetto. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Database orfani</span> | Database il cui progetto non esiste più (lasciati da un'eliminazione interrotta di una versione precedente) e file SQLite o database PostgreSQL di questa installazione non usati da alcun progetto. Selezionarli e scegliere <span class="ci-ui">Rimuovi selezionati</span>; la conferma elenca cosa viene rimosso. Ogni rimozione viene registrata (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Database orfani</span> | Database il cui progetto non esiste più (lasciati da un'eliminazione interrotta di una versione precedente) e file SQLite o database PostgreSQL di questa installazione non usati da alcun progetto. Selezionarli e scegliere <span class="ci-ui" data-key="RemoveSelectedOrphans">Rimuovi selezionati (…)</span>; la conferma elenca cosa viene rimosso. Ogni rimozione viene registrata (`project.storage.orphan-removed`). La finestra <span class="ci-ui" data-key="RemoveOrphansTitle">Rimuovi i database orfani</span> chiede: <span class="ci-msg" data-key="RemoveOrphansConfirm">Rimuovere definitivamente i database orfani selezionati (…)? L'operazione non può essere annullata.</span> Poi un messaggio riporta l'esito: <span class="ci-msg" data-key="OrphansRemoved">Database orfani rimossi: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Rimossi: …. Non rimossi: … (…).</span> oppure, per un file ancora in uso che viene eliminato al prossimo avvio del server, <span class="ci-msg" data-key="OrphansRemoveScheduled">Rimossi: …. Ancora in uso, eliminati al prossimo avvio del server: … (…).</span> |
 
 Un file o un database appartiene a questa installazione solo se il suo nome corrisponde esattamente al nome che ContextIndex genera per
 uno dei suoi progetti (il nome contiene un hash dell'ID dell'installazione). I file di altre installazioni o programmi non vengono mai
