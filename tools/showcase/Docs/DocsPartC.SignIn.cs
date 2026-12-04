@@ -590,8 +590,7 @@ public sealed partial class DocsPartC
             ReducedMotion = ReducedMotion.Reduce,
         });
         context.SetDefaultTimeout(30_000);
-        await context.AddCookiesAsync([new Microsoft.Playwright.Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = baseUrl }]);
-        await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+        await variant.PrepareAsync(context, baseUrl);
         return context;
     }
 

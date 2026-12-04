@@ -15,7 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
-/// <c>--scenario docs</c>: the screenshots of the documentation site (docs-site/), taken from the real application in light and dark,
+/// <c>--scenario docs</c>: the screenshots of the documentation site (docs-site/), taken from the real application in light and dark (the dark
+/// theme is the Dark Mode plugin's, <see cref="DocsDarkModePlugin"/>),
 /// in the nine UI languages (<see cref="DocsVariant.Languages"/>; <c>--langs</c> limits a run to some of them). Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
 /// <list type="number">
 /// <item>First-run setup (no user yet): the database step with SQLite and, with <c>--postgres-admin</c>, PostgreSQL attempts that fail
@@ -44,9 +45,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     private DocsShots shots = default!;
     private string reposRoot = default!;
 
-    /// <summary>Every capture of the run also in the Dark Mode theme (<c>CONTEXTINDEX_DOCS_EVERY_THEME=1</c>, for the product videos).</summary>
-    private bool everyTheme;
-
     private bool Runs(string step) => options.DocsSteps is null || options.DocsSteps.Contains(step);
 
     public async Task RunAsync()
@@ -62,15 +60,12 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var captures = Path.Combine(options.WorkDirectory, "docs-captures");
         if (options.Languages is { } languages) DocsVariant.Limit(languages);
         if (options.Themes is { } themes) DocsVariant.LimitThemes(themes);
-        // The product videos show the app in the dark theme: every capture of the run in the Dark Mode plugin's theme too, with its stand-in
-        // offered to the host for the whole run (tools/media/remotion/scripts/intro-tour/prepare-assets.py).
-        if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_EVERY_THEME") == "1")
-        {
-            everyTheme = true;
-            DocsVariant.ThemeEveryCapture();
-            DocsDarkModePlugin.Enabled = true;
-            log("Every capture also in the Dark Mode theme (CONTEXTINDEX_DOCS_EVERY_THEME=1)");
-        }
+        // Every screenshot in the light and the dark theme (owner decision 2026-12-04): every host of the run offers the Dark Mode plugin's
+        // stand-in to the dark variants' browsers; the light variants see ContextIndex without a dark theme, as before. --themes light: no
+        // stand-in outside the Dark Mode page, exactly the light run of before.
+        DocsDarkModePlugin.DarkVariants = DocsVariant.AnyDark;
+        DemoHost.ConfigureEvery = DocsVariant.AnyDark ? DocsDarkModePlugin.Register : null;
+        log($"Themes: {string.Join(", ", DocsVariant.All.Select(v => v.Theme).Distinct())}");
         // The generating machine's own disk, CPU and memory raise no alerts in the documented installation (QuietResourceAlerts).
         DemoHost.AfterStart = QuietResourceAlerts.For(log);
         log($"Languages: {string.Join(", ", DocsVariant.All.Select(v => v.Language).Distinct())}");
@@ -775,8 +770,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
-            // Every capture themed: the hosts of these steps offer the Dark Mode stand-in too (the admin step's host always can).
-            if (everyTheme) DocsUiPlugin.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, all);
         log($"  app running at {host.BaseUrl} (data: {dataName})");
@@ -810,8 +803,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             ReducedMotion = ReducedMotion.Reduce,
         });
         context.SetDefaultTimeout(30_000);
-        await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
-        await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+        await variant.PrepareAsync(context, host.BaseUrl);
         return context;
     }
 
