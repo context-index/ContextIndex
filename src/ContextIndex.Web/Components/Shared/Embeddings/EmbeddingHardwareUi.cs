@@ -47,6 +47,13 @@ public static class EmbeddingHardwareUi
         _ => warning,
     };
 
+    /// <summary>A risk of using a device in a device pool: the translation of its code, else the host's text.</summary>
+    public static string PoolWarning(IStringLocalizer localizer, string? code, string warning) => code switch
+    {
+        EmbeddingPoolWarnings.IntegratedGpuReset => localizer["DevicePoolWarningIntegratedGpuReset"],
+        _ => warning,
+    };
+
     /// <summary>Why no GPU can be chosen at all (the page's notice).</summary>
     public static string Unavailable(IStringLocalizer localizer, string? reason) => reason switch
     {

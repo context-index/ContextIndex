@@ -6815,6 +6815,7 @@
   <data name="DevicePoolLastRun_refused" xml:space="preserve"><value>Not used in the last run</value></data>
   <data name="DevicePoolLastRun_paused" xml:space="preserve"><value>Paused in the last run</value></data>
   <data name="DevicePoolChooseOne" xml:space="preserve"><value>Choose at least one device.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches and moves its work to the other devices if it resets.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>Devices for parallel embedding saved.</value></data>
   <data name="DevicePoolKindCpu" xml:space="preserve"><value>CPU</value></data>
   <data name="DevicePoolKindGpu" xml:space="preserve"><value>GPU</value></data>

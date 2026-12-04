@@ -76,7 +76,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             {
                 Vendor = VendorOf(gpu.VendorId), Integrated = !gpu.DiscreteLike, MemoryBytes = gpu.UsableMemoryBytes > 0 ? gpu.UsableMemoryBytes : null,
                 Usable = fits, UnusableReason = fits ? null : "the model needs more memory than the GPU has",
-                Warning = gpu.ResetRisk ? "Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches and moves its work to the other devices if it resets." : null,
+                Warning = gpu.ResetRisk ? EmbeddingPoolWarnings.Describe(EmbeddingPoolWarnings.IntegratedGpuReset) : null,
                 DefaultSessions = EmbeddingSessionPolicy.Sessions(gpu, bytes, planner.SessionsPerGpu),
             }));
         }

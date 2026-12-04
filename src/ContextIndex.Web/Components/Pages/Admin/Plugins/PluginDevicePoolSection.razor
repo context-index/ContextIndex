@@ -6,6 +6,7 @@
 @using System.Globalization
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Web.Components.Shared.Embeddings
 
 @* Embedding device pools (indexing-engine contract 2): the devices a device-pool scheduler may run the
    embedding stage on at once - the CPU, every GPU, a prepared NPU - with their kind, vendor, vector-space consistency and the throughput
@@ -86,7 +87,7 @@
                                 }
                                 @if (device.Warning is { } warning)
                                 {
-                                    <div class="ci-small ci-muted" data-testid="device-pool-warning">@warning</div>
+                                    <div class="ci-small ci-muted" data-testid="device-pool-warning">@EmbeddingHardwareUi.PoolWarning(L, device.WarningCode, warning)</div>
                                 }
                             </li>
                         }
