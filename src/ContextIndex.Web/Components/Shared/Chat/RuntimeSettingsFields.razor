@@ -39,7 +39,7 @@
               Id="@RuntimeSettingAnchors.MakeRoom" data-testid="ai-rt-make-room" />
 </fieldset>
 
-<fieldset class="ci-fieldset" data-testid="ai-energy-settings">
+<fieldset class="ci-fieldset" data-testid="ai-energy-settings" data-ui-id="admin.ai-models.settings.energy">
     <legend>@L["AiRtEnergySettings"]</legend>
     <p class="ci-help">@L["AiRtEnergySettingsHint", TimeZoneLabel]</p>
     <Checkbox data-ui-id="admin.ai-models.settings.runtime.schedule-enabled" Switch="true" Label="@L["AiRtEnergyEnable"]" Description="@L["AiRtEnergyEnableHint"]" Value="Runtime.EnergySaving" ValueChanged="v => ChangeRuntime(Runtime with { EnergySaving = v })"
@@ -48,7 +48,7 @@
         <NumberField data-ui-id="admin.ai-models.settings.runtime.schedule-enabled" TValue="int" Label="@L["AiIdleUnload"]" Value="Runtime.IdleUnloadMinutes" ValueChanged="v => ChangeRuntime(Runtime with { IdleUnloadMinutes = v })"
                      Min="1" Max="10080" Suffix="@L["MinutesShort"]" Disabled="@(!Runtime.EnergySaving)" Error="@Error("Runtime.IdleUnloadMinutes")" Id="@RuntimeSettingAnchors.IdleMinutes" data-testid="ai-rt-idle" />
     </div>
-    <div class="ci-rts-schedules" data-testid="ai-rt-schedules">
+    <div class="ci-rts-schedules" data-testid="ai-rt-schedules" data-ui-id="admin.ai-models.settings.energy.schedules">
         <h4 class="ci-rts-subtitle">@L["AiRtSchedules"]</h4>
         @if (Runtime.Schedules.Count == 0)
         {

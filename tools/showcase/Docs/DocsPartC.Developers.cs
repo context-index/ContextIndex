@@ -93,6 +93,7 @@ public sealed partial class DocsPartC
         await CaptureApiAccessAsync(page, variant);
         await CaptureOAuthClientsAsync(page, variant);
         await CapturePluginsAsync(page, variant);
+        await CaptureAiModelsAsync(page, variant);
         await CaptureUpdatesAsync(page, variant);
         await CaptureUsageStatisticsAsync(page, variant);
         await CapturePluginUiAsync(page, variant);
@@ -362,7 +363,7 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "settings/code-extensions", "[data-ui-id='admin.settings.code-extensions']");
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
 
-        if (shots.Wanted("ai-models/device-pool") || shots.Wanted("ai-models/device-pool-save-bar"))
+        if (shots.Wanted("ai-models/device-pool") || shots.Wanted("ai-models/device-pool-selection") || shots.Wanted("ai-models/device-pool-save-bar"))
         {
             // The device selection exists only with a device-pool scheduler: the example one, chosen as the embedding scheduler meanwhile.
             var scheduler = await UseEmbeddingSchedulerAsync(DocsDevicePool.SchedulerId);
@@ -374,6 +375,13 @@ public sealed partial class DocsPartC
                 await SettleAsync(page);
                 await DetailAsync(page, variant, "ai-models/device-pool", "[data-ui-id='admin.ai-models.hardware.device-pool']");
                 await page.GetByTestId("device-pool-all").ClickAsync();
+                // "Use all suitable devices" off: every device has its own check box.
+                await page.Locator("[data-ui-id='admin.ai-models.hardware.device-pool.save-bar']").WaitForAsync();
+                await DetailAsync(page, variant, "ai-models/device-pool-selection", "[data-ui-id='admin.ai-models.hardware.device-pool']", new Regions
+                {
+                    { "all", "label:has([data-ui-id='admin.ai-models.hardware.device-pool.all-devices'])" },
+                    { "devices", "[data-testid=device-pool-devices]" },
+                });
                 await DetailAsync(page, variant, "ai-models/device-pool-save-bar", "[data-ui-id='admin.ai-models.hardware.device-pool.save-bar']");
                 await page.Locator("[data-ui-id='admin.ai-models.hardware.device-pool.save-bar.discard']").ClickAsync();
             }

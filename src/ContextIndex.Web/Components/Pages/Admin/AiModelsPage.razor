@@ -453,7 +453,7 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="ci-fieldset" data-testid="ai-chat-defaults">
+                <fieldset class="ci-fieldset" data-testid="ai-chat-defaults" data-ui-id="admin.ai-models.settings.chat-defaults">
                     <legend>@L["AiChatDefaults"]</legend>
                     <p class="ci-help">@L["AiChatDefaultsHint"]</p>
                     <Checkbox data-ui-id="admin.ai-models.settings.chat-defaults.projects-mode" Switch="true" Label="@L["AiDefaultProjectsMode"]" Description="@L["AiDefaultProjectsModeHint"]" Value="draft.DefaultProjectSearch"
@@ -478,7 +478,7 @@
                     }
                 </fieldset>
 
-                <fieldset class="ci-fieldset" data-testid="ai-memory-settings">
+                <fieldset class="ci-fieldset" data-testid="ai-memory-settings" data-ui-id="admin.ai-models.settings.memory">
                     <legend>@L["AiMemorySettings"]</legend>
                     <Checkbox data-ui-id="admin.ai-models.settings.memory.conversation" Switch="true" Label="@L["AiConversationMemory"]" Description="@L["AiConversationMemoryHint"]" Value="draft.ConversationMemoryAllowed"
                               ValueChanged="v => draft = draft with { ConversationMemoryAllowed = v }" />
@@ -487,7 +487,7 @@
                     <NumberField Immediate="true" data-ui-id="admin.ai-models.settings.memory.budget" TValue="int" Label="@L["AiMemoryBudget"]" Value="draft.MemoryBudgetTokens" ValueChanged="v => draft = draft with { MemoryBudgetTokens = v }" Min="64" Max="8192" Error="@ErrorFor("MemoryBudgetTokens")" />
                 </fieldset>
 
-                <fieldset class="ci-fieldset" id="web-search" data-testid="ai-web-search">
+                <fieldset class="ci-fieldset" id="web-search" data-testid="ai-web-search" data-ui-id="admin.ai-models.settings.web-search">
                     <legend>@L["AiWebSearch"]</legend>
                     <p class="ci-help">@L["AiWebSearchHint"]</p>
                     <details class="ci-ai-guide" open="@(!settings.WebSearch.Enabled)" data-testid="ai-web-guide">
@@ -548,7 +548,7 @@
                               ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { AllowHttpPages = v } }" />
                 </fieldset>
 
-                <fieldset class="ci-fieldset" data-testid="ai-project-models">
+                <fieldset class="ci-fieldset" data-testid="ai-project-models" data-ui-id="admin.ai-models.settings.project-models">
                     <legend>@L["AiProjectModels"]</legend>
                     <p class="ci-help">@L["AiProjectModelsHint"]</p>
                     @foreach (var (project, modelRef) in draft.ProjectModels)
@@ -577,7 +577,7 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="ci-fieldset" data-testid="ai-endpoints">
+                <fieldset class="ci-fieldset" data-testid="ai-endpoints" data-ui-id="admin.ai-models.settings.endpoints">
                     <legend>@L["AiEndpoints"]</legend>
                     <p class="ci-help">@L["AiEndpointsHint"]</p>
                     <div class="ci-form-grid" style="--ci-min:260px">
@@ -646,7 +646,7 @@
                 </dl>
             </Disclosure>
         }
-        <Section Id="ai-offline" Title="@L["AiOffline"]" Description="@L["AiOfflineHint"]">
+        <Section Id="ai-offline" data-ui-id="admin.ai-models.offline" Title="@L["AiOffline"]" Description="@L["AiOfflineHint"]">
             <CodeBlock Code="@OfflineInstructions" Language="text" Title="@L["AiOffline"]" MaxHeight="220px" />
         </Section>
         }
