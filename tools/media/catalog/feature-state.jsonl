@@ -1988,7 +1988,7 @@
 {"feature": "api.docs.parameters", "fingerprint": "99aec0eeea11.c185a156a6a2.s2e3b0c44298fc.372cae2376cb", "status": "unchanged", "reason": "changed: sources", "checked_commit": "a33596cc0d99"}
 {"feature": "chat", "fingerprint": "5a2c78d98c6d.270709461391.s2aaf0eea15857.1dde48527c3a", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "chat.answer-pipeline", "fingerprint": "a1be9d134582.a8b6898324f6.s283411d57ef7b.a6b5cf8883e4", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
-{"feature": "chat.answer-pipeline.citation-validation", "fingerprint": "fe3b8894cab0.a8b6898324f6.s2e3b0c44298fc.032eba23d0ee", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
+{"feature": "chat.answer-pipeline.citation-validation", "fingerprint": "acac0c8c07b3.a8b6898324f6.s2e3b0c44298fc.032eba23d0ee", "status": "changed", "reason": "changed: sources", "checked_commit": "847c65b11988"}
 {"feature": "chat.answer-pipeline.context-fit", "fingerprint": "d50c47f4c71f.a8b6898324f6.s272086e92b0c2.86c6a127cf83", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "chat.answer-pipeline.model-fallback", "fingerprint": "d50c47f4c71f.a8b6898324f6.s230aa0a4521cd.a9c0e8481ffa", "status": "unchanged", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "chat.answer-pipeline.project-tools", "fingerprint": "3f0cf54280ae.a8b6898324f6.s2f7e60ac2a169.b098d7620f16", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
@@ -2056,9 +2056,9 @@
 {"feature": "chat.log.answer.attachments.card.download", "fingerprint": "67a24b71aae6.4a1b020eaced.s2e3b0c44298fc.5448fb867fa8", "status": "changed", "reason": "changed: sources", "checked_commit": "1051559f1991"}
 {"feature": "chat.log.answer.attachments.card.open", "fingerprint": "67a24b71aae6.c4df810562ec.s2e3b0c44298fc.cc4eaf83390b", "status": "unchanged", "reason": "changed: sources", "checked_commit": "1051559f1991"}
 {"feature": "chat.log.answer.attribution", "fingerprint": "3277472aebcd.da876d6c35ba.s2e3b0c44298fc.4a9b10f13bb8", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "chat.log.answer.body", "fingerprint": "0d691f4b3653.a8b6898324f6.s2e3b0c44298fc.d4575ed5c70c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "chat.log.answer.body.citation", "fingerprint": "f3644c334d84.f843f8d3809d.s2e3b0c44298fc.345537c7bf96", "status": "changed", "reason": "changed: sources", "checked_commit": "74a49db1e200"}
-{"feature": "chat.log.answer.body.copy-code", "fingerprint": "3a241469a864.d3ff6b9c0892.s2e3b0c44298fc.18f659b98b99", "status": "unchanged", "reason": "changed: sources", "checked_commit": "74a49db1e200"}
+{"feature": "chat.log.answer.body", "fingerprint": "93655964d7b1.a8b6898324f6.s2e3b0c44298fc.d4575ed5c70c", "status": "changed", "reason": "changed: sources", "checked_commit": "847c65b11988"}
+{"feature": "chat.log.answer.body.citation", "fingerprint": "9394452b554b.f843f8d3809d.s2e3b0c44298fc.345537c7bf96", "status": "changed", "reason": "changed: sources", "checked_commit": "847c65b11988"}
+{"feature": "chat.log.answer.body.copy-code", "fingerprint": "41cca5869be0.d3ff6b9c0892.s2e3b0c44298fc.18f659b98b99", "status": "changed", "reason": "changed: sources", "checked_commit": "847c65b11988"}
 {"feature": "chat.log.answer.body.origin-chips", "fingerprint": "3277472aebcd.36d3218531d3.s2e3b0c44298fc.1c600011d495", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "chat.log.answer.copy", "fingerprint": "afc15ea8bcc5.ec23bd488c32.s2e3b0c44298fc.4c60679101de", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "chat.log.answer.error", "fingerprint": "e4c5d87af7f7.a8b6898324f6.s2a07ce7a6b49d.255b554a90d3", "status": "unchanged", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
@@ -2134,7 +2134,7 @@
 {"feature": "chat.options-drawer.save", "fingerprint": "b9ae1dbd348e.940a2d182070.s2e3b0c44298fc.16f288665c1e", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "chat.options-drawer.temperature", "fingerprint": "15788656b435.dac6aed06fba.s250939b8de489.454373e22adb", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "chat.options-drawer.think", "fingerprint": "ef6ca3f9acc6.1eba0600679f.s27daef21e5dbe.8af73d07835f", "status": "unchanged", "reason": "changed: sources", "checked_commit": "19c2888df803"}
-{"feature": "chat.phone-layout", "fingerprint": "1817eb6663ef.a8b6898324f6.s2e3b0c44298fc.4f688b39c7a1", "status": "changed", "reason": "changed: sources", "checked_commit": "19c2888df803"}
+{"feature": "chat.phone-layout", "fingerprint": "291cafccf9d9.a8b6898324f6.s2e3b0c44298fc.4f688b39c7a1", "status": "changed", "reason": "changed: sources", "checked_commit": "847c65b11988"}
 {"feature": "chat.privacy", "fingerprint": "72a2a82cbf85.a8b6898324f6.s2e3b0c44298fc.8340aa4ed46c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "chat.retention", "fingerprint": "dab632fb3581.a5294536f035.s2be08a4885e1f.7e536537b1fe", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "chat.sidebar", "fingerprint": "4f0ddb34f24b.0846bb36ec2a.s2e3b0c44298fc.a53210947893", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}

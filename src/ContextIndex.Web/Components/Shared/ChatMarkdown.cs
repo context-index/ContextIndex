@@ -20,7 +20,8 @@ public sealed record ChatMarkdownLabels(string Copy, string Copied, string CopyC
 /// Renders model answers (untrusted text) as safe HTML: raw HTML is never passed through (it is shown as text), links and images become plain
 /// text (a generated link could leak data or point anywhere), fenced code gets server-side syntax highlighting and a copy button, and citation
 /// markers ([S1], [S2, S3]) become links to the message's verified sources - or flagged "unverified" chips when the id was not among the
-/// retrieved evidence. Only elements produced by Markdig and this renderer can appear in the output.
+/// retrieved evidence. Lists and quotes carry the direction of their own text (<c>dir</c>), whatever the interface's direction. Only elements
+/// produced by Markdig and this renderer can appear in the output.
 /// </summary>
 public static partial class ChatMarkdown
 {
@@ -63,6 +64,10 @@ public static partial class ChatMarkdown
                     break;
             }
         }
+        // Bullets, numbers and the quote bar sit where the block's own text starts (CSS alone only turns the text: ChatAnswer.razor.css).
+        foreach (var block in document.Descendants().Where(n => n is ListBlock or QuoteBlock).ToList())
+            if (DirectionOf(block) is { } direction)
+                block.GetAttributes().AddProperty("dir", direction);
         using var writer = new StringWriter();
         var renderer = new HtmlRenderer(writer);
         Pipeline.Setup(renderer);
@@ -122,6 +127,23 @@ public static partial class ChatMarkdown
             }
             return chips.Append("</span>").ToString();
         });
+
+    /// <summary>
+    /// <c>rtl</c> or <c>ltr</c> by the first letter of a block's text, code and citation markers left out (as <c>unicode-bidi: plaintext</c>
+    /// reads the isolated spans); null without a letter.
+    /// </summary>
+    private static string? DirectionOf(MarkdownObject block)
+    {
+        var text = Marker().Replace(string.Concat(block.Descendants().OfType<LiteralInline>().Select(l => l.Content.ToString())), " ");
+        foreach (var letter in text.EnumerateRunes())
+        {
+            if (!Rune.IsLetter(letter)) continue;
+            // Hebrew, Arabic, Syriac, Thaana, N'Ko and their presentation forms.
+            return letter.Value is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF or >= 0x10800 and <= 0x10FFF
+                or >= 0x1E800 and <= 0x1EFFF ? "rtl" : "ltr";
+        }
+        return null;
+    }
 
     private static string Plain(ContainerInline container) =>
         string.Concat(container.Descendants<LiteralInline>().Select(l => l.Content.ToString()));

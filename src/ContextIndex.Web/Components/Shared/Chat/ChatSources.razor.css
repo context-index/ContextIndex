@@ -30,4 +30,5 @@
 .ci-chat-source-item.is-selected { border-color: var(--ci-accent-soft-border); background: var(--ci-selected); }
 .ci-chat-source-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ci-chat-source-project { font-size: var(--ci-text-sm); font-weight: 600; color: var(--ci-text-strong); overflow-wrap: anywhere; }
-.ci-chat-web-title { font-weight: 500; overflow-wrap: anywhere; }
+/* A page title in any language: it follows its own text direction. */
+.ci-chat-web-title { font-weight: 500; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
