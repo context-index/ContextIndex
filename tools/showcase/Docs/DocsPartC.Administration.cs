@@ -328,10 +328,10 @@ public sealed partial class DocsPartC
         });
     }
 
-    /// <summary>Replaces the machine name (the fourth fact of the System section of Diagnostics) with the configured instance name.</summary>
+    /// <summary>Replaces the machine name (a fact of the System section of Diagnostics) with the configured instance name.</summary>
     private static Task AdminHideMachineNameAsync(IPage page) => page.EvaluateAsync(
-        "name => { const dd = document.querySelector('.ci-grid-2 > section:nth-child(1) .ci-facts > div:nth-child(4) > dd'); if (dd) dd.textContent = name; }",
-        InstanceName);
+        "([machine, name]) => { for (const dd of document.querySelectorAll('.ci-facts dd')) if (dd.textContent.trim().toLowerCase() === machine.toLowerCase()) dd.textContent = name; }",
+        new[] { Environment.MachineName, InstanceName });
 
     private async Task AdminCaptureMonitoringSettingsAsync(IPage page, DocsVariant variant)
     {
@@ -402,9 +402,14 @@ public sealed partial class DocsPartC
             await page.Locator("[data-ui-id='admin.notifications.tab.types']").ClickAsync();
             if (shots.Wanted("notifications/rules-save-bar"))
             {
-                await page.Locator("label:has([data-testid=ntf-mandatory]:enabled)").First.ClickAsync();
-                await DetailAsync(page, variant, "notifications/rules-save-bar", "[data-ui-id='admin.notifications.event-types.save-bar']");
-                await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
+                await GuardAsync($"notifications/rules-save-bar [{variant}]", async () =>
+                {
+                    await page.Locator("[data-testid=ntf-channel-policies] label:has(input:enabled)").First.ClickAsync();
+                    await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar']").WaitForAsync();
+                    await DetailAsync(page, variant, "notifications/rules-save-bar", "[data-ui-id='admin.notifications.event-types.save-bar']");
+                    await page.Locator("[data-ui-id='admin.notifications.event-types.save-bar.discard']").ClickAsync();
+                });
+                await GotoAsync(page, "/admin/notifications?tab=types");
             }
             await PageAsync(page, variant, "notifications/tab-types", "/admin/notifications?tab=types");
         }
@@ -637,10 +642,10 @@ public sealed partial class DocsPartC
             await shots.DetailAsync(page, variant, "deployment/central-brand", ".ci-sidenav-brand", pad: PanelPad);
             await shots.DetailAsync(page, variant, "deployment/central-system", ".ci-grid-2 > section:nth-child(1)", new Regions
             {
-                { "mode", ".ci-facts > div:nth-child(8)" },
-                { "base-url", ".ci-facts > div:nth-child(9)" },
-                { "remote-mcp", ".ci-facts > div:nth-child(10)" },
-                { "oidc", ".ci-facts > div:nth-child(11)" },
+                { "mode", ".ci-facts > div:nth-child(9)" },
+                { "base-url", ".ci-facts > div:nth-child(10)" },
+                { "remote-mcp", ".ci-facts > div:nth-child(11)" },
+                { "oidc", ".ci-facts > div:nth-child(12)" },
             });
             await shots.DetailAsync(page, variant, "deployment/central-policy", "#source-policy", new Regions
             {

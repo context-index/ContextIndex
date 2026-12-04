@@ -120,6 +120,9 @@ public sealed class DemoHost : IAsyncDisposable
             builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore", "Warning");
             // The demo shows no support (donation) links: their configuration is the owner's, not part of the product screenshots.
             builder.UseSetting("ContextIndex:Support:Enabled", "false");
+            // No ContextIndex Cloud either (appsettings.json ships the release switch on): a documentation host must not contact the real
+            // service. The hosts that show the cloud switch it on again, with the local fake cloud.
+            builder.UseSetting("ContextIndex:Commerce:Enabled", "false");
             foreach (var (key, value) in settings ?? new Dictionary<string, string>()) builder.UseSetting(key, value);
             builder.ConfigureServices(services =>
             {

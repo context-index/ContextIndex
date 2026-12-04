@@ -62,6 +62,7 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         var comparisons = new SortedDictionary<string, Comparison>(StringComparer.Ordinal);
         long bytes = 0;
         var failures = new List<string>();
+        var rejected = new List<(string Name, string Language, string Theme)>();
         var checkedImages = 0;
         var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         log($"Composing {manifest.Count} documentation screenshots");
@@ -81,13 +82,29 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
             await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
             var insets = options.DocsInsets?.Any(o => name.StartsWith(o, StringComparison.Ordinal)) == true ? "&insets=1" : "";
-            await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
-            await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
-                new() { Timeout = 30_000 });
+            // On a busy machine an image can take longer than the wait: loaded once more, then it fails alone.
+            var loaded = false;
+            for (var attempt = 1; attempt <= 2 && !loaded; attempt++)
+                try
+                {
+                    await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
+                    await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
+                        new() { Timeout = 60_000 });
+                    loaded = true;
+                }
+                catch (TimeoutException) { }
+            if (!loaded)
+            {
+                failures.Add($"{relative}: the composition page did not finish");
+                rejected.Add((name, language, theme));
+                log($"    FAILED compose {relative}: the composition page did not finish");
+                continue;
+            }
             if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
             {
-                if (!options.CheckMarkers) throw new InvalidOperationException(error);
                 failures.Add(error);
+                rejected.Add((name, language, theme));
+                log($"    FAILED compose {relative}: {error}");
                 continue;
             }
             // The marker rules (templates/docs/markers.js): near its element or level with its row in the gutter, inside the image,
@@ -97,9 +114,9 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             checkedImages++;
             if (check.Problems.Length > 0)
             {
-                if (!options.CheckMarkers) throw new InvalidOperationException("Marker check failed:\n  " + string.Join("\n  ", check.Problems));
                 failures.AddRange(check.Problems);
-                log($"  {relative}: {check.Problems.Length} marker problem(s)");
+                rejected.Add((name, language, theme));
+                log($"    FAILED compose {relative}: {string.Join(' ', check.Problems)}");
                 continue;
             }
             if (options.CheckMarkers) continue;
@@ -195,6 +212,14 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
                         if (fresh?[language] is JsonObject changed)
                             foreach (var (theme, entry) in changed) combined[theme] = entry?.DeepClone();
                         source = combined.Count > 0 ? combined : null;
+                    }
+                    // A screenshot that failed in this run keeps the entry of the image it already had.
+                    foreach (var failed in rejected.Where(r => r.Name == name && r.Language == language))
+                    {
+                        if (kept?[language]?[failed.Theme] is not { } previous) continue;
+                        var restored = source?.DeepClone() as JsonObject ?? new JsonObject();
+                        restored[failed.Theme] = previous.DeepClone();
+                        source = restored;
                     }
                     if (source is JsonObject themes)
                         byLanguage[language] = new JsonObject(themes.OrderBy(t => t.Key, StringComparer.Ordinal)
