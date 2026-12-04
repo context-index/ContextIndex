@@ -196,7 +196,9 @@ public sealed class PluginSdkTests : IDisposable
                           "UiProjectState", "UiProjectIndexingMode", "UiProjectIndexingState",
                           // Linked projects (key lookup, project links; plugin API 1.8) were added to the SDK only.
                           "ILinkedProjects", "NoLinkedProjects", "PluginProjectLink", "PluginProjectLinkKind", "PluginProjectLinkDirection",
-                          "LinkedProjectKey", "LinkedProjectKeys"];
+                          "LinkedProjectKey", "LinkedProjectKeys",
+                          // The device set rates of a pool request (EmbeddingDevicePoolRequest.MeasuredSetRates, optional) were added to the SDK only.
+                          "EmbeddingDeviceSetRate"];
         // The generic extension points (plugin API 1.3) were added to the SDK only.
         added = [.. added, .. ExtensionPointContracts];
         var contracts = typeof(IContextIndexPlugin).Assembly.GetExportedTypes().Where(t => !added.Contains(t.Name)).ToList();

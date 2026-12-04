@@ -72,6 +72,12 @@ public sealed record EmbeddingStageOptions
     /// </summary>
     public TimeSpan RecountInterval { get; init; } = TimeSpan.FromSeconds(10);
     internal const int RecountCostFactor = 20;
+    /// <summary>
+    /// How long a stage that starts while the file stage still lists its files waits for the list before it plans a device pool (only with a
+    /// device pool scheduler): the pool's size decision needs the texts the run will store (<see cref="EmbeddingDevicePoolRequest.PlannedTexts"/>),
+    /// not the few stored when the stage starts. Listing is the first step of the file stage; after the wait the stage plans with what it knows.
+    /// </summary>
+    public TimeSpan PoolPlanWait { get; init; } = TimeSpan.FromSeconds(30);
 
     internal const int DefaultQueueDepth = 4;
 
@@ -122,9 +128,38 @@ public sealed class EmbeddingWorkSignal
     /// <summary>The file stage finished (or failed, or was cancelled): no more chunks come.</summary>
     public void Complete()
     {
+        planned.TrySetResult();
         completed.TrySetResult();
         Volatile.Read(ref pulse).TrySetResult();
     }
+
+    private readonly TaskCompletionSource planned = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private long plannedChunks;
+
+    /// <summary>
+    /// The chunks the file stage expects to store in this run (an estimate from the sizes of the files it has still to read; see
+    /// <see cref="EstimateChunks"/>), complete once <see cref="PlanCompletion"/> has finished.
+    /// </summary>
+    public long PlannedChunks => Interlocked.Read(ref plannedChunks);
+
+    /// <summary>Finishes when every folder is listed (<see cref="PlanComplete"/>) or the file stage completed.</summary>
+    public Task PlanCompletion => planned.Task;
+
+    /// <summary>The file stage listed files it will read; <paramref name="chunks"/> is their estimated chunk count.</summary>
+    public void AddPlanned(long chunks)
+    {
+        if (chunks > 0) Interlocked.Add(ref plannedChunks, chunks);
+    }
+
+    /// <summary>Every folder of the run is listed: <see cref="PlannedChunks"/> is complete.</summary>
+    public void PlanComplete() => planned.TrySetResult();
+
+    /// <summary>
+    /// The chunks a file of this size is expected to give: its size over the chunk target (characters; at least one chunk per file). An
+    /// estimate for planning only (binary, generated or empty files give fewer, dense code more); never used as a progress total.
+    /// </summary>
+    public static long EstimateChunks(long sizeBytes, int chunkTargetCharacters) =>
+        sizeBytes <= 0 ? 0 : Math.Max(1, (sizeBytes + Math.Max(1, chunkTargetCharacters) - 1) / Math.Max(1, chunkTargetCharacters));
 
     /// <summary>Waits until new chunks were stored, the producer completed, or the timeout passed.</summary>
     public async Task WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
@@ -235,54 +270,97 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         var executors = CreateExecutors(provider, options.Sessions);
         var choice = EmbeddingSchedulerResolver.Resolve(options.SchedulerId, engine ?? new EmptyIndexingEngineSource());
         if (choice.FallbackReason is not null) logger.LogWarning("{Reason}", choice.FallbackReason);
+        var poolSource = PoolSource(provider, choice);
+        // A pool kept from an earlier stage is freed once the configured scheduler no longer plans pools.
+        if (poolSource is null && provider is IEmbeddingDevicePoolSource unused) ReleasePools(unused);
+        // The device the provider's own sessions run on: the stage starts there at once and the pool's devices join when they are open.
+        var ownDevice = poolSource is null ? null : OwnPoolDevice(poolSource.Value.Source);
 
+        // A device pool scheduler decides by the stage's size: a stage that waits for its pool before embedding waits (bounded) until the
+        // files are listed, so the plan sees the texts the run will store, not the few (often none) stored so far.
+        if (poolSource is not null && ownDevice is null && !signal.IsCompleted) await WaitForPlanAsync(signal, options.PoolPlanWait, cancellationToken);
         var pending = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, projects, cancellationToken);
         var keywordOnly = excluded is null ? 0 : await writer.CountExcludedPendingEmbeddingsAsync(provider.ModelKey, projects, excluded, cancellationToken);
         var toEmbed = Math.Max(0, pending - keywordOnly);
         var defaultBatch = Math.Clamp(executors[0].Capacity.PreferredBatchSize ?? provider.PreferredBatchSize, 1, IndexingEngineApi.MaxBatchSize);
-        // A device pool (the configured scheduler runs the stage on several devices at once): its executors replace the provider's.
-        using var pool = toEmbed > 0 ? await OpenPoolAsync(provider, projectId, choice, toEmbed, defaultBatch, cancellationToken) : null;
-        if (pool is not null)
+        OpenedPool? pool = null;
+        Task<OpenedPool?>? joining = null;
+        // Cancelled when the stage ends: a pool still being planned or opened is no longer needed.
+        var stageEnded = new CancellationTokenSource();
+        if (poolSource is { } pooled && ownDevice is null)
         {
-            executors = pool.Executors;
-            if (pool.BatchSize is { } poolBatch) defaultBatch = Math.Clamp(poolBatch, 1, IndexingEngineApi.MaxBatchSize);
-        }
-        var plan = choice.Plugin is { } scheduler
-            ? PluginCall.InvokePlan(() => scheduler.Plan(new EmbeddingScheduleRequest(projectId, provider.ModelKey, toEmbed, defaultBatch,
-                Snapshot(executors.Select(e => new ExecutorState(e, e.Capacity.MaxConcurrentBatches)).ToList()))), logger, "Plan")
-            : null;
-        var batchSize = Math.Clamp(options.BatchSize ?? plan?.BatchSize ?? defaultBatch, 1, IndexingEngineApi.MaxBatchSize);
-        var queueDepth = Math.Clamp(options.QueueDepth ?? plan?.QueueDepth ?? EmbeddingStageOptions.DefaultQueueDepth, 1, IndexingEngineApi.MaxQueueDepth);
-        var states = executors.Select(e => new ExecutorState(e, Math.Clamp(
-            plan?.MaxConcurrentBatches is { } perExecutor && perExecutor.TryGetValue(e.Id, out var n) ? n : e.Capacity.MaxConcurrentBatches,
-            1, IndexingEngineApi.MaxConcurrentBatchesPerExecutor), pool is null ? null : meter,
-            plan?.MaxBatchTexts is { } sizes && sizes.TryGetValue(e.Id, out var size) && size < batchSize ? Math.Max(1, size) : null)).ToList();
-        if (pool is not null)
-        {
-            foreach (var refused in pool.Refused)
+            // A device pool (the configured scheduler runs the stage on several devices at once): its executors replace the provider's.
+            var planned = PlannedTexts(signal, toEmbed);
+            pool = planned > 0 ? await OpenPoolAsync(provider, projectId, pooled.Scheduler, pooled.Source, toEmbed, planned, defaultBatch, cancellationToken) : null;
+            if (pool is not null)
             {
-                var device = pool.Candidates.FirstOrDefault(d => d.Id == refused.Id);
-                meter.Device(refused.Id, device?.Name ?? refused.Id, device?.Kind ?? EmbeddingPoolDeviceKinds.Gpu, 0).SetState(EmbeddingPoolDeviceStates.Refused, refused.Reason);
+                Announce(projectId, pooled.Scheduler, pool);
+                executors = pool.Executors;
+                if (pool.BatchSize is { } poolBatch) defaultBatch = Math.Clamp(poolBatch, 1, IndexingEngineApi.MaxBatchSize);
             }
         }
+        else if (poolSource is { } background)
+        {
+            // Planned and opened in the background (the plan waits for the file list, each device loads its sessions) while the provider's own
+            // executors embed; nothing waits for the slowest device before the first batch.
+            var batchForPlan = defaultBatch;
+            joining = Task.Run(() => PlanPoolInBackgroundAsync(provider, projectId, background.Scheduler, background.Source, signal, options, projects, excluded,
+                batchForPlan, cancellationToken, stageEnded.Token), CancellationToken.None);
+        }
+        var plan = PlanStage(choice, projectId, provider, toEmbed, defaultBatch, executors);
+        var batchSize = Math.Clamp(options.BatchSize ?? plan?.BatchSize ?? defaultBatch, 1, IndexingEngineApi.MaxBatchSize);
+        var queueDepth = Math.Clamp(options.QueueDepth ?? plan?.QueueDepth ?? EmbeddingStageOptions.DefaultQueueDepth, 1, IndexingEngineApi.MaxQueueDepth);
+        // The provider's own executors of a stage whose pool joins later: measured as the own device (merged with the pool's executor there).
+        var ownMeter = ownDevice is null ? null
+            : new DeviceMeter(ownDevice, executors[0].Capacity.DeviceName ?? ownDevice, PoolKindOf(executors[0].Capacity.DeviceKind), executors.Sum(e => e.Capacity.Sessions));
+        IReadOnlyList<ExecutorState> states = CreateStates(executors, plan, batchSize, pool is null ? null : meter, ownMeter, ownDevice);
+        if (pool is not null) ShowRefused(meter, pool);
 
         meter.SetTotal(toEmbed);
         meter.Start();
         context.OnPhase?.Invoke(IndexPhases.Embedding);
         context.OnProgress?.Invoke(0, (int)Math.Min(int.MaxValue, toEmbed));
-        logger.LogInformation("Embedding {Project}: {Pending} pending texts, batches of {Batch}, prefetch {Depth}, {Executors} ({Scheduler})", projectId,
-            toEmbed, batchSize, queueDepth, string.Join(", ", states.Select(s => $"{s.Executor.Id}: {s.Max} in flight on {s.Executor.Capacity.DeviceKind}")),
-            choice.Id);
+        LogExecutors(projectId, toEmbed, batchSize, queueDepth, states, choice);
 
-        var run = new StageRun(this, projectId, provider, options, signal, context, states, choice, batchSize, queueDepth, excluded, toEmbed, plan?.StealTail == true);
-        var outcome = await run.ExecuteAsync(cancellationToken);
+        var run = new StageRun(this, projectId, provider, options, signal, context, states, choice, batchSize, queueDepth, excluded, toEmbed, plan?.StealTail == true,
+            joining is not null);
+        if (joining is not null) _ = JoinPoolAsync(run, joining, projectId, provider, options, choice, poolSource!.Value.Scheduler, meter);
+        EmbeddingRunResult outcome;
+        // The stage ended before its pool was planned and opened (the background plan): its device set is not known.
+        var undecided = false;
+        try
+        {
+            outcome = await run.ExecuteAsync(cancellationToken);
+        }
+        finally
+        {
+            undecided = joining is { IsCompleted: false };
+            // A pool that is still being planned or opened is no longer needed (one that opens anyway is freed by the join).
+            run.Close();
+            stageEnded.Cancel();
+        }
+        pool ??= run.JoinedPool;
+        states = run.States;
         var poolDevices = pool is null ? null : PoolOutcomes(states, pool);
-        // The pool's sessions are freed before the vector index is built.
+        // The pool's sessions are freed (or kept by the provider for the next stage) before the vector index is built.
         pool?.Dispose();
         if (pool is not null && poolDevices is { Count: > 0 })
         {
             try { poolSettings?.Record(pool.Model, poolDevices); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device pool's outcome failed"); }
+        }
+        if (poolSource is not null && !outcome.Paused && !outcome.Degraded
+            && StageSet(pool, ownDevice, undecided || joining is { IsCompletedSuccessfully: true, Result: not null }) is { } set)
+        {
+            // The whole stage's throughput of its device set, kept across restarts: the scheduler compares the sets with it (P-26).
+            var stage = new EmbeddingDeviceSetStage(set.Devices, set.Single, outcome.Embedded, meter.Elapsed.TotalSeconds);
+            if (stage.Counts)
+            {
+                logger.LogInformation("Embedding stage of {Project} on {Set}: {Texts} texts in {Seconds:0.0} s ({Rate:0} texts/s)", projectId, stage.SetKey,
+                    stage.Texts, stage.Seconds, stage.TextsPerSecond);
+                try { poolSettings?.RecordSetRate(provider.ModelKey, stage); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device set's throughput failed"); }
+            }
         }
         var result = outcome with
         {
@@ -363,18 +441,43 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
     private static string Join(string? first, string second) => string.IsNullOrEmpty(first) ? second : first + " " + second;
 
     /// <summary>
+    /// The device set a stage of a pool scheduler ran on, for its throughput: the pool's devices when a pool joined (the stretch on the
+    /// provider's own sessions before it is part of the pool's stage), the provider's own placement when no pool was planned or opened. Null
+    /// when the stage ended before its pool was decided or opened, or a pool opened too late to join: neither set ran the stage.
+    /// </summary>
+    internal static (IReadOnlyList<string> Devices, bool Single)? StageSet(IReadOnlyList<string>? poolDevices, string? ownDevice, bool poolMissed) =>
+        poolDevices is { Count: > 0 } devices ? ([.. devices.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)], false)
+        : poolMissed ? null
+        : (ownDevice is null ? [] : [ownDevice], true);
+
+    private static (IReadOnlyList<string> Devices, bool Single)? StageSet(OpenedPool? pool, string? ownDevice, bool poolMissed) =>
+        StageSet(pool?.Executors.Select(e => (e as IEmbeddingDeviceExecutor)?.DeviceId ?? e.Id).ToList(), ownDevice, poolMissed);
+
+    /// <summary>Waits until the file stage has listed every folder (or completed), at most <paramref name="wait"/>.</summary>
+    internal static async Task WaitForPlanAsync(EmbeddingWorkSignal signal, TimeSpan wait, CancellationToken cancellationToken)
+    {
+        if (signal.PlanCompletion.IsCompleted || wait <= TimeSpan.Zero) return;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        await Task.WhenAny(signal.PlanCompletion, Task.Delay(wait, stop.Token)).ConfigureAwait(false);
+        await stop.CancelAsync();
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>
+    /// The texts the stage expects to embed: the pending texts, plus (while the file stage still stores chunks) the chunks it planned and has
+    /// not stored yet. Once the file stage completed, the pending texts are the whole work.
+    /// </summary>
+    internal static long PlannedTexts(EmbeddingWorkSignal signal, long pending) =>
+        signal.IsCompleted ? pending : pending + Math.Max(0, signal.PlannedChunks - signal.ChunksWritten);
+
+    /// <summary>
     /// Opens the device pool of a stage when the configured scheduler plans one (<see cref="IEmbeddingDevicePoolScheduler"/>, contract 2) and the
     /// provider can open one (<see cref="IEmbeddingDevicePoolSource"/>). Null keeps the provider's single placement: no pool scheduler, no pool
     /// support, a plan without valid devices, a failing or slow plugin, or no device that passed the consistency check.
     /// </summary>
-    private async Task<OpenedPool?> OpenPoolAsync(IEmbeddingProvider provider, string projectId, EmbeddingSchedulerChoice choice, long toEmbed, int defaultBatch,
-        CancellationToken cancellationToken)
+    private async Task<OpenedPool?> OpenPoolAsync(IEmbeddingProvider provider, string projectId, IEmbeddingDevicePoolScheduler scheduler, IEmbeddingDevicePoolSource source,
+        long toEmbed, long planned, int defaultBatch, CancellationToken cancellationToken)
     {
-        if (choice.Plugin is not IEmbeddingDevicePoolScheduler scheduler || provider is not IEmbeddingDevicePoolSource { SupportsDevicePools: true } source) return null;
-        int version;
-        try { version = scheduler.ContractVersion; }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
-        if (version < IndexingEngineApi.DevicePoolsVersion) return null;
         EmbeddingPoolCandidates candidates;
         try
         {
@@ -394,11 +497,17 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         {
             Precision = candidates.Precision, SelectedDeviceIds = selected, ConsistencyThreshold = candidates.ConsistencyThreshold,
             LogicalProcessors = Environment.ProcessorCount, CpuBudgetThreads = IndexingCpuBudget.MaxThreads, DefaultBatchSize = defaultBatch,
+            PlannedTexts = planned, MeasuredSetRates = preferences.SetRatesOf(provider.ModelKey),
         };
+        logger.LogInformation("Planning the embedding device pool of {Project}: {Pending} pending texts, {Planned} planned", projectId, toEmbed, planned);
         var plan = PluginCall.InvokePlan(() => scheduler.PlanDevices(request), logger, "PlanDevices");
         if (plan is null) return null;
         var (uses, refused) = ValidatePoolPlan(plan, devices);
-        if (uses.Count == 0) return null;
+        if (uses.Count == 0)
+        {
+            KeepOneDevice(projectId, candidates.Model, devices, refused, Clip(plan.Note));
+            return null;
+        }
         IEmbeddingDevicePool opened;
         try
         {
@@ -416,19 +525,171 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             opened.Dispose();
             return null;
         }
-        var result = new OpenedPool(opened, candidates.Model, devices, [.. refused, .. opened.Refused], plan.BatchSize, Clip(plan.Note));
-        var infos = opened.Executors.Select(e => e.Capacity is var c
-            ? new EmbeddingExecutorInfo(e.Id, c.DeviceKind, c.DeviceName, c.MaxConcurrentBatches, 0, null, c.FreeDeviceMemoryBytes) { DeviceId = e.DeviceId }
+        return new OpenedPool(opened, candidates.Model, devices, [.. refused, .. opened.Refused], plan.BatchSize, Clip(plan.Note));
+    }
+
+    /// <summary>
+    /// The scheduler planned no device of the pool (e.g. one device measured faster): the log has its note, and the devices it left out keep
+    /// the reason in the per-device figures (the pool overview shows it).
+    /// </summary>
+    private void KeepOneDevice(string projectId, string model, IReadOnlyList<EmbeddingPoolDevice> devices, IReadOnlyList<EmbeddingPoolDeviceRefusal> refused, string? note)
+    {
+        if (refused.Count == 0 && note is null) return;
+        logger.LogInformation("Embedding {Project} without a device pool: {Note}{Refused}", projectId, note ?? "the scheduler planned no device",
+            refused.Count == 0 ? "" : "; left out: " + string.Join("; ", refused.Select(r => $"{r.Id} ({r.Reason})")));
+        if (refused.Count == 0) return;
+        var outcomes = refused.Select(r => devices.FirstOrDefault(d => d.Id == r.Id) is var device
+            ? new EmbeddingPoolDeviceOutcome(r.Id, device?.Name ?? r.Id, device?.Kind ?? EmbeddingPoolDeviceKinds.Gpu, EmbeddingPoolDeviceStates.Refused, 0, 0, null, r.Reason)
+            : null!).ToList();
+        try { poolSettings?.Record(model, outcomes); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device pool's outcome failed"); }
+    }
+
+    /// <summary>The stage uses the pool: the scheduler hears of it (once per stage) and the log names its devices.</summary>
+    private void Announce(string projectId, IEmbeddingDevicePoolScheduler scheduler, OpenedPool pool)
+    {
+        var infos = pool.Executors.Select(e => e.Capacity is var c
+            ? new EmbeddingExecutorInfo(e.Id, c.DeviceKind, c.DeviceName, c.MaxConcurrentBatches, 0, null, c.FreeDeviceMemoryBytes)
+            {
+                DeviceId = (e as IEmbeddingDeviceExecutor)?.DeviceId,
+            }
             : null!).ToList();
         PluginCall.Invoke<object>(() =>
         {
-            scheduler.PoolOpened(new EmbeddingDevicePool(infos, result.Refused));
+            scheduler.PoolOpened(new EmbeddingDevicePool(infos, pool.Refused));
             return null;
         }, logger, "PoolOpened");
-        logger.LogInformation("Embedding {Project} on a device pool: {Devices}{Refused}", projectId, string.Join(", ", opened.Executors.Select(e => e.DeviceId)),
-            result.Refused.Count == 0 ? "" : "; refused: " + string.Join("; ", result.Refused.Select(r => $"{r.Id} ({r.Reason})")));
-        return result;
+        logger.LogInformation("Embedding {Project} on a device pool: {Devices}{Refused}", projectId,
+            string.Join(", ", pool.Executors.Select(e => (e as IEmbeddingDeviceExecutor)?.DeviceId ?? e.Id)),
+            pool.Refused.Count == 0 ? "" : "; refused: " + string.Join("; ", pool.Refused.Select(r => $"{r.Id} ({r.Reason})")));
     }
+
+    /// <summary>The configured scheduler plans device pools (licensed, contract 2) and the provider can open them; null otherwise.</summary>
+    private static (IEmbeddingDevicePoolScheduler Scheduler, IEmbeddingDevicePoolSource Source)? PoolSource(IEmbeddingProvider provider, EmbeddingSchedulerChoice choice)
+    {
+        if (choice.Plugin is not IEmbeddingDevicePoolScheduler scheduler || provider is not IEmbeddingDevicePoolSource { SupportsDevicePools: true } source) return null;
+        try { return scheduler.ContractVersion >= IndexingEngineApi.DevicePoolsVersion ? (scheduler, source) : null; }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { return null; }
+    }
+
+    private string? OwnPoolDevice(IEmbeddingDevicePoolSource source)
+    {
+        try { return source.OwnPoolDeviceId is { Length: > 0 } id ? id : null; }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The embedding provider could not name the device of its own sessions");
+            return null;
+        }
+    }
+
+    private void ReleasePools(IEmbeddingDevicePoolSource source)
+    {
+        try { source.ReleasePools(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Freeing the kept device pool failed"); }
+    }
+
+    /// <summary>
+    /// Plans and opens the pool of a stage that already embeds on the provider's own executors: waits (bounded) for the file list, counts
+    /// what the run will embed, asks the scheduler and opens the devices. Null: no pool (no plan, nothing to embed, every device refused, a
+    /// failure, or the stage ended first).
+    /// </summary>
+    private async Task<OpenedPool?> PlanPoolInBackgroundAsync(IEmbeddingProvider provider, string projectId, IEmbeddingDevicePoolScheduler scheduler,
+        IEmbeddingDevicePoolSource source, EmbeddingWorkSignal signal, EmbeddingStageOptions options, string[] projects, IReadOnlyCollection<string>? excluded,
+        int defaultBatch, CancellationToken cancellationToken, CancellationToken stageEnded)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stageEnded);
+        try
+        {
+            if (!signal.IsCompleted) await WaitForPlanAsync(signal, options.PoolPlanWait, stop.Token);
+            var pending = await writer.CountPendingEmbeddingsAsync(provider.ModelKey, projects, stop.Token);
+            var keywordOnly = excluded is null ? 0 : await writer.CountExcludedPendingEmbeddingsAsync(provider.ModelKey, projects, excluded, stop.Token);
+            var toEmbed = Math.Max(0, pending - keywordOnly);
+            var planned = PlannedTexts(signal, toEmbed);
+            return planned > 0 ? await OpenPoolAsync(provider, projectId, scheduler, source, toEmbed, planned, defaultBatch, stop.Token) : null;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The embedding device pool of {Project} could not be planned; the model's own placement is used", projectId);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Adds the pool's executors to a running stage once the pool is open: the provider's own executors take no more batches (theirs in flight
+    /// finish), the scheduler plans the stage again for the pool's executors. A pool that opens after the stage ended is freed (or kept).
+    /// </summary>
+    private async Task JoinPoolAsync(StageRun run, Task<OpenedPool?> joining, string projectId, IEmbeddingProvider provider, EmbeddingStageOptions options,
+        EmbeddingSchedulerChoice choice, IEmbeddingDevicePoolScheduler scheduler, StageMeter meter)
+    {
+        OpenedPool? pool;
+        try { pool = await joining; }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogDebug(ex, "The embedding device pool of {Project} could not be opened", projectId);
+            return;
+        }
+        if (pool is null) return;
+        try
+        {
+            var own = run.States;
+            var defaultBatch = Math.Clamp(pool.BatchSize ?? run.BatchSize, 1, IndexingEngineApi.MaxBatchSize);
+            var plan = PlanStage(choice, projectId, provider, Math.Max(0, (meter.Total ?? 0) - meter.Done), defaultBatch, pool.Executors);
+            var batchSize = Math.Clamp(options.BatchSize ?? plan?.BatchSize ?? defaultBatch, 1, IndexingEngineApi.MaxBatchSize);
+            var queueDepth = Math.Clamp(options.QueueDepth ?? plan?.QueueDepth ?? EmbeddingStageOptions.DefaultQueueDepth, 1, IndexingEngineApi.MaxQueueDepth);
+            // The own executors' meter is the stage's own device now: the pool's executor on that device adds to it.
+            foreach (var state in own) if (state.Device is { } device) meter.Attach(device);
+            var states = CreateStates(pool.Executors, plan, batchSize, meter, null, null);
+            if (!run.TryJoin(pool, states, batchSize, queueDepth, plan?.StealTail == true))
+            {
+                pool.Dispose();
+                return;
+            }
+            ShowRefused(meter, pool);
+            Announce(projectId, scheduler, pool);
+            LogExecutors(projectId, Math.Max(0, (meter.Total ?? 0) - meter.Done), batchSize, queueDepth, states, choice);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            logger.LogWarning(ex, "The embedding device pool of {Project} could not join the stage; the model's own placement is used", projectId);
+            if (!run.Owns(pool)) pool.Dispose();
+        }
+    }
+
+    private EmbeddingSchedulePlan? PlanStage(EmbeddingSchedulerChoice choice, string projectId, IEmbeddingProvider provider, long toEmbed, int defaultBatch,
+        IReadOnlyList<IEmbeddingExecutor> executors) =>
+        choice.Plugin is { } scheduler
+            ? PluginCall.InvokePlan(() => scheduler.Plan(new EmbeddingScheduleRequest(projectId, provider.ModelKey, toEmbed, defaultBatch,
+                Snapshot(executors.Select(e => new ExecutorState(e, e.Capacity.MaxConcurrentBatches)).ToList()))), logger, "Plan")
+            : null;
+
+    /// <summary>The executors' states with the plan's concurrency and batch sizes (<paramref name="poolMeter"/>: per-device figures of a pool).</summary>
+    private static List<ExecutorState> CreateStates(IReadOnlyList<IEmbeddingExecutor> executors, EmbeddingSchedulePlan? plan, int batchSize, StageMeter? poolMeter,
+        DeviceMeter? ownMeter, string? ownDevice) =>
+        executors.Select(e => new ExecutorState(e, Math.Clamp(
+            plan?.MaxConcurrentBatches is { } perExecutor && perExecutor.TryGetValue(e.Id, out var n) ? n : e.Capacity.MaxConcurrentBatches,
+            1, IndexingEngineApi.MaxConcurrentBatchesPerExecutor), poolMeter,
+            plan?.MaxBatchTexts is { } sizes && sizes.TryGetValue(e.Id, out var size) && size < batchSize ? Math.Max(1, size) : null, ownMeter, ownDevice)).ToList();
+
+    private static void ShowRefused(StageMeter meter, OpenedPool pool)
+    {
+        foreach (var refused in pool.Refused)
+        {
+            var device = pool.Candidates.FirstOrDefault(d => d.Id == refused.Id);
+            meter.Device(refused.Id, device?.Name ?? refused.Id, device?.Kind ?? EmbeddingPoolDeviceKinds.Gpu, 0).SetState(EmbeddingPoolDeviceStates.Refused, refused.Reason);
+        }
+    }
+
+    private void LogExecutors(string projectId, long toEmbed, int batchSize, int queueDepth, IReadOnlyList<ExecutorState> states, EmbeddingSchedulerChoice choice) =>
+        logger.LogInformation("Embedding {Project}: {Pending} pending texts, batches of {Batch}, prefetch {Depth}, {Executors} ({Scheduler})", projectId,
+            toEmbed, batchSize, queueDepth, string.Join(", ", states.Select(s => $"{s.Executor.Id}: {s.Max} in flight on {s.Executor.Capacity.DeviceKind}")),
+            choice.Id);
+
+    /// <summary>The pool device kind of an executor's device kind (<see cref="EmbeddingDeviceKinds"/>).</summary>
+    private static string PoolKindOf(string deviceKind) => deviceKind == EmbeddingDeviceKinds.Cpu ? EmbeddingPoolDeviceKinds.Cpu : EmbeddingPoolDeviceKinds.Gpu;
 
     /// <summary>
     /// The devices of a pool plan the host accepts: known, usable, not refused by the plan, each once, at most <see cref="IndexingEngineApi.MaxPoolDevices"/>,
@@ -474,18 +735,26 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
     }
 
     /// <summary>What every device of the pool did (the executors, then the refused devices).</summary>
+    /// <remarks>
+    /// One outcome per device: the provider's own executors that started the stage before the pool joined count for the device they run on,
+    /// together with the pool's executor there (one meter, so the busy time is not counted twice).
+    /// </remarks>
     private static IReadOnlyList<EmbeddingPoolDeviceOutcome> PoolOutcomes(IReadOnlyList<ExecutorState> states, OpenedPool pool)
     {
         var total = states.Sum(s => Interlocked.Read(ref s.Completed));
-        var outcomes = states.Select(s =>
+        var outcomes = states.GroupBy(s => s.DeviceId, StringComparer.Ordinal).Select(group =>
         {
-            var texts = Interlocked.Read(ref s.Completed);
-            var busy = s.Device?.BusySeconds ?? 0;
-            var capacity = s.Executor.Capacity;
-            var id = (s.Executor as IEmbeddingDeviceExecutor)?.DeviceId ?? s.Executor.Id;
-            var kind = (s.Executor as IEmbeddingDeviceExecutor)?.PoolDeviceKind ?? capacity.DeviceKind;
-            return new EmbeddingPoolDeviceOutcome(id, capacity.DeviceName ?? id, kind, s.Failure is null ? EmbeddingPoolDeviceStates.Active : s.FailureState,
-                texts, Math.Round(busy, 2), busy >= 0.5 && texts > 0 ? Math.Round(texts / busy, 1) : null, s.Failure)
+            var texts = group.Sum(s => Interlocked.Read(ref s.Completed));
+            var busy = group.Select(s => s.Device).Where(d => d is not null).Distinct().Sum(d => d!.BusySeconds);
+            // The pool's executor names the device (it joined last); the provider's own executors only when the pool has none there.
+            var named = group.LastOrDefault(s => s.Executor is IEmbeddingDeviceExecutor) ?? group.Last();
+            var capacity = named.Executor.Capacity;
+            var candidate = pool.Candidates.FirstOrDefault(d => d.Id == group.Key);
+            var kind = (named.Executor as IEmbeddingDeviceExecutor)?.PoolDeviceKind ?? candidate?.Kind ?? PoolKindOf(capacity.DeviceKind);
+            var failed = group.Where(s => !s.Retired).ToList() is { Count: > 0 } working && working.All(s => s.Failure is not null) ? working[^1] : null;
+            return new EmbeddingPoolDeviceOutcome(group.Key, capacity.DeviceName ?? candidate?.Name ?? group.Key, kind,
+                failed is null ? EmbeddingPoolDeviceStates.Active : failed.FailureState, texts, Math.Round(busy, 2),
+                busy >= 0.5 && texts > 0 ? Math.Round(texts / busy, 1) : null, failed?.Failure)
             {
                 Share = total > 0 ? Math.Round((double)texts / total, 4) : 0,
             };
@@ -535,7 +804,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
     private static string? DescribeDevices(IReadOnlyList<ExecutorState> states)
     {
-        var used = states.Where(s => Interlocked.Read(ref s.Completed) > 0).ToList();
+        // One entry per device (the provider's own executors and a pool's executor on the same device are one).
+        var used = states.Where(s => Interlocked.Read(ref s.Completed) > 0).GroupBy(s => s.DeviceId, StringComparer.Ordinal).Select(g => g.Last()).ToList();
         if (used.Count == 0) return null;
         return string.Join("; ", used.Select(s => s.Executor.Capacity is var c && c.DeviceName is { } name ? $"{c.DeviceKind}: {name}" : c.DeviceKind));
     }
@@ -552,8 +822,22 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         EmbeddingTokenCount.EmbedAsync(provider, texts, EmbeddingPurpose.Passage, cancellationToken);
 
     /// <summary>An executor with its slots and measured throughput (and, in a device pool, its device's meter and whether it still takes work).</summary>
-    private sealed class ExecutorState(IEmbeddingExecutor executor, int max, StageMeter? pool = null, int? maxBatchTexts = null)
+    private sealed class ExecutorState(IEmbeddingExecutor executor, int max, StageMeter? pool = null, int? maxBatchTexts = null, DeviceMeter? own = null,
+        string? ownDevice = null)
     {
+        private int retired;
+
+        /// <summary>The pool device the executor runs on (the provider's own executors: the device of its sessions; else its id).</summary>
+        public string DeviceId { get; } = ownDevice ?? (executor as IEmbeddingDeviceExecutor)?.DeviceId ?? executor.Id;
+
+        /// <summary>The provider's own executor handed the stage to the pool's executors: it takes no more batches (its batches in flight finish).</summary>
+        public bool Retired => Volatile.Read(ref retired) == 1;
+
+        public void Retire() => Volatile.Write(ref retired, 1);
+
+        /// <summary>Takes batches again (every pool device left the stage).</summary>
+        public bool Revive() => Interlocked.CompareExchange(ref retired, 0, 1) == 1;
+
         /// <summary>Texts per call at most on this executor (the plan's per-executor batch size; null: the stage's batch size).</summary>
         public int? MaxBatchTexts { get; } = maxBatchTexts;
         private readonly Lock gate = new();
@@ -569,14 +853,14 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         public bool HasSlot => InFlight < Max;
 
         /// <summary>The device's meter in a device pool (null outside one).</summary>
-        public DeviceMeter? Device { get; } = pool is null ? null
+        public DeviceMeter? Device { get; } = own ?? (pool is null ? null
             : pool.Device((executor as IEmbeddingDeviceExecutor)?.DeviceId ?? executor.Id, executor.Capacity.DeviceName ?? executor.Id,
-                (executor as IEmbeddingDeviceExecutor)?.PoolDeviceKind ?? executor.Capacity.DeviceKind, executor.Capacity.Sessions);
+                (executor as IEmbeddingDeviceExecutor)?.PoolDeviceKind ?? executor.Capacity.DeviceKind, executor.Capacity.Sessions));
 
-        /// <summary>Why the executor takes no more work (null: it does).</summary>
+        /// <summary>Why the executor takes no more work (null: it does, or it was retired).</summary>
         public string? Failure => Volatile.Read(ref failure);
         public string FailureState => Volatile.Read(ref failureState);
-        public bool Alive => Failure is null;
+        public bool Alive => Failure is null && !Retired;
 
         /// <summary>Takes the executor out of the run (its batches in flight still finish); false when it was already out.</summary>
         public bool TakeOut(string state, string reason)
@@ -636,6 +920,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             var capacity = Executor.Capacity;
             return new EmbeddingExecutorInfo(Executor.Id, capacity.DeviceKind, capacity.DeviceName, Max, InFlight, Rate, capacity.FreeDeviceMemoryBytes)
             {
+                // The provider's own executors are not pool executors for the scheduler (its measurements keep them apart).
                 DeviceId = (Executor as IEmbeddingDeviceExecutor)?.DeviceId, CompletedTexts = Interlocked.Read(ref Completed),
             };
         }
@@ -650,9 +935,57 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
     /// <summary>One execution of the stage: the fetcher, dispatcher and writer tasks and their shared state.</summary>
     private sealed class StageRun(EmbeddingIndexer owner, string projectId, IEmbeddingProvider provider, EmbeddingStageOptions options,
-        EmbeddingWorkSignal signal, EmbeddingStageContext context, IReadOnlyList<ExecutorState> executors, EmbeddingSchedulerChoice choice,
-        int batchSize, int queueDepth, IReadOnlyCollection<string>? excluded, long initialTotal, bool stealTail = false)
+        EmbeddingWorkSignal signal, EmbeddingStageContext context, IReadOnlyList<ExecutorState> initialExecutors, EmbeddingSchedulerChoice choice,
+        int initialBatchSize, int initialQueueDepth, IReadOnlyCollection<string>? excluded, long initialTotal, bool initialStealTail = false, bool poolMayJoin = false)
     {
+        // A device pool may join the running stage (TryJoin): the executors, batch size, prefetch depth and tail stealing change then.
+        private readonly Lock joinGate = new();
+        private ExecutorState[] executorArray = [.. initialExecutors];
+        private OpenedPool? joinedPool;
+        private bool closed;
+        private int batchSize = initialBatchSize;
+        private int queueDepth = initialQueueDepth;
+        private bool stealTail = initialStealTail;
+        private TaskCompletionSource taken = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private IReadOnlyList<ExecutorState> executors => Volatile.Read(ref executorArray);
+
+        /// <summary>Every executor of the stage (the provider's own ones first, then those of a pool that joined).</summary>
+        public IReadOnlyList<ExecutorState> States => executors;
+        public int BatchSize => Volatile.Read(ref batchSize);
+
+        /// <summary>The pool that joined the stage (null: none).</summary>
+        public OpenedPool? JoinedPool { get { lock (joinGate) return joinedPool; } }
+
+        public bool Owns(OpenedPool pool) { lock (joinGate) return ReferenceEquals(joinedPool, pool); }
+
+        /// <summary>No pool joins any more (the stage ended).</summary>
+        public void Close() { lock (joinGate) closed = true; }
+
+        /// <summary>
+        /// Adds a pool's executors to the running stage; the executors there before (the provider's own) take no more batches. False when the
+        /// stage has ended or a pool joined already.
+        /// </summary>
+        public bool TryJoin(OpenedPool pool, IReadOnlyList<ExecutorState> added, int batch, int depth, bool steal)
+        {
+            ExecutorState[] before;
+            lock (joinGate)
+            {
+                if (closed || joinedPool is not null) return false;
+                joinedPool = pool;
+                before = executorArray;
+                Volatile.Write(ref batchSize, batch);
+                Volatile.Write(ref queueDepth, depth);
+                Volatile.Write(ref stealTail, steal);
+                Volatile.Write(ref executorArray, [.. before, .. added]);
+            }
+            foreach (var state in before) state.Retire();
+            context.Embed.SetQueueDepth(depth);
+            SlotFreed();
+            Interlocked.Exchange(ref taken, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
+            return true;
+        }
+
         private readonly IKnowledgeIndexWriter writer = owner.Writer;
         private readonly ILogger logger = owner.Logger;
         private readonly ConcurrentDictionary<string, byte> inFlight = new(StringComparer.Ordinal);
@@ -662,11 +995,13 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
         /// <summary>Batches a faster executor computed again at the tail (work stealing).</summary>
         public int Steals => Volatile.Read(ref steals);
-        private readonly Channel<WorkBatch> batches = Channel.CreateBounded<WorkBatch>(new BoundedChannelOptions(queueDepth)
+        // The fetcher keeps at most queueDepth batches prepared (a joining pool may raise it up to the channel's bound).
+        private readonly Channel<WorkBatch> batches = Channel.CreateBounded<WorkBatch>(new BoundedChannelOptions(poolMayJoin ? IndexingEngineApi.MaxQueueDepth : initialQueueDepth)
         {
             SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait,
         });
-        private readonly Channel<BatchResult> results = Channel.CreateBounded<BatchResult>(new BoundedChannelOptions(Math.Max(2, executors.Sum(e => e.Max) * 2))
+        private readonly Channel<BatchResult> results = Channel.CreateBounded<BatchResult>(new BoundedChannelOptions(
+            Math.Max(poolMayJoin ? 4 * IndexingEngineApi.MaxConcurrentBatchesPerExecutor : 2, initialExecutors.Sum(e => e.Max) * 2))
         {
             SingleReader = true, FullMode = BoundedChannelFullMode.Wait,
         });
@@ -789,7 +1124,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             context.Embed.SetQueue(batches.Reader.Count, Math.Max(0, Interlocked.Read(ref queuedTexts)), QueueDevice);
 
         /// <summary>The device kind the prepared batches wait for: the executors' common kind (null when they differ).</summary>
-        private string? QueueDevice => executors.Select(e => e.Executor.Capacity.DeviceKind).Distinct(StringComparer.Ordinal).ToList() is [var only] ? only : null;
+        private string? QueueDevice => executors.Where(e => !e.Retired).Select(e => e.Executor.Capacity.DeviceKind).Distinct(StringComparer.Ordinal).ToList() is [var only]
+            ? only : null;
 
         private void Fail(Exception ex)
         {
@@ -806,7 +1142,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         {
             try
             {
-                var fetchSize = Math.Clamp(batchSize * 4, 64, 4096);
+                var fetchSize = Math.Clamp(BatchSize * 4, 64, 4096);
                 // A pass that starts after the file stage has finished sees every chunk; a pass that started before may have missed a chunk
                 // committed with a lower id than the cursor (impossible with the single writer, but cheap to rule out): it is verified then.
                 var completePass = signal.IsCompleted;
@@ -828,8 +1164,14 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                         var queued = Interlocked.Read(ref done) + inFlight.Count;
                         if (queued > known) context.Embed.SetTotal(queued);
                         // Length-sorted batches: texts of similar length share a batch (less padding on GPUs, even work per CPU worker).
-                        foreach (var batch in fresh.OrderByDescending(i => i.Text.Length).ThenBy(i => i.ChunkId).Chunk(batchSize))
+                        foreach (var batch in fresh.OrderByDescending(i => i.Text.Length).ThenBy(i => i.ChunkId).Chunk(BatchSize))
                         {
+                            while (poolMayJoin && batches.Reader.Count >= Volatile.Read(ref queueDepth))
+                            {
+                                var next = Volatile.Read(ref taken).Task;
+                                if (batches.Reader.Count < Volatile.Read(ref queueDepth)) break;
+                                await next.WaitAsync(token);
+                            }
                             // Counted before it is queued: the dispatcher may take it before this line returns.
                             Interlocked.Add(ref queuedTexts, batch.Length);
                             await batches.Writer.WriteAsync(new WorkBatch(batch, batch.Sum(i => (long)i.Text.Length)), token);
@@ -916,7 +1258,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                     running.RemoveAll(t => t.IsCompleted);
                 }
                 // Every batch is dispatched: free fast executors take over the slow ones' last batches.
-                if (stealTail && executors.Count > 1 && !token.IsCancellationRequested) await StealTailAsync(running, token);
+                if (Volatile.Read(ref stealTail) && executors.Count(e => e.Alive) > 1 && !token.IsCancellationRequested) await StealTailAsync(running, token);
             }
             finally
             {
@@ -940,6 +1282,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             while (await batches.Reader.WaitToReadAsync(token))
             {
                 if (!batches.Reader.TryRead(out var batch)) continue;
+                if (poolMayJoin) Interlocked.Exchange(ref taken, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
                 Interlocked.Add(ref queuedTexts, -batch.Items.Count);
                 ReportQueue();
                 return batch;
@@ -970,7 +1313,14 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 var signal = Volatile.Read(ref slotFreed).Task;
                 var alive = executors.Where(e => e.Alive).ToList();
                 if (alive.Count == 0)
+                {
+                    // Every device of a pool that joined left the stage: the provider's own executors take over again (another batch may have
+                    // revived them meanwhile).
+                    if (executors.Where(e => e.Retired && e.Failure is null).Count(e => e.Revive()) > 0)
+                        logger.LogWarning("Embedding of {Project}: every device of the pool left the stage; the model's own placement takes over", projectId);
+                    if (executors.Any(e => e.Alive)) continue;
                     throw new NoExecutorLeftException("Every embedding device failed: " + string.Join("; ", executors.Select(e => $"{e.Executor.Id}: {e.Failure}")));
+                }
                 var free = alive.Where(e => e.HasSlot).ToList();
                 if (free.Count == 0)
                 {
@@ -1010,7 +1360,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         }
 
         /// <summary>Other executors still take work: a device that fails or pauses leaves the run and its batch goes to them.</summary>
-        private bool OthersAlive(ExecutorState executor) => executors.Any(e => !ReferenceEquals(e, executor) && e.Alive);
+        /// <remarks>The provider's own executors a pool replaced count too: they take over when every pool device left.</remarks>
+        private bool OthersAlive(ExecutorState executor) => executors.Any(e => !ReferenceEquals(e, executor) && (e.Alive || e.Retired && e.Failure is null));
 
         private void TakeOut(ExecutorState executor, string state, Exception ex)
         {

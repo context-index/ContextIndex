@@ -223,6 +223,57 @@ public sealed class LicensingTests
         }).CheckAsync()).State);
     }
 
+    [Fact]
+    public async Task A_check_before_the_host_has_started_is_not_a_license_state_and_the_hosts_check_after_the_start_makes_a_valid_license_usable()
+    {
+        var host = new FakePluginHost(Plugin, Instance, Now) { License = Issue(), Started = false };
+        var guard = Guard(host);
+        var seen = new List<PluginLicenseStatus>();
+        guard.Checked += seen.Add;
+
+        // The plugin checks while it registers, before the host's services exist: work is refused, nothing is reported or cached.
+        var early = await guard.CheckAsync();
+        Assert.Equal(PluginLicenseStates.Invalid, early.State);
+        Assert.Contains("cannot be checked yet", early.Message, StringComparison.Ordinal);
+        Assert.True(guard.AwaitingHost);
+        Assert.Null(await guard.CheckIfReadyAsync());
+        Assert.Empty(host.Reported);
+        Assert.Empty(seen);
+        await Assert.ThrowsAsync<PluginWorkRefusedException>(() => guard.EnsureLicensedAsync("export"));
+
+        // The host's startup pass runs the plugin's check once it has started: the plugin sees the valid license (event) and its work runs.
+        host.Started = true;
+        Assert.Equal(PluginLicenseStates.Valid, (await host.Check!(CancellationToken.None)).State);
+        Assert.False(guard.AwaitingHost);
+        Assert.Equal(PluginLicenseStates.Valid, Assert.Single(seen).State);
+        Assert.Equal(PluginLicenseStates.Valid, Assert.Single(host.Reported).State);
+        Assert.Equal("LIC-1", (await guard.EnsureLicensedAsync("export")).License!.LicenseId);
+        Assert.Equal(PluginLicenseStates.Valid, (await guard.CheckIfReadyAsync())!.State);
+    }
+
+    [Fact]
+    public async Task An_invalid_or_missing_license_is_still_refused_after_the_start()
+    {
+        var host = new FakePluginHost(Plugin, Instance, Now) { License = Issue(key: Stranger), Started = false };
+        var guard = Guard(host);
+        var seen = new List<PluginLicenseStatus>();
+        guard.Checked += seen.Add;
+        await guard.CheckAsync();
+        Assert.Empty(seen);
+
+        host.Started = true;
+        var status = await host.Check!(CancellationToken.None);
+        Assert.False(status.IsUsable);
+        Assert.False(Assert.Single(seen).IsUsable);
+        Assert.False(guard.AwaitingHost);
+        await Assert.ThrowsAsync<PluginWorkRefusedException>(() => guard.EnsureLicensedAsync());
+
+        host.License = null;
+        Assert.Equal(PluginLicenseStates.Missing, (await host.Check!(CancellationToken.None)).State);
+        Assert.Equal(PluginLicenseStates.Missing, seen.Last().State);
+        await Assert.ThrowsAsync<PluginWorkRefusedException>(() => guard.EnsureLicensedAsync());
+    }
+
     private sealed class FakeRefresh(Func<LicenseRefreshRequest, byte[]?> answer) : ILicenseRefreshClient
     {
         public List<LicenseRefreshRequest> Requests { get; } = [];
