@@ -989,6 +989,8 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         private readonly IKnowledgeIndexWriter writer = owner.Writer;
         private readonly ILogger logger = owner.Logger;
         private readonly ConcurrentDictionary<string, byte> inFlight = new(StringComparer.Ordinal);
+        /// <summary>The text hashes stored while the fetcher reads a page (null: no page is being read; see <see cref="FetchPageAsync"/>).</summary>
+        private ConcurrentDictionary<string, byte>? storedWhileReading;
         /// <summary>The batches being computed (and their attempts, for the work stealing at the tail).</summary>
         private readonly ConcurrentDictionary<WorkBatch, BatchRun> runs = new(ReferenceEqualityComparer.Instance);
         private int steals;
@@ -1153,8 +1155,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 long cursor = start.FirstPendingChunkId is { } first ? Math.Max(0, first - 1) : start.MaxChunkId;
                 while (!token.IsCancellationRequested)
                 {
-                    var page = await writer.GetPendingEmbeddingsPageAsync(new EmbeddingWorkQuery(provider.ModelKey, [projectId], cursor, fetchSize, excluded), token);
-                    var fresh = page.Items.Where(i => inFlight.TryAdd(i.TextHash, 0)).ToList();
+                    var (page, fresh) = await FetchPageAsync(cursor, fetchSize, token);
                     var advanced = page.NextAfterChunkId != cursor;
                     cursor = page.NextAfterChunkId;
                     if (fresh.Count > 0)
@@ -1210,6 +1211,36 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             {
                 batches.Writer.TryComplete();
             }
+        }
+
+        /// <summary>
+        /// The next page of pending work and its texts that are neither in flight nor stored. The page is a snapshot of the database: a vector
+        /// committed while it is read is missing from it and has left <see cref="inFlight"/> by the time the page arrives, so a later chunk
+        /// with the same text would be embedded (and counted) a second time. The writer therefore notes what it stores while a page is read.
+        /// </summary>
+        private async Task<(EmbeddingWorkPage Page, List<EmbeddingWorkPageItem> Fresh)> FetchPageAsync(long cursor, int fetchSize, CancellationToken token)
+        {
+            var meanwhile = new ConcurrentDictionary<string, byte>(StringComparer.Ordinal);
+            Interlocked.Exchange(ref storedWhileReading, meanwhile);
+            try
+            {
+                var page = await writer.GetPendingEmbeddingsPageAsync(new EmbeddingWorkQuery(provider.ModelKey, [projectId], cursor, fetchSize, excluded), token);
+                return (page, page.Items.Where(i => Claim(i.TextHash, meanwhile)).ToList());
+            }
+            finally
+            {
+                Volatile.Write(ref storedWhileReading, null);
+            }
+        }
+
+        /// <summary>Takes a text into flight; false when it is in flight already, or was stored while its page was read.</summary>
+        private bool Claim(string textHash, ConcurrentDictionary<string, byte> storedMeanwhile)
+        {
+            if (!inFlight.TryAdd(textHash, 0)) return false;
+            // Checked after the claim: the writer notes a stored text before it takes it out of flight.
+            if (!storedMeanwhile.ContainsKey(textHash)) return true;
+            inFlight.TryRemove(textHash, out _);
+            return false;
         }
 
         private async Task WaitStoredAsync(TimeSpan timeout, CancellationToken token)
@@ -1676,7 +1707,13 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             var total = Interlocked.Add(ref done, pairs.Count);
             Interlocked.Add(ref tokens, batchTokens);
             context.Embed.Add(pairs.Count);
-            foreach (var (hash, _) in pairs) inFlight.TryRemove(hash, out _);
+            // A page read before this commit still lists these texts: noted for it before they leave flight.
+            var reading = Volatile.Read(ref storedWhileReading);
+            foreach (var (hash, _) in pairs)
+            {
+                reading?.TryAdd(hash, 0);
+                inFlight.TryRemove(hash, out _);
+            }
             pairs.Clear();
             Interlocked.Exchange(ref stored, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
             var known = context.Embed.Total ?? total;
