@@ -117,8 +117,9 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
             var deps = set.Deps.TryGetValue(id, out var d) ? d : ShotResolver.Resolve(model, id, call, shot.Evidence);
             var meta = metadata.GetValueOrDefault(id);
             shot.Area = id.Split('/')[0];
-            // Light only, except the areas taken in more themes (the Dark Mode plugin's page); a dropped theme's variants are removed below.
-            shot.Themes = config.Screenshots.ThemesOf(shot.Area);
+            // Light and dark, except the screenshots of ContextIndex without a dark theme (light only); a dropped theme's variants are
+            // removed below, a new theme's variants are added as missing until they are generated.
+            shot.Themes = config.Screenshots.ThemesOf(shot.Id, shot.Area);
             shot.Kind = call?.Kind ?? meta?.Kind ?? "detail";
             shot.Route = call?.Route;
             shot.Target = call?.Target ?? "";

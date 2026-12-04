@@ -189,22 +189,31 @@ public sealed class ScreenshotStorageConfig
     public string Docs { get; init; } = "docs-site/docs/";
 
     /// <summary>
-    /// The themes every screenshot is taken in: ContextIndex has the light theme only (the dark theme is the Dark Mode plugin's).
+    /// The themes every screenshot is taken in (owner decision 2026-12-04): the light theme (ContextIndex's own) and the dark theme (the
+    /// Dark Mode plugin's, taken with its documentation stand-in tools/showcase/Docs/DocsDarkModePlugin.cs); see <see cref="Screenshots.ScreenshotThemes"/>.
     /// </summary>
-    public List<string> Themes { get; init; } = ["light"];
+    public List<string> Themes { get; init; } = [.. Screenshots.ScreenshotThemes.All];
+
+    /// <summary>Areas whose screenshots are taken in other themes than <see cref="Themes"/> (area → themes). None by default.</summary>
+    public Dictionary<string, List<string>> AreaThemes { get; init; } = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Areas whose screenshots are taken in more themes (area → themes): the Dark Mode plugin's page (<c>dark-mode/*</c>) in the light and
-    /// the dark theme, with the plugin's documentation stand-in (tools/showcase/Docs/DocsDarkModePlugin.cs).
+    /// Screenshots taken in other themes than their area's (id → themes): by default the screenshots that show ContextIndex without a dark
+    /// theme, in the light theme only (<see cref="Screenshots.ScreenshotThemes.LightOnly"/>).
     /// </summary>
-    public Dictionary<string, List<string>> AreaThemes { get; init; } = new(StringComparer.Ordinal) { ["dark-mode"] = ["light", "dark"] };
+    public Dictionary<string, List<string>> ShotThemes { get; init; } =
+        Screenshots.ScreenshotThemes.LightOnly.ToDictionary(id => id, _ => new List<string> { Screenshots.ScreenshotThemes.Light }, StringComparer.Ordinal);
 
-    /// <summary>Every theme a variant may have: <see cref="Themes"/> and those of <see cref="AreaThemes"/>, in that order.</summary>
+    /// <summary>Every theme a variant may have: <see cref="Themes"/> and those of <see cref="AreaThemes"/> and <see cref="ShotThemes"/>, in that order.</summary>
     [JsonIgnore]
-    public List<string> AllThemes => Themes.Concat(AreaThemes.Values.SelectMany(t => t)).Distinct(StringComparer.Ordinal).ToList();
+    public List<string> AllThemes => Themes.Concat(AreaThemes.Values.SelectMany(t => t)).Concat(ShotThemes.Values.SelectMany(t => t))
+        .Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The themes of the screenshots of <paramref name="area"/>: the area's own list, else null (<see cref="Themes"/>).</summary>
     public List<string>? ThemesOf(string area) => AreaThemes.TryGetValue(area, out var themes) ? [.. themes] : null;
+
+    /// <summary>The themes of the screenshot <paramref name="id"/>: its own list, else its area's, else null (<see cref="Themes"/>).</summary>
+    public List<string>? ThemesOf(string id, string area) => ShotThemes.TryGetValue(id, out var themes) ? [.. themes] : ThemesOf(area);
 }
 
 public sealed class VideoConfig
