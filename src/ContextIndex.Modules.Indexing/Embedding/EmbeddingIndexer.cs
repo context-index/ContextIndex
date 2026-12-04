@@ -326,12 +326,15 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             joining is not null);
         if (joining is not null) _ = JoinPoolAsync(run, joining, projectId, provider, options, choice, poolSource!.Value.Scheduler, meter);
         EmbeddingRunResult outcome;
+        // The stage ended before its pool was planned and opened (the background plan): its device set is not known.
+        var undecided = false;
         try
         {
             outcome = await run.ExecuteAsync(cancellationToken);
         }
         finally
         {
+            undecided = joining is { IsCompleted: false };
             // A pool that is still being planned or opened is no longer needed (one that opens anyway is freed by the join).
             run.Close();
             stageEnded.Cancel();
@@ -345,6 +348,19 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         {
             try { poolSettings?.Record(pool.Model, poolDevices); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device pool's outcome failed"); }
+        }
+        if (poolSource is not null && !outcome.Paused && !outcome.Degraded
+            && StageSet(pool, ownDevice, undecided || joining is { IsCompletedSuccessfully: true, Result: not null }) is { } set)
+        {
+            // The whole stage's throughput of its device set, kept across restarts: the scheduler compares the sets with it (P-26).
+            var stage = new EmbeddingDeviceSetStage(set.Devices, set.Single, outcome.Embedded, meter.Elapsed.TotalSeconds);
+            if (stage.Counts)
+            {
+                logger.LogInformation("Embedding stage of {Project} on {Set}: {Texts} texts in {Seconds:0.0} s ({Rate:0} texts/s)", projectId, stage.SetKey,
+                    stage.Texts, stage.Seconds, stage.TextsPerSecond);
+                try { poolSettings?.RecordSetRate(provider.ModelKey, stage); }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device set's throughput failed"); }
+            }
         }
         var result = outcome with
         {
@@ -424,6 +440,19 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
     private static string Join(string? first, string second) => string.IsNullOrEmpty(first) ? second : first + " " + second;
 
+    /// <summary>
+    /// The device set a stage of a pool scheduler ran on, for its throughput: the pool's devices when a pool joined (the stretch on the
+    /// provider's own sessions before it is part of the pool's stage), the provider's own placement when no pool was planned or opened. Null
+    /// when the stage ended before its pool was decided or opened, or a pool opened too late to join: neither set ran the stage.
+    /// </summary>
+    internal static (IReadOnlyList<string> Devices, bool Single)? StageSet(IReadOnlyList<string>? poolDevices, string? ownDevice, bool poolMissed) =>
+        poolDevices is { Count: > 0 } devices ? ([.. devices.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)], false)
+        : poolMissed ? null
+        : (ownDevice is null ? [] : [ownDevice], true);
+
+    private static (IReadOnlyList<string> Devices, bool Single)? StageSet(OpenedPool? pool, string? ownDevice, bool poolMissed) =>
+        StageSet(pool?.Executors.Select(e => (e as IEmbeddingDeviceExecutor)?.DeviceId ?? e.Id).ToList(), ownDevice, poolMissed);
+
     /// <summary>Waits until the file stage has listed every folder (or completed), at most <paramref name="wait"/>.</summary>
     internal static async Task WaitForPlanAsync(EmbeddingWorkSignal signal, TimeSpan wait, CancellationToken cancellationToken)
     {
@@ -468,13 +497,17 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         {
             Precision = candidates.Precision, SelectedDeviceIds = selected, ConsistencyThreshold = candidates.ConsistencyThreshold,
             LogicalProcessors = Environment.ProcessorCount, CpuBudgetThreads = IndexingCpuBudget.MaxThreads, DefaultBatchSize = defaultBatch,
-            PlannedTexts = planned,
+            PlannedTexts = planned, MeasuredSetRates = preferences.SetRatesOf(provider.ModelKey),
         };
         logger.LogInformation("Planning the embedding device pool of {Project}: {Pending} pending texts, {Planned} planned", projectId, toEmbed, planned);
         var plan = PluginCall.InvokePlan(() => scheduler.PlanDevices(request), logger, "PlanDevices");
         if (plan is null) return null;
         var (uses, refused) = ValidatePoolPlan(plan, devices);
-        if (uses.Count == 0) return null;
+        if (uses.Count == 0)
+        {
+            KeepOneDevice(projectId, candidates.Model, devices, refused, Clip(plan.Note));
+            return null;
+        }
         IEmbeddingDevicePool opened;
         try
         {
@@ -493,6 +526,23 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             return null;
         }
         return new OpenedPool(opened, candidates.Model, devices, [.. refused, .. opened.Refused], plan.BatchSize, Clip(plan.Note));
+    }
+
+    /// <summary>
+    /// The scheduler planned no device of the pool (e.g. one device measured faster): the log has its note, and the devices it left out keep
+    /// the reason in the per-device figures (the pool overview shows it).
+    /// </summary>
+    private void KeepOneDevice(string projectId, string model, IReadOnlyList<EmbeddingPoolDevice> devices, IReadOnlyList<EmbeddingPoolDeviceRefusal> refused, string? note)
+    {
+        if (refused.Count == 0 && note is null) return;
+        logger.LogInformation("Embedding {Project} without a device pool: {Note}{Refused}", projectId, note ?? "the scheduler planned no device",
+            refused.Count == 0 ? "" : "; left out: " + string.Join("; ", refused.Select(r => $"{r.Id} ({r.Reason})")));
+        if (refused.Count == 0) return;
+        var outcomes = refused.Select(r => devices.FirstOrDefault(d => d.Id == r.Id) is var device
+            ? new EmbeddingPoolDeviceOutcome(r.Id, device?.Name ?? r.Id, device?.Kind ?? EmbeddingPoolDeviceKinds.Gpu, EmbeddingPoolDeviceStates.Refused, 0, 0, null, r.Reason)
+            : null!).ToList();
+        try { poolSettings?.Record(model, outcomes); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device pool's outcome failed"); }
     }
 
     /// <summary>The stage uses the pool: the scheduler hears of it (once per stage) and the log names its devices.</summary>
