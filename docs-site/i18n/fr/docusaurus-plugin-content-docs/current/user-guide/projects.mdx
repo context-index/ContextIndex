@@ -310,6 +310,14 @@ La vue d’ensemble présente les chiffres clés et la structure. Ouvrez les sou
 Un clic sur un projet ouvre sa page (`/projects/<id>`). Les lecteurs voient la même page en lecture seule, avec la note <span
 class="ci-ui" data-key="ProjectReadOnly">Vous pouvez lire ce projet, mais pas modifier sa configuration.</span>
 
+Dans l'onglet d'indexation, <span class="ci-ui" data-key="ResLimProjectTitle">Limites de ressources (ce projet)</span> comporte le champ <span class="ci-ui" data-key="ResLimCpu">Limite CPU</span> (de 10 à 100 %) : <span class="ci-ui" data-key="ResLimProjectCpuHint">Réduit les processus de ce projet ; la limite CPU de l'indexation partagée par toutes les exécutions s'applique toujours.</span> Laissé vide, il affiche la valeur héritée (<span class="ci-ui" data-key="ResLimInherited">Hérité : …</span>). L'enregistrement est journalisé (`project.updated`) ; voir [Limites de ressources](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="L'onglet d'indexation d'un projet avec sa planification et ses limites de ressources"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="La page du projet FastAPI : en-tête avec les boutons, les quatre chiffres et la section Général"
@@ -790,7 +798,7 @@ vectoriel est construit en arrière-plan pendant que l'espace actif continue de 
    <span class="ci-ui" data-key="AccelerationState_failed">Échec</span>), la progression (<span class="ci-ui">… sur … (… %)</span>) et les actions
    <span class="ci-ui" data-key="Cancel">Annuler</span> (en construction), <span class="ci-ui" data-key="VectorSpaceActivate">Activer</span> (prêt) et <span class="ci-ui" data-key="Remove">Retirer</span>
    (remplacé ou en échec ; les vecteurs sont supprimés par la prochaine maintenance). <span class="ci-ui" data-key="Refresh">Actualiser</span> recharge la
-   progression.
+   progression. La suppression demande <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">Supprimer la version … ? Ses vecteurs sont supprimés par la prochaine maintenance et elle ne peut plus être activée.</span> et confirme avec <span class="ci-msg" data-key="VectorSpaceRemoved">La version … a été supprimée.</span>
 
 L'activation fait du profil d'embedding de la version celui du projet ; les recherches et l'indexation l'utilisent dès leur prochain
 appel. Chaque étape est auditée (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`,

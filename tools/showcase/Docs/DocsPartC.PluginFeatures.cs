@@ -46,6 +46,15 @@ public sealed partial class DocsPartC
         await page.Locator("[data-ui-id='admin.plugins.features.point']").First.WaitForAsync();
         await SettleAsync(page);
         await PageAsync(page, variant, "plugins/features-search", "/admin/plugins/features");
+        await GuardAsync($"plugins/features-no-match [{variant}]", async () =>
+        {
+            await page.Locator("#plugin-feature-search").FillAsync("zzzz");
+            await page.Locator("[data-ui-id='admin.plugins.features.clear']").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/features-no-match", "[data-ui-id='admin.plugins.features.controls']", pad: PanelPad);
+            await page.Locator("#plugin-feature-search").FillAsync("vector-search");
+            await page.Locator("[data-ui-id='admin.plugins.features.point']").First.WaitForAsync();
+        });
         await page.SetViewportSizeAsync(390, 844);
         await SettleAsync(page);
         await PageAsync(page, variant, "plugins/features-search-phone", "/admin/plugins/features");

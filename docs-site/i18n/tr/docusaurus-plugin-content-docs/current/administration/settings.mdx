@@ -173,7 +173,7 @@ yeniden sıralayıcısını getirmez: <span class="ci-ui" data-key="RerankNoPlug
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Yeniden sıralayıcı çok yavaşsa, başarısız olursa veya geçersiz yanıt verirse arama sessizce birleştirilmiş sırayı korur ve denetim günlüğü geri dönüşü kaydeder (saatte en fazla bir kez). Yeniden sıralayıcı, embedding için CPU ve GPU sınırlarını ve arka plan önceliğini kullanır (Kaynak sınırları).</span> |
 
 Bir eklenti yeniden sıralayıcı sağladığı sürece <span class="ci-ui" data-key="ObsSet_knowledge_size">Proje başına</span> bir projenin başka bir yeniden sıralayıcı kullanmasını
-sağlar: <span class="ci-ui" data-key="GroupBy_project">Proje</span> ve <span class="ci-ui" data-key="RerankProjectReranker">Bu projenin yeniden sıralayıcısı</span> seçeneklerini belirleyin ya da yukarıdaki
+sağlar: <span class="ci-ui" data-key="Project">Proje</span> ve <span class="ci-ui" data-key="RerankProjectReranker">Bu projenin yeniden sıralayıcısı</span> seçeneklerini belirleyin ya da yukarıdaki
 seçimi izlemek için <span class="ci-ui" data-quote="partial">Tüm projelerle aynı</span> seçeneğini seçin. <span class="ci-ui" data-key="RerankProjectOverrideHint">Bir proje başka bir
 yeniden sıralayıcı kullanabilir. Birden çok projedeki arama yalnızca hepsi aynı yeniden sıralayıcıyı kullandığında yeniden sıralanır.</span> Aynı
 seçimler **Yönetim → Eklentiler → Genişletme noktaları** altında, `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) ile veya

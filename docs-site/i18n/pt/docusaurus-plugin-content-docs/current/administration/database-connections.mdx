@@ -39,6 +39,8 @@ Mais abaixo: <span class="ci-ui" data-key="DbPoolProjects">Bases de dados de pro
 <span class="ci-ui" data-key="PostgresConnectorHint">Servidor, credenciais e definições TLS utilizados para criar e aceder a bases de dados de projetos.</span>
 <span class="ci-ui" data-key="OneProfilePerConnector">O ContextIndex mantém exatamente uma ligação por tipo de base de dados. Edite-a ou substitua-a aqui; não é possível criar uma segunda ligação PostgreSQL.</span>
 
+Quando um valor não é válido, a barra de gravação mostra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema a corrigir</span> ou <span class="ci-ui" data-key="ValidationProblemsMany">… problemas a corrigir</span>; um clique leva ao campo.
+
 <Screenshot
   name="database-connections/form"
   alt="O formulário da ligação PostgreSQL: anfitrião, porta, utilizador de aprovisionamento, palavra-passe, utilizador de execução, modo TLS, validação de certificados, certificado de raiz, tempo limite, base de dados de manutenção, o teste de aprovisionamento e os botões"
@@ -152,6 +154,8 @@ Ao escolher PostgreSQL, a ligação é testada primeiro. O assistente de projeto
 Sem projetos: <span class="ci-ui" data-key="NoProjectDatabases">Ainda não há bases de dados de projetos.</span> Um projeto é movido para outra base de dados com *Mudar base de dados* na
 respetiva página ([Projetos](../user-guide/projects)).
 
+<span class="ci-ui" data-key="RowsPerPage">Linhas por página</span>, por baixo de uma tabela, define quantas linhas cada página mostra; as tabelas de eliminações por concluir, bases de dados órfãs e sessões do servidor também o têm.
+
 ## Limpeza do armazenamento {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Restos de eliminações de projetos: eliminações por concluir e bases de dados de projetos sem projeto. Só são listadas as bases de dados criadas por esta instalação.</span>
@@ -165,7 +169,7 @@ projeto novo. As bases de dados retiradas só são mantidas após uma mudança d
 | Parte | Conteúdo |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Eliminações por concluir</span> | Projeto, estado (<span class="ci-ui" data-key="DeletionPending">Em espera</span>, <span class="ci-ui" data-key="DeletionRunning">Em curso</span>, <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span> com o motivo), quem a pediu e quando. <span class="ci-ui" data-key="RetryDeletion">Repetir a eliminação</span> elimina novamente o projeto. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Bases de dados órfãs</span> | Bases de dados cujo projeto já não existe (deixadas por uma eliminação interrompida de uma versão anterior) e ficheiros SQLite ou bases de dados PostgreSQL desta instalação que nenhum projeto usa. Selecione-as e escolha <span class="ci-ui">Remover selecionadas</span>; a confirmação lista o que é removido. Cada remoção fica registada na auditoria (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Bases de dados órfãs</span> | Bases de dados cujo projeto já não existe (deixadas por uma eliminação interrompida de uma versão anterior) e ficheiros SQLite ou bases de dados PostgreSQL desta instalação que nenhum projeto usa. Selecione-as e escolha <span class="ci-ui" data-key="RemoveSelectedOrphans">Remover selecionadas (…)</span>; a confirmação lista o que é removido. Cada remoção fica registada na auditoria (`project.storage.orphan-removed`). A caixa de diálogo <span class="ci-ui" data-key="RemoveOrphansTitle">Remover bases de dados órfãs</span> pergunta: <span class="ci-msg" data-key="RemoveOrphansConfirm">Remover definitivamente as bases de dados órfãs selecionadas (…)? Esta ação não pode ser anulada.</span> Depois, uma mensagem indica o resultado: <span class="ci-msg" data-key="OrphansRemoved">Bases de dados órfãs removidas: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Removidas: …. Não foi possível remover: … (…).</span> ou, para um ficheiro ainda em utilização que é eliminado no próximo arranque do servidor, <span class="ci-msg" data-key="OrphansRemoveScheduled">Removidas: …. Ainda em uso, eliminadas no próximo arranque do servidor: … (…).</span> |
 
 Um ficheiro ou uma base de dados só pertence a esta instalação se o nome corresponder exatamente ao nome que o ContextIndex gera para
 um dos seus projetos (o nome contém um hash do id da instalação). Os ficheiros de outras instalações ou programas nunca são listados nem

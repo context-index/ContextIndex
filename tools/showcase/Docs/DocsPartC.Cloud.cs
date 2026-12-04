@@ -49,6 +49,7 @@ public sealed partial class DocsPartC
             ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
             ["ContextIndex:Commerce:Enabled"] = "true",
             ["ContextIndex:Plugins:Enabled"] = "true",
+            ["ContextIndex:Plugins:PackageInstallAvailable"] = "true",
             ["ContextIndex:Plugins:Signing:FirstPartyKeyFingerprints:0"] = cloud.Key.Fingerprint,
             ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:PublicKey"] = cloud.Key.PublicKey,
             ["ContextIndex:Plugins:Signing:TrustedPublisherKeys:0:Name"] = "Sample publisher",
@@ -85,6 +86,13 @@ public sealed partial class DocsPartC
         await target.WithScopeAsync(sp => sp.GetRequiredService<PluginPackageInstaller>().InstallAsync(DemoHost.AdminScope,
             package, "sample-proto.cipkg", CancellationToken.None, source: "cloud",
             testPackage: new("sample-proto", CloudClient.HostVersion, "art_sample-proto")));
+
+        // A second package of the sample: a free plugin with free-plugin terms, uploaded (and refused until accepted) in the captures.
+        manifest["pricing"] = new System.Text.Json.Nodes.JsonObject { ["model"] = "free", ["mayBecomePaid"] = true };
+        await File.WriteAllTextAsync(Path.Combine(input, "contextindex-plugin.json"), manifest.ToJsonString());
+        freeTermsPackage = Path.Combine(data, "sample-free.cipkg");
+        await using (var file = File.Create(freeTermsPackage))
+            ContextIndex.Plugins.Signing.PluginPackageBuilder.Create(input, file, new(cloud.Key.PrivateKeyPem, "Sample publisher"));
 
         foreach (var variant in DocsVariant.All)
         {
