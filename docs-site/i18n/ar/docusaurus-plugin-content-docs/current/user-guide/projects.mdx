@@ -285,6 +285,14 @@ class="ci-ui">هل تريد إنشاء المشروع بقاعدة بيانات 
 يؤدي النقر على مشروع إلى فتح صفحته (`/projects/<id>`). يرى القرّاء الصفحة نفسها للقراءة فقط، مع الملاحظة <span
 class="ci-ui" data-key="ProjectReadOnly">يمكنك قراءة هذا المشروع، لكن لا يمكنك تغيير إعداداته.</span>
 
+في علامة تبويب الفهرسة يضم القسم <span class="ci-ui" data-key="ResLimProjectTitle">حدود الموارد (هذا المشروع)</span> الحقل <span class="ci-ui" data-key="ResLimCpu">حد المعالج</span> (من 10 إلى 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">يخفّض عمّال هذا المشروع؛ ويبقى حد المعالج للفهرسة المشترك بين كل التشغيلات ساريًا.</span> وإذا تُرك فارغًا عرض القيمة الموروثة (<span class="ci-ui" data-key="ResLimInherited">موروث: …</span>). ويُسجَّل الحفظ في سجل التدقيق (`project.updated`)؛ انظر [حدود الموارد](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="علامة تبويب الفهرسة في مشروع مع الجدول الزمني وحدود الموارد"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="صفحة مشروع FastAPI: رأس الصفحة مع الأزرار والأرقام الأربعة وقسم عام"
@@ -700,7 +708,7 @@ class="ci-ui" data-key="EntitiesByKind">الكيانات حسب النوع</span
 2. <span class="ci-ui" data-key="VectorSearchBackend">البحث المتجهي لهذا المشروع</span> (فقط عندما يساهم مكوّن إضافي ببحث متجهي): اختيار المشروع الخاص، أو <span class="ci-ui">مثل جميع المشاريع (…)</span> الذي يتبع الاختيار في نقاط التوسعة.
 3. <span class="ci-ui" data-key="VectorSpaceProfile">نموذج التضمين لفضاء المتجهات الجديد</span> و<span class="ci-ui" data-key="VectorSpaceBuild">بناء فضاء المتجهات</span>: يبدأ البناء بالمكوّن الإضافي المختار للبناء (<span class="ci-ui" data-key="VectorSpaceBuildStarted">يجري بناء فضاء المتجهات في الخلفية.</span>). ودون مكوّن إضافي للبناء يعرض القسم: <span class="ci-ui" data-key="VectorSpacesNoBuilder">يتطلب بناء فضاء متجهات جديد مكوّنًا إضافيًا لبناء فضاءات المتجهات (اختره ضمن نقاط التوسعة). ويظل بإمكانك تفعيل النسخ الموجودة والتراجع إليها وإزالتها.</span> ويسجّل البناء الأول فضاء المتجهات المستخدم حاليًا بوصفه النسخة 1.
 4. <span class="ci-ui" data-key="VectorSpaceRollback">التراجع</span>: يعيد المشروع إلى نسخته السابقة بعد التأكيد.
-5. النسخ، الأحدث أولًا، مع نموذج التضمين والحالة (<span class="ci-ui" data-key="VectorSpaceState_building">قيد البناء</span>، <span class="ci-ui" data-key="AccelerationState_ready">جاهز</span>، <span class="ci-ui" data-key="Active">نشط</span>، <span class="ci-ui" data-key="VectorSpaceState_retired">مُستبدَل</span>، <span class="ci-ui" data-key="ChatStatusError">فشل</span>) والتقدم (<span class="ci-ui">… من … (…٪)</span>) والإجراءات <span class="ci-ui" data-key="Cancel">إلغاء</span> (قيد البناء) و<span class="ci-ui" data-key="VectorSpaceActivate">تفعيل</span> (جاهز) و<span class="ci-ui" data-key="PluginUninstall">إزالة</span> (مُستبدَل أو فاشل؛ تحذف الصيانة التالية المتجهات). ويعيد <span class="ci-ui" data-key="Refresh">تحديث</span> تحميل التقدم.
+5. النسخ، الأحدث أولًا، مع نموذج التضمين والحالة (<span class="ci-ui" data-key="VectorSpaceState_building">قيد البناء</span>، <span class="ci-ui" data-key="AccelerationState_ready">جاهز</span>، <span class="ci-ui" data-key="Active">نشط</span>، <span class="ci-ui" data-key="VectorSpaceState_retired">مُستبدَل</span>، <span class="ci-ui" data-key="ChatStatusError">فشل</span>) والتقدم (<span class="ci-ui">… من … (…٪)</span>) والإجراءات <span class="ci-ui" data-key="Cancel">إلغاء</span> (قيد البناء) و<span class="ci-ui" data-key="VectorSpaceActivate">تفعيل</span> (جاهز) و<span class="ci-ui" data-key="Remove">إزالة</span> (مُستبدَل أو فاشل؛ تحذف الصيانة التالية المتجهات). ويعيد <span class="ci-ui" data-key="Refresh">تحديث</span> تحميل التقدم. تطرح الإزالة السؤال <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">هل تريد إزالة النسخة …؟ ستُحذف متجهاتها في الصيانة التالية، ولن يعود بالإمكان تفعيلها.</span> ثم تؤكد بالرسالة <span class="ci-msg" data-key="VectorSpaceRemoved">أُزيلت النسخة ….</span>
 
 يجعل التفعيل ملف التضمين التعريفي للنسخة ملفَّ المشروع، وتستخدمه عمليات البحث والفهرسة بدءًا من الاستدعاء التالي. ويُسجَّل كل خطوة في سجل التدقيق (`vector-space.version-created`، `vector-space.build-cancelled`، `vector-space.version-activated`، `vector-space.rolled-back`، `vector-space.version-removed`) مع الملف التعريفي قبل التغيير وبعده.
 

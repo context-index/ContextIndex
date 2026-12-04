@@ -171,7 +171,7 @@ ContextIndex bringt keinen eigenen Reranker mit: <span class="ci-ui" data-key="R
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">Ist der Reranker zu langsam, schlägt er fehl oder antwortet er ungültig, behält die Suche still die fusionierte Reihenfolge, und das Audit-Protokoll hält den Rückfall fest (höchstens einmal pro Stunde). Der Reranker verwendet die CPU- und GPU-Limits für Embeddings und die Hintergrundpriorität (Ressourcenlimits).</span> |
 
 Solange ein Plugin einen Reranker bereitstellt, lässt <span class="ci-ui" data-key="ObsSet_knowledge_size">Pro Projekt</span> ein Projekt einen anderen verwenden: Wähle das
-<span class="ci-ui" data-key="GroupBy_project">Projekt</span> und seinen <span class="ci-ui" data-key="RerankProjectReranker">Reranker dieses Projekts</span> oder <span class="ci-ui" data-quote="partial">Wie alle Projekte</span>,
+<span class="ci-ui" data-key="Project">Projekt</span> und seinen <span class="ci-ui" data-key="RerankProjectReranker">Reranker dieses Projekts</span> oder <span class="ci-ui" data-quote="partial">Wie alle Projekte</span>,
 um der Wahl oben zu folgen. <span class="ci-ui" data-key="RerankProjectOverrideHint">Ein Projekt kann einen anderen Reranker verwenden. Eine Suche über mehrere Projekte wird nur neu geordnet, wenn alle denselben Reranker verwenden.</span>
 Dieselbe Auswahl triffst du unter **Administration → Plugins → Erweiterungspunkte**, mit
 `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) oder `contextindex extensions select search-reranker <key> [--project <id>]`.

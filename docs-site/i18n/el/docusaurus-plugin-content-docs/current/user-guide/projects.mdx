@@ -297,6 +297,14 @@ class="ci-ui">Να δημιουργηθεί το έργο με δική του �
 Με ένα κλικ σε ένα έργο ανοίγει η σελίδα του (`/projects/<id>`). Οι Αναγνώστες βλέπουν την ίδια σελίδα μόνο για ανάγνωση, με τη σημείωση <span
 class="ci-ui" data-key="ProjectReadOnly">Μπορείτε να διαβάσετε αυτό το έργο, αλλά όχι να αλλάξετε τη διαμόρφωσή του.</span>
 
+Στην καρτέλα ευρετηρίασης, το <span class="ci-ui" data-key="ResLimProjectTitle">Όρια πόρων (αυτό το έργο)</span> έχει το πεδίο <span class="ci-ui" data-key="ResLimCpu">Όριο CPU</span> (10 έως 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Μειώνει τους εργάτες αυτού του έργου· το όριο CPU της ευρετηρίασης που μοιράζονται όλες οι εκτελέσεις εξακολουθεί να ισχύει.</span> Αν μείνει κενό, δείχνει την κληρονομούμενη τιμή (<span class="ci-ui" data-key="ResLimInherited">Κληρονομείται: …</span>). Η αποθήκευση καταγράφεται (`project.updated`)· δείτε [Όρια πόρων](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="Η καρτέλα ευρετηρίασης ενός έργου με το πρόγραμμα και τα όρια πόρων"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="Η σελίδα του έργου FastAPI: κεφαλίδα με κουμπιά, τα τέσσερα αριθμητικά στοιχεία και η ενότητα Γενικά"
@@ -754,8 +762,8 @@ class="ci-ui" data-key="EntitiesByKind">Οντότητες ανά είδος</sp
    <span class="ci-ui" data-key="AccelerationState_ready">Έτοιμο</span>, <span class="ci-ui" data-key="Active">Ενεργό</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Αντικατεστημένο</span>,
    <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>), την πρόοδο (<span class="ci-ui">… από … (…%)</span>) και τις ενέργειες
    <span class="ci-ui" data-key="Cancel">Ακύρωση</span> (σε δημιουργία), <span class="ci-ui" data-key="VectorSpaceActivate">Ενεργοποίηση</span> (έτοιμο) και
-   <span class="ci-ui" data-key="PluginUninstall">Αφαίρεση</span> (αντικατεστημένο ή αποτυχημένο· τα διανύσματα διαγράφονται στην επόμενη συντήρηση). Η
-   <span class="ci-ui" data-key="Refresh">Ανανέωση</span> φορτώνει ξανά την πρόοδο.
+   <span class="ci-ui" data-key="Remove">Αφαίρεση</span> (αντικατεστημένο ή αποτυχημένο· τα διανύσματα διαγράφονται στην επόμενη συντήρηση). Η
+   <span class="ci-ui" data-key="Refresh">Ανανέωση</span> φορτώνει ξανά την πρόοδο. Η αφαίρεση ρωτά <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">Αφαίρεση της έκδοσης …; Τα διανύσματά της διαγράφονται στην επόμενη συντήρηση και δεν μπορεί πλέον να ενεργοποιηθεί.</span> και επιβεβαιώνει με <span class="ci-msg" data-key="VectorSpaceRemoved">Η έκδοση … αφαιρέθηκε.</span>
 
 Η ενεργοποίηση κάνει το προφίλ ενσωμάτωσης της έκδοσης προφίλ του έργου· οι αναζητήσεις και η ευρετηρίαση το χρησιμοποιούν από την
 επόμενη κλήση τους. Κάθε βήμα καταγράφεται στον έλεγχο (`vector-space.version-created`, `vector-space.build-cancelled`,

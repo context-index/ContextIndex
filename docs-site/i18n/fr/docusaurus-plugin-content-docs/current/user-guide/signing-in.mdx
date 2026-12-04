@@ -46,6 +46,8 @@ n'êtes pas connecté.
 4. <span class="ci-ui" data-key="SignInLinkOffer">M'envoyer un lien de connexion par e-mail</span> : uniquement lorsqu'un administrateur autorise les [liens de connexion](#sign-in-links) et que l'envoi d'e-mails fonctionne.
 5. Le bouton de connexion d'entreprise, lorsque l'authentification unique est configurée.
 
+Chaque page de connexion possède aussi un sélecteur <span class="ci-ui" data-key="Language">Langue</span>. Le choix est enregistré pendant un an dans un cookie de ce navigateur ; pour un utilisateur connecté, il devient aussi la langue de ses notifications (journalisé sous `user.language-changed`). Voir [Langue](./interface#language).
+
 Pendant l'envoi d'un formulaire, son bouton affiche une petite animation d'attente à la place de son icône ; lorsque l'option *réduire les animations* est activée dans le système
 d'exploitation, il affiche un indicateur fixe.
 
@@ -347,6 +349,14 @@ Le lien de l'e-mail ouvre cette page dans le même navigateur :
 Ouvrez le menu utilisateur en haut à droite → **Profil** (`/account/profile`). À côté de <span class="ci-ui" data-key="ChangePassword">Changer le mot de passe</span>, vous trouverez deux
 sections pour les comptes locaux.
 
+En haut, le profil montre votre compte : votre rôle, votre accès aux projets et le sélecteur <span class="ci-ui" data-key="Language">Langue</span> de l'interface, qui définit aussi la langue de vos notifications.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="La section du compte dans le profil : rôle, accès aux projets et langue"
+/>
+
 ### Codes de récupération dans le profil {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -390,9 +400,8 @@ sections pour les comptes locaux.
    possibles jusqu'à ….</span> (10 minutes).
 2. Vos méthodes : type, nom, adresse ou numéro masqué, date d'ajout et de dernière utilisation. Si vous n'en avez aucune :
    <span class="ci-ui" data-key="SecurityNoMethods">Aucune clé d'accès ni aucun second facteur pour l'instant.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Renommer</span> et <span class="ci-ui" data-key="PluginUninstall">Supprimer</span> (<span class="ci-ui">Retirer … ? Cette méthode ne pourra plus servir à la
-   connexion. Les appareils mémorisés demanderont à nouveau un second facteur.</span>). Vous ne pouvez pas retirer le dernier second facteur requis par la politique :
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Un second facteur est requis pour votre compte : ajoutez-en un autre avant de retirer celui-ci.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Renommer</span> et <span class="ci-ui" data-key="SecurityRemove">Retirer</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">Retirer … ? Cette méthode ne pourra plus servir à la connexion. Les appareils mémorisés demanderont à nouveau un second facteur.</span>). Vous ne pouvez pas retirer le dernier second facteur requis par la politique :
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Un second facteur est requis pour votre compte : ajoutez-en un autre avant de retirer celui-ci.</span> Après la suppression, la page affiche <span class="ci-msg" data-key="SecurityRemoved">La méthode de connexion a été retirée.</span> Supprimer une méthode oublie aussi les appareils mémorisés, et un administrateur ne peut pas garder uniquement le SMS.
 4. <span class="ci-ui" data-key="PasskeyAdd">Ajouter une clé d'accès</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Ajouter une application d'authentification</span>, <span class="ci-ui" data-key="EmailCodeAdd">Ajouter les codes par
    e-mail</span>, <span class="ci-ui" data-key="SmsCodeAdd">Ajouter les codes par SMS</span> : seuls les types autorisés par un administrateur et qui fonctionnent sur ce serveur sont proposés.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Oublier les appareils mémorisés</span> : chaque navigateur mémorisé demande à nouveau le second facteur. Cette option s'affiche uniquement lorsque
@@ -408,6 +417,14 @@ Comment ajouter chaque méthode :
 | <span class="ci-ui" data-key="SignInKindSms">Code par SMS</span> | Saisissez le <span class="ci-ui" data-key="SmsPhoneNumber">Numéro de téléphone mobile</span> au format international (<span class="ci-ui">+41 79 123 45 67</span>), sélectionnez <span class="ci-ui" data-key="EmailCodeSend">Envoyer un code de confirmation</span>, puis saisissez le code. | <span class="ci-ui" data-key="SmsWeakestHint">Le SMS est le second facteur le plus faible (échange de carte SIM, interception). Les administrateurs ont besoin d'un autre facteur en plus du SMS.</span> |
 
 Jusqu'à 10 méthodes par type. Chaque modification est consignée dans le [journal d'audit](../administration/security-and-audit), sans jamais y inclure de code ni de clé.
+
+Une application d'authentification et les codes par SMS reçoivent un nom dans le champ <span class="ci-ui" data-key="SignInMethodName">Nom (facultatif)</span> lors de leur ajout, et <span class="ci-ui" data-key="SecurityRename">Renommer</span> modifie le nom d'une méthode dans une boîte de dialogue (<span class="ci-ui" data-key="Save">Enregistrer</span>, 64 caractères au maximum). Le code reçu par e-mail ou SMS se saisit dans le champ <span class="ci-ui" data-key="TwoFactorReceivedCode">Code</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="La boîte de dialogue pour renommer une méthode de connexion"
+/>
 
 ## Pages connexes {#related-pages}
 

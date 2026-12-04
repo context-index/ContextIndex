@@ -205,7 +205,7 @@ projects</span>); a click opens it:
 1. <span class="ci-ui" data-key="ChatScopeAll">All my projects</span> (<span class="ci-ui">… readable projects; access is checked for every question.</span>), <span
    class="ci-ui" data-key="ChatScopeProject">One project</span> or <span class="ci-ui" data-key="ChatScopeProjects">Selected projects</span>.
 2. The project (<span class="ci-ui" data-key="ChatChooseProject">Choose a project</span>) or the projects to tick.
-3. <span class="ci-ui" data-key="AiRtModelDone">Done</span>.
+3. <span class="ci-ui" data-key="ChatDone">Done</span>. It closes the panel, which also closes when you send a question.
 
 Your permissions are checked again for **every** question: a project you lost access to is not searched, and earlier answers that used it are
 hidden (<span class="ci-ui" data-key="ChatAnswerHidden">This answer used sources of projects you can no longer access; it is hidden.</span>).
@@ -340,9 +340,9 @@ by default) on top of the answer length.
    domain or <span class="ci-ui" data-key="ChatOriginMemory">Memory</span>.
 3. <span class="ci-ui" data-key="ChatFrom">From:</span> the origins of the whole answer: the projects, web domains, <span class="ci-ui" data-key="ChatOriginData">Project data</span>, <span
    class="ci-ui" data-key="ChatOriginReleaseNotes">Release notes</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memory</span> and <span class="ci-ui" data-key="ChatOriginModelLong">Model knowledge (not verified)</span>.
-4. The **source cards**, shown with <span class="ci-ui">Sources (…)</span>: one per source with its id, the file and project with the lines.
+4. The **source cards**, shown with <span class="ci-ui" data-key="ChatSourcesButton">Sources (…)</span>: one per source with its id, the file and project with the lines.
    Sources the answer did not cite are dimmed. A card opens the [sources](#citations-and-sources) at that source.
-5. <span class="ci-ui">Sources (…)</span> shows or hides the cards.
+5. <span class="ci-ui" data-key="ChatSourcesButton">Sources (…)</span> shows or hides the cards.
 6. <span class="ci-ui" data-key="ChatCopyAnswer">Copy answer</span>: the answer as Markdown, with its citation ids.
 7. <span class="ci-ui" data-key="ChatRegenerate">Regenerate</span> (only the last answer): the same question is answered again; the new answer replaces the old one.
 8. <span class="ci-ui" data-key="ChatFeedbackUp">Helpful</span> / <span class="ci-ui" data-key="ChatFeedbackDown">Not helpful</span>: your feedback (<span class="ci-ui" data-key="ChatFeedbackThanks">Thanks for your
@@ -380,6 +380,8 @@ the exact data. Questions about ContextIndex itself use the release notes of the
 ## Citations and sources {#citations-and-sources}
 
 A citation in the answer, or a source card, opens the <span class="ci-ui" data-key="ChatSourcesTitle">Sources</span> side sheet with the text the model was given:
+
+Clicking a citation opens the excerpt of that source (<span class="ci-ui" data-key="ChatSource">Source</span>) in the sheet; with Ctrl, Shift or the middle button the link behaves like any link. A cited id that was not among the given sources is shown as a marked chip: <span class="ci-ui" data-key="ChatUnverifiedCitation">Unverified citation: not among the retrieved sources</span>.
 
 <Screenshot
   name="chat/sources"
@@ -655,7 +657,7 @@ When a model cannot answer, the failed answer shows the reason, and below it the
 2. The reason, here <span class="ci-msg">The model '…' is not loaded and automatic loading is off. Please contact your administrator.</span>
 3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">This model is not loaded</span> with what to do (administrators: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">Automatic loading is off for this
    model. Load it under Local AI models, or switch to another model.</span>).
-4. <span class="ci-ui" data-key="ChatIssueSwitch">Models you can use now</span>, loaded ones first with their state: <span class="ci-ui">Use …</span> switches the
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Models you can use now</span>, loaded ones first with their state: <span class="ci-ui" data-key="ChatIssueUse">Use …</span> switches the
    conversation to it and answers the question again. Without any: <span class="ci-ui" data-key="ChatIssueNoAlternative">No other model is available right now. Try again
    later.</span>
 5. <span class="ci-ui" data-key="ChatIssueOpenModels">Open Local AI models</span> (administrators).

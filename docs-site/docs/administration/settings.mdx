@@ -170,8 +170,7 @@ own: <span class="ci-ui" data-key="RerankNoPlugins">No active plugin provides a 
 | 4 | <span class="ci-ui" data-key="RerankTimeLimit">Time limit</span> | 1500 ms | 50–30000 ms | <span class="ci-ui" data-key="RerankTimeLimitHint">When the reranker takes longer (50-30000 ms), the search answers in the fused order.</span> Setting `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">When the reranker is too slow, fails or gives an invalid answer, the search silently keeps the fused order and the audit log records the fallback (at most once an hour). The reranker uses the CPU and GPU limits of embedding and the background priority (Resource limits).</span> |
 
-While a plugin provides a reranker, <span class="ci-ui" data-key="ObsSet_knowledge_size">Per project</span> lets a project use another one: choose the <span
-class="ci-ui" data-key="GroupBy_project">Project</span> and its <span class="ci-ui" data-key="RerankProjectReranker">Reranker of this project</span>, or <span class="ci-ui" data-quote="partial">Same as
+While a plugin provides a reranker, <span class="ci-ui" data-key="ObsSet_knowledge_size">Per project</span> lets a project use another one: choose the <span class="ci-ui" data-key="Project">Project</span> and its <span class="ci-ui" data-key="RerankProjectReranker">Reranker of this project</span>, or <span class="ci-ui" data-quote="partial">Same as
 all projects</span> to follow the choice above. <span class="ci-ui" data-key="RerankProjectOverrideHint">A project can use a different reranker. A search across several projects is
 reranked only when all of them use the same reranker.</span> The same selections are made under **Administration → Plugins → Extension
 points**, with `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) or `contextindex extensions select search-reranker <key>

@@ -160,7 +160,7 @@ PostgreSQL، ونطاق التضمين الاختياري للمستودعات �
 | 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">إذا كان مُعيد الترتيب بطيئًا جدًا أو أخفق أو أعطى إجابة غير صالحة، يحتفظ البحث بصمت بالترتيب المدمج ويسجّل سجل التدقيق هذا الرجوع (مرة واحدة في الساعة على الأكثر). يستخدم مُعيد الترتيب حدود المعالج وGPU الخاصة بالتضمين وأولوية الخلفية (حدود الموارد).</span> |
 
 ما دام مكوّن إضافي يوفّر مُعيد ترتيب، يتيح الخيار <span class="ci-ui" data-key="ObsSet_knowledge_size">لكل مشروع</span> أن يستخدم المشروع مُعيد ترتيب آخر: اختر
-<span class="ci-ui" data-key="GroupBy_project">المشروع</span> ثم <span class="ci-ui" data-key="RerankProjectReranker">مُعيد ترتيب هذا المشروع</span>، أو <span class="ci-ui" data-quote="partial">مثل جميع
+<span class="ci-ui" data-key="Project">المشروع</span> ثم <span class="ci-ui" data-key="RerankProjectReranker">مُعيد ترتيب هذا المشروع</span>، أو <span class="ci-ui" data-quote="partial">مثل جميع
 المشاريع</span> ليتبع الاختيار أعلاه. <span class="ci-ui" data-key="RerankProjectOverrideHint">يمكن أن يستخدم المشروع مُعيد ترتيب آخر. لا يُعاد ترتيب البحث في عدة مشاريع إلا إذا
 استخدمت جميعها مُعيد الترتيب نفسه.</span> وتُجرى الاختيارات نفسها من **الإدارة ← المكوّنات الإضافية ← نقاط التوسعة**، أو باستخدام
 `PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) أو `contextindex extensions select search-reranker <key>

@@ -46,6 +46,8 @@ non hai effettuato l'accesso.
 4. <span class="ci-ui" data-key="SignInLinkOffer">Inviami un link di accesso via e-mail</span>: solo quando un amministratore consente i [link di accesso](#sign-in-links) e l'e-mail funziona.
 5. Il pulsante di accesso aziendale, quando il Single Sign-On è configurato.
 
+Ogni pagina di accesso ha anche un selettore <span class="ci-ui" data-key="Language">Lingua</span>. La scelta è memorizzata per un anno in un cookie di questo browser; per un utente connesso diventa anche la lingua delle sue notifiche (registrato come `user.language-changed`). Vedi [Lingua](./interface#language).
+
 Durante l'invio di un modulo, il relativo pulsante mostra una piccola animazione di attività al posto dell'icona; con l'opzione *riduci movimento* attivata nel sistema
 operativo mostra un simbolo statico.
 
@@ -331,6 +333,14 @@ Il link dell'e-mail apre questa pagina nello stesso browser:
 Apri il menu utente in alto a destra → **Profilo** (`/account/profile`). Accanto a <span class="ci-ui" data-key="ChangePassword">Cambia password</span> trovi due
 sezioni per gli account locali.
 
+In alto il profilo mostra il tuo account: il ruolo, l'accesso ai progetti e il selettore <span class="ci-ui" data-key="Language">Lingua</span> dell'interfaccia, che imposta anche la lingua delle notifiche.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="La sezione dell'account nel profilo: ruolo, accesso ai progetti e lingua"
+/>
+
 ### Codici di recupero nel profilo {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -370,8 +380,8 @@ sezioni per gli account locali.
    <span class="ci-ui" data-key="CurrentPassword">Password attuale</span> e seleziona <span class="ci-ui" data-key="Confirm">Conferma</span>, oppure <span class="ci-ui" data-key="SecurityConfirmWithPasskey">Conferma con una passkey</span>. Nei 10 minuti successivi all'accesso questo passaggio non è necessario. Poi: <span class="ci-ui">Identità confermata: è possibile apportare modifiche fino alle ….</span> (10 minuti).
 2. I tuoi metodi: tipo, nome, indirizzo o numero parzialmente nascosto, data di aggiunta e ultimo utilizzo. Se non ne hai ancora:
    <span class="ci-ui" data-key="SecurityNoMethods">Ancora nessuna passkey o secondo fattore.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Rinomina</span> e <span class="ci-ui" data-key="PluginUninstall">Rimuovi</span> (<span class="ci-ui">Rimuovere …? Questo metodo non potrà più essere usato per accedere. I dispositivi memorizzati chiederanno di nuovo un secondo fattore.</span>). Non puoi rimuovere l'ultimo secondo fattore richiesto dai criteri:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Per l'account è richiesto un secondo fattore: aggiungerne un altro prima di rimuovere questo.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Rinomina</span> e <span class="ci-ui" data-key="SecurityRemove">Rimuovi</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">Rimuovere …? Questo metodo non potrà più essere usato per accedere. I dispositivi memorizzati chiederanno di nuovo un secondo fattore.</span>). Non puoi rimuovere l'ultimo secondo fattore richiesto dai criteri:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Per l'account è richiesto un secondo fattore: aggiungerne un altro prima di rimuovere questo.</span> Dopo la rimozione la pagina indica <span class="ci-msg" data-key="SecurityRemoved">Il metodo di accesso è stato rimosso.</span> La rimozione di un metodo dimentica anche i dispositivi ricordati, e un amministratore non può tenere solo l'SMS.
 4. <span class="ci-ui" data-key="PasskeyAdd">Aggiungi una passkey</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Aggiungi un'app di autenticazione</span>, <span class="ci-ui" data-key="EmailCodeAdd">Aggiungi codici via e-mail</span>, <span class="ci-ui" data-key="SmsCodeAdd">Aggiungi codici via SMS</span>: solo i tipi consentiti da un amministratore e che funzionano su questo server.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Dimentica i dispositivi memorizzati</span>: ogni browser memorizzato richiederà di nuovo il secondo fattore. Compare solo quando
    è consentito memorizzare i dispositivi.
@@ -386,6 +396,14 @@ Come aggiungere ciascun metodo:
 | <span class="ci-ui" data-key="SignInKindSms">Codice via SMS</span> | Inserisci il <span class="ci-ui" data-key="SmsPhoneNumber">Numero di cellulare</span> in formato internazionale (<span class="ci-ui">+41 79 123 45 67</span>), seleziona <span class="ci-ui" data-key="EmailCodeSend">Invia un codice di conferma</span>, inserisci il codice. | <span class="ci-ui" data-key="SmsWeakestHint">L'SMS è il secondo fattore più debole (SIM swapping, intercettazione). Gli amministratori hanno bisogno di un altro fattore oltre all'SMS.</span> |
 
 Fino a 10 metodi per tipo. Ogni modifica viene registrata nel [registro di audit](../administration/security-and-audit), senza mai includere codici o chiavi.
+
+Un'app di autenticazione e i codici via SMS ricevono un nome nel campo <span class="ci-ui" data-key="SignInMethodName">Nome (facoltativo)</span> quando li aggiungi, e <span class="ci-ui" data-key="SecurityRename">Rinomina</span> cambia il nome di un metodo in una finestra (<span class="ci-ui" data-key="Save">Salva</span>, al massimo 64 caratteri). Il codice ricevuto via e-mail o SMS va nel campo <span class="ci-ui" data-key="TwoFactorReceivedCode">Codice</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="La finestra per rinominare un metodo di accesso"
+/>
 
 ## Pagine correlate {#related-pages}
 

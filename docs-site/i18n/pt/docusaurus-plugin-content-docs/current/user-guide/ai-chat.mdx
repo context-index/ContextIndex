@@ -205,7 +205,7 @@ projetos</span>); um clique abre-o:
 1. <span class="ci-ui" data-key="ChatScopeAll">Todos os meus projetos</span> (<span class="ci-ui">… projetos legíveis; o acesso é verificado em cada pergunta.</span>), <span
    class="ci-ui" data-key="ChatScopeProject">Um projeto</span> ou <span class="ci-ui" data-key="ChatScopeProjects">Projetos selecionados</span>.
 2. O projeto (<span class="ci-ui" data-key="ChatChooseProject">Escolha um projeto</span>) ou os projetos a selecionar.
-3. <span class="ci-ui" data-key="AiRtModelDone">Concluído</span>.
+3. <span class="ci-ui" data-key="ChatDone">Concluído</span>. Fecha o painel, que também se fecha quando envia uma pergunta.
 
 As suas permissões são verificadas novamente em **cada** pergunta: um projeto a que tenha perdido o acesso não é pesquisado, e as respostas anteriores que o utilizaram são
 ocultadas (<span class="ci-ui" data-key="ChatAnswerHidden">Esta resposta utilizou origens de projetos a que já não tem acesso; está oculta.</span>).
@@ -341,9 +341,9 @@ por predefinição), além do comprimento da resposta.
    web ou <span class="ci-ui" data-key="ChatOriginMemory">Memória</span>.
 3. <span class="ci-ui" data-key="ChatFrom">De:</span> as origens de toda a resposta: os projetos, domínios web, <span class="ci-ui" data-key="ChatOriginData">Dados do projeto</span>, <span
    class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span>, <span class="ci-ui" data-key="ChatOriginMemory">Memória</span> e <span class="ci-ui" data-key="ChatOriginModelLong">Conhecimento do modelo (não verificado)</span>.
-4. Os **cartões de fontes**, apresentados com <span class="ci-ui">Fontes (…)</span>: um por fonte, com o respetivo id, o ficheiro e o projeto com as linhas.
+4. Os **cartões de fontes**, apresentados com <span class="ci-ui" data-key="ChatSourcesButton">Fontes (…)</span>: um por fonte, com o respetivo id, o ficheiro e o projeto com as linhas.
    As fontes que a resposta não citou aparecem esbatidas. Um cartão abre as [fontes](#citations-and-sources) nessa fonte.
-5. <span class="ci-ui">Fontes (…)</span> mostra ou oculta os cartões.
+5. <span class="ci-ui" data-key="ChatSourcesButton">Fontes (…)</span> mostra ou oculta os cartões.
 6. <span class="ci-ui" data-key="ChatCopyAnswer">Copiar resposta</span>: a resposta em Markdown, com os ids das citações.
 7. <span class="ci-ui" data-key="ChatRegenerate">Regenerar</span> (apenas a última resposta): a mesma pergunta é respondida novamente; a nova resposta substitui a anterior.
 8. <span class="ci-ui" data-key="ChatFeedbackUp">Útil</span> / <span class="ci-ui" data-key="ChatFeedbackDown">Não útil</span>: o seu feedback (<span class="ci-ui" data-key="ChatFeedbackThanks">Obrigado pelo seu
@@ -381,6 +381,8 @@ os dados exatos. As perguntas sobre o próprio ContextIndex usam as notas de ver
 ## Citações e fontes {#citations-and-sources}
 
 Uma citação na resposta, ou um cartão de fonte, abre o painel lateral <span class="ci-ui" data-key="ChatSourcesTitle">Fontes</span> com o texto fornecido ao modelo:
+
+Um clique numa citação abre no painel o excerto dessa fonte (<span class="ci-ui" data-key="ChatSource">Origem</span>); com Ctrl, Shift ou o botão do meio, a ligação comporta-se como qualquer ligação. Um identificador citado que não estava entre as fontes fornecidas aparece como uma etiqueta assinalada: <span class="ci-ui" data-key="ChatUnverifiedCitation">Citação não verificada: não consta das origens recuperadas</span>.
 
 <Screenshot
   name="chat/sources"
@@ -656,7 +658,7 @@ Quando um modelo não consegue responder, a resposta com falha mostra o motivo e
 2. O motivo, neste caso <span class="ci-msg">O modelo '…' não está carregado e o carregamento automático está desativado. Contacte o seu administrador.</span>
 3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">Este modelo não está carregado</span> com instruções sobre o que fazer (administradores: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">O carregamento automático está desativado para este
    modelo. Carregue-o em Modelos de IA locais ou mude para outro modelo.</span>).
-4. <span class="ci-ui" data-key="ChatIssueSwitch">Modelos que pode usar agora</span>, com os modelos carregados primeiro e o respetivo estado: <span class="ci-ui">Usar …</span> muda a
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Modelos que pode usar agora</span>, com os modelos carregados primeiro e o respetivo estado: <span class="ci-ui" data-key="ChatIssueUse">Usar …</span> muda a
    conversa para esse modelo e volta a responder à pergunta. Se não houver nenhum: <span class="ci-ui" data-key="ChatIssueNoAlternative">Neste momento não há outro modelo disponível. Tente mais
    tarde.</span>
 5. <span class="ci-ui" data-key="ChatIssueOpenModels">Abrir Modelos de IA locais</span> (administradores).
