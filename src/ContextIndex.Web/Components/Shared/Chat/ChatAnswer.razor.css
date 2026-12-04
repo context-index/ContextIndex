@@ -72,9 +72,9 @@
     border-radius: var(--ci-radius-sm);
     padding: 1px 5px;
 }
-/* The answer's language is not the interface's: every block of text follows its own direction (the first letter outside code and citations,
-   which are isolated), so an English answer in the Arabic UI keeps its punctuation at the end of the line and an Arabic answer stays
-   right-to-left. Lists and quotes also get that direction as an attribute (ChatMarkdown), for their markers and bar. Code blocks stay LTR. */
+/* The answer's language is not the interface's: every block of text carries the direction of its own words as dir (ChatMarkdown,
+   TextDirection), so an English answer in the Arabic UI keeps its punctuation at the end of the line and an Arabic answer stays
+   right-to-left, also when it starts with a Latin name. Code and citations are isolated; code stays LTR. */
 .ci-chat-markdown ::deep p,
 .ci-chat-markdown ::deep li,
 .ci-chat-markdown ::deep h3,
@@ -83,8 +83,9 @@
 .ci-chat-markdown ::deep h6,
 .ci-chat-markdown ::deep blockquote,
 .ci-chat-markdown ::deep th,
-.ci-chat-markdown ::deep td { unicode-bidi: plaintext; text-align: start; }
-.ci-chat-markdown ::deep code, .ci-chat-markdown ::deep .ci-cites { unicode-bidi: isolate; }
+.ci-chat-markdown ::deep td { text-align: start; }
+.ci-chat-markdown ::deep code { direction: ltr; unicode-bidi: isolate; }
+.ci-chat-markdown ::deep .ci-cites { unicode-bidi: isolate; }
 .ci-chat-markdown ::deep pre { direction: ltr; text-align: left; }
 /* Code blocks: a header with the language and a copy button, then the code. */
 .ci-chat-markdown ::deep .ci-md-code { margin: 0 0 .85em; border: 1px solid var(--ci-border); border-radius: 10px; background: var(--ci-code-bg); overflow: hidden; }
@@ -266,14 +267,13 @@
     overflow-y: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    unicode-bidi: plaintext;
     text-align: start;
     font-size: 13px;
     line-height: 1.55;
     color: var(--ci-text-muted);
 }
 @media (prefers-reduced-motion: reduce) { .ci-chat-reasoning ::deep .ci-chat-reasoning-chevron { transition: none; } }
-.ci-chat-source-name { unicode-bidi: plaintext; text-align: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; color: var(--ci-text-strong); }
+.ci-chat-source-name { text-align: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; color: var(--ci-text-strong); }
 .ci-chat-source-meta { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--ci-text-muted); }
 
 /* Actions: quiet buttons under the answer; older answers dim them until hover or focus. */
