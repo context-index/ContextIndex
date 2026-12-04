@@ -391,6 +391,65 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
     }
 
     [Fact]
+    public async Task A_pool_stage_records_the_whole_stage_s_rate_of_its_device_set()
+    {
+        // P-26: 1,200 texts on two devices (about 2.4 s): enough to count.
+        var (store, project) = await ProjectAsync(texts: 1200);
+        var provider = new PoolProvider(new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(4)),
+            new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(4)));
+        var rate = new EmbeddingDeviceSetRate(["gpu:a"], 260) { Single = true, MeasuredAt = DateTimeOffset.UtcNow };
+        var settings = new PoolSettings { SetRates = [(Model, rate), ("other:model@1", rate with { TextsPerSecond = 1 })] };
+        var scheduler = new PoolScheduler();
+        var result = await Indexer(store, provider, scheduler, settings).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(1200, result.Embedded);
+        // The request carried the model's rates (and only the model's).
+        Assert.Same(rate, Assert.Single(scheduler.Requests.Single().MeasuredSetRates!));
+        var (modelKey, stage) = Assert.Single(settings.RecordedRates);
+        Assert.Equal(Model, modelKey);
+        Assert.Equal(("gpu:a+gpu:b", false, 1200L), (string.Join("+", stage.DeviceIds), stage.Single, stage.Texts));
+        Assert.InRange(stage.Seconds, EmbeddingDeviceSetStage.MinSeconds, 60);
+        Assert.Equal(result.Seconds, stage.Seconds, 1);
+    }
+
+    [Fact]
+    public async Task A_stage_the_scheduler_keeps_on_one_device_records_that_device_alone_and_the_reason_for_the_others()
+    {
+        // The provider's own sessions on gpu:a; the scheduler measured one device faster and plans no pool.
+        var (store, project) = await ProjectAsync(texts: 1000);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero))
+        {
+            OwnDevice = "gpu:a", OwnPerText = TimeSpan.FromMilliseconds(3),
+        };
+        var settings = new PoolSettings();
+        var scheduler = new PoolScheduler { KeepOne = "gpu:a" };
+        var result = await Indexer(store, provider, scheduler, settings).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(1000, provider.OwnPassages);
+        Assert.Null(result.PoolDevices);
+        Assert.Null(scheduler.Requests.Single().MeasuredSetRates);
+        var (_, stage) = Assert.Single(settings.RecordedRates);
+        Assert.Equal(("gpu:a", true, 1000L), (string.Join("+", stage.DeviceIds), stage.Single, stage.Texts));
+        // The device left out keeps the scheduler's reason in the per-device figures (the pool overview shows it).
+        var (model, outcomes) = Assert.Single(settings.Recorded);
+        Assert.Equal("fake-model", model);
+        var refused = Assert.Single(outcomes);
+        Assert.Equal(("gpu:b", EmbeddingPoolDeviceStates.Refused, "the pool without it was faster"), (refused.DeviceId, refused.State, refused.Reason));
+    }
+
+    [Fact]
+    public async Task A_small_stage_records_no_rate()
+    {
+        var (store, project) = await ProjectAsync(texts: 200);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero));
+        var settings = new PoolSettings();
+        await Indexer(store, provider, new PoolScheduler(), settings).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+        Assert.Empty(settings.RecordedRates);
+    }
+
+    [Fact]
     public void The_planned_texts_of_a_file_follow_its_size_and_the_chunk_target()
     {
         Assert.Equal(0, EmbeddingWorkSignal.EstimateChunks(0, 1200));
@@ -496,10 +555,15 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public IReadOnlyList<string>? Selected { get; init; }
         public Dictionary<(string, string), double> Measured { get; } = [];
         public ConcurrentQueue<(string Model, IReadOnlyList<EmbeddingPoolDeviceOutcome> Outcomes)> Recorded { get; } = new();
+        public List<(string ModelKey, EmbeddingDeviceSetRate Rate)>? SetRates { get; init; }
+        public ConcurrentQueue<(string ModelKey, EmbeddingDeviceSetStage Stage)> RecordedRates { get; } = new();
 
-        public ValueTask<EmbeddingDevicePoolPreferences> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(new EmbeddingDevicePoolPreferences(Selected, Measured));
+        public ValueTask<EmbeddingDevicePoolPreferences> GetAsync(CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new EmbeddingDevicePoolPreferences(Selected, Measured) { SetRates = SetRates });
 
         public void Record(string model, IReadOnlyList<EmbeddingPoolDeviceOutcome> outcomes) => Recorded.Enqueue((model, outcomes));
+
+        public void RecordSetRate(string modelKey, EmbeddingDeviceSetStage stage) => RecordedRates.Enqueue((modelKey, stage));
     }
 
     private sealed class VersionOneScheduler : IEmbeddingWorkScheduler
@@ -526,9 +590,20 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public EmbeddingDevicePool? Opened { get; private set; }
         public int Holds;
 
+        /// <summary>Plans no device and leaves out every device but this one, with a note (one device measured faster).</summary>
+        public string? KeepOne { get; init; }
+
         public EmbeddingDevicePoolPlan PlanDevices(EmbeddingDevicePoolRequest request)
         {
             Requests.Enqueue(request);
+            if (KeepOne is { } kept)
+            {
+                return new EmbeddingDevicePoolPlan
+                {
+                    Refused = request.Devices.Where(d => d.Id != kept).Select(d => new EmbeddingPoolDeviceRefusal(d.Id, "the pool without it was faster")).ToList(),
+                    Note = "1 of 2 devices measured fastest",
+                };
+            }
             return new EmbeddingDevicePoolPlan
             {
                 Devices = request.Devices.Where(d => !Refuse.Contains(d.Id)).Select(d => new EmbeddingPoolDeviceUse(d.Id)).ToList(),
