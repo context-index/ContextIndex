@@ -371,7 +371,7 @@ public sealed partial class PluginInstalledListUiTests : IAsyncDisposable
 
         // "Add a license" shows the upload, still without the red warning or the "disabled" text.
         One(cut, "[data-testid=plugin-license-add]").Click();
-        Assert.NotNull(One(cut, "[data-testid=plugin-license-upload]"));
+        cut.WaitForElement("[data-testid=plugin-license-upload]", TestHost.Wait);
         Assert.Empty(All(cut, "[data-testid=plugin-license-internet-required]"));
         Assert.DoesNotContain("functions are disabled", cut.Markup, StringComparison.Ordinal);
     }
