@@ -105,6 +105,19 @@ public sealed partial class DocsPartC
                 { "open", "[data-testid=settings-token-analytics-link]" },
             });
 
+            await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();
+            await DetailAsync(page, variant, "settings/resource-limits", "[data-ui-id='admin.settings.resource-limits']");
+            // "Huge projects: no vectors for test and generated folders" switched on shows its threshold and folder list (discarded).
+            await GuardAsync($"settings/embedding-scope [{variant}]", async () =>
+            {
+                await page.Locator("#settings-embedding-skip-tests").ClickAsync();
+                await page.Locator("#settings-embedding-skip-folders").WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "settings/embedding-scope", "[data-ui-id='admin.settings.indexing-performance']", pad: PanelPad);
+                await page.Locator("[data-ui-id='admin.settings.discard-changes']").ClickAsync();
+                await SettleAsync(page);
+            });
+
             // Search reranking (extension point search-reranker): without a reranker plugin the info callout and the defaults.
             await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();
             await DetailAsync(page, variant, "settings/search-reranking", "[data-ui-id='admin.settings.search-reranking']", new Regions
