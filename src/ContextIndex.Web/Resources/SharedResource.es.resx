@@ -6787,6 +6787,7 @@
   <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Aún no medido: la primera ejecución con este dispositivo lo mide.</value></data>
   <data name="DevicePoolReference" xml:space="preserve"><value>Espacio vectorial</value></data>
   <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Este dispositivo generó el espacio vectorial: los demás dispositivos se comparan con él.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>Windows reinicia una GPU integrada cuando su trabajo tarda más que el tiempo de espera; ContextIndex le envía lotes pequeños y, si se reinicia, traslada su trabajo a los demás dispositivos.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>Dispositivos para embeddings en paralelo guardados.</value></data>
   <data name="DevicePoolTitle" xml:space="preserve"><value>Embeddings en paralelo: dispositivos</value></data>
   <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vectores distintos</value></data>

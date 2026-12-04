@@ -124,6 +124,30 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         Assert.Equal("devices: gpu:b → all suitable devices", audit.Events.Last().Details);
     }
 
+    [Theory]
+    [InlineData("de", "Windows setzt eine integrierte GPU zurück")]
+    [InlineData("ar", "يعيد Windows ضبط وحدة GPU المدمجة")]
+    public void The_reset_warning_of_an_integrated_gpu_is_shown_in_the_users_language(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        var cut = context.Render<PluginDevicePoolSection>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=device-pool-warning]")));
+        var warning = One(cut, "[data-testid=device-pool-warning]").TextContent;
+        Assert.Contains(expected, warning, StringComparison.Ordinal);
+        Assert.DoesNotContain("Windows resets", warning, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_overview_keeps_the_english_warning_and_adds_its_stable_code()
+    {
+        var overview = await context.Services.GetRequiredService<EmbeddingDevicePoolService>()
+            .GetOverviewAsync(AccessScope.LocalAdministrator("api"), null, Xunit.TestContext.Current.CancellationToken);
+        var igpu = overview.Devices.Single(d => d.Id == "gpu:b");
+        Assert.Equal("integrated-gpu-reset", igpu.WarningCode);
+        Assert.StartsWith("Windows resets an integrated GPU", igpu.Warning, StringComparison.Ordinal);
+        Assert.All(overview.Devices.Where(d => d.Id != "gpu:b"), d => Assert.Null(d.WarningCode));
+    }
+
     [Fact]
     public void After_the_trial_the_section_says_why_one_device_runs_and_keeps_the_selection()
     {
@@ -266,7 +290,7 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
             new EmbeddingPoolDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, "AMD Radeon 890M Graphics")
             {
                 Vendor = "AMD", Integrated = true, Consistent = true, MinCosine = 0.999998,
-                Warning = "Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches.",
+                Warning = EmbeddingPoolWarnings.Describe(EmbeddingPoolWarnings.IntegratedGpuReset),
             },
             new EmbeddingPoolDevice("gpu:npu", EmbeddingPoolDeviceKinds.Npu, "NPU Compute Accelerator Device") { Vendor = "AMD", Usable = false, UnusableReason = "the model is not prepared for this NPU" },
         ]));

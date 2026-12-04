@@ -260,7 +260,10 @@ public sealed record EmbeddingDevicePoolDeviceInfo
     public bool Integrated { get; init; }
     public bool Usable { get; init; }
     public string? UnusableReason { get; init; }
+    /// <summary>A risk of using the device (English); the device stays usable.</summary>
     public string? Warning { get; init; }
+    /// <summary><see cref="EmbeddingPoolWarnings"/>: the stable code of <see cref="Warning"/> (null: no warning, or one without a code).</summary>
+    public string? WarningCode { get; init; }
     public bool Reference { get; init; }
     public double? MinCosine { get; init; }
     public bool? Consistent { get; init; }
@@ -350,7 +353,7 @@ public sealed class EmbeddingDevicePoolService(EmbeddingDevicePoolStore store, I
             var last = data.Measurements.Where(m => string.Equals(m.Model, candidates.Model, StringComparison.OrdinalIgnoreCase) && m.DeviceId == d.Id).MaxBy(m => m.At);
             return new EmbeddingDevicePoolDeviceInfo
             {
-                Id = d.Id, Kind = d.Kind, Name = d.Name, Vendor = d.Vendor, Integrated = d.Integrated, Usable = d.Usable, UnusableReason = d.UnusableReason, Warning = d.Warning,
+                Id = d.Id, Kind = d.Kind, Name = d.Name, Vendor = d.Vendor, Integrated = d.Integrated, Usable = d.Usable, UnusableReason = d.UnusableReason, Warning = d.Warning, WarningCode = EmbeddingPoolWarnings.CodeOf(d.Warning),
                 Reference = d.Reference, MinCosine = d.MinCosine, Consistent = d.Consistent, DefaultSessions = d.DefaultSessions,
                 Selected = data.Devices.Count == 0 ? d.Usable : data.Devices.Contains(d.Id),
                 TextsPerSecond = last?.TextsPerSecond, Share = last?.Share, Texts = last?.Texts, LastState = last?.State, LastReason = last?.Reason, MeasuredAt = last?.At,
