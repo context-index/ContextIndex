@@ -23,6 +23,10 @@ else
                 {
                     <Callout Tone="Tone.Warning" Icon="@Icons.Warning" data-testid="plugin-approve-unverified">@L["PluginUnverifiedWarning"]</Callout>
                 }
+                @if (!Candidate.CanApprove)
+                {
+                    <Callout Tone="Tone.Error" Icon="@Icons.Ban" data-testid="plugin-approve-refused">@L["Svc_PluginFirstPartyRequired"]</Callout>
+                }
                 <dl class="ci-facts">
                     <div><dt>@L["Plugin"]</dt><dd>@(Candidate.DisplayName ?? Candidate.ExpectedPluginId) <span class="ci-mono">@Candidate.Version</span></dd></div>
                     @if (Candidate.Verification is { } verification)
@@ -93,16 +97,19 @@ else
                     </fieldset>
                 }
                 <ErrorSummary Issues="ApprovalIssues(Candidate.ExpectedPluginId)" Attempt="ValidationAttempt" />
-                @if (Candidate.Verification?.State == PluginPackageVerificationInfo.Trusted)
+                @if (Candidate.CanApprove)
                 {
-                    <Checkbox @bind-Value="reviewed" Label="@L["PluginFeaturesReviewed"]" data-testid="plugin-reviewed" data-ui-id="admin.plugins.approve-dialog.reviewed" />
+                    @if (Candidate.Verification?.State == PluginPackageVerificationInfo.Trusted)
+                    {
+                        <Checkbox @bind-Value="reviewed" Label="@L["PluginFeaturesReviewed"]" data-testid="plugin-reviewed" data-ui-id="admin.plugins.approve-dialog.reviewed" />
+                    }
+                    else
+                    {
+                        <TextField @bind-Value="confirmId" Immediate="true" Mono="true" Label="@L["PluginConfirmIdLabel", Candidate.ExpectedPluginId]" HelperText="@L["PluginConfirmIdHint"]"
+                                   Id="approve-confirm-plugin-id" Error="@ErrorFor("confirmPluginId")" AutoComplete="off" data-ui-id="admin.plugins.approve-dialog.confirm-id" data-testid="plugin-confirm-id" autofocus />
+                    }
+                    <TextField @bind-Value="approvalNote" Immediate="true" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength" Label="@L["PluginApprovalNote"]" data-ui-id="admin.plugins.approve-dialog.note" Id="approve-note" Error="@ErrorFor("note")" />
                 }
-                else
-                {
-                <TextField @bind-Value="confirmId" Immediate="true" Mono="true" Label="@L["PluginConfirmIdLabel", Candidate.ExpectedPluginId]" HelperText="@L["PluginConfirmIdHint"]"
-                           Id="approve-confirm-plugin-id" Error="@ErrorFor("confirmPluginId")" AutoComplete="off" data-ui-id="admin.plugins.approve-dialog.confirm-id" data-testid="plugin-confirm-id" autofocus />
-                }
-                <TextField @bind-Value="approvalNote" Immediate="true" Lines="2" MaxLength="@PluginAdministrationService.MaxNoteLength" Label="@L["PluginApprovalNote"]" data-ui-id="admin.plugins.approve-dialog.note" Id="approve-note" Error="@ErrorFor("note")" />
             </div>
     <div class="ci-cluster">
         <Button Variant="ButtonVariant.Secondary" OnClick="CloseAsync">@L["Cancel"]</Button>

@@ -21,13 +21,35 @@ namespace ContextIndex.Infrastructure.Embeddings;
 
 /// <summary>
 /// The device pool settings (<c>ci_settings</c> key <c>embedding-device-pool</c>): the administrators' device selection for embedding device
-/// pools (empty: all suitable devices) and what each device did in the last pool stage per model (texts, throughput, share, failures).
+/// pools (empty: all suitable devices), what each device did in the last pool stage per model (texts, throughput, share, failures) and the
+/// whole stage's throughput per model key and device set (P-26).
 /// </summary>
 public sealed record EmbeddingDevicePoolData
 {
     /// <summary>The selected device ids (<c>cpu</c>, <c>gpu:&lt;stable id&gt;</c>); empty: all suitable devices.</summary>
     public List<string> Devices { get; init; } = [];
     public List<EmbeddingDevicePoolMeasurement> Measurements { get; init; } = [];
+    /// <summary>The whole stage's throughput per model key and device set (newest first; one entry per set, a moving average).</summary>
+    public List<EmbeddingDeviceSetMeasurement> SetRates { get; init; } = [];
+}
+
+/// <summary>The whole embedding stage's throughput of a device set for a model key, averaged over its recent stages.</summary>
+public sealed record EmbeddingDeviceSetMeasurement
+{
+    public required string ModelKey { get; init; }
+    /// <summary><c>single</c> (the provider's own placement) or the sorted device ids joined by <c>+</c>.</summary>
+    public required string Set { get; init; }
+    public List<string> Devices { get; init; } = [];
+    public bool Single { get; init; }
+    /// <summary>Moving average of the stages' texts per second (the newest stage weighs <see cref="EmbeddingDevicePoolStore.SetRateWeight"/>).</summary>
+    public double TextsPerSecond { get; init; }
+    /// <summary>Stages averaged (capped at <see cref="EmbeddingDevicePoolStore.MaxSetStages"/>).</summary>
+    public int Stages { get; init; }
+    /// <summary>The last stage: its texts, seconds and rate.</summary>
+    public long LastTexts { get; init; }
+    public double LastSeconds { get; init; }
+    public double LastTextsPerSecond { get; init; }
+    public DateTimeOffset At { get; init; }
 }
 
 /// <summary>A device's outcome in the last pool stage of a model.</summary>
@@ -54,6 +76,12 @@ public sealed class EmbeddingDevicePoolStore(IServiceScopeFactory scopeFactory, 
     public const int MaxSelected = 16;
     /// <summary>Measurements kept (newest first; per model and device).</summary>
     public const int MaxMeasurements = 64;
+    /// <summary>Device set rates kept (newest first; one per model key and set).</summary>
+    public const int MaxSetRates = 64;
+    /// <summary>Weight of a new stage in its set's moving average (one stage on a busy machine is noisy; the last few count).</summary>
+    public const double SetRateWeight = 0.5;
+    /// <summary>The count of averaged stages stops here (the average itself is exponential).</summary>
+    public const int MaxSetStages = 100;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim writeGate = new(1, 1);
     private EmbeddingDevicePoolData? cached;
@@ -113,6 +141,8 @@ public sealed class EmbeddingDevicePoolStore(IServiceScopeFactory scopeFactory, 
             {
                 Devices = [.. (read.Devices ?? []).Where(IsValidDeviceId).Distinct(StringComparer.Ordinal).Take(MaxSelected)],
                 Measurements = [.. (read.Measurements ?? []).Where(m => m is { Model.Length: > 0, DeviceId.Length: > 0 }).Take(MaxMeasurements)],
+                SetRates = [.. (read.SetRates ?? []).Where(m => m is { ModelKey.Length: > 0, Set.Length: > 0, TextsPerSecond: > 0 } && double.IsFinite(m.TextsPerSecond))
+                    .Select(m => m with { Devices = m.Devices ?? [] }).Take(MaxSetRates)],
             };
         }
         catch (JsonException)
@@ -130,7 +160,45 @@ public sealed class EmbeddingDevicePoolStore(IServiceScopeFactory scopeFactory, 
         var data = await GetAsync(cancellationToken);
         return new EmbeddingDevicePoolPreferences(data.Devices.Count == 0 ? null : data.Devices,
             data.Measurements.Where(m => m.TextsPerSecond is > 0).GroupBy(m => (m.Model.ToLowerInvariant(), m.DeviceId))
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(m => m.At).First().TextsPerSecond!.Value));
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(m => m.At).First().TextsPerSecond!.Value))
+        {
+            SetRates = [.. data.SetRates.Select(m => (m.ModelKey, new EmbeddingDeviceSetRate(m.Devices, Math.Round(m.TextsPerSecond, 1))
+            {
+                Single = m.Single, Stages = m.Stages, Texts = m.LastTexts, MeasuredAt = m.At,
+            }))],
+        };
+    }
+
+    /// <summary>Stores a stage's throughput in its set's moving average (in the background; a failing write only loses the measurement).</summary>
+    void IEmbeddingDevicePoolSettings.RecordSetRate(string modelKey, EmbeddingDeviceSetStage stage)
+    {
+        if (!stage.Counts || string.IsNullOrWhiteSpace(modelKey)) return;
+        var at = (time ?? TimeProvider.System).GetUtcNow();
+        _ = Task.Run(async () =>
+        {
+            try { await UpdateAsync(data => WithSetRate(data, modelKey, stage, at), AuditActor.System.Actor); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger?.LogDebug(ex, "The device set's throughput could not be stored");
+            }
+        });
+    }
+
+    /// <summary>The data with a stage's throughput averaged into its set's entry (moved to the front; at most <see cref="MaxSetRates"/> entries).</summary>
+    internal static EmbeddingDevicePoolData WithSetRate(EmbeddingDevicePoolData data, string modelKey, EmbeddingDeviceSetStage stage, DateTimeOffset at)
+    {
+        if (!stage.Counts) return data;
+        var set = stage.SetKey;
+        var rate = stage.TextsPerSecond;
+        var old = data.SetRates.FirstOrDefault(m => string.Equals(m.ModelKey, modelKey, StringComparison.OrdinalIgnoreCase) && m.Set == set);
+        var entry = new EmbeddingDeviceSetMeasurement
+        {
+            ModelKey = modelKey, Set = set, Single = stage.Single, Devices = [.. stage.DeviceIds.Order(StringComparer.Ordinal)],
+            TextsPerSecond = old is null ? rate : (1 - SetRateWeight) * old.TextsPerSecond + SetRateWeight * rate,
+            Stages = Math.Min(MaxSetStages, (old?.Stages ?? 0) + 1),
+            LastTexts = stage.Texts, LastSeconds = Math.Round(stage.Seconds, 3), LastTextsPerSecond = Math.Round(rate, 1), At = at,
+        };
+        return data with { SetRates = [entry, .. data.SetRates.Where(m => !ReferenceEquals(m, old)).Take(MaxSetRates - 1)] };
     }
 
     /// <summary>Stores a pool stage's outcome (in the background; a failing write only loses the measurement).</summary>

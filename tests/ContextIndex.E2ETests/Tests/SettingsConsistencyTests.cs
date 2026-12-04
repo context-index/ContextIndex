@@ -10,6 +10,21 @@ namespace ContextIndex.E2ETests.Tests;
 public sealed class SettingsConsistencyTests(SeededServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<SeededServerFixture>(fixture, playwright), IClassFixture<SeededServerFixture>
 {
+    [Fact]
+    public async Task A_switch_of_the_resource_limits_shows_the_save_bar()
+    {
+        await this.GotoAsync("/admin/settings?tab=indexing-search");
+        var bar = this.Page.Locator("[data-ui-id='admin.settings.save-bar']");
+        var toggle = this.Page.Locator("#settings-background-priority");
+        var before = await toggle.IsCheckedAsync();
+        await Expect(bar).ToHaveCountAsync(0);
+        await toggle.ClickAsync();
+        await Expect(bar).ToBeVisibleAsync();
+        await this.Page.Locator("[data-ui-id='admin.settings.discard-changes']").ClickAsync();
+        await Expect(bar).ToHaveCountAsync(0);
+        await Expect(toggle).ToBeCheckedAsync(new() { Checked = before });
+    }
+
     [Theory]
     [InlineData("/admin/settings?tab=general", "admin.settings", "#settings-default-interval-minutes")]
     [InlineData("/admin/monitoring", "admin.monitoring", "#ms-stale-index-hours")]

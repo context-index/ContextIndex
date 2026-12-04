@@ -9,14 +9,14 @@ namespace ContextIndex.IntegrationTests.Indexing;
 
 internal sealed class ExplicitRelationCorpusAnalyzer : ICorpusAnalyzer
 {
-    public const string SourceProject = "java-port";
-    public const string TargetProject = "csharp-upstream";
+    public const string SourceProject = "linked-source";
+    public const string TargetProject = "linked-target";
     public const string UnlinkedProject = "unlinked";
     public const string MissingProject = "missing";
-    public const string SourceKey = "type:port";
+    public const string SourceKey = "type:linked";
     public const string SharedKey = "type:shared";
     public const string LocalOnlyKey = "type:local-only";
-    public const string RelationKind = "ported-as";
+    public const string RelationKind = "linked-to";
     public const string SameKeyRelationKind = "same-key";
 
     public string Id => "test-explicit-relations";

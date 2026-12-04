@@ -215,7 +215,10 @@ public sealed class VideoConfig
     public string AssetsBranch { get; init; } = "media-assets";
     /// <summary>Where rendered videos are written locally (ignored by Git) before they are published as release assets.</summary>
     public string RenderDirectory { get; init; } = "artifacts/media/renders";
-    /// <summary>The GitHub release of the private repository that holds the rendered videos (replaceable assets, no history growth).</summary>
+    /// <summary>
+    /// The GitHub release that holds the rendered videos (replaceable assets, no history growth). It lives in the private repository
+    /// context-index/ContextIndex-Media-Production, never in the product repository (which becomes public).
+    /// </summary>
     public string ReleaseTag { get; init; } = "media-renders";
 }
 

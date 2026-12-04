@@ -164,6 +164,8 @@ public sealed class IndexingPipeline(
                 cancellationToken.ThrowIfCancellationRequested();
                 var work = await IndexFolderFilesAsync(project, folder, settings, config, state, changedDocuments, checkpoints, signal,
                     last: f == folders.Count - 1, cancellationToken);
+                // The last folder was listed (or could not be): the embedding stage's planned work is complete.
+                if (f == folders.Count - 1) signal.PlanComplete();
                 if (work is not null)
                 {
                     folderWork.Add(work);
@@ -512,6 +514,11 @@ public sealed class IndexingPipeline(
         }
         var stored = (await writer.GetDocumentStatesAsync(project.Id, folder.Id, cancellationToken))
             .ToDictionary(s => s.Path, StringComparer.Ordinal);
+        // The embedding stage plans its device pool by the texts the run will store: the estimated chunks of the files whose content is new or
+        // changed (an unchanged file, even when it is analyzed again, gives texts that already have their vectors).
+        signal.AddPlanned(entries.Where(e => !stored.TryGetValue(e.RelativePath, out var known) || !IsUnchanged(e, known))
+            .Sum(e => EmbeddingWorkSignal.EstimateChunks(e.SizeBytes, settings.ChunkTargetCharacters)));
+        if (last) signal.PlanComplete();
         var entryPaths = new HashSet<string>(entries.Select(e => e.RelativePath), StringComparer.Ordinal);
         var missing = stored.Values.Where(s => !entryPaths.Contains(s.Path)).ToList();
         var missingByHash = missing.GroupBy(s => s.ContentHash, StringComparer.Ordinal)

@@ -72,7 +72,7 @@
             @if (licence is { } plugin)
             {
                 <div data-ui-id="admin.plugins.features.licence-dialog">
-                    <PluginLicensePanel PluginId="@PluginInstalledList.IdOf(plugin)" License="plugin.License" Pricing="plugin.Pricing" OnChanged="RefreshLicenceAsync" />
+                    <PluginLicensePanel PluginId="@licenceId" License="plugin.License" Pricing="plugin.Pricing" OnChanged="RefreshLicenceAsync" />
                 </div>
             }
         </ChildContent>
