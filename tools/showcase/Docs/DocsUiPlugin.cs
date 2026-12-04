@@ -5,6 +5,7 @@
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Extensions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Showcase.Docs;
@@ -32,12 +33,22 @@ public sealed class DocsUiPlugin : IUiContributionProvider, INotificationTypePro
 
     /// <summary>
     /// Wraps the host's resolver: while <see cref="Enabled"/>, the stand-in is a selected, licensed contribution of <c>ui-contributions</c>;
-    /// while <see cref="DocsDarkModePlugin.Enabled"/>, the Dark Mode stand-in is one too (the captures of the Dark Mode page).
+    /// where <see cref="DocsDarkModePlugin.OfferedTo"/> says so (the dark variants' browsers, the captures of the Dark Mode page), the Dark Mode
+    /// stand-in is one too. Idempotent (a host registers it once).
     /// </summary>
-    public static void Register(IServiceCollection services) =>
-        services.AddSingleton<IExtensionPointResolver>(sp => new Resolver(sp.GetRequiredService<ExtensionPointHost>(), sp.GetRequiredService<ExtensionStateStore>(), new DocsUiPlugin(), new DocsDarkModePlugin()));
+    public static void Register(IServiceCollection services)
+    {
+        if (services.Any(d => d.ServiceType == typeof(Registered))) return;
+        services.AddSingleton<Registered>();
+        services.AddSingleton<IExtensionPointResolver>(sp => new Resolver(sp.GetRequiredService<ExtensionPointHost>(), sp.GetRequiredService<ExtensionStateStore>(),
+            sp.GetService<IHttpContextAccessor>(), new DocsUiPlugin(), new DocsDarkModePlugin()));
+    }
 
-    private sealed class Resolver(IExtensionPointResolver inner, ExtensionStateStore store, DocsUiPlugin plugin, DocsDarkModePlugin darkMode) : IExtensionPointResolver
+    /// <summary>Marks a host whose resolver is wrapped already.</summary>
+    private sealed class Registered;
+
+    private sealed class Resolver(IExtensionPointResolver inner, ExtensionStateStore store, IHttpContextAccessor? http, DocsUiPlugin plugin,
+        DocsDarkModePlugin darkMode) : IExtensionPointResolver
     {
         public ActiveExtension<T>? Resolve<T>(string point, string? projectId = null) where T : class, IPluginExtension => inner.Resolve<T>(point, projectId);
 
@@ -49,7 +60,7 @@ public sealed class DocsUiPlugin : IUiContributionProvider, INotificationTypePro
                 all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(PluginId, plugin.Id), PluginId, PluginName, "1.0.0", extension)];
             var selectedForDialog = DocsUiContributions.DarkModeInstalledNotSelected && store.GetCached<ExtensionSelections>(ExtensionPointHost.SelectionsDocument)
                 .Global.TryGetValue(point, out var keys) && keys.Contains(PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, darkMode.Id));
-            if (point == PluginExtensionPoints.UiContributions && (DocsDarkModePlugin.Enabled || selectedForDialog) && darkMode is T dark)
+            if (point == PluginExtensionPoints.UiContributions && (selectedForDialog || DocsDarkModePlugin.OfferedTo(http?.HttpContext)) && darkMode is T dark)
                 all = [.. all, new ActiveExtension<T>(PluginExtensionPoints.ContributionKey(DocsDarkModePlugin.PluginId, darkMode.Id), DocsDarkModePlugin.PluginId,
                     DocsDarkModePlugin.PluginName, "1.0.0", dark)];
             return all;
