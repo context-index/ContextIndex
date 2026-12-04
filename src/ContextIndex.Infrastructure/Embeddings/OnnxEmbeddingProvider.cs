@@ -280,14 +280,15 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     }
 
     private string PausedMessage(EmbeddingGuardState state) => state.Action == EmbeddingGuardAction.SwitchSpace
-        ? $"Embedding paused: the vector space of '{profile.Model}' is being switched to {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)}; the chunks are embedded again there."
+        ? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.PausedSwitchingSpace, profile.Model, EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName))
         : state.Reason == EmbeddingGuardReasons.Drifted
-        ? $"Embedding paused: {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} now produces other vectors than this vector space holds " +
-          $"({EmbeddingVectorSpaceService.DescribeChange(state.Change)}; minimum cosine {state.MinCosine?.ToString("0.0000", CultureInfo.InvariantCulture) ?? "not measured"}). " +
-          "Re-embed on this device or choose another fallback policy on the Hardware tab."
-        : $"Embedding paused: {EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName)} would produce other vectors than " +
-          $"{EmbeddingVectorSpaceService.Describe(state.ReferenceDevice, state.ReferenceDeviceName)}, which made this vector space (minimum cosine " +
-          $"{state.MinCosine?.ToString("0.0000", CultureInfo.InvariantCulture) ?? "not measured"}); embedding resumes when that device is back.";
+        ? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.PausedDrifted, EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName),
+            EmbeddingVectorSpaceService.DescribeChange(state.Change), MinCosineText(state))
+        : EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.PausedOtherVectors, EmbeddingVectorSpaceService.Describe(state.Device, state.DeviceName),
+            EmbeddingVectorSpaceService.Describe(state.ReferenceDevice, state.ReferenceDeviceName), MinCosineText(state));
+
+    private static string MinCosineText(EmbeddingGuardState state) =>
+        state.MinCosine?.ToString("0.0000", CultureInfo.InvariantCulture) ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NotMeasured);
 
     /// <summary>
     /// Reports the throughput of a passage call of at least <see cref="MinMeasuredInputs"/> texts (indexing) to the planner: one timestamp per
@@ -687,7 +688,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// </summary>
     internal static string? TryAddCoreMl(SessionOptions sessionOptions)
     {
-        if (!OperatingSystem.IsMacOS()) return "CoreML is only available on macOS";
+        if (!OperatingSystem.IsMacOS()) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.CoreMlNeedsMacOs);
         try
         {
             sessionOptions.AppendExecutionProvider("CoreML", new Dictionary<string, string>(StringComparer.Ordinal)
@@ -699,7 +700,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         }
         catch (EntryPointNotFoundException)
         {
-            return "this build's ONNX Runtime has no CoreML execution provider";
+            return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.CoreMlMissing);
         }
         catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or NotSupportedException or InvalidOperationException or ArgumentException)
         {
@@ -713,7 +714,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// </summary>
     internal static string? TryAddDirectML(SessionOptions sessionOptions, int deviceId)
     {
-        if (!OperatingSystem.IsWindows()) return "DirectML is only available on Windows";
+        if (!OperatingSystem.IsWindows()) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.DirectMlNeedsWindows);
         try
         {
             sessionOptions.AppendExecutionProvider_DML(deviceId);
@@ -721,7 +722,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         }
         catch (EntryPointNotFoundException)
         {
-            return "this build does not include DirectML (it was built with -p:ContextIndexDirectML=false)";
+            return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.DirectMlMissing);
         }
         catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or NotSupportedException or InvalidOperationException)
         {
@@ -1436,7 +1437,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     {
         EmbeddingGpuBackend.CoreML => TryAddCoreMl(options),
         EmbeddingGpuBackend.WebGPU => WebGpuRuntime.TryAppend(options, gpu),
-        EmbeddingGpuBackend.ExecutionProvider => "no acceleration pack configured a session for this GPU",
+        EmbeddingGpuBackend.ExecutionProvider => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NoPackSession),
         _ => TryAddDirectML(options, gpu.AdapterIndex),
     };
 
@@ -1536,17 +1537,17 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
         if (NpuModelPreparationService.Shared is not { } npu)
         {
-            reason = "this host has no NPU support";
+            reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuNoSupport);
             return null;
         }
         if (npu.SessionPlan(profile.Model, maxTokens, out reason) is not { } plan)
         {
-            reason ??= "the NPU is not enabled for this model";
+            reason ??= EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuNotEnabled);
             return null;
         }
         if (plan.Device.Id != gpu.StableId)
         {
-            reason = $"the model was prepared for another NPU ({plan.Device.Name})";
+            reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuOther, plan.Device.Name);
             return null;
         }
         var created = new List<InferenceSession>();
@@ -1568,7 +1569,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException
                                        or ArgumentException or InvalidOperationException or PluginWorkRefusedException)
         {
-            reason = "loading the model on the NPU failed: " + ex.Message;
+            reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuLoadFailed, ex.Message);
             npu.Count("npu.embedding.fell-back");
             return null;
         }

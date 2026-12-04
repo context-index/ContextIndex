@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Collections.Concurrent;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Resources;
 using ContextIndex.Core.Security;
@@ -239,7 +240,7 @@ public sealed class NpuModelPreparationService : IDisposable
         var catalog = ModelCatalog.Find(model);
         if (catalog is null)
         {
-            reason = "the model is not in the catalog";
+            reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ModelNotInCatalog);
             return null;
         }
         var environment = providers.Current;
@@ -248,21 +249,21 @@ public sealed class NpuModelPreparationService : IDisposable
         var prepared = store.All().LastOrDefault(p => string.Equals(p.Model, model, StringComparison.OrdinalIgnoreCase) && p.State == NpuPreparationStates.Supported);
         if (prepared is null)
         {
-            reason = "the model has not been prepared for the NPU";
+            reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuNotPrepared);
             return null;
         }
         var device = providers.FindDevice(prepared.Device);
         if (device is null)
         {
-            reason = "the NPU it was prepared for is not available in this process";
+            reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuUnavailable);
             return null;
         }
         var tokens = Math.Min(maxInputTokens, catalog.MaxTokens);
         if (!prepared.Matches(identity, device.ProviderVersion, device.Id, tokens))
         {
             reason = prepared.MaxTokens < tokens
-                ? $"the profile embeds up to {tokens} tokens; the NPU shapes were compiled for {prepared.MaxTokens}"
-                : "the model file, the NPU or its execution provider changed since the preparation";
+                ? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuShapesTooShort, tokens, prepared.MaxTokens)
+                : EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuChanged);
             return null;
         }
         var shapes = prepared.Shapes.Select(s => new NpuShape(s.Batch, s.Sequence)).ToList();
