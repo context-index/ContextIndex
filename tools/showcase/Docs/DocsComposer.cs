@@ -82,9 +82,24 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
             var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
             await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
             var insets = options.DocsInsets?.Any(o => name.StartsWith(o, StringComparison.Ordinal)) == true ? "&insets=1" : "";
-            await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
-            await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
-                new() { Timeout = 30_000 });
+            // On a busy machine an image can take longer than the wait: loaded once more, then it fails alone.
+            var loaded = false;
+            for (var attempt = 1; attempt <= 2 && !loaded; attempt++)
+                try
+                {
+                    await page.GotoAsync($"{Composer.Origin}/templates/docs/shot.html?key={Uri.EscapeDataString(key)}&style={options.DocsStyle}{insets}");
+                    await page.WaitForFunctionAsync("() => document.body.dataset.ready === 'true' || document.body.dataset.error", null,
+                        new() { Timeout = 60_000 });
+                    loaded = true;
+                }
+                catch (TimeoutException) { }
+            if (!loaded)
+            {
+                failures.Add($"{relative}: the composition page did not finish");
+                rejected.Add((name, language, theme));
+                log($"    FAILED compose {relative}: the composition page did not finish");
+                continue;
+            }
             if (await page.Locator("body").GetAttributeAsync("data-error") is { } error)
             {
                 failures.Add(error);
