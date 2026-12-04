@@ -34,11 +34,11 @@
                         }
                     </Callout>
                 }
-                else if (view.Inactive is { } inactive)
+                else if (EmbeddingHardwareUi.PoolInactive(L, view) is { } inactive)
                 {
                     <Callout Tone="Tone.Warning" Dense="true" data-testid="device-pool-inactive" data-ui-id="admin.ai-models.hardware.device-pool.status">@inactive</Callout>
                 }
-                @if (view.DevicesUnavailable is { } unavailable)
+                @if (EmbeddingHardwareUi.PoolDevicesUnavailable(L, view) is { } unavailable)
                 {
                     <p class="ci-muted ci-small" data-testid="device-pool-unavailable">@unavailable</p>
                 }
@@ -79,11 +79,11 @@
                                 <div class="ci-small ci-muted" data-testid="device-pool-measured">@MeasuredText(device)</div>
                                 @if (!device.Usable && device.UnusableReason is { } why)
                                 {
-                                    <div class="ci-small ci-muted" data-testid="device-pool-unusable">@why</div>
+                                    <div class="ci-small ci-muted" dir="auto" data-testid="device-pool-unusable">@EmbeddingHardwareUi.PoolReason(L, why, device.Name)</div>
                                 }
                                 else if (device.LastState is "failed" or "refused" or "paused" && device.LastReason is { } last)
                                 {
-                                    <div class="ci-small ci-muted" data-testid="device-pool-last-reason">@L["DevicePoolLastRun_" + device.LastState]: @last</div>
+                                    <div class="ci-small ci-muted" data-testid="device-pool-last-reason">@L["DevicePoolLastRun_" + device.LastState]: <bdi>@EmbeddingHardwareUi.PoolReason(L, last, device.Name)</bdi></div>
                                 }
                                 @if (device.Warning is { } warning)
                                 {

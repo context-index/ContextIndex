@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Globalization;
+using ContextIndex.Core.Indexing;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Modules.Chat.Runtime;
 using Microsoft.Extensions.Localization;
@@ -52,6 +53,90 @@ public static class EmbeddingHardwareUi
     {
         EmbeddingPoolWarnings.IntegratedGpuReset => localizer["DevicePoolWarningIntegratedGpuReset"],
         _ => warning,
+    };
+
+    /// <summary>
+    /// Why a device of a device pool cannot be used, or was left out or taken out of a run: the translation of a host reason, read from its
+    /// English text (<see cref="EmbeddingPoolReasons"/>; the run history keeps the text); a plugin's, runtime's or driver's text as it is.
+    /// </summary>
+    public static string PoolReason(IStringLocalizer localizer, string? reason, string? deviceName)
+    {
+        if (EmbeddingPoolReasons.Parse(reason, deviceName) is not { } known) return reason ?? "";
+        object[] values = [.. known.Arguments.Select(value => PoolReasonValue(localizer, value))];
+        return known.Code switch
+        {
+            EmbeddingPoolReasons.NpuOptionOff => localizer["DevicePoolReasonNpuOptionOff", values],
+            EmbeddingPoolReasons.NpuModelNotPrepared => localizer["DevicePoolReasonNpuModelNotPrepared", values],
+            EmbeddingPoolReasons.NpuNotPrepared => localizer["DevicePoolReasonNpuNotPrepared", values],
+            EmbeddingPoolReasons.ModelNotInCatalog => localizer["DevicePoolReasonModelNotInCatalog", values],
+            EmbeddingPoolReasons.NpuUnavailable => localizer["DevicePoolReasonNpuUnavailable", values],
+            EmbeddingPoolReasons.NpuShapesTooShort => localizer["DevicePoolReasonNpuShapesTooShort", values],
+            EmbeddingPoolReasons.NpuChanged => localizer["DevicePoolReasonNpuChanged", values],
+            EmbeddingPoolReasons.NpuNoSupport => localizer["DevicePoolReasonNpuNoSupport", values],
+            EmbeddingPoolReasons.NpuNotEnabled => localizer["DevicePoolReasonNpuNotEnabled", values],
+            EmbeddingPoolReasons.NpuOther => localizer["DevicePoolReasonNpuOther", values],
+            EmbeddingPoolReasons.NpuLoadFailed => localizer["DevicePoolReasonNpuLoadFailed", values],
+            EmbeddingPoolReasons.NpuNotLoaded => localizer["DevicePoolReasonNpuNotLoaded", values],
+            EmbeddingPoolReasons.GpuMemory => localizer["DevicePoolReasonGpuMemory", values],
+            EmbeddingPoolReasons.GpuNotLoaded => localizer["DevicePoolReasonGpuNotLoaded", values],
+            EmbeddingPoolReasons.CoreMlNeedsMacOs => localizer["DevicePoolReasonCoreMlNeedsMacOs", values],
+            EmbeddingPoolReasons.CoreMlMissing => localizer["DevicePoolReasonCoreMlMissing", values],
+            EmbeddingPoolReasons.DirectMlNeedsWindows => localizer["DevicePoolReasonDirectMlNeedsWindows", values],
+            EmbeddingPoolReasons.DirectMlMissing => localizer["DevicePoolReasonDirectMlMissing", values],
+            EmbeddingPoolReasons.NoPackSession => localizer["DevicePoolReasonNoPackSession", values],
+            EmbeddingPoolReasons.NotFound => localizer["DevicePoolReasonNotFound", values],
+            EmbeddingPoolReasons.NotAvailable => localizer["DevicePoolReasonNotAvailable", values],
+            EmbeddingPoolReasons.CannotRunModel => localizer["DevicePoolReasonCannotRunModel", values],
+            EmbeddingPoolReasons.LeftOut => localizer["DevicePoolReasonLeftOut", values],
+            EmbeddingPoolReasons.PoolFull => localizer["DevicePoolReasonPoolFull", values],
+            EmbeddingPoolReasons.LoadFailed => localizer["DevicePoolReasonLoadFailed", values],
+            EmbeddingPoolReasons.ProbeFailed => localizer["DevicePoolReasonProbeFailed", values],
+            EmbeddingPoolReasons.NotCompared => localizer["DevicePoolReasonNotCompared", values],
+            EmbeddingPoolReasons.VectorsDiffer => localizer["DevicePoolReasonVectorsDiffer", values],
+            EmbeddingPoolReasons.VectorsDifferCosine => localizer["DevicePoolReasonVectorsDifferCosine", values],
+            EmbeddingPoolReasons.DeviceFailed => localizer["DevicePoolReasonDeviceFailed", values],
+            EmbeddingPoolReasons.PausedSwitchingSpace => localizer["DevicePoolReasonPausedSwitchingSpace", values],
+            EmbeddingPoolReasons.PausedDrifted => localizer["DevicePoolReasonPausedDrifted", values],
+            EmbeddingPoolReasons.PausedOtherVectors => localizer["DevicePoolReasonPausedOtherVectors", values],
+            _ => reason!,
+        };
+    }
+
+    /// <summary>A value inside a paused reason that is a text of its own (what changed on the device, a cosine that was not measured).</summary>
+    private static string PoolReasonValue(IStringLocalizer localizer, string value) => EmbeddingPoolReasons.CodeOf(value) switch
+    {
+        EmbeddingPoolReasons.ChangeMachine => localizer["EmbHwChangeMachine"],
+        EmbeddingPoolReasons.ChangeOs => localizer["EmbHwChangeOs"],
+        EmbeddingPoolReasons.ChangeDriver => localizer["EmbHwChangeDriver"],
+        EmbeddingPoolReasons.ChangeRuntime => localizer["EmbHwChangeRuntime"],
+        EmbeddingPoolReasons.ChangeProbe => localizer["EmbHwChangeProbes"],
+        EmbeddingPoolReasons.ChangeVectors => localizer["EmbHwChangeUnknown"],
+        EmbeddingPoolReasons.NotMeasured => localizer["DevicePoolReasonNotMeasured"],
+        _ => value,
+    };
+
+    /// <summary>Why device pools are not used although a device-pool scheduler is installed (null: they are, or none is installed).</summary>
+    public static string? PoolInactive(IStringLocalizer localizer, EmbeddingDevicePoolOverview view)
+    {
+        var scheduler = view.Schedulers.FirstOrDefault(s => s.Id == view.ConfiguredScheduler);
+        return view.InactiveCode switch
+        {
+            EmbeddingPoolInactiveReasons.OtherScheduler => localizer["DevicePoolInactiveOtherScheduler", view.ConfiguredScheduler, string.Join(", ", view.Schedulers.Select(s => s.Id))],
+            EmbeddingPoolInactiveReasons.TrialEnded when scheduler is not null => localizer["DevicePoolInactiveTrialEnded", scheduler.PluginName],
+            EmbeddingPoolInactiveReasons.NoLicence when scheduler is not null => localizer["DevicePoolInactiveNoLicence", scheduler.PluginName, LicenseState(localizer, scheduler.LicenseState)],
+            _ => view.Inactive,
+        };
+    }
+
+    private static string LicenseState(IStringLocalizer localizer, string? state) =>
+        localizer["PluginLicenseState_" + state] is { ResourceNotFound: false } text ? text.Value : state ?? "";
+
+    /// <summary>Why no devices are listed for the device pool (null: they are).</summary>
+    public static string? PoolDevicesUnavailable(IStringLocalizer localizer, EmbeddingDevicePoolOverview view) => view.DevicesUnavailableCode switch
+    {
+        EmbeddingPoolDevicesUnavailable.NoLocalModel => localizer["DevicePoolNoLocalModel"],
+        EmbeddingPoolDevicesUnavailable.ModelNotSupported => localizer["DevicePoolModelNotSupported"],
+        _ => view.DevicesUnavailable,
     };
 
     /// <summary>Why no GPU can be chosen at all (the page's notice).</summary>

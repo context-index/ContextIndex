@@ -236,6 +236,34 @@ public sealed class EmbeddingDevicePoolStore(IServiceScopeFactory scopeFactory, 
         string.Equals(a.Model, b.Model, StringComparison.OrdinalIgnoreCase) && a.DeviceId == b.DeviceId;
 }
 
+/// <summary>Why device pools are not used although a device-pool scheduler is installed.</summary>
+public static class EmbeddingPoolInactiveReasons
+{
+    /// <summary>The configured embedding scheduler plans no device pools.</summary>
+    public const string OtherScheduler = "other-scheduler";
+    /// <summary>The trial of the scheduler's plugin has ended.</summary>
+    public const string TrialEnded = "trial-ended";
+    /// <summary>The scheduler's plugin has no usable licence.</summary>
+    public const string NoLicence = "no-licence";
+}
+
+/// <summary>Why no devices are listed for the device pool.</summary>
+public static class EmbeddingPoolDevicesUnavailable
+{
+    /// <summary>No local embedding model.</summary>
+    public const string NoLocalModel = "no-local-model";
+    /// <summary>The model's provider cannot open device pools.</summary>
+    public const string ModelNotSupported = "model-not-supported";
+
+    /// <summary>The English text of a code.</summary>
+    public static string Describe(string code) => code switch
+    {
+        NoLocalModel => "Device pools need a local embedding model (ONNX).",
+        ModelNotSupported => "This embedding model cannot run on several devices at once.",
+        _ => code,
+    };
+}
+
 /// <summary>A device-pool scheduler of an active plugin, with its licence.</summary>
 public sealed record EmbeddingDevicePoolScheduler
 {
@@ -259,7 +287,10 @@ public sealed record EmbeddingDevicePoolDeviceInfo
     public string? Vendor { get; init; }
     public bool Integrated { get; init; }
     public bool Usable { get; init; }
+    /// <summary>Why the device cannot be used (English).</summary>
     public string? UnusableReason { get; init; }
+    /// <summary><see cref="EmbeddingPoolReasons"/>: the stable code of <see cref="UnusableReason"/> (null: none, or a text without a code).</summary>
+    public string? UnusableReasonCode { get; init; }
     /// <summary>A risk of using the device (English); the device stays usable.</summary>
     public string? Warning { get; init; }
     /// <summary><see cref="EmbeddingPoolWarnings"/>: the stable code of <see cref="Warning"/> (null: no warning, or one without a code).</summary>
@@ -275,7 +306,10 @@ public sealed record EmbeddingDevicePoolDeviceInfo
     public double? Share { get; init; }
     public long? Texts { get; init; }
     public string? LastState { get; init; }
+    /// <summary>Why the device was left out or taken out of that stage (English).</summary>
     public string? LastReason { get; init; }
+    /// <summary><see cref="EmbeddingPoolReasons"/>: the stable code of <see cref="LastReason"/> (null: none, or a plugin's, runtime's or driver's text).</summary>
+    public string? LastReasonCode { get; init; }
     public DateTimeOffset? MeasuredAt { get; init; }
 }
 
@@ -290,11 +324,15 @@ public sealed record EmbeddingDevicePoolOverview
     public bool Active { get; init; }
     /// <summary>Why device pools are not used although a device-pool scheduler is installed (English; null when active or none is installed).</summary>
     public string? Inactive { get; init; }
+    /// <summary><see cref="EmbeddingPoolInactiveReasons"/>: the stable code of <see cref="Inactive"/>.</summary>
+    public string? InactiveCode { get; init; }
     /// <summary>The profile whose model the devices are listed for (the default local profile, or the requested one).</summary>
     public string? ProfileId { get; init; }
     public string? Model { get; init; }
     /// <summary>Why no devices are listed (no local embedding model).</summary>
     public string? DevicesUnavailable { get; init; }
+    /// <summary><see cref="EmbeddingPoolDevicesUnavailable"/>: the stable code of <see cref="DevicesUnavailable"/>.</summary>
+    public string? DevicesUnavailableCode { get; init; }
     /// <summary>No selection: every suitable device is used.</summary>
     public bool AllDevices { get; init; } = true;
     public IReadOnlyList<string> Selected { get; init; } = [];
@@ -330,39 +368,42 @@ public sealed class EmbeddingDevicePoolService(EmbeddingDevicePoolStore store, I
                 };
             }).ToList();
         var selectedScheduler = schedulers.FirstOrDefault(s => s.Id == configured);
-        string? inactive = schedulers.Count == 0 ? null
-            : selectedScheduler is null ? $"The embedding scheduler is '{configured}'; choose a device-pool scheduler ({string.Join(", ", schedulers.Select(s => s.Id))}) under Settings › Indexing performance."
-            : !selectedScheduler.Usable ? selectedScheduler.LicenseState == PluginLicenseStates.TrialEnded
-                ? $"The trial of {selectedScheduler.PluginName} has ended: embeddings run on one device; the selection is kept."
-                : $"{selectedScheduler.PluginName} has no usable licence ({selectedScheduler.LicenseState}): embeddings run on one device; the selection is kept."
-            : null;
+        var (inactiveCode, inactive) = schedulers.Count == 0 ? ((string?)null, (string?)null)
+            : selectedScheduler is null ? (EmbeddingPoolInactiveReasons.OtherScheduler,
+                $"The embedding scheduler is '{configured}'; choose a device-pool scheduler ({string.Join(", ", schedulers.Select(s => s.Id))}) under Settings › Indexing performance.")
+            : selectedScheduler.Usable ? (null, null)
+            : selectedScheduler.LicenseState == PluginLicenseStates.TrialEnded
+                ? (EmbeddingPoolInactiveReasons.TrialEnded, $"The trial of {selectedScheduler.PluginName} has ended: embeddings run on one device; the selection is kept.")
+                : (EmbeddingPoolInactiveReasons.NoLicence, $"{selectedScheduler.PluginName} has no usable licence ({selectedScheduler.LicenseState}): embeddings run on one device; the selection is kept.");
         var overview = new EmbeddingDevicePoolOverview
         {
-            ConfiguredScheduler = configured, Schedulers = schedulers, Active = selectedScheduler is { Usable: true }, Inactive = inactive,
+            ConfiguredScheduler = configured, Schedulers = schedulers, Active = selectedScheduler is { Usable: true }, Inactive = inactive, InactiveCode = inactiveCode,
             AllDevices = data.Devices.Count == 0, Selected = data.Devices,
         };
         var all = await profiles.ListAsync(cancellationToken);
         var profile = profileId is { Length: > 0 } ? all.FirstOrDefault(p => p.Id == profileId) : all.FirstOrDefault(p => p.IsDefault && IsLocal(p)) ?? all.FirstOrDefault(IsLocal);
         if (profileId is { Length: > 0 } && profile is null) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectEmbeddingProfileUnknown, profileId));
-        if (profile is null || !IsLocal(profile)) return overview with { ProfileId = profile?.Id, Model = profile?.Model, DevicesUnavailable = "Device pools need a local embedding model (ONNX)." };
+        if (profile is null || !IsLocal(profile)) return WithoutDevices(overview, profile, EmbeddingPoolDevicesUnavailable.NoLocalModel);
         if (await embeddings.GetProviderAsync(profile.Id, cancellationToken) is not IEmbeddingDevicePoolSource { SupportsDevicePools: true } source)
-            return overview with { ProfileId = profile.Id, Model = profile.Model, DevicesUnavailable = "This embedding model cannot run on several devices at once." };
+            return WithoutDevices(overview, profile, EmbeddingPoolDevicesUnavailable.ModelNotSupported);
         var candidates = await source.ListPoolDevicesAsync(cancellationToken);
         var devices = candidates.Devices.Select(d =>
         {
             var last = data.Measurements.Where(m => string.Equals(m.Model, candidates.Model, StringComparison.OrdinalIgnoreCase) && m.DeviceId == d.Id).MaxBy(m => m.At);
             return new EmbeddingDevicePoolDeviceInfo
             {
-                Id = d.Id, Kind = d.Kind, Name = d.Name, Vendor = d.Vendor, Integrated = d.Integrated, Usable = d.Usable, UnusableReason = d.UnusableReason, Warning = d.Warning, WarningCode = EmbeddingPoolWarnings.CodeOf(d.Warning),
+                Id = d.Id, Kind = d.Kind, Name = d.Name, Vendor = d.Vendor, Integrated = d.Integrated, Usable = d.Usable, UnusableReason = d.UnusableReason, UnusableReasonCode = EmbeddingPoolReasons.CodeOf(d.UnusableReason), Warning = d.Warning, WarningCode = EmbeddingPoolWarnings.CodeOf(d.Warning),
                 Reference = d.Reference, MinCosine = d.MinCosine, Consistent = d.Consistent, DefaultSessions = d.DefaultSessions,
                 Selected = data.Devices.Count == 0 ? d.Usable : data.Devices.Contains(d.Id),
-                TextsPerSecond = last?.TextsPerSecond, Share = last?.Share, Texts = last?.Texts, LastState = last?.State, LastReason = last?.Reason, MeasuredAt = last?.At,
+                TextsPerSecond = last?.TextsPerSecond, Share = last?.Share, Texts = last?.Texts, LastState = last?.State, LastReason = last?.Reason,
+                LastReasonCode = EmbeddingPoolReasons.CodeOf(last?.Reason, d.Name), MeasuredAt = last?.At,
             };
         }).ToList();
         // Selected devices this machine does not have now (a removed GPU) stay listed so they can be cleared.
         foreach (var missing in data.Devices.Where(id => devices.All(d => d.Id != id)))
             devices.Add(new EmbeddingDevicePoolDeviceInfo { Id = missing, Kind = EmbeddingDevices.IsCpu(missing) ? EmbeddingPoolDeviceKinds.Cpu : EmbeddingPoolDeviceKinds.Gpu,
-                Name = missing, Usable = false, UnusableReason = "not found on this computer", Selected = true });
+                Name = missing, Usable = false, UnusableReason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NotFound), UnusableReasonCode = EmbeddingPoolReasons.NotFound,
+                Selected = true });
         return overview with { ProfileId = profile.Id, Model = candidates.Model, Devices = devices };
     }
 
@@ -389,6 +430,9 @@ public sealed class EmbeddingDevicePoolService(EmbeddingDevicePoolStore store, I
         }
         return await GetOverviewAsync(scope, null, cancellationToken);
     }
+
+    private static EmbeddingDevicePoolOverview WithoutDevices(EmbeddingDevicePoolOverview overview, EmbeddingProfile? profile, string code) =>
+        overview with { ProfileId = profile?.Id, Model = profile?.Model, DevicesUnavailableCode = code, DevicesUnavailable = EmbeddingPoolDevicesUnavailable.Describe(code) };
 
     private static string Describe(IReadOnlyList<string> devices) => devices.Count == 0 ? "all suitable devices" : string.Join(", ", devices);
 

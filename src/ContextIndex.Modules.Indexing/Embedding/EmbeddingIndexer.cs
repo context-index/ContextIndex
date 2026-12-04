@@ -702,23 +702,23 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
         var uses = new List<EmbeddingPoolDeviceUse>();
         var refused = new List<EmbeddingPoolDeviceRefusal>();
         foreach (var refusal in plan.Refused ?? [])
-            if (refusal?.Id is { } id && known.ContainsKey(id) && refused.All(r => r.Id != id)) refused.Add(new EmbeddingPoolDeviceRefusal(id, Clip(refusal.Reason) ?? "left out by the scheduler"));
+            if (refusal?.Id is { } id && known.ContainsKey(id) && refused.All(r => r.Id != id)) refused.Add(new EmbeddingPoolDeviceRefusal(id, Clip(refusal.Reason) ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.LeftOut)));
         foreach (var use in plan.Devices ?? [])
         {
             if (use?.Id is not { } id || !known.TryGetValue(id, out var device) || uses.Any(u => u.Id == id) || refused.Any(r => r.Id == id)) continue;
             if (!device.Usable)
             {
-                refused.Add(new EmbeddingPoolDeviceRefusal(id, device.UnusableReason ?? "the device cannot run the model"));
+                refused.Add(new EmbeddingPoolDeviceRefusal(id, device.UnusableReason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.CannotRunModel)));
                 continue;
             }
             if (device.Consistent == false)
             {
-                refused.Add(new EmbeddingPoolDeviceRefusal(id, "its vectors differ from the vector space's"));
+                refused.Add(new EmbeddingPoolDeviceRefusal(id, EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.VectorsDiffer)));
                 continue;
             }
             if (uses.Count >= IndexingEngineApi.MaxPoolDevices)
             {
-                refused.Add(new EmbeddingPoolDeviceRefusal(id, $"a device pool has at most {IndexingEngineApi.MaxPoolDevices} devices"));
+                refused.Add(new EmbeddingPoolDeviceRefusal(id, EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.PoolFull, IndexingEngineApi.MaxPoolDevices)));
                 continue;
             }
             uses.Add(new EmbeddingPoolDeviceUse(id, use.Sessions is { } sessions ? Math.Clamp(sessions, 1, IndexingEngineApi.MaxPoolSessionsPerDevice) : null,
