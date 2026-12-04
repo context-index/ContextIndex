@@ -6787,6 +6787,46 @@
   <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Δεν έχει μετρηθεί ακόμη: η πρώτη εκτέλεση με αυτή τη συσκευή τη μετρά.</value></data>
   <data name="DevicePoolReference" xml:space="preserve"><value>Διανυσματικός χώρος</value></data>
   <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Αυτή η συσκευή δημιούργησε τον διανυσματικό χώρο: οι άλλες συσκευές συγκρίνονται με αυτήν.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>Τα Windows επαναφέρουν μια ενσωματωμένη GPU όταν η εργασία της διαρκεί περισσότερο από το χρονικό όριο· το ContextIndex της στέλνει μικρές παρτίδες και, αν γίνει επαναφορά, μεταφέρει την εργασία της στις άλλες συσκευές.</value></data>
+  <data name="DevicePoolReasonNpuOptionOff" xml:space="preserve"><value>η επιλογή NPU είναι απενεργοποιημένη για αυτό το μοντέλο (Όρια πόρων: Χρήση της NPU)</value></data>
+  <data name="DevicePoolReasonNpuModelNotPrepared" xml:space="preserve"><value>το μοντέλο δεν έχει προετοιμαστεί για αυτή την NPU</value></data>
+  <data name="DevicePoolReasonNpuNotPrepared" xml:space="preserve"><value>το μοντέλο δεν έχει προετοιμαστεί για την NPU</value></data>
+  <data name="DevicePoolReasonModelNotInCatalog" xml:space="preserve"><value>το μοντέλο δεν υπάρχει στον κατάλογο</value></data>
+  <data name="DevicePoolReasonNpuUnavailable" xml:space="preserve"><value>η NPU για την οποία προετοιμάστηκε δεν είναι διαθέσιμη σε αυτή τη διεργασία</value></data>
+  <data name="DevicePoolReasonNpuShapesTooShort" xml:space="preserve"><value>το προφίλ ενσωματώνει έως {0} token· τα σχήματα της NPU μεταγλωττίστηκαν για {1}</value></data>
+  <data name="DevicePoolReasonNpuChanged" xml:space="preserve"><value>το αρχείο του μοντέλου, η NPU ή ο πάροχος εκτέλεσής της άλλαξε μετά την προετοιμασία</value></data>
+  <data name="DevicePoolReasonNpuNoSupport" xml:space="preserve"><value>αυτός ο κεντρικός υπολογιστής δεν υποστηρίζει NPU</value></data>
+  <data name="DevicePoolReasonNpuNotEnabled" xml:space="preserve"><value>η NPU δεν είναι ενεργοποιημένη για αυτό το μοντέλο</value></data>
+  <data name="DevicePoolReasonNpuOther" xml:space="preserve"><value>το μοντέλο προετοιμάστηκε για άλλη NPU ({0})</value></data>
+  <data name="DevicePoolReasonNpuLoadFailed" xml:space="preserve"><value>η φόρτωση του μοντέλου στην NPU απέτυχε: {0}</value></data>
+  <data name="DevicePoolReasonNpuNotLoaded" xml:space="preserve"><value>δεν ήταν δυνατή η φόρτωση του μοντέλου στην NPU</value></data>
+  <data name="DevicePoolReasonGpuMemory" xml:space="preserve"><value>το μοντέλο χρειάζεται περισσότερη μνήμη από όση διαθέτει η GPU</value></data>
+  <data name="DevicePoolReasonGpuNotLoaded" xml:space="preserve"><value>δεν ήταν δυνατή η φόρτωση του μοντέλου στη GPU</value></data>
+  <data name="DevicePoolReasonCoreMlNeedsMacOs" xml:space="preserve"><value>το CoreML είναι διαθέσιμο μόνο στο macOS</value></data>
+  <data name="DevicePoolReasonCoreMlMissing" xml:space="preserve"><value>το ONNX Runtime αυτής της έκδοσης δεν διαθέτει πάροχο εκτέλεσης CoreML</value></data>
+  <data name="DevicePoolReasonDirectMlNeedsWindows" xml:space="preserve"><value>το DirectML είναι διαθέσιμο μόνο στα Windows</value></data>
+  <data name="DevicePoolReasonDirectMlMissing" xml:space="preserve"><value>αυτή η έκδοση δεν περιλαμβάνει το DirectML (δημιουργήθηκε με -p:ContextIndexDirectML=false)</value></data>
+  <data name="DevicePoolReasonNoPackSession" xml:space="preserve"><value>κανένα πακέτο επιτάχυνσης δεν διαμόρφωσε συνεδρία για αυτή τη GPU</value></data>
+  <data name="DevicePoolReasonNotFound" xml:space="preserve"><value>δεν βρέθηκε σε αυτόν τον υπολογιστή</value></data>
+  <data name="DevicePoolReasonNotAvailable" xml:space="preserve"><value>η συσκευή δεν είναι διαθέσιμη</value></data>
+  <data name="DevicePoolReasonCannotRunModel" xml:space="preserve"><value>η συσκευή δεν μπορεί να εκτελέσει το μοντέλο</value></data>
+  <data name="DevicePoolReasonLeftOut" xml:space="preserve"><value>παραλείφθηκε από τον χρονοπρογραμματιστή</value></data>
+  <data name="DevicePoolReasonPoolFull" xml:space="preserve"><value>μια ομάδα συσκευών έχει το πολύ {0} συσκευές</value></data>
+  <data name="DevicePoolReasonLoadFailed" xml:space="preserve"><value>η φόρτωση του μοντέλου απέτυχε: {0}</value></data>
+  <data name="DevicePoolReasonProbeFailed" xml:space="preserve"><value>δεν ήταν δυνατή η ενσωμάτωση των κειμένων δοκιμής στη συσκευή</value></data>
+  <data name="DevicePoolReasonNotCompared" xml:space="preserve"><value>δεν ήταν δυνατή η σύγκριση των διανυσμάτων της με τη συσκευή του διανυσματικού χώρου ({0})</value></data>
+  <data name="DevicePoolReasonVectorsDiffer" xml:space="preserve"><value>τα διανύσματά της διαφέρουν από εκείνα του διανυσματικού χώρου</value></data>
+  <data name="DevicePoolReasonVectorsDifferCosine" xml:space="preserve"><value>τα διανύσματά της διαφέρουν από εκείνα του διανυσματικού χώρου (ελάχιστο συνημίτονο {0} &lt; {1})</value></data>
+  <data name="DevicePoolReasonDeviceFailed" xml:space="preserve"><value>η συσκευή {0} απέτυχε: {1}</value></data>
+  <data name="DevicePoolReasonPausedSwitchingSpace" xml:space="preserve"><value>Η ενσωμάτωση σε παύση: ο διανυσματικός χώρος του '{0}' αλλάζει σε {1}· τα τμήματα ενσωματώνονται ξανά εκεί.</value></data>
+  <data name="DevicePoolReasonPausedDrifted" xml:space="preserve"><value>Η ενσωμάτωση σε παύση: η {0} παράγει πλέον άλλα διανύσματα από αυτά του διανυσματικού χώρου ({1}· ελάχιστο συνημίτονο {2}). Κάντε νέα ενσωμάτωση σε αυτή τη συσκευή ή επιλέξτε άλλη εναλλακτική πολιτική στην καρτέλα Υλικό.</value></data>
+  <data name="DevicePoolReasonPausedOtherVectors" xml:space="preserve"><value>Η ενσωμάτωση σε παύση: η {0} θα παρήγαγε άλλα διανύσματα από τη {1}, η οποία δημιούργησε αυτόν τον διανυσματικό χώρο (ελάχιστο συνημίτονο {2})· η ενσωμάτωση συνεχίζεται όταν επιστρέψει αυτή η συσκευή.</value></data>
+  <data name="DevicePoolReasonNotMeasured" xml:space="preserve"><value>δεν μετρήθηκε</value></data>
+  <data name="DevicePoolInactiveOtherScheduler" xml:space="preserve"><value>Ο χρονοπρογραμματιστής ενσωμάτωσης είναι ο '{0}'· επιλέξτε χρονοπρογραμματιστή ομάδας συσκευών ({1}) στις Ρυθμίσεις › Απόδοση ευρετηρίασης.</value></data>
+  <data name="DevicePoolInactiveTrialEnded" xml:space="preserve"><value>Η δοκιμαστική περίοδος του {0} έληξε: οι ενσωματώσεις εκτελούνται σε μία συσκευή· η επιλογή διατηρείται.</value></data>
+  <data name="DevicePoolInactiveNoLicence" xml:space="preserve"><value>Το {0} δεν έχει άδεια που να μπορεί να χρησιμοποιηθεί ({1}): οι ενσωματώσεις εκτελούνται σε μία συσκευή· η επιλογή διατηρείται.</value></data>
+  <data name="DevicePoolNoLocalModel" xml:space="preserve"><value>Οι ομάδες συσκευών χρειάζονται τοπικό μοντέλο ενσωμάτωσης (ONNX).</value></data>
+  <data name="DevicePoolModelNotSupported" xml:space="preserve"><value>Αυτό το μοντέλο ενσωμάτωσης δεν μπορεί να εκτελεστεί σε πολλές συσκευές ταυτόχρονα.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>Οι συσκευές για παράλληλη ενσωμάτωση αποθηκεύτηκαν.</value></data>
   <data name="DevicePoolTitle" xml:space="preserve"><value>Παράλληλη ενσωμάτωση: συσκευές</value></data>
   <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Διαφορετικά διανύσματα</value></data>

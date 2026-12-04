@@ -38,6 +38,8 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
     private readonly MemoryAudit audit = new();
     private readonly Engine engine = new();
     private readonly Settings settings = new();
+    private readonly Profiles profiles = new();
+    private readonly Embeddings embeddings = new();
 
     public DevicePoolUiTests()
     {
@@ -50,8 +52,8 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         services.AddLogging();
         services.AddScoped(_ => CreateDb(connectionString));
         services.AddSingleton<IAuditLog>(audit);
-        services.AddSingleton<IEmbeddingProfileStore>(new Profiles());
-        services.AddSingleton<IEmbeddingService>(new Embeddings());
+        services.AddSingleton<IEmbeddingProfileStore>(profiles);
+        services.AddSingleton<IEmbeddingService>(embeddings);
         services.AddSingleton<ISettingsStore>(settings);
         services.AddSingleton<IIndexingEngineSource>(engine);
         services.AddSingleton<EmbeddingDevicePoolStore>();
@@ -124,6 +126,102 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         Assert.Equal("devices: gpu:b → all suitable devices", audit.Events.Last().Details);
     }
 
+    [Theory]
+    [InlineData("de", "Windows setzt eine integrierte GPU zurück")]
+    [InlineData("ar", "يعيد Windows ضبط وحدة GPU المدمجة")]
+    public void The_reset_warning_of_an_integrated_gpu_is_shown_in_the_users_language(string culture, string expected)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        var cut = context.Render<PluginDevicePoolSection>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=device-pool-warning]")));
+        var warning = One(cut, "[data-testid=device-pool-warning]").TextContent;
+        Assert.Contains(expected, warning, StringComparison.Ordinal);
+        Assert.DoesNotContain("Windows resets", warning, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_overview_keeps_the_english_warning_and_adds_its_stable_code()
+    {
+        var overview = await context.Services.GetRequiredService<EmbeddingDevicePoolService>()
+            .GetOverviewAsync(AccessScope.LocalAdministrator("api"), null, Xunit.TestContext.Current.CancellationToken);
+        var igpu = overview.Devices.Single(d => d.Id == "gpu:b");
+        Assert.Equal("integrated-gpu-reset", igpu.WarningCode);
+        Assert.StartsWith("Windows resets an integrated GPU", igpu.Warning, StringComparison.Ordinal);
+        Assert.All(overview.Devices.Where(d => d.Id != "gpu:b"), d => Assert.Null(d.WarningCode));
+    }
+
+    [Theory]
+    [InlineData("de", "das Modell ist nicht für diese NPU vorbereitet", "das Laden des Modells ist fehlgeschlagen: out of memory")]
+    [InlineData("ar", "النموذج غير مُهيّأ لوحدة NPU هذه", "فشل تحميل النموذج: out of memory")]
+    public async Task Why_a_device_is_unusable_or_was_left_out_is_shown_in_the_users_language(string culture, string unusable, string leftOut)
+    {
+        await MeasuredReasonsAsync();
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        var cut = context.Render<PluginDevicePoolSection>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=device-pool-last-reason]")));
+        Assert.Equal(unusable, One(cut, "[data-testid=device-pool-unusable]").TextContent);
+        var reasons = All(cut, "[data-testid=device-pool-last-reason]").Select(e => e.TextContent).ToList();
+        Assert.Contains(reasons, r => r.Contains(leftOut, StringComparison.Ordinal));
+        // The scheduler plugin's own text stays as it sends it.
+        Assert.Contains(reasons, r => r.Contains("slower than the other devices", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_overview_keeps_the_english_reasons_and_adds_their_stable_codes()
+    {
+        await MeasuredReasonsAsync();
+        var overview = await OverviewAsync();
+        var npu = overview.Devices.Single(d => d.Id == "gpu:npu");
+        Assert.Equal(("the model is not prepared for this NPU", EmbeddingPoolReasons.NpuModelNotPrepared), (npu.UnusableReason, npu.UnusableReasonCode));
+        var igpu = overview.Devices.Single(d => d.Id == "gpu:b");
+        Assert.Equal(("loading the model failed: out of memory", EmbeddingPoolReasons.LoadFailed), (igpu.LastReason, igpu.LastReasonCode));
+        Assert.Null(overview.Devices.Single(d => d.Id == "gpu:a").LastReasonCode);
+        Assert.Null(overview.InactiveCode);
+        Assert.Null(overview.DevicesUnavailableCode);
+    }
+
+    [Theory]
+    [InlineData("other-scheduler", "Der Embedding-Scheduler ist 'core.default'; wähle unter Einstellungen › Indizierungsleistung einen Gerätepool-Scheduler (acme.pool/all).")]
+    [InlineData("trial-ended", "Die Testphase von Acme pool ist beendet")]
+    [InlineData("no-licence", "Acme pool hat keine nutzbare Lizenz (Abgelaufen)")]
+    public async Task Why_device_pools_are_not_used_is_shown_in_the_users_language(string code, string expected)
+    {
+        if (code == EmbeddingPoolInactiveReasons.OtherScheduler) settings.Scheduler = IndexingEngineApi.DefaultSchedulerId;
+        else engine.License = new PluginLicenseStatus(code == EmbeddingPoolInactiveReasons.TrialEnded ? PluginLicenseStates.TrialEnded : PluginLicenseStates.Expired, "x", DateTimeOffset.UtcNow);
+        Assert.Equal(code, (await OverviewAsync()).InactiveCode);
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var cut = context.Render<PluginDevicePoolSection>();
+        cut.WaitForAssertion(() => Assert.Contains(expected, One(cut, "[data-testid=device-pool-inactive]").TextContent, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("openai", true, "no-local-model", "Gerätepools brauchen ein lokales Embedding-Modell (ONNX).")]
+    [InlineData("onnx", false, "model-not-supported", "Dieses Embedding-Modell kann nicht auf mehreren Geräten gleichzeitig laufen.")]
+    public async Task Why_no_devices_are_listed_is_shown_in_the_users_language(string provider, bool pools, string code, string expected)
+    {
+        profiles.Provider = provider;
+        embeddings.Pools = pools;
+        var overview = await OverviewAsync();
+        Assert.Equal(code, overview.DevicesUnavailableCode);
+        Assert.Equal(EmbeddingPoolDevicesUnavailable.Describe(code), overview.DevicesUnavailable);
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var cut = context.Render<PluginDevicePoolSection>();
+        cut.WaitForAssertion(() => Assert.Equal(expected, One(cut, "[data-testid=device-pool-unavailable]").TextContent));
+    }
+
+    private Task<EmbeddingDevicePoolOverview> OverviewAsync() => context.Services.GetRequiredService<EmbeddingDevicePoolService>()
+        .GetOverviewAsync(AccessScope.LocalAdministrator("api"), null, Xunit.TestContext.Current.CancellationToken);
+
+    /// <summary>The last run refused the integrated GPU for a host reason and the discrete one for the scheduler's.</summary>
+    private Task MeasuredReasonsAsync() => context.Services.GetRequiredService<EmbeddingDevicePoolStore>().UpdateAsync(d => d with
+    {
+        Measurements =
+        [
+            new EmbeddingDevicePoolMeasurement { Model = "multilingual-e5-small-fp16", DeviceId = "gpu:b", State = "refused", Reason = "loading the model failed: out of memory", At = DateTimeOffset.UtcNow },
+            new EmbeddingDevicePoolMeasurement { Model = "multilingual-e5-small-fp16", DeviceId = "gpu:a", State = "refused", Reason = "slower than the other devices", At = DateTimeOffset.UtcNow },
+        ],
+    }, "test", Xunit.TestContext.Current.CancellationToken);
+
     [Fact]
     public void After_the_trial_the_section_says_why_one_device_runs_and_keeps_the_selection()
     {
@@ -165,6 +263,15 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
         Assert.Contains("Failed, its work moved to the other devices: device reset", In(rows[2], "[data-testid=pool-device-note]").TextContent, StringComparison.Ordinal);
         Assert.Contains("Not used: too slow", In(rows[3], "[data-testid=pool-device-note]").TextContent, StringComparison.Ordinal);
         Assert.Equal("failed", rows[2].GetAttribute("data-state"));
+
+        // A host reason of the run is shown in the user's language.
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
+        var german = context.Render<IndexProgressView>(p => p.Add(v => v.Progress, progress with
+        {
+            Stages = [progress.Stages[0] with { Devices = [new IndexDeviceProgress("cpu", "CPU", "cpu", "refused", 0, null, null, 0, "left out by the scheduler")] }],
+        }));
+        Assert.Equal("Nicht verwendet: vom Scheduler ausgelassen", One(german, "[data-testid=pool-device-note]").TextContent.Trim());
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
 
         // A run on one device has no device list.
         var single = context.Render<IndexProgressView>(p => p.Add(v => v.Progress, progress with
@@ -210,13 +317,15 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
 
     private sealed class Settings : ISettingsStore
     {
-        public Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(new SystemSettings { EmbeddingScheduler = PoolScheduler.SchedulerId });
+        public string Scheduler { get; set; } = PoolScheduler.SchedulerId;
+        public Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(new SystemSettings { EmbeddingScheduler = Scheduler });
         public Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class Profiles : IEmbeddingProfileStore
     {
         private readonly List<EmbeddingProfile> profiles = [new() { Id = "local", DisplayName = "Local", Provider = "onnx", Model = "multilingual-e5-small-fp16", IsDefault = true }];
+        public string Provider { set => profiles[0] = new() { Id = "local", DisplayName = "Local", Provider = value, Model = "multilingual-e5-small-fp16", IsDefault = true }; }
         public Task<IReadOnlyList<EmbeddingProfile>> ListAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<EmbeddingProfile>>(profiles);
         public Task<EmbeddingProfile?> GetAsync(string id, CancellationToken cancellationToken = default) => Task.FromResult(profiles.FirstOrDefault(p => p.Id == id));
         public Task<EmbeddingProfile?> GetDefaultAsync(CancellationToken cancellationToken = default) => Task.FromResult<EmbeddingProfile?>(profiles[0]);
@@ -246,6 +355,7 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
     private sealed class Embeddings : IEmbeddingService
     {
         private readonly PoolProvider provider = new();
+        public bool Pools { set => provider.SupportsDevicePools = value; }
         public Task<IEmbeddingProvider?> GetProviderForProjectAsync(string projectId, CancellationToken cancellationToken) => Task.FromResult<IEmbeddingProvider?>(provider);
         public Task<IEmbeddingProvider?> GetProviderAsync(string profileId, CancellationToken cancellationToken) => Task.FromResult<IEmbeddingProvider?>(provider);
         public Task<IReadOnlyCollection<string>> GetActiveModelKeysAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyCollection<string>>([provider.ModelKey]);
@@ -256,6 +366,7 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
     private sealed class PoolProvider : IEmbeddingProvider, IEmbeddingDevicePoolSource
     {
         public string ModelKey => "onnx:multilingual-e5-small-fp16@default";
+        public bool SupportsDevicePools { get; set; } = true;
         public int Dimensions => 384;
         public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => Task.FromResult(new EmbeddingAvailability(true, "ok"));
         public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) => throw new NotSupportedException();
@@ -266,7 +377,7 @@ public sealed class DevicePoolUiTests : IAsyncDisposable
             new EmbeddingPoolDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, "AMD Radeon 890M Graphics")
             {
                 Vendor = "AMD", Integrated = true, Consistent = true, MinCosine = 0.999998,
-                Warning = "Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches.",
+                Warning = EmbeddingPoolWarnings.Describe(EmbeddingPoolWarnings.IntegratedGpuReset),
             },
             new EmbeddingPoolDevice("gpu:npu", EmbeddingPoolDeviceKinds.Npu, "NPU Compute Accelerator Device") { Vendor = "AMD", Usable = false, UnusableReason = "the model is not prepared for this NPU" },
         ]));
