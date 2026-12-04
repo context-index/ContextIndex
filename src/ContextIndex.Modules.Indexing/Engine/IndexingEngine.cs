@@ -119,6 +119,37 @@ public interface IEmbeddingDevicePoolSettings
     void Record(string model, IReadOnlyList<EmbeddingPoolDeviceOutcome> outcomes)
     {
     }
+
+    /// <summary>
+    /// Records the whole stage's throughput of a device set (P-26: kept across restarts, so a pool scheduler knows after a restart whether the
+    /// pool was faster than one device). Called after every embedding stage of a pool scheduler that embedded enough texts to count.
+    /// </summary>
+    void RecordSetRate(string modelKey, EmbeddingDeviceSetStage stage)
+    {
+    }
+}
+
+/// <summary>One embedding stage's throughput on a device set (<see cref="IEmbeddingDevicePoolSettings.RecordSetRate"/>).</summary>
+/// <param name="DeviceIds">The set's devices; for <paramref name="Single"/> the device of the provider's own sessions, when known.</param>
+/// <param name="Single">The provider's own placement without a pool.</param>
+/// <param name="Texts">Texts the stage embedded.</param>
+/// <param name="Seconds">The stage's embedding time.</param>
+public sealed record EmbeddingDeviceSetStage(IReadOnlyList<string> DeviceIds, bool Single, long Texts, double Seconds)
+{
+    /// <summary>Stages with fewer texts are not recorded (their rate says more about the start than about the devices).</summary>
+    public const long MinTexts = 1000;
+    /// <summary>Stages shorter than this are not recorded.</summary>
+    public const double MinSeconds = 2;
+
+    public double TextsPerSecond => Seconds > 0 ? Texts / Seconds : 0;
+
+    /// <summary>The stage is long enough to say how fast its device set is.</summary>
+    public bool Counts => Texts >= MinTexts && Seconds >= MinSeconds;
+
+    /// <summary>The set's key: <c>single</c>, or the sorted device ids joined by <c>+</c>.</summary>
+    public string SetKey => Key(Single, DeviceIds);
+
+    public static string Key(bool single, IEnumerable<string> deviceIds) => single ? "single" : string.Join("+", deviceIds.Order(StringComparer.Ordinal));
 }
 
 /// <param name="SelectedDevices">The selected device ids (null: all suitable devices).</param>
@@ -126,6 +157,13 @@ public interface IEmbeddingDevicePoolSettings
 public sealed record EmbeddingDevicePoolPreferences(IReadOnlyList<string>? SelectedDevices, IReadOnlyDictionary<(string Model, string DeviceId), double> Measured)
 {
     public static EmbeddingDevicePoolPreferences AllDevices { get; } = new(null, new Dictionary<(string, string), double>());
+
+    /// <summary>The whole stage's throughput per model key and device set from earlier stages (null: the settings do not keep them).</summary>
+    public IReadOnlyList<(string ModelKey, EmbeddingDeviceSetRate Rate)>? SetRates { get; init; }
+
+    /// <summary>The set rates of a model key (null: the settings do not keep them).</summary>
+    public IReadOnlyList<EmbeddingDeviceSetRate>? SetRatesOf(string modelKey) =>
+        SetRates?.Where(r => string.Equals(r.ModelKey, modelKey, StringComparison.OrdinalIgnoreCase)).Select(r => r.Rate).ToList();
 
     public double? MeasuredOf(string model, string deviceId) => Measured.TryGetValue((model.ToLowerInvariant(), deviceId), out var rate) ? rate : null;
 }
