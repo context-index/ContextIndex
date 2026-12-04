@@ -81,6 +81,36 @@ public sealed partial class DocsPartC
             shots.Save();
         }
 
+        // Still not linked: a trial asks for the e-mail it belongs to (not started), and linking shows the code and the approval page (cancelled).
+        foreach (var variant in DocsVariant.All)
+        {
+            await SignInTryAsync("ContextIndex Cloud not linked", variant, async () =>
+            {
+                await using var context = await AdminCentralContextAsync(browser, target, variant, state);
+                var page = await context.NewPageAsync();
+                await GotoAsync(page, "/admin/plugins/store");
+                await GuardAsync($"plugins/cloud-trial-email [{variant}]", async () =>
+                {
+                    if (await page.Locator($"{section} [data-testid=plugin-cloud-trial]").CountAsync() == 0)
+                        await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
+                    await page.Locator($"{section} [data-testid=plugin-cloud-trial]").First.ClickAsync();
+                    const string trial = "dialog[data-testid=plugin-cloud-trial-dialog]";
+                    await page.Locator($"{trial} [data-testid=plugin-cloud-trial-email]").WaitForAsync();
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "plugins/cloud-trial-email", trial);
+                    await page.Keyboard.PressAsync("Escape");
+                    await page.Locator(trial).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+                });
+                await page.Locator($"{section} [data-testid=plugin-cloud-link]").ClickAsync();
+                await page.Locator($"{section} [data-testid=plugin-cloud-pending]").WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/cloud-pending", $"{section} [data-testid=plugin-cloud-pending]", pad: PanelPad);
+                await page.Locator("[data-ui-id='admin.plugins.cloud.pending.cancel']").ClickAsync();
+                await page.Locator($"{section} [data-testid=plugin-cloud-link]").WaitForAsync();
+            });
+            shots.Save();
+        }
+
         // Link the server once and fetch the store.
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {

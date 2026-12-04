@@ -135,6 +135,13 @@ public sealed partial class DocsPartC
                 { "menu", "[data-testid=plugin-card] [data-testid=plugin-actions]" },
                 { "usage-sharing", "[data-testid=plugin-card] [data-ui-id='admin.plugins.assemblies.card.usage-sharing.switch']" },
             }, pad: PanelPad);
+            await GuardAsync($"plugins/installed-menu [{variant}]", async () =>
+            {
+                await page.Locator("[data-testid=plugin-card] [data-testid=plugin-actions]").ClickAsync();
+                await page.Locator("[data-ui-id='admin.plugins.assemblies.card.actions.details']").WaitForAsync();
+                await DetailAsync(page, variant, "plugins/installed-menu", "[role=menu]:has([data-ui-id='admin.plugins.assemblies.card.actions.details'])");
+                await page.Keyboard.PressAsync("Escape");
+            });
             await page.Locator("[data-ui-id='admin.plugins.installed.filter'][data-ui-key='built-in']").ClickAsync();
             await page.GetByTestId("plugin-installed-search").FillAsync("ML");
             await DetailAsync(page, variant, "plugins/installed-built-in", "[data-testid=plugin-list]", new Regions
@@ -184,6 +191,21 @@ public sealed partial class DocsPartC
                 { "grant", "[data-testid=plugin-endpoint-save]" },
             });
             await page.Locator($"{endpointDialog} .ci-dialog-foot button.ci-btn-secondary").ClickAsync();
+
+            // A stored credential can be removed again, after a confirmation (the value is entered and removed, so the next variant starts without one).
+            await GuardAsync($"plugins/credential-remove [{variant}]", async () =>
+            {
+                await page.Locator("[data-testid=plugin-credential-set]").First.ClickAsync();
+                await page.Locator("[data-testid=plugin-credential-value]").FillAsync("documentation-key");
+                await page.Locator("[data-testid=plugin-credential-save]").ClickAsync();
+                await page.Locator("[data-testid=plugin-credential-remove]").First.ClickAsync();
+                var confirm = page.Locator("dialog[open]").Last;
+                await confirm.WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/credential-remove", "dialog[open] >> nth=-1");
+                await confirm.Locator(".ci-dialog-foot button").Last.ClickAsync();
+                await page.Locator("[data-testid=plugin-credential-remove]").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+            });
 
             // The approval dialog lists what the plugin asks for, with the endpoint's address.
             await page.Locator("[data-testid=plugin-approve]").First.ClickAsync();
