@@ -175,7 +175,7 @@ function TopBar(): ReactNode {
       <div
         className="navbar"
         aria-hidden="true"
-        style={{position: 'absolute', top: 0, left: 0, width: 0, height: 'var(--ci-site-header-h, 76px)', padding: 0, margin: 0,
+        style={{position: 'absolute', top: 0, left: 0, width: 0, height: 'calc(var(--ci-site-header-h, 76px) + var(--ci-docs-tabs-h, 0px))', padding: 0, margin: 0,
           border: 0, boxShadow: 'none', background: 'none', visibility: 'hidden', pointerEvents: 'none'}}
       />
       <header className="site-header">
@@ -214,8 +214,19 @@ function SectionTabs(): ReactNode {
   const {navbar} = useThemeConfig();
   const mobileSidebar = useNavbarMobileSidebar();
   const tabs = (navbar.items as TabItem[]).filter(item => item.to && item.label);
+  const row = useRef<HTMLDivElement>(null);
+  // The tab row stays below the top bar while the page scrolls (owner 2026-12-05); its height joins the top bar's in the offsets of
+  // anchors, the sticky sidebar and the table of contents (--ifm-navbar-height in custom.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!row.current || typeof ResizeObserver === 'undefined') return undefined;
+    const element = row.current;
+    const observer = new ResizeObserver(() => root.style.setProperty('--ci-docs-tabs-h', `${Math.ceil(element.getBoundingClientRect().height)}px`));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="section-tabs-bar">
+    <div className="section-tabs-bar" ref={row}>
       <div className="site-shell section-tabs-row">
         {!mobileSidebar.disabled && (
           <button

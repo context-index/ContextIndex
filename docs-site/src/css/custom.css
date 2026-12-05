@@ -79,8 +79,9 @@
   --ifm-font-weight-semibold: 600;
   --ifm-transition-fast: var(--ci-duration);
   --ifm-transition-timing-default: var(--ci-ease);
-  /* The sticky part of the header is the website's top bar; its height is measured (src/theme/Navbar). */
-  --ifm-navbar-height: var(--ci-site-header-h, 74px);
+  /* The sticky part of the header is the website's top bar plus the documentation's section tabs below it; both heights are measured
+     (src/theme/Navbar). */
+  --ifm-navbar-height: calc(var(--ci-site-header-h, 74px) + var(--ci-docs-tabs-h, 0px));
   --ifm-navbar-shadow: none;
   --ifm-spacing-horizontal: 16px;
   --ifm-container-width: 1240px;
@@ -193,7 +194,70 @@ mark {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 16px;
-  padding-block: 24px 0;
+  padding-block: 16px 12px;
+}
+
+/* The tab row (with the search) stays below the top bar while the page scrolls (owner 2026-12-05), in the top bar's translucent
+   blur; once the page is scrolled the hairline and shadow move from the top bar to the bottom of the tab row. */
+.section-tabs-bar {
+  position: sticky;
+  top: var(--ci-site-header-h, 74px);
+  z-index: calc(var(--ifm-z-index-fixed, 20) - 1);
+  background: color-mix(in srgb, var(--ci-bg) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--ci-duration) var(--ci-ease), box-shadow var(--ci-duration) var(--ci-ease);
+}
+
+html[data-scrolled='true'] .site-topbar {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+html[data-scrolled='true'] .section-tabs-bar {
+  border-bottom-color: var(--ci-border);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--ci-bg) 55%, transparent);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .section-tabs-bar {
+    background: var(--ci-bg);
+  }
+}
+
+/* Anchors and focused elements clear of both sticky rows (site.css counts the top bar only). */
+html[lang] {
+  scroll-padding-top: calc(var(--ci-site-header-h, 76px) + var(--ci-docs-tabs-h, 0px) + 16px);
+}
+
+/* Narrow screens: the tabs wrap to two rows under the menu and search, so a sticky row would take a third of a phone screen; only
+   the top bar stays, as on the website. */
+@media (max-width: 996px) {
+  .section-tabs-bar {
+    position: static;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+
+  html[data-scrolled='true'] .section-tabs-bar {
+    box-shadow: none;
+  }
+
+  html[data-scrolled='true'] .site-topbar {
+    border-bottom-color: var(--ci-border);
+    box-shadow: 0 6px 24px color-mix(in srgb, var(--ci-bg) 55%, transparent);
+  }
+
+  :root {
+    --ifm-navbar-height: var(--ci-site-header-h, 74px);
+  }
+
+  html[lang] {
+    scroll-padding-top: calc(var(--ci-site-header-h, 76px) + 16px);
+  }
 }
 
 .section-tabs-row .section-tabs {
