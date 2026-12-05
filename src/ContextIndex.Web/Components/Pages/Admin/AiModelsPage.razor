@@ -19,6 +19,7 @@
 @inject PageVisibility Visibility
 @inject IJSRuntime JS
 @inject ILoggerFactory Loggers
+@inject ContextIndex.Infrastructure.Embeddings.IVulkanDriverInstructions VulkanDriverInstructions
 @* Administration → Local AI models: the chat switch and settings, the curated GGUF catalog (pinned revisions and SHA-256, licenses, memory
    estimates), downloads with license acceptance, progress, cancel/resume and verification, Hugging Face search and links, installed models,
    the shared runtime's health and the optional local/remote endpoints. Everything shown is real state; nothing is downloaded or loaded
@@ -437,7 +438,7 @@
 
                 @* The GPU defaults for all models (models set to Automatic), apart from the default-model choice so that it is not read as that model's. *@
                 <ContextIndex.Web.Components.Shared.Embeddings.AcceleratorHints Chat="true" NvidiaVulkanReason="@(overview.Acceleration?.Devices.Any(d => d.Backend == GpuBackends.Cuda) == true ? null : overview.Acceleration?.NvidiaVulkanReason)"
-                    NeedsDriver="@(OperatingSystem.IsLinux() && overview.Acceleration is { Probed: true } detection && !detection.Devices.Any(d => d.Backend is GpuBackends.Cuda || (d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu && d.Supported)))" />
+                    NeedsDriver="@(overview.Acceleration is { Probed: true } detection && VulkanDriverInstructions.Needed(detection.Devices.Any(d => d.Backend is GpuBackends.Cuda || (d.Backend == GpuBackends.Vulkan && d.Kind != GpuDeviceKind.Cpu && d.Supported)), false))" />
                 <GpuSettingsFields Settings="draft" SettingsChanged="v => draft = v" Devices="@(overview.Acceleration?.Devices ?? [])" Error="ErrorFor" />
 
                 <fieldset class="ci-fieldset" data-testid="ai-active-models">

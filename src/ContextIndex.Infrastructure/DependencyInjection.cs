@@ -346,6 +346,8 @@ public static class DependencyInjection
         services.AddSingleton<EmbeddingVectorSpaceService>();
         if (host is ContextIndexHostKind.Web) services.AddHostedService(sp => sp.GetRequiredService<EmbeddingVectorSpaceService>());
         services.AddScoped<EmbeddingHardwareService>();
+        services.AddScoped<IEmbeddingHardwareService>(sp => sp.GetRequiredService<EmbeddingHardwareService>());
+        services.TryAddSingleton<IVulkanDriverInstructions>(SystemVulkanDriverInstructions.Instance);
         services.AddScoped<DirectMlRedistributableService>();
         // Embedding device pools (several devices at once for an indexing-engine plugin's device-pool scheduler): the selection and measurements.
         services.AddSingleton<EmbeddingDevicePoolStore>();
