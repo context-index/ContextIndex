@@ -394,6 +394,8 @@ public sealed partial class DocsPartC
         await GotoAsync(page, "/admin/ai-models#hardware");
         // GPU acceleration without an acceleration pack: the hint where to get one, and every GPU of this machine on the built-in provider.
         await page.Locator("[data-testid=plugin-acceleration] [data-testid=plugin-acceleration-effective]").First.WaitForAsync();
+        // No focus outline of the navigation on the card's heading.
+        await page.EvaluateAsync("() => document.activeElement?.blur()");
         await DetailAsync(page, variant, "plugins/acceleration", "[data-testid=plugin-acceleration]", new Regions
         {
             { "refresh", "[data-testid=plugin-acceleration-refresh]" },
