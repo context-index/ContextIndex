@@ -131,7 +131,7 @@ public sealed partial class DocsPartC
                 // The progress of all four variants first, while the rebuild is surely running; the pages afterwards.
                 foreach (var (variant, livePage) in pages)
                 {
-                    if (await livePage.Locator("[data-testid=indexing-now] .ci-progress-line > a").CountAsync() == 0)
+                    if (await livePage.Locator("[data-testid=indexing-now] [data-testid=index-progress]:not(.is-finished)").CountAsync() == 0)
                     {
                         log($"    indexing/now [{variant}]: the rebuild finished before this variant; its previous capture is kept");
                         continue;
@@ -140,11 +140,11 @@ public sealed partial class DocsPartC
                     var window = await shots.FitRowAsync(livePage, "[data-testid=indexing-overall] .ci-lio-label", "[data-testid=indexing-overall-text]", "indexing/now");
                     await DetailAsync(livePage, variant, "indexing/now", "[data-testid=indexing-now]", new Regions
                     {
-                        { "project", ".ci-progress-line > a" },
+                        { "project", ".ci-progress-project" },
                         { "phase", ".ci-progress-line > .ci-progress-phase" },
-                        { "counts", ".ci-progress-line > .ci-text-2" },
-                        { "percent", ".ci-progress-line > .ci-push" },
-                        { "cancel", ".ci-progress-line > button" },
+                        { "counts", ".ci-progress-counts" },
+                        { "percent", ".ci-progress-percent" },
+                        { "cancel", "[data-ui-id='indexing.indexing-now.cancel']" },
                     });
                     await DocsShots.RestoreWindowAsync(livePage, window);
                 }
