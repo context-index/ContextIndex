@@ -28,18 +28,18 @@ geçmiş tutmak isteyen kurulumlar içindir.
 
 <Screenshot
   name="observability/page"
-  alt="Gözlemlenebilirlik sayfasının üst kısmı: telemetri dışa aktarımının ve günlük deposunun durumu ile OpenTelemetry'ye dışa aktarım bölümü"
+  alt="Gözlemlenebilirlik sayfasının üst kısmı: telemetri dışa aktarımının ve günlük deposunun durumu ile sayfanın sekmeleri"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Telemetri dışa aktarımı</span>: dışa aktarımın çalışıp çalışmadığı, nereye ve ne zamandan beri yapıldığı ([aşağıda](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Günlük deposu</span>: klasör, her günlüğün boyutu ve boş alan ([aşağıda](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">OpenTelemetry'ye dışa aktarım</span>: uç nokta, protokol, aralık, başlıklar ve bağlantı testi
-   ([aşağıda](#export-to-opentelemetry)).
+3. Sekmeler: <span class="ci-ui" data-key="Status">Durum</span> (bu kartlar), <span class="ci-ui" data-key="ObsExportTitle">OpenTelemetry'ye dışa aktarım</span>: uç nokta, protokol, aralık, başlıklar ve bağlantı testi ([aşağıda](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">Neler dışa aktarılır</span> ([aşağıda](#what-is-exported)) ve <span class="ci-ui" data-key="ObsGrafanaSetup">Grafana kurulumu</span> ([aşağıda](#grafana)).
 
 Dışa aktarım bölümünün altında <span class="ci-ui" data-key="ObsMetricsTitle">Metrikler</span>: hangi metrik gruplarının gönderildiği ([aşağıda](#metrics)), ardından
 <span class="ci-ui" data-key="ObsSignalTraces">İzler</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">OpenTelemetry'ye günlükler</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Gizlilik</span>,
