@@ -353,9 +353,11 @@ html[lang] {
   color: var(--ci-text);
 }
 
-.section-tabs-search [class*='suggestion'][class*='Cursor'],
-.section-tabs-search .aa-cursor {
-  background: var(--ci-hover) !important;
+/* The hit under the pointer or the arrow keys: the dashboard's active picker option (ChatModelPicker .ci-mp-option.is-active), not the
+   plugin's full accent fill (glaring in dark). The plugin's CSS-module class is cursor_<hash>, lower case. */
+[class*='dropdownMenu'] [class*='suggestion_'][class*='cursor_'] {
+  background: var(--ci-selected) !important;
+  box-shadow: inset 0 0 0 1px var(--ci-border-strong) !important;
 }
 
 .section-tabs-search mark,
