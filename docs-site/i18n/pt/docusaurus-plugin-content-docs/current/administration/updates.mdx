@@ -21,22 +21,22 @@ versão mais recente e as notificações estão ativadas, a entrada apresenta a 
 
 <Screenshot
   name="updates/page"
-  alt="A página de atualizações: a mensagem de disponibilidade, a versão instalada, a verificação de atualizações, as suas definições e as notas de versão"
+  alt="A página de atualizações: os separadores, a versão instalada e as definições da verificação de atualizações"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **Disponibilidade**: uma mensagem sobre o estado da verificação. Consulte [Mensagens de disponibilidade](#availability-messages).
+1. Os separadores:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">Versão atual</span>: esta vista (2 e 3).
+   - <span class="ci-ui" data-key="Available">Disponível</span>:
+     - **Disponibilidade**: uma mensagem sobre o estado da verificação. Consulte [Mensagens de disponibilidade](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Verificação de atualizações</span>: o resultado da última verificação. Consulte [Verificação de atualizações](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">Histórico</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span>: as notas das versões encontradas na última verificação, da mais recente para a mais antiga (no máximo dez). Antes da primeira verificação bem-sucedida: <span class="ci-ui" data-key="UpdNoReleases">Sem informações de versões</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">As notas de versão aparecem após uma verificação de atualizações bem-sucedida.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Versão instalada</span>: os dados desta compilação. Consulte [Versão instalada](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">Verificação de atualizações</span>: o resultado da última verificação. Consulte [Verificação de atualizações](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">Definições da verificação de atualizações</span>: consulte [Definições](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Notas de versão</span>: as notas das versões encontradas na última verificação, da mais recente para a mais antiga (no máximo dez). Antes da primeira
-   verificação bem-sucedida: <span class="ci-ui" data-key="UpdNoReleases">Sem informações de versões</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">As notas de versão aparecem após uma verificação de atualizações bem-sucedida.</span>
+3. <span class="ci-ui" data-key="UpdSettings">Definições da verificação de atualizações</span>: consulte [Definições](#settings).
 
 O subtítulo é <span class="ci-ui" data-key="UpdSubtitle">Versão instalada, verificação opcional de atualizações e instruções de atualização</span>. O botão do cabeçalho
 <span class="ci-ui" data-key="UpdCheckNow">Verificar agora</span> executa uma verificação imediatamente (desativado quando a configuração proíbe verificações).

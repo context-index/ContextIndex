@@ -21,23 +21,22 @@ newer version and notifications are on, the entry carries the mark <span class="
 
 <Screenshot
   name="updates/page"
-  alt="The updates page: the availability message, the installed version, the update check, its settings and the release notes"
+  alt="The updates page: the tabs, the installed version and the settings of the update check"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **Availability**: one message about the state of the check. See [Availability messages](#availability-messages).
+1. The tabs:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">Current version</span>: this view (2 and 3).
+   - <span class="ci-ui" data-key="Available">Available</span>:
+     - **Availability**: one message about the state of the check. See [Availability messages](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Update check</span>: the result of the last check. See [Update check](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">History</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Release notes</span>: the notes of the releases the last check found, newest first (at most ten). Before the first successful check: <span class="ci-ui" data-key="UpdNoReleases">No release information</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Release notes appear after a successful update check.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Installed version</span>: the facts of this build. See [Installed version](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">Update check</span>: the result of the last check. See [Update check](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">Update check settings</span>: see [Settings](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Release notes</span>: the notes of the releases the last check found, newest first (at most ten). Before the first
-   successful check: <span class="ci-ui" data-key="UpdNoReleases">No release information</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Release notes appear after a successful
-   update check.</span>
+3. <span class="ci-ui" data-key="UpdSettings">Update check settings</span>: see [Settings](#settings).
 
 The subtitle reads <span class="ci-ui" data-key="UpdSubtitle">Installed version, optional update check and upgrade instructions</span>. The header button
 <span class="ci-ui" data-key="UpdCheckNow">Check now</span> runs one check at once (disabled when the configuration forbids checks).
