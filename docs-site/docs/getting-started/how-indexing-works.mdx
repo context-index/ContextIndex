@@ -1,30 +1,41 @@
 ---
 title: How indexing works
-description: Eleven steps from a file on disk to a ranked search answer, with the formulas and constants of ContextIndex and an animated explainer.
+description: Eleven steps from a file on disk to a ranked search answer, with the formulas and constants of ContextIndex, the devices that embed, who reads the index and what a run reports, and links to the two animated explainers on the website.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-import IndexingExplainer from '@site/src/components/IndexingExplainer';
 import ThemedImage from '@theme/ThemedImage';
 
 ContextIndex turns the files of a project into passages, vectors, keyword terms and a knowledge graph, and combines them when you search.
 This page follows one file through eleven steps. The terms are defined in [Concepts and glossary](./concepts).
 
-## The animated explainer {#explainer}
+## The animated explainers {#explainer}
 
-The explainer is a single page that is part of this documentation and needs no network access. It animates every step with example data;
-the formulas and constants are the product's own, and each step lists the source files it comes from.
+Two pages of the ContextIndex website animate the same story with example data; the formulas and constants are the product's own, and
+both pages name the source files they come from.
 
-<IndexingExplainer title="Indexing and search, animated" openLabel="Open the explainer in a new tab" />
+**[How indexing works](https://contextindex.ch/how-indexing-works)** animates the eleven steps of this page, each with its formula.
 
 <ThemedImage
-  alt="Step 10 of the explainer: the keyword ranking and the vector ranking are fused into one ranking"
+  alt="Step 10 of the explainer How indexing works: the keyword ranking and the vector ranking are fused into one ranking"
   sources={{
-    light: require('./img/how-indexing-works/fusion-light.png').default,
-    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+    light: require('./img/how-indexing-works/steps-light.png').default,
+    dark: require('./img/how-indexing-works/steps-dark.png').default,
+  }}
+/>
+
+**[Indexing pipeline](https://contextindex.ch/indexing-pipeline)** shows the components of a run (file processing, the embedding device
+pool, the project storage, the readers and the run signals), follows a run through fourteen moments, plays scenarios such as an
+incremental run, a Git branch switch or a retry, and names the source file of each component.
+
+<ThemedImage
+  alt="The explainer Indexing pipeline: the overview of the components, at the moment the local embedding device is selected"
+  sources={{
+    light: require('./img/how-indexing-works/pipeline-light.png').default,
+    dark: require('./img/how-indexing-works/pipeline-dark.png').default,
   }}
 />
 
@@ -69,6 +80,13 @@ tokenized and cut at 512 tokens.
 The model reads all tokens together and returns one state per token. Mean pooling averages them into one vector, 384 numbers with the default
 model `multilingual-e5-small`, and L2 normalization scales it to length 1, so that cosine similarity later is a dot product. Models are
 managed on the page <span class="ci-ui" data-key="NavModels">Models &amp; Embeddings</span>.
+
+**Which device embeds.** Local models run in ONNX Runtime. With the automatic choice, Windows starts on a usable GPU through DirectML, a
+Mac with Apple Silicon through CoreML and Linux on the CPU; a background calibration then measures the CPU and the GPU (on Linux WebGPU
+over Vulkan) and keeps the faster one. `int8` models stay on the CPU. An administrator can pin a model to the CPU or to one GPU instead.
+When a model cannot be loaded on the GPU, or the GPU fails while embedding, the CPU takes over. Each vector space keeps the device that
+made its vectors: when another device would give different vectors (a cosine similarity below 0.999 on fixed probe texts), embedding
+pauses by default until that device is back, so the vectors never mix.
 
 ### 6. Store text, terms and vectors {#store}
 
@@ -116,9 +134,34 @@ about tests, results in test files lose a share of their score, 10 % by default
 plugin selected under <span class="ci-ui" data-key="RerankTitle">Search reranking</span> may then reorder the leading results. Lookups of
 entities are ordered by name match, kind and name length.
 
+## Who reads the index {#readers}
+
+No chat agent and no generated summary take part in indexing: parsers, structural rules and the linker build the index, and the embedding
+model only turns text into vectors. The finished index is read by:
+
+- the dashboard: [Search](../user-guide/search), the [Knowledge explorer](../user-guide/knowledge-explorer) and the
+  [AI chat](../user-guide/ai-chat), which searches through the same retrieval;
+- the [HTTP API](../http-api/): `GET /api/v1/search` searches, and `POST /api/v1/manage/projects/{id}/index` starts a run;
+- the [CLI](../cli/): `contextindex index` and `contextindex search` work directly on the local index;
+- coding agents over [MCP](../mcp/), with tools such as `search_knowledge`, `find_entities` and `get_indexing_status`.
+
+Results cite their file and line range.
+
+## What a run reports {#run-signals}
+
+- **Progress:** the page <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span> shows every stage live;
+  `GET /api/v1/monitoring/indexing/runs/{runId}` returns the same status, timings and progress.
+- **Audit log:** who or what queued a run (a user, the API, the CLI, or the scheduler, the file watcher and the start of the server),
+  pauses, cancellations and the outcome, and what each device of a device pool did
+  ([Security and audit](../administration/security-and-audit)).
+- **Usage statistics:** anonymous, bucketed counts without paths or names, only when usage statistics are on
+  ([Anonymous usage statistics](../administration/usage-statistics)).
+- **Telemetry:** the metrics of the `ContextIndex` meter for your own monitoring ([Observability](../administration/observability)).
+
 ## Related pages {#related-pages}
 
 - [Concepts and glossary](./concepts)
 - [Search](../user-guide/search) and [Indexing jobs](../user-guide/indexing-jobs)
 - [Settings](../administration/settings#search-defaults)
+- [Models and embeddings](../user-guide/models-and-embeddings) and [Vector search](../administration/vector-search)
 - [Architecture](../developer-guide/architecture)

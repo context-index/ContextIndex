@@ -1,30 +1,42 @@
 ---
 title: "كيف تعمل الفهرسة"
-description: "إحدى عشرة خطوة من ملف على القرص إلى نتيجة بحث مرتّبة، مع صيغ ContextIndex وثوابته وشرح متحرك."
+description: "إحدى عشرة خطوة من ملف على القرص إلى نتيجة بحث مرتّبة، مع صيغ ContextIndex وثوابته، والأجهزة التي تحسب التضمينات، والجهات التي تقرأ الفهرس، وما يُبلغ عنه تشغيل الفهرسة، وروابط إلى الشرحين المتحركين على الموقع الإلكتروني."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-import IndexingExplainer from '@site/src/components/IndexingExplainer';
 import ThemedImage from '@theme/ThemedImage';
 
 يحوّل ContextIndex ملفات المشروع إلى مقاطع ومتجهات ومصطلحات بحث ورسم بياني للمعرفة، ثم يجمع بينها عند البحث. تتتبّع هذه الصفحة ملفًا واحدًا عبر
 إحدى عشرة خطوة. المصطلحات معرَّفة في صفحة [المفاهيم ومسرد المصطلحات](./concepts).
 
-## الشرح المتحرك {#explainer}
+## الشرحان المتحركان {#explainer}
 
-الشرح صفحة واحدة ضمن هذا التوثيق ولا تحتاج إلى أي اتصال بالشبكة. تعرض كل خطوة بحركة مع بيانات توضيحية؛ أما الصيغ والثوابت فهي صيغ المنتج
-وثوابته نفسها، وتذكر كل خطوة الملفات المصدرية التي أُخذت منها.
+تعرض صفحتان من موقع ContextIndex الإلكتروني المسار نفسه بحركة مع بيانات توضيحية؛ أما الصيغ والثوابت فهي صيغ المنتج وثوابته نفسها،
+وتذكر الصفحتان الملفات المصدرية التي أُخذت منها.
 
-<IndexingExplainer title="الفهرسة والبحث بشرح متحرك" openLabel="فتح الشرح في علامة تبويب جديدة" />
+تعرض صفحة **[كيف تعمل الفهرسة](https://contextindex.ch/ar/how-indexing-works)** خطوات هذه الصفحة الإحدى عشرة بحركة، لكل خطوة
+صيغتها.
 
 <ThemedImage
-  alt="الخطوة 10 من الشرح: يُدمج ترتيب الكلمات المفتاحية وترتيب المتجهات في ترتيب واحد"
+  alt="الخطوة 10 من شرح «كيف تعمل الفهرسة»: يُدمج ترتيب الكلمات المفتاحية وترتيب المتجهات في ترتيب واحد"
   sources={{
-    light: require('./img/how-indexing-works/fusion-light.png').default,
-    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+    light: require('./img/how-indexing-works/steps-light.png').default,
+    dark: require('./img/how-indexing-works/steps-dark.png').default,
+  }}
+/>
+
+وتعرض صفحة **[مسار الفهرسة](https://contextindex.ch/ar/indexing-pipeline)** مكوّنات تشغيل الفهرسة (معالجة الملفات، ومجموعة أجهزة
+التضمين، وتخزين المشروع، والجهات القارئة، وإشارات التشغيل)، وتتابع تشغيلًا عبر أربع عشرة لحظة، وتعرض سيناريوهات مثل التشغيل التزايدي
+وتبديل فرع Git وإعادة المحاولة، وتذكر الملف المصدري لكل مكوّن.
+
+<ThemedImage
+  alt="شرح «مسار الفهرسة»: نظرة عامة على المكوّنات لحظة اختيار جهاز التضمين المحلي"
+  sources={{
+    light: require('./img/how-indexing-works/pipeline-light.png').default,
+    dark: require('./img/how-indexing-works/pipeline-dark.png').default,
   }}
 />
 
@@ -62,6 +74,13 @@ import ThemedImage from '@theme/ThemedImage';
 
 يقرأ النموذج كل الرموز معًا ويُعيد حالة لكل رمز. يحسب التجميع بالمتوسط متجهًا واحدًا، يضم 384 رقمًا في النموذج الافتراضي
 `multilingual-e5-small`، ويقيس التطبيع L2 طوله ليصبح 1، فيصير تشابه جيب التمام لاحقًا مجرد جداء نقطي. وتُدار النماذج من صفحة <span class="ci-ui" data-key="NavModels">النماذج والتضمينات</span>.
+
+**أي جهاز يحسب التضمينات.** تعمل النماذج المحلية في ONNX Runtime. وعند الاختيار التلقائي يبدأ Windows على وحدة GPU صالحة عبر
+DirectML، وجهاز Mac المزوّد بمعالج Apple Silicon عبر CoreML، وLinux على وحدة CPU؛ ثم تقيس معايرة في الخلفية أداء وحدة CPU ووحدة GPU (وفي
+Linux تقنية WebGPU عبر Vulkan) وتُبقي على الأسرع. وتبقى نماذج `int8` على وحدة CPU. ويمكن للمسؤولين بدلًا من ذلك تثبيت النموذج على وحدة
+CPU أو على وحدة GPU محددة. وإذا تعذّر تحميل النموذج على وحدة GPU، أو تعطلت وحدة GPU أثناء الحساب، تتولى وحدة CPU العمل. ويحتفظ كل فضاء
+متجهات بالجهاز الذي أنتج متجهاته: فإذا كان جهاز آخر سيُنتج متجهات مختلفة (تشابه جيب تمام أقل من 0.999 على نصوص اختبار ثابتة)، يتوقف
+التضمين مؤقتًا افتراضيًا إلى أن يعود ذلك الجهاز، كي لا تختلط المتجهات أبدًا.
 
 ### 6. تخزين النص والمصطلحات والمتجهات {#store}
 
@@ -105,9 +124,34 @@ pgvector.
 إعادة ترتيب مختارة في قسم <span class="ci-ui" data-key="RerankTitle">إعادة ترتيب نتائج البحث</span> أن تعيد ترتيب النتائج الأولى. أما عمليات البحث عن الكيانات فتُرتَّب بحسب مطابقة الاسم ثم النوع ثم طول
 الاسم.
 
+## من يقرأ الفهرس {#readers}
+
+لا يشارك في الفهرسة أي وكيل محادثة ولا أي ملخص مولَّد: تبني المحلّلات والقواعد البنيوية والرابط الفهرس، ولا يفعل نموذج التضمين سوى تحويل
+النص إلى متجهات. ويقرأ الفهرس المكتمل كلٌّ من:
+
+- لوحة التحكم: [البحث](../user-guide/search) و[مستكشف المعرفة](../user-guide/knowledge-explorer) و[محادثة الذكاء الاصطناعي](../user-guide/ai-chat)،
+  التي تبحث عبر آلية الاسترجاع نفسها؛
+- [واجهة HTTP API](../http-api/): يبحث `GET /api/v1/search`، ويبدأ `POST /api/v1/manage/projects/{id}/index` تشغيلًا؛
+- [واجهة CLI](../cli/): يعمل الأمران `contextindex index` و`contextindex search` مباشرة على الفهرس المحلي؛
+- وكلاء البرمجة عبر [MCP](../mcp/)، بأدوات مثل `search_knowledge` و`find_entities` و`get_indexing_status`.
+
+وتذكر النتائج ملفها ونطاق أسطرها.
+
+## ما يُبلغ عنه التشغيل {#run-signals}
+
+- **التقدّم:** تعرض صفحة <span class="ci-ui" data-key="NavIndexingJobs">مهام الفهرسة</span> كل مرحلة مباشرة؛
+  ويُعيد `GET /api/v1/monitoring/indexing/runs/{runId}` الحالة نفسها والأزمنة والتقدّم.
+- **سجل التدقيق:** من أو ما الذي أدرج التشغيل في قائمة الانتظار (مستخدم، أو واجهة API، أو واجهة CLI، أو الجدولة ومراقبة الملفات وبدء
+  تشغيل الخادم)، وحالات الإيقاف المؤقت والإلغاء والنتيجة، وما أنجزه كل جهاز في مجموعة الأجهزة
+  ([الأمان والتدقيق](../administration/security-and-audit)).
+- **إحصاءات الاستخدام:** أعداد مجهولة الهوية مقرّبة إلى فئات، بلا مسارات ولا أسماء، ولا تُجمع إلا عند تفعيل إحصاءات الاستخدام
+  ([إحصاءات استخدام مجهولة الهوية](../administration/usage-statistics)).
+- **القياس عن بُعد:** مقاييس المقياس `ContextIndex` للمراقبة الخاصة بك ([قابلية المراقبة](../administration/observability)).
+
 ## صفحات ذات صلة {#related-pages}
 
 - [المفاهيم ومسرد المصطلحات](./concepts)
 - [البحث](../user-guide/search) و[مهام الفهرسة](../user-guide/indexing-jobs)
 - [الإعدادات](../administration/settings#search-defaults)
+- [النماذج والتضمينات](../user-guide/models-and-embeddings) و[البحث المتجهي](../administration/vector-search)
 - [البنية المعمارية](../developer-guide/architecture)
