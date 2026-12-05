@@ -217,7 +217,8 @@ public sealed partial class DocsPartC
         {
             { "export-status", exportCard },
             { "log-status", "[data-testid=obs-status] > section:nth-child(2)" },
-            { "export", "[data-ui-id='admin.observability.tab.export']" },
+            // The tab row as a whole: beside the Export tab alone (between two other tabs, under the subtitle) no place is free.
+            { "tabs", ".ci-tabset > [role=tablist]" },
         }, until: "[data-testid=obs-status]", below: 120, fade: true);
 
         // Test connection with the saved settings (and the saved header): every selected signal reaches the receiver.

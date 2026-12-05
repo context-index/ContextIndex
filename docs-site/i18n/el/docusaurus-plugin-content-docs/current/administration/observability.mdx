@@ -26,18 +26,18 @@ Alloy μπροστά από τα Prometheus, Loki και Tempo, τον πίνα�
 
 <Screenshot
   name="observability/page"
-  alt="Το επάνω μέρος της σελίδας Παρατηρησιμότητα: η κατάσταση της εξαγωγής τηλεμετρίας και της αποθήκης αρχείων καταγραφής και η ενότητα Εξαγωγή σε OpenTelemetry"
+  alt="Το επάνω μέρος της σελίδας Παρατηρησιμότητα: η κατάσταση της εξαγωγής τηλεμετρίας και της αποθήκης αρχείων καταγραφής και οι καρτέλες της σελίδας"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Εξαγωγή τηλεμετρίας</span>: αν εκτελείται η εξαγωγή, προς τα πού και από πότε ([παρακάτω](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Αποθήκη αρχείων καταγραφής</span>: ο φάκελος, το μέγεθος κάθε αρχείου καταγραφής και ο ελεύθερος χώρος ([παρακάτω](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Εξαγωγή σε OpenTelemetry</span>: τελικό σημείο, πρωτόκολλο, διάστημα, κεφαλίδες και η δοκιμή σύνδεσης
-   ([παρακάτω](#export-to-opentelemetry)).
+3. Οι καρτέλες: <span class="ci-ui" data-key="Status">Κατάσταση</span> (αυτές οι κάρτες), <span class="ci-ui" data-key="ObsExportTitle">Εξαγωγή σε OpenTelemetry</span>: τελικό σημείο, πρωτόκολλο, διάστημα, κεφαλίδες και η δοκιμή σύνδεσης ([παρακάτω](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">Τι εξάγεται</span> ([παρακάτω](#what-is-exported)) και <span class="ci-ui" data-key="ObsGrafanaSetup">Ρύθμιση Grafana</span> ([παρακάτω](#grafana)).
 
 Κάτω από την εξαγωγή ακολουθούν οι <span class="ci-ui" data-key="ObsMetricsTitle">Μετρήσεις</span>: ποιες ομάδες μετρήσεων αποστέλλονται ([παρακάτω](#metrics)), έπειτα τα
 <span class="ci-ui" data-key="ObsSignalTraces">Ίχνη</span>, τα <span class="ci-ui" data-key="ObsOtlpLogsTitle">Αρχεία καταγραφής σε OpenTelemetry</span>, το <span class="ci-ui" data-key="ObsPrivacyTitle">Απόρρητο</span>,

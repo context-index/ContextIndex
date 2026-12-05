@@ -543,11 +543,10 @@ public sealed partial class DocsPartC
         await SettleAsync(page);
         await PageAsync(page, variant, "updates/page", "/admin/updates", new Regions
         {
-            { "availability", "[data-ui-id='admin.updates.tab.available']" },
+            // The tab row as a whole: beside a single tab (between the others, under the subtitle) a longer translation leaves no free place.
+            { "tabs", ".ci-tabset > [role=tablist]" },
             { "installed", "section:has([data-testid=update-installed])" },
-            { "check", "[data-ui-id='admin.updates.tab.available']" },
             { "settings", "section:has([data-testid=update-enabled])" },
-            { "notes", "[data-ui-id='admin.updates.tab.history']" },
         });
         await page.Locator("[data-ui-id='admin.updates.settings.notify']").ClickAsync();
         await DetailAsync(page, variant, "updates/save-bar", "[data-ui-id='admin.updates.settings.save-bar']");
