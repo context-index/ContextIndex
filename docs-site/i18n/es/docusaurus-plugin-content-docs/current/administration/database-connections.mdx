@@ -43,6 +43,8 @@ Más abajo: <span class="ci-ui" data-key="DbPoolProjects">Bases de datos de proy
 <span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex mantiene exactamente una conexión por tipo de base de datos. Edítela o reemplácela aquí; no se puede crear una segunda conexión
 PostgreSQL.</span>
 
+Cuando un valor no es válido, la barra de guardado muestra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema por corregir</span> o <span class="ci-ui" data-key="ValidationProblemsMany">… problemas por corregir</span>; un clic lleva al campo.
+
 <Screenshot
   name="database-connections/form"
   alt="El formulario de conexión PostgreSQL: host, puerto, usuario de aprovisionamiento, contraseña, usuario en tiempo de ejecución, modo TLS, validación de certificados, certificado raíz, tiempo de espera, base de datos de mantenimiento, prueba de aprovisionamiento y botones"
@@ -166,6 +168,8 @@ Al elegir PostgreSQL, primero se prueba la conexión. El asistente de proyectos 
 Sin proyectos: <span class="ci-ui" data-key="NoProjectDatabases">Aún no hay bases de datos de proyecto.</span> Un proyecto se mueve a otra base de datos con *Cambiar base de datos* en
 su página de proyecto ([Proyectos](../user-guide/projects)).
 
+<span class="ci-ui" data-key="RowsPerPage">Filas por página</span>, debajo de una tabla, define cuántas filas muestra cada página; también lo tienen las tablas de eliminaciones sin terminar, bases de datos huérfanas y sesiones del servidor.
+
 ## Limpieza del almacenamiento {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Restos de eliminaciones de proyectos: eliminaciones sin terminar y bases de datos de proyecto sin proyecto. Solo se muestran las bases de datos que creó esta instalación.</span>
@@ -179,7 +183,7 @@ un proyecto nuevo. Las bases de datos retiradas solo se conservan tras un cambio
 | Parte | Contenido |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Eliminaciones sin terminar</span> | Proyecto, estado (<span class="ci-ui" data-key="DeletionPending">En espera</span>, <span class="ci-ui" data-key="DeletionRunning">En curso</span>, <span class="ci-ui" data-key="CloudDownloadStatus_failed">Fallida</span> con el motivo), quién la solicitó y cuándo. <span class="ci-ui" data-key="RetryDeletion">Reintentar la eliminación</span> vuelve a eliminar el proyecto. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Bases de datos huérfanas</span> | Bases de datos cuyo proyecto ya no existe (dejadas por una eliminación interrumpida de una versión anterior) y archivos SQLite o bases de datos PostgreSQL de esta instalación que ningún proyecto usa. Selecciónelas y elija <span class="ci-ui">Quitar seleccionadas</span>; la confirmación muestra lo que se quita. Cada eliminación queda auditada (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Bases de datos huérfanas</span> | Bases de datos cuyo proyecto ya no existe (dejadas por una eliminación interrumpida de una versión anterior) y archivos SQLite o bases de datos PostgreSQL de esta instalación que ningún proyecto usa. Selecciónelas y elija <span class="ci-ui" data-key="RemoveSelectedOrphans">Quitar seleccionadas (…)</span>; la confirmación muestra lo que se quita. Cada eliminación queda auditada (`project.storage.orphan-removed`). El diálogo <span class="ci-ui" data-key="RemoveOrphansTitle">Quitar bases de datos huérfanas</span> pregunta: <span class="ci-msg" data-key="RemoveOrphansConfirm">¿Quitar definitivamente las bases de datos huérfanas seleccionadas (…)? No se puede deshacer.</span> Después un mensaje informa del resultado: <span class="ci-msg" data-key="OrphansRemoved">Bases de datos huérfanas quitadas: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Quitadas: …. No se pudieron quitar: … (…).</span> o, para un archivo todavía en uso que se elimina en el próximo arranque del servidor, <span class="ci-msg" data-key="OrphansRemoveScheduled">Quitadas: …. Siguen en uso y se eliminarán en el próximo inicio del servidor: … (…).</span> |
 
 Un archivo o una base de datos solo pertenece a esta instalación si su nombre coincide exactamente con el nombre que ContextIndex genera
 para uno de sus proyectos (el nombre contiene un hash del id de la instalación). Los archivos de otras instalaciones o programas nunca

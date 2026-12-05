@@ -68,9 +68,36 @@ public sealed class LicenseGuard
     /// <summary>The most recent result (null before the first check).</summary>
     public LicenseCheck? Last => cached?.Check;
 
+    /// <summary>
+    /// True while no check could run yet because the host has not finished starting (its services are not available): the license is
+    /// neither usable nor refused for a reason of its own, and a check once the host has started gives the real state. Work is refused
+    /// meanwhile (<see cref="EnsureLicensedAsync"/>), as before.
+    /// </summary>
+    public bool AwaitingHost => awaitingHost;
+    private volatile bool awaitingHost;
+
+    /// <summary>
+    /// Raised after every check that produced a result (the host's services answered), whoever started it: the plugin's own checks and the
+    /// host's (after its start, an upload of the license, the hourly pass). A plugin that keeps its own copy of the state (a non-blocking gate)
+    /// applies it here, so the state the host's check found is the state the plugin's work sees (raised before the state is reported to the host,
+    /// which calls the plugin's licensed work only once it has a usable state). Not raised while <see cref="AwaitingHost"/>.
+    /// Handlers must be fast; their exceptions are ignored.
+    /// </summary>
+    public event Action<PluginLicenseStatus>? Checked;
+
     /// <summary>Checks the license (cached for <see cref="LicenseGuardOptions.CacheDuration"/> unless <paramref name="force"/>) and reports it to the host.</summary>
     public async Task<PluginLicenseStatus> CheckAsync(bool force = false, CancellationToken cancellationToken = default)
         => (await EvaluateAsync(force, cancellationToken).ConfigureAwait(false)).Status;
+
+    /// <summary>
+    /// <see cref="CheckAsync"/>, but null when the license cannot be checked yet because the host has not finished starting (see
+    /// <see cref="AwaitingHost"/>): a gate that keeps the plugin's own copy of the state does not take that answer for a state of the license.
+    /// </summary>
+    public async Task<PluginLicenseStatus?> CheckIfReadyAsync(bool force = false, CancellationToken cancellationToken = default)
+    {
+        var (status, _, answered) = await EvaluateAsync(force, cancellationToken).ConfigureAwait(false);
+        return answered ? status : null;
+    }
 
     /// <summary>
     /// Returns the license when it is usable (valid or in its grace period) and includes <paramref name="feature"/> (when given);
@@ -78,30 +105,31 @@ public sealed class LicenseGuard
     /// </summary>
     public async Task<LicenseCheck> EnsureLicensedAsync(string? feature = null, CancellationToken cancellationToken = default)
     {
-        var (status, check) = await EvaluateAsync(false, cancellationToken).ConfigureAwait(false);
+        var (status, check, _) = await EvaluateAsync(false, cancellationToken).ConfigureAwait(false);
         if (!status.IsUsable) throw new PluginWorkRefusedException($"{options.PluginId}: no valid license ({status.State}). {status.Message}");
         if (feature is not null && !check.HasFeature(feature))
             throw new PluginWorkRefusedException($"{options.PluginId}: the license does not include the feature '{feature}'.");
         return check;
     }
 
-    private async Task<(PluginLicenseStatus Status, LicenseCheck Check)> EvaluateAsync(bool force, CancellationToken cancellationToken)
+    private async Task<(PluginLicenseStatus Status, LicenseCheck Check, bool Answered)> EvaluateAsync(bool force, CancellationToken cancellationToken)
     {
         if (host is null || clock is null)
         {
             var unsupported = new LicenseCheck(PluginLicenseStates.Invalid, "This ContextIndex version does not provide license services to plugins.", null, null, null);
-            return (ToStatus(unsupported, DateTimeOffset.UtcNow, null), unsupported);
+            return (ToStatus(unsupported, DateTimeOffset.UtcNow, null), unsupported, true);
         }
         var now = host.Time.GetUtcNow();
-        if (!force && cached is { } hit && now < hit.Until && now >= hit.Status.CheckedAt) return (hit.Status, hit.Check);
+        if (!force && cached is { } hit && now < hit.Until && now >= hit.Status.CheckedAt) return (hit.Status, hit.Check, true);
         await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             now = host.Time.GetUtcNow();
-            if (!force && cached is { } again && now < again.Until && now >= again.Status.CheckedAt) return (again.Status, again.Check);
+            if (!force && cached is { } again && now < again.Until && now >= again.Status.CheckedAt) return (again.Status, again.Check, true);
             LicenseCheck check;
             string? instance = null;
             var cacheFor = options.CacheDuration;
+            var answered = true;
             try
             {
                 instance = await host.GetInstanceIdAsync(cancellationToken).ConfigureAwait(false);
@@ -120,8 +148,12 @@ public sealed class LicenseGuard
             }
             catch (PluginHostUnavailableException ex)
             {
+                // The host has not finished starting: not a state of the license. Work is refused, the result is not cached and not reported
+                // to the host (a report would replace its "not checked yet", and once started the host checks every plugin that has not
+                // reported a state; that check raises Checked with the real state).
                 check = new LicenseCheck(PluginLicenseStates.Invalid, "The license cannot be checked yet: " + ex.Message, null, null, null);
                 cacheFor = TimeSpan.Zero;
+                answered = false;
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
             {
@@ -130,9 +162,14 @@ public sealed class LicenseGuard
             }
             var status = ToStatus(check, now, instance);
             cached = new CacheEntry(status, check, now + cacheFor);
+            awaitingHost = !answered;
+            if (!answered) return (status, check, false);
+            // The plugin's observers first: once the host records a usable state it calls the plugin's work, which must see that state too.
+            try { Checked?.Invoke(status); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* observers are best effort */ }
             try { host.ReportLicenseStatus(status); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { /* reporting is best effort */ }
-            return (status, check);
+            return (status, check, true);
         }
         finally
         {

@@ -204,7 +204,7 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 1. <span class="ci-ui" data-key="ChatScopeAll">Όλα τα έργα μου</span> (<span class="ci-ui">… αναγνώσιμα έργα· η πρόσβαση ελέγχεται για κάθε ερώτηση.</span>), <span
    class="ci-ui" data-key="ChatScopeProject">Ένα έργο</span> ή <span class="ci-ui" data-key="ChatScopeProjects">Επιλεγμένα έργα</span>.
 2. Το έργο (<span class="ci-ui" data-key="ChatChooseProject">Επιλέξτε έργο</span>) ή τα έργα που θα επισημάνετε.
-3. <span class="ci-ui" data-key="AiRtModelDone">Τέλος</span>.
+3. <span class="ci-ui" data-key="ChatDone">Τέλος</span>. Κλείνει τον πίνακα, ο οποίος κλείνει επίσης όταν στέλνετε ερώτηση.
 
 Τα δικαιώματά σας ελέγχονται ξανά για **κάθε** ερώτηση: δεν γίνεται αναζήτηση σε έργο στο οποίο χάσατε την πρόσβαση και οι προηγούμενες απαντήσεις που το χρησιμοποίησαν
 αποκρύπτονται (<span class="ci-ui" data-key="ChatAnswerHidden">Αυτή η απάντηση χρησιμοποίησε πηγές έργων στα οποία δεν έχετε πλέον πρόσβαση· είναι κρυφή.</span>).
@@ -338,9 +338,9 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
    ή <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Από:</span> οι προελεύσεις ολόκληρης της απάντησης: τα έργα, οι τομείς ιστότοπων, <span class="ci-ui" data-key="ChatOriginData">Δεδομένα έργου</span>, <span
    class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>, <span class="ci-ui" data-key="ChatOriginMemory">Μνήμη</span> και <span class="ci-ui" data-key="ChatOriginModelLong">Γνώση του μοντέλου (μη επαληθευμένη)</span>.
-4. Οι **κάρτες πηγών**, που εμφανίζονται με την επιλογή <span class="ci-ui">Πηγές (…)</span>: μία ανά πηγή με το αναγνωριστικό της, το αρχείο και το έργο με τις γραμμές.
+4. Οι **κάρτες πηγών**, που εμφανίζονται με την επιλογή <span class="ci-ui" data-key="ChatSourcesButton">Πηγές (…)</span>: μία ανά πηγή με το αναγνωριστικό της, το αρχείο και το έργο με τις γραμμές.
    Οι πηγές στις οποίες δεν παραπέμπει η απάντηση εμφανίζονται αχνές. Μια κάρτα ανοίγει τις [πηγές](#citations-and-sources) στη συγκεκριμένη πηγή.
-5. Η επιλογή <span class="ci-ui">Πηγές (…)</span> εμφανίζει ή αποκρύπτει τις κάρτες.
+5. Η επιλογή <span class="ci-ui" data-key="ChatSourcesButton">Πηγές (…)</span> εμφανίζει ή αποκρύπτει τις κάρτες.
 6. <span class="ci-ui" data-key="ChatCopyAnswer">Αντιγραφή απάντησης</span>: η απάντηση σε μορφή Markdown, με τα αναγνωριστικά των παραπομπών της.
 7. <span class="ci-ui" data-key="ChatRegenerate">Αναδημιουργία</span> (μόνο για την τελευταία απάντηση): η ίδια ερώτηση απαντάται ξανά· η νέα απάντηση αντικαθιστά την παλιά.
 8. <span class="ci-ui" data-key="ChatFeedbackUp">Χρήσιμη</span> / <span class="ci-ui" data-key="ChatFeedbackDown">Μη χρήσιμη</span>: η αξιολόγησή σας (<span class="ci-ui" data-key="ChatFeedbackThanks">Ευχαριστούμε για τα σχόλιά σας.</span>), ένα δεύτερο κλικ την αναιρεί. Τροφοδοτεί τα [Αναλυτικά συνομιλίας AI](./chat-analytics).
@@ -375,6 +375,8 @@ class="ci-ui">Το περιεχόμενο των έργων δεν αποστέ�
 ## Παραπομπές και πηγές {#citations-and-sources}
 
 Μια παραπομπή στην απάντηση ή μια κάρτα πηγής ανοίγει το πλαϊνό πλαίσιο <span class="ci-ui" data-key="ChatSourcesTitle">Πηγές</span> με το κείμενο που δόθηκε στο μοντέλο:
+
+Ένα κλικ σε παραπομπή ανοίγει στο πλαίσιο το απόσπασμα εκείνης της πηγής (<span class="ci-ui" data-key="ChatSource">Πηγή</span>)· με Ctrl, Shift ή το μεσαίο κουμπί ο σύνδεσμος συμπεριφέρεται όπως κάθε σύνδεσμος. Ένα αναγνωριστικό που παρατίθεται χωρίς να ήταν στις δοθείσες πηγές εμφανίζεται ως επισημασμένη ετικέτα: <span class="ci-ui" data-key="ChatUnverifiedCitation">Μη επαληθευμένη παραπομπή: δεν περιλαμβάνεται στις πηγές που ανακτήθηκαν</span>.
 
 <Screenshot
   name="chat/sources"
@@ -639,7 +641,7 @@ tokens (προτροπή και απάντηση).</span> <span class="ci-ui" da
 1. <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span>.
 2. Η αιτία, εδώ <span class="ci-msg">Το μοντέλο '…' δεν είναι φορτωμένο και η αυτόματη φόρτωση είναι ανενεργή. Επικοινωνήστε με τον διαχειριστή σας.</span>
 3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">Αυτό το μοντέλο δεν είναι φορτωμένο</span> με οδηγίες για το τι πρέπει να κάνετε (διαχειριστές: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">Η αυτόματη φόρτωση είναι ανενεργή για αυτό το μοντέλο. Φορτώστε το στα Τοπικά μοντέλα AI ή αλλάξτε σε άλλο μοντέλο.</span>).
-4. <span class="ci-ui" data-key="ChatIssueSwitch">Μοντέλα διαθέσιμα τώρα</span>, πρώτα τα φορτωμένα με την κατάστασή τους: το <span class="ci-ui">Χρήση …</span> μεταφέρει τη
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Μοντέλα διαθέσιμα τώρα</span>, πρώτα τα φορτωμένα με την κατάστασή τους: το <span class="ci-ui" data-key="ChatIssueUse">Χρήση …</span> μεταφέρει τη
    συνομιλία σε αυτό και απαντά ξανά στην ερώτηση. Αν δεν υπάρχει κανένα: <span class="ci-ui" data-key="ChatIssueNoAlternative">Αυτή τη στιγμή δεν υπάρχει άλλο διαθέσιμο μοντέλο. Δοκιμάστε αργότερα.</span>
 5. <span class="ci-ui" data-key="ChatIssueOpenModels">Άνοιγμα τοπικών μοντέλων AI</span> (διαχειριστές).
 

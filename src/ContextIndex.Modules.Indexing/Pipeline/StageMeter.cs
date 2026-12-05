@@ -131,6 +131,9 @@ public sealed class StageMeter(string stage, string unit, TimeProvider? clock = 
     /// <summary>The meter of one device of a device pool (created on first use).</summary>
     public DeviceMeter Device(string id, string label, string kind, int sessions) => devices.GetOrAdd(id, _ => new DeviceMeter(id, label, kind, sessions));
 
+    /// <summary>Shows a device meter that measured before the stage listed devices (the device a pool stage started on); the one shown already wins.</summary>
+    public DeviceMeter Attach(DeviceMeter device) => devices.GetOrAdd(device.Id, device);
+
     public IReadOnlyCollection<DeviceMeter> Devices => devices.Values.OrderBy(d => d.Order).ToList();
 
     public void SetDone(long value) => Interlocked.Exchange(ref done, value);

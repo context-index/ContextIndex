@@ -30,8 +30,11 @@ internal sealed class FakePluginHost(string pluginId, string instanceId, DateTim
     public string PluginId { get; } = pluginId;
     public IPluginProtectedStore ProtectedStore => Store;
     public TimeProvider Time => Clock;
-    public ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(Instance);
-    public ValueTask<byte[]?> ReadLicenseFileAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(License);
+    /// <summary>False: the host has not finished starting; its services throw <see cref="PluginHostUnavailableException"/> as the real host's do.</summary>
+    public bool Started { get; set; } = true;
+    public ValueTask<string> GetInstanceIdAsync(CancellationToken cancellationToken = default) => Started ? ValueTask.FromResult(Instance) : throw NotStarted();
+    public ValueTask<byte[]?> ReadLicenseFileAsync(CancellationToken cancellationToken = default) => Started ? ValueTask.FromResult(License) : throw NotStarted();
+    private static PluginHostUnavailableException NotStarted() => new("ContextIndex has not finished starting; host services are available once it has.");
     public ValueTask<DateTimeOffset?> GetLatestRecordedTimeAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(Evidence);
     public void ReportLicenseStatus(PluginLicenseStatus status) => Reported.Add(status);
     public void SetLicenseCheck(Func<CancellationToken, Task<PluginLicenseStatus>> check) => Check = check;

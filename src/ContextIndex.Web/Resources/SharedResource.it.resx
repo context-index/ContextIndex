@@ -6787,6 +6787,46 @@
   <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Non ancora misurato: la prima esecuzione con questo dispositivo lo misura.</value></data>
   <data name="DevicePoolReference" xml:space="preserve"><value>Spazio vettoriale</value></data>
   <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Questo dispositivo ha creato lo spazio vettoriale: gli altri dispositivi vengono confrontati con esso.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>Windows reimposta una GPU integrata se il suo lavoro dura più del timeout; ContextIndex le invia batch piccoli e, in caso di reset, sposta il suo lavoro sugli altri dispositivi.</value></data>
+  <data name="DevicePoolReasonNpuOptionOff" xml:space="preserve"><value>l'opzione NPU è disattivata per questo modello (Limiti delle risorse: Usa la NPU)</value></data>
+  <data name="DevicePoolReasonNpuModelNotPrepared" xml:space="preserve"><value>il modello non è preparato per questa NPU</value></data>
+  <data name="DevicePoolReasonNpuNotPrepared" xml:space="preserve"><value>il modello non è stato preparato per la NPU</value></data>
+  <data name="DevicePoolReasonModelNotInCatalog" xml:space="preserve"><value>il modello non è nel catalogo</value></data>
+  <data name="DevicePoolReasonNpuUnavailable" xml:space="preserve"><value>la NPU per cui è stato preparato non è disponibile in questo processo</value></data>
+  <data name="DevicePoolReasonNpuShapesTooShort" xml:space="preserve"><value>il profilo calcola embedding fino a {0} token; le forme della NPU sono state compilate per {1}</value></data>
+  <data name="DevicePoolReasonNpuChanged" xml:space="preserve"><value>il file del modello, la NPU o il suo provider di esecuzione sono cambiati dopo la preparazione</value></data>
+  <data name="DevicePoolReasonNpuNoSupport" xml:space="preserve"><value>questo host non supporta le NPU</value></data>
+  <data name="DevicePoolReasonNpuNotEnabled" xml:space="preserve"><value>la NPU non è abilitata per questo modello</value></data>
+  <data name="DevicePoolReasonNpuOther" xml:space="preserve"><value>il modello è stato preparato per un'altra NPU ({0})</value></data>
+  <data name="DevicePoolReasonNpuLoadFailed" xml:space="preserve"><value>caricamento del modello sulla NPU non riuscito: {0}</value></data>
+  <data name="DevicePoolReasonNpuNotLoaded" xml:space="preserve"><value>impossibile caricare il modello sulla NPU</value></data>
+  <data name="DevicePoolReasonGpuMemory" xml:space="preserve"><value>il modello richiede più memoria di quella della GPU</value></data>
+  <data name="DevicePoolReasonGpuNotLoaded" xml:space="preserve"><value>impossibile caricare il modello sulla GPU</value></data>
+  <data name="DevicePoolReasonCoreMlNeedsMacOs" xml:space="preserve"><value>CoreML è disponibile solo su macOS</value></data>
+  <data name="DevicePoolReasonCoreMlMissing" xml:space="preserve"><value>l'ONNX Runtime di questa build non ha un provider di esecuzione CoreML</value></data>
+  <data name="DevicePoolReasonDirectMlNeedsWindows" xml:space="preserve"><value>DirectML è disponibile solo su Windows</value></data>
+  <data name="DevicePoolReasonDirectMlMissing" xml:space="preserve"><value>questa build non include DirectML (è stata compilata con -p:ContextIndexDirectML=false)</value></data>
+  <data name="DevicePoolReasonNoPackSession" xml:space="preserve"><value>nessun pacchetto di accelerazione ha configurato una sessione per questa GPU</value></data>
+  <data name="DevicePoolReasonNotFound" xml:space="preserve"><value>non trovato su questo computer</value></data>
+  <data name="DevicePoolReasonNotAvailable" xml:space="preserve"><value>il dispositivo non è disponibile</value></data>
+  <data name="DevicePoolReasonCannotRunModel" xml:space="preserve"><value>il dispositivo non può eseguire il modello</value></data>
+  <data name="DevicePoolReasonLeftOut" xml:space="preserve"><value>escluso dal pianificatore</value></data>
+  <data name="DevicePoolReasonPoolFull" xml:space="preserve"><value>un pool di dispositivi ha al massimo {0} dispositivi</value></data>
+  <data name="DevicePoolReasonLoadFailed" xml:space="preserve"><value>caricamento del modello non riuscito: {0}</value></data>
+  <data name="DevicePoolReasonProbeFailed" xml:space="preserve"><value>impossibile calcolare gli embedding dei testi di prova sul dispositivo</value></data>
+  <data name="DevicePoolReasonNotCompared" xml:space="preserve"><value>impossibile confrontare i suoi vettori con il dispositivo dello spazio vettoriale ({0})</value></data>
+  <data name="DevicePoolReasonVectorsDiffer" xml:space="preserve"><value>i suoi vettori differiscono da quelli dello spazio vettoriale</value></data>
+  <data name="DevicePoolReasonVectorsDifferCosine" xml:space="preserve"><value>i suoi vettori differiscono da quelli dello spazio vettoriale (coseno minimo {0} &lt; {1})</value></data>
+  <data name="DevicePoolReasonDeviceFailed" xml:space="preserve"><value>{0} ha avuto un errore: {1}</value></data>
+  <data name="DevicePoolReasonPausedSwitchingSpace" xml:space="preserve"><value>Embedding sospesi: lo spazio vettoriale di '{0}' viene spostato su {1}; i frammenti vengono ricalcolati lì.</value></data>
+  <data name="DevicePoolReasonPausedDrifted" xml:space="preserve"><value>Embedding sospesi: {0} produce ora vettori diversi da quelli di questo spazio vettoriale ({1}; coseno minimo {2}). Ricalcola su questo dispositivo o scegli un'altra politica di ripiego nella scheda Hardware.</value></data>
+  <data name="DevicePoolReasonPausedOtherVectors" xml:space="preserve"><value>Embedding sospesi: {0} produrrebbe vettori diversi da quelli di {1}, che ha creato questo spazio vettoriale (coseno minimo {2}); gli embedding riprendono quando quel dispositivo torna disponibile.</value></data>
+  <data name="DevicePoolReasonNotMeasured" xml:space="preserve"><value>non misurato</value></data>
+  <data name="DevicePoolInactiveOtherScheduler" xml:space="preserve"><value>Il pianificatore degli embedding è '{0}'; scegli un pianificatore con pool di dispositivi ({1}) in Impostazioni › Prestazioni dell'indicizzazione.</value></data>
+  <data name="DevicePoolInactiveTrialEnded" xml:space="preserve"><value>La prova di {0} è terminata: gli embedding vengono eseguiti su un solo dispositivo; la selezione viene mantenuta.</value></data>
+  <data name="DevicePoolInactiveNoLicence" xml:space="preserve"><value>{0} non ha una licenza utilizzabile ({1}): gli embedding vengono eseguiti su un solo dispositivo; la selezione viene mantenuta.</value></data>
+  <data name="DevicePoolNoLocalModel" xml:space="preserve"><value>I pool di dispositivi richiedono un modello di embedding locale (ONNX).</value></data>
+  <data name="DevicePoolModelNotSupported" xml:space="preserve"><value>Questo modello di embedding non può essere eseguito su più dispositivi contemporaneamente.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>Dispositivi per l'embedding parallelo salvati.</value></data>
   <data name="DevicePoolTitle" xml:space="preserve"><value>Embedding parallelo: dispositivi</value></data>
   <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vettori diversi</value></data>

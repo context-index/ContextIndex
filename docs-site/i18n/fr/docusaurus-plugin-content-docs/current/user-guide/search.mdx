@@ -173,7 +173,7 @@ class="ci-ui" data-key="PlusLinked">+ liés</span> lorsque les projets liés son
 4. <span class="ci-ui" data-key="ApprovedOnly">Connaissances approuvées uniquement</span> : uniquement les dossiers dont la portée est *approuvée*. <span class="ci-ui" data-key="CommittedOnly">Exclure les modifications non
    commitées</span> : aucun passage provenant de fichiers non commités d'un arbre de travail. <span class="ci-ui" data-key="CollapseDuplicates">Fusionner les passages identiques</span> : <span
    class="ci-ui" data-key="CollapseDuplicatesHint">Les passages identiques présents dans plusieurs projets ne sont affichés qu'une fois, avec les autres emplacements.</span>
-5. <span class="ci-ui" data-key="LogsReset">Réinitialiser les filtres</span> et <span class="ci-ui" data-key="ApplyFilters">Appliquer les filtres</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Réinitialiser les filtres</span> et <span class="ci-ui" data-key="ApplyFilters">Appliquer les filtres</span>. La réinitialisation efface tous les filtres et rétablit la taille de page par défaut ; elle ne lance pas de recherche.
 
 Les filtres actifs restent visibles sous forme de pastilles au-dessus des résultats ; le ✕ d'une pastille retire ce filtre et relance la recherche. Les filtres définis dans
 l'adresse ouvrent le panneau de filtres.
@@ -245,9 +245,16 @@ Un résultat ouvre le document indexé (`/documents/<id>`), au passage si vous a
    class="ci-ui" data-key="ModifiedAt">Modifié</span>, <span class="ci-ui" data-key="IndexedAt">Indexé</span> et le <span class="ci-ui" data-key="AnalysisStatus">Statut de l'analyse</span>.
 4. Le <span class="ci-ui" data-key="Outline">Plan</span> d'un fichier de documentation : ses titres avec leur numérotation et leur ligne ; un clic vous y amène.
 
-Le contenu est affiché avec les numéros de ligne et le passage mis en évidence. Les fichiers longs se chargent par parties : <span class="ci-ui">Charger plus (… lignes
-restantes)</span> à la fin. Lorsque le document n'est plus disponible : <span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou vous n'y avez pas accès.</span> — <span
+Le contenu est affiché avec les numéros de ligne et le passage mis en évidence. Les fichiers longs se chargent par parties : <span class="ci-ui" data-key="LoadMoreLines">Charger plus (… lignes restantes)</span> à la fin. Lorsque le document n'est plus disponible : <span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou vous n'y avez pas accès.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">Le document a peut-être été supprimé par une exécution d'indexation ultérieure, ou vous n'avez peut-être pas accès à son projet.</span>
+
+Chaque clic sur le bouton ajoute les 400 lignes suivantes.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="La fin d'un long document avec le bouton qui charge plus de lignes"
+/>
 
 ## Clavier {#keyboard}
 

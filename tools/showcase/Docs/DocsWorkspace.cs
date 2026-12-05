@@ -78,7 +78,8 @@ public sealed partial class DocsScenario
         await Group("interface/", () => InterfaceShotsAsync(browser, host, state));
         await Group("overview/", () => EachVariantAsync(browser, host, state, OverviewShotsAsync));
         await Group("projects/", () => EachVariantAsync(browser, host, state, ProjectShotsAsync));
-        if (Wants("search/attachment")) await FindAttachmentAsync(host, scope);
+        if (Wants("search/attachment") || Wants("search/attachment-link")) await FindAttachmentAsync(host, scope);
+        if (Wants("search/document-load-more")) await FindLongDocumentAsync(host, scope);
         await Group("search/", () => EachVariantAsync(browser, host, state, SearchShotsAsync));
         await Group("explorer/", () => EachVariantAsync(browser, host, state, ExplorerShotsAsync));
         await Group("impact/", () => EachVariantAsync(browser, host, state, ImpactShotsAsync));
@@ -456,8 +457,7 @@ public sealed partial class DocsScenario
                 ColorScheme = variant.Theme == "dark" ? ColorScheme.Dark : ColorScheme.Light, ViewportSize = new ViewportSize { Width = 390, Height = 844 },
                 DeviceScaleFactor = Capture.Scale, ReducedMotion = ReducedMotion.Reduce, IsMobile = true, HasTouch = true,
             });
-            await context.AddCookiesAsync([new Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = host.BaseUrl }]);
-            await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+            await variant.PrepareAsync(context, host.BaseUrl);
             var page = await context.NewPageAsync();
             await TryShotAsync("interface/phone", variant, async () =>
             {
@@ -916,6 +916,39 @@ public sealed partial class DocsScenario
                 { "referenced-by", "[data-testid=attachment-referenced-by]" },
             }, until: "[data-testid=attachment-referenced-by]", below: 40, fade: true);
         });
+        await TryShotAsync("search/attachment-link", variant, async () =>
+        {
+            if (attachmentDocument is not { } id)
+                throw new InvalidOperationException("The FastAPI documentation has no image attachment that a page shows (index the example projects again).");
+            await GotoAsync(page, $"/documents/{id}");
+            await page.Locator("[data-ui-id='documents.id.attachment.download-link']").ClickAsync();
+            await page.Locator("[data-testid=attachment-copy-link]").WaitForAsync(new() { Timeout = 30_000 });
+            await SettleAsync(page, 500);
+            await shots.DetailAsync(page, variant, "search/attachment-link", "[data-testid=document-attachment]");
+        });
+        await TryShotAsync("search/document-load-more", variant, async () =>
+        {
+            if (longDocument is not { } id)
+                throw new InvalidOperationException("The example projects have no document longer than one window of 400 lines.");
+            await GotoAsync(page, $"/documents/{id}");
+            const string more = "[data-ui-id='documents.id.content.load-more']";
+            await page.Locator(more).ScrollIntoViewIfNeededAsync();
+            await SettleAsync(page, 500);
+            await shots.DetailAsync(page, variant, "search/document-load-more", more, pad: 24);
+        });
+    }
+
+    /// <summary>A document of the FastAPI project with more lines than the document page loads at once.</summary>
+    private long? longDocument;
+
+    private async Task FindLongDocumentAsync(DemoHost host, AccessScope scope)
+    {
+        longDocument = await host.WithScopeAsync(async sp =>
+        {
+            var documents = sp.GetRequiredService<ContextIndex.Modules.Knowledge.Documents.DocumentService>();
+            var list = await documents.ListAsync(scope, "fastapi", null, null, null, 0, 500, CancellationToken.None);
+            return list.Where(d => d.LineCount > 500).OrderBy(d => d.Path, StringComparer.Ordinal).Select(d => (long?)d.DocumentId).FirstOrDefault();
+        });
     }
 
     /// <summary>The document id of the attachment of <see cref="SearchShotsAsync"/>: the image of the FastAPI documentation that most pages show.</summary>
@@ -1140,6 +1173,17 @@ public sealed partial class DocsScenario
                 { "evidence", ".gx-side" },
             }), until: ".gx-side", below: 80, fade: true);
             await shots.DetailAsync(page, variant, "graph/evidence", ".gx-side", focus: true);
+        });
+
+        await TryShotAsync("graph/reset-expansions", variant, async () =>
+        {
+            await Canvas("/graph/knowledge?project=spring-petclinic&certainty=inferred&structure=true&focus=" + Uri.EscapeDataString("table:owners"));
+            await page.Locator(".gx-toolbar-actions [role=tab]").Last.ClickAsync(new() { Force = true });
+            await page.Locator("[data-testid=graph-table] .gx-link").First.ClickAsync(new() { Timeout = 60_000 });
+            await page.Locator("[data-testid=evidence-expand-out]").ClickAsync(new() { Timeout = 30_000 });
+            await page.Locator("[data-ui-id='graph.parameters.reset-expansions']").WaitForAsync(new() { Timeout = 60_000 });
+            await SettleAsync(page, 800);
+            await shots.DetailAsync(page, variant, "graph/reset-expansions", "[data-testid=graph-parameters]");
         });
 
         await TryShotAsync("graph/files", variant, async () =>

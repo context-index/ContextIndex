@@ -173,7 +173,7 @@ class="ci-ui" data-key="PlusLinked">+ linked</span> when linked projects are inc
 4. <span class="ci-ui" data-key="ApprovedOnly">Approved knowledge only</span>: only folders with the scope *approved*. <span class="ci-ui" data-key="CommittedOnly">Exclude uncommitted
    changes</span>: no passages from uncommitted files of a working tree. <span class="ci-ui" data-key="CollapseDuplicates">Merge identical passages</span>: <span
    class="ci-ui" data-key="CollapseDuplicatesHint">Passages that occur identically in several projects are shown once, with the other locations.</span>
-5. <span class="ci-ui" data-key="LogsReset">Reset filters</span> and <span class="ci-ui" data-key="ApplyFilters">Apply filters</span>.
+5. <span class="ci-ui" data-key="ResetFilters">Reset filters</span> and <span class="ci-ui" data-key="ApplyFilters">Apply filters</span>. Resetting clears every filter and restores the default page size; it does not search by itself.
 
 Active filters stay visible as chips above the results; the ✕ of a chip removes that filter and searches again. Filters that are set in
 the address open the filter panel.
@@ -245,9 +245,16 @@ A result opens the indexed document (`/documents/<id>`), at the passage when you
    class="ci-ui" data-key="ModifiedAt">Modified</span>, <span class="ci-ui" data-key="IndexedAt">Indexed</span> and the <span class="ci-ui" data-key="AnalysisStatus">Analysis status</span>.
 4. The <span class="ci-ui" data-key="Outline">Outline</span> of a documentation file: its headings with numbering and line; a click jumps there.
 
-The content is shown with line numbers, the passage highlighted. Long files load in parts: <span class="ci-ui">Load more (… lines
-remaining)</span> at the end. When the document is gone: <span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span> — <span
+The content is shown with line numbers, the passage highlighted. Long files load in parts: <span class="ci-ui" data-key="LoadMoreLines">Load more (… lines remaining)</span> at the end. When the document is gone: <span class="ci-msg" data-key="DocumentNotFound">The document was not found or you do not have access to it.</span> — <span
 class="ci-msg" data-key="DocumentNotFoundHint">The document may have been removed by a later indexing run, or you may not have access to its project.</span>
+
+Each click on the button appends the next 400 lines.
+
+<Screenshot
+  name="search/document-load-more"
+  pending
+  alt="The end of a long document with the button that loads more lines"
+/>
 
 ## Keyboard {#keyboard}
 

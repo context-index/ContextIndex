@@ -32,12 +32,12 @@ public sealed partial class DocsPartC
     /// </summary>
     private async Task CaptureDarkModeAsync(IBrowser browser, string state, string[]? only)
     {
-        // A run that themes every capture (CONTEXTINDEX_DOCS_EVERY_THEME) keeps the stand-in offered after this step.
+        // Offered to the light variants too during these captures (the dark variants' browsers always see it in a run with dark variants).
         var wasEnabled = DocsDarkModePlugin.Enabled;
         DocsDarkModePlugin.Enabled = true;
         try
         {
-            foreach (var variant in DocsVariant.PluginThemed.Where(v => only is null || only.Contains(v.ToString())))
+            foreach (var variant in DocsVariant.All.Where(v => only is null || only.Contains(v.ToString())))
             {
                 log($"  capturing Dark Mode {variant}");
                 try
@@ -79,11 +79,12 @@ public sealed partial class DocsPartC
     /// <summary>
     /// In every language, without the plugin: the theme switch with the light theme and the dark entry, the dialog that entry opens (the
     /// plugin's catalog entry for administrators), and the one-time notice. For the notice the browser had chosen the built-in dark theme of
-    /// earlier versions (stored once, before the first page), so the light theme applies and the notice says so.
+    /// earlier versions (stored once, before the first page), so the light theme applies and the notice says so. Light only: these states
+    /// exist only while no plugin offers a dark theme (<see cref="ContextIndex.Media.Screenshots.ScreenshotThemes.LightOnly"/>).
     /// </summary>
     private async Task CaptureThemeNoticeAsync(IBrowser browser, string state, string[]? only)
     {
-        foreach (var variant in DocsVariant.All.Where(v => only is null || only.Contains(v.ToString())))
+        foreach (var variant in DocsVariant.WithoutDarkTheme.Where(v => only is null || only.Contains(v.ToString())))
         {
             try
             {

@@ -110,12 +110,25 @@ public interface IEmbeddingDevicePoolSource
     /// <summary>Whether this provider can open device pools now (a decorator answers for the provider it wraps).</summary>
     bool SupportsDevicePools => true;
 
+    /// <summary>
+    /// The pool device (<see cref="EmbeddingPoolDevice.Id"/>) the provider's own loaded sessions compute on now (null: not loaded, several
+    /// devices, or unknown). When it is known, the indexer starts a pool stage at once on the provider's own executors and adds the pool's
+    /// devices when they are open, instead of waiting for the pool before the first batch.
+    /// </summary>
+    string? OwnPoolDeviceId => null;
+
+    /// <summary>Frees a device pool the provider keeps for the next stage (the configured scheduler no longer plans one).</summary>
+    void ReleasePools()
+    {
+    }
+
     /// <summary>The devices the model could run on now, with what the vector-space guard knows about each.</summary>
     Task<EmbeddingPoolCandidates> ListPoolDevicesAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Opens one executor per device (its own sessions; probe vectors checked against the vector space first). Devices that cannot be opened
-    /// or whose vectors differ are refused with the reason. Dispose the pool when the stage ends.
+    /// or whose vectors differ are refused with the reason. Dispose the pool when the stage ends (a provider may keep it for the next stage of
+    /// the same devices and hand it out again).
     /// </summary>
     Task<IEmbeddingDevicePool> OpenPoolAsync(IReadOnlyList<EmbeddingPoolDeviceUse> devices, CancellationToken cancellationToken);
 }

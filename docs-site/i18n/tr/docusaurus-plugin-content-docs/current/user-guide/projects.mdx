@@ -310,6 +310,14 @@ Genel bakışta proje toplamları ve yapısı görünür. Kaynaklarda klasörler
 Bir projeye tıklandığında projenin sayfası (`/projects/<id>`) açılır. Okuyucular aynı sayfayı salt okunur olarak, <span
 class="ci-ui" data-key="ProjectReadOnly">Bu projeyi okuyabilirsiniz ancak yapılandırmasını değiştiremezsiniz.</span> notuyla görür.
 
+Dizinleme sekmesinde <span class="ci-ui" data-key="ResLimProjectTitle">Kaynak sınırları (bu proje)</span> bölümünde <span class="ci-ui" data-key="ResLimCpu">CPU sınırı</span> alanı vardır (%10 ile %100): <span class="ci-ui" data-key="ResLimProjectCpuHint">Bu projenin işçilerini azaltır; tüm çalıştırmaların paylaştığı dizinleme CPU sınırı yine geçerlidir.</span> Boş bırakılırsa devralınan değeri gösterir (<span class="ci-ui" data-key="ResLimInherited">Devralınan: …</span>). Kaydetme denetim kaydına yazılır (`project.updated`); bkz. [Kaynak sınırları](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="Zamanlaması ve kaynak sınırlarıyla bir projenin dizinleme sekmesi"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="FastAPI proje sayfası: düğmelerin bulunduğu başlık, dört gösterge ve Genel bölümü"
@@ -789,8 +797,8 @@ için kullanılabilir kalır.
 5. En yenisi önce olmak üzere sürümler; gömme modeli, durum (<span class="ci-ui" data-key="VectorSpaceState_building">Oluşturuluyor</span>, <span class="ci-ui" data-key="AccelerationState_ready">Hazır</span>,
    <span class="ci-ui" data-key="Active">Etkin</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Devre dışı</span>, <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>), ilerleme
    (<span class="ci-ui">… / … (%…)</span>) ve <span class="ci-ui" data-key="Cancel">İptal</span> (oluşturuluyor), <span class="ci-ui" data-key="VectorSpaceActivate">Etkinleştir</span>
-   (hazır) ve <span class="ci-ui" data-key="PluginUninstall">Kaldır</span> (devre dışı veya başarısız; vektörleri bir sonraki bakım siler) eylemleriyle.
-   <span class="ci-ui" data-key="Refresh">Yenile</span> ilerlemeyi yeniden yükler.
+   (hazır) ve <span class="ci-ui" data-key="Remove">Kaldır</span> (devre dışı veya başarısız; vektörleri bir sonraki bakım siler) eylemleriyle.
+   <span class="ci-ui" data-key="Refresh">Yenile</span> ilerlemeyi yeniden yükler. Kaldırma sırasında <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">Sürüm … kaldırılsın mı? Vektörleri bir sonraki bakımda silinir ve artık etkinleştirilemez.</span> sorulur ve <span class="ci-msg" data-key="VectorSpaceRemoved">Sürüm … kaldırıldı.</span> iletisiyle onaylanır.
 
 Etkinleştirme, sürümün gömme profilini projenin profili yapar; aramalar ve dizinleme bir sonraki çağrıdan itibaren onu kullanır. Her adım
 denetim günlüğüne kaydedilir (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`,

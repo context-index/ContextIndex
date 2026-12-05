@@ -43,6 +43,8 @@ Daha aşağıda: <span class="ci-ui" data-key="DbPoolProjects">Proje veritabanla
 <span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex her veritabanı türü için tam olarak bir bağlantı tutar. Burada düzenleyin veya değiştirin; ikinci bir PostgreSQL bağlantısı
 oluşturulamaz.</span>
 
+Bir değer geçersiz olduğunda kaydetme çubuğu <span class="ci-ui" data-key="ValidationProblemsOne">1 sorunun giderilmesi gerekiyor</span> veya <span class="ci-ui" data-key="ValidationProblemsMany">… sorunun giderilmesi gerekiyor</span> gösterir; tıklamak ilgili alana götürür.
+
 <Screenshot
   name="database-connections/form"
   alt="PostgreSQL bağlantı formu: ana bilgisayar, port, hazırlık kullanıcısı, parola, çalışma zamanı kullanıcısı, TLS modu, sertifika doğrulama, kök sertifika, zaman aşımı, bakım veritabanı, hazırlık testi ve düğmeler"
@@ -165,6 +167,8 @@ PostgreSQL seçildiğinde önce bağlantı test edilir. Proje sihirbazı yine de
 Proje yoksa: <span class="ci-ui" data-key="NoProjectDatabases">Henüz proje veritabanı yok.</span> Bir proje, kendi sayfasındaki *Veritabanını değiştir* ile
 başka bir veritabanına taşınır ([Projeler](../user-guide/projects)).
 
+Bir tablonun altındaki <span class="ci-ui" data-key="RowsPerPage">Sayfa başına satır</span>, bir sayfada kaç satır gösterileceğini belirler; tamamlanmamış silmeler, sahipsiz veritabanları ve sunucu oturumları tablolarında da bulunur.
+
 ## Depolama temizliği {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Proje silme işlemlerinden kalanlar: tamamlanmamış silme işlemleri ve projesi olmayan proje veritabanları. Yalnızca bu kurulumun oluşturduğu veritabanları listelenir.</span>
@@ -178,7 +182,7 @@ kaldırılan veritabanları yalnızca bir veritabanı değişikliğinden sonra s
 | Bölüm | İçerik |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Tamamlanmamış silme işlemleri</span> | Proje, durum (<span class="ci-ui" data-key="DeletionPending">Bekliyor</span>, <span class="ci-ui" data-key="DeletionRunning">Sürüyor</span>, nedeniyle birlikte <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span>), kimin ne zaman istediği. <span class="ci-ui" data-key="RetryDeletion">Silmeyi yeniden dene</span> projeyi yeniden siler. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Sahipsiz veritabanları</span> | Projesi artık olmayan veritabanları (önceki bir sürümde yarıda kalan bir silme işleminden kalan) ve bu kuruluma ait olup hiçbir projenin kullanmadığı SQLite dosyaları veya PostgreSQL veritabanları. Bunları seçin ve <span class="ci-ui">Seçilenleri kaldır</span> düğmesine basın; onay, kaldırılacakları listeler. Her kaldırma denetim kaydına yazılır (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Sahipsiz veritabanları</span> | Projesi artık olmayan veritabanları (önceki bir sürümde yarıda kalan bir silme işleminden kalan) ve bu kuruluma ait olup hiçbir projenin kullanmadığı SQLite dosyaları veya PostgreSQL veritabanları. Bunları seçin ve <span class="ci-ui" data-key="RemoveSelectedOrphans">Seçilenleri kaldır (…)</span> düğmesine basın; onay, kaldırılacakları listeler. Her kaldırma denetim kaydına yazılır (`project.storage.orphan-removed`). <span class="ci-ui" data-key="RemoveOrphansTitle">Sahipsiz veritabanlarını kaldır</span> iletişim kutusu şunu sorar: <span class="ci-msg" data-key="RemoveOrphansConfirm">Seçilen sahipsiz veritabanları (…) kalıcı olarak kaldırılsın mı? Bu işlem geri alınamaz.</span> Ardından bir ileti sonucu bildirir: <span class="ci-msg" data-key="OrphansRemoved">Kaldırılan sahipsiz veritabanları: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Kaldırılan: …. Kaldırılamayan: … (…).</span> veya hâlâ kullanımda olduğu için sunucunun bir sonraki başlatılışında silinecek bir dosya için <span class="ci-msg" data-key="OrphansRemoveScheduled">Kaldırılan: …. Hâlâ kullanımda, sunucunun bir sonraki başlatılmasında silinecek: … (…).</span> |
 
 Bir dosya veya veritabanı yalnızca adı, ContextIndex'in projelerinden biri için ürettiği adla tam olarak aynıysa bu kuruluma ait sayılır
 (ad, kurulum kimliğinin bir karmasını içerir). Başka kurulumların veya programların dosyaları asla listelenmez ya da kaldırılmaz, yalnızca

@@ -9,9 +9,9 @@ import clsx from 'clsx';
 import Translate from '@docusaurus/Translate';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import styles from './Screenshot.module.css';
+import {screenshotBlocks, type ScreenshotVariant as Variant} from './screenshotThemes';
 
-/** Current registered captures with the numbered highlights declared by the page. */
-type Variant = {src: string; width: number; height: number; kind?: 'page' | 'detail'; marks?: string[]};
+/** Current registered captures (language → theme → capture; null: registered, not available yet) with their numbered highlights. */
 type Shot = Record<string, Record<string, Variant | null>>;
 
 export type Mark = {
@@ -69,25 +69,20 @@ export default function Screenshot({name, alt, caption, marks = [], width, pendi
     throw new Error(`Unknown screenshot "${name}". Register the capture or mark a planned capture pending.`);
   }
   const regions = expectedRegions(name, marks);
-  const variants = shot?.[i18n.currentLocale] ?? {};
-  const themes = Object.keys(variants);
-  if (!themes.length) themes.push('light');
+  // The dark capture in the dark site theme, the light one in the light theme; the light capture in both while there is no usable dark one.
+  const blocks = screenshotBlocks(shot?.[i18n.currentLocale] ?? {}, regions);
 
   return (
     <figure className={styles.figure}>
-      {themes.map(theme => {
-        const variant = variants[theme];
-        const drawn = variant?.marks ?? [];
-        const mode = themes.length === 1 ? null : theme;
-        if (variant && drawn.length === regions.length && drawn.every((region, i) => region === regions[i])) {
-          return <Image key={theme} variant={variant} theme={mode} alt={alt} width={width} />;
-        }
-        return (
-          <div key={theme} className={clsx(styles.pending, mode && `ci-only-${mode}`)}>
+      {blocks.map(({theme, variant}) =>
+        variant ? (
+          <Image key={theme ?? 'any'} variant={variant} theme={theme} alt={alt} width={width} />
+        ) : (
+          <div key={theme ?? 'any'} className={clsx(styles.pending, theme && `ci-only-${theme}`)}>
             <Translate id="docs.screenshot.pending">An updated screenshot is being prepared.</Translate>
           </div>
-        );
-      })}
+        ),
+      )}
       {caption ? <figcaption className={styles.caption}>{caption}</figcaption> : null}
     </figure>
   );

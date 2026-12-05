@@ -6,6 +6,8 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using Markdig;
+using Markdig.Extensions.Tables;
+using Markdig.Extensions.TaskLists;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
@@ -20,11 +22,15 @@ public sealed record ChatMarkdownLabels(string Copy, string Copied, string CopyC
 /// Renders model answers (untrusted text) as safe HTML: raw HTML is never passed through (it is shown as text), links and images become plain
 /// text (a generated link could leak data or point anywhere), fenced code gets server-side syntax highlighting and a copy button, and citation
 /// markers ([S1], [S2, S3]) become links to the message's verified sources - or flagged "unverified" chips when the id was not among the
-/// retrieved evidence. Only elements produced by Markdig and this renderer can appear in the output.
+/// retrieved evidence. Every block of text carries the direction of its own words (<c>dir</c>, <see cref="TextDirection"/>), whatever the
+/// interface's direction. Only elements produced by Markdig and this renderer can appear in the output.
 /// </summary>
 public static partial class ChatMarkdown
 {
     public const int MaxInputCharacters = 100_000;
+
+    /// <summary>A citation marker: [S1], [S2, S3].</summary>
+    internal const string CitationPattern = @"\[\s*[PSWMD]\d{1,3}(?:\s*[,;]\s*[PSWMD]\d{1,3})*\s*\]";
 
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
         .DisableHtml()
@@ -63,6 +69,7 @@ public static partial class ChatMarkdown
                     break;
             }
         }
+        SetDirections(document);
         using var writer = new StringWriter();
         var renderer = new HtmlRenderer(writer);
         Pipeline.Setup(renderer);
@@ -123,6 +130,69 @@ public static partial class ChatMarkdown
             return chips.Append("</span>").ToString();
         });
 
+    /// <summary>
+    /// Gives every block of text the direction of its own words (<c>dir</c>): paragraphs, headings, quotes, lists, tables and their cells, so
+    /// the text, list markers and quote bars sit on the side the block is read from. An item of a tight list is no element of its own text
+    /// (the list item keeps the list's direction for its marker): one that reads the other way gets its text wrapped. Code stays untouched.
+    /// </summary>
+    private static void SetDirections(MarkdownDocument document)
+    {
+        foreach (var block in document.Descendants().OfType<Block>().ToList())
+        {
+            if (block is not (ParagraphBlock or HeadingBlock or QuoteBlock or ListBlock or Table or TableCell)) continue;
+            if (DirectionOf(block) is not { } direction) continue;
+            if (block is ParagraphBlock { Parent: ListItemBlock { Parent: ListBlock { IsLoose: false } list } } item)
+            {
+                if (direction != DirectionOf(list)) Isolate(item, direction);
+            }
+            else if (block is not ParagraphBlock { Parent: TableCell })
+                block.GetAttributes().AddProperty("dir", direction);
+        }
+    }
+
+    private static void Isolate(ParagraphBlock paragraph, string direction)
+    {
+        if (paragraph.Inline?.FirstChild is not { } first) return;
+        var opening = new HtmlInline($"<span dir=\"{direction}\">");
+        // A task list's checkbox stays with the list's marker.
+        if (first is TaskList) first.InsertAfter(opening);
+        else first.InsertBefore(opening);
+        paragraph.Inline.AppendChild(new HtmlInline("</span>"));
+    }
+
+    /// <summary><see cref="TextDirection.Of"/> of a block's text, without its code.</summary>
+    private static string? DirectionOf(Block block)
+    {
+        var text = new StringBuilder();
+        Append(text, block);
+        return TextDirection.Of(text.ToString());
+
+        static void Append(StringBuilder text, MarkdownObject node)
+        {
+            switch (node)
+            {
+                case LiteralInline literal:
+                    text.Append(literal.Content.AsSpan());
+                    break;
+                case LineBreakInline or CodeInline:
+                    text.Append(' ');
+                    break;
+                case CodeBlock:
+                    break;
+                case LeafBlock { Inline: { } inline }:
+                    Append(text, inline);
+                    text.Append(' ');
+                    break;
+                case ContainerBlock container:
+                    foreach (var child in container) Append(text, child);
+                    break;
+                case ContainerInline container:
+                    foreach (var child in container) Append(text, child);
+                    break;
+            }
+        }
+    }
+
     private static string Plain(ContainerInline container) =>
         string.Concat(container.Descendants<LiteralInline>().Select(l => l.Content.ToString()));
 
@@ -154,7 +224,7 @@ public static partial class ChatMarkdown
     [GeneratedRegex(@"<pre[\s\S]*?</pre>|<code>[\s\S]*?</code>", RegexOptions.CultureInvariant)]
     private static partial Regex CodeSegment();
 
-    [GeneratedRegex(@"\[\s*[PSWMD]\d{1,3}(?:\s*[,;]\s*[PSWMD]\d{1,3})*\s*\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(CitationPattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Marker();
 
     [GeneratedRegex(@"[PSWMD]\d{1,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -310,6 +310,14 @@ Die Übersicht zeigt Kennzahlen und Struktur. Unter Quellen bearbeitest du Ordne
 Ein Klick auf ein Projekt öffnet seine Seite (`/projects/<id>`). Leser sehen dieselbe Seite schreibgeschützt, mit dem Hinweis <span
 class="ci-ui" data-key="ProjectReadOnly">Du kannst dieses Projekt lesen, aber seine Konfiguration nicht ändern.</span>
 
+Auf dem Tab für die Indizierung hat <span class="ci-ui" data-key="ResLimProjectTitle">Ressourcenlimits (dieses Projekt)</span> das Feld <span class="ci-ui" data-key="ResLimCpu">CPU-Limit</span> (10 bis 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Senkt die Worker dieses Projekts; das CPU-Limit für die Indizierung, das alle Läufe teilen, gilt weiterhin.</span> Bleibt es leer, zeigt es den geerbten Wert (<span class="ci-ui" data-key="ResLimInherited">Übernommen: …</span>). Das Speichern wird auditiert (`project.updated`); siehe [Ressourcenlimits](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="Der Tab für die Indizierung eines Projekts mit Zeitplan und Ressourcenlimits"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="Die Projektseite von FastAPI: Kopfbereich mit Schaltflächen, die vier Kennzahlen und der Abschnitt Allgemein"
@@ -789,8 +797,8 @@ für ein Zurücksetzen erhalten.
    <span class="ci-ui" data-key="AccelerationState_ready">Bereit</span>, <span class="ci-ui" data-key="Active">Aktiv</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Abgelöst</span>,
    <span class="ci-ui" data-key="AccelerationState_failed">Fehlgeschlagen</span>), dem Fortschritt (<span class="ci-ui">… von … (… %)</span>) und den Aktionen
    <span class="ci-ui" data-key="Cancel">Abbrechen</span> (im Aufbau), <span class="ci-ui" data-key="VectorSpaceActivate">Aktivieren</span> (bereit) und
-   <span class="ci-ui" data-key="PluginUninstall">Entfernen</span> (abgelöst oder fehlgeschlagen; die Vektoren löscht die nächste Wartung).
-   <span class="ci-ui" data-key="Refresh">Aktualisieren</span> lädt den Fortschritt neu.
+   <span class="ci-ui" data-key="Remove">Entfernen</span> (abgelöst oder fehlgeschlagen; die Vektoren löscht die nächste Wartung).
+   <span class="ci-ui" data-key="Refresh">Aktualisieren</span> lädt den Fortschritt neu. Beim Entfernen wird gefragt: <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">Version … entfernen? Die Vektoren dieser Version werden bei der nächsten Wartung gelöscht, und sie kann nicht mehr aktiviert werden.</span> Bestätigt wird mit <span class="ci-msg" data-key="VectorSpaceRemoved">Version … wurde entfernt.</span>
 
 Das Aktivieren macht das Embedding-Profil der Version zum Profil des Projekts; Suchen und Indexierung verwenden es ab dem nächsten Aufruf.
 Jeder Schritt wird protokolliert (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`,

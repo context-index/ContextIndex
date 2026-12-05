@@ -53,11 +53,13 @@ public sealed partial class DocsPartC
             ["ContextIndex:Commerce:LicenseKeys:0"] = cloud.Key.PublicKey,
         });
         await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
-        Directory.CreateDirectory(Path.Combine(data, "my-blog"));
+        // Among the example clones, outside the data directory (which is never indexed); shown as E:\src\my-blog.
+        var blog = Path.Combine(reposRoot ?? Path.Combine(options.WorkDirectory, "repos"), "my-blog");
+        Directory.CreateDirectory(blog);
         await target.CreateProjectAsync(new ContextIndex.Core.Projects.Project
         {
             Id = "my-blog", Name = "My blog", IndexingMode = ContextIndex.Core.Projects.IndexingMode.Manual,
-            Folders = [new ContextIndex.Core.Projects.SourceFolder { Name = "docs", Path = Path.Combine(data, "my-blog"), Kind = ContextIndex.Core.Projects.SourceKind.Documentation }],
+            Folders = [new ContextIndex.Core.Projects.SourceFolder { Name = "docs", Path = blog, Kind = ContextIndex.Core.Projects.SourceKind.Documentation }],
         });
         var state = await AdminCentralSignInAsync(browser, target);
         const string section = "[data-testid=plugin-cloud]";

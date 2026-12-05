@@ -46,6 +46,8 @@ import Screenshot from '@site/src/components/Screenshot';
 4. <span class="ci-ui" data-key="SignInLinkOffer">Αποστολή συνδέσμου σύνδεσης μέσω email</span>: μόνο όταν ένας διαχειριστής επιτρέπει τους [συνδέσμους σύνδεσης](#sign-in-links) και λειτουργεί το email.
 5. Το κουμπί εταιρικής σύνδεσης, όταν έχει ρυθμιστεί η ενιαία σύνδεση.
 
+Κάθε σελίδα σύνδεσης έχει επίσης διακόπτη <span class="ci-ui" data-key="Language">Γλώσσα</span>. Η επιλογή αποθηκεύεται σε cookie αυτού του προγράμματος περιήγησης για ένα έτος· για συνδεδεμένο χρήστη γίνεται και η γλώσσα των ειδοποιήσεών του (καταγράφεται ως `user.language-changed`). Δείτε [Γλώσσα](./interface#language).
+
 Κατά την αποστολή μιας φόρμας, το κουμπί της εμφανίζει μια μικρή κινούμενη ένδειξη απασχόλησης στη θέση του εικονιδίου του· όταν η *μείωση κίνησης* είναι ενεργοποιημένη στο λειτουργικό
 σύστημα, εμφανίζει μια στατική ένδειξη.
 
@@ -334,6 +336,14 @@ import Screenshot from '@site/src/components/Screenshot';
 Ανοίξτε το μενού χρήστη επάνω δεξιά → **Προφίλ** (`/account/profile`). Δίπλα στην επιλογή <span class="ci-ui" data-key="ChangePassword">Αλλαγή κωδικού πρόσβασης</span> διαθέτει δύο
 ενότητες για τοπικούς λογαριασμούς.
 
+Στην κορυφή, το προφίλ δείχνει τον λογαριασμό σας: τον ρόλο σας, την πρόσβασή σας σε έργα και τον διακόπτη <span class="ci-ui" data-key="Language">Γλώσσα</span> του περιβάλλοντος, που ορίζει και τη γλώσσα των ειδοποιήσεών σας.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="Η ενότητα λογαριασμού του προφίλ: ρόλος, πρόσβαση σε έργα και γλώσσα"
+/>
+
 ### Κωδικοί ανάκτησης στο προφίλ {#recovery-codes-in-the-profile}
 
 <Screenshot
@@ -376,8 +386,8 @@ import Screenshot from '@site/src/components/Screenshot';
    δυνατές έως ….</span> (10 λεπτά).
 2. Οι μέθοδοί σας: είδος, όνομα, η διεύθυνση ή ο αριθμός με απόκρυψη χαρακτήρων, πότε προστέθηκε και πότε χρησιμοποιήθηκε τελευταία φορά. Αν δεν υπάρχουν:
    <span class="ci-ui" data-key="SecurityNoMethods">Δεν υπάρχουν ακόμη κλειδιά πρόσβασης ή δεύτεροι παράγοντες.</span>
-3. <span class="ci-ui" data-key="SecurityRename">Μετονομασία</span> και <span class="ci-ui" data-key="PluginUninstall">Αφαίρεση</span> (<span class="ci-ui">Αφαίρεση του …; Η μέθοδος δεν θα μπορεί πλέον να χρησιμοποιηθεί για σύνδεση. Οι απομνημονευμένες συσκευές θα ζητήσουν ξανά δεύτερο παράγοντα.</span>). Δεν μπορείτε να αφαιρέσετε τον τελευταίο δεύτερο παράγοντα που απαιτεί η πολιτική:
-   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Ο λογαριασμός σας απαιτεί δεύτερο παράγοντα: προσθέστε άλλον πριν αφαιρέσετε αυτόν.</span>
+3. <span class="ci-ui" data-key="SecurityRename">Μετονομασία</span> και <span class="ci-ui" data-key="SecurityRemove">Αφαίρεση</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">Αφαίρεση του …; Η μέθοδος δεν θα μπορεί πλέον να χρησιμοποιηθεί για σύνδεση. Οι απομνημονευμένες συσκευές θα ζητήσουν ξανά δεύτερο παράγοντα.</span>). Δεν μπορείτε να αφαιρέσετε τον τελευταίο δεύτερο παράγοντα που απαιτεί η πολιτική:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">Ο λογαριασμός σας απαιτεί δεύτερο παράγοντα: προσθέστε άλλον πριν αφαιρέσετε αυτόν.</span> Μετά την αφαίρεση η σελίδα γράφει <span class="ci-msg" data-key="SecurityRemoved">Η μέθοδος σύνδεσης αφαιρέθηκε.</span> Η αφαίρεση μιας μεθόδου ξεχνά και τις απομνημονευμένες συσκευές, και ένας διαχειριστής δεν μπορεί να κρατήσει μόνο το SMS.
 4. <span class="ci-ui" data-key="PasskeyAdd">Προσθήκη κλειδιού πρόσβασης</span>, <span class="ci-ui" data-key="AuthenticatorAdd">Προσθήκη εφαρμογής ελέγχου ταυτότητας</span>, <span class="ci-ui" data-key="EmailCodeAdd">Προσθήκη κωδικών μέσω
    email</span>, <span class="ci-ui" data-key="SmsCodeAdd">Προσθήκη κωδικών μέσω SMS</span>: μόνο τα είδη που επιτρέπει ένας διαχειριστής και που λειτουργούν σε αυτόν τον διακομιστή.
 5. <span class="ci-ui" data-key="SecurityForgetDevices">Κατάργηση απομνημονευμένων συσκευών</span>: κάθε απομνημονευμένο πρόγραμμα περιήγησης ζητά ξανά τον δεύτερο παράγοντα. Εμφανίζεται μόνο όταν
@@ -393,6 +403,14 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="SignInKindSms">Κωδικός μέσω SMS</span> | <span class="ci-ui" data-key="SmsPhoneNumber">Αριθμός κινητού τηλεφώνου</span> σε διεθνή μορφή (<span class="ci-ui">+41 79 123 45 67</span>), <span class="ci-ui" data-key="EmailCodeSend">Αποστολή κωδικού επιβεβαίωσης</span>, εισαγωγή του κωδικού. | <span class="ci-ui" data-key="SmsWeakestHint">Το SMS είναι ο πιο αδύναμος δεύτερος παράγοντας (SIM swapping, υποκλοπή). Οι διαχειριστές χρειάζονται και άλλον παράγοντα εκτός από SMS.</span> |
 
 Έως 10 μέθοδοι ανά είδος. Κάθε αλλαγή καταγράφεται στο [αρχείο ελέγχου](../administration/security-and-audit), ποτέ μαζί με κωδικό ή κλειδί.
+
+Μια εφαρμογή ελέγχου ταυτότητας και οι κωδικοί με SMS παίρνουν όνομα στο πεδίο <span class="ci-ui" data-key="SignInMethodName">Όνομα (προαιρετικά)</span> όταν τα προσθέτετε, και το <span class="ci-ui" data-key="SecurityRename">Μετονομασία</span> αλλάζει το όνομα μιας μεθόδου σε διάλογο (<span class="ci-ui" data-key="Save">Αποθήκευση</span>, έως 64 χαρακτήρες). Ο κωδικός που λαμβάνετε με e-mail ή SMS μπαίνει στο πεδίο <span class="ci-ui" data-key="TwoFactorReceivedCode">Κωδικός</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="Ο διάλογος μετονομασίας μιας μεθόδου σύνδεσης"
+/>
 
 ## Σχετικές σελίδες {#related-pages}
 

@@ -290,6 +290,7 @@ public sealed partial class DocsPartC
         });
         // GPU: the first device's chart and its figures when this machine reports any, otherwise the reason (marked twice: same numbers).
         await page.Locator("[data-ui-id='monitoring.system.tab.gpu']").ClickAsync();
+        await page.Locator("[data-testid=gpu-card], [data-testid=gpu-unavailable]").First.WaitForAsync();
         var gpu = await page.Locator("[data-testid=gpu-card]").CountAsync() > 0;
         await DetailAsync(page, variant, "system-monitor/gpu", "[data-testid=gpu-facts]", new Regions
         {

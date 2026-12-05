@@ -39,6 +39,8 @@ Plus bas : <span class="ci-ui" data-key="ProjectDatabases">Bases de données de
 <span class="ci-ui" data-key="PostgresConnectorHint">Serveur, identifiants et paramètres TLS utilisés pour créer les bases de données de projet et y accéder.</span>
 <span class="ci-ui" data-key="OneProfilePerConnector">ContextIndex conserve exactement une connexion par type de base de données. Modifiez-la ou remplacez-la ici ; une seconde connexion PostgreSQL ne peut pas être créée.</span>
 
+Lorsqu'une valeur n'est pas valide, la barre d'enregistrement affiche <span class="ci-ui" data-key="ValidationProblemsOne">1 problème à corriger</span> ou <span class="ci-ui" data-key="ValidationProblemsMany">… problèmes à corriger</span> ; un clic mène au champ.
+
 <Screenshot
   name="database-connections/form"
   alt="Le formulaire de connexion PostgreSQL : hôte, port, utilisateur de provisionnement, mot de passe, utilisateur d'exécution, mode TLS, validation du certificat, certificat racine, délai, base de données de maintenance, test de provisionnement et boutons"
@@ -152,6 +154,8 @@ Le choix de PostgreSQL déclenche d'abord un test de la connexion. L'assistant d
 En l'absence de projets : <span class="ci-ui" data-key="NoProjectDatabases">Aucune base de données de projet pour l'instant.</span> Un projet peut être déplacé vers une autre base de données avec *Changer de base de données* sur
 sa page ([Projets](../user-guide/projects)).
 
+<span class="ci-ui" data-key="RowsPerPage">Lignes par page</span>, sous un tableau, définit le nombre de lignes par page ; les tableaux des suppressions inachevées, des bases orphelines et des sessions du serveur le proposent aussi.
+
 ## Nettoyage du stockage {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">Restes de suppressions de projets : suppressions inachevées et bases de données de projet sans projet. Seules les bases créées par cette installation sont listées.</span>
@@ -165,7 +169,7 @@ un nouveau projet. Les bases retirées ne sont conservées qu'après un changeme
 | Partie | Contenu |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Suppressions inachevées</span> | Projet, état (<span class="ci-ui" data-key="DeletionPending">En attente</span>, <span class="ci-ui" data-key="DeletionRunning">En cours</span>, <span class="ci-ui" data-key="AccelerationState_failed">Échec</span> avec la raison), qui l'a demandée et quand. <span class="ci-ui" data-key="RetryDeletion">Relancer la suppression</span> supprime à nouveau le projet. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Bases de données orphelines</span> | Bases dont le projet n'existe plus (laissées par une suppression interrompue d'une version antérieure) et fichiers SQLite ou bases PostgreSQL de cette installation qu'aucun projet n'utilise. Sélectionnez-les puis choisissez <span class="ci-ui">Supprimer la sélection</span> ; la confirmation liste ce qui est supprimé. Chaque suppression est journalisée (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">Bases de données orphelines</span> | Bases dont le projet n'existe plus (laissées par une suppression interrompue d'une version antérieure) et fichiers SQLite ou bases PostgreSQL de cette installation qu'aucun projet n'utilise. Sélectionnez-les puis choisissez <span class="ci-ui" data-key="RemoveSelectedOrphans">Supprimer la sélection (…)</span> ; la confirmation liste ce qui est supprimé. Chaque suppression est journalisée (`project.storage.orphan-removed`). La boîte de dialogue <span class="ci-ui" data-key="RemoveOrphansTitle">Supprimer les bases orphelines</span> demande : <span class="ci-msg" data-key="RemoveOrphansConfirm">Supprimer définitivement les bases orphelines sélectionnées (…) ? Cette action est irréversible.</span> Un message indique ensuite le résultat : <span class="ci-msg" data-key="OrphansRemoved">Bases orphelines supprimées : ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Supprimées : …. Impossible à supprimer : … (…).</span> ou, pour un fichier encore utilisé qui sera supprimé au prochain démarrage du serveur, <span class="ci-msg" data-key="OrphansRemoveScheduled">Supprimées : …. Encore utilisées, supprimées au prochain démarrage du serveur : … (…).</span> |
 
 Un fichier ou une base n'appartient à cette installation que si son nom correspond exactement au nom que ContextIndex génère pour l'un
 de ses projets (le nom contient un hachage de l'identifiant d'installation). Les fichiers d'autres installations ou programmes ne sont

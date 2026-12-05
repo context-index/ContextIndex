@@ -205,7 +205,7 @@ Projekte</span>); ein Klick öffnet die Auswahl:
 1. <span class="ci-ui" data-key="ChatScopeAll">Allen meinen Projekten</span> (<span class="ci-ui">… lesbare Projekte; der Zugriff wird bei jeder Frage geprüft.</span>), <span
    class="ci-ui" data-key="ChatScopeProject">Einem Projekt</span> oder <span class="ci-ui" data-key="ChatScopeProjects">Ausgewählten Projekten</span>.
 2. Das Projekt (<span class="ci-ui" data-key="ChatChooseProject">Projekt wählen</span>) oder die Projekte zum Ankreuzen.
-3. <span class="ci-ui" data-key="AiRtModelDone">Fertig</span>.
+3. <span class="ci-ui" data-key="ChatDone">Fertig</span>. Damit schliesst du das Feld; es schliesst sich auch, wenn du eine Frage sendest.
 
 Deine Berechtigungen werden bei **jeder** Frage erneut geprüft: Ein Projekt, auf das du keinen Zugriff mehr hast, wird nicht durchsucht, und frühere Antworten, die es verwendet haben, werden
 ausgeblendet (<span class="ci-ui" data-key="ChatAnswerHidden">Diese Antwort beruhte auf Quellen von Projekten, auf die du keinen Zugriff mehr hast; sie wird ausgeblendet.</span>).
@@ -340,9 +340,9 @@ Die Modelle der Screenshots (Granite 3.3 2B, Qwen2.5 0.5B) denken nicht; Qwen3-M
    oder <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Aus:</span> die Herkunft der gesamten Antwort: die Projekte, Web-Domains, <span class="ci-ui" data-key="ChatOriginData">Projektdaten</span>, <span
    class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>, <span class="ci-ui" data-key="ChatOriginMemory">Gedächtnis</span> und <span class="ci-ui" data-key="ChatOriginModelLong">Modellwissen (nicht geprüft)</span>.
-4. Die **Quellenkarten**, die du mit <span class="ci-ui">Quellen (…)</span> einblendest: eine pro Quelle mit ihrer Kennung, der Datei und dem Projekt samt Zeilenangaben.
+4. Die **Quellenkarten**, die du mit <span class="ci-ui" data-key="ChatSourcesButton">Quellen (…)</span> einblendest: eine pro Quelle mit ihrer Kennung, der Datei und dem Projekt samt Zeilenangaben.
    Quellen, die die Antwort nicht zitiert hat, sind abgeblendet. Eine Karte öffnet die [Quellen](#citations-and-sources) bei dieser Quelle.
-5. <span class="ci-ui">Quellen (…)</span> blendet die Karten ein oder aus.
+5. <span class="ci-ui" data-key="ChatSourcesButton">Quellen (…)</span> blendet die Karten ein oder aus.
 6. <span class="ci-ui" data-key="ChatCopyAnswer">Antwort kopieren</span>: die Antwort als Markdown mit ihren Zitatkennungen.
 7. <span class="ci-ui" data-key="ChatRegenerate">Neu erzeugen</span> (nur bei der letzten Antwort): Dieselbe Frage wird erneut beantwortet; die neue Antwort ersetzt die alte.
 8. <span class="ci-ui" data-key="ChatFeedbackUp">Hilfreich</span> / <span class="ci-ui" data-key="ChatFeedbackDown">Nicht hilfreich</span>: dein Feedback (<span class="ci-ui" data-key="ChatFeedbackThanks">Danke für dein
@@ -380,6 +380,8 @@ die genauen Daten. Fragen zu ContextIndex selbst verwenden die Versionshinweise 
 ## Zitate und Quellen {#citations-and-sources}
 
 Ein Zitat in der Antwort oder eine Quellenkarte öffnet den Seitenbereich <span class="ci-ui" data-key="ChatSourcesTitle">Quellen</span> mit dem Text, der dem Modell vorgelegt wurde:
+
+Ein Klick auf ein Zitat öffnet den Auszug dieser Quelle (<span class="ci-ui" data-key="ChatSource">Quelle</span>) im Seitenbereich; mit Ctrl, Shift oder der mittleren Taste verhält sich der Link wie jeder Link. Eine zitierte Kennung, die nicht unter den übergebenen Quellen war, erscheint als markierter Chip: <span class="ci-ui" data-key="ChatUnverifiedCitation">Nicht belegtes Zitat: gehört nicht zu den gefundenen Quellen</span>.
 
 <Screenshot
   name="chat/sources"
@@ -655,7 +657,7 @@ Wenn ein Modell nicht antworten kann, zeigt die fehlgeschlagene Antwort den Grun
 2. Der Grund, hier <span class="ci-msg">Das Modell '…' ist nicht geladen und automatisches Laden ist aus. Wende dich bitte an einen Administrator.</span>
 3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">Dieses Modell ist nicht geladen</span> mit einer Handlungsanweisung (Administratoren: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">Automatisches Laden ist für dieses
    Modell aus. Lade es unter Lokale KI-Modelle oder wechsle zu einem anderen Modell.</span>).
-4. <span class="ci-ui" data-key="ChatIssueSwitch">Modelle, die du jetzt verwenden kannst</span>, geladene Modelle zuerst mit ihrem Status: <span class="ci-ui">… verwenden</span> wechselt die
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Modelle, die du jetzt verwenden kannst</span>, geladene Modelle zuerst mit ihrem Status: <span class="ci-ui" data-key="ChatIssueUse">… verwenden</span> wechselt die
    Unterhaltung zu diesem Modell und beantwortet die Frage erneut. Wenn keines verfügbar ist: <span class="ci-ui" data-key="ChatIssueNoAlternative">Gerade ist kein anderes Modell verfügbar. Versuche es später
    erneut.</span>
 5. <span class="ci-ui" data-key="ChatIssueOpenModels">Lokale KI-Modelle öffnen</span> (Administratoren).

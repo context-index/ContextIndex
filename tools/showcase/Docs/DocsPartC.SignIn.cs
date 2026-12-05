@@ -166,6 +166,7 @@ public sealed partial class DocsPartC
                 {
                     { "style", "[data-ui-id='account.profile.citation-links.style']" },
                 });
+                await DetailAsync(page, variant, "profile/account", "[data-ui-id='account.profile.account']");
                 await DetailAsync(page, variant, "profile/password-fields", "[data-ui-id='account.profile.password']", new Regions
                 {
                     { "current", "[data-ui-id='account.profile.password.current-password']" },
@@ -200,6 +201,16 @@ public sealed partial class DocsPartC
                 {
                     clock.Offset = TimeSpan.Zero;
                 }
+                // Renaming a sign-in method (not saved).
+                await GuardAsync($"profile/rename-method [{variant}]", async () =>
+                {
+                    await GotoAsync(page, "/account/profile");
+                    await page.Locator("[data-testid=security-method]").First.Locator(".ci-cluster-end button").First.ClickAsync();
+                    await page.Locator("dialog[data-testid=security-rename-dialog]").WaitForAsync();
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "profile/rename-method", "dialog[data-testid=security-rename-dialog]");
+                    await page.Keyboard.PressAsync("Escape");
+                });
             });
 
             // Administration: the sign-in policy, the SMS provider and the sign-in methods of the accounts.
@@ -590,8 +601,7 @@ public sealed partial class DocsPartC
             ReducedMotion = ReducedMotion.Reduce,
         });
         context.SetDefaultTimeout(30_000);
-        await context.AddCookiesAsync([new Microsoft.Playwright.Cookie { Name = ".AspNetCore.Culture", Value = $"c={variant.Language}|uic={variant.Language}", Url = baseUrl }]);
-        await context.AddInitScriptAsync($"try {{ localStorage.setItem('ci-theme', '{variant.Theme}'); }} catch (e) {{}}");
+        await variant.PrepareAsync(context, baseUrl);
         return context;
     }
 

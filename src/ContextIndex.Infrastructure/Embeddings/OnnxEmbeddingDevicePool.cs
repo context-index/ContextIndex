@@ -19,6 +19,12 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// queries). The device the provider is loaded on alone (one device, not a replica set) shares its sessions with the pool instead of loading
 /// them twice; every other device loads its own. Before a device gets work its probe vectors are embedded and compared with the vector space's
 /// reference (<see cref="EmbeddingVectorGuard"/>): below the consistency threshold it is refused with the reason.
+/// <para>
+/// A pool is kept for the next stage when it ends (the next index of the same model on the same devices reuses its sessions instead of loading
+/// them again); it is freed when a stage asks for other devices or sessions, when the scheduler no longer plans a pool
+/// (<see cref="ReleasePools"/>), when the model's own sessions are replaced or unloaded (an idle unload included), when one of its devices
+/// failed, and when the provider is disposed.
+/// </para>
 /// </summary>
 public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
 {
@@ -55,12 +61,12 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             {
                 // The administrators' NPU option for the model decides here too ("Use the NPU", or the model's own setting).
                 string? reason = Core.Resources.ResourceLimits.Policy.ResolveNpu(Core.Resources.ModelKinds.Embedding, profile.Model).Enabled ? null
-                    : "the NPU option is off for this model (Resource limits: Use the NPU)";
+                    : EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuOptionOff);
                 var usable = reason is null && NpuModelPreparationService.Shared is { } npu && npu.SessionPlan(profile.Model, maxTokens, out reason) is { } plan
                              && plan.Device.Id == gpu.StableId;
                 devices.Add(WithConsistency(new EmbeddingPoolDevice(id, EmbeddingPoolDeviceKinds.Npu, gpu.Name)
                 {
-                    Vendor = VendorOf(gpu.VendorId), Usable = usable, UnusableReason = usable ? null : reason ?? "the model is not prepared for this NPU", DefaultSessions = 1,
+                    Vendor = VendorOf(gpu.VendorId), Usable = usable, UnusableReason = usable ? null : reason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuModelNotPrepared), DefaultSessions = 1,
                 }));
                 continue;
             }
@@ -69,20 +75,67 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             devices.Add(WithConsistency(new EmbeddingPoolDevice(id, EmbeddingPoolDeviceKinds.Gpu, gpu.Name)
             {
                 Vendor = VendorOf(gpu.VendorId), Integrated = !gpu.DiscreteLike, MemoryBytes = gpu.UsableMemoryBytes > 0 ? gpu.UsableMemoryBytes : null,
-                Usable = fits, UnusableReason = fits ? null : "the model needs more memory than the GPU has",
-                Warning = gpu.ResetRisk ? "Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches and moves its work to the other devices if it resets." : null,
+                Usable = fits, UnusableReason = fits ? null : EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.GpuMemory),
+                Warning = gpu.ResetRisk ? EmbeddingPoolWarnings.Describe(EmbeddingPoolWarnings.IntegratedGpuReset) : null,
                 DefaultSessions = EmbeddingSessionPolicy.Sessions(gpu, bytes, planner.SessionsPerGpu),
             }));
         }
         return new EmbeddingPoolCandidates(profile.Model, catalogModel?.Precision, threshold, devices);
     }
 
+    /// <summary>The device the model's own sessions run on now (one device, not a replica set; null: not loaded).</summary>
+    public string? OwnPoolDeviceId => Volatile.Read(ref current) is { Retired: false } loaded ? SharedDevice(loaded) : null;
+
+    /// <summary>A device pool kept for the next stage (changed under the load lock).</summary>
+    private DevicePool? keptPool;
+
+    public void ReleasePools()
+    {
+        DevicePool? kept;
+        lock (loadLock) kept = TakeKeptPool();
+        if (kept is null) return;
+        logger.LogInformation("Embedding model {Model}: the device pool kept for the next indexing run is freed (no device pool planned).", profile.Model);
+        kept.Close();
+    }
+
+    /// <summary>Takes the kept pool (call under the load lock).</summary>
+    private DevicePool? TakeKeptPool()
+    {
+        var kept = keptPool;
+        keptPool = null;
+        return kept;
+    }
+
+    /// <summary>Calls on <paramref name="sessions"/> other than the kept pool's hold on them (call under the load lock).</summary>
+    private int ActiveUsers(LoadedSessions sessions) => sessions.Users - (keptPool is { } kept && ReferenceEquals(kept.Own, sessions) ? 1 : 0);
+
+    /// <summary>What a pool was opened for: the model's own sessions and the devices with their sessions and threads.</summary>
+    private static string PoolKey(IReadOnlyList<EmbeddingPoolDeviceUse> devices) =>
+        string.Join("|", devices.DistinctBy(d => d.Id).OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => $"{d.Id}/{d.Sessions}/{d.Threads}"));
+
     public async Task<IEmbeddingDevicePool> OpenPoolAsync(IReadOnlyList<EmbeddingPoolDeviceUse> devices, CancellationToken cancellationToken)
     {
         // The model's metadata (inputs, pooling, tokenizer) comes from its own load: load it where it is planned first.
         var placement = await CurrentPlanAsync(cancellationToken);
         var own = await AcquireAsync(placement, cancellationToken);
-        var pool = new DevicePool(this, own);
+        var key = PoolKey(devices);
+        DevicePool? reused = null, stale;
+        lock (loadLock)
+        {
+            stale = TakeKeptPool();
+            if (stale is not null && stale.Key == key && ReferenceEquals(stale.Own, own) && !own.Retired && !disposed) (reused, stale) = (stale, null);
+        }
+        stale?.Close();
+        if (reused is not null)
+        {
+            // The kept pool holds its own share of the model's sessions.
+            Release(own);
+            reused.Reopen();
+            logger.LogInformation("Embedding model {Model}: the device pool of the last indexing run is used again ({Devices}).", profile.Model,
+                string.Join(", ", reused.Executors.Select(e => e.DeviceId)));
+            return reused;
+        }
+        var pool = new DevicePool(this, own, key);
         try
         {
             foreach (var use in devices.DistinctBy(d => d.Id))
@@ -95,7 +148,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                 catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or InvalidDataException or NotSupportedException
                                                or ArgumentException or InvalidOperationException or PluginWorkRefusedException or IOException)
                 {
-                    pool.Refuse(use.Id, "loading the model failed: " + ex.Message);
+                    pool.Refuse(use.Id, EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.LoadFailed, ex.Message));
                 }
             }
             logger.LogInformation("Embedding model {Model}: device pool of {Count} device(s) ({Devices}); refused: {Refused}.", profile.Model, pool.Executors.Count,
@@ -104,7 +157,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         }
         catch
         {
-            pool.Dispose();
+            pool.Close();
             throw;
         }
     }
@@ -128,7 +181,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
             pool.Add(executor);
             return null;
         }
-        if (planner.FindGpu(use.Id) is not { } gpu) return "the device is not available";
+        if (planner.FindGpu(use.Id) is not { } gpu) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NotAvailable);
         EmbeddingSessionPool sessions;
         var ownsPool = true;
         if (shared == use.Id && own.Pool is { Replicas.Count: 1 } existing)
@@ -138,13 +191,13 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         }
         else if (gpu.Backend == EmbeddingGpuBackend.Npu)
         {
-            if (TryLoadNpu(modelPath, gpu, out var reason) is not { } replica) return reason ?? "the model could not be loaded on the NPU";
+            if (TryLoadNpu(modelPath, gpu, out var reason) is not { } replica) return reason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuNotLoaded);
             sessions = new EmbeddingSessionPool([replica]);
         }
         else
         {
             var count = Math.Clamp(use.Sessions ?? EmbeddingSessionPolicy.Sessions(gpu, catalogModel?.TotalBytes ?? 0, planner.SessionsPerGpu), 1, IndexingEngineApi.MaxPoolSessionsPerDevice);
-            if (TryLoadGpu(modelPath, gpu, count, out var reason, out var packProvider) is not { } loaded) return reason ?? "the model could not be loaded on the GPU";
+            if (TryLoadGpu(modelPath, gpu, count, out var reason, out var packProvider) is not { } loaded) return reason ?? EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.GpuNotLoaded);
             var probe = planner.Guard?.Probe(profile.Model, EmbeddingDevices.Of(gpu));
             var independent = probe?.BatchIndependent ?? catalogModel?.Precision != EmbeddingPrecisions.Int8;
             sessions = new EmbeddingSessionPool([new EmbeddingGpuReplica(gpu, loaded, gpu.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens, independent)
@@ -179,17 +232,17 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         // The reference device makes the space's vectors: nothing to compare (its own spot check is the provider's).
         if (reference == device.DeviceId) return null;
         var probe = device.MeasureProbe();
-        if (probe is null) return "the probe texts could not be embedded on the device";
+        if (probe is null) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ProbeFailed);
         guard.Record(probe);
         if (device.Sessions is { } pool && pool.Replicas[0].BatchIndependent != probe.BatchIndependent)
             device.UseBatchIndependence(probe.BatchIndependent);
         var cosine = space is not null ? guard.CompareWithSpace(space, device.DeviceId) : guard.Compare(profile.Model, device.DeviceId, reference);
         var threshold = planner.ConsistencyThreshold;
-        if (cosine is not { } c) return $"its vectors could not be compared with the vector space's device ({EmbeddingVectorSpaceService.Describe(reference, null)})";
+        if (cosine is not { } c) return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NotCompared, EmbeddingVectorSpaceService.Describe(reference, null));
         if (c.Min >= threshold) return null;
         logger.LogWarning("Embedding model {Model}: {Device} produces other vectors than the vector space's device {Reference} (min cosine {Cosine}); it is left out of the device pool.",
             profile.Model, device.DeviceId, reference, c.Min.ToString("0.000000", CultureInfo.InvariantCulture));
-        return $"its vectors differ from the vector space's (minimum cosine {c.Min.ToString("0.0000", CultureInfo.InvariantCulture)} < {threshold.ToString("0.####", CultureInfo.InvariantCulture)})";
+        return EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.VectorsDifferCosine, c.Min.ToString("0.0000", CultureInfo.InvariantCulture), threshold.ToString("0.####", CultureInfo.InvariantCulture));
     }
 
     private static string? VendorOf(uint vendorId) => vendorId switch
@@ -231,13 +284,19 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         return cpuName = string.IsNullOrWhiteSpace(name) ? "CPU" : name;
     }
 
-    /// <summary>An open device pool; disposed after the stage (its own sessions are disposed, the shared ones released).</summary>
-    private sealed class DevicePool(OnnxEmbeddingProvider owner, LoadedSessions own) : IEmbeddingDevicePool
+    /// <summary>
+    /// An open device pool. Disposing it after the stage keeps it for the next stage (<see cref="keptPool"/>) when nothing speaks against it;
+    /// <see cref="Close"/> frees it (its own sessions are disposed, the shared ones released).
+    /// </summary>
+    private sealed class DevicePool(OnnxEmbeddingProvider owner, LoadedSessions own, string key) : IEmbeddingDevicePool
     {
         private readonly List<DeviceExecutor> executors = [];
         private readonly List<EmbeddingPoolDeviceRefusal> refused = [];
-        private bool disposed;
+        private int closed;
+        private int lent = 1;
 
+        public LoadedSessions Own => own;
+        public string Key => key;
         public IReadOnlyList<IEmbeddingDeviceExecutor> Executors => executors;
         public IReadOnlyList<EmbeddingPoolDeviceRefusal> Refused => refused;
 
@@ -245,10 +304,33 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
 
         public void Refuse(string id, string reason) => refused.Add(new EmbeddingPoolDeviceRefusal(id, reason));
 
+        /// <summary>Lent to a stage again.</summary>
+        public void Reopen() => Volatile.Write(ref lent, 1);
+
+        /// <summary>The stage ended: the pool is kept for the next one, unless a device failed, the model's sessions changed or a pool is kept already.</summary>
         public void Dispose()
         {
-            if (disposed) return;
-            disposed = true;
+            if (Interlocked.Exchange(ref lent, 0) == 0) return;
+            if (Volatile.Read(ref closed) == 0 && executors.Count > 0 && executors.All(e => !e.Failed))
+            {
+                lock (owner.loadLock)
+                {
+                    if (!owner.disposed && !own.Retired && owner.keptPool is null && ReferenceEquals(owner.current, own))
+                    {
+                        owner.keptPool = this;
+                        // The model was used for the stage: the idle time counts from its end.
+                        owner.lastUsedAt = owner.clock.GetUtcNow();
+                        return;
+                    }
+                }
+            }
+            Close();
+        }
+
+        /// <summary>Frees the pool's sessions (once).</summary>
+        public void Close()
+        {
+            if (Interlocked.Exchange(ref closed, 1) == 1) return;
             foreach (var executor in executors) executor.Dispose();
             owner.Release(own);
         }
@@ -259,6 +341,10 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
         int threads, bool ownsSessions) : IEmbeddingDeviceExecutor, IDisposable
     {
         private EmbeddingSessionPool? pool = sessions;
+        private int failed;
+
+        /// <summary>The device failed while it worked (the pool is not kept for the next stage).</summary>
+        public bool Failed => Volatile.Read(ref failed) == 1;
 
         public string Id => deviceId;
         public string DeviceId => deviceId;
@@ -288,8 +374,9 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                 catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or SEHException
                                                or InvalidOperationException && !cancellationToken.IsCancellationRequested)
                 {
+                    Volatile.Write(ref failed, 1);
                     owner.logger.LogWarning(ex, "Embedding model {Model}: the device {Device} failed in the device pool", owner.profile.Model, name);
-                    throw new EmbeddingDeviceFailedException(deviceId, $"{name} failed: {ex.Message}", ex);
+                    throw new EmbeddingDeviceFailedException(deviceId, EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.DeviceFailed, name, ex.Message), ex);
                 }
             }, OnnxEmbeddingProvider.EmbeddingThreadName, cancellationToken);
         }

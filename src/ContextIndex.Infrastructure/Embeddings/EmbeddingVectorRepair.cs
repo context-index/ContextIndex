@@ -323,11 +323,11 @@ public sealed class EmbeddingVectorSpaceService(IServiceProvider services, IServ
     /// <summary>What changed (English, for logs, audit entries and the paused message).</summary>
     internal static string DescribeChange(string? change) => change switch
     {
-        EmbeddingProbeChanges.Machine => "the data folder runs on another machine",
-        EmbeddingProbeChanges.Os => "the operating system was updated",
-        EmbeddingProbeChanges.Driver => "the GPU driver changed",
-        EmbeddingProbeChanges.Runtime => "ONNX Runtime was updated",
-        EmbeddingProbeChanges.ProbeVersion => "the probe texts changed",
-        _ => "the device's vectors changed",
+        EmbeddingProbeChanges.Machine => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ChangeMachine),
+        EmbeddingProbeChanges.Os => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ChangeOs),
+        EmbeddingProbeChanges.Driver => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ChangeDriver),
+        EmbeddingProbeChanges.Runtime => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ChangeRuntime),
+        EmbeddingProbeChanges.ProbeVersion => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ChangeProbe),
+        _ => EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.ChangeVectors),
     };
 }

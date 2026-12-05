@@ -32,11 +32,22 @@ public class WebTestFactory : WebApplicationFactory<Program>
     public const string AdminPassword = "CorrectHorseBattery1";
     public const string UserPassword = "CorrectHorseBattery2";
 
-    public WebTestFactory()
+    public WebTestFactory() : this(null)
     {
-        Root = Path.Combine(Path.GetTempPath(), "ci-webtest-" + Guid.NewGuid().ToString("N")[..10]);
+    }
+
+    /// <summary>
+    /// A host over the folder of an earlier host (<paramref name="root"/>, null: a new one): a restart with the same data directory and keys.
+    /// The earlier factory sets <see cref="KeepRoot"/> before it is disposed.
+    /// </summary>
+    protected WebTestFactory(string? root)
+    {
+        Root = root ?? Path.Combine(Path.GetTempPath(), "ci-webtest-" + Guid.NewGuid().ToString("N")[..10]);
         Directory.CreateDirectory(Root);
     }
+
+    /// <summary>Keeps <see cref="Root"/> when the factory is disposed (a later factory restarts over it and deletes it).</summary>
+    public bool KeepRoot { get; set; }
 
     public bool UsePlatformKeyProtection { get; init; }
     public string Root { get; }
@@ -268,6 +279,7 @@ public class WebTestFactory : WebApplicationFactory<Program>
         if (!disposing) return;
         Hosting.FactoryRelease.Release(this);
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        if (KeepRoot) return;
         try { Directory.Delete(Root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 

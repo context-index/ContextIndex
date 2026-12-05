@@ -51,7 +51,7 @@
                 {
                     <div class="ci-chat-heading">
                         <div class="ci-chat-title-row">
-                            <h2 class="ci-chat-title" data-testid="chat-title" title="@details?.Conversation.Title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
+                            <h2 class="ci-chat-title" dir="@TextDirection.Of(details?.Conversation.Title)" data-testid="chat-title" title="@details?.Conversation.Title">@(details?.Conversation.Title is { Length: > 0 } current ? current : L["ChatNewTitle"])</h2>
                             @if (details is not null)
                             {
                                 <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" IconOnly="true" Icon="@Icons.Edit" AriaLabel="@L["ChatRename"]" OnClick="StartRename" />
@@ -188,7 +188,7 @@
                                                     <time class="ci-chat-time" datetime="@message.CreatedAt.ToString("o")" title="@Ui.Date(message.CreatedAt)">@Ui.Time(message.CreatedAt)</time>
                                                 }
                                             </div>
-                                            <div class="ci-chat-bubble"><p>@message.Content</p></div>
+                                            <div class="ci-chat-bubble"><p dir="@TextDirection.Of(message.Content)">@message.Content</p></div>
                                         </div>
                                     </div>
                                 }
@@ -696,7 +696,7 @@
                                     <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)" @onclick="() => sidebarDrawerOpen = false"
                                        title="@($"{name} · {(stateText is null ? "" : stateText + " · ")}{Ui.Relative(L, conversation.UpdatedAt)} · {L["ChatMessagesCount", conversation.MessageCount]}")">
                                         <Icon Path="@(conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
-                                        <span class="ci-chat-conversation-title">@name</span>
+                                        <span class="ci-chat-conversation-title" dir="@TextDirection.Of(conversation.Title)">@name</span>
                                         <ChatConversationState Kind="@state" QueuePosition="@activity?.QueuePosition" />
                                     </a>
                                     <span class="ci-chat-conversation-actions">

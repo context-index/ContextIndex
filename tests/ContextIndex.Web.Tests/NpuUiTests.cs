@@ -128,7 +128,8 @@ public sealed class NpuUiTests : IAsyncDisposable
         var cut = Panel(settings);
         cut.WaitForAssertion(() => Assert.False(One(cut, "#settings-use-npu").HasAttribute("disabled")), TestHost.Wait);
         One(cut, "#settings-use-npu").Change(true);
-        Assert.True(settings.UseNpu);
+        // The change handler is asynchronous: under load the setting is applied after Change returns.
+        cut.WaitForAssertion(() => Assert.True(settings.UseNpu), TestHost.Wait);
         Assert.Empty(All(cut, "[data-testid=npu-plugin-text]"));
     }
 
