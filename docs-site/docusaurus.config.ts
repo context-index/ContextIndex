@@ -134,6 +134,9 @@ const config: Config = {
         docsRouteBasePath: 'docs',
         highlightSearchTermsOnTargetPage: true,
         explicitSearchResultPath: true,
+        // Every page carries robots "noindex" while the site is in preview (see above); the plugin skips such pages as unlisted
+        // unless told otherwise, which left the search index empty (no results for any query).
+        forceIgnoreNoIndex: true,
       },
     ],
   ],
