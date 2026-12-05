@@ -51,12 +51,12 @@ npm run typecheck                 # TypeScript check of the configuration and co
 | المسار | المحتوى |
 |---|---|
 | `docs/` | الصفحات الإنجليزية، بمجلد لكل قسم: `getting-started`، `installation`، `user-guide`، `administration`، `plugins`، `developer-guide`، `cli`، `mcp`، `http-api`، `troubleshooting`، `benchmarks`، `about` |
-| `sidebars.ts` | بنية المعلومات: كل قسم وصفحة حسب ترتيب القراءة. يجب إضافة أي صفحة جديدة هنا. |
+| `sidebars.ts` | بنية المعلومات: شريط جانبي لكل تبويب من تبويبات الأقسام، وكل صفحة حسب ترتيب القراءة. يجب إضافة أي صفحة جديدة هنا. |
 | `i18n/<locale>/` | الترجمات (راجع [ترجمة الصفحات](#translating-pages)) |
-| `src/css/custom.css` | السمة: رموز ألوان المنتج (الفاتحة والداكنة)، والخطوط، والتنقل، والجداول، والتنبيهات، وأنماط `ci-ui` و`ci-msg` |
+| `src/css/` | مظهر الموقع (contextindex.ch) منسوخًا كما هو: `fonts.css` (الخطوط، وتُحمَّل من `src/ContextIndex.Web/wwwroot/fonts`)، و`tokens.css` (رموز الألوان الفاتحة والداكنة)، و`site.css` (الشريط العلوي والتذييل)؛ ويربط `custom.css` سمة Docusaurus بهذه الرموز وينسّق التنقل والجداول والتنبيهات والكود البرمجي وأنماط `ci-ui` و`ci-msg` |
 | `src/components/` | `Screenshot` (لقطات شاشة تراعي السمة واللغة وتتحقق من علاماتها المرقّمة) و`MadeInSwitzerland` (سطر التذييل) |
-| `src/theme/` | امتداد صغير واحد للسمة: السطر السفلي من التذييل |
-| `src/pages/` | الصفحة الرئيسية |
+| `src/theme/` | امتدادان للسمة: `Navbar` (الشريط العلوي للموقع، وتبويبات الأقسام التي تبقى ظاهرة أثناء تمرير الصفحة، والبحث) و`Footer` (تذييل الموقع) |
+| `src/pages/` | الصفحة الرئيسية؛ ويُعاد توجيه `/docs` إليها |
 | `src/data/screenshots.json` | يكتبه مولّد لقطات الشاشة: حجم كل لقطة شاشة ونوعها وعلاماتها المرقّمة. لا تعدّله يدويًا أبدًا. |
 | `screenshots/` | ليس في main (يتجاهله Git): لقطات الشاشة بالصيغة `img/docs/<name>.<lang>.<theme>.webp`، وتُجلب من الفرع `docs-screenshots` (راجع [أين تُحفظ الصور](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` و`check-screenshots.mjs` (راجع [أين تُحفظ الصور](#where-the-images-live)) |

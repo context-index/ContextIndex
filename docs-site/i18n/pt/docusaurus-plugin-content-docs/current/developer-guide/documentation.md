@@ -54,12 +54,12 @@ No início de `docs-site/docusaurus.config.ts`:
 | Caminho | Conteúdo |
 |---|---|
 | `docs/` | As páginas em inglês, com uma pasta por secção: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | A arquitetura da informação: todas as secções e páginas por ordem de leitura. Cada nova página tem de ser adicionada aqui. |
+| `sidebars.ts` | A arquitetura da informação: uma barra lateral por separador de secção, todas as páginas por ordem de leitura. Cada nova página tem de ser adicionada aqui. |
 | `i18n/<locale>/` | Traduções (consulte [Traduzir páginas](#translating-pages)) |
-| `src/css/custom.css` | O tema: os tokens de cor do produto (claro e escuro), os tipos de letra, a navegação, as tabelas, os avisos e os estilos `ci-ui` e `ci-msg` |
+| `src/css/` | O aspeto do site (contextindex.ch), copiado 1:1: `fonts.css` (os tipos de letra, carregados de `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (os tokens de cor, claro e escuro) e `site.css` (barra superior e rodapé); `custom.css` associa o tema do Docusaurus a esses tokens e estiliza a navegação, as tabelas, os avisos, o código e os estilos `ci-ui` e `ci-msg` |
 | `src/components/` | `Screenshot` (capturas de ecrã adaptadas ao tema e ao idioma que verificam as suas marcações numeradas) e `MadeInSwitzerland` (a linha do rodapé) |
-| `src/theme/` | Uma pequena extensão do tema: a linha inferior do rodapé |
-| `src/pages/` | A página inicial |
+| `src/theme/` | Duas extensões do tema: `Navbar` (a barra superior do site, os separadores de secção que ficam visíveis durante o deslocamento e a pesquisa) e `Footer` (o rodapé do site) |
+| `src/pages/` | A página inicial; `/docs` redireciona para ela |
 | `src/data/screenshots.json` | Escrito pelo gerador de capturas de ecrã: dimensões, tipo e marcações numeradas de cada captura de ecrã. Nunca o edite manualmente. |
 | `screenshots/` | Não está no main (ignorado pelo Git): as capturas de ecrã, `img/docs/<name>.<lang>.<theme>.webp`, obtidas do ramo `docs-screenshots` (consulte [Onde ficam as imagens](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` e `check-screenshots.mjs` (consulte [Onde ficam as imagens](#where-the-images-live)) |

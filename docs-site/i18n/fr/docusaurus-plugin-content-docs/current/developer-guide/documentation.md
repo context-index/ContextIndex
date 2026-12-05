@@ -54,12 +54,12 @@ Au début de `docs-site/docusaurus.config.ts` :
 | Chemin | Contenu |
 |---|---|
 | `docs/` | Les pages en anglais, un dossier par section : `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | L'architecture de l'information : chaque section et chaque page dans l'ordre de lecture. Toute nouvelle page doit y être ajoutée. |
+| `sidebars.ts` | L'architecture de l'information : une barre latérale par onglet de section, chaque page dans l'ordre de lecture. Toute nouvelle page doit y être ajoutée. |
 | `i18n/<locale>/` | Les traductions (voir [Traduction des pages](#translating-pages)) |
-| `src/css/custom.css` | Le thème : les tokens de couleur du produit (clair et sombre), les polices, la navigation, les tableaux, les encadrés, les styles `ci-ui` et `ci-msg` |
+| `src/css/` | L'apparence du site web (contextindex.ch), reprise telle quelle : `fonts.css` (les polices, chargées depuis `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (les tokens de couleur, clair et sombre) et `site.css` (barre supérieure et pied de page) ; `custom.css` fait correspondre le thème Docusaurus à ces tokens et met en forme la navigation, les tableaux, les encadrés, le code et les styles `ci-ui` et `ci-msg` |
 | `src/components/` | `Screenshot` (captures d'écran adaptées au thème et à la langue, avec vérification des repères numérotés) et `MadeInSwitzerland` (la ligne du pied de page) |
-| `src/theme/` | Une petite extension du thème : la dernière ligne du pied de page |
-| `src/pages/` | La page d'accueil |
+| `src/theme/` | Deux extensions du thème : `Navbar` (la barre supérieure du site web, les onglets de section qui restent visibles pendant le défilement, et la recherche) et `Footer` (le pied de page du site web) |
+| `src/pages/` | La page d'accueil ; `/docs` y redirige |
 | `src/data/screenshots.json` | Produit par le générateur de captures d'écran : dimensions, type et repères numérotés de chaque capture d'écran. Ne le modifiez jamais manuellement. |
 | `screenshots/` | Absent de main (ignoré par Git) : les captures d'écran, `img/docs/<name>.<lang>.<theme>.webp`, récupérées depuis la branche `docs-screenshots` (voir [Emplacement des images](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` et `check-screenshots.mjs` (voir [Emplacement des images](#where-the-images-live)) |
