@@ -21,24 +21,22 @@ server web, la CLI e il server MCP. Le chiavi di configurazione del server sono 
 
 <Screenshot
   name="settings/page"
-  alt="La pagina delle impostazioni: i pulsanti, le impostazioni predefinite di indicizzazione e ricerca, i tipi di file, i limiti del grafo, la privacy e la conservazione"
+  alt="La pagina delle impostazioni: i pulsanti, i valori predefiniti dell'indicizzazione e le schede"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. I pulsanti: <span class="ci-ui" data-key="RestoreDefaults">Ripristina valori predefiniti</span>, <span class="ci-ui" data-key="DiscardChanges">Annulla modifiche</span> e
    <span class="ci-ui" data-key="PluginCredentialSave">Salva</span> (vedi [Salvataggio](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Impostazioni predefinite di indicizzazione</span>: [come e quando vengono indicizzati i progetti](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Impostazioni predefinite di ricerca</span> con <span class="ci-ui" data-key="Chunking">Suddivisione in chunk</span>: [ricerca e dimensioni dei passaggi](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">Tipi di file</span>: [quali file vengono letti e quali vengono ignorati](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Limiti del grafo</span>: [le dimensioni delle risposte del grafo](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Privacy e conservazione</span>: [testi delle query, conservazione e statistiche di utilizzo](#privacy-and-retention).
+3. Le schede:
+   - <span class="ci-ui" data-key="General">Generale</span>: questa vista (1 e 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Indicizzazione e ricerca</span>: <span class="ci-ui" data-key="SearchDefaults">Impostazioni predefinite di ricerca</span> con <span class="ci-ui" data-key="Chunking">Suddivisione in chunk</span> ([ricerca e dimensioni dei passaggi](#search-defaults)); <span class="ci-ui" data-key="GraphLimits">Limiti del grafo</span> ([le dimensioni delle risposte del grafo](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Privacy e conservazione</span>: [testi delle query, conservazione e statistiche di utilizzo](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Estensioni del codice</span>: <span class="ci-ui" data-key="FileTypes">Tipi di file</span> ([quali file vengono letti e quali vengono ignorati](#file-types)).
 
 Il sottotitolo riporta <span class="ci-ui" data-key="SettingsSubtitle">Impostazioni predefinite a livello di sistema per indicizzazione, ricerca, grafi e privacy.</span> Sotto il modulo una nota
 indica <span class="ci-ui" data-key="SettingsApplyHint">Le modifiche si applicano alla successiva esecuzione di indicizzazione e alle nuove ricerche.</span>
