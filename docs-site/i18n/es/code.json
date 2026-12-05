@@ -2,14 +2,6 @@
   "docs.screenshot.pending": {
     "message": "Se está preparando una captura de pantalla actualizada."
   },
-  "ci.madeIn.heart": {
-    "message": "amor",
-    "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
-  },
-  "ci.madeIn": {
-    "message": "Hecho con {heart} en Suiza",
-    "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
-  },
   "home.section.start.title": {
     "message": "Primeros pasos"
   },
@@ -449,5 +441,65 @@
   "theme.tags.tagsPageTitle": {
     "message": "Etiquetas",
     "description": "The title of the tag list page"
+  },
+  "ci.site.home": {
+    "message": "Inicio",
+    "description": "Top bar: the website's home page"
+  },
+  "ci.site.howItWorks": {
+    "message": "Cómo funciona",
+    "description": "Top bar: the website's explainers"
+  },
+  "ci.site.performance": {
+    "message": "Rendimiento",
+    "description": "Top bar: the performance site"
+  },
+  "ci.site.navigation": {
+    "message": "Navegación principal",
+    "description": "Label of the top bar's navigation"
+  },
+  "ci.site.language": {
+    "message": "Idioma",
+    "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.theme": {
+    "message": "Alternar tema oscuro",
+    "description": "Label of the theme button in the top bar"
+  },
+  "ci.site.madeBefore": {
+    "message": "Hecho con",
+    "description": "Footer line, the words before the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAfter": {
+    "message": "en Suiza",
+    "description": "Footer line, the words after the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAccessible": {
+    "message": "Hecho con cariño en Suiza",
+    "description": "Accessible name of the footer line \"Made with ♥ in Switzerland\" (the website's MadeAccessible)"
+  },
+  "ci.site.howIndexingWorks": {
+    "message": "Cómo funciona la indexación",
+    "description": "Footer: the website's explainer page"
+  },
+  "ci.site.indexingPipeline": {
+    "message": "Proceso de indexación",
+    "description": "Footer: the website's second explainer page"
+  },
+  "ci.site.privacy": {
+    "message": "Privacidad",
+    "description": "Footer: the website's privacy page"
+  },
+  "ci.site.legal": {
+    "message": "Aviso legal",
+    "description": "Footer: the website's legal notice"
+  },
+  "ci.site.license": {
+    "message": "Licencia",
+    "description": "Footer: the licence text of ContextIndex"
+  },
+  "ci.site.docs": {
+    "message": "Documentación",
+    "description": "Top bar: this documentation site (the active item)"
   }
 }

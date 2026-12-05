@@ -2,14 +2,6 @@
   "docs.screenshot.pending": {
     "message": "يجري إعداد لقطة شاشة محدّثة."
   },
-  "ci.madeIn.heart": {
-    "message": "حبّ",
-    "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
-  },
-  "ci.madeIn": {
-    "message": "صُنع بـ {heart} في سويسرا",
-    "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
-  },
   "home.section.start.title": {
     "message": "الخطوات الأولى"
   },
@@ -461,5 +453,65 @@
   "theme.tags.tagsPageTitle": {
     "message": "الوسوم",
     "description": "The title of the tag list page"
+  },
+  "ci.site.home": {
+    "message": "الرئيسية",
+    "description": "Top bar: the website's home page"
+  },
+  "ci.site.howItWorks": {
+    "message": "كيف يعمل",
+    "description": "Top bar: the website's explainers"
+  },
+  "ci.site.performance": {
+    "message": "الأداء",
+    "description": "Top bar: the performance site"
+  },
+  "ci.site.navigation": {
+    "message": "التنقل الرئيسي",
+    "description": "Label of the top bar's navigation"
+  },
+  "ci.site.language": {
+    "message": "اللغة",
+    "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.theme": {
+    "message": "تبديل السمة الداكنة",
+    "description": "Label of the theme button in the top bar"
+  },
+  "ci.site.madeBefore": {
+    "message": "صُنع بكل",
+    "description": "Footer line, the words before the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAfter": {
+    "message": "في سويسرا",
+    "description": "Footer line, the words after the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAccessible": {
+    "message": "صُنع بحبّ في سويسرا",
+    "description": "Accessible name of the footer line \"Made with ♥ in Switzerland\" (the website's MadeAccessible)"
+  },
+  "ci.site.howIndexingWorks": {
+    "message": "كيف تعمل الفهرسة",
+    "description": "Footer: the website's explainer page"
+  },
+  "ci.site.indexingPipeline": {
+    "message": "مسار الفهرسة",
+    "description": "Footer: the website's second explainer page"
+  },
+  "ci.site.privacy": {
+    "message": "الخصوصية",
+    "description": "Footer: the website's privacy page"
+  },
+  "ci.site.legal": {
+    "message": "البيانات القانونية",
+    "description": "Footer: the website's legal notice"
+  },
+  "ci.site.license": {
+    "message": "الترخيص",
+    "description": "Footer: the licence text of ContextIndex"
+  },
+  "ci.site.docs": {
+    "message": "التوثيق",
+    "description": "Top bar: this documentation site (the active item)"
   }
 }

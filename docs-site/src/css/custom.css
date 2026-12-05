@@ -3,230 +3,160 @@
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
 /* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /*
- * ContextIndex documentation theme. Colours, type and surfaces follow the product's design tokens
- * (src/ContextIndex.Web/wwwroot/css/tokens.css) so the manual looks like the dashboard it describes.
- * Fonts are the product's own self-hosted files (SIL Open Font License); nothing is loaded from a font CDN.
+ * The documentation's pages in the website's visual language (contextindex.ch). The fonts, tokens, top bar and footer are the
+ * website's, copied 1:1 (fonts.css, tokens.css, site.css); this file maps Docusaurus' Infima theme onto those tokens and restyles
+ * the pages with the website's rules: type (base.css, site.css), links, buttons and cards (home.css), callouts (the dashboard's
+ * Callout, the website's development note), code (the --ci-code-* tokens), focus rings, radii, shadows and motion. Light and dark
+ * come from the tokens ([data-theme] on <html>); right-to-left pages (Arabic) mirror through logical properties and RTLCSS.
  */
 
-/* ------------------------------------------------------------------ fonts (bundled from the product's wwwroot) */
-
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/inter-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/inter-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/inter-greek.woff2') format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400 800;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/jetbrains-mono-greek.woff2') format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/space-grotesk-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Noto Sans Arabic';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../../../src/ContextIndex.Web/wwwroot/fonts/noto-sans-arabic.woff2') format('woff2');
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
-}
-
-/* ------------------------------------------------------------------ tokens: dark (default) */
-
-:root,
-[data-theme='dark'] {
-  --ci-font-ui: 'Inter', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --ci-font-display: 'Space Grotesk', 'Inter', 'Noto Sans Arabic', system-ui, sans-serif;
-  --ci-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --ci-ease: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-[data-theme='dark'] {
-  --ci-bg: #0a0c10;
-  --ci-sidebar: #0c0f14;
-  --ci-surface: #0f1218;
-  --ci-surface-2: #121722;
-  --ci-surface-3: #18202d;
-  --ci-border: #1c2130;
-  --ci-border-subtle: #171c26;
-  --ci-border-strong: #2a3244;
-  --ci-text: #e6e8ee;
-  --ci-text-strong: #f2f4f8;
-  --ci-text-2: #a9b1c2;
-  --ci-text-muted: #8a93a6;
-  --ci-accent: #5eead4;
-  --ci-accent-text: #5eead4;
-  --ci-on-accent: #04201c;
-  --ci-accent-soft: #142028;
-  --ci-accent-soft-border: #1e3a3a;
-  --ci-violet: #a78bfa;
-  --ci-violet-text: #c4b2ff;
-  --ci-accent-halo: rgba(94, 234, 212, 0.18);
-  --ci-shell: rgba(255, 255, 255, 0.025);
-  --ci-shell-line: rgba(255, 255, 255, 0.07);
-  --ci-shadow-soft: 0 30px 60px -32px rgba(0, 0, 0, 0.8);
-  --ci-grid-line: rgba(255, 255, 255, 0.035);
-  --ci-code-bg: #0a0d12;
-
-  --ifm-color-primary: #5eead4;
-  --ifm-color-primary-dark: #3fe4ca;
-  --ifm-color-primary-darker: #30e1c5;
-  --ifm-color-primary-darkest: #1bc7ab;
-  --ifm-color-primary-light: #7defde;
-  --ifm-color-primary-lighter: #99f6e4;
-  --ifm-color-primary-lightest: #b8f8ec;
-  --ifm-background-color: var(--ci-bg);
-  --ifm-background-surface-color: var(--ci-surface);
-  --ifm-navbar-background-color: rgba(10, 12, 16, 0.82);
-  --ifm-footer-background-color: var(--ci-sidebar);
-  --ifm-font-color-base: var(--ci-text);
-  --ifm-heading-color: var(--ci-text-strong);
-  --ifm-link-color: var(--ci-accent-text);
-  --ifm-toc-border-color: var(--ci-border);
-  --ifm-hr-border-color: var(--ci-border);
-  --ifm-table-border-color: var(--ci-border);
-  --ifm-table-stripe-background: rgba(255, 255, 255, 0.015);
-  --ifm-code-background: var(--ci-surface-2);
-  --ifm-menu-color: var(--ci-text-2);
-  --ifm-menu-color-background-active: var(--ci-accent-soft);
-  --ifm-menu-color-background-hover: var(--ci-surface-2);
-  --ifm-dropdown-background-color: var(--ci-surface);
-  --docusaurus-highlighted-code-line-bg: rgba(94, 234, 212, 0.1);
-}
-
-/* ------------------------------------------------------------------ tokens: light */
-
-[data-theme='light'] {
-  --ci-bg: #f7f8fa;
-  --ci-sidebar: #f1f3f6;
-  --ci-surface: #ffffff;
-  --ci-surface-2: #f3f5f8;
-  --ci-surface-3: #e9edf2;
-  --ci-border: #e3e6ec;
-  --ci-border-subtle: #ebeef2;
-  --ci-border-strong: #cdd3dd;
-  --ci-text: #0f1420;
-  --ci-text-strong: #070a12;
-  --ci-text-2: #384152;
-  --ci-text-muted: #5b6475;
-  --ci-accent: #0b7f70;
-  --ci-accent-text: #0a7466;
-  --ci-on-accent: #ffffff;
-  --ci-accent-soft: #e3f5f2;
-  --ci-accent-soft-border: #a9ded6;
-  --ci-violet: #6d4ed8;
-  --ci-violet-text: #5b3cc4;
-  --ci-accent-halo: rgba(11, 127, 112, 0.16);
-  --ci-shell: rgba(15, 20, 32, 0.025);
-  --ci-shell-line: rgba(15, 20, 32, 0.07);
-  --ci-shadow-soft: 0 30px 60px -34px rgba(20, 40, 70, 0.35);
-  --ci-grid-line: rgba(15, 20, 32, 0.045);
-  --ci-code-bg: #f5f7fa;
-
-  --ifm-color-primary: #0b7f70;
-  --ifm-color-primary-dark: #0a7265;
-  --ifm-color-primary-darker: #096c5f;
-  --ifm-color-primary-darkest: #08594e;
-  --ifm-color-primary-light: #0c8c7b;
-  --ifm-color-primary-lighter: #0d9281;
-  --ifm-color-primary-lightest: #0fa592;
-  --ifm-background-color: var(--ci-bg);
-  --ifm-background-surface-color: var(--ci-surface);
-  --ifm-navbar-background-color: rgba(247, 248, 250, 0.85);
-  --ifm-footer-background-color: var(--ci-sidebar);
-  --ifm-font-color-base: var(--ci-text);
-  --ifm-heading-color: var(--ci-text-strong);
-  --ifm-link-color: var(--ci-accent-text);
-  --ifm-toc-border-color: var(--ci-border);
-  --ifm-hr-border-color: var(--ci-border);
-  --ifm-table-border-color: var(--ci-border);
-  --ifm-table-stripe-background: rgba(15, 20, 32, 0.015);
-  --ifm-code-background: var(--ci-surface-3);
-  --ifm-menu-color: var(--ci-text-2);
-  --ifm-menu-color-background-active: var(--ci-accent-soft);
-  --ifm-menu-color-background-hover: var(--ci-surface-3);
-  --ifm-dropdown-background-color: var(--ci-surface);
-  --docusaurus-highlighted-code-line-bg: rgba(11, 127, 112, 0.1);
-}
+/* ------------------------------------------------------------------ Infima on the website's tokens (both themes) */
 
 :root {
+  --ifm-color-primary: var(--ci-accent-text);
+  --ifm-color-primary-dark: var(--ci-accent-text);
+  --ifm-color-primary-darker: var(--ci-accent-text);
+  --ifm-color-primary-darkest: var(--ci-accent-text);
+  --ifm-color-primary-light: var(--ci-accent-hover);
+  --ifm-color-primary-lighter: var(--ci-accent-hover);
+  --ifm-color-primary-lightest: var(--ci-accent-hover);
+  --ifm-background-color: var(--ci-bg);
+  --ifm-background-surface-color: var(--ci-surface);
+  --ifm-font-color-base: var(--ci-text);
+  --ifm-font-color-secondary: var(--ci-text-2);
+  --ifm-heading-color: var(--ci-text-strong);
+  --ifm-color-content: var(--ci-text);
+  --ifm-color-content-secondary: var(--ci-text-2);
+  --ifm-link-color: var(--ci-accent-text);
+  --ifm-link-hover-color: var(--ci-accent-hover);
+  --ifm-link-decoration: none;
+  --ifm-link-hover-decoration: underline;
+  --ifm-hr-border-color: var(--ci-border);
+  --ifm-toc-border-color: var(--ci-border);
+  --ifm-table-border-color: var(--ci-border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: var(--ci-surface-2);
+  --ifm-code-background: var(--ci-surface-2);
+  --ifm-pre-background: var(--ci-code-bg);
+  --ifm-pre-color: var(--ci-code-text);
+  --ifm-menu-color: var(--ci-text-2);
+  --ifm-menu-color-active: var(--ci-text-strong);
+  --ifm-menu-color-background-active: var(--ci-selected);
+  --ifm-menu-color-background-hover: var(--ci-hover);
+  --ifm-dropdown-background-color: var(--ci-surface);
+  --ifm-dropdown-link-color: var(--ci-text);
+  --ifm-dropdown-hover-background-color: var(--ci-hover);
+  --ifm-navbar-background-color: var(--ci-bg);
+  --ifm-navbar-link-color: var(--ci-text);
+  --ifm-color-emphasis-100: var(--ci-surface-2);
+  --ifm-color-emphasis-200: var(--ci-border);
+  --ifm-color-emphasis-300: var(--ci-border-strong);
+  --ifm-color-emphasis-400: var(--ci-control-border);
+  --ifm-color-emphasis-500: var(--ci-text-dim);
+  --ifm-color-emphasis-600: var(--ci-text-muted);
+  --ifm-color-emphasis-700: var(--ci-text-2);
+  --ifm-color-emphasis-800: var(--ci-text);
+  --ifm-color-emphasis-900: var(--ci-text-strong);
+  --ifm-breadcrumb-item-background-active: var(--ci-accent-soft);
+  --docusaurus-highlighted-code-line-bg: var(--ci-line-highlight);
+  --docusaurus-collapse-button-bg: transparent;
+  --docusaurus-collapse-button-bg-hover: var(--ci-hover);
+
   --ifm-font-family-base: var(--ci-font-ui);
-  --ifm-heading-font-family: var(--ci-font-display);
+  --ifm-heading-font-family: var(--ci-font-ui);
   --ifm-font-family-monospace: var(--ci-font-mono);
-  --ifm-font-size-base: 16px;
-  --ifm-line-height-base: 1.68;
-  --ifm-code-font-size: 88%;
-  --ifm-code-border-radius: 6px;
-  --ifm-global-radius: 10px;
-  --ifm-navbar-height: 64px;
-  --ifm-navbar-shadow: none;
-  --ifm-spacing-horizontal: 1.25rem;
-  --ifm-container-width-xl: 1440px;
-  --ifm-leading: 1.4rem;
-  --ifm-h1-font-size: 2.35rem;
-  --ifm-h2-font-size: 1.6rem;
-  --ifm-h3-font-size: 1.2rem;
+  --ifm-font-size-base: 15px;
+  --ifm-line-height-base: 1.5;
+  --ifm-code-font-size: 0.92em;
+  --ifm-code-border-radius: 5px;
+  --ifm-code-padding-horizontal: 5px;
+  --ifm-code-padding-vertical: 1px;
+  --ifm-global-radius: var(--ci-radius-md);
+  --ifm-global-shadow-lw: none;
+  --ifm-global-shadow-md: var(--ci-shadow-overlay);
+  --ifm-global-shadow-tl: var(--ci-shadow-overlay);
   --ifm-heading-font-weight: 600;
-  --ifm-transition-fast: 160ms;
+  --ifm-font-weight-semibold: 600;
+  --ifm-transition-fast: var(--ci-duration);
   --ifm-transition-timing-default: var(--ci-ease);
+  /* The sticky part of the header is the website's top bar; its height is measured (src/theme/Navbar). */
+  --ifm-navbar-height: var(--ci-site-header-h, 74px);
+  --ifm-navbar-shadow: none;
+  --ifm-spacing-horizontal: 16px;
+  --ifm-container-width: 1240px;
+  --ifm-container-width-xl: 1240px;
+  --doc-sidebar-width: 268px !important;
+  --ifm-toc-padding-vertical: 0;
+  --ifm-toc-padding-horizontal: 0;
 }
 
-/* The Arabic site reads in Noto Sans Arabic first; Latin words (product name, code) keep Inter. */
-html[lang='ar'] {
-  --ci-font-ui: 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
-  --ci-font-display: 'Noto Sans Arabic', 'Space Grotesk', system-ui, sans-serif;
-  --ifm-line-height-base: 1.85;
+/* ------------------------------------------------------------------ base (the website's base.css) */
+
+html {
+  background: var(--ci-bg);
 }
 
 body {
   background: var(--ci-bg);
+  color: var(--ci-text);
+  font-family: var(--ci-font-ui);
   font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ci-accent) 32%, transparent);
+}
+
+/* Focus: always visible for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ci-scrollbar) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ci-scrollbar);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--ci-border);
+  background: none;
+  height: 0;
+}
+
+mark {
+  background: var(--ci-mark-bg);
+  color: var(--ci-mark-text);
+  border-radius: 3px;
+  padding: 0 1px;
 }
 
 /* Theme-specific content (screenshots render one variant per colour mode). */
@@ -235,224 +165,605 @@ body {
   display: none !important;
 }
 
-/* ------------------------------------------------------------------ navbar */
-
-.navbar {
-  border-bottom: 1px solid var(--ci-border);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
+/* The page fills the window, so on short pages the footer sits at the bottom (the website's #app column). */
+#__docusaurus {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
-.navbar__brand {
+.main-wrapper {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+[class*='skipToContent_'] {
+  background: var(--ci-surface);
+  color: var(--ci-text-strong);
+  border-radius: var(--ci-radius-sm);
+}
+
+/* ------------------------------------------------------------------ section tabs below the top bar */
+
+/* The documentation's sections as the website's section tabs (site.css .tabs), in the page column like the explainers and the
+   performance site's reports; the search and, below 997 px, the menu button share their row. */
+.section-tabs-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-block: 24px 0;
+}
+
+.section-tabs-row .section-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.section-tabs-row .tabs a {
+  text-decoration: none;
+}
+
+.section-tabs-row .tabs a:is(:hover, :focus-visible) {
+  color: var(--ci-text-strong);
+}
+
+.section-tabs-row .tabs a[aria-current='page']:is(:hover, :focus-visible) {
+  color: var(--ci-accent-text);
+}
+
+.section-tabs-search {
   flex: none;
-  margin-inline-end: 0.75rem;
+  margin-inline-start: auto;
 }
 
-.navbar__item {
-  padding-inline: 0.45rem;
+.section-tabs-menu {
+  display: none !important;
+  color: var(--ci-text-2);
 }
 
-.navbar__logo {
-  height: 34px;
-  flex: none;
-}
+@media (max-width: 996px) {
+  .section-tabs-menu {
+    display: grid !important;
+  }
 
-.navbar__logo img {
-  height: 34px;
-  width: auto;
-  max-width: none;
-}
-
-/* Below 1600 px the header shows only the mark of the lockup, which leaves room for the longer labels of some languages and
-   for "Made with ♥ in Switzerland". */
-@media (max-width: 1599px) {
-  .navbar__logo {
-    width: 34px;
-    overflow: hidden;
-    /* rtl:ignore */
-    direction: ltr;
+  .section-tabs-row .section-tabs {
+    order: 3;
+    flex-basis: 100%;
   }
 }
 
-.navbar__item.navbar__link,
-.navbar__items .dropdown > .navbar__link {
-  white-space: nowrap;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--ci-text-2);
-  border-radius: 8px;
-  padding: 6px 10px;
-  transition: color var(--ifm-transition-fast) var(--ci-ease), background-color var(--ifm-transition-fast) var(--ci-ease);
-}
-
-.navbar__item.navbar__link:hover,
-.navbar__items .dropdown > .navbar__link:hover {
-  color: var(--ci-text-strong);
-  background: var(--ci-surface-2);
-}
-
-.navbar__link--active {
-  color: var(--ci-text-strong) !important;
-  background: var(--ci-accent-soft);
-}
-
-.ci-nav-license {
-  font-size: 0.85rem !important;
-}
-
-/* ------------------------------------------------------------------ made in Switzerland */
-
-.ci-made-in {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  white-space: nowrap;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--ci-text-2);
-}
-
-.ci-made-in > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-}
-
-.ci-heart {
-  color: #da291c;
-  flex: none;
-  vertical-align: -0.12em;
-}
-
-[data-theme='dark'] .ci-heart {
-  color: #ff5a4e;
-}
-
-.ci-swiss-flag {
-  flex: none;
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-/* ------------------------------------------------------------------ sidebar and table of contents */
-
-.theme-doc-sidebar-container {
-  border-inline-end: 1px solid var(--ci-border) !important;
-  background: var(--ci-sidebar);
-}
-
-.menu {
-  font-size: 0.9rem;
-  padding: 1rem 0.75rem !important;
-}
-
-.menu__link {
-  border-radius: 8px;
-  padding: 0.32rem 0.7rem;
-  transition: background-color var(--ifm-transition-fast) var(--ci-ease), color var(--ifm-transition-fast) var(--ci-ease);
-}
-
-.menu__link--active:not(.menu__link--sublist) {
-  /* RTLCSS mirrors the inset shadow for Arabic. */
-  color: var(--ci-text-strong);
-  font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--ifm-color-primary);
-}
-
-.theme-doc-sidebar-menu > .theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
-  font-weight: 600;
+/* Search (local index, @easyops-cn/docusaurus-search-local): a field like the website's controls. */
+.section-tabs-search .navbar__search-input {
+  height: var(--ci-control-h);
+  width: 15rem;
+  padding-inline: 2.25rem 0.75rem;
+  border: 1px solid var(--ci-control-border);
+  border-radius: var(--ci-radius-sm);
+  background-color: var(--ci-surface);
   color: var(--ci-text);
+  font: 500 var(--ci-text-base) var(--ci-font-ui);
+  transition: border-color var(--ci-duration) var(--ci-ease);
 }
 
-.table-of-contents__link {
-  font-size: 0.85rem;
+.section-tabs-search .navbar__search-input::placeholder {
   color: var(--ci-text-muted);
 }
 
-.table-of-contents__link--active {
-  color: var(--ifm-color-primary);
+.section-tabs-search .navbar__search-input:hover {
+  border-color: var(--ci-control-border-hover);
 }
 
-/* ------------------------------------------------------------------ article */
-
-.theme-doc-markdown h1 {
-  letter-spacing: -0.02em;
+.section-tabs-search .navbar__search-input:focus-visible {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 1px;
 }
 
-.theme-doc-markdown h2 {
-  margin-top: 3rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--ci-border-subtle);
-  letter-spacing: -0.01em;
+[dir='rtl'] .section-tabs-search .navbar__search-input {
+  padding-inline: 2.25rem 0.75rem;
 }
 
-.theme-doc-markdown h3 {
-  margin-top: 2rem;
+.section-tabs-search [class*='searchHintContainer'] kbd,
+.section-tabs-search [class*='searchHint'] {
+  color: var(--ci-text-muted);
+  background: var(--ci-surface-2);
+  border-color: var(--ci-border-strong);
+  box-shadow: none;
 }
 
-.theme-doc-markdown > header + p,
-.theme-doc-markdown .ci-lead {
-  font-size: 1.12rem;
+/* The search's suggestions: an overlay of the website (language menu list). */
+.section-tabs-search .dropdown-menu,
+.section-tabs-search [class*='dropdownMenu'] {
+  background: var(--ci-surface) !important;
+  border: 1px solid var(--ci-border-strong);
+  border-radius: var(--ci-radius-md) !important;
+  box-shadow: var(--ci-shadow-overlay) !important;
+  color: var(--ci-text);
+}
+
+.section-tabs-search [class*='suggestion'][class*='Cursor'],
+.section-tabs-search .aa-cursor {
+  background: var(--ci-hover) !important;
+}
+
+.section-tabs-search mark,
+.section-tabs-search em {
+  background: none;
+  color: var(--ci-accent-text);
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .section-tabs-search .navbar__search-input {
+    width: min(15rem, 52vw);
+  }
+}
+
+/* ------------------------------------------------------------------ the documentation menu on narrow screens */
+
+.ci-mobile-nav .navbar-sidebar__backdrop {
+  z-index: var(--ifm-z-index-overlay);
+  background: var(--ci-scrim);
+}
+
+.ci-mobile-nav .navbar-sidebar {
+  z-index: calc(var(--ifm-z-index-overlay) + 1);
+  width: min(86vw, 340px);
+  background: var(--ci-bg);
+  border-inline-end: 1px solid var(--ci-border);
+  box-shadow: var(--ci-shadow-overlay);
+}
+
+.ci-mobile-nav .navbar-sidebar__brand {
+  height: auto;
+  min-height: var(--ifm-navbar-height);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ci-border);
+  box-shadow: none;
+}
+
+.ci-mobile-nav .navbar__logo {
+  height: 32px;
+}
+
+.ci-mobile-nav .navbar__logo img {
+  height: 32px;
+  width: auto;
+}
+
+.ci-mobile-nav .navbar-sidebar__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  border: 1px solid var(--ci-control-border);
+  border-radius: var(--ci-radius-sm);
+  background: var(--ci-surface);
   color: var(--ci-text-2);
 }
 
-.markdown table {
-  display: table;
-  width: 100%;
-  font-size: 0.92rem;
-  border-collapse: separate;
-  border-spacing: 0;
-  border: 1px solid var(--ci-border);
-  border-radius: 12px;
-  overflow: hidden;
+/* The theme toggle has its place in the top bar; the menu does not repeat it. */
+.ci-mobile-nav .navbar-sidebar__brand [class*='colorModeToggle'] {
+  display: none;
 }
 
-.markdown table thead tr {
+.ci-mobile-nav .navbar-sidebar__back {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: var(--ci-radius-sm);
   background: var(--ci-surface-2);
-  border-bottom: none;
+  color: var(--ci-text);
+  font-weight: 500;
+  font-size: var(--ci-text-md);
 }
 
-.markdown table th {
+.ci-mobile-nav .navbar-sidebar__items .menu {
+  padding: 12px !important;
+}
+
+/* ------------------------------------------------------------------ documentation layout: the website's page column */
+
+/* Docs pages keep the width of the top bar (1240 px with 16 px gutters): the sidebar starts under the logo, the table of contents
+   ends under the theme toggle. */
+html.docs-wrapper .main-wrapper {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+
+/* The doc container: no extra horizontal gutter of its own inside the page column, the row starts at the column's edge. */
+@media (min-width: 997px) {
+  html.docs-wrapper main > .container {
+    padding-inline: 32px 0;
+  }
+
+  /* The sidebar sits below the section tabs (Docusaurus pulls it up under its own navbar); it stays in view below the top bar. */
+  .theme-doc-sidebar-container {
+    margin-top: 0 !important;
+    border-inline-end: 1px solid var(--ci-border) !important;
+  }
+
+  .theme-doc-sidebar-container > div {
+    top: var(--ifm-navbar-height) !important;
+    max-height: calc(100vh - var(--ifm-navbar-height)) !important;
+  }
+
+  .theme-doc-sidebar-container > div > div {
+    padding-top: 0 !important;
+  }
+
+  .theme-doc-sidebar-container [class*='collapseSidebarButton'] {
+    border: 1px solid var(--ci-border);
+    border-radius: var(--ci-radius-sm);
+    margin: 8px 12px 16px;
+    height: 36px;
+  }
+
+  [class*='expandButton'] {
+    border-inline-end: 1px solid var(--ci-border);
+  }
+}
+
+/* ------------------------------------------------------------------ sidebar (the dashboard's side navigation) */
+
+.theme-doc-sidebar-menu.menu__list {
+  font-size: var(--ci-text-md);
+}
+
+.theme-doc-sidebar-container .menu {
+  padding: 16px 12px 16px 0 !important;
+}
+
+[dir='rtl'] .theme-doc-sidebar-container .menu {
+  padding: 16px 0 16px 12px !important;
+}
+
+.menu__link {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: var(--ci-radius-sm);
+  color: var(--ci-text-2);
+  line-height: 1.35;
+  transition: background-color var(--ci-duration) var(--ci-ease), color var(--ci-duration) var(--ci-ease);
+}
+
+.menu__link:hover {
+  color: var(--ci-text-strong);
+  text-decoration: none;
+}
+
+/* The current page: the side navigation's active item (selected surface, a hairline in the focus colour). */
+.menu__link--active:not(.menu__link--sublist) {
+  background: var(--ci-selected);
+  box-shadow: inset 0 0 0 1px var(--ci-border-focus);
+  color: var(--ci-text-strong);
+  font-weight: 500;
+}
+
+.menu__link--sublist-caret::after,
+.menu__caret::before {
+  background: var(--ifm-menu-link-sublist-icon) 50% / 1.6rem 1.6rem;
+  opacity: 0.7;
+}
+
+.menu__list-item-collapsible {
+  border-radius: var(--ci-radius-sm);
+}
+
+.menu__list-item-collapsible:hover {
+  background: var(--ci-hover);
+}
+
+.menu__list-item-collapsible .menu__link:hover {
+  background: transparent;
+}
+
+.menu__list-item-collapsible--active {
+  background: transparent;
+}
+
+/* First level: the sections, strong like the website's card titles. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+  color: var(--ci-text-strong);
   font-weight: 600;
-  text-align: start;
+}
+
+.theme-doc-sidebar-item-category-level-1 + .theme-doc-sidebar-item-category-level-1 {
+  margin-top: 2px;
+}
+
+.menu__list .menu__list {
+  margin-top: 2px;
+  padding-inline-start: 10px;
+  margin-inline-start: 10px;
+  border-inline-start: 1px solid var(--ci-border);
+}
+
+/* ------------------------------------------------------------------ table of contents */
+
+.table-of-contents {
+  font-size: var(--ci-text-sm);
+  border-inline-start: 1px solid var(--ci-border);
+  padding-block: 2px;
+}
+
+.theme-doc-toc-desktop {
+  padding-inline-start: 8px;
+}
+
+.table-of-contents li {
+  margin: 0;
+}
+
+.table-of-contents__link {
+  display: block;
+  padding: 4px 0 4px 14px;
+  margin-inline-start: -1px;
+  border-inline-start: 2px solid transparent;
+  color: var(--ci-text-muted);
+  line-height: 1.45;
+}
+
+[dir='rtl'] .table-of-contents__link {
+  padding: 4px 14px 4px 0;
+}
+
+.table-of-contents ul {
+  padding-inline-start: 12px;
+}
+
+.table-of-contents__link:hover,
+.table-of-contents__link:hover code {
+  color: var(--ci-text-strong);
+  text-decoration: none;
+}
+
+.table-of-contents__link--active {
+  color: var(--ci-accent-text);
+  border-inline-start-color: var(--ci-accent);
+  font-weight: 500;
+}
+
+.theme-doc-toc-mobile {
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius-md);
+  background: var(--ci-surface);
+}
+
+.theme-doc-toc-mobile > button {
+  min-height: 44px;
+  color: var(--ci-text);
+  font-weight: 500;
+}
+
+.theme-doc-toc-mobile .table-of-contents {
+  border-inline-start: 0;
+}
+
+/* ------------------------------------------------------------------ breadcrumbs */
+
+.theme-doc-breadcrumbs {
+  margin-bottom: 12px;
+}
+
+.breadcrumbs {
+  font-size: var(--ci-text-sm);
+}
+
+.breadcrumbs__link {
+  padding: 3px 8px;
+  border-radius: var(--ci-radius-pill);
+  color: var(--ci-text-muted);
+  background: transparent;
+}
+
+.breadcrumbs__link:hover {
+  background: var(--ci-hover);
+  color: var(--ci-text-strong);
+  text-decoration: none;
+}
+
+.breadcrumbs__item--active .breadcrumbs__link {
+  background: var(--ci-accent-soft);
+  color: var(--ci-accent-text);
+  font-weight: 500;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------ article (the website's type) */
+
+.markdown {
+  --ifm-h1-vertical-rhythm-bottom: 1;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ci-text);
+}
+
+[dir='rtl'] .markdown {
+  line-height: 1.8;
+}
+
+/* h1: the website's page title (site.css). */
+.markdown h1,
+.markdown header h1 {
+  font-family: var(--ci-font-ui);
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--ci-text-strong);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+
+.markdown h2 {
+  font-size: var(--ci-text-2xl);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 650;
+  margin-top: 2.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.markdown h3 {
+  font-size: var(--ci-text-xl);
+  line-height: 1.35;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+}
+
+.markdown h4 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 1.6rem;
+}
+
+.markdown :is(h2, h3, h4) code {
+  font-size: 0.88em;
+}
+
+/* The first paragraph introduces the page: the website's introduction text. */
+.markdown > header + p,
+.markdown .ci-lead {
+  font-size: 17px;
+  color: var(--ci-text-2);
+  text-wrap: pretty;
+}
+
+.markdown p,
+.markdown li {
+  text-wrap: pretty;
+}
+
+/* Links in running text are underlined faintly: the accent alone does not set them apart from the text in every theme (WCAG 1.4.1). */
+.markdown a:not(.hash-link):not([class*='card']) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--ci-accent-text) 45%, transparent);
+}
+
+.markdown a:not(.hash-link):hover {
+  color: var(--ci-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+.hash-link {
+  color: var(--ci-text-dim);
+}
+
+.markdown blockquote {
+  margin-inline: 0;
+  padding: 2px 16px;
+  border-inline-start: 3px solid var(--ci-border-strong);
+  color: var(--ci-text-2);
+}
+
+.markdown ul,
+.markdown ol {
+  padding-inline-start: 1.5rem;
+}
+
+.markdown li::marker {
+  color: var(--ci-text-muted);
+}
+
+.markdown img {
+  border-radius: var(--ci-radius-md);
+}
+
+/* UI labels quoted from the product: <span class="ci-ui">Test connection</span> */
+.ci-ui {
+  font-weight: 600;
   color: var(--ci-text-strong);
 }
 
-.markdown table th,
-.markdown table td {
-  border: none;
-  border-bottom: 1px solid var(--ci-border);
-  padding: 0.6rem 0.85rem;
-  vertical-align: top;
+/* Messages quoted verbatim from the product: the dashboard's neutral callout. */
+.ci-msg {
+  display: block;
+  margin: 0.4rem 0 0.8rem;
+  padding: 8px 12px;
+  border: 1px solid var(--ci-border);
+  border-inline-start: 3px solid var(--ci-border-strong);
+  border-radius: var(--ci-radius-sm);
+  background: var(--ci-surface-2);
+  font-size: var(--ci-text-base);
+  color: var(--ci-text);
 }
 
-.markdown table tr:last-child td {
-  border-bottom: none;
-}
-
-.markdown table tr {
-  border-top: none;
-}
+/* ------------------------------------------------------------------ code (base.css and the --ci-code-* tokens) */
 
 code {
-  border: 1px solid var(--ci-border);
-  padding: 0.1em 0.35em;
+  font-family: var(--ci-font-mono);
 }
 
-pre code,
-.prism-code {
-  border: none;
+:not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--ci-surface-2);
+  border: 1px solid var(--ci-border);
+  color: var(--ci-text-strong);
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
 }
 
 .theme-code-block {
   border: 1px solid var(--ci-border);
-  border-radius: 12px !important;
-  box-shadow: none;
+  border-radius: var(--ci-radius-md) !important;
+  background: var(--ci-code-bg);
+  box-shadow: none !important;
+  --prism-background-color: var(--ci-code-bg);
+}
+
+.theme-code-block pre,
+.prism-code {
+  border: 0;
+  border-radius: var(--ci-radius-md);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.theme-code-block pre code {
+  border: 0;
+  background: transparent;
+}
+
+[class*='codeBlockTitle'] {
+  padding: 8px 14px !important;
+  border-bottom: 1px solid var(--ci-border) !important;
+  background: var(--ci-surface-2);
+  color: var(--ci-text-2);
+  font: 500 var(--ci-text-sm) var(--ci-font-mono);
+}
+
+[class*='codeLineNumber'] {
+  color: var(--ci-line-number);
+}
+
+.theme-code-block [class*='buttonGroup'] button {
+  border: 1px solid var(--ci-border-strong);
+  border-radius: var(--ci-radius-sm);
+  background: var(--ci-surface);
+  color: var(--ci-text-2);
+}
+
+.theme-code-block [class*='buttonGroup'] button:hover {
+  color: var(--ci-text-strong);
+  background: var(--ci-hover);
 }
 
 kbd {
   font-family: var(--ci-font-mono);
   font-size: 0.82em;
+  color: var(--ci-text-strong);
   background: var(--ci-surface-2);
   border: 1px solid var(--ci-border-strong);
   border-bottom-width: 2px;
@@ -461,136 +772,316 @@ kbd {
   padding: 0.05em 0.4em;
 }
 
-/* UI labels quoted from the product: <span class="ci-ui">Test connection</span> */
-.ci-ui {
-  font-weight: 560;
+/* ------------------------------------------------------------------ tables (the dashboard's tables) */
+
+.markdown table {
+  display: table;
+  width: 100%;
+  margin-block: 1.25rem 1.5rem;
+  font-size: var(--ci-text-base);
+  line-height: 1.5;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius-md);
+  background: var(--ci-surface);
+  overflow: hidden;
+}
+
+/* A wide table scrolls inside its own box; the page never scrolls sideways. */
+@media (max-width: 996px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.markdown table thead tr {
+  background: var(--ci-surface-2);
+  border: 0;
+}
+
+.markdown table th {
+  font-weight: 600;
+  font-size: var(--ci-text-sm);
+  text-align: start;
+  color: var(--ci-text-2);
+  background: var(--ci-surface-2);
+}
+
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--ci-border);
+  padding: 10px 14px;
+  vertical-align: top;
+}
+
+.markdown table tr {
+  border: 0;
+  background: transparent;
+}
+
+.markdown table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown table tbody tr:hover {
+  background: var(--ci-hover);
+}
+
+/* ------------------------------------------------------------------ admonitions (the dashboard's Callout) */
+
+.theme-admonition {
+  --c-fg: var(--ci-info-text);
+  --c-bg: var(--ci-info-soft);
+  --c-border: var(--ci-info-border);
+  --ifm-alert-background-color: var(--c-bg);
+  --ifm-alert-background-color-highlight: transparent;
+  --ifm-alert-foreground-color: var(--ci-text);
+  --ifm-alert-border-color: var(--c-border);
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-padding-horizontal: 16px;
+  --ifm-alert-padding-vertical: 12px;
+  margin-block: 1.25rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--ci-radius-md);
+  background: var(--c-bg);
+  box-shadow: none;
+  color: var(--ci-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.theme-admonition-tip {
+  --c-fg: var(--ci-accent-text);
+  --c-bg: var(--ci-accent-soft);
+  --c-border: var(--ci-accent-soft-border);
+}
+
+.theme-admonition-note,
+.theme-admonition-secondary {
+  --c-fg: var(--ci-text-2);
+  --c-bg: var(--ci-surface-2);
+  --c-border: var(--ci-border);
+}
+
+.theme-admonition-warning,
+.theme-admonition-caution {
+  --c-fg: var(--ci-warning-text);
+  --c-bg: var(--ci-warning-soft);
+  --c-border: var(--ci-warning-border);
+}
+
+.theme-admonition-danger {
+  --c-fg: var(--ci-error-text);
+  --c-bg: var(--ci-error-soft);
+  --c-border: var(--ci-error-border);
+}
+
+.theme-admonition [class*='admonitionHeading'] {
+  margin-bottom: 4px;
+  font: 600 var(--ci-text-base) var(--ci-font-ui);
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--ci-text-strong);
 }
 
-/* Messages quoted verbatim from the product. */
-.ci-msg {
-  display: block;
-  margin: 0.4rem 0 0.8rem;
-  padding: 0.55rem 0.8rem;
-  border-inline-start: 3px solid var(--ci-border-strong);
-  border-radius: 6px;
-  background: var(--ci-surface-2);
-  font-size: 0.92rem;
+.theme-admonition [class*='admonitionIcon'] svg {
+  fill: var(--c-fg);
+}
+
+.theme-admonition a {
+  color: var(--ci-accent-text);
+}
+
+.theme-admonition :not(pre) > code {
+  background: color-mix(in srgb, var(--ci-surface) 70%, transparent);
+}
+
+/* ------------------------------------------------------------------ details, cards, pagination, page footer */
+
+.markdown details {
+  --docusaurus-details-decoration-color: var(--ci-text-muted);
+  margin-block: 1rem;
+  padding: 10px 16px;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius-md);
+  background: var(--ci-surface);
+  box-shadow: none;
   color: var(--ci-text);
 }
 
-/* ------------------------------------------------------------------ admonitions */
+.markdown details > summary {
+  font-weight: 600;
+  color: var(--ci-text-strong);
+}
 
-.theme-admonition {
-  border-radius: 12px;
-  border: 1px solid var(--ci-border);
-  border-inline-start-width: 3px;
-  box-shadow: none;
+/* Category index pages (DocCardList): the website's feature cards. */
+.card {
   background: var(--ci-surface);
-  font-size: 0.95rem;
+  border: 1px solid var(--ci-border) !important;
+  border-radius: var(--ci-radius-lg) !important;
+  box-shadow: none !important;
+  transition: border-color 0.25s var(--ci-ease), box-shadow 0.25s var(--ci-ease), transform 0.25s var(--ci-ease);
 }
 
-.alert--info {
-  border-color: var(--ci-border);
-  border-inline-start-color: #7cb4ff;
-  --ifm-alert-background-color: var(--ci-surface);
-  --ifm-alert-foreground-color: var(--ci-text);
+a.card:hover {
+  border-color: var(--ci-accent-soft-border) !important;
+  box-shadow: 0 14px 36px -18px color-mix(in srgb, var(--ci-accent) 45%, transparent) !important;
+  text-decoration: none;
 }
 
-.alert--success {
-  border-inline-start-color: var(--ifm-color-primary);
-  --ifm-alert-background-color: var(--ci-surface);
-  --ifm-alert-foreground-color: var(--ci-text);
+a.card :is(h2, .text--truncate) {
+  color: var(--ci-text-strong);
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.alert--warning {
-  border-inline-start-color: #f5c76b;
-  --ifm-alert-background-color: var(--ci-surface);
-  --ifm-alert-foreground-color: var(--ci-text);
+a.card p {
+  color: var(--ci-text-2);
+  font-size: 14.5px;
 }
 
-.alert--danger {
-  border-inline-start-color: #ff8a8a;
-  --ifm-alert-background-color: var(--ci-surface);
-  --ifm-alert-foreground-color: var(--ci-text);
+.pagination-nav {
+  margin-top: 40px;
+  gap: 16px;
 }
 
-.alert--secondary {
-  --ifm-alert-background-color: var(--ci-surface);
-  --ifm-alert-foreground-color: var(--ci-text);
-}
-
-[data-theme='light'] .alert--warning {
-  border-inline-start-color: #b7791f;
-}
-
-[data-theme='light'] .alert--danger {
-  border-inline-start-color: #d33a3a;
-}
-
-[data-theme='light'] .alert--info {
-  border-inline-start-color: #2f6fd6;
-}
-
-/* ------------------------------------------------------------------ footer */
-
-.footer {
-  border-top: 1px solid var(--ci-border);
-  padding: 3rem 0 2rem;
-}
-
-.footer--dark {
-  --ifm-footer-background-color: var(--ci-sidebar);
-  --ifm-footer-color: var(--ci-text-2);
-  --ifm-footer-link-color: var(--ci-text-2);
-  --ifm-footer-link-hover-color: var(--ci-text-strong);
-  --ifm-footer-title-color: var(--ci-text-strong);
-}
-
-.footer__title {
-  font-family: var(--ci-font-ui);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-
-.footer__link-item {
-  font-size: 0.9rem;
-}
-
-.ci-footer-bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--ci-border);
-  font-size: 0.82rem;
-  color: var(--ci-text-muted);
-}
-
-/* ------------------------------------------------------------------ search (local plugin) */
-
-.navbar__search-input {
-  background: var(--ci-surface-2) !important;
+.pagination-nav__link {
+  padding: 14px 18px;
   border: 1px solid var(--ci-border);
-  border-radius: 10px !important;
-  font-family: var(--ci-font-ui);
+  border-radius: var(--ci-radius-md);
+  background: var(--ci-surface);
+  transition: border-color var(--ci-duration) var(--ci-ease), background-color var(--ci-duration) var(--ci-ease);
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--ci-accent-soft-border);
+  background: var(--ci-hover);
+  text-decoration: none;
+}
+
+.pagination-nav__sublabel {
+  color: var(--ci-text-muted);
+  font-size: var(--ci-text-sm);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.pagination-nav__label {
+  color: var(--ci-text-strong);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.theme-doc-footer {
+  margin-top: 32px;
+  color: var(--ci-text-muted);
+  font-size: var(--ci-text-sm);
+}
+
+.theme-back-to-top-button {
+  border: 1px solid var(--ci-control-border);
+  border-radius: var(--ci-radius-sm);
+  background-color: var(--ci-surface);
+  box-shadow: var(--ci-shadow-overlay);
+}
+
+.theme-back-to-top-button::after {
+  background-color: var(--ci-text-2);
+}
+
+/* Buttons Docusaurus renders itself (the 404 page, the search page): the website's buttons. */
+.button {
+  border-radius: var(--ci-radius-md);
+  font-weight: 600;
+}
+
+.button--primary {
+  --ifm-button-background-color: var(--ci-accent);
+  --ifm-button-border-color: var(--ci-accent);
+  --ifm-button-color: var(--ci-on-accent);
+  color: var(--ci-on-accent);
+}
+
+.button--primary:hover {
+  --ifm-button-background-color: var(--ci-accent-hover);
+  --ifm-button-border-color: var(--ci-accent-hover);
+  color: var(--ci-on-accent);
+}
+
+.button--secondary {
+  --ifm-button-background-color: var(--ci-surface);
+  --ifm-button-border-color: var(--ci-control-border);
+  --ifm-button-color: var(--ci-text);
+}
+
+/* Not-found page and the search results page: the page column of the website. */
+main.container.margin-vert--xl,
+html.search-page-wrapper main {
+  max-width: 1240px;
+}
+
+/* ------------------------------------------------------------------ diagrams */
+
+.docusaurus-mermaid-container {
+  padding: 16px;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius-md);
+  background: var(--ci-surface);
 }
 
 /* ------------------------------------------------------------------ motion */
 
+/* Motion: only the small hover transitions; none with a reduced-motion preference. */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* Right-to-left pages: code, UI labels, messages and English words inside Arabic text keep their own direction
-   (otherwise "/admin/settings" shows as "admin/settings/" and English sentences end with ".use"). */
-[dir='rtl'] :is(code, .ci-ui, .ci-msg, em) {
+@media (prefers-reduced-motion: no-preference) {
+  a.card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* ------------------------------------------------------------------ right-to-left (the website's rtl.css) */
+
+/* Arabic script: no letter spacing anywhere (it would tear the joined letters apart), slightly taller lines. */
+[dir='rtl'] body {
+  line-height: 1.6;
+}
+
+[dir='rtl'] body :not(:is(code, kbd, samp, pre, pre *)) {
+  letter-spacing: 0 !important;
+}
+
+/* Left-to-right content: code, keyboard keys and paths keep their direction inside Arabic text. */
+[dir='rtl'] :is(code, kbd, samp, pre) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] pre {
+  text-align: left;
+}
+
+/* UI labels, messages and English words inside Arabic text keep their own direction (otherwise "/admin/settings" shows as
+   "admin/settings/" and English sentences end with ".use"). */
+[dir='rtl'] :is(.ci-ui, .ci-msg, em) {
   unicode-bidi: plaintext;
+}
+
+@media (forced-colors: active) {
+  .menu__link--active:not(.menu__link--sublist),
+  .tabs a[aria-current='page'] {
+    outline: 2px solid CanvasText;
+  }
 }

@@ -6,16 +6,15 @@ import React, {type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Translate, {translate} from '@docusaurus/Translate';
-import useBaseUrl from '@docusaurus/useBaseUrl';
+import clsx from 'clsx';
 import styles from './index.module.css';
 
-type Section = {to: string; title: ReactNode; text: ReactNode; tag: string; wide?: boolean};
+type Section = {to: string; title: ReactNode; text: ReactNode; tag: string};
 
 const sections: Section[] = [
   {
     to: '/docs/getting-started',
     tag: '01',
-    wide: true,
     title: <Translate id="home.section.start.title">Getting started</Translate>,
     text: (
       <Translate id="home.section.start.text">
@@ -68,7 +67,6 @@ const sections: Section[] = [
   {
     to: '/docs/troubleshooting',
     tag: '09',
-    wide: true,
     title: <Translate id="home.section.troubleshooting.title">Troubleshooting</Translate>,
     text: (
       <Translate id="home.section.troubleshooting.text">
@@ -78,42 +76,40 @@ const sections: Section[] = [
   },
 ];
 
+/*
+ * The documentation's home page in the website's visual language (contextindex-website: wwwroot/css/home.css): the hero with the eyebrow,
+ * the display headline, the introduction and the two buttons, then the sections as feature cards. Styles: index.module.css.
+ */
 export default function Home(): ReactNode {
-  const mark = useBaseUrl('img/brand/contextindex-mark-dark.svg');
-  const markLight = useBaseUrl('img/brand/contextindex-mark-light.svg');
   return (
     <Layout
       title={translate({id: 'home.title', message: 'Documentation'})}
       description={translate({id: 'home.description', message: 'The manual of ContextIndex: install, use, administer and extend it.'})}>
-      <main className={styles.page}>
+      <main className={clsx('site-shell', styles.page)}>
         <section className={styles.hero}>
-          <div className={styles.grid} aria-hidden="true" />
-          <div className={styles.glow} aria-hidden="true" />
-          <div className={styles.heroInner}>
-            <img src={mark} alt="" className={`${styles.mark} ci-only-dark`} width={72} height={72} />
-            <img src={markLight} alt="" className={`${styles.mark} ci-only-light`} width={72} height={72} />
-            <span className={styles.eyebrow}>
+          <div className={styles.backdrop} aria-hidden="true" />
+          <div className={styles.heroCopy}>
+            <p className={styles.eyebrow}>
+              <i aria-hidden="true" />
               <Translate id="home.eyebrow">Documentation · preview</Translate>
-            </span>
+            </p>
             <h1 className={styles.title}>
               <Translate id="home.headline">The ContextIndex manual</Translate>
             </h1>
-            <p className={styles.lead}>
+            <p className={styles.intro}>
               <Translate id="home.lead">
                 Install it, use every screen, administer it and extend it. Written like the manual of a device: every control, every
                 setting, every message and its solution.
               </Translate>
             </p>
             <div className={styles.actions}>
-              <Link className={styles.primary} to="/docs/getting-started/first-run-setup">
-                <span>
-                  <Translate id="home.cta.setup">First-run setup</Translate>
-                </span>
-                <span className={styles.arrow} aria-hidden="true">
-                  →
-                </span>
+              <Link className={clsx(styles.button, styles.primary)} to="/docs/getting-started/first-run-setup">
+                <Translate id="home.cta.setup">First-run setup</Translate>
+                <svg className={styles.forward} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </Link>
-              <Link className={styles.secondary} to="/docs/getting-started">
+              <Link className={clsx(styles.button, styles.secondary)} to="/docs/getting-started">
                 <Translate id="home.cta.start">Getting started</Translate>
               </Link>
             </div>
@@ -121,15 +117,19 @@ export default function Home(): ReactNode {
         </section>
 
         <section className={styles.sections} aria-label={translate({id: 'home.sections', message: 'Sections of the documentation'})}>
-          {sections.map(section => (
-            <Link key={section.to} to={section.to} className={`${styles.card} ${section.wide ? styles.wide : ''}`}>
-              <span className={styles.cardCore}>
-                <span className={styles.tag}>{section.tag}</span>
-                <span className={styles.cardTitle}>{section.title}</span>
-                <span className={styles.cardText}>{section.text}</span>
-              </span>
-            </Link>
-          ))}
+          <ul className={styles.grid} role="list">
+            {sections.map(section => (
+              <li key={section.to} className={styles.card}>
+                <span className={styles.icon} aria-hidden="true">
+                  {section.tag}
+                </span>
+                <h2 className={styles.cardTitle}>
+                  <Link to={section.to}>{section.title}</Link>
+                </h2>
+                <p className={styles.cardText}>{section.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
     </Layout>
