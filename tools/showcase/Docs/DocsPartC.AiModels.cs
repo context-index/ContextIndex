@@ -30,8 +30,8 @@ public sealed partial class DocsPartC
             await page.Locator("[data-testid=ai-catalog-entry]").First.WaitForAsync();
             await DetailAsync(page, variant, "ai-models/catalog-activate", other, new Regions
             {
-                { "default", $"{other} [data-testid=ai-set-default]" },
-                { "activate", $"{other} [data-testid=ai-activate], {other} [data-testid=ai-deactivate]" },
+                { "default", "[data-testid=ai-set-default]" },
+                { "activate", "[data-testid=ai-activate], [data-testid=ai-deactivate]" },
             });
         }
         // The license step of a catalog download; closed without accepting.
@@ -60,8 +60,8 @@ public sealed partial class DocsPartC
         await SettleAsync(page);
         await DetailAsync(page, variant, "ai-models/search-filters", "[data-testid=ai-hf-filters]", new Regions
         {
-            { "params", "union:[data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.minimum'], [data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.maximum']" },
-            { "max-size", "[data-ui-id='admin.ai-models.hugging-face.find-model.filters.max-size']" },
+            { "params", "union:.ci-field:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.minimum']), .ci-field:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.maximum'])" },
+            { "max-size", ".ci-field:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.max-size'])" },
             { "task", "[data-ui-id='admin.ai-models.hugging-face.find-model.filters.task']" },
             { "fits-memory", "label:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.fits-memory'])" },
             { "permissive", "label:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.permissive'])" },

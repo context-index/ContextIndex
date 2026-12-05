@@ -931,7 +931,7 @@ public sealed partial class DocsScenario
             if (longDocument is not { } id)
                 throw new InvalidOperationException("The example projects have no document longer than one window of 400 lines.");
             await GotoAsync(page, $"/documents/{id}");
-            const string more = "[data-ui-id='documents.id.content.load-more']";
+            const string more = "div.ci-cluster[style*='justify-content:center'] > button";
             await page.Locator(more).ScrollIntoViewIfNeededAsync();
             await SettleAsync(page, 500);
             await shots.DetailAsync(page, variant, "search/document-load-more", more, pad: 24);
@@ -1181,7 +1181,7 @@ public sealed partial class DocsScenario
             await page.Locator(".gx-toolbar-actions [role=tab]").Last.ClickAsync(new() { Force = true });
             await page.Locator("[data-testid=graph-table] .gx-link").First.ClickAsync(new() { Timeout = 60_000 });
             await page.Locator("[data-testid=evidence-expand-out]").ClickAsync(new() { Timeout = 30_000 });
-            await page.Locator("[data-ui-id='graph.parameters.reset-expansions']").WaitForAsync(new() { Timeout = 60_000 });
+            await page.Locator("[data-testid=graph-reset]").WaitForAsync(new() { Timeout = 60_000 });
             await SettleAsync(page, 800);
             await shots.DetailAsync(page, variant, "graph/reset-expansions", "[data-testid=graph-parameters]");
         });

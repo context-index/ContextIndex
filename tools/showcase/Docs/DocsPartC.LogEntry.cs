@@ -29,6 +29,8 @@ public sealed partial class DocsPartC
             // Every connection of the model downloads ends at a closed local port: refused, as on a server without internet access.
             services.AddHttpClient("models").ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
             {
+                // A proxy of the machine that runs the generator would otherwise be named in the logged error instead of the host.
+                UseProxy = false,
                 ConnectCallback = async (_, cancellationToken) =>
                 {
                     var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };

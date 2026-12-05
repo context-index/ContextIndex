@@ -205,6 +205,18 @@ the pixels may differ). Then:
 The site metadata (`docs-site/src/data/screenshots.json`) gets the sizes and marks of the regenerated variants. Commit the images on the
 screenshot branch and the registry, index and metadata on the working branch (see *Storage*).
 
+**Binding existing images without a new capture** (`media confirm`, owner decision 2026-12-05). The documentation shows only `valid`
+variants; an `outdated` one appears as "An updated screenshot is being prepared". When a change cannot alter the picture (the capture
+code, the composer, a `data-ui-id` attribute) and a regenerated sample shows no visual change, bind the existing images instead of
+capturing every language again:
+
+```bash
+media confirm --reason "<why the change does not show>" --theme light --lang ar,de,es,fr,it,el,pt,tr [--parts capture,compose,data,code] [--dry-run]
+```
+
+Only variants with an image whose changed fingerprint parts are all in `--parts` (default `capture,compose`) get the current fingerprint;
+the rest stay outdated and are listed. The images and their checksums do not change. Say in the commit which sample was checked.
+
 ### Determinism
 
 Chromium of the pinned `Microsoft.Playwright` package, 1200 × 900 CSS px at device scale factor 2 (a page view grows to its content,

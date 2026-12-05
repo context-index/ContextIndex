@@ -74,7 +74,7 @@ public sealed partial class MediaCli
         var sub = args.SkipWhile(a => a != command).Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
         return command switch
         {
-            "scan" or "regenerate" or "baseline" or "ingest" or "index" or "sync" => true,
+            "scan" or "regenerate" or "baseline" or "ingest" or "index" or "sync" or "confirm" => true,
             "status" => Has("--write"),
             "catalog" => sub is "build" or "export" or "import-features" or "import-tutorials" or "link" or "check" or "confirm",
             "translations" => sub is "check" or "confirm" or "note" or "import",
@@ -88,6 +88,7 @@ public sealed partial class MediaCli
         {
             "scan" => Scan(),
             "status" => Status(),
+            "confirm" => Confirm(),
             "affected" => Affected(),
             "regenerate" => Regenerate(),
             "find-by-source" => FindBySource(),
@@ -111,6 +112,9 @@ public sealed partial class MediaCli
             ContextIndex media tool (tools/media/README.md)
               scan                         refresh the screenshot registry, dependency graph and indexes from the working tree
               status [--id x] [--lang l]   validity of every variant (fingerprints vs. the working tree); --write stores it
+              confirm --reason "<why>" [--parts capture,compose,..] [--id a,b] [--lang l,..] [--theme t,..] [--dry-run]
+                                           bind the existing images of outdated variants without a new capture, when only the named
+                                           fingerprint parts changed (check a regenerated sample first)
               affected [--base rev] [--head rev | --head-worktree dir] [--assume-neutral f,..] [--json-out file]
                                            dry run: what a change affects (default: HEAD vs. the working tree)
               regenerate (--affected [--base rev] | --outdated | --missing | --id a,b | --component C | --force-all)
@@ -249,6 +253,32 @@ public sealed partial class MediaCli
             registry.Save(RegistryPath);
             if (File.Exists(VideoRegistryPath)) videos.Save(VideoRegistryPath);
             WriteIndexes(registry, videos, files);
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// media confirm: binds the existing images of outdated variants to the current sources without a new capture, when only the named
+    /// fingerprint parts changed (default: capture, compose). Check a regenerated sample first; the reason is required.
+    /// </summary>
+    private int Confirm()
+    {
+        var reason = Value("--reason")
+            ?? throw new ArgumentException("confirm --reason \"<why the change does not show>\" [--parts capture,compose,..] [--id a,b] [--lang l,..] [--theme t,..] [--dry-run]");
+        var parts = List("--parts") ?? ["capture", "compose"];
+        var registry = ScreenshotRegistry.Load(RegistryPath);
+        var files = new WorkingTreeFiles(root);
+        var set = new ShotSet(Model(files, registry), registry);
+        RegistryBuilder.UpdateStatus(registry, set);
+        var selected = Select(registry).Select(v => (v.Shot.Id, v.Key)).ToHashSet();
+        var (confirmed, kept) = RegistryBuilder.Confirm(registry, set, parts, (shot, key) => selected.Contains((shot.Id, key)));
+        output($"confirmed {confirmed} outdated variant(s) without a new capture (parts {string.Join(", ", parts)}): {reason}");
+        if (kept > 0) output($"{kept} selected variant(s) stay outdated: other parts changed (name them in --parts only after checking a sample)");
+        PrintStatusCounts(registry);
+        if (!DryRun)
+        {
+            registry.Save(RegistryPath);
+            WriteIndexes(registry, VideoRegistry.Load(VideoRegistryPath), files);
         }
         return 0;
     }
