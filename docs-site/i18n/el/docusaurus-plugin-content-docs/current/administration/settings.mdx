@@ -21,24 +21,22 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="settings/page"
-  alt="Η σελίδα ρυθμίσεων: τα κουμπιά, οι προεπιλογές ευρετηρίασης, οι προεπιλογές αναζήτησης, οι τύποι αρχείων, τα όρια γράφου και το απόρρητο και η διατήρηση"
+  alt="Η σελίδα ρυθμίσεων: τα κουμπιά, οι προεπιλογές ευρετηρίασης και οι καρτέλες"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. Τα κουμπιά: <span class="ci-ui" data-key="RestoreDefaults">Επαναφορά προεπιλογών</span>, <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span> και
    <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span> (δείτε την [Αποθήκευση](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Προεπιλογές ευρετηρίασης</span>: [πώς και πότε ευρετηριάζονται τα έργα](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Προεπιλογές αναζήτησης</span> με <span class="ci-ui" data-key="Chunking">Τμηματοποίηση</span>: [αναζήτηση και μέγεθος αποσπασμάτων](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">Τύποι αρχείων</span>: [ποια αρχεία διαβάζονται και ποια παραλείπονται](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Όρια γράφου</span>: [το μέγεθος των απαντήσεων του γράφου](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Απόρρητο &amp; διατήρηση</span>: [κείμενα ερωτημάτων, διατήρηση και στατιστικά χρήσης](#privacy-and-retention).
+3. Οι καρτέλες:
+   - <span class="ci-ui" data-key="General">Γενικά</span>: αυτή η προβολή (1 και 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Ευρετηρίαση και αναζήτηση</span>: <span class="ci-ui" data-key="SearchDefaults">Προεπιλογές αναζήτησης</span> με <span class="ci-ui" data-key="Chunking">Τμηματοποίηση</span> ([αναζήτηση και μέγεθος αποσπασμάτων](#search-defaults))· <span class="ci-ui" data-key="GraphLimits">Όρια γράφου</span> ([το μέγεθος των απαντήσεων του γράφου](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Απόρρητο &amp; διατήρηση</span>: [κείμενα ερωτημάτων, διατήρηση και στατιστικά χρήσης](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Επεκτάσεις κώδικα</span>: <span class="ci-ui" data-key="FileTypes">Τύποι αρχείων</span> ([ποια αρχεία διαβάζονται και ποια παραλείπονται](#file-types)).
 
 Ο υπότιτλος αναφέρει <span class="ci-ui" data-key="SettingsSubtitle">Προεπιλογές σε επίπεδο συστήματος για ευρετηρίαση, αναζήτηση, γράφους και απόρρητο.</span> Κάτω από τη φόρμα, μια σημείωση
 αναφέρει <span class="ci-ui" data-key="SettingsApplyHint">Οι αλλαγές ισχύουν για την επόμενη εκτέλεση ευρετηρίασης και για νέες αναζητήσεις.</span>

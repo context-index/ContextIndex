@@ -26,18 +26,18 @@ Alloy أمام Prometheus وLoki وTempo، أو لوحة معلومات .NET Asp
 
 <Screenshot
   name="observability/page"
-  alt="أعلى صفحة قابلية المراقبة: حالة تصدير بيانات القياس عن بُعد ومخزن السجلات، وقسم التصدير إلى OpenTelemetry"
+  alt="أعلى صفحة قابلية المراقبة: حالة تصدير بيانات القياس عن بُعد ومخزن السجلات، وتبويبات الصفحة"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">تصدير بيانات القياس عن بُعد</span>: ما إذا كان التصدير يعمل، وإلى أين، ومنذ متى ([أدناه](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">مخزن السجلات</span>: المجلد وحجم كل سجل والمساحة الحرة ([أدناه](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">التصدير إلى OpenTelemetry</span>: نقطة النهاية والبروتوكول والفاصل والترويسات واختبار الاتصال
-   ([أدناه](#export-to-opentelemetry)).
+3. التبويبات: <span class="ci-ui" data-key="Status">الحالة</span> (هاتان البطاقتان)، <span class="ci-ui" data-key="ObsExportTitle">التصدير إلى OpenTelemetry</span>: نقطة النهاية والبروتوكول والفاصل والترويسات واختبار الاتصال ([أدناه](#export-to-opentelemetry))،
+   <span class="ci-ui" data-key="ObsExportedTitle">ما الذي يُصدَّر</span> ([أدناه](#what-is-exported)) و<span class="ci-ui" data-key="ObsGrafanaSetup">إعداد Grafana</span> ([أدناه](#grafana)).
 
 يلي قسم التصدير قسم <span class="ci-ui" data-key="ObsMetricsTitle">المقاييس</span>: مجموعات المقاييس التي تُرسَل ([أدناه](#metrics))، ثم
 <span class="ci-ui" data-key="ObsSignalTraces">التتبّعات</span>، و<span class="ci-ui" data-key="ObsOtlpLogsTitle">السجلات إلى OpenTelemetry</span>، و<span class="ci-ui" data-key="ObsPrivacyTitle">الخصوصية</span>،

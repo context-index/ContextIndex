@@ -21,22 +21,22 @@ sürüm bulduğunda ve bildirimler açık olduğunda, bu öğede <span class="ci
 
 <Screenshot
   name="updates/page"
-  alt="Güncellemeler sayfası: kullanılabilirlik mesajı, yüklü sürüm, güncelleme denetimi, ayarları ve sürüm notları"
+  alt="Güncellemeler sayfası: sekmeler, yüklü sürüm ve güncelleme denetimi ayarları"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **Kullanılabilirlik**: denetimin durumuyla ilgili tek bir mesaj. Bkz. [Kullanılabilirlik mesajları](#availability-messages).
+1. Sekmeler:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">Geçerli sürüm</span>: bu görünüm (2 ve 3).
+   - <span class="ci-ui" data-key="Available">Kullanılabilir</span>:
+     - **Kullanılabilirlik**: denetimin durumuyla ilgili tek bir mesaj. Bkz. [Kullanılabilirlik mesajları](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Güncelleme denetimi</span>: son denetimin sonucu. Bkz. [Güncelleme denetimi](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">Geçmiş</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>: son denetimin bulduğu sürümlerin notları, en yeniden başlayarak (en fazla on). İlk başarılı denetimden önce: <span class="ci-ui" data-key="UpdNoReleases">Sürüm bilgisi yok</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Sürüm notları, başarılı bir güncelleme denetiminden sonra görünür.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Yüklü sürüm</span>: bu derlemeye ilişkin bilgiler. Bkz. [Yüklü sürüm](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">Güncelleme denetimi</span>: son denetimin sonucu. Bkz. [Güncelleme denetimi](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">Güncelleme denetimi ayarları</span>: bkz. [Ayarlar](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>: son denetimin bulduğu sürümlerin notları, en yeniden başlayarak (en fazla on). İlk
-   başarılı denetimden önce: <span class="ci-ui" data-key="UpdNoReleases">Sürüm bilgisi yok</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Sürüm notları, başarılı bir güncelleme denetiminden sonra görünür.</span>
+3. <span class="ci-ui" data-key="UpdSettings">Güncelleme denetimi ayarları</span>: bkz. [Ayarlar](#settings).
 
 Alt başlıkta <span class="ci-ui" data-key="UpdSubtitle">Yüklü sürüm, isteğe bağlı güncelleme denetimi ve yükseltme talimatları</span> yazar. Başlıktaki
 <span class="ci-ui" data-key="UpdCheckNow">Şimdi denetle</span> düğmesi hemen tek bir denetim çalıştırır (yapılandırma denetimleri yasakladığında devre dışıdır).

@@ -21,24 +21,22 @@ Webserver, CLI und MCP-Server. Die Konfigurationsschlüssel des Servers sind dav
 
 <Screenshot
   name="settings/page"
-  alt="Die Einstellungsseite: Schaltflächen, Indizierungsstandards, Suchstandards, Dateitypen, Graph-Grenzen sowie Datenschutz und Aufbewahrung"
+  alt="Die Einstellungsseite: die Schaltflächen, die Standardwerte der Indexierung und die Tabs"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. Die Schaltflächen: <span class="ci-ui" data-key="RestoreDefaults">Standardwerte</span>, <span class="ci-ui" data-key="DiscardChanges">Änderungen verwerfen</span> und
    <span class="ci-ui" data-key="PluginCredentialSave">Speichern</span> (siehe [Speichern](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Indizierungsstandards</span>: [wie und wann Projekte indiziert werden](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Suchstandards</span> mit <span class="ci-ui" data-key="Chunking">Chunking</span>: [Suche und Grösse der Textabschnitte](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">Dateitypen</span>: [welche Dateien gelesen und welche übersprungen werden](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Graph-Grenzen</span>: [die Grösse von Graph-Antworten](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Datenschutz &amp; Aufbewahrung</span>: [Suchanfragetexte, Aufbewahrung und Nutzungsstatistik](#privacy-and-retention).
+3. Die Tabs:
+   - <span class="ci-ui" data-key="General">Allgemein</span>: diese Ansicht (1 und 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Indexierung und Suche</span>: <span class="ci-ui" data-key="SearchDefaults">Suchstandards</span> mit <span class="ci-ui" data-key="Chunking">Chunking</span> ([Suche und Grösse der Textabschnitte](#search-defaults)); <span class="ci-ui" data-key="GraphLimits">Graph-Grenzen</span> ([die Grösse von Graph-Antworten](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Datenschutz &amp; Aufbewahrung</span>: [Suchanfragetexte, Aufbewahrung und Nutzungsstatistik](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Code-Erweiterungen</span>: <span class="ci-ui" data-key="FileTypes">Dateitypen</span> ([welche Dateien gelesen und welche übersprungen werden](#file-types)).
 
 Der Untertitel lautet <span class="ci-ui" data-key="SettingsSubtitle">Systemweite Standards für Indizierung, Suche, Graphen und Datenschutz.</span> Unter dem Formular steht der Hinweis
 <span class="ci-ui" data-key="SettingsApplyHint">Änderungen gelten für den nächsten Indizierungslauf und neue Suchanfragen.</span>
