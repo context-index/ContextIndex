@@ -17,24 +17,22 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="settings/page"
-  alt="صفحة الإعدادات: الأزرار والإعدادات الافتراضية للفهرسة والإعدادات الافتراضية للبحث وأنواع الملفات وحدود الرسم البياني والخصوصية والاحتفاظ"
+  alt="صفحة الإعدادات: الأزرار، والإعدادات الافتراضية للفهرسة، والتبويبات"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. الأزرار: <span class="ci-ui" data-key="RestoreDefaults">استعادة الإعدادات الافتراضية</span> و<span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>
    و<span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> (راجع [الحفظ](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">الإعدادات الافتراضية للفهرسة</span>: [كيفية فهرسة المشاريع وتوقيتها](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">الإعدادات الافتراضية للبحث</span> مع <span class="ci-ui" data-key="Chunking">التقطيع</span>: [البحث وحجم المقاطع](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">أنواع الملفات</span>: [الملفات التي تُقرأ والتي تُتخطّى](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">حدود الرسم البياني</span>: [حجم إجابات الرسم البياني](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">الخصوصية والاحتفاظ بالبيانات</span>: [نصوص الاستعلامات والاحتفاظ وإحصاءات الاستخدام](#privacy-and-retention).
+3. التبويبات:
+   - <span class="ci-ui" data-key="General">عام</span>: هذا العرض (1 و2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">الفهرسة والبحث</span>: <span class="ci-ui" data-key="SearchDefaults">الإعدادات الافتراضية للبحث</span> مع <span class="ci-ui" data-key="Chunking">التقطيع</span> ([البحث وحجم المقاطع](#search-defaults))؛ <span class="ci-ui" data-key="GraphLimits">حدود الرسم البياني</span> ([حجم إجابات الرسم البياني](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">الخصوصية والاحتفاظ بالبيانات</span>: [نصوص الاستعلامات والاحتفاظ وإحصاءات الاستخدام](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">إضافات الكود البرمجي</span>: <span class="ci-ui" data-key="FileTypes">أنواع الملفات</span> ([الملفات التي تُقرأ والتي تُتخطّى](#file-types)).
 
 يظهر الوصف التالي: <span class="ci-ui" data-key="SettingsSubtitle">الإعدادات الافتراضية على مستوى النظام للفهرسة والبحث والرسوم البيانية والخصوصية.</span> وتظهر أسفل النموذج ملاحظة تقول: <span class="ci-ui" data-key="SettingsApplyHint">تسري التغييرات على تشغيل الفهرسة التالي وعلى عمليات البحث الجديدة.</span>
 

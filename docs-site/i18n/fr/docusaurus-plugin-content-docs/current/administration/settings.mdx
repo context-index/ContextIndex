@@ -21,24 +21,22 @@ le serveur web, la CLI et le serveur MCP. Les clés de configuration du serveur 
 
 <Screenshot
   name="settings/page"
-  alt="La page des paramètres : les boutons, les valeurs par défaut de l'indexation et de la recherche, les types de fichiers, les limites du graphe, la confidentialité et la rétention"
+  alt="La page des paramètres : les boutons, les valeurs par défaut de l'indexation et les onglets"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. Les boutons : <span class="ci-ui" data-key="RestoreDefaults">Rétablir les valeurs par défaut</span>, <span class="ci-ui" data-key="DiscardChanges">Ignorer les modifications</span> et
    <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span> (voir [Enregistrement](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Valeurs par défaut de l'indexation</span> : [comment et quand les projets sont indexés](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Valeurs par défaut de la recherche</span> et <span class="ci-ui" data-key="Chunking">Fragmentation</span> : [la recherche et la taille des passages](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">Types de fichiers</span> : [les fichiers lus et ceux qui sont ignorés](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Limites du graphe</span> : [la taille des réponses du graphe](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Confidentialité et rétention</span> : [le texte des requêtes, la rétention et les statistiques d'utilisation](#privacy-and-retention).
+3. Les onglets :
+   - <span class="ci-ui" data-key="General">Général</span> : cette vue (1 et 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Indexation et recherche</span> : <span class="ci-ui" data-key="SearchDefaults">Valeurs par défaut de la recherche</span> et <span class="ci-ui" data-key="Chunking">Fragmentation</span> ([la recherche et la taille des passages](#search-defaults)) ; <span class="ci-ui" data-key="GraphLimits">Limites du graphe</span> ([la taille des réponses du graphe](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Confidentialité et rétention</span> : [le texte des requêtes, la rétention et les statistiques d'utilisation](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Extensions de code</span> : <span class="ci-ui" data-key="FileTypes">Types de fichiers</span> ([les fichiers lus et ceux qui sont ignorés](#file-types)).
 
 Le sous-titre indique <span class="ci-ui" data-key="SettingsSubtitle">Valeurs par défaut globales pour l'indexation, la recherche, les graphes et la confidentialité.</span> Sous le formulaire, une note
 précise <span class="ci-ui" data-key="SettingsApplyHint">Les modifications s'appliquent à la prochaine exécution d'indexation et aux nouvelles recherches.</span>

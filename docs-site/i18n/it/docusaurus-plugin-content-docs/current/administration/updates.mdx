@@ -21,22 +21,22 @@ versione più recente e le notifiche sono attivate, la voce mostra l'indicatore 
 
 <Screenshot
   name="updates/page"
-  alt="La pagina Aggiornamenti: il messaggio di disponibilità, la versione installata, la verifica degli aggiornamenti, le relative impostazioni e le note di rilascio"
+  alt="La pagina Aggiornamenti: le schede, la versione installata e le impostazioni del controllo degli aggiornamenti"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **Disponibilità**: un messaggio sullo stato della verifica. Vedi [Messaggi di disponibilità](#availability-messages).
+1. Le schede:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">Versione attuale</span>: questa vista (2 e 3).
+   - <span class="ci-ui" data-key="Available">Disponibile</span>:
+     - **Disponibilità**: un messaggio sullo stato della verifica. Vedi [Messaggi di disponibilità](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Verifica degli aggiornamenti</span>: il risultato dell'ultima verifica. Vedi [Verifica degli aggiornamenti](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">Cronologia</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Note di rilascio</span>: le note delle release trovate dall'ultima verifica, dalla più recente (al massimo dieci). Prima della prima verifica riuscita: <span class="ci-ui" data-key="UpdNoReleases">Nessuna informazione sulle release</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Le note di rilascio compaiono dopo una verifica degli aggiornamenti riuscita.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Versione installata</span>: i dati di questa build. Vedi [Versione installata](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">Verifica degli aggiornamenti</span>: il risultato dell'ultima verifica. Vedi [Verifica degli aggiornamenti](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">Impostazioni di verifica degli aggiornamenti</span>: vedi [Impostazioni](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Note di rilascio</span>: le note delle release trovate dall'ultima verifica, dalla più recente (al massimo dieci). Prima della prima
-   verifica riuscita: <span class="ci-ui" data-key="UpdNoReleases">Nessuna informazione sulle release</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Le note di rilascio compaiono dopo una verifica degli aggiornamenti riuscita.</span>
+3. <span class="ci-ui" data-key="UpdSettings">Impostazioni di verifica degli aggiornamenti</span>: vedi [Impostazioni](#settings).
 
 Il sottotitolo è <span class="ci-ui" data-key="UpdSubtitle">Versione installata, verifica facoltativa degli aggiornamenti e istruzioni di aggiornamento</span>. Il pulsante nell'intestazione
 <span class="ci-ui" data-key="UpdCheckNow">Verifica ora</span> esegue subito una verifica (è disattivato quando la configurazione vieta le verifiche).

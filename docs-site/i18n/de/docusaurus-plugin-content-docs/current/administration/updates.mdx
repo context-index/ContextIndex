@@ -21,23 +21,22 @@ neuere Version kennt und Benachrichtigungen aktiviert sind, trägt der Eintrag d
 
 <Screenshot
   name="updates/page"
-  alt="Die Seite Updates: die Verfügbarkeitsmeldung, die installierte Version, die Update-Prüfung, ihre Einstellungen und die Versionshinweise"
+  alt="Die Seite Updates: die Tabs, die installierte Version und die Einstellungen der Update-Prüfung"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **Verfügbarkeit**: eine Meldung zum Stand der Prüfung. Siehe [Verfügbarkeitsmeldungen](#availability-messages).
+1. Die Tabs:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">Aktuelle Version</span>: diese Ansicht (2 und 3).
+   - <span class="ci-ui" data-key="Available">Verfügbar</span>:
+     - **Verfügbarkeit**: eine Meldung zum Stand der Prüfung. Siehe [Verfügbarkeitsmeldungen](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Update-Prüfung</span>: das Ergebnis der letzten Prüfung. Siehe [Update-Prüfung](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">Verlauf</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>: die Hinweise zu den Releases, die die letzte Prüfung gefunden hat, das neueste zuerst (höchstens zehn). Vor der ersten erfolgreichen Prüfung: <span class="ci-ui" data-key="UpdNoReleases">Keine Release-Informationen</span> – <span class="ci-ui" data-key="UpdNoReleasesHint">Versionshinweise erscheinen nach einer erfolgreichen Update-Prüfung.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Installierte Version</span>: die Angaben zu diesem Build. Siehe [Installierte Version](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">Update-Prüfung</span>: das Ergebnis der letzten Prüfung. Siehe [Update-Prüfung](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">Einstellungen der Update-Prüfung</span>: siehe [Einstellungen](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Versionshinweise</span>: die Hinweise zu den Releases, die die letzte Prüfung gefunden hat, das neueste zuerst (höchstens zehn). Vor der ersten
-   erfolgreichen Prüfung: <span class="ci-ui" data-key="UpdNoReleases">Keine Release-Informationen</span> – <span class="ci-ui" data-key="UpdNoReleasesHint">Versionshinweise erscheinen nach einer erfolgreichen
-   Update-Prüfung.</span>
+3. <span class="ci-ui" data-key="UpdSettings">Einstellungen der Update-Prüfung</span>: siehe [Einstellungen](#settings).
 
 Der Untertitel lautet <span class="ci-ui" data-key="UpdSubtitle">Installierte Version, optionale Update-Prüfung und Upgrade-Anleitung</span>. Die Schaltfläche
 <span class="ci-ui" data-key="UpdCheckNow">Jetzt prüfen</span> im Kopfbereich führt sofort eine einzelne Prüfung aus (deaktiviert, wenn die Konfiguration Prüfungen verbietet).

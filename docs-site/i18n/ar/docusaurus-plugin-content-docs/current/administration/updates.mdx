@@ -17,21 +17,22 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="updates/page"
-  alt="صفحة التحديثات: رسالة التوفر، والإصدار المثبَّت، والتحقق من التحديثات، وإعداداته، وملاحظات الإصدار"
+  alt="صفحة التحديثات: التبويبات، والإصدار المثبَّت، وإعدادات التحقق من التحديثات"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **التوفر**: رسالة واحدة عن حالة التحقق. راجع [رسائل التوفر](#availability-messages).
+1. التبويبات:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">الإصدار الحالي</span>: هذا العرض (2 و3).
+   - <span class="ci-ui" data-key="Available">متاح</span>:
+     - **التوفر**: رسالة واحدة عن حالة التحقق. راجع [رسائل التوفر](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">التحقق من التحديثات</span>: نتيجة آخر تحقق. راجع [التحقق من التحديثات](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">السجل</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>: ملاحظات الإصدارات التي عثر عليها آخر تحقق، بدءًا بالأحدث (عشرة إصدارات على الأكثر). قبل أول تحقق ناجح: <span class="ci-ui" data-key="UpdNoReleases">لا توجد معلومات عن الإصدارات</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">تظهر ملاحظات الإصدار بعد تحقق ناجح من التحديثات.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">الإصدار المثبَّت</span>: معلومات هذا البناء. راجع [الإصدار المثبَّت](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">التحقق من التحديثات</span>: نتيجة آخر تحقق. راجع [التحقق من التحديثات](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">إعدادات التحقق من التحديثات</span>: راجع [الإعدادات](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">ملاحظات الإصدار</span>: ملاحظات الإصدارات التي عثر عليها آخر تحقق، بدءًا بالأحدث (عشرة إصدارات على الأكثر). قبل أول تحقق ناجح: <span class="ci-ui" data-key="UpdNoReleases">لا توجد معلومات عن الإصدارات</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">تظهر ملاحظات الإصدار بعد تحقق ناجح من التحديثات.</span>
+3. <span class="ci-ui" data-key="UpdSettings">إعدادات التحقق من التحديثات</span>: راجع [الإعدادات](#settings).
 
 يظهر العنوان الفرعي <span class="ci-ui" data-key="UpdSubtitle">الإصدار المثبَّت، والتحقق الاختياري من التحديثات، وتعليمات الترقية</span>. ويجري زر <span class="ci-ui" data-key="UpdCheckNow">التحقق الآن</span> في رأس الصفحة تحققًا واحدًا فورًا (ويكون معطَّلًا عندما تمنع الإعدادات عمليات التحقق).
 

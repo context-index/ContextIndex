@@ -21,24 +21,22 @@ web sunucusu, CLI ve MCP sunucusu. Sunucunun yapılandırma anahtarları ayrı b
 
 <Screenshot
   name="settings/page"
-  alt="Ayarlar sayfası: düğmeler, dizinleme varsayılanları, arama varsayılanları, dosya türleri, graf sınırları ve gizlilik ve saklama"
+  alt="Ayarlar sayfası: düğmeler, dizin oluşturma varsayılanları ve sekmeler"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. Düğmeler: <span class="ci-ui" data-key="RestoreDefaults">Varsayılanları geri yükle</span>, <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> ve
    <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> ([Kaydetme](#saving) bölümüne bakın).
 2. <span class="ci-ui" data-key="IndexingDefaults">Dizinleme varsayılanları</span>: [projelerin nasıl ve ne zaman dizinleneceği](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Arama varsayılanları</span> ve <span class="ci-ui" data-key="Chunking">Parçalama</span>: [arama ve metin bölümlerinin boyutu](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">Dosya türleri</span>: [hangi dosyaların okunacağı ve hangilerinin atlanacağı](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Graf sınırları</span>: [graf yanıtlarının boyutu](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Gizlilik ve saklama</span>: [sorgu metinleri, saklama ve kullanım istatistikleri](#privacy-and-retention).
+3. Sekmeler:
+   - <span class="ci-ui" data-key="General">Genel</span>: bu görünüm (1 ve 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Dizinleme ve arama</span>: <span class="ci-ui" data-key="SearchDefaults">Arama varsayılanları</span> ve <span class="ci-ui" data-key="Chunking">Parçalama</span> ([arama ve metin bölümlerinin boyutu](#search-defaults)); <span class="ci-ui" data-key="GraphLimits">Graf sınırları</span> ([graf yanıtlarının boyutu](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Gizlilik ve saklama</span>: [sorgu metinleri, saklama ve kullanım istatistikleri](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Kod uzantıları</span>: <span class="ci-ui" data-key="FileTypes">Dosya türleri</span> ([hangi dosyaların okunacağı ve hangilerinin atlanacağı](#file-types)).
 
 Alt başlıkta <span class="ci-ui" data-key="SettingsSubtitle">Dizinleme, arama, graflar ve gizlilik için sistem genelindeki varsayılanlar.</span> yazar. Formun altındaki notta
 <span class="ci-ui" data-key="SettingsApplyHint">Değişiklikler bir sonraki dizinleme çalışmasına ve yeni aramalara uygulanır.</span> yazar.

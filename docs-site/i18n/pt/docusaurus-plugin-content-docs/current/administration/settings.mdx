@@ -21,24 +21,22 @@ servidor web, a CLI e o servidor MCP. As chaves de configuração do servidor s�
 
 <Screenshot
   name="settings/page"
-  alt="A página de definições: os botões, as predefinições de indexação, as predefinições de pesquisa, os tipos de ficheiro, os limites do grafo e a privacidade e retenção"
+  alt="A página de definições: os botões, as predefinições de indexação e os separadores"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. Os botões: <span class="ci-ui" data-key="RestoreDefaults">Restaurar predefinições</span>, <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span> e
    <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> (consulte [Guardar](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Predefinições de indexação</span>: [como e quando os projetos são indexados](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Predefinições de pesquisa</span> com <span class="ci-ui" data-key="Chunking">Fragmentação</span>: [a pesquisa e o tamanho das passagens](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">Tipos de ficheiro</span>: [que ficheiros são lidos e quais são ignorados](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Limites do grafo</span>: [o tamanho das respostas do grafo](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Privacidade e retenção</span>: [textos das consultas, retenção e estatísticas de utilização](#privacy-and-retention).
+3. Os separadores:
+   - <span class="ci-ui" data-key="General">Geral</span>: esta vista (1 e 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Indexação e pesquisa</span>: <span class="ci-ui" data-key="SearchDefaults">Predefinições de pesquisa</span> com <span class="ci-ui" data-key="Chunking">Fragmentação</span> ([a pesquisa e o tamanho das passagens](#search-defaults)); <span class="ci-ui" data-key="GraphLimits">Limites do grafo</span> ([o tamanho das respostas do grafo](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Privacidade e retenção</span>: [textos das consultas, retenção e estatísticas de utilização](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Extensões de código</span>: <span class="ci-ui" data-key="FileTypes">Tipos de ficheiro</span> ([que ficheiros são lidos e quais são ignorados](#file-types)).
 
 O subtítulo é <span class="ci-ui" data-key="SettingsSubtitle">Predefinições globais do sistema para indexação, pesquisa, grafos e privacidade.</span> Por baixo do formulário, uma nota
 indica <span class="ci-ui" data-key="SettingsApplyHint">As alterações aplicam-se à próxima execução de indexação e a novas pesquisas.</span>

@@ -33,6 +33,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     public const string InstanceName = "contextindex-docs";
 
     private DemoHost host = default!;
+    private readonly LiveIndexingGate liveGate = new();
     private AccessScope scope = default!;
     private string dataDirectory = default!;
     private string reposRoot = default!;
@@ -69,6 +70,8 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             DocsUiContributions.Register(services);
             // Embedding device pools: an example scheduler, offered only during its own captures (ai-models/device-pool*).
             DocsDevicePool.Register(services);
+            // Holds the live rebuild while its progress is captured (indexing/now), so a fast machine cannot finish it first.
+            services.AddSingleton<ContextIndex.Modules.Indexing.Pipeline.IIndexingThrottle>(liveGate);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {
@@ -186,12 +189,74 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
 
     private readonly List<string> failures = [];
 
+    private static readonly string[] MainAreas = ["user guide", "monitoring", "developers", "administration", "settings", "observability", "features"];
+
+    /// <summary>
+    /// The capture methods of each area (the <c>capture.method</c> the registry records for every screenshot, tools/media/screenshots):
+    /// with <c>--only</c> an area runs only for its own screenshots, so a run of two screenshots no longer walks every page of every
+    /// language and starts every host. A selected screenshot of this step whose method is in no list (a new capture method) runs every
+    /// area, as before.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> AreaMethods = new()
+    {
+        ["user guide"] = ["CaptureEmbeddingModelsAsync", "CaptureIndexingJobsAsync", "CaptureModelPerformancePageAsync", "CaptureMyNotificationsPageAsync",
+            "CaptureMyUsagePageAsync", "CaptureReportsPageAsync", "CaptureUserGuideDownloadAsync", "CaptureUserGuideLiveStatesAsync"],
+        ["monitoring"] = ["CaptureApiAnalyticsAsync", "CaptureChatAnalyticsAsync", "CaptureMcpAnalyticsAsync", "CaptureOperationsAsync", "CaptureSearchQualityAsync",
+            "CaptureSystemMonitorAsync", "CaptureTokenAnalyticsAsync"],
+        ["developers"] = ["CaptureApiAccessAsync", "CaptureApiDocsAsync", "CaptureIntegrationsAsync", "CaptureLicenseAsync", "CaptureOAuthClientsAsync",
+            "CapturePluginCatalogLockedAsync", "CapturePluginDataAsync", "CapturePluginVersionLockstepAsync", "CapturePluginsAsync", "CaptureUpdatesAsync",
+            "CaptureUsageStatisticsAsync", "CaptureAiModelCatalogAsync", "CaptureAiModelSearchAsync", "CaptureAiModelSettingsAsync", "CapturePluginStoreAsync",
+            "CapturePluginUiAsync"],
+        ["administration"] = ["AdminCaptureAuditAsync", "AdminCaptureDatabaseAsync", "AdminCaptureDatabaseConnectionsAsync", "AdminCaptureDiagnosticsAsync",
+            "AdminCaptureMonitoringSettingsPagesAsync", "AdminCaptureNotificationsAsync", "AdminCaptureUsersAsync"],
+        ["settings"] = ["CaptureSettingsAsync"],
+        ["observability"] = ["CaptureFeatureUsageAsync", "CaptureLogsAsync", "CaptureObservabilityPageAsync", "CapturePluginMetersAsync", "CaptureSupportedLanguagesAsync"],
+        ["features"] = ["BackToResultsAsync", "CaptureCatalogCompatibilityAsync", "CaptureContainerUpgradeAsync", "CaptureFeaturesLiveAsync", "CaptureHuggingFaceAsync",
+            "CaptureNewForYouAsync", "CaptureSecurityReleaseAsync"],
+        ["dark-mode"] = ["CaptureDarkModeAsync", "CaptureThemeSwitchAsync"],
+        ["theme-notice"] = ["CaptureThemeNoticeAsync"],
+        ["central"] = ["CaptureCentralAsync"],
+        ["sign-in"] = ["CaptureSignInAsync", "SignInLinkFormAsync", "SignInLinkPagesAsync"],
+        ["mail"] = ["CaptureEmailLayoutAsync"],
+        ["offline"] = ["CaptureLogEntryAsync"],
+        ["cloud"] = ["CaptureCloudAsync", "CaptureCloudStoreAsync"],
+        ["plugin-permissions"] = ["CapturePluginPermissionsAsync", "CapturePluginFeaturesAsync"],
+        ["cloud-commerce"] = ["CaptureCloudCommerceAsync"],
+        ["qdrant-offer"] = ["CaptureQdrantOfferAsync"],
+    };
+
+    private HashSet<string>? selectedMethods;
+    private bool selectedMethodsRead;
+
+    /// <summary>
+    /// Whether the run takes the screenshots of <paramref name="area"/>: <see cref="AreaOfEnvironment"/>, and with <c>--only</c> at
+    /// least one selected screenshot of the area (<see cref="AreaMethods"/>).
+    /// </summary>
+    private bool Area(string area)
+    {
+        if (!AreaOfEnvironment(area)) return false;
+        if (!selectedMethodsRead)
+        {
+            selectedMethods = shots.SelectedMethods(Path.Combine(options.RepositoryRoot, "tools", "media", "screenshots", "screenshots.registry.json"), Step);
+            selectedMethodsRead = true;
+            if (selectedMethods is { } read)
+            {
+                var unknown = read.Where(m => !AreaMethods.Values.Any(own => own.Contains(m))).ToList();
+                log(unknown.Count > 0
+                    ? $"  capture methods in no area of AreaMethods (every area runs): {string.Join(", ", unknown)}"
+                    : $"  areas of this selection: {string.Join(", ", AreaMethods.Keys.Where(a => AreaMethods[a].Any(read.Contains)))}");
+            }
+        }
+        if (selectedMethods is not { } methods || methods.Any(m => !AreaMethods.Values.Any(own => own.Contains(m)))) return true;
+        return (area == "main" ? MainAreas : [area]).Any(a => !AreaMethods.TryGetValue(a, out var own) || own.Any(methods.Contains));
+    }
+
     /// <summary>
     /// CONTEXTINDEX_DOCS_AREAS=sign-in,observability limits a run to some areas (for work on their captures; the others keep their
     /// captures): the areas of the main host (user guide, monitoring, developers, administration, settings, observability; "main" for all
     /// of them) and the hosts of their own (central, sign-in, mail, offline, cloud).
     /// </summary>
-    private static bool Area(string area)
+    private static bool AreaOfEnvironment(string area)
     {
         if (Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_AREAS") is not { Length: > 0 } value) return true;
         var areas = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

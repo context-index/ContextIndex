@@ -27,18 +27,18 @@ want their figures next to those of other services, alerting in Grafana, or a hi
 
 <Screenshot
   name="observability/page"
-  alt="The top of the Observability page: the status of the telemetry export and of the log store, and the Export to OpenTelemetry section"
+  alt="The top of the Observability page: the status of the telemetry export and of the log store, and the page's tabs"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Telemetry export</span>: whether the export runs, where to and since when ([below](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Log store</span>: the folder, the size of each log and the free space ([below](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Export to OpenTelemetry</span>: endpoint, protocol, interval, headers and the connection test
-   ([below](#export-to-opentelemetry)).
+3. The tabs: <span class="ci-ui" data-key="Status">Status</span> (these cards), <span class="ci-ui" data-key="ObsExportTitle">Export to OpenTelemetry</span>: endpoint, protocol, interval, headers and the connection test ([below](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">What is exported</span> ([below](#what-is-exported)) and <span class="ci-ui" data-key="ObsGrafanaSetup">Grafana setup</span> ([below](#grafana)).
 
 Below the export follow <span class="ci-ui" data-key="ObsMetricsTitle">Metrics</span>: which metric groups are sent ([below](#metrics)), then
 <span class="ci-ui" data-key="ObsSignalTraces">Traces</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Logs to OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Privacy</span>,
