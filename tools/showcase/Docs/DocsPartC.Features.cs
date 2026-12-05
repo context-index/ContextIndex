@@ -92,8 +92,12 @@ public sealed partial class DocsPartC
             featuresLiveCaptured = true;
             await CaptureFeaturesLiveAsync(page);
         }
-        await GuardAsync($"embeddings/catalog-compatibility [{variant}]", () => CaptureCatalogCompatibilityAsync(page, variant));
-        if (StandIns.Available) await CaptureHuggingFaceAsync(page, variant);
+        // Both wait up to a minute for their card: skipped when --only asks for neither (a run of other screenshots lost four minutes
+        // per language to them).
+        if (shots.Wanted("embeddings/catalog-compatibility"))
+            await GuardAsync($"embeddings/catalog-compatibility [{variant}]", () => CaptureCatalogCompatibilityAsync(page, variant));
+        string[] huggingFace = ["embeddings/hf-installed", "embeddings/hf-search", "embeddings/hf-check-ok", "embeddings/hf-check-incompatible", "embeddings/hf-unusable"];
+        if (StandIns.Available && huggingFace.Any(shots.Wanted)) await CaptureHuggingFaceAsync(page, variant);
         await CaptureSecurityReleaseAsync(page, variant);
         await CaptureNewForYouAsync(page, variant);
     }
