@@ -98,6 +98,9 @@ public sealed partial class DocsPartC
             await GuardAsync($"embeddings/catalog-compatibility [{variant}]", () => CaptureCatalogCompatibilityAsync(page, variant));
         string[] huggingFace = ["embeddings/hf-installed", "embeddings/hf-search", "embeddings/hf-check-ok", "embeddings/hf-check-incompatible", "embeddings/hf-unusable"];
         if (StandIns.Available && huggingFace.Any(shots.Wanted)) await CaptureHuggingFaceAsync(page, variant);
+        // One variant at a time, outside the live states captured in all four variants at once (the stand-in is global).
+        if (new[] { "embeddings/vulkan-driver", "embeddings/nvidia-vulkan", "embeddings/accelerators" }.Any(shots.Wanted))
+            await GuardAsync($"embeddings/accelerator hints [{variant}]", () => CaptureAcceleratorHintsAsync(page, variant));
         await CaptureSecurityReleaseAsync(page, variant);
         await CaptureNewForYouAsync(page, variant);
     }
@@ -172,12 +175,6 @@ public sealed partial class DocsPartC
                     await live.Locator("[data-testid=embedding-live-usage] [data-testid=live-usage-progress][data-running=true]").First
                         .WaitForAsync(new() { Timeout = 120_000 });
                     await SettleAsync(live);
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/vulkan-driver", "[data-ui-id='admin.models.hardware-tab.vulkan-driver'] >> nth=0");
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/nvidia-vulkan", "[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia'] >> nth=0");
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.accelerators']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/accelerators", "[data-ui-id='admin.models.hardware-tab.accelerators'] >> nth=0");
                     if (await live.Locator("[data-ui-id='admin.models.hardware-tab.calibration']").CountAsync() > 0)
                         await DetailAsync(live, variant, "embeddings/calibration", "[data-ui-id='admin.models.hardware-tab.calibration'] >> nth=0");
                     await PageAsync(live, variant, "embeddings/hardware", "/admin/models?tab=hardware", new Regions
@@ -202,6 +199,36 @@ public sealed partial class DocsPartC
         }
         if (runId != default) await UserGuideWaitForRunAsync(runId, TimeSpan.FromMinutes(30));
         if (secondRunId != default) await UserGuideWaitForRunAsync(secondRunId, TimeSpan.FromMinutes(30));
+    }
+
+    // ------------------------------------------------------------------ GPU hints of the Hardware tab (stand-in hardware)
+
+    /// <summary>
+    /// The Vulkan driver hint with its NVIDIA diagnosis and the acceleration pack suggestion of the Hardware tab. Both depend on the machine,
+    /// so they are shown with <see cref="DocsAcceleratorHints"/>. The tab keeps the hardware detection until it is made again: it is made
+    /// again with the stand-in and, afterwards, without it, so every other capture shows this machine's detection.
+    /// </summary>
+    private async Task CaptureAcceleratorHintsAsync(IPage page, DocsVariant variant)
+    {
+        const string hardware = "[data-ui-id='admin.models.hardware-tab.";
+        var probe = host.Services.GetRequiredService<EmbeddingHardwareProbe>();
+        DocsAcceleratorHints.Enabled = true;
+        try
+        {
+            await probe.GetAsync(refresh: true);
+            await GotoAsync(page, "/admin/models?tab=hardware");
+            foreach (var id in new[] { "vulkan-driver", "vulkan-driver.nvidia", "accelerators" })
+                await page.Locator($"{hardware}{id}']").First.WaitForAsync();
+            await DetailAsync(page, variant, "embeddings/vulkan-driver", $"{hardware}vulkan-driver'] >> nth=0");
+            await DetailAsync(page, variant, "embeddings/nvidia-vulkan", $"{hardware}vulkan-driver.nvidia'] >> nth=0");
+            await DetailAsync(page, variant, "embeddings/accelerators", $"{hardware}accelerators'] >> nth=0");
+        }
+        finally
+        {
+            DocsAcceleratorHints.Enabled = false;
+            await probe.GetAsync(refresh: true);
+        }
+        await GotoAsync(page, "/admin/models?tab=hardware");
     }
 
     // ------------------------------------------------------------------ catalog card: compatibility and expected speed
