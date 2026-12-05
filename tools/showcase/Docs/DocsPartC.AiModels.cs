@@ -60,8 +60,8 @@ public sealed partial class DocsPartC
         await SettleAsync(page);
         await DetailAsync(page, variant, "ai-models/search-filters", "[data-testid=ai-hf-filters]", new Regions
         {
-            { "params", "union:[data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.minimum'], [data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.maximum']" },
-            { "max-size", "[data-ui-id='admin.ai-models.hugging-face.find-model.filters.max-size']" },
+            { "params", "union:.ci-field:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.minimum']), .ci-field:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.params.maximum'])" },
+            { "max-size", ".ci-field:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.max-size'])" },
             { "task", "[data-ui-id='admin.ai-models.hugging-face.find-model.filters.task']" },
             { "fits-memory", "label:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.fits-memory'])" },
             { "permissive", "label:has([data-ui-id='admin.ai-models.hugging-face.find-model.filters.permissive'])" },
