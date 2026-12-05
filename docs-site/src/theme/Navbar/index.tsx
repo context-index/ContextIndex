@@ -170,6 +170,14 @@ function TopBar(): ReactNode {
 
   return (
     <div className="site-topbar" data-testid="site-topbar" ref={bar}>
+      {/* Docusaurus' table of contents measures `.navbar` for its anchor offset (theme-common useTOCHighlight) and fails without one:
+          an invisible marker as tall as this top bar. Inline styles override Infima's .navbar rules. */}
+      <div
+        className="navbar"
+        aria-hidden="true"
+        style={{position: 'absolute', top: 0, left: 0, width: 0, height: 'var(--ci-site-header-h, 76px)', padding: 0, margin: 0,
+          border: 0, boxShadow: 'none', background: 'none', visibility: 'hidden', pointerEvents: 'none'}}
+      />
       <header className="site-header">
         <a className="brand" href={home} aria-label={homeLabel}>
           <img className="logo-dark" src={useBaseUrl('/img/brand/contextindex-lockup-horizontal-dark.svg')} alt="ContextIndex" width={212} height={45} />
