@@ -628,7 +628,9 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 await GotoAsync(page, "/admin/ai-models?tab=installed");
                 await shots.PageAsync(page, variant, "ai-models/tab-installed", "/admin/ai-models?tab=installed", new Regions
                 {
-                    { "tab", "[data-ui-id='admin.ai-models.tab.installed']" },
+                    // The tab row as a whole: beside the Installed tab (between two others, under the subtitle) a longer translation
+                    // (es, fr, tr) leaves no free place for the number.
+                    { "tabs", "[role=tablist]:has([data-ui-id='admin.ai-models.tab.installed'])" },
                 }, until: "[role=tablist]", below: 520, fade: true);
                 await GotoAsync(page, "/admin/ai-models?tab=find");
                 await shots.PageAsync(page, variant, "ai-models/tab-find", "/admin/ai-models?tab=find", new Regions
