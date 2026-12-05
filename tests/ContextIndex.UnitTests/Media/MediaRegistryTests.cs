@@ -49,6 +49,31 @@ public sealed class MediaRegistryTests : IDisposable
     }
 
     [Fact]
+    public void Confirm_binds_existing_images_only_when_every_changed_part_is_allowed()
+    {
+        var registry = Registry(repo);
+        Generate(registry, repo);
+        var after = Edit(repo, Resx + ".de.resx", "Statistik", "Statistiken");
+        var set = new ShotSet(Model(after, registry), registry);
+        RegistryBuilder.UpdateStatus(registry, set);
+        var images = registry.Shots.SelectMany(s => s.Variants.Values).Select(v => v.Sha256).ToList();
+
+        // Only the text changed: the default parts (capture, compose) do not cover it, so nothing is bound.
+        Assert.Equal((0, 4), RegistryBuilder.Confirm(registry, set, ["capture", "compose"]));
+        Assert.Equal(4, registry.Shots.Sum(s => s.Variants.Values.Count(v => v.Status == Statuses.Outdated)));
+
+        // A selection: only the light variants, with the text allowed.
+        Assert.Equal((2, 0), RegistryBuilder.Confirm(registry, set, ["text"], (_, key) => key.EndsWith(".light", StringComparison.Ordinal)));
+        Assert.Equal("valid", registry.Find("overview/stats")!.Variants["de.light"].Status);
+        Assert.Equal("outdated", registry.Find("overview/stats")!.Variants["de.dark"].Status);
+
+        // The images are bound as they are: no file, no hash changes; a variant without an image is never confirmed.
+        Assert.Equal(images, registry.Shots.SelectMany(s => s.Variants.Values).Select(v => v.Sha256).ToList());
+        RegistryBuilder.UpdateStatus(registry, set);
+        Assert.Equal(2, registry.Shots.Sum(s => s.Variants.Values.Count(v => v.Status == Statuses.Outdated)));
+    }
+
+    [Fact]
     public void Obsolete_screenshots_are_removed_and_new_ones_registered()
     {
         var registry = Registry(repo);
