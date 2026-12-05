@@ -108,13 +108,11 @@ public sealed partial class DocsPartC
         await GotoAsync(page, "/license");
         await page.Locator("[data-testid=lic-summary]").WaitForAsync();
         await SettleAsync(page);
-        await PageAsync(page, variant, "license/page", "/license", new Regions
-        {
-            { "summary", "[data-testid=lic-summary]" },
-            { "github", "[data-ui-id='license.summary.github']" },
-            { "english", "[data-testid=lic-english-note]" },
-            { "text", "[data-testid=lic-text-section]" },
-        }, until: "[data-testid=lic-text-section]", below: 0, fade: true);
+        var regions = new Regions { { "summary", "[data-testid=lic-summary]" } };
+        // The note that only the English text is binding exists in the other languages only.
+        if (await page.Locator("[data-testid=lic-english-note]").CountAsync() > 0) regions.Add("english", "[data-testid=lic-english-note]");
+        regions.Add("text", "[data-testid=lic-text-section]");
+        await PageAsync(page, variant, "license/page", "/license", regions, until: "[data-testid=lic-text-section]", below: 0, fade: true);
     }
 
     // ------------------------------------------------------------------ Integrations & MCP (/developers)
@@ -394,6 +392,8 @@ public sealed partial class DocsPartC
         await GotoAsync(page, "/admin/ai-models#hardware");
         // GPU acceleration without an acceleration pack: the hint where to get one, and every GPU of this machine on the built-in provider.
         await page.Locator("[data-testid=plugin-acceleration] [data-testid=plugin-acceleration-effective]").First.WaitForAsync();
+        // No focus outline of the navigation on the card's heading.
+        await page.EvaluateAsync("() => document.activeElement?.blur()");
         await DetailAsync(page, variant, "plugins/acceleration", "[data-testid=plugin-acceleration]", new Regions
         {
             { "refresh", "[data-testid=plugin-acceleration-refresh]" },
