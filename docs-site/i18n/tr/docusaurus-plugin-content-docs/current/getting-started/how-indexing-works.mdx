@@ -1,30 +1,42 @@
 ---
 title: "Dizinleme nasıl çalışır"
-description: "Diskteki bir dosyadan sıralanmış bir arama sonucuna uzanan on bir adım: ContextIndex'in formülleri ve sabitleri ile animasyonlu bir anlatım."
+description: "Diskteki bir dosyadan sıralanmış bir arama sonucuna on bir adım: ContextIndex'in formülleri ve sabitleri, embedding hesaplayan aygıtlar, dizini kimlerin okuduğu ve bir çalışmanın neler bildirdiği, ayrıca web sitesindeki iki animasyonlu anlatımın bağlantıları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-import IndexingExplainer from '@site/src/components/IndexingExplainer';
 import ThemedImage from '@theme/ThemedImage';
 
 ContextIndex bir projenin dosyalarını metin bölümlerine, vektörlere, arama terimlerine ve bir bilgi grafiğine dönüştürür ve arama yaptığınızda
 bunları birleştirir. Bu sayfa bir dosyayı on bir adım boyunca izler. Terimler [Kavramlar ve sözlük](./concepts) sayfasında tanımlanır.
 
-## Animasyonlu anlatım {#explainer}
+## Animasyonlu anlatımlar {#explainer}
 
-Anlatım, bu belgelerin parçası olan ve ağ erişimi gerektirmeyen tek bir sayfadır. Her adımı örnek verilerle canlandırır; formüller ve sabitler
-ürünün kendisine aittir ve her adım bunların geldiği kaynak dosyaları listeler.
+ContextIndex web sitesinin iki sayfası aynı süreci örnek verilerle canlandırır; formüller ve sabitler ürünün kendisine aittir ve iki
+sayfa da bunların geldiği kaynak dosyaları listeler.
 
-<IndexingExplainer title="Animasyonlu dizinleme ve arama" openLabel="Anlatımı yeni sekmede aç" />
+**[Dizinleme nasıl çalışır](https://contextindex.ch/tr/how-indexing-works)** bu sayfanın on bir adımını, her birini formülüyle
+birlikte canlandırır.
 
 <ThemedImage
-  alt="Anlatımın 10. adımı: anahtar kelime sıralaması ile vektör sıralaması tek bir sıralamada birleştirilir"
+  alt="“Dizinleme nasıl çalışır” anlatımının 10. adımı: anahtar kelime sıralaması ile vektör sıralaması tek bir sıralamada birleştirilir"
   sources={{
-    light: require('./img/how-indexing-works/fusion-light.png').default,
-    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+    light: require('./img/how-indexing-works/steps-light.png').default,
+    dark: require('./img/how-indexing-works/steps-dark.png').default,
+  }}
+/>
+
+**[Dizinleme işlem hattı](https://contextindex.ch/tr/indexing-pipeline)** bir çalışmanın bileşenlerini (dosya işleme, embedding aygıt
+havuzu, proje depolaması, okuyucular ve çalışma sinyalleri) gösterir, bir çalışmayı on dört an boyunca izler, artımlı bir çalışma, bir Git
+dalı değişikliği veya yeniden deneme gibi senaryoları oynatır ve her bileşenin kaynak dosyasını belirtir.
+
+<ThemedImage
+  alt="“Dizinleme işlem hattı” anlatımı: yerel embedding aygıtının seçildiği anda bileşenlere genel bakış"
+  sources={{
+    light: require('./img/how-indexing-works/pipeline-light.png').default,
+    dark: require('./img/how-indexing-works/pipeline-dark.png').default,
   }}
 />
 
@@ -66,6 +78,13 @@ kesilmiş olarak alır.
 Model tüm belirteçleri birlikte okur ve her belirteç için bir durum döndürür. Ortalama havuzlama bunları tek bir vektörde toplar; varsayılan
 `multilingual-e5-small` modelinde 384 sayıdır. L2 normalleştirmesi vektörü 1 uzunluğuna getirir, böylece kosinüs benzerliği sonradan bir nokta
 çarpımı olur. Modeller <span class="ci-ui" data-key="NavModels">Modeller ve Embedding'ler</span> sayfasında yönetilir.
+
+**Embedding hangi aygıtta hesaplanır.** Yerel modeller ONNX Runtime içinde çalışır. Otomatik seçimde Windows uygun bir GPU üzerinde
+DirectML ile, Apple Silicon'lı bir Mac CoreML ile, Linux ise CPU üzerinde başlar; ardından arka planda bir kalibrasyon CPU'yu ve GPU'yu
+(Linux'ta Vulkan üzerinden WebGPU) ölçer ve daha hızlı olanı tutar. `int8` modelleri CPU'da kalır. Yöneticiler bunun yerine bir modeli
+CPU'ya veya belirli bir GPU'ya sabitleyebilir. Bir model GPU'ya yüklenemezse ya da GPU hesaplama sırasında arızalanırsa işi CPU devralır.
+Her vektör uzayı, vektörlerini üreten aygıtı korur: başka bir aygıt farklı vektörler verecekse (sabit deneme metinlerinde 0,999'un altında
+bir kosinüs benzerliği), vektörler hiç karışmasın diye embedding varsayılan olarak o aygıt geri gelene kadar duraklar.
 
 ### 6. Metni, terimleri ve vektörleri sakla {#store}
 
@@ -111,9 +130,34 @@ testlerle ilgili değilse, test dosyalarındaki sonuçlar puanlarının bir böl
 böylece tanım, onu kullanan testlerin üstünde yer alır. <span class="ci-ui" data-key="RerankTitle">Aramayı yeniden sıralama</span> altında seçilen bir yeniden sıralama eklentisi ardından öndeki
 sonuçları yeniden sıralayabilir. Varlık aramaları ad eşleşmesine, türe ve ad uzunluğuna göre sıralanır.
 
+## Dizini kimler okur {#readers}
+
+Dizinlemede ne bir sohbet ajanı ne de üretilmiş bir özet yer alır: dizini ayrıştırıcılar, yapısal kurallar ve bağlayıcı oluşturur, embedding
+modeli ise yalnızca metni vektöre dönüştürür. Tamamlanan dizini şunlar okur:
+
+- pano: [Ara](../user-guide/search), [Bilgi Gezgini](../user-guide/knowledge-explorer) ve aynı erişimle arayan
+  [Yapay zekâ sohbeti](../user-guide/ai-chat);
+- [HTTP API](../http-api/): `GET /api/v1/search` arar, `POST /api/v1/manage/projects/{id}/index` bir çalışma başlatır;
+- [CLI](../cli/): `contextindex index` ve `contextindex search` doğrudan yerel dizin üzerinde çalışır;
+- [MCP](../mcp/) üzerinden kodlama ajanları; `search_knowledge`, `find_entities` ve `get_indexing_status` gibi araçlarla.
+
+Sonuçlar dosyalarını ve satır aralıklarını belirtir.
+
+## Bir çalışma neleri bildirir {#run-signals}
+
+- **İlerleme:** <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span> sayfası her aşamayı canlı gösterir;
+  `GET /api/v1/monitoring/indexing/runs/{runId}` aynı durumu, süreleri ve ilerlemeyi döndürür.
+- **Denetim günlüğü:** bir çalışmayı kimin veya neyin kuyruğa aldığı (bir kullanıcı, API, CLI ya da zamanlayıcı, dosya izleyici ve
+  sunucunun başlatılması), duraklatmalar, iptaller ve sonuç, ayrıca bir aygıt havuzundaki her aygıtın ne yaptığı
+  ([Güvenlik ve Denetim](../administration/security-and-audit)).
+- **Kullanım istatistikleri:** yol veya ad içermeyen, aralıklara yuvarlanmış anonim sayımlar; yalnızca kullanım istatistikleri açıkken
+  ([Anonim kullanım istatistikleri](../administration/usage-statistics)).
+- **Telemetri:** kendi izlemeniz için `ContextIndex` ölçerinin metrikleri ([Gözlemlenebilirlik](../administration/observability)).
+
 ## İlgili sayfalar {#related-pages}
 
 - [Kavramlar ve sözlük](./concepts)
 - [Ara](../user-guide/search) ve [Dizinleme İşleri](../user-guide/indexing-jobs)
 - [Ayarlar](../administration/settings#search-defaults)
+- [Modeller ve Embedding'ler](../user-guide/models-and-embeddings) ve [Vektör arama](../administration/vector-search)
 - [Mimari](../developer-guide/architecture)

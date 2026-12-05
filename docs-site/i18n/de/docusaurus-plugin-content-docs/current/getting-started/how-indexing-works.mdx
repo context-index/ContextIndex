@@ -1,30 +1,42 @@
 ---
 title: "So funktioniert die Indizierung"
-description: "Elf Schritte von der Datei auf der Platte bis zum sortierten Suchergebnis, mit den Formeln und Konstanten von ContextIndex und einer animierten Erklärung."
+description: "Elf Schritte von der Datei auf der Platte bis zum sortierten Suchergebnis, mit den Formeln und Konstanten von ContextIndex, den Geräten für das Embedding, den Lesern des Index und dem, was ein Lauf meldet, und Links zu den beiden animierten Erklärungen auf der Website."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-import IndexingExplainer from '@site/src/components/IndexingExplainer';
 import ThemedImage from '@theme/ThemedImage';
 
 ContextIndex macht aus den Dateien eines Projekts Abschnitte, Vektoren, Suchbegriffe und einen Wissensgraphen und führt sie bei der Suche zusammen.
 Diese Seite verfolgt eine Datei durch elf Schritte. Die Begriffe sind unter [Konzepte und Glossar](./concepts) erklärt.
 
-## Die animierte Erklärung {#explainer}
+## Die animierten Erklärungen {#explainer}
 
-Die Erklärung ist eine einzelne Seite, die zu dieser Dokumentation gehört und keinen Netzwerkzugriff braucht. Jeder Schritt ist mit
-Beispieldaten animiert; die Formeln und Konstanten sind die des Produkts, und jeder Schritt nennt die Quelldateien, aus denen sie stammen.
+Zwei Seiten der ContextIndex-Website animieren denselben Ablauf mit Beispieldaten; die Formeln und Konstanten sind die des Produkts,
+und beide Seiten nennen die Quelldateien, aus denen sie stammen.
 
-<IndexingExplainer title="Indizierung und Suche, animiert" openLabel="Erklärung in einem neuen Tab öffnen" />
+**[So funktioniert die Indizierung](https://contextindex.ch/de/how-indexing-works)** animiert die elf Schritte dieser Seite, jeden mit
+seiner Formel.
 
 <ThemedImage
-  alt="Schritt 10 der Erklärung: Die Stichwort-Rangliste und die Vektor-Rangliste werden zu einer Rangliste zusammengeführt"
+  alt="Schritt 10 der Erklärung «So funktioniert die Indizierung»: Die Stichwort-Rangliste und die Vektor-Rangliste werden zu einer Rangliste zusammengeführt"
   sources={{
-    light: require('./img/how-indexing-works/fusion-light.png').default,
-    dark: require('./img/how-indexing-works/fusion-dark.png').default,
+    light: require('./img/how-indexing-works/steps-light.png').default,
+    dark: require('./img/how-indexing-works/steps-dark.png').default,
+  }}
+/>
+
+**[Indizierungspipeline](https://contextindex.ch/de/indexing-pipeline)** zeigt die Komponenten eines Laufs (Dateiverarbeitung, den
+Embedding-Gerätepool, den Projektspeicher, die Leser und die Laufsignale), verfolgt einen Lauf durch vierzehn Momente, spielt Szenarien wie
+einen inkrementellen Lauf, einen Wechsel des Git-Branches oder eine Wiederholung ab und nennt die Quelldatei jeder Komponente.
+
+<ThemedImage
+  alt="Die Erklärung «Indizierungspipeline»: die Übersicht der Komponenten, in dem Moment, in dem das lokale Embedding-Gerät gewählt wird"
+  sources={{
+    light: require('./img/how-indexing-works/pipeline-light.png').default,
+    dark: require('./img/how-indexing-works/pipeline-dark.png').default,
   }}
 />
 
@@ -67,6 +79,14 @@ erhält den Text mit seinem Passage-Präfix, tokenisiert und bei 512 Tokens abge
 Das Modell liest alle Tokens gemeinsam und liefert pro Token einen Zustand. Mean-Pooling mittelt sie zu einem Vektor, beim Standardmodell
 `multilingual-e5-small` 384 Zahlen, und die L2-Normalisierung bringt ihn auf die Länge 1, sodass die Kosinusähnlichkeit später ein
 Skalarprodukt ist. Modelle verwaltest du auf der Seite <span class="ci-ui" data-key="NavModels">Modelle &amp; Embeddings</span>.
+
+**Welches Gerät das Embedding rechnet.** Lokale Modelle laufen in ONNX Runtime. Bei der automatischen Wahl startet Windows auf einer
+geeigneten GPU über DirectML, ein Mac mit Apple Silicon über CoreML und Linux auf der CPU; eine Kalibrierung im Hintergrund misst dann CPU
+und GPU (unter Linux WebGPU über Vulkan) und behält die schnellere. `int8`-Modelle bleiben auf der CPU. Administratoren können ein Modell
+stattdessen fest der CPU oder einer bestimmten GPU zuweisen. Lässt sich ein Modell nicht auf der GPU laden oder fällt die GPU während des
+Embeddings aus, übernimmt die CPU. Jeder Vektorraum behält das Gerät, das seine Vektoren erzeugt hat: Würde ein anderes Gerät andere
+Vektoren liefern (eine Kosinus-Ähnlichkeit unter 0,999 auf festen Prüftexten), pausiert das Embedding standardmässig, bis dieses Gerät
+zurück ist, damit sich die Vektoren nie vermischen.
 
 ### 6. Text, Begriffe und Vektoren speichern {#store}
 
@@ -114,9 +134,34 @@ Quelldatei definiert, und geht es nicht um Tests, verlieren Treffer in Testdatei
 (<span class="ci-ui" data-key="TestFilePenalty">Abwertung von Testdateien</span>), sodass die Definition vor den Tests steht, die sie verwenden. Ein unter <span class="ci-ui" data-key="RerankTitle">Neuordnung der Suchergebnisse</span> gewähltes Reranker-Plugin kann
 danach die vordersten Ergebnisse neu ordnen. Abfragen nach Entitäten sind nach Namensübereinstimmung, Art und Namenslänge sortiert.
 
+## Wer den Index liest {#readers}
+
+An der Indizierung sind weder ein Chat-Agent noch eine generierte Zusammenfassung beteiligt: Parser, Strukturregeln und der Linker bauen den
+Index, und das Embedding-Modell macht aus Text nur Vektoren. Den fertigen Index lesen:
+
+- das Dashboard: die [Suche](../user-guide/search), der [Wissens-Explorer](../user-guide/knowledge-explorer) und der
+  [KI-Chat](../user-guide/ai-chat), der über dieselbe Suche liest;
+- die [HTTP-API](../http-api/): `GET /api/v1/search` sucht, und `POST /api/v1/manage/projects/{id}/index` startet einen Lauf;
+- die [CLI](../cli/): `contextindex index` und `contextindex search` arbeiten direkt auf dem lokalen Index;
+- Coding-Agents über [MCP](../mcp/), mit Werkzeugen wie `search_knowledge`, `find_entities` und `get_indexing_status`.
+
+Die Ergebnisse nennen ihre Datei und ihren Zeilenbereich.
+
+## Was ein Lauf meldet {#run-signals}
+
+- **Fortschritt:** Die Seite <span class="ci-ui" data-key="NavIndexingJobs">Indizierungsjobs</span> zeigt jede Phase live;
+  `GET /api/v1/monitoring/indexing/runs/{runId}` liefert denselben Status, die Zeiten und den Fortschritt.
+- **Audit-Protokoll:** wer oder was einen Lauf eingereiht hat (eine Person, die API, die CLI oder der Zeitplan, die Dateiüberwachung und der
+  Start des Servers), Pausen, Abbrüche und das Ergebnis, und was jedes Gerät eines Gerätepools geleistet hat
+  ([Sicherheit & Audit](../administration/security-and-audit)).
+- **Nutzungsstatistik:** anonyme, in Bereiche gerundete Zahlen ohne Pfade oder Namen, nur wenn die Nutzungsstatistik eingeschaltet ist
+  ([Anonyme Nutzungsstatistik](../administration/usage-statistics)).
+- **Telemetrie:** die Metriken des Meters `ContextIndex` für dein eigenes Monitoring ([Observability](../administration/observability)).
+
 ## Verwandte Seiten {#related-pages}
 
 - [Konzepte und Glossar](./concepts)
 - [Suche](../user-guide/search) und [Indizierungsjobs](../user-guide/indexing-jobs)
 - [Einstellungen](../administration/settings#search-defaults)
+- [Modelle & Embeddings](../user-guide/models-and-embeddings) und [Vektorsuche](../administration/vector-search)
 - [Architektur](../developer-guide/architecture)
