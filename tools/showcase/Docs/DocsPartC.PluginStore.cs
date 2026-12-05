@@ -15,6 +15,9 @@ public sealed partial class DocsPartC
 {
     private const string StoreSection = "[data-testid=plugin-store]";
 
+    /// <summary>A package of a free plugin with free-plugin terms, built by the cloud host (null on the other hosts).</summary>
+    private string? freeTermsPackage;
+
     private async Task CapturePluginStoreAsync(IPage page, DocsVariant variant)
     {
         await GotoAsync(page, "/admin/plugins/store");
@@ -106,6 +109,28 @@ public sealed partial class DocsPartC
         {
             { "badge", "[data-ui-id='admin.plugins.detail.test']" },
         });
+        // A package with a trusted publisher signature is approved by confirming the review (not approved here).
+        await GuardAsync($"plugins/approve-verified [{variant}]", async () =>
+        {
+            await GotoAsync(page, "/admin/plugins/sample-proto");
+            await page.Locator("[data-testid=plugin-approve]").First.ClickAsync();
+            await page.Locator("[data-testid=plugin-reviewed]").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/approve-verified", "dialog:has([data-testid=plugin-approve-dialog])");
+            await page.Keyboard.PressAsync("Escape");
+        });
+        // The upload of a free plugin with free-plugin terms: refused until the terms are accepted (they are not accepted, nothing is installed).
+        if (freeTermsPackage is { } freePackage)
+            await GuardAsync($"plugins/upload-free-terms [{variant}]", async () =>
+            {
+                await GotoAsync(page, "/admin/plugins");
+                await page.GetByTestId("plugin-upload-open").ClickAsync();
+                await page.Locator("[data-testid=plugin-upload-input]").SetInputFilesAsync(freePackage);
+                await page.Locator("[data-testid=plugin-upload-free-terms]").WaitForAsync(new() { Timeout = 30_000 });
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/upload-free-terms", "[data-testid=plugin-upload-free-terms]", pad: PanelPad);
+                await page.Keyboard.PressAsync("Escape");
+            });
         await GotoAsync(page, "/admin/plugins/store");
         await page.Locator($"{StoreSection} [data-testid=plugin-store-card-open]").First.ClickAsync();
         const string detail = "dialog[data-testid=plugin-store-detail]";

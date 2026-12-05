@@ -72,6 +72,23 @@ public sealed class RealRepositoryMediaTests
     }
 
     [Fact]
+    public void Every_real_screenshot_has_a_dark_variant_in_every_language_except_the_ones_without_a_dark_theme()
+    {
+        var (_, _, registry, current) = State.Value;
+        var languages = current.Model.Languages.Select(l => l.Code).ToList();
+        // The light-only screenshots are real captures of the generator.
+        Assert.All(ScreenshotThemes.LightOnly, id => Assert.True(current.Model.Captures.Calls.ContainsKey(id), id + " is not captured"));
+        Assert.Equal(["light", "dark"], registry.Themes);
+        foreach (var shot in registry.Shots)
+        {
+            var themes = ScreenshotThemes.LightOnly.Contains(shot.Id) ? new[] { "light" } : ["light", "dark"];
+            var expected = (shot.Languages ?? languages).SelectMany(l => themes.Select(t => l + "." + t)).Order(StringComparer.Ordinal);
+            Assert.True(expected.SequenceEqual(shot.Variants.Keys.Order(StringComparer.Ordinal)),
+                $"{shot.Id}: variants {string.Join(", ", shot.Variants.Keys.Order(StringComparer.Ordinal))}");
+        }
+    }
+
+    [Fact]
     public void A_change_to_the_real_dashboard_affects_only_the_screenshots_that_show_it()
     {
         var (_, _, registry, current) = State.Value;
@@ -105,9 +122,10 @@ public sealed class RealRepositoryMediaTests
             "<data name=\"NavOverview\" xml:space=\"preserve\"><value>لوحة المعلومات</value></data>");
         Assert.NotEmpty(report.Variants);
         Assert.All(report.Variants, v => Assert.Equal("ar", v.Language));
-        // ContextIndex has the light theme only: core screenshots have light variants only.
+        // Every screenshot has a light and a dark variant (the dark theme is the Dark Mode plugin's): a translation reaches both.
         Assert.Contains(report.Variants, v => v.Id == "overview/page" && v.Theme == "light");
-        Assert.DoesNotContain(report.Variants, v => v.Theme == "dark" && !v.Id.StartsWith("dark-mode/", StringComparison.Ordinal));
+        Assert.Contains(report.Variants, v => v.Id == "overview/page" && v.Theme == "dark");
+        Assert.DoesNotContain(report.Variants, v => v.Theme == "dark" && ScreenshotThemes.LightOnly.Contains(v.Id));
         Assert.All(report.Variants, v => Assert.Equal(["text"], v.Parts));
     }
 }

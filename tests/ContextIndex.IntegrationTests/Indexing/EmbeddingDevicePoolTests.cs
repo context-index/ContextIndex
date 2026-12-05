@@ -152,6 +152,8 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         }
         Assert.Equal(0, provider.Listed);
         Assert.Equal(3 * 64, provider.OwnPassages);
+        // A pool the provider kept from an earlier stage is freed once no pool is planned.
+        Assert.Equal(3, provider.PoolsReleased);
     }
 
     [Fact]
@@ -233,7 +235,242 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         Assert.Equal(1234, request.Devices.Single(d => d.Id == "gpu:a").MeasuredTextsPerSecond);
         Assert.Null(request.Devices.Single(d => d.Id == "cpu").MeasuredTextsPerSecond);
         Assert.Equal(32, request.PendingTexts);
+        // The file stage had finished: the pending texts are the whole work.
+        Assert.Equal(32, request.PlannedTexts);
         Assert.Equal("fake-model", request.Model);
+    }
+
+    [Fact]
+    public async Task A_stage_that_starts_with_the_file_stage_plans_its_pool_by_the_texts_the_run_will_store()
+    {
+        // A full index of a new project: nothing is stored when the embedding stage starts (P-24: the pool saw 0 pending texts).
+        var store = await database.CreateStoreAsync();
+        var project = PipelineStore.NewProject();
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero));
+        var scheduler = new PoolScheduler();
+        var signal = new EmbeddingWorkSignal();
+        var stage = Indexer(store, provider, scheduler).EmbedProjectAsync(project, Options(), signal, new EmbeddingStageContext(), Ct);
+
+        // The stage waits for the file list before it plans the pool.
+        await Task.Delay(200, Ct);
+        Assert.Empty(scheduler.Requests);
+        signal.AddPlanned(3000);
+        signal.PlanComplete();
+        await WaitUntilAsync(() => !scheduler.Requests.IsEmpty);
+        var request = scheduler.Requests.Single();
+        Assert.Equal(0, request.PendingTexts);
+        Assert.Equal(3000, request.PlannedTexts);
+
+        // The file stage stores its chunks; the pool embeds them.
+        var source = Guid.NewGuid();
+        await store.UpsertDocumentsAsync(Enumerable.Range(0, 5).Select(d => PipelineStore.Document(project, source, $"src/late{d}.cs",
+            Enumerable.Range(0, 10).Select(t => $"{project} late {d}-{t}").ToList())).ToList(), Ct);
+        signal.Pulse(50);
+        signal.Complete();
+        var result = await stage;
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(50, result.Embedded);
+        Assert.Equal(0, provider.OwnPassages);
+        Assert.Equal(50, provider.Devices.Sum(d => d.Texts.Count));
+        Assert.Equal(2, result.PoolDevices!.Count);
+    }
+
+    [Fact]
+    public async Task The_wait_for_the_file_list_is_bounded_and_the_planned_texts_count_what_is_known()
+    {
+        var (store, project) = await ProjectAsync(texts: 20);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero));
+        var scheduler = new PoolScheduler();
+        var signal = new EmbeddingWorkSignal();
+        // One folder of two is listed (its estimate 500 chunks, 20 of them stored already); the second never finishes listing in time.
+        signal.AddPlanned(500);
+        signal.Pulse(20);
+        var stage = Indexer(store, provider, scheduler).EmbedProjectAsync(project, Options() with { PoolPlanWait = TimeSpan.FromMilliseconds(100) }, signal,
+            new EmbeddingStageContext(), Ct);
+        await WaitUntilAsync(() => !scheduler.Requests.IsEmpty);
+        var request = scheduler.Requests.Single();
+        Assert.Equal(20, request.PendingTexts);
+        Assert.Equal(20 + 480, request.PlannedTexts);
+        signal.Complete();
+        Assert.Equal(20, (await stage).Embedded);
+    }
+
+    [Fact]
+    public async Task A_full_index_embeds_on_the_providers_own_device_while_the_pool_opens_and_counts_it_for_that_device()
+    {
+        // P-25, scaled down: the file stage stores 20 x 40 chunks over 2 s (listed at once); the provider's own sessions are loaded on gpu:a
+        // (shared with the pool), gpu:b needs 1.5 s for its sessions and its probe. Before, nothing was embedded until gpu:b was open.
+        var store = await database.CreateStoreAsync();
+        var project = PipelineStore.NewProject();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(5), slots: 2),
+            new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(5), slots: 2) { OpenDelay = TimeSpan.FromMilliseconds(1500) })
+        {
+            OwnDevice = "gpu:a", Clock = clock, OwnPerText = TimeSpan.FromMilliseconds(5),
+        };
+        var scheduler = new PoolScheduler();
+        var context = new EmbeddingStageContext();
+        var signal = new EmbeddingWorkSignal();
+        signal.AddPlanned(800);
+        signal.PlanComplete();
+        var stage = Indexer(store, provider, scheduler).EmbedProjectAsync(project, Options() with { BatchSize = 16 }, signal, context, Ct);
+        var source = Guid.NewGuid();
+        for (var step = 0; step < 20; step++)
+        {
+            await store.UpsertDocumentsAsync(Enumerable.Range(0, 4).Select(d => PipelineStore.Document(project, source, $"src/f{step}-{d}.cs",
+                Enumerable.Range(0, 10).Select(t => $"{project} t {step}-{d}-{t}").ToList())).ToList(), Ct);
+            signal.Pulse(40);
+            await Task.Delay(100, Ct);
+        }
+        provider.Mark("files-done");
+        signal.Complete();
+        var result = await stage;
+        provider.Mark("stage-done");
+        foreach (var (ms, what) in provider.Timeline.OrderBy(t => t.Ms)) TestContext.Current.TestOutputHelper?.WriteLine($"{ms,8:0} ms  {what}");
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(800, result.Embedded);
+        Assert.Equal(0, await store.CountPendingEmbeddingsAsync(Model, [project], Ct));
+        double At(string what) => provider.Timeline.Single(t => t.What == what).Ms;
+        // The own sessions embedded before the pool was open; the pool's devices joined and took work.
+        Assert.True(At("first batch on the provider's own sessions") < At("pool open ends"), "the stage starts before the pool is open");
+        Assert.True(provider.OwnPassages > 0);
+        Assert.All(provider.Devices, d => Assert.True(d.Texts.Count > 0, $"{d.Id} got no work"));
+        Assert.Equal(800, provider.OwnPassages + provider.Devices.Sum(d => d.Texts.Count));
+        // One outcome per device: the own sessions' texts count for gpu:a, the shares add up, the pool was announced once.
+        Assert.Equal(["gpu:a", "gpu:b"], result.PoolDevices!.Select(d => d.DeviceId));
+        Assert.Equal(provider.OwnPassages + provider.Device("gpu:a").Texts.Count, result.PoolDevices!.Single(d => d.DeviceId == "gpu:a").Texts);
+        Assert.All(result.PoolDevices!, d => Assert.Equal(EmbeddingPoolDeviceStates.Active, d.State));
+        Assert.Equal(1.0, result.PoolDevices!.Sum(d => d.Share), 2);
+        Assert.Equal(2, scheduler.Opened!.Executors.Count);
+        Assert.Equal(800, scheduler.Requests.Single().PlannedTexts);
+        var devices = context.Embed.Snapshot().Devices;
+        Assert.Equal(["gpu:a", "gpu:b"], devices.Select(d => d.Id));
+        Assert.Equal(800, devices.Sum(d => d.Done));
+        Assert.True(provider.PoolDisposed);
+    }
+
+    [Fact]
+    public async Task A_pool_that_opens_after_the_stage_ended_is_not_used_and_is_freed()
+    {
+        var (store, project) = await ProjectAsync(texts: 24);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero),
+            new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero) { OpenDelay = TimeSpan.FromMilliseconds(800) }) { OwnDevice = "gpu:a" };
+        var scheduler = new PoolScheduler();
+        var context = new EmbeddingStageContext();
+        var result = await Indexer(store, provider, scheduler).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), context, Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(24, result.Embedded);
+        Assert.Equal(24, provider.OwnPassages);
+        Assert.Null(result.PoolDevices);
+        Assert.Empty(context.Embed.Snapshot().Devices);
+        Assert.Null(scheduler.Opened);
+        // The stage ended while gpu:b still opened: the open is cancelled or its pool freed.
+        await WaitUntilAsync(() => provider.PoolDisposed || provider.OpenCancelled);
+    }
+
+    [Fact]
+    public async Task When_every_device_of_a_joined_pool_fails_the_providers_own_sessions_take_over()
+    {
+        var (store, project) = await ProjectAsync(texts: 200);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(1)) { FailAfterBatches = 1 },
+            new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(1)) { FailAfterBatches = 1 })
+        {
+            OwnDevice = "gpu:a", OwnPerText = TimeSpan.FromMilliseconds(2),
+        };
+        var result = await Indexer(store, provider, new PoolScheduler()).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(200, result.Embedded);
+        Assert.Equal(0, await store.CountPendingEmbeddingsAsync(Model, [project], Ct));
+        Assert.True(provider.OwnPassages > 0);
+        // gpu:a's own sessions kept working: the device stays active; gpu:b failed.
+        Assert.Equal(EmbeddingPoolDeviceStates.Active, result.PoolDevices!.Single(d => d.DeviceId == "gpu:a").State);
+        Assert.Equal(EmbeddingPoolDeviceStates.Failed, result.PoolDevices!.Single(d => d.DeviceId == "gpu:b").State);
+    }
+
+    [Fact]
+    public async Task A_pool_stage_records_the_whole_stage_s_rate_of_its_device_set()
+    {
+        // P-26: 1,200 texts on two devices (about 2.4 s): enough to count.
+        var (store, project) = await ProjectAsync(texts: 1200);
+        var provider = new PoolProvider(new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(4)),
+            new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.FromMilliseconds(4)));
+        var rate = new EmbeddingDeviceSetRate(["gpu:a"], 260) { Single = true, MeasuredAt = DateTimeOffset.UtcNow };
+        var settings = new PoolSettings { SetRates = [(Model, rate), ("other:model@1", rate with { TextsPerSecond = 1 })] };
+        var scheduler = new PoolScheduler();
+        var result = await Indexer(store, provider, scheduler, settings).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(1200, result.Embedded);
+        // The request carried the model's rates (and only the model's).
+        Assert.Same(rate, Assert.Single(scheduler.Requests.Single().MeasuredSetRates!));
+        var (modelKey, stage) = Assert.Single(settings.RecordedRates);
+        Assert.Equal(Model, modelKey);
+        Assert.Equal(("gpu:a+gpu:b", false, 1200L), (string.Join("+", stage.DeviceIds), stage.Single, stage.Texts));
+        Assert.InRange(stage.Seconds, EmbeddingDeviceSetStage.MinSeconds, 60);
+        Assert.Equal(result.Seconds, stage.Seconds, 1);
+    }
+
+    [Fact]
+    public async Task A_stage_the_scheduler_keeps_on_one_device_records_that_device_alone_and_the_reason_for_the_others()
+    {
+        // The provider's own sessions on gpu:a; the scheduler measured one device faster and plans no pool.
+        var (store, project) = await ProjectAsync(texts: 1000);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero))
+        {
+            OwnDevice = "gpu:a", OwnPerText = TimeSpan.FromMilliseconds(3),
+        };
+        var settings = new PoolSettings();
+        var scheduler = new PoolScheduler { KeepOne = "gpu:a" };
+        var result = await Indexer(store, provider, scheduler, settings).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+
+        Assert.False(result.Degraded, result.Message);
+        Assert.Equal(1000, provider.OwnPassages);
+        Assert.Null(result.PoolDevices);
+        Assert.Null(scheduler.Requests.Single().MeasuredSetRates);
+        var (_, stage) = Assert.Single(settings.RecordedRates);
+        Assert.Equal(("gpu:a", true, 1000L), (string.Join("+", stage.DeviceIds), stage.Single, stage.Texts));
+        // The device left out keeps the scheduler's reason in the per-device figures (the pool overview shows it).
+        var (model, outcomes) = Assert.Single(settings.Recorded);
+        Assert.Equal("fake-model", model);
+        var refused = Assert.Single(outcomes);
+        Assert.Equal(("gpu:b", EmbeddingPoolDeviceStates.Refused, "the pool without it was faster"), (refused.DeviceId, refused.State, refused.Reason));
+    }
+
+    [Fact]
+    public async Task A_small_stage_records_no_rate()
+    {
+        var (store, project) = await ProjectAsync(texts: 200);
+        var provider = new PoolProvider(new FakeDevice("gpu:a", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero), new FakeDevice("gpu:b", EmbeddingPoolDeviceKinds.Gpu, TimeSpan.Zero));
+        var settings = new PoolSettings();
+        await Indexer(store, provider, new PoolScheduler(), settings).EmbedProjectAsync(project, Options(), EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
+        Assert.Empty(settings.RecordedRates);
+    }
+
+    [Fact]
+    public void The_planned_texts_of_a_file_follow_its_size_and_the_chunk_target()
+    {
+        Assert.Equal(0, EmbeddingWorkSignal.EstimateChunks(0, 1200));
+        Assert.Equal(1, EmbeddingWorkSignal.EstimateChunks(10, 1200));
+        Assert.Equal(1, EmbeddingWorkSignal.EstimateChunks(1200, 1200));
+        Assert.Equal(2, EmbeddingWorkSignal.EstimateChunks(1201, 1200));
+        Assert.Equal(84, EmbeddingWorkSignal.EstimateChunks(100_000, 1200));
+        // A finished signal: the plan is complete, and the pending texts are the whole work.
+        var finished = EmbeddingWorkSignal.Finished();
+        Assert.True(finished.PlanCompletion.IsCompleted);
+        Assert.Equal(7, EmbeddingIndexer.PlannedTexts(finished, 7));
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(20);
+        while (!condition())
+        {
+            if (DateTime.UtcNow > deadline) Assert.Fail("The condition was not met in time.");
+            await Task.Delay(10, Ct);
+        }
     }
 
     [Fact]
@@ -318,10 +555,15 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public IReadOnlyList<string>? Selected { get; init; }
         public Dictionary<(string, string), double> Measured { get; } = [];
         public ConcurrentQueue<(string Model, IReadOnlyList<EmbeddingPoolDeviceOutcome> Outcomes)> Recorded { get; } = new();
+        public List<(string ModelKey, EmbeddingDeviceSetRate Rate)>? SetRates { get; init; }
+        public ConcurrentQueue<(string ModelKey, EmbeddingDeviceSetStage Stage)> RecordedRates { get; } = new();
 
-        public ValueTask<EmbeddingDevicePoolPreferences> GetAsync(CancellationToken cancellationToken) => ValueTask.FromResult(new EmbeddingDevicePoolPreferences(Selected, Measured));
+        public ValueTask<EmbeddingDevicePoolPreferences> GetAsync(CancellationToken cancellationToken) =>
+            ValueTask.FromResult(new EmbeddingDevicePoolPreferences(Selected, Measured) { SetRates = SetRates });
 
         public void Record(string model, IReadOnlyList<EmbeddingPoolDeviceOutcome> outcomes) => Recorded.Enqueue((model, outcomes));
+
+        public void RecordSetRate(string modelKey, EmbeddingDeviceSetStage stage) => RecordedRates.Enqueue((modelKey, stage));
     }
 
     private sealed class VersionOneScheduler : IEmbeddingWorkScheduler
@@ -348,9 +590,20 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public EmbeddingDevicePool? Opened { get; private set; }
         public int Holds;
 
+        /// <summary>Plans no device and leaves out every device but this one, with a note (one device measured faster).</summary>
+        public string? KeepOne { get; init; }
+
         public EmbeddingDevicePoolPlan PlanDevices(EmbeddingDevicePoolRequest request)
         {
             Requests.Enqueue(request);
+            if (KeepOne is { } kept)
+            {
+                return new EmbeddingDevicePoolPlan
+                {
+                    Refused = request.Devices.Where(d => d.Id != kept).Select(d => new EmbeddingPoolDeviceRefusal(d.Id, "the pool without it was faster")).ToList(),
+                    Note = "1 of 2 devices measured fastest",
+                };
+            }
             return new EmbeddingDevicePoolPlan
             {
                 Devices = request.Devices.Where(d => !Refuse.Contains(d.Id)).Select(d => new EmbeddingPoolDeviceUse(d.Id)).ToList(),
@@ -392,9 +645,14 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public string? UnusableReason { get; init; }
         public ConcurrentBag<string> Texts { get; } = [];
         public ConcurrentBag<int> Calls { get; } = [];
+        /// <summary>Time the device needs to open its sessions and run its probe (not for the provider's own device: its sessions are shared).</summary>
+        public TimeSpan OpenDelay { get; init; }
+        public Action<string>? OnFirstCall { get; set; }
+        private int called;
 
         public async Task<EmbeddingCallResult> EmbedAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken)
         {
+            if (Interlocked.Exchange(ref called, 1) == 0) OnFirstCall?.Invoke(Id);
             if (FailAfterBatches is { } limit && Interlocked.Increment(ref batches) > limit)
                 throw new EmbeddingDeviceFailedException(Id, $"{Id} failed: device reset (DXGI_ERROR_DEVICE_HUNG)");
             Calls.Add(texts.Count);
@@ -411,9 +669,20 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public IReadOnlyList<FakeDevice> Devices { get; } = devices;
         public ConcurrentBag<string> OpenedIds { get; } = [];
         public bool PoolDisposed { get; private set; }
+        public volatile bool OpenCancelled;
         public int OwnPassages => Volatile.Read(ref ownPassages);
         public int Listed => Volatile.Read(ref listed);
         public FakeDevice Device(string id) => Devices.Single(d => d.Id == id);
+        /// <summary>The pool device the provider's own sessions are loaded on (null: unknown).</summary>
+        public string? OwnDevice { get; init; }
+        public string? OwnPoolDeviceId => OwnDevice;
+        public int PoolsReleased;
+        public void ReleasePools() => Interlocked.Increment(ref PoolsReleased);
+        public TimeSpan OwnPerText { get; init; }
+        public System.Diagnostics.Stopwatch? Clock { get; init; }
+        public ConcurrentQueue<(double Ms, string What)> Timeline { get; } = new();
+        private int ownCalled;
+        public void Mark(string what) { if (Clock is { } c) Timeline.Enqueue((c.Elapsed.TotalMilliseconds, what)); }
         public string ModelKey => Model;
         public int Dimensions => 8;
         public int PreferredBatchSize => 8;
@@ -422,10 +691,15 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         public int BatchTokens => 512;
         public Task<EmbeddingAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken) => Task.FromResult(new EmbeddingAvailability(true, "ok"));
 
-        public Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
         {
-            if (purpose == EmbeddingPurpose.Passage) Interlocked.Add(ref ownPassages, inputs.Count);
-            return Task.FromResult<IReadOnlyList<float[]>>(inputs.Select((_, i) => PipelineStore.Vector(i)).ToList());
+            if (purpose == EmbeddingPurpose.Passage)
+            {
+                if (Interlocked.Exchange(ref ownCalled, 1) == 0) Mark("first batch on the provider's own sessions");
+                Interlocked.Add(ref ownPassages, inputs.Count);
+                if (OwnPerText > TimeSpan.Zero) await Task.Delay(OwnPerText * inputs.Count, cancellationToken);
+            }
+            return inputs.Select((_, i) => PipelineStore.Vector(i)).ToList();
         }
 
         public Task<EmbeddingPoolCandidates> ListPoolDevicesAsync(CancellationToken cancellationToken)
@@ -437,18 +711,30 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
             }).ToList()));
         }
 
-        public Task<IEmbeddingDevicePool> OpenPoolAsync(IReadOnlyList<EmbeddingPoolDeviceUse> uses, CancellationToken cancellationToken)
+        public async Task<IEmbeddingDevicePool> OpenPoolAsync(IReadOnlyList<EmbeddingPoolDeviceUse> uses, CancellationToken cancellationToken)
         {
             var executors = new List<IEmbeddingDeviceExecutor>();
             var refused = new List<EmbeddingPoolDeviceRefusal>();
+            Mark("pool open starts");
             foreach (var use in uses)
             {
                 OpenedIds.Add(use.Id);
                 var device = Device(use.Id);
+                device.OnFirstCall = id => Mark("first batch on pool device " + id);
+                if (device.OpenDelay > TimeSpan.Zero && use.Id != OwnDevice)
+                {
+                    try { await Task.Delay(device.OpenDelay, cancellationToken); }
+                    catch (OperationCanceledException)
+                    {
+                        OpenCancelled = true;
+                        throw;
+                    }
+                }
                 if (device.FailsProbe) refused.Add(new EmbeddingPoolDeviceRefusal(use.Id, "the probe texts could not be embedded on the device"));
                 else executors.Add(new Executor(device));
             }
-            return Task.FromResult<IEmbeddingDevicePool>(new Pool(this, executors, refused));
+            Mark("pool open ends");
+            return new Pool(this, executors, refused);
         }
 
         private sealed class Pool(PoolProvider owner, IReadOnlyList<IEmbeddingDeviceExecutor> executors, IReadOnlyList<EmbeddingPoolDeviceRefusal> refused) : IEmbeddingDevicePool

@@ -205,7 +205,7 @@ proje</span>); tıklandığında açılır:
 1. <span class="ci-ui" data-key="ChatScopeAll">Tüm projelerim</span> (<span class="ci-ui">… okunabilir proje; erişim her soru için denetlenir.</span>), <span
    class="ci-ui" data-key="ChatScopeProject">Tek proje</span> veya <span class="ci-ui" data-key="ChatScopeProjects">Seçili projeler</span>.
 2. Proje (<span class="ci-ui" data-key="ChatChooseProject">Bir proje seçin</span>) veya işaretlenecek projeler.
-3. <span class="ci-ui" data-key="AiRtModelDone">Tamam</span>.
+3. <span class="ci-ui" data-key="ChatDone">Tamam</span>. Paneli kapatır; panel bir soru gönderdiğinizde de kapanır.
 
 İzinleriniz **her** soru için yeniden denetlenir: erişiminizi kaybettiğiniz bir projede arama yapılmaz ve bu projeyi kullanan önceki yanıtlar
 gizlenir (<span class="ci-ui" data-key="ChatAnswerHidden">Bu yanıt artık erişemediğiniz projelerin kaynaklarını kullandı; gizlendi.</span>).
@@ -341,9 +341,9 @@ bir akıl yürütme bütçesine kadar token kullanır (varsayılan olarak 2048 t
    alan adı veya <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Kaynak:</span> yanıtın tamamının kaynakları: projeler, web alan adları, <span class="ci-ui" data-key="ChatOriginData">Proje verileri</span>, <span
    class="ci-ui" data-key="ChatOriginReleaseNotes">Sürüm notları</span>, <span class="ci-ui" data-key="ChatOriginMemory">Hafıza</span> ve <span class="ci-ui" data-key="ChatOriginModelLong">Model bilgisi (doğrulanmadı)</span>.
-4. <span class="ci-ui">Kaynaklar (…)</span> ile gösterilen **kaynak kartları**: her kaynak için kimliği, dosyası, projesi ve satırlarıyla bir kart.
+4. <span class="ci-ui" data-key="ChatSourcesButton">Kaynaklar (…)</span> ile gösterilen **kaynak kartları**: her kaynak için kimliği, dosyası, projesi ve satırlarıyla bir kart.
    Yanıtın atıf yapmadığı kaynaklar soluk gösterilir. Bir kart, [kaynaklar](#citations-and-sources) panelini ilgili kaynakta açar.
-5. <span class="ci-ui">Kaynaklar (…)</span> kartları gösterir veya gizler.
+5. <span class="ci-ui" data-key="ChatSourcesButton">Kaynaklar (…)</span> kartları gösterir veya gizler.
 6. <span class="ci-ui" data-key="ChatCopyAnswer">Yanıtı kopyala</span>: atıf kimlikleriyle birlikte Markdown biçiminde yanıt.
 7. <span class="ci-ui" data-key="ChatRegenerate">Yeniden oluştur</span> (yalnızca son yanıt): aynı soru yeniden yanıtlanır; yeni yanıt eskisinin yerini alır.
 8. <span class="ci-ui" data-key="ChatFeedbackUp">Yararlı</span> / <span class="ci-ui" data-key="ChatFeedbackDown">Yararlı değil</span>: geri bildiriminiz (<span class="ci-ui" data-key="ChatFeedbackThanks">Geri bildiriminiz için
@@ -381,6 +381,8 @@ verilerin tam içeriğini gösterir. ContextIndex'in kendisi hakkındaki sorular
 ## Atıflar ve kaynaklar {#citations-and-sources}
 
 Yanıttaki bir atıf veya bir kaynak kartı, modele verilen metni içeren <span class="ci-ui" data-key="ChatSourcesTitle">Kaynaklar</span> yan panelini açar:
+
+Bir alıntıya tıklamak o kaynağın kesitini (<span class="ci-ui" data-key="ChatSource">Kaynak</span>) panelde açar; Ctrl, Shift veya orta tuşla bağlantı herhangi bir bağlantı gibi davranır. Verilen kaynaklar arasında olmayan, alıntılanan bir kimlik işaretli bir etiket olarak görünür: <span class="ci-ui" data-key="ChatUnverifiedCitation">Doğrulanmamış alıntı: erişilen kaynaklar arasında yok</span>.
 
 <Screenshot
   name="chat/sources"
@@ -656,7 +658,7 @@ Bir model yanıt veremediğinde, başarısız yanıt bunun nedenini ve altında 
 2. Neden; burada <span class="ci-msg">'…' modeli yüklü değil ve otomatik yükleme kapalı. Lütfen yöneticinize başvurun.</span>
 3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">Bu model yüklü değil</span> ve yapılması gerekenler (yöneticiler için: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">Bu model için otomatik yükleme kapalı.
    Modeli Yerel yapay zekâ modelleri altında yükleyin veya başka bir modele geçin.</span>).
-4. <span class="ci-ui" data-key="ChatIssueSwitch">Şimdi kullanabileceğiniz modeller</span>; yüklü modeller durumlarıyla birlikte önce gösterilir: <span class="ci-ui">… kullan</span>, konuşmayı
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Şimdi kullanabileceğiniz modeller</span>; yüklü modeller durumlarıyla birlikte önce gösterilir: <span class="ci-ui" data-key="ChatIssueUse">… kullan</span>, konuşmayı
    o modele geçirir ve soruyu yeniden yanıtlar. Başka model yoksa: <span class="ci-ui" data-key="ChatIssueNoAlternative">Şu anda başka bir model yok. Daha sonra yeniden
    deneyin.</span>
 5. <span class="ci-ui" data-key="ChatIssueOpenModels">Yerel yapay zekâ modellerini aç</span> (yöneticiler).

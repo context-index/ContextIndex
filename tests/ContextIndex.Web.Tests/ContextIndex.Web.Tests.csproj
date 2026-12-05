@@ -30,6 +30,9 @@
     <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
     <!-- The dark theme stand-in of the Dark Mode plugin: its contrast is checked like the light tokens. -->
     <Compile Include="../../tools/showcase/Docs/DocsDarkModePlugin.cs" Link="StandIns/DocsDarkModePlugin.cs" />
+    <!-- Its Register method uses the plugin UI stand-in (the same three files as the E2E tests link). -->
+    <Compile Include="../../tools/showcase/Docs/DocsUiPlugin.cs" Link="StandIns/DocsUiPlugin.cs" />
+    <Compile Include="../../tools/showcase/Docs/DocsUiContributions.cs" Link="StandIns/DocsUiContributions.cs" />
     <Using Include="ContextIndex.Testing" />
   </ItemGroup>
 </Project>

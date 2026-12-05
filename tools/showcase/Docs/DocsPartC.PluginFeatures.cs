@@ -23,22 +23,44 @@ public sealed partial class DocsPartC
             { "group", "[data-ui-id='admin.plugins.features.group']" },
             { "point", "[data-ui-id='admin.plugins.features.point'][data-ui-key='vector-search']" },
         });
-        await page.Locator("[data-ui-id='admin.plugins.features.approve']").First.ClickAsync();
-        await page.Locator("[data-ui-id='admin.plugins.approve-dialog']").WaitForAsync();
-        await DetailAsync(page, variant, "plugins/features-review", "dialog:has([data-ui-id='admin.plugins.approve-dialog'])");
-        await page.Keyboard.PressAsync("Escape");
-        await page.Locator("[data-ui-id='admin.plugins.features.licence']").First.ClickAsync();
-        await page.Locator("[data-ui-id='admin.plugins.features.licence-dialog']").WaitForAsync();
-        await DetailAsync(page, variant, "plugins/features-licence", "dialog:has([data-ui-id='admin.plugins.features.licence-dialog'])");
-        await page.Keyboard.PressAsync("Escape");
+        // The waiting plugin and its buttons: on the card of the extension point it declares.
+        await GotoAsync(page, "/admin/plugins/features?point=vector-search");
+        // The two dialogs are guarded: a missing one fails its own screenshot, not the captures after it.
+        await GuardAsync($"plugins/features-review [{variant}]", async () =>
+        {
+            await page.Locator("[data-ui-id='admin.plugins.features.approve']").First.ClickAsync();
+            await page.Locator("[data-ui-id='admin.plugins.approve-dialog']").WaitForAsync();
+            await DetailAsync(page, variant, "plugins/features-review", "dialog:has([data-ui-id='admin.plugins.approve-dialog'])");
+            await page.Keyboard.PressAsync("Escape");
+        });
+        await GotoAsync(page, "/admin/plugins/features?point=vector-search");
+        await GuardAsync($"plugins/features-licence [{variant}]", async () =>
+        {
+            await page.Locator("[data-ui-id='admin.plugins.features.licence']").First.ClickAsync();
+            await page.Locator("[data-ui-id='admin.plugins.features.licence-dialog']").WaitForAsync();
+            await DetailAsync(page, variant, "plugins/features-licence", "dialog:has([data-ui-id='admin.plugins.features.licence-dialog'])");
+            await page.Keyboard.PressAsync("Escape");
+        });
+        await GotoAsync(page, "/admin/plugins/features");
         await page.Locator("#plugin-feature-search").FillAsync("vector-search");
         await page.Locator("[data-ui-id='admin.plugins.features.point']").First.WaitForAsync();
         await SettleAsync(page);
         await PageAsync(page, variant, "plugins/features-search", "/admin/plugins/features");
+        await GuardAsync($"plugins/features-no-match [{variant}]", async () =>
+        {
+            await page.Locator("#plugin-feature-search").FillAsync("zzzz");
+            await page.Locator("[data-ui-id='admin.plugins.features.clear']").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/features-no-match", "[data-ui-id='admin.plugins.features.controls']", pad: PanelPad);
+            await page.Locator("#plugin-feature-search").FillAsync("vector-search");
+            await page.Locator("[data-ui-id='admin.plugins.features.point']").First.WaitForAsync();
+        });
         await page.SetViewportSizeAsync(390, 844);
         await SettleAsync(page);
         await PageAsync(page, variant, "plugins/features-search-phone", "/admin/plugins/features");
         await page.Locator("#plugin-feature-search").FillAsync("");
+        // A page capture restores the desktop window.
+        await page.SetViewportSizeAsync(390, 844);
         await SettleAsync(page);
         await PageAsync(page, variant, "plugins/features-phone", "/admin/plugins/features");
     }

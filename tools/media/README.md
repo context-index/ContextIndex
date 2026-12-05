@@ -82,7 +82,7 @@ $jobs = foreach ($n in 0,1) {
         param($repo,$exe,$dir,$languages)
         Set-Location $repo
         $env:DOTNET_GCHeapHardLimit = '180000000'
-        Remove-Item Env:CONTEXTINDEX_DOCS_AREAS,Env:CONTEXTINDEX_DOCS_VARIANTS,Env:CONTEXTINDEX_DOCS_EVERY_THEME -ErrorAction SilentlyContinue
+        Remove-Item Env:CONTEXTINDEX_DOCS_AREAS,Env:CONTEXTINDEX_DOCS_VARIANTS -ErrorAction SilentlyContinue
         & $exe --scenario docs --langs $languages --work "$dir/work" --cache "$dir/cache" --screenshots "$dir/images" --site "$dir/site" *> "$dir/capture.log"
         if ($LASTEXITCODE) { throw "Worker $languages failed. See $dir/capture.log" }
     }
@@ -126,7 +126,11 @@ foreach ($shot in $registry.shots) {
 Every screenshot has a stable id `<area>/<name>`: the name of its capture call (`shots.PageAsync` / `shots.DetailAsync` in
 `tools/showcase/Docs`), the site's `<Screenshot name>` and the image's file stem (`img/docs/<area>/<name>.<lang>.<theme>.webp`). A
 variant is a language and a theme; the registry lists the variants each screenshot needs (`languages`, `themes`: null is every
-language and theme). The languages are discovered from `src/ContextIndex.Web/UiLanguages.cs` (code and writing direction), never
+language and the default themes). Every screenshot is taken in the light and the dark theme (owner decision 2026-12-04; the dark theme
+is the Dark Mode plugin's), except the screenshots of ContextIndex without a dark theme, light only (`Screenshots/ScreenshotThemes.cs`,
+which the generator reads too; `media.config.json` can override `screenshots.themes`, `areaThemes` and `shotThemes`). A dark variant that
+was never generated is `missing` (not an error for `validate`): `media regenerate --missing --theme dark` generates them, and the site
+shows the light image in the dark theme meanwhile. The languages are discovered from `src/ContextIndex.Web/UiLanguages.cs` (code and writing direction), never
 listed in the tool. `scan` reads the capture code (call, selector or address, regions, method, step, the address opened before it,
 the comment above it), the site metadata (marks, sizes) and the documentation pages (which page shows it, its alt text as description).
 

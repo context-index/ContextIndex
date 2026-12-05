@@ -102,6 +102,11 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     private readonly List<PendingUnload> unloading = [];
     /// <summary>Latest license status reported by each plugin (by plugin id; survives updates of the plugin).</summary>
     private readonly ConcurrentDictionary<string, PluginLicenseStatus> licenseStatuses = new(StringComparer.Ordinal);
+    /// <summary>
+    /// Plugins whose latest report came before the host's services were attached (<see cref="AttachServices"/>): such a report can only say
+    /// that the licence cannot be checked yet (plugins built with an older licensing package report it), so the startup pass checks them again.
+    /// </summary>
+    private readonly ConcurrentDictionary<string, bool> provisionalLicenseStatuses = new(StringComparer.Ordinal);
     /// <summary>The host's own verdict on the installed licence of each free plugin (<see cref="FreeLicensesEnforced"/>).</summary>
     private readonly ConcurrentDictionary<string, PluginLicenseStatus> hostLicenseStatuses = new(StringComparer.Ordinal);
     /// <summary>License-check delegates of loaded plugins (by package SHA-256); dropped when the plugin is unloaded.</summary>
@@ -632,7 +637,27 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     }
 
     /// <summary>Stores the license status a plugin reported.</summary>
-    internal void RecordLicenseStatus(string pluginId, PluginLicenseStatus status) => licenseStatuses[pluginId] = status;
+    internal void RecordLicenseStatus(string pluginId, PluginLicenseStatus status)
+    {
+        licenseStatuses[pluginId] = status;
+        if (services is null) provisionalLicenseStatuses[pluginId] = true;
+        else provisionalLicenseStatuses.TryRemove(pluginId, out _);
+    }
+
+    /// <summary>True when the plugin's latest licence report came before the host had started (it is checked again once it has).</summary>
+    public bool IsLicenseStatusProvisional(string pluginId) => provisionalLicenseStatuses.ContainsKey(pluginId);
+
+    /// <summary>
+    /// A reported <see cref="PluginLicenseStates.Invalid"/> state at least this old is checked again by the licence passes (the retries after the
+    /// start, the hourly pass): it is also what a check that failed reports (the licence file or the database could not be read while the host
+    /// was busy starting), and the host calls no licensed work of the plugin while it holds that state, so nothing else would check it again.
+    /// The other refusals (missing, expired, wrong instance, tampering, ...) are states of the licence itself and are not repeated.
+    /// </summary>
+    public static readonly TimeSpan InvalidRecheckAfter = TimeSpan.FromSeconds(5);
+
+    /// <summary>True when the licence passes check this plugin again: never reported, reported before the start, or reported invalid a while ago.</summary>
+    private bool LicenseCheckDue(string pluginId, DateTimeOffset now) => ReportedLicenseStatus(pluginId) is not { } reported || IsLicenseStatusProvisional(pluginId)
+        || reported.State == PluginLicenseStates.Invalid && now - reported.CheckedAt >= InvalidRecheckAfter;
 
     /// <summary>
     /// Free plugins need a valid licence to run (owner decision 2026-12-03): a free-plugin licence the ContextIndex Cloud issues and renews
@@ -770,22 +795,31 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     }
 
     /// <summary>
-    /// Runs the licence check of every active plugin that has not reported a licence state yet (startup, once the host's services exist; the
-    /// hourly licence pass). Returns the number of checks run.
+    /// The active plugins the licence passes check now: every licensed plugin that has not reported a licence state yet, reported it before the
+    /// host had started, or reported <see cref="PluginLicenseStates.Invalid"/> at least <see cref="InvalidRecheckAfter"/> ago; free plugins that
+    /// need their free licence (<see cref="FreeLicensesEnforced"/>) and were not evaluated in the last 50 minutes.
     /// </summary>
-    public async Task<int> RunUnreportedLicenseChecksAsync(string trigger, CancellationToken cancellationToken)
+    public IReadOnlyList<string> LicenseChecksDue()
     {
-        List<string> ids;
         var now = Clock.GetUtcNow();
         lock (sync)
-            ids = licenseChecks.Where(c => entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active).Select(c => c.Value.PluginId)
-                .Distinct(StringComparer.Ordinal).Where(id => ReportedLicenseStatus(id) is null)
+            return licenseChecks.Where(c => entries.TryGetValue(c.Key, out var e) && e.State == PluginRuntimeState.Active).Select(c => c.Value.PluginId)
+                .Distinct(StringComparer.Ordinal).Where(id => LicenseCheckDue(id, now))
                 // Free plugins that need their free licence: evaluated at the start and again every pass (an expiry happens offline too).
                 .Concat(FreeLicensesEnforced
                     ? entries.Values.Where(e => e.State == PluginRuntimeState.Active && e.Free && e.PluginId is not null).Select(e => e.PluginId!)
                         .Where(id => HostLicenseStatus(id) is not { } host || now - host.CheckedAt >= TimeSpan.FromMinutes(50))
                     : [])
                 .Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// Runs the licence check of every plugin of <see cref="LicenseChecksDue"/> (startup, once the host's services exist, and its retries;
+    /// the hourly licence pass). Returns the number of checks run.
+    /// </summary>
+    public async Task<int> RunUnreportedLicenseChecksAsync(string trigger, CancellationToken cancellationToken)
+    {
+        var ids = LicenseChecksDue();
         // Every plugin of the pass counts as being checked until its own check has run.
         foreach (var id in ids) runningChecks.AddOrUpdate(id, 1, (_, c) => c + 1);
         try

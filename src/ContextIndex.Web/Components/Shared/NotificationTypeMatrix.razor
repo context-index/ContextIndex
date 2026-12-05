@@ -7,7 +7,7 @@
 @* The event type matrix of Administration → Notifications: per type (grouped) the audience (administrators only), mandatory and
    the default channels. Plugin types show their plugin; while the plugin is not usable the row is disabled with the reason and its stored
    policy is kept. Edits the given rows in place; the page saves them. *@
-<div class="ci-ntf" @onchange="() => Changed.InvokeAsync()">
+<div class="ci-ntf">
 <div class="ci-ntf-scroll" tabindex="0" role="region" aria-label="@L["NtfTypeMatrix"]">
     <table class="ci-ntf-matrix" data-testid="ntf-type-matrix">
         <thead>
@@ -46,12 +46,12 @@
                                 </span>
                             }
                         </th>
-                        <td><Checkbox data-ui-key="@type.Id" data-ui-id="admin.notifications.event-types.type-matrix.administrators-only" Switch="true" @bind-Value="row.AdministratorsOnly" Disabled="locked" Label="@L["NtfAdminsOnlyNamed", name]" HideLabel="true" data-testid="ntf-admin-only" /></td>
-                        <td><Checkbox data-ui-key="@type.Id" data-ui-id="admin.notifications.event-types.type-matrix.mandatory" @bind-Value="row.Mandatory" Disabled="locked" Label="@L["NtfMandatoryNamed", name]" HideLabel="true" data-testid="ntf-mandatory" /></td>
+                        <td><Checkbox data-ui-key="@type.Id" data-ui-id="admin.notifications.event-types.type-matrix.administrators-only" Switch="true" Value="row.AdministratorsOnly" ValueChanged="v => ChangeAsync(() => row.AdministratorsOnly = v)" Disabled="locked" Label="@L["NtfAdminsOnlyNamed", name]" HideLabel="true" data-testid="ntf-admin-only" /></td>
+                        <td><Checkbox data-ui-key="@type.Id" data-ui-id="admin.notifications.event-types.type-matrix.mandatory" Value="row.Mandatory" ValueChanged="v => ChangeAsync(() => row.Mandatory = v)" Disabled="locked" Label="@L["NtfMandatoryNamed", name]" HideLabel="true" data-testid="ntf-mandatory" /></td>
                         @foreach (var channel in NotificationChannels.All)
                         {
                             <td>
-                                <Checkbox data-ui-key="@($"{type.Id}.{channel}")" data-ui-id="admin.notifications.event-types.type-matrix.default-channels" Value="@row.Channels.Contains(channel)" ValueChanged="v => Toggle(row.Channels, channel, v)" Disabled="locked"
+                                <Checkbox data-ui-key="@($"{type.Id}.{channel}")" data-ui-id="admin.notifications.event-types.type-matrix.default-channels" Value="@row.Channels.Contains(channel)" ValueChanged="v => ChangeAsync(() => Toggle(row.Channels, channel, v))" Disabled="locked"
                                           Label="@L["NtfDefaultNamed", name, NotificationUi.ChannelName(L, channel)]" HideLabel="true"
                                           data-testid="@($"ntf-default-{channel}")" />
                             </td>
@@ -65,11 +65,19 @@
 </div>
 
 @code {
+    /// <summary>A box changed one of the rows: the page renders its save bar.</summary>
     [Parameter]
     public EventCallback Changed { get; set; }
 
     [Parameter, EditorRequired] public IReadOnlyList<NotificationTypeView> Types { get; set; } = [];
     [Parameter, EditorRequired] public IReadOnlyDictionary<string, NotificationTypeRow> Rows { get; set; } = new Dictionary<string, NotificationTypeRow>();
+
+    // Each box reports its change itself: the browser's change event does not bubble to an @onchange of a surrounding element.
+    private Task ChangeAsync(Action edit)
+    {
+        edit();
+        return Changed.InvokeAsync();
+    }
 
     private static void Toggle(HashSet<string> set, string value, bool on)
     {

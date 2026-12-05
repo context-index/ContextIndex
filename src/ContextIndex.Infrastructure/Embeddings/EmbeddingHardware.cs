@@ -714,6 +714,22 @@ public static class EmbeddingDeviceWarnings
     public const string UntestedModel = "untested-model";
 }
 
+/// <summary>Codes of the risks of using a device in a device pool; the device stays usable.</summary>
+public static class EmbeddingPoolWarnings
+{
+    /// <summary>An integrated GPU (DirectML): Windows resets it when its work takes longer than the GPU timeout.</summary>
+    public const string IntegratedGpuReset = "integrated-gpu-reset";
+
+    private const string IntegratedGpuResetText =
+        "Windows resets an integrated GPU whose work takes longer than its timeout; ContextIndex sends it small batches and moves its work to the other devices if it resets.";
+
+    /// <summary>The English text of a code (a pool device's <c>Warning</c> for schedulers, the API and the CLI; the UI shows its own translation).</summary>
+    public static string Describe(string code) => code == IntegratedGpuReset ? IntegratedGpuResetText : code;
+
+    /// <summary>The code of a pool device's warning text (null: no warning, or a text without a code).</summary>
+    public static string? CodeOf(string? warning) => warning == IntegratedGpuResetText ? IntegratedGpuReset : null;
+}
+
 /// <summary>One option of a device choice: whether it can work here (else why not), a warning, and the placement it gives the model.</summary>
 /// <param name="Choice">"auto", "cpu" or "gpu:&lt;id&gt;".</param>
 /// <param name="Gpu">The GPU of a GPU option.</param>

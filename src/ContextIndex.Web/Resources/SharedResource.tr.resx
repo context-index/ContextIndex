@@ -6787,6 +6787,46 @@
   <data name="DevicePoolNotMeasured" xml:space="preserve"><value>Henüz ölçülmedi: bu cihazla yapılan ilk çalıştırma onu ölçer.</value></data>
   <data name="DevicePoolReference" xml:space="preserve"><value>Vektör uzayı</value></data>
   <data name="DevicePoolReferenceHint" xml:space="preserve"><value>Vektör uzayını bu cihaz oluşturdu: diğer cihazlar onunla karşılaştırılır.</value></data>
+  <data name="DevicePoolWarningIntegratedGpuReset" xml:space="preserve"><value>Windows, işi zaman aşımı süresinden uzun süren tümleşik GPU'yu sıfırlar; ContextIndex ona küçük toplu işler gönderir ve sıfırlanırsa işini diğer cihazlara aktarır.</value></data>
+  <data name="DevicePoolReasonNpuOptionOff" xml:space="preserve"><value>bu model için NPU seçeneği kapalı (Kaynak sınırları: NPU'yu kullan)</value></data>
+  <data name="DevicePoolReasonNpuModelNotPrepared" xml:space="preserve"><value>model bu NPU için hazırlanmamış</value></data>
+  <data name="DevicePoolReasonNpuNotPrepared" xml:space="preserve"><value>model NPU için henüz hazırlanmadı</value></data>
+  <data name="DevicePoolReasonModelNotInCatalog" xml:space="preserve"><value>model katalogda yok</value></data>
+  <data name="DevicePoolReasonNpuUnavailable" xml:space="preserve"><value>modelin hazırlandığı NPU bu işlemde kullanılamıyor</value></data>
+  <data name="DevicePoolReasonNpuShapesTooShort" xml:space="preserve"><value>profil en fazla {0} token gömüyor; NPU şekilleri {1} için derlenmiş</value></data>
+  <data name="DevicePoolReasonNpuChanged" xml:space="preserve"><value>hazırlıktan sonra model dosyası, NPU ya da yürütme sağlayıcısı değişti</value></data>
+  <data name="DevicePoolReasonNpuNoSupport" xml:space="preserve"><value>bu ana makinede NPU desteği yok</value></data>
+  <data name="DevicePoolReasonNpuNotEnabled" xml:space="preserve"><value>NPU bu model için etkin değil</value></data>
+  <data name="DevicePoolReasonNpuOther" xml:space="preserve"><value>model başka bir NPU için hazırlanmış ({0})</value></data>
+  <data name="DevicePoolReasonNpuLoadFailed" xml:space="preserve"><value>model NPU'ya yüklenemedi: {0}</value></data>
+  <data name="DevicePoolReasonNpuNotLoaded" xml:space="preserve"><value>model NPU'ya yüklenemedi</value></data>
+  <data name="DevicePoolReasonGpuMemory" xml:space="preserve"><value>model GPU'da bulunandan fazla bellek gerektiriyor</value></data>
+  <data name="DevicePoolReasonGpuNotLoaded" xml:space="preserve"><value>model GPU'ya yüklenemedi</value></data>
+  <data name="DevicePoolReasonCoreMlNeedsMacOs" xml:space="preserve"><value>CoreML yalnızca macOS'ta kullanılabilir</value></data>
+  <data name="DevicePoolReasonCoreMlMissing" xml:space="preserve"><value>bu derlemedeki ONNX Runtime'da CoreML yürütme sağlayıcısı yok</value></data>
+  <data name="DevicePoolReasonDirectMlNeedsWindows" xml:space="preserve"><value>DirectML yalnızca Windows'ta kullanılabilir</value></data>
+  <data name="DevicePoolReasonDirectMlMissing" xml:space="preserve"><value>bu derleme DirectML içermiyor (-p:ContextIndexDirectML=false ile derlenmiş)</value></data>
+  <data name="DevicePoolReasonNoPackSession" xml:space="preserve"><value>hiçbir hızlandırma paketi bu GPU için oturum yapılandırmadı</value></data>
+  <data name="DevicePoolReasonNotFound" xml:space="preserve"><value>bu bilgisayarda bulunamadı</value></data>
+  <data name="DevicePoolReasonNotAvailable" xml:space="preserve"><value>cihaz kullanılamıyor</value></data>
+  <data name="DevicePoolReasonCannotRunModel" xml:space="preserve"><value>cihaz modeli çalıştıramıyor</value></data>
+  <data name="DevicePoolReasonLeftOut" xml:space="preserve"><value>zamanlayıcı tarafından dışarıda bırakıldı</value></data>
+  <data name="DevicePoolReasonPoolFull" xml:space="preserve"><value>bir cihaz havuzunda en fazla {0} cihaz bulunur</value></data>
+  <data name="DevicePoolReasonLoadFailed" xml:space="preserve"><value>model yüklenemedi: {0}</value></data>
+  <data name="DevicePoolReasonProbeFailed" xml:space="preserve"><value>sınama metinleri cihazda gömülemedi</value></data>
+  <data name="DevicePoolReasonNotCompared" xml:space="preserve"><value>cihazın vektörleri vektör uzayının cihazıyla karşılaştırılamadı ({0})</value></data>
+  <data name="DevicePoolReasonVectorsDiffer" xml:space="preserve"><value>cihazın vektörleri vektör uzayınınkilerden farklı</value></data>
+  <data name="DevicePoolReasonVectorsDifferCosine" xml:space="preserve"><value>cihazın vektörleri vektör uzayınınkilerden farklı (en düşük kosinüs {0} &lt; {1})</value></data>
+  <data name="DevicePoolReasonDeviceFailed" xml:space="preserve"><value>{0} başarısız oldu: {1}</value></data>
+  <data name="DevicePoolReasonPausedSwitchingSpace" xml:space="preserve"><value>Embedding duraklatıldı: '{0}' modelinin vektör uzayı {1} cihazına taşınıyor; parçalar orada yeniden gömülüyor.</value></data>
+  <data name="DevicePoolReasonPausedDrifted" xml:space="preserve"><value>Embedding duraklatıldı: {0} artık bu vektör uzayındakilerden farklı vektörler üretiyor ({1}; en düşük kosinüs {2}). Embedding'leri bu cihazda yeniden oluşturun ya da Donanım sekmesinden başka bir yedek ilke seçin.</value></data>
+  <data name="DevicePoolReasonPausedOtherVectors" xml:space="preserve"><value>Embedding duraklatıldı: {0}, bu vektör uzayını oluşturan {1} cihazından farklı vektörler üretirdi (en düşük kosinüs {2}); o cihaz geri geldiğinde embedding sürer.</value></data>
+  <data name="DevicePoolReasonNotMeasured" xml:space="preserve"><value>ölçülmedi</value></data>
+  <data name="DevicePoolInactiveOtherScheduler" xml:space="preserve"><value>Embedding zamanlayıcısı '{0}'; Ayarlar › Dizinleme performansı altında bir cihaz havuzu zamanlayıcısı ({1}) seçin.</value></data>
+  <data name="DevicePoolInactiveTrialEnded" xml:space="preserve"><value>{0} deneme süresi sona erdi: embedding'ler tek cihazda çalışıyor; seçim korunuyor.</value></data>
+  <data name="DevicePoolInactiveNoLicence" xml:space="preserve"><value>{0} için kullanılabilir bir lisans yok ({1}): embedding'ler tek cihazda çalışıyor; seçim korunuyor.</value></data>
+  <data name="DevicePoolNoLocalModel" xml:space="preserve"><value>Cihaz havuzları yerel bir embedding modeli (ONNX) gerektirir.</value></data>
+  <data name="DevicePoolModelNotSupported" xml:space="preserve"><value>Bu embedding modeli aynı anda birden çok cihazda çalışamaz.</value></data>
   <data name="DevicePoolSaved" xml:space="preserve"><value>Paralel embedding cihazları kaydedildi.</value></data>
   <data name="DevicePoolTitle" xml:space="preserve"><value>Paralel embedding: cihazlar</value></data>
   <data name="DevicePoolVectorsDiffer" xml:space="preserve"><value>Vektörler farklı</value></data>

@@ -93,6 +93,7 @@ public sealed partial class DocsPartC
         await CaptureApiAccessAsync(page, variant);
         await CaptureOAuthClientsAsync(page, variant);
         await CapturePluginsAsync(page, variant);
+        await CaptureAiModelsAsync(page, variant);
         await CaptureUpdatesAsync(page, variant);
         await CaptureUsageStatisticsAsync(page, variant);
         await CapturePluginUiAsync(page, variant);
@@ -340,6 +341,15 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "plugins/license-settings-save-bar", "[data-ui-id='admin.plugins.licenses.settings.save-bar']");
         await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar.discard']").ClickAsync();
         await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        await GuardAsync($"plugins/license-settings-account [{variant}]", async () =>
+        {
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.email-rule']").SelectOptionAsync("specific-user");
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.user']").WaitForAsync();
+            await SettleAsync(page, 300);
+            await DetailAsync(page, variant, "plugins/license-settings-account", ".ci-section:has([data-ui-id='admin.plugins.licenses.settings.user'])", pad: PanelPad);
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar.discard']").ClickAsync();
+            await page.Locator("[data-ui-id='admin.plugins.licenses.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+        });
         await DetailAsync(page, variant, "plugins/settings", "[data-ui-id='admin.plugins.settings']");
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {
@@ -353,14 +363,35 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "settings/code-extensions", "[data-ui-id='admin.settings.code-extensions']");
         await DetailAsync(page, variant, "plugins/analyzers", "[data-testid=analyzer-registry]");
 
-        await GotoAsync(page, "/admin/ai-models#hardware");
-        await DetailAsync(page, variant, "ai-models/device-pool", "[data-ui-id='admin.ai-models.hardware.device-pool']");
-        if (await page.GetByTestId("device-pool-all").IsVisibleAsync())
+        if (shots.Wanted("ai-models/device-pool") || shots.Wanted("ai-models/device-pool-selection") || shots.Wanted("ai-models/device-pool-save-bar"))
         {
-            await page.GetByTestId("device-pool-all").ClickAsync();
-            await DetailAsync(page, variant, "ai-models/device-pool-save-bar", "[data-ui-id='admin.ai-models.hardware.device-pool.save-bar']");
-            await page.Locator("[data-ui-id='admin.ai-models.hardware.device-pool.save-bar.discard']").ClickAsync();
+            // The device selection exists only with a device-pool scheduler: the example one, chosen as the embedding scheduler meanwhile.
+            var scheduler = await UseEmbeddingSchedulerAsync(DocsDevicePool.SchedulerId);
+            DocsDevicePool.Enabled = true;
+            try
+            {
+                await GotoAsync(page, "/admin/ai-models#hardware");
+                await page.Locator("[data-testid=device-pool-all]").WaitForAsync(new() { Timeout = 60_000 });
+                await SettleAsync(page);
+                await DetailAsync(page, variant, "ai-models/device-pool", "[data-ui-id='admin.ai-models.hardware.device-pool']");
+                await page.GetByTestId("device-pool-all").ClickAsync();
+                // "Use all suitable devices" off: every device has its own check box.
+                await page.Locator("[data-ui-id='admin.ai-models.hardware.device-pool.save-bar']").WaitForAsync();
+                await DetailAsync(page, variant, "ai-models/device-pool-selection", "[data-ui-id='admin.ai-models.hardware.device-pool']", new Regions
+                {
+                    { "all", "label:has([data-ui-id='admin.ai-models.hardware.device-pool.all-devices'])" },
+                    { "devices", "[data-testid=device-pool-devices]" },
+                });
+                await DetailAsync(page, variant, "ai-models/device-pool-save-bar", "[data-ui-id='admin.ai-models.hardware.device-pool.save-bar']");
+                await page.Locator("[data-ui-id='admin.ai-models.hardware.device-pool.save-bar.discard']").ClickAsync();
+            }
+            finally
+            {
+                DocsDevicePool.Enabled = false;
+                await UseEmbeddingSchedulerAsync(scheduler);
+            }
         }
+        await GotoAsync(page, "/admin/ai-models#hardware");
         // GPU acceleration without an acceleration pack: the hint where to get one, and every GPU of this machine on the built-in provider.
         await page.Locator("[data-testid=plugin-acceleration] [data-testid=plugin-acceleration-effective]").First.WaitForAsync();
         await DetailAsync(page, variant, "plugins/acceleration", "[data-testid=plugin-acceleration]", new Regions
@@ -533,6 +564,17 @@ public sealed partial class DocsPartC
 
     // ------------------------------------------------------------------ Anonymous usage statistics (/admin/usage-statistics)
 
+    /// <summary>Chooses the embedding scheduler of the documentation host; returns the one chosen before.</summary>
+    private Task<string> UseEmbeddingSchedulerAsync(string id) => host.WithScopeAsync(async sp =>
+    {
+        var store = sp.GetRequiredService<ContextIndex.Core.Settings.ISettingsStore>();
+        var settings = await store.GetAsync();
+        var before = settings.EmbeddingScheduler;
+        settings.EmbeddingScheduler = id;
+        await store.SaveAsync(settings, "showcase");
+        return before;
+    });
+
     private async Task CaptureUsageStatisticsAsync(IPage page, DocsVariant variant)
     {
         await GotoAsync(page, "/admin/usage-statistics");
@@ -567,13 +609,6 @@ public sealed partial class DocsPartC
             { "actions", ".ci-cluster" },
             { "hint", "[data-testid=usage-send-now-hint]" },
         });
-        // "Usage statistics per plugin": the switch of every plugin and whether the next report includes it.
-        if (await page.Locator("[data-testid=usage-plugin-sharing]").CountAsync() > 0)
-            await DetailAsync(page, variant, "usage-statistics/plugin-sharing", "[data-testid=usage-plugin-sharing]", new Regions
-            {
-                { "table", "[data-testid=usage-plugin-sharing-table]" },
-                { "state", "[data-testid=usage-plugin-sharing-state]" },
-            });
         // "Last sent report": the newest send with its answer and exact payload, and the history of the last sends (seeded in
         // SeedSentUsageReportsAsync).
         const string lastSent = "[data-testid=usage-last-sent]";

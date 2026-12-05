@@ -13,7 +13,8 @@
     "write-translations": "docusaurus write-translations",
     "typecheck": "tsc",
     "fetch-screenshots": "node scripts/fetch-screenshots.mjs",
-    "check-screenshots": "node scripts/check-screenshots.mjs"
+    "check-screenshots": "node scripts/check-screenshots.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

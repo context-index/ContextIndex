@@ -38,6 +38,8 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui" data-key="PostgresConnectorHint">إعدادات الخادم وبيانات الاعتماد وTLS المستخدمة لإنشاء قواعد بيانات المشاريع والوصول إليها.</span>
 <span class="ci-ui" data-key="OneProfilePerConnector">يحتفظ ContextIndex باتصال واحد بالضبط لكل نوع من قواعد البيانات. عدّله أو استبدله هنا؛ لا يمكن إنشاء اتصال PostgreSQL ثانٍ.</span>
 
+إذا كانت قيمة ما غير صالحة، يعرض شريط الحفظ <span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span> أو <span class="ci-ui" data-key="ValidationProblemsMany">… مشكلات تحتاج إلى انتباهك</span>؛ وتنقلك نقرة إلى الحقل.
+
 <Screenshot
   name="database-connections/form"
   alt="نموذج اتصال PostgreSQL: المضيف والمنفذ ومستخدم التهيئة وكلمة المرور ومستخدم وقت التشغيل ووضع TLS والتحقق من الشهادة وشهادة الجذر والمهلة وقاعدة بيانات الصيانة واختبار التهيئة والأزرار"
@@ -153,6 +155,8 @@ import Screenshot from '@site/src/components/Screenshot';
 وعند عدم وجود مشاريع: <span class="ci-ui" data-key="NoProjectDatabases">لا توجد قواعد بيانات مشاريع بعد.</span> ويُنقل المشروع إلى قاعدة بيانات أخرى باستخدام *تغيير قاعدة البيانات* في
 صفحة المشروع ([المشاريع](../user-guide/projects)).
 
+يحدِّد <span class="ci-ui" data-key="RowsPerPage">عدد الصفوف في الصفحة</span> أسفل الجدول عدد الصفوف في كل صفحة؛ وهو متاح أيضًا في جداول عمليات الحذف غير المكتملة وقواعد البيانات المتبقية وجلسات الخادم.
+
 ## تنظيف التخزين {#storage-cleanup}
 
 <span class="ci-ui" data-key="StorageCleanupHint">بقايا عمليات حذف المشاريع: عمليات حذف لم تكتمل وقواعد بيانات مشاريع لا مشروع لها. لا تُعرض إلا قواعد البيانات التي أنشأها هذا التثبيت.</span>
@@ -165,7 +169,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | الجزء | المحتوى |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">عمليات حذف غير مكتملة</span> | المشروع، والحالة (<span class="ci-ui" data-key="DeletionPending">في الانتظار</span> أو <span class="ci-ui" data-key="DeletionRunning">قيد التنفيذ</span> أو <span class="ci-ui" data-key="ChatStatusError">فشل</span> مع السبب)، ومن طلب الحذف ومتى. يعيد زر <span class="ci-ui" data-key="RetryDeletion">إعادة محاولة الحذف</span> حذف المشروع. |
-| <span class="ci-ui" data-key="OrphanedDatabases">قواعد بيانات متبقية</span> | قواعد بيانات لم يعد مشروعها موجودًا (خلّفتها عملية حذف متقطعة في إصدار سابق)، وملفات SQLite أو قواعد بيانات PostgreSQL من هذا التثبيت لا يستخدمها أي مشروع. حدّدها ثم اختر <span class="ci-ui">إزالة المحدد</span>؛ يعرض التأكيد ما ستجري إزالته. وتُسجَّل كل إزالة في سجل التدقيق (`project.storage.orphan-removed`). |
+| <span class="ci-ui" data-key="OrphanedDatabases">قواعد بيانات متبقية</span> | قواعد بيانات لم يعد مشروعها موجودًا (خلّفتها عملية حذف متقطعة في إصدار سابق)، وملفات SQLite أو قواعد بيانات PostgreSQL من هذا التثبيت لا يستخدمها أي مشروع. حدّدها ثم اختر <span class="ci-ui" data-key="RemoveSelectedOrphans">إزالة المحدد (…)</span>؛ يعرض التأكيد ما ستجري إزالته. وتُسجَّل كل إزالة في سجل التدقيق (`project.storage.orphan-removed`). يسأل مربع الحوار <span class="ci-ui" data-key="RemoveOrphansTitle">إزالة قواعد البيانات المتبقية</span>: <span class="ci-msg" data-key="RemoveOrphansConfirm">هل تريد إزالة قواعد البيانات المتبقية المحددة (…) نهائيًا؟ لا يمكن التراجع عن ذلك.</span> ثم تُبلغك رسالة بالنتيجة: <span class="ci-msg" data-key="OrphansRemoved">أُزيلت قواعد البيانات المتبقية: ….</span> أو <span class="ci-msg" data-key="OrphansRemoveFailed">أُزيل: …. تعذّرت إزالة: … (…).</span> أو، في حالة ملف ما زال قيد الاستخدام ويُحذف عند بدء تشغيل الخادم التالي، <span class="ci-msg" data-key="OrphansRemoveScheduled">أُزيل: …. لا يزال قيد الاستخدام وسيُحذف عند بدء تشغيل الخادم في المرة القادمة: … (…).</span> |
 
 لا يُعدّ الملف أو قاعدة البيانات تابعًا لهذا التثبيت إلا إذا طابق اسمه تمامًا الاسم الذي يولّده ContextIndex لأحد مشاريعه (يتضمن الاسم
 تجزئة لمعرّف التثبيت). أما ملفات التثبيتات أو البرامج الأخرى فلا تُعرض ولا تُزال أبدًا، بل تُعدّ فقط. ولا تُعرض الملفات المكتوبة خلال

@@ -12,7 +12,7 @@ namespace ContextIndex.E2ETests.Infrastructure;
 /// <summary>
 /// Deterministic chat provider for browser tests (<c>fake:echo</c>, and <c>fake:second</c> for model selection): a Markdown answer whose lead-in
 /// introduces one list item per source (at most two project passages and two web results) that quotes the source's first line and cites it,
-/// a highlighted code block and - without sources - a general answer from "model knowledge". "fabricate" adds a citation of a source that was
+/// a highlighted code block and - without sources - a general answer from "model knowledge". "بالعربية" answers in Arabic, "fabricate" adds a citation of a source that was
 /// not retrieved, "note" a paragraph without a source, "slow" streams slowly, "long" streams a long answer fast; "my projects" with the projects in scope lists them (cited). <c>fake:thinker</c> can reason: with thinking requested it streams a
 /// <c>&lt;think&gt;</c> block before the answer; it answers with the first line of the project data it was given (cited).
 /// </summary>
@@ -80,6 +80,17 @@ public sealed partial class FakeChatBackend : IChatBackend
         var cited = sources.Where(s => s.Id[0] == 'P').Take(2).Concat(sources.Where(s => s.Id[0] == 'W').Take(2)).ToList();
         var slow = question.Contains("slow", StringComparison.OrdinalIgnoreCase);
         var parts = new List<string>();
+        if (question.Contains("بالعربية", StringComparison.Ordinal))
+        {
+            // An answer in Arabic (text direction checks): a paragraph, one that starts with a Latin name and a list item that starts with code.
+            foreach (var part in (string[])["يُغلق الطلب بعد الدفع.\n\n", "ContextIndex يقوم بفهرسة الكود البرمجي في المشروع.\n\n", "- `orders.cs` يبدأ بالطلب.\n"])
+            {
+                await Task.Delay(15, cancellationToken);
+                stats.CompletionTokens++;
+                yield return part;
+            }
+            yield break;
+        }
         if (question.Contains("long", StringComparison.OrdinalIgnoreCase))
         {
             // A long answer streamed fast, like a local model on a GPU: many small tokens in quick succession.

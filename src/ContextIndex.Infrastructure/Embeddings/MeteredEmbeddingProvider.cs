@@ -67,6 +67,10 @@ internal sealed class MeteredEmbeddingProvider(IEmbeddingProvider inner, string?
 
     public bool SupportsDevicePools => inner is IEmbeddingDevicePoolSource { SupportsDevicePools: true };
 
+    public string? OwnPoolDeviceId => (inner as IEmbeddingDevicePoolSource)?.OwnPoolDeviceId;
+
+    public void ReleasePools() => (inner as IEmbeddingDevicePoolSource)?.ReleasePools();
+
     public Task<EmbeddingPoolCandidates> ListPoolDevicesAsync(CancellationToken cancellationToken) =>
         inner is IEmbeddingDevicePoolSource source ? source.ListPoolDevicesAsync(cancellationToken) : throw new NotSupportedException("The embedding provider has no device pools.");
 

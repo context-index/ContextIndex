@@ -57,7 +57,8 @@ public sealed class PluginLicenseMonitor(IServiceScopeFactory scopes, INotificat
     public async Task<int> CheckAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
-        // Plugins whose licence check got no answer yet (or that were never checked) are checked again, with or without an installed licence.
+        // Plugins whose licence check got no answer yet (or that were never checked, or reported "invalid", also the state of a check that
+        // failed) are checked again, with or without an installed licence.
         if (scope.ServiceProvider.GetService<PluginRuntime>() is { } runtime) await runtime.RunUnreportedLicenseChecksAsync("hourly pass", cancellationToken);
         var service = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
         var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
@@ -135,20 +136,37 @@ public sealed class PluginLicenseMonitor(IServiceScopeFactory scopes, INotificat
 /// <summary>
 /// Runs the licence check of every plugin loaded at startup once the host's services exist (in the background; the host does not wait). Before
 /// this, a licensed plugin would stay unusable until its licence was uploaded or the hourly pass covered it; a free plugin with a licence guard
-/// needs no licence at all (<see cref="PluginRuntime.RequiresLicense"/>).
+/// needs no licence at all (<see cref="PluginRuntime.RequiresLicense"/>). A check that is still due afterwards (no answer, or "invalid", which is
+/// also what a check that failed while the host was busy starting reports) is repeated after <see cref="RetryDelays"/>; the hourly pass
+/// (<see cref="PluginLicenseMonitor"/>) covers the rest.
 /// </summary>
-public sealed class PluginLicenseStartupChecks(PluginRuntime runtime, ILogger<PluginLicenseStartupChecks> logger) : IHostedService
+public sealed class PluginLicenseStartupChecks(PluginRuntime runtime, ILogger<PluginLicenseStartupChecks> logger, TimeProvider? time = null) : IHostedService
 {
+    /// <summary>The pauses before each repetition of the startup pass; a repetition checks what is still due (<see cref="PluginRuntime.LicenseChecksDue"/>).</summary>
+    internal IReadOnlyList<TimeSpan> RetryDelays { get; init; } = [TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(40)];
+
     // Not disposed: a token source without a timer holds nothing to release, and StopAsync may run after the container's disposal.
     private readonly CancellationTokenSource stopping = new();
     private Task? running;
+
+    /// <summary>The startup pass and its repetitions (tests await it).</summary>
+    internal Task? Running => running;
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
         if (!runtime.Options.Enabled) return Task.CompletedTask;
         running = Task.Run(async () =>
         {
-            try { await runtime.RunUnreportedLicenseChecksAsync("startup", stopping.Token); }
+            try
+            {
+                await runtime.RunUnreportedLicenseChecksAsync("startup", stopping.Token);
+                foreach (var delay in RetryDelays)
+                {
+                    // A repetition with nothing due checks nothing.
+                    await Task.Delay(delay, time ?? TimeProvider.System, stopping.Token);
+                    await runtime.RunUnreportedLicenseChecksAsync("startup (repeated)", stopping.Token);
+                }
+            }
             catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
             catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "The licence checks of the plugins loaded at startup failed"); }
         }, CancellationToken.None);

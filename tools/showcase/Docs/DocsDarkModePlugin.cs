@@ -4,15 +4,21 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
+using Microsoft.AspNetCore.Components.Server.Circuits;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
 /// A documentation stand-in for the Dark Mode plugin (<c>contextindex.dark-mode</c>, private source; extension point
 /// <c>ui-contributions</c>, kind theme): the same theme id, title and colour tokens (the dark palette of the design system, docs/design-system.md),
-/// always available (no licence check). ContextIndex itself has the light theme only, so the documentation screenshots are light; only the
-/// captures of the Dark Mode page (<c>dark-mode/*</c>, light and dark variants) offer this theme to the host, while <see cref="Enabled"/> is set.
-/// Everything around it (the theme switch, the style sheet the host writes, the theme applied before the first paint) is the product's real code.
+/// always available (no licence check). ContextIndex itself has the light theme only; every documentation screenshot is also taken in this
+/// dark theme (owner decision 2026-12-04). The host offers it to the browser contexts of the dark variants only (<see cref="OfferedTo"/>), so
+/// the light variants show ContextIndex without a dark theme, exactly as before; the captures of the Dark Mode page (<c>dark-mode/*</c>)
+/// offer it to every variant while <see cref="Enabled"/> is set. Everything around it (the theme switch, the style sheet the host writes, the
+/// theme applied before the first paint) is the product's real code.
 /// </summary>
 public sealed class DocsDarkModePlugin : IUiContributionProvider
 {
@@ -20,8 +26,74 @@ public sealed class DocsDarkModePlugin : IUiContributionProvider
     public const string PluginName = "Dark Mode";
     public const string ThemeId = "dark";
 
-    /// <summary>Whether the host sees the stand-in (set around the captures of the Dark Mode page only).</summary>
+    // The variant themes as tools/media ScreenshotThemes names them, kept as literals: the Web and E2E test projects compile this file
+    // without a reference to the media tool.
+    private const string LightVariant = "light";
+
+    /// <summary>Whether every browser sees the stand-in, light variants too (set around the captures of the Dark Mode page only).</summary>
     public static volatile bool Enabled;
+
+    /// <summary>Whether the run takes dark variants: the stand-in is offered to the browsers of the dark variants (<see cref="OfferedTo"/>).</summary>
+    public static volatile bool DarkVariants;
+
+    /// <summary>
+    /// The cookie by which a documentation browser context tells the host its variant's theme (<c>light</c> or <c>dark</c>,
+    /// <see cref="DocsVariant.PrepareAsync"/>). The product never reads it.
+    /// </summary>
+    public const string VariantCookie = "ci-docs-variant-theme";
+
+    /// <summary>The variant theme of the Blazor circuit whose inbound activity runs now (<see cref="CircuitTheme"/>), null outside one.</summary>
+    private static readonly AsyncLocal<string?> circuitTheme = new();
+
+    /// <summary>
+    /// Whether the host offers the stand-in for the current request: always while <see cref="Enabled"/>; while the run takes dark variants
+    /// (<see cref="DarkVariants"/>), to every browser except a light variant's (its <see cref="VariantCookie"/> on the HTTP request, or on the
+    /// connection of its Blazor circuit). Without either (background work), offered: a dark variant's page must never lose its theme.
+    /// </summary>
+    public static bool OfferedTo(HttpContext? request)
+    {
+        if (Enabled) return true;
+        if (!DarkVariants) return false;
+        var theme = ThemeOf(request) ?? circuitTheme.Value;
+        return theme != LightVariant;
+    }
+
+    private static string? ThemeOf(HttpContext? request) =>
+        request?.Request.Cookies.TryGetValue(VariantCookie, out var value) == true && value is LightVariant or ThemeId ? value : null;
+
+    /// <summary>
+    /// Offers the stand-in in a documentation host (through <see cref="DocsUiPlugin.Register"/>, which also wraps the host's resolver for
+    /// the plugin UI stand-in) and tells the variant theme of each Blazor circuit (<see cref="CircuitTheme"/>). Idempotent.
+    /// </summary>
+    public static void Register(IServiceCollection services)
+    {
+        DocsUiPlugin.Register(services);
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<CircuitHandler, CircuitTheme>());
+    }
+
+    /// <summary>
+    /// The variant theme of a Blazor circuit: read from the cookie of its connection (as the product's audit handler reads the client address)
+    /// and set for every inbound activity of the circuit (UI events, JavaScript calls), where the HTTP context of a request is not available.
+    /// </summary>
+    private sealed class CircuitTheme(IHttpContextAccessor http) : CircuitHandler
+    {
+        private string? theme;
+
+        public override Task OnConnectionUpAsync(Circuit circuit, CancellationToken cancellationToken)
+        {
+            theme = ThemeOf(http.HttpContext) ?? theme;
+            return Task.CompletedTask;
+        }
+
+        public override Func<CircuitInboundActivityContext, Task> CreateInboundActivityHandler(Func<CircuitInboundActivityContext, Task> next) =>
+            async context =>
+            {
+                var previous = circuitTheme.Value;
+                circuitTheme.Value = theme ?? previous;
+                try { await next(context); }
+                finally { circuitTheme.Value = previous; }
+            };
+    }
 
     public string Id => "appearance";
     public string DisplayName => PluginName;

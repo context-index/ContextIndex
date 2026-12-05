@@ -309,6 +309,14 @@ La vista general muestra los totales y la estructura. En las fuentes puedes edit
 Al hacer clic en un proyecto, se abre su página (`/projects/<id>`). Los lectores ven la misma página en modo de solo lectura, con la nota <span
 class="ci-ui" data-key="ProjectReadOnly">Puede leer este proyecto, pero no cambiar su configuración.</span>
 
+En la pestaña de indexación, <span class="ci-ui" data-key="ResLimProjectTitle">Límites de recursos (este proyecto)</span> tiene el campo <span class="ci-ui" data-key="ResLimCpu">Límite de CPU</span> (de 10 a 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Reduce los trabajadores de este proyecto; el límite de CPU de la indexación compartido por todas las ejecuciones sigue aplicándose.</span> Si se deja vacío, muestra el valor heredado (<span class="ci-ui" data-key="ResLimInherited">Heredado: …</span>). El guardado queda auditado (`project.updated`); véase [Límites de recursos](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="La pestaña de indexación de un proyecto con su programación y sus límites de recursos"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="La página del proyecto FastAPI: encabezado con botones, las cuatro cifras y la sección General"
@@ -786,9 +794,9 @@ anterior sigue disponible para una reversión.
 5. Las versiones, de la más reciente a la más antigua, con el modelo de embeddings, el estado (<span class="ci-ui" data-key="VectorSpaceState_building">En construcción</span>,
    <span class="ci-ui" data-key="AccelerationState_ready">Listo</span>, <span class="ci-ui" data-key="Active">Activo</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Reemplazado</span>,
    <span class="ci-ui" data-key="NtfStatus_failed">Fallido</span>), el progreso (<span class="ci-ui">… de … (… %)</span>) y las acciones
-   <span class="ci-ui" data-key="Cancel">Cancelar</span> (en construcción), <span class="ci-ui" data-key="VectorSpaceActivate">Activar</span> (listo) y <span class="ci-ui" data-key="PluginUninstall">Quitar</span>
+   <span class="ci-ui" data-key="Cancel">Cancelar</span> (en construcción), <span class="ci-ui" data-key="VectorSpaceActivate">Activar</span> (listo) y <span class="ci-ui" data-key="Remove">Quitar</span>
    (reemplazado o fallido; los vectores se eliminan en el próximo mantenimiento). <span class="ci-ui" data-key="Refresh">Actualizar</span> vuelve a cargar el
-   progreso.
+   progreso. Al quitar se pregunta <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">¿Eliminar la versión …? Sus vectores se eliminan en el próximo mantenimiento y ya no se podrá activar.</span> y se confirma con <span class="ci-msg" data-key="VectorSpaceRemoved">Se eliminó la versión ….</span>
 
 Activar convierte el perfil de embeddings de la versión en el perfil del proyecto; las búsquedas y la indexación lo usan desde su próxima
 llamada. Cada paso se audita (`vector-space.version-created`, `vector-space.build-cancelled`, `vector-space.version-activated`,

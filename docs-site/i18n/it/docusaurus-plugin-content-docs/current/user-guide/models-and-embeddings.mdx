@@ -801,6 +801,8 @@ host di download consentiti, solo indirizzi pubblici, token di accesso Hugging F
 i file verificati e quelli parziali, <span class="ci-ui" data-key="AiResume">Riprendi</span> prosegue il download. Dopo l'installazione, un'**inferenza di prova** sulla CPU deve
 riuscire (<span class="ci-ui">Inferenza di prova superata · …</span>); altrimenti il modello viene nuovamente rimosso e viene mostrato il motivo.
 
+Il pulsante <span class="ci-ui" data-key="AiHfDownloadVariant">Scarica … · …</span> del controllo indica la precisione e la dimensione; resta disattivato finché il file non è compatibile o una licenza non è accettata. Avvia il download in background, conferma con <span class="ci-msg" data-key="DownloadStarted">Download di … avviato.</span> e chiude la finestra (registrato come `model.hf-license-accepted`, quando andava accettata una licenza, e `model.hf-download-started`).
+
 ### Come un modello del catalogo {#hf-installed}
 
 <span class="ci-ui" data-key="HfEmbInstalledTitle">Installati da Hugging Face</span> elenca i modelli installati con le relative informazioni (<span class="ci-ui">… dimensioni · fino a

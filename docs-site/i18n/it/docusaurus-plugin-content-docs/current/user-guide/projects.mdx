@@ -291,6 +291,14 @@ La panoramica mostra i totali e la struttura. Nelle sorgenti puoi modificare car
 Un clic su un progetto apre la sua pagina (`/projects/<id>`). I lettori vedono la stessa pagina in sola lettura, con la nota <span
 class="ci-ui" data-key="ProjectReadOnly">È possibile leggere questo progetto ma non modificarne la configurazione.</span>
 
+Nella scheda di indicizzazione, <span class="ci-ui" data-key="ResLimProjectTitle">Limiti delle risorse (questo progetto)</span> ha il campo <span class="ci-ui" data-key="ResLimCpu">Limite CPU</span> (da 10 a 100 %): <span class="ci-ui" data-key="ResLimProjectCpuHint">Riduce i worker di questo progetto; il limite CPU per l'indicizzazione condiviso da tutte le esecuzioni vale comunque.</span> Se lasciato vuoto, mostra il valore ereditato (<span class="ci-ui" data-key="ResLimInherited">Ereditato: …</span>). Il salvataggio è registrato (`project.updated`); vedi [Limiti delle risorse](../administration/resource-limits).
+
+<Screenshot
+  name="projects/tab-indexing"
+  pending
+  alt="La scheda di indicizzazione di un progetto con la pianificazione e i limiti delle risorse"
+/>
+
 <Screenshot
   name="projects/detail"
   alt="La pagina del progetto FastAPI: intestazione con pulsanti, i quattro indicatori e la sezione Generale"
@@ -756,9 +764,9 @@ passaggio, e la versione precedente resta disponibile per un ripristino.
 5. Le versioni, dalla più recente, con il modello di embedding, lo stato (<span class="ci-ui" data-key="VectorSpaceState_building">In costruzione</span>,
    <span class="ci-ui" data-key="AccelerationState_ready">Pronto</span>, <span class="ci-ui" data-key="Active">Attiva</span>, <span class="ci-ui" data-key="VectorSpaceState_retired">Sostituito</span>,
    <span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span>), l'avanzamento (<span class="ci-ui">… di … (…%)</span>) e le azioni
-   <span class="ci-ui" data-key="Cancel">Annulla</span> (in costruzione), <span class="ci-ui" data-key="VectorSpaceActivate">Attiva</span> (pronto) e <span class="ci-ui" data-key="PluginUninstall">Rimuovi</span>
+   <span class="ci-ui" data-key="Cancel">Annulla</span> (in costruzione), <span class="ci-ui" data-key="VectorSpaceActivate">Attiva</span> (pronto) e <span class="ci-ui" data-key="Remove">Rimuovi</span>
    (sostituito o non riuscito; i vettori vengono eliminati dalla prossima manutenzione). <span class="ci-ui" data-key="Refresh">Aggiorna</span> ricarica
-   l'avanzamento.
+   l'avanzamento. La rimozione chiede <span class="ci-msg" data-key="VectorSpaceRemoveConfirm">Rimuovere la versione …? I suoi vettori vengono eliminati dalla prossima manutenzione e non potrà più essere attivata.</span> e conferma con <span class="ci-msg" data-key="VectorSpaceRemoved">La versione … è stata rimossa.</span>
 
 L'attivazione rende il profilo di embedding della versione il profilo del progetto; ricerche e indicizzazione lo usano dalla chiamata
 successiva. Ogni passaggio viene registrato (`vector-space.version-created`, `vector-space.build-cancelled`,
