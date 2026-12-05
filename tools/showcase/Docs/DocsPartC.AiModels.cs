@@ -30,8 +30,8 @@ public sealed partial class DocsPartC
             await page.Locator("[data-testid=ai-catalog-entry]").First.WaitForAsync();
             await DetailAsync(page, variant, "ai-models/catalog-activate", other, new Regions
             {
-                { "default", $"{other} [data-testid=ai-set-default]" },
-                { "activate", $"{other} [data-testid=ai-activate], {other} [data-testid=ai-deactivate]" },
+                { "default", "[data-testid=ai-set-default]" },
+                { "activate", "[data-testid=ai-activate], [data-testid=ai-deactivate]" },
             });
         }
         // The license step of a catalog download; closed without accepting.
