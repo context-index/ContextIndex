@@ -167,8 +167,12 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
         }
 
         if (options.CompareWith is not null)
+        {
+            // A run that composed no image has not created the folder yet.
+            Directory.CreateDirectory(options.ScreenshotsDirectory);
             await File.WriteAllTextAsync(Path.Combine(options.ScreenshotsDirectory, "compare.json"),
                 JsonSerializer.Serialize(comparisons, new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true }) + "\n");
+        }
 
         if (options.CheckMarkers)
         {
