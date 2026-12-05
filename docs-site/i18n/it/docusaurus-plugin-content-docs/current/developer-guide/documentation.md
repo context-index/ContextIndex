@@ -54,12 +54,12 @@ All'inizio di `docs-site/docusaurus.config.ts`:
 | Percorso | Contenuto |
 |---|---|
 | `docs/` | Le pagine in inglese, una cartella per sezione: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | L'architettura dell'informazione: tutte le sezioni e le pagine nell'ordine di lettura. Ogni nuova pagina va aggiunta qui. |
+| `sidebars.ts` | L'architettura dell'informazione: una barra laterale per ogni scheda di sezione, tutte le pagine nell'ordine di lettura. Ogni nuova pagina va aggiunta qui. |
 | `i18n/<locale>/` | Traduzioni (vedi [Traduzione delle pagine](#translating-pages)) |
-| `src/css/custom.css` | Il tema: i token dei colori del prodotto (chiaro e scuro), i font, la navigazione, le tabelle, gli avvisi, gli stili `ci-ui` e `ci-msg` |
+| `src/css/` | L'aspetto del sito web (contextindex.ch), ripreso 1:1: `fonts.css` (i font, caricati da `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (i token dei colori, chiaro e scuro) e `site.css` (barra superiore e piè di pagina); `custom.css` collega il tema di Docusaurus a questi token e definisce l'aspetto di navigazione, tabelle, avvisi, codice e degli stili `ci-ui` e `ci-msg` |
 | `src/components/` | `Screenshot` (screenshot che si adattano al tema e alla lingua e verificano i propri indicatori numerati) e `MadeInSwitzerland` (la riga nel piè di pagina) |
-| `src/theme/` | Una piccola estensione del tema: la riga inferiore del piè di pagina |
-| `src/pages/` | La pagina iniziale |
+| `src/theme/` | Due estensioni del tema: `Navbar` (la barra superiore del sito web, le schede di sezione che restano visibili durante lo scorrimento e la ricerca) e `Footer` (il piè di pagina del sito web) |
+| `src/pages/` | La pagina iniziale; `/docs` reindirizza a essa |
 | `src/data/screenshots.json` | Scritto dal generatore di screenshot: dimensioni, tipo e indicatori numerati di ogni screenshot. Non modificarlo mai a mano. |
 | `screenshots/` | Non presente in main (ignorata da Git): gli screenshot, `img/docs/<name>.<lang>.<theme>.webp`, scaricati dal branch `docs-screenshots` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` e `check-screenshots.mjs` (vedi [Dove si trovano le immagini](#where-the-images-live)) |

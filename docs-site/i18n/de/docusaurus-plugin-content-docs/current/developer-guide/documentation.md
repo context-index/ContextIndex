@@ -54,12 +54,12 @@ Am Anfang von `docs-site/docusaurus.config.ts`:
 | Pfad | Inhalt |
 |---|---|
 | `docs/` | Die englischen Seiten, ein Ordner pro Abschnitt: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | Die Informationsarchitektur: alle Abschnitte und Seiten in Lesereihenfolge. Eine neue Seite muss hier hinzugefügt werden. |
+| `sidebars.ts` | Die Informationsarchitektur: eine Seitenleiste pro Abschnitts-Tab, alle Seiten in Lesereihenfolge. Eine neue Seite muss hier hinzugefügt werden. |
 | `i18n/<locale>/` | Übersetzungen (siehe [Seiten übersetzen](#translating-pages)) |
-| `src/css/custom.css` | Das Theme: die Farb-Token des Produkts (hell und dunkel), Schriftarten, Navigation, Tabellen, Hinweisboxen sowie die Stile `ci-ui` und `ci-msg` |
+| `src/css/` | Das Aussehen der Website (contextindex.ch), 1:1 übernommen: `fonts.css` (die Schriftarten, geladen aus `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (die Farb-Token, hell und dunkel) und `site.css` (obere Leiste und Fussbereich); `custom.css` bildet das Docusaurus-Theme auf diese Token ab und gestaltet Navigation, Tabellen, Hinweisboxen, Code sowie die Stile `ci-ui` und `ci-msg` |
 | `src/components/` | `Screenshot` (Screenshots passend zu Theme und Sprache, deren nummerierte Markierungen geprüft werden) und `MadeInSwitzerland` (die Fusszeile) |
-| `src/theme/` | Eine kleine Theme-Erweiterung: die unterste Zeile des Fussbereichs |
-| `src/pages/` | Die Startseite |
+| `src/theme/` | Zwei Theme-Erweiterungen: `Navbar` (die obere Leiste der Website, die Abschnitts-Tabs, die beim Scrollen sichtbar bleiben, und die Suche) und `Footer` (der Fussbereich der Website) |
+| `src/pages/` | Die Startseite; `/docs` leitet auf sie weiter |
 | `src/data/screenshots.json` | Vom Screenshot-Generator geschrieben: Grösse, Typ und nummerierte Markierungen jedes Screenshots. Bearbeite diese Datei nie von Hand. |
 | `screenshots/` | Nicht in main (von Git ignoriert): die Screenshots, `img/docs/<name>.<lang>.<theme>.webp`, aus dem Branch `docs-screenshots` geholt (siehe [Wo die Bilder liegen](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` und `check-screenshots.mjs` (siehe [Wo die Bilder liegen](#where-the-images-live)) |
