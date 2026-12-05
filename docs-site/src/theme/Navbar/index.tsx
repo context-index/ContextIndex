@@ -59,7 +59,7 @@ function LanguageMenu(): ReactNode {
       }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const items = [...picker.querySelectorAll<HTMLAnchorElement>('[data-ci-langpick-item]')];
+      const items = Array.from(picker.querySelectorAll<HTMLAnchorElement>('[data-ci-langpick-item]'));
       const index = items.indexOf(document.activeElement as HTMLAnchorElement);
       picker.open = true;
       let next: number;
