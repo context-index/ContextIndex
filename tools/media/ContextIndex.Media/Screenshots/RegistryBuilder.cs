@@ -194,6 +194,35 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
             }
     }
 
+    /// <summary>
+    /// Binds existing images to the current sources without a new capture (owner 2026-12-05): an outdated variant whose image exists and
+    /// whose changed fingerprint parts are all in <paramref name="allowedParts"/> gets the current fingerprint and is valid again, so the
+    /// documentation shows it. Meant for changes that do not alter the picture (capture code, composer, markup attributes), after a
+    /// regenerated sample showed no visual change. Returns the confirmed variants and the selected ones that stay outdated.
+    /// </summary>
+    public static (int Confirmed, int Kept) Confirm(ScreenshotRegistry registry, ShotSet set, IReadOnlyCollection<string> allowedParts,
+        Func<ShotEntry, string, bool>? include = null)
+    {
+        int confirmed = 0, kept = 0;
+        foreach (var shot in registry.Shots)
+            foreach (var (key, variant) in shot.Variants)
+            {
+                if (variant.Status != Statuses.Outdated || variant.Sha256 is null || !set.Deps.ContainsKey(shot.Id)) continue;
+                if (include is not null && !include(shot, key)) continue;
+                var (language, theme) = Split(key);
+                var current = set.Fingerprint(shot.Id, language, theme);
+                if (current.ChangedParts(VariantFingerprint.Parse(variant.Fingerprint)).Any(part => !allowedParts.Contains(part)))
+                {
+                    kept++;
+                    continue;
+                }
+                variant.Fingerprint = current.ToString();
+                confirmed++;
+            }
+        UpdateStatus(registry, set);
+        return (confirmed, kept);
+    }
+
     public static (string Language, string Theme) Split(string key)
     {
         var dot = key.IndexOf('.');
