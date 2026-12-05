@@ -129,6 +129,29 @@ public sealed class DocsShots
         selection.StartsWith('=') ? name == selection[1..] : name.StartsWith(selection, StringComparison.Ordinal);
 
     /// <summary>
+    /// The capture methods the registry (<paramref name="registryFile"/>, <c>capture.method</c>) records for the selected screenshots of
+    /// <paramref name="step"/>. Null: every method (no <c>--only</c>, no registry, a selection that matches no registered screenshot, such
+    /// as a new one, or a screenshot without a recorded method).
+    /// </summary>
+    public HashSet<string>? SelectedMethods(string registryFile, string step)
+    {
+        if (only is null || !File.Exists(registryFile)) return null;
+        var registered = JsonNode.Parse(File.ReadAllText(registryFile))?["shots"]?.AsArray() ?? [];
+        var methods = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var selection in only)
+        {
+            var matched = registered.Where(s => MatchesSelection(s?["id"]?.GetValue<string>() ?? "", selection)).ToList();
+            if (matched.Count == 0) return null;
+            foreach (var shot in matched.Where(s => s?["step"]?.GetValue<string>() == step))
+            {
+                if (shot?["capture"]?["method"]?.GetValue<string>() is not { Length: > 0 } method) return null;
+                methods.Add(method);
+            }
+        }
+        return methods;
+    }
+
+    /// <summary>
     /// Captures refused because a marked region is not on the picture (missing, hidden, zero-size, scrolled out of view or outside the
     /// crop) or a table in the crop overflows its box sideways. The scenario fails with this list after saving the manifest.
     /// </summary>

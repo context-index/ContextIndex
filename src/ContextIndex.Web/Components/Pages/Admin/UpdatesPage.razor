@@ -69,7 +69,7 @@
                             </div>
                             <div>
                                 <dt>@L["UpdBuildDate"]</dt>
-                                <dd>@Ui.Date(status.Installed.BuildTimestamp) @if (status.Installed.BuildTimestampApproximate) { <span class="ci-xs ci-muted">@L["UpdBuildDateFileTime"]</span> }</dd>
+                                <dd>@Ui.Date(status.Installed.BuildTimestamp)@if (status.Installed.BuildTimestampApproximate) { @(" ")<span class="ci-xs ci-muted">@L["UpdBuildDateFileTime"]</span> }</dd>
                             </div>
                             <div><dt>@L["Runtime"]</dt><dd>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription · <span class="ci-mono">@status.RuntimeIdentifier</span></dd></div>
                             <div><dt>@L["UpdDeployment"]</dt><dd data-testid="update-deployment">@(status.Deployment == DeploymentKind.Container ? L["UpdDeploymentContainer"] : L["UpdDeploymentDirect"])</dd></div>
