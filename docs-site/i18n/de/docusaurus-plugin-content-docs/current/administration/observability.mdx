@@ -26,18 +26,18 @@ die ihre Kennzahlen neben denen anderer Dienste anzeigen, Alarmierungen in Grafa
 
 <Screenshot
   name="observability/page"
-  alt="Der obere Bereich der Seite Observability: der Status des Telemetrie-Exports und des Protokollspeichers sowie der Abschnitt Export nach OpenTelemetry"
+  alt="Der obere Bereich der Seite Observability: der Status des Telemetrie-Exports und des Protokollspeichers sowie die Tabs der Seite"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Telemetrie-Export</span>: ob der Export läuft, wohin und seit wann ([unten](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Protokollspeicher</span>: der Ordner, die Grösse jedes Protokolls und der freie Speicherplatz ([unten](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Export nach OpenTelemetry</span>: Endpunkt, Protokoll, Intervall, Header und der Verbindungstest
-   ([unten](#export-to-opentelemetry)).
+3. Die Tabs: <span class="ci-ui" data-key="Status">Status</span> (diese Karten), <span class="ci-ui" data-key="ObsExportTitle">Export nach OpenTelemetry</span>: Endpunkt, Protokoll, Intervall, Header und der Verbindungstest ([unten](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">Was exportiert wird</span> ([unten](#what-is-exported)) und <span class="ci-ui" data-key="ObsGrafanaSetup">Grafana einrichten</span> ([unten](#grafana)).
 
 Unter dem Export folgen <span class="ci-ui" data-key="ObsMetricsTitle">Metriken</span>: welche Metrikgruppen gesendet werden ([unten](#metrics)), danach
 <span class="ci-ui" data-key="ObsSignalTraces">Traces</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Protokolle an OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Datenschutz</span>,

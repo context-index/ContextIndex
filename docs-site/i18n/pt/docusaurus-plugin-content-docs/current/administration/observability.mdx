@@ -27,18 +27,18 @@ pretendem ter os seus indicadores junto dos de outros serviços, alertas no Graf
 
 <Screenshot
   name="observability/page"
-  alt="O topo da página Observabilidade: o estado da exportação de telemetria e do armazenamento de registos, e a secção Exportação para OpenTelemetry"
+  alt="O topo da página Observabilidade: o estado da exportação de telemetria e do armazenamento de registos, e os separadores da página"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Exportação de telemetria</span>: se a exportação está em execução, para onde e desde quando ([abaixo](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Armazenamento de registos</span>: a pasta, o tamanho de cada registo e o espaço livre ([abaixo](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Exportação para OpenTelemetry</span>: endpoint, protocolo, intervalo, cabeçalhos e o teste de ligação
-   ([abaixo](#export-to-opentelemetry)).
+3. Os separadores: <span class="ci-ui" data-key="Status">Estado</span> (estes cartões), <span class="ci-ui" data-key="ObsExportTitle">Exportação para OpenTelemetry</span>: endpoint, protocolo, intervalo, cabeçalhos e o teste de ligação ([abaixo](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">O que é exportado</span> ([abaixo](#what-is-exported)) e <span class="ci-ui" data-key="ObsGrafanaSetup">Configurar o Grafana</span> ([abaixo](#grafana)).
 
 Abaixo da exportação seguem-se as <span class="ci-ui" data-key="ObsMetricsTitle">Métricas</span>: os grupos de métricas enviados ([abaixo](#metrics)), depois
 <span class="ci-ui" data-key="ObsSignalTraces">Rastreios</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Registos para OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Privacidade</span>,

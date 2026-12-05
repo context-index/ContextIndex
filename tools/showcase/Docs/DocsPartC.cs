@@ -33,6 +33,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     public const string InstanceName = "contextindex-docs";
 
     private DemoHost host = default!;
+    private readonly LiveIndexingGate liveGate = new();
     private AccessScope scope = default!;
     private string dataDirectory = default!;
     private string reposRoot = default!;
@@ -69,6 +70,8 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             DocsUiContributions.Register(services);
             // Embedding device pools: an example scheduler, offered only during its own captures (ai-models/device-pool*).
             DocsDevicePool.Register(services);
+            // Holds the live rebuild while its progress is captured (indexing/now), so a fast machine cannot finish it first.
+            services.AddSingleton<ContextIndex.Modules.Indexing.Pipeline.IIndexingThrottle>(liveGate);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, new Dictionary<string, string>
         {

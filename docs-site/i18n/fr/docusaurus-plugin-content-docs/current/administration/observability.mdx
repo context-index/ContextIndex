@@ -27,18 +27,18 @@ souhaitent regrouper leurs chiffres avec ceux d'autres services, utiliser les al
 
 <Screenshot
   name="observability/page"
-  alt="Le haut de la page Observabilité : l'état de l'export de télémétrie et du stockage des journaux, et la section Export vers OpenTelemetry"
+  alt="Le haut de la page Observabilité : l'état de l'export de télémétrie et du stockage des journaux, et les onglets de la page"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Export de télémétrie</span> : indique si l'export est actif, vers quelle destination et depuis quand ([ci-dessous](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Stockage des journaux</span> : le dossier, la taille de chaque journal et l'espace libre ([ci-dessous](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Export vers OpenTelemetry</span> : le point de terminaison, le protocole, l'intervalle, les en-têtes et le test de connexion
-   ([ci-dessous](#export-to-opentelemetry)).
+3. Les onglets : <span class="ci-ui" data-key="Status">Statut</span> (ces cartes), <span class="ci-ui" data-key="ObsExportTitle">Export vers OpenTelemetry</span> : le point de terminaison, le protocole, l'intervalle, les en-têtes et le test de connexion ([ci-dessous](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">Ce qui est exporté</span> ([ci-dessous](#what-is-exported)) et <span class="ci-ui" data-key="ObsGrafanaSetup">Configurer Grafana</span> ([ci-dessous](#grafana)).
 
 Sous l'export figurent les <span class="ci-ui" data-key="ObsMetricsTitle">Métriques</span> : les groupes de métriques envoyés ([ci-dessous](#metrics)), puis
 <span class="ci-ui" data-key="ObsSignalTraces">Traces</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Journaux vers OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Confidentialité</span>,
