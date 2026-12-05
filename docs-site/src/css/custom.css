@@ -265,8 +265,14 @@ mark {
   padding-inline: 2.25rem 0.75rem;
 }
 
+/* Only the key labels: [class*='searchHint'] alone also matched their container (searchHintContainer_…), whose background then
+   covered the field's border on the right. */
+.section-tabs-search [class*='searchHintContainer'] {
+  background: transparent;
+}
+
 .section-tabs-search [class*='searchHintContainer'] kbd,
-.section-tabs-search [class*='searchHint'] {
+.section-tabs-search [class*='searchHint_'] {
   color: var(--ci-text-muted);
   background: var(--ci-surface-2);
   border-color: var(--ci-border-strong);
