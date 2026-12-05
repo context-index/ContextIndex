@@ -21,22 +21,22 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="updates/page"
-  alt="Η σελίδα ενημερώσεων: το μήνυμα διαθεσιμότητας, η εγκατεστημένη έκδοση, ο έλεγχος ενημερώσεων, οι ρυθμίσεις του και οι σημειώσεις έκδοσης"
+  alt="Η σελίδα ενημερώσεων: οι καρτέλες, η εγκατεστημένη έκδοση και οι ρυθμίσεις του ελέγχου ενημερώσεων"
   marks={[
-    {n: 1, region: 'availability'},
+    {n: 1, region: 'tabs'},
     {n: 2, region: 'installed'},
-    {n: 3, region: 'check'},
-    {n: 4, region: 'settings'},
-    {n: 5, region: 'notes'},
+    {n: 3, region: 'settings'},
   ]}
 />
 
-1. **Διαθεσιμότητα**: ένα μήνυμα για την κατάσταση του ελέγχου. Δείτε τα [Μηνύματα διαθεσιμότητας](#availability-messages).
+1. Οι καρτέλες:
+   - <span class="ci-ui" data-key="UpdatesTabCurrent">Τρέχουσα έκδοση</span>: αυτή η προβολή (2 και 3).
+   - <span class="ci-ui" data-key="Available">Διαθέσιμο</span>:
+     - **Διαθεσιμότητα**: ένα μήνυμα για την κατάσταση του ελέγχου. Δείτε τα [Μηνύματα διαθεσιμότητας](#availability-messages).
+     - <span class="ci-ui" data-key="UpdCheckSection">Έλεγχος ενημερώσεων</span>: το αποτέλεσμα του τελευταίου ελέγχου. Δείτε τον [Έλεγχο ενημερώσεων](#update-check).
+   - <span class="ci-ui" data-key="ResourceHistory">Ιστορικό</span>: <span class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>: οι σημειώσεις των εκδόσεων που εντόπισε ο τελευταίος έλεγχος, με τη νεότερη πρώτη (έως δέκα). Πριν από τον πρώτο επιτυχή έλεγχο: <span class="ci-ui" data-key="UpdNoReleases">Δεν υπάρχουν πληροφορίες εκδόσεων</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Οι σημειώσεις έκδοσης εμφανίζονται μετά από επιτυχή έλεγχο ενημερώσεων.</span>
 2. <span class="ci-ui" data-key="PluginStoreInstalledVersion">Εγκατεστημένη έκδοση</span>: τα στοιχεία αυτού του build. Δείτε την [Εγκατεστημένη έκδοση](#installed-version).
-3. <span class="ci-ui" data-key="UpdCheckSection">Έλεγχος ενημερώσεων</span>: το αποτέλεσμα του τελευταίου ελέγχου. Δείτε τον [Έλεγχο ενημερώσεων](#update-check).
-4. <span class="ci-ui" data-key="UpdSettings">Ρυθμίσεις ελέγχου ενημερώσεων</span>: δείτε τις [Ρυθμίσεις](#settings).
-5. <span class="ci-ui" data-key="ChatOriginReleaseNotes">Σημειώσεις έκδοσης</span>: οι σημειώσεις των εκδόσεων που εντόπισε ο τελευταίος έλεγχος, με τη νεότερη πρώτη (έως δέκα). Πριν από τον πρώτο
-   επιτυχή έλεγχο: <span class="ci-ui" data-key="UpdNoReleases">Δεν υπάρχουν πληροφορίες εκδόσεων</span> — <span class="ci-ui" data-key="UpdNoReleasesHint">Οι σημειώσεις έκδοσης εμφανίζονται μετά από επιτυχή έλεγχο ενημερώσεων.</span>
+3. <span class="ci-ui" data-key="UpdSettings">Ρυθμίσεις ελέγχου ενημερώσεων</span>: δείτε τις [Ρυθμίσεις](#settings).
 
 Ο υπότιτλος γράφει <span class="ci-ui" data-key="UpdSubtitle">Εγκατεστημένη έκδοση, προαιρετικός έλεγχος ενημερώσεων και οδηγίες αναβάθμισης</span>. Το κουμπί της κεφαλίδας
 <span class="ci-ui" data-key="UpdCheckNow">Έλεγχος τώρα</span> εκτελεί έναν έλεγχο αμέσως (απενεργοποιημένο όταν η διαμόρφωση απαγορεύει τους ελέγχους).

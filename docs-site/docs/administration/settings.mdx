@@ -21,24 +21,22 @@ web server, the CLI and the MCP server. The configuration keys of the server are
 
 <Screenshot
   name="settings/page"
-  alt="The settings page: the buttons, indexing defaults, search defaults, file types, graph limits and privacy and retention"
+  alt="The settings page: the buttons, the indexing defaults and the tabs"
   marks={[
     {n: 1, region: 'actions'},
     {n: 2, region: 'indexing'},
-    {n: 3, region: 'search'},
-    {n: 4, region: 'file-types'},
-    {n: 5, region: 'graph'},
-    {n: 6, region: 'privacy'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. The buttons: <span class="ci-ui" data-key="RestoreDefaults">Restore defaults</span>, <span class="ci-ui" data-key="DiscardChanges">Discard changes</span> and
    <span class="ci-ui" data-key="PluginCredentialSave">Save</span> (see [Saving](#saving)).
 2. <span class="ci-ui" data-key="IndexingDefaults">Indexing defaults</span>: [how and when projects are indexed](#indexing-defaults).
-3. <span class="ci-ui" data-key="SearchDefaults">Search defaults</span> with <span class="ci-ui" data-key="Chunking">Chunking</span>: [search and the size of passages](#search-defaults).
-4. <span class="ci-ui" data-key="FileTypes">File types</span>: [which files are read and which are skipped](#file-types).
-5. <span class="ci-ui" data-key="GraphLimits">Graph limits</span>: [the size of graph answers](#graph-limits).
-6. <span class="ci-ui" data-key="PrivacyRetention">Privacy &amp; retention</span>: [query texts, retention and the usage statistics](#privacy-and-retention).
+3. The tabs:
+   - <span class="ci-ui" data-key="General">General</span>: this view (1 and 2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">Indexing &amp; search</span>: <span class="ci-ui" data-key="SearchDefaults">Search defaults</span> with <span class="ci-ui" data-key="Chunking">Chunking</span> ([search and the size of passages](#search-defaults)); <span class="ci-ui" data-key="GraphLimits">Graph limits</span> ([the size of graph answers](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">Privacy &amp; retention</span>: [query texts, retention and the usage statistics](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">Code extensions</span>: <span class="ci-ui" data-key="FileTypes">File types</span> ([which files are read and which are skipped](#file-types)).
 
 The subtitle reads <span class="ci-ui" data-key="SettingsSubtitle">System-wide defaults for indexing, search, graphs and privacy.</span> Below the form a note
 says <span class="ci-ui" data-key="SettingsApplyHint">Changes apply to the next indexing run and to new searches.</span>

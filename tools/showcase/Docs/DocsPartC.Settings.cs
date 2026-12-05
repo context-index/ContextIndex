@@ -38,10 +38,8 @@ public sealed partial class DocsPartC
             {
                 { "actions", ".ci-page-header-actions" },
                 { "indexing", "section.ci-section:has(#settings-default-indexing-mode)" },
-                { "search", "[data-ui-id='admin.settings.tab.indexing-search']" },
-                { "file-types", "[data-ui-id='admin.settings.tab.code-extensions']" },
-                { "graph", "[data-ui-id='admin.settings.tab.indexing-search']" },
-                { "privacy", "[data-ui-id='admin.settings.tab.privacy-retention']" },
+                // The tab row as a whole: beside a single tab (between the others, under the subtitle) a longer translation leaves no free place.
+                { "tabs", ".ci-tabset > [role=tablist]" },
             });
 
             await DetailAsync(page, variant, "settings/indexing", "section.ci-section:has(#settings-default-indexing-mode)", new Regions

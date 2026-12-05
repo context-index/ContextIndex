@@ -117,6 +117,8 @@ public sealed partial class DocsPartC
 
             log("  full rebuild of OpenIddict (Indexing now)");
             var coordinator = host.Services.GetRequiredService<IIndexingCoordinator>();
+            // A few files through, then the rebuild waits until every variant has its progress (released below).
+            liveGate.HoldAfter(20);
             userGuideRebuildRunId = (await coordinator.EnqueueAsync(LiveRebuildProject, IndexTrigger.Manual, true, DocsScenario.AdminDisplayName)).Id;
             try
             {
@@ -161,12 +163,17 @@ public sealed partial class DocsPartC
             {
                 log("    the rebuild finished before its progress could be captured");
             }
+            finally
+            {
+                liveGate.Release();
+            }
             await UserGuideWaitForRunAsync(userGuideRebuildRunId, TimeSpan.FromMinutes(30));
 
             await CaptureUserGuideDownloadAsync(pages);
         }
         finally
         {
+            liveGate.Release();
             foreach (var context in contexts) await context.DisposeAsync();
         }
     }

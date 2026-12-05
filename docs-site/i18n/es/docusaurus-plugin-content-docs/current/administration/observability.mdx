@@ -27,18 +27,18 @@ quieran ver sus cifras junto a las de otros servicios, disponer de alertas en Gr
 
 <Screenshot
   name="observability/page"
-  alt="La parte superior de la página Observabilidad: el estado de la exportación de telemetría y del almacén de registros, y la sección Exportación a OpenTelemetry"
+  alt="La parte superior de la página Observabilidad: el estado de la exportación de telemetría y del almacén de registros, y las pestañas de la página"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Exportación de telemetría</span>: si la exportación está en marcha, a dónde se envía y desde cuándo ([más abajo](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Almacén de registros</span>: la carpeta, el tamaño de cada registro y el espacio libre ([más abajo](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Exportación a OpenTelemetry</span>: endpoint, protocolo, intervalo, encabezados y prueba de conexión
-   ([más abajo](#export-to-opentelemetry)).
+3. Las pestañas: <span class="ci-ui" data-key="Status">Estado</span> (estas tarjetas), <span class="ci-ui" data-key="ObsExportTitle">Exportación a OpenTelemetry</span>: endpoint, protocolo, intervalo, encabezados y prueba de conexión ([más abajo](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">Qué se exporta</span> ([más abajo](#what-is-exported)) y <span class="ci-ui" data-key="ObsGrafanaSetup">Configurar Grafana</span> ([más abajo](#grafana)).
 
 Debajo de la exportación aparece <span class="ci-ui" data-key="ObsMetricsTitle">Métricas</span>: qué grupos de métricas se envían ([más abajo](#metrics)), seguido de
 <span class="ci-ui" data-key="ObsSignalTraces">Trazas</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Registros a OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Privacidad</span>,

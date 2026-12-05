@@ -26,18 +26,18 @@ vogliono affiancare i propri dati a quelli di altri servizi, ricevere avvisi in 
 
 <Screenshot
   name="observability/page"
-  alt="La parte superiore della pagina Osservabilità: lo stato dell'esportazione della telemetria e dell'archivio dei log e la sezione Esportazione verso OpenTelemetry"
+  alt="La parte superiore della pagina Osservabilità: lo stato dell'esportazione della telemetria e dell'archivio dei log e le schede della pagina"
   marks={[
     {n: 1, region: 'export-status'},
     {n: 2, region: 'log-status'},
-    {n: 3, region: 'export'},
+    {n: 3, region: 'tabs'},
   ]}
 />
 
 1. <span class="ci-ui" data-key="ObsExportStatus">Esportazione della telemetria</span>: se l'esportazione è attiva, verso quale destinazione e da quando ([sotto](#the-status-cards)).
 2. <span class="ci-ui" data-key="ObsLogStoreStatus">Archivio dei log</span>: la cartella, la dimensione di ciascun log e lo spazio libero ([sotto](#the-status-cards)).
-3. <span class="ci-ui" data-key="ObsExportTitle">Esportazione verso OpenTelemetry</span>: endpoint, protocollo, intervallo, header e verifica della connessione
-   ([sotto](#export-to-opentelemetry)).
+3. Le schede: <span class="ci-ui" data-key="Status">Stato</span> (questi riquadri), <span class="ci-ui" data-key="ObsExportTitle">Esportazione verso OpenTelemetry</span>: endpoint, protocollo, intervallo, header e verifica della connessione ([sotto](#export-to-opentelemetry)),
+   <span class="ci-ui" data-key="ObsExportedTitle">Cosa viene esportato</span> ([sotto](#what-is-exported)) e <span class="ci-ui" data-key="ObsGrafanaSetup">Configurare Grafana</span> ([sotto](#grafana)).
 
 Sotto l'esportazione trovi <span class="ci-ui" data-key="ObsMetricsTitle">Metriche</span>: quali gruppi di metriche vengono inviati ([sotto](#metrics)), poi
 <span class="ci-ui" data-key="ObsSignalTraces">Tracce</span>, <span class="ci-ui" data-key="ObsOtlpLogsTitle">Log verso OpenTelemetry</span>, <span class="ci-ui" data-key="ObsPrivacyTitle">Privacy</span>,
