@@ -1,0 +1,365 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* The website's top bar, footer and section tabs (contextindex-website: wwwroot/css/site.css and language-switch.css), copied 1:1
+   like the performance site does (ops repository, performance/worker/src/topbar.ts), so the three sites share one header: logo,
+   Home, How it works, Performance, Docs, the language menu and the theme toggle. Change them together with the website's header.
+   The markup is src/theme/Navbar (top bar and section tabs) and src/theme/Footer. Only the first block below is not in the website's
+   files: the website's base.css rules the copied rules rely on, scoped to the bar and the footer, and the undoing of Infima's rules
+   for links, lists and buttons there. */
+
+/* ------------------------------------------------------------------ base rules the header relies on (website base.css) */
+
+.site-topbar,
+.site-footer-bar,
+.section-tabs-bar {
+  font-family: var(--ci-font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  font-feature-settings: 'cv11', 'ss01';
+  overflow-wrap: normal;
+}
+[dir='rtl'] :is(.site-topbar, .site-footer-bar, .section-tabs-bar) {
+  line-height: 1.6;
+}
+:is(.site-topbar, .site-footer-bar) :is(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+:is(.site-topbar, .site-footer-bar) svg {
+  flex: none;
+}
+.site-topbar button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+:is(.site-topbar, .site-footer-bar, .section-tabs-bar) a {
+  text-underline-offset: 3px;
+}
+.site-topbar ul[role='list'] {
+  list-style: none;
+}
+.site-topbar li {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ the website's site.css (header, tabs, footer) */
+
+/* Sticky top bar over the whole width: translucent page colour with a blur; a hairline and a soft shadow once the page is
+   scrolled (html[data-scrolled], set by src/theme/Navbar). Its height (--ci-site-header-h, measured there) keeps anchor
+   targets and focused elements clear of it. */
+html {
+  scroll-padding-top: calc(var(--ci-site-header-h, 76px) + 16px);
+}
+.site-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--ifm-z-index-fixed, 20);
+  background: color-mix(in srgb, var(--ci-bg) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--ci-duration) var(--ci-ease), box-shadow var(--ci-duration) var(--ci-ease);
+}
+html[data-scrolled='true'] .site-topbar {
+  border-bottom-color: var(--ci-border);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--ci-bg) 55%, transparent);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-topbar {
+    background: var(--ci-bg);
+  }
+}
+.site-shell,
+.site-header,
+.site-footer {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.site-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-block: 14px;
+}
+.site-header .brand {
+  display: block;
+  flex-shrink: 0;
+}
+.site-header .brand img {
+  width: 212px;
+  height: auto;
+}
+.logo-light,
+[data-theme='light'] .logo-dark {
+  display: none !important;
+}
+[data-theme='light'] .logo-light {
+  display: block !important;
+}
+.site-nav {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--ci-radius-sm);
+  font-weight: 500;
+  color: var(--ci-text);
+  text-decoration: none;
+}
+.site-nav a:hover {
+  background: var(--ci-hover);
+}
+.site-nav a[aria-current='page'] {
+  color: var(--ci-accent-text);
+}
+.site-nav a:is(:hover, :focus-visible, :active) {
+  text-decoration: none;
+}
+.site-nav a:is(:hover, :focus-visible, :active) {
+  color: var(--ci-text-strong);
+}
+.site-nav a[aria-current='page']:is(:hover, :focus-visible, :active) {
+  color: var(--ci-accent-text);
+}
+.header-settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header-control {
+  background: var(--ci-surface);
+  border: 1px solid var(--ci-control-border);
+  border-radius: var(--ci-radius-sm);
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+.header-control {
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+.theme-toggle svg {
+  stroke: var(--ci-text-2);
+  stroke-width: 1.7;
+  fill: none;
+}
+
+/* Section tabs at the top of a section's pages, the performance site's rules (report.css .tabs, .section-tabs). */
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 18px 0 4px;
+  line-height: 1.55;
+}
+.tabs a {
+  padding: 8px 12px;
+  border-radius: var(--ci-radius-sm);
+  border: 1px solid var(--ci-border);
+  color: var(--ci-text);
+  font-weight: 500;
+}
+.tabs a:hover {
+  background: var(--ci-hover);
+  text-decoration: none;
+}
+.section-tabs {
+  margin: 0 0 24px;
+}
+.tabs a[aria-current='page'] {
+  color: var(--ci-accent-text);
+  border-color: var(--ci-accent-soft-border);
+}
+
+.site-footer-bar {
+  border-top: 1px solid var(--ci-border);
+}
+.site-footer {
+  padding-block: 24px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--ci-text-muted);
+}
+.made {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.heart {
+  color: var(--ci-error);
+  fill: currentColor;
+}
+.flag {
+  margin-inline-start: 3px;
+}
+.footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.footer-links a {
+  color: var(--ci-text-muted);
+}
+
+/* Tablets: a tighter single-row header, so the brand, every navigation label (also French and German) and the settings fit
+   on one row at 768 px. */
+@media (max-width: 900px) {
+  .site-header {
+    gap: 14px;
+  }
+  .site-header .brand img {
+    width: 196px;
+  }
+  .site-nav {
+    gap: 2px;
+  }
+  .site-nav a {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 520px) {
+  .site-header {
+    gap: 8px 12px;
+    padding-block: 10px;
+  }
+  .site-header .brand img {
+    width: 190px;
+  }
+  .header-settings {
+    margin-inline-start: auto;
+  }
+  .site-nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
+}
+@media print {
+  .site-topbar,
+  .section-tabs-bar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ the website's language-switch.css */
+
+.ci-langpick {
+  position: relative;
+  display: inline-flex;
+}
+.ci-langpick-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ci-control-h);
+  padding-inline: 8px 6px;
+  border: 1px solid var(--ci-border-strong);
+  border-radius: 9px;
+  color: var(--ci-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.ci-langpick-trigger::-webkit-details-marker {
+  display: none;
+}
+.ci-langpick-trigger::marker {
+  content: '';
+}
+.ci-langpick-trigger::before {
+  content: none;
+}
+.ci-langpick-trigger:hover,
+.ci-langpick[open] > .ci-langpick-trigger {
+  color: var(--ci-text-strong);
+  background: var(--ci-hover);
+}
+.ci-langpick-trigger:focus-visible {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 1px;
+}
+.ci-langpick[open] .ci-langpick-chevron {
+  transform: rotate(180deg);
+}
+.ci-flag {
+  flex: none;
+  width: 20px;
+  height: 15px;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--ci-border);
+}
+.ci-langpick-list[role='list'] {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 50;
+  min-width: 200px;
+  max-height: min(70vh, 460px);
+  overflow: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--ci-radius-md);
+  border: 1px solid var(--ci-border-strong);
+  background: var(--ci-surface);
+  box-shadow: var(--ci-shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.ci-langpick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--ci-text);
+  font-size: var(--ci-text-md);
+  text-align: start;
+  text-decoration: none;
+}
+.ci-langpick-item:hover,
+.ci-langpick-item:focus-visible {
+  background: var(--ci-hover);
+  color: var(--ci-text-strong);
+  text-decoration: none;
+  outline: none;
+}
+.ci-langpick-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ci-accent);
+}
+/* The name does not grow: a <bdi> takes the direction of its text, so a growing box would align العربية to the other side. */
+.ci-langpick-name {
+  min-width: 0;
+}
+.ci-langpick-current {
+  color: var(--ci-text-strong);
+  font-weight: 600;
+}
+.ci-langpick-item .ci-langpick-check {
+  margin-inline-start: auto;
+  color: var(--ci-accent-text);
+}
