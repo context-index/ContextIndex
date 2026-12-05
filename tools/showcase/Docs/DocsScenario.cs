@@ -696,10 +696,10 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             // The chat while the model loads again: the warm-up meter with the GPU/CPU split.
             await CaptureWarmupAsync(browser, host, scope, state, defaultRef);
 
-            // The GPU hints of the settings tab, one variant at a time (the stand-in is global: no other capture may run meanwhile), last so
-            // that a hint that does not appear stops nothing else.
-            if (new[] { "ai-models/vulkan-driver", "ai-models/nvidia-vulkan", "ai-models/accelerators" }.Any(shots.Wanted))
-                foreach (var (variant, page) in pages) await CaptureAcceleratorHintsAsync(page, variant);
+            // The hardware hints of the settings tab, one variant at a time (the stand-ins are global: no other capture may run meanwhile),
+            // last so that a hint that does not appear stops nothing else.
+            if (SettingsHints.Any(h => shots.Wanted(h.Name)))
+                foreach (var (variant, page) in pages) await CaptureHardwareHintsAsync(page, variant);
         }
         finally
         {
@@ -707,26 +707,35 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         }
     }
 
+    /// <summary>The hints of the AI models settings that depend on the machine: each screenshot with its own state of <see cref="DocsAcceleratorHints"/>.</summary>
+    private static readonly (DocsAcceleratorHints.Hint Hint, string Name, string Id)[] SettingsHints =
+    [
+        (DocsAcceleratorHints.Hint.VulkanDriver, "ai-models/vulkan-driver", "vulkan-driver"),
+        (DocsAcceleratorHints.Hint.NvidiaVulkan, "ai-models/nvidia-vulkan", "vulkan-driver.nvidia"),
+        (DocsAcceleratorHints.Hint.AccelerationPack, "ai-models/accelerators", "accelerators"),
+    ];
+
     /// <summary>
-    /// The Vulkan driver hint with its NVIDIA diagnosis and the acceleration pack suggestion of the AI models settings. Both depend on the
-    /// machine, so they are shown with <see cref="DocsAcceleratorHints"/>; a hint that does not appear fails the step.
+    /// The Vulkan driver instructions, the NVIDIA diagnosis and the acceleration pack suggestion of the AI models settings, one state at a
+    /// time (<see cref="DocsAcceleratorHints"/>, read when the page loads); a hint that does not appear fails the step.
     /// </summary>
-    private async Task CaptureAcceleratorHintsAsync(IPage page, DocsVariant variant)
+    private async Task CaptureHardwareHintsAsync(IPage page, DocsVariant variant)
     {
-        const string settings = "[data-ui-id='admin.ai-models.settings.";
-        DocsAcceleratorHints.Enabled = true;
         try
         {
-            await GotoAsync(page, "/admin/ai-models?tab=settings");
-            foreach (var id in new[] { "vulkan-driver", "vulkan-driver.nvidia", "accelerators" })
-                await page.Locator($"{settings}{id}']").WaitForAsync();
-            await shots.DetailAsync(page, variant, "ai-models/vulkan-driver", $"{settings}vulkan-driver']");
-            await shots.DetailAsync(page, variant, "ai-models/nvidia-vulkan", $"{settings}vulkan-driver.nvidia']");
-            await shots.DetailAsync(page, variant, "ai-models/accelerators", $"{settings}accelerators']");
+            foreach (var (hint, name, id) in SettingsHints)
+            {
+                if (!shots.Wanted(name) || !variant.Takes(name)) continue;
+                DocsAcceleratorHints.Shown = hint;
+                await GotoAsync(page, "/admin/ai-models?tab=settings");
+                var selector = $"[data-ui-id='admin.ai-models.settings.{id}']";
+                await page.Locator(selector).WaitForAsync();
+                await shots.DetailAsync(page, variant, name, selector);
+            }
         }
         finally
         {
-            DocsAcceleratorHints.Enabled = false;
+            DocsAcceleratorHints.Shown = DocsAcceleratorHints.Hint.None;
         }
         // The page as this machine shows it again.
         await GotoAsync(page, "/admin/ai-models?tab=settings");
