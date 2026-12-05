@@ -79,7 +79,16 @@ public sealed class DocsComposer(ShowcaseOptions options, string captureDirector
 
             if (!Selected(name)) continue;
             if (options.Themes is { } themes && !themes.Contains(theme)) continue;
-            var size = Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
+            // A manifest entry outlives its capture (a run that did not reach the capture, a capture removed after its commit):
+            // composed anyway, the window shows a broken image under the old marks. Such an image is never written.
+            if (!File.Exists(Path.Combine(captureDirectory, shot["file"]!.GetValue<string>().Replace('/', Path.DirectorySeparatorChar))))
+            {
+                failures.Add($"{relative}: its capture is missing (not taken in this run)");
+                rejected.Add((name, language, theme));
+                log($"    FAILED compose {relative}: its capture is missing (not taken in this run)");
+                continue;
+            }
+            var size =Math.Max(1000, (int)Math.Ceiling(shot["height"]!.GetValue<double>()) + 200);
             await page.SetViewportSizeAsync(1200, Math.Min(size, 6000));
             var insets = options.DocsInsets?.Any(o => name.StartsWith(o, StringComparison.Ordinal)) == true ? "&insets=1" : "";
             // On a busy machine an image can take longer than the wait: loaded once more, then it fails alone.
