@@ -148,7 +148,7 @@ public sealed partial class DocsPartC
                     await SettleAsync(page, 300);
                     await DetailAsync(page, variant, "plugins/cloud-install-free-terms", install, new Regions
                     {
-                        { "terms", "[data-ui-id='admin.plugins.cloud.store.install.licence-terms']" },
+                        { "terms", ".ci-callout:has([data-ui-id='admin.plugins.cloud.store.install.licence-terms'])" },
                         { "accept", "label:has([data-testid=plugin-cloud-install-free-terms])" },
                     });
                     await page.Locator("[data-ui-id='admin.plugins.cloud.store.install.cancel']").ClickAsync();
