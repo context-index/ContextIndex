@@ -80,7 +80,9 @@ public sealed class EmbeddingHardwareUiTests : IAsyncDisposable
     [Theory]
     [InlineData("calibrating", "en", "Calibrating")]
     [InlineData("inconclusive", "en", "Kept the default device")]
-    [InlineData("gpu-faster", "en", "GPU faster (×2.3)")]
+    [InlineData("gpu-faster", "en", "GPU faster (×2.3) Automatic placement compared RTX")]
+    [InlineData("cpu-faster", "en", "CPU faster Automatic placement compared RTX")]
+    [InlineData("gpu-faster", "ar", "معالج الرسومات أسرع (×2.3) قارن النظام")]
     [InlineData("cpu-faster", "en", "CPU faster")]
     [InlineData("inconclusive", "ar", "استمر استخدام الجهاز الافتراضي")]
     public void Hardware_shows_the_background_decision(string state, string language, string expected)

@@ -279,8 +279,7 @@
                                     <p class="ci-muted ci-xs" data-ui-id="admin.models.hardware-tab.calibration" data-ui-key="@context.ProfileId">
                                         @if (calibration.Complete)
                                         {
-                                            <span>@(calibration.SelectGpu ? L["EmbHwCalibrationGpu", calibration.GpuSpeedup?.ToString("N1") ?? "—"] : L["EmbHwCalibrationCpu"])</span>
-                                            @L["EmbHwCalibration", calibration.Device, calibration.CpuTextsPerSecond?.ToString("N1") ?? "—", calibration.GpuTextsPerSecond?.ToString("N1") ?? "—"]
+                                            @CalibrationResult(calibration)
                                         }
                                         else if (calibration.State == "calibrating") { @L["EmbHwCalibrating"] }
                                         else { @L["EmbHwCalibrationIncomplete"] }
