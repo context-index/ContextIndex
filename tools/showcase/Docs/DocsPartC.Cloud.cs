@@ -14,24 +14,24 @@ namespace ContextIndex.Showcase.Docs;
 /// section exists only with the release switch <c>ContextIndex:Commerce:Enabled</c>, which is off in every other documentation host (the
 /// Plugins page of the other screenshots shows no cloud). This host switches it on and talks to <see cref="FakeCloud"/> (the local cloud
 /// of the end-to-end tests: device flow, signed catalog, free licences) through the cloud's HTTP clients, so no request leaves the
-/// machine. The server is linked once (the fake cloud approves the device code), then every variant captures the user menu, the store
-/// and the free Personal licence dialog (not confirmed).
+/// machine. The server is linked once (the fake cloud approves the device code), then every variant captures the user menu and the store.
 /// </summary>
 public sealed partial class DocsPartC
 {
-    /// <summary>The plugins of the documented store, with the texts of their documentation pages.</summary>
-    private static readonly FakeCloud.Plugin[] CloudPlugins =
+    /// <summary>
+    /// The plugins of the documented store: the release catalog of this version (0.9.0-beta.1: names, texts, categories, capabilities and
+    /// package sizes), all free plugins (free-plugin licence, never the Personal licence; no prices).
+    /// </summary>
+    private static readonly (FakeCloud.Plugin Plugin, int PackageBytes)[] CloudPlugins =
     [
-        new("contextindex.npu-acceleration", "NPU acceleration", Personal: true,
-            Description: "Runs local embedding models on the NPU of AMD Ryzen AI, Intel Core Ultra, Qualcomm Snapdragon X and Apple Silicon computers."),
-        new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: true,
-            Description: "Embeds on every GPU, the NPU and the processor of a computer at once."),
-        new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true,
-            Description: "Shows how busy your GPUs are in the top bar, next to the processor and the memory."),
-        // A free plugin, like in the production catalog: Personal-available and free-plugin-licensed, offered with its free-plugin licence only.
-        new("contextindex.dark-mode", "Dark Mode", Personal: true, TrialDays: null, FreePlugin: true,
-            Description: "Adds the dark theme to ContextIndex."),
+        (AccelerationPlugin("contextindex.amd-acceleration", "AMD acceleration", "Runs local embedding models on AMD Radeon GPUs with MIGraphX."), 955_320),
+        (new("contextindex.dark-mode", "Dark Mode", TrialDays: null, Category: "ui", Description: "", FreePlugin: true, Premium: false, Capabilities: []), 323_183),
+        (AccelerationPlugin("contextindex.intel-acceleration", "Intel acceleration", "Runs local embedding models on Intel GPUs with OpenVINO."), 955_573),
+        (AccelerationPlugin("contextindex.nvidia-acceleration", "NVIDIA acceleration", "Runs local embedding and chat models on NVIDIA GPUs."), 988_183),
     ];
+
+    private static FakeCloud.Plugin AccelerationPlugin(string id, string name, string description) => new(id, name, TrialDays: null, Description: description,
+        FreePlugin: true, Premium: false, StoreCategory: "acceleration", Capabilities: ["execution-providers"]);
 
     public async Task CaptureCloudAsync(IBrowser browser)
     {
@@ -39,8 +39,11 @@ public sealed partial class DocsPartC
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud with a local fake cloud (fresh data directory data-admin-cloud)");
         var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true, TrialsOpen = false };
-        cloud.Plugins.AddRange(CloudPlugins);
-        cloud.Packages["contextindex.dark-mode"] = [1, 2, 3];
+        foreach (var (plugin, size) in CloudPlugins)
+        {
+            cloud.Plugins.Add(plugin);
+            cloud.Packages[plugin.Id] = new byte[size];
+        }
         cloud.Plugins.Add(new FakeCloud.Plugin("sample-proto", "Protocol Buffers (sample plugin)", State: "test"));
         cloud.Artifacts.Add(new FakeCloud.Artifact("sample-index", "sample-proto", "index-bundle", "1", [1, 2, 3], 3, "test"));
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
@@ -124,20 +127,26 @@ public sealed partial class DocsPartC
                 await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
                 await CaptureCloudStoreAsync(page, variant);
 
-                // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed).
-                await page.Locator($"{section} [data-testid=plugin-cloud-free]").First.ClickAsync();
-                const string free = "dialog[data-testid=plugin-cloud-free-dialog]";
-                await page.Locator($"{free} [data-testid=plugin-cloud-terms]").WaitForAsync();
-                await SettleAsync(page, 300);
-                await DetailAsync(page, variant, "plugins/cloud-free-license", free, new Regions
+                // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed). The release catalog
+                // offers none (its plugins are free plugins, which never offer the Personal licence): skipped, the screenshot is not taken.
+                if (await page.Locator($"{section} [data-testid=plugin-cloud-free]").CountAsync() == 0)
+                    log("    plugins/cloud-free-license: no plugin of the store offers the Personal licence (skipped)");
+                else
                 {
-                    { "internet", "[data-testid=plugin-cloud-free-internet]" },
-                    { "terms", "[data-testid=plugin-cloud-terms]" },
-                    { "non-commercial", "label:has([data-testid=plugin-cloud-non-commercial])" },
-                    { "confirm", "[data-testid=plugin-cloud-free-confirm]" },
-                });
-                await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
-                await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+                    await page.Locator($"{section} [data-testid=plugin-cloud-free]").First.ClickAsync();
+                    const string free = "dialog[data-testid=plugin-cloud-free-dialog]";
+                    await page.Locator($"{free} [data-testid=plugin-cloud-terms]").WaitForAsync();
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "plugins/cloud-free-license", free, new Regions
+                    {
+                        { "internet", "[data-testid=plugin-cloud-free-internet]" },
+                        { "terms", "[data-testid=plugin-cloud-terms]" },
+                        { "non-commercial", "label:has([data-testid=plugin-cloud-non-commercial])" },
+                        { "confirm", "[data-testid=plugin-cloud-free-confirm]" },
+                    });
+                    await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
+                    await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+                }
 
                 // A free plugin's download: the free-plugin terms with the link to the licence terms the cloud has published (nothing is installed).
                 await GuardAsync($"plugins/cloud-install-free-terms [{variant}]", async () =>

@@ -2,7 +2,6 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-using System.Security.Cryptography;
 using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Tests.Shared;
@@ -18,9 +17,8 @@ namespace ContextIndex.Showcase.Docs;
 /// </summary>
 public sealed partial class DocsPartC
 {
-    /// <summary>The plugin whose downloads are documented.</summary>
-    private static readonly FakeCloud.Plugin DownloadsPlugin = new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: false, TrialDays: null,
-        Description: "Embeds on every GPU, the NPU and the processor of a computer at once.");
+    /// <summary>The plugin whose downloads are documented (a plugin of the release catalog: its plugin package).</summary>
+    private static (FakeCloud.Plugin Plugin, int PackageBytes) DownloadsPlugin => CloudPlugins.Single(p => p.Plugin.Id == "contextindex.nvidia-acceleration");
 
     public async Task CaptureCloudCommerceAsync(IBrowser browser)
     {
@@ -28,9 +26,8 @@ public sealed partial class DocsPartC
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud link and downloads with a local fake cloud (fresh data directory data-admin-cloud-commerce)");
         var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName };
-        cloud.Plugins.Add(DownloadsPlugin);
-        cloud.Artifacts.Add(new FakeCloud.Artifact("art_parallel_bundle", DownloadsPlugin.Id, "index-bundle", "2026.11", RandomNumberGenerator.GetBytes(48_000), 16_000));
-        cloud.Artifacts.Add(new FakeCloud.Artifact("art_parallel_model", DownloadsPlugin.Id, "model", "2026.11", RandomNumberGenerator.GetBytes(24_000), 12_000));
+        cloud.Plugins.Add(DownloadsPlugin.Plugin);
+        cloud.Packages[DownloadsPlugin.Plugin.Id] = new byte[DownloadsPlugin.PackageBytes];
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
