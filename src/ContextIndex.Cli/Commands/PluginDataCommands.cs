@@ -75,7 +75,7 @@ public static class PluginDataCommands
                 }
                 return 0;
             });
-        yield return new("plugins data-export", "<plugin-id>", "Export a plugin's data (all of it, or one project's) as JSON Lines, also after its subscription ended.",
+        yield return new("plugins data-export", "<plugin-id>", "Export a plugin's data (all of it, or one project's) as JSON Lines, also after its licence ended.",
             CliModes.Both, [Project, Output], "GET /api/v1/admin/plugins/data/{pluginId}/export", ["plugin.data.exported"], ExportAsync,
             Details: "The first line is the header (format contextindex.plugin-data, version 1); every further line is one entry with its metadata and its value " +
                      "(json for JSON values, base64 for binary values). The export is audited.");

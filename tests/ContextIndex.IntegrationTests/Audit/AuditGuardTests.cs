@@ -264,15 +264,18 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         return Regex.Matches(text[from..to], @"^\| `(?<id>[^`]+)` \|", RegexOptions.Multiline).Select(m => m.Groups["id"].Value).ToHashSet(StringComparer.Ordinal);
     }
 
-    /// <summary>The Markdown list of the catalog (one table per area, in catalog order).</summary>
+    /// <summary>
+    /// The Markdown list of the catalog (one table per area, in catalog order). Sales are closed: the sales actions of the ContextIndex Cloud
+    /// and the sales parts of other descriptions are not documented (SalesClosedDocs).
+    /// </summary>
     public static string GenerateActionList()
     {
         var builder = new StringBuilder("\n");
         foreach (var area in AuditActions.Areas)
         {
             builder.Append('\n').Append("**").Append(area).Append("**\n\n| Action | Records |\n|---|---|\n");
-            foreach (var action in AuditActions.All.Where(a => a.Area == area))
-                builder.Append("| `").Append(action.Name).Append("` | ").Append(action.Read ? "*(read)* " : "").Append(action.Description).Append(" |\n");
+            foreach (var action in AuditActions.All.Where(a => a.Area == area && !SalesClosedDocs.AuditActions.Contains(a.Name)))
+                builder.Append("| `").Append(action.Name).Append("` | ").Append(action.Read ? "*(read)* " : "").Append(SalesClosedDocs.Text(action.Description)).Append(" |\n");
         }
         builder.Append("\nRenamed actions (older entries keep the old name; filters find both): ")
             .AppendJoin(", ", AuditActions.Renamed.Select(r => $"`{r.Key}` → `{r.Value}`")).Append(".\n\n");

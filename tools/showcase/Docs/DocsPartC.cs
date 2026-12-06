@@ -165,7 +165,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is not OutOfMemoryException) { Fail(area, ex); }
             shots.Save();
         }
-        // The paid side of the ContextIndex Cloud (purchase, subscriptions, refunds, downloads): a host of its own (DocsPartC.CloudCommerce.cs;
+        // The link and the downloads of the ContextIndex Cloud: a host of its own (DocsPartC.CloudCommerce.cs;
         // CONTEXTINDEX_DOCS_AREAS=cloud-commerce runs only this host).
         if (Area("cloud-commerce") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var onlyVariants
             && (onlyVariants is null || onlyVariants.Contains("cloud-commerce", StringComparison.Ordinal)))
@@ -174,7 +174,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("cloud-commerce", ex); }
             shots.Save();
         }
-        // The offer of the paid Qdrant plugin (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
+        // The project compositions section (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
         if (Area("qdrant-offer") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var offerVariants
             && (offerVariants is null || offerVariants.Contains("qdrant-offer", StringComparison.Ordinal)))
         {

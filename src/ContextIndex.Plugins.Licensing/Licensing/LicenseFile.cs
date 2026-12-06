@@ -108,7 +108,7 @@ public sealed record LicensePayload
     public bool Covers(string pluginId) => CoveredPluginIds.Contains(pluginId, StringComparer.Ordinal);
 }
 
-/// <param name="Email">The buyer's e-mail (required): matched against the ContextIndex accounts of the installation.</param>
+/// <param name="Email">The licence holder's e-mail (required): matched against the ContextIndex accounts of the installation.</param>
 public sealed record LicenseCustomer(string Email, string? Name = null, string? Organization = null)
 {
     /// <summary>What administrators see as the licensee.</summary>

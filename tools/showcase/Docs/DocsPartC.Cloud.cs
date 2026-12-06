@@ -13,20 +13,20 @@ namespace ContextIndex.Showcase.Docs;
 /// Administration → Plugins → ContextIndex Cloud on a host of its own (fresh data directory <c>data-admin-cloud</c>, local mode). The cloud
 /// section exists only with the release switch <c>ContextIndex:Commerce:Enabled</c>, which is off in every other documentation host (the
 /// Plugins page of the other screenshots shows no cloud). This host switches it on and talks to <see cref="FakeCloud"/> (the local cloud
-/// of the end-to-end tests: device flow, signed catalog, free licences, trials) through the cloud's HTTP clients, so no request leaves
-/// the machine. The server is linked once (the fake cloud approves the device code), then every variant captures the linked section
-/// with the store, the free Personal licence dialog and the trial dialog; neither dialog is confirmed.
+/// of the end-to-end tests: device flow, signed catalog, free licences) through the cloud's HTTP clients, so no request leaves the
+/// machine. The server is linked once (the fake cloud approves the device code), then every variant captures the user menu, the store
+/// and the free Personal licence dialog (not confirmed).
 /// </summary>
 public sealed partial class DocsPartC
 {
     /// <summary>The plugins of the documented store, with the texts of their documentation pages.</summary>
     private static readonly FakeCloud.Plugin[] CloudPlugins =
     [
-        new("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 14,
+        new("contextindex.npu-acceleration", "NPU acceleration", Personal: true,
             Description: "Runs local embedding models on the NPU of AMD Ryzen AI, Intel Core Ultra, Qualcomm Snapdragon X and Apple Silicon computers."),
-        new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: true, TrialDays: 14,
+        new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: true,
             Description: "Embeds on every GPU, the NPU and the processor of a computer at once."),
-        new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true, TrialDays: 14,
+        new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true,
             Description: "Shows how busy your GPUs are in the top bar, next to the processor and the memory."),
     ];
 
@@ -35,7 +35,7 @@ public sealed partial class DocsPartC
         var data = Path.Combine(options.WorkDirectory, "data-admin-cloud");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud with a local fake cloud (fresh data directory data-admin-cloud)");
-        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true };
+        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true, TrialsOpen = false };
         cloud.Plugins.AddRange(CloudPlugins);
         cloud.Plugins.Add(new FakeCloud.Plugin("sample-proto", "Protocol Buffers (sample plugin)", State: "test"));
         cloud.Artifacts.Add(new FakeCloud.Artifact("sample-index", "sample-proto", "index-bundle", "1", [1, 2, 3], 3, "test"));
@@ -114,15 +114,6 @@ public sealed partial class DocsPartC
                     await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
                 await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").First.WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page);
-                await DetailAsync(page, variant, "plugins/cloud", section, new Regions
-                {
-                    { "state", "[data-testid=plugin-cloud-switches]" },
-                    { "account", "[data-testid=plugin-cloud-account]" },
-                    { "license-email", ".ci-cloud-email" },
-                    { "store", "[data-testid=plugin-cloud-store-head]" },
-                    { "prices", "[data-testid=plugin-cloud-prices]" },
-                    { "actions", "[data-testid=plugin-cloud-free]" },
-                });
                 await page.Locator("#plugin-cloud-license-email").FillAsync("docs@example.org");
                 await DetailAsync(page, variant, "plugins/cloud-settings-save-bar", "[data-ui-id='admin.plugins.cloud.save-bar']");
                 await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar.discard']").ClickAsync();
@@ -143,18 +134,6 @@ public sealed partial class DocsPartC
                 });
                 await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
                 await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
-
-                // A trial: its length from the cloud and the note on the hardware binding (not started).
-                await page.Locator($"{section} [data-testid=plugin-cloud-trial]").First.ClickAsync();
-                const string trial = "dialog[data-testid=plugin-cloud-trial-dialog]";
-                await page.Locator($"{trial} [data-testid=plugin-cloud-trial-confirm]").WaitForAsync();
-                await SettleAsync(page, 300);
-                await DetailAsync(page, variant, "plugins/cloud-trial", trial, new Regions
-                {
-                    { "text", "[data-ui-id='admin.plugins.cloud.trial.dialog']" },
-                    { "start", "[data-testid=plugin-cloud-trial-confirm]" },
-                });
-                await page.Locator("[data-ui-id='admin.plugins.cloud.trial.cancel']").ClickAsync();
             });
             shots.Save();
         }
