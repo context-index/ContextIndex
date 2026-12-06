@@ -4,4 +4,4 @@
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 See [Managing plugins](../docs-site/docs/administration/plugins.mdx) for installation and licence administration. The [ContextIndex Source Available License](../LICENSE.md#7-plugins) covers permission to develop and distribute plugins.
 
-See the [build attestation wire contract](LICENSE-SERVICE.md#build-attestations) for plugin licences and seat activation.
+Plugin licence, seat activation and licence-list requests carry the signed build attestation of the release (`BuildAttestation`, written by the release signer to `build-attestation.json`), which the licence service checks before it issues a licence for a plugin that requires an official build.

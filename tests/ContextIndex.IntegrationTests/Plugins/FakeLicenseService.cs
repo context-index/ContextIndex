@@ -11,7 +11,7 @@ using ContextIndex.Plugins.Signing;
 namespace ContextIndex.IntegrationTests.Plugins;
 
 /// <summary>
-/// A local license service for tests: the contract of docs/LICENSE-SERVICE.md behind the license service's HTTP client (no network). It
+/// A local license service for tests: the contract of <see cref="LicenseServiceProtocol"/> behind the license service's HTTP client (no network). It
 /// checks requests like a real service (installation signature, license, hardware binding, free seats, reserved seats, transfer limit),
 /// signs seat certificates with the publisher key, answers retries of the same request id with the first answer, and records every call.
 /// Tests can take it offline or script answers (503, 429, ...).

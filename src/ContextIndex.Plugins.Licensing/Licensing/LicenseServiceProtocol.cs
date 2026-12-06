@@ -9,7 +9,6 @@ namespace ContextIndex.Plugins.Licensing;
 
 /// <summary>
 /// The contract between a ContextIndex installation and a publisher's license service (<see cref="LicensePayload.ServiceUrl"/>), version 1.
-/// The full specification, with the publisher's obligations, is docs/LICENSE-SERVICE.md.
 /// <list type="bullet">
 /// <item><c>POST {serviceUrl}/v1/activations</c>: body = the signed activation request (<c>.ciseatreq</c>, <see cref="SeatFiles.CreateRequest"/>),
 /// content type <see cref="RequestContentType"/>; <c>200</c> = <see cref="SeatActivationResponse"/> with the seat certificate.</item>

@@ -1421,7 +1421,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 continue;
             }
             var batchTokens = gpu.Kind == GpuDeviceKind.Integrated ? IntegratedGpuBatchTokens : GpuBatchTokens;
-            // More, smaller dispatches keep both Vulkan sessions busy on typical indexing chunks (GPU-CORE-DESIGN.md).
+            // More, smaller dispatches keep both Vulkan sessions busy on typical indexing chunks.
             if (gpu.Backend == EmbeddingGpuBackend.WebGPU && packProvider is null) batchTokens = Math.Min(batchTokens, WebGpuBatchTokens);
             // Batch independence comes from the probe of this model on this device (measured at the guard's check; until then: independent
             // unless the precision quantizes activations dynamically).
