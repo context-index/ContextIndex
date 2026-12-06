@@ -89,13 +89,6 @@
             }
         </div>
     }
-    @if (HasOffer)
-    {
-        <div class="ci-cluster">
-            <span>@L["VectorSearchOfferOption"]</span>
-            <Button Variant="ButtonVariant.Secondary" OnClick="OpenOffer" data-ui-id="admin.plugins.features.view-offer">@L["PluginStoreOpen"]</Button>
-        </div>
-    }
     @if (Point.ProjectSelections.Count > 0)
     {
         <details data-ui-id="admin.plugins.features.overrides"><summary>@L["ExtensionPointProjectOverrides", Point.ProjectSelections.Count]</summary>

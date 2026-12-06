@@ -32,7 +32,7 @@
                     <Callout Tone="@(environment.Unavailable == NpuSupportReasons.TrialEnded ? Tone.Warning : Tone.Info)" Dense="true" data-testid="npu-plugin"
                              data-reason="@environment.Unavailable" data-ui-id="admin.models.hardware-tab.npu.plugin">
                         <ChildContent>
-                            <p class="ci-m0">@(environment.Unavailable == NpuSupportReasons.TrialEnded ? L["NpuTrialEnded"] : L["NpuPluginText", environment.PluginName])</p>
+                            <p class="ci-m0">@(environment.Unavailable == NpuSupportReasons.TrialEnded ? L["NpuTrialEnded"] : L["NpuPluginText"])</p>
                             @if (environment.Unavailable == NpuSupportReasons.PluginUnlicensed)
                             {
                                 <p class="ci-m0 ci-small">@L["NpuPluginUnlicensed"]</p>

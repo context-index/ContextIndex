@@ -161,7 +161,7 @@ public sealed record PluginExtensionPoint(string Name, Type Contract, int Contra
     string LicenseFeature, string Default)
 {
     /// <summary>
-    /// Further licence features that allow the point (a point several separately sold plugins contribute to, such as the acceleration packs
+    /// Further licence features that allow the point (a point several plugins with their own licences contribute to, such as the acceleration packs
     /// of each vendor): a licence that lists features must list <see cref="LicenseFeature"/> or one of these.
     /// </summary>
     public IReadOnlyList<string> AlternativeLicenseFeatures { get; init; } = [];
@@ -173,7 +173,7 @@ public sealed record PluginExtensionPoint(string Name, Type Contract, int Contra
     public int Revision { get; init; } = PluginApiRevisions.ExtensionPoints;
 
     /// <summary>
-    /// The point's contributions belong to many separately sold plugins (each with its own licence features): a usable licence is enough, and
+    /// The point's contributions belong to many separate plugins (each with its own licence features): a usable licence is enough, and
     /// the host asks the contribution itself whether it is available (<see cref="IUiContributionProvider.GetAvailabilityAsync"/>).
     /// </summary>
     public bool AnyLicenseFeature { get; init; }

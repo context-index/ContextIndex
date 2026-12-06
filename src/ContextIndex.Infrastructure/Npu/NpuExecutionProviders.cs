@@ -344,7 +344,7 @@ public sealed class NpuExecutionProviders
             return new NpuEnvironment
             {
                 Unavailable = NpuSupportReasons.TrialEnded, OnnxRuntimeVersion = ort, TrialEndsAt = trialEndsAt,
-                Detail = $"Trial ended — buy the plugin '{PluginName}' ({PluginId}). Models run on the GPU or the processor again; every setting is kept.",
+                Detail = "Trial ended: models run on the GPU or the processor again; every setting is kept.",
             };
         if (handle is null)
             return new NpuEnvironment

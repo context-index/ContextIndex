@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
-using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Plugins;
 using Microsoft.AspNetCore.Components;
@@ -39,8 +38,6 @@ public partial class PluginExtensionPointsSection
     private string? revealed;
     private string? lastFocus;
     private bool technical;
-    private PluginOffer? offer;
-    private bool offerOpen;
     private PluginApprovalDialog? approval;
     private PluginInfo? licence;
     private string licenceId = "";
@@ -50,7 +47,7 @@ public partial class PluginExtensionPointsSection
     private bool MatchesFilter(ExtensionPointInfo p, string kind) => kind switch
     {
         "changed" => p.Effective.Count > 0,
-        "choices" => p.Contributions.Count + p.Pending.Count > 0 || (p.Name == PluginExtensionPoints.VectorSearch && this.offer is not null),
+        "choices" => p.Contributions.Count + p.Pending.Count > 0,
         "attention" => p.Pending.Count > 0 || p.Contributions.Any(c => !c.Usable) || p.Selected.Except(p.Effective).Any(),
         _ => true,
     };

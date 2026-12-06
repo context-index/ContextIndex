@@ -23,10 +23,6 @@ public partial class ExtensionPointCard
     [Parameter]
     public bool Busy { get; set; }
     [Parameter]
-    public bool HasOffer { get; set; }
-    [Parameter]
-    public EventCallback OpenOffer { get; set; }
-    [Parameter]
     public EventCallback<string> OnApprove { get; set; }
     [Parameter]
     public EventCallback<string> OnLicence { get; set; }
