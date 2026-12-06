@@ -192,7 +192,7 @@ public static class CloudEndpoints
         Documentation.ApiRequestExamples.Register(typeof(CloudRefundRequest),
             [new("reason", "With a reason for the reviewer", new CloudRefundRequest("The plugin does not support our GPU."))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudDownloadRequest),
-            [new("package", "The plugin package of this version", new CloudDownloadRequest("art_contextindex.npu-acceleration", "contextindex.npu-acceleration"))]);
+            [new("package", "The plugin package of this version", new CloudDownloadRequest("art_contextindex.nvidia-acceleration", "contextindex.nvidia-acceleration"))]);
         Documentation.ApiRequestExamples.Register(typeof(CloudPackageInstallRequest),
         [
             new("default", "Download and install the package of this version", new CloudPackageInstallRequest()),
