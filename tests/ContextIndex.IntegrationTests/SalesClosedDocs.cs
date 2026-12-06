@@ -2,15 +2,19 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.IntegrationTests.Parity;
+
 namespace ContextIndex.IntegrationTests;
 
 /// <summary>
 /// Sales are closed (the beta): the generated reference pages of the public documentation site leave out the sales operations of the
 /// ContextIndex Cloud (buying, trials, recovery with a licence key, subscriptions, refunds, the download quota). The product keeps them
 /// unchanged; only the documentation generators skip them: the HTTP API reference (<c>ApiReferenceGenerator</c>), the CLI reference
-/// (<c>CliReferencePagesTests</c>) and the audit action list (<c>AuditGuardTests</c>). When sales open, empty these lists (or delete
+/// (<c>CliReferencePagesTests</c>), the audit action list (<c>AuditGuardTests</c>) and docs/CLI-API-PARITY.md (<c>ParityGuardTests</c>,
+/// whose guards still check every row). When sales open, empty these lists (or delete
 /// this class and its uses) and regenerate the pages in every language (<c>CONTEXTINDEX_API_REFERENCE_OUT</c>,
-/// <c>CONTEXTINDEX_UPDATE_CLI_DOCS=1</c>, <c>CONTEXTINDEX_UPDATE_AUDIT_DOCS=1</c>; the translated audit tables are written by hand).
+/// <c>CONTEXTINDEX_UPDATE_CLI_DOCS=1</c>, <c>CONTEXTINDEX_UPDATE_AUDIT_DOCS=1</c>, <c>CONTEXTINDEX_UPDATE_PARITY_DOCS=1</c>; the translated audit
+/// tables are written by hand).
 /// </summary>
 internal static class SalesClosedDocs
 {
@@ -39,15 +43,32 @@ internal static class SalesClosedDocs
         "cloud.trial.started", "cloud.purchase.started", "cloud.purchase.completed", "cloud.purchase.cleared", "cloud.recovered", "cloud.refund.requested",
     };
 
-    /// <summary>Parts of the descriptions of other audit actions left out of the audit action list (the part, then its replacement).</summary>
-    public static readonly (string Part, string Replacement)[] AuditDescriptionParts =
+    /// <summary>Parts of other texts (audit descriptions, parity rows) left out of the documentation (the part, then its replacement).</summary>
+    public static readonly (string Part, string Replacement)[] TextParts =
     [
         (", plugin became paid)", ")"),
         ("A download, install, trial, free licence", "A download, install, free licence"),
         ("(licence, trial ended, switched off", "(licence, switched off"),
+        ("its download, trial and free licence stay blocked", "its download and free licence stay blocked"),
+        ("a plugin's downloads, the quota and the download-credit packs, start", "a plugin's downloads, start"),
     ];
 
-    /// <summary>The description of an audit action as the audit action list shows it.</summary>
-    public static string AuditDescription(string description) =>
-        AuditDescriptionParts.Aggregate(description, (text, cut) => text.Replace(cut.Part, cut.Replacement, StringComparison.Ordinal));
+    /// <summary>A text as the documentation shows it.</summary>
+    public static string Text(string text) =>
+        TextParts.Aggregate(text, (current, cut) => current.Replace(cut.Part, cut.Replacement, StringComparison.Ordinal));
+
+    /// <summary>A row of the parity matrix as docs/CLI-API-PARITY.md shows it: without the sales endpoints and commands, null when only they remain.</summary>
+    public static ParityRow? DocumentedRow(ParityRow row)
+    {
+        var api = row.ApiRoutes.Where(a => !HttpOperations.Contains(a)).ToList();
+        var cli = row.CliCommands.Where(c => !CliCommands.Contains(c)).ToList();
+        if (api.Count == 0 && cli.Count == 0 && (row.ApiRoutes.Any() || row.CliCommands.Any())) return null;
+        return row with
+        {
+            Action = Text(row.Action),
+            Api = api.Count == 0 ? null : string.Join(", ", api),
+            Cli = cli.Count == 0 ? null : string.Join(", ", cli),
+            Audit = string.Join(' ', row.AuditActions.Where(a => !AuditActions.Contains(a))),
+        };
+    }
 }

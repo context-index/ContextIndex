@@ -120,7 +120,8 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
     /// <summary>The Markdown of docs/CLI-API-PARITY.md.</summary>
     public static string Generate()
     {
-        var rows = ParityCatalog.Rows;
+        // Sales are closed: the sales endpoints, commands and rows are left out of the document (SalesClosedDocs); the guards above check every row.
+        var rows = ParityCatalog.Rows.Select(SalesClosedDocs.DocumentedRow).OfType<ParityRow>().ToList();
         string Count(Func<ParityRow, bool> predicate) => rows.Count(predicate).ToString(CultureInfo.InvariantCulture);
         bool HadApi(ParityRow r) => r.Before is "api" or "api+cli";
         bool HadCli(ParityRow r) => r.Before is "cli" or "api+cli";
@@ -179,7 +180,7 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
         text.Append("\n## Endpoints without a CLI command\n\n");
         foreach (var (endpoint, reason) in EndpointsWithoutCommand) text.Append($"- `{endpoint}`: {reason}\n");
         text.Append("\n## Audited actions written by the server itself\n\n");
-        foreach (var (action, reason) in ParityCatalog.SystemActions) text.Append($"- `{action}`: {reason}\n");
+        foreach (var (action, reason) in ParityCatalog.SystemActions) text.Append($"- `{action}`: {SalesClosedDocs.Text(reason)}\n");
         // The raw string literal has the line endings of this file's checkout: normalized like the file it is compared with.
         return text.ToString().ReplaceLineEndings("\n");
     }

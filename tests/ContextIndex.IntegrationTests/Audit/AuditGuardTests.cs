@@ -275,7 +275,7 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         {
             builder.Append('\n').Append("**").Append(area).Append("**\n\n| Action | Records |\n|---|---|\n");
             foreach (var action in AuditActions.All.Where(a => a.Area == area && !SalesClosedDocs.AuditActions.Contains(a.Name)))
-                builder.Append("| `").Append(action.Name).Append("` | ").Append(action.Read ? "*(read)* " : "").Append(SalesClosedDocs.AuditDescription(action.Description)).Append(" |\n");
+                builder.Append("| `").Append(action.Name).Append("` | ").Append(action.Read ? "*(read)* " : "").Append(SalesClosedDocs.Text(action.Description)).Append(" |\n");
         }
         builder.Append("\nRenamed actions (older entries keep the old name; filters find both): ")
             .AppendJoin(", ", AuditActions.Renamed.Select(r => $"`{r.Key}` → `{r.Value}`")).Append(".\n\n");
