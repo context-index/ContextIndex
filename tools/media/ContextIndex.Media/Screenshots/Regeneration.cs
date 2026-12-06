@@ -231,13 +231,11 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     private int RunShowcase(IReadOnlyList<string> args)
     {
         var dll = Path.Combine(repositoryRoot, "tools", "showcase", "bin", "Release", "net11.0", "contextindex-showcase.dll");
-        if (!File.Exists(dll))
-        {
-            log("building tools/showcase (Release)");
-            var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(repositoryRoot, "tools", "showcase"), "-c", "Release", "-v", "q", "-nologo"]) { UseShellExecute = false });
-            build!.WaitForExit();
-            if (build.ExitCode != 0) return build.ExitCode;
-        }
+        // Always (incremental): a generator left over from an older checkout captured the old product (and the old release notes).
+        log("building tools/showcase (Release)");
+        var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(repositoryRoot, "tools", "showcase"), "-c", "Release", "-v", "q", "-nologo"]) { UseShellExecute = false });
+        build!.WaitForExit();
+        if (build.ExitCode != 0) return build.ExitCode;
         var info = new ProcessStartInfo("dotnet") { UseShellExecute = false, WorkingDirectory = repositoryRoot };
         info.ArgumentList.Add(dll);
         foreach (var a in args) info.ArgumentList.Add(a);
