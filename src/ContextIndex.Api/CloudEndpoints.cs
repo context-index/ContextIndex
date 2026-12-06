@@ -147,8 +147,8 @@ public static class CloudEndpoints
         cloud.MapPost("/downloads", async (HttpContext http, CloudService service, CloudDownloadRequest request) =>
                 Results.Ok(await service.StartDownloadAsync(await http.GetAccessScopeAsync(), request, http.RequestAborted)))
             .Audited("cloud.download.started")
-            .WithSummary("Start a download: the session is charged once (quota, then download credit); the parts are downloaded in the background and verified.")
-            .WithDescription("Parts resume with HTTP Range after an interruption or a restart; expired links are renewed without a new charge. A used-up quota answers 400 with the needed and the remaining bytes (see GET /api/v1/admin/cloud/downloads/quota for the credit packs).")
+            .WithSummary("Start a download: the parts are downloaded in the background and verified.")
+            .WithDescription("Parts resume with HTTP Range after an interruption or a restart; expired links are renewed.")
             .Produces<CloudDownloadInfo>();
         cloud.MapDelete("/downloads/{id}", async (HttpContext http, CloudService service, string id) =>
                 Results.Ok(await service.CancelDownloadAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))

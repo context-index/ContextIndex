@@ -172,7 +172,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("cloud-commerce", ex); }
             shots.Save();
         }
-        // The project pages while the Qdrant plugin is offered (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
+        // The project compositions section (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
         if (Area("qdrant-offer") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var offerVariants
             && (offerVariants is null || offerVariants.Contains("qdrant-offer", StringComparison.Ordinal)))
         {
