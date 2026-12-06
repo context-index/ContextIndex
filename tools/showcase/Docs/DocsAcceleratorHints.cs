@@ -6,7 +6,6 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.LlamaCpp;
-using ContextIndex.Infrastructure.Npu;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,7 +20,7 @@ namespace ContextIndex.Showcase.Docs;
 /// without an NVIDIA diagnosis: the instructions for the distributions' packages.</item>
 /// <item><see cref="Hint.NvidiaVulkan"/>: an NVIDIA GPU that Vulkan cannot enumerate (<see cref="NvidiaVulkanDiagnostic.HostDriver"/>; the
 /// chat's Vulkan probe and the embedding overview).</item>
-/// <item><see cref="Hint.AccelerationPack"/>: the NPU acceleration plugin suggested for an example Intel NPU.</item>
+/// <item><see cref="Hint.AccelerationPack"/>: the Intel acceleration plugin (of the release catalog) suggested for an example Intel GPU.</item>
 /// <item><see cref="Hint.Calibration"/>: the automatic placement's measurement on every loaded local embedding model (an example GPU, faster
 /// than the CPU).</item>
 /// </list>
@@ -31,8 +30,11 @@ public static class DocsAcceleratorHints
 {
     public enum Hint { None, VulkanDriver, NvidiaVulkan, AccelerationPack, Calibration }
 
-    /// <summary>The example NPU (the name Windows gives the NPU of Intel Core Ultra processors).</summary>
-    public const string NpuName = "Intel(R) AI Boost";
+    /// <summary>The example Intel GPU (the name Windows gives it).</summary>
+    public const string IntelGpuName = "Intel(R) Arc(TM) A770 Graphics";
+
+    /// <summary>The acceleration plugin of the release catalog that serves it.</summary>
+    private const string IntelPluginId = "contextindex.intel-acceleration";
 
     /// <summary>The example GPU the calibration compared with the CPU.</summary>
     public const string CalibrationGpu = "AMD Radeon RX 7600";
@@ -95,11 +97,11 @@ public static class DocsAcceleratorHints
 
     private sealed class Suggestions(IAccelerationPackSuggestions inner) : IAccelerationPackSuggestions
     {
-        private static readonly AccelerationPackSuggestion Npu = new(NpuExecutionProviders.PluginId + "|npu:intel:intel(r) ai boost", NpuName, "npu", "intel",
-            NpuExecutionProviders.PluginId, NpuExecutionProviders.PluginName, AccelerationPackActions.Install, PluginStoreLinks.For(NpuExecutionProviders.PluginId));
+        private static readonly AccelerationPackSuggestion IntelGpu = new(IntelPluginId + "|gpu:intel:" + IntelGpuName.ToLowerInvariant(), IntelGpuName, "gpu", "intel",
+            IntelPluginId, "Intel acceleration", AccelerationPackActions.Install, PluginStoreLinks.For(IntelPluginId));
 
         public Task<AccelerationPackSuggestionList> ListAsync(AccessScope scope, CancellationToken cancellationToken) =>
-            Shown == Hint.AccelerationPack ? Task.FromResult(new AccelerationPackSuggestionList([Npu], 0)) : inner.ListAsync(scope, cancellationToken);
+            Shown == Hint.AccelerationPack ? Task.FromResult(new AccelerationPackSuggestionList([IntelGpu], 0)) : inner.ListAsync(scope, cancellationToken);
 
         public Task<IReadOnlyList<AccelerationPackSuggestionView>> ListAllAsync(AccessScope scope, CancellationToken cancellationToken) =>
             inner.ListAllAsync(scope, cancellationToken);

@@ -61,7 +61,7 @@ public sealed partial class DocsPartC
         await SettleAsync(page, 500);
     }
 
-    /// <summary>The store's cards (the plugins of the fake cloud) and the detail drawer of the first one (nothing is bought or installed).</summary>
+    /// <summary>The store's cards (the plugins of the fake cloud) and the detail drawer of NVIDIA acceleration (nothing is installed).</summary>
     private async Task CaptureCloudStoreAsync(IPage page, DocsVariant variant)
     {
         await page.Locator($"{StoreSection} [data-testid=plugin-store-card]").First.WaitForAsync(new() { Timeout = 30_000 });
@@ -132,7 +132,7 @@ public sealed partial class DocsPartC
                 await page.Keyboard.PressAsync("Escape");
             });
         await GotoAsync(page, "/admin/plugins/store");
-        await page.Locator($"{StoreSection} [data-testid=plugin-store-card-open]").First.ClickAsync();
+        await page.Locator($"{StoreSection} [data-ui-id='admin.plugins.store.card'][data-ui-key='contextindex.nvidia-acceleration'] [data-testid=plugin-store-card-open]").ClickAsync();
         const string detail = "dialog[data-testid=plugin-store-detail]";
         await page.Locator($"{detail} [data-testid=plugin-store-detail-facts]").WaitForAsync();
         await SettleAsync(page, 300);

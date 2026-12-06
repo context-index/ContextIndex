@@ -35,10 +35,13 @@ public sealed class FakeCloud : HttpMessageHandler
     /// <param name="Versions">The signed release records (<c>versions[]</c>: version, verifiedHosts, status).</param>
     /// <param name="MinimumVersion">The lowest plugin version that may run (signed catalog).</param>
     /// <param name="Os">The only operating system it supports (catalog <c>compatibility.os</c>), null: every system.</param>
+    /// <param name="Premium">False: listed like the free first-party plugins of a release catalog (<c>premium: false</c>, no prices).</param>
+    /// <param name="StoreCategory">The catalog's <c>storeCategory</c> (null: none).</param>
+    /// <param name="Capabilities">The catalog's <c>capabilities</c> (null: <c>analyzers</c>).</param>
     public sealed record Plugin(string Id, string Name, bool Personal = true, int? TrialDays = 3, string Category = "feature", string State = "active",
         string Audience = "all", bool ForSale = false, string? Description = null, string Licensing = "device", DateTimeOffset? PublishedAt = null,
         string? PackageVersion = null, string? Os = null, object? Teaser = null, object? Screenshots = null, object? Versions = null, string? MinimumVersion = null,
-        bool FreePlugin = false);
+        bool FreePlugin = false, bool Premium = true, string? StoreCategory = null, string[]? Capabilities = null);
 
     private readonly Dictionary<string, byte[]> imageFiles = new(StringComparer.Ordinal);
 
@@ -608,7 +611,8 @@ public sealed class FakeCloud : HttpMessageHandler
             plugins = Plugins.Where(p => tester || MalformedPublicCatalog || p.State != "test").Select(p => new
             {
                 id = p.Id, name = p.Name, version = p.PackageVersion ?? HostVersion, description = p.Description ?? p.Name + " for tests.", publisher = "ContextIndex", url = (string?)null, download = (string?)null,
-                sha256 = new string('b', 64), capabilities = new[] { "analyzers" }, pluginApi = "1.5", hostMinVersion = (string?)null, premium = true,
+                sha256 = new string('b', 64), capabilities = p.Capabilities ?? ["analyzers"], pluginApi = "1.5", hostMinVersion = (string?)null, premium = p.Premium,
+                storeCategory = p.StoreCategory,
                 state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = PublishedAtOf(p),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
@@ -622,7 +626,7 @@ public sealed class FakeCloud : HttpMessageHandler
                     new { planId = "price_biz_" + p.Id, name = p.Name + " Business", edition = "Business", audience = "business", lookupKey = "x.business.monthly",
                           seatType = "device", kind = "subscription", interval = "month", amount = 1900L, currency = "chf",
                           amounts = new Dictionary<string, long> { ["chf"] = 1900, ["usd"] = 2100 }, seats = 1, maxQuantity = 100 },
-                },
+                }.Where(_ => p.Premium).ToArray(),
                 teaser = p.Teaser,
                 screenshots = p.Screenshots,
                 versions = p.Versions,
