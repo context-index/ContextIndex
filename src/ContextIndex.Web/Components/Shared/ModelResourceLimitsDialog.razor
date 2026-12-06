@@ -60,7 +60,7 @@
         </Select>
         @if (OffersPlugin)
         {
-            <p class="ci-small ci-muted" data-testid="model-hardware-npu-note" data-reason="@Support?.Reason">@L["NpuPluginShort", ContextIndex.Infrastructure.Npu.NpuExecutionProviders.PluginName]</p>
+            <p class="ci-small ci-muted" data-testid="model-hardware-npu-note" data-reason="@Support?.Reason">@L["NpuPluginShort"]</p>
         }
         else if (!NpuSupported)
         {

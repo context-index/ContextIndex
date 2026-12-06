@@ -164,7 +164,7 @@ public sealed class NpuAccelerationTests : IDisposable
         Assert.SkipWhen(NpuExecutionProviders.SystemUnsupported() is not null, "This system cannot run NPU execution providers.");
         var none = new NpuExecutionProviders(() => null, new FakeRegistry(), new NpuOptions(), data).Detect(register: true);
         Assert.Equal(NpuSupportReasons.PluginRequired, none.Unavailable);
-        Assert.Contains(NpuExecutionProviders.PluginId, none.Detail, StringComparison.Ordinal);
+        Assert.Contains("npu-acceleration extension point", none.Detail, StringComparison.Ordinal);
         Assert.False(none.PluginActive);
         var registry = new FakeRegistry();
         var unlicensed = Providers(new FakePack(Provider(Vitis, NpuPackProviderStates.Installed)), registry,
@@ -187,7 +187,7 @@ public sealed class NpuAccelerationTests : IDisposable
         Assert.Equal((true, 3), (trial.PluginActive, trial.TrialDaysLeft));
         Assert.Single(trial.Devices);
 
-        // The trial ended: the resolver offers no pack any more and the plugin refuses; the NPU is offered with "Trial ended — buy the plugin".
+        // The trial ended: the resolver offers no pack any more and the plugin refuses; the NPU is offered with "Trial ended".
         status = new(PluginLicenseStates.TrialEnded, "The trial ended.", DateTimeOffset.UtcNow, ValidUntil: DateTimeOffset.UtcNow.AddMinutes(-1), Trial: true);
         var ended = new NpuExecutionProviders(() => null, registry, new NpuOptions(), data, license: () => status).Detect(register: true);
         Assert.Equal(NpuSupportReasons.TrialEnded, ended.Unavailable);

@@ -59,13 +59,11 @@
                 @foreach (var point in cards)
                 {
                     <ExtensionPointCard @key="point.Name" Point="point" Focused="@(Focus == point.Name)" Technical="technical" Items="items"
-                                        HasOffer="@(offer is not null && point.Name == PluginExtensionPoints.VectorSearch)" OpenOffer="() => offerOpen = true"
                                         OnApprove="OpenApproveAsync" OnLicence="OpenLicenceAsync" Busy="busy" OnVisibility="ChangedAsync" OnSelection="@(change => ApplyAsync(change))" />
                 }
             </section>
         }
     }
-    <VectorSearchOfferDialog @bind-Open="offerOpen" Offer="offer" UiId="admin.plugins.features.offer" />
     <PluginApprovalDialog @ref="approval" OnChanged="@(_ => LoadAsync())" />
     <Dialog Open="@(licence is not null)" OpenChanged="@(open => { if (!open) licence = null; })" Title="@L["PluginLicenseTitle"]">
         <ChildContent>

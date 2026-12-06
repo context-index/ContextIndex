@@ -13,7 +13,7 @@
 <Dialog Open="Open" OpenChanged="OpenChangedAsync" Title="@L["NpuPluginTitle"]" Icon="@Icons.Chip" Size="DialogSize.Small" TestId="npu-plugin-dialog">
     <ChildContent>
         <div class="ci-stack-sm" data-testid="npu-plugin-text" data-ui-id="@UiId">
-            <p class="ci-m0">@(Reason == NpuSupportReasons.TrialEnded ? L["NpuTrialEnded"] : L["NpuPluginText", NpuExecutionProviders.PluginName])</p>
+            <p class="ci-m0">@(Reason == NpuSupportReasons.TrialEnded ? L["NpuTrialEnded"] : L["NpuPluginText"])</p>
             @if (Reason == NpuSupportReasons.PluginUnlicensed)
             {
                 <p class="ci-m0 ci-small" data-testid="npu-plugin-unlicensed">@L["NpuPluginUnlicensed"]</p>
