@@ -189,7 +189,7 @@ CLI için en önemli olanlar:
 | `ContextIndex__Database__Migrations__BackupDirectory` | `backup` yedeklerinin ve `migrate` komutunun yükseltme öncesi yedeklerinin kaydedildiği yer (varsayılan `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | `migrate` komutunun şemayı değiştiren başka bir işlemi ne kadar süre beklediği (varsayılan `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Anahtar halkasını depolama sırasında şifreleyen PFX sertifikası. Web uygulamasınınkiyle aynı olmalıdır. |
-| `ContextIndex__Plugins__Enabled` | `plugins install` için `true` olmalıdır. |
+| `ContextIndex__Plugins__Enabled` | Eklenti yükleme, varsayılan olarak açıktır; değer `false` olduğu sürece `plugins install` reddedilir. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | `projects add` komutunun klasörleri denetlerken kullandığı izin verilen kaynak kökleri. |
 | `ContextIndex__Models__DownloadBaseUrl` | `models download` için bir yansı. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | İstem gösterilmeden kullanılan `setup-admin` ve `reset-password` parolası. |

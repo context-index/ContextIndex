@@ -352,8 +352,6 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {
             { "state", ".ci-status" },
-            { "how-to", "[data-testid=plugin-loading-disabled]" },
-            { "variable", ".ci-codeblock" },
             { "approved-hashes", ".ci-section-body > p.ci-small" },
             { "directory", ".ci-section-body > .ci-stack" },
         });

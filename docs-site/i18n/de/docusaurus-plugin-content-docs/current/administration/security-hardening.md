@@ -99,7 +99,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
 
 ### Plugins {#plugins}
 
-- Lass `ContextIndex:Plugins:Enabled` deaktiviert, solange du kein Plugin benötigst: Plugins laufen im ContextIndex-Prozess mit dessen Berechtigungen.
+- Schalte `ContextIndex:Plugins:Enabled` aus (`false`), wenn du kein Plugin benötigst: Plugins laufen im ContextIndex-Prozess mit dessen Berechtigungen. Geladen werden nur Plugins, die ein Administrator freigegeben hat.
 - Gib Plugins anhand ihres Hashs frei und setze `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` mit den Schlüsseln deiner Herausgeber
   ([Plugins](./plugins)).
 

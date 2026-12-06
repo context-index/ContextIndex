@@ -93,7 +93,8 @@ public sealed class SecureDefaultsTests
         var options = new ContextIndexOptions();
         Assert.Equal(DeploymentMode.Local, options.DeploymentMode);
         Assert.False(options.AllowInsecureHttp);
-        Assert.False(options.Plugins.Enabled);
+        // Plugin loading is on by default, but nothing is approved: no plugin runs until an administrator approves it.
+        Assert.True(options.Plugins.Enabled);
         Assert.Empty(options.Plugins.ApprovedSha256);
         Assert.False(options.RemoteMcp.AllowDynamicClientRegistration);
         Assert.False(options.Oidc.Enabled);
@@ -105,14 +106,15 @@ public sealed class SecureDefaultsTests
     }
 
     [Fact]
-    public void Shipped_configuration_keeps_plugins_disabled_and_local_mode()
+    public void Shipped_configuration_approves_no_plugins_and_keeps_local_mode()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources not available.");
         var configuration = new ConfigurationBuilder().AddJsonFile(Path.Combine(root!, "src", "ContextIndex.Web", "appsettings.json")).Build();
         var options = configuration.GetSection(ContextIndexOptions.SectionName).Get<ContextIndexOptions>()!;
         Assert.Equal(DeploymentMode.Local, options.DeploymentMode);
-        Assert.False(options.Plugins.Enabled);
+        Assert.True(options.Plugins.Enabled);
+        Assert.Empty(options.Plugins.ApprovedSha256);
         Assert.False(options.Oidc.Enabled);
         Assert.False(options.RemoteMcp.AllowDynamicClientRegistration);
         Assert.False(options.AllowInsecureHttp);
@@ -143,21 +145,22 @@ public sealed class SecureDefaultsTests
         }
     }
 
-    [Fact]
-    public void Plugins_are_not_loaded_unless_enabled()
+    [Theory]
+    [InlineData(false)] // turned off by an administrator: approvals are not even read
+    [InlineData(true)]  // the default: on, but the file is not approved
+    public void Unapproved_or_disabled_plugins_are_not_loaded(bool enabled)
     {
         var directory = TestPaths.NewTempDirectory("ci-noplugins-");
         try
         {
             Directory.CreateDirectory(Path.Combine(directory, "some"));
             File.WriteAllBytes(Path.Combine(directory, "some", "Some.Plugin.dll"), [0x4D, 0x5A]);
-            var runtime = new Infrastructure.Plugins.PluginRuntime(new PluginOptions(), directory, Path.Combine(directory, "native"),
+            var runtime = new Infrastructure.Plugins.PluginRuntime(new PluginOptions { Enabled = enabled }, directory, Path.Combine(directory, "native"),
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
             var approvalsRead = false;
             runtime.LoadAtStartup(() => { approvalsRead = true; return []; });
-            // Loading is off by default: approvals are not even read, nothing is loaded or contributed.
-            Assert.False(runtime.Options.Enabled);
-            Assert.False(approvalsRead);
+            // Nothing is loaded or contributed either way.
+            if (!enabled) Assert.False(approvalsRead);
             Assert.Empty(runtime.Current.Plugins);
             Assert.Empty(runtime.StartupSourceConnectors);
             Assert.Empty(runtime.StartupEmbeddingProviderFactories);

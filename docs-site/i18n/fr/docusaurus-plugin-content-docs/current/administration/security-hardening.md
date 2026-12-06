@@ -99,7 +99,7 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
 
 ### Plugins {#plugins}
 
-- Laissez `ContextIndex:Plugins:Enabled` désactivé sauf si vous avez besoin d'un plugin : les plugins s'exécutent dans le processus ContextIndex avec ses droits.
+- Désactivez `ContextIndex:Plugins:Enabled` (`false`) si vous n'avez besoin d'aucun plugin : les plugins s'exécutent dans le processus ContextIndex avec ses droits. Seuls les plugins approuvés par un administrateur sont chargés.
 - Approuvez les plugins par hachage et définissez `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` avec les clés de vos éditeurs
   ([Plugins](./plugins)).
 
