@@ -15,7 +15,6 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
-using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Persistence;
@@ -129,7 +128,6 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         Assert.True(One(spaces, "[data-ui-id='projects.id.vector-spaces.rollback']").HasAttribute("disabled"));
         // No vector search plugin: the selection shows only the built-in backend ("same as all projects").
         Assert.Single(All(spaces, "[data-ui-id='projects.id.vector-spaces.search-backend'] option"));
-        Assert.Empty(All(spaces, "[data-testid=vector-backend-comparison]"));
         Assert.NotEmpty(All(spaces, "[data-testid=vector-spaces-empty]"));
         // Projects are offered by name, the first one selected.
         Assert.Equal(["shop-billing", "shop-orders"], All(spaces, "#vector-space-project option").Select(o => o.GetAttribute("value")));
@@ -553,13 +551,6 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         public Task<EmbeddingProfile?> GetDefaultAsync(CancellationToken cancellationToken = default) => Task.FromResult<EmbeddingProfile?>(profiles[0]);
         public Task SaveAsync(EmbeddingProfile profile, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task DeleteAsync(string id, CancellationToken cancellationToken = default) => Task.CompletedTask;
-    }
-
-    /// <summary>The offers the cloud would make (the rules themselves: PluginOfferTests against the fake cloud).</summary>
-    private sealed class FixedOffers(PluginOffer? offer) : IPluginOffers
-    {
-        public Task<PluginOffer?> FindAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken) =>
-            Task.FromResult(scope.IsAdministrator && pluginId == offer?.PluginId ? offer : null);
     }
 
     /// <summary>A builder that keeps building until it is cancelled.</summary>
