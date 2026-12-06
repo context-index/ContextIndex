@@ -138,6 +138,8 @@ internal static partial class ApiReferenceGenerator
                 if (String(tag, "name") is { } name && String(tag, "x-displayName") is { Length: > 0 } display) tagNames[name] = display;
         var t = new Texts(culture, tagNames);
 
+        // Sales are closed: the sales properties of the schemas are not documented either (SalesClosedDocs).
+        document = SalesClosedDocs.WithoutSchemaProperties(document);
         var schemas = document.GetProperty("components").GetProperty("schemas");
         var operations = new List<Operation>();
         foreach (var path in document.GetProperty("paths").EnumerateObject())

@@ -2,6 +2,8 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using ContextIndex.IntegrationTests.Parity;
 
 namespace ContextIndex.IntegrationTests;
@@ -43,6 +45,42 @@ internal static class SalesClosedDocs
         "cloud.trial.started", "cloud.purchase.started", "cloud.purchase.completed", "cloud.purchase.cleared", "cloud.recovered", "cloud.refund.requested",
     };
 
+    /// <summary>
+    /// Schema properties (schema → properties) left out of the API reference; a schema only they referenced (the pending purchase, the
+    /// store prices) is left out with them. Every entry must exist in the document, so a renamed property fails the reference test.
+    /// </summary>
+    public static readonly Dictionary<string, string[]> SchemaProperties = new(StringComparer.Ordinal)
+    {
+        ["CloudOverview"] = ["pendingPurchase", "completedPurchase", "purchaseNeedsLink", "salesAvailable", "trialsAvailable"],
+        ["CloudStoreItem"] = ["trialDays", "trialAvailable", "forSale", "prices", "purchasable"],
+        ["CloudStatus"] = ["salesOpen", "trialsOpen", "purchaseNeedsAccount", "managedPayments", "pricesExcludeTax"],
+        ["CloudCommerce"] = ["salesOpen", "trialsOpen"],
+        ["CloudFreeLicenseInfo"] = ["becamePaid", "promotionCode"],
+        ["CloudDownloadInfo"] = ["chargedCycleBytes", "chargedCreditBytes"],
+        ["PluginLicenseStatus"] = ["trial"],
+        ["EmbeddingDevicePoolScheduler"] = ["trial", "trialDaysLeft"],
+        ["NpuEnvironment"] = ["trialDaysLeft", "trialEndsAt"],
+        ["PluginPricing"] = ["mayBecomePaid"],
+    };
+
+    /// <summary>The OpenAPI document without the <see cref="SchemaProperties"/> (also out of the schemas' <c>required</c> lists).</summary>
+    public static JsonElement WithoutSchemaProperties(JsonElement document)
+    {
+        var root = JsonNode.Parse(document.GetRawText())!;
+        var schemas = root["components"]!["schemas"]!.AsObject();
+        foreach (var (name, properties) in SchemaProperties)
+        {
+            var schema = schemas[name] as JsonObject ?? throw new InvalidOperationException($"SalesClosedDocs: the schema {name} is not in the document.");
+            foreach (var property in properties)
+            {
+                if (schema["properties"] is not JsonObject members || !members.Remove(property))
+                    throw new InvalidOperationException($"SalesClosedDocs: the schema {name} has no property {property}.");
+                if (schema["required"] is JsonArray required && required.FirstOrDefault(r => (string?)r == property) is { } entry) required.Remove(entry);
+            }
+        }
+        return JsonSerializer.SerializeToElement(root);
+    }
+
     /// <summary>Parts of other texts (audit descriptions, parity rows) left out of the documentation (the part, then its replacement).</summary>
     public static readonly (string Part, string Replacement)[] TextParts =
     [
@@ -51,6 +89,8 @@ internal static class SalesClosedDocs
         ("(licence, trial ended, switched off", "(licence, switched off"),
         ("its download, trial and free licence stay blocked", "its download and free licence stay blocked"),
         ("a plugin's downloads, the quota and the download-credit packs, start", "a plugin's downloads, start"),
+        ("; the bytes charged to the quota and to download credit)", ")"),
+        ("(quota used up, not entitled, another version)", "(not entitled, another version)"),
     ];
 
     /// <summary>A text as the documentation shows it.</summary>

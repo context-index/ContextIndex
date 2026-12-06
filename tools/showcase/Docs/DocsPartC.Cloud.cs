@@ -22,11 +22,11 @@ public sealed partial class DocsPartC
     /// <summary>The plugins of the documented store, with the texts of their documentation pages.</summary>
     private static readonly FakeCloud.Plugin[] CloudPlugins =
     [
-        new("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 14,
+        new("contextindex.npu-acceleration", "NPU acceleration", Personal: true,
             Description: "Runs local embedding models on the NPU of AMD Ryzen AI, Intel Core Ultra, Qualcomm Snapdragon X and Apple Silicon computers."),
-        new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: true, TrialDays: 14,
+        new("contextindex.parallel-indexing", "Parallel Indexing Engine", Personal: true,
             Description: "Embeds on every GPU, the NPU and the processor of a computer at once."),
-        new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true, TrialDays: 14,
+        new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true,
             Description: "Shows how busy your GPUs are in the top bar, next to the processor and the memory."),
     ];
 
@@ -35,7 +35,7 @@ public sealed partial class DocsPartC
         var data = Path.Combine(options.WorkDirectory, "data-admin-cloud");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
         log("ContextIndex Cloud with a local fake cloud (fresh data directory data-admin-cloud)");
-        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true };
+        var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true, TrialsOpen = false };
         cloud.Plugins.AddRange(CloudPlugins);
         cloud.Plugins.Add(new FakeCloud.Plugin("sample-proto", "Protocol Buffers (sample plugin)", State: "test"));
         cloud.Artifacts.Add(new FakeCloud.Artifact("sample-index", "sample-proto", "index-bundle", "1", [1, 2, 3], 3, "test"));

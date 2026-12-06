@@ -6396,19 +6396,6 @@
 {"asset": "screenshot:plugins/permissions", "feature": "admin.plugins.assemblies.card.permissions.item", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/permissions", "feature": "admin.plugins.assemblies.card.permissions.summary", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/permissions", "feature": "admin.plugins.detail", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/{pluginId}"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "monitoring.tokens", "relation": "shows", "origin": "auto", "rule": "route /monitoring/tokens"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserMore"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "string Close"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "monitoring.tokens", "relation": "shows", "origin": "auto", "rule": "route /monitoring/tokens"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserMore"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "string Close"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dialog.store", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserStore"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "string Dismiss"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserOpen"}
 {"asset": "screenshot:plugins/settings", "feature": "admin.plugins.approvals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/settings", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/settings", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6574,9 +6561,6 @@
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-comparison", "feature": "projects.id", "relation": "shows", "origin": "auto", "rule": "route /projects/{id}"}
-{"asset": "screenshot:plugins/vector-search-comparison", "feature": "projects.id.vector-spaces.comparison", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-comparison", "feature": "projects.id.vector-spaces.comparison.table", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:profile/account", "feature": "account", "relation": "shows", "origin": "auto", "rule": "string Account"}
 {"asset": "screenshot:profile/account", "feature": "account.profile", "relation": "shows", "origin": "auto", "rule": "route /account/profile"}
 {"asset": "screenshot:profile/account", "feature": "account.profile.account", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6979,16 +6963,6 @@
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage", "relation": "shows", "origin": "auto", "rule": "string ProjectUsage"}
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage.analytics", "relation": "shows", "origin": "auto", "rule": "string Operation"}
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage.range", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id", "relation": "shows", "origin": "auto", "rule": "route /projects/{id}"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.comparison", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.comparison.table", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.profile", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.rollback", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.search-backend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.toasts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

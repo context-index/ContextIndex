@@ -57,7 +57,7 @@ public static class PluginDataEndpoints
                 return Results.Stream(stream => export.WriteAsync(stream, http.RequestAborted), PluginDataExport.ContentType, export.FileName);
             })
             .Audited("plugin.data.exported")
-            .WithSummary("Export a plugin's data (all of it, or one project's with projectId) as JSON Lines, also after its subscription ended (audited).")
+            .WithSummary("Export a plugin's data (all of it, or one project's with projectId) as JSON Lines, also after its licence ended (audited).")
             .WithDescription("The first line is the header (format contextindex.plugin-data, version 1, pluginId, projectId, exportedAt, entries); every further line is one entry " +
                              "with its metadata and its value: json for JSON values, base64 for binary values.")
             .Produces(StatusCodes.Status200OK, contentType: PluginDataExport.ContentType);
