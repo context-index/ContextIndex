@@ -33,10 +33,14 @@
                     <div class="ci-cluster" data-testid="plugin-cloud-switches" data-ui-id="admin.plugins.cloud.switches">
                         <StatusChip Kind="@(o.Linked ? StatusKind.Success : StatusKind.Disabled)" Label="@(o.Linked ? L["CloudLinked", o.AccountEmail ?? "–"] : L["CloudNotLinked"])"
                                     data-testid="plugin-cloud-link-state" />
-                        @if (o.Status is { } status)
+                        @* Only an open switch shows a badge; a closed one shows nothing. *@
+                        @if (o.Status is { TrialsOpen: true })
                         {
-                            <Badge Tone="@(status.TrialsOpen ? Tone.Success : Tone.Neutral)" data-testid="plugin-cloud-trials-open">@L[status.TrialsOpen ? "CloudTrialsOpen" : "CloudTrialsClosed"]</Badge>
-                            <Badge Tone="@(status.SalesOpen ? Tone.Success : Tone.Neutral)" data-testid="plugin-cloud-sales-open">@L[status.SalesOpen ? "CloudSalesOpen" : "CloudSalesClosed"]</Badge>
+                            <Badge Tone="Tone.Success" data-testid="plugin-cloud-trials-open">@L["CloudTrialsOpen"]</Badge>
+                        }
+                        @if (o.Status is { SalesOpen: true })
+                        {
+                            <Badge Tone="Tone.Success" data-testid="plugin-cloud-sales-open">@L["CloudSalesOpen"]</Badge>
                         }
                         @if (o.LastContactAt is { } contact)
                         {

@@ -50,9 +50,9 @@
                                 <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.store.detail.test">@L["PluginStoreTestBadge"]</Badge>
                             }
                             <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline">@L["PluginStoreCategory_" + item.Category]</Badge>
-                            @if (PluginStoreCard.PriceLabel(L, item) is { } price)
+                            @if (PluginStoreCard.PriceLabel(L, item, SalesOpen) is { } price)
                             {
-                                <Badge Tone="@PluginStoreCard.PriceTone(item)" data-testid="plugin-store-detail-price">@price</Badge>
+                                <Badge Tone="@PluginStoreCard.PriceTone(item, SalesOpen)" data-testid="plugin-store-detail-price">@price</Badge>
                             }
                             <Badge Tone="@(item.Compatible ? Tone.Success : Tone.Warning)" Icon="@(item.Compatible ? Icons.Check : Icons.Warning)"
                                    data-testid="plugin-store-detail-compatible" data-compatible="@(item.Compatible ? "true" : "false")">
@@ -136,7 +136,7 @@
                     <div>
                         <dt>@L["PluginStorePriceModel"]</dt>
                         <dd data-testid="plugin-store-detail-pricing" data-ui-id="admin.plugins.store.detail.licensing">
-                            <span>@(PluginStoreCard.PriceLabel(L, item) ?? L["PluginStorePriceUnknown"])</span>
+                            <span>@(PluginStoreCard.PriceLabel(L, item, SalesOpen) ?? L["PluginStorePriceUnknown"])</span>
                             @if (item.TrialDays is { } days)
                             {
                                 <div class="ci-help" data-testid="plugin-store-detail-trial">@L["PluginStoreTrialHint", days]</div>
@@ -345,6 +345,8 @@
     [Parameter] public PluginStoreListing? Listing { get; set; }
     /// <summary>The cloud sells through Stripe Managed Payments: the note under the prices says that the receipts and tax invoices come from Link.</summary>
     [Parameter] public bool ManagedPayments { get; set; }
+    /// <summary>The ContextIndex Cloud has sales open: only then a paid plugin shows its paid price model (<see cref="PluginStoreCard.PriceLabel"/>).</summary>
+    [Parameter] public bool SalesOpen { get; set; }
     /// <summary>The verified logo (data: address), null: the plug icon.</summary>
     [Parameter] public string? Logo { get; set; }
     /// <summary>The verified screenshots (data: addresses) by index of <see cref="PluginStoreListing.Screenshots"/>; a missing one shows a placeholder.</summary>

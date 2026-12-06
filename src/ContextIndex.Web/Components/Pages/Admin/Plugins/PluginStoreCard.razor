@@ -60,9 +60,9 @@
             <Badge Tone="Tone.Warning" data-ui-id="admin.plugins.store.card.test">@L["PluginStoreTestBadge"]</Badge>
         }
         <Badge Tone="Tone.Neutral" Variant="BadgeVariant.Outline" data-testid="plugin-store-category-badge" data-category="@Listing.Category">@L["PluginStoreCategory_" + Listing.Category]</Badge>
-        @if (PriceLabel(L, Listing) is { } price)
+        @if (PriceLabel(L, Listing, SalesOpen) is { } price)
         {
-            <Badge Tone="@PriceTone(Listing)" data-testid="plugin-store-price" data-price="@Listing.Price">@price</Badge>
+            <Badge Tone="@PriceTone(Listing, SalesOpen)" data-testid="plugin-store-price" data-price="@Listing.Price">@price</Badge>
         }
         @if (!Listing.Compatible)
         {
@@ -99,21 +99,24 @@
     [Parameter] public bool Favorite { get; set; }
     /// <summary>The ★ button (above the card's open button); without a handler no button is shown.</summary>
     [Parameter] public EventCallback<PluginStoreListing> OnToggleFavorite { get; set; }
+    /// <summary>The ContextIndex Cloud has sales open: only then a paid plugin shows its paid price model.</summary>
+    [Parameter] public bool SalesOpen { get; set; }
 
-    /// <summary>The price model of a listing ("Free", "Paid · 30-day trial", ...), null when the catalog does not say.</summary>
-    internal static string? PriceLabel(IStringLocalizer<SharedResource> L, PluginStoreListing listing) => listing.Price switch
+    /// <summary>
+    /// The price model of a listing ("Free", "Paid · 30-day trial", ...), null when the catalog does not say. While sales are closed a paid
+    /// listing shows only its free Personal licence ("Free for personal use"), otherwise nothing.
+    /// </summary>
+    internal static string? PriceLabel(IStringLocalizer<SharedResource> L, PluginStoreListing listing, bool salesOpen) => listing.Price switch
     {
         PluginStorePrices.Free when listing.Cloud is { PersonalAvailable: true } && listing.Catalog?.Entry.Pricing is null => L["PluginStorePriceFreePersonal"].Value,
         PluginStorePrices.Free => L["PluginCatalogFree"].Value,
+        PluginStorePrices.Paid when !salesOpen => listing.PersonalFree ? L["PluginStorePriceFreePersonal"].Value : null,
         PluginStorePrices.Paid when listing.TrialDays is { } days => L["PluginStorePricePaidTrial", days].Value,
         PluginStorePrices.Paid when listing.PersonalFree => L["PluginStorePricePaidPersonal"].Value,
         PluginStorePrices.Paid => L["PluginCatalogPaid"].Value,
         _ => null,
     };
 
-    internal static Tone PriceTone(PluginStoreListing listing) => listing.Price switch
-    {
-        PluginStorePrices.Free => Tone.Success,
-        _ => Tone.Accent,
-    };
+    internal static Tone PriceTone(PluginStoreListing listing, bool salesOpen) =>
+        listing.Price == PluginStorePrices.Free || !salesOpen ? Tone.Success : Tone.Accent;
 }

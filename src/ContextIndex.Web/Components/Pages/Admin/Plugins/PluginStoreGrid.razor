@@ -68,7 +68,7 @@
             @foreach (var listing in Visible)
             {
                 <PluginStoreCard @key="listing.Id" Listing="listing" Logo="@Logos?.GetValueOrDefault(listing.Id)" OnOpen="OpenAsync" OnNext="OnNext"
-                                 Favorite="@(Favorites?.Contains(listing.Id) == true)" OnToggleFavorite="OnToggleFavorite" />
+                                 Favorite="@(Favorites?.Contains(listing.Id) == true)" OnToggleFavorite="OnToggleFavorite" SalesOpen="SalesOpen" />
             }
         </ul>
         @if (Visible.Count < Filtered.Count)
@@ -97,7 +97,7 @@
     [Parameter] public EventCallback<PluginStoreListing> OnToggleFavorite { get; set; }
     /// <summary>Where the favourites are kept (this server, or synced with the linked ContextIndex Cloud account), null: no hint.</summary>
     [Parameter] public string? FavoritesHint { get; set; }
-    /// <summary>The ContextIndex Cloud has sales open: only then the Paid chip shows.</summary>
+    /// <summary>The ContextIndex Cloud has sales open: only then the Paid chip and the paid price models of the cards show.</summary>
     [Parameter] public bool SalesOpen { get; set; }
     /// <summary>The cards shown at first and added by "Show more".</summary>
     [Parameter] public int PageSize { get; set; } = PluginStoreListings.PageSize;

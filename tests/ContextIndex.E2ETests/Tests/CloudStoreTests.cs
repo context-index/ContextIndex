@@ -108,6 +108,9 @@ public sealed class CloudStoreTests(CloudServerFixture fixture, PlaywrightFixtur
         Fixture.Cloud.ApproveLink();
         await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Linked to owner@example.org", new() { Timeout = 15_000 });
         await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.sync']")).ToBeVisibleAsync();
+        // An open switch shows its badge; a closed one shows none (sales are closed here).
+        await Expect(cloud.GetByTestId("plugin-cloud-trials-open")).ToHaveTextAsync("Trials open");
+        await Expect(cloud.GetByTestId("plugin-cloud-sales-open")).ToHaveCountAsync(0);
 
         // The signed catalog of this version: editions with CHF and USD, the retired plugin says so.
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
