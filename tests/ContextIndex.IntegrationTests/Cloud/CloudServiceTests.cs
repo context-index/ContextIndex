@@ -258,6 +258,29 @@ public sealed class CloudServiceTests
         Assert.NotNull(error);
     }
 
+    [Fact]
+    public async Task A_catalog_refresh_before_any_status_never_leaves_a_partial_status_that_hides_linking()
+    {
+        await using var setup = await CreateAsync();
+        Assert.Null((await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, false, Ct))).Status);
+
+        // The catalog first (the API and CLI path): the status read afterwards without a refresh is the cloud's full status, linking stays offered.
+        Assert.Null((await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct))).Error);
+        var overview = await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, false, Ct));
+        Assert.True(overview.LinkingAvailable);
+        Assert.True(overview.Status!.DeviceFlow);
+        Assert.Equal("accounts", overview.Status.AccountMode);
+        Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/status");
+
+        // With a status, a later catalog refresh only merges the signed switches (no further status request).
+        setup.Cloud.SalesOpen = !overview.Status.SalesOpen;
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        overview = await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, false, Ct));
+        Assert.Equal(setup.Cloud.SalesOpen, overview.Status!.SalesOpen);
+        Assert.True(overview.LinkingAvailable);
+        Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/status");
+    }
+
     [Theory]
     [InlineData(TestDatabase.Sqlite)]
     [InlineData(TestDatabase.PostgreSql)]

@@ -993,7 +993,7 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
         var seatEmails = new List<PluginSeatEmailInfo>();
         foreach (var email in emails)
         {
-            var match = await accounts.MatchSeatAsync(email, cancellationToken);
+            var match = await MatchSeatAsync(payload, email, cancellationToken);
             seatEmails.Add(new PluginSeatEmailInfo(email, match.Matched, match.Account, match.Reason));
         }
         var bundle = new LicenseBundle
@@ -1011,12 +1011,31 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
         return (bundle, new PluginLicenseAccountInfo(accounts.Id, options.EmailRule, payload.Customer.Email, customer.Matched, customer.Account, customer.Reason, seatEmails));
     }
 
+    /// <summary>
+    /// Matches a seat e-mail: an enabled account of this installation. A free licence issued to this installation without an account (edition Free
+    /// or Personal with the placeholder customer e-mail of the cloud contract) has its seat activated for that placeholder: it matches for this
+    /// licence only, confirmed by the installation itself through its hardware-bound seat certificate (like the customer e-mail). A free-plugin
+    /// licence (edition Free) issued to the account this installation is linked to may have its seat activated for that account's e-mail, also
+    /// when no account of this installation has it (a linked installation always gets its free licence in the account's name).
+    /// </summary>
+    private async Task<LicenseAccountMatch> MatchSeatAsync(LicensePayload payload, string email, CancellationToken cancellationToken)
+    {
+        var customerEmail = string.Equals(email.Trim(), payload.Customer?.Email?.Trim(), StringComparison.OrdinalIgnoreCase);
+        if (payload.Edition is LicenseEditions.Free or LicenseEditions.Personal && LicenseEditions.IsAnonymousPersonalEmail(email) && customerEmail)
+            return new LicenseAccountMatch(true, "this installation",
+                "The placeholder e-mail of a free licence issued to this installation without an account (confirmed by this installation's seat).");
+        var match = await accounts.MatchSeatAsync(email, cancellationToken);
+        if (match.Matched || payload.Edition != LicenseEditions.Free || !customerEmail) return match;
+        var customer = await accounts.MatchCustomerAsync(email, await LicenseSettingsStore.ReadOptionsAsync(db, cancellationToken), cancellationToken);
+        return customer.Matched ? customer : match;
+    }
+
     private async Task<(byte[] File, SeatActivationRequest Request)> BuildRequestAsync(LicensePayload payload, SeatActivationBody body, string purpose,
         string? previousCertificateId, CancellationToken cancellationToken)
     {
         var email = body.Email?.Trim() ?? "";
         if (email.Length is 0 or > 254 || !email.Contains('@', StringComparison.Ordinal)) throw ValidationException.For("email", "Enter the e-mail of the person the seat is for.");
-        var match = await accounts.MatchSeatAsync(email, cancellationToken);
+        var match = await MatchSeatAsync(payload, email, cancellationToken);
         if (!match.Matched) throw ValidationException.For("email", $"The e-mail {email} does not match an enabled account of this installation: {match.Reason}");
         if (body.Seat is { } seat && (seat < 1 || seat > payload.Seats!.Count)) throw ValidationException.For("seat", $"Choose a seat between 1 and {payload.Seats!.Count}.");
         if (body.ReplacesReceipt is { } attached)
