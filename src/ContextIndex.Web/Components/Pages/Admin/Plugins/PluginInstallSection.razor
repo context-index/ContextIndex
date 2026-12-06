@@ -16,10 +16,10 @@
 <div class="ci-stack">
     @if (Options.Plugins.PackageInstallAvailable)
     {
-        @* Paid plugins are activated online (seat certificate from the publisher's license service); the offline path exists only by arrangement. *@
+        @* Plugins are activated online (seat certificate or free licence from the license service); the offline path exists only by arrangement. A note, not an error: every admin sees it before any upload. *@
         @if (!Options.Plugins.Licensing.AllowOfflineActivation)
         {
-            <Callout Tone="Tone.Error" Dense="true" data-testid="plugin-install-internet-required" data-ui-id="admin.plugins.install.internet-required">
+            <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-install-internet-required" data-ui-id="admin.plugins.install.internet-required">
                 @L["PluginActivationInternetRequired"]
             </Callout>
         }
