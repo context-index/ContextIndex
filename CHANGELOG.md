@@ -1201,6 +1201,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
+- **Plugins are on by default:** `ContextIndex:Plugins:Enabled` and `ContextIndex:Plugins:PackageInstallAvailable` now default to `true`
+  (the shipped `appsettings.json` sets `Enabled` too), so a plugin installed from the store runs once an administrator approved it, with
+  no environment variable to set first. Trust is unchanged: only approved plugins are loaded, and approving stays an administrator
+  action. With `Enabled=false` no plugin is loaded and the store and *Plugin loading* show the variable that turns it on again (a
+  restart is needed). With `PackageInstallAvailable=false` *Install or update a plugin* says *Installing plugins is turned off*, and
+  `POST /api/v1/admin/plugins/packages` answers `409` with the problem code `plugin-install-unavailable` before it reads the body;
+  installed plugins keep working and are listed, approved, revoked and removed as before.
 - **Device pools remember which device set was faster (P-26):** after every embedding stage of a device-pool scheduler that embedded at
   least 1,000 texts, ContextIndex stores the whole stage's throughput per embedding model and device set (the model's own device alone, and
   each pool set) in the device pool settings, as a moving average, at most 64 sets. The next pool request passes them to the scheduler in
