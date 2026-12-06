@@ -10,25 +10,25 @@ namespace ContextIndex.Showcase.Docs;
 public sealed partial class DocsPartC
 {
     /// <summary>
-    /// The manifest of the stand-in plugin: a vector search plugin that talks to a self-hosted Qdrant server (a network endpoint whose address
-    /// the administrator enters), checks for updates on a fixed host, takes an optional API key and may start a local Qdrant.
+    /// The manifest of the stand-in plugin: a connector to a self-hosted search service (a network endpoint whose address the administrator
+    /// enters) that checks for updates on a fixed host, takes an optional API key and may start a local search service.
     /// </summary>
     private const string PermissionsStandInManifest = """
         {
           "schemaVersion": 1, "id": "example.search-connector", "name": "Search service connector (example)", "version": "1.0.0",
-          "description": "Stores and searches the vectors of the indexed projects in a Qdrant server.",
+          "description": "Sends the indexed projects to a search service and queries it.",
           "publisher": { "name": "Example Ltd" }, "license": "MIT",
           "pluginApiVersion": 1, "pluginApiMinorVersion": 6, "host": { "minVersion": "0.9.0" }, "capabilities": [ "content-analyzer", "vector-search" ],
           "pricing": { "model": "paid" },
           "activation": { "requiresRestart": false },
           "permissions": {
             "network": [
-              { "endpoint": "qdrant", "displayName": "Qdrant server", "exampleAddress": "http://localhost:6333", "schemes": [ "http", "https" ],
-                "purpose": "Stores and searches the vectors." },
+              { "endpoint": "search", "displayName": "Search service", "exampleAddress": "http://localhost:8080", "schemes": [ "http", "https" ],
+                "purpose": "Sends the indexed content and queries it." },
               { "host": "api.github.com", "purpose": "Checks for new releases of the plugin.", "optional": true }
             ],
-            "credentials": [ { "name": "qdrant-api-key", "displayName": "Qdrant API key", "purpose": "Sent as the api-key header.", "optional": true } ],
-            "capabilities": [ { "name": "process.start", "purpose": "Starts a local Qdrant server when none is running.", "optional": true } ]
+            "credentials": [ { "name": "search-api-key", "displayName": "Search service API key", "purpose": "Sent as the api-key header.", "optional": true } ],
+            "capabilities": [ { "name": "process.start", "purpose": "Starts a local search service when none is running.", "optional": true } ]
           }
         }
         """;
@@ -69,7 +69,7 @@ public sealed partial class DocsPartC
     {
         var data = Path.Combine(options.WorkDirectory, "data-plugin-permissions");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
-        var folder = Path.Combine(data, "plugins", "qdrant");
+        var folder = Path.Combine(data, "plugins", "search-connector");
         Directory.CreateDirectory(folder);
         await File.WriteAllBytesAsync(Path.Combine(folder, "Example.SearchConnector.dll"), StandInAssembly("Example.SearchConnector", "example.search-connector", "Search service connector (example)"));
         await File.WriteAllTextAsync(Path.Combine(folder, "contextindex-plugin.json"), PermissionsStandInManifest);
@@ -83,7 +83,7 @@ public sealed partial class DocsPartC
         }, "Development");
         await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, null);
         var state = await AdminCentralSignInAsync(browser, target);
-        const string endpoint = "[data-testid=plugin-permission][data-permission-id='network:@qdrant']";
+        const string endpoint = "[data-testid=plugin-permission][data-permission-id='network:@search']";
         const string endpointDialog = "dialog:has([data-ui-id='admin.plugins.assemblies.card.permissions.endpoint-dialog'])";
         const string approveDialog = "dialog:has([data-testid=plugin-approve-dialog])";
         foreach (var variant in DocsVariant.All)
@@ -176,13 +176,13 @@ public sealed partial class DocsPartC
                 { "summary", "[data-testid=plugin-permissions-summary]" },
                 { "endpoint", endpoint },
                 { "host", "[data-testid=plugin-permission][data-permission-id='network:api.github.com']" },
-                { "credential", "[data-testid=plugin-permission][data-permission-id='credential:qdrant-api-key']" },
+                { "credential", "[data-testid=plugin-permission][data-permission-id='credential:search-api-key']" },
                 { "capability", "[data-testid=plugin-permission][data-permission-id='capability:process.start']" },
             }, pad: PanelPad);
 
-            // Granting the endpoint asks for the address of the Qdrant server.
+            // Granting the endpoint asks for the address of the search service.
             await page.Locator($"{endpoint} [data-testid=plugin-permission-grant]").ClickAsync();
-            await page.Locator("[data-testid=plugin-endpoint-address-input]").FillAsync("http://qdrant.internal:6333");
+            await page.Locator("[data-testid=plugin-endpoint-address-input]").FillAsync("http://search.internal:8080");
             await SettleAsync(page, 300);
             await DetailAsync(page, variant, "plugins/permission-endpoint", endpointDialog, new Regions
             {
@@ -210,7 +210,7 @@ public sealed partial class DocsPartC
             // The approval dialog lists what the plugin asks for, with the endpoint's address.
             await page.Locator("[data-testid=plugin-approve]").First.ClickAsync();
             await page.Locator("[data-testid=plugin-approve-permissions]").WaitForAsync();
-            await page.Locator("[data-testid=plugin-approve-endpoint-address]").FillAsync("http://qdrant.internal:6333");
+            await page.Locator("[data-testid=plugin-approve-endpoint-address]").FillAsync("http://search.internal:8080");
             await SettleAsync(page, 300);
             await DetailAsync(page, variant, "plugins/approve-permissions", approveDialog, new Regions
             {

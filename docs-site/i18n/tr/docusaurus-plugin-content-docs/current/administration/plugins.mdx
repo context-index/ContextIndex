@@ -394,7 +394,7 @@ Lisans kullanılamadığında: <span class="ci-ui" data-key="PluginLicenseDegrad
 Ücretsiz bir eklenti hiçbir şey tutmaz ve [ContextIndex Cloud](./contextindex-cloud) üzerinden **bu bilgisayar için ücretsiz bir lisans** alır: yalnızca ücretsiz eklentiler için, **ticari ve ticari olmayan kullanıma** yönelik, bu bilgisayarın donanımına bağlı (yalnızca özetler) ücretsiz eklenti lisansı. Onaylanacak ya da tıklanacak hiçbir şey yoktur:
 
 - **Kurulumda** ContextIndex lisansı hemen ister, kurar ve koltuğunu etkinleştirir (`cloud.free-plugin-license.requested`).
-- **Daha önce kurulmuş ücretsiz eklentiler** lisanslarını sunucu çevrimiçiyken bir sonraki başlangıçta alır.
+- **Daha önce kurulmuş ücretsiz eklentiler** lisanslarını sunucu çevrimiçiyken bir sonraki başlangıçta alır; sahip oldukları ücretsiz bir Personal lisansı da aynı şekilde ücretsiz eklenti lisansına dönüştürülür.
 - **Yenileme:** lisans **14 gün** geçerlidir ve sunucu çevrimiçi olduğu ve eklenti hâlâ ücretsiz olduğu sürece otomatik olarak yenilenir (`cloud.free-plugin-license.renewed`). Etkinleştirildikten sonra diğer lisansların kurallarıyla **çevrimdışı** da çalışır: süresi dolana kadar, buna ek olarak **7 günlük** ek süre boyunca.
 - **Zorunlu:** ContextIndex Cloud açıkken geçerli bir lisansı olmayan ücretsiz bir eklenti yüklenir ancak **etkin değildir**: işlevleri (Dark Mode için koyu tema) kapalı kalır, verileri korunur. Panel nedenini gösterir ve lisansı hemen isteyen <span class="ci-ui" data-key="CloudGetFree">Ücretsiz lisansı al</span> seçeneğini sunar (`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`, `contextindex cloud free-plugin-license <plugin-id>`). Etkin ve etkin değil durumları arasındaki her değişiklik denetim kaydına yazılır (`plugin.free-license.state-changed`, eski → yeni).
 
@@ -418,6 +418,8 @@ Lisans kullanılamadığında: <span class="ci-ui" data-key="PluginLicenseDegrad
 | <span class="ci-ui" data-key="PluginFreeLicenseNotOffered">Ücretsiz · ContextIndex Cloud bu eklenti için ücretsiz lisans sunmuyor</span> | Bulut mağazası bu eklenti için ücretsiz lisans sunmuyor; örneğin başka bir yayıncının ücretsiz eklentisi. |
 
 Bitiş tarihi olmayan veya ilgilenilmesi gereken bir durumdaki kurulu lisans <span class="ci-ui" data-key="PluginFreeLicenseInstalled">Ücretsiz · lisans kurulu</span> veya <span class="ci-ui" data-key="PluginFreeLicenseState">Ücretsiz · lisans: …</span> olarak görünür. Ücretsiz eklentiler, lisanslı eklentilerle aynı lisans durumlarını, kontrolleri ve çevrimdışı kurallarını kullanır; yalnızca otomatik istek farklıdır. Lisans denetleyen ücretsiz bir eklenti, yükleme düğmelerini gösteren sade bir <span class="ci-ui" data-key="PluginLicenseAdd">Lisans ekle</span> bağlantısı sunar.
+
+Lisanslı bir eklentinin ücretsiz **Personal** lisansı ise farklıdır: ticari olmayan kullanımın yeniden onaylanması gerektiği için yenilenmediyse lisans paneli <span class="ci-ui" data-key="CloudReconfirm">Yeniden onayla</span> seçeneğini sunar; bu, eklenti mağazasının [ContextIndex Cloud](./contextindex-cloud) bölümünü açar. Ücretsiz eklentilerin lisansı bunu hiçbir zaman gerektirmez.
 
 ### Yaşam döngüsü ve yenileme {#license-lifecycle}
 
