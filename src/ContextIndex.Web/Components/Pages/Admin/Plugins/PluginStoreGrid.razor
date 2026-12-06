@@ -5,7 +5,7 @@
 @inherits AppComponentBase
 @using ContextIndex.Infrastructure.Extensions
 @* The store's browse grid (like the Hugging Face search of the model pages): a search box, the category chips (only categories that have
-   plugins, with their counts), the price chips (free / paid) and "Compatible with this computer", the count, and the cards nine at a time
+   plugins, with their counts), the price chips (free; paid only while the ContextIndex Cloud has sales open) and "Compatible with this computer", the count, and the cards nine at a time
    with "Show more". Filtering is local (the listings are already loaded); nothing is contacted. Counted: plugin-store.search.used (once per
    search), plugin-store.filter.<category|price|compatible>, plugin-store.card.opened, plugin-store.more. *@
 <div class="ci-store" data-testid="plugin-store-browse" data-ui-id="admin.plugins.store.browse">
@@ -17,8 +17,11 @@
         <div class="ci-store-chips" role="group" aria-label="@L["PluginStorePriceFilter"]" data-ui-id="admin.plugins.store.price">
             <FilterChip Label="@L["PluginCatalogFree"]" Pressed="@(query.Price == PluginStorePrices.Free)" OnClick="() => SetPrice(PluginStorePrices.Free)"
                         data-testid="plugin-store-price-filter" data-price="free" data-ui-id="admin.plugins.store.price.free" />
-            <FilterChip Label="@L["PluginCatalogPaid"]" Pressed="@(query.Price == PluginStorePrices.Paid)" OnClick="() => SetPrice(PluginStorePrices.Paid)"
-                        data-testid="plugin-store-price-filter" data-price="paid" data-ui-id="admin.plugins.store.price.paid" />
+            @if (SalesOpen)
+            {
+                <FilterChip Label="@L["PluginCatalogPaid"]" Pressed="@(query.Price == PluginStorePrices.Paid)" OnClick="() => SetPrice(PluginStorePrices.Paid)"
+                            data-testid="plugin-store-price-filter" data-price="paid" data-ui-id="admin.plugins.store.price.paid" />
+            }
             <FilterChip Label="@L["PluginStoreCompatibleOnly"]" Pressed="@query.CompatibleOnly" OnClick="ToggleCompatible" Icon="@Icons.Chip"
                         data-testid="plugin-store-compatible-filter" data-ui-id="admin.plugins.store.compatible" />
             <FilterChip Label="@L["PluginStoreFavorites"]" Value="@FavoriteCount.ToString("N0")" Pressed="@query.FavoritesOnly" OnClick="ToggleFavorites" Icon="@Icons.Star"
@@ -94,6 +97,8 @@
     [Parameter] public EventCallback<PluginStoreListing> OnToggleFavorite { get; set; }
     /// <summary>Where the favourites are kept (this server, or synced with the linked ContextIndex Cloud account), null: no hint.</summary>
     [Parameter] public string? FavoritesHint { get; set; }
+    /// <summary>The ContextIndex Cloud has sales open: only then the Paid chip shows.</summary>
+    [Parameter] public bool SalesOpen { get; set; }
     /// <summary>The cards shown at first and added by "Show more".</summary>
     [Parameter] public int PageSize { get; set; } = PluginStoreListings.PageSize;
 

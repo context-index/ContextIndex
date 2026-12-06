@@ -93,7 +93,7 @@ public sealed record LicenseServiceResult<T>(LicenseServiceOutcome Outcome, T? V
 }
 
 /// <summary>
-/// The client side of the license service contract (<see cref="LicenseServiceProtocol"/>, docs/LICENSE-SERVICE.md): HTTPS only, no redirects,
+/// The client side of the license service contract (<see cref="LicenseServiceProtocol"/>): HTTPS only, no redirects,
 /// a time limit per attempt (<see cref="PluginLicensingOptions.ServiceTimeoutSeconds"/>), retries with exponential backoff and jitter for
 /// connection failures, time-outs and 408/429/500/502/503/504 (honouring Retry-After up to 30 s), the request id as idempotency key (a retry
 /// gets the first answer), bounded answers (64 KB). Logs carry the host, the attempt, the status and the error code - never a body.

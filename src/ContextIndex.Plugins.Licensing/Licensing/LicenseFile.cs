@@ -60,7 +60,7 @@ public sealed record LicensePayload
     public string? PublisherKeyFingerprint { get; init; }
     /// <summary>
     /// Format 2: HTTPS base address of the publisher's license service. Seats are activated online against it (contract:
-    /// docs/LICENSE-SERVICE.md); without it, only seats the license assigns to an installation can be used.
+    /// <see cref="LicenseServiceProtocol"/>); without it, only seats the license assigns to an installation can be used.
     /// </summary>
     public string? ServiceUrl { get; init; }
     /// <summary>

@@ -114,10 +114,10 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
             capabilities: i % 2 == 0 ? ["vector-search"] : ["content-analyzer"], pricing: new PluginPricing(i % 3 == 0 ? "paid" : "free", false), compatible: i % 4 != 0)), null);
 
     private IRenderedComponent<PluginStoreGrid> Grid(IReadOnlyList<PluginStoreListing> listings, IReadOnlySet<string>? favorites = null,
-        Action<PluginStoreListing>? toggled = null, Action<PluginStoreListing>? opened = null) =>
+        Action<PluginStoreListing>? toggled = null, Action<PluginStoreListing>? opened = null, bool salesOpen = true) =>
         context.Render<PluginStoreGrid>(p =>
         {
-            p.Add(c => c.Listings, listings).Add(c => c.Favorites, favorites ?? new HashSet<string>());
+            p.Add(c => c.Listings, listings).Add(c => c.Favorites, favorites ?? new HashSet<string>()).Add(c => c.SalesOpen, salesOpen);
             p.Add(c => c.OnToggleFavorite, (PluginStoreListing l) => toggled?.Invoke(l));
             p.Add(c => c.OnOpen, (PluginStoreListing l) => opened?.Invoke(l));
         });
@@ -275,6 +275,14 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.price.paid"));
         Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.price.free"));
         Assert.Equal(1, counts.GetValueOrDefault("feature:plugin-store.filter.compatible"));
+    }
+
+    [Fact]
+    public void The_paid_chip_shows_only_while_sales_are_open()
+    {
+        var closed = Grid(Many(12), salesOpen: false);
+        Assert.Empty(Dom.All(closed, "[data-ui-id='admin.plugins.store.price.paid']"));
+        Assert.Single(Dom.All(closed, "[data-ui-id='admin.plugins.store.price.free']"));
     }
 
     [Fact]

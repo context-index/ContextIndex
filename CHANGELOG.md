@@ -422,7 +422,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   licence holder's installations, verified release receipts, revocation of lost devices, and seat certificates that end with the
   license term plus its grace period unless the publisher sets another end.
 - **Licensed plugins are activated online.** Installing and activating a licensed plugin and claiming any seat - also a reserved seat - goes
-  to the publisher's license service named in the license (`POST <serviceUrl>/v1/activations`; contract: `docs/LICENSE-SERVICE.md`):
+  to the publisher's license service named in the license (`POST <serviceUrl>/v1/activations`; contract: `LicenseServiceProtocol`):
   the request is signed with the installation key, the seat certificate that comes back is checked against the request (request id,
   installation, e-mail, seat, hardware binding) before it is imported. After activation the plugin works offline until the license
   term plus grace ends. Red warnings on the plugin upload, the license panel and the activation dialog say that activation needs an

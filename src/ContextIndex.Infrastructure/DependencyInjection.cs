@@ -119,7 +119,7 @@ public static class DependencyInjection
         services.AddScoped<ILicenseAccountProvider, Cloud.CloudLicenseAccountProvider>();
         services.AddSingleton<ILicenseMachine, LocalLicenseMachine>();
         services.AddSingleton<LicenseServiceClient>();
-        // The license service client sets its own time limit per attempt; HTTPS redirects are not followed (contract: docs/LICENSE-SERVICE.md).
+        // The license service client sets its own time limit per attempt; HTTPS redirects are not followed (contract: LicenseServiceProtocol).
         HttpMessageHandler CloudHandler()
         {
             if (target != "local") return new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) };

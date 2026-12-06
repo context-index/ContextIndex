@@ -21,7 +21,7 @@ using Microsoft.Extensions.Logging;
 namespace ContextIndex.IntegrationTests.Plugins;
 
 /// <summary>
-/// Online seat activation against a local fake license service (<see cref="FakeLicenseService"/>, the contract of docs/LICENSE-SERVICE.md) with
+/// Online seat activation against a local fake license service (<see cref="FakeLicenseService"/>, the contract of <see cref="LicenseServiceProtocol"/>) with
 /// the licensed sample plugin in a running host: activation binds the seat to this machine's hardware (component hashes only - no raw
 /// hardware id in any request, log, audit entry or stored setting), the offline path is refused by default, no connection gives a clear
 /// error after the retries, refusals carry the service's code, and a seat bound to other hardware is transferred online within the
