@@ -191,3 +191,72 @@ public sealed class CloudTeaserTests(CloudTeaserServerFixture fixture, Playwrigh
         }
     }
 }
+
+/// <summary>A production cloud with a free plugin: its catalog entry offers the Personal licence and the free-plugin licence, like the real cloud.</summary>
+public sealed class FreePluginCloudServerFixture : CloudServerFixtureBase
+{
+    public const string PluginId = "contextindex.dark-mode";
+
+    protected override void Configure(FakeCloud cloud)
+    {
+        cloud.Plugins.Add(new FakeCloud.Plugin(PluginId, "Dark Mode", Personal: true, TrialDays: null, FreePlugin: true));
+        cloud.Packages[PluginId] = [1, 2, 3];
+    }
+}
+
+/// <summary>
+/// A free plugin in the store gets the automatic free-plugin licence only: the card, the detail and the cloud table show it as free and offer no
+/// Personal licence; its install dialog links the licence terms the cloud has published now, and shows the text alone when none are published.
+/// </summary>
+public sealed class FreePluginStoreTests(FreePluginCloudServerFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<FreePluginCloudServerFixture>(fixture, playwright), IClassFixture<FreePluginCloudServerFixture>
+{
+    [Fact]
+    public async Task A_free_plugin_offers_no_personal_licence_and_its_install_dialog_links_the_published_licence_terms()
+    {
+        const string id = FreePluginCloudServerFixture.PluginId;
+        await GotoAsync("/admin/plugins/store");
+        var cloud = Page.Locator("[data-ui-id='admin.plugins.cloud']");
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.link']").ClickAsync();
+        await Expect(cloud.GetByTestId("plugin-cloud-user-code")).ToBeVisibleAsync();
+        Fixture.Cloud.ApproveLink();
+        await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Linked to", new() { Timeout = 15_000 });
+        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
+
+        var row = cloud.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='" + id + "']").Locator("xpath=..");
+        await Expect(row.GetByTestId("plugin-cloud-free-plugin")).ToHaveTextAsync("Free");
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.store.free-license']")).ToHaveCountAsync(0);
+        var card = Page.Locator("[data-testid=plugin-store-card][data-plugin='" + id + "']");
+        await Expect(card.GetByTestId("plugin-store-price")).ToHaveTextAsync("Free");
+        await card.GetByTestId("plugin-store-card-open").ClickAsync();
+        var detail = Page.Locator("dialog[data-testid=plugin-store-detail]");
+        await Expect(detail).ToBeVisibleAsync();
+        await Expect(detail.GetByTestId("plugin-store-detail-free")).ToHaveCountAsync(0);
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(detail).ToBeHiddenAsync();
+
+        var install = cloud.Locator("[data-ui-id='admin.plugins.cloud.store.install'][data-ui-key='" + id + "']");
+        var dialog = Page.Locator("[data-ui-id='admin.plugins.cloud.store.install.dialog']");
+        var terms = Page.Locator("[data-ui-id='admin.plugins.cloud.store.install.licence-terms']");
+        await install.ClickAsync();
+        await Expect(dialog).ToContainTextAsync("This plugin is free.");
+        await Expect(terms).ToHaveTextAsync("Licence terms (version 2026-11)");
+        await Expect(terms).ToHaveAttributeAsync("href", FakeCloud.Origin + "/documents/licence-terms/2026-11");
+        await Page.Locator("[data-ui-id='admin.plugins.cloud.store.install.cancel']").ClickAsync();
+
+        // Nothing published: the same text without the link, and no error.
+        Fixture.Cloud.TermsPublished = false;
+        try
+        {
+            await install.ClickAsync();
+            await Expect(dialog).ToContainTextAsync("This plugin is free.");
+            await Expect(terms).ToHaveCountAsync(0);
+            await Expect(Page.GetByTestId("plugin-cloud-install-error")).ToHaveCountAsync(0);
+            await Page.Locator("[data-ui-id='admin.plugins.cloud.store.install.cancel']").ClickAsync();
+        }
+        finally
+        {
+            Fixture.Cloud.TermsPublished = true;
+        }
+    }
+}

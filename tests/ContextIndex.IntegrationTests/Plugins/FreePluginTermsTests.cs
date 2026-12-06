@@ -76,6 +76,8 @@ public sealed class FreePluginTermsTests : IAsyncLifetime
         Assert.Equal((FreePluginTerms.Version, "upload", "1.0.0", FreePluginTerms.Text), (acceptance.TermsVersion, acceptance.Source, acceptance.PluginVersion, acceptance.Text));
         var audit = Assert.Single(await factory.AuditAsync("plugin.free-terms.accepted"));
         Assert.Contains(FreePluginTerms.Version, audit.Details, StringComparison.Ordinal);
+        Assert.Null(acceptance.LicenseTermsVersion);
+        Assert.DoesNotContain("licence terms version", audit.Details, StringComparison.Ordinal);
 
         // A paid plugin (or one without pricing) needs no terms.
         var paid = TestPackages.LinesPackage("acme.paid", "1.0.0", "p:", manifest: Manifest("acme.paid", """{ "model": "paid", "mayBecomePaid": false }"""));
@@ -127,11 +129,14 @@ public sealed class FreePluginTermsTests : IAsyncLifetime
         Assert.Empty(downloads.Requests);
         Assert.Equal(HttpStatusCode.BadRequest, (await admin.PostAsJsonAsync("/api/v1/admin/plugins/catalog/plugins/acme.elsewhere/install", new PluginCatalogInstallRequest(true, FreePluginTerms.Version), Ct)).StatusCode);
 
-        var installed = await admin.PostAsJsonAsync("/api/v1/admin/plugins/catalog/plugins/acme.catalog/install", new PluginCatalogInstallRequest(true, FreePluginTerms.Version), Ct);
+        // The dialog linked the licence terms the cloud has published (version 2026-12): recorded with the acceptance and in its audit event.
+        var installed = await admin.PostAsJsonAsync("/api/v1/admin/plugins/catalog/plugins/acme.catalog/install", new PluginCatalogInstallRequest(true, FreePluginTerms.Version, "2026-12"), Ct);
         Assert.True(installed.StatusCode == HttpStatusCode.OK, await installed.Content.ReadAsStringAsync(Ct));
         Assert.Equal("acme.catalog", (await installed.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("pluginId").GetString());
         Assert.Single(downloads.Requests);
-        Assert.Equal("catalog", factory.Services.GetRequiredService<FreePluginTermsStore>().Latest("acme.catalog")!.Source);
+        var accepted = factory.Services.GetRequiredService<FreePluginTermsStore>().Latest("acme.catalog")!;
+        Assert.Equal(("catalog", "2026-12"), (accepted.Source, accepted.LicenseTermsVersion));
+        Assert.Contains(await factory.AuditAsync("plugin.free-terms.accepted"), a => a.Details!.Contains("licence terms version 2026-12 linked", StringComparison.Ordinal));
         Assert.Contains(await factory.AuditAsync("plugin.catalog.installed"), a => a.Success && a.Details!.Contains(sha, StringComparison.Ordinal));
         Assert.Equal("1.0.0", Item2(await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/plugins/catalog/plugins", Ct), "acme.catalog").GetProperty("installedVersion").GetString());
 

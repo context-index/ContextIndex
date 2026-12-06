@@ -112,6 +112,40 @@ public sealed class FreePluginLicenceTests
         Assert.Null(runtime.LicenseRefusal(Id));
     }
 
+    [Fact]
+    public async Task A_free_plugin_is_offered_with_its_automatic_free_licence_only_never_the_personal_licence()
+    {
+        // Like the real cloud's free plugins: the catalog marks them Personal-available and free-plugin-licensed.
+        await using var setup = await CreateAsync(personal: true);
+        var item = (await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct))).Plugins.Single(p => p.Id == Id);
+        Assert.True(item.FreeLicenseAvailable);
+        Assert.False(item.PersonalAvailable);
+
+        // The Personal licence is refused before the cloud is asked: the free-plugin licence is the only flow.
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, Id,
+            new CloudFreeLicenseRequest(true, setup.Cloud.TermsVersion), Ct)));
+        Assert.True(refused.Errors.ContainsKey("pluginId"));
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/api/v1/free-licenses");
+    }
+
+    [Fact]
+    public async Task The_current_licence_terms_are_found_when_published_and_none_published_is_no_error()
+    {
+        await using var setup = await CreateAsync();
+        setup.Cloud.TermsVersion = "2026-12";
+        var terms = await setup.RunAsync(s => s.FindTermsAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal("2026-12", terms!.Version);
+        Assert.Equal(FakeCloud.Origin + "/documents/licence-terms/2026-12", terms.Url);
+
+        setup.Cloud.TermsPublished = false;
+        Assert.Null(await setup.RunAsync(s => s.FindTermsAsync(TestEnvironment.Admin, Ct)));
+        setup.Cloud.Offline = true;
+        Assert.Null(await setup.RunAsync(s => s.FindTermsAsync(TestEnvironment.Admin, Ct)));
+
+        await using var off = await CreateAsync(enabled: false);
+        Assert.Null(await off.RunAsync(s => s.FindTermsAsync(TestEnvironment.Admin, Ct)));
+    }
+
     /// <summary>A fresh install: the first administrator has no e-mail and no licence e-mail is set (first-run setup asks for neither).</summary>
     private static Task RemoveAccountEmailsAsync(Setup setup) => setup.Env.WithScopeAsync(async sp =>
     {

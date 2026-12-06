@@ -342,6 +342,10 @@
                             }
                         </td>
                         <td class="ci-small" data-testid="plugin-cloud-prices">
+                            @if (context.FreeLicenseAvailable)
+                            {
+                                <div><Badge Tone="Tone.Success" data-testid="plugin-cloud-free-plugin">@L["PluginCatalogFree"]</Badge></div>
+                            }
                             @if (context.PersonalAvailable)
                             {
                                 <div><Badge Tone="Tone.Success">@L["CloudEditionPersonal"]</Badge> <span class="ci-xs ci-muted">@L["CloudEditionPersonalText"]</span></div>
@@ -449,7 +453,7 @@
                 <div class="ci-stack" data-ui-id="admin.plugins.cloud.store.install.dialog">
                     <p class="ci-small ci-m0">@L["CloudStoreInstallText", item.Name, item.Version, store?.HostVersion ?? ""]</p>
                     @if (item.PackageSizeBytes is { } size) { <p class="ci-m0 ci-xs ci-muted">@L["PluginCatalogInstallSize", Ui.Bytes(size)]</p> }
-                    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["FreePluginTermsText"]</Callout>
+                    <FreePluginTermsNotice UiId="admin.plugins.cloud.store.install.licence-terms" @bind-LicenseTermsVersion="installLicenseTerms" />
                     <Checkbox @bind-Value="installTerms" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-cloud-install-free-terms"
                               data-ui-id="admin.plugins.cloud.store.install.accept-free-terms" />
                     @foreach (var field in new[] { "pluginId", "cloud", "package", "acceptFreeTerms" })
@@ -700,6 +704,8 @@
     private CloudStoreItem? trialItem;
     private CloudStoreItem? installItem;
     private bool installOpen, installTerms, incompatibleOpen;
+    /// <summary>The version of the licence terms the free-plugin terms of the install dialog link, null when none are linked.</summary>
+    private string? installLicenseTerms;
     private string? incompatibleName;
     private PluginCompatibilityInfo? incompatibleVerdict;
     private string? licenseEmail, freePlugin, freeName, trialEmail;
@@ -1176,6 +1182,7 @@
         FieldErrors.Clear();
         installItem = item;
         installTerms = false;
+        installLicenseTerms = null;
         installOpen = true;
         return Task.CompletedTask;
     });
@@ -1185,7 +1192,7 @@
         if (installItem is not { } item) return;
         busy = true;
         FieldErrors.Clear();
-        var request = new CloudPackageInstallRequest(installTerms, installTerms ? FreePluginTerms.Version : null);
+        var request = new CloudPackageInstallRequest(installTerms, installTerms ? FreePluginTerms.Version : null, installTerms ? installLicenseTerms : null);
         PluginInstallResult? result = null;
         if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudPackageDownloads>().InstallAsync(scope, item.Id, request, ct))))
         {

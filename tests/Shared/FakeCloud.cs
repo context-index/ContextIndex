@@ -120,6 +120,8 @@ public sealed class FakeCloud : HttpMessageHandler
     public Dictionary<string, (string Interval, int Count, bool Renews)> Billing { get; } = new(StringComparer.Ordinal);
     public string AccountMode { get; set; } = "accounts";
     public string TermsVersion { get; set; } = "2026-11";
+    /// <summary>Whether a licence-terms document is published (<c>GET /api/v1/documents</c> lists it); off: an empty list.</summary>
+    public bool TermsPublished { get; set; } = true;
     public string AccountEmail { get; set; } = "owner@example.org";
     /// <summary>
     /// The account's store favourites (the proposed <c>GET</c>/<c>PUT /api/v1/account/favourites</c>); not offered by the real cloud yet, so off by
@@ -292,7 +294,9 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("DELETE", "/api/v1/me") => authorized ? new HttpResponseMessage(HttpStatusCode.NoContent) : Problem(401, "unauthorized", "Unknown token."),
                 ("GET", "/api/v1/documents") => Json(new
                 {
-                    documents = new[] { new { kind = "licence-terms", version = TermsVersion, title = "Licence terms", sha256 = new string('a', 64), url = Origin + "/documents/licence-terms" } },
+                    documents = TermsPublished
+                        ? new[] { new { kind = "licence-terms", version = TermsVersion, title = "Licence terms", sha256 = new string('a', 64), url = Origin + "/documents/licence-terms/" + TermsVersion } }
+                        : [],
                 }),
                 ("GET", "/api/v1/device-policy") => Json(new { salt = "device-salt-0123456789", iterations = 100_000, match = 2, derivation = "pbkdf2-sha256" }),
                 ("GET", _) when this.imageFiles.TryGetValue(path, out var png) => Raw(png, type: "image/png"),
@@ -608,7 +612,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 state = p.State, audience = p.Audience, licensing = p.Licensing, category = p.Category, forSale = p.ForSale && SalesOpen, publishedAt = PublishedAtOf(p),
                 trial = new { available = p.TrialDays is not null && TrialsOpen && p.State == "active", days = p.TrialDays },
                 personal = new { available = p.Personal && !BecamePaid.Contains(p.Id) && p.State == "active", nonCommercialOnly = true, licenseDays = FreeLicenseDays },
-                freeLicense = new { available = p.FreePlugin && !BecamePaid.Contains(p.Id) && p.State == "active", commercialUse = true, licenseDays = FreePluginLicenseDays, graceDays = FreePluginGraceDays },
+                freeLicense = NoFreePluginLicenses ? null : (object)new { available = p.FreePlugin && !BecamePaid.Contains(p.Id) && p.State == "active", commercialUse = true, licenseDays = FreePluginLicenseDays, graceDays = FreePluginGraceDays },
                 compatibility = p.Os is null ? (object)new { } : new { os = new[] { p.Os } },
                 prices = new[]
                 {

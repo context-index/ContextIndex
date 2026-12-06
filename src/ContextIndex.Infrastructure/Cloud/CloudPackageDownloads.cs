@@ -92,7 +92,8 @@ public sealed class CloudPackageDownloads(ContextIndexDbContext db, CloudStateSt
             try
             {
                 result = await installer.InstallAsync(scope, stream, $"{id}-{package.Version ?? host}.cipkg", cancellationToken,
-                    acceptedTerms, source: "cloud", testPackage: plugin.IsTest ? new(id, package.Version ?? host, artifactId) : null);
+                    acceptedTerms, source: "cloud", testPackage: plugin.IsTest ? new(id, package.Version ?? host, artifactId) : null,
+                    licenseTermsVersion: request.AcceptFreeTerms ? request.LicenseTermsVersion : null);
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
             {

@@ -25,7 +25,8 @@ public static class PluginStorePrices
 /// <summary>
 /// One plugin of the store's browse view: the entry of the signed plugin catalog and/or the entry of the ContextIndex Cloud store (only while
 /// commerce is on) with the same plugin id, merged into one card. The catalog supplies the install, the texts, the images, the permissions and
-/// the category; the cloud supplies the editions, the trial, the free Personal licence and the purchase.
+/// the category; the cloud supplies the editions, the trial, the free Personal licence (never for a free plugin, which gets the free-plugin
+/// licence automatically on install) and the purchase.
 /// </summary>
 public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, CloudStoreItem? Cloud)
 {
@@ -51,7 +52,7 @@ public sealed record PluginStoreListing(string Id, PluginCatalogItem? Catalog, C
     public string Price =>
         Cloud is { ForSale: true } || Catalog?.Entry.Pricing?.Model == PluginPricingModels.Paid || (Catalog is { Entry: { Premium: true, Pricing: null } } && Cloud is null)
             ? PluginStorePrices.Paid
-            : Catalog?.Entry.Pricing?.Model == PluginPricingModels.Free || Cloud is { PersonalAvailable: true } ? PluginStorePrices.Free
+            : Catalog?.Entry.Pricing?.Model == PluginPricingModels.Free || Cloud is { FreeLicenseAvailable: true } or { PersonalAvailable: true } ? PluginStorePrices.Free
             : PluginStorePrices.Unknown;
 
     /// <summary>The days of a trial that can be started, null without one.</summary>

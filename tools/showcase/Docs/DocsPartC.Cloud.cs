@@ -28,6 +28,9 @@ public sealed partial class DocsPartC
             Description: "Embeds on every GPU, the NPU and the processor of a computer at once."),
         new("contextindex.gpu-top-bar", "GPU usage in the top bar", Personal: true,
             Description: "Shows how busy your GPUs are in the top bar, next to the processor and the memory."),
+        // A free plugin, like in the production catalog: Personal-available and free-plugin-licensed, offered with its free-plugin licence only.
+        new("contextindex.dark-mode", "Dark Mode", Personal: true, TrialDays: null, FreePlugin: true,
+            Description: "Adds the dark theme to ContextIndex."),
     ];
 
     public async Task CaptureCloudAsync(IBrowser browser)
@@ -37,6 +40,7 @@ public sealed partial class DocsPartC
         log("ContextIndex Cloud with a local fake cloud (fresh data directory data-admin-cloud)");
         var cloud = new FakeCloud(CloudClient.HostVersion) { AccountEmail = "admin@example.org", InstanceName = InstanceName, Deployment = "staging", Tester = true, TrialsOpen = false };
         cloud.Plugins.AddRange(CloudPlugins);
+        cloud.Packages["contextindex.dark-mode"] = [1, 2, 3];
         cloud.Plugins.Add(new FakeCloud.Plugin("sample-proto", "Protocol Buffers (sample plugin)", State: "test"));
         cloud.Artifacts.Add(new FakeCloud.Artifact("sample-index", "sample-proto", "index-bundle", "1", [1, 2, 3], 3, "test"));
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
@@ -134,6 +138,22 @@ public sealed partial class DocsPartC
                 });
                 await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
                 await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+
+                // A free plugin's download: the free-plugin terms with the link to the licence terms the cloud has published (nothing is installed).
+                await GuardAsync($"plugins/cloud-install-free-terms [{variant}]", async () =>
+                {
+                    await page.Locator("[data-ui-id='admin.plugins.cloud.store.install'][data-ui-key='contextindex.dark-mode']").ClickAsync();
+                    const string install = "dialog[data-testid=plugin-cloud-install-dialog]";
+                    await page.Locator($"{install} [data-ui-id='admin.plugins.cloud.store.install.licence-terms']").WaitForAsync(new() { Timeout = 30_000 });
+                    await SettleAsync(page, 300);
+                    await DetailAsync(page, variant, "plugins/cloud-install-free-terms", install, new Regions
+                    {
+                        { "terms", "[data-ui-id='admin.plugins.cloud.store.install.licence-terms']" },
+                        { "accept", "label:has([data-testid=plugin-cloud-install-free-terms])" },
+                    });
+                    await page.Locator("[data-ui-id='admin.plugins.cloud.store.install.cancel']").ClickAsync();
+                    await page.Locator(install).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+                });
             });
             shots.Save();
         }
