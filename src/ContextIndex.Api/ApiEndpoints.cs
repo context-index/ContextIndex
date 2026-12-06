@@ -564,7 +564,7 @@ public static class ApiEndpoints
         admin.MapGet("/embedding-device-pool", async (HttpContext http, EmbeddingDevicePoolService service, string? profileId) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), profileId, http.RequestAborted)))
             .WithSummary("Embedding device pools: the device-pool schedulers of the active indexing-engine plugins (with their licence), whether the configured one is active, the devices a local model can run on at once (CPU, GPUs, NPUs) with their consistency and the last measured throughput, and the selection.")
-            .WithDescription("A device pool runs the embedding stage of an indexing run on several devices at once; it needs a device-pool scheduler (the Parallel Indexing Engine plugin) " +
+            .WithDescription("A device pool runs the embedding stage of an indexing run on several devices at once; it needs a device-pool scheduler " +
                              "selected as the embedding scheduler (setting embeddingScheduler). profileId lists the devices for that local profile's model (default: the default local profile).")
             .Produces<EmbeddingDevicePoolOverview>();
         admin.MapPut("/embedding-device-pool/devices", async (HttpContext http, EmbeddingDevicePoolService service, SetEmbeddingDevicePoolRequest request) =>

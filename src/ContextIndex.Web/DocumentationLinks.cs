@@ -33,14 +33,8 @@ public static class DocumentationLinks
     {
         ["contextindex.amd-acceleration"] = "plugins/amd-acceleration",
         ["contextindex.dark-mode"] = "plugins/dark-mode",
-        ["contextindex.gpu-top-bar"] = "plugins/gpu-top-bar",
         ["contextindex.intel-acceleration"] = "plugins/intel-acceleration",
-        ["contextindex.npu-acceleration"] = "plugins/npu-acceleration",
         ["contextindex.nvidia-acceleration"] = "plugins/nvidia-acceleration",
-        ["contextindex.ocr"] = "plugins/text-recognition",
-        ["contextindex.parallel-indexing"] = "plugins/parallel-indexing-engine",
-        ["contextindex.qdrant-vector-search"] = "plugins/qdrant-vector-search",
-        ["contextindex.token-analytics"] = "plugins/token-analytics",
     };
 
     /// <summary>Screens and their docs pages; the first match wins, so a more specific route comes before its parent.</summary>
