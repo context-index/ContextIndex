@@ -54,12 +54,12 @@ Al principio de `docs-site/docusaurus.config.ts`:
 | Ruta | Contenido |
 |---|---|
 | `docs/` | Las páginas en inglés, con una carpeta por sección: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | La arquitectura de la información: todas las secciones y páginas en orden de lectura. Cada página nueva debe añadirse aquí. |
+| `sidebars.ts` | La arquitectura de la información: una barra lateral por pestaña de sección, todas las páginas en orden de lectura. Cada página nueva debe añadirse aquí. |
 | `i18n/<locale>/` | Traducciones (véase [Traducir páginas](#translating-pages)) |
-| `src/css/custom.css` | El tema: los tokens de color del producto (claro y oscuro), las fuentes, la navegación, las tablas, los avisos y los estilos `ci-ui` y `ci-msg` |
+| `src/css/` | El aspecto del sitio web (contextindex.ch), copiado 1:1: `fonts.css` (las fuentes, cargadas desde `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (los tokens de color, claro y oscuro) y `site.css` (barra superior y pie de página); `custom.css` traslada el tema de Docusaurus a esos tokens y da estilo a la navegación, las tablas, los avisos, el código y los estilos `ci-ui` y `ci-msg` |
 | `src/components/` | `Screenshot` (capturas de pantalla que se adaptan al tema y al idioma y comprueban sus marcas numeradas) y `MadeInSwitzerland` (la línea del pie de página) |
-| `src/theme/` | Una pequeña extensión del tema: la línea inferior del pie de página |
-| `src/pages/` | La página de inicio |
+| `src/theme/` | Dos extensiones del tema: `Navbar` (la barra superior del sitio web, las pestañas de sección que siguen visibles al desplazarse y la búsqueda) y `Footer` (el pie de página del sitio web) |
+| `src/pages/` | La página de inicio; `/docs` redirige a ella |
 | `src/data/screenshots.json` | Lo escribe el generador de capturas de pantalla: tamaño, tipo y marcas numeradas de cada captura. Nunca lo edite a mano. |
 | `screenshots/` | No está en main (ignorada por Git): las capturas de pantalla, `img/docs/<name>.<lang>.<theme>.webp`, obtenidas de la rama `docs-screenshots` (véase [Dónde se guardan las imágenes](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` y `check-screenshots.mjs` (véase [Dónde se guardan las imágenes](#where-the-images-live)) |

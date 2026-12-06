@@ -54,12 +54,12 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | Yol | İçerik |
 |---|---|
 | `docs/` | İngilizce sayfalar, her bölüm için bir klasör: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | Bilgi mimarisi: okuma sırasına göre tüm bölümler ve sayfalar. Yeni sayfalar buraya eklenmelidir. |
+| `sidebars.ts` | Bilgi mimarisi: her bölüm sekmesi için bir kenar çubuğu, okuma sırasına göre tüm sayfalar. Yeni sayfalar buraya eklenmelidir. |
 | `i18n/<locale>/` | Çeviriler (bkz. [Sayfaları çevirme](#translating-pages)) |
-| `src/css/custom.css` | Tema: ürünün renk token'ları (açık ve koyu), yazı tipleri, gezinme, tablolar, uyarı kutuları, `ci-ui` ve `ci-msg` stilleri |
+| `src/css/` | Web sitesinin görünümü (contextindex.ch), birebir kopyalanmış hâliyle: `fonts.css` (yazı tipleri, `src/ContextIndex.Web/wwwroot/fonts` klasöründen yüklenir), `tokens.css` (açık ve koyu renk token'ları) ve `site.css` (üst çubuk ve alt bilgi); `custom.css`, Docusaurus temasını bu token'lara eşler ve gezinmeyi, tabloları, uyarı kutularını, kodu ve `ci-ui` ile `ci-msg` stillerini biçimlendirir |
 | `src/components/` | `Screenshot` (numaralı işaretlerini denetleyen, temaya ve dile duyarlı ekran görüntüleri) ve `MadeInSwitzerland` (alt bilgi satırı) |
-| `src/theme/` | Küçük bir tema uzantısı: alt bilginin en alt satırı |
-| `src/pages/` | Ana sayfa |
+| `src/theme/` | İki tema uzantısı: `Navbar` (web sitesinin üst çubuğu, sayfa kaydırılırken görünür kalan bölüm sekmeleri ve arama) ve `Footer` (web sitesinin alt bilgisi) |
+| `src/pages/` | Ana sayfa; `/docs` buraya yönlendirir |
 | `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenlemeyin. |
 | `screenshots/` | main dalında değildir (Git tarafından yok sayılır): `docs-screenshots` dalından getirilen ekran görüntüleri, `img/docs/<name>.<lang>.<theme>.webp` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` ve `check-screenshots.mjs` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |

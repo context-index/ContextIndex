@@ -92,14 +92,6 @@
   "license.text": {
     "message": "Die Lizenz von ContextIndex wurde noch nicht veröffentlicht. Diese Seite wird durch einen Link zum Lizenztext ersetzt."
   },
-  "ci.madeIn.heart": {
-    "message": "Liebe",
-    "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
-  },
-  "ci.madeIn": {
-    "message": "Mit {heart} in der Schweiz gemacht",
-    "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
-  },
   "theme.ErrorPageContent.title": {
     "message": "Diese Seite ist abgestürzt.",
     "description": "The title of the fallback page when the page crashed"
@@ -461,5 +453,65 @@
   "theme.tags.tagsPageTitle": {
     "message": "Tags",
     "description": "The title of the tag list page"
+  },
+  "ci.site.home": {
+    "message": "Startseite",
+    "description": "Top bar: the website's home page"
+  },
+  "ci.site.howItWorks": {
+    "message": "So funktioniert es",
+    "description": "Top bar: the website's explainers"
+  },
+  "ci.site.performance": {
+    "message": "Leistung",
+    "description": "Top bar: the performance site"
+  },
+  "ci.site.navigation": {
+    "message": "Hauptnavigation",
+    "description": "Label of the top bar's navigation"
+  },
+  "ci.site.language": {
+    "message": "Sprache",
+    "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.theme": {
+    "message": "Dunkles Design umschalten",
+    "description": "Label of the theme button in the top bar"
+  },
+  "ci.site.madeBefore": {
+    "message": "Mit",
+    "description": "Footer line, the words before the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAfter": {
+    "message": "in der Schweiz gemacht",
+    "description": "Footer line, the words after the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAccessible": {
+    "message": "Mit Liebe in der Schweiz gemacht",
+    "description": "Accessible name of the footer line \"Made with ♥ in Switzerland\" (the website's MadeAccessible)"
+  },
+  "ci.site.howIndexingWorks": {
+    "message": "So funktioniert die Indizierung",
+    "description": "Footer: the website's explainer page"
+  },
+  "ci.site.indexingPipeline": {
+    "message": "Indizierungspipeline",
+    "description": "Footer: the website's second explainer page"
+  },
+  "ci.site.privacy": {
+    "message": "Datenschutz",
+    "description": "Footer: the website's privacy page"
+  },
+  "ci.site.legal": {
+    "message": "Impressum",
+    "description": "Footer: the website's legal notice"
+  },
+  "ci.site.license": {
+    "message": "Lizenz",
+    "description": "Footer: the licence text of ContextIndex"
+  },
+  "ci.site.docs": {
+    "message": "Doku",
+    "description": "Top bar: this documentation site (the active item)"
   }
 }

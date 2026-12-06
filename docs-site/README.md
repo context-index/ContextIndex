@@ -43,18 +43,22 @@ npm run serve                    # http://127.0.0.1:3000/ContextIndex/ (German a
 |---|---|
 | `docs/` | The English pages, one folder per section: `getting-started`, `installation`, `user-guide`, `administration`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about`. |
 | `sidebars.ts` | The information architecture: every section and page in reading order. Add new pages here. |
-| `i18n/<locale>/` | Translations: `docusaurus-plugin-content-docs/current/` (pages), `code.json` (texts of the React components), `docusaurus-theme-classic/navbar.json` and `footer.json`, `docusaurus-plugin-content-docs/current.json` (sidebar labels). |
-| `src/css/custom.css` | The theme: the product's colour tokens (light and dark), fonts, navigation, tables, admonitions. |
-| `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (footer line with the inline SVG heart and Swiss flag). |
-| `src/theme/` | One small theme extension: the footer bottom line ("Made with ♥ in Switzerland" and the copyright). |
+| `i18n/<locale>/` | Translations: `docusaurus-plugin-content-docs/current/` (pages), `code.json` (texts of the React components, the top bar and the footer), `docusaurus-theme-classic/navbar.json` (the section tabs), `docusaurus-plugin-content-docs/current.json` (sidebar labels). |
+| `src/css/` | The look of contextindex.ch. `fonts.css`, `tokens.css` and `site.css` are the website's fonts, design tokens, top bar, section tabs and footer, copied 1:1 (change them together with the website and the performance site); `custom.css` maps Docusaurus' Infima theme onto those tokens and restyles the pages: sidebar, table of contents, article type, links, code, tables, admonitions, cards, search, pagination, focus, motion, right-to-left. |
+| `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (the website's footer line with the inline SVG heart and Swiss flag), `siteLinks.ts` (the addresses of the website and the performance site, the languages and flags of the language menu). |
+| `src/theme/` | Two replaced theme components. `Navbar`: the website's top bar (logo, Home, How it works, Performance, Docs, the language menu, the theme toggle), the documentation's sections as a row of section tabs below it (from `themeConfig.navbar.items`) with the search, and the menu on narrow screens. `Footer`: the website's footer. |
 | `src/pages/` | The home page. |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
 | `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
 | `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
+| `static/img/flags/` | The nine flags of the language menu (flag-icons, MIT, the same files as the product and the website). |
 
-The **License** link of the header and footer opens the published license text, `LICENSE.md` on the repository's main branch
-(`LICENSE_URL` at the top of `docusaurus.config.ts`).
+**One top bar for the three sites.** The top bar and the footer are the website's (contextindex.ch), copied 1:1 like the performance
+site does: the same markup, CSS, logo, items, language menu, theme toggle and phone layout, with Docs as the active item. Home, How it
+works and Performance link to the website and the performance site in the page's language (`WEBSITE_ORIGIN` and `PERFORMANCE_ORIGIN`
+point a staging build at the staging hosts). Change them together with the website's header. The **License** link of the footer opens
+the published license text, `LICENSE.md` on the repository's main branch (`LICENSE_URL` at the top of `docusaurus.config.ts`).
 
 ## Writing pages
 

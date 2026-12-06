@@ -2,14 +2,6 @@
   "docs.screenshot.pending": {
     "message": "Ετοιμάζεται ενημερωμένο στιγμιότυπο οθόνης."
   },
-  "ci.madeIn.heart": {
-    "message": "αγάπη",
-    "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
-  },
-  "ci.madeIn": {
-    "message": "Φτιαγμένο με {heart} στην Ελβετία",
-    "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
-  },
   "home.section.start.title": {
     "message": "Πρώτα βήματα"
   },
@@ -449,5 +441,65 @@
   "theme.tags.tagsPageTitle": {
     "message": "Ετικέτες",
     "description": "The title of the tag list page"
+  },
+  "ci.site.home": {
+    "message": "Αρχική",
+    "description": "Top bar: the website's home page"
+  },
+  "ci.site.howItWorks": {
+    "message": "Πώς λειτουργεί",
+    "description": "Top bar: the website's explainers"
+  },
+  "ci.site.performance": {
+    "message": "Επιδόσεις",
+    "description": "Top bar: the performance site"
+  },
+  "ci.site.navigation": {
+    "message": "Κύρια πλοήγηση",
+    "description": "Label of the top bar's navigation"
+  },
+  "ci.site.language": {
+    "message": "Γλώσσα",
+    "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.theme": {
+    "message": "Εναλλαγή σκοτεινού θέματος",
+    "description": "Label of the theme button in the top bar"
+  },
+  "ci.site.madeBefore": {
+    "message": "Φτιαγμένο με",
+    "description": "Footer line, the words before the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAfter": {
+    "message": "στην Ελβετία",
+    "description": "Footer line, the words after the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAccessible": {
+    "message": "Φτιαγμένο με αγάπη στην Ελβετία",
+    "description": "Accessible name of the footer line \"Made with ♥ in Switzerland\" (the website's MadeAccessible)"
+  },
+  "ci.site.howIndexingWorks": {
+    "message": "Πώς λειτουργεί η ευρετηρίαση",
+    "description": "Footer: the website's explainer page"
+  },
+  "ci.site.indexingPipeline": {
+    "message": "Διαδικασία ευρετηρίασης",
+    "description": "Footer: the website's second explainer page"
+  },
+  "ci.site.privacy": {
+    "message": "Απόρρητο",
+    "description": "Footer: the website's privacy page"
+  },
+  "ci.site.legal": {
+    "message": "Νομικές πληροφορίες",
+    "description": "Footer: the website's legal notice"
+  },
+  "ci.site.license": {
+    "message": "Άδεια χρήσης",
+    "description": "Footer: the licence text of ContextIndex"
+  },
+  "ci.site.docs": {
+    "message": "Τεκμηρίωση",
+    "description": "Top bar: this documentation site (the active item)"
   }
 }

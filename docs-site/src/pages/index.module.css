@@ -2,211 +2,279 @@
 /* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
 /* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* The documentation's home page with the website's rules (contextindex-website: wwwroot/css/home.css and site.css: .hero, .eyebrow,
+   .button, .feature-grid, .feature-card), the same values; only the class names are this module's. */
+
 .page {
-  overflow: hidden;
+  display: grid;
+  padding-block: 8px 48px;
 }
 
+/* Hero */
 .hero {
   position: relative;
-  padding: 6.5rem 1rem 5rem;
-  border-bottom: 1px solid var(--ci-border);
-}
-
-.grid {
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(var(--ci-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--ci-grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 70% 70% at 50% 30%, #000 30%, transparent 75%);
-  pointer-events: none;
-}
-
-.glow {
-  position: absolute;
-  inset: -20% 10% auto;
-  height: 520px;
-  background: radial-gradient(circle at 40% 40%, var(--ci-accent-halo), transparent 60%),
-    radial-gradient(circle at 70% 30%, rgba(167, 139, 250, 0.12), transparent 55%);
-  filter: blur(10px);
-  pointer-events: none;
-}
-
-.heroInner {
-  position: relative;
-  max-width: 880px;
-  margin: 0 auto;
+  display: grid;
+  justify-items: center;
   text-align: center;
+  padding-block: clamp(16px, 4vw, 48px) 8px;
+  isolation: isolate;
 }
 
-.mark {
-  display: block;
-  margin: 0 auto 1.5rem;
+/* The website's hero effect, without the canvas: the faint grid of the call-to-action panel and the glow, faded at the edges. */
+.backdrop {
+  position: absolute;
+  inset: -24px 0 -40px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--ci-glow), linear-gradient(var(--ci-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ci-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 40%, #000 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 40%, #000 35%, transparent 80%);
 }
 
-/* Letter spacing and a monospace face break the joined letters of Arabic. */
-html[lang='ar'] .eyebrow,
-html[lang='ar'] .tag {
-  font-family: var(--ci-font-ui);
-  letter-spacing: 0;
+.heroCopy {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  max-width: 860px;
+  min-width: 0;
 }
 
 .eyebrow {
-  display: inline-block;
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--ci-accent-soft-border);
-  background: var(--ci-accent-soft);
-  color: var(--ci-accent-text);
-  font: 500 0.72rem/1.2 var(--ci-font-mono);
-  letter-spacing: 0.14em;
+  margin: 0;
+  font: 600 12px var(--ci-font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--ci-accent-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eyebrow i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ci-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ci-accent) 20%, transparent);
+}
+
+/* Arabic labels need a joining-capable text font and no Latin casing or tracking. */
+:lang(ar) .eyebrow {
+  font-family: var(--ci-font-ui);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .title {
-  margin: 1.25rem 0 1rem;
-  font-size: clamp(2.3rem, 5vw, 3.6rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  margin: 0;
+  font-family: var(--ci-font-display);
+  font-size: clamp(32px, 5.2vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--ci-text-strong);
+  text-wrap: balance;
 }
 
-.lead {
-  max-width: 680px;
-  margin: 0 auto;
-  font-size: 1.15rem;
+[dir='rtl'] .title {
+  line-height: 1.3;
+}
+
+.intro {
+  margin: 0;
   color: var(--ci-text-2);
+  font-size: clamp(16px, 1.6vw, 18px);
+  line-height: 1.65;
+  max-width: 64ch;
+  text-wrap: pretty;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  margin-top: 2.25rem;
+  gap: 12px 18px;
+  margin-top: 4px;
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--ci-radius-md);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color var(--ci-duration) var(--ci-ease), border-color var(--ci-duration) var(--ci-ease);
+}
+
+/* Every state names its text colour: the global a:hover rule would otherwise paint the label in the accent colour. */
+.button:is(:hover, :focus-visible, :active, :visited) {
+  text-decoration: none;
 }
 
 .primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  border-radius: 999px;
-  font-weight: 600;
-  text-decoration: none !important;
-  transition: transform 500ms var(--ci-ease), background-color 300ms var(--ci-ease), border-color 300ms var(--ci-ease);
+.primary:is(:hover, :focus-visible, :active, :visited) {
+  background: var(--ci-accent);
+  color: var(--ci-on-accent);
 }
 
-.primary {
-  padding: 0.45rem 0.45rem 0.45rem 1.4rem;
-  background: var(--ifm-color-primary);
-  color: var(--ci-on-accent) !important;
+.primary:hover {
+  background: var(--ci-accent-hover);
 }
 
-.arrow {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.12);
-  transition: transform 500ms var(--ci-ease);
+.primary:active {
+  background: var(--ci-accent);
+  box-shadow: inset 0 2px 4px color-mix(in srgb, var(--ci-on-accent) 30%, transparent);
 }
 
-/* The arrow glyph is not mirrored by RTLCSS: turn it for right-to-left. */
-[dir='rtl'] .arrow {
-  transform: scaleX(-1);
-}
-
-.primary:active,
-.secondary:active {
-  transform: scale(0.98);
-}
-
-.secondary {
-  padding: 0.75rem 1.4rem;
-  border: 1px solid var(--ci-border-strong);
-  color: var(--ci-text) !important;
+.secondary,
+.secondary:is(:hover, :focus-visible, :active, :visited) {
   background: var(--ci-surface);
+  color: var(--ci-text);
+  border-color: var(--ci-control-border);
 }
 
 .secondary:hover {
-  border-color: var(--ifm-color-primary);
+  background: var(--ci-hover);
+  border-color: var(--ci-control-border-hover);
 }
 
+.secondary:active {
+  background: var(--ci-surface-2);
+}
+
+[dir='rtl'] .forward {
+  transform: scaleX(-1);
+}
+
+/* Sections: the website's feature cards; the whole card is the link. */
 .sections {
+  padding-block: clamp(40px, 6vw, 72px) 0;
+}
+
+.grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 4.5rem 1rem 6rem;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .card {
-  display: block;
-  padding: 6px;
-  border-radius: 22px;
-  background: var(--ci-shell);
-  box-shadow: 0 0 0 1px var(--ci-shell-line);
-  color: inherit !important;
-  text-decoration: none !important;
-  transition: transform 600ms var(--ci-ease), box-shadow 600ms var(--ci-ease);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius-lg);
+  background: var(--ci-surface);
+  transition: border-color 0.25s var(--ci-ease), transform 0.25s var(--ci-ease), box-shadow 0.25s var(--ci-ease);
 }
 
 .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 0 0 1px var(--ci-accent-soft-border), var(--ci-shadow-soft);
+  border-color: var(--ci-accent-soft-border);
+  box-shadow: 0 14px 36px -18px color-mix(in srgb, var(--ci-accent) 45%, transparent);
 }
 
-.wide {
-  grid-column: span 2;
+.card:has(a:focus-visible) {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 2px;
 }
 
-.cardCore {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  height: 100%;
-  padding: 1.5rem 1.5rem 1.6rem;
-  border-radius: 16px;
-  background: var(--ci-surface);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px var(--ci-border);
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  border-radius: var(--ci-radius-md);
+  background: var(--ci-accent-soft);
+  color: var(--ci-accent-text);
+  border: 1px solid var(--ci-accent-soft-border);
+  font: 600 13px var(--ci-font-mono);
 }
 
-.tag {
-  font: 500 0.75rem/1 var(--ci-font-mono);
-  color: var(--ci-violet-text);
-  letter-spacing: 0.08em;
+.card:nth-child(even) .icon {
+  background: var(--ci-accent-2-soft);
+  color: var(--ci-accent-2-text);
+  border-color: var(--ci-accent-2-border);
 }
 
 .cardTitle {
-  font: 600 1.2rem/1.3 var(--ci-font-display);
+  margin: 0;
+  font-family: var(--ci-font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.cardTitle a,
+.cardTitle a:hover {
   color: var(--ci-text-strong);
-  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.cardTitle a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.cardTitle a:focus-visible {
+  outline: none;
 }
 
 .cardText {
+  margin: 0;
   color: var(--ci-text-2);
-  font-size: 0.95rem;
+  font-size: 14.5px;
   line-height: 1.55;
 }
 
-@media (max-width: 996px) {
-  .sections {
+@media (max-width: 1100px) {
+  .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 768px) {
-  .hero {
-    padding: 4rem 1rem 3.5rem;
-  }
-
-  .sections {
+@media (max-width: 560px) {
+  .grid {
     grid-template-columns: minmax(0, 1fr);
-    padding: 2.5rem 1rem 4rem;
   }
+  .hero {
+    padding-block-start: 8px;
+  }
+}
 
-  .wide {
-    grid-column: auto;
+/* Motion only without a reduced-motion preference, only transform. */
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    transform: translateY(-4px);
+  }
+  .primary:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
   }
 }
