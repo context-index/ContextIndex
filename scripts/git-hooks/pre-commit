@@ -11,6 +11,8 @@
 set -e
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
+# The image and video branches (docs-screenshots, media-assets) share this hook but carry no product files and no header tool.
+[ -f tools/release/licence_headers.py ] || exit 0
 python=
 for candidate in python3 python py; do
   if "$candidate" -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" >/dev/null 2>&1; then python="$candidate"; break; fi
