@@ -286,6 +286,28 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void Paid_price_models_show_only_while_sales_are_open()
+    {
+        var pro = Catalog("acme.pro", "Pro pack", pricing: new PluginPricing("paid", false));
+        var listings = PluginStoreListings.Merge([pro], [Cloud("contextindex.npu-acceleration", "NPU acceleration", personal: true)]);
+        static string? Price(IRenderedComponent<PluginStoreGrid> grid, string id) =>
+            Dom.All(grid, $"[data-plugin='{id}'] [data-testid=plugin-store-price]").SingleOrDefault()?.TextContent.Trim();
+
+        var open = Grid(listings);
+        Assert.Equal("Paid", Price(open, "acme.pro"));
+        Assert.Equal("Paid · 14 days trial", Price(open, "contextindex.npu-acceleration"));
+
+        // Sales closed: no paid price model; a paid plugin with a free Personal licence shows only that.
+        var closed = Grid(listings, salesOpen: false);
+        Assert.Null(Price(closed, "acme.pro"));
+        Assert.Equal("Free for personal use", Price(closed, "contextindex.npu-acceleration"));
+
+        var detail = Detail(new PluginStoreListing("acme.pro", pro, null));
+        Assert.Empty(Dom.All(detail, "[data-testid=plugin-store-detail-price]"));
+        Assert.Equal("Not stated", Dom.One(detail, "[data-testid=plugin-store-detail-pricing]").TextContent.Trim());
+    }
+
+    [Fact]
     public void The_cards_show_the_badges_and_the_favourite_star()
     {
         PluginStoreListing? toggled = null, opened = null;

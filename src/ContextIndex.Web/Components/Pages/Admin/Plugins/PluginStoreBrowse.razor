@@ -117,14 +117,14 @@
             {
                 <PluginStoreGrid @key="@(Highlight ?? "")" Listings="Shown" Logos="logos" OnOpen="OpenAsync" OnNext="NextAsync" OnVisibleChanged="LoadLogosAsync" Favorites="favorites"
                                  OnToggleFavorite="ToggleFavoriteAsync" FavoritesHint="@FavoritesHint"
-                                 SalesOpen="@(ProductOptions.Commerce.Enabled && Cloud?.Store?.Commerce?.SalesOpen == true)" />
+                                 SalesOpen="SalesOpen" />
             }
         </div>
     </ChildContent>
 </Section>
 
 <PluginStoreDetail @ref="detailDrawer" OnChanged="LoadAsync" @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
-                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" ManagedPayments="@(Cloud?.ManagedPayments == true)" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
+                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" ManagedPayments="@(Cloud?.ManagedPayments == true)" SalesOpen="SalesOpen" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
                    OnInstall="OpenInstall" OnIncompatible="ShowIncompatible" OnCloud="CloudAsync" />
 
 <Dialog @bind-Open="installOpen" Title="@L["PluginCatalogInstallTitle", installing?.Entry.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-catalog-install-dialog">
@@ -222,6 +222,9 @@
     private sealed record CloudStoreItemsKey(object? Store);
 
     private bool CanRefresh => catalog?.Enabled == true || Cloud is not null;
+
+    /// <summary>The ContextIndex Cloud has sales open: only then the Paid chip and the paid price models show.</summary>
+    private bool SalesOpen => ProductOptions.Commerce.Enabled && Cloud?.Store?.Commerce?.SalesOpen == true;
 
     /// <summary>The catalog or the cloud could not be reached from this server.</summary>
     private bool Offline => catalog is { Enabled: true, ErrorKind: "unreachable" } || Cloud is { Offline: true };
