@@ -150,7 +150,7 @@ Commands (contextindex <command> --help shows the options of a command; L = loca
 | `ContextIndex__Database__Migrations__BackupDirectory` | موضع حفظ نسخ `backup` الاحتياطية والنسخ الاحتياطية التي ينشئها `migrate` قبل الترقية (الافتراضي `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | مدة انتظار `migrate` لعملية أخرى تغيّر المخطط (الافتراضي `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | شهادة PFX التي تشفّر حلقة المفاتيح عند تخزينها. يجب أن تكون الشهادة نفسها التي يستخدمها تطبيق الويب. |
-| `ContextIndex__Plugins__Enabled` | يجب أن تكون قيمته `true` لاستخدام `plugins install`. |
+| `ContextIndex__Plugins__Enabled` | تحميل المكوّنات الإضافية، وهو مفعَّل افتراضيًا؛ ويُرفض `plugins install` ما دامت قيمته `false`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | جذور المصادر المسموح بها التي يتحقّق `projects add` من المجلدات بمقارنتها بها. |
 | `ContextIndex__Models__DownloadBaseUrl` | مرآة لتنزيلات `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | كلمة المرور لـ`setup-admin` و`reset-password`، دون مطالبة بإدخالها. |

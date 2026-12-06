@@ -97,7 +97,7 @@ description: قائمة تحقق لتشغيل ContextIndex خادمًا لفري
 
 ### المكوّنات الإضافية {#plugins}
 
-- أبقِ `ContextIndex:Plugins:Enabled` معطَّلًا ما لم تحتج إلى مكوّن إضافي، فالمكوّنات الإضافية تعمل داخل عملية ContextIndex وبصلاحياتها.
+- عطّل `ContextIndex:Plugins:Enabled` (بالقيمة `false`) إن لم تكن بحاجة إلى أي مكوّن إضافي، فالمكوّنات الإضافية تعمل داخل عملية ContextIndex وبصلاحياتها. ولا يُحمَّل إلا ما اعتمده المسؤول من مكوّنات إضافية.
 - اعتمد المكوّنات الإضافية حسب التجزئة، واضبط `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` مع مفاتيح الناشرين الذين تثق بهم
   ([المكوّنات الإضافية](./plugins)).
 

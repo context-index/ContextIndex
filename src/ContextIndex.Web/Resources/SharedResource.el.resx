@@ -2893,8 +2893,8 @@
   <data name="MadeInSwitzerland" xml:space="preserve"><value>Φτιαγμένο με αγάπη στην Ελβετία</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Φτιαγμένο με {0} στην Ελβετία</value></data>
   <data name="PluginInstallSection" xml:space="preserve"><value>Εγκατάσταση ή ενημέρωση προσθέτου</value></data>
-  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Τα πρόσθετα δεν είναι ακόμη διαθέσιμα</value></data>
-  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Η εγκατάσταση προσθέτων δεν είναι ακόμη δυνατή. Τα νέα πρόσθετα θα ανακοινωθούν στη σελίδα εκδόσεων.</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Η εγκατάσταση προσθέτων είναι απενεργοποιημένη</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Η εγκατάσταση πακέτων προσθέτων είναι απενεργοποιημένη σε αυτόν τον διακομιστή (ContextIndex:Plugins:PackageInstallAvailable). Τα εγκατεστημένα πρόσθετα συνεχίζουν να λειτουργούν. Τα νέα πρόσθετα ανακοινώνονται στη σελίδα εκδόσεων.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>Σελίδα εκδόσεων</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>Αφήστε εδώ ένα πακέτο προσθέτου (.cipkg)</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>Ή επιλέξτε ένα αρχείο. Το πακέτο επικυρώνεται και ελέγχεται η υπογραφή του εκδότη· τίποτα δεν εκτελείται πριν το εγκρίνετε. Μετά την έγκριση, οι ενημερώσεις αντικαθιστούν την εκτελούμενη έκδοση χωρίς επανεκκίνηση.</value></data>
@@ -7493,8 +7493,8 @@
   <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>Η τελευταία ανανέωση απέτυχε: {0}</value></data>
   <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Δεν υπάρχει τίποτα για εμφάνιση όσο το κατάστημα δεν είναι προσβάσιμο</value></data>
   <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Τα πρόσθετα εμφανίζονται εδώ μόλις αυτός ο διακομιστής αποκτήσει ξανά πρόσβαση στον κατάλογο.</value></data>
-  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Δεν έχουν δημοσιευτεί ακόμη πρόσθετα</value></data>
-  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Ο κατάλογος έχει ρυθμιστεί και επαληθευτεί, αλλά δεν περιλαμβάνει ακόμη πρόσθετα. Τα νέα πρόσθετα εμφανίζονται εδώ μετά την επόμενη ανανέωση.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Ο κατάλογος δεν περιλαμβάνει πρόσθετα</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Ο κατάλογος έχει ρυθμιστεί και επαληθευτεί, αλλά δεν περιλαμβάνει πρόσθετα. Τα νέα πρόσθετα εμφανίζονται εδώ μετά την επόμενη ανανέωση.</value></data>
   <data name="PluginStoreOpenSource" xml:space="preserve"><value>Άνοιγμα της ενότητας «Πηγή καταλόγου»</value></data>
   <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Αναζήτηση προσθέτων</value></data>
   <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Όνομα, εκδότης ή λειτουργία</value></data>

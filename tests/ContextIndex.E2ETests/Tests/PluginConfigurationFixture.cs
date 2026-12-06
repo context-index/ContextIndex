@@ -15,5 +15,7 @@ public class PluginConfigurationFixture : ServerFixture
     protected override AppServerOptions Options => new()
     {
         ConfigureServices = services => services.AddSingleton(this.provider),
+        // Plugin loading is on by default; these tests cover a deployment that turned it off.
+        Settings = new Dictionary<string, string?> { ["ContextIndex:Plugins:Enabled"] = "false" },
     };
 }

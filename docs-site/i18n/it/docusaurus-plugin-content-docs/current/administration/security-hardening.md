@@ -99,7 +99,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 
 ### Plugin {#plugins}
 
-- Lascia disattivato `ContextIndex:Plugins:Enabled` se non ti serve un plugin: i plugin vengono eseguiti all'interno del processo ContextIndex con i suoi diritti.
+- Disattiva `ContextIndex:Plugins:Enabled` (`false`) se non ti serve alcun plugin: i plugin vengono eseguiti all'interno del processo ContextIndex con i suoi diritti. Vengono caricati solo i plugin approvati da un amministratore.
 - Approva i plugin in base all'hash e imposta `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` con le chiavi dei tuoi editori
   ([Plugin](./plugins)).
 

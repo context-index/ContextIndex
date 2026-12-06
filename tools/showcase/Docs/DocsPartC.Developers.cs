@@ -328,7 +328,7 @@ public sealed partial class DocsPartC
         });
         await DetailAsync(page, variant, "plugins/tabs", "[data-ui-id='admin.plugins.tabs']");
         await page.GetByTestId("plugin-upload-open").ClickAsync();
-        await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
+        await DetailAsync(page, variant, "plugins/install", "[data-testid=plugin-install]");
         await page.Keyboard.PressAsync("Escape");
         await CapturePluginStoreAsync(page, variant);
         await GotoAsync(page, "/admin/plugins/settings");
@@ -352,8 +352,6 @@ public sealed partial class DocsPartC
         await DetailAsync(page, variant, "plugins/loading", "[data-testid=plugin-loading]", new Regions
         {
             { "state", ".ci-status" },
-            { "how-to", "[data-testid=plugin-loading-disabled]" },
-            { "variable", ".ci-codeblock" },
             { "approved-hashes", ".ci-section-body > p.ci-small" },
             { "directory", ".ci-section-body > .ci-stack" },
         });

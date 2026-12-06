@@ -209,8 +209,12 @@ public sealed class AccelerationOptions
 
 public sealed class PluginOptions
 {
-    /// <summary>Load external plugin assemblies from the plugins directory. Off by default.</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Load external plugin assemblies from the plugins directory. On by default: a plugin still runs only after an administrator approved it
+    /// (Administration → Plugins, or its hash in <see cref="ApprovedSha256"/>). Administrators turn it off to load no plugins at all; the
+    /// change takes effect after a restart.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
     /// <summary>
     /// Directory plugins are discovered in. Default: <c>&lt;data&gt;/plugins</c>; a relative path is resolved against the data
     /// directory. Only files inside this directory are considered (symbolic links and junctions are not followed).
@@ -225,13 +229,13 @@ public sealed class PluginOptions
     /// <summary>Seconds a plugin's constructor and Register may take before its activation is abandoned (the code is not aborted).</summary>
     public int RegistrationTimeoutSeconds { get; set; } = 30;
     /// <summary>
-    /// Installing and updating plugin packages through Administration → Plugins and <c>POST /api/v1/admin/plugins/packages</c>.
-    /// Off by default: no plugins are published yet, so the page says that plugins are not available yet and points to the
-    /// release page, and the endpoint answers <c>409</c> with the problem code <c>plugin-install-unavailable</c>. Turn it on once
-    /// plugins are published (and in tests that install packages). Plugins that are already installed are not affected: they are
-    /// listed, approved, revoked and removed as usual.
+    /// Installing and updating plugin packages through Administration → Plugins, the plugin store and
+    /// <c>POST /api/v1/admin/plugins/packages</c>. On by default. Administrators turn it off to block package uploads: the page then
+    /// says that installing plugins is turned off, and the endpoint answers <c>409</c> with the problem code
+    /// <c>plugin-install-unavailable</c>. Plugins that are already installed are not affected: they are listed, approved, revoked and
+    /// removed as usual.
     /// </summary>
-    public bool PackageInstallAvailable { get; set; }
+    public bool PackageInstallAvailable { get; set; } = true;
     /// <summary>Largest plugin package (.cipkg) accepted for upload, in megabytes (1-512).</summary>
     public int MaxPackageSizeMegabytes { get; set; } = 64;
     /// <summary>Development-only public keys for verifying published builds.</summary>
