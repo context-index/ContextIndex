@@ -21,11 +21,11 @@ public static class TopBarIndicatorEndpoints
     {
         Documentation.ApiRequestExamples.Register(typeof(TopBarSettingsRequest),
         [
-            new("default", "Show the default GPU", new TopBarSettingsRequest("contextindex.gpu-top-bar/gpu-usage",
+            new("default", "Show the default GPU", new TopBarSettingsRequest("example.top-bar/gpu-usage",
                 new Dictionary<string, IReadOnlyList<string>> { ["show"] = ["default"] })),
-            new("selected", "Show two chosen GPUs", new TopBarSettingsRequest("contextindex.gpu-top-bar/gpu-usage",
+            new("selected", "Show two chosen GPUs", new TopBarSettingsRequest("example.top-bar/gpu-usage",
                 new Dictionary<string, IReadOnlyList<string>> { ["show"] = ["selected"], ["devices"] = ["3f9a1c0b7d2e", "a0b1c2d3e4f5"] })),
-            new("none", "Show no GPU", new TopBarSettingsRequest("contextindex.gpu-top-bar/gpu-usage",
+            new("none", "Show no GPU", new TopBarSettingsRequest("example.top-bar/gpu-usage",
                 new Dictionary<string, IReadOnlyList<string>> { ["show"] = ["none"] })),
         ]);
         var admin = app.MapGroup("/api/v1/admin/top-bar").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>()

@@ -36,8 +36,7 @@ confirmación con el registro de instalación.
 | **OpenVINO** para modelos de embeddings (GPU) | sí, donde lo ofrece el catálogo de Windows ML | no | con el runtime de OpenVINO y un proveedor configurado | no |
 
 - **Windows**: el proveedor de Intel certificado por Microsoft, que el **catálogo de Windows ML** ofrece en equipos con gráficos Intel. *Instalar* en
-  *Administración → Plugins → Aceleración por GPU* lo descarga a través de Microsoft Store (una acción de administrador, auditada). El plugin NPU
-  acceleration usa el mismo proveedor para las NPU de Intel: se registra una sola vez en el ONNX Runtime de ContextIndex y sirve para ambos.
+  *Administración → Plugins → Aceleración por GPU* lo descarga a través de Microsoft Store (una acción de administrador, auditada).
   Los modelos compilados se guardan en caché en el directorio de datos.
 - **Linux**: instale el runtime de OpenVINO y el proveedor OpenVINO de ONNX Runtime compilado para la versión de ONNX Runtime de este ContextIndex
   (1.32.0), e indique su biblioteca en `ContextIndex:Acceleration:ProviderLibraries:OpenVINOExecutionProvider`. Las compilaciones de ONNX Runtime
@@ -48,7 +47,7 @@ confirmación con el registro de instalación.
 ## Instalar y elegir {#install}
 
 Instale el plugin desde el catálogo de plugins (indica si es adecuado para este equipo: Windows 11 24H2 y una GPU Intel, o Linux), apruébelo
-y actívelo en *Puntos de extensión → Aceleración por hardware*; puede estar activo junto con los plugins de NVIDIA, AMD y NPU. *Aceleración por
+y actívelo en *Puntos de extensión → Aceleración por hardware*; puede estar activo junto con los plugins de NVIDIA y AMD. *Aceleración por
 GPU* muestra entonces las GPU Intel, el componente OpenVINO con su estado y el proveedor que usa cada GPU (automático, DirectML integrado u
 OpenVINO). Cuando OpenVINO no puede ejecutar un modelo, DirectML lo ejecuta en la misma GPU y se muestra el motivo.
 

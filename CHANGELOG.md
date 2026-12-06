@@ -82,11 +82,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **New free-plugin terms** (version 2026-12-03): *This plugin is free. It needs a free licence for this computer, which ContextIndex requests
   and renews automatically while you use the plugin.* Administrators confirm them once; earlier confirmations keep their text.
 
-- **Acceleration pack suggestion:** when the hardware detection finds a GPU or NPU that an official acceleration pack serves (NVIDIA, AMD,
-  Intel or NPU) and the pack is not installed or not active, the Hardware tab of the embedding models and the AI models settings show a calm
+- **Acceleration pack suggestion:** when the hardware detection finds a GPU or NPU that an official acceleration pack serves (NVIDIA, AMD
+  or Intel) and the pack is not installed or not active, the Hardware tab of the embedding models and the AI models settings show a calm
   suggestion with one action: **Install** opens the pack in the plugin store (approval, signature check and vendor licences are unchanged),
   **Activate** opens an installed pack, and where installing plugins is off a link to the pack's guide replaces it. The pack that serves a
-  device comes from the pack's `requirements.hardware` declaration in the catalog; the NPU pack now declares its NPUs. **Not now** hides the
+  device comes from the pack's `requirements.hardware` declaration in the catalog. **Not now** hides the
   suggestion for a week and **Don't suggest again for this device** for good (per user, audited as `plugin.acceleration-suggestion-dismissed`);
   **Show them again** brings it back (`plugin.acceleration-suggestion-reset`). New usage counts: `accelerators.pack-suggestion.*`.
 - **Plugin API 1.7** adds `UiRequest.GetProjectsAsync` for page rendering and availability checks. It reads the current project settings,
@@ -144,10 +144,42 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   **Behaviour change:** attachments are indexed by default in documentation and mixed folders (not in code folders), so the next run after the
   update adds the PDF, Office and image files of those folders; turn types off or lower their maximum size under Settings → Attachments.
 
+- **Figures from plugins in the top bar:** a new extension point, `top-bar-indicators`
+  (`ITopBarIndicatorProvider`): figures from the monitoring module's devices (stable history keys) and the user's settings, a settings form
+  the host renders as a dialog (also reachable from the System monitor's header), per-user settings validated against the form and audited
+  (`top-bar.settings-changed`), 2-second limit, nothing shown for a contribution that refuses, fails or is too slow; it may replace the
+  built-in GPU figure. API `GET /api/v1/admin/top-bar`, `GET`/`PUT /api/v1/admin/top-bar/settings`, CLI `top-bar figures|settings|set`;
+  usage counts `top-bar-indicators.settings-opened` / `.settings-saved` and the extension-point meters. Repeated extension-point fallbacks
+  are logged as warnings once an hour per contribution and reason (debug otherwise).
+- **Embedding on several devices at once (device pools)** (extension point `indexing-engine` contract 2):
+  - The core keeps the device pools of the local ONNX runtime, the vector-space check per device, the failure handling, the
+    progress, the device selection, the API/CLI and the audit; a device-pool scheduler plugin chooses the devices and routes the batches.
+  - Plugin SDK (indexing-engine contract 2, additive; contract 1 schedulers keep working): `IEmbeddingDevicePoolScheduler`
+    (`PlanDevices`, `PoolOpened`), `IEmbeddingBatchObserver`, `EmbeddingDevicePoolRequest`/`EmbeddingPoolDevice`/`EmbeddingDevicePoolPlan`,
+    `IndexingEngineApi.HoldRoute` (hold a batch for a busy, faster executor; at most 2 s), `EmbeddingSchedulePlan.StealTail`, and
+    `AllExecutors`/`QueuedTexts`/`RemainingTexts`/`Holds` on the routing request.
+  - Host: `IEmbeddingDevicePoolSource` on the local ONNX provider (also through the metrics decorator and the embedding cache): one
+    executor per device with its own sessions - DirectML per GPU (sessions by memory; integrated GPUs with small batches), the NPU with its
+    prepared shapes (only with *Use the NPU* on for the model), the CPU with the threads the plan gives it; the model's own device shares its
+    sessions. Every device's probe vectors are checked against the vector space's device before it gets work; a device below the threshold,
+    without enough memory or not prepared is refused with the reason, whatever the plan says. The model's own placement keeps serving
+    queries.
+  - Embedding stage: one executor per device, a failing or pausing device leaves the run and its batch is rerouted (the stage fails only
+    when every device failed), held batches, work stealing at the tail (a free fast device also computes a slow device's last batch; the
+    first result is stored, the other cancelled), per-device throughput, busy share and share of the texts in the progress
+    (`IndexStageProgress.Devices`), the outcome per device in the run result and the device's last throughput per model for the next plan.
+  - UI: *Administration → Plugins → Parallel embedding* (shown with a device-pool scheduler): status (active, inactive
+    with the reason; the selection is kept), *Use all suitable devices*, one row per device with kind, vendor, integrated, vector-space and
+    consistency badges, the last run's throughput and share, reasons and warnings; the indexing page and the run page list the devices
+    under the embedding stage. New strings English only.
+  - API `GET /api/v1/admin/embedding-device-pool`, `PUT /api/v1/admin/embedding-device-pool/devices`; CLI `embedding device-pool`,
+    `embedding device-pool devices <all|ids>`. Audit `indexing.embedding-device-pool-changed` (selection old → new),
+    `indexing.embedding-device-pool-used` (every device's texts, throughput and share per run), `indexing.embedding-device-failed`. Usage
+    keys `indexing.device-pool.*` (size, device kinds, refused, failed, selection).
 - **GPU acceleration packs for NVIDIA, AMD and Intel GPUs, as free plugins** (*NVIDIA acceleration* `contextindex.nvidia-acceleration`,
   *AMD acceleration* `contextindex.amd-acceleration`, *Intel acceleration* `contextindex.intel-acceleration`; extension point
   `execution-providers`; docs: *NVIDIA acceleration*, *AMD acceleration*, *Intel acceleration*):
-  - The extension point takes several packs at once (one per vendor, together with the NPU plugin) and a provider per GPU: *Administration →
+  - The extension point takes several packs at once (one per vendor) and a provider per GPU: *Administration →
     Plugins → GPU acceleration* lists the GPUs with their provider (automatic, built-in DirectML/CoreML/CPU, or a pack's CUDA, TensorRT for
     RTX, MIGraphX or OpenVINO; audited `execution-provider.device-selection-changed`), every pack's components and their state.
   - Contract 2 of `IExecutionProviderPack`: packs describe, the host acts - it registers the packs' ONNX Runtime plugin libraries with its own
@@ -193,6 +225,25 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
     `GET /api/v1/projects/{projectId}/document/json`, `contextindex documents json` / `documents json-get`.
   - Embedding cost control: *Embedding limit per file (chunks)* (default 20,000, 0 = no limit) keeps further chunks of a file keyword-only;
     the project page and the *Full rebuild* confirmation estimate the chunks, vectors and time of files above 50 MB.
+- **NPU support for local embedding models** (extension point `npu-acceleration`):
+  - The core keeps the NPU discovery (resource monitor), the NPU support evaluation per model, the general and per-model
+    "Use the NPU" options, the NPU section of *Administration → Embedding models → Hardware*, the API/CLI, the model preparation worker,
+    placement, audit and usage counts; a plugin of the extension point brings the vendors' execution providers
+    (`ContextIndex:Embeddings:Npu:ProviderLibraries` registers configured provider libraries, e.g. OpenVINO for Intel NPUs on Linux).
+  - Installing a vendor's provider is an explicit, confirmed administrator action (download through the Microsoft Store via Windows ML),
+    audited `npu.provider-installed`; offline it fails with the reason and embeddings keep running on the GPU or the CPU.
+  - "Prepare for the NPU" compiles a model once per fixed input shape (8×128, 4×256, 2×512 tokens; padded, filled batches) in a worker
+    process (a failing vendor compiler cannot end the server), checks the share of its computing time on the NPU (ONNX Runtime profile, at
+    least 50 %), its vectors against the CPU (cosine ≥ 0.99) and its speed, and caches the compiled shapes in the data directory; audited
+    `npu.model-preparation-started` / `npu.model-prepared` / `npu.model-preparation-removed`. Decoder models with a key/value cache and
+    profiles longer than 512 tokens are reported as incompatible.
+  - A prepared model with the NPU option on runs on the NPU (the general option for models on automatic hardware, the model's own option
+    always), as an embedding device of its own (`gpu:npu:<vendor>-<device>`): the vector-space guard, the resource limits (80 % default,
+    the NPU's own share from the GPU Engine counters) and the monitor's NPU busy % apply.
+  - API: `GET /api/v1/admin/npu`, `POST /api/v1/admin/npu/providers/install`, `POST /api/v1/admin/npu/models/{model}/prepare`,
+    `DELETE /api/v1/admin/npu/models/{model}/preparation`; CLI `embedding npu [install|prepare|forget]`. Usage keys `npu.*`,
+    `plugins.upsell.npu.shown/opened`. New UI strings English only.
+  - The top bar's resource indicator shows "NPU 12 %" next to CPU, RAM and GPU while NPU acceleration is active and the computer has an NPU.
 - **Resource limits for every CPU, GPU and NPU consumer** (*Administration → Settings → Resource limits*, docs: *Resource limits*):
   - *General hardware settings*: a limit per device — the processor, every GPU of any vendor (integrated or discrete) and every NPU, found
     dynamically — **80 % by default**, with each device's live utilization, ContextIndex's own share and the time work waited for the limit.
@@ -390,6 +441,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - Opt-in, off by default: *Huge projects: no vectors for test and generated folders* (projects above a chunk threshold). Nothing is
   deleted: the files stay indexed, keyword-searchable and in the knowledge graph; only their semantic vectors are skipped. Turning it off
   embeds them in the next run.
+- Plugin API 1.3: the `indexing-engine` capability (`IEmbeddingWorkScheduler`, `IIndexingProgressObserver`, resource snapshot) for
+  indexing-engine plugins, licence-gated with an audited fallback (`indexing.embedding-scheduler-fell-back`) to the built-in
+  scheduler; the executor contract `IEmbeddingExecutor`/`IEmbeddingExecutorFactory` lets embedding providers bring their own session pools
+  and devices, each of whose sessions gets its own progress bar.
 - Usage statistics (opt-in): anonymous, bucketed `feature:indexing.*` counts (workers and sessions automatic or set, overlap, pause,
   resume, cancel, checkpoint resumes, embedding scope opt-in, vector index builds, scheduler, throughput ranges per stage and device class).
 - The license in the app: a quiet *ContextIndex <version> · License* line at the bottom of the sidebar (the version opens the release
@@ -1211,8 +1266,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Device pools remember which device set was faster (P-26):** after every embedding stage of a device-pool scheduler that embedded at
   least 1,000 texts, ContextIndex stores the whole stage's throughput per embedding model and device set (the model's own device alone, and
   each pool set) in the device pool settings, as a moving average, at most 64 sets. The next pool request passes them to the scheduler in
-  the new optional `EmbeddingDevicePoolRequest.MeasuredSetRates` (plugin API unchanged, older schedulers ignore it), so the Parallel
-  Indexing Engine keeps one device after a restart when the pool was not faster (for example two GPUs on a host whose processor cannot
+  the new optional `EmbeddingDevicePoolRequest.MeasuredSetRates` (plugin API unchanged, older schedulers ignore it), so a scheduler
+  can keep one device after a restart when the pool was not faster (for example two GPUs on a host whose processor cannot
   feed both) instead of measuring every set again. A stage whose pool joins while it runs counts as the pool's stage, from its start. When
   the scheduler plans no device, the log has its note and the devices it left out show the reason under *Administration → Plugins →
   Parallel embedding*.
@@ -1591,6 +1646,14 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   stage read the next page of pending chunks, the stage sent it to the model again. The second vector was not stored, but the call was made
   and counted: the run's embedded texts and tokens, the texts per second and the measured device set rates of device pools could be
   slightly too high (about 1 % on a 3,225-text corpus). Each text is now embedded and counted once.
+- **Two GPUs no longer wait for the device pool before embedding:** with a device-pool scheduler, a full index embedded nothing until
+  every device of the pool had loaded its sessions and passed its probe (measured on two Tesla T4: the embedding stage overlapped the file
+  stage by 0.6 s instead of about 5 s on one T4, so two GPUs indexed slower than one). The stage now starts at once on the device the
+  model is loaded on and adds the other devices when they are open (planned and opened in the background); their figures, the audit entry
+  and the "on a device pool" log are unchanged, the model's own sessions count for their device, and they take over again when every pool
+  device fails. A pool is kept for the next run of the same model on the same devices and freed when the selection, the model or the
+  scheduler changes, a device failed, or the model is unloaded (idle unload included). Providers say where their own sessions run
+  (`IEmbeddingDevicePoolSource.OwnPoolDeviceId`) and free a kept pool (`ReleasePools`); both optional, in the core, not in the plugin SDK.
 - **Plugins → Features, *Review and approve*:** the button did nothing for a package this installation does not accept (a production
   installation and a package without an accepted signature), for an approved plugin that still waits for permissions, with plugin loading
   switched off, and for a package whose manifest id differs from the id its assembly declares (its *Licence* button too). It now opens
