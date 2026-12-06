@@ -631,7 +631,7 @@
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsPerDay","screenshot my-usage/tokens"]}
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsPerDay"]}
 {"feature": "admin", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.disabled-by-config","child admin.ai-models.download-row.limits","child admin.ai-models.hugging-face.mirror-only"]}
-{"feature": "admin", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.license.free","child admin.plugins.assemblies.card.untested-flag"]}
+{"feature": "admin", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.license","child admin.plugins.assemblies.card.license.free"]}
 {"feature": "admin", "page": "administration/data-directory", "rules": ["child admin.database.schema-upgrades","child admin.plugins.loader-safety"]}
 {"feature": "admin", "page": "administration/database", "rules": ["child admin.ai-models","child admin.ai-models.catalog.specs","child admin.database"]}
 {"feature": "admin", "page": "administration/database-connections", "rules": ["child admin.ai-models","child admin.ai-models.hardware.acceleration.pack","child admin.ai-models.hardware.device-pool.refresh"]}
@@ -3447,7 +3447,7 @@
 {"feature": "admin.observability.validation", "page": "administration/monitoring", "rules": ["quote ValidationFailedMessage"]}
 {"feature": "admin.observability.validation", "page": "administration/observability", "rules": ["quote ObsEndpointError","quote ObsHeadersError"]}
 {"feature": "admin.plugins", "page": "administration/configuration-reference", "rules": ["child admin.plugins.loader-safety"]}
-{"feature": "admin.plugins", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.license.free","child admin.plugins.assemblies.card.untested-flag"]}
+{"feature": "admin.plugins", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.license","child admin.plugins.assemblies.card.license.free"]}
 {"feature": "admin.plugins", "page": "administration/data-directory", "rules": ["child admin.plugins.loader-safety"]}
 {"feature": "admin.plugins", "page": "administration/diagnostics", "rules": ["child admin.plugins.cloud.purchase.user-seats"]}
 {"feature": "admin.plugins", "page": "administration/monitoring", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.catalog.save-bar.discard","child admin.plugins.catalog.save-bar.errors"]}
@@ -3508,7 +3508,7 @@
 {"feature": "admin.plugins.approve-dialog.permissions.endpoint-address", "page": "administration/plugins", "rules": ["quote PluginEndpointAddressFor","screenshot plugins/approve-permissions","screenshot plugins/credential-remove","screenshot plugins/install"]}
 {"feature": "admin.plugins.approve-dialog.reviewed", "page": "administration/plugins", "rules": ["quote PluginFeaturesReviewed","screenshot plugins/approve-verified","screenshot plugins/credential-remove","screenshot plugins/install"]}
 {"feature": "admin.plugins.approve-dialog.technical", "page": "administration/plugins", "rules": ["quote PluginDetailTechnical","screenshot plugins/approve-permissions","screenshot plugins/approve-verified","screenshot plugins/credential-remove"]}
-{"feature": "admin.plugins.assemblies", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.assemblies.card.license.free","child admin.plugins.assemblies.card.untested-flag"]}
+{"feature": "admin.plugins.assemblies", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.assemblies.card.license","child admin.plugins.assemblies.card.license.free","child admin.plugins.assemblies.card.license.free.confirm"]}
 {"feature": "admin.plugins.assemblies", "page": "administration/monitoring", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog"]}
 {"feature": "admin.plugins.assemblies", "page": "administration/oauth-clients", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog"]}
 {"feature": "admin.plugins.assemblies", "page": "administration/observability", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog"]}
@@ -3536,7 +3536,7 @@
 {"feature": "admin.plugins.assemblies.card.host-version-flag", "page": "administration/plugin-store", "rules": ["quote PluginCatalogNotCompatible"]}
 {"feature": "admin.plugins.assemblies.card.host-version-flag", "page": "administration/plugins", "rules": ["quote PluginCatalogNotCompatible","screenshot plugins/credential-remove","screenshot plugins/install"]}
 {"feature": "admin.plugins.assemblies.card.host-version-flag.offer", "page": "administration/plugins", "rules": ["quote PluginHostVersionShowOffer","screenshot plugins/credential-remove"]}
-{"feature": "admin.plugins.assemblies.card.license", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.assemblies.card.license.free"]}
+{"feature": "admin.plugins.assemblies.card.license", "page": "administration/contextindex-cloud", "rules": ["quote PluginLicenseTitle"]}
 {"feature": "admin.plugins.assemblies.card.license", "page": "administration/plugin-store", "rules": ["child admin.plugins.assemblies.card.license.free"]}
 {"feature": "admin.plugins.assemblies.card.license", "page": "administration/plugins", "rules": ["quote PluginLicenseAnyInstallation","quote PluginLicenseBound","quote PluginLicenseChecked","screenshot plugins/credential-remove","screenshot plugins/free-licence"]}
 {"feature": "admin.plugins.assemblies.card.license", "page": "administration/resource-limits", "rules": ["child admin.plugins.assemblies.card.license.trial-ended.buy"]}
@@ -3546,7 +3546,9 @@
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/contextindex-cloud", "rules": ["quote PluginCatalogFree"]}
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/plugin-store", "rules": ["quote PluginCatalogFree"]}
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/plugins", "rules": ["quote PluginFreeLicenseActive","quote PluginFreeLicenseExpired","quote PluginFreeLicenseFailed","screenshot plugins/credential-remove","screenshot plugins/free-licence"]}
-{"feature": "admin.plugins.assemblies.card.license.free.confirm", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
+{"feature": "admin.plugins.assemblies.card.license.free.confirm", "page": "administration/contextindex-cloud", "rules": ["quote CloudReconfirm"]}
+{"feature": "admin.plugins.assemblies.card.license.free.confirm", "page": "administration/plugins", "rules": ["quote CloudReconfirm","screenshot plugins/credential-remove"]}
+{"feature": "admin.plugins.assemblies.card.license.free.get", "page": "administration/contextindex-cloud", "rules": ["quote CloudGetFree"]}
 {"feature": "admin.plugins.assemblies.card.license.free.get", "page": "administration/plugins", "rules": ["quote CloudGetFree","screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.internet-required", "page": "administration/plugins", "rules": ["quote PluginActivationInternetRequired","screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.non-commercial", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
@@ -3715,7 +3717,7 @@
 {"feature": "admin.plugins.cloud.check", "page": "administration/contextindex-cloud", "rules": ["quote CloudCheck","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.connection", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.connection", "page": "administration/oauth-clients", "rules": ["child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel","child admin.plugins.cloud.recover.cancel"]}
-{"feature": "admin.plugins.cloud.connection", "page": "administration/plugins", "rules": ["child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel","child admin.plugins.cloud.recover.cancel"]}
+{"feature": "admin.plugins.cloud.connection", "page": "administration/plugins", "rules": ["child admin.plugins.cloud.free-license.reconfirm","child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel"]}
 {"feature": "admin.plugins.cloud.connection", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.purchase-completed"]}
 {"feature": "admin.plugins.cloud.connection", "page": "user-guide/ai-chat", "rules": ["child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel","child admin.plugins.cloud.recover.cancel"]}
 {"feature": "admin.plugins.cloud.connection", "page": "user-guide/interface", "rules": ["child admin.plugins.cloud.purchase-completed.dismiss"]}
@@ -3744,7 +3746,7 @@
 {"feature": "admin.plugins.cloud.downloads.entry", "page": "user-guide/projects", "rules": ["quote CloudDownloadStatus_cancelled"]}
 {"feature": "admin.plugins.cloud.downloads.install", "page": "administration/contextindex-cloud", "rules": ["quote CloudDownloadInstall","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.downloads.quota", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.downloads.remove", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.downloads.remove", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.downloads.remove", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.downloads.remove", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.downloads.remove", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3755,7 +3757,7 @@
 {"feature": "admin.plugins.cloud.downloads.top-ups", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.downloads.top-ups.tax-note", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.free-license.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.free-license.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.free-license.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.free-license.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.free-license.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3763,9 +3765,9 @@
 {"feature": "admin.plugins.cloud.free-license.cancel", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.free-license.cancel", "page": "user-guide/my-notifications", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.free-license.cancel", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.plugins.cloud.free-license.confirm", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.free-license.confirm", "page": "administration/contextindex-cloud", "rules": ["quote CloudGetFree","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license.confirm", "page": "administration/plugins", "rules": ["quote CloudGetFree"]}
-{"feature": "admin.plugins.cloud.free-license.dialog", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.free-license.dialog", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "administration/oauth-clients", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "administration/plugins", "rules": ["child admin.plugins.cloud.free-license.cancel","child admin.plugins.cloud.free-license.confirm"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/ai-chat", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
@@ -3773,14 +3775,15 @@
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/models-and-embeddings", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/my-notifications", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/projects", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
-{"feature": "admin.plugins.cloud.free-license.non-commercial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.free-license.reconfirm", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.free-license.terms", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.free-license.non-commercial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.free-license.reconfirm", "page": "administration/contextindex-cloud", "rules": ["quote CloudReconfirm","screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.free-license.reconfirm", "page": "administration/plugins", "rules": ["quote CloudReconfirm"]}
+{"feature": "admin.plugins.cloud.free-license.terms", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.license-email", "page": "administration/contextindex-cloud", "rules": ["quote CloudLicenseEmail","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.link", "page": "administration/contextindex-cloud", "rules": ["quote CloudLink","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.pending", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.pending.approve", "page": "administration/contextindex-cloud", "rules": ["quote CloudApprove","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
-{"feature": "admin.plugins.cloud.pending.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.pending.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.pending.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.pending.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.pending.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3794,7 +3797,7 @@
 {"feature": "admin.plugins.cloud.purchase-completed.dismiss", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-artifacts","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.purchase-completed.dismiss", "page": "user-guide/interface", "rules": ["quote Dismiss"]}
 {"feature": "admin.plugins.cloud.purchase-pending", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3803,7 +3806,7 @@
 {"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "user-guide/my-notifications", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.purchase-pending.cancel", "page": "user-guide/projects", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.purchase-pending.checkout", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.purchase.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.purchase.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.purchase.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.purchase.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.purchase.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3835,7 +3838,7 @@
 {"feature": "admin.plugins.cloud.purchase.user-seats", "page": "administration/diagnostics", "rules": ["quote CloudUserSeats"]}
 {"feature": "admin.plugins.cloud.purchase.user-seats", "page": "user-guide/interface", "rules": ["quote CloudUserSeats"]}
 {"feature": "admin.plugins.cloud.recover", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.recover.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.recover.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.recover.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.recover.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.recover.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3854,7 +3857,7 @@
 {"feature": "admin.plugins.cloud.recover.dialog", "page": "user-guide/projects", "rules": ["child admin.plugins.cloud.recover.cancel"]}
 {"feature": "admin.plugins.cloud.recover.email", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.recover.key", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.refund.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.refund.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.refund.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.refund.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.refund.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3903,14 +3906,14 @@
 {"feature": "admin.plugins.cloud.store.compatibility", "page": "administration/plugins", "rules": ["quote PluginCatalogNotCompatible"]}
 {"feature": "admin.plugins.cloud.store.downloads", "page": "administration/contextindex-cloud", "rules": ["quote CloudDownloadsTitle","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.downloads", "page": "administration/plugin-store", "rules": ["quote CloudDownloadsTitle"]}
-{"feature": "admin.plugins.cloud.store.entry", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
-{"feature": "admin.plugins.cloud.store.free-license", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.cloud.store.entry", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.store.free-license", "page": "administration/contextindex-cloud", "rules": ["quote CloudGetFree","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.free-license", "page": "administration/plugins", "rules": ["quote CloudGetFree"]}
 {"feature": "admin.plugins.cloud.store.install", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-artifacts","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.install", "page": "administration/plugin-store", "rules": ["quote CloudStoreDownload"]}
 {"feature": "admin.plugins.cloud.store.install.accept-free-terms", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.store.install.accept-free-terms", "page": "administration/plugins", "rules": ["quote FreePluginTermsAccept","quote FreePluginTermsText"]}
-{"feature": "admin.plugins.cloud.store.install.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.store.install.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.store.install.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.store.install.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.store.install.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -3946,7 +3949,7 @@
 {"feature": "admin.plugins.cloud.subscriptions.renewal", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.switches", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.sync", "page": "administration/contextindex-cloud", "rules": ["quote CloudSyncLicenses","screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.trial.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
+{"feature": "admin.plugins.cloud.trial.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-pending"]}
 {"feature": "admin.plugins.cloud.trial.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.trial.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.plugins.cloud.trial.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
@@ -4067,6 +4070,8 @@
 {"feature": "admin.plugins.features.items", "page": "administration/usage-statistics", "rules": ["child admin.plugins.features.visibility"]}
 {"feature": "admin.plugins.features.licence", "page": "administration/plugins", "rules": ["quote PluginLicenseAdd","quote PluginLicenseTitle","screenshot plugins/extension-points-pending","screenshot plugins/features"]}
 {"feature": "admin.plugins.features.licence-dialog", "page": "administration/plugins", "rules": ["quote PluginLicenseTitle"]}
+{"feature": "admin.plugins.features.offer", "page": "administration/plugins", "rules": ["child admin.plugins.features.offer.cancel"]}
+{"feature": "admin.plugins.features.offer.cancel", "page": "administration/plugins", "rules": ["quote Close"]}
 {"feature": "admin.plugins.features.overrides", "page": "administration/plugins", "rules": ["quote ExtensionPointProjectOverrides"]}
 {"feature": "admin.plugins.features.pending", "page": "administration/plugins", "rules": ["screenshot plugins/extension-points-pending","screenshot plugins/features"]}
 {"feature": "admin.plugins.features.point", "page": "administration/plugins", "rules": ["screenshot plugins/features"]}
@@ -4082,6 +4087,7 @@
 {"feature": "admin.plugins.features.technical", "page": "administration/plugins", "rules": ["screenshot plugins/features","screenshot plugins/features-no-match"]}
 {"feature": "admin.plugins.features.toggle", "page": "administration/plugins", "rules": ["quote ExtensionPointEnable","quote ExtensionPointsMcpConfirm"]}
 {"feature": "admin.plugins.features.undo", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogUndo"]}
+{"feature": "admin.plugins.features.view-offer", "page": "administration/plugins", "rules": ["quote PluginStoreOpen"]}
 {"feature": "admin.plugins.features.visibility", "page": "administration/plugin-ui", "rules": ["screenshot plugin-ui/admin-list"]}
 {"feature": "admin.plugins.features.visibility", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.features.visibility", "page": "administration/usage-statistics", "rules": ["quote UiContribShow"]}
@@ -4154,6 +4160,7 @@
 {"feature": "admin.plugins.installed.sort", "page": "administration/plugin-store", "rules": ["quote PluginSortLabel","quote PluginSortName"]}
 {"feature": "admin.plugins.installed.sort", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/installed-built-in","screenshot plugins/installed-list"]}
 {"feature": "admin.plugins.installed.upload", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}
+{"feature": "admin.plugins.licenses", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.licenses.table"]}
 {"feature": "admin.plugins.licenses", "page": "administration/monitoring", "rules": ["child admin.plugins.licenses.settings.save-bar.discard","child admin.plugins.licenses.settings.save-bar.errors"]}
 {"feature": "admin.plugins.licenses", "page": "administration/plugin-data", "rules": ["child admin.plugins.licenses.settings.save"]}
 {"feature": "admin.plugins.licenses", "page": "administration/plugins", "rules": ["quote PluginLicenseState_email-mismatch","quote PluginLicenseState_expiring-soon","quote PluginLicenseState_signature-invalid"]}
@@ -4172,6 +4179,7 @@
 {"feature": "admin.plugins.licenses.settings.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.plugins.licenses.settings.user", "page": "administration/plugins", "rules": ["quote PluginLicenseEmailUser","screenshot plugins/license-settings-account"]}
 {"feature": "admin.plugins.licenses.settings.warning-days", "page": "administration/plugins", "rules": ["quote PluginLicenseWarningDays","screenshot plugins/license-settings-account"]}
+{"feature": "admin.plugins.licenses.table", "page": "administration/contextindex-cloud", "rules": ["quote PluginLicenseTitle"]}
 {"feature": "admin.plugins.licenses.table", "page": "administration/plugins", "rules": ["quote Plugin","quote PluginLicenseTitle","quote PluginLicenseValidUntil"]}
 {"feature": "admin.plugins.loader-safety", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Directory","setting ContextIndex:Plugins:RegistrationTimeoutSeconds"]}
 {"feature": "admin.plugins.loader-safety", "page": "administration/data-directory", "rules": ["setting ContextIndex:Plugins:Directory"]}
@@ -4194,7 +4202,7 @@
 {"feature": "admin.plugins.settings", "page": "plugins/intel-acceleration", "rules": ["child admin.plugins.catalog.install"]}
 {"feature": "admin.plugins.settings", "page": "plugins/nvidia-acceleration", "rules": ["child admin.plugins.catalog.install"]}
 {"feature": "admin.plugins.settings.approval-help", "page": "administration/plugins", "rules": ["quote PluginApprovalSteps","quote PluginPermissionsWarning","quote PluginReindexGuidance","screenshot plugins/loading"]}
-{"feature": "admin.plugins.store", "page": "administration/contextindex-cloud", "rules": ["screenshot interface/user-menu-cloud","screenshot plugins/cloud-artifacts","screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.store", "page": "administration/contextindex-cloud", "rules": ["screenshot interface/user-menu-cloud","screenshot plugins/cloud-artifacts","screenshot plugins/cloud-free-license"]}
 {"feature": "admin.plugins.store", "page": "administration/plugin-store", "rules": ["quote PluginStoreTitle","screenshot plugins/store-detail","screenshot plugins/store-empty","screenshot plugins/store-offline"]}
 {"feature": "admin.plugins.store", "page": "administration/plugins", "rules": ["quote Plugin"]}
 {"feature": "admin.plugins.store", "page": "administration/sign-in-methods", "rules": ["child admin.plugins.store.detail.permissions"]}
@@ -4249,7 +4257,7 @@
 {"feature": "admin.plugins.store.detail.facts", "page": "administration/plugin-store", "rules": ["screenshot plugins/store-detail"]}
 {"feature": "admin.plugins.store.detail.facts", "page": "administration/plugins", "rules": ["quote Plugin","quote PluginStoreLicence"]}
 {"feature": "admin.plugins.store.detail.facts", "page": "administration/updates", "rules": ["quote PluginStoreInstalledVersion"]}
-{"feature": "admin.plugins.store.detail.free-license", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
+{"feature": "admin.plugins.store.detail.free-license", "page": "administration/contextindex-cloud", "rules": ["quote CloudGetFree","screenshot plugins/cloud-free-license","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.store.detail.free-license", "page": "administration/plugin-store", "rules": ["screenshot plugins/store-detail"]}
 {"feature": "admin.plugins.store.detail.free-license", "page": "administration/plugins", "rules": ["quote CloudGetFree"]}
 {"feature": "admin.plugins.store.detail.gallery", "page": "administration/plugin-store", "rules": ["quote PluginStoreShowScreenshot"]}
