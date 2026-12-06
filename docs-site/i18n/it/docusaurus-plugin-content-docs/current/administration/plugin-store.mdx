@@ -92,7 +92,7 @@ Fai clic su una scheda per aprirne la vista di dettaglio, un pannello laterale:
 - la descrizione estesa e, quando il catalogo li contiene, fino a sette **screenshot**: quello selezionato in grande, le miniature sotto (i
   tasti freccia passano dall'uno all'altro; nelle lingue da destra a sinistra precedente e successivo puntano nella direzione opposta). Vengono
   mostrati solo gli screenshot del tema in uso (chiaro o scuro) e quelli senza tema. <span class="ci-ui" data-key="PluginStorePreviousScreenshot">Screenshot precedente</span> e <span class="ci-ui" data-key="PluginStoreNextScreenshot">Screenshot successivo</span> permettono di scorrerle e sono disattivati alle due estremità; una miniatura (<span class="ci-ui" data-key="PluginStoreShowScreenshot">Mostra lo screenshot …: …</span>) mostra la relativa schermata;
-- i dati: versione, versione installata, licenza, la licenza Personal gratuita quando il plugin ne offre una, la licenza installata,
+- i dati: versione, versione installata, licenza, la licenza installata,
   dimensione, capacità e l'ID del plugin;
 - <span class="ci-ui" data-key="PluginStoreRequirements">Requisiti e compatibilità</span>: se il plugin è adatto a questo server o perché no
   (la [compatibilità effettiva](./plugins#version-lockstep) dei plugin ufficiali, l'API dei plugin per i plugin di terze parti, il sistema
@@ -103,11 +103,11 @@ Fai clic su una scheda per aprirne la vista di dettaglio, un pannello laterale:
 - le azioni: <span class="ci-ui" data-key="PluginCatalogInstall">Installa</span> o
   <span class="ci-ui" data-key="PluginCatalogUpdate">Aggiorna</span> dal catalogo (la finestra di installazione con le
   [condizioni dei plugin gratuiti](./plugins#free-plugin-terms) dove si applicano; una versione non compatibile apre la finestra «non
-  compatibile» invece di scaricare qualcosa), e da ContextIndex Cloud la
-  licenza Personal gratuita, <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span> e
+  compatibile» invece di scaricare qualcosa), e da ContextIndex Cloud
+  <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span> e
   <span class="ci-ui" data-key="CloudDownloadsTitle">Download</span> (le finestre di dialogo della sezione [ContextIndex Cloud](./contextindex-cloud)).
 
-Un plugin gratuito non offre la licenza Personal: riceve automaticamente la sua [licenza per plugin gratuiti](./contextindex-cloud#free-plugin-licences) all’installazione.
+Un plugin gratuito riceve automaticamente la sua [licenza per plugin gratuiti](./contextindex-cloud#free-plugin-licences) all’installazione.
 
 I loghi e gli screenshot li carica il server, mai il tuo browser: solo via https dall'host del catalogo stesso o dall'host del pacchetto del
 plugin (nessun altro host, quindi nessun tracker di terze parti), verificati rispetto allo SHA-256 del catalogo firmato e conservati in una

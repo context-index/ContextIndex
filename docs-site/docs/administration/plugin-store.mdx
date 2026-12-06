@@ -89,7 +89,7 @@ Click a card to open its detail view, a side sheet:
 - the long description and, when the catalog has them, up to seven **screenshots**: the selected one large, the thumbnails below (arrow
   keys move between them; previous and next point the other way in right-to-left languages). Only the screenshots of the theme in use
   (light or dark) and the untagged ones are shown. <span class="ci-ui" data-key="PluginStorePreviousScreenshot">Previous screenshot</span> and <span class="ci-ui" data-key="PluginStoreNextScreenshot">Next screenshot</span> step through them and are disabled at either end; a thumbnail (<span class="ci-ui" data-key="PluginStoreShowScreenshot">Show screenshot …: …</span>) shows its screenshot;
-- the facts: version, installed version, licence, the free Personal licence when the plugin offers one, the installed licence, size,
+- the facts: version, installed version, licence, the installed licence, size,
   capabilities and the plugin id;
 - <span class="ci-ui" data-key="PluginStoreRequirements">Requirements and compatibility</span>: whether the plugin fits this server or why
   not (the [real compatibility](./plugins#version-lockstep) of first-party plugins, the plugin API of third-party plugins, the operating system,
@@ -100,11 +100,11 @@ Click a card to open its detail view, a side sheet:
 - the actions: <span class="ci-ui" data-key="PluginCatalogInstall">Install</span> or
   <span class="ci-ui" data-key="PluginCatalogUpdate">Update</span> from the catalog (the install dialog with the
   [free-plugin terms](./plugins#free-plugin-terms) where they apply; an incompatible version opens the "not compatible" dialog instead of downloading
-  anything), and from the ContextIndex Cloud the free Personal licence,
+  anything), and from the ContextIndex Cloud
   <span class="ci-ui" data-key="CloudStoreDownload">Download</span> and <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span>
   (the dialogs of the [ContextIndex Cloud](./contextindex-cloud) section).
 
-A free plugin offers no Personal licence: it gets its [free-plugin licence](./contextindex-cloud#free-plugin-licences) automatically when it is installed.
+A free plugin gets its [free-plugin licence](./contextindex-cloud#free-plugin-licences) automatically when it is installed.
 
 The logos and screenshots are loaded by the server, never by your browser: only over https from the catalog's own host or the host of the
 plugin's package (no other host, so no third-party trackers), checked against the SHA-256 in the signed catalog and kept in a cache.
