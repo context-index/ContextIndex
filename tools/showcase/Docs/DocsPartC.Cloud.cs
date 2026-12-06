@@ -127,27 +127,6 @@ public sealed partial class DocsPartC
                 await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
                 await CaptureCloudStoreAsync(page, variant);
 
-                // The free Personal licence: the terms, the internet note and the non-commercial confirmation (not confirmed). The release catalog
-                // offers none (its plugins are free plugins, which never offer the Personal licence): skipped, the screenshot is not taken.
-                if (await page.Locator($"{section} [data-testid=plugin-cloud-free]").CountAsync() == 0)
-                    log("    plugins/cloud-free-license: no plugin of the store offers the Personal licence (skipped)");
-                else
-                {
-                    await page.Locator($"{section} [data-testid=plugin-cloud-free]").First.ClickAsync();
-                    const string free = "dialog[data-testid=plugin-cloud-free-dialog]";
-                    await page.Locator($"{free} [data-testid=plugin-cloud-terms]").WaitForAsync();
-                    await SettleAsync(page, 300);
-                    await DetailAsync(page, variant, "plugins/cloud-free-license", free, new Regions
-                    {
-                        { "internet", "[data-testid=plugin-cloud-free-internet]" },
-                        { "terms", "[data-testid=plugin-cloud-terms]" },
-                        { "non-commercial", "label:has([data-testid=plugin-cloud-non-commercial])" },
-                        { "confirm", "[data-testid=plugin-cloud-free-confirm]" },
-                    });
-                    await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
-                    await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
-                }
-
                 // A free plugin's download: the free-plugin terms with the link to the licence terms the cloud has published (nothing is installed).
                 await GuardAsync($"plugins/cloud-install-free-terms [{variant}]", async () =>
                 {

@@ -10112,23 +10112,6 @@
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "string CloudStoreDownload"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.store.detail.download", "relation": "shows", "origin": "auto", "rule": "string CloudStoreDownload"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.non-commercial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudPricePer"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.store.free-license", "relation": "shows", "origin": "auto", "rule": "string CloudGetFree"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.store.detail.free-license", "relation": "shows", "origin": "auto", "rule": "string CloudGetFree"}
 {"asset": "screenshot:plugins/cloud-install-free-terms", "feature": "admin.plugins.cloud", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-install-free-terms", "feature": "admin.plugins.cloud.artifacts.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-install-free-terms", "feature": "admin.plugins.cloud.artifacts.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
