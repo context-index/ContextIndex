@@ -139,7 +139,7 @@
                 }
                 @if (item.Entry.FreeTermsRequired)
                 {
-                    <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info" data-testid="free-plugin-terms">@L["FreePluginTermsText"]</Callout>
+                    <FreePluginTermsNotice TestId="free-plugin-terms" UiId="admin.plugins.catalog.install.licence-terms" @bind-LicenseTermsVersion="licenseTerms" />
                     <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="free-plugin-terms-accept"
                               data-ui-id="admin.plugins.catalog.install.accept-free-terms" />
                     @if (ErrorFor("acceptFreeTerms") is { } termsError) { <p class="ci-error ci-small">@termsError</p> }
@@ -198,6 +198,8 @@
     private PluginStoreDetail? detailDrawer;
     private IReadOnlyDictionary<string, PluginInfo> installedPlugins = new Dictionary<string, PluginInfo>(StringComparer.Ordinal);
     private bool loading = true, busy, detailOpen, installOpen, termsAccepted, incompatibleOpen, emptyCounted;
+    /// <summary>The version of the licence terms the free-plugin terms link (recorded with the acceptance), null when none are linked.</summary>
+    private string? licenseTerms;
     private PluginStoreListing? detail;
     private PluginCatalogItem? installing;
     private PluginCompatibilityInfo? incompatibleVerdict;
@@ -441,6 +443,7 @@
         staleRefreshed = false;
         installing = item;
         termsAccepted = false;
+        licenseTerms = null;
         detailOpen = false;
         installOpen = true;
     }
@@ -463,7 +466,8 @@
         if (installing is not { } item) return;
         busy = true;
         FieldErrors.Clear();
-        var request = new PluginCatalogInstallRequest(item.Entry.FreeTermsRequired && termsAccepted, item.Entry.FreeTermsRequired && termsAccepted ? FreePluginTerms.Version : null);
+        var accepted = item.Entry.FreeTermsRequired && termsAccepted;
+        var request = new PluginCatalogInstallRequest(accepted, accepted ? FreePluginTerms.Version : null, accepted ? licenseTerms : null);
         PluginInstallResult? result = null;
         installStale = false;
         staleRefreshed = false;

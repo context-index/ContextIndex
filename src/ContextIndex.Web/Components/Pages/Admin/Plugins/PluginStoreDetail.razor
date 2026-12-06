@@ -12,8 +12,8 @@
    selected screenshot large, the thumbnails as buttons: arrow keys move between them, previous/next mirror in right-to-left pages); the facts
    (version, licence, price model and trial, the cloud prices with "+ tax" and the Managed Payments note, installed version, size,
    capabilities); the requirements with the compatibility verdict and its reason; the permissions the plugin declares (N03); and the actions of both sources: Install or Update from the catalog (the free-plugin
-   terms and the version-lockstep dialog are kept), Buy, Trial, the free Personal licence and the download of the ContextIndex Cloud store
-   (run by the cloud section, which owns those dialogs). *@
+   terms and the version-lockstep dialog are kept), Buy, Trial, the free Personal licence (never for a free plugin: it gets the free-plugin
+   licence automatically on install) and the download of the ContextIndex Cloud store (run by the cloud section, which owns those dialogs). *@
 <Drawer Open="Open" OpenChanged="OpenChanged" Title="@(Listing?.Name ?? "")" TestId="plugin-store-detail" LightDismiss="true" Class="ci-store-drawer">
     <ChildContent>
         @if (reviewing is { } review)
@@ -165,7 +165,9 @@
                             }
                             @if (item.Catalog?.TermsAccepted is { } accepted)
                             {
-                                <div class="ci-help">@L["FreePluginTermsAccepted", Ui.Date(accepted.AcceptedAt), accepted.AcceptedBy, accepted.TermsVersion]</div>
+                                <div class="ci-help" data-testid="plugin-store-detail-terms-accepted">@(accepted.LicenseTermsVersion is { } licenceTerms
+                                    ? L["FreePluginTermsAcceptedLicenceTerms", Ui.Date(accepted.AcceptedAt), accepted.AcceptedBy, accepted.TermsVersion, licenceTerms]
+                                    : L["FreePluginTermsAccepted", Ui.Date(accepted.AcceptedAt), accepted.AcceptedBy, accepted.TermsVersion])</div>
                             }
                         </dd>
                     </div>

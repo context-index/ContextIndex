@@ -150,7 +150,8 @@ public sealed record PluginCatalogItem(PluginCatalogEntry Entry, PluginPlatformV
 /// <summary>An install from the catalog.</summary>
 /// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins with free-plugin terms).</param>
 /// <param name="TermsVersion">The version of the terms that were shown (<see cref="FreePluginTerms.Version"/>).</param>
-public sealed record PluginCatalogInstallRequest(bool AcceptFreeTerms, string? TermsVersion);
+/// <param name="LicenseTermsVersion">The version of the ContextIndex Cloud's licence terms the free-plugin terms linked (recorded with the acceptance).</param>
+public sealed record PluginCatalogInstallRequest(bool AcceptFreeTerms, string? TermsVersion, string? LicenseTermsVersion = null);
 
 /// <summary>The catalog settings and the last verified catalog (document <c>extension-points.catalog</c>).</summary>
 public sealed class PluginCatalogDocument
@@ -553,7 +554,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 try
                 {
                     result = await services.ServiceProvider.GetRequiredService<PluginPackageInstaller>().InstallAsync(scope, stream, Path.GetFileName(new Uri(item.Entry.Download!).AbsolutePath),
-                        cancellationToken, request.AcceptFreeTerms ? request.TermsVersion : null, source: "catalog");
+                        cancellationToken, request.AcceptFreeTerms ? request.TermsVersion : null, source: "catalog",
+                        licenseTermsVersion: request.AcceptFreeTerms ? request.LicenseTermsVersion : null);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
                 {

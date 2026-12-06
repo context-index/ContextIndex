@@ -35,7 +35,9 @@ public sealed record PluginHostVersionStatus(string HostVersion, bool CloudEnabl
 /// <param name="Consent">The administrator agreed to download the listed packages from the ContextIndex Cloud (required).</param>
 /// <param name="PluginIds">Only these plugins (null or empty: every installed first-party plugin that is not tested with this version).</param>
 /// <param name="AcceptFreeTerms">The free-plugin terms confirmed (for free plugins with free-plugin terms whose current terms were not accepted before).</param>
-public sealed record PluginHostVersionUpdateRequest(bool Consent, IReadOnlyList<string>? PluginIds = null, bool AcceptFreeTerms = false, string? TermsVersion = null);
+/// <param name="LicenseTermsVersion">The version of the ContextIndex Cloud's licence terms the free-plugin terms linked (recorded with the acceptance).</param>
+public sealed record PluginHostVersionUpdateRequest(bool Consent, IReadOnlyList<string>? PluginIds = null, bool AcceptFreeTerms = false, string? TermsVersion = null,
+    string? LicenseTermsVersion = null);
 
 /// <param name="Outcome"><c>updated</c>, <c>installed</c>, <c>unchanged</c> or <c>failed</c>.</param>
 public sealed record PluginHostVersionUpdateItem(string PluginId, string? FromVersion, string? ToVersion, string Outcome, string Message);
@@ -173,7 +175,7 @@ public sealed class PluginHostVersionService(PluginAdministrationService plugins
             }
             try
             {
-                var installed = await downloads.InstallAsync(scope, plugin.PluginId, new CloudPackageInstallRequest(request.AcceptFreeTerms, request.TermsVersion), cancellationToken,
+                var installed = await downloads.InstallAsync(scope, plugin.PluginId, new CloudPackageInstallRequest(request.AcceptFreeTerms, request.TermsVersion, request.LicenseTermsVersion), cancellationToken,
                     reason: "host-version");
                 results.Add(new PluginHostVersionUpdateItem(plugin.PluginId, plugin.InstalledVersion, installed.Version, installed.Outcome, installed.Message));
             }
