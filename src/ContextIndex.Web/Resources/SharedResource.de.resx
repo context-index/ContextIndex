@@ -6980,7 +6980,7 @@
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Lizenz-E-Mail</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Das Konto dieser Installation, für das Plätze aktiviert werden. Leer: der Administrator, der handelt.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Mit einem Konto verknüpfen</value></data>
-  <data name="CloudLinkHint" xml:space="preserve"><value>Kostenpflichtige Plugins brauchen ein ContextIndex-Cloud-Konto. Kostenlose Personal-Lizenzen brauchen kein Konto.</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>Wenn du diesen Server mit einem ContextIndex-Cloud-Konto verknüpfst, erhält er die Lizenzen seiner Plugins. Kostenlose Personal-Lizenzen brauchen kein Konto.</value></data>
   <data name="CloudLinked" xml:space="preserve"><value>Verknüpft mit {0}</value></data>
   <data name="CloudLinkedText" xml:space="preserve"><value>Dieser Server ist als {0} verknüpft (von {1}, {2}).</value></data>
   <data name="CloudLinkedToast" xml:space="preserve"><value>Mit dem ContextIndex-Cloud-Konto {0} verknüpft.</value></data>
@@ -7470,7 +7470,7 @@
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>Der Download-Link ist ungültig oder abgelaufen. Drücke die Schaltfläche erneut.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>Der Benachrichtigungstyp '{0}' kann nicht eingeschaltet werden, solange sein Plugin nicht nutzbar ist.</value></data>
   <data name="PluginStoreTitle" xml:space="preserve"><value>Plugin-Store</value></data>
-  <data name="PluginStoreHint" xml:space="preserve"><value>Durchsuche die Plugins des signierten Plugin-Katalogs und des ContextIndex-Cloud-Stores, sieh nach, ob jedes zu diesem Computer passt, und installiere, aktualisiere, teste oder kaufe es. Nichts läuft, bevor du es freigibst.</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>Durchsuche die Plugins des signierten Plugin-Katalogs und des ContextIndex-Cloud-Stores, sieh nach, ob jedes zu diesem Computer passt, und installiere oder aktualisiere es. Nichts läuft, bevor du es freigibst.</value></data>
   <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>Plugins sind auf diesem Server ausgeschaltet.</value></data>
   <data name="PluginStorePluginsOffText" xml:space="preserve"><value>Du kannst den Store durchsuchen, aber Plugins werden erst installiert und ausgeführt, wenn das Laden von Plugins eingeschaltet (ContextIndex:Plugins:Enabled) und ContextIndex neu gestartet ist.</value></data>
   <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>Dieser Server erreicht den Plugin-Store nicht.</value></data>
