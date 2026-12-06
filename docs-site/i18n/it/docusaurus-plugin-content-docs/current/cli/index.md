@@ -185,7 +185,7 @@ la CLI sono:
 | `ContextIndex__Database__Migrations__BackupDirectory` | Dove vengono salvati i backup di `backup` e quelli precedenti all'aggiornamento creati da `migrate` (valore predefinito `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | Quanto tempo `migrate` attende un altro processo che modifica lo schema (valore predefinito `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Il certificato PFX che crittografa il portachiavi a riposo. Deve essere lo stesso dell'app web. |
-| `ContextIndex__Plugins__Enabled` | Deve essere `true` per `plugins install`. |
+| `ContextIndex__Plugins__Enabled` | Caricamento dei plugin, attivo per impostazione predefinita; `plugins install` viene rifiutato finché vale `false`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Le directory radice consentite per i sorgenti, rispetto alle quali `projects add` verifica le cartelle. |
 | `ContextIndex__Models__DownloadBaseUrl` | Un mirror per `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | La password per `setup-admin` e `reset-password`, senza richiesta interattiva. |

@@ -99,7 +99,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 
 ### Eklentiler {#plugins}
 
-- Bir eklentiye ihtiyacınız olmadıkça `ContextIndex:Plugins:Enabled` ayarını kapalı tutun: eklentiler ContextIndex işlemi içinde, onun yetkileriyle çalışır.
+- Hiçbir eklentiye ihtiyacınız yoksa `ContextIndex:Plugins:Enabled` ayarını kapatın (`false`): eklentiler ContextIndex işlemi içinde, onun yetkileriyle çalışır. Yalnızca bir yöneticinin onayladığı eklentiler yüklenir.
 - Eklentileri özet değerlerine göre onaylayın ve yayıncılarınızın anahtarlarıyla birlikte `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` ayarını kullanın
   ([Eklentiler](./plugins)).
 

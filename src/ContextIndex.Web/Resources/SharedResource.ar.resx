@@ -2893,8 +2893,8 @@
   <data name="MadeInSwitzerland" xml:space="preserve"><value>صُنع بحبّ في سويسرا</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>صُنع بـ {0} في سويسرا</value></data>
   <data name="PluginInstallSection" xml:space="preserve"><value>تثبيت مكوّن إضافي أو تحديثه</value></data>
-  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>المكوّنات الإضافية غير متاحة بعد</value></data>
-  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>لا يمكن تثبيت المكوّنات الإضافية حاليًا. ستُعلن المكوّنات الجديدة في صفحة الإصدارات.</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>تثبيت المكوّنات الإضافية متوقف</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>تثبيت حزم المكوّنات الإضافية متوقف على هذا الخادم (ContextIndex:Plugins:PackageInstallAvailable). وتواصل المكوّنات الإضافية المثبَّتة عملها، وتُعلَن المكوّنات الإضافية الجديدة في صفحة الإصدارات.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>صفحة الإصدارات</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>أفلت حزمة مكوّن إضافي (.cipkg) هنا</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>أو اختر ملفًا. يُتحقَّق من صحة الحزمة ومن توقيع ناشرها، ولا يُشغَّل أي شيء حتى تعتمدها. بعد الاعتماد، تحل التحديثات محل الإصدار قيد التشغيل دون إعادة تشغيل.</value></data>
@@ -7493,8 +7493,8 @@
   <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>فشل التحديث الأخير: {0}</value></data>
   <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>لا شيء للعرض ما دام الوصول إلى المتجر متعذرًا</value></data>
   <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>تظهر المكوّنات الإضافية هنا فور تمكّن هذا الخادم من الوصول إلى الدليل مجددًا.</value></data>
-  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>لم تُنشر أي مكوّنات إضافية بعد</value></data>
-  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>الدليل مُعَدّ ومُتحقَّق منه، لكنه لا يتضمن أي مكوّنات إضافية بعد. وتظهر المكوّنات الإضافية الجديدة هنا بعد التحديث التالي.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>لا يتضمن الدليل أي مكوّنات إضافية</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>الدليل مُعَدّ ومُتحقَّق منه، لكنه لا يتضمن أي مكوّنات إضافية. وتظهر المكوّنات الإضافية الجديدة هنا بعد التحديث التالي.</value></data>
   <data name="PluginStoreOpenSource" xml:space="preserve"><value>فتح «مصدر الدليل»</value></data>
   <data name="PluginStoreSearchLabel" xml:space="preserve"><value>البحث في المكوّنات الإضافية</value></data>
   <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>الاسم أو الناشر أو الميزة</value></data>

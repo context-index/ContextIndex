@@ -2893,8 +2893,8 @@
   <data name="MadeInSwitzerland" xml:space="preserve"><value>İsviçre'de sevgiyle yapıldı</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>İsviçre'de {0} ile yapıldı</value></data>
   <data name="PluginInstallSection" xml:space="preserve"><value>Eklenti kur veya güncelle</value></data>
-  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Eklentiler henüz kullanılamıyor</value></data>
-  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Eklentiler henüz kurulamıyor. Yeni eklentiler sürümler sayfasında duyurulacak.</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Eklenti kurulumu kapalı</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Bu sunucuda eklenti paketlerinin kurulumu kapalı (ContextIndex:Plugins:PackageInstallAvailable). Kurulu eklentiler çalışmaya devam eder. Yeni eklentiler sürümler sayfasında duyurulur.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>Sürümler sayfası</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>Eklenti paketini (.cipkg) buraya bırakın</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>Veya bir dosya seçin. Paket doğrulanır ve yayıncı imzası denetlenir; siz onaylayana kadar hiçbir şey çalıştırılmaz. Onaylanan güncellemeler, çalışan sürümün yerini yeniden başlatma gerektirmeden alır.</value></data>
@@ -7493,8 +7493,8 @@
   <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>Son yenileme başarısız oldu: {0}</value></data>
   <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Mağazaya erişilemediği sürece gösterilecek bir şey yok</value></data>
   <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Bu sunucu kataloğa yeniden erişebildiği anda eklentiler burada görünür.</value></data>
-  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Henüz yayımlanmış eklenti yok</value></data>
-  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Katalog ayarlanmış ve doğrulanmış, ancak henüz hiçbir eklenti listelemiyor. Yeni eklentiler bir sonraki yenilemeden sonra burada görünür.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Katalog hiçbir eklenti listelemiyor</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Katalog ayarlanmış ve doğrulanmış, ancak hiçbir eklenti listelemiyor. Yeni eklentiler bir sonraki yenilemeden sonra burada görünür.</value></data>
   <data name="PluginStoreOpenSource" xml:space="preserve"><value>Katalog kaynağını aç</value></data>
   <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Eklentilerde ara</value></data>
   <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Ad, yayıncı veya özellik</value></data>

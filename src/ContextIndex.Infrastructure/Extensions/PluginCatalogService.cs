@@ -495,7 +495,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
                 : null;
             var compatibility = PluginCompatibility.Evaluate(firstParty, entry.Version, entry.PluginApi, verdict, matching, releases.GetValueOrDefault(entry.Id));
             var problem = !document.Enabled ? "The catalog is off."
-                : !installAvailable ? "Installing plugin packages is off on this server (ContextIndex:Plugins:PackageInstallAvailable)."
+                : runtime?.Options.Enabled != true ? "Plugin loading is turned off on this server (ContextIndex:Plugins:Enabled)."
+                : !installAvailable ? "Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable)."
                 : entry.Download is null || entry.Sha256 is null ? "The catalog publishes no verified download for this plugin; install its package by upload."
                 : !compatibility.Compatible ? compatibility.Message
                 : null;

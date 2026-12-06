@@ -15,12 +15,13 @@ using ContextIndex.Api;
 
 namespace ContextIndex.IntegrationTests.Plugins;
 
-/// <summary>A web host with plugin loading on and the default package policy: installing plugins is not available yet.</summary>
+/// <summary>A web host with plugin loading on and installing plugin packages turned off by an administrator.</summary>
 public class InstallUnavailableWebFactory(bool supportLinks) : WebTestFactory
 {
     protected override IReadOnlyDictionary<string, string?> Settings { get; } = new Dictionary<string, string?>
     {
         ["ContextIndex:Plugins:Enabled"] = "true",
+        ["ContextIndex:Plugins:PackageInstallAvailable"] = "false",
         ["ContextIndex:Updates:Repository"] = "acme/contextindex",
         ["ContextIndex:Support:Enabled"] = supportLinks ? "true" : "false",
     };
@@ -39,7 +40,7 @@ public sealed class InstallUnavailableWithLinksWebFactory() : InstallUnavailable
 public sealed class InstallUnavailableWithoutLinksWebFactory() : InstallUnavailableWebFactory(supportLinks: false);
 
 /// <summary>
-/// <c>ContextIndex:Plugins:PackageInstallAvailable</c> off (the default): package uploads are answered with a 409 problem
+/// <c>ContextIndex:Plugins:PackageInstallAvailable</c> turned off (it is on by default): package uploads are answered with a 409 problem
 /// (<c>plugin-install-unavailable</c>) before anything is received, validated, written or audited.
 /// </summary>
 public abstract class PluginInstallUnavailableTestsBase(InstallUnavailableWebFactory factory)
@@ -59,7 +60,7 @@ public abstract class PluginInstallUnavailableTestsBase(InstallUnavailableWebFac
         Assert.Equal(409, problem.GetProperty("status").GetInt32());
         Assert.Equal(PluginEndpoints.InstallUnavailableCode, problem.GetProperty("code").GetString());
         Assert.Equal("Plugin installation not available", problem.GetProperty("title").GetString());
-        Assert.Contains("not available yet", problem.GetProperty("detail").GetString(), StringComparison.Ordinal);
+        Assert.Equal("Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable).", problem.GetProperty("detail").GetString());
 
         // Nothing was installed or audited, and the rest of plugin administration keeps working.
         Assert.False(Directory.Exists(Path.Combine(factory.Plugins, "acme.unavailable")));

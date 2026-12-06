@@ -99,7 +99,7 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
 
 ### Plugins {#plugins}
 
-- Deixe `ContextIndex:Plugins:Enabled` desativado a menos que precise de um plugin: os plugins são executados dentro do processo do ContextIndex com os respetivos privilégios.
+- Desative `ContextIndex:Plugins:Enabled` (`false`) se não precisar de nenhum plugin: os plugins são executados dentro do processo do ContextIndex com os respetivos privilégios. Só são carregados os plugins aprovados por um administrador.
 - Aprove os plugins por hash e defina `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` com as chaves dos seus editores
   ([Plugins](./plugins)).
 

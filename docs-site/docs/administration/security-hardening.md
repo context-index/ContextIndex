@@ -99,7 +99,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 
 ### Plugins {#plugins}
 
-- Leave `ContextIndex:Plugins:Enabled` off unless you need a plugin: plugins run inside the ContextIndex process with its rights.
+- Turn `ContextIndex:Plugins:Enabled` off (`false`) if you need no plugin: plugins run inside the ContextIndex process with its rights. Only plugins an administrator approved are loaded.
 - Approve plugins by hash, and set `ContextIndex:Plugins:Signing:RequireTrustedSignature=true` with the keys of your publishers
   ([Plugins](./plugins)).
 
