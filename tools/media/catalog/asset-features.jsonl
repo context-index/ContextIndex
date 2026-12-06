@@ -10426,11 +10426,69 @@
 {"asset": "screenshot:plugins/incompatible-dialog", "feature": "admin.plugins.incompatible", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/incompatible-dialog", "feature": "admin.plugins.incompatible.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/incompatible-dialog", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
-{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallUnavailableTitle"}
-{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.installed.upload", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.upload-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/install-unavailable", "feature": "admin.plugins.warnings", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.approve", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.confirm-id", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.done", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.permissions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.permissions.endpoint-address", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.reviewed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.approve-dialog.technical", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.actions.details", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.builds", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.host-version-flag", "relation": "shows", "origin": "auto", "rule": "string PluginCatalogNotCompatible"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.revoke", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.status", "relation": "shows", "origin": "auto", "rule": "string PluginState_failed"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.test", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.uninstall", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.card.verification", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.no-match", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.no-match.clear", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.assemblies.toolbar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.attention", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.attention.action", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.accept-free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.acknowledge", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.consent", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.entry.state", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.host-version.update", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.install", "relation": "shows", "origin": "auto", "rule": "string PluginInstallUnavailableTitle"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.install.free-terms.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.install.internet-required", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed.browse", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed.built-in", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed.built-in.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed.filter", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed.sort", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.installed.upload", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.reindex-all", "relation": "shows", "origin": "auto", "rule": "string PluginReindexAll"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.reindex-hint", "relation": "shows", "origin": "auto", "rule": "string PluginReindexRecommended"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.rescan", "relation": "shows", "origin": "auto", "rule": "string PluginRescan"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.tabs", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.tabs.link", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.unload-pending", "relation": "shows", "origin": "auto", "rule": "string PluginUnloadPendingTitle"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.upload-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "admin.plugins.warnings", "relation": "shows", "origin": "auto", "rule": "subject component"}
+{"asset": "screenshot:plugins/install", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "plugins.teaser.dialog.store", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/install", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/installed-built-in", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
 {"asset": "screenshot:plugins/installed-built-in", "feature": "admin.plugins.assemblies", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/installed-built-in", "feature": "admin.plugins.assemblies.card.status", "relation": "shows", "origin": "auto", "rule": "string PluginState_failed"}
