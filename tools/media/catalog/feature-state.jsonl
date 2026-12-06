@@ -1407,7 +1407,7 @@
 {"feature": "admin.plugins.assemblies.card.license.seats.import", "fingerprint": "ff283a08ae31.7290d354f523.s2e3b0c44298fc.1df09670fcdc", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
 {"feature": "admin.plugins.assemblies.card.license.seats.receipt", "fingerprint": "ff283a08ae31.288bb96fe1df.s2e3b0c44298fc.3b85589e84ba", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
 {"feature": "admin.plugins.assemblies.card.license.seats.request", "fingerprint": "453ca5674b68.8c2d4162cfa7.s2e3b0c44298fc.80b288a4fae8", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "fingerprint": "ff283a08ae31.5bf7e1b603dd.s2e3b0c44298fc.b7df1adbe92c", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
+{"feature": "admin.plugins.assemblies.card.license.seats.request-dialog", "fingerprint": "ff283a08ae31.5bf7e1b603dd.s2e3b0c44298fc.b7df1adbe92c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
 {"feature": "admin.plugins.assemblies.card.license.seats.transfer", "fingerprint": "73fac7bc7e8c.7c00f3f455a5.s2e3b0c44298fc.2139ec4d55d8", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
 {"feature": "admin.plugins.assemblies.card.license.state", "fingerprint": "c7fa68e4d640.95a959f62dfa.s2e3b0c44298fc.f3fa60f8bf93", "status": "changed", "reason": "changed: sources", "checked_commit": "228b32ef9450"}
 {"feature": "admin.plugins.assemblies.card.license.trial", "fingerprint": "c7fa68e4d640.99737bba7f22.s2e3b0c44298fc.2daae9304976", "status": "changed", "reason": "changed: sources", "checked_commit": "228b32ef9450"}
@@ -2267,9 +2267,9 @@
 {"feature": "config.plugins.directory", "fingerprint": "141e71f86e67.a8b6898324f6.s2966c25284a89.8fce4604d693", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "config.plugins.enabled", "fingerprint": "d4554dcb21b7.a8b6898324f6.s2c5b61f1cde4c.9cc20099ad84", "status": "unchanged", "reason": "changed: sources", "checked_commit": "ba7e57c07b60"}
 {"feature": "config.plugins.licensing.allow-offline-activation", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2a747212ef806.2552f87e97fc", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
-{"feature": "config.plugins.licensing.service-attempts", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2cf68d0ccbcd0.6ed861108fc6", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
-{"feature": "config.plugins.licensing.service-retry-delay", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2ba07c002cd96.4f44ee3f2ef4", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
-{"feature": "config.plugins.licensing.service-timeout", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2a04cedbcb3f4.3286484bd095", "status": "changed", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
+{"feature": "config.plugins.licensing.service-attempts", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2cf68d0ccbcd0.6ed861108fc6", "status": "unchanged", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
+{"feature": "config.plugins.licensing.service-retry-delay", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2ba07c002cd96.4f44ee3f2ef4", "status": "unchanged", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
+{"feature": "config.plugins.licensing.service-timeout", "fingerprint": "0c23e4db56e5.a8b6898324f6.s2a04cedbcb3f4.3286484bd095", "status": "unchanged", "reason": "changed: sources", "checked_commit": "a19ac247c098"}
 {"feature": "config.plugins.max-package-size", "fingerprint": "5e93f5729d1d.a8b6898324f6.s23a6e2f29f3a6.6966c936de9c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "228b32ef9450"}
 {"feature": "config.plugins.package-install-available", "fingerprint": "d81c24365bc0.a8b6898324f6.s27b75c967a363.d9a955794832", "status": "unchanged", "reason": "changed: sources", "checked_commit": "b7f4261dd9a6"}
 {"feature": "config.plugins.registration-timeout", "fingerprint": "d5e99c75b635.a8b6898324f6.s2971a5eb03761.6a8e911249b6", "status": "unchanged", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
