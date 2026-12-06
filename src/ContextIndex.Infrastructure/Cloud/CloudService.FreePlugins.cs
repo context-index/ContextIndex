@@ -33,8 +33,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         if (string.IsNullOrWhiteSpace(pluginId) || !InstalledFreePlugins().Contains(pluginId))
             throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudFreePluginLicenseNotFree, Clip(pluginId, 100) ?? ""));
         var state = await store.ReadConnectionAsync(db, cancellationToken);
-        var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
-        return await FreePluginLicenseCoreAsync(scope, pluginId, seatEmail, "administrator", cancellationToken);
+        return await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "administrator", cancellationToken);
     }
 
     /// <summary>The automatic request after an administrator installed a free plugin (no extra click); a failure is retried by the maintenance pass.</summary>
@@ -46,13 +45,12 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             var state = await store.ReadConnectionAsync(db, cancellationToken);
             if (state.FreeLicenses.TryGetValue(pluginId, out var held) && held.Kind == CloudFreeLicenseKinds.Free && held.ExpiresAt > Now && held.LastError is null)
                 return "held";
-            var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
-            await FreePluginLicenseCoreAsync(scope, pluginId, seatEmail, "install", cancellationToken);
+            await FreePluginLicenseCoreAsync(scope, pluginId, await SeatEmailOrNullAsync(scope, state, cancellationToken), "install", cancellationToken);
             return "issued";
         }
         catch (Exception ex) when (ex is ValidationException or CloudUnavailableException or NotFoundException)
         {
-            // A refusal or a missing connection is recorded with its code by the request itself; no seat e-mail is found before it.
+            // A refusal or a missing connection is recorded with its code by the request itself; a licence that belongs to an account needs a seat e-mail.
             if (ex is ValidationException { Errors: var errors } && errors.ContainsKey("licenseEmail"))
                 await RememberAttemptAsync(pluginId, "no-seat-email", "install", cancellationToken);
             logger.LogInformation("The free licence of {PluginId} could not be requested after the install (retried automatically): {Message}", pluginId, ex.Message);
@@ -79,7 +77,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         }
     }
 
-    private async Task<CloudLicenseResult> FreePluginLicenseCoreAsync(AccessScope scope, string pluginId, string seatEmail, string trigger, CancellationToken cancellationToken)
+    private async Task<CloudLicenseResult> FreePluginLicenseCoreAsync(AccessScope scope, string pluginId, string? seatEmail, string trigger, CancellationToken cancellationToken)
     {
         var state = await store.ReadConnectionAsync(db, cancellationToken);
         var instance = await identity.GetAsync(cancellationToken);
@@ -126,8 +124,23 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
                 : Failure(result, "pluginId");
         }
         var file = Decode(issued.File);
-        var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"free-{Safe(pluginId)}.cilic", seatEmail, null, cancellationToken);
         var payload = LicenseVerifier.Peek(file).Payload;
+        // No account involved (contract 8a): the licence carries the placeholder customer e-mail of this installation's anonymous record, and its seat
+        // is activated for that e-mail; this installation confirms it with its hardware-bound seat, so no account e-mail is needed (a fresh install).
+        // A licence that belongs to an account keeps needing the e-mail of an account of this installation.
+        if (payload?.Customer?.Email is { } customer && LicenseEditions.IsAnonymousPersonalEmail(customer))
+            seatEmail = seatEmail is null || LicenseEditions.IsAnonymousPersonalEmail(seatEmail) ? customer : seatEmail;
+        else if (seatEmail is null || LicenseEditions.IsAnonymousPersonalEmail(seatEmail))
+        {
+            try { seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken); }
+            catch (ValidationException)
+            {
+                await AuditAsync(scope, action, pluginId, false, $"free-plugin licence {issued.LicenseId} of {pluginId} ({how}): issued for {payload?.Customer?.Email ?? "an account"}, " +
+                                                                 "not installed; no account of this installation has a matching e-mail for the seat", cancellationToken);
+                throw;
+            }
+        }
+        var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"free-{Safe(pluginId)}.cilic", seatEmail, null, cancellationToken);
         var record = new CloudFreeLicenseState
         {
             Kind = CloudFreeLicenseKinds.Free, PluginId = pluginId, SubscriptionId = issued.SubscriptionId, LicenseId = issued.LicenseId, ExpiresAt = issued.ExpiresAt,
@@ -172,7 +185,6 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         if (installed.Count == 0) return (0, 0);
         var retryAfter = TimeSpan.FromMinutes(Math.Clamp(Settings.CheckIntervalMinutes, 5, 1440));
         int done = 0, failed = 0;
-        string? seatEmail = null;
         foreach (var pluginId in installed.OrderBy(id => id, StringComparer.Ordinal))
         {
             state.FreeLicenses.TryGetValue(pluginId, out var held);
@@ -194,8 +206,7 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
             }
             try
             {
-                seatEmail ??= held?.SeatEmail ?? await SeatEmailAsync(SystemScope, state, null, cancellationToken);
-                await FreePluginLicenseCoreAsync(SystemScope, pluginId, held?.SeatEmail ?? seatEmail, trigger, cancellationToken);
+                await FreePluginLicenseCoreAsync(SystemScope, pluginId, held?.SeatEmail ?? await SeatEmailOrNullAsync(SystemScope, state, cancellationToken), trigger, cancellationToken);
                 done++;
             }
             catch (Exception ex) when (ex is ValidationException or CloudUnavailableException or NotFoundException)
