@@ -4068,8 +4068,6 @@
 {"feature": "admin.plugins.features.items", "page": "administration/usage-statistics", "rules": ["child admin.plugins.features.visibility"]}
 {"feature": "admin.plugins.features.licence", "page": "administration/plugins", "rules": ["quote PluginLicenseAdd","quote PluginLicenseTitle","screenshot plugins/extension-points-pending","screenshot plugins/features"]}
 {"feature": "admin.plugins.features.licence-dialog", "page": "administration/plugins", "rules": ["quote PluginLicenseTitle"]}
-{"feature": "admin.plugins.features.offer", "page": "administration/plugins", "rules": ["child admin.plugins.features.offer.cancel"]}
-{"feature": "admin.plugins.features.offer.cancel", "page": "administration/plugins", "rules": ["quote Close"]}
 {"feature": "admin.plugins.features.overrides", "page": "administration/plugins", "rules": ["quote ExtensionPointProjectOverrides"]}
 {"feature": "admin.plugins.features.pending", "page": "administration/plugins", "rules": ["screenshot plugins/extension-points-pending","screenshot plugins/features"]}
 {"feature": "admin.plugins.features.point", "page": "administration/plugins", "rules": ["screenshot plugins/features"]}
@@ -4085,7 +4083,6 @@
 {"feature": "admin.plugins.features.technical", "page": "administration/plugins", "rules": ["screenshot plugins/features","screenshot plugins/features-no-match"]}
 {"feature": "admin.plugins.features.toggle", "page": "administration/plugins", "rules": ["quote ExtensionPointEnable","quote ExtensionPointsMcpConfirm"]}
 {"feature": "admin.plugins.features.undo", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogUndo"]}
-{"feature": "admin.plugins.features.view-offer", "page": "administration/plugins", "rules": ["quote PluginStoreOpen"]}
 {"feature": "admin.plugins.features.visibility", "page": "administration/plugin-ui", "rules": ["screenshot plugin-ui/admin-list"]}
 {"feature": "admin.plugins.features.visibility", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.features.visibility", "page": "administration/usage-statistics", "rules": ["quote UiContribShow"]}

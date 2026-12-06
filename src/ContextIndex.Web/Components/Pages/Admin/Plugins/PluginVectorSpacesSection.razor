@@ -7,10 +7,7 @@
 @using ContextIndex.Core.Plugins
 @using ContextIndex.Core.Projects
 @using ContextIndex.Core.Settings
-@using ContextIndex.Infrastructure.Cloud
 @using ContextIndex.Infrastructure.Extensions
-@using ContextIndex.Core.Usage
-@inject IServiceProvider OfferServices
 
 @* The vector spaces of a project (extension points vector-space-builder and vector-search, docs/PLUGINS.md): the vector
    search backend of the project, building a new vector space with another embedding model while the active one keeps answering, and the
@@ -54,17 +51,13 @@
                                 <Badge>@L["ExtensionPointBuiltIn"]</Badge>
                             </div>
                         }
-                        <Select @key="selectGeneration" TValue="string" Value="@ProjectSearchSelection" ValueChanged="SelectSearchBackendAsync" Disabled="busy" Label="@L["VectorSearchBackend"]"
+                        <Select TValue="string" Value="@ProjectSearchSelection" ValueChanged="SelectSearchBackendAsync" Disabled="busy" Label="@L["VectorSearchBackend"]"
                                 Id="vector-search-backend" HelperText="@L["VectorSearchBackendHint", GlobalSearchName]"
                                 data-testid="vector-search-backend" data-ui-id="projects.id.vector-spaces.search-backend">
                             <SelectOption Value="@string.Empty">@L["VectorSearchSameAsAll", GlobalSearchName]</SelectOption>
                             @foreach (var contribution in (searchPoint?.Contributions ?? []).Where(c => c.Key == ProjectSearchSelection || MatchesBackend(c.DisplayName, c.PluginName)))
                             {
                                 <SelectOption Value="@contribution.Key">@contribution.DisplayName (@contribution.PluginName @contribution.Version)</SelectOption>
-                            }
-                            @if (offer is not null)
-                            {
-                                <SelectOption Value="@OfferValue">@L["VectorSearchOfferOption"]</SelectOption>
                             }
                         </Select>
                         <PluginTeaser SectionId="projects.id.vector-spaces.search-backend" />
@@ -140,7 +133,6 @@
                 }
             }
         </div>
-        <VectorSearchOfferDialog @bind-Open="offerOpen" Offer="offer" UiId="projects.id.vector-spaces.offer" />
     </ChildContent>
 </Section>
 
@@ -180,7 +172,6 @@
         if (ProjectId is not null) projects = projects.Where(p => p.Id == ProjectId).ToList();
         project = projects.FirstOrDefault()?.Id;
         await LoadPointsAsync();
-        await LoadOfferAsync();
         await LoadVersionsAsync();
     }
 
@@ -211,13 +202,6 @@
 
     private async Task SelectSearchBackendAsync(string? key)
     {
-        if (key == OfferValue)
-        {
-            // Not a selection: the offer opens, the select shows the project's selection again.
-            offerOpen = true;
-            selectGeneration++;
-            return;
-        }
         if (project is not { } id) return;
         busy = true;
         IReadOnlyList<string> keys = string.IsNullOrEmpty(key) ? [] : [key];
