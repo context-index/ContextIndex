@@ -2,14 +2,6 @@
   "docs.screenshot.pending": {
     "message": "Güncel bir ekran görüntüsü hazırlanıyor."
   },
-  "ci.madeIn.heart": {
-    "message": "sevgi",
-    "description": "Accessible name of the heart in \"Made with ♥ in Switzerland\""
-  },
-  "ci.madeIn": {
-    "message": "İsviçre'de {heart} ile yapıldı",
-    "description": "Header and footer line; {heart} is a heart symbol, keep it in the sentence"
-  },
   "home.section.start.title": {
     "message": "Başlangıç"
   },
@@ -449,5 +441,65 @@
   "theme.tags.tagsPageTitle": {
     "message": "Etiketler",
     "description": "The title of the tag list page"
+  },
+  "ci.site.home": {
+    "message": "Ana sayfa",
+    "description": "Top bar: the website's home page"
+  },
+  "ci.site.howItWorks": {
+    "message": "Nasıl çalışır",
+    "description": "Top bar: the website's explainers"
+  },
+  "ci.site.performance": {
+    "message": "Performans",
+    "description": "Top bar: the performance site"
+  },
+  "ci.site.navigation": {
+    "message": "Ana gezinme",
+    "description": "Label of the top bar's navigation"
+  },
+  "ci.site.language": {
+    "message": "Dil",
+    "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.theme": {
+    "message": "Koyu temayı değiştir",
+    "description": "Label of the theme button in the top bar"
+  },
+  "ci.site.madeBefore": {
+    "message": "Sevgiyle",
+    "description": "Footer line, the words before the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAfter": {
+    "message": "İsviçre'de yapıldı",
+    "description": "Footer line, the words after the heart: \"Made with\" ♥ \"in Switzerland\""
+  },
+  "ci.site.madeAccessible": {
+    "message": "İsviçre'de sevgiyle yapıldı",
+    "description": "Accessible name of the footer line \"Made with ♥ in Switzerland\" (the website's MadeAccessible)"
+  },
+  "ci.site.howIndexingWorks": {
+    "message": "Dizinleme nasıl çalışır",
+    "description": "Footer: the website's explainer page"
+  },
+  "ci.site.indexingPipeline": {
+    "message": "Dizinleme işlem hattı",
+    "description": "Footer: the website's second explainer page"
+  },
+  "ci.site.privacy": {
+    "message": "Gizlilik",
+    "description": "Footer: the website's privacy page"
+  },
+  "ci.site.legal": {
+    "message": "Yasal bilgiler",
+    "description": "Footer: the website's legal notice"
+  },
+  "ci.site.license": {
+    "message": "Lisans",
+    "description": "Footer: the licence text of ContextIndex"
+  },
+  "ci.site.docs": {
+    "message": "Belgeler",
+    "description": "Top bar: this documentation site (the active item)"
   }
 }

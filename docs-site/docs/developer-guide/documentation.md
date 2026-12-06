@@ -54,12 +54,12 @@ At the top of `docs-site/docusaurus.config.ts`:
 | Path | Content |
 |---|---|
 | `docs/` | The English pages, one folder per section: `getting-started`, `installation`, `user-guide`, `administration`, `plugins`, `developer-guide`, `cli`, `mcp`, `http-api`, `troubleshooting`, `benchmarks`, `about` |
-| `sidebars.ts` | The information architecture: every section and page in reading order. A new page must be added here. |
+| `sidebars.ts` | The information architecture: one sidebar per section tab, every page in reading order. A new page must be added here. |
 | `i18n/<locale>/` | Translations (see [Translating pages](#translating-pages)) |
-| `src/css/custom.css` | The theme: the product's colour tokens (light and dark), fonts, navigation, tables, admonitions, the `ci-ui` and `ci-msg` styles |
+| `src/css/` | The website's look (contextindex.ch), copied 1:1: `fonts.css` (the fonts, loaded from `src/ContextIndex.Web/wwwroot/fonts`), `tokens.css` (the colour tokens, light and dark) and `site.css` (top bar and footer); `custom.css` maps the Docusaurus theme onto these tokens and styles navigation, tables, callouts, code and the `ci-ui` and `ci-msg` styles |
 | `src/components/` | `Screenshot` (theme- and language-aware screenshots that check their numbered marks) and `MadeInSwitzerland` (the footer line) |
-| `src/theme/` | One small theme extension: the footer's bottom line |
-| `src/pages/` | The home page |
+| `src/theme/` | Two theme extensions: `Navbar` (the website's top bar, the section tabs that stay visible while the page scrolls, and the search) and `Footer` (the website's footer) |
+| `src/pages/` | The home page; `/docs` redirects to it |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Never edit it by hand. |
 | `screenshots/` | Not in main (ignored by Git): the screenshots, `img/docs/<name>.<lang>.<theme>.webp`, fetched from the branch `docs-screenshots` (see [Where the images live](#where-the-images-live)) |
 | `scripts/` | `fetch-screenshots.mjs` and `check-screenshots.mjs` (see [Where the images live](#where-the-images-live)) |

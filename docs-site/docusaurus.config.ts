@@ -6,14 +6,13 @@ import {copyFile, mkdir} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
 import path from 'node:path';
-import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config, LoadContext, Plugin} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 /*
  * ContextIndex documentation site. docs-site/README.md explains previewing, building, writing and translating.
  *
- * LICENSE_URL is the target of the "License" link in the header and the footer: the published text of the ContextIndex Source
+ * LICENSE_URL is the target of the "License" link in the footer: the published text of the ContextIndex Source
  * Available License (CISAL) 1.0 on the repository's main branch.
  */
 const LICENSE_URL = 'https://github.com/context-index/ContextIndex/blob/main/LICENSE.md';
@@ -28,7 +27,31 @@ const BASE_URL = process.env.DOCS_BASE_URL ?? '/ContextIndex/';
 /** The nine UI languages of the product. English is the source of the documentation. */
 const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
 
-const licenseLink = {href: LICENSE_URL};
+/*
+ * The website and the performance site, which share the top bar and the footer with this site (src/theme/Navbar, src/theme/Footer,
+ * src/components/siteLinks.ts). WEBSITE_ORIGIN and PERFORMANCE_ORIGIN point a staging build at the staging hosts (https origins without
+ * a path); anything else means production.
+ */
+const WEBSITE_ORIGIN = process.env.WEBSITE_ORIGIN ?? 'https://contextindex.ch';
+const PERFORMANCE_ORIGIN = process.env.PERFORMANCE_ORIGIN ?? 'https://performance.contextindex.ch';
+
+/*
+ * Code blocks take their colours from the design tokens (--ci-code-*, the same as the product's code views), so one theme serves the
+ * light and the dark site theme.
+ */
+const codeTheme = {
+  plain: {color: 'var(--ci-code-text)', backgroundColor: 'var(--ci-code-bg)'},
+  styles: [
+    {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: 'var(--ci-code-comment)', fontStyle: 'italic' as const}},
+    {types: ['keyword', 'selector', 'important', 'atrule', 'rule'], style: {color: 'var(--ci-code-keyword)'}},
+    {types: ['string', 'char', 'attr-value', 'regex', 'url', 'inserted'], style: {color: 'var(--ci-code-string)'}},
+    {types: ['number', 'boolean', 'constant', 'symbol'], style: {color: 'var(--ci-code-number)'}},
+    {types: ['class-name', 'builtin', 'tag', 'function', 'namespace', 'maybe-class-name'], style: {color: 'var(--ci-code-type)'}},
+    {types: ['attr-name', 'property', 'variable', 'parameter'], style: {color: 'var(--ci-code-attr)'}},
+    {types: ['punctuation', 'operator'], style: {color: 'var(--ci-text-2)'}},
+    {types: ['deleted'], style: {color: 'var(--ci-error-text)'}},
+  ],
+};
 
 /*
  * The screenshots (docs-site/README.md, "Screenshots") are not part of main: `npm run fetch-screenshots` puts the branch
@@ -72,7 +95,12 @@ const config: Config = {
   favicon: 'img/brand/favicon.svg',
   staticDirectories: DEVELOPMENT && existsSync(path.join(__dirname, SCREENSHOTS_DIR)) ? ['static', SCREENSHOTS_DIR] : ['static'],
   // Where the screenshots are linked from: the root of the site in a build, the development server's own static folder otherwise.
-  customFields: {screenshotBaseUrl: DEVELOPMENT ? null : BASE_URL},
+  customFields: {
+    screenshotBaseUrl: DEVELOPMENT ? null : BASE_URL,
+    websiteOrigin: WEBSITE_ORIGIN,
+    performanceOrigin: PERFORMANCE_ORIGIN,
+    licenseUrl: LICENSE_URL,
+  },
   plugins: [screenshotsPlugin],
   url: SITE_URL,
   baseUrl: BASE_URL,
@@ -117,7 +145,8 @@ const config: Config = {
           breadcrumbs: true,
         },
         blog: false,
-        theme: {customCss: './src/css/custom.css'},
+        // The website's fonts, tokens, top bar and footer (copied 1:1), then the documentation's pages in the same visual language.
+        theme: {customCss: ['./src/css/fonts.css', './src/css/tokens.css', './src/css/site.css', './src/css/custom.css']},
       } satisfies Preset.Options,
     ],
   ],
@@ -146,6 +175,9 @@ const config: Config = {
     colorMode: {defaultMode: 'dark', respectPrefersColorScheme: true},
     docs: {sidebar: {hideable: true, autoCollapseCategories: false}},
     tableOfContents: {minHeadingLevel: 2, maxHeadingLevel: 3},
+    // The top bar is the website's (src/theme/Navbar), and so is the footer (src/theme/Footer). These items are the documentation's
+    // sections: the row of section tabs below the top bar and the first level of the menu on narrow screens. activeBaseRegex marks
+    // the tab of the current page.
     navbar: {
       title: '',
       logo: {
@@ -156,63 +188,22 @@ const config: Config = {
         height: 34,
       },
       items: [
-        {to: '/docs/getting-started', label: 'Get started', position: 'left', activeBaseRegex: '/docs/getting-started(/|$)'},
+        {to: '/docs/getting-started', label: 'Get started', position: 'left', activeBaseRegex: '/docs/(getting-started|installation)(/|$)'},
         {to: '/docs/user-guide', label: 'User guide', position: 'left', activeBaseRegex: '/docs/user-guide(/|$)'},
-        {to: '/docs/administration', label: 'Administration', position: 'left', activeBaseRegex: '/docs/administration(/|$)'},
+        {to: '/docs/administration', label: 'Administration', position: 'left', activeBaseRegex: '/docs/(administration|plugins)(/|$)'},
         {to: '/docs/developer-guide', label: 'Developers', position: 'left', activeBaseRegex: '/docs/developer-guide(/|$)'},
         {
-          type: 'dropdown',
+          to: '/docs/cli',
           label: 'Reference',
           position: 'left',
-          items: [
-            {type: 'doc', docId: 'cli/index', label: 'CLI'},
-            {type: 'doc', docId: 'mcp/index', label: 'MCP'},
-            {type: 'doc', docId: 'http-api/index', label: 'HTTP API'},
-            {type: 'doc', docId: 'troubleshooting/index', label: 'Troubleshooting'},
-            {type: 'doc', docId: 'benchmarks/index', label: 'Benchmarks'},
-          ],
-        },
-        {...licenseLink, label: 'License', position: 'right', className: 'ci-nav-license'},
-        {type: 'localeDropdown', position: 'right'},
-        {type: 'search', position: 'right'},
-      ],
-    },
-    footer: {
-      style: 'dark',
-      links: [
-        {
-          title: 'Documentation',
-          items: [
-            {label: 'Get started', to: '/docs/getting-started'},
-            {label: 'User guide', to: '/docs/user-guide'},
-            {label: 'Administration', to: '/docs/administration'},
-            {label: 'Installation', to: '/docs/installation'},
-          ],
-        },
-        {
-          title: 'Reference',
-          items: [
-            {label: 'Developer guide', to: '/docs/developer-guide'},
-            {label: 'CLI', to: '/docs/cli'},
-            {label: 'MCP', to: '/docs/mcp'},
-            {label: 'HTTP API', to: '/docs/http-api'},
-          ],
-        },
-        {
-          title: 'About',
-          items: [
-            {label: 'Troubleshooting', to: '/docs/troubleshooting'},
-            {label: 'Example projects', to: '/docs/about/example-projects'},
-            {...licenseLink, label: 'License'},
-          ],
+          activeBaseRegex: '/docs/(cli|mcp|http-api|troubleshooting|benchmarks|about)(/|$)',
         },
       ],
-      copyright: '© ContextIndex contributors',
     },
     mermaid: {theme: {light: 'neutral', dark: 'dark'}},
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.vsDark,
+      theme: codeTheme,
+      darkTheme: codeTheme,
       additionalLanguages: ['bash', 'powershell', 'csharp', 'json', 'sql', 'docker', 'ini', 'yaml'],
     },
   } satisfies Preset.ThemeConfig,
