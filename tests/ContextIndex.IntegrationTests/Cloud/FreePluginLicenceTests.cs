@@ -4,8 +4,10 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Cloud;
+using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.IntegrationTests.Plugins;
+using ContextIndex.Modules.Projects;
 using ContextIndex.Plugins.Licensing;
 using ContextIndex.Plugins.Signing;
 using ContextIndex.Tests.Shared;
@@ -108,6 +110,115 @@ public sealed class FreePluginLicenceTests
         Assert.True(runtime.RequiresLicense(Id));
         Assert.Equal(PluginLicenseStates.Valid, runtime.HostLicenseStatus(Id)!.State);
         Assert.Null(runtime.LicenseRefusal(Id));
+    }
+
+    /// <summary>A fresh install: the first administrator has no e-mail and no licence e-mail is set (first-run setup asks for neither).</summary>
+    private static Task RemoveAccountEmailsAsync(Setup setup) => setup.Env.WithScopeAsync(async sp =>
+    {
+        var db = sp.GetRequiredService<ContextIndexDbContext>();
+        foreach (var user in db.Users) (user.Email, user.NormalizedEmail) = (null, null);
+        return await db.SaveChangesAsync(Ct);
+    });
+
+    [Fact]
+    public async Task Without_any_account_e_mail_a_fresh_install_gets_and_renews_the_free_licence_bound_to_this_installation()
+    {
+        await using var setup = await CreateAsync();
+        await RemoveAccountEmailsAsync(setup);
+        await InstallAsync(setup);
+
+        // Requested without an e-mail (none exists) and activated for the licence's own placeholder customer e-mail: no account needed.
+        var call = Assert.Single(setup.Cloud.Calls, c => c.Path == "/api/v1/free-plugin-licenses");
+        Assert.DoesNotContain("mail", call.Text, StringComparison.OrdinalIgnoreCase);
+        var licence = await setup.LicenseAsync(Id);
+        Assert.Equal(PluginLicenseStates.Valid, licence.HostState);
+        var customer = licence.Details!.Customer.Email;
+        Assert.True(LicenseEditions.IsAnonymousPersonalEmail(customer));
+        Assert.Equal(customer, licence.Details.Seats.ThisSeat!.Email);
+        Assert.Contains(licence.Details.Account.SeatEmails, e => e.Email == customer && e.Matched);
+        var audit = Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested"));
+        Assert.True(audit.Success);
+        Assert.Contains($"seat 1 activated on this machine for {customer}", audit.Details!, StringComparison.Ordinal);
+        var status = await setup.RunAsync(s => s.GetFreeLicenseStatusAsync(TestEnvironment.Admin, Id, Ct));
+        Assert.Equal(CloudFreeLicenseKinds.Free, status.License!.Kind);
+        Assert.Null(status.Attempt);
+        await ActivateAsync(setup);
+        Assert.Null(Runtime(setup).LicenseRefusal(Id));
+
+        // Renewed while online, still without an e-mail; the plugin keeps working.
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        var pass = await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(1, pass.FreeRenewed);
+        Assert.True(Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.renewed")).Success);
+        Assert.Null(await RecheckAsync(setup));
+        Assert.Equal(PluginLicenseStates.Valid, (await setup.LicenseAsync(Id)).HostState);
+
+        // The placeholder counts only for the licence that carries it: another placeholder e-mail is refused for the seat.
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => scope.ServiceProvider.GetRequiredService<PluginLicenseService>()
+            .ActivateOnlineAsync(TestEnvironment.Admin, Id, new SeatActivationBody($"installation-0011223344556677@{LicenseEditions.AnonymousPersonalDomain}"), Ct));
+        Assert.True(refused.Errors.ContainsKey("email"));
+    }
+
+    [Fact]
+    public async Task A_linked_installation_gets_the_free_licence_of_its_account_without_a_local_account_with_that_e_mail()
+    {
+        await using var setup = await CreateAsync();
+        await RemoveAccountEmailsAsync(setup);
+        await LinkAsync(setup);
+        await InstallAsync(setup);
+
+        // Downloads need the link, so the cloud issues the free licence in the linked account's name. No account of this installation has that
+        // e-mail: the seat is activated for the linked account's e-mail, confirmed by the link.
+        var licence = await setup.LicenseAsync(Id);
+        Assert.Equal(PluginLicenseStates.Valid, licence.HostState);
+        Assert.Equal(setup.Cloud.AccountEmail, licence.Details!.Customer.Email);
+        Assert.Equal(setup.Cloud.AccountEmail, licence.Details.Seats.ThisSeat!.Email);
+        Assert.Contains(licence.Details.Account.SeatEmails, e => e.Email == setup.Cloud.AccountEmail && e.Matched);
+        Assert.True(Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested")).Success);
+        await ActivateAsync(setup);
+        Assert.Null(Runtime(setup).LicenseRefusal(Id));
+
+        // Renewed while online for the same seat; the plugin keeps working.
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
+        Assert.True(Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.renewed")).Success);
+        Assert.Null(await RecheckAsync(setup));
+
+        // Only free-plugin licences: a paid licence of the linked account still needs an account of this installation for its seat.
+        var paid = setup.Cloud.IssueAccountLicense(CloudServiceTests.PluginId);
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        var licenses = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
+        await licenses.UploadAsync(TestEnvironment.Admin, CloudServiceTests.PluginId, paid, "professional.cilic", Ct);
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => licenses.ActivateOnlineAsync(TestEnvironment.Admin, CloudServiceTests.PluginId,
+            new SeatActivationBody(setup.Cloud.AccountEmail), Ct));
+        Assert.True(refused.Errors.ContainsKey("email"));
+    }
+
+    [Fact]
+    public async Task Paid_licences_and_trials_keep_requiring_the_e_mail_of_an_account_for_the_seat()
+    {
+        await using var setup = await CreateAsync();
+        await RemoveAccountEmailsAsync(setup);
+        setup.Cloud.TrialsOpen = true;
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+
+        // A trial still needs the licence e-mail (refused before anything is requested).
+        var trial = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.StartTrialAsync(TestEnvironment.Admin, CloudServiceTests.PluginId,
+            new CloudTrialRequest(), Ct)));
+        Assert.True(trial.Errors.ContainsKey("licenseEmail"));
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path.StartsWith("/api/v1/trials", StringComparison.Ordinal));
+
+        // A paid licence whose customer e-mail looks like the placeholder: its seat is never activated for it (only free licences of this installation).
+        setup.Cloud.AccountEmail = $"installation-0011223344556677@{LicenseEditions.AnonymousPersonalDomain}";
+        var paid = setup.Cloud.IssueAccountLicense(CloudServiceTests.PluginId);
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        var licenses = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
+        await licenses.UploadAsync(TestEnvironment.Admin, CloudServiceTests.PluginId, paid, "professional.cilic", Ct);
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => licenses.ActivateOnlineAsync(TestEnvironment.Admin, CloudServiceTests.PluginId,
+            new SeatActivationBody(setup.Cloud.AccountEmail), Ct));
+        Assert.True(refused.Errors.ContainsKey("email"));
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/license/v1/activations");
     }
 
     [Fact]
