@@ -13,9 +13,9 @@ namespace ContextIndex.Showcase.Docs;
 /// Administration → Plugins → ContextIndex Cloud on a host of its own (fresh data directory <c>data-admin-cloud</c>, local mode). The cloud
 /// section exists only with the release switch <c>ContextIndex:Commerce:Enabled</c>, which is off in every other documentation host (the
 /// Plugins page of the other screenshots shows no cloud). This host switches it on and talks to <see cref="FakeCloud"/> (the local cloud
-/// of the end-to-end tests: device flow, signed catalog, free licences, trials) through the cloud's HTTP clients, so no request leaves
-/// the machine. The server is linked once (the fake cloud approves the device code), then every variant captures the linked section
-/// with the store, the free Personal licence dialog and the trial dialog; neither dialog is confirmed.
+/// of the end-to-end tests: device flow, signed catalog, free licences) through the cloud's HTTP clients, so no request leaves the
+/// machine. The server is linked once (the fake cloud approves the device code), then every variant captures the user menu, the store
+/// and the free Personal licence dialog (not confirmed).
 /// </summary>
 public sealed partial class DocsPartC
 {
@@ -114,15 +114,6 @@ public sealed partial class DocsPartC
                     await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
                 await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").First.WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page);
-                await DetailAsync(page, variant, "plugins/cloud", section, new Regions
-                {
-                    { "state", "[data-testid=plugin-cloud-switches]" },
-                    { "account", "[data-testid=plugin-cloud-account]" },
-                    { "license-email", ".ci-cloud-email" },
-                    { "store", "[data-testid=plugin-cloud-store-head]" },
-                    { "prices", "[data-testid=plugin-cloud-prices]" },
-                    { "actions", "[data-testid=plugin-cloud-free]" },
-                });
                 await page.Locator("#plugin-cloud-license-email").FillAsync("docs@example.org");
                 await DetailAsync(page, variant, "plugins/cloud-settings-save-bar", "[data-ui-id='admin.plugins.cloud.save-bar']");
                 await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar.discard']").ClickAsync();
@@ -143,18 +134,6 @@ public sealed partial class DocsPartC
                 });
                 await page.Locator("[data-ui-id='admin.plugins.cloud.free-license.cancel']").ClickAsync();
                 await page.Locator(free).WaitForAsync(new() { State = WaitForSelectorState.Hidden });
-
-                // A trial: its length from the cloud and the note on the hardware binding (not started).
-                await page.Locator($"{section} [data-testid=plugin-cloud-trial]").First.ClickAsync();
-                const string trial = "dialog[data-testid=plugin-cloud-trial-dialog]";
-                await page.Locator($"{trial} [data-testid=plugin-cloud-trial-confirm]").WaitForAsync();
-                await SettleAsync(page, 300);
-                await DetailAsync(page, variant, "plugins/cloud-trial", trial, new Regions
-                {
-                    { "text", "[data-ui-id='admin.plugins.cloud.trial.dialog']" },
-                    { "start", "[data-testid=plugin-cloud-trial-confirm]" },
-                });
-                await page.Locator("[data-ui-id='admin.plugins.cloud.trial.cancel']").ClickAsync();
             });
             shots.Save();
         }

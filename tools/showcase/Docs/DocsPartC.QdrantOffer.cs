@@ -11,10 +11,10 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
-/// The offer of the paid Qdrant vector search plugin on Administration → Plugins, on a host of its own (fresh data directory
+/// The project pages while the Qdrant vector search plugin is offered, on a host of its own (fresh data directory
 /// <c>data-admin-qdrant-offer</c>, local mode, the release switch on, the local <see cref="FakeCloud"/> with its sales open on a production
 /// deployment and the plugin listed live and for sale; no request leaves the machine): the measured comparison of the vector search backends
-/// in the vector spaces section and the dialog that opens when "external vector store (plugin)" is chosen as the vector search backend.
+/// in the vector spaces section and the plugin teaser of a section.
 /// </summary>
 public sealed partial class DocsPartC
 {
@@ -91,18 +91,6 @@ public sealed partial class DocsPartC
                     { "note", "[data-testid=vector-backend-comparison-note]" },
                 });
 
-                await GotoAsync(page, "/admin/plugins/features?point=vector-search");
-                await page.Locator("[data-ui-id='admin.plugins.features.view-offer']").ClickAsync();
-                const string dialog = "dialog[data-testid=vector-search-offer-dialog]";
-                await page.Locator($"{dialog} [data-testid=vector-search-offer-gains]").WaitForAsync();
-                await SettleAsync(page, 300);
-                await DetailAsync(page, variant, "plugins/vector-search-offer", dialog, new Regions
-                {
-                    { "gains", "[data-ui-id='admin.plugins.features.offer.gains']" },
-                    { "who", "[data-ui-id='admin.plugins.features.offer.who']" },
-                    { "store", "[data-ui-id='admin.plugins.features.offer.store']" },
-                });
-                await page.Locator("[data-ui-id='admin.plugins.features.offer.cancel']").ClickAsync();
                 await GotoAsync(page, "/monitoring/tokens");
                 await DetailAsync(page, variant, "plugins/section-teaser", "[data-ui-id='plugins.teaser']");
                 await page.Locator("[data-ui-id='plugins.teaser.open']").ClickAsync();
