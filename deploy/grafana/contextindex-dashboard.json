@@ -122,13 +122,52 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "1 healthy, 0.5 degraded, 0 unhealthy",
+      "description" : "Health check status: Healthy, Degraded or Unhealthy (the value 1, 0.5 or 0 of contextindex.health.status).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
           "max" : 1,
           "min" : 0,
-          "unit" : "none"
+          "unit" : "none",
+          "mappings" : [
+            {
+              "type" : "value",
+              "options" : {
+                "1" : {
+                  "text" : "Healthy",
+                  "color" : "green",
+                  "index" : 0
+                },
+                "0.5" : {
+                  "text" : "Degraded",
+                  "color" : "orange",
+                  "index" : 1
+                },
+                "0" : {
+                  "text" : "Unhealthy",
+                  "color" : "red",
+                  "index" : 2
+                }
+              }
+            }
+          ],
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "red",
+                "value" : null
+              },
+              {
+                "color" : "orange",
+                "value" : 0.5
+              },
+              {
+                "color" : "green",
+                "value" : 1
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -818,7 +857,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "One line per API key. Empty until the Per API key metric set is on (Administration > Observability > Metrics > HTTP API endpoints; off by default because it adds one series per key) and a key is used.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -828,7 +867,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "reqps"
+          "unit" : "reqps",
+          "noValue" : "Per API key metrics are off"
         },
         "overrides" : []
       },
@@ -1194,7 +1234,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Open browser sessions of the web UI (Blazor circuits). Empty while nobody has a ContextIndex page open.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1204,7 +1244,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "short",
+          "noValue" : "No open browser sessions"
         },
         "overrides" : []
       },
@@ -1246,7 +1287,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "OAuth tokens issued, refreshed or revoked for MCP clients that sign in with OAuth. Empty until such a client signs in.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1256,7 +1297,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "ops"
+          "unit" : "ops",
+          "noValue" : "No OAuth tokens in this range"
         },
         "overrides" : []
       },
@@ -1298,7 +1340,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Requests rejected by the rate limits (HTTP 429), by channel. Empty means no request was limited.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1308,7 +1350,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "ops"
+          "unit" : "ops",
+          "noValue" : "No rate-limited requests"
         },
         "overrides" : []
       },
@@ -1625,7 +1668,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Scores of the search reference queries (search quality). Empty until reference queries exist and have been evaluated.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1637,7 +1680,8 @@
           },
           "max" : 1,
           "min" : 0,
-          "unit" : "percentunit"
+          "unit" : "percentunit",
+          "noValue" : "No reference queries scored"
         },
         "overrides" : []
       },
@@ -2156,11 +2200,12 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Chat and embedding model downloads that finished in the selected time range. None means nothing was downloaded.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "short"
+          "unit" : "short",
+          "noValue" : "None"
         },
         "overrides" : []
       },
@@ -2562,7 +2607,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Indexing errors by stage. Empty means no indexing error in the selected time range.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -2572,7 +2617,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "ops"
+          "unit" : "ops",
+          "noValue" : "No indexing errors"
         },
         "overrides" : []
       },
@@ -3090,12 +3136,83 @@
       "type" : "timeseries"
     },
     {
+      "datasource" : {
+        "type" : "prometheus",
+        "uid" : "${datasource}"
+      },
+      "description" : "Share of embedding lookups that were answered from the cache instead of running the model again.",
+      "fieldConfig" : {
+        "defaults" : {
+          "custom" : {
+            "drawStyle" : "line",
+            "fillOpacity" : 10,
+            "lineWidth" : 1,
+            "showPoints" : "never",
+            "spanNulls" : false
+          },
+          "unit" : "percentunit",
+          "min" : 0,
+          "max" : 1
+        },
+        "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "B"
+            },
+            "properties" : [
+              {
+                "id" : "unit",
+                "value" : "ops"
+              },
+              {
+                "id" : "custom.axisPlacement",
+                "value" : "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos" : {
+        "h" : 8,
+        "w" : 8,
+        "x" : 0,
+        "y" : 158
+      },
+      "id" : 92,
+      "options" : {
+        "legend" : {
+          "displayMode" : "list",
+          "placement" : "bottom",
+          "showLegend" : true
+        },
+        "tooltip" : {
+          "mode" : "multi",
+          "sort" : "desc"
+        }
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "sum(rate(contextindex_embeddings_cache_lookups_total{job=~\"$job\", instance=~\"$instance\", contextindex_cache_result=\"hit\"}[$__rate_interval])) / sum(rate(contextindex_embeddings_cache_lookups_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "legendFormat" : "hit rate",
+          "range" : true,
+          "refId" : "A"
+        }
+      ],
+      "title" : "Embedding cache hit rate",
+      "type" : "timeseries"
+    },
+    {
       "collapsed" : false,
       "gridPos" : {
         "h" : 1,
         "w" : 24,
         "x" : 0,
-        "y" : 158
+        "y" : 166
       },
       "id" : 67,
       "panels" : [],
@@ -3125,7 +3242,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 159
+        "y" : 167
       },
       "id" : 68,
       "options" : {
@@ -3177,7 +3294,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 8,
-        "y" : 159
+        "y" : 167
       },
       "id" : 69,
       "options" : {
@@ -3246,7 +3363,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 16,
-        "y" : 159
+        "y" : 167
       },
       "id" : 70,
       "options" : {
@@ -3290,7 +3407,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Left: backups made by the running server (before an in-app update or a schema migration). A backup made with the CLI runs in its own process and is not counted here; the line with the age since the last verified backup covers every backup that was audited.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
@@ -3319,7 +3436,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 167
+        "y" : 175
       },
       "id" : 71,
       "options" : {
@@ -3393,7 +3510,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 8,
-        "y" : 167
+        "y" : 175
       },
       "id" : 72,
       "options" : {
@@ -3438,11 +3555,12 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Usage statistics reports sent to the ContextIndex statistics service. Always empty on development, test and staging builds: only release builds send them.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "short"
+          "unit" : "short",
+          "noValue" : "None"
         },
         "overrides" : []
       },
@@ -3450,7 +3568,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 16,
-        "y" : 167
+        "y" : 175
       },
       "id" : 73,
       "options" : {
@@ -3486,7 +3604,7 @@
         "h" : 1,
         "w" : 24,
         "x" : 0,
-        "y" : 175
+        "y" : 183
       },
       "id" : 74,
       "panels" : [],
@@ -3516,7 +3634,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 176
+        "y" : 184
       },
       "id" : 75,
       "options" : {
@@ -3578,7 +3696,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 8,
-        "y" : 176
+        "y" : 184
       },
       "id" : 76,
       "options" : {
@@ -3630,7 +3748,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 16,
-        "y" : 176
+        "y" : 184
       },
       "id" : 77,
       "options" : {
@@ -3665,7 +3783,7 @@
         "h" : 1,
         "w" : 24,
         "x" : 0,
-        "y" : 184
+        "y" : 192
       },
       "id" : 78,
       "panels" : [],
@@ -3697,7 +3815,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 185
+        "y" : 193
       },
       "id" : 79,
       "options" : {
@@ -3759,7 +3877,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 8,
-        "y" : 185
+        "y" : 193
       },
       "id" : 80,
       "options" : {
@@ -3833,7 +3951,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 16,
-        "y" : 185
+        "y" : 193
       },
       "id" : 81,
       "options" : {
@@ -3885,7 +4003,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 193
+        "y" : 201
       },
       "id" : 82,
       "options" : {
@@ -3947,7 +4065,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 8,
-        "y" : 193
+        "y" : 201
       },
       "id" : 83,
       "options" : {
@@ -4016,7 +4134,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 16,
-        "y" : 193
+        "y" : 201
       },
       "id" : 84,
       "options" : {
@@ -4088,7 +4206,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 201
+        "y" : 209
       },
       "id" : 85,
       "options" : {
@@ -4123,7 +4241,7 @@
         "h" : 1,
         "w" : 24,
         "x" : 0,
-        "y" : 209
+        "y" : 217
       },
       "id" : 86,
       "panels" : [],
@@ -4153,7 +4271,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 0,
-        "y" : 210
+        "y" : 218
       },
       "id" : 87,
       "options" : {
@@ -4215,7 +4333,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 8,
-        "y" : 210
+        "y" : 218
       },
       "id" : 88,
       "options" : {
@@ -4267,7 +4385,7 @@
         "h" : 8,
         "w" : 8,
         "x" : 16,
-        "y" : 210
+        "y" : 218
       },
       "id" : 89,
       "options" : {
@@ -4312,7 +4430,7 @@
         "h" : 1,
         "w" : 24,
         "x" : 0,
-        "y" : 218
+        "y" : 226
       },
       "id" : 90,
       "panels" : [],
@@ -4324,12 +4442,12 @@
         "type" : "loki",
         "uid" : "${loki}"
       },
-      "description" : "",
+      "description" : "Warnings and errors of the application log. Needs Send logs on (Administration > Observability).",
       "gridPos" : {
         "h" : 10,
         "w" : 24,
         "x" : 0,
-        "y" : 219
+        "y" : 227
       },
       "id" : 91,
       "options" : {
@@ -4349,6 +4467,38 @@
         }
       ],
       "title" : "Warnings and errors",
+      "type" : "logs"
+    },
+    {
+      "datasource" : {
+        "type" : "loki",
+        "uid" : "${loki}"
+      },
+      "description" : "Every audited action and every sign-in, failed ones as warnings: the security log of ContextIndex exported over OTLP. Needs Send logs on (Administration > Observability).",
+      "gridPos" : {
+        "h" : 10,
+        "w" : 24,
+        "x" : 0,
+        "y" : 237
+      },
+      "id" : 93,
+      "options" : {
+        "enableLogDetails" : true,
+        "showTime" : true,
+        "sortOrder" : "Descending",
+        "wrapLogMessage" : true
+      },
+      "targets" : [
+        {
+          "datasource" : {
+            "type" : "loki",
+            "uid" : "${loki}"
+          },
+          "expr" : "{service_name=~\".+\", service_name=~\"$job\", service_instance_id=~\"$instance\"} | scope_name=~\"ContextIndex.Modules.Identity.AuditLog|ContextIndex.Web.Security|ContextIndex.Security|Microsoft.AspNetCore.Identity\"",
+          "refId" : "A"
+        }
+      ],
+      "title" : "Security log (sign-ins and audit events)",
       "type" : "logs"
     }
   ],
