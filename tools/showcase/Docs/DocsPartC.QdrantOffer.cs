@@ -36,7 +36,7 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/projects/my-blog");
+                await GotoAsync(page, "/projects/my-blog#compositions");
                 await DetailAsync(page, variant, "projects/compositions", "[data-ui-id='projects.id.compositions']");
             });
             shots.Save();
