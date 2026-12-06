@@ -18,14 +18,19 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Highlights
 
+- **The first public beta, with plugins built in:** ContextIndex runs on your own computer or server, and your code and documents stay
+  there. Plugins are on from the start: open *Administration → Plugins*, press *Install*, link a ContextIndex account with a code
+  sent by e-mail, and the free *Dark Mode* or the free NVIDIA, AMD or Intel acceleration plugin works, with its free licence obtained
+  automatically. Only plugins signed by ContextIndex are offered, and an administrator approves each one. Everything else works without an
+  account. This is a beta: please report what does not work on GitHub.
 - **Logs you can investigate, monitoring you can connect:** ContextIndex keeps its log on disk and shows it under
   *Administration → Logs* (search, follow live, export to Excel, send by e-mail), with a separate, tamper-evident security log. The new
   *Observability* page sends metrics, traces and logs to Grafana Cloud, Prometheus, Loki or any OpenTelemetry backend without a
   restart, and a ready Grafana dashboard is included.
 - **Find anything in seconds:** press Ctrl+K (⌘K on a Mac) and search pages, settings, projects, code and your own chats from the top bar.
-- **Watch the AI think:** models that can reason show their thinking in a panel you can open, and the *Think* button under the message
-  box switches it on or off. ContextIndex remembers your choice.
-- **The AI asks before it looks at your projects:** ask a general chat about your own projects and it asks for your permission first,
+- **Watch the AI think, and it asks before it looks at your projects:** models that can reason show their thinking in a panel you can
+  open, and the *Think* button under the message box switches it on or off (ContextIndex remembers your choice). Ask a general chat about
+  your own projects and it asks for your permission first,
   then answers from your project data.
 - **Many more programming languages:** TypeScript, Python, Java, Go, Rust, PHP and many more are understood, not only stored as text.
   In TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell scripts, Haskell and Julia ContextIndex
@@ -114,7 +119,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   addresses are accepted in the Development environment or with `ContextIndex:Plugins:Catalog:AllowLoopbackHttp` (never in the container);
   redirects to http are refused everywhere.
 
-- **ContextIndex Cloud client (off by default):** link the server to a ContextIndex Cloud account with a device code (the instance token
+- **ContextIndex Cloud client:** link the server to a ContextIndex Cloud account with a device code (the instance token
   is stored encrypted), the cloud's plugin catalog of exactly this version from the signed catalog (verified with the cloud's licence key,
   not the package publisher keys), free Personal licences for non-commercial use with the licence terms and the yearly re-confirmation,
   renewed automatically every 30 days while online, and the automatic install and renewal of the account's licences with 7 days of grace.
@@ -1376,12 +1381,6 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - "Made with ♥ in Switzerland": the Swiss flag is now the square official flag drawn inline (red field, white cross with the
   official proportions) instead of a 4:3 image, as on the website.
 
-- Administration → Plugins: *Install or update a plugin* no longer offers a package upload while no plugins are published. It says that
-  plugins are not available yet and that new plugins will be announced on the release page, with a *Release page* button (a new tab;
-  derived from the repository the update check uses, hidden when support links are turned off with `ContextIndex:Support:Enabled`).
-  `POST /api/v1/admin/plugins/packages` answers `409` with the problem code `plugin-install-unavailable` (and `releasesUrl`) before it
-  reads the body. The upload returns with `ContextIndex:Plugins:PackageInstallAvailable=true` (default `false`). Plugins that are
-  already present are listed, approved, revoked and removed as before, and keep the installation id their licenses are bound to.
 - *Unload idle models to make room* is now off by default: a model that does not fit next to the loaded ones is refused and the loaded
   models stay. Its hint explains when to turn it on (when you switch between more models than fit in memory). Installs that saved their AI
   settings keep the value they saved (the settings are stored as a whole, so an install that saved them before has it on).
