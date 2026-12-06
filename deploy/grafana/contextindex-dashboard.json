@@ -28,7 +28,16 @@
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "none"
+          "unit" : "none",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -79,6 +88,15 @@
           "color" : {
             "mode" : "fixed",
             "fixedColor" : "text"
+          },
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
           }
         },
         "overrides" : []
@@ -216,7 +234,24 @@
           "custom" : {},
           "max" : 1,
           "min" : 0,
-          "unit" : "percentunit"
+          "unit" : "percentunit",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              },
+              {
+                "color" : "yellow",
+                "value" : 0.8
+              },
+              {
+                "color" : "red",
+                "value" : 0.95
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -263,7 +298,16 @@
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "reqps"
+          "unit" : "reqps",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -310,7 +354,16 @@
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "none"
+          "unit" : "none",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -418,7 +471,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -426,7 +479,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "reqps"
         },
@@ -456,7 +511,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_channel, http_response_status_code) (rate(http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", http_response_status_code=~\"4..|5..\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_channel, http_response_status_code) (http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", http_response_status_code=~\"4..|5..\"}) - (sum by (contextindex_channel, http_response_status_code) (http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", http_response_status_code=~\"4..|5..\"} offset $__interval) or (0 * sum by (contextindex_channel, http_response_status_code) (http_server_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", http_response_status_code=~\"4..|5..\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_channel}} {{http_response_status_code}}",
           "range" : true,
           "refId" : "A"
@@ -522,7 +577,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -530,7 +585,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -560,7 +617,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(aspnetcore_diagnostics_exceptions_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum (aspnetcore_diagnostics_exceptions_total{job=~\"$job\", instance=~\"$instance\"}) - (sum (aspnetcore_diagnostics_exceptions_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum (aspnetcore_diagnostics_exceptions_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "ASP.NET Core",
           "range" : true,
           "refId" : "A"
@@ -805,7 +862,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -813,7 +870,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "reqps"
         },
@@ -843,7 +902,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (http_response_status_code) (rate(contextindex_api_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (http_response_status_code) (contextindex_api_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}) - (sum by (http_response_status_code) (contextindex_api_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (http_response_status_code) (contextindex_api_request_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{http_response_status_code}}",
           "range" : true,
           "refId" : "A"
@@ -975,7 +1034,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -983,7 +1042,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "reqps"
         },
@@ -1013,7 +1074,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (gen_ai_tool_name, error_type) (rate(mcp_server_operation_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", error_type!=\"\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (gen_ai_tool_name, error_type) (mcp_server_operation_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", error_type!=\"\"}) - (sum by (gen_ai_tool_name, error_type) (mcp_server_operation_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", error_type!=\"\"} offset $__interval) or (0 * sum by (gen_ai_tool_name, error_type) (mcp_server_operation_duration_seconds_count{job=~\"$job\", instance=~\"$instance\", error_type!=\"\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{gen_ai_tool_name}} {{error_type}}",
           "range" : true,
           "refId" : "A"
@@ -1144,7 +1205,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1152,7 +1213,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -1182,7 +1245,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_auth_outcome, contextindex_auth_method) (rate(contextindex_auth_signins_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_auth_outcome, contextindex_auth_method) (contextindex_auth_signins_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_auth_outcome, contextindex_auth_method) (contextindex_auth_signins_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_auth_outcome, contextindex_auth_method) (contextindex_auth_signins_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_auth_outcome}} {{contextindex_auth_method}}",
           "range" : true,
           "refId" : "A"
@@ -1199,8 +1262,11 @@
       "description" : "",
       "fieldConfig" : {
         "defaults" : {
-          "custom" : {},
-          "unit" : "short"
+          "custom" : {
+            "align" : "auto"
+          },
+          "unit" : "short",
+          "noValue" : "No events in the selected range"
         },
         "overrides" : []
       },
@@ -1212,7 +1278,14 @@
       },
       "id" : 27,
       "options" : {
-        "showHeader" : true
+        "showHeader" : true,
+        "sortBy" : [
+          {
+            "displayName" : "Events",
+            "desc" : true
+          }
+        ],
+        "cellHeight" : "sm"
       },
       "targets" : [
         {
@@ -1220,14 +1293,36 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_audit_action) (increase(contextindex_auth_events_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
-          "legendFormat" : "{{contextindex_audit_action}}",
-          "range" : true,
-          "refId" : "A"
+          "expr" : "clamp_min(sum by (contextindex_audit_action) (contextindex_auth_events_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_audit_action) (contextindex_auth_events_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (contextindex_audit_action) (contextindex_auth_events_total{job=~\"$job\", instance=~\"$instance\"}))), 0) > 0",
+          "legendFormat" : "",
+          "range" : false,
+          "refId" : "A",
+          "format" : "table",
+          "instant" : true
         }
       ],
       "title" : "Security events (passwords, recovery, unlocks, permissions, API keys)",
-      "type" : "table"
+      "type" : "table",
+      "transformations" : [
+        {
+          "id" : "organize",
+          "options" : {
+            "excludeByName" : {
+              "Time" : true,
+              "job" : true,
+              "instance" : true
+            },
+            "renameByName" : {
+              "contextindex_audit_action" : "Action",
+              "Value" : "Events"
+            },
+            "indexByName" : {
+              "contextindex_audit_action" : 0,
+              "Value" : 1
+            }
+          }
+        }
+      ]
     },
     {
       "datasource" : {
@@ -1287,7 +1382,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "OAuth tokens issued, refreshed or revoked for MCP clients that sign in with OAuth. Empty until such a client signs in.",
+      "description" : "OAuth tokens issued, refreshed or revoked for MCP clients that sign in with OAuth. Empty until such a client signs in. The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1295,7 +1390,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops",
           "noValue" : "No OAuth tokens in this range"
@@ -1326,7 +1423,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_oauth_event) (rate(contextindex_auth_oauth_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_oauth_event) (contextindex_auth_oauth_tokens_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_oauth_event) (contextindex_auth_oauth_tokens_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_oauth_event) (contextindex_auth_oauth_tokens_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_oauth_event}}",
           "range" : true,
           "refId" : "A"
@@ -1340,7 +1437,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "Requests rejected by the rate limits (HTTP 429), by channel. Empty means no request was limited.",
+      "description" : "Requests rejected by the rate limits (HTTP 429), by channel. Empty means no request was limited. The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1348,7 +1445,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops",
           "noValue" : "No rate-limited requests"
@@ -1379,7 +1478,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_channel) (rate(contextindex_ratelimit_rejections_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_channel) (contextindex_ratelimit_rejections_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_channel) (contextindex_ratelimit_rejections_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_channel) (contextindex_ratelimit_rejections_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_channel}}",
           "range" : true,
           "refId" : "A"
@@ -1393,7 +1492,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1401,7 +1500,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -1431,7 +1532,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (aspnetcore_identity_sign_in_result) (rate(aspnetcore_identity_sign_in_check_password_attempts_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (aspnetcore_identity_sign_in_result) (aspnetcore_identity_sign_in_check_password_attempts_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (aspnetcore_identity_sign_in_result) (aspnetcore_identity_sign_in_check_password_attempts_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (aspnetcore_identity_sign_in_result) (aspnetcore_identity_sign_in_check_password_attempts_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{aspnetcore_identity_sign_in_result}}",
           "range" : true,
           "refId" : "A"
@@ -1723,7 +1824,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1731,7 +1832,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -1761,7 +1864,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"}[$__rate_interval])) or (0 * sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "expr" : "clamp_min(sum (contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"}) - (sum (contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"} offset $__interval) or (0 * sum (contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\", contextindex_search_outcome=\"failed\"}))), 0) / ($__interval_ms / 1000) or (0 * sum(rate(contextindex_search_queries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
           "legendFormat" : "failed",
           "range" : true,
           "refId" : "A"
@@ -1944,7 +2047,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1952,7 +2055,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -1982,7 +2087,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_chat_status) (rate(contextindex_chat_answers_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_chat_status) (contextindex_chat_answers_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_chat_status) (contextindex_chat_answers_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_chat_status) (contextindex_chat_answers_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_chat_status}}",
           "range" : true,
           "refId" : "A"
@@ -1996,7 +2101,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -2004,7 +2109,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -2034,7 +2141,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_channel) (rate(contextindex_chat_conversations_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_channel) (contextindex_chat_conversations_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_channel) (contextindex_chat_conversations_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_channel) (contextindex_chat_conversations_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "new conversations {{contextindex_channel}}",
           "range" : true,
           "refId" : "A"
@@ -2044,7 +2151,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_chat_consent_decision) (rate(contextindex_chat_consent_decisions_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_chat_consent_decision) (contextindex_chat_consent_decisions_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_chat_consent_decision) (contextindex_chat_consent_decisions_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_chat_consent_decision) (contextindex_chat_consent_decisions_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "consent {{contextindex_chat_consent_decision}}",
           "range" : true,
           "refId" : "B"
@@ -2113,8 +2220,11 @@
       "description" : "",
       "fieldConfig" : {
         "defaults" : {
-          "custom" : {},
-          "unit" : "short"
+          "custom" : {
+            "align" : "auto"
+          },
+          "unit" : "short",
+          "noValue" : "No events in the selected range"
         },
         "overrides" : []
       },
@@ -2126,7 +2236,14 @@
       },
       "id" : 46,
       "options" : {
-        "showHeader" : true
+        "showHeader" : true,
+        "sortBy" : [
+          {
+            "displayName" : "Events",
+            "desc" : true
+          }
+        ],
+        "cellHeight" : "sm"
       },
       "targets" : [
         {
@@ -2134,14 +2251,38 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (gen_ai_request_model, contextindex_model_event) (increase(contextindex_chat_model_events_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
-          "legendFormat" : "{{gen_ai_request_model}} {{contextindex_model_event}}",
-          "range" : true,
-          "refId" : "A"
+          "expr" : "clamp_min(sum by (gen_ai_request_model, contextindex_model_event) (contextindex_chat_model_events_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (gen_ai_request_model, contextindex_model_event) (contextindex_chat_model_events_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (gen_ai_request_model, contextindex_model_event) (contextindex_chat_model_events_total{job=~\"$job\", instance=~\"$instance\"}))), 0) > 0",
+          "legendFormat" : "",
+          "range" : false,
+          "refId" : "A",
+          "format" : "table",
+          "instant" : true
         }
       ],
       "title" : "Model events (loads, unloads, fallbacks, failures)",
-      "type" : "table"
+      "type" : "table",
+      "transformations" : [
+        {
+          "id" : "organize",
+          "options" : {
+            "excludeByName" : {
+              "Time" : true,
+              "job" : true,
+              "instance" : true
+            },
+            "renameByName" : {
+              "gen_ai_request_model" : "Model",
+              "contextindex_model_event" : "Event",
+              "Value" : "Events"
+            },
+            "indexByName" : {
+              "gen_ai_request_model" : 0,
+              "contextindex_model_event" : 1,
+              "Value" : 2
+            }
+          }
+        }
+      ]
     },
     {
       "datasource" : {
@@ -2205,7 +2346,16 @@
         "defaults" : {
           "custom" : {},
           "unit" : "short",
-          "noValue" : "None"
+          "noValue" : "0",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -2218,7 +2368,7 @@
       "id" : 48,
       "options" : {
         "colorMode" : "value",
-        "graphMode" : "area",
+        "graphMode" : "none",
         "reduceOptions" : {
           "calcs" : [
             "lastNotNull"
@@ -2234,7 +2384,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_model_kind, contextindex_outcome) (increase(contextindex_model_download_completed_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "expr" : "clamp_min(sum by (contextindex_model_kind, contextindex_outcome) (contextindex_model_download_completed_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_model_kind, contextindex_outcome) (contextindex_model_download_completed_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (contextindex_model_kind, contextindex_outcome) (contextindex_model_download_completed_total{job=~\"$job\", instance=~\"$instance\"}))), 0)",
           "legendFormat" : "{{contextindex_model_kind}} {{contextindex_outcome}}",
           "range" : true,
           "refId" : "A"
@@ -2430,8 +2580,11 @@
       "description" : "",
       "fieldConfig" : {
         "defaults" : {
-          "custom" : {},
-          "unit" : "short"
+          "custom" : {
+            "align" : "auto"
+          },
+          "unit" : "short",
+          "noValue" : "No events in the selected range"
         },
         "overrides" : []
       },
@@ -2443,7 +2596,14 @@
       },
       "id" : 53,
       "options" : {
-        "showHeader" : true
+        "showHeader" : true,
+        "sortBy" : [
+          {
+            "displayName" : "Runs",
+            "desc" : true
+          }
+        ],
+        "cellHeight" : "sm"
       },
       "targets" : [
         {
@@ -2451,14 +2611,38 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_indexing_trigger, contextindex_indexing_status) (increase(contextindex_indexing_runs_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "expr" : "clamp_min(sum by (contextindex_indexing_trigger, contextindex_indexing_status) (contextindex_indexing_runs_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_indexing_trigger, contextindex_indexing_status) (contextindex_indexing_runs_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (contextindex_indexing_trigger, contextindex_indexing_status) (contextindex_indexing_runs_total{job=~\"$job\", instance=~\"$instance\"}))), 0) > 0",
           "legendFormat" : "",
-          "range" : true,
-          "refId" : "A"
+          "range" : false,
+          "refId" : "A",
+          "format" : "table",
+          "instant" : true
         }
       ],
       "title" : "Runs finished by trigger and status",
-      "type" : "table"
+      "type" : "table",
+      "transformations" : [
+        {
+          "id" : "organize",
+          "options" : {
+            "excludeByName" : {
+              "Time" : true,
+              "job" : true,
+              "instance" : true
+            },
+            "renameByName" : {
+              "contextindex_indexing_trigger" : "Trigger",
+              "contextindex_indexing_status" : "Status",
+              "Value" : "Runs"
+            },
+            "indexByName" : {
+              "contextindex_indexing_trigger" : 0,
+              "contextindex_indexing_status" : 1,
+              "Value" : 2
+            }
+          }
+        }
+      ]
     },
     {
       "datasource" : {
@@ -2572,8 +2756,11 @@
       "description" : "",
       "fieldConfig" : {
         "defaults" : {
-          "custom" : {},
-          "unit" : "short"
+          "custom" : {
+            "align" : "auto"
+          },
+          "unit" : "short",
+          "noValue" : "No events in the selected range"
         },
         "overrides" : []
       },
@@ -2585,7 +2772,14 @@
       },
       "id" : 56,
       "options" : {
-        "showHeader" : true
+        "showHeader" : true,
+        "sortBy" : [
+          {
+            "displayName" : "Files",
+            "desc" : true
+          }
+        ],
+        "cellHeight" : "sm"
       },
       "targets" : [
         {
@@ -2593,21 +2787,43 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_indexing_file_outcome) (increase(contextindex_indexing_files_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
-          "legendFormat" : "{{contextindex_indexing_file_outcome}}",
-          "range" : true,
-          "refId" : "A"
+          "expr" : "clamp_min(sum by (contextindex_indexing_file_outcome) (contextindex_indexing_files_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_indexing_file_outcome) (contextindex_indexing_files_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (contextindex_indexing_file_outcome) (contextindex_indexing_files_total{job=~\"$job\", instance=~\"$instance\"}))), 0) > 0",
+          "legendFormat" : "",
+          "range" : false,
+          "refId" : "A",
+          "format" : "table",
+          "instant" : true
         }
       ],
       "title" : "Files by outcome",
-      "type" : "table"
+      "type" : "table",
+      "transformations" : [
+        {
+          "id" : "organize",
+          "options" : {
+            "excludeByName" : {
+              "Time" : true,
+              "job" : true,
+              "instance" : true
+            },
+            "renameByName" : {
+              "contextindex_indexing_file_outcome" : "Outcome",
+              "Value" : "Files"
+            },
+            "indexByName" : {
+              "contextindex_indexing_file_outcome" : 0,
+              "Value" : 1
+            }
+          }
+        }
+      ]
     },
     {
       "datasource" : {
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "Indexing errors by stage. Empty means no indexing error in the selected time range.",
+      "description" : "Indexing errors by stage. Empty means no indexing error in the selected time range. The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -2615,7 +2831,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops",
           "noValue" : "No indexing errors"
@@ -2646,7 +2864,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_indexing_stage) (rate(contextindex_indexing_errors_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_indexing_stage) (contextindex_indexing_errors_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_indexing_stage) (contextindex_indexing_errors_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_indexing_stage) (contextindex_indexing_errors_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_indexing_stage}}",
           "range" : true,
           "refId" : "A"
@@ -2660,7 +2878,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -2668,7 +2886,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 1
           },
           "unit" : "short"
         },
@@ -2731,7 +2951,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_project) (rate(contextindex_indexing_watch_events_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_project) (contextindex_indexing_watch_events_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_project) (contextindex_indexing_watch_events_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_project) (contextindex_indexing_watch_events_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "events {{contextindex_project}}",
           "range" : true,
           "refId" : "A"
@@ -2741,7 +2961,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_project) (rate(contextindex_indexing_watch_failures_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_project) (contextindex_indexing_watch_failures_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_project) (contextindex_indexing_watch_failures_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_project) (contextindex_indexing_watch_failures_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "failures {{contextindex_project}}",
           "range" : true,
           "refId" : "B"
@@ -3224,7 +3444,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -3232,7 +3452,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 0.1
           },
           "unit" : "ops"
         },
@@ -3262,7 +3484,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_notification_channel, contextindex_outcome) (rate(contextindex_notifications_deliveries_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_notification_channel, contextindex_outcome) (contextindex_notifications_deliveries_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_notification_channel, contextindex_outcome) (contextindex_notifications_deliveries_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_notification_channel, contextindex_outcome) (contextindex_notifications_deliveries_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "{{contextindex_notification_channel}} {{contextindex_outcome}}",
           "range" : true,
           "refId" : "A"
@@ -3328,7 +3550,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "The graph shows events per second over each step; one single event is visible as a short spike (0.1 on the axis is ten events in 100 s).",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -3336,7 +3558,9 @@
             "fillOpacity" : 10,
             "lineWidth" : 1,
             "showPoints" : "never",
-            "spanNulls" : false
+            "spanNulls" : false,
+            "axisSoftMin" : 0,
+            "axisSoftMax" : 1
           },
           "unit" : "short"
         },
@@ -3393,7 +3617,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_outcome) (rate(contextindex_plugins_loads_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "clamp_min(sum by (contextindex_outcome) (contextindex_plugins_loads_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_outcome) (contextindex_plugins_loads_total{job=~\"$job\", instance=~\"$instance\"} offset $__interval) or (0 * sum by (contextindex_outcome) (contextindex_plugins_loads_total{job=~\"$job\", instance=~\"$instance\"}))), 0) / ($__interval_ms / 1000)",
           "legendFormat" : "loads {{contextindex_outcome}}",
           "range" : true,
           "refId" : "B"
@@ -3407,11 +3631,21 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "Left: backups made by the running server (before an in-app update or a schema migration). A backup made with the CLI runs in its own process and is not counted here; the line with the age since the last verified backup covers every backup that was audited.",
+      "description" : "Left: backups made by the running server in the selected range (before an in-app update or a schema migration). Right: the age of the last verified backup, including backups made with the CLI: green below 26 hours, yellow up to 7 days, red above.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "short"
+          "unit" : "short",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          },
+          "noValue" : "0"
         },
         "overrides" : [
           {
@@ -3425,8 +3659,24 @@
                 "value" : "s"
               },
               {
-                "id" : "custom.axisPlacement",
-                "value" : "right"
+                "id" : "thresholds",
+                "value" : {
+                  "mode" : "absolute",
+                  "steps" : [
+                    {
+                      "color" : "green",
+                      "value" : null
+                    },
+                    {
+                      "color" : "yellow",
+                      "value" : 93600
+                    },
+                    {
+                      "color" : "red",
+                      "value" : 604800
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -3441,7 +3691,7 @@
       "id" : 71,
       "options" : {
         "colorMode" : "value",
-        "graphMode" : "area",
+        "graphMode" : "none",
         "reduceOptions" : {
           "calcs" : [
             "lastNotNull"
@@ -3457,8 +3707,8 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_outcome) (increase(contextindex_backups_runs_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
-          "legendFormat" : "{{contextindex_outcome}}",
+          "expr" : "clamp_min(sum by (contextindex_outcome) (contextindex_backups_runs_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_outcome) (contextindex_backups_runs_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (contextindex_outcome) (contextindex_backups_runs_total{job=~\"$job\", instance=~\"$instance\"}))), 0)",
+          "legendFormat" : "{{contextindex_outcome}} backups (server)",
           "range" : true,
           "refId" : "A"
         },
@@ -3468,7 +3718,7 @@
             "uid" : "${datasource}"
           },
           "expr" : "clamp_min(time() - max(contextindex_backups_last_verified_seconds{job=~\"$job\", instance=~\"$instance\"}), 0)",
-          "legendFormat" : "Δt (backup.created)",
+          "legendFormat" : "age of the last verified backup",
           "range" : true,
           "refId" : "B"
         }
@@ -3481,13 +3731,46 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "What the database migrations did when the process last started: how many were applied (0 = the database was up to date, nothing to do; a failure is shown in red) and how long they took.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {},
-          "unit" : "short"
+          "unit" : "short",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          },
+          "noValue" : "no start recorded"
         },
         "overrides" : [
+          {
+            "matcher" : {
+              "id" : "byFrameRefID",
+              "options" : "A"
+            },
+            "properties" : [
+              {
+                "id" : "mappings",
+                "value" : [
+                  {
+                    "type" : "value",
+                    "options" : {
+                      "0" : {
+                        "text" : "0 (none needed)",
+                        "color" : "green",
+                        "index" : 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           {
             "matcher" : {
               "id" : "byFrameRefID",
@@ -3497,10 +3780,21 @@
               {
                 "id" : "unit",
                 "value" : "s"
-              },
+              }
+            ]
+          },
+          {
+            "matcher" : {
+              "id" : "byRegexp",
+              "options" : ".*failure.*"
+            },
+            "properties" : [
               {
-                "id" : "custom.axisPlacement",
-                "value" : "right"
+                "id" : "color",
+                "value" : {
+                  "mode" : "fixed",
+                  "fixedColor" : "red"
+                }
               }
             ]
           }
@@ -3515,7 +3809,7 @@
       "id" : 72,
       "options" : {
         "colorMode" : "value",
-        "graphMode" : "area",
+        "graphMode" : "none",
         "reduceOptions" : {
           "calcs" : [
             "lastNotNull"
@@ -3532,7 +3826,7 @@
             "uid" : "${datasource}"
           },
           "expr" : "max by (contextindex_outcome) (contextindex_migrations_last_applied{job=~\"$job\", instance=~\"$instance\"})",
-          "legendFormat" : "{{contextindex_outcome}}",
+          "legendFormat" : "migrations applied ({{contextindex_outcome}})",
           "range" : true,
           "refId" : "A"
         },
@@ -3542,7 +3836,7 @@
             "uid" : "${datasource}"
           },
           "expr" : "max(contextindex_migrations_last_duration_seconds{job=~\"$job\", instance=~\"$instance\"})",
-          "legendFormat" : "duration (s)",
+          "legendFormat" : "last duration",
           "range" : true,
           "refId" : "B"
         }
@@ -3560,7 +3854,16 @@
         "defaults" : {
           "custom" : {},
           "unit" : "short",
-          "noValue" : "None"
+          "noValue" : "0",
+          "thresholds" : {
+            "mode" : "absolute",
+            "steps" : [
+              {
+                "color" : "green",
+                "value" : null
+              }
+            ]
+          }
         },
         "overrides" : []
       },
@@ -3573,7 +3876,7 @@
       "id" : 73,
       "options" : {
         "colorMode" : "value",
-        "graphMode" : "area",
+        "graphMode" : "none",
         "reduceOptions" : {
           "calcs" : [
             "lastNotNull"
@@ -3589,7 +3892,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (contextindex_outcome) (increase(contextindex_usage_statistics_reports_total{job=~\"$job\", instance=~\"$instance\"}[$__range]))",
+          "expr" : "clamp_min(sum by (contextindex_outcome) (contextindex_usage_statistics_reports_total{job=~\"$job\", instance=~\"$instance\"}) - (sum by (contextindex_outcome) (contextindex_usage_statistics_reports_total{job=~\"$job\", instance=~\"$instance\"} offset $__range) or (0 * sum by (contextindex_outcome) (contextindex_usage_statistics_reports_total{job=~\"$job\", instance=~\"$instance\"}))), 0)",
           "legendFormat" : "{{contextindex_outcome}}",
           "range" : true,
           "refId" : "A"
@@ -4188,7 +4491,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "GPU and NPU sensors are named after the device; ACPI thermal zones of the machine are \"System (ACPI zone ...)\".",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -4226,10 +4529,30 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "max by (hw_id) (hw_temperature_celsius{job=~\"$job\", instance=~\"$instance\"})",
-          "legendFormat" : "{{hw_id}}",
+          "expr" : "max by (hw_name) (hw_temperature_celsius{job=~\"$job\", instance=~\"$instance\", hw_type!=\"temperature\"})",
+          "legendFormat" : "{{hw_name}}",
           "range" : true,
           "refId" : "A"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "label_replace(max by (hw_id) (hw_temperature_celsius{job=~\"$job\", instance=~\"$instance\", hw_type=\"temperature\", hw_id=~\".*_TZ.*\"}), \"zone\", \"$1\", \"hw_id\", \".*_TZ\\\\.(.*)\")",
+          "legendFormat" : "System (ACPI zone {{zone}})",
+          "range" : true,
+          "refId" : "B"
+        },
+        {
+          "datasource" : {
+            "type" : "prometheus",
+            "uid" : "${datasource}"
+          },
+          "expr" : "max by (hw_id) (hw_temperature_celsius{job=~\"$job\", instance=~\"$instance\", hw_type=\"temperature\", hw_id!~\".*_TZ.*\"})",
+          "legendFormat" : "System sensor {{hw_id}}",
+          "range" : true,
+          "refId" : "C"
         }
       ],
       "title" : "Temperatures",
