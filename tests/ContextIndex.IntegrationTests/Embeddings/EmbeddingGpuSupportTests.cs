@@ -27,6 +27,14 @@ public sealed class EmbeddingGpuSupportTests
     public void Driver_help_is_only_for_linux_without_a_vulkan_adapter_and_without_an_NVIDIA_GPU_only_the_driver_lists(bool linux, bool hasVulkanGpu, bool expected, bool nvidiaOnlyThroughDriver) =>
         Assert.Equal(expected, EmbeddingHardwareService.NeedsVulkanDriver(linux, hasVulkanGpu, nvidiaOnlyThroughDriver));
 
+    [Fact]
+    public void By_default_the_Vulkan_driver_instructions_are_offered_on_linux_only_and_only_without_a_usable_GPU()
+    {
+        Assert.Equal(OperatingSystem.IsLinux(), SystemVulkanDriverInstructions.Instance.Needed(hasUsableGpu: false, nvidiaOnlyThroughDriver: false));
+        Assert.False(SystemVulkanDriverInstructions.Instance.Needed(hasUsableGpu: true, nvidiaOnlyThroughDriver: false));
+        Assert.False(SystemVulkanDriverInstructions.Instance.Needed(hasUsableGpu: false, nvidiaOnlyThroughDriver: true));
+    }
+
     private static DirectMlLibrary Library(string? version, DirectMlSource source = DirectMlSource.System) => new()
     {
         Source = version is null ? DirectMlSource.Missing : source, Version = version,

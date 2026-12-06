@@ -100,6 +100,10 @@ public sealed partial class DocsPartC
         if (StandIns.Available && huggingFace.Any(shots.Wanted)) await CaptureHuggingFaceAsync(page, variant);
         await CaptureSecurityReleaseAsync(page, variant);
         await CaptureNewForYouAsync(page, variant);
+        // One variant at a time, outside the live states captured in all four variants at once (the stand-ins are global), and last: a
+        // state that does not appear costs nothing else.
+        if (HardwareHints.Any(h => shots.Wanted(h.Name)))
+            await GuardAsync($"embeddings hardware hints [{variant}]", () => CaptureHardwareHintsAsync(page, variant));
     }
 
     // ------------------------------------------------------------------ live states (one indexing run, all four variants)
@@ -172,14 +176,6 @@ public sealed partial class DocsPartC
                     await live.Locator("[data-testid=embedding-live-usage] [data-testid=live-usage-progress][data-running=true]").First
                         .WaitForAsync(new() { Timeout = 120_000 });
                     await SettleAsync(live);
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/vulkan-driver", "[data-ui-id='admin.models.hardware-tab.vulkan-driver'] >> nth=0");
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/nvidia-vulkan", "[data-ui-id='admin.models.hardware-tab.vulkan-driver.nvidia'] >> nth=0");
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.accelerators']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/accelerators", "[data-ui-id='admin.models.hardware-tab.accelerators'] >> nth=0");
-                    if (await live.Locator("[data-ui-id='admin.models.hardware-tab.calibration']").CountAsync() > 0)
-                        await DetailAsync(live, variant, "embeddings/calibration", "[data-ui-id='admin.models.hardware-tab.calibration'] >> nth=0");
                     await PageAsync(live, variant, "embeddings/hardware", "/admin/models?tab=hardware", new Regions
                     {
                         { "gpus", "[data-ui-id='admin.models.hardware-tab.gpus']" },
@@ -203,6 +199,55 @@ public sealed partial class DocsPartC
         if (runId != default) await UserGuideWaitForRunAsync(runId, TimeSpan.FromMinutes(30));
         if (secondRunId != default) await UserGuideWaitForRunAsync(secondRunId, TimeSpan.FromMinutes(30));
     }
+
+    // ------------------------------------------------------------------ hardware hints of the Hardware tab (stand-in hardware)
+
+    /// <summary>The hints of the Hardware tab that depend on the machine: each screenshot with its own state of <see cref="DocsAcceleratorHints"/>.</summary>
+    private static readonly (DocsAcceleratorHints.Hint Hint, string Name, string Id)[] HardwareHints =
+    [
+        (DocsAcceleratorHints.Hint.VulkanDriver, "embeddings/vulkan-driver", "vulkan-driver"),
+        (DocsAcceleratorHints.Hint.NvidiaVulkan, "embeddings/nvidia-vulkan", "vulkan-driver.nvidia"),
+        (DocsAcceleratorHints.Hint.AccelerationPack, "embeddings/accelerators", "accelerators"),
+        (DocsAcceleratorHints.Hint.Calibration, "embeddings/calibration", "calibration"),
+    ];
+
+    /// <summary>
+    /// The Vulkan driver instructions, the NVIDIA diagnosis, the acceleration pack suggestion and the automatic placement's measurement of the
+    /// Hardware tab, one state at a time (<see cref="DocsAcceleratorHints"/>, read when the tab loads its overview). A state that does not
+    /// appear fails its screenshot.
+    /// </summary>
+    private async Task CaptureHardwareHintsAsync(IPage page, DocsVariant variant)
+    {
+        try
+        {
+            foreach (var (hint, name, id) in HardwareHints)
+            {
+                if (!shots.Wanted(name) || !variant.Takes(name)) continue;
+                // The measurement belongs to a loaded model.
+                if (hint == DocsAcceleratorHints.Hint.Calibration) await LoadDefaultEmbeddingModelAsync();
+                DocsAcceleratorHints.Shown = hint;
+                await GotoAsync(page, "/admin/models?tab=hardware");
+                var selector = $"[data-ui-id='admin.models.hardware-tab.{id}'] >> nth=0";
+                await page.Locator(selector).WaitForAsync();
+                await DetailAsync(page, variant, name, selector);
+            }
+        }
+        finally
+        {
+            DocsAcceleratorHints.Shown = DocsAcceleratorHints.Hint.None;
+        }
+        await GotoAsync(page, "/admin/models?tab=hardware");
+    }
+
+    /// <summary>Loads the default embedding profile's model as "Load now" does (a short test embedding).</summary>
+    private Task LoadDefaultEmbeddingModelAsync() => host.WithScopeAsync(async sp =>
+    {
+        var profile = await sp.GetRequiredService<ContextIndex.Core.Settings.IEmbeddingProfileStore>().GetDefaultAsync()
+                      ?? throw new InvalidOperationException("The installation has no default embedding profile.");
+        var provider = await sp.GetRequiredService<EmbeddingService>().GetProviderAsync(profile.Id, CancellationToken.None)
+                       ?? throw new InvalidOperationException($"The embedding profile {profile.Id} is disabled or missing.");
+        await provider.EmbedAsync(["ContextIndex embedding test"], ContextIndex.Core.Plugins.EmbeddingPurpose.Query, CancellationToken.None);
+    });
 
     // ------------------------------------------------------------------ catalog card: compatibility and expected speed
 

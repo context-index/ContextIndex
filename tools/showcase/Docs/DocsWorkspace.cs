@@ -47,12 +47,25 @@ public sealed partial class DocsScenario
         // The whole step loads and uses the chat models: one generator process at a time (GpuLease).
         await using var gpu = new GpuLease(options.CacheDirectory, log, "workspace");
         await gpu.AcquireAsync();
-        await using var host = await StartAsync("data", new Dictionary<string, string>
+        // The reranker of search/reranked: an example one, in use only during its own capture (DocsSearchReranker), offered by this host only.
+        var configureEvery = DemoHost.ConfigureEvery;
+        DemoHost.ConfigureEvery = services =>
         {
-            ["ContextIndex:Chat:ModelsDirectory"] = Path.Combine(options.CacheDirectory, "chat-models"),
-            // The Support page as shipped (the project's own links); the README images hide it.
-            ["ContextIndex:Support:Enabled"] = "true",
-        }, reuse: true);
+            configureEvery?.Invoke(services);
+            DocsSearchReranker.Register(services);
+        };
+        DemoHost started;
+        try
+        {
+            started = await StartAsync("data", new Dictionary<string, string>
+            {
+                ["ContextIndex:Chat:ModelsDirectory"] = Path.Combine(options.CacheDirectory, "chat-models"),
+                // The Support page as shipped (the project's own links); the README images hide it.
+                ["ContextIndex:Support:Enabled"] = "true",
+            }, reuse: true);
+        }
+        finally { DemoHost.ConfigureEvery = configureEvery; }
+        await using var host = started;
         var user = await host.EnsureAdministratorAsync(AdminUserName, AdminDisplayName, null);
         var scope = DemoHost.AdminScope with { UserId = user.Id, DisplayName = AdminDisplayName };
 
@@ -81,6 +94,7 @@ public sealed partial class DocsScenario
         if (Wants("search/attachment") || Wants("search/attachment-link")) await FindAttachmentAsync(host, scope);
         if (Wants("search/document-load-more")) await FindLongDocumentAsync(host, scope);
         await Group("search/", () => EachVariantAsync(browser, host, state, SearchShotsAsync));
+        await Group("search/reranked", () => SearchRerankedShotsAsync(browser, host, state));
         await Group("explorer/", () => EachVariantAsync(browser, host, state, ExplorerShotsAsync));
         await Group("impact/", () => EachVariantAsync(browser, host, state, ImpactShotsAsync));
         await Group("graph/", () => EachVariantAsync(browser, host, state, GraphShotsAsync));
@@ -272,13 +286,16 @@ public sealed partial class DocsScenario
             await page.SetViewportSizeAsync(original.Width, original.Height);
     }
 
-    /// <summary>A step that may not be available on every page state: logged and skipped instead of ending the group.</summary>
-    private async Task TryShotAsync(string name, DocsVariant variant, Func<Task> shot)
+    /// <summary>
+    /// A step that may not be available on every page state: logged and skipped instead of ending the group (logged as FAILED when the
+    /// screenshot is <paramref name="required"/>: its state is produced by the generator, so it must appear).
+    /// </summary>
+    private async Task TryShotAsync(string name, DocsVariant variant, Func<Task> shot, bool required = false)
     {
         try { await shot(); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            log($"    {name} [{variant}] skipped: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
+            log($"    {name} [{variant}] {(required ? "FAILED" : "skipped")}: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
         }
     }
 
@@ -851,14 +868,7 @@ public sealed partial class DocsScenario
             { "excerpt", ".ci-result-excerpt" },
             { "actions", ".ci-result-actions" },
         }));
-        // The reranked indicator (extension point search-reranker) appears only while a reranker plugin is selected for the projects; the
-        // capture runs when the documentation installation has one.
-        if (await page.Locator("[data-ui-id='search.results.reranking']").CountAsync() > 0)
-            await TryShotAsync("search/reranked", variant, () => shots.DetailAsync(page, variant, "search/reranked", ".ci-cluster:has([data-ui-id='search.results.reranking'])", new Regions
-            {
-                { "summary", ".ci-results-summary" },
-                { "reranked", "[data-ui-id='search.results.reranking']" },
-            }, pad: 16));
+        // search/reranked: SearchRerankedShotsAsync, after this group.
         await TryShotAsync("search/filters", variant, async () =>
         {
             await page.Locator("[data-testid=search-projects-filter]").ClickAsync();
@@ -971,6 +981,33 @@ public sealed partial class DocsScenario
             if (best is { } found) log($"  attachment: {found.Path} ({found.References} pages show it)");
             return best?.Id;
         });
+    }
+
+    /// <summary>
+    /// The results reranked by a search reranker (extension point search-reranker): the indicator appears only while a reranker is selected for
+    /// the searched projects. A pass of its own after the other search captures (the variants run in parallel): the example reranker
+    /// (<see cref="DocsSearchReranker"/>) is in use for this pass only, so every other screenshot shows the fused order.
+    /// </summary>
+    private async Task SearchRerankedShotsAsync(IBrowser browser, DemoHost host, string state)
+    {
+        const string name = "search/reranked";
+        if (!shots.Wanted(name)) return;
+        DocsSearchReranker.Enabled = true;
+        try
+        {
+            await EachVariantAsync(browser, host, state, (page, variant) => !variant.Takes(name) ? Task.CompletedTask : TryShotAsync(name, variant, async () =>
+            {
+                await GotoAsync(page, "/search?q=" + Uri.EscapeDataString(SearchQuery));
+                await page.Locator("[data-ui-id='search.results.reranking'][data-ui-key=applied]").WaitForAsync(new() { Timeout = 60_000 });
+                await SettleAsync(page, 700);
+                await shots.DetailAsync(page, variant, name, ".ci-cluster:has([data-ui-id='search.results.reranking'])", new Regions
+                {
+                    { "summary", ".ci-results-summary" },
+                    { "reranked", "[data-ui-id='search.results.reranking']" },
+                }, pad: 16);
+            }, required: true));
+        }
+        finally { DocsSearchReranker.Enabled = false; }
     }
 
     // ------------------------------------------------------------------ knowledge explorer
@@ -1382,33 +1419,7 @@ public sealed partial class DocsScenario
                 }, "[data-testid=chat-model-popover]"));
                 await page.Keyboard.PressAsync("Escape");
                 await page.WaitForTimeoutAsync(300);
-                // The picker filtered to models that read images: only when an activated model accepts images (a local model with its
-                // projector file next to it, or an endpoint model whose metadata says so); otherwise the filter is not offered and the
-                // screenshot is skipped (never staged: a model without that capability is not shown as one).
-                await TryShotAsync("chat/picker-vision", variant, async () =>
-                {
-                    await page.Locator("[data-testid=chat-model]").ClickAsync();
-                    await page.Locator("[data-testid=chat-model-popover]").WaitForAsync();
-                    try
-                    {
-                        var filter = page.Locator("[data-testid=chat-model-filter-vision]");
-                        if (await filter.CountAsync() == 0) throw new InvalidOperationException("No activated chat model reads images.");
-                        await filter.ClickAsync();
-                        await page.Locator("[data-testid=chat-model-option] [data-testid=model-capability-vision]").First.WaitForAsync();
-                        await page.WaitForTimeoutAsync(300);
-                        await shots.DetailAsync(page, variant, "chat/picker-vision", "[data-testid=chat-model-popover]", await PresentAsync(page, new Regions
-                        {
-                            { "filter", "[data-testid=chat-model-filter-vision]" },
-                            { "icon", "[data-testid=chat-model-option] [data-testid=model-capability-vision]" },
-                        }, "[data-testid=chat-model-popover]"));
-                        await filter.ClickAsync();
-                    }
-                    finally
-                    {
-                        await page.Keyboard.PressAsync("Escape");
-                        await page.WaitForTimeoutAsync(300);
-                    }
-                });
+                // chat/picker-vision: ChatPickerVisionShotsAsync, after the other chat captures.
                 await page.Locator("[data-testid=chat-toggle-reasoning]").ClickAsync(new() { Force = true });
                 await page.Locator("[data-testid=chat-think-hint]").WaitForAsync();
                 await page.WaitForTimeoutAsync(300);
@@ -1576,6 +1587,51 @@ public sealed partial class DocsScenario
                 catch (Exception ex) { log($"    reloading {secondRef}: {ex.Message}"); }
             }
             await DeleteConversationsAsync(host, scope, keep);
+        }
+        await ChatPickerVisionShotsAsync(browser, host, admin, scope, state, conversations.Gin);
+    }
+
+    /// <summary>
+    /// The picker filtered to models that read images: the filter is offered only when an activated model accepts images (a local model with
+    /// its projector file next to it, or an endpoint model whose metadata says so); a model without that capability is never shown as one. The
+    /// capture uses a stand-in that declares the capability itself: an OpenAI-compatible endpoint on this machine whose model metadata lists
+    /// image input (<see cref="DocsVisionEndpoint"/>). A pass of its own after the other chat captures: the endpoint is enabled and its model
+    /// activated for this pass only, then the chat settings are restored, so every other screenshot shows the chat without it.
+    /// </summary>
+    private async Task ChatPickerVisionShotsAsync(IBrowser browser, DemoHost host, ChatAdministrationService admin, AccessScope scope, string state, Guid conversation)
+    {
+        const string name = "chat/picker-vision";
+        if (!shots.Wanted(name)) return;
+        await using var endpoint = await DocsVisionEndpoint.StartAsync();
+        var previous = (await admin.GetOverviewAsync(scope, CancellationToken.None)).Settings;
+        await admin.SaveSettingsAsync(scope, new SaveChatSettingsRequest { Settings = endpoint.Offer(previous) }, CancellationToken.None);
+        try
+        {
+            foreach (var variant in DocsVariant.All.Where(v => v.Takes(name)))
+            {
+                await using var context = await NewContextAsync(browser, host, variant, state);
+                var page = await context.NewPageAsync();
+                await TryShotAsync(name, variant, async () =>
+                {
+                    await GotoAsync(page, $"/chat/{conversation}");
+                    await page.Locator("[data-testid=chat-model]").ClickAsync();
+                    await page.Locator("[data-testid=chat-model-popover]").WaitForAsync();
+                    var filter = page.Locator("[data-testid=chat-model-filter-vision]");
+                    await filter.WaitForAsync(new() { Timeout = 30_000 });
+                    await filter.ClickAsync();
+                    await page.Locator($"[data-testid=chat-model-option][data-ref='{DocsVisionEndpoint.ModelRef}'] [data-testid=model-capability-vision]").WaitForAsync();
+                    await page.WaitForTimeoutAsync(300);
+                    await shots.DetailAsync(page, variant, name, "[data-testid=chat-model-popover]", await PresentAsync(page, new Regions
+                    {
+                        { "filter", "[data-testid=chat-model-filter-vision]" },
+                        { "icon", "[data-testid=chat-model-option] [data-testid=model-capability-vision]" },
+                    }, "[data-testid=chat-model-popover]"));
+                }, required: true);
+            }
+        }
+        finally
+        {
+            await admin.SaveSettingsAsync(scope, new SaveChatSettingsRequest { Settings = previous }, CancellationToken.None);
         }
     }
 

@@ -406,27 +406,33 @@ public sealed partial class DocsPartC
         await CapturePluginCatalogLockedAsync(page, variant);
     }
 
+    /// <summary>The plugin stand-ins of the compatibility and catalog screenshots (<see cref="DocsPluginStandIns"/>), on the main host.</summary>
+    private DocsPluginStandIns PluginStandIns => pluginStandIns ??= new(host.Services);
+    private DocsPluginStandIns? pluginStandIns;
+
     /// <summary>
-    /// The plugin catalog settings locked by the configuration (ContextIndex:Plugins:Catalog:Url / :Enabled) or by the official container: the
-    /// read-only switch and address with the note why. Needs a run whose host sets the catalog configuration; without it, reported and skipped.
+    /// The plugin catalog settings locked by the configuration (ContextIndex:Plugins:Catalog:Url / :Enabled): the read-only switch and address
+    /// with the note why. The configuration is a stand-in's, set only around this capture (the page is loaded again without it).
     /// </summary>
     private async Task CapturePluginCatalogLockedAsync(IPage page, DocsVariant variant)
     {
+        const string name = "plugins/catalog-locked";
+        if (!shots.Wanted(name) || !variant.Takes(name)) return;
+        await GuardAsync($"{name} [{variant}]", () => PluginStandIns.WithLockedCatalogAsync(async () =>
+        {
+            await GotoAsync(page, "/admin/plugins/settings");
+            const string locked = "[data-testid=plugin-catalog-locked]";
+            await page.Locator(locked).WaitForAsync();
+            await page.Locator("[data-testid=plugin-catalog]").ScrollIntoViewIfNeededAsync();
+            await SettleAsync(page);
+            await DetailAsync(page, variant, name, "[data-testid=plugin-catalog-settings]", new Regions
+            {
+                { "enabled", "label:has([data-testid=plugin-catalog-enabled])" },
+                { "url", ".ci-field:has([data-testid=plugin-catalog-url])" },
+                { "note", locked },
+            });
+        }));
         await GotoAsync(page, "/admin/plugins/settings");
-        const string locked = "[data-testid=plugin-catalog-locked]";
-        if (await page.Locator(locked).CountAsync() == 0)
-        {
-            log($"    plugins/catalog-locked [{variant}]: the catalog of this run is not set by the configuration - skipped");
-            return;
-        }
-        await page.Locator("[data-testid=plugin-catalog]").ScrollIntoViewIfNeededAsync();
-        await SettleAsync(page);
-        await DetailAsync(page, variant, "plugins/catalog-locked", "[data-testid=plugin-catalog-settings]", new Regions
-        {
-            { "enabled", "label:has([data-testid=plugin-catalog-enabled])" },
-            { "url", ".ci-field:has([data-testid=plugin-catalog-url])" },
-            { "note", locked },
-        });
     }
 
     /// <summary>Administration → Plugins → Plugin data: the usage per plugin, the details per project and collection, the quota dialog.</summary>
@@ -465,64 +471,72 @@ public sealed partial class DocsPartC
     /// <summary>
     /// The real compatibility of first-party plugins: the section "Plugins for this ContextIndex version" (tested, untested or not compatible
     /// after an update, the offered versions, keep running untested and the consented download), the untested note of the store detail and the
-    /// "not compatible" dialog that Download, Install, Trial or Buy of an incompatible plugin opens. The dialog and the store note need such a
-    /// plugin in the catalog or the cloud store of the run; without one they are reported and skipped.
+    /// "not compatible" dialog that Install of an incompatible catalog plugin opens. Each state is a stand-in (<see cref="DocsPluginStandIns"/>)
+    /// on only around its own capture; a state that does not appear fails the capture (recorded), the others go on.
     /// </summary>
     private async Task CapturePluginVersionLockstepAsync(IPage page, DocsVariant variant)
     {
-        await GotoAsync(page, "/admin/plugins");
-        if (await page.Locator("[data-testid=plugin-host-version]").CountAsync() == 0) return;
-        await page.Locator("[data-testid=plugin-host-version]").ScrollIntoViewIfNeededAsync();
-        await SettleAsync(page);
-        await DetailAsync(page, variant, "plugins/host-version", "[data-testid=plugin-host-version]", new Regions
+        bool Takes(string name) => shots.Wanted(name) && variant.Takes(name);
+
+        // An installed first-party plugin built for an older ContextIndex: compatible and untested.
+        if (Takes("plugins/host-version"))
         {
-            { "hint", ".ci-help" },
-            { "update", "[data-testid=plugin-host-version-update]" },
-            { "acknowledge", "[data-ui-id='admin.plugins.host-version.acknowledge']" },
-            { "state", "[data-ui-id='admin.plugins.host-version.entry.state']" },
-        });
+            await GuardAsync($"plugins/host-version [{variant}]", () => PluginStandIns.WithUntestedPluginAsync(async () =>
+            {
+                await GotoAsync(page, "/admin/plugins");
+                var section = page.Locator("[data-testid=plugin-host-version]");
+                await section.WaitForAsync();
+                await section.ScrollIntoViewIfNeededAsync();
+                await SettleAsync(page);
+                await DetailAsync(page, variant, "plugins/host-version", "[data-testid=plugin-host-version]", new Regions
+                {
+                    { "hint", ".ci-help" },
+                    { "update", "[data-testid=plugin-host-version-update]" },
+                    { "acknowledge", "[data-ui-id='admin.plugins.host-version.acknowledge']" },
+                    { "state", "[data-ui-id='admin.plugins.host-version.entry.state']" },
+                });
+            }));
+            await GotoAsync(page, "/admin/plugins");
+        }
 
         // A compatible plugin not tested with this version: its store detail explains that it runs and that an update is recommended.
-        await GotoAsync(page, "/admin/plugins/store");
-        await SettleAsync(page);
-        const string untested = "[data-testid=plugin-store-card]:has([data-ui-id='admin.plugins.store.card.tested'][data-state=untested]) [data-testid=plugin-store-card-open]";
-        if (await page.Locator(untested).CountAsync() > 0)
+        if (Takes("plugins/store-untested"))
         {
-            await page.Locator(untested).First.ClickAsync();
-            await page.Locator("[data-ui-id='admin.plugins.store.detail.untested']").WaitForAsync();
-            await DetailAsync(page, variant, "plugins/store-untested", "[data-testid=plugin-store-detail-requirements]", new Regions
+            await GuardAsync($"plugins/store-untested [{variant}]", () => PluginStandIns.WithCatalogAsync(async () =>
             {
-                { "untested", "[data-ui-id='admin.plugins.store.detail.untested']" },
-            });
+                await GotoAsync(page, "/admin/plugins/store");
+                await page.Locator("[data-testid=plugin-store-card]:has([data-ui-id='admin.plugins.store.card.tested'][data-state=untested]) [data-testid=plugin-store-card-open]")
+                    .First.ClickAsync();
+                await page.Locator("[data-ui-id='admin.plugins.store.detail.untested']").WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/store-untested", "[data-testid=plugin-store-detail-requirements]", new Regions
+                {
+                    { "untested", "[data-ui-id='admin.plugins.store.detail.untested']" },
+                });
+            }));
             await GotoAsync(page, "/admin/plugins/store");
-            await SettleAsync(page);
         }
-        else log($"    plugins/store-untested [{variant}]: no untested plugin in the store of this run - skipped");
 
-        // The incompatible plugins are in the plugin store (catalog cards, cloud table): an incompatible catalog plugin is installed from its
-        // detail view, so its card is opened first.
-        if (await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").CountAsync() > 0)
+        // An incompatible catalog plugin (it needs a newer plugin API) is installed from its detail view: Install opens the dialog.
+        if (Takes("plugins/incompatible-dialog"))
         {
-            await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").First.ClickAsync();
-            await page.Locator("[data-testid=plugin-store-detail-facts]").WaitForAsync();
+            await GuardAsync($"plugins/incompatible-dialog [{variant}]", () => PluginStandIns.WithCatalogAsync(async () =>
+            {
+                await GotoAsync(page, "/admin/plugins/store");
+                await page.Locator("[data-testid=plugin-store-card][data-compatible=false] [data-testid=plugin-store-card-open]").First.ClickAsync();
+                await page.Locator("[data-testid=plugin-catalog-install-incompatible]").ClickAsync();
+                const string dialog = "dialog[data-testid=plugin-incompatible-dialog]";
+                await page.Locator(dialog).WaitForAsync();
+                await SettleAsync(page, 300);
+                await DetailAsync(page, variant, "plugins/incompatible-dialog", dialog, new Regions
+                {
+                    { "message", "[data-testid=plugin-incompatible-message]" },
+                    { "versions", "[data-testid=plugin-incompatible-versions]" },
+                });
+                await page.Locator("[data-testid=plugin-incompatible-close]").ClickAsync();
+            }));
+            await GotoAsync(page, "/admin/plugins/store");
         }
-        const string trigger = "[data-testid=plugin-catalog-install-incompatible], [data-testid=plugin-cloud-buy-incompatible], " +
-                               "tr:has([data-testid=plugin-cloud-incompatible]) [data-testid=plugin-cloud-install]";
-        if (await page.Locator(trigger).CountAsync() == 0)
-        {
-            log($"    plugins/incompatible-dialog [{variant}]: no incompatible plugin in the catalog or the cloud store of this run - skipped");
-            return;
-        }
-        await page.Locator(trigger).First.ClickAsync();
-        await page.Locator("[data-testid=plugin-incompatible-dialog]").WaitForAsync();
-        await SettleAsync(page, 300);
-        const string dialog = "dialog[data-testid=plugin-incompatible-dialog]";
-        await DetailAsync(page, variant, "plugins/incompatible-dialog", dialog, new Regions
-        {
-            { "message", "[data-testid=plugin-incompatible-message]" },
-            { "versions", "[data-testid=plugin-incompatible-versions]" },
-        });
-        await page.Locator("[data-testid=plugin-incompatible-close]").ClickAsync();
     }
 
     // ------------------------------------------------------------------ Updates (/admin/updates): no check is run (no network)

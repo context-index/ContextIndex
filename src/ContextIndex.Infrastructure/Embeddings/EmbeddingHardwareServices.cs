@@ -1103,6 +1103,12 @@ public sealed record EmbeddingCancelLoadResult
 /// <summary>A device choice in a request: "auto", "cpu", "gpu:&lt;stable id&gt;" or (a profile) null to follow the default.</summary>
 public sealed record SetEmbeddingDeviceRequest(string? Device);
 
+/// <summary>The hardware overview of the local embedding models (the Hardware tab and <c>/api/v1/admin/embedding-hardware</c>).</summary>
+public interface IEmbeddingHardwareService
+{
+    Task<EmbeddingHardwareOverview> GetOverviewAsync(AccessScope scope, bool refresh, CancellationToken cancellationToken);
+}
+
 /// <summary>
 /// The administrators' view and changes of the embedding hardware (the "Hardware" tab of Administration › Embedding models and
 /// <c>/api/v1/admin/embedding-hardware</c>). Changes are validated against what the build and machine offer and audited
@@ -1110,7 +1116,7 @@ public sealed record SetEmbeddingDeviceRequest(string? Device);
 /// </summary>
 public sealed class EmbeddingHardwareService(
     EmbeddingHardwareStore store, EmbeddingHardwareProbe probe, IEmbeddingProfileStore profiles, EmbeddingService embeddings, IAuditLog audit,
-    ModelDownloadService downloads, IDataPaths paths, ContextIndexOptions options, IServiceProvider? services = null)
+    ModelDownloadService downloads, IDataPaths paths, ContextIndexOptions options, IServiceProvider? services = null) : IEmbeddingHardwareService
 {
     private EmbeddingDevicePlanner? Planner => services?.GetService<IEmbeddingDevicePlanner>() as EmbeddingDevicePlanner;
     private EmbeddingVectorGuard? Guard => services?.GetService<EmbeddingVectorGuard>();
@@ -1155,7 +1161,8 @@ public sealed class EmbeddingHardwareService(
         {
             AcceleratorOffers = services?.GetService<Cloud.IPluginOffers>() is { } offers ? await offers.AcceleratorsAsync(scope, cancellationToken) : [],
             NvidiaVulkanReason = environment.NvidiaVulkanReason,
-            NeedsVulkanDriver = NeedsVulkanDriver(OperatingSystem.IsLinux(), environment.HasVulkanAdapter, environment.SystemGpus.Any(g => g.NvmlOnly)),
+            NeedsVulkanDriver = (services?.GetService<IVulkanDriverInstructions>() ?? SystemVulkanDriverInstructions.Instance)
+                .Needed(environment.HasVulkanAdapter, environment.SystemGpus.Any(g => g.NvmlOnly)),
             GpuEnvironment = environment.GpuEnvironment,
             Default = settings.Default, DefaultDeviceName = settings.DefaultDeviceName, GpuSelectable = environment.GpuSelectable,
             GpuUnavailableReason = UnavailableReason(environment), DirectMlBuild = environment.Backend == EmbeddingGpuBackend.DirectML,

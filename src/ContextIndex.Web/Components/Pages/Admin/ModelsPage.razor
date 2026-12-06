@@ -813,7 +813,7 @@
         hardwareError = null;
         try
         {
-            hardware = await QueryAdminAsync((sp, scope, ct) => sp.Get<EmbeddingHardwareService>().GetOverviewAsync(scope, refresh, ct));
+            hardware = await QueryAdminAsync((sp, scope, ct) => sp.Get<IEmbeddingHardwareService>().GetOverviewAsync(scope, refresh, ct));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

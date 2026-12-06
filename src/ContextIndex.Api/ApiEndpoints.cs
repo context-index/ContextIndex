@@ -436,7 +436,7 @@ public static class ApiEndpoints
                 }, http.RequestAborted);
                 return Results.Ok(profile);
             }).Audited("embedding-profile.updated").WithSummary("Create or update an embedding profile (audited).").Produces<EmbeddingProfile>();
-        admin.MapGet("/embedding-hardware", async (HttpContext http, EmbeddingHardwareService service, bool? refresh) =>
+        admin.MapGet("/embedding-hardware", async (HttpContext http, IEmbeddingHardwareService service, bool? refresh) =>
                 Results.Ok(await service.GetOverviewAsync(await http.GetAccessScopeAsync(), refresh ?? false, http.RequestAborted)))
             .WithSummary("Where the local embedding models run: GPU support of this build, the detected GPUs, the default, each profile's choice, plan and current device, and where every catalog model could run.")
             .WithDescription("refresh=true detects the GPUs again. Every option lists whether it can work here (enabled), else the reason (unsupported-os, no-directml, " +
