@@ -336,10 +336,15 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 Plugins = plugins,
             }, scope.DisplayName, cancellationToken);
             if (parsed.Commerce is { } commerce)
-                await store.UpdateConnectionAsync(db, "system", s => s with
+            {
+                // Never a partial status (device flow, account mode, ... unset would hide linking): without a status yet, ask for the full one first;
+                // the signed catalog's switches are merged only into a full status.
+                if ((await store.ReadConnectionAsync(db, cancellationToken)).Status is null) await RefreshStatusAsync(cancellationToken);
+                await store.UpdateConnectionAsync(db, "system", s => s.Status is null ? s : s with
                 {
-                    Status = (s.Status ?? new CloudStatus()) with { SalesOpen = commerce.SalesOpen, TrialsOpen = commerce.TrialsOpen, SignupOpen = commerce.SignupOpen },
+                    Status = s.Status with { SalesOpen = commerce.SalesOpen, TrialsOpen = commerce.TrialsOpen, SignupOpen = commerce.SignupOpen },
                 }, cancellationToken);
+            }
             services.GetService<PluginRuntime>()?.Releases.Replace(PluginReleaseRecords.CloudSource, PluginReleaseRecords.FromCloud(new CloudCatalogState { Plugins = plugins }));
             Count("commerce.catalog.refreshed.ok");
             await AuditAsync(scope, "cloud.catalog-refreshed", client.Host, true,
