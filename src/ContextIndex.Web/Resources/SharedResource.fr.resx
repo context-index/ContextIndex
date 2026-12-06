@@ -6980,7 +6980,7 @@
   <data name="CloudLicenseEmail" xml:space="preserve"><value>E-mail de licence</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Le compte de cette installation pour lequel les postes sont activés. Vide : l'administrateur qui agit.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Lier à un compte</value></data>
-  <data name="CloudLinkHint" xml:space="preserve"><value>Les plugins payants nécessitent un compte ContextIndex Cloud. Les licences Personal gratuites n'en ont pas besoin.</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>Lier ce serveur à un compte ContextIndex Cloud lui procure les licences de ses plugins. Les licences Personal gratuites n'ont pas besoin de compte.</value></data>
   <data name="CloudLinked" xml:space="preserve"><value>Lié à {0}</value></data>
   <data name="CloudLinkedText" xml:space="preserve"><value>Ce serveur est lié en tant que {0} (par {1}, {2}).</value></data>
   <data name="CloudLinkedToast" xml:space="preserve"><value>Lié au compte ContextIndex Cloud {0}.</value></data>
@@ -7470,7 +7470,7 @@
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>Le lien de téléchargement est invalide ou a expiré. Appuyez de nouveau sur le bouton.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>Le type de notification '{0}' ne peut pas être activé tant que son plugin n'est pas utilisable.</value></data>
   <data name="PluginStoreTitle" xml:space="preserve"><value>Boutique de plugins</value></data>
-  <data name="PluginStoreHint" xml:space="preserve"><value>Parcourez les plugins du catalogue de plugins signé et de la boutique ContextIndex Cloud, vérifiez si chacun convient à cet ordinateur, puis installez-le, mettez-le à jour, essayez-le ou achetez-le. Rien ne s'exécute avant votre approbation.</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>Parcourez les plugins du catalogue de plugins signé et de la boutique ContextIndex Cloud, vérifiez si chacun convient à cet ordinateur, puis installez-le ou mettez-le à jour. Rien ne s'exécute avant votre approbation.</value></data>
   <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>Les plugins sont désactivés sur ce serveur.</value></data>
   <data name="PluginStorePluginsOffText" xml:space="preserve"><value>Vous pouvez parcourir la boutique, mais les plugins ne sont installés et exécutés qu'une fois le chargement des plugins activé (ContextIndex:Plugins:Enabled) et ContextIndex redémarré.</value></data>
   <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>Ce serveur ne peut pas joindre la boutique de plugins.</value></data>

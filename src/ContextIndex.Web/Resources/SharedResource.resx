@@ -7027,7 +7027,7 @@
   <data name="CloudUnlink" xml:space="preserve"><value>Unlink</value></data>
   <data name="CloudLastSync" xml:space="preserve"><value>Last licence check {0}: {1}</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Link to an account</value></data>
-  <data name="CloudLinkHint" xml:space="preserve"><value>Paid plugins need a ContextIndex Cloud account. Free Personal licences need no account.</value></data>
+  <data name="CloudLinkHint" xml:space="preserve"><value>Linking this server to a ContextIndex Cloud account provides the licences of its plugins. Free Personal licences need no account.</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Licence e-mail</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>The account of this installation that seats are activated for. Empty: the administrator who acts.</value></data>
   <data name="CloudFreeLicenseState" xml:space="preserve"><value>Free Personal licence of {0}: valid until {1}, renews automatically after {2} while this server is online.</value></data>
@@ -7483,7 +7483,7 @@
   <data name="Svc_PluginDownloadExpired" xml:space="preserve"><value>The download link is invalid or has expired. Press the button again.</value></data>
   <data name="Svc_NtfPluginTypeUnavailable" xml:space="preserve"><value>The notification type '{0}' cannot be switched on while its plugin is not usable.</value></data>
   <data name="PluginStoreTitle" xml:space="preserve"><value>Plugin store</value></data>
-  <data name="PluginStoreHint" xml:space="preserve"><value>Browse the plugins of the signed plugin catalog and of the ContextIndex Cloud store, see whether each one fits this computer, and install, update, try or buy it. Nothing runs before you approve it.</value></data>
+  <data name="PluginStoreHint" xml:space="preserve"><value>Browse the plugins of the signed plugin catalog and of the ContextIndex Cloud store, see whether each one fits this computer, and install or update it. Nothing runs before you approve it.</value></data>
   <data name="PluginStorePluginsOffTitle" xml:space="preserve"><value>Plugins are turned off on this server.</value></data>
   <data name="PluginStorePluginsOffText" xml:space="preserve"><value>You can browse the store, but plugins are installed and run only after plugin loading is switched on (ContextIndex:Plugins:Enabled) and ContextIndex is restarted.</value></data>
   <data name="PluginStoreOfflineTitle" xml:space="preserve"><value>This server cannot reach the plugin store.</value></data>
