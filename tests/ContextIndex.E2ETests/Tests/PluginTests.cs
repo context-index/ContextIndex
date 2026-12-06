@@ -142,11 +142,11 @@ public sealed class PluginTests(PluginServerFixture fixture, PlaywrightFixture p
         await GotoAsync("/admin/plugins");
         await Expect(Card.Locator("[data-testid=plugin-status]")).ToHaveTextAsync("Needs approval");
         await Expect(Card).ToContainTextAsync("Protocol Buffers (sample plugin)");
-        // Installing packages is not offered yet (ContextIndex:Plugins:PackageInstallAvailable off): the section says so, the present plugin works.
+        // Installing packages is on by default (ContextIndex:Plugins:PackageInstallAvailable): the section offers the upload next to the present plugin.
         await Page.GetByTestId("plugin-upload-open").ClickAsync();
         var install = Page.Locator("[data-testid=plugin-install]");
-        await Expect(install.Locator("[data-testid=plugin-install-unavailable]")).ToContainTextAsync("Plugins are not available yet");
-        await Expect(install.Locator("[data-testid=plugin-upload]")).ToHaveCountAsync(0);
+        await Expect(install.Locator("[data-testid=plugin-upload]")).ToBeVisibleAsync();
+        await Expect(install.Locator("[data-testid=plugin-install-unavailable]")).ToHaveCountAsync(0);
         await Expect(install.Locator("[data-testid=plugin-instance-id]")).ToBeVisibleAsync();
         await Page.Keyboard.PressAsync("Escape");
         await ExpandAsync();

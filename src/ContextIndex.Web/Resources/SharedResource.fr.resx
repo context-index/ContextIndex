@@ -2893,8 +2893,8 @@
   <data name="MadeInSwitzerland" xml:space="preserve"><value>Fait avec amour en Suisse</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Fait avec {0} en Suisse</value></data>
   <data name="PluginInstallSection" xml:space="preserve"><value>Installer ou mettre à jour un plugin</value></data>
-  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Les plugins ne sont pas encore disponibles</value></data>
-  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>L'installation de plugins n'est pas encore possible. Les nouveaux plugins seront annoncés sur la page des versions.</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>L'installation de plugins est désactivée</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>L'installation de paquets de plugins est désactivée sur ce serveur (ContextIndex:Plugins:PackageInstallAvailable). Les plugins installés continuent de fonctionner. Les nouveaux plugins sont annoncés sur la page des versions.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>Page des versions</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>Déposez un paquet de plugin (.cipkg) ici</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>Ou choisissez un fichier. Le paquet est validé et la signature de son éditeur vérifiée ; rien ne s'exécute avant que vous ne l'approuviez. Une fois approuvées, les mises à jour remplacent la version en cours d'exécution sans redémarrage.</value></data>
@@ -7493,8 +7493,8 @@
   <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>La dernière actualisation a échoué : {0}</value></data>
   <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Rien à afficher tant que la boutique est injoignable</value></data>
   <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Les plugins apparaissent ici dès que ce serveur peut de nouveau joindre le catalogue.</value></data>
-  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Aucun plugin n'est encore publié</value></data>
-  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Le catalogue est configuré et vérifié, mais ne liste encore aucun plugin. Les nouveaux plugins apparaissent ici après la prochaine actualisation.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Le catalogue ne liste aucun plugin</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>Le catalogue est configuré et vérifié, mais ne liste aucun plugin. Les nouveaux plugins apparaissent ici après la prochaine actualisation.</value></data>
   <data name="PluginStoreOpenSource" xml:space="preserve"><value>Ouvrir Source du catalogue</value></data>
   <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Rechercher des plugins</value></data>
   <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Nom, éditeur ou fonctionnalité</value></data>

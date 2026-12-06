@@ -2893,8 +2893,8 @@
   <data name="MadeInSwitzerland" xml:space="preserve"><value>Hecho con cariño en Suiza</value></data>
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Hecho con {0} en Suiza</value></data>
   <data name="PluginInstallSection" xml:space="preserve"><value>Instalar o actualizar un plugin</value></data>
-  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Los plugins aún no están disponibles</value></data>
-  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Todavía no se pueden instalar plugins. Los nuevos plugins se anunciarán en la página de versiones.</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>La instalación de plugins está desactivada</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>La instalación de paquetes de plugins está desactivada en este servidor (ContextIndex:Plugins:PackageInstallAvailable). Los plugins instalados siguen funcionando. Los nuevos plugins se anuncian en la página de versiones.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>Página de versiones</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>Suelte aquí un paquete de plugin (.cipkg)</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>O elija un archivo. Se valida el paquete y se comprueba la firma del editor; no se ejecuta nada hasta que usted lo apruebe. Una vez aprobadas, las actualizaciones sustituyen a la versión en ejecución sin reiniciar.</value></data>
@@ -7493,8 +7493,8 @@
   <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>La última actualización falló: {0}</value></data>
   <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>No hay nada que mostrar mientras la tienda no esté accesible</value></data>
   <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>Los plugins aparecerán aquí en cuanto este servidor pueda volver a acceder al catálogo.</value></data>
-  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>Todavía no hay plugins publicados</value></data>
-  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>El catálogo está configurado y verificado, pero todavía no incluye plugins. Los plugins nuevos aparecerán aquí tras la próxima actualización.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>El catálogo no incluye plugins</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>El catálogo está configurado y verificado, pero no incluye plugins. Los plugins nuevos aparecerán aquí tras la próxima actualización.</value></data>
   <data name="PluginStoreOpenSource" xml:space="preserve"><value>Abrir Origen del catálogo</value></data>
   <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Buscar plugins</value></data>
   <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Nombre, editor o función</value></data>

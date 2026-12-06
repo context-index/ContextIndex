@@ -328,7 +328,7 @@ public sealed partial class DocsPartC
         });
         await DetailAsync(page, variant, "plugins/tabs", "[data-ui-id='admin.plugins.tabs']");
         await page.GetByTestId("plugin-upload-open").ClickAsync();
-        await DetailAsync(page, variant, "plugins/install-unavailable", "[data-testid=plugin-install]");
+        await DetailAsync(page, variant, "plugins/install", "[data-testid=plugin-install]");
         await page.Keyboard.PressAsync("Escape");
         await CapturePluginStoreAsync(page, variant);
         await GotoAsync(page, "/admin/plugins/settings");

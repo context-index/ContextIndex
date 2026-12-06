@@ -16,8 +16,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ContextIndex.Web.Tests;
 
 /// <summary>
-/// "Install or update a plugin": the "not available yet" state with the release page link (ContextIndex:Plugins:PackageInstallAvailable
-/// off, the default) and the package upload once the switch is on.
+/// "Install or update a plugin": the package upload (ContextIndex:Plugins:PackageInstallAvailable on, the default) and the "turned off"
+/// state with the release page link once an administrator has turned the switch off.
 /// </summary>
 public sealed class PluginInstallSectionTests : IAsyncDisposable
 {
@@ -56,12 +56,13 @@ public sealed class PluginInstallSectionTests : IAsyncDisposable
     }
 
     [Fact]
-    public void By_default_the_section_says_plugins_are_not_available_and_links_the_release_page_in_a_new_tab()
+    public void Turned_off_the_section_says_so_and_links_the_release_page_in_a_new_tab()
     {
         var cut = Render();
         var state = Dom.One(cut, "[data-testid=plugin-install-unavailable]");
-        Assert.Contains("Plugins are not available yet", state.TextContent, StringComparison.Ordinal);
-        Assert.Contains("New plugins will be announced on the release page.", state.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Installing plugins is turned off", state.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Installing plugin packages is turned off on this server", state.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("yet", state.TextContent, StringComparison.Ordinal);
         var link = Dom.One(cut, "a[data-testid=plugin-releases-link]");
         Assert.Equal("https://github.com/acme/contextindex/releases", link.GetAttribute("href"));
         Assert.Equal("_blank", link.GetAttribute("target"));
@@ -79,7 +80,7 @@ public sealed class PluginInstallSectionTests : IAsyncDisposable
     public void Without_support_links_the_text_stays_and_the_link_is_hidden()
     {
         var cut = Render(supportLinks: false);
-        Assert.Contains("New plugins will be announced on the release page.", Dom.One(cut, "[data-testid=plugin-install-unavailable]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("New plugins are announced on the release page.", Dom.One(cut, "[data-testid=plugin-install-unavailable]").TextContent, StringComparison.Ordinal);
         Assert.Empty(Dom.All(cut, "[data-testid=plugin-releases-link]"));
         Assert.Empty(Dom.All(cut, "[data-testid=plugin-upload]"));
     }
@@ -102,6 +103,9 @@ public sealed class PluginInstallSectionTests : IAsyncDisposable
     }
 
     [Fact]
+    public void The_switch_is_on_by_default() => Assert.True(new ContextIndexOptions().Plugins.PackageInstallAvailable);
+
+    [Fact]
     public void With_the_switch_on_the_package_upload_is_shown()
     {
         var cut = Render(installAvailable: true);
@@ -114,9 +118,9 @@ public sealed class PluginInstallSectionTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("ar", "المكوّنات الإضافية غير متاحة بعد", "صفحة الإصدارات")]
-    [InlineData("de", "Plugins sind noch nicht verfügbar", "Release-Seite")]
-    public void The_not_available_state_is_localized(string culture, string title, string link)
+    [InlineData("ar", "تثبيت المكوّنات الإضافية متوقف", "صفحة الإصدارات")]
+    [InlineData("de", "Die Installation von Plugins ist ausgeschaltet", "Release-Seite")]
+    public void The_turned_off_state_is_localized(string culture, string title, string link)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
         var cut = Render();

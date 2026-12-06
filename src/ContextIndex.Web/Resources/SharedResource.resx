@@ -2907,8 +2907,8 @@
   <data name="MadeInSwitzerlandVisual" xml:space="preserve"><value>Made with {0} in Switzerland</value></data>
   <!-- Plugin packages, publisher signatures and licenses -->
   <data name="PluginInstallSection" xml:space="preserve"><value>Install or update a plugin</value></data>
-  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Plugins are not available yet</value></data>
-  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Installing plugins is not possible yet. New plugins will be announced on the release page.</value></data>
+  <data name="PluginInstallUnavailableTitle" xml:space="preserve"><value>Installing plugins is turned off</value></data>
+  <data name="PluginInstallUnavailableText" xml:space="preserve"><value>Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable). Installed plugins keep working. New plugins are announced on the release page.</value></data>
   <data name="PluginReleasePage" xml:space="preserve"><value>Release page</value></data>
   <data name="PluginUploadTitle" xml:space="preserve"><value>Drop a plugin package (.cipkg) here</value></data>
   <data name="PluginUploadHint" xml:space="preserve"><value>Or choose a file. The package is validated and its publisher signature checked; nothing runs until you approve it. Updates replace the running version without a restart once approved.</value></data>
@@ -7506,8 +7506,8 @@
   <data name="PluginStoreEmptyText_catalog-error" xml:space="preserve"><value>The last refresh failed: {0}</value></data>
   <data name="PluginStoreEmpty_offline" xml:space="preserve"><value>Nothing to show while the store is unreachable</value></data>
   <data name="PluginStoreEmptyText_offline" xml:space="preserve"><value>The plugins appear here as soon as this server can reach the catalog again.</value></data>
-  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>No plugins are published yet</value></data>
-  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>The catalog is set up and verified but lists no plugins yet. New plugins appear here after the next refresh.</value></data>
+  <data name="PluginStoreEmpty_nothing-published" xml:space="preserve"><value>The catalog lists no plugins</value></data>
+  <data name="PluginStoreEmptyText_nothing-published" xml:space="preserve"><value>The catalog is set up and verified but lists no plugins. New plugins appear here after the next refresh.</value></data>
   <data name="PluginStoreOpenSource" xml:space="preserve"><value>Open Catalog source</value></data>
   <data name="PluginStoreSearchLabel" xml:space="preserve"><value>Search plugins</value></data>
   <data name="PluginStoreSearchPlaceholder" xml:space="preserve"><value>Name, publisher or feature</value></data>
