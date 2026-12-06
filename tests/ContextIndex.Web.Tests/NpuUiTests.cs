@@ -20,7 +20,7 @@ namespace ContextIndex.Web.Tests;
 
 /// <summary>
 /// The NPU option (general and per model) in its states: no NPU (disabled), a model that cannot run on an NPU (disabled with the reason),
-/// the paid NPU acceleration plugin missing (offered: switching it on opens where to get the plugin, nothing changes), supported (works).
+/// the NPU plugin missing (offered: switching it on opens where to get one, nothing changes), supported (works).
 /// Not parallel with the other resource-limit tests: the NPU evaluators and the policy are process-wide.
 /// </summary>
 [Collection(ResourceLimitsUiTests.Collection)]
@@ -100,12 +100,12 @@ public sealed class NpuUiTests : IAsyncDisposable
         var settings = new SystemSettings();
         var cut = Panel(settings);
         cut.WaitForAssertion(() => Assert.False(One(cut, "#settings-use-npu").HasAttribute("disabled")), TestHost.Wait);
-        Assert.Contains("possible with the paid plugin NPU acceleration", One(cut, "[data-testid=resource-limits-npu-note]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("possible with an NPU plugin", One(cut, "[data-testid=resource-limits-npu-note]").TextContent, StringComparison.Ordinal);
         Assert.Equal(NpuPluginDialog.StoreLink, One(cut, "[data-testid=resource-limits-npu-plugin]").GetAttribute("href"));
 
         One(cut, "#settings-use-npu").Change(true);
         var dialog = cut.WaitForElement("[data-testid=npu-plugin-dialog]", TestHost.Wait);
-        Assert.Contains("Your NPU can run this model. NPU acceleration is provided by the paid plugin NPU acceleration.", dialog.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Your NPU can run this model. NPU acceleration is provided by a plugin.", dialog.TextContent, StringComparison.Ordinal);
         Assert.Equal("admin.settings.resource-limits.npu.plugin", One(cut, "[data-testid=npu-plugin-text]").GetAttribute("data-ui-id"));
         Assert.False(settings.UseNpu);
         var usage = context.Services.GetRequiredService<Core.Usage.FeatureUsageCounters>();
@@ -181,7 +181,7 @@ public sealed class NpuUiTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("multilingual-e5-small-fp16", false, "paid plugin NPU acceleration")]
+    [InlineData("multilingual-e5-small-fp16", false, "an NPU plugin")]
     [InlineData("qwen3-embedding-0.6b", true, "decoder model")]
     public void A_models_NPU_choice_is_offered_with_the_plugin_or_disabled_with_the_reason(string model, bool disabled, string note)
     {

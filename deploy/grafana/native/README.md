@@ -6,8 +6,8 @@
 
 ```powershell
 # ContextIndex repository
-.\deploy\grafana\native\install.ps1 -Root D:\ContextIndex-grafana
-.\deploy\grafana\native\start.ps1 -Root D:\ContextIndex-grafana
+.\deploy\grafana\native\install.ps1 -Root "$env:LOCALAPPDATA\ContextIndex-grafana"
+.\deploy\grafana\native\start.ps1 -Root "$env:LOCALAPPDATA\ContextIndex-grafana"
 ```
 
 | | ContextIndex |
@@ -29,5 +29,5 @@
 | Grafana | <http://127.0.0.1:19300/d/contextindex-overview> |
 
 ```powershell
-.\deploy\grafana\native\stop.ps1 -Root D:\ContextIndex-grafana
+.\deploy\grafana\native\stop.ps1 -Root "$env:LOCALAPPDATA\ContextIndex-grafana"
 ```
