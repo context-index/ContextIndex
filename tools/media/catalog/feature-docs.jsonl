@@ -3546,7 +3546,7 @@
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/contextindex-cloud", "rules": ["quote PluginCatalogFree"]}
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/plugin-store", "rules": ["quote PluginCatalogFree"]}
 {"feature": "admin.plugins.assemblies.card.license.free", "page": "administration/plugins", "rules": ["quote PluginFreeLicenseActive","quote PluginFreeLicenseExpired","quote PluginFreeLicenseFailed","screenshot plugins/credential-remove","screenshot plugins/free-licence"]}
-{"feature": "admin.plugins.assemblies.card.license.free.confirm", "page": "administration/plugins", "rules": ["quote CloudReconfirm","screenshot plugins/credential-remove"]}
+{"feature": "admin.plugins.assemblies.card.license.free.confirm", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.free.get", "page": "administration/plugins", "rules": ["quote CloudGetFree","screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.internet-required", "page": "administration/plugins", "rules": ["quote PluginActivationInternetRequired","screenshot plugins/credential-remove"]}
 {"feature": "admin.plugins.assemblies.card.license.non-commercial", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove"]}
@@ -3715,7 +3715,7 @@
 {"feature": "admin.plugins.cloud.check", "page": "administration/contextindex-cloud", "rules": ["quote CloudCheck","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.connection", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.connection", "page": "administration/oauth-clients", "rules": ["child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel","child admin.plugins.cloud.recover.cancel"]}
-{"feature": "admin.plugins.cloud.connection", "page": "administration/plugins", "rules": ["child admin.plugins.cloud.free-license.reconfirm","child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel"]}
+{"feature": "admin.plugins.cloud.connection", "page": "administration/plugins", "rules": ["child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel","child admin.plugins.cloud.recover.cancel"]}
 {"feature": "admin.plugins.cloud.connection", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.purchase-completed"]}
 {"feature": "admin.plugins.cloud.connection", "page": "user-guide/ai-chat", "rules": ["child admin.plugins.cloud.pending.cancel","child admin.plugins.cloud.purchase-pending.cancel","child admin.plugins.cloud.recover.cancel"]}
 {"feature": "admin.plugins.cloud.connection", "page": "user-guide/interface", "rules": ["child admin.plugins.cloud.purchase-completed.dismiss"]}
@@ -3775,7 +3775,6 @@
 {"feature": "admin.plugins.cloud.free-license.dialog", "page": "user-guide/projects", "rules": ["child admin.plugins.cloud.free-license.cancel"]}
 {"feature": "admin.plugins.cloud.free-license.non-commercial", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.free-license.reconfirm", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
-{"feature": "admin.plugins.cloud.free-license.reconfirm", "page": "administration/plugins", "rules": ["quote CloudReconfirm"]}
 {"feature": "admin.plugins.cloud.free-license.terms", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.license-email", "page": "administration/contextindex-cloud", "rules": ["quote CloudLicenseEmail","screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.link", "page": "administration/contextindex-cloud", "rules": ["quote CloudLink","screenshot plugins/cloud-install-free-terms"]}
