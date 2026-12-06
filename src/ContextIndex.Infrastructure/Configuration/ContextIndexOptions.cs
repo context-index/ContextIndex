@@ -209,8 +209,12 @@ public sealed class AccelerationOptions
 
 public sealed class PluginOptions
 {
-    /// <summary>Load external plugin assemblies from the plugins directory. Off by default.</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Load external plugin assemblies from the plugins directory. On by default: a plugin still runs only after an administrator approved it
+    /// (Administration → Plugins, or its hash in <see cref="ApprovedSha256"/>). Administrators turn it off to load no plugins at all; the
+    /// change takes effect after a restart.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
     /// <summary>
     /// Directory plugins are discovered in. Default: <c>&lt;data&gt;/plugins</c>; a relative path is resolved against the data
     /// directory. Only files inside this directory are considered (symbolic links and junctions are not followed).

@@ -185,7 +185,7 @@ Commands (contextindex <command> --help shows the options of a command; L = loca
 | `ContextIndex__Database__Migrations__BackupDirectory` | Πού αποθηκεύονται τα αντίγραφα ασφαλείας του `backup` και τα αντίγραφα ασφαλείας πριν από την αναβάθμιση του `migrate` (προεπιλογή `<data>/backups`). |
 | `ContextIndex__Database__Migrations__LockTimeoutSeconds` | Πόσο περιμένει το `migrate` για μια άλλη διεργασία που αλλάζει το σχήμα (προεπιλογή `120`). |
 | `ContextIndex__DataProtection__CertificatePath`, `ContextIndex__DataProtection__CertificatePassword` | Το πιστοποιητικό PFX που κρυπτογραφεί την κλειδοθήκη κατά την αποθήκευση. Πρέπει να είναι το ίδιο με εκείνο της εφαρμογής ιστού. |
-| `ContextIndex__Plugins__Enabled` | Πρέπει να είναι `true` για το `plugins install`. |
+| `ContextIndex__Plugins__Enabled` | Φόρτωση προσθέτων, ενεργοποιημένη από προεπιλογή· το `plugins install` απορρίπτεται όσο η τιμή είναι `false`. |
 | `ContextIndex__AllowedSourceRoots__0`, `__1`, … | Οι επιτρεπόμενοι ριζικοί κατάλογοι πηγών βάσει των οποίων το `projects add` ελέγχει τους φακέλους. |
 | `ContextIndex__Models__DownloadBaseUrl` | Ένας κατοπτρικός διακομιστής για το `models download`. |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | Ο κωδικός πρόσβασης για τα `setup-admin` και `reset-password`, χωρίς προτροπή εισαγωγής. |
