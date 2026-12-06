@@ -118,11 +118,24 @@ public static class McpTelemetry
         var user = context.User;
         var authenticated = user?.Identity?.IsAuthenticated == true;
         var (textChars, responseBytes) = Measure(result);
+        var operation = name is not null && KnownTools.Contains(name) ? name : "(unknown)";
+        // The request's trace span (Tempo) names the tool, like the metrics do: a fixed tool name, never an argument. The span is the
+        // ASP.NET Core one, also when the MCP SDK has started a child activity of its own for the call (a listener for its source).
+        for (var span = Activity.Current; span is not null; span = span.Parent)
+        {
+            if (span.Source.Name != "Microsoft.AspNetCore") continue;
+            if (span.IsAllDataRequested)
+            {
+                span.SetTag("mcp.method.name", "tools/call");
+                span.SetTag("gen_ai.tool.name", operation);
+            }
+            break;
+        }
         telemetry.Record(new RequestObservation
         {
             Channel = RequestChannels.Mcp,
             Transport = transport,
-            Operation = name is not null && KnownTools.Contains(name) ? name : "(unknown)",
+            Operation = operation,
             StatusCode = cancelled ? 499 : failed && status < 400 ? 500 : status,
             DurationMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             ProjectId = ProjectOf(context.Params?.Arguments),
