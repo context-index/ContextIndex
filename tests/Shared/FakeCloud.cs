@@ -300,7 +300,7 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("GET", _) when path == $"/catalog/v1/hosts/{HostVersion}/index.json.sig" => CatalogResponse(CatalogSignature(authorized && Tester), authorized && Tester),
                 ("GET", _) when path.StartsWith("/catalog/v1/hosts/", StringComparison.Ordinal) => Problem(404, "not-found", "No catalog for this version."),
                 ("POST", "/api/v1/free-licenses") => FreeLicense(body, authorized),
-                ("POST", "/api/v1/free-plugin-licenses") when !NoFreePluginLicenses => FreePluginLicense(body),
+                ("POST", "/api/v1/free-plugin-licenses") when !NoFreePluginLicenses => FreePluginLicense(body, authorized),
                 ("GET", "/api/v1/trials/policy") => TrialPolicy(uri.Query),
                 ("POST", "/api/v1/trials") => Trial(body, authorized),
                 ("GET" or "POST", "/api/v1/licenses") => authorized ? Json(new { licenses = LicensesJson() }) : Problem(401, "unauthorized", "An instance token is required."),
@@ -719,7 +719,7 @@ public sealed class FakeCloud : HttpMessageHandler
     }
 
     /// <summary>The free-plugin licence (licence kind free): free plugins only, no confirmation, edition Free, commercial use included.</summary>
-    private HttpResponseMessage FreePluginLicense(byte[] body)
+    private HttpResponseMessage FreePluginLicense(byte[] body, bool authorized)
     {
         var json = JsonNode.Parse(body)!;
         var pluginId = json["pluginId"]?.GetValue<string>() ?? "";
@@ -741,7 +741,8 @@ public sealed class FakeCloud : HttpMessageHandler
         var license = Issue(new LicensePayload
         {
             FormatVersion = 2, LicenseId = "LIC-" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6)), PluginIds = [pluginId],
-            Customer = new LicenseCustomer($"installation-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8))}@{LicenseEditions.AnonymousPersonalDomain}"),
+            // Like the real cloud: a linked installation (instance token) gets the licence of its account; without one, the anonymous installation record.
+            Customer = new LicenseCustomer(authorized ? AccountEmail : $"installation-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8))}@{LicenseEditions.AnonymousPersonalDomain}"),
             Licensee = "ContextIndex free plugin", IssuedAt = now.AddSeconds(-5), ExpiresAt = now.AddDays(FreePluginLicenseDays), GraceDays = FreePluginGraceDays,
             Features = [pluginId], Edition = LicenseEditions.Free, Seats = new LicenseSeats(), SubscriptionId = subscription,
         });

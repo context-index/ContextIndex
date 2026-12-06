@@ -1014,14 +1014,21 @@ public sealed partial class PluginLicenseService(ContextIndexDbContext db, Plugi
     /// <summary>
     /// Matches a seat e-mail: an enabled account of this installation. A free licence issued to this installation without an account (edition Free
     /// or Personal with the placeholder customer e-mail of the cloud contract) has its seat activated for that placeholder: it matches for this
-    /// licence only, confirmed by the installation itself through its hardware-bound seat certificate (like the customer e-mail).
+    /// licence only, confirmed by the installation itself through its hardware-bound seat certificate (like the customer e-mail). A free-plugin
+    /// licence (edition Free) issued to the account this installation is linked to may have its seat activated for that account's e-mail, also
+    /// when no account of this installation has it (a linked installation always gets its free licence in the account's name).
     /// </summary>
-    private Task<LicenseAccountMatch> MatchSeatAsync(LicensePayload payload, string email, CancellationToken cancellationToken) =>
-        payload.Edition is LicenseEditions.Free or LicenseEditions.Personal && LicenseEditions.IsAnonymousPersonalEmail(email)
-        && string.Equals(email.Trim(), payload.Customer?.Email, StringComparison.OrdinalIgnoreCase)
-            ? Task.FromResult(new LicenseAccountMatch(true, "this installation",
-                "The placeholder e-mail of a free licence issued to this installation without an account (confirmed by this installation's seat)."))
-            : accounts.MatchSeatAsync(email, cancellationToken);
+    private async Task<LicenseAccountMatch> MatchSeatAsync(LicensePayload payload, string email, CancellationToken cancellationToken)
+    {
+        var customerEmail = string.Equals(email.Trim(), payload.Customer?.Email?.Trim(), StringComparison.OrdinalIgnoreCase);
+        if (payload.Edition is LicenseEditions.Free or LicenseEditions.Personal && LicenseEditions.IsAnonymousPersonalEmail(email) && customerEmail)
+            return new LicenseAccountMatch(true, "this installation",
+                "The placeholder e-mail of a free licence issued to this installation without an account (confirmed by this installation's seat).");
+        var match = await accounts.MatchSeatAsync(email, cancellationToken);
+        if (match.Matched || payload.Edition != LicenseEditions.Free || !customerEmail) return match;
+        var customer = await accounts.MatchCustomerAsync(email, await LicenseSettingsStore.ReadOptionsAsync(db, cancellationToken), cancellationToken);
+        return customer.Matched ? customer : match;
+    }
 
     private async Task<(byte[] File, SeatActivationRequest Request)> BuildRequestAsync(LicensePayload payload, SeatActivationBody body, string purpose,
         string? previousCertificateId, CancellationToken cancellationToken)
