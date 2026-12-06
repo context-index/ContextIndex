@@ -95,7 +95,7 @@
                     </li>
                 }
             </ul>
-            <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["FreePluginTermsText"]</Callout>
+            <FreePluginTermsNotice UiId="admin.plugins.host-version.licence-terms" @bind-LicenseTermsVersion="licenseTerms" />
             <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-host-version-free-terms"
                       data-ui-id="admin.plugins.host-version.accept-free-terms" />
             <Checkbox @bind-Value="consent" Label="@L["PluginHostVersionConsent"]" data-testid="plugin-host-version-consent"
@@ -129,6 +129,8 @@
     private PluginHostVersionStatus? status;
     private PluginHostVersionUpdateResult? result;
     private bool busy, updateOpen, consent, termsAccepted;
+    /// <summary>The version of the licence terms the free-plugin terms link, null when none are linked.</summary>
+    private string? licenseTerms;
 
     private IReadOnlyList<PluginHostVersionItem> Updatable => status?.Plugins.Where(p => p.CanUpdate).ToList() ?? [];
     private IReadOnlyList<PluginHostVersionItem> Acknowledgeable =>
@@ -162,7 +164,8 @@
     {
         busy = true;
         FieldErrors.Clear();
-        var request = new PluginHostVersionUpdateRequest(consent, Updatable.Select(p => p.PluginId).ToList(), termsAccepted, termsAccepted ? FreePluginTerms.Version : null);
+        var request = new PluginHostVersionUpdateRequest(consent, Updatable.Select(p => p.PluginId).ToList(), termsAccepted, termsAccepted ? FreePluginTerms.Version : null,
+            termsAccepted ? licenseTerms : null);
         if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginHostVersionService>().UpdateAsync(scope, request, ct))))
         {
             if (result!.Failed == 0) updateOpen = false;

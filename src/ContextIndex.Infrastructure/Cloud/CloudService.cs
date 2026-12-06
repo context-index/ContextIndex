@@ -35,7 +35,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// </summary>
 public sealed partial class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
     InstanceIdentity identity, PluginLicenseService licenses, ILicenseAccountProvider accounts, IServiceProvider services, IAuditLog audit,
-    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader, ICloudFreeLicenseReader
+    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader, ICloudFreeLicenseReader, ICloudTermsReader
 {
     /// <summary>The actor of the background service's renewals.</summary>
     public static readonly AccessScope SystemScope = new()
@@ -442,6 +442,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var compatibility = CompatibilityOf(p);
             var retired = p.State == "retired";
             var business = p.Audience == "business";
+            // A free plugin gets the free-plugin licence automatically on install: never the Personal licence, even when the catalog lists one.
+            var freePlugin = !retired && p.FreeLicense?.Available == true;
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
                 x.Amounts is { Count: > 0 } amounts ? amounts : new Dictionary<string, long> { [(x.Currency ?? "chf").ToLowerInvariant()] = x.Amount }, x.SaleAmounts, x.SaleEndsAt,
@@ -449,7 +451,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 .Where(x => !(business && x.Edition == LicenseEditions.Professional)).ToList();
             return new CloudStoreItem(p.Id!, Clip(p.Name, 200)!, Clip(p.Version, 64) ?? "", Clip(p.Description, 2000), Clip(p.Publisher, 200), HttpsOrNull(p.Url),
                 HttpsOrNull(p.StoreUrl), p.Category == "ui" ? "ui" : "feature", business ? "business" : "all", p.Licensing == "device+users" ? "device+users" : "device", retired,
-                !retired && !business && p.Personal?.Available == true, p.Personal?.LicenseDays,
+                !retired && !business && p.Personal?.Available == true && !freePlugin, p.Personal?.LicenseDays,
                 !retired && p.Trial?.Available == true && (p.IsTest || commerce?.TrialsOpen != false), p.Trial?.Days,
                 !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false), prices, p.Package?.SizeBytes is > 0 ? p.Package.SizeBytes : null,
                 installed.GetValueOrDefault(p.Id!),
@@ -457,6 +459,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 state.FreeLicenses.TryGetValue(p.Id!, out var free) ? FreeInfo(free, now) : null)
             {
                 IsTest = p.IsTest,
+                FreeLicenseAvailable = freePlugin,
                 Compatibility = compatibility,
                 Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
                 Purchasable = !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false) && compatibility.Compatible,
@@ -502,10 +505,26 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var result = await client.GetAsync<CloudDocuments>("api/v1/documents", null, cancellationToken);
         await RecordContactAsync(result, cancellationToken);
         if (!result.Succeeded) throw Failure(result, "cloud");
-        var terms = result.Value!.Documents?.FirstOrDefault(d => d.Kind == CloudProtocol.LicenseTermsKind)
-                    ?? throw ValidationException.For("cloud", ServiceMessages.Format(ServiceMessages.CloudInvalidAnswer, result.Host));
-        return new CloudTerms(Clip(terms.Version, 40)!, Clip(terms.Title, 200), HttpsOrNull(terms.Url), Clip(terms.Sha256, 64));
+        return Terms(result.Value) ?? throw ValidationException.For("cloud", ServiceMessages.Format(ServiceMessages.CloudInvalidAnswer, result.Host));
     }
+
+    /// <summary>
+    /// The licence terms the cloud has published now, with their https link (the free-plugin terms link them before an install); null - never an
+    /// error - when the cloud is switched off or cannot be reached, or has published no licence terms yet.
+    /// </summary>
+    public async Task<CloudTerms?> FindTermsAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        PluginAccess.EnsureAdministrator(scope);
+        if (!Enabled) return null;
+        var result = await client.GetAsync<CloudDocuments>("api/v1/documents", null, cancellationToken);
+        await RecordContactAsync(result, cancellationToken);
+        return result.Succeeded && Terms(result.Value) is { Url: not null } terms ? terms : null;
+    }
+
+    private static CloudTerms? Terms(CloudDocuments? documents) =>
+        documents?.Documents?.FirstOrDefault(d => d.Kind == CloudProtocol.LicenseTermsKind && d.Version is { Length: > 0 }) is { } terms
+            ? new CloudTerms(Clip(terms.Version, 40)!, Clip(terms.Title, 200), HttpsOrNull(terms.Url), Clip(terms.Sha256, 64))
+            : null;
 
     // ------------------------------------------------------------------------------------------------ free Personal licences
 
@@ -537,7 +556,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var plugin = await CatalogPluginAsync(pluginId, cancellationToken);
         var name = plugin.Name ?? pluginId;
         await EnsureCompatibleAsync(scope, plugin, "free licence", cancellationToken);
-        if (plugin.Personal?.Available != true || plugin.Audience == "business" || plugin.State == "retired")
+        // A free plugin gets the free-plugin licence (requested automatically on install), never the Personal one.
+        if (plugin.Personal?.Available != true || plugin.FreeLicense?.Available == true || plugin.Audience == "business" || plugin.State == "retired")
             throw ValidationException.For("pluginId", ServiceMessages.Format(ServiceMessages.CloudPersonalUnavailable, name));
         if (!request.NonCommercial) throw ValidationException.For("nonCommercial", ServiceMessages.Format(ServiceMessages.CloudNonCommercialRequired, name));
         if (string.IsNullOrWhiteSpace(request.TermsVersion) || request.TermsVersion.Length > 40)

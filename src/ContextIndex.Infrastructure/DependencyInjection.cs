@@ -163,6 +163,7 @@ public static class DependencyInjection
         services.AddScoped<Cloud.CloudService>();
         services.AddScoped<Cloud.ICloudOverviewReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Cloud.ICloudFreeLicenseReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
+        services.AddScoped<Cloud.ICloudTermsReader>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Plugins.IFreePluginLicenseRequester>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Extensions.IPluginFavoritesCloud>(sp => sp.GetRequiredService<Cloud.CloudService>());
         services.AddScoped<Cloud.IPluginOffers, Cloud.CloudPluginOffers>();

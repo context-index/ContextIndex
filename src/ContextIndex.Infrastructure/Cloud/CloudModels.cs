@@ -117,7 +117,8 @@ public sealed record CloudFreeLicenseStatus(bool Enabled, bool? Offered, CloudFr
 
 /// <summary>A plugin of the cloud store for this ContextIndex version, with what is installed and licensed here.</summary>
 /// <param name="Retired">No longer sold; subscriptions end with the paid period, downloads stay available until then.</param>
-/// <param name="PersonalAvailable">A free Personal licence (non-commercial) can be requested.</param>
+/// <param name="PersonalAvailable">A free Personal licence (non-commercial) can be requested; never for a plugin that gets the free-plugin licence
+/// (<see cref="FreeLicenseAvailable"/>).</param>
 /// <param name="TrialAvailable">A trial can be started (<see cref="TrialDays"/> days).</param>
 /// <param name="ForSale">The plugin is for sale (the editions in <see cref="Prices"/>, bought in the app with Stripe Checkout).</param>
 /// <param name="LicenseState">The installed licence's lifecycle state (<c>valid</c>, <c>expiring-soon</c>, <c>grace</c>, ...), null without a licence.</param>
@@ -148,6 +149,12 @@ public sealed record CloudStoreItem(
     CloudFreeLicenseInfo? FreeLicense)
 {
     public bool IsTest { get; init; }
+
+    /// <summary>
+    /// A free plugin that gets the free-plugin licence (catalog <c>freeLicense</c>): ContextIndex requests it when the plugin is installed and
+    /// renews it while online, so the store offers its install only, never the Personal licence.
+    /// </summary>
+    public bool FreeLicenseAvailable { get; init; }
 
     public string Builds { get; init; } = "official";
     /// <summary>
@@ -183,7 +190,8 @@ public sealed record CloudStoreItem(
 /// <param name="AcceptFreeTerms">The administrator confirmed the free-plugin terms (required for free plugins with free-plugin terms, unless the
 /// current terms were accepted for this plugin before).</param>
 /// <param name="TermsVersion">The version of the free-plugin terms that were shown.</param>
-public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, string? TermsVersion = null);
+/// <param name="LicenseTermsVersion">The version of the ContextIndex Cloud's licence terms the free-plugin terms linked (recorded with the acceptance).</param>
+public sealed record CloudPackageInstallRequest(bool AcceptFreeTerms = false, string? TermsVersion = null, string? LicenseTermsVersion = null);
 
 /// <summary>One edition's price: amounts in the smallest currency unit (CHF and USD).</summary>
 /// <param name="PlanId">The cloud's plan of this price (sent with the purchase).</param>
