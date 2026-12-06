@@ -820,7 +820,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "s"
+          "unit" : "s",
+          "noValue" : "No API requests in the selected range"
         },
         "overrides" : []
       },
@@ -848,7 +849,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "histogram_quantile(0.95, sum by (le, http_route) (rate(contextindex_api_request_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "expr" : "histogram_quantile(0.95, sum by (le, http_route) (rate(contextindex_api_request_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))) >= 0",
           "legendFormat" : "{{http_route}}",
           "range" : true,
           "refId" : "A"
@@ -1098,7 +1099,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "s"
+          "unit" : "s",
+          "noValue" : "No MCP tool calls in the selected range"
         },
         "overrides" : []
       },
@@ -1126,7 +1128,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_tool_name) (rate(mcp_server_operation_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))) >= 0",
           "legendFormat" : "{{gen_ai_tool_name}}",
           "range" : true,
           "refId" : "A"
@@ -1727,7 +1729,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "short",
+          "noValue" : "No searches in the selected range"
         },
         "overrides" : []
       },
@@ -1755,7 +1758,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(contextindex_search_results_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_search_results_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "sum(rate(contextindex_search_results_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_search_results_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) >= 0",
           "legendFormat" : "results",
           "range" : true,
           "refId" : "A"
@@ -1901,7 +1904,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "suffix: tok/s"
+          "unit" : "suffix: tok/s",
+          "noValue" : "No chat answers in the selected range"
         },
         "overrides" : []
       },
@@ -1929,7 +1933,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (gen_ai_request_model) (rate(contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum by (gen_ai_request_model) (rate(contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "sum by (gen_ai_request_model) (rate(contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum by (gen_ai_request_model) (rate(contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) >= 0",
           "legendFormat" : "{{gen_ai_request_model}}",
           "range" : true,
           "refId" : "A"
@@ -2005,7 +2009,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "s"
+          "unit" : "s",
+          "noValue" : "No chat answers in the selected range"
         },
         "overrides" : []
       },
@@ -2033,7 +2038,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))) >= 0",
           "legendFormat" : "{{gen_ai_request_model}}",
           "range" : true,
           "refId" : "A"
@@ -2175,7 +2180,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "short"
+          "unit" : "short",
+          "noValue" : "No chat answers in the selected range"
         },
         "overrides" : []
       },
@@ -2203,7 +2209,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "sum(rate(contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) >= 0",
           "legendFormat" : "passages",
           "range" : true,
           "refId" : "A"
@@ -2299,7 +2305,8 @@
             "showPoints" : "never",
             "spanNulls" : false
           },
-          "unit" : "s"
+          "unit" : "s",
+          "noValue" : "No model loads in the selected range"
         },
         "overrides" : []
       },
@@ -2327,7 +2334,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])))",
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))) >= 0",
           "legendFormat" : "{{gen_ai_request_model}}",
           "range" : true,
           "refId" : "A"
@@ -2376,7 +2383,11 @@
           "fields" : "",
           "values" : false
         },
-        "textMode" : "auto"
+        "textMode" : "auto",
+        "text" : {
+          "valueSize" : 40,
+          "titleSize" : 14
+        }
       },
       "targets" : [
         {
@@ -3699,7 +3710,11 @@
           "fields" : "",
           "values" : false
         },
-        "textMode" : "auto"
+        "textMode" : "auto",
+        "text" : {
+          "valueSize" : 40,
+          "titleSize" : 14
+        }
       },
       "targets" : [
         {
@@ -3884,7 +3899,11 @@
           "fields" : "",
           "values" : false
         },
-        "textMode" : "auto"
+        "textMode" : "auto",
+        "text" : {
+          "valueSize" : 40,
+          "titleSize" : 14
+        }
       },
       "targets" : [
         {
@@ -4428,6 +4447,14 @@
               {
                 "id" : "custom.axisPlacement",
                 "value" : "right"
+              },
+              {
+                "id" : "min",
+                "value" : 0
+              },
+              {
+                "id" : "max",
+                "value" : 100
               }
             ]
           }
@@ -4477,8 +4504,8 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "max by (__name__) (contextindex_host_disk_active_percent{job=~\"$job\", instance=~\"$instance\"})",
-          "legendFormat" : "{{__name__}}",
+          "expr" : "max (contextindex_host_disk_active_percent{job=~\"$job\", instance=~\"$instance\"})",
+          "legendFormat" : "disk busy",
           "range" : true,
           "refId" : "C"
         }
