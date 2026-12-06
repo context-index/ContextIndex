@@ -483,6 +483,50 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void A_free_plugin_with_the_automatic_free_licence_is_simply_free_and_offers_no_personal_licence()
+    {
+        var cloud = Cloud("contextindex.dark-mode", "Dark Mode", forSale: false, trialDays: null) with { FreeLicenseAvailable = true };
+        var listing = new PluginStoreListing(cloud.Id, null, cloud);
+        Assert.Equal(PluginStorePrices.Free, listing.Price);
+        Assert.False(listing.PersonalFree);
+        Assert.Equal("Free", Dom.One(Grid([listing]), "[data-testid=plugin-store-price]").TextContent.Trim());
+        var detail = Detail(listing);
+        Assert.Empty(detail.FindAll("[data-testid=plugin-store-detail-free]"));
+        Assert.DoesNotContain("personal use", detail.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private sealed class Terms(CloudTerms? terms) : ICloudTermsReader
+    {
+        public Task<CloudTerms?> FindTermsAsync(AccessScope scope, CancellationToken cancellationToken) => Task.FromResult(terms);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_free_plugin_terms_link_the_published_licence_terms_and_report_their_version(bool published)
+    {
+        const string url = "https://account.contextindex.ch/documents/licence-terms/2026-12";
+        context.Services.AddSingleton<ICloudTermsReader>(new Terms(published ? new CloudTerms("2026-12", "Licence terms", url, null) : null));
+        string? reported = "none reported";
+        var cut = context.Render<FreePluginTermsNotice>(p => p.Add(c => c.UiId, "admin.plugins.cloud.store.install.licence-terms")
+            .Add(c => c.LicenseTermsVersionChanged, (string? v) => reported = v));
+        // The terms are looked up off the render thread: wait for the reported version.
+        cut.WaitForAssertion(() => Assert.Equal(published ? "2026-12" : null, reported));
+        Assert.Contains("This plugin is free.", cut.Markup, StringComparison.Ordinal);
+        var links = cut.FindAll("[data-ui-id='admin.plugins.cloud.store.install.licence-terms']");
+        if (published)
+        {
+            var link = Assert.Single(links);
+            Assert.Equal(url, link.GetAttribute("href"));
+            Assert.Equal("Licence terms (version 2026-12)", link.TextContent.Trim());
+        }
+        else
+        {
+            Assert.Empty(links);
+        }
+    }
+
+    [Fact]
     public void The_gallery_shows_the_screenshots_of_the_current_theme_and_moves_between_them()
     {
         var item = Catalog("acme.lines", "Lines pack", screenshots: [Shot(1, "light"), Shot(2, "dark"), Shot(3, null), Shot(4, "light")]);

@@ -16,3 +16,9 @@ public interface ICloudFreeLicenseReader
 {
     Task<CloudFreeLicenseStatus> GetFreeLicenseStatusAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken);
 }
+
+/// <summary>The licence terms the cloud has published now (<see cref="CloudService.FindTermsAsync"/>); null when there are none or the cloud is off or unreachable.</summary>
+public interface ICloudTermsReader
+{
+    Task<CloudTerms?> FindTermsAsync(AccessScope scope, CancellationToken cancellationToken);
+}

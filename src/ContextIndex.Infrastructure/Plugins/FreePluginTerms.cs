@@ -10,8 +10,9 @@ namespace ContextIndex.Infrastructure.Plugins;
 /// <summary>
 /// The terms of free plugins with free-plugin terms (manifest and catalog <c>pricing: { model: "free", mayBecomePaid: true }</c>): before a
 /// download from the catalog or an install the administrator sees <see cref="Text"/> and confirms it; the acceptance (with
-/// <see cref="Version"/>) is stored with the plugin's install record (<see cref="FreePluginTermsStore"/>) and audited
-/// (<c>plugin.free-terms.accepted</c>). A changed text gets a new version and must be accepted again.
+/// <see cref="Version"/> and the version of the ContextIndex Cloud's licence terms the text linked, when it linked them) is stored with the
+/// plugin's install record (<see cref="FreePluginTermsStore"/>) and audited (<c>plugin.free-terms.accepted</c>). A changed text gets a new
+/// version and must be accepted again.
 /// </summary>
 public static class FreePluginTerms
 {
@@ -32,8 +33,14 @@ public static class FreePluginTerms
 /// <summary>An administrator's acceptance of the free-plugin terms for one plugin version.</summary>
 /// <param name="TermsVersion">The accepted <see cref="FreePluginTerms.Version"/>.</param>
 /// <param name="Source">catalog or upload.</param>
+/// <param name="LicenseTermsVersion">The version of the ContextIndex Cloud's licence terms that the text linked when it was accepted; null when
+/// no licence terms were shown (none published, the cloud off or unreachable, or the API without them).</param>
 public sealed record FreePluginTermsAcceptance(string PluginId, string PluginVersion, string TermsVersion, string Text, string AcceptedBy, string? AcceptedById,
-    DateTimeOffset AcceptedAt, string Source, string? PackageSha256);
+    DateTimeOffset AcceptedAt, string Source, string? PackageSha256, string? LicenseTermsVersion = null)
+{
+    /// <summary>The shown licence terms version from a request: trimmed, at most 40 characters, null when empty.</summary>
+    public static string? CleanLicenseTermsVersion(string? version) => version?.Trim() is { Length: > 0 } v ? v[..Math.Min(v.Length, 40)] : null;
+}
 
 /// <summary>The acceptances per plugin (document <c>extension-points.plugin-terms</c>; the newest per plugin and the history of the last ten).</summary>
 public sealed class FreePluginTermsDocument

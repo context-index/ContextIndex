@@ -80,8 +80,11 @@ public sealed class PluginPackageInstaller(
     /// <c>pricing</c>); the acceptance is stored with the plugin's install record and audited.
     /// </param>
     /// <param name="source">upload or catalog (the install record).</param>
+    /// <param name="licenseTermsVersion">The version of the ContextIndex Cloud's licence terms the free-plugin terms linked when they were
+    /// accepted (recorded with the acceptance); null when none were shown.</param>
     public async Task<PluginInstallResult> InstallAsync(AccessScope scope, Stream upload, string? fileName,
-        CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload", Cloud.CloudTestPackage? testPackage = null)
+        CancellationToken cancellationToken, string? acceptedFreeTermsVersion = null, string source = "upload", Cloud.CloudTestPackage? testPackage = null,
+        string? licenseTermsVersion = null)
     {
         PluginAccess.EnsureAdministrator(scope);
         using var notify = runtime.NotifyWhenDone(PluginChangeReasons.Installed);
@@ -114,7 +117,7 @@ public sealed class PluginPackageInstaller(
             try
             {
                 return await InstallStagedAsync(scope, name, archivePath, extractTo, packageHash, packageSize, acceptedFreeTermsVersion, source, testPackage,
-                    cancellationToken);
+                    cancellationToken, licenseTermsVersion);
             }
             finally
             {
@@ -129,7 +132,8 @@ public sealed class PluginPackageInstaller(
     }
 
     private async Task<PluginInstallResult> InstallStagedAsync(AccessScope scope, string name, string archivePath, string extractTo, string packageHash,
-        long packageSize, string? acceptedFreeTermsVersion, string source, Cloud.CloudTestPackage? testPackage, CancellationToken cancellationToken)
+        long packageSize, string? acceptedFreeTermsVersion, string source, Cloud.CloudTestPackage? testPackage, CancellationToken cancellationToken,
+        string? licenseTermsVersion)
     {
         PackageContents contents;
         PluginManifest manifest;
@@ -237,11 +241,13 @@ public sealed class PluginPackageInstaller(
         var warnings = new List<string>();
         if (FreePluginTerms.Required(manifest.Pricing))
         {
+            var shownTerms = FreePluginTermsAcceptance.CleanLicenseTermsVersion(licenseTermsVersion);
             if (terms is not null)
                 await terms.RecordAsync(new FreePluginTermsAcceptance(pluginId, manifest.Version!, FreePluginTerms.Version, FreePluginTerms.Text, scope.DisplayName, scope.UserId,
-                    DateTimeOffset.UtcNow, source, packageHash), cancellationToken);
+                    DateTimeOffset.UtcNow, source, packageHash, shownTerms), cancellationToken);
             await PluginAccess.AuditAsync(audit, scope, "plugin.free-terms.accepted", $"{pluginId} {manifest.Version}", true,
-                $"Free-plugin terms version {FreePluginTerms.Version} accepted ({source}): {FreePluginTerms.Text}", cancellationToken);
+                $"Free-plugin terms version {FreePluginTerms.Version} accepted ({source}" + (shownTerms is null ? "" : $"; licence terms version {shownTerms} linked") +
+                $"): {FreePluginTerms.Text}", cancellationToken);
         }
         var verdict = PluginPlatformCompatibility.Evaluate(manifest.Requirements, PluginHostPlatformProvider.Current());
         if (!verdict.Compatible) warnings.Add("The plugin does not fit this computer: " + string.Join(" ", verdict.Reasons));

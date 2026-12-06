@@ -41,7 +41,7 @@
         else if (pending is not null && ErrorFor("acceptFreeTerms") is not null)
         {
             <div class="ci-stack ci-stack-sm" data-testid="plugin-upload-free-terms" data-ui-id="admin.plugins.install.free-terms">
-                <Callout Tone="Tone.Info" Dense="true" Icon="@Icons.Info">@L["FreePluginTermsText"]</Callout>
+                <FreePluginTermsNotice UiId="admin.plugins.install.free-terms.licence-terms" @bind-LicenseTermsVersion="licenseTerms" />
                 <Checkbox @bind-Value="termsAccepted" Label="@L["FreePluginTermsAccept"]" data-testid="plugin-upload-free-terms-accept"
                           data-ui-id="admin.plugins.install.free-terms.accept" />
                 <div>
@@ -68,6 +68,8 @@
     /// <summary>The file refused for want of the free-plugin terms (sent again once they are accepted).</summary>
     private IBrowserFile? pending;
     private bool termsAccepted;
+    /// <summary>The version of the licence terms the free-plugin terms link, null when none are linked.</summary>
+    private string? licenseTerms;
 
     private async Task UploadAsync(InputFileChangeEventArgs e)
     {
@@ -76,9 +78,9 @@
         await SendAsync(e.File, null);
     }
 
-    private Task RetryWithTermsAsync() => pending is { } file && termsAccepted ? SendAsync(file, FreePluginTerms.Version) : Task.CompletedTask;
+    private Task RetryWithTermsAsync() => pending is { } file && termsAccepted ? SendAsync(file, FreePluginTerms.Version, licenseTerms) : Task.CompletedTask;
 
-    private async Task SendAsync(IBrowserFile file, string? acceptedTerms)
+    private async Task SendAsync(IBrowserFile file, string? acceptedTerms, string? shownLicenseTerms = null)
     {
         dragging = false;
         FieldErrors.Clear();
@@ -107,7 +109,7 @@
                 _ = InvokeAsync(StateHasChanged);
             });
             result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().InstallAsync(scope, counted, file.Name, ct,
-                acceptedTerms));
+                acceptedTerms, licenseTermsVersion: shownLicenseTerms));
         });
         busy = false;
         // A free plugin with free-plugin terms: keep the file and ask for the terms.
