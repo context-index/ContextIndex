@@ -14,6 +14,53 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.1] - 2026-12-06
+
+### Highlights
+
+- **Logs you can investigate, monitoring you can connect:** ContextIndex keeps its log on disk and shows it under
+  *Administration → Logs* (search, follow live, export to Excel, send by e-mail), with a separate, tamper-evident security log. The new
+  *Observability* page sends metrics, traces and logs to Grafana Cloud, Prometheus, Loki or any OpenTelemetry backend without a
+  restart, and a ready Grafana dashboard is included.
+- **Find anything in seconds:** press Ctrl+K (⌘K on a Mac) and search pages, settings, projects, code and your own chats from the top bar.
+- **Watch the AI think:** models that can reason show their thinking in a panel you can open, and the *Think* button under the message
+  box switches it on or off. ContextIndex remembers your choice.
+- **The AI asks before it looks at your projects:** ask a general chat about your own projects and it asks for your permission first,
+  then answers from your project data.
+- **Many more programming languages:** TypeScript, Python, Java, Go, Rust, PHP and many more are understood, not only stored as text.
+  In TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell scripts, Haskell and Julia ContextIndex
+  also knows which functions call which, across files, so the impact of a change shows the code that really uses it. The Plugins page
+  shows how deeply each language is analyzed on your machine.
+- **Faster everywhere, measured honestly, and your computer stays responsive:** ContextIndex now uses at most 80 % of the processor and of
+  every GPU and NPU by default, so indexing no longer makes other programs, the desktop or this page stutter (each device, feature, model and
+  project can have its own limit; above 80 % is allowed and clearly warned about). The System monitor shows processor use the same way the Windows Task Manager does, and moving
+  between pages no longer waits for slow work in the background, the Overview opens much faster when there is a lot of history, the
+  first search after a start is prepared in the background, and updating the links between your files after indexing is much quicker. Embedding models now use your GPU whenever they run well there (with a new EmbeddingGemma variant made for GPUs), and
+  ContextIndex never mixes vectors of devices that give different results.
+  The model cards show live whether a model is indexing, answering searches or chatting, which GPU or CPU it runs on and how busy that
+  hardware is, and how far all running indexing is, with the time left. On Windows, embeddings now run on the graphics card.
+  Large repositories index much faster: files are read by several workers at once, embedding starts as soon as the first files are stored,
+  every running stage and worker has its own progress bar with the time left, and runs can be paused and resumed without redoing work. On NVIDIA
+  GPUs the free *NVIDIA acceleration* plugin runs embedding models with CUDA or TensorRT for RTX (measured on an RTX 5080: up to three
+  times faster indexing, searches in a few milliseconds), AMD and Intel GPUs get their vendors' providers, ContextIndex suggests the
+  right acceleration plugin when it finds a GPU or NPU that one serves, free plugins get their free licence automatically, and the plugin
+  store shows whether a plugin fits your computer.
+- **A new look and clearer forms:** a new ContextIndex logo and app icon, loading animations built from the logo that show what is
+  happening (searching your sources, thinking, writing, loading a model onto your GPU), and forms mark every field that needs attention
+  and take you straight to the first problem.
+- **Easier AI model downloads:** search Hugging Face in one large window and download a model with a single click. Embedding models
+  for your projects too: ContextIndex checks before the download whether a model runs on your server and tells you why not, and
+  English models of the BERT family (bge, MiniLM, Nomic, Jina) now run as well.
+- **Safer sign-in, and no more lost passwords:** protect your account with a second step - an authenticator app, a passkey, or a code by
+  e-mail or SMS - or sign in with a passkey or an e-mail link and no password at all; administrators decide who must use a second step.
+  Every account gets 10 recovery codes to set a new password without help, and where e-mail is set up, "Forgot password?" sends a reset
+  link. The first start asks for a one-time setup token from the console or the log, and every e-mail ContextIndex sends has a clean
+  design that works on phones, in dark mode and in Arabic.
+- **Everything from the command line and the API:** every action of the web interface can now also be done with the `contextindex`
+  command-line tool and the HTTP API: projects and folders, indexing, users and permissions, API keys, AI models and their hardware,
+  monitoring, logs, settings, notifications, updates and plugins. The tool works on the server's data folder or, with `--server`, against a
+  running server with an API key.
+
 ### Added
 
 - **Free-plugin licences, requested automatically:** installing a free plugin now requests its free licence from the ContextIndex
@@ -53,145 +100,6 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   project it runs for, with the other project, the link kind and the direction (`ILinkedProjects.Links` for analyzers, `UiRequest.GetProjectLinksAsync` for
   plugin pages), never the links of another project. Plugins of plugin API 1.7 and earlier work unchanged; the new usage key is `plugin-api.1.8`.
 
-### Changed
-
-- **Device pools remember which device set was faster (P-26):** after every embedding stage of a device-pool scheduler that embedded at
-  least 1,000 texts, ContextIndex stores the whole stage's throughput per embedding model and device set (the model's own device alone, and
-  each pool set) in the device pool settings, as a moving average, at most 64 sets. The next pool request passes them to the scheduler in
-  the new optional `EmbeddingDevicePoolRequest.MeasuredSetRates` (plugin API unchanged, older schedulers ignore it), so the Parallel
-  Indexing Engine keeps one device after a restart when the pool was not faster (for example two GPUs on a host whose processor cannot
-  feed both) instead of measuring every set again. A stage whose pool joins while it runs counts as the pool's stage, from its start. When
-  the scheduler plans no device, the log has its note and the devices it left out show the reason under *Administration → Plugins →
-  Parallel embedding*.
-- **First-party plugins: real compatibility instead of the exact version lockstep.** Updating ContextIndex no longer forces a plugin
-  update. An installed first-party plugin keeps running while the plugin API it needs is present. The plugin page, the store and the notice
-  after an update show *Compatible and tested with this version*, *Compatible, not tested with this version — update recommended* or *Not
-  compatible* with the reason. The tested hosts come only from the signed catalog (`versions[].verifiedHosts`), and only the signed catalog
-  blocks a version (`revoked`, `withdrawn`, `minimumVersion`). Administrators can keep untested plugins running
-  (`POST /api/v1/admin/plugins/host-version/acknowledge`, `contextindex plugins host-version-acknowledge`, audited). The release side has
-  `scripts/release/verify-plugin-compatibility.sh` and the release tool commands `verified-hosts` and `sign-catalog`.
-- **Relations into linked projects are dropped when their target key is missing:** a relation whose analyzer names a linked project
-  (`ExtractedRelation.TargetProjectId`, plugin API 1.7) and whose key does not exist there is no longer kept as an unresolved reference. The host does not
-  create it, counts it in the indexing run summary (`N relations dropped: target missing in linked project`), records a warning for each analyzer in the
-  diagnostics of the run and logs the analyzer ID. The dropped relation stays inactive and is checked again at every link run: it appears when the key is
-  indexed later, and it is dropped again when the key disappears from the linked project (Analyzers page, "Relations to a missing key are dropped").
-- **Remote MCP (`/mcp`) is stateful for clients that initialize:** a request with the `MCP-Protocol-Version` header but no
-  `Mcp-Session-Id` is answered with HTTP 400 unless it is `initialize`, so scripted HTTP clients must initialize first and send the
-  session ID on every later request. Coding assistants that are MCP clients are not affected (Remote MCP page, "Scripted HTTP clients").
-
-### Fixed
-
-- **Chat: an answer in another language than the interface reads in its own direction:** in the Arabic interface an English answer showed
-  its sentence-final periods and code spans at the wrong end of the line. Every paragraph, heading, list item, quote and table cell now
-  follows the direction of its own text (list bullets and quote bars included), as do your question, the conversation titles, the reasoning
-  text and web source titles; code stays left-to-right. The majority of the words decides, not the first letter, so an Arabic sentence that
-  starts with a product name ("ContextIndex …", "Docker …") stays right-to-left.
-- **Device pool: warnings, reasons and notices are translated:** *Administration → AI models → Hardware* showed the integrated-GPU reset
-  warning, why a device cannot be used or was left out of the last run, why device pools are not active and why no devices are listed in
-  English in every language; the device list of a running index did the same. Texts of plugins, runtimes and drivers are shown as they are
-  sent. The device pool overview of the API and of `contextindex embedding device-pool` keeps the English texts and adds their stable codes
-  `warningCode`, `unusableReasonCode`, `lastReasonCode`, `inactiveCode` and `devicesUnavailableCode`.
-- **Some texts were embedded twice in one run:** when a text occurred in more than one chunk and its vector was saved while the embedding
-  stage read the next page of pending chunks, the stage sent it to the model again. The second vector was not stored, but the call was made
-  and counted: the run's embedded texts and tokens, the texts per second and the measured device set rates of device pools could be
-  slightly too high (about 1 % on a 3,225-text corpus). Each text is now embedded and counted once.
-- **Plugins → Features, *Review and approve*:** the button did nothing for a package this installation does not accept (a production
-  installation and a package without an accepted signature), for an approved plugin that still waits for permissions, with plugin loading
-  switched off, and for a package whose manifest id differs from the id its assembly declares (its *Licence* button too). It now opens
-  the approval dialog, which says why a package is refused and offers no confirmation fields then (also under *Installed*), or leads to
-  the plugin's page where the next step is something else.
-- **Settings pages without a save bar:** ticking a box under *Notifications → types* (administrators only, mandatory, default channels),
-  or the background-priority and NPU switches under *Settings → Indexing and search*, changed the draft without showing *Save* and
-  *Discard*.
-- **Licensed plugins right after a server start:** a plugin that checked its licence while ContextIndex was still starting reported
-  *The license cannot be checked yet*, the check after the start skipped it, and the plugin stayed inactive until its licence was uploaded
-  again. Such a report now counts as provisional and the start-up check runs again for it; the licensing helpers no longer report or keep
-  that answer (`LicenseGuard.AwaitingHost`, `CheckIfReadyAsync`) and pass every result, also of the host's checks, to the plugin
-  (`LicenseGuard.Checked`). A valid licence is usable for the first piece of work after every start; an invalid or missing one is refused
-  as before, and activated licences keep working offline.
-  A licence check that fails while the server is still busy starting (the licence file or the database could not be read) reports
-  *invalid*, and nothing checked such a plugin again: the start-up check now repeats after 5, 15 and 40 seconds, and the hourly check
-  repeats for every plugin whose licence was reported invalid. Missing, expired and other refused licences are not checked again by these
-  passes, and every check is the plugin's own full check.
-- **Embedding device pools on a full index:** the embedding stage starts while the files are still being stored, so the device pool
-  scheduler saw 0 pending texts and kept one device. The stage now waits (at most 30 seconds) until the files are listed and passes the
-  texts it will embed in the new `EmbeddingDevicePoolRequest.PlannedTexts` (the pending texts plus an estimate from the sizes of the new
-  and changed files; plugin API unchanged, older schedulers keep `PendingTexts`).
-- **Chat: asking for a reply language as a question works:** polite and question forms such as *can you answer in Arabic?*,
-  *kannst du auf Deutsch antworten?* or *هل يمكنك الإجابة بالعربية؟* are recognized in all nine interface languages, with the language
-  named in any of them. A message that is only such a request searches no files and no web page; the answer confirms the language, and
-  later answers follow it. Questions that merely mention a language (*how do I make my bot reply in German?*) no longer switch it.
-- **Accessibility (WCAG 2.1 AA, second audit):** below 1024 pixels (also at 200 % zoom) the open menu keeps the keyboard and screen readers
-  in it and gives the focus back when it closes; after saving or discarding settings the focus returns to the control used before instead of
-  getting lost; the relationships of a table and long badges no longer widen the page at 400 % zoom; processor core figures and highlighted
-  search results reach the required contrast in the dark theme. The automated audit now covers every tab in the light and dark theme, the
-  first-run and sign-in pages, zoom, reduced motion and the main keyboard flows, and the accessibility statement says what was and was not
-  tested.
-- **Accessibility, dark theme:** the focus indicator and the borders of form controls of the Dark Mode theme reach at least 3:1 against
-  every dark background (WCAG 1.4.11, 2.4.7; with the updated Dark Mode plugin). The gap leaves the accessibility statement.
-
-- **Plugin API 1.7:** `IPluginDataStore.DeleteAsync` atomically deletes the entry whose ETag matches on SQLite and PostgreSQL.
-  A missing entry returns `false`, and a mismatched ETag raises `PluginDataConflictException`. Refresh cached ETags after upgrading from plugin API 1.6. An entry and its replacement under the same key have different ETags.
-- **NVIDIA CUDA on Linux no longer ends the server:** the Linux x64 release archive, the `linux/amd64` container image and builds on Linux x64
-  carry the core and provider-bridge library (`libonnxruntime.so`, `libonnxruntime_providers_shared.so`) of ONNX Runtime 1.32.0's CUDA-capable
-  build (`Microsoft.ML.OnnxRuntime.Gpu.Linux`, +3.2 MB) instead of the CPU package's pair. The CPU package's core cannot bridge the CUDA
-  provider that the NVIDIA acceleration plugin downloads: the server died with SIGSEGV in the first CUDA embedding session (reproduced on two
-  Tesla T4 GPUs); with the matching core the same run embeds on the GPU. The pair has no dependency on a CUDA library and runs on the CPU
-  like before; the package's CUDA and TensorRT providers are not shipped. `-p:ContextIndexOnnxGpuCore=false` (build) and
-  `CONTEXTINDEX_ONNX_GPU_CORE=false` (release script) keep the CPU package's core; Linux arm64 stays on it (no GPU-core package exists). The
-  release check (`scripts/release/check-onnx-runtime.sh`, also run by the Dockerfile) verifies the core's exports and that no CUDA library is
-  shipped (release archive documentation: "GPU embeddings in the release archives").
-- **Execution provider packs report why they failed:** the fallback reasons "Choosing the chat backend failed", "Detection failed" and
-  "Configuring a session failed" name the exception's message (one line, at most 200 characters, secrets redacted) and not only its type.
-
-## [0.9.0-beta.1] - 2026-12-01
-
-### Highlights
-
-- **Logs you can investigate, monitoring you can connect:** ContextIndex keeps its log on disk and shows it under
-  *Administration → Logs* (search, follow live, export to Excel, send by e-mail), with a separate, tamper-evident security log. The new
-  *Observability* page sends metrics, traces and logs to Grafana Cloud, Prometheus, Loki or any OpenTelemetry backend without a
-  restart, and a ready Grafana dashboard is included.
-- **Find anything in seconds:** press Ctrl+K (⌘K on a Mac) and search pages, settings, projects, code and your own chats from the top bar.
-- **Watch the AI think:** models that can reason show their thinking in a panel you can open, and the *Think* button under the message
-  box switches it on or off. ContextIndex remembers your choice.
-- **The AI asks before it looks at your projects:** ask a general chat about your own projects and it asks for your permission first,
-  then answers from your project data.
-- **Many more programming languages:** TypeScript, Python, Java, Go, Rust, PHP and many more are understood, not only stored as text.
-  In TypeScript, JavaScript, Vue, Svelte, Python, Java, Go, Rust, PHP, Ruby, C, C++, Scala, shell scripts, Haskell and Julia ContextIndex
-  also knows which functions call which, across files, so the impact of a change shows the code that really uses it. The Plugins page
-  shows how deeply each language is analyzed on your machine.
-- **Faster everywhere, measured honestly, and your computer stays responsive:** ContextIndex now uses at most 80 % of the processor and of
-  every GPU and NPU by default, so indexing no longer makes other programs, the desktop or this page stutter (each device, feature, model and
-  project can have its own limit; above 80 % is allowed and clearly warned about). the System monitor shows processor use the same way the Windows Task Manager does, and moving
-  between pages no longer waits for slow work in the background, the Overview opens much faster when there is a lot of history, the
-  first search after a start is prepared in the background, and updating the links between your files after indexing is much quicker. Embedding models now use your GPU whenever they run well there (with a new EmbeddingGemma variant made for GPUs), and
-  ContextIndex never mixes vectors of devices that give different results.
-  The model cards show live whether a model is indexing, answering searches or chatting, which GPU or CPU it runs on and how busy that
-  hardware is, and how far all running indexing is, with the time left. On Windows, embeddings now run on the graphics card.
-  Large repositories index much faster: files are read by several workers at once, embedding starts as soon as the first files are stored,
-  every running stage and worker has its own progress bar with the time left, and runs can be paused and resumed without redoing work. On NVIDIA
-  GPUs the free *NVIDIA acceleration* plugin runs embedding models with CUDA or TensorRT for RTX (measured on an RTX 5080: up to three
-  times faster indexing, searches in a few milliseconds), AMD and Intel GPUs get their vendors' providers, and the plugin store shows
-  whether a plugin fits your computer.
-- **A new look and clearer forms:** a new ContextIndex logo and app icon, loading animations built from the logo that show what is
-  happening (searching your sources, thinking, writing, loading a model onto your GPU), and forms mark every field that needs attention
-  and take you straight to the first problem.
-- **Easier AI model downloads:** search Hugging Face in one large window and download a model with a single click. Embedding models
-  for your projects too: ContextIndex checks before the download whether a model runs on your server and tells you why not, and
-  English models of the BERT family (bge, MiniLM, Nomic, Jina) now run as well.
-- **Safer sign-in, and no more lost passwords:** protect your account with a second step - an authenticator app, a passkey, or a code by
-  e-mail or SMS - or sign in with a passkey or an e-mail link and no password at all; administrators decide who must use a second step.
-  Every account gets 10 recovery codes to set a new password without help, and where e-mail is set up, "Forgot password?" sends a reset
-  link. The first start asks for a one-time setup token from the console or the log, and every e-mail ContextIndex sends has a clean
-  design that works on phones, in dark mode and in Arabic.
-- **Everything from the command line and the API:** every action of the web interface can now also be done with the `contextindex`
-  command-line tool and the HTTP API: projects and folders, indexing, users and permissions, API keys, AI models and their hardware,
-  monitoring, logs, settings, notifications, updates and plugins. The tool works on the server's data folder or, with `--server`, against a
-  running server with an API key.
-
-### Added
-
 - **Accessibility audit and statement (WCAG 2.1 AA, eCH-0059):** an automated audit with axe-core (WCAG 2.0/2.1 A and AA rules) of every
   page and the main dialogs and popups, in English and Arabic, as an end-to-end test (`AccessibilityTests`) with a reviewed baseline
   (`tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json`): a new serious or critical violation fails the build. Browser checks for
@@ -206,13 +114,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   addresses are accepted in the Development environment or with `ContextIndex:Plugins:Catalog:AllowLoopbackHttp` (never in the container);
   redirects to http are refused everywhere.
 
-- **ContextIndex Cloud client (off by default, release switch `ContextIndex:Commerce:Enabled`):** link the server to a ContextIndex Cloud
-  account with a device code (the instance token is stored encrypted), the cloud store of exactly this version from the signed catalog
-  (verified with the cloud's licence key, not the package publisher keys), free Personal licences for non-commercial use with the licence
-  terms and the yearly re-confirmation, renewed automatically every 30 days while online, the automatic install and renewal of the
-  account's licences with 7 days of grace, and the seat chooser on activation. API `/api/v1/admin/cloud`, CLI `contextindex cloud ...`, audit `cloud.*`. The licence format gains the optional `userSeats` and
-  `nonCommercial` members, an edition and the seat kinds `worker` and `user` (older hosts and plugins
-  ignore them). When the server reaches the cloud again after being offline, the pending usage statistics are sent at once if they are on.
+- **ContextIndex Cloud client (off by default):** link the server to a ContextIndex Cloud account with a device code (the instance token
+  is stored encrypted), the cloud's plugin catalog of exactly this version from the signed catalog (verified with the cloud's licence key,
+  not the package publisher keys), free Personal licences for non-commercial use with the licence terms and the yearly re-confirmation,
+  renewed automatically every 30 days while online, and the automatic install and renewal of the account's licences with 7 days of grace.
+  API `/api/v1/admin/cloud`, CLI `contextindex cloud ...`, audit `cloud.*`. The licence format gains the optional `userSeats` and
+  `nonCommercial` members and the seat kinds `worker` and `user` (older hosts and plugins ignore them). When the server reaches the cloud again after being offline, the pending usage statistics are sent at once if they are on.
 
 - **Attachments** (docs: *Attachments*): PDF, Word (.docx), PowerPoint (.pptx) and Excel (.xlsx) files in documentation and mixed folders are
   indexed with their text and the page, slide or sheet of every passage (PdfPig, Apache-2.0; Open XML SDK, MIT; pure managed code); images
@@ -250,7 +157,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
     ("CUDA (GPU 0: …; acceleration pack)").
 - **The plugin store shows whether each plugin fits this computer, installs from the catalog, and asks before installing free plugins with
   free-plugin terms**: manifests (and the signed catalog) declare `requirements` (operating systems, architectures, the oldest Windows build,
-  the GPU or NPU they need) and `pricing`; the catalog shows *Compatible* / *Not compatible* with the reasons, installs a plugin with a
+  the GPU or NPU they need) and whether they are free; the catalog shows *Compatible* / *Not compatible* with the reasons, installs a plugin with a
   verified download (SHA-256 against the catalog, `plugin.catalog.installed`) and refuses one that does not fit. A free plugin with free-plugin terms is
   installed - by upload or from the catalog, there before the download - only after the administrator confirms the terms; the acceptance (terms
   version) is kept with the install record and audited (`plugin.free-terms.accepted`). API: `GET /api/v1/admin/plugins/catalog/plugins`,
@@ -321,13 +228,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - [DISCLAIMER.md](DISCLAIMER.md) and a *Disclaimer* section in the README: provided as is, the operator's responsibilities (indexed
   data, security, backups, compliance), AI-generated content, third-party model terms, performance figures, trademarks; the license
   prevails.
-- **Plugin API 1.3: extension points for premium plugins.** Generic, licence-gated extension points (MCP tools including write tools behind
+- **Plugin API 1.3: extension points for advanced plugins.** Generic, licence-gated extension points (MCP tools including write tools behind
   the `mcp:write` scope, vector space versions with atomic swap and rollback, embedding cache, vector search backend, execution providers,
   branding, indexing schedule policy, run analytics, project compositions, feature map, savings facts) with their built-in defaults,
   selection under *Administration → Plugins → Extension points*, HTTP API, CLI (`contextindex extensions …`) and audit entries;
   nothing changes without a selected plugin. Also the opt-in signed plugin catalog and instance events for chat placement strategies
   ([docs/PLUGINS.md](docs/PLUGINS.md)).
-- *Administration → Plugins* manages what the premium extension points work with: **Vector spaces** (per project the vector search
+- *Administration → Plugins* manages what these extension points work with: **Vector spaces** (per project the vector search
   backend, building a vector space with another embedding model in the background, activate, roll back, cancel, remove) and **Project
   compositions** (create, edit, delete, the partitioning plugin's proposal). Without the plugin a section says what it needs; every step is
   audited as before.
@@ -574,7 +481,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   memory and the CPU's instruction sets; blocking reasons, unknowns and warnings are listed with their source, an incompatible file
   cannot be downloaded. The download pins the commit, verifies every file (LFS SHA-256, git blob SHA-1 for small files), can be
   cancelled and resumed, follows the download host and mirror rules of the other model downloads and needs the license accepted
-  unless it is a standard permissive one; a trial inference must pass, else the model is removed again. Installed models behave like
+  unless it is a standard permissive one; a test inference must pass, else the model is removed again. Installed models behave like
   catalog models (profiles, projects, verify, delete) and survive restarts (`<data>/models/<id>/contextindex-hf.json`); the model id
   and the pinned commit make the model key. HTTP API under `/api/v1/admin/models/huggingface`; audited (`model.hf-license-accepted`,
   `model.hf-download-started`, `-cancelled`, `-discarded`, `-failed`, `model.hf-installed`, `model.hf-deleted`); texts in nine
@@ -1289,6 +1196,30 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
+- **Device pools remember which device set was faster (P-26):** after every embedding stage of a device-pool scheduler that embedded at
+  least 1,000 texts, ContextIndex stores the whole stage's throughput per embedding model and device set (the model's own device alone, and
+  each pool set) in the device pool settings, as a moving average, at most 64 sets. The next pool request passes them to the scheduler in
+  the new optional `EmbeddingDevicePoolRequest.MeasuredSetRates` (plugin API unchanged, older schedulers ignore it), so the Parallel
+  Indexing Engine keeps one device after a restart when the pool was not faster (for example two GPUs on a host whose processor cannot
+  feed both) instead of measuring every set again. A stage whose pool joins while it runs counts as the pool's stage, from its start. When
+  the scheduler plans no device, the log has its note and the devices it left out show the reason under *Administration → Plugins →
+  Parallel embedding*.
+- **First-party plugins: real compatibility instead of the exact version lockstep.** Updating ContextIndex no longer forces a plugin
+  update. An installed first-party plugin keeps running while the plugin API it needs is present. The plugin page, the store and the notice
+  after an update show *Compatible and tested with this version*, *Compatible, not tested with this version — update recommended* or *Not
+  compatible* with the reason. The tested hosts come only from the signed catalog (`versions[].verifiedHosts`), and only the signed catalog
+  blocks a version (`revoked`, `withdrawn`, `minimumVersion`). Administrators can keep untested plugins running
+  (`POST /api/v1/admin/plugins/host-version/acknowledge`, `contextindex plugins host-version-acknowledge`, audited). The release side has
+  `scripts/release/verify-plugin-compatibility.sh` and the release tool commands `verified-hosts` and `sign-catalog`.
+- **Relations into linked projects are dropped when their target key is missing:** a relation whose analyzer names a linked project
+  (`ExtractedRelation.TargetProjectId`, plugin API 1.7) and whose key does not exist there is no longer kept as an unresolved reference. The host does not
+  create it, counts it in the indexing run summary (`N relations dropped: target missing in linked project`), records a warning for each analyzer in the
+  diagnostics of the run and logs the analyzer ID. The dropped relation stays inactive and is checked again at every link run: it appears when the key is
+  indexed later, and it is dropped again when the key disappears from the linked project (Analyzers page, "Relations to a missing key are dropped").
+- **Remote MCP (`/mcp`) is stateful for clients that initialize:** a request with the `MCP-Protocol-Version` header but no
+  `Mcp-Session-Id` is answered with HTTP 400 unless it is `initialize`, so scripted HTTP clients must initialize first and send the
+  session ID on every later request. Coding assistants that are MCP clients are not affected (Remote MCP page, "Scripted HTTP clients").
+
 - Administration → Plugins → *Plugin assemblies*: one compact row per installed plugin instead of a card with every detail, built for
   hundreds of plugins - the status, the publisher with its verification, the licence in short (*Free*, *Licensed*,
   *License needed*), *Update available* when the catalog offers a newer version, *Approve* while it waits and a menu (details, approve,
@@ -1640,12 +1571,75 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **Chat: an answer in another language than the interface reads in its own direction:** in the Arabic interface an English answer showed
+  its sentence-final periods and code spans at the wrong end of the line. Every paragraph, heading, list item, quote and table cell now
+  follows the direction of its own text (list bullets and quote bars included), as do your question, the conversation titles, the reasoning
+  text and web source titles; code stays left-to-right. The majority of the words decides, not the first letter, so an Arabic sentence that
+  starts with a product name ("ContextIndex …", "Docker …") stays right-to-left.
+- **Device pool: warnings, reasons and notices are translated:** *Administration → AI models → Hardware* showed the integrated-GPU reset
+  warning, why a device cannot be used or was left out of the last run, why device pools are not active and why no devices are listed in
+  English in every language; the device list of a running index did the same. Texts of plugins, runtimes and drivers are shown as they are
+  sent. The device pool overview of the API and of `contextindex embedding device-pool` keeps the English texts and adds their stable codes
+  `warningCode`, `unusableReasonCode`, `lastReasonCode`, `inactiveCode` and `devicesUnavailableCode`.
+- **Some texts were embedded twice in one run:** when a text occurred in more than one chunk and its vector was saved while the embedding
+  stage read the next page of pending chunks, the stage sent it to the model again. The second vector was not stored, but the call was made
+  and counted: the run's embedded texts and tokens, the texts per second and the measured device set rates of device pools could be
+  slightly too high (about 1 % on a 3,225-text corpus). Each text is now embedded and counted once.
+- **Plugins → Features, *Review and approve*:** the button did nothing for a package this installation does not accept (a production
+  installation and a package without an accepted signature), for an approved plugin that still waits for permissions, with plugin loading
+  switched off, and for a package whose manifest id differs from the id its assembly declares (its *Licence* button too). It now opens
+  the approval dialog, which says why a package is refused and offers no confirmation fields then (also under *Installed*), or leads to
+  the plugin's page where the next step is something else.
+- **Settings pages without a save bar:** ticking a box under *Notifications → types* (administrators only, mandatory, default channels),
+  or the background-priority and NPU switches under *Settings → Indexing and search*, changed the draft without showing *Save* and
+  *Discard*.
+- **Licensed plugins right after a server start:** a plugin that checked its licence while ContextIndex was still starting reported
+  *The license cannot be checked yet*, the check after the start skipped it, and the plugin stayed inactive until its licence was uploaded
+  again. Such a report now counts as provisional and the start-up check runs again for it; the licensing helpers no longer report or keep
+  that answer (`LicenseGuard.AwaitingHost`, `CheckIfReadyAsync`) and pass every result, also of the host's checks, to the plugin
+  (`LicenseGuard.Checked`). A valid licence is usable for the first piece of work after every start; an invalid or missing one is refused
+  as before, and activated licences keep working offline.
+  A licence check that fails while the server is still busy starting (the licence file or the database could not be read) reports
+  *invalid*, and nothing checked such a plugin again: the start-up check now repeats after 5, 15 and 40 seconds, and the hourly check
+  repeats for every plugin whose licence was reported invalid. Missing, expired and other refused licences are not checked again by these
+  passes, and every check is the plugin's own full check.
+- **Embedding device pools on a full index:** the embedding stage starts while the files are still being stored, so the device pool
+  scheduler saw 0 pending texts and kept one device. The stage now waits (at most 30 seconds) until the files are listed and passes the
+  texts it will embed in the new `EmbeddingDevicePoolRequest.PlannedTexts` (the pending texts plus an estimate from the sizes of the new
+  and changed files; plugin API unchanged, older schedulers keep `PendingTexts`).
+- **Chat: asking for a reply language as a question works:** polite and question forms such as *can you answer in Arabic?*,
+  *kannst du auf Deutsch antworten?* or *هل يمكنك الإجابة بالعربية؟* are recognized in all nine interface languages, with the language
+  named in any of them. A message that is only such a request searches no files and no web page; the answer confirms the language, and
+  later answers follow it. Questions that merely mention a language (*how do I make my bot reply in German?*) no longer switch it.
+- **Accessibility (WCAG 2.1 AA, second audit):** below 1024 pixels (also at 200 % zoom) the open menu keeps the keyboard and screen readers
+  in it and gives the focus back when it closes; after saving or discarding settings the focus returns to the control used before instead of
+  getting lost; the relationships of a table and long badges no longer widen the page at 400 % zoom; processor core figures and highlighted
+  search results reach the required contrast in the dark theme. The automated audit now covers every tab in the light and dark theme, the
+  first-run and sign-in pages, zoom, reduced motion and the main keyboard flows, and the accessibility statement says what was and was not
+  tested.
+- **Accessibility, dark theme:** the focus indicator and the borders of form controls of the Dark Mode theme reach at least 3:1 against
+  every dark background (WCAG 1.4.11, 2.4.7; with the updated Dark Mode plugin). The gap leaves the accessibility statement.
+
+- **Plugin API 1.7:** `IPluginDataStore.DeleteAsync` atomically deletes the entry whose ETag matches on SQLite and PostgreSQL.
+  A missing entry returns `false`, and a mismatched ETag raises `PluginDataConflictException`. Refresh cached ETags after upgrading from plugin API 1.6. An entry and its replacement under the same key have different ETags.
+- **NVIDIA CUDA on Linux no longer ends the server:** the Linux x64 release archive, the `linux/amd64` container image and builds on Linux x64
+  carry the core and provider-bridge library (`libonnxruntime.so`, `libonnxruntime_providers_shared.so`) of ONNX Runtime 1.32.0's CUDA-capable
+  build (`Microsoft.ML.OnnxRuntime.Gpu.Linux`, +3.2 MB) instead of the CPU package's pair. The CPU package's core cannot bridge the CUDA
+  provider that the NVIDIA acceleration plugin downloads: the server died with SIGSEGV in the first CUDA embedding session (reproduced on two
+  Tesla T4 GPUs); with the matching core the same run embeds on the GPU. The pair has no dependency on a CUDA library and runs on the CPU
+  like before; the package's CUDA and TensorRT providers are not shipped. `-p:ContextIndexOnnxGpuCore=false` (build) and
+  `CONTEXTINDEX_ONNX_GPU_CORE=false` (release script) keep the CPU package's core; Linux arm64 stays on it (no GPU-core package exists). The
+  release check (`scripts/release/check-onnx-runtime.sh`, also run by the Dockerfile) verifies the core's exports and that no CUDA library is
+  shipped (release archive documentation: "GPU embeddings in the release archives").
+- **Execution provider packs report why they failed:** the fallback reasons "Choosing the chat backend failed", "Detection failed" and
+  "Configuring a session failed" name the exception's message (one line, at most 200 characters, secrets redacted) and not only its type.
+
 - Accessibility (audit findings F-03 to F-09, A11Y-01): bar lists (API, MCP and report charts) are no longer an ARIA list without list
   items; the GPU platform note is a disclosure (`aria-expanded`) without an `aria-controls` that points nowhere; the Observability group
   switches sit outside the disclosure summary (no nested interactive control); the CPU core tiles' small text reaches 4.5:1; links inside
   running text are underlined; the focus indicator token reaches at least 3:1 on every surface; status chips wrap instead of widening the
   page at 320 px; the toast area is a named region landmark (`role="region"`), so screen readers no longer ignore its name.
-- Plugins: a free plugin (manifest pricing `free`, such as Dark Mode) showed an alarming licence block ("No license", "Licensed
+- Plugins: a free plugin (manifest licence model `free`, such as Dark Mode) showed an alarming licence block ("No license", "Licensed
   functions are disabled", a red online-activation error and the upload buttons). It now shows the plugin as free, with a quiet
   *Add a license*. The online-activation warning appears only for a plugin that needs a
   licence and has no usable licence with a seat active on this installation.
@@ -1658,7 +1652,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - Themes: an installed and approved Dark Mode plugin was not offered in the theme switch, which kept opening the dialog "Dark Mode is a
   plugin". The plugin looked for its manifest next to its assembly to learn that it is free, but the host loads plugin assemblies from
   verified bytes (no file location), so it counted itself as needing a licence and withheld its theme. Plugins now read the verified
-  manifest's pricing from the host (`IPluginHost.Pricing`, plugin API 1.6). The theme switch also reads the themes again when its menu
+  manifest's licence model from the host (`IPluginHost.Pricing`, plugin API 1.6). The theme switch also reads the themes again when its menu
   opens and when a plugin is activated or selected (the page gets the new themes and style sheet without a reload), applies a dark theme
   offered by then instead of opening the dialog, and, for an installed plugin, says why its theme is missing (not selected under
   Extension points, hidden, licence) with a button to the right place, instead of asking to install it.
