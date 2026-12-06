@@ -70,6 +70,8 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             DocsUiContributions.Register(services);
             // Embedding device pools: an example scheduler, offered only during its own captures (ai-models/device-pool*).
             DocsDevicePool.Register(services);
+            // The hardware hints (Vulkan driver, acceleration pack, calibration) of an example machine, only during their own captures (embeddings/*).
+            DocsAcceleratorHints.Register(services);
             // Holds the live rebuild while its progress is captured (indexing/now), so a fast machine cannot finish it first.
             services.AddSingleton<ContextIndex.Modules.Indexing.Pipeline.IIndexingThrottle>(liveGate);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();

@@ -614,12 +614,6 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 await shots.DetailAsync(page, variant, "ai-models/settings-save-bar", "[data-ui-id='admin.ai-models.settings.save-bar']");
                 await page.Locator("[data-ui-id='admin.ai-models.settings.reset']").ClickAsync();
                 await page.Locator("[data-ui-id='admin.ai-models.settings.save-bar']").WaitForAsync(new() { State = WaitForSelectorState.Detached });
-                if (await page.Locator("[data-ui-id='admin.ai-models.settings.vulkan-driver']").CountAsync() > 0)
-                    await shots.DetailAsync(page, variant, "ai-models/vulkan-driver", "[data-ui-id='admin.ai-models.settings.vulkan-driver']");
-                if (await page.Locator("[data-ui-id='admin.ai-models.settings.vulkan-driver.nvidia']").CountAsync() > 0)
-                    await shots.DetailAsync(page, variant, "ai-models/nvidia-vulkan", "[data-ui-id='admin.ai-models.settings.vulkan-driver.nvidia']");
-                if (await page.Locator("[data-ui-id='admin.ai-models.settings.accelerators']").CountAsync() > 0)
-                    await shots.DetailAsync(page, variant, "ai-models/accelerators", "[data-ui-id='admin.ai-models.settings.accelerators']");
                 if (await page.Locator("[data-ui-id='admin.ai-models.installed-licences']").CountAsync() > 0)
                 {
                     await page.Locator("[data-ui-id='admin.ai-models.installed-licences'] summary").ClickAsync();
@@ -701,11 +695,50 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
             // The chat while the model loads again: the warm-up meter with the GPU/CPU split.
             await CaptureWarmupAsync(browser, host, scope, state, defaultRef);
+
+            // The hardware hints of the settings tab, one variant at a time (the stand-ins are global: no other capture may run meanwhile),
+            // last so that a hint that does not appear stops nothing else.
+            if (SettingsHints.Any(h => shots.Wanted(h.Name)))
+                foreach (var (variant, page) in pages) await CaptureHardwareHintsAsync(page, variant);
         }
         finally
         {
             foreach (var context in contexts) await context.DisposeAsync();
         }
+    }
+
+    /// <summary>The hints of the AI models settings that depend on the machine: each screenshot with its own state of <see cref="DocsAcceleratorHints"/>.</summary>
+    private static readonly (DocsAcceleratorHints.Hint Hint, string Name, string Id)[] SettingsHints =
+    [
+        (DocsAcceleratorHints.Hint.VulkanDriver, "ai-models/vulkan-driver", "vulkan-driver"),
+        (DocsAcceleratorHints.Hint.NvidiaVulkan, "ai-models/nvidia-vulkan", "vulkan-driver.nvidia"),
+        (DocsAcceleratorHints.Hint.AccelerationPack, "ai-models/accelerators", "accelerators"),
+    ];
+
+    /// <summary>
+    /// The Vulkan driver instructions, the NVIDIA diagnosis and the acceleration pack suggestion of the AI models settings, one state at a
+    /// time (<see cref="DocsAcceleratorHints"/>, read when the page loads); a hint that does not appear fails the step.
+    /// </summary>
+    private async Task CaptureHardwareHintsAsync(IPage page, DocsVariant variant)
+    {
+        try
+        {
+            foreach (var (hint, name, id) in SettingsHints)
+            {
+                if (!shots.Wanted(name) || !variant.Takes(name)) continue;
+                DocsAcceleratorHints.Shown = hint;
+                await GotoAsync(page, "/admin/ai-models?tab=settings");
+                var selector = $"[data-ui-id='admin.ai-models.settings.{id}']";
+                await page.Locator(selector).WaitForAsync();
+                await shots.DetailAsync(page, variant, name, selector);
+            }
+        }
+        finally
+        {
+            DocsAcceleratorHints.Shown = DocsAcceleratorHints.Hint.None;
+        }
+        // The page as this machine shows it again.
+        await GotoAsync(page, "/admin/ai-models?tab=settings");
     }
 
     /// <summary>Surface around a section of the setup card in its detail view (the card's own padding).</summary>
@@ -762,6 +795,8 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         var host = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, services =>
         {
             DocsResourceProbe.Register(services);
+            // The GPU hints (Vulkan driver, acceleration pack) of an example machine, offered only during their own captures (ai-models/*).
+            DocsAcceleratorHints.Register(services);
             if (options.HashEmbeddings) services.AddSingleton<ContextIndex.Core.Plugins.IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
         }, all);
         log($"  app running at {host.BaseUrl} (data: {dataName})");

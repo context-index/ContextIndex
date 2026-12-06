@@ -6,10 +6,13 @@ using System.Net;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Security;
+using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Notifications;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 
 namespace ContextIndex.Showcase.Docs;
@@ -577,11 +580,25 @@ public sealed partial class DocsPartC
         else
             log("    no saved PostgreSQL connection: database-connections/checks is not captured");
         await DetailAsync(page, variant, "database-connections/project-databases", "[data-testid=project-databases]");
-        // A leftover file this process could not delete yet (another handle held open): staged only on a demo instance that has one.
-        if (await page.Locator("[data-testid=storage-cleanup-pending]").CountAsync() > 0)
-            await DetailAsync(page, variant, "database-connections/orphan-pending", "[data-testid=storage-cleanup-pending]", pad: PanelPad);
-        else
-            log("    no leftover file still in use: database-connections/orphan-pending is not captured");
+        // A leftover file still in use, its deletion pending: the real state (HoldLeftoverDatabaseAsync), only around this capture.
+        const string orphanPending = "database-connections/orphan-pending";
+        if (shots.Wanted(orphanPending) && variant.Takes(orphanPending))
+        {
+            var (file, held) = await HoldLeftoverDatabaseAsync();
+            try
+            {
+                await GotoAsync(page, "/admin/database-connections");
+                await DetailAsync(page, variant, orphanPending, "[data-testid=storage-cleanup-pending]", pad: PanelPad);
+            }
+            finally
+            {
+                await held.DisposeAsync();
+                File.Delete(file);
+                SqliteDatabaseFiles.DeletePending(file);
+                await GotoAsync(page, "/admin/database-connections");
+                await page.Locator("[data-testid=connection-usage] [data-testid=sqlite-connections]").WaitForAsync(new() { Timeout = 60_000 });
+            }
+        }
         await DetailAsync(page, variant, "database-connections/usage", "[data-testid=connection-usage]", new Regions
         {
             { "sqlite", "[data-testid=sqlite-connections] dl" },
@@ -589,6 +606,31 @@ public sealed partial class DocsPartC
             { "no-postgres", "[data-testid=no-postgres]" },
         });
     }
+
+    /// <summary>
+    /// A real leftover project database that is still in use, so the storage cleanup lists it with its deletion pending: a SQLite file named as
+    /// this installation names a database of a project (a generation no row uses), held open without sharing, then removed with the product's
+    /// own scheduled removal, which cannot delete a file in use and marks it for the next start (on Windows; where an open file can be deleted
+    /// the removal succeeds, nothing is pending and the capture fails). The caller releases the file and deletes it and its marker.
+    /// </summary>
+    private Task<(string File, FileStream Held)> HoldLeftoverDatabaseAsync() => host.WithScopeAsync(async sp =>
+    {
+        var db = sp.GetRequiredService<ContextIndexDbContext>();
+        var locator = sp.GetRequiredService<ProjectDatabaseLocator>();
+        var installation = await sp.GetRequiredService<ProjectStorageSettings>().GetInstallationIdAsync(CancellationToken.None);
+        var project = await db.Projects.AsNoTracking().OrderBy(p => p.Id).Select(p => p.Id).FirstAsync();
+        var used = await db.ProjectDatabases.AsNoTracking().Select(d => d.Location).ToListAsync();
+        var name = Enumerable.Range(1, 64).Select(g => DatabaseNames.SqliteFile(installation, project, g))
+            .First(n => !used.Contains(n) && !File.Exists(Path.Combine(locator.SqliteDirectory, n)));
+        var file = Path.Combine(locator.SqliteDirectory, name);
+        Directory.CreateDirectory(locator.SqliteDirectory);
+        var held = new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+        var outcome = await SqliteDatabaseFiles.RemoveAsync(file, sp.GetRequiredService<KnowledgeStorePool>(), locator, NullLogger.Instance,
+            new SqliteDeletionRequest(scope.DisplayName, $"Removed by the storage cleanup ({StorageOrphanKinds.FileWithoutRow})."));
+        if (outcome != DatabaseRemovalOutcome.Scheduled)
+            log($"    {name}: the removal deleted the leftover although it was held open (this file system allows it); no deletion is pending");
+        return (file, held);
+    });
 
     // ------------------------------------------------------------------ captures (central mode with single sign-on)
 
