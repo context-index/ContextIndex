@@ -88,7 +88,7 @@ import Screenshot from '@site/src/components/Screenshot';
 - الوصف المفصّل، وما يصل إلى سبع **لقطات شاشة** إن وُجدت في الدليل: تظهر اللقطة المحددة بحجم كبير والصور المصغرة أسفلها (تنتقل مفاتيح
   الأسهم بينها، ويُعكس اتجاه السابق والتالي في اللغات التي تُكتب من اليمين إلى اليسار). ولا تظهر إلا لقطات السمة المستخدمة (الفاتحة أو
   الداكنة) واللقطات غير الموسومة بسمة. ينتقل <span class="ci-ui" data-key="PluginStorePreviousScreenshot">لقطة الشاشة السابقة</span> و<span class="ci-ui" data-key="PluginStoreNextScreenshot">لقطة الشاشة التالية</span> بينها ويتعطلان عند كل من الطرفين؛ وتعرض الصورة المصغرة (<span class="ci-ui" data-key="PluginStoreShowScreenshot">عرض لقطة الشاشة …: …</span>) لقطة الشاشة المقابلة؛
-- المعلومات: رقم الإصدار، ورقم الإصدار المثبَّت، والترخيص، وترخيص Personal المجاني إن كان المكوّن الإضافي يتيحه، والترخيص المثبَّت،
+- المعلومات: رقم الإصدار، ورقم الإصدار المثبَّت، والترخيص، والترخيص المثبَّت،
   والحجم، والإمكانات، ومعرّف المكوّن الإضافي؛
 - <span class="ci-ui" data-key="PluginStoreRequirements">المتطلبات والتوافق</span>: هل يلائم المكوّن الإضافي هذا الخادم، وإن لم يلائمه
   فلماذا ([التوافق الفعلي للمكوّنات الإضافية الرسمية](./plugins#version-lockstep)، أو واجهة API للمكوّنات الإضافية في مكوّنات الجهات
@@ -98,11 +98,11 @@ import Screenshot from '@site/src/components/Screenshot';
 - الإجراءات: <span class="ci-ui" data-key="PluginCatalogInstall">تثبيت</span> أو
   <span class="ci-ui" data-key="PluginCatalogUpdate">تحديث</span> من الدليل (مربع حوار التثبيت مع
   [شروط المكوّنات الإضافية المجانية](./plugins#free-plugin-terms) حيث تنطبق، ويفتح الإصدار غير المتوافق مربع الحوار «غير متوافق» بدلًا من
-  تنزيل أي شيء)، ومن ContextIndex Cloud: ترخيص Personal المجاني،
-  و<span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span> و<span class="ci-ui" data-key="CloudDownloadsTitle">التنزيلات</span>
+  تنزيل أي شيء)، ومن ContextIndex Cloud:
+  <span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span> و<span class="ci-ui" data-key="CloudDownloadsTitle">التنزيلات</span>
   (مربعات الحوار في قسم [ContextIndex Cloud](./contextindex-cloud)).
 
-لا يتيح المكوّن الإضافي المجاني ترخيص Personal، بل يحصل تلقائيًا على [ترخيص المكوّنات الإضافية المجانية](./contextindex-cloud#free-plugin-licences) عند تثبيته.
+يحصل المكوّن الإضافي المجاني تلقائيًا على [ترخيص المكوّنات الإضافية المجانية](./contextindex-cloud#free-plugin-licences) عند تثبيته.
 
 يحمّل الخادمُ الشعاراتِ ولقطاتِ الشاشة، ولا يحمّلها متصفحك أبدًا: عبر https فقط ومن مضيف الدليل نفسه أو مضيف حزمة المكوّن الإضافي (دون أي
 مضيف آخر، فلا أدوات تتبّع لجهات خارجية)، بعد التحقق منها وفق قيمة SHA-256 في الدليل الموقَّع، ثم تُحفظ في ذاكرة تخزين مؤقت.

@@ -393,7 +393,7 @@ Avant la première vérification : <span class="ci-ui" data-key="PluginLicenseN
 Un plugin gratuit ne coûte rien et reçoit une **licence gratuite pour cet ordinateur** du [ContextIndex Cloud](./contextindex-cloud) : la licence de plugin gratuit, pour un **usage commercial et non commercial**, réservée aux plugins gratuits, liée au matériel de cet ordinateur (empreintes uniquement). Il n’y a rien à confirmer ni à cliquer :
 
 - **À l’installation**, ContextIndex demande aussitôt la licence, l’installe et active son poste (`cloud.free-plugin-license.requested`).
-- Les **plugins gratuits installés auparavant** reçoivent la leur au démarrage suivant lorsque le serveur est en ligne ; une licence Personal gratuite qu’ils possèdent déjà est convertie de la même façon en licence de plugin gratuit.
+- Les **plugins gratuits installés auparavant** reçoivent la leur au démarrage suivant lorsque le serveur est en ligne.
 - **Renouvellement :** la licence est valable **14 jours** et est renouvelée automatiquement tant que le serveur est en ligne et que le plugin est encore gratuit (`cloud.free-plugin-license.renewed`). Une fois activée, elle fonctionne aussi **hors ligne** selon les règles des autres licences : jusqu’à son expiration, plus les **7 jours** de la période de grâce.
 - **Appliquée :** tant que le ContextIndex Cloud est activé, un plugin gratuit sans licence valide est chargé mais **inactif** : ses fonctions (pour Dark Mode, le thème sombre) restent désactivées, ses données sont conservées. Le panneau en indique la raison et propose <span class="ci-ui" data-key="CloudGetFree">Obtenir la licence gratuite</span>, qui la demande immédiatement (`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`, `contextindex cloud free-plugin-license <plugin-id>`). Chaque passage entre actif et inactif est audité (`plugin.free-license.state-changed`, ancien → nouveau).
 
@@ -417,8 +417,6 @@ Le panneau <span class="ci-ui" data-key="PluginLicenseTitle">Licence</span> d’
 | <span class="ci-ui" data-key="PluginFreeLicenseNotOffered">Gratuit · ContextIndex Cloud ne propose pas de licence gratuite pour ce plugin</span> | La boutique du cloud ne propose pas de licence gratuite pour ce plugin, par exemple un plugin gratuit d’un autre éditeur. |
 
 Une licence installée sans date de fin, ou dans un état qui demande votre attention, apparaît comme <span class="ci-ui" data-key="PluginFreeLicenseInstalled">Gratuit · licence installée</span> ou <span class="ci-ui" data-key="PluginFreeLicenseState">Gratuit · licence : …</span>. Les plugins gratuits utilisent les mêmes états de licence, vérifications et règles hors ligne que les plugins sous licence ; seule la demande automatique diffère. Un plugin gratuit qui vérifie les licences propose discrètement <span class="ci-ui" data-key="PluginLicenseAdd">Ajouter une licence</span>, qui affiche les boutons d’envoi.
-
-La licence gratuite **Personal** d'un plugin sous licence est autre chose : lorsqu'elle n'a pas été renouvelée parce que l'usage non commercial doit être confirmé à nouveau, le panneau de la licence propose <span class="ci-ui" data-key="CloudReconfirm">Confirmer à nouveau</span>, qui ouvre la section [ContextIndex Cloud](./contextindex-cloud) de la boutique des plugins. La licence des plugins gratuits n'en a jamais besoin.
 
 ### Cycle de vie et renouvellement {#license-lifecycle}
 
