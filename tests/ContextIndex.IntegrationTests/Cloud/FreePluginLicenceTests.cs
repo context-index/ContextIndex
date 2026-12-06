@@ -161,6 +161,41 @@ public sealed class FreePluginLicenceTests
     }
 
     [Fact]
+    public async Task A_linked_installation_gets_the_free_licence_of_its_account_without_a_local_account_with_that_e_mail()
+    {
+        await using var setup = await CreateAsync();
+        await RemoveAccountEmailsAsync(setup);
+        await LinkAsync(setup);
+        await InstallAsync(setup);
+
+        // Downloads need the link, so the cloud issues the free licence in the linked account's name. No account of this installation has that
+        // e-mail: the seat is activated for the linked account's e-mail, confirmed by the link.
+        var licence = await setup.LicenseAsync(Id);
+        Assert.Equal(PluginLicenseStates.Valid, licence.HostState);
+        Assert.Equal(setup.Cloud.AccountEmail, licence.Details!.Customer.Email);
+        Assert.Equal(setup.Cloud.AccountEmail, licence.Details.Seats.ThisSeat!.Email);
+        Assert.Contains(licence.Details.Account.SeatEmails, e => e.Email == setup.Cloud.AccountEmail && e.Matched);
+        Assert.True(Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.requested")).Success);
+        await ActivateAsync(setup);
+        Assert.Null(Runtime(setup).LicenseRefusal(Id));
+
+        // Renewed while online for the same seat; the plugin keeps working.
+        setup.Time.Now = setup.Time.Now.AddDays(8);
+        Assert.Equal(1, (await setup.RunAsync(s => s.RunMaintenanceAsync(Ct))).FreeRenewed);
+        Assert.True(Assert.Single(await setup.AuditAsync("cloud.free-plugin-license.renewed")).Success);
+        Assert.Null(await RecheckAsync(setup));
+
+        // Only free-plugin licences: a paid licence of the linked account still needs an account of this installation for its seat.
+        var paid = setup.Cloud.IssueAccountLicense(CloudServiceTests.PluginId);
+        await using var scope = setup.Env.Services.CreateAsyncScope();
+        var licenses = scope.ServiceProvider.GetRequiredService<PluginLicenseService>();
+        await licenses.UploadAsync(TestEnvironment.Admin, CloudServiceTests.PluginId, paid, "professional.cilic", Ct);
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => licenses.ActivateOnlineAsync(TestEnvironment.Admin, CloudServiceTests.PluginId,
+            new SeatActivationBody(setup.Cloud.AccountEmail), Ct));
+        Assert.True(refused.Errors.ContainsKey("email"));
+    }
+
+    [Fact]
     public async Task Paid_licences_and_trials_keep_requiring_the_e_mail_of_an_account_for_the_seat()
     {
         await using var setup = await CreateAsync();

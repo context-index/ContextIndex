@@ -127,17 +127,20 @@ public sealed partial class CloudService : IFreePluginLicenseRequester
         var payload = LicenseVerifier.Peek(file).Payload;
         // No account involved (contract 8a): the licence carries the placeholder customer e-mail of this installation's anonymous record, and its seat
         // is activated for that e-mail; this installation confirms it with its hardware-bound seat, so no account e-mail is needed (a fresh install).
-        // A licence that belongs to an account keeps needing the e-mail of an account of this installation.
+        // A licence that belongs to an account needs the e-mail of an account of this installation or, since a linked installation always gets its
+        // free licence in the name of the linked account (downloads need the link), that account's e-mail, confirmed by the link.
         if (payload?.Customer?.Email is { } customer && LicenseEditions.IsAnonymousPersonalEmail(customer))
             seatEmail = seatEmail is null || LicenseEditions.IsAnonymousPersonalEmail(seatEmail) ? customer : seatEmail;
         else if (seatEmail is null || LicenseEditions.IsAnonymousPersonalEmail(seatEmail))
         {
-            try { seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken); }
-            catch (ValidationException)
+            seatEmail = await SeatEmailOrNullAsync(scope, state, cancellationToken)
+                        ?? (state.Linked && state.AccountEmail is { } account && string.Equals(account.Trim(), payload?.Customer?.Email?.Trim(), StringComparison.OrdinalIgnoreCase)
+                            ? account.Trim() : null);
+            if (seatEmail is null)
             {
                 await AuditAsync(scope, action, pluginId, false, $"free-plugin licence {issued.LicenseId} of {pluginId} ({how}): issued for {payload?.Customer?.Email ?? "an account"}, " +
                                                                  "not installed; no account of this installation has a matching e-mail for the seat", cancellationToken);
-                throw;
+                throw ValidationException.For("licenseEmail", ServiceMessages.CloudSeatEmailMissing);
             }
         }
         var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"free-{Safe(pluginId)}.cilic", seatEmail, null, cancellationToken);
