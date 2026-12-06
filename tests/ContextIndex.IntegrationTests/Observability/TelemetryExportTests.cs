@@ -96,6 +96,26 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
     }
 
     [Fact]
+    public async Task Mcp_tool_calls_name_the_tool_on_the_request_span_and_never_an_argument()
+    {
+        // A listener in the process stands in for the OTLP exporter: the ASP.NET Core request span is what Tempo shows.
+        var spans = new System.Collections.Concurrent.ConcurrentBag<System.Diagnostics.Activity>();
+        using var listener = new System.Diagnostics.ActivityListener
+        {
+            ShouldListenTo = source => source.Name == "Microsoft.AspNetCore",
+            Sample = (ref System.Diagnostics.ActivityCreationOptions<System.Diagnostics.ActivityContext> _) => System.Diagnostics.ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = spans.Add,
+        };
+        System.Diagnostics.ActivitySource.AddActivityListener(listener);
+        var admin = await factory.EnsureAdminAsync();
+        var client = factory.CreateKeyClient(await factory.CreateKeyAsync(admin));
+        await WebTestFactory.CallMcpToolAsync(client, "search_knowledge", new { query = "SECRET-MCP-QUERY-5678", mode = "keyword" });
+        var span = Assert.Single(spans, s => s.GetTagItem("gen_ai.tool.name") is "search_knowledge");
+        Assert.Equal("tools/call", span.GetTagItem("mcp.method.name"));
+        Assert.DoesNotContain(spans.SelectMany(s => s.TagObjects), t => t.Value is string text && text.Contains("SECRET-MCP-QUERY-5678", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Metric_sets_that_are_turned_off_are_not_exported()
     {
         await using var receiver = await OtlpTestReceiver.StartAsync();
