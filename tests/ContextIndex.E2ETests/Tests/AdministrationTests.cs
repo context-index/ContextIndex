@@ -93,8 +93,8 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
     }
 
     /// <summary>
-    /// The NPU option without the paid NPU acceleration plugin: on a computer with an NPU it is offered, and switching it on shows where to get
-    /// the plugin (the plugin store page, PluginStoreLinks.For, filtered to it) without changing the setting; without an NPU it is disabled. The Hardware tab of the
+    /// The NPU option without an NPU plugin: on a computer with an NPU it is offered, and switching it on shows where to get
+    /// one (the plugin store page, PluginStoreLinks.For, filtered to it) without changing the setting; without an NPU it is disabled. The Hardware tab of the
     /// embedding models has its NPU section either way.
     /// </summary>
     [Fact]
@@ -114,7 +114,7 @@ public sealed class AdministrationTests(AdministrationServerFixture fixture, Pla
             await Page.Locator("label[for='settings-use-npu']").ClickAsync();
             var dialog = Page.GetByTestId("npu-plugin-text");
             await Expect(dialog).ToBeVisibleAsync();
-            await Expect(dialog).ToContainTextAsync("Your NPU can run this model. NPU acceleration is provided by the paid plugin NPU acceleration.");
+            await Expect(dialog).ToContainTextAsync("Your NPU can run this model. NPU acceleration is provided by a plugin.");
             await Expect(option).Not.ToBeCheckedAsync();
             await Page.GetByTestId("npu-plugin-open").ClickAsync();
             // Blazor navigates within the page (no load event to wait for under load): the address and the filtered catalog are what count.

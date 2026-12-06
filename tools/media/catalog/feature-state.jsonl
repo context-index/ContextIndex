@@ -353,7 +353,7 @@
 {"feature": "admin.ai-models.hardware-limits.device-limit", "fingerprint": "0f770dd23c73.67d2b512840a.s2edd57ca27a55.9a35a11bd05d", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.ai-models.hardware-limits.dialog", "fingerprint": "3dfa2b7b24f8.db41baf933a2.s2edd57ca27a55.e3c7490ceb01", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.ai-models.hardware-limits.npu", "fingerprint": "3d86f066988b.f2d70d624748.s2edd57ca27a55.57cb6d8fca11", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "admin.ai-models.hardware-limits.npu.plugin", "fingerprint": "b9e7ce47b5d2.7758a6978de1.s2e3b0c44298fc.1dd7524816bf", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
+{"feature": "admin.ai-models.hardware-limits.npu.plugin", "fingerprint": "b9e7ce47b5d2.161e4b4b8db0.s2e3b0c44298fc.1dd7524816bf", "status": "changed", "reason": "changed: strings", "checked_commit": "5684d9e96cfc"}
 {"feature": "admin.ai-models.hardware-limits.npu.plugin.cancel", "fingerprint": "ec5682abac96.0bcd02fa635c.s2e3b0c44298fc.cebb633a3c96", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.ai-models.hardware-limits.npu.plugin.open", "fingerprint": "ec5682abac96.29776d3aca2f.s2e3b0c44298fc.7b78bf8e218a", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.ai-models.hardware-limits.save", "fingerprint": "0623e71c9594.a9f2ac4147a7.s2e3b0c44298fc.06b220279011", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
@@ -850,7 +850,7 @@
 {"feature": "admin.models.hardware-tab.npu.model.forget", "fingerprint": "9d68ad45fdaa.a4af9b0b4210.s2e3b0c44298fc.8e4ac3b02a97", "status": "changed", "reason": "changed: sources", "checked_commit": "93c8b61e6727"}
 {"feature": "admin.models.hardware-tab.npu.model.prepare", "fingerprint": "9d68ad45fdaa.a1f1291d7ab8.s2e3b0c44298fc.0a30b7a9241d", "status": "changed", "reason": "changed: sources", "checked_commit": "93c8b61e6727"}
 {"feature": "admin.models.hardware-tab.npu.models", "fingerprint": "17601dcff529.59e94e8f8346.s2e3b0c44298fc.e3925ea48c2c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "admin.models.hardware-tab.npu.plugin", "fingerprint": "17601dcff529.2bf79d9eea63.s2e3b0c44298fc.72f9d797f141", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
+{"feature": "admin.models.hardware-tab.npu.plugin", "fingerprint": "17601dcff529.cbeeec23763b.s2e3b0c44298fc.72f9d797f141", "status": "changed", "reason": "changed: strings", "checked_commit": "5684d9e96cfc"}
 {"feature": "admin.models.hardware-tab.npu.plugin.open", "fingerprint": "ba1f848dc81e.29776d3aca2f.s2e3b0c44298fc.6a261425d7b5", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.models.hardware-tab.npu.provider", "fingerprint": "17601dcff529.a8b6898324f6.s2e3b0c44298fc.c8d659e5ad0c", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.models.hardware-tab.npu.provider.install", "fingerprint": "9d68ad45fdaa.c4d52912b828.s2e3b0c44298fc.5ac310506f2f", "status": "changed", "reason": "changed: sources", "checked_commit": "93c8b61e6727"}
@@ -868,7 +868,7 @@
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.device-limit", "fingerprint": "0f770dd23c73.67d2b512840a.s2edd57ca27a55.9a35a11bd05d", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.dialog", "fingerprint": "3dfa2b7b24f8.db41baf933a2.s2edd57ca27a55.e3c7490ceb01", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.npu", "fingerprint": "3d86f066988b.f2d70d624748.s2edd57ca27a55.57cb6d8fca11", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "admin.models.hardware-tab.profiles.hardware-limits.npu.plugin", "fingerprint": "b9e7ce47b5d2.7758a6978de1.s2e3b0c44298fc.1dd7524816bf", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
+{"feature": "admin.models.hardware-tab.profiles.hardware-limits.npu.plugin", "fingerprint": "b9e7ce47b5d2.161e4b4b8db0.s2e3b0c44298fc.1dd7524816bf", "status": "changed", "reason": "changed: strings", "checked_commit": "5684d9e96cfc"}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel", "fingerprint": "ec5682abac96.0bcd02fa635c.s2e3b0c44298fc.cebb633a3c96", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.open", "fingerprint": "ec5682abac96.29776d3aca2f.s2e3b0c44298fc.7b78bf8e218a", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.models.hardware-tab.profiles.hardware-limits.save", "fingerprint": "0623e71c9594.a9f2ac4147a7.s2e3b0c44298fc.06b220279011", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
@@ -1657,7 +1657,7 @@
 {"feature": "admin.plugins.rescan", "fingerprint": "0f4be7677841.b399eeca43c2.s2e3b0c44298fc.5338cb60b6af", "status": "changed", "reason": "changed: sources", "checked_commit": "228b32ef9450"}
 {"feature": "admin.plugins.settings", "fingerprint": "2008b31afecb.a8b6898324f6.s2e3b0c44298fc.1524a20786ee", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.plugins.settings.approval-help", "fingerprint": "2008b31afecb.a8b6898324f6.s2e3b0c44298fc.1524a20786ee", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
-{"feature": "admin.plugins.store", "fingerprint": "7cb6714e0093.cb244e2c415b.s2e3b0c44298fc.22dbe4abf45e", "status": "changed", "reason": "changed: sources", "checked_commit": "676f01c42bed"}
+{"feature": "admin.plugins.store", "fingerprint": "7cb6714e0093.9e6670059b40.s2e3b0c44298fc.22dbe4abf45e", "status": "changed", "reason": "changed: strings", "checked_commit": "5684d9e96cfc"}
 {"feature": "admin.plugins.store.browse", "fingerprint": "26db45afe50b.1871e0e8eb01.s2e3b0c44298fc.ff238be4610c", "status": "changed", "reason": "changed: sources", "checked_commit": "676f01c42bed"}
 {"feature": "admin.plugins.store.card", "fingerprint": "a4dc0a966ff5.6a6d39530f2e.s2e3b0c44298fc.3e6f8ede4f68", "status": "changed", "reason": "changed: sources", "checked_commit": "676f01c42bed"}
 {"feature": "admin.plugins.store.card.builds", "fingerprint": "7680424acad8.afa2598aea34.s2e3b0c44298fc.15ffa8cd4373", "status": "changed", "reason": "changed: sources", "checked_commit": "676f01c42bed"}
@@ -1824,7 +1824,7 @@
 {"feature": "admin.settings.resource-limits.npu-note", "fingerprint": "bfc79295309c.26d8e55a58f7.s2e3b0c44298fc.a28882052cc8", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "admin.settings.resource-limits.npu-note.plugin", "fingerprint": "e8dac7277bc9.29776d3aca2f.s2e3b0c44298fc.af23cf2dedf1", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
 {"feature": "admin.settings.resource-limits.npu-trial", "fingerprint": "e8dac7277bc9.99737bba7f22.s2e3b0c44298fc.ff63ebdb4835", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
-{"feature": "admin.settings.resource-limits.npu.plugin", "fingerprint": "3724b7bad30c.7758a6978de1.s2e3b0c44298fc.c3eee48fb582", "status": "unchanged", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
+{"feature": "admin.settings.resource-limits.npu.plugin", "fingerprint": "3724b7bad30c.161e4b4b8db0.s2e3b0c44298fc.c3eee48fb582", "status": "changed", "reason": "changed: strings", "checked_commit": "5684d9e96cfc"}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "fingerprint": "ec5682abac96.0bcd02fa635c.s2e3b0c44298fc.cebb633a3c96", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.settings.resource-limits.npu.plugin.open", "fingerprint": "ec5682abac96.29776d3aca2f.s2e3b0c44298fc.7b78bf8e218a", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.settings.resource-limits.warning", "fingerprint": "8dcd259c3408.ae06dcae8be0.s2e3b0c44298fc.75e39080ed58", "status": "changed", "reason": "changed: sources", "checked_commit": "ee8e47119766"}
