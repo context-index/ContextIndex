@@ -119,7 +119,8 @@ public sealed class CliReferencePagesTests
     /// <summary>The Markdown of the reference in one language (<paramref name="t"/> translates an English text).</summary>
     public static string Generate(Func<string, string> t)
     {
-        var commands = CliCatalog.All;
+        // Sales are closed: the sales commands of the ContextIndex Cloud are not documented (SalesClosedDocs); their texts stay translated.
+        var commands = CliCatalog.All.Where(c => !SalesClosedDocs.CliCommands.Contains(c.Name)).ToList();
         var text = new StringBuilder();
         text.Append("---\ntitle: \"").Append(t("CLI reference: every command").Replace("\"", "\\\"", StringComparison.Ordinal)).Append("\"\n");
         text.Append("description: \"").Append(t(FixedTexts[1]).Replace("\"", "\\\"", StringComparison.Ordinal)).Append("\"\n---\n\n");

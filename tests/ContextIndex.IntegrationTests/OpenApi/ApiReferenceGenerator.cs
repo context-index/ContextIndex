@@ -146,6 +146,8 @@ internal static partial class ApiReferenceGenerator
                 var tag = method.Value.TryGetProperty("tags", out var tags) && tags.GetArrayLength() > 0 ? tags[0].GetString()! : "Other";
                 operations.Add(new Operation(method.Name, path.Name, tag, method.Value));
             }
+        // Sales are closed: the sales operations of the ContextIndex Cloud are not documented (SalesClosedDocs).
+        operations.RemoveAll(o => SalesClosedDocs.HttpOperations.Contains(o.Key));
         var duplicate = operations.GroupBy(o => (o.Tag, o.Anchor)).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null) throw new InvalidOperationException("Two operations share the anchor " + duplicate.Key.Anchor);
 
