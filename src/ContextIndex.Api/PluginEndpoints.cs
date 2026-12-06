@@ -281,7 +281,7 @@ public static class PluginEndpoints
                 })
             .Audited("plugin.license.seat-transferred").Accepts<SeatActivationBody>("application/json")
             .WithSummary("Move this installation's seat that is bound to other hardware (state hardware-changed) to this machine, online.")
-            .WithDescription("The publisher's license service revokes the old hardware binding and counts the transfer against the subscription's transfer limit " +
+            .WithDescription("The publisher's license service revokes the old hardware binding and counts the transfer against the licence's transfer limit " +
                              "(refused with transfer-limit-reached and the date of the next possible transfer).")
             .Produces<PluginLicenseInfo>();
 

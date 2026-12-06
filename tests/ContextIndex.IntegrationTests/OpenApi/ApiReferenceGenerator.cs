@@ -138,6 +138,8 @@ internal static partial class ApiReferenceGenerator
                 if (String(tag, "name") is { } name && String(tag, "x-displayName") is { Length: > 0 } display) tagNames[name] = display;
         var t = new Texts(culture, tagNames);
 
+        // Sales are closed: the sales properties of the schemas are not documented either (SalesClosedDocs).
+        document = SalesClosedDocs.WithoutSchemaProperties(document);
         var schemas = document.GetProperty("components").GetProperty("schemas");
         var operations = new List<Operation>();
         foreach (var path in document.GetProperty("paths").EnumerateObject())
@@ -146,6 +148,8 @@ internal static partial class ApiReferenceGenerator
                 var tag = method.Value.TryGetProperty("tags", out var tags) && tags.GetArrayLength() > 0 ? tags[0].GetString()! : "Other";
                 operations.Add(new Operation(method.Name, path.Name, tag, method.Value));
             }
+        // Sales are closed: the sales operations of the ContextIndex Cloud are not documented (SalesClosedDocs).
+        operations.RemoveAll(o => SalesClosedDocs.HttpOperations.Contains(o.Key));
         var duplicate = operations.GroupBy(o => (o.Tag, o.Anchor)).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null) throw new InvalidOperationException("Two operations share the anchor " + duplicate.Key.Anchor);
 

@@ -55,7 +55,7 @@ public static class PluginLicenseCommands
         yield return new("plugins seat-transfer", "<plugin-id>", "Move this installation's seat that is bound to other hardware (hardware changed) to this machine, online.",
             CliModes.Both, [Email], "POST /api/v1/admin/plugins/licenses/{pluginId}/seats/transfer", ["plugin.license.seat-transferred"],
             c => ActivateAsync(c, transfer: true),
-            Details: "The publisher counts hardware transfers against the transfer limit of the subscription.");
+            Details: "The publisher counts hardware transfers against the transfer limit of the licence.");
         yield return new("plugins seat-claim", "<plugin-id> <seat>", "Activate a reserved seat locally (offline activation only, by arrangement with the publisher).",
             CliModes.Both, [], "POST /api/v1/admin/plugins/licenses/{pluginId}/seats/claim", ["plugin.license.seat-activated"], ClaimAsync);
         yield return new("plugins seat-request", "<plugin-id>", "Write an activation request file for the publisher (offline activation only).", CliModes.Both,

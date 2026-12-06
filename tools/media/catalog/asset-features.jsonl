@@ -10102,31 +10102,6 @@
 {"asset": "screenshot:plugins/catalog-source", "feature": "admin.plugins.catalog.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/catalog-source", "feature": "admin.plugins.catalog.url", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/catalog-source", "feature": "admin.plugins.settings", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/settings"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.artifacts.download", "relation": "shows", "origin": "auto", "rule": "string Download"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.check", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.connection", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.downloads.quota", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.free-license.confirm", "relation": "shows", "origin": "auto", "rule": "string CloudGetFree"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.license-email", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.purchase.email", "relation": "shows", "origin": "auto", "rule": "string CloudPurchaseEmail"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.compatibility", "relation": "shows", "origin": "auto", "rule": "string PluginCatalogInstalled"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.free-license", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "string CloudStoreDownload"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.store.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.switches", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.sync", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.trial.dialog", "relation": "shows", "origin": "auto", "rule": "string CloudTrialTitle"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.cloud.unlink", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.store.detail.download", "relation": "shows", "origin": "auto", "rule": "string CloudStoreDownload"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.store.detail.downloads", "relation": "shows", "origin": "auto", "rule": "string CloudDownloadsTitle"}
-{"asset": "screenshot:plugins/cloud", "feature": "admin.plugins.store.detail.free-license", "relation": "shows", "origin": "auto", "rule": "string CloudGetFree"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.cloud.artifacts.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.cloud.artifacts.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.cloud.artifacts.download", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10137,44 +10112,6 @@
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.cloud.store.install.confirm", "relation": "shows", "origin": "auto", "rule": "string CloudStoreDownload"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
 {"asset": "screenshot:plugins/cloud-artifacts", "feature": "admin.plugins.store.detail.download", "relation": "shows", "origin": "auto", "rule": "string CloudStoreDownload"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.downloads.top-ups", "relation": "shows", "origin": "auto", "rule": "string CloudPricePlusTax"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.downloads.top-ups.tax-note", "relation": "shows", "origin": "auto", "rule": "string CloudManagedPaymentsNote"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.license-email", "relation": "shows", "origin": "auto", "rule": "string CloudLicenseEmail"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.currency", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.edition", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.email", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.email-confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.period", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.seats", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.purchase.tax-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudPricePer"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-buy", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.artifacts.entry", "relation": "shows", "origin": "auto", "rule": "string CloudDownloadKind_index-bundle"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.downloads.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.downloads.quota", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.downloads.top-ups", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.downloads.top-ups.tax-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.purchase.dialog", "relation": "shows", "origin": "auto", "rule": "string CloudBuyTitle"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.purchase.period", "relation": "shows", "origin": "auto", "rule": "string CloudPriceRecurringPlusTax"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.purchase.tax-note", "relation": "shows", "origin": "auto", "rule": "string CloudManagedPaymentsNote"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.store.downloads", "relation": "shows", "origin": "auto", "rule": "string CloudDownloadsTitle"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudPricePer"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.cloud.store.install.dialog", "relation": "shows", "origin": "auto", "rule": "string CloudStoreInstallTitle"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-downloads", "feature": "admin.plugins.store.detail.downloads", "relation": "shows", "origin": "auto", "rule": "string CloudDownloadsTitle"}
 {"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-free-license", "feature": "admin.plugins.cloud.free-license.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10205,94 +10142,11 @@
 {"asset": "screenshot:plugins/cloud-pending", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:plugins/cloud-pending", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
 {"asset": "screenshot:plugins/cloud-pending", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-purchase-completed", "feature": "admin.plugins.cloud.artifacts.close", "relation": "shows", "origin": "auto", "rule": "string Close"}
-{"asset": "screenshot:plugins/cloud-purchase-completed", "feature": "admin.plugins.cloud.purchase-completed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-purchase-completed", "feature": "admin.plugins.cloud.purchase-completed.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-purchase-completed", "feature": "admin.plugins.cloud.purchase-pending", "relation": "shows", "origin": "auto", "rule": "string CloudPurchasePaidToast"}
-{"asset": "screenshot:plugins/cloud-purchase-completed", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.purchase-pending", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.purchase-pending.checkout", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-purchase-pending", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.recover", "relation": "shows", "origin": "auto", "rule": "string CloudRecover"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.recover.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.recover.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.recover.email", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.recover.key", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-recover", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.refund.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.refund.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.refund.reason", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudLicenceUntil"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "string CloudRefundWindow"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "string CloudRefund"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-refund", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
 {"asset": "screenshot:plugins/cloud-settings-save-bar", "feature": "admin.plugins.cloud.save-bar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-settings-save-bar", "feature": "admin.plugins.cloud.save-bar.changed", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-settings-save-bar", "feature": "admin.plugins.cloud.save-bar.discard", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-settings-save-bar", "feature": "admin.plugins.cloud.save-settings", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/cloud-settings-save-bar", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.refund.confirm", "relation": "shows", "origin": "auto", "rule": "string CloudRefund"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.refund.dialog", "relation": "shows", "origin": "auto", "rule": "string CloudRefundWindow"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudLicenceUntil"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.subscriptions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.subscriptions.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.subscriptions.refund", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.cloud.subscriptions.renewal", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-subscriptions", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudPricePer"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.trial.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.cloud.trial.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.downloads.remove", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.free-license.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.purchase-pending.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.purchase.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.recover.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.refund.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.store.entry", "relation": "shows", "origin": "auto", "rule": "string CloudPricePer"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.store.install.cancel", "relation": "shows", "origin": "auto", "rule": "string Cancel"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.trial.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.trial.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.trial.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.cloud.trial.email", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/cloud-trial-email", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
 {"asset": "screenshot:plugins/credential-remove", "feature": "admin.plugins.approve-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/credential-remove", "feature": "admin.plugins.approve-dialog.approve", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/credential-remove", "feature": "admin.plugins.approve-dialog.confirm-id", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10711,19 +10565,6 @@
 {"asset": "screenshot:plugins/permissions", "feature": "admin.plugins.assemblies.card.permissions.item", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/permissions", "feature": "admin.plugins.assemblies.card.permissions.summary", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/permissions", "feature": "admin.plugins.detail", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/{pluginId}"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "monitoring.tokens", "relation": "shows", "origin": "auto", "rule": "route /monitoring/tokens"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserMore"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "string Close"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "monitoring.tokens", "relation": "shows", "origin": "auto", "rule": "route /monitoring/tokens"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserMore"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "string Close"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dialog.store", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserStore"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "string Dismiss"}
-{"asset": "screenshot:plugins/section-teaser-gallery", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "string PluginTeaserOpen"}
 {"asset": "screenshot:plugins/settings", "feature": "admin.plugins.approvals", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/settings", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/settings", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10792,27 +10633,6 @@
 {"asset": "screenshot:plugins/store-detail", "feature": "admin.plugins.store.detail.tested", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/store-detail", "feature": "admin.plugins.store.detail.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/store-detail", "feature": "admin.plugins.store.detail.website", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.catalog.platform", "relation": "shows", "origin": "auto", "rule": "string PluginCatalogCompatible"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/store"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.actions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.approve", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.buy", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.description", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.download", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.downloads", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.facts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.licensing", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.lifecycle", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.next-action", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.permissions", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.prices", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.requirements", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.tax-note", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.tested", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.trial", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/store-detail-prices", "feature": "admin.plugins.store.detail.website", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/store-empty", "feature": "admin.plugins.catalog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/store-empty", "feature": "admin.plugins.catalog.enabled", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/store-empty", "feature": "admin.plugins.catalog.install.error", "relation": "shows", "origin": "auto", "rule": "string PluginCatalogRefresh"}
@@ -10910,15 +10730,6 @@
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms.install", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-comparison", "feature": "projects.id", "relation": "shows", "origin": "auto", "rule": "route /projects/{id}"}
-{"asset": "screenshot:plugins/vector-search-comparison", "feature": "projects.id.vector-spaces.comparison", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-comparison", "feature": "projects.id.vector-spaces.comparison.table", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-offer", "feature": "admin.plugins.features", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins/features"}
-{"asset": "screenshot:plugins/vector-search-offer", "feature": "admin.plugins.features.offer", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-offer", "feature": "admin.plugins.features.offer.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-offer", "feature": "admin.plugins.features.offer.gains", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-offer", "feature": "admin.plugins.features.offer.store", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:plugins/vector-search-offer", "feature": "admin.plugins.features.offer.who", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:profile/account", "feature": "account", "relation": "shows", "origin": "auto", "rule": "string Account"}
 {"asset": "screenshot:profile/account", "feature": "account.profile", "relation": "shows", "origin": "auto", "rule": "route /account/profile"}
 {"asset": "screenshot:profile/account", "feature": "account.profile.account", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11321,16 +11132,6 @@
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage", "relation": "shows", "origin": "auto", "rule": "string ProjectUsage"}
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage.analytics", "relation": "shows", "origin": "auto", "rule": "string Operation"}
 {"asset": "screenshot:projects/usage", "feature": "projects.id.statistics.usage.range", "relation": "shows", "origin": "auto", "rule": "subject component"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id", "relation": "shows", "origin": "auto", "rule": "route /projects/{id}"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.build", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.comparison", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.comparison.table", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.profile", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.project", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.rollback", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:projects/vector-spaces", "feature": "projects.id.vector-spaces.search-backend", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.toasts", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:projects/wizard-details", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

@@ -115,7 +115,7 @@ public static class CloudCommands
             ["cloud.download.started"], _ => Base + "/downloads",
             c => new JsonObject { ["artifactId"] = c.Argument(0, "artifact id"), ["pluginId"] = c.Value("plugin") },
             [CliOption.Text("plugin", "plugin-id", "The plugin the download belongs to (shown in the list).")],
-            details: "The session is charged once (quota, then download credit). Parts resume with HTTP Range after an interruption; expired links are renewed without a new charge.");
+            details: "Parts resume with HTTP Range after an interruption; expired links are renewed.");
         yield return Send("cloud download-cancel", "<id>", "Cancel a download or remove a finished one from the list (its files are deleted).", "DELETE /api/v1/admin/cloud/downloads/{id}",
             ["cloud.download.cancelled"], c => $"{Base}/downloads/{E(c.Argument(0, "download id"))}");
         yield return Send("cloud download-install", "<id>", "Install a downloaded plugin package (the same checks as an upload).", "POST /api/v1/admin/cloud/downloads/{id}/install",
