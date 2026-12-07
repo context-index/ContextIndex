@@ -36,11 +36,14 @@ description: "الترخيص واتفاقية التنازل عن حقوق ال�
 يشغّل `.github/workflows/cla.yml` أداة **CLA Assistant Lite** (`contributor-assistant/github-action`، المثبّتة على إيداع الإصدار v2.6.1) لكل طلب سحب:
 
 1. إذا لم يقبل أحد المؤلفين الاتفاقية الحالية، يفشل الفحص ويضيف الروبوت تعليقًا يتضمن رابطًا إلى الاتفاقية.
-2. يقرأ المؤلف `CONTRIBUTOR_ASSIGNMENT.md` ويكتب هذه الجملة **بالضبط** في تعليق على طلب السحب:
+2. يقرأ المؤلف `CONTRIBUTOR_ASSIGNMENT.md` وينشر هذه الجملة **بالضبط** في تعليق مستقل على طلب السحب:
 
    ```text
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
+
+   لا يجوز إضافة أي شيء أو حذفه أو تغييره، ولو كلمة أو حرفًا واحدًا؛ أما المسافات والأسطر الفارغة حول الجملة فلا تؤثر. ولا يُعدّ تعليق مثل
+   `I do not agree with Section 5: I have read …` قبولًا: فلا يُحفظ أي سجلّ ويبقى الفحص أحمر. ولا يُحتسب التعليق المعدَّل؛ بل انشر تعليقًا جديدًا.
 
 3. يحفظ المشرفون سجلّ القبول في مستودع خاص. يتضمن السجل اسم المستخدم ومعرّفه على GitHub وطلب السحب ومعرّف التعليق ووقت القبول. لإعادة الفحص، اكتب `recheck` في تعليق على طلب السحب.
 4. عندما يقبل جميع المؤلفين الاتفاقية، يؤكد الروبوت ذلك. ويظل على القائمين على الصيانة التحقّق يدويًا من المؤلفين المشاركين وحقوق جهات العمل قبل الدمج (القسم 9 من CCA)؛ إذ لا يستطيع الفحص رصدها. يُقفَل طلب السحب بعد الدمج.
@@ -49,7 +52,7 @@ description: "الترخيص واتفاقية التنازل عن حقوق ال�
 
 ## سير العمل {#workflow}
 
-- **لا يدفع أحد إلى `main` مباشرةً**: لا القائمون على الصيانة، ولا الأتمتة، ولا Dependabot. يُجرى كل تغيير في فرع (`feature/…` أو `fix/…` أو `chore/…` أو `dependabot/…`) وطلب سحب إلى `main`. للتغييرات الجوهرية، افتح مسألة أولًا.
+- **لا يدفع أحد إلى `main` مباشرةً**: لا القائمون على الصيانة، ولا الأتمتة، ولا Dependabot. يُجرى كل تغيير في فرع وعبر طلب سحب إلى `main`. يعمل المساهمون في نسخة متفرعة من المستودع؛ ويدفع القائمون على الصيانة فروعهم إلى هذا المستودع تحت `maintainer/…`، وهي البادئة الوحيدة التي تسمح لهم مجموعة قواعد الفروع بإنشاء فروع بها ([الإعداد لمرة واحدة](#one-time-setup))؛ ويستخدم Dependabot البادئة `dependabot/…`. للتغييرات الجوهرية، افتح مسألة أولًا.
 - **تُجرى عملية التحقّق الكاملة قبل المراجعة** على الفرع بعد دمجه مع `main` الحالي: بناء Release دون تحذيرات، ومجموعات الاختبارات الأربع (الوحدات، والتكامل بما فيه PostgreSQL، وbUnit، والاختبارات الشاملة؛ [الاختبارات](./testing.md)). ما دام GitHub Actions غير مستخدم، تُجرى العملية محليًا وتُدرَج النتائج في وصف طلب السحب: الأعداد، وإعادات تشغيل الاختبارات المعروفة بتذبذب نتائجها ([السياسة](./testing.md#flaky-tests))، ولقطات شاشة لتغييرات الواجهة بالسمة الفاتحة.
 - يطلب **قالب طلب السحب** (`.github/pull_request_template.md`) ملخصًا، ونتائج التحقّق، و*التأليف والمصدر*: المؤلفين، وجهة العمل أو العميل الذي قد يملك حقوقًا، ومواد الأطراف الثالثة، والمواد الناتجة عن أدوات خارجية. مربعات الاختيار فيه للمعلومات فقط؛ ولا تُعدّ قبولًا لاتفاقية CCA.
 - **يعتمد أحد القائمين على الصيانة الطلب ويدمجه**، باستخدام إيداعات الدمج (`--no-ff`)؛ ثم يُحذَف الفرع. طلب السحب اقتراح، وليس مساهمة مقبولة: دون الاتفاقية أو التفويض المطلوبين، لا يُدرجه القائمون على الصيانة بالدمج أو ضغط الإيداعات أو إعادة التأسيس أو الانتقاء باستخدام cherry-pick. قد تستلزم الإيداعات الجديدة أو إضافة مؤلفين إعادة الفحص.
@@ -469,14 +472,17 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
 تشغيلًا تجريبيًا.
 
 1. **مجموعة قواعد الفروع** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*)، بحالة *Active*، وقائمة تجاوز
-   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**`. القواعد: *Restrict deletions*؛ و*Require a pull request
+   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**` و`docs-screenshots` (الصور المنشورة التي تُستبدل عند كل إعادة توليد)
+   و`maintainer/**` (فروع العمل الخاصة بالقائمين على الصيانة؛ ومع ذلك لا تصل إلى `main` إلا عبر طلب سحب يجتاز كل الفحوصات المطلوبة).
+   القواعد: *Restrict deletions*؛ و*Require a pull request
    before merging* مع ضبط *Required approvals* على **0 ما دام هناك قائم واحد على الصيانة** (لا يسمح GitHub أبدًا لمؤلف طلب السحب بالموافقة على
    طلبه)، وعلى **1** بمجرد انضمام قائم ثانٍ على الصيانة (وعندئذٍ فعّل أيضًا *Dismiss stale approvals*، و*Require approval of the most recent reviewable
    push*، و*Require conversation resolution*)؛ و*Require status checks to pass* مع *Require branches to be up to date* والفحوصات
-   `Build & test (ubuntu-latest)`، و`Build & test (windows-latest)`، و`Build & test (macos-latest)`، و`Build & test (ubuntu-24.04-arm)`،
+   `Build & test (ubuntu-latest)`، و`Build & test (windows-latest)`، و`Build & test (ubuntu-24.04-arm)`،
    و`Dependencies, release scripts, plugin SDK package`، و`Docker image + Compose (SQLite and PostgreSQL)`، و`Aspire AppHost (PostgreSQL
-   profile)` (لا يظهر الفحص ضمن الخيارات إلا بعد تشغيله مرة واحدة)؛ و*Block force pushes*. لا تشترط `CodeQL (C#)` على جميع
-   الفروع (فهو يعمل فقط لطلبات السحب التي تستهدف `main`).
+   profile)`، و`cca` ([فحص CCA](#the-cca-check))، على أن يكون مصدر كل منها GitHub Actions؛ و*Block force pushes*. لا تشترط
+   `Build & test (macos-latest)` (لا يعمل macOS إلا عند الدفع إلى `main` وعند بوابة الإصدار وفي التشغيل اليدوي، ولا يعمل أبدًا لطلب سحب، ولذلك
+   فإن اشتراط فحص macOS سيعطّل كل طلب سحب)، ولا `CodeQL (C#)` (فهو يعمل فقط لطلبات السحب التي تستهدف `main`).
    تعني قائمة التجاوز الفارغة أن القواعد تسري على الجميع، بما في ذلك المالك. إذا تعذّر على القائم الوحيد على الصيانة المتابعة بسبب القواعد، فأضف المالك بالخيار *For pull
    requests only*، ولا تستخدم *Always* أبدًا.
 2. **مجموعة قواعد الوسوم** `release-tags` للنمط `v*`: *Restrict updates*، و*Restrict deletions*، و*Block force pushes*؛ واترك *Restrict creations*
@@ -486,6 +492,10 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
    approve pull requests* دون تحديد؛ واختر أشد متطلبات الموافقة لسير عمل طلبات السحب الواردة من نسخ المستودع المتفرعة التابعة لمساهمين خارجيين؛ واستخدم مشغّلات
    يستضيفها GitHub فقط. يحتفظ المشغّل المستضاف ذاتيًا بحالته بين المهام، لذا قد يترك طلب سحب خبيث واحد أثرًا تستغله مهمة إصدار
    لاحقة؛ أما المشغّلات التي يستضيفها GitHub فيُتخلّص منها بعد كل مهمة.
+   يحظر GitHub المشغّل `pull_request_target` في المستودعات العامة ما لم تسمح به سياسة أحداث في Actions: أضف سياسة المستودع
+   *Allow pull_request_target for the CCA check only* (REST: `POST /repos/{owner}/{repo}/actions/policies`) مع مسار سير العمل
+   `.github/workflows/cla.yml` والحدثين المسموح بهما `issue_comment` و`pull_request_target`. لا يجوز لأي سير عمل آخر استخدام
+   `pull_request_target` (`scripts/ci/check-workflows.py`)، ومن دون هذه السياسة لا يبدأ فحص CCA أبدًا.
 4. **أمان الكود البرمجي** (Code security): فعّل تنبيهات Dependabot وتحديثات الأمان، وفحص الأسرار مع الحماية عند الدفع، وفحص الكود (code scanning)؛ ثم اضبط متغير
    المستودع `CODE_SCANNING_ENABLED` = `true`.
 5. **البيئات** `test` (بلا مراجعين)، و`prerelease` و`release` (المراجعون المطلوبون: المالك، ثم القائمون على الصيانة لاحقًا؛ مع تعطيل *Prevent
