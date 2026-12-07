@@ -174,12 +174,12 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("cloud-commerce", ex); }
             shots.Save();
         }
-        // The project compositions section (DocsPartC.QdrantOffer.cs; CONTEXTINDEX_DOCS_AREAS=qdrant-offer runs only this host).
-        if (Area("qdrant-offer") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var offerVariants
-            && (offerVariants is null || offerVariants.Contains("qdrant-offer", StringComparison.Ordinal)))
+        // The project compositions section (DocsPartC.Compositions.cs; CONTEXTINDEX_DOCS_AREAS=compositions runs only this host).
+        if (Area("compositions") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var compositionVariants
+            && (compositionVariants is null || compositionVariants.Contains("compositions", StringComparison.Ordinal)))
         {
-            try { await CaptureQdrantOfferAsync(browser); }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("qdrant-offer", ex); }
+            try { await CaptureCompositionsAsync(browser); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("compositions", ex); }
             shots.Save();
         }
         if (failures.Count > 0)
@@ -224,7 +224,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         ["cloud"] = ["CaptureCloudAsync", "CaptureCloudStoreAsync"],
         ["plugin-permissions"] = ["CapturePluginPermissionsAsync", "CapturePluginFeaturesAsync"],
         ["cloud-commerce"] = ["CaptureCloudCommerceAsync"],
-        ["qdrant-offer"] = ["CaptureQdrantOfferAsync"],
+        ["compositions"] = ["CaptureCompositionsAsync"],
     };
 
     private HashSet<string>? selectedMethods;
