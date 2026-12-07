@@ -220,7 +220,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: The beta's image (digest recorded in its release) is signed by this pipeline and has the build provenance of this repository
         env:
           GH_TOKEN: ${{ github.token }}
@@ -345,7 +345,7 @@ jobs:
           pattern: archive-*
           path: dist
           merge-multiple: true
-      - uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         id: syft
         with:
           syft-version: ${{ env.SYFT_VERSION }}
@@ -407,7 +407,7 @@ jobs:
           python3 scripts/release/check-checksums.py dist --version "$VERSION"
       - name: This run's signing identity is the one users verify (scripts/release/sigstore.sh)
         run: scripts/release/sigstore.sh check-ref "$GITHUB_WORKFLOW_REF"
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Keyless signature of SHA256SUMS.txt (Sigstore bundle; one signature covers every listed file)
         run: cosign sign-blob --yes --bundle dist/SHA256SUMS.txt.sigstore.json dist/SHA256SUMS.txt
       - name: Verify the signature (identity and issuer users check, and this run's commit); a changed checksum file must fail
@@ -555,7 +555,7 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: python3 scripts/release/check-checksums.py dist --signed --version "$VERSION"
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Verify the signature of SHA256SUMS.txt again before anything is published
         run: |
           scripts/release/sigstore.sh verify-blob dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY" \
@@ -695,7 +695,7 @@ jobs:
         env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: python3 scripts/release/check-checksums.py dist --signed --version "$VERSION"
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Verify the signature of SHA256SUMS.txt again before anything is published
         run: |
           scripts/release/sigstore.sh verify-blob dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sigstore.json "$GITHUB_REPOSITORY" \
