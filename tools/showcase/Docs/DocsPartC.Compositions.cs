@@ -7,16 +7,16 @@ using ContextIndex.Tests.Shared;
 namespace ContextIndex.Showcase.Docs;
 
 /// <summary>
-/// The project compositions section on a host of its own (fresh data directory <c>data-admin-qdrant-offer</c>, local mode, one project
+/// The project compositions section on a host of its own (fresh data directory <c>data-admin-compositions</c>, local mode, one project
 /// without sources).
 /// </summary>
 public sealed partial class DocsPartC
 {
-    public async Task CaptureQdrantOfferAsync(IBrowser browser)
+    public async Task CaptureCompositionsAsync(IBrowser browser)
     {
-        var data = Path.Combine(options.WorkDirectory, "data-admin-qdrant-offer");
+        var data = Path.Combine(options.WorkDirectory, "data-admin-compositions");
         if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
-        log("Project compositions (fresh data directory data-admin-qdrant-offer)");
+        log("Project compositions (fresh data directory data-admin-compositions)");
         await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, DocsResourceProbe.Register,
             new Dictionary<string, string> { ["ContextIndex:Monitoring:InstanceName"] = InstanceName });
         await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
