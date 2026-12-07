@@ -28,6 +28,9 @@ updates:
       # 6.2.x is the last MIT-licensed release line; 6.5+ is AGPL-3.0 (THIRD-PARTY-NOTICES.md).
       - dependency-name: "PDFsharp-MigraDoc"
         versions: [">= 6.3.0"]
+      # Held at 4.13.0 until the shell controls pass label-content-name-mismatch (Directory.Packages.props).
+      - dependency-name: "Deque.AxeCore.Playwright"
+        versions: [">= 4.14.0"]
 
   - package-ecosystem: github-actions
     directory: "/"
