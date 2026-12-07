@@ -45,11 +45,15 @@ ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul e
 `.github/workflows/cla.yml` iş akışı, her çekme isteğinde **CLA Assistant Lite** aracını (`contributor-assistant/github-action`, v2.6.1 commit'ine sabitlenmiş) çalıştırır:
 
 1. Bir yazar güncel sözleşmeyi kabul etmemişse denetim başarısız olur ve bot, sözleşmenin bağlantısını içeren bir yorum ekler.
-2. Yazar, `CONTRIBUTOR_ASSIGNMENT.md` dosyasını okur ve çekme isteğine **tam olarak** şu cümleyi yorum olarak ekler:
+2. Yazar, `CONTRIBUTOR_ASSIGNMENT.md` dosyasını okur ve çekme isteğine **tam olarak** şu cümleyi ayrı bir yorum olarak gönderir:
 
    ```text
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
+
+   Hiçbir şey eklenemez, çıkarılamaz veya değiştirilemez; tek bir sözcük de tek bir karakter de. Cümlenin çevresindeki boşluklar ve boş
+   satırlar önemli değildir. `I do not agree with Section 5: I have read …` gibi bir yorum kabul sayılmaz: hiçbir kayıt saklanmaz ve
+   denetim kırmızı kalır. Düzenlenmiş bir yorum geçerli değildir; yeni bir yorum gönderin.
 
 3. Bakım sorumluları kabul kaydını özel bir depoda saklar. Kayıt, katkıda bulunan kişinin GitHub kullanıcı adını ve kimliğini, çekme isteğini, yorum kimliğini ve kabul zamanını içerir. Denetimi yeniden çalıştırmak için çekme isteğine `recheck` yorumu yazın.
 4. Tüm yazarlar kabul ettiğinde bot bunu onaylar. Bakım sorumluları, birleştirmeden önce ortak yazarları ve işveren haklarını yine de elle
@@ -64,8 +68,10 @@ herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
 
 ## İş akışı {#workflow}
 
-- **Hiç kimse doğrudan `main` dalına gönderim yapmaz**: bakım sorumluları, otomasyon ve Dependabot dahil. Her değişiklik bir dalda (`feature/…`, `fix/…`,
-  `chore/…`, `dependabot/…`) yapılır ve `main` dalına bir çekme isteği açılır. Kapsamlı değişiklikler için önce bir sorun kaydı açın.
+- **Hiç kimse doğrudan `main` dalına gönderim yapmaz**: bakım sorumluları, otomasyon ve Dependabot dahil. Her değişiklik bir dalda
+  yapılır ve `main` dalına bir çekme isteği açılır. Katkıda bulunanlar çatallanmış bir depoda çalışır; bakım sorumluları dallarını bu
+  depoya `maintainer/…` altında gönderir; dal kural kümesinin onların oluşturmasına izin verdiği tek ön ek budur
+  ([tek seferlik kurulum](#one-time-setup)). Dependabot `dependabot/…` kullanır. Kapsamlı değişiklikler için önce bir sorun kaydı açın.
 - **İncelemeden önce tam doğrulama çalıştırılır**; bu işlem, güncel `main` dalıyla birleştirilmiş dal üzerinde yapılır: uyarısız bir Release derlemesi ve
   dört test paketi (birim, PostgreSQL dahil entegrasyon, bUnit, uçtan uca; [Testler](./testing.md)). GitHub Actions kullanılmadığı sürece
   doğrulama yerel olarak çalıştırılır ve sonuçlar çekme isteği açıklamasına eklenir: sayılar, zaman zaman başarısız olduğu bilinen testlerin yeniden çalıştırılması
@@ -530,11 +536,14 @@ Her gece veya başka bir zamanlamayla çalışan derleme iş akışı yoktur ve 
 Depo sahibi içindir; GitHub web arayüzünde yapılır (*Settings* için yönetici rolü gerekir). 7. adıma kadar Release işlem hattının
 her çalışması deneme çalışması olarak kalır.
 
-1. **Dal kural kümesi** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, boş muafiyet (bypass) listesi, hedefler *Include all branches* ve *Exclude by pattern* `dependabot/**`. Kurallar: *Restrict deletions*; *Require a pull request before merging*, *Required approvals* değeri **tek bir bakım sorumlusu varken 0** (GitHub, yazarların kendi
+1. **Dal kural kümesi** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, boş muafiyet (bypass) listesi, hedefler *Include all branches* ve *Exclude by pattern* `dependabot/**`, `docs-screenshots` (her yeniden üretimde değiştirilen yayımlanmış görseller) ve `maintainer/**` (bakım sorumlularının çalışma dalları; bunlar da `main` dalına yalnızca tüm zorunlu denetimleri içeren bir çekme isteğiyle ulaşır). Kurallar: *Restrict deletions*; *Require a pull request before merging*, *Required approvals* değeri **tek bir bakım sorumlusu varken 0** (GitHub, yazarların kendi
    çekme isteklerini onaylamasına hiçbir zaman izin vermez), ikinci bir bakım sorumlusu olduğunda **1** (ardından ayrıca *Dismiss stale approvals*, *Require approval of the most recent reviewable push*, *Require conversation resolution*); *Require status checks to pass*, *Require branches to be up to date* seçeneği ve şu denetimlerle:
-   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (macos-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` (bir denetim ancak bir kez çalıştırıldıktan sonra sunulur); *Block force pushes*. Tüm dallarda `CodeQL (C#)` denetimini zorunlu tutmayın (yalnızca `main` dalını hedefleyen çekme isteklerinde çalışır).
+   profile)` ve `cca` ([CCA denetimi](#the-cca-check)); her biri GitHub Actions kaynaklı olmalıdır; *Block force pushes*.
+   `Build & test (macos-latest)` denetimini zorunlu tutmayın (macOS yalnızca `main` dalına gönderimlerde, sürüm kapısında ve elle
+   başlatılan çalıştırmalarda çalışır, çekme isteklerinde hiçbir zaman çalışmaz; bu yüzden zorunlu bir macOS denetimi her çekme isteğini
+   engellerdi) ve `CodeQL (C#)` denetimini de zorunlu tutmayın (yalnızca `main` dalını hedefleyen çekme isteklerinde çalışır).
    Boş bir muafiyet listesi, kuralların depo sahibi dahil herkes için geçerli olduğu anlamına gelir. Tek bakım sorumlusu engellenirse
    depo sahibini *For pull requests only* seçeneğiyle ekleyin, asla *Always* seçeneğini kullanmayın.
 2. `v*` için **etiket kural kümesi** `release-tags`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; *Restrict creations* seçeneğini işaretlemeyin (işlem hattı etiketleri `GITHUB_TOKEN` ile oluşturur). Muafiyet: yalnızca hiç
@@ -543,6 +552,10 @@ her çalışması deneme çalışması olarak kalır.
    en katı onay seçeneği; yalnızca GitHub tarafından barındırılan çalıştırıcılar. Kendi barındırdığınız bir çalıştırıcı, işler arasında
    durumu korur; bu nedenle tek bir kötü amaçlı çekme isteği, daha sonraki bir sürüm işi için geride bir şey bırakabilir;
    GitHub tarafından barındırılan çalıştırıcılar her işten sonra atılır.
+   GitHub, bir Actions olay ilkesi izin vermedikçe herkese açık depolarda `pull_request_target` olayını engeller: iş akışı yolu
+   `.github/workflows/cla.yml` ve izin verilen olaylar `issue_comment` ile `pull_request_target` olacak şekilde
+   *Allow pull_request_target for the CCA check only* depo ilkesini ekleyin (REST: `POST /repos/{owner}/{repo}/actions/policies`).
+   Başka hiçbir iş akışı `pull_request_target` kullanamaz (`scripts/ci/check-workflows.py`) ve ilke olmadan CCA denetimi hiç başlamaz.
 4. **Kod güvenliği**: Dependabot uyarıları ve güvenlik güncellemeleri, gönderim korumasıyla gizli bilgi taraması, kod taraması; ardından
    `CODE_SCANNING_ENABLED` depo değişkenini `true` olarak ayarlayın.
 5. **Ortamlar** `test` (inceleyen yok), `prerelease` ve `release` (gerekli inceleyenler: depo sahibi, daha sonra bakım sorumluları;

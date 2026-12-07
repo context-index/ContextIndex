@@ -33098,7 +33098,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (105)
+### Pages with changed source files only (104)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 131 feature(s)
@@ -33139,7 +33139,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/service`: 2 feature(s)
 - `cli/users`: 7 feature(s)
 - `developer-guide/architecture`: 4 feature(s)
-- `developer-guide/contributing`: 2 feature(s)
 - `developer-guide/database-migrations`: 3 feature(s)
 - `developer-guide/testing`: 2 feature(s)
 - `developer-guide/visual-studio`: 3 feature(s)
