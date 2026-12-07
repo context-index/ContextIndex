@@ -34,8 +34,8 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request &&
-       (github.event.comment.body == 'recheck' ||
-        github.event.comment.body == 'I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.'))
+       (startsWith(github.event.comment.body, 'recheck') ||
+        contains(github.event.comment.body, 'I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.')))
     steps:
       - name: Contributor Copyright Assignment Agreement
         uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
@@ -57,5 +57,5 @@ jobs:
             exactly the sentence below. If an employer, client or co-author owns rights in this work, tell us before you sign.
           custom-pr-sign-comment: I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
           custom-allsigned-prcomment: All authors of this pull request have accepted the ContextIndex Contributor Copyright Assignment Agreement 1.0. Maintainers still verify co-authors and employer rights before merging.
-          signed-commit-message: "CCA 1.0 accepted by $contributorName in $owner/$repo#$pullRequestNo"
+          signed-commit-message: "CCA 1.0 accepted by $contributorName in $owner/$repo"
           create-file-commit-message: "CCA 1.0 acceptance records"
