@@ -26,9 +26,9 @@ Logs and the issue carry counts only. Ref names and commit ids are written to th
 
 ## Configuration
 
-Nothing runs until the repository variable `MIRROR_ENABLED` is `true`. The secrets are repository secrets, without an environment, so a
-run leaves no deployment record on the public repository page. Pull requests from forks and Dependabot never receive them. A run without
-them ends successfully and does nothing.
+Nothing runs until the repository variable `MIRROR_ENABLED` is `true`. The secrets belong to the environment `mirror`, with the
+deployment branch rule `main` only. The job uses it with `deployment: false`, so a run leaves no deployment record on the public
+repository page. A run without the secrets ends successfully and does nothing.
 
 | Secret | Content |
 | --- | --- |
