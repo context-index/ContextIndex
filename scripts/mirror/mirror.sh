@@ -89,7 +89,8 @@ cmd_sync() {
   while read -r sha ref; do new[$ref]=$sha; done < "$report/source.refs"
   while read -r sha ref; do old[$ref]=$sha; done < "$report/mirror.refs"
 
-  local created=() updated=() rewritten=() deleted=() lost=0
+  # Dependabot rebases and deletes its own branches all the time: those are applied without backup refs and without an alert.
+  local created=() updated=() rewritten=() deleted=() rebased=() dropped=() lost=0
   : > "$report/changes.txt"
   for ref in "${!new[@]}"; do
     if [ -z "${old[$ref]:-}" ]; then
@@ -97,6 +98,8 @@ cmd_sync() {
     elif [ "${old[$ref]}" != "${new[$ref]}" ]; then
       if [[ $ref == refs/heads/* ]] && git -C "$repo" merge-base --is-ancestor "${old[$ref]}" "${new[$ref]}" 2>/dev/null; then
         updated+=("$ref")
+      elif [[ $ref == refs/heads/dependabot/* ]]; then
+        rebased+=("$ref")
       else
         rewritten+=("$ref")
         echo "rewritten $ref ${old[$ref]} -> ${new[$ref]}" >> "$report/changes.txt"
@@ -105,6 +108,7 @@ cmd_sync() {
   done
   for ref in "${!old[@]}"; do
     [ -z "${new[$ref]:-}" ] || continue
+    if [[ $ref == refs/heads/dependabot/* ]]; then dropped+=("$ref"); continue; fi
     deleted+=("$ref")
     if [ -n "$(git -C "$repo" for-each-ref --count=1 --contains "${old[$ref]}" refs/source/ 2>/dev/null)" ]; then
       echo "deleted $ref ${old[$ref]} (its commits are still on another ref)" >> "$report/changes.txt"
@@ -143,10 +147,10 @@ cmd_sync() {
   fi
   # Deletions next: a deleted branch "a" would block a new branch "a/b".
   args=()
-  for ref in "${deleted[@]}"; do args+=("--force-with-lease=$ref:${old[$ref]}" ":$ref"); done
+  for ref in "${deleted[@]}" "${dropped[@]}"; do args+=("--force-with-lease=$ref:${old[$ref]}" ":$ref"); done
   [ ${#args[@]} -eq 0 ] || push_batches "$repo" "$mirror" "$log" "${args[@]}" || failed=1
   args=()
-  for ref in "${created[@]}" "${updated[@]}" "${rewritten[@]}"; do
+  for ref in "${created[@]}" "${updated[@]}" "${rewritten[@]}" "${rebased[@]}"; do
     [ "$ref" != "refs/heads/$required" ] || continue
     args+=("--force-with-lease=$ref:${old[$ref]:-$ZERO}" "${new[$ref]}:$ref")
   done
@@ -161,7 +165,7 @@ cmd_sync() {
     fail "the mirror differs from the source after the push ($(grep -c '^[<>]' "$report/difference.txt") lines)"
   fi
 
-  echo "refs=${#new[@]} created=${#created[@]} updated=${#updated[@]} rewritten=${#rewritten[@]} deleted=${#deleted[@]} deleted_with_lost_commits=$lost" \
+  echo "refs=${#new[@]} created=${#created[@]} updated=${#updated[@]} rewritten=${#rewritten[@]} deleted=${#deleted[@]} deleted_with_lost_commits=$lost dependabot=$((${#rebased[@]} + ${#dropped[@]}))" \
     | tee "$report/counts.txt" | sed 's/^/mirror: /'
   [ "${MIRROR_VERBOSE:-}" != 1 ] || cat "$report/changes.txt"
   [ ${#destructive[@]} -eq 0 ] || return 3

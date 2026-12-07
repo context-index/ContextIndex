@@ -104,6 +104,15 @@ git -C "$TMP/github.git" show "mirror-export:$record" | grep -q "rewritten refs/
 run sync 0 ok
 run weekly 0 ok
 [ -n "$(backup "$TMP/azure.git" refs/tags/backup/ heads/main)" ] || fail "backup tags removed by a later run"
+# Dependabot rebases and deletes its own branches: applied without backup refs and without an alert.
+w push --quiet origin HEAD:refs/heads/dependabot/nuget/one HEAD:refs/heads/dependabot/nuget/two
+run sync 0 ok
+w push --quiet --force origin HEAD~1:refs/heads/dependabot/nuget/one
+w push --quiet origin :refs/heads/dependabot/nuget/two
+run sync 0 ok
+equal "$TMP/github.git"; equal "$TMP/azure.git"
+grep -q "rewritten=0 deleted=0 deleted_with_lost_commits=0 dependabot=2" "$TMP/out" || fail "counts of the Dependabot changes"
+! git -C "$TMP/github.git" for-each-ref refs/backup/ | grep -q dependabot || fail "backup refs for Dependabot branches"
 
 # 4. A mirror that refuses the backup refs is left unchanged.
 cat > "$TMP/github.git/hooks/update" <<'EOF'
