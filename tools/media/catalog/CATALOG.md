@@ -33069,56 +33069,70 @@ Which English documentation page documents which feature, derived by `media sync
 
 None.
 
-### Pages whose features changed since the page was last edited (14)
+### Pages whose features changed since the page was last edited (24)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
+- `administration/configuration-reference` (9): admin.ai-models.settings.accelerators.docs: sources, strings; admin.models.hardware-tab.accelerators.docs: sources, strings; config.database: sources, settings; config.database.provider: sources, settings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; config.plugins: sources, settings; config.plugins.enabled: sources, settings; config.plugins.package-install-available: sources, settings
+- `administration/contextindex-cloud` (12): admin.plugins.assemblies.card.license.free: sources, strings; admin.plugins.assemblies.card.untested-flag: sources, strings; admin.plugins.catalog.install.licence-terms: sources, strings; admin.plugins.cloud.link: sources, strings; admin.plugins.cloud.store.install.licence-terms: sources, strings; admin.plugins.host-version.acknowledge: sources, strings; admin.plugins.host-version.entry: sources, strings; admin.plugins.host-version.entry.state: sources, strings; admin.plugins.host-version.licence-terms: sources, strings; admin.plugins.install.free-terms.licence-terms: sources, strings; admin.plugins.store.card.tested: sources, strings; admin.plugins.store.detail.tested: sources, strings
 - `administration/data-directory` (1): config.plugins: sources, settings
 - `administration/deployment-modes` (1): admin.diagnostics.system: settings
 - `administration/diagnostics` (3): admin.diagnostics.system: settings; config.plugins: sources, settings; config.plugins.enabled: sources, settings
+- `administration/index` (2): config.database: sources, settings; config.database.provider: sources, settings
 - `administration/notifications` (7): admin.notifications.channels.email.enabled: sources, settings; admin.notifications.channels.email.from-address: sources, settings; admin.notifications.channels.email.host: sources, settings; admin.notifications.channels.email.port: sources, settings; admin.notifications.channels.email.security: sources, settings; admin.notifications.channels.email.user-name: sources, settings; indexing.diagnostics: sources, strings
+- `administration/security-and-audit` (1): indexing.diagnostics: sources, strings
 - `administration/single-sign-on` (1): admin.diagnostics.system: settings
+- `administration/usage-statistics` (5): admin.plugins.assemblies.card.usage-sharing: sources, strings; admin.plugins.assemblies.card.usage-sharing.switch: sources, strings; admin.plugins.detail.usage-sharing: sources, strings; admin.plugins.detail.usage-sharing.switch: sources, strings; admin.usage-statistics.preview.plugin-sharing: sources, strings
+- `cli/plugins` (2): config.plugins: sources, settings; config.plugins.enabled: sources, settings
 - `cli/reference` (1): config.plugins: sources, settings
 - `http-api/errors` (2): config.plugins: sources, settings; config.plugins.package-install-available: sources, settings
+- `http-api/reference/administration` (2): config.plugins: sources, settings; config.plugins.package-install-available: sources, settings
 - `http-api/versioning` (1): config.plugins: sources, settings
 - `installation/uninstall` (1): config.plugins: sources, settings
-- `user-guide/local-ai-models` (1): admin.ai-models.hardware.device-pool: sources, strings
+- `plugins/index` (1): admin.plugins.store: sources, strings
+- `user-guide/interface` (8): admin.plugins: sources, settings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; layout.top-bar.help: sources, settings; layout.top-bar.help.page-map: sources, settings; license.summary.github: sources, strings; release-notes.installed.github: sources, strings; user-menu.github: sources, strings
+- `user-guide/local-ai-models` (2): admin.ai-models.status.gpu.backend: sources, strings; indexing.diagnostics: sources, strings
 - `user-guide/model-performance` (1): admin.diagnostics.system: settings
+- `user-guide/models-and-embeddings` (12): admin.ai-models.settings.accelerators.activate: sources, strings; admin.ai-models.settings.accelerators.hidden: sources, strings; admin.ai-models.settings.accelerators.install: sources, strings; admin.ai-models.settings.accelerators.never: sources, strings; admin.ai-models.settings.accelerators.not-now: sources, strings; admin.ai-models.settings.accelerators.reset: sources, strings; admin.models.hardware-tab.accelerators.activate: sources, strings; admin.models.hardware-tab.accelerators.hidden: sources, strings; admin.models.hardware-tab.accelerators.install: sources, strings; admin.models.hardware-tab.accelerators.never: sources, strings; admin.models.hardware-tab.accelerators.not-now: sources, strings; admin.models.hardware-tab.accelerators.reset: sources, strings
 - `user-guide/operations-dashboard` (1): admin.diagnostics.system: settings
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (100)
+### Pages with changed source files only (105)
 
 - `about/accessibility`: 3 feature(s)
-- `administration/configuration-reference`: 3 feature(s)
+- `administration/configuration-reference`: 131 feature(s)
+- `administration/contextindex-cloud`: 37 feature(s)
 - `administration/data-directory`: 13 feature(s)
 - `administration/database`: 8 feature(s)
 - `administration/database-connections`: 18 feature(s)
 - `administration/deployment-modes`: 15 feature(s)
 - `administration/diagnostics`: 25 feature(s)
-- `administration/indexing-performance`: 7 feature(s)
+- `administration/index`: 5 feature(s)
+- `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 10 feature(s)
 - `administration/monitoring`: 5 feature(s)
 - `administration/notifications`: 249 feature(s)
-- `administration/oauth-clients`: 19 feature(s)
+- `administration/oauth-clients`: 18 feature(s)
 - `administration/observability`: 2 feature(s)
 - `administration/password-recovery`: 6 feature(s)
 - `administration/plugin-data`: 18 feature(s)
+- `administration/plugin-ui`: 13 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/running-as-a-service`: 3 feature(s)
-- `administration/security-and-audit`: 1 feature(s)
-- `administration/settings`: 9 feature(s)
+- `administration/security-and-audit`: 42 feature(s)
+- `administration/settings`: 7 feature(s)
 - `administration/sign-in-methods`: 15 feature(s)
 - `administration/single-sign-on`: 8 feature(s)
-- `administration/updates`: 64 feature(s)
-- `administration/usage-statistics`: 5 feature(s)
+- `administration/updates`: 62 feature(s)
+- `administration/usage-statistics`: 45 feature(s)
 - `administration/users-and-access`: 14 feature(s)
 - `cli/backup`: 3 feature(s)
 - `cli/install`: 2 feature(s)
 - `cli/mcp`: 2 feature(s)
 - `cli/migrate`: 6 feature(s)
 - `cli/models`: 2 feature(s)
+- `cli/plugins`: 2 feature(s)
 - `cli/projects`: 3 feature(s)
 - `cli/reference`: 1 feature(s)
 - `cli/remote-mode`: 2 feature(s)
@@ -33131,10 +33145,12 @@ English strings or settings of a feature the page describes changed after the pa
 - `developer-guide/visual-studio`: 3 feature(s)
 - `getting-started/concepts`: 14 feature(s)
 - `getting-started/first-run-setup`: 8 feature(s)
+- `getting-started/how-indexing-works`: 7 feature(s)
 - `getting-started/quick-start`: 14 feature(s)
 - `getting-started/system-requirements`: 4 feature(s)
 - `http-api/authentication`: 6 feature(s)
 - `http-api/errors`: 1 feature(s)
+- `http-api/reference/administration`: 5 feature(s)
 - `http-api/reference/index`: 2 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
@@ -33150,46 +33166,45 @@ English strings or settings of a feature the page describes changed after the pa
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 12 feature(s)
 - `mcp/remote-mcp`: 10 feature(s)
-- `plugins/amd-acceleration`: 1 feature(s)
 - `plugins/dark-mode`: 14 feature(s)
 - `plugins/index`: 4 feature(s)
-- `plugins/intel-acceleration`: 1 feature(s)
 - `plugins/nvidia-acceleration`: 2 feature(s)
-- `troubleshooting/gpu-not-used`: 19 feature(s)
+- `troubleshooting/gpu-not-used`: 17 feature(s)
 - `troubleshooting/indexing-problems`: 42 feature(s)
 - `troubleshooting/mcp-connection`: 10 feature(s)
 - `troubleshooting/pgvector-not-available`: 1 feature(s)
 - `troubleshooting/postgresql-connection`: 5 feature(s)
 - `troubleshooting/sign-in-problems`: 9 feature(s)
 - `troubleshooting/startup-problems`: 9 feature(s)
-- `user-guide/ai-chat`: 42 feature(s)
+- `user-guide/ai-chat`: 41 feature(s)
 - `user-guide/api-access`: 5 feature(s)
-- `user-guide/api-analytics`: 17 feature(s)
+- `user-guide/api-analytics`: 16 feature(s)
+- `user-guide/attachments`: 39 feature(s)
 - `user-guide/chat-analytics`: 12 feature(s)
-- `user-guide/graph-explorer`: 14 feature(s)
+- `user-guide/graph-explorer`: 13 feature(s)
 - `user-guide/impact-analysis`: 10 feature(s)
-- `user-guide/indexing-jobs`: 14 feature(s)
+- `user-guide/indexing-jobs`: 11 feature(s)
 - `user-guide/integrations`: 9 feature(s)
-- `user-guide/interface`: 9 feature(s)
+- `user-guide/interface`: 199 feature(s)
 - `user-guide/knowledge-explorer`: 34 feature(s)
 - `user-guide/large-files`: 9 feature(s)
-- `user-guide/local-ai-models`: 25 feature(s)
+- `user-guide/local-ai-models`: 336 feature(s)
 - `user-guide/mcp-analytics`: 6 feature(s)
 - `user-guide/model-performance`: 21 feature(s)
-- `user-guide/models-and-embeddings`: 48 feature(s)
+- `user-guide/models-and-embeddings`: 179 feature(s)
 - `user-guide/my-notifications`: 124 feature(s)
-- `user-guide/my-usage`: 34 feature(s)
-- `user-guide/operations-dashboard`: 14 feature(s)
+- `user-guide/my-usage`: 27 feature(s)
+- `user-guide/operations-dashboard`: 11 feature(s)
 - `user-guide/overview`: 29 feature(s)
-- `user-guide/projects`: 96 feature(s)
+- `user-guide/projects`: 81 feature(s)
 - `user-guide/release-notes`: 5 feature(s)
 - `user-guide/reports`: 4 feature(s)
 - `user-guide/search`: 9 feature(s)
-- `user-guide/search-quality`: 14 feature(s)
-- `user-guide/signing-in`: 4 feature(s)
+- `user-guide/search-quality`: 13 feature(s)
+- `user-guide/signing-in`: 3 feature(s)
 - `user-guide/support`: 1 feature(s)
-- `user-guide/system-monitor`: 19 feature(s)
-- `user-guide/token-analytics`: 7 feature(s)
+- `user-guide/system-monitor`: 18 feature(s)
+- `user-guide/token-analytics`: 62 feature(s)
 
 ### Missing language pages (0)
 
