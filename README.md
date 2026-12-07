@@ -14,11 +14,11 @@
 **Status: beta.** [Project website](https://contextindex.ch) ? [Documentation site](https://context-index.github.io/ContextIndex/) ? [Read the documentation in this repository](docs-site/docs/getting-started/index.md)
 
 <p align="center">
-  <a href="https://huggingface.co/datasets/context-index/media/resolve/main/videos/intro/2026-12-06/en/contextindex-intro-v5.en.mp4">
+  <a href="https://youtu.be/CbO4Fdy7XvA">
     <img src="https://huggingface.co/datasets/context-index/media/resolve/main/videos/intro/2026-12-06/en/contextindex-intro-v5.en.poster.webp" alt="ContextIndex intro video: select to play" width="800">
   </a>
   <br>
-  <a href="https://huggingface.co/datasets/context-index/media/resolve/main/videos/intro/2026-12-06/en/contextindex-intro-v5.en.mp4">▶ Watch the intro (1:48)</a>
+  <a href="https://youtu.be/CbO4Fdy7XvA">▶ Watch the intro on YouTube (1:48)</a> · <a href="https://huggingface.co/datasets/context-index/media/resolve/main/videos/intro/2026-12-06/en/contextindex-intro-v5.en.mp4">MP4 file</a>
 </p>
 
 ## Quick start
