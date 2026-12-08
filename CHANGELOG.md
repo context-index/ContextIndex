@@ -14,7 +14,7 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
-## [0.9.0-beta.1] - 2026-12-06
+## [0.9.0-beta.1] - 2026-12-08
 
 ### Highlights
 

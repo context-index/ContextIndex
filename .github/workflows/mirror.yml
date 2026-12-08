@@ -9,7 +9,8 @@ name: Backup mirrors
 #
 # Nothing runs until the maintainers set the repository variable MIRROR_ENABLED=true; without the secrets a run ends as a no-op.
 # The mirror tokens are secrets of the environment "mirror", whose deployment rule admits only main. Pushes elsewhere therefore only
-# start this workflow on main (job "relay"), so a workflow changed on another branch never sees them.
+# start this workflow on main (job "relay"), so a workflow changed on another branch never sees them. The job uses the environment
+# without a deployment (deployment: false), so a run leaves no deployment record on the public repository page.
 on:
   push:
     branches: ["**"]
@@ -53,7 +54,9 @@ jobs:
       (github.event_name != 'push' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: mirror
+    environment:
+      name: mirror
+      deployment: false
     permissions:
       contents: read
       discussions: read
