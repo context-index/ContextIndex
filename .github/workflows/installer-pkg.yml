@@ -44,21 +44,10 @@ jobs:
         env:
           CONTEXTINDEX_DIRECTML: auto
         run: scripts/release/build-artifact.sh "$VERSION" osx-arm64 dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
-      - name: Does this CLI register launchd services?
-        id: probe
+      - name: Extract the archive (the reference for the installed files)
         run: |
           mkdir -p "$RUNNER_TEMP/archive"
           tar -xzf "dist/contextindex-$VERSION-osx-arm64.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
-          STATUS=$("$RUNNER_TEMP/archive/cli/contextindex" service status 2>&1 || true)
-          echo "$STATUS"
-          if [[ "$STATUS" == *"supports Windows services and systemd"* ]]; then
-            echo "::warning::This CLI has no launchd support yet: the package is tested without its service (files, link, receipt only)"
-            sed -i '' '/ service install /d' packaging/pkg/scripts/postinstall.sh
-            sed -i '' '/ service uninstall/d' packaging/pkg/scripts/preinstall.sh packaging/pkg/uninstall.sh
-            echo "service=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "service=true" >> "$GITHUB_OUTPUT"
-          fi
       - name: Build the packages (the release version and an upgrade)
         run: |
           scripts/release/package-pkg.sh "$VERSION" "dist/contextindex-$VERSION-osx-arm64.tar.gz" dist
@@ -82,7 +71,6 @@ jobs:
           [ "$(contextindex --version)" = "$VERSION" ]
           pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION"
       - name: Service and web host
-        if: steps.probe.outputs.service == 'true'
         run: |
           sudo "$PREFIX/cli/contextindex" service status
           for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:5184/health && exit 0; sleep 2; done
@@ -90,22 +78,20 @@ jobs:
       - name: Upgrade (old files removed, data kept, service restarted)
         run: |
           sudo touch "$PREFIX/web/left-by-the-old-version"
-          if [ "${{ steps.probe.outputs.service }}" = true ]; then
-            DATA=$(sudo "$PREFIX/cli/contextindex" service status | awk -F': *' '/data directory/ { print $2 }')
-            echo "data directory: $DATA"; sudo test -d "$DATA"
-            sudo touch "$DATA/pkg-upgrade-test"
-            OLD_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
-          fi
+          DATA=$(sudo "$PREFIX/cli/contextindex" service status | awk -F': *' '/data directory/ { print $2 }')
+          echo "data directory: $DATA"; sudo test -d "$DATA"
+          echo "DATA=$DATA" >> "$GITHUB_ENV"
+          sudo touch "$DATA/pkg-upgrade-test"
+          OLD_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
           sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-$VERSION.1-osx-arm64.pkg" -target /
           [ ! -e "$PREFIX/web/left-by-the-old-version" ]
           pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION.1"
-          if [ "${{ steps.probe.outputs.service }}" = true ]; then
-            sudo test -f "$DATA/pkg-upgrade-test"
-            for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:5184/health && break; sleep 2; done
-            NEW_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
-            test -n "$NEW_PID" -a "$NEW_PID" != "$OLD_PID"
-            echo "DATA=$DATA" >> "$GITHUB_ENV"
-          fi
+          sudo test -f "$DATA/pkg-upgrade-test"
+          for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:5184/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:5184/health
+          NEW_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
+          echo "web host process: $OLD_PID before, $NEW_PID after the upgrade"
+          test "$NEW_PID" != "$OLD_PID"
       - name: Uninstall (files, link, receipt and service gone, data kept)
         run: |
           sudo "$PREFIX/uninstall.sh"
@@ -113,13 +99,14 @@ jobs:
           if [ -e "$PREFIX" ] || [ -L /usr/local/bin/contextindex ]; then echo "::error::files or link left"; exit 1; fi
           if pkgutil --pkg-info "$PKG_ID"; then echo "::error::the receipt is still registered"; exit 1; fi
           if pgrep -f "$PREFIX/web/ContextIndex.Web"; then echo "::error::the web host still runs"; exit 1; fi
-          if [ -n "${DATA:-}" ]; then
-            sudo test -f "$DATA/pkg-upgrade-test"
-            if curl -fsS http://127.0.0.1:5184/health; then echo "::error::the web host still answers"; exit 1; fi
-          fi
-      - name: Installer log
+          sudo test -f "$DATA/pkg-upgrade-test"
+          if curl -fsS http://127.0.0.1:5184/health; then echo "::error::the web host still answers"; exit 1; fi
+      - name: Installer and service logs
         if: failure()
-        run: sudo tail -n 200 /var/log/install.log
+        run: |
+          sudo tail -n 200 /var/log/install.log
+          sudo "$PREFIX/cli/contextindex" service status || true
+          sudo sh -c 'tail -n 100 /Library/Logs/ContextIndex/*' || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pkg-osx-arm64
