@@ -1,0 +1,146 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# Debian/Ubuntu packages (scripts/release/package-deb.sh) for linux-x64 (amd64) and linux-arm64 (arm64), each on its own architecture:
+# builds the self-contained archive and the .deb, runs lintian, installs an older package and upgrades it on the runner (systemd service,
+# health endpoint, restart on upgrade), purges it (service and files gone, data and service user kept), and installs the package without
+# its recommendations in a clean Debian 12 container (dependencies, no missing shared libraries, the web host answers).
+name: Installer · Debian package
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version X.Y.Z or X.Y.Z-PRE (default: 0.9.0-ci.<run number>)"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches: [maintainer/installer-deb]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deb:
+    name: "deb ${{ matrix.rid }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    env:
+      RID: ${{ matrix.rid }}
+      VERSION: ${{ inputs.version || format('0.9.0-ci.{0}', github.run_number) }}
+      # The package the upgrade starts from: the same binaries under a lower version.
+      OLD_VERSION: 0.9.0-ci.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Debian versions of prereleases sort like the product versions
+        run: |
+          set -- 0.9.0~beta.1 0.9.0~beta.2 0.9.0~beta.10 0.9.0~rc.1 0.9.0 0.9.1~beta.1 0.10.0
+          while [ $# -gt 1 ]; do dpkg --compare-versions "$1" lt "$2" || { echo "error: $1 does not sort before $2" >&2; exit 1; }; shift; done
+      - name: Build the self-contained archive
+        run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Build the package (and an older one for the upgrade test)
+        run: |
+          scripts/release/package-deb.sh "$VERSION" "$RID" "dist/contextindex-$VERSION-$RID.tar.gz" deb
+          mkdir old && tar -xzf "dist/contextindex-$VERSION-$RID.tar.gz" -C old
+          echo "$OLD_VERSION" > "old/contextindex-$VERSION-$RID/VERSION"
+          tar -czf old.tar.gz -C old "contextindex-$VERSION-$RID"
+          scripts/release/package-deb.sh "$OLD_VERSION" "$RID" old.tar.gz old-deb
+          rm -rf old old.tar.gz
+          dpkg-deb --info deb/*.deb
+          ls -l deb old-deb
+      - name: Shared libraries the binaries need (dependency review)
+        run: |
+          dpkg-deb -x deb/*.deb pkg
+          find pkg/opt -type f \( -name '*.so*' -o -perm -u+x \) -exec readelf -d {} + 2>/dev/null | grep -o 'NEEDED.*\[.*\]' | sort | uniq -c
+          rm -rf pkg
+      - name: lintian
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lintian > /dev/null
+          lintian --version
+          lintian --info --display-info --fail-on error deb/*.deb | tee lintian.txt
+      - name: Install (first installation) - service, health endpoint, layout
+        run: |
+          # CI runs never send usage statistics (release builds would): turned off before the first start.
+          sudo mkdir -p /etc/systemd/system/contextindex.service.d
+          printf '[Service]\nEnvironment=ContextIndex__UsageStatistics__Endpoint=off\n' | sudo tee /etc/systemd/system/contextindex.service.d/ci.conf
+          sudo apt-get install -y ./old-deb/*.deb
+          systemctl is-active contextindex
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:5184/health; echo
+          test "$(cat /opt/contextindex/install-source)" = deb
+          test "$(readlink /usr/bin/contextindex)" = /opt/contextindex/cli/contextindex
+          test "$(contextindex --version)" = "$VERSION"
+          sudo contextindex service status
+          sudo touch /var/lib/contextindex/ci-sentinel
+          systemctl show -p MainPID --value contextindex > old-pid
+      - name: Upgrade - the service restarts on the new files
+        run: |
+          sudo apt-get install -y ./deb/*.deb
+          test "$(dpkg-query -W -f='${Version}' contextindex)" = "${VERSION/-/\~}"
+          test "$(cat /opt/contextindex/VERSION)" = "$VERSION"
+          systemctl is-active contextindex
+          test "$(systemctl show -p MainPID --value contextindex)" != "$(cat old-pid)"
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:5184/health; echo
+      - name: Purge - service and files removed, data and service user kept
+        run: |
+          sudo apt-get purge -y contextindex
+          if systemctl is-active contextindex; then echo "error: the service still runs" >&2; exit 1; fi
+          test ! -e /etc/systemd/system/contextindex.service
+          test ! -e /usr/bin/contextindex
+          test ! -e /opt/contextindex/cli/contextindex
+          if dpkg -s contextindex 2>/dev/null; then echo "error: the package is still known to dpkg" >&2; exit 1; fi
+          sudo test -f /var/lib/contextindex/ci-sentinel
+          id contextindex
+          sudo ls -la /var/lib/contextindex
+          ls -la /opt/contextindex 2>/dev/null || echo "/opt/contextindex removed"
+      - name: Service log
+        if: failure()
+        run: sudo journalctl -u contextindex --no-pager | tail -n 200
+      - name: Clean Debian 12 container - dependencies only, no missing libraries, the web host answers
+        run: |
+          docker run --rm -v "$PWD/deb:/deb:ro" debian:12 bash -euo pipefail -c '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends /deb/*.deb
+            contextindex --version
+            # Libraries no binary may miss with the dependencies alone (the GPU libraries are optional and loaded only when present).
+            find /opt/contextindex -type f \( -name "*.so*" -o -perm -u+x \) -print0 | xargs -0 -n 1 sh -c "ldd \"\$0\" 2>/dev/null | grep \"not found\" | sed \"s|^|\$0:|\"" > /tmp/missing || true
+            cat /tmp/missing
+            if grep -v -E "lib(vulkan|cuda|cudart|cublas|cublasLt|cudnn|cufft|curand|nvrtc|nvinfer|nvonnxparser)[^ ]*\.so" /tmp/missing; then
+              echo "error: shared libraries missing with the declared dependencies" >&2; exit 1
+            fi
+            export ContextIndex__DataDirectory=/tmp/contextindex ContextIndex__UsageStatistics__Endpoint=off
+            /opt/contextindex/web/ContextIndex.Web > /tmp/web.log 2>&1 &
+            for i in $(seq 60); do
+              response=$( (exec 3<>/dev/tcp/127.0.0.1/5184 && printf "GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && cat <&3) 2>/dev/null || true)
+              case "$response" in "HTTP/1."*" 200 "*) echo "$response"; exit 0 ;; esac
+              sleep 2
+            done
+            cat /tmp/web.log; exit 1'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: deb-${{ matrix.rid }}
+          path: |
+            deb/*.deb
+            lintian.txt
+          if-no-files-found: warn
+          retention-days: 14
