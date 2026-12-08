@@ -79,12 +79,6 @@ public sealed class OAuthAuthorizationServerTests(OAuthWebFactory factory) : ICl
         var (_, betaOnly) = await CallToolAsync(api, "search_knowledge", new { query = "Orders", mode = "keyword", projectIds = new[] { "beta" } });
         Assert.DoesNotContain("\"projectId\":\"beta\"", betaOnly!.Value.ToString(), StringComparison.Ordinal);
 
-        // The code is single-use; replaying it also revokes the tokens issued from it (RFC 6749, section 4.1.2).
-        var (replayStatus, replay) = await RedeemAsync(browser, parameters["code"], verifier);
-        Assert.Equal(HttpStatusCode.BadRequest, replayStatus);
-        Assert.Equal("invalid_grant", replay.GetProperty("error").GetString());
-        Assert.Equal(HttpStatusCode.Unauthorized, (await api.GetAsync("/api/v1/projects")).StatusCode);
-
         // Consent is remembered: the next authorization goes straight back to the client.
         var (verifier2, challenge2) = NewPkce();
         var again = await browser.GetAsync(AuthorizeUrl(challenge2, state: "s2"));
@@ -92,6 +86,18 @@ public sealed class OAuthAuthorizationServerTests(OAuthWebFactory factory) : ICl
         Assert.StartsWith(OAuthWebFactory.RedirectUri, again.Headers.Location!.GetLeftPart(UriPartial.Path), StringComparison.Ordinal);
         var (status2, _) = await RedeemAsync(browser, Query(again.Headers.Location!)["code"], verifier2);
         Assert.Equal(HttpStatusCode.OK, status2);
+
+        // The code is single-use; replaying it also revokes the tokens issued from it (RFC 6749, section 4.1.2).
+        var (replayStatus, replay) = await RedeemAsync(browser, parameters["code"], verifier);
+        Assert.Equal(HttpStatusCode.BadRequest, replayStatus);
+        Assert.Equal("invalid_grant", replay.GetProperty("error").GetString());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await api.GetAsync("/api/v1/projects")).StatusCode);
+
+        // A replay also revokes the remembered consent (OpenIddict 7.10, GHSA-46m5-h4wg-43f6): the user is asked again.
+        var (_, challenge3) = NewPkce();
+        var afterReplay = await browser.GetAsync(AuthorizeUrl(challenge3, state: "s3"));
+        Assert.Equal(HttpStatusCode.Redirect, afterReplay.StatusCode);
+        Assert.StartsWith("/account/consent", afterReplay.Headers.Location!.OriginalString, StringComparison.Ordinal);
 
         using var scope = factory.Services.CreateScope();
         var actions = scope.ServiceProvider.GetRequiredService<IIdentityDb>().AuditEvents.Select(a => a.Action).ToList();
