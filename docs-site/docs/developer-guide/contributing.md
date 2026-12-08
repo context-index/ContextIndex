@@ -46,11 +46,15 @@ ContextIndex only accepts plugins signed by ContextIndex.
 pull request:
 
 1. When an author has not accepted the current agreement, the check fails and the bot comments with a link to the agreement.
-2. The author reads `CONTRIBUTOR_ASSIGNMENT.md` and comments **exactly** this sentence on the pull request:
+2. The author reads `CONTRIBUTOR_ASSIGNMENT.md` and posts **exactly** this sentence as a separate comment on the pull request:
 
    ```text
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
+
+   Nothing may be added, removed or changed, not a word and not a character; spaces and empty lines around the sentence do not
+   matter. A comment such as `I do not agree with Section 5: I have read …` is not an acceptance: no record is stored and the check
+   stays red. An edited comment does not count; post a new one.
 
 3. The maintainers store the acceptance record in a private repository. It includes the contributor’s GitHub username and ID, the pull request, the comment ID and the time of acceptance. Comment `recheck` on the pull request to run the check again.
 4. When all authors have accepted, the bot confirms it. Maintainers still verify co-authors and employer rights by hand before merging
@@ -65,8 +69,10 @@ Actions, which is enabled when the repository goes public.
 
 ## Workflow {#workflow}
 
-- **Nobody pushes to `main` directly**: not maintainers, not automation, not Dependabot. Every change is a branch (`feature/…`, `fix/…`,
-  `chore/…`, `dependabot/…`) and a pull request into `main`. For substantial changes, open an issue first.
+- **Nobody pushes to `main` directly**: not maintainers, not automation, not Dependabot. Every change is a branch and a pull request
+  into `main`. Contributors work in a fork; maintainers push their branches to this repository under `maintainer/…`, the only prefix
+  the branch ruleset lets them create ([one-time setup](#one-time-setup)); Dependabot uses `dependabot/…`. For substantial changes,
+  open an issue first.
 - **Before review, the full verification runs** on the branch merged with the current `main`: a Release build without warnings and the
   four test suites (unit, integration including PostgreSQL, bUnit, end-to-end; [Tests](./testing.md)). While GitHub Actions is not used,
   it runs locally, and the results go into the pull request description: counts, reruns of known flaky tests
@@ -534,14 +540,17 @@ For the repository owner, in the GitHub web UI (*Settings* needs the admin role)
 a dry run.
 
 1. **Branch ruleset** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, empty bypass
-   list, targets *Include all branches* and *Exclude by pattern* `dependabot/**`. Rules: *Restrict deletions*; *Require a pull request
+   list, targets *Include all branches* and *Exclude by pattern* `dependabot/**`, `docs-screenshots` (the published images, replaced
+   at every regeneration) and `maintainer/**` (maintainers' working branches; they still reach `main` only through a pull request
+   with every required check). Rules: *Restrict deletions*; *Require a pull request
    before merging* with *Required approvals* **0 while there is a single maintainer** (GitHub never lets authors approve their own pull
    request), **1** as soon as there is a second one (then also *Dismiss stale approvals*, *Require approval of the most recent reviewable
    push*, *Require conversation resolution*); *Require status checks to pass* with *Require branches to be up to date* and the checks
-   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (macos-latest)`, `Build & test (ubuntu-24.04-arm)`,
-   `Dependencies, release scripts`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` (a check is offered only after it has run once); *Block force pushes*. Do not require `CodeQL (C#)` on all
-   branches (it runs only for pull requests into `main`).
+   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
+   profile)` and `cca` (the [CCA check](#the-cca-check)), each from GitHub Actions; *Block force pushes*. Do not require
+   `Build & test (macos-latest)` (macOS runs only for pushes to `main`, the release gate and manual runs, never for a pull request, so
+   a required macOS check would block every pull request) or `CodeQL (C#)` (it runs only for pull requests into `main`).
    An empty bypass list means the rules hold for everybody, the owner included. If a solo maintainer is blocked, add the owner *for pull
    requests only*, never *Always*.
 2. **Tag ruleset** `release-tags` for `v*`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; leave *Restrict creations*
@@ -551,6 +560,10 @@ a dry run.
    approve pull requests* unchecked; the strictest approval for fork pull request workflows of outside contributors; GitHub-hosted runners
    only. A self-hosted runner keeps state between jobs, so one malicious pull request could leave something behind for a later release
    job; GitHub-hosted runners are discarded after every job.
+   GitHub blocks `pull_request_target` in public repositories unless an Actions event policy allows it: add the repository policy
+   *Allow pull_request_target for the CCA check only* (REST: `POST /repos/{owner}/{repo}/actions/policies`) with the workflow path
+   `.github/workflows/cla.yml` and the allowed events `issue_comment` and `pull_request_target`. No other workflow may use
+   `pull_request_target` (`scripts/ci/check-workflows.py`), and without the policy the CCA check never starts.
 4. **Code security**: Dependabot alerts and security updates, secret scanning with push protection, code scanning; then the repository
    variable `CODE_SCANNING_ENABLED` = `true`.
 5. **Environments** `test` (no reviewers), `prerelease` and `release` (required reviewers: the owner, later the maintainers; *Prevent
