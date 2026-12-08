@@ -46,7 +46,8 @@ GLIBC=$(set +o pipefail; find "$APP" -type f \( -name '*.so*' -o -perm -u+x \) -
 [ -n "$GLIBC" ] || { echo "error: no glibc version found in the binaries" >&2; exit 1; }
 # .NET loads ICU and OpenSSL at run time (dlopen, any version): one alternative per version the supported distributions ship.
 ICU=$(for v in $(seq 80 -1 66); do printf 'libicu%s | ' "$v"; done); ICU=${ICU% | }
-DEPENDS="libc6 (>= $GLIBC), libgcc-s1 | libgcc1, libstdc++6, $ICU, libssl3t64 | libssl3 | libssl1.1, tzdata, ca-certificates"
+# libgomp1: OpenMP, needed by the CPU backends of the local chat models (llama.cpp).
+DEPENDS="libc6 (>= $GLIBC), libgcc-s1 | libgcc1, libstdc++6, libgomp1, $ICU, libssl3t64 | libssl3 | libssl1.1, tzdata, ca-certificates"
 # Vulkan: GPU backend of the local chat models (the CPU backend works without it); GSSAPI: Kerberos/Negotiate authentication.
 RECOMMENDS="libvulkan1, libgssapi-krb5-2"
 

@@ -5,7 +5,8 @@
 # Debian/Ubuntu packages (scripts/release/package-deb.sh) for linux-x64 (amd64) and linux-arm64 (arm64), each on its own architecture:
 # builds the self-contained archive and the .deb, runs lintian, installs an older package and upgrades it on the runner (systemd service,
 # health endpoint, restart on upgrade), purges it (service and files gone, data and service user kept), and installs the package without
-# its recommendations in a clean Debian 12 container (dependencies, no missing shared libraries, the web host answers).
+# its recommendations in a clean Debian container, 12 for linux-x64 and 13 for linux-arm64 (dependencies, no missing shared libraries,
+# the web host answers).
 name: Installer · Debian package
 on:
   workflow_dispatch:
@@ -36,8 +37,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { rid: linux-x64, os: ubuntu-latest }
-          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          # container: the oldest Debian release whose glibc meets the package's libc6 dependency (the llama.cpp libraries of
+          # linux-arm64 need glibc 2.38: Debian 13, Ubuntu 24.04).
+          - { rid: linux-x64, os: ubuntu-latest, container: "debian:12" }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm, container: "debian:13" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     env:
@@ -115,16 +118,18 @@ jobs:
       - name: Service log
         if: failure()
         run: sudo journalctl -u contextindex --no-pager | tail -n 200
-      - name: Clean Debian 12 container - dependencies only, no missing libraries, the web host answers
+      - name: Clean Debian container (${{ matrix.container }}) - dependencies only, no missing libraries, the web host answers
         run: |
-          docker run --rm -v "$PWD/deb:/deb:ro" debian:12 bash -euo pipefail -c '
+          docker run --rm -v "$PWD/deb:/deb:ro" "${{ matrix.container }}" bash -euo pipefail -c '
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends /deb/*.deb
             contextindex --version
             # Libraries no binary may miss with the dependencies alone (the GPU libraries are optional and loaded only when present).
             find /opt/contextindex -type f \( -name "*.so*" -o -perm -u+x \) -print0 | xargs -0 -n 1 sh -c "ldd \"\$0\" 2>/dev/null | grep \"not found\" | sed \"s|^|\$0:|\"" > /tmp/missing || true
             cat /tmp/missing
-            if grep -v -E "lib(vulkan|cuda|cudart|cublas|cublasLt|cudnn|cufft|curand|nvrtc|nvinfer|nvonnxparser)[^ ]*\.so" /tmp/missing; then
+            # Libraries the package ships itself (llama.cpp variants in other folders, loaded by the application) are not missing.
+            find /opt/contextindex -type f -name "*.so*" -printf "%f =>\n" | sort -u > /tmp/shipped
+            if grep -v -F -f /tmp/shipped /tmp/missing | grep -v -E "lib(vulkan|cuda|cudart|cublas|cublasLt|cudnn|cufft|curand|nvrtc|nvinfer|nvonnxparser)[^ ]*\.so"; then
               echo "error: shared libraries missing with the declared dependencies" >&2; exit 1
             fi
             export ContextIndex__DataDirectory=/tmp/contextindex ContextIndex__UsageStatistics__Endpoint=off
