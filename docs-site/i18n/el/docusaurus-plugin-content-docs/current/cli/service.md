@@ -1,6 +1,6 @@
 ---
 title: "contextindex service"
-description: "Καταχωρίστε τον web host ως υπηρεσία Windows ή υπηρεσία systemd, αφαιρέστε την και εμφανίστε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
+description: "Καταχωρίστε τον web host ως υπηρεσία Windows, υπηρεσία systemd ή δαίμονα launchd, αφαιρέστε την και εμφανίστε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -8,8 +8,7 @@ description: "Καταχωρίστε τον web host ως υπηρεσία Windo
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 Η εντολή `contextindex service` καταχωρίζει τον **web host** ενός αρχείου διανομής έκδοσης ως υπηρεσία του λειτουργικού συστήματος, την αφαιρεί και εμφανίζει την
-κατάστασή της. Λειτουργεί με **υπηρεσίες Windows** και το **systemd** (Linux). Στο macOS δεν υπάρχει εντολή `service`: χρησιμοποιήστε το δείγμα launchd του
-αρχείου διανομής έκδοσης ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+κατάστασή της. Λειτουργεί με **υπηρεσίες Windows**, το **systemd** (Linux) και το **launchd** (macOS).
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -19,7 +18,7 @@ contextindex service status [--name <name>]
 ```
 
 Σε αντίθεση με τις άλλες εντολές, η `service` δεν ανοίγει καμία βάση δεδομένων και δεν χρειάζεται δικό της κατάλογο δεδομένων. Εκτελεί τα εργαλεία του λειτουργικού συστήματος
-(`sc.exe`, το μητρώο, `useradd`, `systemctl`). Οι ενέργειες της υπηρεσίας κατά την εκτέλεσή της και οι κανόνες του καταλόγου δεδομένων στους οποίους βασίζονται οι
+(`sc.exe`, το μητρώο, `useradd`, `systemctl`, `dscl`, `launchctl`). Οι ενέργειες της υπηρεσίας κατά την εκτέλεσή της και οι κανόνες του καταλόγου δεδομένων στους οποίους βασίζονται οι
 προεπιλογές περιγράφονται στη σελίδα [Εκτέλεση ως υπηρεσία](../administration/running-as-a-service.md).
 
 ## Επιλογές {#options}
@@ -27,10 +26,10 @@ contextindex service status [--name <name>]
 | Επιλογή | Αποτέλεσμα | Προεπιλογή |
 |---|---|---|
 | `--web <path>` | Το εκτελέσιμο του web host που εκκινεί η υπηρεσία. | `web/ContextIndex.Web[.exe]` δίπλα στον φάκελο `cli/` του αρχείου διανομής έκδοσης στο οποίο ανήκει αυτό το CLI |
-| `--data <dir>` | Ο κατάλογος δεδομένων της υπηρεσίας, ο οποίος ορίζεται ρητά στο περιβάλλον της υπηρεσίας (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`), Linux `/var/lib/contextindex` |
-| `--name <name>` | Το όνομα της υπηρεσίας. Η μονάδα systemd έχει το ίδιο όνομα με πεζά γράμματα. | `ContextIndex` (μονάδα `contextindex.service`) |
+| `--data <dir>` | Ο κατάλογος δεδομένων της υπηρεσίας, ο οποίος ορίζεται ρητά στο περιβάλλον της υπηρεσίας (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`), Linux `/var/lib/contextindex`, macOS `/Library/Application Support/ContextIndex` |
+| `--name <name>` | Το όνομα της υπηρεσίας. Η μονάδα systemd έχει το ίδιο όνομα με πεζά γράμματα, η ετικέτα launchd είναι το `local.` ακολουθούμενο από το όνομα με πεζά γράμματα. | `ContextIndex` (μονάδα `contextindex.service`, ετικέτα `local.contextindex`) |
 | `--account <account>` | Windows: ο λογαριασμός της υπηρεσίας, `LocalService`, `NetworkService` ή `LocalSystem`. | `LocalService` |
-| `--user <user>` | Linux: ο αποκλειστικός χρήστης συστήματος (δημιουργείται αν δεν υπάρχει). | `contextindex` |
+| `--user <user>` | Linux και macOS: ο αποκλειστικός χρήστης συστήματος (δημιουργείται αν δεν υπάρχει). | Linux `contextindex`, macOS `_contextindex` |
 | `--no-start` | Καταχώριση (και ενεργοποίηση) της υπηρεσίας χωρίς εκκίνησή της, για παράδειγμα για να αλλάξετε πρώτα τον λογαριασμό της. | γίνεται εκκίνηση της υπηρεσίας |
 
 Η `--data` είναι η καθολική επιλογή κάθε εντολής· για την `service install` προσδιορίζει τον κατάλογο δεδομένων **της υπηρεσίας**, όχι εκείνον στον οποίο εκτελεί εργασίες αυτή η κλήση
@@ -168,6 +167,63 @@ Service contextindex.service: active (running)
 
 Η `status` δεν χρειάζεται δικαιώματα root.
 
+## macOS (launchd) {#macos}
+
+Η εντολή απαιτεί δικαιώματα **root**: εκτελέστε την με `sudo`. Χωρίς δικαιώματα root, οι `install` και `uninstall` σταματούν με
+<span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
+(ή <span class="ci-msg">Removing a launchd daemon needs root. …</span>) και δεν γράφουν τίποτα. Αποσυμπιέστε το αρχείο διανομής έκδοσης κάτω από το
+`/opt/contextindex` και δώστε την `--web` με τον σύνδεσμο `current` της [προτεινόμενης διάταξης](../administration/running-as-a-service.md#macos-launchd):
+ο χρήστης της υπηρεσίας δεν μπορεί να διαβάσει φακέλους μέσα στον προσωπικό σας φάκελο και η εντολή εμφανίζει προειδοποίηση όταν ο web host βρίσκεται κάτω από το `/Users`.
+
+```bash
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status
+sudo /opt/contextindex/current/cli/contextindex service uninstall
+```
+
+### install {#macos-install}
+
+1. **Ο χρήστης της υπηρεσίας** `_contextindex` (ή εκείνος της `--user`) δημιουργείται με το `dscl` αν δεν υπάρχει: ένας κρυφός χρήστης συστήματος με ομάδα
+   του ίδιου ονόματος και του ίδιου αναγνωριστικού (το μεγαλύτερο ελεύθερο αναγνωριστικό κάτω από το 500), χωρίς κέλυφος σύνδεσης (`/usr/bin/false`), χωρίς
+   κωδικό πρόσβασης και με τον κατάλογο δεδομένων ως προσωπικό κατάλογο.
+2. **Ο κατάλογος δεδομένων** (`--data`, προεπιλογή `/Library/Application Support/ContextIndex`) δημιουργείται με δικαιώματα `0700` για τον χρήστη της υπηρεσίας. Οι
+   γονικοί φάκελοι ενός καταλόγου δεδομένων μέσα στον προσωπικό κατάλογο υπάρχοντος χρήστη δημιουργούνται για αυτόν τον χρήστη.
+3. **Το αρχείο καταγραφής** `/Library/Logs/ContextIndex/contextindex.log` δημιουργείται μόνο για τον χρήστη της υπηρεσίας (δικαιώματα `0600`) σε φάκελο που ανήκει
+   στον root. Λαμβάνει την έξοδο κονσόλας του διακομιστή, συμπεριλαμβανομένου του token ρύθμισης μίας χρήσης μιας νέας εγκατάστασης.
+4. **Ο δαίμονας** `/Library/LaunchDaemons/local.contextindex.plist` γράφεται με βάση το δείγμα του αρχείου διανομής έκδοσης
+   (`contrib/launchd/local.contextindex.plist`), με τον web host, τον χρήστη, την ομάδα, τον κατάλογο δεδομένων και το αρχείο καταγραφής αυτής της εγκατάστασης.
+5. `launchctl enable system/local.contextindex` και `launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`, το οποίο
+   τον εκκινεί (με `--no-start`: μόνο `enable`· ο δαίμονας εκκινείται τότε στην επόμενη εκκίνηση του συστήματος). Κάθε εντολή εμφανίζεται με ένα `+` στην αρχή.
+
+```text
+Installed and started the launchd daemon local.contextindex as user '_contextindex' with the data directory /Library/Application Support/ContextIndex.
+Log: sudo tail -f /Library/Logs/ContextIndex/contextindex.log. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
+```
+
+Η εντολή σταματά όταν η λίστα ιδιοτήτων υπάρχει ήδη (<span class="ci-msg">error: /Library/LaunchDaemons/local.contextindex.plist
+already exists. Remove the service first: contextindex service uninstall</span>) και όταν αποτυγχάνει ένα βήμα (αναφέρει το βήμα και τον κωδικό
+εξόδου του και προτείνει την `launchctl print system/local.contextindex` και το αρχείο καταγραφής).
+
+### uninstall {#macos-uninstall}
+
+`launchctl bootout system/local.contextindex` (σταματά τον δαίμονα ομαλά και περιμένει τον τερματισμό του) και
+`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **Ο χρήστης της υπηρεσίας, ο κατάλογος δεδομένων και το αρχείο καταγραφής διατηρούνται** (αφαιρέστε τα με
+`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` και `rm -r` όταν δεν τα χρειάζεστε πλέον).
+
+### status {#macos-status}
+
+```text
+Service local.contextindex: running
+  property list:  /Library/LaunchDaemons/local.contextindex.plist
+  user:           _contextindex
+  executable:     /opt/contextindex/current/web/ContextIndex.Web
+  main process:   48213 (last exit code (never exited))
+  data directory: /Library/Application Support/ContextIndex
+  log:            /Library/Logs/ContextIndex/contextindex.log
+```
+
+Η `status` δεν χρειάζεται δικαιώματα root. Ένας δαίμονας που είναι εγκατεστημένος αλλά δεν έχει φορτωθεί (μετά από `--no-start`) εμφανίζει `not loaded`.
+
 ## Ποια εγκατάσταση εξυπηρετεί η υπηρεσία {#which-installation}
 
 Η υπηρεσία δεν χρησιμοποιεί ποτέ τον κατάλογο δεδομένων του **δικού σας** λογαριασμού χρήστη. Η `install` αναφέρει τι θα βρει η υπηρεσία στον κατάλογο δεδομένων της:
@@ -186,8 +242,8 @@ Service contextindex.service: active (running)
 
 | Κωδικός | `install`, `uninstall` | `status` |
 |---|---|---|
-| `0` | Ολοκληρώθηκε (επίσης: δεν υπάρχει τίποτα προς αφαίρεση) | Η υπηρεσία εκτελείται (systemd: `active`) |
-| `2` | Μια γραμμή `error:` αναφέρει την αιτία: δεν υπάρχουν δικαιώματα διαχειριστή, η υπηρεσία υπάρχει, ο web host δεν βρέθηκε, το systemd δεν εκτελείται, ένα βήμα απέτυχε | Δεν ήταν δυνατή η ανάγνωση της κατάστασης |
+| `0` | Ολοκληρώθηκε (επίσης: δεν υπάρχει τίποτα προς αφαίρεση) | Η υπηρεσία εκτελείται (systemd: `active`· launchd: `running`) |
+| `2` | Μια γραμμή `error:` αναφέρει την αιτία: δεν υπάρχουν δικαιώματα διαχειριστή ή root (macOS), η υπηρεσία υπάρχει, ο web host δεν βρέθηκε, το systemd δεν εκτελείται, ένα βήμα απέτυχε | Δεν ήταν δυνατή η ανάγνωση της κατάστασης |
 | `3` | – | Εγκατεστημένη, αλλά δεν εκτελείται |
 | `4` | – | Δεν έχει εγκατασταθεί |
 
@@ -196,7 +252,7 @@ Service contextindex.service: active (running)
 ## Σχετικές σελίδες {#related-pages}
 
 - [Εκτέλεση ως υπηρεσία](../administration/running-as-a-service.md): η ενοποίηση με τον διαχειριστή υπηρεσιών, οι κανόνες του καταλόγου δεδομένων, η
-  μονάδα systemd και η ενίσχυση της ασφάλειάς της, η πρόσβαση στη GPU και το δείγμα launchd.
+  μονάδα systemd και η ενίσχυση της ασφάλειάς της, η πρόσβαση στη GPU και ο δαίμονας launchd.
 - [Ο κατάλογος δεδομένων](../administration/data-directory.md).
 - Εγκατάσταση σε [Windows](../installation/windows.md), [Linux](../installation/linux.md) και [macOS](../installation/macos.md).
 - [Αναφορά CLI](./index.md).

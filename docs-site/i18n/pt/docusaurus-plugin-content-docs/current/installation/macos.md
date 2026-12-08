@@ -84,9 +84,9 @@ Mais informações, também sobre as aplicações iniciadas a partir da Dock e s
 ## 4. Arrancar ao iniciar sessão (launchd) {#4-start-at-login-launchd}
 
 O ContextIndex não tem um ícone na barra de menus nem um elemento de início de sessão próprio. Um agente de lançamento inicia-o quando inicia sessão e reinicia-o se parar.
-O arquivo inclui um exemplo, `contrib/launchd/local.contextindex.plist`, para uma instalação em `/opt/contextindex/current`; está
-descrito em [Executar como serviço](../administration/running-as-a-service.md#macos-launchd). Para a pasta utilizada nesta página, escreva
-o agente da seguinte forma:
+(O exemplo do arquivo, `contrib/launchd/local.contextindex.plist`, é um daemon ao nível do sistema, descrito em
+[Executar como serviço](../administration/running-as-a-service.md#macos-launchd).) Para a pasta utilizada nesta página, escreva o agente da
+seguinte forma:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -118,7 +118,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 O agente é executado com a sua conta, pelo que utiliza o seu diretório de dados e pode ler os seus repositórios. O launchd para-o com `SIGTERM` e o anfitrião
 encerra de forma controlada (as execuções de indexação em curso terminam com o estado *Interrompida*); adicione `<key>ExitTimeOut</key><integer>45</integer>` para lhe conceder os
-30 segundos completos. Não existe um comando `contextindex service` para macOS.
+30 segundos completos. Para iniciar o ContextIndex com o computador, sem sessão iniciada e como um utilizador do sistema separado, instale-o antes como um
+daemon launchd: `sudo contextindex service install` ([Executar como serviço](../administration/running-as-a-service.md#macos-launchd)).
 
 O launchd inicia os programas com um `PATH` mínimo. Se o Git tiver sido instalado com o Homebrew, adicione uma entrada `EnvironmentVariables` com
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` ao plist; caso contrário, a indexação com suporte para Git passa a tratar os repositórios como pastas simples. As chaves de configuração são colocadas

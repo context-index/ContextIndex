@@ -147,7 +147,7 @@ continuent de fonctionner.
 
 ## Depuis l'application {#from-the-application}
 
-Une installation directe (une archive de version extraite, exécutée comme service Windows, service systemd, agent launchd ou dans une console)
+Une installation directe (une archive de version extraite, exécutée comme service Windows, service systemd, daemon ou agent launchd, ou dans une console)
 peut installer elle-même une version plus récente : **Administration → Mises à jour**, <span class="ci-ui" data-key="UpdInstButton">Installer la mise à jour</span>, puis
 <span class="ci-ui" data-key="UpdInstRestart">Redémarrer et installer</span> (ou `contextindex updates install <version>` et `contextindex updates install-restart`).
 Elle suit les mêmes règles que la procédure manuelle ci-dessous, de manière automatisée :
