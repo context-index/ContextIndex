@@ -7947,7 +7947,7 @@ curl -X DELETE \
 
 ### `DeploymentKind` {#schema-deploymentkind}
 
-النوع: إحدى القيم `Direct`، `Container`.
+النوع: إحدى القيم `Direct`، `Container`، `Package`.
 
 ### `DeploymentMode` {#schema-deploymentmode}
 
@@ -11114,6 +11114,7 @@ curl -X DELETE \
 | `installed` | [`ProductBuild`](#schema-productbuild) | نعم |  |
 | `runtimeIdentifier` | سلسلة نصية | نعم |  |
 | `deployment` | [`DeploymentKind`](#schema-deploymentkind) | نعم |  |
+| `packageSource` | سلسلة نصية، يقبل null | لا |  |
 | `settings` | [`UpdateSettings`](#schema-updatesettings) | نعم |  |
 | `allowedByConfiguration` | قيمة منطقية | نعم |  |
 | `repository` | سلسلة نصية، يقبل null | لا |  |

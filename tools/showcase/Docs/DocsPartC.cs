@@ -214,7 +214,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         ["settings"] = ["CaptureSettingsAsync"],
         ["observability"] = ["CaptureFeatureUsageAsync", "CaptureLogsAsync", "CaptureObservabilityPageAsync", "CapturePluginMetersAsync", "CaptureSupportedLanguagesAsync"],
         ["features"] = ["BackToResultsAsync", "CaptureCatalogCompatibilityAsync", "CaptureContainerUpgradeAsync", "CaptureFeaturesLiveAsync", "CaptureHuggingFaceAsync",
-            "CaptureNewForYouAsync", "CaptureSecurityReleaseAsync"],
+            "CaptureNewForYouAsync", "CapturePackageUpgradeAsync", "CaptureSecurityReleaseAsync"],
         ["dark-mode"] = ["CaptureDarkModeAsync", "CaptureThemeSwitchAsync"],
         ["theme-notice"] = ["CaptureThemeNoticeAsync"],
         ["central"] = ["CaptureCentralAsync"],

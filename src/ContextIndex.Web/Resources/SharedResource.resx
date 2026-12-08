@@ -2327,6 +2327,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Deployment</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Container image</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Direct installation</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Installer package ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Plugin API version</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Update check</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>Latest version (selected channel)</value></data>
@@ -2352,6 +2353,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Update settings saved.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Upgrading to {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>This instance runs from a container image. Upgrade by changing the image version; ContextIndex never controls Docker itself.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>This instance was installed by an installer package ({0}). Its program files belong to the package manager, so ContextIndex does not replace them: back up, then install the new package of the release with the package manager.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Upgrade with the package manager</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Commands (production Compose files)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Rolling back to the previous version does not roll back database migrations: restore the backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>The web process has no access to the Docker socket; an administrator recreates the container.</value></data>
@@ -2453,6 +2456,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed is false: update checks, downloads and installations are off.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall is false: updates are installed by the operator (managed installation).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>This instance runs from a container image. A container cannot replace its own image, and changed program files would be lost (and the application silently downgraded) the next time the container is recreated. Pull the new image tag and recreate the container.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>This instance was installed by an installer package ({0}), so its program files belong to the package manager. Install the new package of the release with the package manager instead.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>This is a development build (built from source); it is not installed from a release archive.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>The program does not run from an extracted release archive (a folder with web/, cli/ and VERSION), for example dotnet run, a .NET tool or a custom layout. Install the new version by hand.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Only the web host installs updates (it stops and restarts itself).</value></data>
