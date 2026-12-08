@@ -44,7 +44,9 @@ internal static class NvmlDiscovery
             try { answer = read(); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { /* a broken library is no answer */ }
         }) { IsBackground = true, Name = "nvml-discovery" };
-        thread.Start();
+        // Without the caller's execution context: a thread kept in `stuck` for the life of the process must not keep the first caller's
+        // async-local state (and with it a host and its services) reachable.
+        thread.UnsafeStart();
         if (thread.Join(limit ?? TimeLimit)) return answer;
         stuck = thread;
         return null;
