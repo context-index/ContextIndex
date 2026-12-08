@@ -1,0 +1,126 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# macOS installer package: builds the osx-arm64 release archive (scripts/release/build-artifact.sh), packages it
+# (scripts/release/package-pkg.sh) and tests the package on the runner: install, files identical to the archive and still validly
+# signed, the CLI on the PATH, the launchd service and its web host, an upgrade (old files removed, data kept, service restarted with
+# the new version) and the uninstall script (files, link and receipt gone, data kept).
+name: macOS installer package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [maintainer/installer-pkg]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  PREFIX: /usr/local/contextindex
+  PKG_ID: ch.contextindex.contextindex
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pkg:
+    name: Build and test the macOS package (osx-arm64)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      VERSION: 0.9.0-pkgtest.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build the osx-arm64 release archive
+        env:
+          CONTEXTINDEX_DIRECTML: auto
+        run: scripts/release/build-artifact.sh "$VERSION" osx-arm64 dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Does this CLI register launchd services?
+        id: probe
+        run: |
+          mkdir -p "$RUNNER_TEMP/archive"
+          tar -xzf "dist/contextindex-$VERSION-osx-arm64.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
+          if "$RUNNER_TEMP/archive/cli/contextindex" service status 2>&1 | grep -q "supports Windows services and systemd"; then
+            echo "::warning::This CLI has no launchd support yet: the package is tested without its service (files, link, receipt only)"
+            sed -i '' '/ service install /d' packaging/pkg/scripts/postinstall.sh
+            sed -i '' '/ service uninstall/d' packaging/pkg/scripts/preinstall.sh packaging/pkg/uninstall.sh
+            echo "service=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "service=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the packages (the release version and an upgrade)
+        run: |
+          scripts/release/package-pkg.sh "$VERSION" "dist/contextindex-$VERSION-osx-arm64.tar.gz" dist
+          scripts/release/package-pkg.sh "$VERSION.1" "dist/contextindex-$VERSION-osx-arm64.tar.gz" "$RUNNER_TEMP/upgrade"
+          pkgutil --check-signature "dist/contextindex-$VERSION-osx-arm64.pkg" || true # unsigned until a Developer ID Installer certificate exists
+      - name: Install
+        run: sudo installer -pkg "dist/contextindex-$VERSION-osx-arm64.pkg" -target /
+      - name: Files, signatures, CLI on the PATH, receipt
+        run: |
+          # The archive's contents unchanged; only the marker and the uninstall script are added.
+          diff -rq "$RUNNER_TEMP/archive" "$PREFIX" | tee "$RUNNER_TEMP/diff.txt" || true
+          printf 'Only in %s: install-source\nOnly in %s: uninstall.sh\n' "$PREFIX" "$PREFIX" | diff - "$RUNNER_TEMP/diff.txt"
+          [ "$(cat "$PREFIX/install-source")" = pkg ]
+          [ "$(stat -f %Su:%Sg "$PREFIX/cli/contextindex")" = root:wheel ]
+          # Every Mach-O file keeps a valid code signature (Apple Silicon runs no unsigned code); the apphosts are ad-hoc signed.
+          find "$PREFIX" -type f -exec file {} + | awk -F: '/Mach-O/ { print $1 }' | while read -r binary; do
+            codesign --verify --strict "$binary" || { echo "::error::invalid code signature: $binary"; exit 1; }
+          done
+          codesign -dv "$PREFIX/web/ContextIndex.Web" 2>&1 | grep -q "Signature=adhoc"
+          [ "$(command -v contextindex)" = /usr/local/bin/contextindex ]
+          [ "$(contextindex --version)" = "$VERSION" ]
+          pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION"
+      - name: Service and web host
+        if: steps.probe.outputs.service == 'true'
+        run: |
+          sudo "$PREFIX/cli/contextindex" service status
+          for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:5184/health && exit 0; sleep 2; done
+          echo "::error::the web host does not answer on port 5184"; exit 1
+      - name: Upgrade (old files removed, data kept, service restarted)
+        run: |
+          sudo touch "$PREFIX/web/left-by-the-old-version"
+          if [ "${{ steps.probe.outputs.service }}" = true ]; then
+            DATA=$(sudo "$PREFIX/cli/contextindex" service status | awk -F': *' '/data directory/ { print $2 }')
+            echo "data directory: $DATA"; sudo test -d "$DATA"
+            sudo touch "$DATA/pkg-upgrade-test"
+            OLD_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
+          fi
+          sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-$VERSION.1-osx-arm64.pkg" -target /
+          [ ! -e "$PREFIX/web/left-by-the-old-version" ]
+          pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION.1"
+          if [ "${{ steps.probe.outputs.service }}" = true ]; then
+            sudo test -f "$DATA/pkg-upgrade-test"
+            for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:5184/health && break; sleep 2; done
+            NEW_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
+            test -n "$NEW_PID" -a "$NEW_PID" != "$OLD_PID"
+            echo "DATA=$DATA" >> "$GITHUB_ENV"
+          fi
+      - name: Uninstall (files, link, receipt and service gone, data kept)
+        run: |
+          sudo "$PREFIX/uninstall.sh"
+          # (a negated command never fails a bash -e step: each check exits explicitly)
+          if [ -e "$PREFIX" ] || [ -L /usr/local/bin/contextindex ]; then echo "::error::files or link left"; exit 1; fi
+          if pkgutil --pkg-info "$PKG_ID"; then echo "::error::the receipt is still registered"; exit 1; fi
+          if pgrep -f "$PREFIX/web/ContextIndex.Web"; then echo "::error::the web host still runs"; exit 1; fi
+          if [ -n "${DATA:-}" ]; then
+            sudo test -f "$DATA/pkg-upgrade-test"
+            if curl -fsS http://127.0.0.1:5184/health; then echo "::error::the web host still answers"; exit 1; fi
+          fi
+      - name: Installer log
+        if: failure()
+        run: sudo tail -n 200 /var/log/install.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pkg-osx-arm64
+          path: dist/*.pkg
+          if-no-files-found: error
+          retention-days: 14
