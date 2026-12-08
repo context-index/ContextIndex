@@ -84,9 +84,9 @@ contextindex info
 ## 4. التشغيل عند تسجيل الدخول (launchd) {#4-start-at-login-launchd}
 
 لا يتوفر لـ ContextIndex عنصر في شريط القوائم أو عنصر خاص به ضمن عناصر تسجيل الدخول. يشغّله وكيل تشغيل عند تسجيل دخولك، ويعيد تشغيله إذا توقف.
-يتضمن الأرشيف نموذجًا، `contrib/launchd/local.contextindex.plist`، لتثبيت ضمن `/opt/contextindex/current`؛ وهو
-موضّح في [التشغيل بوصفه خدمة](../administration/running-as-a-service.md#macos-launchd). وللمجلد المستخدم في هذه الصفحة، اكتب
-الوكيل كما يلي:
+(أما النموذج `contrib/launchd/local.contextindex.plist` المرفق بالأرشيف فهو خدمة خلفية على مستوى النظام، وهي موضّحة في
+[التشغيل بوصفه خدمة](../administration/running-as-a-service.md#macos-launchd).) وللمجلد المستخدم في هذه الصفحة، اكتب الوكيل
+كما يلي:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -118,7 +118,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 يعمل الوكيل بحسابك، لذا يستخدم دليل بياناتك ويمكنه قراءة مستودعاتك. يوقفه launchd بإشارة `SIGTERM`، ويتوقف التطبيق المضيف
 على نحو سليم (تنتهي تشغيلات الفهرسة الجارية بالحالة *منقطع*)؛ أضف `<key>ExitTimeOut</key><integer>45</integer>` لمنحه
-مهلة 30 ثانية كاملة. لا يتوفر الأمر `contextindex service` لنظام macOS.
+مهلة 30 ثانية كاملة. ولتشغيل ContextIndex مع بدء تشغيل الكمبيوتر، دون تسجيل دخول وباسم مستخدم نظام منفصل، ثبّته بدلًا من ذلك
+خدمةً خلفية في launchd: `sudo contextindex service install` ([التشغيل بوصفه خدمة](../administration/running-as-a-service.md#macos-launchd)).
 
 يشغّل launchd البرامج بقيمة `PATH` محدودة. إذا ثبّتَّ Git باستخدام Homebrew، فأضف إدخال `EnvironmentVariables` بقيمة
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` إلى ملف plist، وإلا فستتعامل الفهرسة المدركة لـ Git مع المصادر بوصفها مجلدات عادية. تُضاف مفاتيح الإعدادات

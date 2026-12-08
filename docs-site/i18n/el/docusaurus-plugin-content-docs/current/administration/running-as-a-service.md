@@ -1,21 +1,21 @@
 ---
 title: Εκτέλεση ως υπηρεσία
-description: "Εκτελέστε τον web host του ContextIndex ως υπηρεσία Windows, υπηρεσία systemd ή πράκτορα launchd: η λειτουργία του web host υπό έναν διαχειριστή υπηρεσιών, ο κατάλογος δεδομένων μιας υπηρεσίας, η μονάδα systemd με τις ρυθμίσεις θωράκισης και πρόσβασης στη GPU, οι ενημερώσεις και η χρήση του CLI μαζί με μια υπηρεσία."
+description: "Εκτελέστε τον web host του ContextIndex ως υπηρεσία Windows, υπηρεσία systemd ή δαίμονα launchd: η λειτουργία του web host υπό έναν διαχειριστή υπηρεσιών, ο κατάλογος δεδομένων μιας υπηρεσίας, η μονάδα systemd με τις ρυθμίσεις θωράκισης και πρόσβασης στη GPU, οι ενημερώσεις και η χρήση του CLI μαζί με μια υπηρεσία."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Ο web host εκτελείται εγγενώς ως **υπηρεσία Windows** και ως **υπηρεσία systemd**, ενώ το συμπιεσμένο αρχείο για macOS περιλαμβάνει ένα δείγμα **launchd**. Ο
-διακομιστής εντοπίζει τον διαχειριστή υπηρεσιών που τον εκκίνησε. Όταν εκκινείται από κονσόλα, στο Docker, από το launchd ή από δοκιμές, συμπεριφέρεται ακριβώς όπως
-πριν.
+Ο web host εκτελείται εγγενώς ως **υπηρεσία Windows**, ως **υπηρεσία systemd** και ως **δαίμονας launchd** (macOS). Ο διακομιστής εντοπίζει
+τις υπηρεσίες Windows και το systemd· όταν εκκινείται από κονσόλα, στο Docker, από το launchd ή από δοκιμές, διατηρεί τη συμπεριφορά κονσόλας, η οποία είναι επίσης
+αυτό που χρειάζεται το launchd (παρακάτω).
 
 | Πλατφόρμα | Καταχώριση με | Δείγμα στο συμπιεσμένο αρχείο της έκδοσης |
 |---|---|---|
 | Windows | [`contextindex service install`](../cli/service.md) σε τερματικό με δικαιώματα διαχειριστή | – |
 | Linux (systemd) | [`contextindex service install`](../cli/service.md) ως root ή χειροκίνητα με το δείγμα μονάδας | `contrib/systemd/contextindex.service` |
-| macOS (launchd) | χειροκίνητα με το δείγμα (χωρίς εντολή `service`) | `contrib/launchd/local.contextindex.plist` |
+| macOS (launchd) | [`contextindex service install`](../cli/service.md) ως root (`sudo`) ή χειροκίνητα με το δείγμα | `contrib/launchd/local.contextindex.plist` |
 | Docker | το κοντέινερ είναι η υπηρεσία: [Docker](../installation/docker.md) | – |
 
 ## Υπό έναν διαχειριστή υπηρεσιών {#under-a-service-manager}
@@ -27,7 +27,9 @@ description: "Εκτελέστε τον web host του ContextIndex ως υπη
 - **systemd** (`Type=notify`): ο διακομιστής αναφέρει ότι είναι έτοιμος μόλις αρχίσει να εξυπηρετεί αιτήματα, οπότε τα `systemctl start` και `systemctl enable --now`
   περιμένουν μέχρι τότε, και αναφέρει `STOPPING` κατά τον τερματισμό του. Το αρχείο καταγραφής του αποστέλλεται στο journal με τις σωστές προτεραιότητες
   (το `journalctl -u contextindex -p warning` εμφανίζει μόνο προειδοποιήσεις και σφάλματα).
-- **Η διακοπή** (`sc.exe stop`, `systemctl stop`, τερματισμός του συστήματος) γίνεται ομαλά: οι ενεργές εκτελέσεις ευρετηρίασης ολοκληρώνονται με κατάσταση *Διακόπηκε* και οι εκτελέσεις σε ουρά
+- **launchd**: ο διακομιστής διατηρεί τον κύκλο ζωής κονσόλας. Το launchd τον σταματά με `SIGTERM` (ομαλά, εντός του `ExitTimeOut`, 45 δευτερόλεπτα), η
+  έξοδός του καταγράφεται στο αρχείο καταγραφής της λίστας ιδιοτήτων και η επανεκκίνηση που ζητά η ρύθμιση πρώτης εκτέλεσης γίνεται μέσα στη διεργασία.
+- **Η διακοπή** (`sc.exe stop`, `systemctl stop`, `launchctl bootout`, τερματισμός του συστήματος) γίνεται ομαλά: οι ενεργές εκτελέσεις ευρετηρίασης ολοκληρώνονται με κατάσταση *Διακόπηκε* και οι εκτελέσεις σε ουρά
   παραμένουν στην ουρά για την επόμενη εκκίνηση, εντός του χρονικού ορίου τερματισμού των 30 δευτερολέπτων του διακομιστή (το `TimeoutStopSec=45` στη μονάδα αφήνει αρκετό χρόνο
   γι' αυτό). Κατά τον τερματισμό των Windows, μια υπηρεσία ενδέχεται να τερματιστεί νωρίτερα· οι εκτελέσεις που παρέμεναν ενεργές επισημαίνονται με κατάσταση *Διακόπηκε* στην επόμενη εκκίνηση.
 - **Μια επανεκκίνηση που ζητείται από τη ρύθμιση πρώτης εκτέλεσης** (αφού επιλέξετε τη βάση δεδομένων) τερματίζει τη διεργασία με κωδικό εξόδου `75` και ο διαχειριστής
@@ -45,7 +47,7 @@ description: "Εκτελέστε τον web host του ContextIndex ως υπη
 |---|---|
 | Υπηρεσία Windows | Προβολή συμβάντων → *Αρχεία καταγραφής των Windows → Εφαρμογή*, προέλευση `ContextIndex` (μια προειδοποίηση: `ContextIndex has no users yet. First-run setup token: …`) |
 | systemd | `journalctl -u contextindex` |
-| launchd | το αρχείο καταγραφής που ορίζεται στο plist (`StandardOutPath` / `StandardErrorPath`) |
+| launchd | `sudo tail -f /Library/Logs/ContextIndex/contextindex.log` (το αρχείο που ορίζει η λίστα ιδιοτήτων στο `StandardOutPath`) |
 | Docker | `docker logs <container>` ή `docker compose logs contextindex` |
 
 Το token ισχύει για 30 λεπτά. Για νέο token, επιλέξτε <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> στη σελίδα ρύθμισης (εμφανίζεται στο
@@ -54,6 +56,7 @@ description: "Εκτελέστε τον web host του ContextIndex ως υπη
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # Linux
+sudo -u _contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data "/Library/Application Support/ContextIndex"   # macOS
 docker compose exec contextindex contextindex setup-token --new                                                  # Docker
 ```
 
@@ -65,12 +68,13 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 Χωρίς ρύθμιση, ο [κατάλογος δεδομένων](./data-directory.md) είναι ένας φάκελος του **λογαριασμού** με τον οποίο εκτελείται η διεργασία:
 `%LOCALAPPDATA%\ContextIndex` (Windows), `~/.local/share/contextindex` (Linux) ή `~/Library/Application Support/ContextIndex` (macOS).
-Μια υπηρεσία εκτελείται με άλλον λογαριασμό (Windows: *LocalService*· Linux: ο χρήστης συστήματος `contextindex`), οπότε η προεπιλεγμένη θέση της θα ήταν ένας διαφορετικός
+Μια υπηρεσία εκτελείται με άλλον λογαριασμό (Windows: *LocalService*· Linux: ο χρήστης συστήματος `contextindex`· macOS: ο χρήστης συστήματος `_contextindex`), οπότε η προεπιλεγμένη θέση της θα ήταν ένας διαφορετικός
 φάκελος (`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex`, ο προσωπικός κατάλογος του χρήστη συστήματος) με μια **νέα, κενή
 εγκατάσταση**: χωρίς τα έργα, τους χρήστες και τις ρυθμίσεις που δημιουργήσατε διαδραστικά. Επομένως:
 
 - Το `service install`, το δείγμα systemd και το δείγμα launchd ορίζουν πάντα ρητά τον κατάλογο δεδομένων (`ContextIndex__DataDirectory`):
-  `%ProgramData%\ContextIndex` στα Windows, `/var/lib/contextindex` στο Linux (το `--data <dir>` επιλέγει άλλον).
+  `%ProgramData%\ContextIndex` στα Windows, `/var/lib/contextindex` στο Linux, `/Library/Application Support/ContextIndex` στο macOS
+  (το `--data <dir>` επιλέγει άλλον).
 - Το `service install` αναφέρει αν αυτός ο κατάλογος περιέχει ήδη μια εγκατάσταση και, όταν δεν περιέχει ενώ ο προεπιλεγμένος
   κατάλογος δεδομένων του λογαριασμού σας περιέχει, αναφέρει ότι η υπηρεσία **δεν** θα χρησιμοποιήσει την εγκατάστασή σας.
 - Μια υπηρεσία που εκτελείται χωρίς ρυθμισμένο κατάλογο δεδομένων καταγράφει μια προειδοποίηση σε κάθε εκκίνηση (στο αρχείο καταγραφής συμβάντων ή στο journal). Αναφέρει τον κατάλογο
@@ -88,12 +92,20 @@ docker compose exec contextindex contextindex setup-token --new                 
   την εκκινήσετε νωρίτερα: η κλειδοθήκη αυτού του φακέλου μπορεί να διαβαστεί μόνο από τον λογαριασμό σας.
 - **Linux:** `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. Η μονάδα διατηρεί αυτόν τον
   φάκελο εγγράψιμο παρά το `ProtectHome=read-only`.
-- **macOS:** ο πράκτορας launchd εκτελείται ούτως ή άλλως με τον λογαριασμό σας ([παρακάτω](#macos-launchd)).
+- **macOS:** `sudo contextindex service install --user <you> --data "/Users/<you>/Library/Application Support/ContextIndex" --web …`·
+  ο δαίμονας εκτελείται τότε με τον λογαριασμό σας, ακόμη και χωρίς σύνδεση. Εναλλακτικά, χρησιμοποιήστε έναν πράκτορα εκκίνησης, ο οποίος εκτελείται με τον
+  λογαριασμό σας όσο είστε συνδεδεμένοι ([παρακάτω](#launch-agent)).
 
 **Μετακίνηση της εγκατάστασης:** σταματήστε τον διαδραστικό διακομιστή και αντιγράψτε ολόκληρο τον κατάλογο δεδομένων στον αντίστοιχο κατάλογο της υπηρεσίας. Linux:
 
 ```bash
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
+```
+
+macOS:
+
+```bash
+sudo cp -a ~/Library/Application\ Support/ContextIndex/. "/Library/Application Support/ContextIndex/" && sudo chown -R _contextindex:_contextindex "/Library/Application Support/ContextIndex"
 ```
 
 Στα Windows, η κλειδοθήκη (`keys\`) κρυπτογραφείται με DPAPI για τον λογαριασμό που τη δημιούργησε, οπότε μετά την αντιγραφή της σε άλλον λογαριασμό οι χρήστες
@@ -102,11 +114,12 @@ sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R
 
 ### Το CLI μαζί με μια υπηρεσία {#the-cli-next-to-a-service}
 
-Οι εντολές CLI για μια εγκατάσταση υπηρεσίας χρειάζονται τον κατάλογο δεδομένων της: `contextindex --data <service data directory> …`. Στο Linux, εκτελέστε τις
-ως χρήστης της υπηρεσίας, ώστε τα νέα αρχεία να ανήκουν σε αυτόν:
+Οι εντολές CLI για μια εγκατάσταση υπηρεσίας χρειάζονται τον κατάλογο δεδομένων της: `contextindex --data <service data directory> …`. Στο Linux και στο macOS,
+εκτελέστε τις ως χρήστης της υπηρεσίας, ώστε τα νέα αρχεία να ανήκουν σε αυτόν:
 
 ```bash
-sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info
+sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info                                # Linux
+sudo -u _contextindex /opt/contextindex/current/cli/contextindex --data "/Library/Application Support/ContextIndex" info      # macOS
 ```
 
 Στα Windows, η κλειδοθήκη ανήκει στον λογαριασμό της υπηρεσίας· χρησιμοποιήστε τη διεπαφή ιστού για οτιδήποτε περιλαμβάνει αποθηκευμένα μυστικά. Δείτε την
@@ -222,23 +235,57 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 
 ## macOS (launchd) {#macos-launchd}
 
-Το `contrib/launchd/local.contextindex.plist` είναι ένας **πράκτορας εκκίνησης**: εκτελείται με τον λογαριασμό χρήστη σας όσο είστε συνδεδεμένοι, χρησιμοποιεί τον κατάλογο δεδομένων σας
-(που ορίζεται ρητά στο αρχείο) και μπορεί να διαβάσει τα αποθετήριά σας. Αντικαταστήστε το `YOUR-USER` μέσα σε αυτό (το launchd δεν επεκτείνει ούτε το `~` ούτε μεταβλητές),
-και έπειτα:
+Αποσυμπιέστε κάθε έκδοση στον δικό της φάκελο και ορίστε το `/opt/contextindex/current` ώστε να δείχνει στην έκδοση που χρησιμοποιείται. Έπειτα:
 
 ```bash
-cp local.contextindex.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.contextindex.plist
-launchctl print gui/$(id -u)/local.contextindex          # the state
-launchctl bootout gui/$(id -u)/local.contextindex        # stop and unload
+sudo ln -sfn /opt/contextindex/contextindex-1.2.3-osx-arm64 /opt/contextindex/current
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status                                   # or: launchctl print system/local.contextindex
+sudo tail -f /Library/Logs/ContextIndex/contextindex.log      # the log, with the one-time setup token of a new installation
+sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 
-Το launchd τον επανεκκινεί μετά από κατάρρευση ή έξοδο με μη μηδενικό κωδικό (`KeepAlive` με `SuccessfulExit=false`) και τον σταματά με `SIGTERM` (ομαλά,
-εντός του `ExitTimeOut`, 45 δευτερόλεπτα). Το αρχείο καταγραφής είναι το `~/Library/Logs/contextindex.log`. Το παράδειγμα προϋποθέτει ότι το συμπιεσμένο αρχείο βρίσκεται στον κατάλογο
-`/opt/contextindex/current`· αλλάξτε τις διαδρομές εάν το αποσυμπιέσατε αλλού.
+Το `service install` απαιτεί δικαιώματα root (χωρίς αυτά, η εντολή σταματά και το αναφέρει). Δημιουργεί τον κρυφό χρήστη συστήματος `_contextindex` με το `dscl` όταν
+δεν υπάρχει (`--user` για άλλον· μια ομάδα με το ίδιο όνομα, χωρίς κέλυφος σύνδεσης, χωρίς κωδικό πρόσβασης), δημιουργεί τον κατάλογο δεδομένων (`--data`,
+προεπιλογή `/Library/Application Support/ContextIndex`, δικαιώματα `0700`) και το αρχείο καταγραφής `/Library/Logs/ContextIndex/contextindex.log`
+(αναγνώσιμο μόνο από τον χρήστη της υπηρεσίας, σε φάκελο που ανήκει στον root), γράφει το `/Library/LaunchDaemons/local.contextindex.plist` από το
+δείγμα με τις διαδρομές αυτής της εγκατάστασης και εκτελεί τα `launchctl enable` και `launchctl bootstrap system …`. Ο δαίμονας εκκινείται μαζί με τον υπολογιστή,
+χωρίς σύνδεση χρήστη. Δώστε το `--web` με τον σύνδεσμο `current` όπως παραπάνω: χωρίς αυτό, η λίστα ιδιοτήτων δείχνει στον φάκελο της συγκεκριμένης έκδοσης από τον
+οποίο εκτελείται το CLI.
 
-Ένας δαίμονας που λειτουργεί σε επίπεδο συστήματος (`/Library/LaunchDaemons`, ξεκινά χωρίς σύνδεση χρήστη) χρειάζεται επίσης ένα κλειδί `UserName` και έναν κατάλογο δεδομένων που ανήκει σε αυτόν τον
-χρήστη· ισχύουν οι παραπάνω [κανόνες για τον κατάλογο δεδομένων](#data-directory-of-a-service). Δεν υπάρχει εντολή `service` για το launchd.
+**Ενημέρωση:** αποσυμπιέστε τη νέα έκδοση, αλλάξτε τον σύνδεσμο, `sudo launchctl kickstart -k system/local.contextindex`.
+
+### Η λίστα ιδιοτήτων {#the-property-list}
+
+Το `contrib/launchd/local.contextindex.plist` μπορεί επίσης να εγκατασταθεί χειροκίνητα· τα σχόλιά του παραθέτουν τις εντολές (ο χρήστης πρέπει να υπάρχει). Τα κύρια
+κλειδιά του:
+
+| Κλειδί | Σκοπός |
+|---|---|
+| `Label` `local.contextindex` | Το όνομα του δαίμονα για το `launchctl` (το `--name` το αλλάζει σε `local.<name>`). |
+| `ProgramArguments`, `WorkingDirectory` | Ο web host της έκδοσης που χρησιμοποιείται (`/opt/contextindex/current/web`). |
+| `UserName`, `GroupName` `_contextindex` | Ένας κρυφός χρήστης συστήματος χωρίς κέλυφος σύνδεσης. |
+| `EnvironmentVariables`: `ContextIndex__DataDirectory` | Ορίζεται πάντα ρητά (δείτε [παραπάνω](#data-directory-of-a-service)). |
+| `EnvironmentVariables`: `PATH` | Το `PATH` του ίδιου του launchd δεν περιέχει τους φακέλους του Homebrew· αυτό εδώ βρίσκει το Git που εγκαταστάθηκε με το Homebrew. |
+| `Umask` `63` (`0077`) | Τα νέα αρχεία είναι αναγνώσιμα μόνο από τον χρήστη της υπηρεσίας. |
+| `RunAtLoad`, `KeepAlive` με `SuccessfulExit` `false` | Εκκίνηση μαζί με τον υπολογιστή και επανεκκίνηση μετά από κατάρρευση ή έξοδο με μη μηδενικό κωδικό (και με κωδικό εξόδου `75` μετά από ενημέρωση μέσα από την εφαρμογή), όχι μετά από κανονική διακοπή. |
+| `ExitTimeOut` `45` | Περιθώριο για τον ομαλό τερματισμό λειτουργίας διάρκειας 30 δευτερολέπτων. |
+| `StandardOutPath`, `StandardErrorPath` | Το αρχείο καταγραφής. |
+
+Οι πρόσθετες ρυθμίσεις τοποθετούνται στο `EnvironmentVariables` (για παράδειγμα `ASPNETCORE_URLS`). Μετά από μια αλλαγή:
+`sudo launchctl bootout system/local.contextindex` και έπειτα `sudo launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`.
+
+- Οι **Φάκελοι πηγών** πρέπει να είναι αναγνώσιμοι από τον χρήστη της υπηρεσίας (για παράδειγμα `sudo chmod -R +a "_contextindex allow read,list,search,readattr,file_inherit,directory_inherit" /path/to/repos`).
+  Το macOS προστατεύει επίσης την Επιφάνεια εργασίας, τα Έγγραφα, τις Λήψεις, το iCloud Drive και τους εξωτερικούς τόμους: ένας δαίμονας δεν μπορεί να τους διαβάσει χωρίς
+  *Πλήρη πρόσβαση στον δίσκο* για το `ContextIndex.Web` (*Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια*). Διατηρήστε τα αποθετήρια που ευρετηριάζει ο δαίμονας σε άλλη
+  θέση, για παράδειγμα κάτω από το `/Users/Shared` ή το `/opt`.
+- **GPU:** η Συνομιλία AI χρησιμοποιεί Metal σε Apple Silicon· δεν απαιτείται συμμετοχή σε κάποια ομάδα.
+
+### Πράκτορας εκκίνησης {#launch-agent}
+
+Για να εκτελείτε το ContextIndex ως **ο δικός σας** χρήστης όσο είστε συνδεδεμένοι (ο κατάλογος δεδομένων σας, τα αποθετήριά σας, χωρίς ξεχωριστό χρήστη), δημιουργήστε
+αντί γι' αυτό έναν πράκτορα εκκίνησης: [Εκκίνηση κατά τη σύνδεση (launchd)](../installation/macos.md#4-start-at-login-launchd). Η `contextindex service` διαχειρίζεται
+μόνο τον δαίμονα.
 
 ## Σχετικές σελίδες {#related-pages}
 

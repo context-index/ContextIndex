@@ -33309,14 +33309,13 @@ Which English documentation page documents which feature, derived by `media sync
 
 None.
 
-### Pages whose features changed since the page was last edited (23)
+### Pages whose features changed since the page was last edited (21)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
 - `administration/configuration-reference` (9): admin.ai-models.settings.accelerators.docs: sources, strings; admin.models.hardware-tab.accelerators.docs: sources, strings; config.database: sources, settings; config.database.provider: sources, settings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; config.plugins: sources, settings; config.plugins.enabled: sources, settings; config.plugins.package-install-available: sources, settings
 - `administration/contextindex-cloud` (12): admin.plugins.assemblies.card.license.free: sources, strings; admin.plugins.assemblies.card.untested-flag: sources, strings; admin.plugins.catalog.install.licence-terms: sources, strings; admin.plugins.cloud.link: sources, strings; admin.plugins.cloud.store.install.licence-terms: sources, strings; admin.plugins.host-version.acknowledge: sources, strings; admin.plugins.host-version.entry: sources, strings; admin.plugins.host-version.entry.state: sources, strings; admin.plugins.host-version.licence-terms: sources, strings; admin.plugins.install.free-terms.licence-terms: sources, strings; admin.plugins.store.card.tested: sources, strings; admin.plugins.store.detail.tested: sources, strings
 - `administration/data-directory` (1): config.plugins: sources, settings
-- `administration/deployment-modes` (1): admin.diagnostics.system: settings
 - `administration/diagnostics` (3): admin.diagnostics.system: settings; config.plugins: sources, settings; config.plugins.enabled: sources, settings
 - `administration/index` (2): config.database: sources, settings; config.database.provider: sources, settings
 - `administration/notifications` (7): admin.notifications.channels.email.enabled: sources, settings; admin.notifications.channels.email.from-address: sources, settings; admin.notifications.channels.email.host: sources, settings; admin.notifications.channels.email.port: sources, settings; admin.notifications.channels.email.security: sources, settings; admin.notifications.channels.email.user-name: sources, settings; indexing.diagnostics: sources, strings
@@ -33327,7 +33326,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/errors` (2): config.plugins: sources, settings; config.plugins.package-install-available: sources, settings
 - `http-api/reference/administration` (2): config.plugins: sources, settings; config.plugins.package-install-available: sources, settings
 - `http-api/versioning` (1): config.plugins: sources, settings
-- `installation/uninstall` (1): config.plugins: sources, settings
 - `plugins/index` (1): admin.plugins.store: sources, strings
 - `user-guide/interface` (8): admin.plugins: sources, settings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; layout.top-bar.help: sources, settings; layout.top-bar.help.page-map: sources, settings; license.summary.github: sources, strings; release-notes.installed.github: sources, strings; user-menu.github: sources, strings
 - `user-guide/local-ai-models` (2): admin.ai-models.status.gpu.backend: sources, strings; indexing.diagnostics: sources, strings
@@ -33337,7 +33335,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (103)
+### Pages with changed source files only (97)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 131 feature(s)
@@ -33345,7 +33343,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/data-directory`: 13 feature(s)
 - `administration/database`: 8 feature(s)
 - `administration/database-connections`: 18 feature(s)
-- `administration/deployment-modes`: 15 feature(s)
 - `administration/diagnostics`: 25 feature(s)
 - `administration/index`: 5 feature(s)
 - `administration/indexing-performance`: 72 feature(s)
@@ -33358,7 +33355,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugin-data`: 18 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
 - `administration/resource-limits`: 41 feature(s)
-- `administration/running-as-a-service`: 3 feature(s)
 - `administration/security-and-audit`: 42 feature(s)
 - `administration/settings`: 8 feature(s)
 - `administration/sign-in-methods`: 15 feature(s)
@@ -33374,7 +33370,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/plugins`: 2 feature(s)
 - `cli/projects`: 3 feature(s)
 - `cli/remote-mode`: 2 feature(s)
-- `cli/service`: 2 feature(s)
 - `cli/users`: 7 feature(s)
 - `developer-guide/architecture`: 4 feature(s)
 - `developer-guide/database-migrations`: 3 feature(s)
@@ -33394,11 +33389,8 @@ English strings or settings of a feature the page describes changed after the pa
 - `installation/docker`: 5 feature(s)
 - `installation/index`: 2 feature(s)
 - `installation/linux`: 7 feature(s)
-- `installation/macos`: 3 feature(s)
 - `installation/postgresql`: 8 feature(s)
 - `installation/sqlite`: 11 feature(s)
-- `installation/uninstall`: 12 feature(s)
-- `installation/upgrading`: 6 feature(s)
 - `installation/windows`: 5 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 12 feature(s)

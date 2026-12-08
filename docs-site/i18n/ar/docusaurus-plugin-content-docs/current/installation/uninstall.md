@@ -27,7 +27,8 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 | خدمة Windows | نفّذ `contextindex service uninstall` في طرفية بصلاحيات المسؤول (يُوقف الخدمة ويزيلها؛ ويُحتفظ بدليل البيانات `C:\ProgramData\ContextIndex`). إذا أعددت الخدمة باستخدام برنامج تغليف، فأزلها بأدوات ذلك البرنامج. |
 | خدمة مستخدم في Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | خدمة نظام في Linux | `sudo contextindex service uninstall`، أو يدويًا باستخدام `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. يبقى مستخدم الخدمة `contextindex` والمجلد `/var/lib/contextindex`: نفّذ `sudo userdel contextindex`، واحذف دليل البيانات كما هو موضح أدناه. |
-| وكيل تشغيل في macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (في النموذج المرفق بالأرشيف: `local.contextindex` و`local.contextindex.plist`) |
+| وكيل تشغيل في macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
+| خدمة launchd خلفية في macOS | `sudo contextindex service uninstall`، أو يدويًا باستخدام `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. يبقى مستخدم الخدمة `_contextindex` والمجلدان `/Library/Application Support/ContextIndex` و`/Library/Logs/ContextIndex`: نفّذ `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex`، واحذف دليل البيانات كما هو موضح أدناه. |
 | Docker | `docker compose -f compose.release.yaml down` (أضف طبقة PostgreSQL الإضافية إذا كنت تستخدمها) |
 
 أزل ContextIndex أيضًا من إعدادات MCP لدى وكلاء البرمجة (في Claude Code: `claude mcp remove contextindex`)، وإلا فسيحاولون

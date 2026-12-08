@@ -144,7 +144,7 @@ description: "ترقية ContextIndex إلى إصدار جديد: من التط�
 
 ## من التطبيق {#from-the-application}
 
-يستطيع التثبيت المباشر (أرشيف إصدار مستخرَج يعمل خدمةً في Windows، أو خدمة systemd، أو وكيل launchd، أو في وحدة التحكم) تثبيت إصدار
+يستطيع التثبيت المباشر (أرشيف إصدار مستخرَج يعمل خدمةً في Windows، أو خدمة systemd، أو خدمة launchd خلفية أو وكيل launchd، أو في وحدة التحكم) تثبيت إصدار
 أحدث بنفسه: **الإدارة ← التحديثات**، ثم <span class="ci-ui" data-key="UpdInstButton">تثبيت التحديث</span>، ثم <span class="ci-ui" data-key="UpdInstRestart">إعادة التشغيل والتثبيت</span>
 (أو `contextindex updates install <version>` و`contextindex updates install-restart`). ويتبع ذلك القواعد نفسها التي يتبعها الإجراء
 اليدوي أدناه، لكن بصورة آلية:
