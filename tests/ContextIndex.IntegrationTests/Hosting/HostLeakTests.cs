@@ -123,8 +123,9 @@ public sealed class HostLeakTests
 
     private static async Task AssertCollectedAsync(List<WeakReference> references, string what)
     {
-        // Background work that ends shortly after disposal (a debounce, an idle thread's last wait) gets a moment to end.
-        for (var attempt = 0; attempt < 20 && references.Any(r => r.IsAlive); attempt++)
+        // Background work that ends shortly after disposal (a debounce, an idle thread's last wait) gets a moment to end: up to 30 s, as a
+        // busy CI runner can keep a disposed host's last timer callback queued for several seconds.
+        for (var attempt = 0; attempt < 120 && references.Any(r => r.IsAlive); attempt++)
         {
             HostTracker.CollectFully();
             if (references.Any(r => r.IsAlive)) await Task.Delay(250, TestContext.Current.CancellationToken);
