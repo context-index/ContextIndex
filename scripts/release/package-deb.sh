@@ -21,8 +21,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DEBVERSION=${VERSION/-/\~}
 case "$RID" in linux-x64) ARCH=amd64 ;; linux-arm64) ARCH=arm64 ;; *) echo "error: unsupported RID $RID (linux-x64 or linux-arm64)" >&2; exit 1 ;; esac
 [ -f "$ARCHIVE" ] || { echo "error: $ARCHIVE not found" >&2; exit 1; }
-# No public contact address exists yet (open question); lintian reports the missing address.
-MAINTAINER=${CONTEXTINDEX_DEB_MAINTAINER:-ContextIndex contributors}
+MAINTAINER=${CONTEXTINDEX_DEB_MAINTAINER:-ContextIndex <info@contextindex.ch>}
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
@@ -36,6 +35,8 @@ ARCHIVE_VERSION=$(tr -d '\r\n' < "$APP/VERSION")
 [ "$ARCHIVE_VERSION" = "$VERSION" ] || { echo "error: the archive is version '$ARCHIVE_VERSION', not $VERSION" >&2; exit 1; }
 echo deb > "$APP/install-source"
 chmod -R u+rwX,go+rX,go-w "$PKG"
+# Shared libraries are loaded, not run: 0644 (lintian shared-library-is-executable).
+find "$APP" -type f -name '*.so*' -exec chmod 0644 {} +
 ln -s /opt/contextindex/cli/contextindex "$PKG/usr/bin/contextindex"
 
 # The newest glibc symbol version any binary needs (readelf reads every architecture's ELF files). readelf fails on the executable
@@ -99,6 +100,14 @@ chmod 0644 "$DOC/copyright" "$DOC/changelog.gz"
 cat > "$PKG/usr/share/lintian/overrides/contextindex" <<'EOF'
 # Self-contained third-party application: the release archive is installed unchanged under /opt (FHS add-on software).
 contextindex: dir-or-file-in-opt *
+# Third-party binaries shipped as built upstream; their bundled copies cannot be replaced by the Debian packages.
+# ONNX Runtime (libonnxruntime*.so) links curl and mbedtls statically.
+contextindex: embedded-library curl *
+contextindex: embedded-library mbedtls *
+# The .NET runtime's libSystem.IO.Compression.Native.so contains zstd.
+contextindex: embedded-library libzstd *
+# The NuGet native libraries (SQLite, tree-sitter, llama.cpp) are shipped as published, with their symbols.
+contextindex: unstripped-binary-or-object *
 EOF
 chmod 0644 "$PKG/usr/share/lintian/overrides/contextindex"
 
