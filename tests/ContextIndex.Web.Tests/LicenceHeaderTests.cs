@@ -46,7 +46,9 @@ public sealed class LicenceHeaderTests
             await Git(temp, "-c", "core.hooksPath=scripts/git-hooks", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-q", "-m", "sample");
             var committed = await Git(temp, "show", "HEAD:Sample.cs");
             Assert.StartsWith("// Copyright (c) ", committed);
+            // REUSE-IgnoreStart
             Assert.Contains("// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0", committed);
+            // REUSE-IgnoreEnd
             Assert.EndsWith("public sealed class Sample;\n", committed.Replace("\r\n", "\n"));
         }
         finally

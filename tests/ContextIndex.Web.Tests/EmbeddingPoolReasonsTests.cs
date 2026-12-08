@@ -27,7 +27,7 @@ public sealed class EmbeddingPoolReasonsTests : IAsyncDisposable
     private static (string Text, string[] Values) Sample(string code)
     {
         string[] values = code == EmbeddingPoolReasons.DeviceFailed ? [Device, "device removed"] : ["first-7", "second-8", "third-9"];
-        var arity = EmbeddingPoolReasons.Describe(code, "", "", "").Count(c => c == '');
+        var arity = EmbeddingPoolReasons.Describe(code, "\u0001", "\u0001", "\u0001").Count(c => c == '\u0001');
         return (EmbeddingPoolReasons.Describe(code, [.. values]), [.. values.Take(arity)]);
     }
 

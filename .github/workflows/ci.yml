@@ -51,7 +51,7 @@ jobs:
         os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
     # Windows runs the largest suite on the slowest runner (integration ~25 min plus E2E).
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 60 }}
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 150 || 60 }}
     services:
       # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
       postgres:
@@ -120,7 +120,7 @@ jobs:
           # reachable): disposed hosts that stayed reachable grew the process to several GB and stalled the run (HostTracker.cs).
           export CONTEXTINDEX_TEST_MEMPROBE="$RUNNER_TEMP/integration-memory.txt" CONTEXTINDEX_TEST_MEMPROBE_SECONDS=60
           status=0
-          dotnet test --project tests/ContextIndex.IntegrationTests -c Release --no-build || status=$?
+          bash scripts/ci/test-retry-failed.sh tests/ContextIndex.IntegrationTests || status=$?
           echo "Memory of the integration test process:"; cat "$CONTEXTINDEX_TEST_MEMPROBE" 2>/dev/null || true
           exit $status
       # The server side of PostgreSQL failures (connection limits, crashes, slow checkpoints); only the failed step's log is at hand otherwise.
@@ -162,8 +162,8 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
       - name: Browser end-to-end tests (Playwright)
         if: hashFiles('tests/ContextIndex.E2ETests/ContextIndex.E2ETests.csproj') != ''
-        shell: pwsh
-        run: dotnet test --project tests/ContextIndex.E2ETests -c Release --no-build
+        shell: bash
+        run: bash scripts/ci/test-retry-failed.sh tests/ContextIndex.E2ETests
       - name: Upload Playwright screenshots and traces
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

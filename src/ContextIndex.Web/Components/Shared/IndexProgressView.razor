@@ -107,7 +107,11 @@
         <div class="ci-stage-head">
             <span class="ci-stage-mark ci-stage-mark-@TotalState" aria-hidden="true">@Mark(TotalState)</span>
             <span class="ci-stage-name">
-                <span class="ci-stage-label" title="@L["OverallProgress"]">@L["OverallProgress"]</span>
+                @* The slot keeps the width of the label at the weight of a running row also while the run has not started (a pending row is
+                   lighter), so the hint after it stays in its place when the run starts (IndexProgressView.razor.css). *@
+                <span class="ci-stage-label-slot" data-label="@L["OverallProgress"]">
+                    <span class="ci-stage-label" title="@L["OverallProgress"]">@L["OverallProgress"]</span>
+                </span>
                 <InfoHint Label="@L["WholeRunHintLabel"]" Text="@L["WholeRunHint"]" Size="13" TestId="whole-run-hint"
                           data-ui-id="indexing.indexing-now.progress.whole-run.hint" />
             </span>

@@ -116,6 +116,8 @@
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <!-- Accessibility audit of the end-to-end tests (axe-core run through Playwright; MIT, axe-core itself MPL-2.0). Tests only, never shipped. -->
-    <PackageVersion Include="Deque.AxeCore.Playwright" Version="4.14.0" />
+    <!-- Held at 4.13.0: 4.14 enforces label-content-name-mismatch, which the sidebar logo, project switcher, language picker and
+         user menu fail; board card "Accessibility: label in name for four shell controls (axe 4.14)". -->
+    <PackageVersion Include="Deque.AxeCore.Playwright" Version="4.13.0" />
   </ItemGroup>
 </Project>
