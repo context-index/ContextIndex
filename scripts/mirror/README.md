@@ -17,8 +17,8 @@
 A mirror never loses a commit to a rewrite or deletion at the source. Before a branch is force-pushed or deleted, or a tag moved or
 deleted, the value the mirror holds is saved as `refs/backup/<date>/<time>-<run>/heads|tags/<name>`. A host that refuses that
 namespace gets the same names under `refs/tags/backup/`. If the backup cannot be saved, the mirror stays unchanged. After the update the
-run fails and opens (or comments on) the issue "Backup mirror alert". Deleting a merged branch counts as a deletion too; the counts
-say how many deletions left commits on no other ref. Branches under `dependabot/` are the exception: Dependabot rebases and deletes them all
+run fails and opens (or comments on) the issue "Backup mirror alert". A deleted branch whose commits are still on another ref (a merged
+pull request branch) gets its backup ref but no alert; the counts say how many deletions left commits on no other ref. Branches under `dependabot/` are the exception: Dependabot rebases and deletes them all
 the time, so they are updated and deleted without backup refs and without an alert (the counts list them as `dependabot=`).
 
 Logs and the issue carry counts only. Ref names and commit ids are written to the mirror itself: branch `mirror-export`, folder

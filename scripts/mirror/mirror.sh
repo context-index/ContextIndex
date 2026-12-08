@@ -90,7 +90,7 @@ cmd_sync() {
   while read -r sha ref; do old[$ref]=$sha; done < "$report/mirror.refs"
 
   # Dependabot rebases and deletes its own branches all the time: those are applied without backup refs and without an alert.
-  local created=() updated=() rewritten=() deleted=() rebased=() dropped=() lost=0
+  local created=() updated=() rewritten=() deleted=() rebased=() dropped=() lost=0 merged=0
   : > "$report/changes.txt"
   for ref in "${!new[@]}"; do
     if [ -z "${old[$ref]:-}" ]; then
@@ -112,6 +112,8 @@ cmd_sync() {
     deleted+=("$ref")
     if [ -n "$(git -C "$repo" for-each-ref --count=1 --contains "${old[$ref]}" refs/source/ 2>/dev/null)" ]; then
       echo "deleted $ref ${old[$ref]} (its commits are still on another ref)" >> "$report/changes.txt"
+      # A deleted branch whose commits another ref still holds (a merged pull request branch): backup refs, no alert.
+      if [[ $ref == refs/heads/* ]]; then merged=$((merged + 1)); fi
     else
       lost=$((lost + 1))
       echo "deleted $ref ${old[$ref]} (its commits are on no other ref)" >> "$report/changes.txt"
@@ -168,7 +170,7 @@ cmd_sync() {
   echo "refs=${#new[@]} created=${#created[@]} updated=${#updated[@]} rewritten=${#rewritten[@]} deleted=${#deleted[@]} deleted_with_lost_commits=$lost dependabot=$((${#rebased[@]} + ${#dropped[@]}))" \
     | tee "$report/counts.txt" | sed 's/^/mirror: /'
   [ "${MIRROR_VERBOSE:-}" != 1 ] || cat "$report/changes.txt"
-  [ ${#destructive[@]} -eq 0 ] || return 3
+  [ $((${#destructive[@]} - merged)) -eq 0 ] || return 3
 }
 
 # Pushes the given leases and refspecs in batches (a command line has a limit); a lease stays in the batch of its refspec.
