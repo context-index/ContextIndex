@@ -34,15 +34,19 @@ done
 ARCHIVE_VERSION=$(tr -d '\r\n' < "$APP/VERSION")
 [ "$ARCHIVE_VERSION" = "$VERSION" ] || { echo "error: the archive is version '$ARCHIVE_VERSION', not $VERSION" >&2; exit 1; }
 echo deb > "$APP/install-source"
-chmod -R u+rwX,go+rX,go-w "$PKG"
-# Shared libraries are loaded, not run: 0644 (lintian shared-library-is-executable).
-find "$APP" -type f -name '*.so*' -exec chmod 0644 {} +
+# The archive gives every file mode 0744: directories, ELF programs and scripts 0755, everything else 0644 (shared libraries are
+# loaded, not run: lintian shared-library-is-executable, executable-not-elf-or-script).
+find "$PKG" -type d -exec chmod 0755 {} +
+find "$PKG" -type f -exec chmod 0644 {} +
+find "$APP" -type f ! -name '*.so*' -exec sh -c 'for f; do case $(head -c 4 "$f" | tr -d "\0") in "$(printf "\177ELF")"|"#!"*) chmod 0755 "$f" ;; esac; done' sh {} +
 ln -s /opt/contextindex/cli/contextindex "$PKG/usr/bin/contextindex"
 
-# The newest glibc symbol version any binary needs (readelf reads every architecture's ELF files). readelf fails on the executable
+# The newest glibc symbol version the binaries need (readelf reads every architecture's ELF files). readelf fails on the executable
 # scripts (not ELF), so the pipeline status is ignored here (set -e would end the script silently); the check below catches no result.
-GLIBC=$(set +o pipefail; find "$APP" -type f \( -name '*.so*' -o -perm -u+x \) -exec readelf -V --wide {} + 2>/dev/null \
-  | grep -o 'Name: GLIBC_[0-9.]*' | sed 's/.*GLIBC_//' | sort -uV | tail -n 1)
+# Not counted: the llama.cpp libraries of the local chat models (libggml*, libllama*, libmtmd*; on linux-arm64 they need glibc 2.38).
+# On an older glibc only the local chat models fail to load; everything else works (documented).
+GLIBC=$(set +o pipefail; find "$APP" -type f \( -name '*.so*' -o -perm -u+x \) ! -name 'libggml*' ! -name 'libllama*' ! -name 'libmtmd*' \
+  -exec readelf -V --wide {} + 2>/dev/null | grep -o 'Name: GLIBC_[0-9.]*' | sed 's/.*GLIBC_//' | sort -uV | tail -n 1)
 [ -n "$GLIBC" ] || { echo "error: no glibc version found in the binaries" >&2; exit 1; }
 # .NET loads ICU and OpenSSL at run time (dlopen, any version): one alternative per version the supported distributions ship.
 ICU=$(for v in $(seq 80 -1 66); do printf 'libicu%s | ' "$v"; done); ICU=${ICU% | }
