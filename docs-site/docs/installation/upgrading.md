@@ -145,7 +145,7 @@ clients keep working.
 
 ## From the application {#from-the-application}
 
-A direct installation (an extracted release archive, as a Windows service, a systemd service, a launchd agent or in a console) can
+A direct installation (an extracted release archive, as a Windows service, a systemd service, a launchd daemon or agent, or in a console) can
 install a newer release itself: **Administration → Updates**, <span class="ci-ui" data-key="UpdInstButton">Install update</span>, then
 <span class="ci-ui" data-key="UpdInstRestart">Restart and install</span> (or `contextindex updates install <version>` and `contextindex updates install-restart`).
 It follows the same rules as the manual procedure below, automated:
