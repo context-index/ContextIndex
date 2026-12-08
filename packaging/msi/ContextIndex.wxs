@@ -33,6 +33,13 @@
     <Property Id="ARPCOMMENTS" Value="Version $(var.DisplayVersion)" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/context-index/ContextIndex" />
 
+    <!-- A ContextIndex service this package did not install (for example one registered from a release archive): refuse with a clear
+         message instead of a failing custom action. An upgrade of this package (WIX_UPGRADE_DETECTED) replaces its own service. -->
+    <Property Id="EXISTINGSERVICE">
+      <RegistrySearch Id="ExistingServiceSearch" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\ContextIndex" Name="ImagePath" Type="raw" Win64="yes" />
+    </Property>
+    <Condition Message="A ContextIndex service already exists on this computer. Remove it first with &quot;contextindex service uninstall&quot; in an elevated terminal, then run this installer again. The data directory is kept.">Installed OR WIX_UPGRADE_DETECTED OR NOT EXISTINGSERVICE</Condition>
+
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLFOLDER" Name="ContextIndex" />
@@ -51,7 +58,9 @@
       <ComponentRef Id="InstallSource" />
     </Feature>
 
-    <!-- Deferred, not impersonated: the CLI runs as LocalSystem (elevated). The command line is formatted when the script is written. -->
+    <!-- Deferred, not impersonated: the CLI runs as LocalSystem (elevated). The command line is formatted when the script is written.
+         Known limit: the rollback of an uninstall (ServiceUninstallRollback) registers the service again with the defaults (account
+         LocalService, data directory %ProgramData%\ContextIndex), not with another account or data directory chosen for the service later. -->
     <CustomAction Id="ServiceInstall" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="check"
                   ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; service install" />
     <CustomAction Id="ServiceInstallRollback" Directory="INSTALLFOLDER" Execute="rollback" Impersonate="no" Return="ignore"

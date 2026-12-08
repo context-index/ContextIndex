@@ -6,15 +6,16 @@
 $ErrorActionPreference = 'Stop'
 $InstallRoot = Join-Path $env:ProgramFiles 'ContextIndex'
 
-function Invoke-Msi([string]$Mode, [string]$Package, [string]$LogName) {
+function Invoke-Msi([string]$Mode, [string]$Package, [string]$LogName, [int]$ExpectedExitCode = 0) {
     New-Item -ItemType Directory -Force msi-logs | Out-Null
     $log = Join-Path (Resolve-Path msi-logs) "$LogName.log"
     $process = Start-Process msiexec.exe -ArgumentList $Mode, "`"$((Resolve-Path $Package).Path)`"", '/qn', '/norestart', '/l*v', "`"$log`"" -Wait -PassThru
-    if ($process.ExitCode -ne 0) {
+    if ($process.ExitCode -ne $ExpectedExitCode) {
         Select-String -Path $log -Pattern 'Return value 3|Error \d{4}|CustomAction .* returned' | Select-Object -First 20 | ForEach-Object Line
-        throw "msiexec $Mode $Package ended with exit code $($process.ExitCode) (log: $log)"
+        throw "msiexec $Mode $Package ended with exit code $($process.ExitCode), expected $ExpectedExitCode (log: $log)"
     }
-    Write-Host "msiexec $Mode ${Package}: OK"
+    Write-Host "msiexec $Mode ${Package}: exit code $($process.ExitCode) as expected"
+    $log
 }
 
 function Get-ArpEntries {
