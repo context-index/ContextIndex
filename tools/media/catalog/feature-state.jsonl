@@ -1905,11 +1905,11 @@
 {"feature": "admin.updates.upgrade", "fingerprint": "be3027094e37.f28666b53bd7.s2e3b0c44298fc.80ffbd5e0a24", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.archive", "fingerprint": "be3027094e37.0e08059e0910.s2e3b0c44298fc.afee2d9af54f", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.cancel", "fingerprint": "be3027094e37.2b57391878fa.s2e3b0c44298fc.74cdc75f9d10", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
-{"feature": "admin.updates.upgrade.container", "fingerprint": "1fcbe20f0931.efbb88ed0408.s2e3b0c44298fc.e535af13195f", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
+{"feature": "admin.updates.upgrade.container", "fingerprint": "7e8f2601de02.efbb88ed0408.s2e3b0c44298fc.e535af13195f", "status": "changed", "reason": "changed: sources", "checked_commit": "df6b14e69f85"}
 {"feature": "admin.updates.upgrade.download", "fingerprint": "be3027094e37.dfde124ee6e4.s2a634165c03b9.1874bd5393f5", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.failed", "fingerprint": "be3027094e37.e67a95d1be8c.s2e3b0c44298fc.f19003c0ade1", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
-{"feature": "admin.updates.upgrade.install", "fingerprint": "7300c26afd48.38ae4c41171b.s211b1e9ef9fad.0b10b1a54a10", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
-{"feature": "admin.updates.upgrade.install.blocked", "fingerprint": "df3107a98b20.7100e4c76e5d.s2e3b0c44298fc.a8f8cfb6ccd0", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
+{"feature": "admin.updates.upgrade.install", "fingerprint": "3a2e52def092.38ae4c41171b.s211b1e9ef9fad.0b10b1a54a10", "status": "changed", "reason": "changed: sources", "checked_commit": "df6b14e69f85"}
+{"feature": "admin.updates.upgrade.install.blocked", "fingerprint": "6d925264c1a6.7100e4c76e5d.s2e3b0c44298fc.a8f8cfb6ccd0", "status": "changed", "reason": "changed: sources", "checked_commit": "df6b14e69f85"}
 {"feature": "admin.updates.upgrade.install.confirm-backup", "fingerprint": "a899b9f400a3.63912887c7aa.s28fd2c185db0f.ef25520f16df", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.install.discard", "fingerprint": "b11efce83075.ca25044eefd0.s2e3b0c44298fc.59888be214b8", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.install.failed", "fingerprint": "1a1f1adb9575.aba57d7776b4.s2e3b0c44298fc.be6f58235055", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
@@ -1917,9 +1917,9 @@
 {"feature": "admin.updates.upgrade.install.progress", "fingerprint": "1a1f1adb9575.102f2c585097.s2e3b0c44298fc.b806b0e0edeb", "status": "changed", "reason": "changed: sources", "checked_commit": "f5bac0c9fd3f"}
 {"feature": "admin.updates.upgrade.install.restart", "fingerprint": "1a83b84c1bfe.29c25dfc0669.s2e3b0c44298fc.0fe2145911e7", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.install.start", "fingerprint": "b11efce83075.c2dddd0e9162.s2e3b0c44298fc.88e1a00f464e", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
-{"feature": "admin.updates.upgrade.manual-commands", "fingerprint": "6c301de8fff7.af08661eb22c.s2e3b0c44298fc.e8135273560b", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
+{"feature": "admin.updates.upgrade.manual-commands", "fingerprint": "69727c6fe939.af08661eb22c.s2e3b0c44298fc.e8135273560b", "status": "changed", "reason": "changed: sources", "checked_commit": "df6b14e69f85"}
 {"feature": "admin.updates.upgrade.manual-steps", "fingerprint": "ebce3720d55a.32b7e71e0476.s2e3b0c44298fc.632a50466782", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
-{"feature": "admin.updates.upgrade.package", "fingerprint": "1774954a460d.25b1017fa4a7.s2e3b0c44298fc.98058f3f73e3", "status": "unchanged", "reason": "first check", "checked_commit": "d1a0e4a2a6c4"}
+{"feature": "admin.updates.upgrade.package", "fingerprint": "1469cefd7a91.25b1017fa4a7.s2e3b0c44298fc.98058f3f73e3", "status": "changed", "reason": "changed: sources", "checked_commit": "df6b14e69f85"}
 {"feature": "admin.updates.upgrade.package.release-page", "fingerprint": "ebce3720d55a.383a6c5a38b3.s2e3b0c44298fc.799d4cd93e6b", "status": "unchanged", "reason": "first check", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.progress", "fingerprint": "be3027094e37.fbc567c5ac3a.s2e3b0c44298fc.86e021950c03", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}
 {"feature": "admin.updates.upgrade.rollback-warning", "fingerprint": "ebce3720d55a.fa9a460895e0.s2e3b0c44298fc.8bc8ee9c9c88", "status": "changed", "reason": "changed: sources", "checked_commit": "d1a0e4a2a6c4"}

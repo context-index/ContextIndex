@@ -1929,7 +1929,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Install update `admin.updates.upgrade.install.start` (action): 6 / 0 / 0 — **changed**
       - Commands for a manual upgrade `admin.updates.upgrade.manual-commands` (element): 8 / 0 / 0 — **changed**
       - Manual installation `admin.updates.upgrade.manual-steps` (element): 3 / 0 / 0 — **changed**
-      - Installer package upgrade `admin.updates.upgrade.package` (element): 9 / 0 / 0
+      - Installer package upgrade `admin.updates.upgrade.package` (element): 9 / 0 / 0 — **changed**
         - Release page `admin.updates.upgrade.package.release-page` (action): 11 / 0 / 0
       - Download progress `admin.updates.upgrade.progress` (element): 1 / 0 / 0 — **changed**
       - Rolling back to the previous version does not roll back database migrations: restore the backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade. `admin.updates.upgrade.rollback-warning` (element): 4 / 0 / 0 — **changed**

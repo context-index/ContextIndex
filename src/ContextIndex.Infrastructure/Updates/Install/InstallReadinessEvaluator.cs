@@ -209,7 +209,7 @@ public static class UpgradeCommands
             PackageInstall.Rpm => new(UpgradeCommandKinds.Rpm, "bash", $"""
                 # Download the package from the release page, then:
                 sudo -u contextindex {cli} --data {dataDirectory} backup
-                sudo dnf install ./contextindex-{PackageInstall.LinuxVersion(version)}.{(arm ? "aarch64" : "x86_64")}.rpm
+                sudo dnf install ./contextindex-{PackageInstall.LinuxVersion(version)}-1.{(arm ? "aarch64" : "x86_64")}.rpm
                 """),
             _ => new(UpgradeCommandKinds.Deb, "bash", $"""
                 # Download the package from the release page, then:
