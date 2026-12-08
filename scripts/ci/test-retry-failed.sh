@@ -15,7 +15,9 @@ dotnet test --project "$project" -c Release --no-build "$@" 2>&1 | tee "$log"
 status=${PIPESTATUS[0]}
 [ "$status" -eq 0 ] && exit 0
 # xUnit prints "failed <Namespace.Class.Method>(<arguments>) (<time>)" for each failed test.
-mapfile -t failed < <(grep -oE '^[[:space:]]*failed [A-Za-z0-9_.`]+' "$log" | awk '{print $2}' | sort -u)
+# The output is coloured: the escape sequences go first.
+esc=$(printf '\033')
+mapfile -t failed < <(sed -E "s/${esc}\[[0-9;]*[A-Za-z]//g" "$log" | grep -oE '^[[:space:]]*failed [A-Za-z0-9_.`]+' | awk '{print $2}' | sort -u)
 if [ ${#failed[@]} -eq 0 ] || [ ${#failed[@]} -gt "$max" ]; then
   echo "::error::${#failed[@]} failed tests: not retried (none found or more than $max)."
   exit "$status"
