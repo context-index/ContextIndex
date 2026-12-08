@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 7938 |
-| outdated | 504 |
+| valid | 7902 |
+| outdated | 540 |
 | missing | 0 |
 | failed | 0 |
 
@@ -555,8 +555,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -1244,4 +1244,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/tab-sources` | all | outdated | changed: code, style |
 | `projects/wizard-details` | all | outdated | changed: code, style |
 | `projects/wizard-errors` | all | outdated | changed: code, style |
+| `release-notes/new-for-you` | all | outdated | changed: code |
+| `release-notes/page` | all | outdated | changed: code |
 | `search/reranked` | all | outdated | changed: code, style |

@@ -63,8 +63,8 @@ Bu cümle, sözleşmenin sürümünü ve `CONTRIBUTOR_ASSIGNMENT.md` dosyasını
 tam olarak bu metne bağlanır. Değiştirilen bir sözleşme için yeni bir sürüm, iş akışında yeni bir özet değeri ve yeni bir imza klasörü gerekir;
 aksi takdirde `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_hash_of_the_agreement` testi başarısız olur. Değişmemiş bir sürümü bir kez kabul etmek
 normalde sonraki çekme istekleri için yeterlidir; ancak her çekme isteği denetimden geçmelidir. İş akışı,
-`PERSONAL_ACCESS_TOKEN` gizli değerini (imza deposuyla sınırlı, *Contents: read and write* yetkisine sahip ayrıntılı bir token) gerektirir ve depo
-herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
+`PERSONAL_ACCESS_TOKEN` gizli değerini (imza deposuyla sınırlı, *Contents: read and write* yetkisine sahip ayrıntılı bir token) gerektirir ve
+GitHub Actions ile çalışır.
 
 ## İş akışı {#workflow}
 
@@ -73,9 +73,10 @@ herkese açık olduğunda etkinleştirilen GitHub Actions ile çalışır.
   depoya `maintainer/…` altında gönderir; dal kural kümesinin onların oluşturmasına izin verdiği tek ön ek budur
   ([tek seferlik kurulum](#one-time-setup)). Dependabot `dependabot/…` kullanır. Kapsamlı değişiklikler için önce bir sorun kaydı açın.
 - **İncelemeden önce tam doğrulama çalıştırılır**; bu işlem, güncel `main` dalıyla birleştirilmiş dal üzerinde yapılır: uyarısız bir Release derlemesi ve
-  dört test paketi (birim, PostgreSQL dahil entegrasyon, bUnit, uçtan uca; [Testler](./testing.md)). GitHub Actions kullanılmadığı sürece
-  doğrulama yerel olarak çalıştırılır ve sonuçlar çekme isteği açıklamasına eklenir: sayılar, zaman zaman başarısız olduğu bilinen testlerin yeniden çalıştırılması
-  ([politika](./testing.md#flaky-tests)), kullanıcı arayüzü değişikliklerinin açık temadaki ekran görüntüleri.
+  dört test paketi (birim, PostgreSQL dahil entegrasyon, bUnit, uçtan uca; [Testler](./testing.md)). GitHub Actions bu doğrulamayı her
+  çekme isteği için Linux x64, Linux ARM ve Windows üzerinde çalıştırır (`main` dalına gönderimlerde, sürüm kapısında ve elle başlatılan
+  çalıştırmalarda macOS üzerinde de); çekme isteği açıklaması sonuçları özetler: sayılar, zaman zaman başarısız olduğu bilinen testlerin
+  yeniden çalıştırılması ([politika](./testing.md#flaky-tests)), kullanıcı arayüzü değişikliklerinin açık temadaki ekran görüntüleri.
 - **Çekme isteği şablonu** (`.github/pull_request_template.md`), bir özet, doğrulama bilgileri ve *Yazarlık ve
   kaynak bilgisi* ister: yazarlar, hak sahibi olabilecek bir işveren veya müşteri, üçüncü taraf materyalleri, harici araçlardan gelen materyaller. Şablondaki
   onay kutuları yalnızca bilgi amaçlıdır; CCA'nın kabulü anlamına gelmez.
@@ -183,7 +184,7 @@ Sürümler, **`main` üzerindeki etiketlerdir** (veya bir `release/X.Y` acil dü
 `vX.Y.Z-beta.N` biçiminde yayımlanır; kendini kanıtladığında, **aynı commit** kararlı sürüm numarasıyla derlenip yeniden test edilerek kararlı `vX.Y.Z` sürümüne **yükseltilir**.
 Bu nedenle kararlı bir sürüm, önce beta olarak sunulup test edilmemiş hiçbir değişiklik içermez.
 
-GitHub Actions yalnızca depo herkese açık olduğunda çalışır. Her şey hazırdır; [bir defalık kurulum](#one-time-setup) bunu etkinleştirir.
+[Bir defalık kurulum](#one-time-setup) yayımlamayı etkinleştirene kadar işlem hattının her çalışması bir deneme çalışmasıdır.
 
 ```mermaid
 flowchart LR
@@ -531,7 +532,7 @@ sonlandırdı; önizlemeden çıktığında yeniden test edilmeye değer, Linux'
 
 Her gece veya başka bir zamanlamayla çalışan derleme iş akışı yoktur ve planlanmamaktadır.
 
-## Depo herkese açık hâle geldiğinde yapılacak tek seferlik kurulum {#one-time-setup}
+## Deponun tek seferlik kurulumu {#one-time-setup}
 
 Depo sahibi içindir; GitHub web arayüzünde yapılır (*Settings* için yönetici rolü gerekir). 7. adıma kadar Release işlem hattının
 her çalışması deneme çalışması olarak kalır.

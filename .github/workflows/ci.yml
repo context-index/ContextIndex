@@ -46,8 +46,9 @@ jobs:
       fail-fast: false
       matrix:
         # macos-latest runs on Apple Silicon (ARM64); ubuntu-24.04-arm covers Linux ARM64.
-        # macOS minutes cost 10x: macOS runs only for pushes to main, the release gate (inputs.ref) and manual runs, not for feature
-        # branches or pull requests (saves minutes while the repository is private).
+        # macOS runs only for pushes to main, the release gate (inputs.ref) and manual runs, not for feature branches or pull requests.
+        # GitHub-hosted runners are free for this public repository; pull requests skip macOS because it is not a required check and
+        # macOS runners are fewer and queue longer.
         os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
     # Windows runs the largest suite on the slowest runner (integration ~25 min plus E2E).
