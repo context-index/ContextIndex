@@ -273,6 +273,7 @@ public sealed class ServiceDefinitionTests : IDisposable
         Assert.Equal("_contextindex", Value(dict, "UserName").Value);
         Assert.Equal("_contextindex", Value(dict, "GroupName").Value);
         Assert.Equal("/Library/Application Support/ContextIndex", Value(Value(dict, "EnvironmentVariables"), "ContextIndex__DataDirectory").Value);
+        Assert.StartsWith("/opt/homebrew/bin:", Value(Value(dict, "EnvironmentVariables"), "PATH").Value, StringComparison.Ordinal);
         Assert.Equal("63", Value(dict, "Umask").Value);
         Assert.Equal("true", Value(dict, "RunAtLoad").Name.LocalName);
         // Restarted after a crash or a non-zero exit (75 after an in-app update), not after a regular stop.
@@ -370,12 +371,16 @@ public sealed class ServiceDefinitionTests : IDisposable
             "dscl . -create /Users/_contextindex Password \"*\"",
             "dscl . -create /Users/_contextindex IsHidden 1",
             "install -d -m 0700 -o _contextindex -g _contextindex \"/Library/Application Support/ContextIndex\"",
-            "install -d -m 0750 -o _contextindex -g _contextindex /Library/Logs/ContextIndex",
+            "install -d -m 0755 -o root -g wheel /Library/Logs/ContextIndex",
+            "install -m 0600 -o _contextindex -g _contextindex /dev/null /Library/Logs/ContextIndex/contextindex.log",
             "launchctl enable system/local.contextindex",
             "launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist",
         ], commands.Select(ServiceDefinition.Display));
         // The arguments themselves are not quoted (no shell runs them).
         Assert.Contains(commands, c => c.Contains("*") && c.Contains("Password"));
+        // Nothing the service user owns lies on the path to the log file: root's folder, the user's file (no link it could plant).
+        Assert.DoesNotContain(commands, c => c[0] == "install" && c.Contains("-d") && c[^1] == "/Library/Logs/ContextIndex" && c.Contains("_contextindex"));
+        Assert.Contains(commands, c => c[0] == "install" && !c.Contains("-d") && c[^2] == "/dev/null" && c[^1] == settings.LogFile && c.Contains("0600"));
         // An existing user in its home: no dscl, its missing folders belong to it; --no-start: enabled for the next boot only.
         var own = settings with { User = "alice", Group = "staff", DataDirectory = "/Users/alice/Library/Application Support/ContextIndex" };
         var existing = ServiceDefinition.LaunchdSetupCommands(own, "/Library/LaunchDaemons/local.contextindex.plist", newUserId: null, start: false,
