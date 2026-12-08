@@ -85,9 +85,9 @@ Para obtener más información, también sobre las aplicaciones iniciadas desde 
 ## 4. Iniciar al iniciar sesión (launchd) {#4-start-at-login-launchd}
 
 ContextIndex no tiene ningún elemento en la barra de menús ni ningún ítem de inicio propio. Un agente de launchd lo inicia cuando usted inicia sesión y lo reinicia si se detiene.
-El archivo incluye un ejemplo, `contrib/launchd/local.contextindex.plist`, para una instalación en `/opt/contextindex/current`; se
-describe en [Ejecución como servicio](../administration/running-as-a-service.md#macos-launchd). Para la carpeta utilizada en esta página, cree
-el agente de la siguiente manera:
+(El ejemplo incluido en el archivo, `contrib/launchd/local.contextindex.plist`, es un demonio para todo el sistema, descrito en
+[Ejecución como servicio](../administration/running-as-a-service.md#macos-launchd).) Para la carpeta utilizada en esta página, cree el agente
+de la siguiente manera:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -119,7 +119,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 El agente se ejecuta con su cuenta de usuario, por lo que utiliza su directorio de datos y puede leer sus repositorios. launchd lo detiene con `SIGTERM` y el host
 se cierra de forma ordenada (las ejecuciones de indexación en curso terminan con el estado *Interrumpido*); añada `<key>ExitTimeOut</key><integer>45</integer>` para concederle los
-30 segundos completos. No existe ningún comando `contextindex service` para macOS.
+30 segundos completos. Para iniciar ContextIndex con el equipo, sin iniciar sesión y con un usuario del sistema independiente, instálelo en su lugar como
+demonio de launchd: `sudo contextindex service install` ([Ejecución como servicio](../administration/running-as-a-service.md#macos-launchd)).
 
 launchd inicia los programas con un `PATH` mínimo. Si Git se instaló con Homebrew, añada una entrada `EnvironmentVariables` con
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` al archivo plist; de lo contrario, la indexación con reconocimiento de Git tratará las carpetas como carpetas normales. Las claves de configuración se incluyen

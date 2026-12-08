@@ -66,6 +66,8 @@ public sealed class ServiceDefinitionTests : IDisposable
         var service = ServiceDefinition.DefaultServiceDataDirectory();
         if (OperatingSystem.IsWindows())
             Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "ContextIndex"), service, ignoreCase: true);
+        else if (OperatingSystem.IsMacOS())
+            Assert.Equal("/Library/Application Support/ContextIndex", service);
         else
             Assert.Equal("/var/lib/contextindex", service);
         Assert.NotEqual(ServiceDefinition.InteractiveDataDirectory(), service);
@@ -249,20 +251,159 @@ public sealed class ServiceDefinitionTests : IDisposable
             ["systemctl disable --now contextindex-test.service", "rm -f /etc/systemd/system/contextindex-test.service", "systemctl daemon-reload"],
             ServiceDefinition.SystemdRemoveCommands("ContextIndex-Test").Select(ServiceDefinition.Display));
 
+    // ------------------------------------------------------------------------------------------------------------- launchd (macOS)
+
     [Fact]
-    public void The_launchd_sample_is_a_property_list_with_an_explicit_data_directory()
+    public void The_embedded_launchd_template_is_the_contrib_sample()
     {
         var root = PluginLoaderTests.FindRepositoryRoot();
         Assert.SkipWhen(root is null, "Repository sources not available.");
-        using var reader = System.Xml.XmlReader.Create(Path.Combine(root!, "contrib", "launchd", "local.contextindex.plist"),
-            new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Ignore, XmlResolver = null });
-        var plist = XDocument.Load(reader);
-        var keys = plist.Descendants("key").Select(k => k.Value).ToList();
-        foreach (var key in new[] { "Label", "ProgramArguments", "WorkingDirectory", "ContextIndex__DataDirectory", "RunAtLoad", "KeepAlive" })
-            Assert.Contains(key, keys);
-        var label = plist.Descendants("key").First(k => k.Value == "Label").ElementsAfterSelf().First().Value;
-        Assert.Equal("local.contextindex", label);
+        var contrib = File.ReadAllText(Path.Combine(root!, "contrib", "launchd", "local.contextindex.plist")).ReplaceLineEndings("\n");
+        Assert.Equal(contrib, ServiceDefinition.LaunchdPlistTemplate());
     }
+
+    [Fact]
+    public void The_launchd_sample_is_a_daemon_of_a_system_user_with_an_explicit_data_directory()
+    {
+        var plist = LoadPlist(ServiceDefinition.LaunchdPlistTemplate());
+        var dict = plist.Root!.Element("dict")!;
+        Assert.Equal("local.contextindex", Value(dict, "Label").Value);
+        Assert.Equal("/opt/contextindex/current/web/ContextIndex.Web", Value(dict, "ProgramArguments").Elements("string").Single().Value);
+        Assert.Equal("/opt/contextindex/current/web", Value(dict, "WorkingDirectory").Value);
+        Assert.Equal("_contextindex", Value(dict, "UserName").Value);
+        Assert.Equal("_contextindex", Value(dict, "GroupName").Value);
+        Assert.Equal("/Library/Application Support/ContextIndex", Value(Value(dict, "EnvironmentVariables"), "ContextIndex__DataDirectory").Value);
+        Assert.StartsWith("/opt/homebrew/bin:", Value(Value(dict, "EnvironmentVariables"), "PATH").Value, StringComparison.Ordinal);
+        Assert.Equal("63", Value(dict, "Umask").Value);
+        Assert.Equal("true", Value(dict, "RunAtLoad").Name.LocalName);
+        // Restarted after a crash or a non-zero exit (75 after an in-app update), not after a regular stop.
+        Assert.Equal("false", Value(Value(dict, "KeepAlive"), "SuccessfulExit").Name.LocalName);
+        Assert.Equal("45", Value(dict, "ExitTimeOut").Value);
+        Assert.Equal("/Library/Logs/ContextIndex/contextindex.log", Value(dict, "StandardOutPath").Value);
+        Assert.Equal("/Library/Logs/ContextIndex/contextindex.log", Value(dict, "StandardErrorPath").Value);
+    }
+
+    [Fact]
+    public void A_rendered_daemon_uses_the_installation_paths_and_user_and_escapes_them()
+    {
+        var settings = new ServiceDefinition.LaunchdSettings("local.contextindex-test", "/opt/ci & co/contextindex-1.2.3-osx-arm64/web/ContextIndex.Web",
+            "ci-svc", "staff", "/Users/ci/Library/Application Support/<ContextIndex>/", "/Library/Logs/ContextIndex/contextindex-test.log");
+        var rendered = ServiceDefinition.RenderLaunchdPlist(ServiceDefinition.LaunchdPlistTemplate(), settings);
+        Assert.StartsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Copyright", rendered, StringComparison.Ordinal);
+        Assert.Contains("\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n", rendered, StringComparison.Ordinal);
+        Assert.Contains("/opt/ci &amp; co/", rendered, StringComparison.Ordinal);
+        Assert.DoesNotContain('\r', rendered);
+        Assert.EndsWith("</plist>\n", rendered, StringComparison.Ordinal);
+        var dict = LoadPlist(rendered).Root!.Element("dict")!;
+        Assert.Equal("local.contextindex-test", Value(dict, "Label").Value);
+        Assert.Equal(settings.WebExecutable, Value(dict, "ProgramArguments").Elements("string").Single().Value);
+        Assert.Equal("/opt/ci & co/contextindex-1.2.3-osx-arm64/web", Value(dict, "WorkingDirectory").Value);
+        Assert.Equal("ci-svc", Value(dict, "UserName").Value);
+        Assert.Equal("staff", Value(dict, "GroupName").Value);
+        Assert.Equal("/Users/ci/Library/Application Support/<ContextIndex>",
+            ServiceDefinition.LaunchdValue(rendered, "ContextIndex__DataDirectory", "EnvironmentVariables"));
+        Assert.Equal(settings.LogFile, Value(dict, "StandardErrorPath").Value);
+        Assert.Equal("ci-svc", ServiceDefinition.LaunchdValue(rendered, "UserName"));
+        Assert.Null(ServiceDefinition.LaunchdValue(rendered, "Missing"));
+        Assert.Null(ServiceDefinition.LaunchdValue("bplist00 binary", "UserName"));
+    }
+
+    [Theory]
+    [InlineData("opt/contextindex/web/ContextIndex.Web", "/Library/Application Support/ContextIndex", "_contextindex")]
+    [InlineData("/opt/contextindex/web/ContextIndex.Web", "/", "_contextindex")]
+    [InlineData("/opt/contextindex/web/ContextIndex.Web", "/var/ci\ndata", "_contextindex")]
+    [InlineData("/opt/contextindex/web/ContextIndex.Web", "/Library/Application Support/ContextIndex", "root;rm")]
+    public void Paths_and_users_a_daemon_would_misread_are_refused(string executable, string data, string user) =>
+        Assert.Throws<ArgumentException>(() => ServiceDefinition.RenderLaunchdPlist(ServiceDefinition.LaunchdPlistTemplate(),
+            new ServiceDefinition.LaunchdSettings("local.contextindex", executable, user, user, data, "/Library/Logs/ContextIndex/contextindex.log")));
+
+    [Theory]
+    [InlineData("ContextIndex", "local.contextindex", "/Library/LaunchDaemons/local.contextindex.plist", "/Library/Logs/ContextIndex/contextindex.log")]
+    [InlineData("ContextIndex-Test", "local.contextindex-test", "/Library/LaunchDaemons/local.contextindex-test.plist", "/Library/Logs/ContextIndex/contextindex-test.log")]
+    public void Launchd_names(string name, string label, string plist, string log)
+    {
+        Assert.Equal(label, ServiceDefinition.LaunchdLabel(name));
+        Assert.Equal(plist, ServiceDefinition.LaunchdPlistPath(name));
+        Assert.Equal(log, ServiceDefinition.LaunchdLogFile(name));
+        Assert.Throws<ArgumentException>(() => ServiceDefinition.LaunchdLabel("../x"));
+    }
+
+    [Fact]
+    public void Launchctl_print_shows_the_state_process_and_last_exit_code()
+    {
+        const string running = "system/local.contextindex = {\n\tactive count = 1\n\tpath = /Library/LaunchDaemons/local.contextindex.plist\n\tstate = running\n\n" +
+                               "\tprogram = /opt/contextindex/current/web/ContextIndex.Web\n\tpid = 48213\n\tlast exit code = (never exited)\n" +
+                               "\tendpoints = {\n\t\tstate = active\n\t}\n}\n";
+        Assert.Equal(new ServiceDefinition.LaunchdJobState("running", "48213", "(never exited)"), ServiceDefinition.ParseLaunchctlPrint(running));
+        Assert.Equal(new ServiceDefinition.LaunchdJobState("not running", null, "75"),
+            ServiceDefinition.ParseLaunchctlPrint("system/local.contextindex = {\n\tstate = not running\n\tlast exit code = 75\n}\n"));
+        Assert.Equal("unknown", ServiceDefinition.ParseLaunchctlPrint("").State);
+    }
+
+    [Fact]
+    public void A_new_system_user_gets_the_highest_id_below_500_free_for_user_and_group()
+    {
+        var users = ServiceDefinition.ParseDsclIds("_www                     70\n_postgres  216\nnobody -2\nalice 501\nci 499\n");
+        Assert.Equal([-2, 70, 216, 499, 501], users.Order());
+        var groups = ServiceDefinition.ParseDsclIds("staff 20\nci 498\n_odd\n");
+        Assert.Equal(497, ServiceDefinition.FreeMacOsSystemId(users, groups));
+        Assert.Throws<InvalidOperationException>(() => ServiceDefinition.FreeMacOsSystemId(Enumerable.Range(200, 300).ToHashSet(), new HashSet<int>()));
+    }
+
+    [Fact]
+    public void Setup_creates_the_hidden_user_and_the_folders_then_enables_and_loads_the_daemon()
+    {
+        var settings = new ServiceDefinition.LaunchdSettings("local.contextindex", "/opt/contextindex/current/web/ContextIndex.Web", "_contextindex",
+            "_contextindex", "/Library/Application Support/ContextIndex", "/Library/Logs/ContextIndex/contextindex.log");
+        var commands = ServiceDefinition.LaunchdSetupCommands(settings, "/Library/LaunchDaemons/local.contextindex.plist", newUserId: 497);
+        Assert.Equal(
+        [
+            "dscl . -create /Groups/_contextindex",
+            "dscl . -create /Groups/_contextindex PrimaryGroupID 497",
+            "dscl . -create /Groups/_contextindex RealName \"ContextIndex service\"",
+            "dscl . -create /Groups/_contextindex Password \"*\"",
+            "dscl . -create /Users/_contextindex",
+            "dscl . -create /Users/_contextindex UniqueID 497",
+            "dscl . -create /Users/_contextindex PrimaryGroupID 497",
+            "dscl . -create /Users/_contextindex UserShell /usr/bin/false",
+            "dscl . -create /Users/_contextindex NFSHomeDirectory \"/Library/Application Support/ContextIndex\"",
+            "dscl . -create /Users/_contextindex RealName \"ContextIndex service\"",
+            "dscl . -create /Users/_contextindex Password \"*\"",
+            "dscl . -create /Users/_contextindex IsHidden 1",
+            "install -d -m 0700 -o _contextindex -g _contextindex \"/Library/Application Support/ContextIndex\"",
+            "install -d -m 0755 -o root -g wheel /Library/Logs/ContextIndex",
+            "install -m 0600 -o _contextindex -g _contextindex /dev/null /Library/Logs/ContextIndex/contextindex.log",
+            "launchctl enable system/local.contextindex",
+            "launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist",
+        ], commands.Select(ServiceDefinition.Display));
+        // The arguments themselves are not quoted (no shell runs them).
+        Assert.Contains(commands, c => c.Contains("*") && c.Contains("Password"));
+        // Nothing the service user owns lies on the path to the log file: root's folder, the user's file (no link it could plant).
+        Assert.DoesNotContain(commands, c => c[0] == "install" && c.Contains("-d") && c[^1] == "/Library/Logs/ContextIndex" && c.Contains("_contextindex"));
+        Assert.Contains(commands, c => c[0] == "install" && !c.Contains("-d") && c[^2] == "/dev/null" && c[^1] == settings.LogFile && c.Contains("0600"));
+        // An existing user in its home: no dscl, its missing folders belong to it; --no-start: enabled for the next boot only.
+        var own = settings with { User = "alice", Group = "staff", DataDirectory = "/Users/alice/Library/Application Support/ContextIndex" };
+        var existing = ServiceDefinition.LaunchdSetupCommands(own, "/Library/LaunchDaemons/local.contextindex.plist", newUserId: null, start: false,
+            userOwnedParents: ["/Users/alice/Library/Application Support"]);
+        Assert.DoesNotContain(existing, c => c[0] == "dscl");
+        Assert.Equal("install -d -m 0700 -o alice -g staff \"/Users/alice/Library/Application Support\"", ServiceDefinition.Display(existing[0]));
+        Assert.Equal("launchctl enable system/local.contextindex", ServiceDefinition.Display(existing[^1]));
+    }
+
+    [Fact]
+    public void Removal_unloads_the_daemon_and_keeps_user_data_and_log() =>
+        Assert.Equal(["launchctl bootout system/local.contextindex-test", "rm -f /Library/LaunchDaemons/local.contextindex-test.plist"],
+            ServiceDefinition.LaunchdRemoveCommands("ContextIndex-Test").Select(ServiceDefinition.Display));
+
+    private static XDocument LoadPlist(string plist)
+    {
+        using var reader = System.Xml.XmlReader.Create(new StringReader(plist),
+            new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Ignore, XmlResolver = null });
+        return XDocument.Load(reader);
+    }
+
+    /// <summary>The value element after a key of a property list dict.</summary>
+    private static XElement Value(XElement dict, string key) => dict.Elements("key").Single(k => k.Value == key).ElementsAfterSelf().First();
 
     /// <summary>The active directives of a unit (comments and blank lines removed).</summary>
     private static List<string> Directives(string unit) =>

@@ -25,8 +25,8 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`backup verify`](#backup-verify) | Τοπική | Έλεγχος ενός αντιγράφου ασφαλείας έναντι του manifest του (hashes, ακεραιότητα SQLite). |
 | [`info`](#info) | Τοπική | Έκδοση, build, περιβάλλον εκτέλεσης, κατάλογος δεδομένων, κατάσταση βάσης δεδομένων και μοντέλων ως JSON (η μόνη μορφή). |
 | [`version`](#version) | Τοπική | Εμφάνιση της έκδοσης, του περιβάλλοντος εκτέλεσης και του API προσθέτων (το --version εκτυπώνει μόνο τον αριθμό έκδοσης). |
-| [`service install`](#service-install) | Τοπική | Εκτέλεση του web host ως υπηρεσία Windows ή υπηρεσία systemd (docs/DEPLOYMENT.md, "Running as a service"). |
-| [`service uninstall`](#service-uninstall) | Τοπική | Αφαίρεση της υπηρεσίας Windows ή της υπηρεσίας systemd. |
+| [`service install`](#service-install) | Τοπική | Εκτέλεση του web host ως υπηρεσία Windows, υπηρεσία systemd ή daemon του launchd (docs/DEPLOYMENT.md, "Running as a service"). |
+| [`service uninstall`](#service-uninstall) | Τοπική | Αφαίρεση της υπηρεσίας Windows, της υπηρεσίας systemd ή του daemon του launchd. |
 | [`service status`](#service-status) | Τοπική | Εμφάνιση του αν η υπηρεσία είναι εγκατεστημένη και εκτελείται (έξοδος 0 εκτελείται, 3 σταματημένη, 4 μη εγκατεστημένη). |
 | [`projects list`](#projects-list) | Τοπική ή απομακρυσμένη | Λίστα των έργων με τους φακέλους τους. |
 | [`projects show`](#projects-show) | Τοπική ή απομακρυσμένη | Εμφάνιση της διαμόρφωσης ενός έργου (φάκελοι, σύνδεσμοι, χρονοδιάγραμμα, προφίλ ενσωματώσεων). |
@@ -623,7 +623,7 @@ contextindex version
 
 ### `contextindex service install` {#service-install}
 
-Εκτέλεση του web host ως υπηρεσία Windows ή υπηρεσία systemd (docs/DEPLOYMENT.md, "Running as a service").
+Εκτέλεση του web host ως υπηρεσία Windows, υπηρεσία systemd ή daemon του launchd (docs/DEPLOYMENT.md, "Running as a service").
 
 Δεν ανοίγει βάση δεδομένων· το λειτουργικό σύστημα καταγράφει την αλλαγή.
 
@@ -642,12 +642,12 @@ contextindex service install [--web <path>] [--name <name>] [--account <account>
 | `--web <path>` | Το εκτελέσιμο του web host. |
 | `--name <name>` | Το όνομα της υπηρεσίας (προεπιλογή ContextIndex). |
 | `--account <account>` | Windows: LocalService (προεπιλογή), NetworkService ή LocalSystem. |
-| `--user <user>` | Linux: ο χρήστης συστήματος (προεπιλογή contextindex). |
+| `--user <user>` | Linux και macOS: ο χρήστης συστήματος (προεπιλογή contextindex, στο macOS _contextindex). |
 | `--no-start` | Καταχώριση χωρίς εκκίνηση. |
 
 ### `contextindex service uninstall` {#service-uninstall}
 
-Αφαίρεση της υπηρεσίας Windows ή της υπηρεσίας systemd.
+Αφαίρεση της υπηρεσίας Windows, της υπηρεσίας systemd ή του daemon του launchd.
 
 Δεν ανοίγει βάση δεδομένων· το λειτουργικό σύστημα καταγράφει την αλλαγή.
 

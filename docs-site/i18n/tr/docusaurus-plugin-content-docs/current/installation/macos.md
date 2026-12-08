@@ -84,8 +84,8 @@ Dock'tan başlatılan uygulamalar ve *command not found* hatası dahil daha fazl
 ## 4. Oturum açıldığında başlatın (launchd) {#4-start-at-login-launchd}
 
 ContextIndex'in menü çubuğunda bir öğesi ve kendine ait bir oturum açma öğesi yoktur. Bir başlatma aracısı, oturum açtığınızda uygulamayı başlatır ve durursa yeniden başlatır.
-Arşiv, `/opt/contextindex/current` altındaki bir kurulum için `contrib/launchd/local.contextindex.plist` adlı bir örnek içerir; bu örnek
-[Hizmet olarak çalıştırma](../administration/running-as-a-service.md#macos-launchd) sayfasında açıklanır. Bu sayfada kullanılan klasör için
+(Arşivdeki `contrib/launchd/local.contextindex.plist` örneği, sistem genelinde çalışan bir arka plan hizmetidir ve
+[Hizmet olarak çalıştırma](../administration/running-as-a-service.md#macos-launchd) sayfasında açıklanır.) Bu sayfada kullanılan klasör için
 aracıyı şöyle yazın:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
@@ -117,7 +117,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 ```
 
 Aracı sizin kullanıcı hesabınızla çalışır; dolayısıyla veri dizininizi kullanır ve depolarınızı okuyabilir. launchd, aracıyı `SIGTERM` sinyaliyle durdurur ve barındırıcı düzgün biçimde kapanır (devam eden dizinleme çalışmaları *Kesintiye uğradı* durumuyla sona erer); kapanma için 30 saniyenin tamamını tanımak üzere `<key>ExitTimeOut</key><integer>45</integer>` ekleyin.
-macOS için `contextindex service` komutu yoktur.
+ContextIndex'i oturum açılmadan, bilgisayarla birlikte ve ayrı bir sistem kullanıcısı olarak başlatmak için bunun yerine launchd arka plan
+hizmeti olarak kurun: `sudo contextindex service install` ([Hizmet olarak çalıştırma](../administration/running-as-a-service.md#macos-launchd)).
 
 launchd, programları asgari bir `PATH` değeriyle başlatır. Git, Homebrew ile kurulduysa plist dosyasına
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` içeren bir `EnvironmentVariables` girdisi ekleyin; aksi takdirde Git bilgilerini kullanan dizinleme yerine normal klasör dizinlemesi yapılır. Yapılandırma anahtarları da

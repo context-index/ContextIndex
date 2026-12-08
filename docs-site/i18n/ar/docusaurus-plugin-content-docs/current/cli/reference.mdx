@@ -25,8 +25,8 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`backup verify`](#backup-verify) | محلي | فحص نسخة احتياطية بمقارنتها ببيانها (قيم التجزئة وسلامة SQLite). |
 | [`info`](#info) | محلي | الإصدار والبناء وبيئة التشغيل ودليل البيانات وقاعدة البيانات وحالة النماذج بصيغة JSON (الصيغة الوحيدة). |
 | [`version`](#version) | محلي | عرض الإصدار وبيئة التشغيل وواجهة API للمكوّنات الإضافية (يطبع --version رقم الإصدار فقط). |
-| [`service install`](#service-install) | محلي | تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd (docs/DEPLOYMENT.md، "Running as a service"). |
-| [`service uninstall`](#service-uninstall) | محلي | إزالة خدمة Windows أو خدمة systemd. |
+| [`service install`](#service-install) | محلي | تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd أو خدمة launchd خلفية (docs/DEPLOYMENT.md، "Running as a service"). |
+| [`service uninstall`](#service-uninstall) | محلي | إزالة خدمة Windows أو خدمة systemd أو خدمة launchd الخلفية. |
 | [`service status`](#service-status) | محلي | عرض ما إذا كانت الخدمة مثبَّتة وقيد التشغيل (رمز الخروج 0: تعمل، و3: متوقفة، و4: غير مثبَّتة). |
 | [`projects list`](#projects-list) | محلي أو بعيد | سرد المشاريع مع مجلداتها. |
 | [`projects show`](#projects-show) | محلي أو بعيد | عرض إعدادات مشروع (المجلدات والروابط والجدول الزمني وملف تعريف التضمين). |
@@ -623,7 +623,7 @@ contextindex version
 
 ### `contextindex service install` {#service-install}
 
-تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd (docs/DEPLOYMENT.md، "Running as a service").
+تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd أو خدمة launchd خلفية (docs/DEPLOYMENT.md، "Running as a service").
 
 لا يفتح أي قاعدة بيانات؛ ويسجّل نظام التشغيل التغيير.
 
@@ -642,12 +642,12 @@ contextindex service install [--web <path>] [--name <name>] [--account <account>
 | `--web <path>` | الملف التنفيذي لمضيف الويب. |
 | `--name <name>` | اسم الخدمة (الافتراضي ContextIndex). |
 | `--account <account>` | Windows: LocalService (الافتراضي) أو NetworkService أو LocalSystem. |
-| `--user <user>` | Linux: مستخدم النظام (الافتراضي contextindex). |
+| `--user <user>` | Linux وmacOS: مستخدم النظام (الافتراضي contextindex، وعلى macOS _contextindex). |
 | `--no-start` | التسجيل دون بدء التشغيل. |
 
 ### `contextindex service uninstall` {#service-uninstall}
 
-إزالة خدمة Windows أو خدمة systemd.
+إزالة خدمة Windows أو خدمة systemd أو خدمة launchd الخلفية.
 
 لا يفتح أي قاعدة بيانات؛ ويسجّل نظام التشغيل التغيير.
 

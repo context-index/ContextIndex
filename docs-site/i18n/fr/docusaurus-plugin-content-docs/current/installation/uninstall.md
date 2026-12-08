@@ -27,7 +27,8 @@ se contente de les lire.
 | Service Windows | `contextindex service uninstall` dans un terminal avec élévation de privilèges (arrête et supprime le service ; le répertoire de données `C:\ProgramData\ContextIndex` est conservé). Pour un service configuré avec un wrapper : supprimez-le avec les outils du wrapper. |
 | Service utilisateur Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | Service système Linux | `sudo contextindex service uninstall`, ou manuellement `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. Le compte utilisateur du service `contextindex` et `/var/lib/contextindex` sont conservés : exécutez `sudo userdel contextindex` et supprimez le répertoire de données comme indiqué ci-dessous. |
-| Agent launchd macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (pour l'exemple fourni dans l'archive : `local.contextindex` et `local.contextindex.plist`) |
+| Agent launchd macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
+| Daemon launchd macOS | `sudo contextindex service uninstall`, ou manuellement `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. Le compte utilisateur du service `_contextindex`, `/Library/Application Support/ContextIndex` et `/Library/Logs/ContextIndex` sont conservés : exécutez `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex` et supprimez le répertoire de données comme indiqué ci-dessous. |
 | Docker | `docker compose -f compose.release.yaml down` (ajoutez la surcouche PostgreSQL si vous l'utilisez) |
 
 Retirez également ContextIndex de la configuration MCP de vos agents de programmation (pour Claude Code : `claude mcp remove contextindex`), sinon ils

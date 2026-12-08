@@ -1,6 +1,6 @@
 ---
 title: "contextindex service"
-description: "Enregistrez l'hôte web comme service Windows ou systemd, supprimez-le et affichez son état : options, effet de chaque étape, sortie, remarques sur le répertoire de données et codes de sortie."
+description: "Enregistrez l'hôte web comme service Windows, service systemd ou daemon launchd, supprimez-le et affichez son état : options, effet de chaque étape, sortie, remarques sur le répertoire de données et codes de sortie."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -8,8 +8,7 @@ description: "Enregistrez l'hôte web comme service Windows ou systemd, supprime
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex service` enregistre l'**hôte web** d'une archive de version comme service du système d'exploitation, le supprime et affiche son
-état. La commande prend en charge les **services Windows** et **systemd** (Linux). Sous macOS, il n'existe pas de commande `service` : utilisez l'exemple launchd de
-l'archive de version ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+état. La commande prend en charge les **services Windows**, **systemd** (Linux) et **launchd** (macOS).
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -19,7 +18,7 @@ contextindex service status [--name <name>]
 ```
 
 Contrairement aux autres commandes, `service` n'ouvre aucune base de données et n'a pas besoin de son propre répertoire de données. Elle exécute les outils du système d'exploitation
-(`sc.exe`, le registre, `useradd`, `systemctl`). Le fonctionnement du service une fois démarré et les règles qui déterminent les répertoires de données
+(`sc.exe`, le registre, `useradd`, `systemctl`, `dscl`, `launchctl`). Le fonctionnement du service une fois démarré et les règles qui déterminent les répertoires de données
 par défaut sont décrits dans [Exécution en tant que service](../administration/running-as-a-service.md).
 
 ## Options {#options}
@@ -27,10 +26,10 @@ par défaut sont décrits dans [Exécution en tant que service](../administratio
 | Option | Effet | Valeur par défaut |
 |---|---|---|
 | `--web <path>` | L'exécutable de l'hôte web que le service démarre. | `web/ContextIndex.Web[.exe]` à côté du dossier `cli/` de l'archive de version à laquelle appartient cette CLI |
-| `--data <dir>` | Le répertoire de données du service, défini explicitement dans l'environnement du service (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`) ; Linux `/var/lib/contextindex` |
-| `--name <name>` | Le nom du service. L'unité systemd porte ce nom en minuscules. | `ContextIndex` (unité `contextindex.service`) |
+| `--data <dir>` | Le répertoire de données du service, défini explicitement dans l'environnement du service (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`) ; Linux `/var/lib/contextindex` ; macOS `/Library/Application Support/ContextIndex` |
+| `--name <name>` | Le nom du service. L'unité systemd porte ce nom en minuscules, le label launchd est `local.` suivi de ce nom en minuscules. | `ContextIndex` (unité `contextindex.service`, label `local.contextindex`) |
 | `--account <account>` | Windows : le compte du service, `LocalService`, `NetworkService` ou `LocalSystem`. | `LocalService` |
-| `--user <user>` | Linux : l'utilisateur système dédié (créé s'il n'existe pas). | `contextindex` |
+| `--user <user>` | Linux et macOS : l'utilisateur système dédié (créé s'il n'existe pas). | Linux `contextindex` ; macOS `_contextindex` |
 | `--no-start` | Enregistrez (et activez) le service sans le démarrer, par exemple pour changer d'abord son compte. | le service est démarré |
 
 `--data` est l'option globale de chaque commande ; pour `service install`, elle désigne le répertoire de données **du service**, et non celui sur lequel
@@ -168,6 +167,63 @@ Service contextindex.service: active (running)
 
 `status` ne nécessite pas de droits root.
 
+## macOS (launchd) {#macos}
+
+La commande nécessite les droits **root** : exécutez-la avec `sudo`. Sans droits root, `install` et `uninstall` s'arrêtent avec
+<span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
+(ou <span class="ci-msg">Removing a launchd daemon needs root. …</span>) et n'écrivent rien. Extrayez l'archive de version sous
+`/opt/contextindex` et indiquez `--web` avec le lien `current` de l'[organisation recommandée](../administration/running-as-a-service.md#macos-launchd) :
+l'utilisateur du service ne peut pas lire les dossiers situés dans votre dossier personnel, et la commande émet un avertissement lorsque l'hôte web se trouve sous `/Users`.
+
+```bash
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status
+sudo /opt/contextindex/current/cli/contextindex service uninstall
+```
+
+### install {#macos-install}
+
+1. **L'utilisateur du service** `_contextindex` (ou `--user`) est créé avec `dscl` s'il n'existe pas : un utilisateur système masqué avec un groupe du
+   même nom et du même identifiant (l'identifiant libre le plus élevé inférieur à 500), sans shell de connexion (`/usr/bin/false`), sans mot de passe et avec le
+   répertoire de données comme répertoire personnel.
+2. **Le répertoire de données** (`--data`, par défaut `/Library/Application Support/ContextIndex`) est créé avec le mode `0700` pour l'utilisateur du
+   service. Les dossiers parents d'un répertoire de données situé dans le répertoire personnel d'un utilisateur existant sont créés pour cet utilisateur.
+3. **Le fichier journal** `/Library/Logs/ContextIndex/contextindex.log` est créé pour l'utilisateur du service uniquement (mode `0600`) dans un dossier
+   appartenant à root. Il reçoit la sortie console de l'hôte, y compris le jeton de configuration à usage unique d'une nouvelle installation.
+4. **Le daemon** `/Library/LaunchDaemons/local.contextindex.plist` est écrit à partir de l'exemple de l'archive de version
+   (`contrib/launchd/local.contextindex.plist`), avec l'hôte web, l'utilisateur, le groupe, le répertoire de données et le fichier journal de cette installation.
+5. `launchctl enable system/local.contextindex` et `launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`, qui le
+   démarre (avec `--no-start` : `enable` uniquement ; le daemon démarre alors au prochain démarrage de l'ordinateur). Chaque commande est affichée avec un `+` initial.
+
+```text
+Installed and started the launchd daemon local.contextindex as user '_contextindex' with the data directory /Library/Application Support/ContextIndex.
+Log: sudo tail -f /Library/Logs/ContextIndex/contextindex.log. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
+```
+
+La commande s'arrête lorsque la liste de propriétés existe déjà (<span class="ci-msg">error: /Library/LaunchDaemons/local.contextindex.plist
+already exists. Remove the service first: contextindex service uninstall</span>) et lorsqu'une étape échoue (elle indique l'étape et son code de
+sortie et suggère `launchctl print system/local.contextindex` ainsi que le fichier journal).
+
+### uninstall {#macos-uninstall}
+
+`launchctl bootout system/local.contextindex` (arrête le daemon proprement et attend son arrêt) et
+`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **L'utilisateur du service, le répertoire de données et le journal sont conservés** (supprimez-les avec
+`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` et `rm -r` lorsque vous n'en avez plus besoin).
+
+### status {#macos-status}
+
+```text
+Service local.contextindex: running
+  property list:  /Library/LaunchDaemons/local.contextindex.plist
+  user:           _contextindex
+  executable:     /opt/contextindex/current/web/ContextIndex.Web
+  main process:   48213 (last exit code (never exited))
+  data directory: /Library/Application Support/ContextIndex
+  log:            /Library/Logs/ContextIndex/contextindex.log
+```
+
+`status` ne nécessite pas de droits root. Un daemon installé mais non chargé (après `--no-start`) affiche `not loaded`.
+
 ## Installation utilisée par le service {#which-installation}
 
 Le service n'utilise jamais le répertoire de données de **votre** compte utilisateur. `install` indique ce que le service trouvera dans son répertoire de données :
@@ -186,8 +242,8 @@ l'installation : [Installation existante](../administration/running-as-a-servic
 
 | Code | `install`, `uninstall` | `status` |
 |---|---|---|
-| `0` | Terminé (également : rien à supprimer) | Le service est en cours d'exécution (systemd : `active`) |
-| `2` | Une ligne `error:` indique la raison : absence de droits d'administrateur, service déjà existant, hôte web introuvable, systemd non démarré, échec d'une étape | L'état n'a pas pu être lu |
+| `0` | Terminé (également : rien à supprimer) | Le service est en cours d'exécution (systemd : `active` ; launchd : `running`) |
+| `2` | Une ligne `error:` indique la raison : absence de droits d'administrateur ou de droits root (macOS), service déjà existant, hôte web introuvable, systemd non démarré, échec d'une étape | L'état n'a pas pu être lu |
 | `3` | – | Installé, mais arrêté |
 | `4` | – | Non installé |
 
@@ -196,7 +252,7 @@ Les codes de `status` suivent ceux de `systemctl status` et la convention LSB, a
 ## Pages connexes {#related-pages}
 
 - [Exécution en tant que service](../administration/running-as-a-service.md) : l'intégration au gestionnaire de services, les règles du répertoire de données,
-  l'unité systemd et son durcissement, l'accès au GPU et l'exemple launchd.
+  l'unité systemd et son durcissement, l'accès au GPU et le daemon launchd.
 - [Le répertoire de données](../administration/data-directory.md).
 - Installation sur [Windows](../installation/windows.md), [Linux](../installation/linux.md) et [macOS](../installation/macos.md).
 - [Référence de la CLI](./index.md).
