@@ -65,7 +65,7 @@ the exact text. A changed agreement needs a new version, a new hash in the workf
 `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_hash_of_the_agreement` fails otherwise. Accepting an unchanged version once
 is normally enough for later pull requests, but every pull request must pass the check. The workflow needs the secret
 `PERSONAL_ACCESS_TOKEN` (a fine-grained token limited to the signatures repository, *Contents: read and write*), and it runs with GitHub
-Actions, which is enabled when the repository goes public.
+Actions.
 
 ## Workflow {#workflow}
 
@@ -74,9 +74,10 @@ Actions, which is enabled when the repository goes public.
   the branch ruleset lets them create ([one-time setup](#one-time-setup)); Dependabot uses `dependabot/…`. For substantial changes,
   open an issue first.
 - **Before review, the full verification runs** on the branch merged with the current `main`: a Release build without warnings and the
-  four test suites (unit, integration including PostgreSQL, bUnit, end-to-end; [Tests](./testing.md)). While GitHub Actions is not used,
-  it runs locally, and the results go into the pull request description: counts, reruns of known flaky tests
-  ([policy](./testing.md#flaky-tests)), screenshots of UI changes in the light theme.
+  four test suites (unit, integration including PostgreSQL, bUnit, end-to-end; [Tests](./testing.md)). GitHub Actions runs it for every
+  pull request on Linux x64, Linux ARM and Windows (macOS too for pushes to `main`, the release gate and manual runs), and the pull
+  request description summarizes it: counts, reruns of known flaky tests ([policy](./testing.md#flaky-tests)), screenshots of UI
+  changes in the light theme.
 - **The pull request template** (`.github/pull_request_template.md`) asks for a summary, the verification, and *Authorship and
   provenance*: the authors, an employer or client that may own rights, third-party material, material from external tools. Its
   checkboxes are informational only; they are not acceptance of the CCA.
@@ -185,7 +186,7 @@ Releases are **tags on `main`** (or on a `release/X.Y` hotfix branch), never mer
 `vX.Y.Z-beta.N`; when it has proven itself, it is **promoted** to the stable `vX.Y.Z`, built from **the same commit** with the stable
 version and tested again. A stable release therefore never contains a change that was not first shipped and tested as a beta.
 
-GitHub Actions runs only once the repository is public. Everything is prepared; the [one-time setup](#one-time-setup) turns it on.
+Until the [one-time setup](#one-time-setup) enables publishing, every run of the pipeline is a dry run.
 
 ```mermaid
 flowchart LR
@@ -534,7 +535,7 @@ MB and CUDA/cuDNN installed by the user) and Windows ML (needs Windows 11 24H2 a
 
 There is no nightly or other scheduled build workflow, and none is planned.
 
-## One-time setup when the repository goes public {#one-time-setup}
+## One-time repository setup {#one-time-setup}
 
 For the repository owner, in the GitHub web UI (*Settings* needs the admin role). Until step 7, every run of the Release pipeline stays
 a dry run.
