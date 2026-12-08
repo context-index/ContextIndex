@@ -14,7 +14,8 @@
   "contextindex service install", run as root with the web host of the current link, creates the user and the folders and installs this
   file with this installation's paths; by hand (after creating the user, see the documentation):
     sudo install -d -m 0700 -o _contextindex -g _contextindex "/Library/Application Support/ContextIndex"
-    sudo install -d -m 0750 -o _contextindex -g _contextindex /Library/Logs/ContextIndex
+    sudo install -d -m 0755 -o root -g wheel /Library/Logs/ContextIndex
+    sudo install -m 0600 -o _contextindex -g _contextindex /dev/null /Library/Logs/ContextIndex/contextindex.log
     sudo install -m 0644 -o root -g wheel local.contextindex.plist /Library/LaunchDaemons/local.contextindex.plist
     sudo launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist
     launchctl print system/local.contextindex                 # status
@@ -43,6 +44,9 @@
     <!-- Always set explicitly: the service user's default data directory is not the one of an interactive user. -->
     <key>ContextIndex__DataDirectory</key>
     <string>/Library/Application Support/ContextIndex</string>
+    <!-- launchd's own PATH has no Homebrew folders: Git installed with Homebrew is found through this one. -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
   </dict>
   <!-- New files are readable by the service user only (umask 0077). -->
   <key>Umask</key>

@@ -380,7 +380,7 @@ public static class ServiceDefinition
 
     /// <summary>
     /// The commands (run as root, in this order, after the property list was written to <paramref name="plistPath"/>) that create the
-    /// service user when <paramref name="newUserId"/> is set, the data and log directories for it, enable the daemon and load (start)
+    /// service user when <paramref name="newUserId"/> is set, the data directory and the log file for it, enable the daemon and load (start)
     /// it unless <paramref name="start"/> is false; then it starts at the next boot. <paramref name="userOwnedParents"/>: missing folders
     /// between an existing user's home and the data directory.
     /// </summary>
@@ -392,8 +392,11 @@ public static class ServiceDefinition
         if (userOwnedParents is { Count: > 0 })
             commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.Group, .. userOwnedParents]);
         commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.Group, settings.DataDirectory]);
-        // The log holds the setup token of a new installation: readable by the service user and administrators (sudo) only.
-        commands.Add(["install", "-d", "-m", "0750", "-o", settings.User, "-g", settings.Group, settings.LogFile[..settings.LogFile.LastIndexOf('/')]]);
+        // The log folder belongs to root, so the service user cannot replace the log file with a link that root or launchd would follow;
+        // the file is created anew (install removes an existing one first) for the service user only: it holds the setup token of a new
+        // installation.
+        commands.Add(["install", "-d", "-m", "0755", "-o", "root", "-g", "wheel", settings.LogFile[..settings.LogFile.LastIndexOf('/')]]);
+        commands.Add(["install", "-m", "0600", "-o", settings.User, "-g", settings.Group, "/dev/null", settings.LogFile]);
         commands.Add(["launchctl", "enable", $"system/{settings.Label}"]);
         if (start) commands.Add(["launchctl", "bootstrap", "system", plistPath]);
         return commands;

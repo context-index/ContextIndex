@@ -36,8 +36,8 @@ public static class ServiceCommands
           --account  Windows: the service account (default: LocalService)
           --user     Linux and macOS: the dedicated system user (default: contextindex on Linux, _contextindex on macOS; created when missing)
           --no-start register (and enable) the service without starting it, for example to change its account first
-        Windows needs an elevated terminal (Run as administrator). Linux and macOS: as root the service is installed and started;
-        otherwise the unit file or launchd property list is written to the current folder and the commands to run with sudo are printed.
+        Windows needs an elevated terminal (Run as administrator). Linux: as root the service is installed and started; otherwise the
+        unit file is written to the current folder and the commands to run with sudo are printed. macOS needs root (sudo).
         """;
 
     /// <summary>Exit codes of <c>status</c> (as systemctl/LSB): 0 running, 3 installed but not running, 4 not installed.</summary>
@@ -415,6 +415,10 @@ public static class ServiceCommands
     [SupportedOSPlatform("macos")]
     private static int MacInstall(ParsedCommand parsed, string name)
     {
+        // No property list is exported for a later "sudo install": a file in a folder the user can write could be swapped before root copies
+        // it into /Library/LaunchDaemons. Root generates and writes it itself.
+        if (!Environment.IsPrivilegedProcess)
+            return Fail("Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).");
         var web = ResolveWebExecutable(parsed.Value("web"));
         var user = parsed.Value("user") ?? ServiceDefinition.MacOsUser;
         var userExists = UserExists(user);
@@ -426,8 +430,7 @@ public static class ServiceCommands
         var settings = new ServiceDefinition.LaunchdSettings(label, web, user, group,
             parsed.DataDirectory is null ? ServiceDefinition.MacOsDataDirectory : Path.GetFullPath(parsed.DataDirectory), log);
         var plist = ServiceDefinition.RenderLaunchdPlist(ServiceDefinition.LaunchdPlistTemplate(), settings);
-        var privileged = Environment.IsPrivilegedProcess;
-        if (privileged && File.Exists(plistPath))
+        if (File.Exists(plistPath))
             return Fail($"{plistPath} already exists. Remove the service first: contextindex service uninstall{NameOption(name)}");
         if (web.StartsWith("/Users/", StringComparison.Ordinal))
             Console.Error.WriteLine($"warning: {web} is inside a home folder; the service user '{user}' may not be able to read it. " +
@@ -437,21 +440,10 @@ public static class ServiceCommands
         var home = userExists ? UserHome(user) : null;
         var commands = ServiceDefinition.LaunchdSetupCommands(settings, plistPath, newUserId, start: !parsed.Has("no-start"),
             userOwnedParents: ServiceDefinition.MissingParentsInHome(home, settings.DataDirectory, Directory.Exists));
-        if (!privileged)
-        {
-            var file = Path.GetFullPath(label + ".plist");
-            File.WriteAllText(file, plist);
-            Console.WriteLine($"Wrote {file}. Installing a launchd daemon needs root; run:");
-            foreach (var command in commands)
-            {
-                if (command is ["launchctl", "enable", ..])
-                    Console.WriteLine("  sudo " + ServiceDefinition.Display(["install", "-m", "0644", "-o", "root", "-g", "wheel", file, plistPath]));
-                Console.WriteLine("  sudo " + ServiceDefinition.Display(command));
-            }
-            Console.WriteLine($"Then: contextindex service status{NameOption(name)}; sudo tail -f {log} (the log shows the one-time setup token of a new installation).");
-            return 0;
-        }
-        File.WriteAllText(plistPath, plist);
+        // CreateNew: never through an existing file or link (checked above; /Library/LaunchDaemons belongs to root).
+        using (var stream = new FileStream(plistPath, FileMode.CreateNew, FileAccess.Write))
+        using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+            writer.Write(plist);
         // launchd loads only property lists that belong to root and that nobody else may write.
         File.SetUnixFileMode(plistPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
         Console.WriteLine($"Wrote {plistPath}.");
@@ -479,11 +471,7 @@ public static class ServiceCommands
         var plistPath = ServiceDefinition.LaunchdPlistPath(name);
         var commands = ServiceDefinition.LaunchdRemoveCommands(name);
         if (!Environment.IsPrivilegedProcess)
-        {
-            Console.WriteLine("Removing a launchd daemon needs root; run:");
-            foreach (var command in commands) Console.WriteLine("  sudo " + ServiceDefinition.Display(command));
-            return 0;
-        }
+            return Fail("Removing a launchd daemon needs root. Run: sudo contextindex service uninstall" + NameOption(name));
         var loaded = Capture("launchctl", ["print", $"system/{label}"]).ExitCode == 0;
         if (!loaded && !File.Exists(plistPath))
         {

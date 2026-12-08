@@ -54,12 +54,12 @@ jobs:
         run: |
           set +e; "$CLI" service status; code=$?; set -e
           test "$code" -eq 4
-      - name: Without root the commands are printed, nothing is installed
+      - name: Without root install and uninstall are refused and write nothing
         run: |
           cd "$RUNNER_TEMP"
-          "$CLI" service install --web "$WEB"
-          test -f "$RUNNER_TEMP/local.contextindex.plist"
-          plutil -lint "$RUNNER_TEMP/local.contextindex.plist"
+          set +e; "$CLI" service install --web "$WEB"; install=$?; "$CLI" service uninstall; uninstall=$?; set -e
+          test "$install" -eq 2 && test "$uninstall" -eq 2
+          test ! -e "$RUNNER_TEMP/local.contextindex.plist"
           test ! -e /Library/LaunchDaemons/local.contextindex.plist
       - name: Install as root
         run: |
@@ -67,6 +67,9 @@ jobs:
           plutil -lint /Library/LaunchDaemons/local.contextindex.plist
           dscl . -read /Users/_contextindex UniqueID PrimaryGroupID UserShell NFSHomeDirectory IsHidden
           dscl . -read /Groups/_contextindex PrimaryGroupID
+          # The log folder belongs to root, the log file to the service user only.
+          test "$(stat -f '%Su:%Sg %Lp' /Library/Logs/ContextIndex)" = "root:wheel 755"
+          test "$(stat -f '%Su %Lp' /Library/Logs/ContextIndex/contextindex.log)" = "_contextindex 600"
       - name: The web host answers on its port
         run: |
           for i in $(seq 1 90); do
