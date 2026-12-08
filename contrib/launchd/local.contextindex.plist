@@ -5,17 +5,23 @@
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  ContextIndex web host as a launchd agent on macOS (docs/DEPLOYMENT.md, "Running as a service").
+  ContextIndex web host as a launchd daemon on macOS (docs/DEPLOYMENT.md, "Running as a service").
 
-  A launch agent runs as your user while you are logged in: it uses your data directory and can read your repositories.
-  Replace YOUR-USER below (launchd does not expand ~ or variables), then:
-    cp local.contextindex.plist ~/Library/LaunchAgents/
-    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.contextindex.plist
-    launchctl print gui/$(id -u)/local.contextindex          # status
-    launchctl bootout gui/$(id -u)/local.contextindex        # stop and unload
-  The archive is extracted into its own folder per version and /opt/contextindex/current points to the version in use.
-  A system-wide daemon (/Library/LaunchDaemons, starts without a login) additionally needs a UserName key and a data directory
-  that this user owns; it does not use your user's data directory.
+  A daemon starts with the computer (no login needed) and runs as the hidden system user _contextindex.
+  Layout: each release archive is extracted into its own folder under /opt/contextindex, and /opt/contextindex/current points to the
+  version in use (an update is switching the link and restarting the daemon):
+    sudo ln -sfn /opt/contextindex/contextindex-<version>-osx-arm64 /opt/contextindex/current
+  "contextindex service install", run as root with the web host of the current link, creates the user and the folders and installs this
+  file with this installation's paths; by hand (after creating the user, see the documentation):
+    sudo install -d -m 0700 -o _contextindex -g _contextindex "/Library/Application Support/ContextIndex"
+    sudo install -d -m 0750 -o _contextindex -g _contextindex /Library/Logs/ContextIndex
+    sudo install -m 0644 -o root -g wheel local.contextindex.plist /Library/LaunchDaemons/local.contextindex.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist
+    launchctl print system/local.contextindex                 # status
+    sudo tail -f /Library/Logs/ContextIndex/contextindex.log  # the log, with the one-time setup token of the first start
+    sudo launchctl bootout system/local.contextindex          # stop and unload
+  Data directory: the daemon uses /Library/Application Support/ContextIndex, NOT the data directory of your user account
+  (~/Library/Application Support/ContextIndex). Its first start is a new installation with its own first-run setup.
 -->
 <plist version="1.0">
 <dict>
@@ -27,15 +33,23 @@
   </array>
   <key>WorkingDirectory</key>
   <string>/opt/contextindex/current/web</string>
+  <!-- A hidden system user without a login shell; it needs read access to the source folders. -->
+  <key>UserName</key>
+  <string>_contextindex</string>
+  <key>GroupName</key>
+  <string>_contextindex</string>
   <key>EnvironmentVariables</key>
   <dict>
-    <!-- Set explicitly; this is the default data directory of an interactive start, so both use the same installation. -->
+    <!-- Always set explicitly: the service user's default data directory is not the one of an interactive user. -->
     <key>ContextIndex__DataDirectory</key>
-    <string>/Users/YOUR-USER/Library/Application Support/ContextIndex</string>
+    <string>/Library/Application Support/ContextIndex</string>
   </dict>
+  <!-- New files are readable by the service user only (umask 0077). -->
+  <key>Umask</key>
+  <integer>63</integer>
   <key>RunAtLoad</key>
   <true/>
-  <!-- Restarted after a crash or a non-zero exit, not after a regular stop. -->
+  <!-- Restarted after a crash or a non-zero exit (also exit code 75 after an in-app update), not after a regular stop. -->
   <key>KeepAlive</key>
   <dict>
     <key>SuccessfulExit</key>
@@ -45,8 +59,8 @@
   <key>ExitTimeOut</key>
   <integer>45</integer>
   <key>StandardOutPath</key>
-  <string>/Users/YOUR-USER/Library/Logs/contextindex.log</string>
+  <string>/Library/Logs/ContextIndex/contextindex.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/YOUR-USER/Library/Logs/contextindex.log</string>
+  <string>/Library/Logs/ContextIndex/contextindex.log</string>
 </dict>
 </plist>
