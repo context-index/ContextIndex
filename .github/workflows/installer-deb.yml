@@ -71,7 +71,7 @@ jobs:
       - name: Shared libraries the binaries need (dependency review)
         run: |
           dpkg-deb -x deb/*.deb pkg
-          find pkg/opt -type f \( -name '*.so*' -o -perm -u+x \) -exec readelf -d {} + 2>/dev/null | grep -o 'NEEDED.*\[.*\]' | sort | uniq -c
+          { find pkg/opt -type f \( -name '*.so*' -o -perm -u+x \) -exec readelf -d {} + 2>/dev/null || true; } | grep -o 'NEEDED.*\[.*\]' | sort | uniq -c
           rm -rf pkg
       - name: lintian
         run: |
