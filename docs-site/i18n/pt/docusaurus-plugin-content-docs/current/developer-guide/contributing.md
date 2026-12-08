@@ -46,11 +46,15 @@ O ContextIndex só aceita extensões assinadas pelo ContextIndex.
 pull request:
 
 1. Quando um autor ainda não aceitou o acordo atual, a verificação falha e o bot publica um comentário com uma ligação para o acordo.
-2. O autor lê `CONTRIBUTOR_ASSIGNMENT.md` e publica **exatamente** esta frase num comentário no pull request:
+2. O autor lê `CONTRIBUTOR_ASSIGNMENT.md` e publica **exatamente** esta frase num comentário separado no pull request:
 
    ```text
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
+
+   Nada pode ser acrescentado, removido ou alterado, nem uma palavra nem um carácter; os espaços e as linhas vazias à volta da frase não
+   contam. Um comentário como `I do not agree with Section 5: I have read …` não é uma aceitação: não é guardado qualquer registo e a
+   verificação continua vermelha. Um comentário editado não conta; publique um novo.
 
 3. Os responsáveis pela manutenção guardam o registo de aceitação num repositório privado. O registo inclui o nome de utilizador e o identificador de quem aceitou no GitHub, o pedido de integração, o identificador do comentário e o momento da aceitação. Para repetir a verificação, escreve `recheck` num comentário no pedido de integração.
 4. Quando todos os autores tiverem aceitado, o bot confirma-o. Os responsáveis pela manutenção continuam a verificar manualmente os coautores e os direitos das entidades empregadoras antes da integração
@@ -65,8 +69,10 @@ Actions, que é ativado quando o repositório se torna público.
 
 ## Fluxo de trabalho {#workflow}
 
-- **Ninguém faz push diretamente para `main`**: nem os responsáveis pela manutenção, nem a automação, nem o Dependabot. Cada alteração é feita numa branch (`feature/…`, `fix/…`,
-  `chore/…`, `dependabot/…`) e num pull request para `main`. Para alterações substanciais, abra primeiro uma issue.
+- **Ninguém faz push diretamente para `main`**: nem os responsáveis pela manutenção, nem a automação, nem o Dependabot. Cada alteração é
+  feita numa branch e num pull request para `main`. Os colaboradores trabalham num fork; os responsáveis pela manutenção fazem push das
+  suas branches para este repositório sob `maintainer/…`, o único prefixo com que o conjunto de regras de branches lhes permite criá-las
+  ([configuração única](#one-time-setup)); o Dependabot usa `dependabot/…`. Para alterações substanciais, abra primeiro uma issue.
 - **Antes da revisão, é executada a verificação completa** sobre a branch integrada com o `main` atual: uma compilação Release sem avisos e os
   quatro conjuntos de testes (unitários, de integração incluindo PostgreSQL, bUnit, de ponta a ponta; [Testes](./testing.md)). Enquanto o GitHub Actions não for utilizado,
   a verificação é executada localmente e os resultados são incluídos na descrição do pull request: contagens, novas execuções de testes conhecidamente instáveis
@@ -533,13 +539,18 @@ Para o proprietário do repositório, na interface web do GitHub (*Settings* exi
 simulações.
 
 1. **Conjunto de regras de branches** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, lista de exceções vazia, destinos *Include all branches*
-   e *Exclude by pattern* `dependabot/**`. Regras: *Restrict deletions*; *Require a pull request before merging* com *Required approvals* **0 enquanto existir um único responsável pela manutenção** (o GitHub nunca permite que os autores aprovem o seu próprio pull
+   e *Exclude by pattern* `dependabot/**`, `docs-screenshots` (as imagens publicadas, substituídas em
+   cada regeneração) e `maintainer/**` (as branches de trabalho dos responsáveis pela manutenção; continuam a chegar a `main` apenas
+   através de um pull request com todas as verificações obrigatórias).
+   Regras: *Restrict deletions*; *Require a pull request before merging* com *Required approvals* **0 enquanto existir um único responsável pela manutenção** (o GitHub nunca permite que os autores aprovem o seu próprio pull
    request), **1** assim que existir um segundo (nessa altura, também *Dismiss stale approvals*, *Require approval of the most recent reviewable push*, *Require
    conversation resolution*); *Require status checks to pass* com *Require branches to be up to date* e as verificações
-   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (macos-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` (uma verificação só fica disponível depois de ter sido executada uma vez); *Block force pushes*. Não exija `CodeQL (C#)` em todas
-   as branches (só é executado para pull requests destinados a `main`).
+   profile)` e `cca` (a [verificação do CCA](#the-cca-check)), cada uma do GitHub Actions; *Block force pushes*. Não exija
+   `Build & test (macos-latest)` (o macOS só é executado para pushes para `main`, para o controlo de publicação e para execuções manuais,
+   nunca para um pull request, pelo que uma verificação macOS obrigatória bloquearia todos os pull requests) nem `CodeQL (C#)` (só é
+   executado para pull requests destinados a `main`).
    Uma lista de exceções vazia significa que as regras se aplicam a todos, incluindo o proprietário. Se o único responsável pela manutenção ficar bloqueado, adicione o proprietário *for pull requests
    only*, nunca *Always*.
 2. **Conjunto de regras de tags** `release-tags` para `v*`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; deixe *Restrict creations*
@@ -548,6 +559,10 @@ simulações.
 3. **Definições de Actions**: *Workflow permissions* **Read repository contents and packages permissions**; *Allow GitHub Actions to create and approve pull requests* desmarcado; a aprovação mais rigorosa para workflows de pull requests de forks de colaboradores externos; apenas runners alojados pelo GitHub.
    Um runner autoalojado mantém o estado entre tarefas, pelo que um único pull request malicioso poderia deixar algo para uma tarefa de lançamento
    posterior; os runners alojados pelo GitHub são descartados após cada tarefa.
+   O GitHub bloqueia `pull_request_target` em repositórios públicos, a menos que uma política de eventos do Actions o permita: adicione a
+   política de repositório *Allow pull_request_target for the CCA check only* (REST: `POST /repos/{owner}/{repo}/actions/policies`) com
+   o caminho do workflow `.github/workflows/cla.yml` e os eventos permitidos `issue_comment` e `pull_request_target`. Nenhum outro
+   workflow pode usar `pull_request_target` (`scripts/ci/check-workflows.py`), e sem a política a verificação do CCA nunca arranca.
 4. **Segurança do código**: alertas e atualizações de segurança do Dependabot, deteção de segredos com proteção de push, análise de código; depois, a variável
    do repositório `CODE_SCANNING_ENABLED` = `true`.
 5. **Ambientes** `test` (sem revisores), `prerelease` e `release` (revisores obrigatórios: o proprietário e, mais tarde, os responsáveis pela manutenção; *Prevent

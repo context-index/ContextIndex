@@ -46,11 +46,15 @@ ContextIndex solo acepta complementos firmados por ContextIndex.
 pull request:
 
 1. Cuando un autor no ha aceptado el acuerdo vigente, la comprobación falla y el bot publica un comentario con un enlace al acuerdo.
-2. El autor lee `CONTRIBUTOR_ASSIGNMENT.md` y publica **exactamente** esta frase como comentario en la pull request:
+2. El autor lee `CONTRIBUTOR_ASSIGNMENT.md` y publica **exactamente** esta frase como un comentario aparte en la pull request:
 
    ```text
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
+
+   No se puede añadir, quitar ni cambiar nada, ni una palabra ni un carácter; los espacios y las líneas vacías alrededor de la frase no
+   importan. Un comentario como `I do not agree with Section 5: I have read …` no es una aceptación: no se guarda ningún registro y la
+   comprobación sigue en rojo. Un comentario editado no cuenta; publique uno nuevo.
 
 3. Los responsables del proyecto guardan el registro de aceptación en un repositorio privado. Incluye el nombre de usuario y el identificador del colaborador en GitHub, la solicitud de cambios, el identificador del comentario y el momento de la aceptación. Para repetir la comprobación, escribe `recheck` en un comentario en la solicitud.
 4. Cuando todos los autores han aceptado, el bot lo confirma. Los responsables de mantenimiento siguen comprobando manualmente los coautores y los derechos de las empresas empleadoras antes de fusionar
@@ -65,8 +69,11 @@ Actions, que se habilita cuando el repositorio se hace público.
 
 ## Flujo de trabajo {#workflow}
 
-- **Nadie envía cambios directamente a `main`**: ni los responsables de mantenimiento, ni la automatización, ni Dependabot. Cada cambio se realiza en una rama (`feature/…`, `fix/…`,
-  `chore/…`, `dependabot/…`) y se incorpora mediante una pull request a `main`. Para cambios sustanciales, abra primero una incidencia.
+- **Nadie envía cambios directamente a `main`**: ni los responsables de mantenimiento, ni la automatización, ni Dependabot. Cada cambio
+  se realiza en una rama y se incorpora mediante una pull request a `main`. Los colaboradores trabajan en un fork; los responsables de
+  mantenimiento envían sus ramas a este repositorio bajo `maintainer/…`, el único prefijo con el que el conjunto de reglas de ramas les
+  permite crearlas ([configuración inicial](#one-time-setup)); Dependabot usa `dependabot/…`. Para cambios sustanciales, abra primero
+  una incidencia.
 - **Antes de la revisión, se ejecuta la verificación completa** sobre la rama fusionada con el estado actual de `main`: una compilación Release sin advertencias y las
   cuatro suites de pruebas (unitarias, de integración con PostgreSQL, bUnit y de extremo a extremo; [Pruebas](./testing.md)). Mientras no se utilice GitHub Actions,
   se ejecuta localmente y los resultados se incluyen en la descripción de la pull request: recuentos, repeticiones de pruebas que se sabe que fallan de forma intermitente
@@ -534,14 +541,19 @@ Para el propietario del repositorio, en la interfaz web de GitHub (*Configuraci�
 una ejecución de prueba.
 
 1. **Conjunto de reglas de ramas** `all-branches-pull-requests-only` (*Configuración → Reglas → Conjuntos de reglas → Nuevo conjunto de reglas de ramas*), *Activo*, lista de excepciones
-   vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`. Reglas: *Restringir eliminaciones*; *Exigir una solicitud de incorporación de cambios
+   vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`, `docs-screenshots` (las imágenes publicadas, que se
+   sustituyen en cada regeneración) y `maintainer/**` (las ramas de trabajo de los responsables de mantenimiento; aun así solo llegan a
+   `main` mediante una solicitud de incorporación de cambios con todas las comprobaciones obligatorias).
+   Reglas: *Restringir eliminaciones*; *Exigir una solicitud de incorporación de cambios
    antes de fusionar* con *Aprobaciones obligatorias* **0 mientras haya un único responsable de mantenimiento** (GitHub nunca permite que los autores aprueben su propia solicitud de
    incorporación de cambios), **1** en cuanto haya un segundo responsable de mantenimiento (entonces también *Descartar aprobaciones obsoletas*, *Exigir la aprobación del último
    push que se pueda revisar*, *Exigir la resolución de conversaciones*); *Exigir que se superen las comprobaciones de estado* con *Exigir que las ramas estén actualizadas* y las comprobaciones
-   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (macos-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` (una comprobación solo se ofrece después de haberse ejecutado una vez); *Bloquear los pushes forzados*. No exija `CodeQL (C#)` en todas las
-   ramas (solo se ejecuta para las solicitudes de incorporación de cambios a `main`).
+   profile)` y `cca` (la [comprobación del CCA](#the-cca-check)), cada una de GitHub Actions; *Bloquear los pushes forzados*. No exija
+   `Build & test (macos-latest)` (macOS solo se ejecuta para los pushes a `main`, la puerta de publicación y las ejecuciones manuales,
+   nunca para una solicitud de incorporación de cambios, por lo que una comprobación obligatoria de macOS bloquearía todas ellas) ni
+   `CodeQL (C#)` (solo se ejecuta para las solicitudes de incorporación de cambios a `main`).
    Una lista de excepciones vacía significa que las reglas se aplican a todo el mundo, incluido el propietario. Si un único responsable de mantenimiento queda bloqueado, añada al propietario *solo para solicitudes
    de incorporación de cambios*, nunca *Siempre*.
 2. **Conjunto de reglas de etiquetas** `release-tags` para `v*`: *Restringir actualizaciones*, *Restringir eliminaciones*, *Bloquear los pushes forzados*; deje *Restringir creaciones*
@@ -551,6 +563,11 @@ una ejecución de prueba.
    apruebe solicitudes de incorporación de cambios* sin marcar; la aprobación más estricta para los flujos de trabajo de solicitudes de incorporación de cambios desde forks de colaboradores externos; solo ejecutores alojados
    en GitHub. Un ejecutor autoalojado conserva el estado entre trabajos, por lo que una solicitud de incorporación de cambios maliciosa podría dejar algo que afectase a un trabajo posterior de publicación
    de versiones; los ejecutores alojados en GitHub se descartan después de cada trabajo.
+   GitHub bloquea `pull_request_target` en los repositorios públicos salvo que una política de eventos de Actions lo permita: añada la
+   política del repositorio *Allow pull_request_target for the CCA check only* (REST: `POST /repos/{owner}/{repo}/actions/policies`) con
+   la ruta del flujo de trabajo `.github/workflows/cla.yml` y los eventos permitidos `issue_comment` y `pull_request_target`. Ningún
+   otro flujo de trabajo puede usar `pull_request_target` (`scripts/ci/check-workflows.py`), y sin la política la comprobación del CCA
+   nunca se inicia.
 4. **Seguridad del código**: alertas y actualizaciones de seguridad de Dependabot, análisis de secretos con protección de push, análisis de código; después, la variable
    del repositorio `CODE_SCANNING_ENABLED` = `true`.
 5. **Entornos** `test` (sin revisores), `prerelease` y `release` (revisores obligatorios: el propietario y, más adelante, los responsables de mantenimiento; *Impedir
