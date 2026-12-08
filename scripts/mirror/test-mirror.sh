@@ -113,6 +113,14 @@ run sync 0 ok
 equal "$TMP/github.git"; equal "$TMP/azure.git"
 grep -q "rewritten=0 deleted=0 deleted_with_lost_commits=0 dependabot=2" "$TMP/out" || fail "counts of the Dependabot changes"
 ! git -C "$TMP/github.git" for-each-ref refs/backup/ | grep -q dependabot || fail "backup refs for Dependabot branches"
+# A merged branch (its commits are on main) is deleted with a backup ref and without an alert.
+w push --quiet origin HEAD:refs/heads/merged
+run sync 0 ok
+w push --quiet origin :refs/heads/merged
+run sync 0 ok
+equal "$TMP/github.git"; equal "$TMP/azure.git"
+grep -q "deleted=1 deleted_with_lost_commits=0" "$TMP/out" || fail "counts of the merged branch deletion"
+[ -n "$(backup "$TMP/github.git" refs/backup/ heads/merged)" ] || fail "backup of the merged branch"
 
 # 4. A mirror that refuses the backup refs is left unchanged.
 cat > "$TMP/github.git/hooks/update" <<'EOF'
