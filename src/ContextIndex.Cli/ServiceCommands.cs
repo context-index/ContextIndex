@@ -479,12 +479,15 @@ public static class ServiceCommands
             return 0;
         }
         var data = File.Exists(plistPath) ? ServiceDefinition.LaunchdValue(File.ReadAllText(plistPath), ServiceDefinition.DataDirectoryVariable, "EnvironmentVariables") : null;
-        // bootout stops the daemon (SIGTERM, graceful within its ExitTimeOut) before it returns; a daemon that is not loaded has nothing to stop.
+        // A daemon that is not loaded has nothing to stop.
         foreach (var command in commands.Where(c => loaded || c[0] != "launchctl"))
         {
             Console.WriteLine("+ " + ServiceDefinition.Display(command));
             var exit = Run(command[0], command.Skip(1).ToList());
             if (exit != 0) return Fail($"'{ServiceDefinition.Display(command)}' failed (exit code {exit}).");
+            // bootout returns while the daemon is still stopping (SIGTERM, graceful within its ExitTimeOut of 45 s): wait until launchd
+            // has removed the job, so that the port is free and status reports "not installed" when this command ends.
+            if (command[0] == "launchctl") WaitUntilUnloaded(label, TimeSpan.FromSeconds(60));
         }
         Console.WriteLine($"Removed the launchd daemon {label}. The service user, the data directory{(data is null ? "" : " " + data)} and the log " +
                           $"{ServiceDefinition.MacOsLogDirectory} were kept (remove them with dscl . -delete /Users/<user> and /Groups/<user> and rm -r if they are no longer needed).");
@@ -513,6 +516,20 @@ public static class ServiceCommands
         Console.WriteLine($"  data directory: {Value(ServiceDefinition.DataDirectoryVariable, "EnvironmentVariables")}");
         Console.WriteLine($"  log:            {Value("StandardOutPath")}");
         return job?.State == "running" ? 0 : NotRunning;
+    }
+
+    private static void WaitUntilUnloaded(string label, TimeSpan timeout)
+    {
+        var watch = Stopwatch.StartNew();
+        while (Capture("launchctl", ["print", $"system/{label}"]).ExitCode == 0)
+        {
+            if (watch.Elapsed > timeout)
+            {
+                Console.Error.WriteLine($"warning: launchd still lists {label} after {timeout.TotalSeconds:0} s; check: launchctl print system/{label}");
+                return;
+            }
+            Thread.Sleep(250);
+        }
     }
 
     private static IReadOnlySet<int> DsclIds(string records, string attribute)
