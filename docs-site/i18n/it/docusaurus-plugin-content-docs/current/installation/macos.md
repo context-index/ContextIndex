@@ -84,8 +84,8 @@ Altri dettagli, anche per le app avviate dal Dock e per *command not found*: [In
 ## 4. Avvia all'accesso (launchd) {#4-start-at-login-launchd}
 
 ContextIndex non ha un elemento nella barra dei menu né un proprio elemento di login. Un agente launchd lo avvia quando accedi e lo riavvia se si arresta.
-L'archivio include un file di esempio, `contrib/launchd/local.contextindex.plist`, per un'installazione in `/opt/contextindex/current`; è
-descritto in [Esecuzione come servizio](../administration/running-as-a-service.md#macos-launchd). Per la cartella usata in questa pagina, crea
+(Il file di esempio dell'archivio, `contrib/launchd/local.contextindex.plist`, è un daemon a livello di sistema, descritto in
+[Esecuzione come servizio](../administration/running-as-a-service.md#macos-launchd).) Per la cartella usata in questa pagina, crea
 l'agente in questo modo:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
@@ -118,7 +118,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 L'agente viene eseguito con il tuo account, quindi usa la tua directory dei dati e può leggere i tuoi repository. launchd lo arresta con `SIGTERM` e l'host
 si arresta in modo ordinato (le esecuzioni di indicizzazione in corso terminano con lo stato *Interrotta*); aggiungi `<key>ExitTimeOut</key><integer>45</integer>` per concedergli
-tutti i 30 secondi. Non è disponibile un comando `contextindex service` per macOS.
+tutti i 30 secondi. Per avviare ContextIndex insieme al computer, senza accesso e con un utente di sistema separato, installalo invece
+come daemon launchd: `sudo contextindex service install` ([Esecuzione come servizio](../administration/running-as-a-service.md#macos-launchd)).
 
 launchd avvia i programmi con un `PATH` minimo. Se hai installato Git con Homebrew, aggiungi una voce `EnvironmentVariables` con
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` al file plist, altrimenti l'indicizzazione con supporto Git ripiega sulla normale indicizzazione delle cartelle. Le chiavi di configurazione vanno

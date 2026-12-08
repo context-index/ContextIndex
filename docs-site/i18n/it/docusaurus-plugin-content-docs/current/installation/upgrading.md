@@ -146,7 +146,7 @@ continuano a funzionare.
 
 ## Dall'applicazione {#from-the-application}
 
-Un'installazione diretta (un archivio di rilascio estratto, come servizio Windows, servizio systemd, agente launchd o in una console) può
+Un'installazione diretta (un archivio di rilascio estratto, come servizio Windows, servizio systemd, daemon o agente launchd, o in una console) può
 installare da sola una release più recente: **Amministrazione → Aggiornamenti**, <span class="ci-ui" data-key="UpdInstButton">Installa aggiornamento</span>, quindi
 <span class="ci-ui" data-key="UpdInstRestart">Riavvia e installa</span> (oppure `contextindex updates install <version>` e `contextindex updates install-restart`).
 Segue le stesse regole della procedura manuale descritta sotto, in modo automatizzato:

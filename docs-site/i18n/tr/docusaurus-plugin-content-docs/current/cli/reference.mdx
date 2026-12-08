@@ -25,8 +25,8 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`backup verify`](#backup-verify) | Yerel | Bir yedeği manifest dosyasına göre denetler (özetler, SQLite bütünlüğü). |
 | [`info`](#info) | Yerel | Sürüm, derleme, çalışma zamanı, veri dizini, veritabanı ve model durumu JSON olarak (tek biçim). |
 | [`version`](#version) | Yerel | Sürümü, çalışma zamanını ve eklenti API'sini gösterir (--version yalnızca sürüm numarasını yazdırır). |
-| [`service install`](#service-install) | Yerel | Web barındırıcısını Windows hizmeti veya systemd hizmeti olarak çalıştırır (docs/DEPLOYMENT.md, "Running as a service"). |
-| [`service uninstall`](#service-uninstall) | Yerel | Windows hizmetini veya systemd hizmetini kaldırır. |
+| [`service install`](#service-install) | Yerel | Web barındırıcısını Windows hizmeti, systemd hizmeti veya launchd arka plan hizmeti olarak çalıştırır (docs/DEPLOYMENT.md, "Running as a service"). |
+| [`service uninstall`](#service-uninstall) | Yerel | Windows hizmetini, systemd hizmetini veya launchd arka plan hizmetini kaldırır. |
 | [`service status`](#service-status) | Yerel | Hizmetin yüklü olup olmadığını ve çalışıp çalışmadığını gösterir (çıkış kodu 0 çalışıyor, 3 durdurulmuş, 4 yüklü değil). |
 | [`projects list`](#projects-list) | Yerel veya uzak | Projeleri klasörleriyle birlikte listeler. |
 | [`projects show`](#projects-show) | Yerel veya uzak | Bir projenin yapılandırmasını gösterir (klasörler, bağlantılar, zamanlama, embedding profili). |
@@ -623,7 +623,7 @@ contextindex version
 
 ### `contextindex service install` {#service-install}
 
-Web barındırıcısını Windows hizmeti veya systemd hizmeti olarak çalıştırır (docs/DEPLOYMENT.md, "Running as a service").
+Web barındırıcısını Windows hizmeti, systemd hizmeti veya launchd arka plan hizmeti olarak çalıştırır (docs/DEPLOYMENT.md, "Running as a service").
 
 Hiçbir veritabanı açmaz; değişikliği işletim sistemi kaydeder.
 
@@ -642,12 +642,12 @@ contextindex service install [--web <path>] [--name <name>] [--account <account>
 | `--web <path>` | Web barındırıcısının yürütülebilir dosyası. |
 | `--name <name>` | Hizmet adı (varsayılan ContextIndex). |
 | `--account <account>` | Windows: LocalService (varsayılan), NetworkService veya LocalSystem. |
-| `--user <user>` | Linux: sistem kullanıcısı (varsayılan contextindex). |
+| `--user <user>` | Linux ve macOS: sistem kullanıcısı (varsayılan contextindex, macOS'ta _contextindex). |
 | `--no-start` | Başlatmadan kaydeder. |
 
 ### `contextindex service uninstall` {#service-uninstall}
 
-Windows hizmetini veya systemd hizmetini kaldırır.
+Windows hizmetini, systemd hizmetini veya launchd arka plan hizmetini kaldırır.
 
 Hiçbir veritabanı açmaz; değişikliği işletim sistemi kaydeder.
 

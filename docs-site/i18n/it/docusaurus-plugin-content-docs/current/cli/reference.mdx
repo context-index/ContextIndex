@@ -25,8 +25,8 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`backup verify`](#backup-verify) | Locale | Controlla un backup rispetto al suo manifest (hash, integrità SQLite). |
 | [`info`](#info) | Locale | Versione, build, runtime, directory dei dati, database e stato dei modelli in formato JSON (l'unico formato). |
 | [`version`](#version) | Locale | Mostra la versione, il runtime e l'API dei plugin (--version stampa solo il numero di versione). |
-| [`service install`](#service-install) | Locale | Esegue l'host web come servizio Windows o servizio systemd (docs/DEPLOYMENT.md, "Running as a service"). |
-| [`service uninstall`](#service-uninstall) | Locale | Rimuove il servizio Windows o il servizio systemd. |
+| [`service install`](#service-install) | Locale | Esegue l'host web come servizio Windows, servizio systemd o daemon launchd (docs/DEPLOYMENT.md, "Running as a service"). |
+| [`service uninstall`](#service-uninstall) | Locale | Rimuove il servizio Windows, il servizio systemd o il daemon launchd. |
 | [`service status`](#service-status) | Locale | Mostra se il servizio è installato e in esecuzione (uscita 0 in esecuzione, 3 arrestato, 4 non installato). |
 | [`projects list`](#projects-list) | Locale o remota | Elenca i progetti con le relative cartelle. |
 | [`projects show`](#projects-show) | Locale o remota | Mostra la configurazione di un progetto (cartelle, link, pianificazione, profilo di embedding). |
@@ -623,7 +623,7 @@ contextindex version
 
 ### `contextindex service install` {#service-install}
 
-Esegue l'host web come servizio Windows o servizio systemd (docs/DEPLOYMENT.md, "Running as a service").
+Esegue l'host web come servizio Windows, servizio systemd o daemon launchd (docs/DEPLOYMENT.md, "Running as a service").
 
 Non apre alcun database; la modifica viene registrata dal sistema operativo.
 
@@ -642,12 +642,12 @@ contextindex service install [--web <path>] [--name <name>] [--account <account>
 | `--web <path>` | L'eseguibile dell'host web. |
 | `--name <name>` | Il nome del servizio (predefinito ContextIndex). |
 | `--account <account>` | Windows: LocalService (predefinito), NetworkService o LocalSystem. |
-| `--user <user>` | Linux: l'utente di sistema (predefinito contextindex). |
+| `--user <user>` | Linux e macOS: l'utente di sistema (predefinito contextindex, su macOS _contextindex). |
 | `--no-start` | Registra senza avviare. |
 
 ### `contextindex service uninstall` {#service-uninstall}
 
-Rimuove il servizio Windows o il servizio systemd.
+Rimuove il servizio Windows, il servizio systemd o il daemon launchd.
 
 Non apre alcun database; la modifica viene registrata dal sistema operativo.
 
