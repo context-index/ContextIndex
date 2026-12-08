@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# rpmlint settings of the RPM package (rpmlint -c packaging/rpm/rpmlint.toml; .github/workflows/installer-rpm.yml). Only deliberate
+# findings are filtered, each with its reason; warnings stay visible in the output.
+Filters = [
+    # Add-on software from outside the distribution belongs in /opt (FHS 3.0, 3.13); the layout is shared with the Debian package.
+    'E: dir-or-file-in-opt',
+    # Automatic dependencies are off (the bundled native libraries would become wrong Provides and Requires on optional libraries such
+    # as CUDA), so the runtime libraries are named explicitly; ICU and OpenSSL are loaded at run time and have no fixed soname.
+    'E: explicit-lib-dependency (libgcc|libstdc\+\+|libicu|openssl-libs)$',
+    # The .NET runtime, ONNX Runtime and llama.cpp libraries are built upstream with RUNPATH $ORIGIN to find their siblings.
+    'E: binary-or-shlib-defines-rpath .* \(RUNPATH: \$ORIGIN\)$',
+    # The release notes are CHANGELOG.md (packaged as documentation); the spec has no changelog of its own.
+    'E: no-changelogname-tag',
+]
