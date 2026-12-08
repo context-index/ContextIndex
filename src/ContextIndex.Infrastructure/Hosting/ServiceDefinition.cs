@@ -3,11 +3,17 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 using ContextIndex.Infrastructure.Configuration;
 
 namespace ContextIndex.Infrastructure.Hosting;
 
-/// <summary>The service manager that started the web host (none for console runs, Docker, launchd and test hosts).</summary>
+/// <summary>
+/// The service manager that started the web host (none for console runs, Docker, launchd and test hosts). launchd needs no value of its
+/// own: under it the host keeps the console lifetime (SIGTERM stops it gracefully) and restarts in-process after the first-run setup,
+/// and the launchd daemon of <c>contextindex service install</c> always sets the data directory.
+/// </summary>
 public enum ServiceManager
 {
     None,
@@ -18,7 +24,7 @@ public enum ServiceManager
 /// <summary>
 /// Names, defaults and generated configuration of ContextIndex as an operating-system service (docs/DEPLOYMENT.md, "Running as a
 /// service"): the web host uses the names and the data-directory notice, <c>contextindex service install|uninstall|status</c> the
-/// generated sc.exe arguments and systemd unit. Everything here is pure (no processes, registry or file writes) and unit-tested.
+/// generated sc.exe arguments, systemd unit and launchd property list. Everything here is pure (no processes, registry or file writes) and unit-tested.
 /// </summary>
 public static class ServiceDefinition
 {
@@ -33,6 +39,12 @@ public static class ServiceDefinition
     public const string LinuxUser = "contextindex";
     public const string LinuxDataDirectory = "/var/lib/contextindex";
     public const string SystemdUnitDirectory = "/etc/systemd/system";
+    /// <summary>The hidden system user of the launchd daemon (macOS system accounts start with '_').</summary>
+    public const string MacOsUser = "_contextindex";
+    /// <summary>The machine-wide data directory of the launchd daemon (the interactive one is ~/Library/Application Support/ContextIndex).</summary>
+    public const string MacOsDataDirectory = "/Library/Application Support/ContextIndex";
+    public const string LaunchDaemonDirectory = "/Library/LaunchDaemons";
+    public const string MacOsLogDirectory = "/Library/Logs/ContextIndex";
 
     /// <summary>
     /// Exit code of a restart that the first-run setup requested while running under a service manager (EX_TEMPFAIL): the host
@@ -52,7 +64,8 @@ public static class ServiceDefinition
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData, Environment.SpecialFolderOption.DoNotVerify), ServiceName);
 
     /// <summary>The default data directory of <c>contextindex service install</c> on this platform.</summary>
-    public static string DefaultServiceDataDirectory() => OperatingSystem.IsWindows() ? WindowsDataDirectory : LinuxDataDirectory;
+    public static string DefaultServiceDataDirectory() =>
+        OperatingSystem.IsWindows() ? WindowsDataDirectory : OperatingSystem.IsMacOS() ? MacOsDataDirectory : LinuxDataDirectory;
 
     /// <summary>
     /// Whether the data directory is configured explicitly (<c>ContextIndex:DataDirectory</c> or <c>CONTEXTINDEX_DATA</c>) rather than
@@ -234,9 +247,188 @@ public static class ServiceDefinition
         return [["systemctl", "disable", "--now", unit], ["rm", "-f", $"{SystemdUnitDirectory}/{unit}"], ["systemctl", "daemon-reload"]];
     }
 
-    /// <summary>A command line for display (POSIX shell or cmd quoting is not needed for the values used here; empty values show as "").</summary>
+    // ------------------------------------------------------------------------------------------------------------- launchd (macOS)
+
+    /// <summary>Settings of a generated launchd daemon.</summary>
+    public sealed record LaunchdSettings(string Label, string WebExecutable, string User, string Group, string DataDirectory, string LogFile);
+
+    /// <summary>The state of a loaded launchd job (<c>launchctl print system/&lt;label&gt;</c>).</summary>
+    public sealed record LaunchdJobState(string State, string? Pid, string? LastExitCode);
+
+    /// <summary>The launchd label of a service name: <c>local.contextindex</c>.</summary>
+    public static string LaunchdLabel(string serviceName)
+    {
+        ValidateServiceName(serviceName);
+        return "local." + serviceName.ToLowerInvariant();
+    }
+
+    /// <summary>The property list of the daemon: <c>/Library/LaunchDaemons/local.contextindex.plist</c>.</summary>
+    public static string LaunchdPlistPath(string serviceName) => $"{LaunchDaemonDirectory}/{LaunchdLabel(serviceName)}.plist";
+
+    /// <summary>The log file of the daemon (standard output and error): <c>/Library/Logs/ContextIndex/contextindex.log</c>.</summary>
+    public static string LaunchdLogFile(string serviceName) => $"{MacOsLogDirectory}/{LaunchdLabel(serviceName)["local.".Length..]}.log";
+
+    /// <summary>The sample daemon shipped as <c>contrib/launchd/local.contextindex.plist</c> (embedded, LF line endings).</summary>
+    public static string LaunchdPlistTemplate()
+    {
+        using var stream = typeof(ServiceDefinition).Assembly.GetManifestResourceStream("ContextIndex.Infrastructure.Hosting.local.contextindex.plist")
+                           ?? throw new InvalidOperationException("The embedded launchd property list template is missing.");
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd().ReplaceLineEndings("\n");
+    }
+
+    /// <summary>
+    /// The daemon for this installation: the template with the label, the web host executable (and its folder as working directory), the
+    /// service user and group, the data directory and the log file. Values are XML-escaped; launchd starts the program without a shell, so
+    /// paths may contain spaces.
+    /// </summary>
+    public static string RenderLaunchdPlist(string template, LaunchdSettings settings)
+    {
+        var executable = RequireLaunchdPath(settings.WebExecutable, "web host executable");
+        var data = RequireLaunchdPath(settings.DataDirectory, "data directory").TrimEnd('/');
+        if (data.Length == 0) throw new ArgumentException("The data directory must not be the root directory.");
+        var log = RequireLaunchdPath(settings.LogFile, "log file");
+        if (!IsAccountName(settings.User) || !IsAccountName(settings.Group))
+            throw new ArgumentException($"Invalid user or group name '{settings.User}' / '{settings.Group}'.");
+        var workingDirectory = executable[..executable.LastIndexOf('/')];
+        if (workingDirectory.Length == 0) throw new ArgumentException($"'{executable}' has no folder.");
+        var document = ParsePlist(template);
+        var dict = document.Root?.Element("dict") ?? throw new InvalidOperationException("The launchd template has no top-level dict.");
+        PlistValue(dict, "Label").Value = settings.Label;
+        PlistValue(dict, "ProgramArguments").Elements("string").First().Value = executable;
+        PlistValue(dict, "WorkingDirectory").Value = workingDirectory;
+        PlistValue(dict, "UserName").Value = settings.User;
+        PlistValue(dict, "GroupName").Value = settings.Group;
+        PlistValue(PlistValue(dict, "EnvironmentVariables"), DataDirectoryVariable).Value = data;
+        PlistValue(dict, "StandardOutPath").Value = log;
+        PlistValue(dict, "StandardErrorPath").Value = log;
+        // An empty internal subset would be written as "[]".
+        if (document.DocumentType is { InternalSubset: "" } doctype) doctype.InternalSubset = null;
+        // The top-level nodes (comments, DOCTYPE, plist) one per line; values contain no line breaks (control characters are refused).
+        var nodes = document.Nodes().Where(n => n is not XText).Select(n => n.ToString(SaveOptions.DisableFormatting));
+        return $"{document.Declaration}\n{string.Join('\n', nodes)}\n".ReplaceLineEndings("\n");
+    }
+
+    /// <summary>A string value of a property list's top-level dict (for example <c>ContextIndex__DataDirectory</c> of
+    /// EnvironmentVariables, or UserName); null when it is missing or the file is not an XML property list.</summary>
+    public static string? LaunchdValue(string plist, string key, string? inDict = null)
+    {
+        try
+        {
+            var dict = ParsePlist(plist).Root?.Element("dict");
+            if (dict is not null && inDict is not null) dict = PlistValue(dict, inDict);
+            return dict is null ? null : PlistValue(dict, key).Value;
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The state, process id and last exit code of <c>launchctl print system/&lt;label&gt;</c> (the job's own top-level lines).</summary>
+    public static LaunchdJobState ParseLaunchctlPrint(string output)
+    {
+        string? Value(string key) => output.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith(key + " = ", StringComparison.Ordinal))?[(key.Length + 3)..].Trim();
+        return new(Value("state") ?? "unknown", Value("pid"), Value("last exit code"));
+    }
+
+    /// <summary>
+    /// The user and group ids of <c>dscl . -list /Users UniqueID</c> or <c>dscl . -list /Groups PrimaryGroupID</c> (name and id per
+    /// line; a record may list several ids).
+    /// </summary>
+    public static IReadOnlySet<int> ParseDsclIds(string output) =>
+        output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .SelectMany(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1))
+            .Select(v => int.TryParse(v, out var id) ? id : (int?)null).OfType<int>().ToHashSet();
+
+    /// <summary>
+    /// A free id for a new system user and its group (the same number for both): the highest one below 500 (the first regular user) and
+    /// from 200 up (lower ids belong to macOS's own accounts) that is used by neither a user nor a group.
+    /// </summary>
+    public static int FreeMacOsSystemId(IReadOnlySet<int> userIds, IReadOnlySet<int> groupIds)
+    {
+        for (var id = 499; id >= 200; id--)
+            if (!userIds.Contains(id) && !groupIds.Contains(id)) return id;
+        throw new InvalidOperationException("No free system user id between 200 and 499. Create the service user yourself and pass it with --user.");
+    }
+
+    /// <summary>
+    /// The commands that create a hidden system user and its group of the same name and id (no login shell, no password, the data
+    /// directory as home), as <c>sysadminctl</c> does not create role accounts with their own group.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<string>> MacOsUserCommands(string user, int id, string home)
+    {
+        if (!IsAccountName(user)) throw new ArgumentException($"Invalid user name '{user}'.");
+        var number = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const string realName = "ContextIndex service";
+        return
+        [
+            ["dscl", ".", "-create", $"/Groups/{user}"],
+            ["dscl", ".", "-create", $"/Groups/{user}", "PrimaryGroupID", number],
+            ["dscl", ".", "-create", $"/Groups/{user}", "RealName", realName],
+            ["dscl", ".", "-create", $"/Groups/{user}", "Password", "*"],
+            ["dscl", ".", "-create", $"/Users/{user}"],
+            ["dscl", ".", "-create", $"/Users/{user}", "UniqueID", number],
+            ["dscl", ".", "-create", $"/Users/{user}", "PrimaryGroupID", number],
+            ["dscl", ".", "-create", $"/Users/{user}", "UserShell", "/usr/bin/false"],
+            ["dscl", ".", "-create", $"/Users/{user}", "NFSHomeDirectory", home],
+            ["dscl", ".", "-create", $"/Users/{user}", "RealName", realName],
+            ["dscl", ".", "-create", $"/Users/{user}", "Password", "*"],
+            ["dscl", ".", "-create", $"/Users/{user}", "IsHidden", "1"],
+        ];
+    }
+
+    /// <summary>
+    /// The commands (run as root, in this order, after the property list was written to <paramref name="plistPath"/>) that create the
+    /// service user when <paramref name="newUserId"/> is set, the data and log directories for it, enable the daemon and load (start)
+    /// it unless <paramref name="start"/> is false; then it starts at the next boot. <paramref name="userOwnedParents"/>: missing folders
+    /// between an existing user's home and the data directory.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<string>> LaunchdSetupCommands(LaunchdSettings settings, string plistPath, int? newUserId,
+        bool start = true, IReadOnlyList<string>? userOwnedParents = null)
+    {
+        var commands = new List<IReadOnlyList<string>>();
+        if (newUserId is { } id) commands.AddRange(MacOsUserCommands(settings.User, id, settings.DataDirectory));
+        if (userOwnedParents is { Count: > 0 })
+            commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.Group, .. userOwnedParents]);
+        commands.Add(["install", "-d", "-m", "0700", "-o", settings.User, "-g", settings.Group, settings.DataDirectory]);
+        // The log holds the setup token of a new installation: readable by the service user and administrators (sudo) only.
+        commands.Add(["install", "-d", "-m", "0750", "-o", settings.User, "-g", settings.Group, settings.LogFile[..settings.LogFile.LastIndexOf('/')]]);
+        commands.Add(["launchctl", "enable", $"system/{settings.Label}"]);
+        if (start) commands.Add(["launchctl", "bootstrap", "system", plistPath]);
+        return commands;
+    }
+
+    /// <summary>The commands that stop and unload the daemon and remove its property list (the user, data and log stay).</summary>
+    public static IReadOnlyList<IReadOnlyList<string>> LaunchdRemoveCommands(string serviceName) =>
+        [["launchctl", "bootout", $"system/{LaunchdLabel(serviceName)}"], ["rm", "-f", LaunchdPlistPath(serviceName)]];
+
+    private static XDocument ParsePlist(string plist)
+    {
+        // The DOCTYPE is kept but its external DTD is never loaded.
+        using var reader = XmlReader.Create(new StringReader(plist), new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, XmlResolver = null });
+        return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+    }
+
+    /// <summary>The value element that follows <c>&lt;key&gt;name&lt;/key&gt;</c> in a dict.</summary>
+    private static XElement PlistValue(XElement dict, string key) =>
+        dict.Elements("key").FirstOrDefault(k => k.Value == key)?.ElementsAfterSelf().FirstOrDefault()
+        ?? throw new InvalidOperationException($"The property list has no key '{key}'.");
+
+    private static string RequireLaunchdPath(string path, string what)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !path.StartsWith('/'))
+            throw new ArgumentException($"The {what} must be an absolute path: '{path}'.");
+        if (path.Any(char.IsControl)) throw new ArgumentException($"The {what} '{path}' contains control characters.");
+        return path;
+    }
+
+    /// <summary>
+    /// A command line for display (POSIX shell or cmd quoting is not needed for the values used here; empty values show as "", values with
+    /// whitespace or a '*' that a shell would expand are quoted).
+    /// </summary>
     public static string Display(IReadOnlyList<string> command) =>
-        string.Join(' ', command.Select(a => a.Length == 0 ? "\"\"" : a.Any(char.IsWhiteSpace) && !a.StartsWith('"') ? "\"" + a + "\"" : a));
+        string.Join(' ', command.Select(a => a.Length == 0 ? "\"\"" : (a.Any(char.IsWhiteSpace) || a.Contains('*')) && !a.StartsWith('"') ? "\"" + a + "\"" : a));
 
     /// <summary>
     /// Absolute paths without characters a unit file would interpret: whitespace and quotes (word splitting), '%' (specifiers),
