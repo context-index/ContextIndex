@@ -31,6 +31,8 @@ Requires:       libgcc
 Requires:       libstdc++
 Requires:       libicu
 Requires:       openssl-libs
+# GPU acceleration of the AI chat (Vulkan, loaded at run time); without it the chat runs on the CPU.
+Recommends:     vulkan-loader
 # The scriptlets: useradd, install, getent and systemctl.
 Requires(post): shadow-utils
 Requires(post): coreutils
@@ -53,6 +55,14 @@ contextindex (user contextindex, data directory /var/lib/contextindex).
 mkdir -p %{buildroot}/opt/contextindex %{buildroot}%{_bindir}
 cp -a %{ci_stage}/. %{buildroot}/opt/contextindex/
 echo rpm > %{buildroot}/opt/contextindex/install-source
+# Standard modes (the published files are 0744): folders 0755, ELF files and scripts 0755, everything else 0644.
+cd %{buildroot}/opt/contextindex
+find . -type d -exec chmod 0755 {} +
+find . -type f -exec chmod 0644 {} +
+find . -type f -exec sh -c 'for f; do case "$(head -c 4 "$f" | od -An -c | tr -d " ")" in 177ELF|\#!*) chmod 0755 "$f" ;; esac; done' sh {} +
+# web/ and cli/ are both self-contained and share most of the runtime: identical files become hard links (about 300 MB less on disk).
+hardlink -c .
+cd -
 ln -s ../../opt/contextindex/cli/contextindex %{buildroot}%{_bindir}/contextindex
 
 %post
