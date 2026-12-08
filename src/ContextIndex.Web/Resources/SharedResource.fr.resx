@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Déploiement</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Image de conteneur</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Installation directe</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Paquet d'installation ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Version de l'API des plugins</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Vérification des mises à jour</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>Dernière version (canal sélectionné)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Paramètres de mise à jour enregistrés.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Mise à niveau vers {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Cette instance s'exécute à partir d'une image de conteneur. Effectuez la mise à niveau en changeant la version de l'image ; ContextIndex ne pilote jamais Docker lui-même.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Cette instance a été installée par un paquet d'installation ({0}). Ses fichiers de programme appartiennent au gestionnaire de paquets, ContextIndex ne les remplace donc pas : effectuez une sauvegarde, puis installez le nouveau paquet de la version avec le gestionnaire de paquets.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Mettre à niveau avec le gestionnaire de paquets</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Commandes (fichiers Compose de production)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Revenir à la version précédente n'annule pas les migrations de base de données : restaurez la sauvegarde effectuée avant la mise à niveau (voir docs/UPGRADING.md). Les données persistantes ne sont jamais supprimées par une mise à niveau.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Le processus web n'a pas accès au socket Docker ; un administrateur recrée le conteneur.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed vaut false : les vérifications, téléchargements et installations de mises à jour sont désactivés.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall vaut false : les mises à jour sont installées par l'exploitant (installation gérée).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Cette instance s'exécute à partir d'une image de conteneur. Un conteneur ne peut pas remplacer sa propre image, et les fichiers de programme modifiés seraient perdus (l'application reviendrait silencieusement à l'ancienne version) lors de la prochaine recréation du conteneur. Récupérez le nouveau tag de l'image et recréez le conteneur.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>Cette instance a été installée par un paquet d'installation ({0}) : ses fichiers de programme appartiennent donc au gestionnaire de paquets. Installez plutôt le nouveau paquet de la version avec le gestionnaire de paquets.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Il s'agit d'une version de développement (compilée à partir des sources) ; elle n'a pas été installée à partir d'une archive de version.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Le programme ne s'exécute pas à partir d'une archive de version extraite (un dossier contenant web/, cli/ et VERSION), par exemple avec dotnet run, en tant qu'outil .NET ou avec une disposition personnalisée. Installez la nouvelle version manuellement.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Seul l'hôte web installe les mises à jour (il s'arrête et redémarre de lui-même).</value></data>
