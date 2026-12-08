@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!--
+  Windows Installer package of ContextIndex (win-x64), built by scripts/release/package-msi.ps1 with WiX Toolset 3.14 (MS-RL; no WiX
+  extension or custom action DLL, so the package contains no WiX code). Contents: the release archive unchanged in
+  C:\Program Files\ContextIndex (harvested by heat.exe into the component group ArchiveFiles), the marker file install-source ("msi")
+  next to VERSION, and the cli folder on the system PATH.
+
+  The Windows service is registered by the product itself, "contextindex service install" (src/ContextIndex.Cli/ServiceCommands.cs),
+  not by the ServiceInstall table: the CLI also creates the data directory %ProgramData%\ContextIndex with its access rules, sets
+  ContextIndex__DataDirectory for the service, configures delayed start, recovery actions and the failure flag the first-run restart
+  needs, and registers the Event Log source. One implementation for archive and MSI installations.
+
+  Upgrades (MajorUpgrade, scheduled after InstallInitialize so that a failed upgrade rolls the old version back): the old version's
+  uninstall stops and removes its service and files, the new version installs its files and registers and starts the service again.
+  The data directory is never touched by the package.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="ContextIndex" Language="1033" Version="$(var.ProductVersion)" Manufacturer="ContextIndex"
+           UpgradeCode="AEC86B78-1A8B-4513-B327-B021F500D9AC">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="ContextIndex $(var.DisplayVersion)" Comments="ContextIndex $(var.DisplayVersion) (win-x64)" />
+
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of ContextIndex is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- The service is stopped by "contextindex service uninstall" before the files are removed; Restart Manager must not stop or restart it. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPCOMMENTS" Value="Version $(var.DisplayVersion)" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/context-index/ContextIndex" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="ContextIndex" />
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="InstallSource" Guid="*">
+        <File Id="InstallSourceFile" Name="install-source" Source="$(var.InstallSourceFile)" KeyPath="yes" />
+        <Environment Id="CliOnPath" Name="PATH" Value="[INSTALLFOLDER]cli" Part="last" Action="set" System="yes" Permanent="no" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="ContextIndex" Level="1" Absent="disallow">
+      <ComponentGroupRef Id="ArchiveFiles" />
+      <ComponentRef Id="InstallSource" />
+    </Feature>
+
+    <!-- Deferred, not impersonated: the CLI runs as LocalSystem (elevated). The command line is formatted when the script is written. -->
+    <CustomAction Id="ServiceInstall" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="check"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; service install" />
+    <CustomAction Id="ServiceInstallRollback" Directory="INSTALLFOLDER" Execute="rollback" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; service uninstall" />
+    <CustomAction Id="ServiceUninstall" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="no" Return="check"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; service uninstall" />
+    <CustomAction Id="ServiceUninstallRollback" Directory="INSTALLFOLDER" Execute="rollback" Impersonate="no" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; service install" />
+
+    <InstallExecuteSequence>
+      <!-- Uninstall, also the old version's removal during an upgrade: the service goes before its files. -->
+      <Custom Action="ServiceUninstallRollback" Before="ServiceUninstall">REMOVE~="ALL"</Custom>
+      <Custom Action="ServiceUninstall" Before="RemoveFiles">REMOVE~="ALL"</Custom>
+      <!-- New installation and upgrade (a repair keeps the registered service). -->
+      <Custom Action="ServiceInstallRollback" Before="ServiceInstall">NOT Installed AND NOT REMOVE~="ALL"</Custom>
+      <Custom Action="ServiceInstall" Before="InstallFinalize">NOT Installed AND NOT REMOVE~="ALL"</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>
