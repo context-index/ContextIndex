@@ -34,6 +34,9 @@ public sealed class CloudDownloadManager(IServiceScopeFactory scopes, ILogger<Cl
     /// <summary>True while the download runs in this process.</summary>
     public bool IsRunning(string id) => running.TryGetValue(id, out var r) && !r.Task.IsCompleted;
 
+    /// <summary>The downloads that run in this process now.</summary>
+    public IReadOnlySet<string> RunningIds() => running.Where(r => !r.Value.Task.IsCompleted).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
+
     /// <summary>Bytes of the part in progress (verified parts are counted from the stored state).</summary>
     public long InProgressBytes(string id) => progress.GetValueOrDefault(id);
 
@@ -151,17 +154,20 @@ public sealed partial class CloudService
     {
         PluginAccess.EnsureAdministrator(scope);
         EnsureEnabled();
+        // Taken before the state is read: a download that ends in between was read as running, which it was, not as interrupted.
+        var running = Downloads.RunningIds();
         var state = await store.ReadDownloadsAsync(db, cancellationToken);
         var visible = new List<CloudDownloadInfo>();
         foreach (var download in state.Downloads.Values.OrderByDescending(d => d.StartedAt))
-            if (await CanAccessDownloadAsync(download, cancellationToken)) visible.Add(DownloadInfo(download));
+            if (await CanAccessDownloadAsync(download, cancellationToken)) visible.Add(DownloadInfo(download, running.Contains(download.Id)));
         return visible;
     }
 
-    private CloudDownloadInfo DownloadInfo(CloudDownloadState d)
+    /// <param name="runningAtRead">The download ran when <paramref name="d"/> was read (a running download is interrupted only when it did not).</param>
+    private CloudDownloadInfo DownloadInfo(CloudDownloadState d, bool runningAtRead)
     {
         var done = d.Parts.Where(p => p.Done).Sum(p => p.Size);
-        var active = Downloads.IsRunning(d.Id);
+        var active = runningAtRead || Downloads.IsRunning(d.Id);
         var status = d.Status == "running" && !active ? "interrupted" : d.Status;
         var partial = active ? Downloads.InProgressBytes(d.Id) : d.Status is "completed" or "cancelled" ? 0 : PartialBytes(d);
         return new CloudDownloadInfo(d.Id, d.ArtifactId, d.PluginId, d.Kind, d.Version, status, d.TotalBytes,
@@ -195,7 +201,8 @@ public sealed partial class CloudService
         var pluginId = string.IsNullOrWhiteSpace(request.PluginId) ? null : Clip(request.PluginId, 100);
         var (download, refusal) = await OpenDownloadAsync(scope, artifactId, pluginId, cancellationToken);
         if (refusal is not null) throw DownloadFailure(refusal);
-        return DownloadInfo(download!);
+        // Just started: running (a small download may already have completed, which the next list shows).
+        return DownloadInfo(download!, runningAtRead: true);
     }
 
     /// <summary>
