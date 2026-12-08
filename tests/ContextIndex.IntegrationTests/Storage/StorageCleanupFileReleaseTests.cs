@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using static ContextIndex.IntegrationTests.Storage.StorageTestSupport;
+using static ContextIndex.IntegrationTests.Storage.StorageCleanupFileReleaseTests;
 
 namespace ContextIndex.IntegrationTests.Storage;
 
@@ -27,7 +28,7 @@ namespace ContextIndex.IntegrationTests.Storage;
 /// </summary>
 public sealed class StorageCleanupFileReleaseTests
 {
-    private static readonly CancellationToken Ct = CancellationToken.None;
+    internal static readonly CancellationToken Ct = CancellationToken.None;
 
     private static async Task UseAsync(TestEnvironment env)
     {
@@ -36,7 +37,7 @@ public sealed class StorageCleanupFileReleaseTests
                 new SearchRequest { Query = "warehouse ledger orders", Mode = mode }, Ct));
     }
 
-    private static string[] GroupOf(string file) => SqliteDatabaseFiles.Files(file).Append(file + SqliteDatabaseFiles.PendingSuffix).ToArray();
+    internal static string[] GroupOf(string file) => SqliteDatabaseFiles.Files(file).Append(file + SqliteDatabaseFiles.PendingSuffix).ToArray();
 
     /// <summary>A handle like the one SQLite (or another process) holds: read and write sharing, no delete sharing.</summary>
     private static FileStream Hold(string file) => new(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
@@ -44,14 +45,14 @@ public sealed class StorageCleanupFileReleaseTests
     private static Task<List<AuditEvent>> AuditAsync(TestEnvironment env, string action) =>
         env.WithScopeAsync(sp => sp.GetRequiredService<ContextIndexDbContext>().AuditEvents.AsNoTracking().Where(a => a.Action == action).OrderBy(a => a.Id).ToListAsync());
 
-    private static Task<StorageCleanupReport> ListAsync(TestEnvironment env) =>
+    internal static Task<StorageCleanupReport> ListAsync(TestEnvironment env) =>
         env.WithScopeAsync(sp => sp.GetRequiredService<ProjectStorageCleanupService>().ListAsync(Admin, Ct));
 
-    private static Task<StorageCleanupResult> RemoveAsync(TestEnvironment env, string key) =>
+    internal static Task<StorageCleanupResult> RemoveAsync(TestEnvironment env, string key) =>
         env.WithScopeAsync(sp => sp.GetRequiredService<ProjectStorageCleanupService>().RemoveAsync(Admin, new StorageCleanupRequest([key], false, "REMOVE"), Ct));
 
     /// <summary>An indexed and searched project whose project row is gone (and, for a file without a row, whose database row was closed).</summary>
-    private static async Task<(ProjectDatabase Database, string File)> LeftoverAsync(TestEnvironment env, string kind)
+    internal static async Task<(ProjectDatabase Database, string File)> LeftoverAsync(TestEnvironment env, string kind)
     {
         await CreateAndIndexAsync(env, "alpha", null);
         await UseAsync(env);
@@ -179,6 +180,65 @@ public sealed class StorageCleanupFileReleaseTests
     }
 
     [Fact]
+    public async Task An_idle_server_releases_the_project_file_between_requests()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await CreateAndIndexAsync(env, "alpha", null);
+        var database = Assert.Single(await DatabasesAsync(env, "alpha"));
+        using (var lease = await env.Services.GetRequiredService<KnowledgeStorePool>().AcquireAsync(database, Ct))
+            await lease.Store.GetGenerationAsync(Ct);
+        var file = SqliteFile(env, database);
+        // A separate CLI process cannot clear the web server's native pools. Even with its store cached,
+        // the server must have closed the OS handle before the CLI starts removing the project.
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+        var status = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().DeleteAndWaitAsync(Admin, "alpha", TimeSpan.FromMinutes(2), Ct));
+        Assert.Equal(ProjectDeletionStates.Completed, status.State);
+        Assert.All(GroupOf(file), path => Assert.False(File.Exists(path), path));
+        Assert.True(Assert.Single(await AuditAsync(env, "project.deleted")).Success);
+    }
+
+    [Fact]
+    public async Task An_interrupted_removal_leaves_its_marker_and_a_stale_marker_never_deletes_a_database_in_use()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        var installation = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectStorageSettings>().GetInstallationIdAsync(Ct));
+        var directory = env.Services.GetRequiredService<ProjectDatabaseLocator>().SqliteDirectory;
+        Directory.CreateDirectory(directory);
+        // A removal stopped between writing its marker and deleting the files (a stop, a crash): the files are recent, the marker is the record.
+        var ghost = Path.Combine(directory, DatabaseNames.SqliteFile(installation, "ghost", 1));
+        await File.WriteAllTextAsync(ghost, "x");
+        await File.WriteAllTextAsync(ghost + "-wal", "x");
+        await File.WriteAllTextAsync(ghost + SqliteDatabaseFiles.PendingSuffix,
+            """{"location":"ghost","requestedAt":"2026-11-28T10:00:00+00:00","requestedBy":"admin","reason":"Removed by the storage cleanup."}""");
+        var listed = Assert.Single((await ListAsync(env)).Orphans);
+        Assert.Equal(("ghost", true), (listed.ProjectId, listed.DeletionPending));
+
+        // A marker next to the database of an existing project (stale): the database is kept, only the marker goes.
+        await CreateAndIndexAsync(env, "alpha", null);
+        var alpha = SqliteFile(env, Assert.Single(await DatabasesAsync(env, "alpha")));
+        await File.WriteAllTextAsync(alpha + SqliteDatabaseFiles.PendingSuffix, "{}");
+
+        var result = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectStorageCleanupService>().CompletePendingDeletionsAsync(Ct));
+        Assert.Equal((1, 0, 1), (result.Removed, result.StillInUse, result.Stale));
+        Assert.All(GroupOf(ghost), f => Assert.False(File.Exists(f), f));
+        Assert.True(File.Exists(alpha));
+        Assert.False(File.Exists(alpha + SqliteDatabaseFiles.PendingSuffix));
+        var completed = Assert.Single(await AuditAsync(env, ProjectStorageCleanupService.PendingDeletionAction));
+        Assert.Equal("ghost", completed.Target);
+        Assert.Contains("admin", completed.Details, StringComparison.Ordinal);
+        await UseAsync(env);
+        Assert.Empty((await ListAsync(env)).Orphans);
+    }
+}
+
+/// <summary>
+/// Which native SQLite handles stay pooled. These tests compare native handles, so they run alone: other tests clear every SQLite pool of the
+/// process when their environment ends (<see cref="SqliteConnection.ClearAllPools"/>), which would close a handle under a running test.
+/// </summary>
+[Collection(SqliteNativePoolCollection.Name)]
+public sealed class SqliteNativePoolTests
+{
+    [Fact]
     public async Task Reads_reuse_the_configured_native_handle_until_the_operation_ends()
     {
         await using var env = await TestEnvironment.CreateAsync();
@@ -238,55 +298,10 @@ public sealed class StorageCleanupFileReleaseTests
             SqliteConnection.ClearPool(unrelated);
         }
     }
+}
 
-    [Fact]
-    public async Task An_idle_server_releases_the_project_file_between_requests()
-    {
-        await using var env = await TestEnvironment.CreateAsync();
-        await CreateAndIndexAsync(env, "alpha", null);
-        var database = Assert.Single(await DatabasesAsync(env, "alpha"));
-        using (var lease = await env.Services.GetRequiredService<KnowledgeStorePool>().AcquireAsync(database, Ct))
-            await lease.Store.GetGenerationAsync(Ct);
-        var file = SqliteFile(env, database);
-        // A separate CLI process cannot clear the web server's native pools. Even with its store cached,
-        // the server must have closed the OS handle before the CLI starts removing the project.
-        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
-        var status = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().DeleteAndWaitAsync(Admin, "alpha", TimeSpan.FromMinutes(2), Ct));
-        Assert.Equal(ProjectDeletionStates.Completed, status.State);
-        Assert.All(GroupOf(file), path => Assert.False(File.Exists(path), path));
-        Assert.True(Assert.Single(await AuditAsync(env, "project.deleted")).Success);
-    }
-
-    [Fact]
-    public async Task An_interrupted_removal_leaves_its_marker_and_a_stale_marker_never_deletes_a_database_in_use()
-    {
-        await using var env = await TestEnvironment.CreateAsync();
-        var installation = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectStorageSettings>().GetInstallationIdAsync(Ct));
-        var directory = env.Services.GetRequiredService<ProjectDatabaseLocator>().SqliteDirectory;
-        Directory.CreateDirectory(directory);
-        // A removal stopped between writing its marker and deleting the files (a stop, a crash): the files are recent, the marker is the record.
-        var ghost = Path.Combine(directory, DatabaseNames.SqliteFile(installation, "ghost", 1));
-        await File.WriteAllTextAsync(ghost, "x");
-        await File.WriteAllTextAsync(ghost + "-wal", "x");
-        await File.WriteAllTextAsync(ghost + SqliteDatabaseFiles.PendingSuffix,
-            """{"location":"ghost","requestedAt":"2026-11-28T10:00:00+00:00","requestedBy":"admin","reason":"Removed by the storage cleanup."}""");
-        var listed = Assert.Single((await ListAsync(env)).Orphans);
-        Assert.Equal(("ghost", true), (listed.ProjectId, listed.DeletionPending));
-
-        // A marker next to the database of an existing project (stale): the database is kept, only the marker goes.
-        await CreateAndIndexAsync(env, "alpha", null);
-        var alpha = SqliteFile(env, Assert.Single(await DatabasesAsync(env, "alpha")));
-        await File.WriteAllTextAsync(alpha + SqliteDatabaseFiles.PendingSuffix, "{}");
-
-        var result = await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectStorageCleanupService>().CompletePendingDeletionsAsync(Ct));
-        Assert.Equal((1, 0, 1), (result.Removed, result.StillInUse, result.Stale));
-        Assert.All(GroupOf(ghost), f => Assert.False(File.Exists(f), f));
-        Assert.True(File.Exists(alpha));
-        Assert.False(File.Exists(alpha + SqliteDatabaseFiles.PendingSuffix));
-        var completed = Assert.Single(await AuditAsync(env, ProjectStorageCleanupService.PendingDeletionAction));
-        Assert.Equal("ghost", completed.Target);
-        Assert.Contains("admin", completed.Details, StringComparison.Ordinal);
-        await UseAsync(env);
-        Assert.Empty((await ListAsync(env)).Orphans);
-    }
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class SqliteNativePoolCollection
+{
+    public const string Name = "SQLite native pools";
 }
