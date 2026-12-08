@@ -295,8 +295,8 @@ public sealed class InstallLogicTests : IDisposable
         Assert.Contains("_arm64.deb", Command(PackageInstall.Deb, "linux-arm64").Code, StringComparison.Ordinal);
         var rpm = Command(PackageInstall.Rpm, "linux-x64");
         Assert.Equal(UpgradeCommandKinds.Rpm, rpm.Kind);
-        Assert.Contains("sudo dnf install ./contextindex-0.9.0~beta.2.x86_64.rpm", rpm.Code, StringComparison.Ordinal);
-        Assert.Contains(".aarch64.rpm", Command(PackageInstall.Rpm, "linux-arm64").Code, StringComparison.Ordinal);
+        Assert.Contains("sudo dnf install ./contextindex-0.9.0~beta.2-1.x86_64.rpm", rpm.Code, StringComparison.Ordinal);
+        Assert.Contains("-1.aarch64.rpm", Command(PackageInstall.Rpm, "linux-arm64").Code, StringComparison.Ordinal);
         var msi = Command(PackageInstall.Msi, "win-x64");
         Assert.Equal(UpgradeCommandKinds.Msi, msi.Kind);
         Assert.Equal("powershell", msi.Language);
