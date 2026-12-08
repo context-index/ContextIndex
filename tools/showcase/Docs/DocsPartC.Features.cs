@@ -396,6 +396,7 @@ public sealed partial class DocsPartC
                 { "commands", "[data-ui-id='admin.updates.upgrade.manual-commands']" },
             });
         await CaptureContainerUpgradeAsync(page, variant);
+        await CapturePackageUpgradeAsync(page, variant);
     }
 
     /// <summary>
@@ -426,6 +427,35 @@ public sealed partial class DocsPartC
         finally
         {
             Environment.SetEnvironmentVariable(containerVariable, before);
+        }
+    }
+
+    /// <summary>
+    /// The same section in an installation made by an installer package ("Upgrading" of docs-site/docs/administration/updates.mdx): the package
+    /// manager's commands. The showcase is no package installation, so the marker is set for this one page load only.
+    /// </summary>
+    private async Task CapturePackageUpgradeAsync(IPage page, DocsVariant variant)
+    {
+        var before = ContextIndex.Infrastructure.Updates.PackageInstall.Current;
+        ContextIndex.Infrastructure.Updates.PackageInstall.Current = ContextIndex.Infrastructure.Updates.PackageInstall.Deb;
+        try
+        {
+            await GotoAsync(page, "/admin/updates?tab=available");
+            if (await page.Locator("[data-ui-id='admin.updates.upgrade.package']").CountAsync() == 0)
+            {
+                log($"    updates/package [{variant}]: no newer release in the last check; the previous capture is kept");
+                return;
+            }
+            await SettleAsync(page);
+            await DetailAsync(page, variant, "updates/package", "[data-ui-id='admin.updates.upgrade.package']", new Regions
+            {
+                { "release", "[data-testid=update-package-release]" },
+                { "commands", "[data-testid=update-command-deb]" },
+            });
+        }
+        finally
+        {
+            ContextIndex.Infrastructure.Updates.PackageInstall.Current = before;
         }
     }
 

@@ -145,7 +145,52 @@ public sealed record UpdateCheckState
 }
 
 /// <summary>How this instance was deployed (decides which upgrade path the UI offers).</summary>
-public enum DeploymentKind { Direct, Container }
+/// <remarks><see cref="Package"/>: installed by an installer package (<see cref="PackageInstall"/>); its package manager owns the program files.</remarks>
+public enum DeploymentKind { Direct, Container, Package }
+
+/// <summary>
+/// The installer packages (msi, pkg, deb, rpm) write the marker <c>install-source</c> with one word next to <c>VERSION</c> in the installation
+/// folder. Such an installation is upgraded with its package manager, never by the in-app installation (it would replace files the package
+/// manager owns).
+/// </summary>
+public static class PackageInstall
+{
+    public const string MarkerFile = "install-source";
+    public const string Msi = "msi";
+    public const string Pkg = "pkg";
+    public const string Deb = "deb";
+    public const string Rpm = "rpm";
+
+    /// <summary>The package this process was installed from (read once, from the folder above the program's own folder), null when none.</summary>
+    public static string? Current { get; internal set; } = Detect(AppContext.BaseDirectory);
+
+    /// <summary>The marker's package type, null for a missing, empty, unknown or unreadable marker.</summary>
+    public static string? Parse(string? text) => text?.Trim().ToLowerInvariant() is var source && source is Msi or Pkg or Deb or Rpm ? source : null;
+
+    /// <summary>Reads the marker of the installation whose <c>web</c> or <c>cli</c> folder is <paramref name="baseDirectory"/>.</summary>
+    public static string? Detect(string baseDirectory)
+    {
+        try
+        {
+            var root = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(baseDirectory)));
+            if (root is null || !File.Exists(Path.Combine(root, Install.InstallationLayout.VersionFile))) return null;
+            var marker = new FileInfo(Path.Combine(root, MarkerFile));
+            return marker is { Exists: true, Length: <= 64 } ? Parse(File.ReadAllText(marker.FullName)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The Debian and RPM form of a version: the prerelease separator becomes <c>~</c> (sorts before the release), build metadata is dropped.</summary>
+    public static string LinuxVersion(string version)
+    {
+        var core = version.Split('+', 2)[0];
+        var dash = core.IndexOf('-');
+        return dash < 0 ? core : core[..dash] + "~" + core[(dash + 1)..];
+    }
+}
 
 /// <summary>Everything the updates page shows.</summary>
 public sealed record UpdateStatus
@@ -153,6 +198,8 @@ public sealed record UpdateStatus
     public required ProductBuild Installed { get; init; }
     public required string RuntimeIdentifier { get; init; }
     public required DeploymentKind Deployment { get; init; }
+    /// <summary>The installer package (<see cref="PackageInstall"/>: msi, pkg, deb or rpm) when <see cref="Deployment"/> is Package, else null.</summary>
+    public string? PackageSource { get; init; }
     public required UpdateSettings Settings { get; init; }
     public required bool AllowedByConfiguration { get; init; }
     public string? Repository { get; init; }

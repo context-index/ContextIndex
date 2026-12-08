@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-472 screenshots, 8442 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `c5300398`.
+473 screenshots, 8460 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `d1a0e4a2`.
 
 | Status | Variants |
 |---|---|
-| valid | 7938 |
-| outdated | 504 |
-| missing | 0 |
+| valid | 7596 |
+| outdated | 846 |
+| missing | 18 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -187,21 +187,21 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 365 | 6116 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 365 | 6116 | admin | 0/18 |  |
-| `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 365 | 6119 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 365 | 6119 | admin | 0/18 |  |
+| `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 115 | 329 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-installed` | detail | `/admin/models` | HfEmbeddingSection | 29 | 71 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-search` | detail | `/admin/models` | HfEmbeddingSection | 29 | 51 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-unusable` | detail | `/admin/models` | HfEmbeddingSection | 29 | 74 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 115 | 329 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-installed` | detail | `/admin/models` | HfEmbeddingSection | 29 | 71 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-search` | detail | `/admin/models` | HfEmbeddingSection | 29 | 51 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-unusable` | detail | `/admin/models` | HfEmbeddingSection | 29 | 74 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 365 | 6116 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 365 | 6119 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -211,7 +211,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 365 | 6116 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 365 | 6119 | admin | 0/18 |  |
 
 ### explorer
 
@@ -555,8 +555,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -580,7 +580,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 365 | 6116 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 365 | 6119 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -714,15 +714,16 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 18/18 | administration/updates.mdx |
-| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 18/18 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 77 | 203 | admin | 18/18 | administration/updates.mdx |
-| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 18/18 |  |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 77 | 209 | admin | 18/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 18/18 | administration/updates.mdx |
-| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 77 | 209 | admin | 18/18 |  |
-| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 77 | 203 | admin | 18/18 |  |
-| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 77 | 166 | admin | 18/18 |  |
+| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 0/18 | administration/updates.mdx |
+| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 0/18 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 77 | 203 | admin | 0/18 | administration/updates.mdx |
+| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 0/18 |  |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 77 | 209 | admin | 0/18 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 0/18 | administration/updates.mdx |
+| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 77 | 209 | admin | 0/18 |  |
+| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 77 | 203 | admin | 0/18 |  |
+| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 77 | 166 | admin | 0/18 |  |
 
 ### usage-statistics
 
@@ -895,7 +896,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | TopBar | `interface/topbar`, `plugin-ui/top-bar` |
 | TwoFactorSetup | `sign-in/two-factor-setup` |
 | UpdateInstallPanel | `updates/install` |
-| UpdatesPage | `updates/container`, `updates/page`, `updates/save-bar`, `updates/security-release`, `updates/settings`, `updates/tab-available`, `updates/tab-current`, `updates/tab-history` |
+| UpdatesPage | `updates/container`, `updates/package`, `updates/page`, `updates/save-bar`, `updates/security-release`, `updates/settings`, `updates/tab-available`, `updates/tab-current`, `updates/tab-history` |
 | UsageStatisticsExplanation | `usage-statistics/settings` |
 | UsageStatisticsPage | `usage-statistics/feature-usage`, `usage-statistics/page` |
 | UsageStatisticsPanel | `usage-statistics/last-sent`, `usage-statistics/plugin-meters`, `usage-statistics/plugin-sharing`, `usage-statistics/status` |
@@ -909,49 +910,49 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 472 |
-| Routes | 472 |
-| Icon | 469 |
-| Button | 456 |
-| FrameSweep | 456 |
-| Callout | 445 |
-| Badge | 422 |
-| Dialog | 400 |
-| PluginTeaser | 383 |
-| Section | 370 |
-| ErrorState | 343 |
-| BrandWordmark | 339 |
+| App | 473 |
+| Routes | 473 |
+| Icon | 470 |
+| Button | 457 |
+| FrameSweep | 457 |
+| Callout | 446 |
+| Badge | 423 |
+| Dialog | 401 |
+| PluginTeaser | 384 |
+| Section | 371 |
+| ErrorState | 344 |
+| BrandWordmark | 340 |
+| TextField | 337 |
+| LogoProgress | 336 |
 | Skeleton | 336 |
-| TextField | 336 |
-| LogoProgress | 335 |
-| Checkbox | 334 |
-| BrandedPageTitle | 330 |
+| Checkbox | 335 |
+| BrandedPageTitle | 331 |
 | Orbit | 329 |
 | StatusChip | 329 |
-| PageHeader | 300 |
-| EmptyState | 286 |
-| CopyButton | 282 |
+| PageHeader | 301 |
+| EmptyState | 287 |
+| CopyButton | 283 |
 | Pagination | 279 |
-| Card | 274 |
-| Select | 269 |
-| SelectOption | 269 |
+| Card | 275 |
+| Select | 270 |
+| SelectOption | 270 |
 | DataTable | 264 |
 | SortHeader | 264 |
-| CodeBlock | 250 |
-| IndexScan | 226 |
-| TabBar | 220 |
-| TabPanel | 220 |
-| Tabs | 220 |
+| CodeBlock | 251 |
+| IndexScan | 227 |
+| TabBar | 221 |
+| TabPanel | 221 |
+| Tabs | 221 |
 | Menu | 201 |
 | MenuItem | 201 |
 | Kbd | 178 |
 | RadioCards | 177 |
-| NumberField | 174 |
-| PageTabs | 151 |
+| NumberField | 175 |
+| PageTabs | 152 |
 | BrandMark | 145 |
 | Drawer | 145 |
 | PluginSettingField | 145 |
-| SettingsSaveBar | 134 |
+| SettingsSaveBar | 135 |
 | LanguageSwitch | 132 |
 | Avatar | 131 |
 | SegmentedControl | 131 |
@@ -1163,11 +1164,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginVectorSpacesSection | 15 |
 | ProjectDetailPage | 15 |
 | RelationshipTable | 15 |
+| ReleaseTimeline | 15 |
 | TokenUsageSummaryView | 15 |
+| UpdateInstallPanel | 15 |
+| UpdatesPage | 15 |
 | FileLimitsPanel | 14 |
-| ReleaseTimeline | 14 |
-| UpdateInstallPanel | 14 |
-| UpdatesPage | 14 |
 | ChatUsageView | 13 |
 | CompletenessAlert | 13 |
 | ImpactReportView | 13 |
@@ -1217,11 +1218,19 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `embeddings/accelerators` | all | outdated | changed: code, style |
-| `embeddings/calibration` | all | outdated | changed: code, style |
-| `embeddings/nvidia-vulkan` | all | outdated | changed: code, style |
-| `embeddings/vulkan-driver` | all | outdated | changed: code, style |
-| `indexing/all-running` | all | outdated | changed: code, style |
+| `embeddings/accelerators` | all | outdated | changed: code, style, text, capture |
+| `embeddings/calibration` | all | outdated | changed: code, style, text, capture |
+| `embeddings/catalog-compatibility` | all | outdated | changed: capture |
+| `embeddings/hardware` | all | outdated | changed: capture |
+| `embeddings/hf-check-incompatible` | all | outdated | changed: capture |
+| `embeddings/hf-check-ok` | all | outdated | changed: capture |
+| `embeddings/hf-installed` | all | outdated | changed: capture |
+| `embeddings/hf-search` | all | outdated | changed: capture |
+| `embeddings/hf-unusable` | all | outdated | changed: capture |
+| `embeddings/live-usage` | all | outdated | changed: capture |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, style, text, capture |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, style, text, capture |
+| `indexing/all-running` | all | outdated | changed: code, style, capture |
 | `indexing/diagnostics` | all | outdated | changed: code, style |
 | `indexing/now` | all | outdated | changed: code, style |
 | `indexing/page` | all | outdated | changed: code, style |
@@ -1244,4 +1253,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/tab-sources` | all | outdated | changed: code, style |
 | `projects/wizard-details` | all | outdated | changed: code, style |
 | `projects/wizard-errors` | all | outdated | changed: code, style |
-| `search/reranked` | all | outdated | changed: code, style |
+| `release-notes/new-for-you` | all | outdated | changed: code, capture |
+| `release-notes/page` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, style, text |
+| `updates/container` | all | outdated | changed: code, capture |
+| `updates/install` | all | outdated | changed: code, capture |
+| `updates/package` | all | missing | not generated yet |
+| `updates/page` | all | outdated | changed: code |
+| `updates/save-bar` | all | outdated | changed: code |
+| `updates/security-release` | all | outdated | changed: code, capture |
+| `updates/settings` | all | outdated | changed: code |
+| `updates/tab-available` | all | outdated | changed: code |
+| `updates/tab-current` | all | outdated | changed: code |
+| `updates/tab-history` | all | outdated | changed: code |

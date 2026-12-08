@@ -163,6 +163,48 @@ public sealed class InstallLogicTests : IDisposable
     }
 
     [Fact]
+    public void An_installer_package_is_upgraded_by_its_package_manager_not_in_place()
+    {
+        var readiness = InstallReadinessEvaluator.Evaluate(Possible() with { Deployment = DeploymentKind.Package, PackageSource = PackageInstall.Deb });
+        var blocker = Assert.Single(readiness.Blockers);
+        Assert.Equal(InstallBlockers.Package, blocker.Code);
+        Assert.Contains("(deb)", blocker.Detail, StringComparison.Ordinal);
+        Assert.False(readiness.Possible);
+    }
+
+    [Theory]
+    [InlineData("deb", "deb")]
+    [InlineData(" RPM\n", "rpm")]
+    [InlineData("msi\r\n", "msi")]
+    [InlineData("pkg", "pkg")]
+    [InlineData("", null)]
+    [InlineData("   ", null)]
+    [InlineData("snap", null)]
+    [InlineData("deb rpm", null)]
+    [InlineData(null, null)]
+    public void The_install_source_marker_names_only_a_known_package(string? text, string? expected) =>
+        Assert.Equal(expected, PackageInstall.Parse(text));
+
+    [Fact]
+    public void The_install_source_marker_is_read_next_to_VERSION_only()
+    {
+        var root = FakeInstallation.Create(temp, "1.0.0", OperatingSystem.IsWindows());
+        var web = Path.Combine(root, "web");
+        Assert.Null(PackageInstall.Detect(web));
+        File.WriteAllText(Path.Combine(root, PackageInstall.MarkerFile), "rpm\n");
+        Assert.Equal(PackageInstall.Rpm, PackageInstall.Detect(web));
+        Assert.Equal(PackageInstall.Rpm, PackageInstall.Detect(Path.Combine(root, "cli") + Path.DirectorySeparatorChar));
+        File.WriteAllText(Path.Combine(root, PackageInstall.MarkerFile), "unknown");
+        Assert.Null(PackageInstall.Detect(web));
+        File.WriteAllText(Path.Combine(root, PackageInstall.MarkerFile), new string(' ', 100) + "deb");
+        Assert.Null(PackageInstall.Detect(web));
+        // A marker without VERSION next to it is not an installation.
+        File.WriteAllText(Path.Combine(root, PackageInstall.MarkerFile), "deb");
+        File.Delete(Path.Combine(root, InstallationLayout.VersionFile));
+        Assert.Null(PackageInstall.Detect(web));
+    }
+
+    [Fact]
     public void A_folder_the_service_account_cannot_write_is_explained_with_the_commands_an_administrator_runs()
     {
         var parent = Path.GetDirectoryName(Possible().Layout!.Root)!;
@@ -230,6 +272,41 @@ public sealed class InstallLogicTests : IDisposable
         Assert.Contains("migrate --confirm-backup", commands[1].Code, StringComparison.Ordinal);
         Assert.Contains("docker pull ghcr.io/acme/contextindex:1.2.0", commands[2].Code, StringComparison.Ordinal);
         Assert.DoesNotContain(":latest", string.Concat(commands.Select(c => c.Code)), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("1.2.0", "1.2.0")]
+    [InlineData("0.9.0-beta.1", "0.9.0~beta.1")]
+    [InlineData("1.0.0-rc.2+abcdef1", "1.0.0~rc.2")]
+    [InlineData("1.0.0-rc-2", "1.0.0~rc-2")]
+    public void Linux_packages_sort_a_prerelease_before_its_release(string version, string expected) =>
+        Assert.Equal(expected, PackageInstall.LinuxVersion(version));
+
+    [Fact]
+    public void Installer_packages_get_the_package_manager_commands()
+    {
+        UpgradeCommand Command(string source, string rid) =>
+            UpgradeCommands.For(DeploymentKind.Package, null, "0.9.0-beta.1", "0.9.0-beta.2", rid, "acme/contextindex", "/data", windows: false, macOs: false, source).Single();
+
+        var deb = Command(PackageInstall.Deb, "linux-x64");
+        Assert.Equal(UpgradeCommandKinds.Deb, deb.Kind);
+        Assert.Contains("sudo apt install ./contextindex_0.9.0~beta.2_amd64.deb", deb.Code, StringComparison.Ordinal);
+        Assert.Contains("--data /data backup", deb.Code, StringComparison.Ordinal);
+        Assert.Contains("_arm64.deb", Command(PackageInstall.Deb, "linux-arm64").Code, StringComparison.Ordinal);
+        var rpm = Command(PackageInstall.Rpm, "linux-x64");
+        Assert.Equal(UpgradeCommandKinds.Rpm, rpm.Kind);
+        Assert.Contains("sudo dnf install ./contextindex-0.9.0~beta.2.x86_64.rpm", rpm.Code, StringComparison.Ordinal);
+        Assert.Contains(".aarch64.rpm", Command(PackageInstall.Rpm, "linux-arm64").Code, StringComparison.Ordinal);
+        var msi = Command(PackageInstall.Msi, "win-x64");
+        Assert.Equal(UpgradeCommandKinds.Msi, msi.Kind);
+        Assert.Equal("powershell", msi.Language);
+        Assert.Contains("msiexec /i contextindex-0.9.0-beta.2-win-x64.msi", msi.Code, StringComparison.Ordinal);
+        var pkg = Command(PackageInstall.Pkg, "osx-arm64");
+        Assert.Equal(UpgradeCommandKinds.Pkg, pkg.Kind);
+        Assert.Contains("sudo installer -pkg contextindex-0.9.0-beta.2-osx-arm64.pkg -target /", pkg.Code, StringComparison.Ordinal);
+        // Never the archive switch: the package manager owns the files.
+        Assert.DoesNotContain("tar -xzf", deb.Code + rpm.Code + pkg.Code, StringComparison.Ordinal);
+        Assert.DoesNotContain("Expand-Archive", msi.Code, StringComparison.Ordinal);
     }
 
     [Fact]

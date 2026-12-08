@@ -7947,7 +7947,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 
 ### `DeploymentKind` {#schema-deploymentkind}
 
-Tür: şu değerlerden biri: `Direct`, `Container`.
+Tür: şu değerlerden biri: `Direct`, `Container`, `Package`.
 
 ### `DeploymentMode` {#schema-deploymentmode}
 
@@ -11114,6 +11114,7 @@ Tür: şu değerlerden biri: `None`, `WindowsService`, `Systemd`, `Launchd`.
 | `installed` | [`ProductBuild`](#schema-productbuild) | evet |  |
 | `runtimeIdentifier` | dize | evet |  |
 | `deployment` | [`DeploymentKind`](#schema-deploymentkind) | evet |  |
+| `packageSource` | dize, null olabilir | hayır |  |
 | `settings` | [`UpdateSettings`](#schema-updatesettings) | evet |  |
 | `allowedByConfiguration` | mantıksal | evet |  |
 | `repository` | dize, null olabilir | hayır |  |

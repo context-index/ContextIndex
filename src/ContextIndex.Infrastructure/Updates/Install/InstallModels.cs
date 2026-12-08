@@ -48,6 +48,8 @@ public static class InstallBlockers
     public const string DisabledByConfiguration = "disabled-by-configuration";
     public const string DisabledByPolicy = "disabled-by-policy";
     public const string Container = "container";
+    /// <summary>Installed by an installer package (msi, pkg, deb, rpm): its package manager upgrades it.</summary>
+    public const string Package = "package-managed";
     public const string DevelopmentBuild = "development-build";
     public const string UnknownLayout = "unknown-layout";
     public const string NotWritable = "install-not-writable";
@@ -106,6 +108,10 @@ public static class UpgradeCommandKinds
     public const string LinuxSystemd = "linux-systemd";
     public const string Windows = "windows";
     public const string MacOs = "macos";
+    public const string Msi = "msi";
+    public const string Pkg = "pkg";
+    public const string Deb = "deb";
+    public const string Rpm = "rpm";
 }
 
 /// <summary>Everything the install section of the updates page shows.</summary>

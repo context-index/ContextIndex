@@ -166,6 +166,21 @@ import Screenshot from '@site/src/components/Screenshot';
 تنتهي الطريقتان بالتحذير <span class="ci-ui" data-key="UpdRollbackWarning">لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</span> للمزيد:
 [الترقية](../installation/upgrading).
 
+**حزمة التثبيت** (Windows `.msi` وmacOS `.pkg` وDebian `.deb` وRPM `.rpm`): يكتب برنامج التثبيت الملف `install-source` بجوار `VERSION`، ويعرض الحقل <span class="ci-ui" data-key="UpdDeployment">النشر</span> القيمة <span class="ci-ui" data-key="UpdDeploymentPackage">حزمة تثبيت (deb)</span>. ويذكر القسم ما يلي: <span class="ci-ui" data-key="UpdPackageIntro">ثُبِّت هذا المثيل بواسطة حزمة تثبيت (deb). تعود ملفات البرنامج إلى مدير الحزم، لذا لا يستبدلها ContextIndex: أنشئ نسخة احتياطية، ثم ثبّت الحزمة الجديدة لهذا الإصدار باستخدام مدير الحزم.</span> ويرتبط القسم بصفحة الإصدار ويعرض <span class="ci-ui" data-key="UpdCmdPackage">الترقية باستخدام مدير الحزم</span>: نسخة احتياطية (`contextindex backup`)، ثم `msiexec /i contextindex-<version>-win-x64.msi` أو `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /` أو `sudo apt install ./contextindex_<version>_amd64.deb` أو `sudo dnf install ./contextindex-<version>.x86_64.rpm` (يكتب Debian وRPM الإصدار التجريبي مثل `0.9.0-beta.1` على الصورة `0.9.0~beta.1`). لا يُعرض التثبيت من داخل التطبيق؛ ويعمل التحقق من التحديثات وإشعاراته كالمعتاد، وينتهي القسم بالتحذير نفسه بشأن الرجوع إلى الإصدار السابق.
+
+<Screenshot
+  name="updates/package"
+  alt="قسم الترقية في تثبيت أُجري بواسطة حزمة Debian: صفحة الإصدار وأوامر مدير الحزم"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. صفحة الإصدار التي تضم الحزمة الجديدة.
+2. الأوامر: نسخة احتياطية، ثم الحزمة الجديدة باستخدام مدير الحزم، مع زر للنسخ.
+
 | الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-ui">لا يحتوي هذا الإصدار على أرشيف لهذا النظام الأساسي (…).</span> | لا يوجد أرشيف لمعرّف بيئة التشغيل هذا. | نزّل أرشيفًا مناسبًا يدويًا، أو استخدم <span class="ci-ui" data-key="AccelerationSource_container">صورة الحاوية</span>. |

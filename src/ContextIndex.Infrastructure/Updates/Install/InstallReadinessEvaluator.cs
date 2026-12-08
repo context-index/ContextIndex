@@ -14,6 +14,8 @@ public sealed record InstallEnvironment
     public bool AllowedByConfiguration { get; init; } = true;
     public bool InAppInstallAllowed { get; init; } = true;
     public DeploymentKind Deployment { get; init; }
+    /// <summary>The installer package (<see cref="PackageInstall"/>) when <see cref="Deployment"/> is Package.</summary>
+    public string? PackageSource { get; init; }
     public bool DevelopmentBuild { get; init; }
     public InstallationLayout? Layout { get; init; }
     public bool Windows { get; init; }
@@ -48,6 +50,11 @@ public static class InstallReadinessEvaluator
         if (env.Deployment == DeploymentKind.Container)
         {
             blockers.Add(new(InstallBlockers.Container, ServiceMessages.UpdateBlockContainer));
+            return Result(env, blockers, warnings);
+        }
+        if (env.Deployment == DeploymentKind.Package)
+        {
+            blockers.Add(new(InstallBlockers.Package, ServiceMessages.Format(ServiceMessages.UpdateBlockPackage, env.PackageSource ?? "?")));
             return Result(env, blockers, warnings);
         }
         if (env.DevelopmentBuild) blockers.Add(new(InstallBlockers.DevelopmentBuild, ServiceMessages.UpdateBlockDevelopmentBuild));
@@ -132,9 +139,10 @@ public static class UpgradeCommands
         string.IsNullOrWhiteSpace(repository) || !repository.Contains('/') ? "ghcr.io/<owner>/contextindex" : "ghcr.io/" + repository.Trim().ToLowerInvariant();
 
     public static IReadOnlyList<UpgradeCommand> For(DeploymentKind deployment, InstallationLayout? layout, string installedVersion, string version,
-        string runtimeIdentifier, string? repository, string dataDirectory, bool windows, bool macOs)
+        string runtimeIdentifier, string? repository, string dataDirectory, bool windows, bool macOs, string? packageSource = null)
     {
         if (deployment == DeploymentKind.Container) return Container(version, repository);
+        if (deployment == DeploymentKind.Package && packageSource is not null) return [Package(packageSource, layout, version, runtimeIdentifier, dataDirectory)];
         var archive = UpdateDownloadService.ArchiveName(version, runtimeIdentifier);
         var folder = UpdateArchive.TopFolder(version, runtimeIdentifier);
         if (windows)
@@ -179,6 +187,36 @@ public static class UpgradeCommands
                 sudo journalctl -u contextindex -f
                 """),
         ];
+    }
+
+    /// <summary>The package file of a release (named by the installer builds) and the package manager's upgrade, after a backup.</summary>
+    private static UpgradeCommand Package(string source, InstallationLayout? layout, string version, string runtimeIdentifier, string dataDirectory)
+    {
+        var arm = runtimeIdentifier.EndsWith("arm64", StringComparison.Ordinal);
+        var cli = layout is null ? "contextindex" : InstallationLayout.CliExecutable(layout.Root, source == PackageInstall.Msi);
+        return source switch
+        {
+            PackageInstall.Msi => new(UpgradeCommandKinds.Msi, "powershell", $"""
+                # Download contextindex-{version}-{runtimeIdentifier}.msi from the release page (or open it), then in an elevated PowerShell:
+                & "{cli}" --data "{dataDirectory}" backup
+                msiexec /i contextindex-{version}-{runtimeIdentifier}.msi
+                """),
+            PackageInstall.Pkg => new(UpgradeCommandKinds.Pkg, "bash", $"""
+                # Download contextindex-{version}-{runtimeIdentifier}.pkg from the release page (or open it in the Finder), then:
+                "{cli}" --data "{dataDirectory}" backup
+                sudo installer -pkg contextindex-{version}-{runtimeIdentifier}.pkg -target /
+                """),
+            PackageInstall.Rpm => new(UpgradeCommandKinds.Rpm, "bash", $"""
+                # Download the package from the release page, then:
+                sudo -u contextindex {cli} --data {dataDirectory} backup
+                sudo dnf install ./contextindex-{PackageInstall.LinuxVersion(version)}.{(arm ? "aarch64" : "x86_64")}.rpm
+                """),
+            _ => new(UpgradeCommandKinds.Deb, "bash", $"""
+                # Download the package from the release page, then:
+                sudo -u contextindex {cli} --data {dataDirectory} backup
+                sudo apt install ./contextindex_{PackageInstall.LinuxVersion(version)}_{(arm ? "arm64" : "amd64")}.deb
+                """),
+        };
     }
 
     private static IReadOnlyList<UpgradeCommand> Container(string version, string? repository)

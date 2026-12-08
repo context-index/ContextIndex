@@ -189,6 +189,21 @@ da quella più recente. Per tornare indietro, ripristinare innanzitutto il backu
 Entrambe le modalità terminano con l'avviso <span class="ci-ui" data-key="UpdRollbackWarning">Il ritorno alla versione precedente non annulla le migrazioni del database: ripristinare il backup eseguito prima dell'aggiornamento (vedere docs/UPGRADING.md). I dati persistenti non vengono mai eliminati da un aggiornamento.</span> Per saperne di più:
 [Aggiornamento](../installation/upgrading).
 
+**Pacchetto di installazione** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): il programma di installazione scrive il file `install-source` accanto a `VERSION` e <span class="ci-ui" data-key="UpdDeployment">Distribuzione</span> mostra <span class="ci-ui" data-key="UpdDeploymentPackage">Pacchetto di installazione (deb)</span>. La sezione indica <span class="ci-ui" data-key="UpdPackageIntro">Questa istanza è stata installata da un pacchetto di installazione (deb). I suoi file di programma appartengono al gestore di pacchetti, quindi ContextIndex non li sostituisce: eseguire un backup, poi installare il nuovo pacchetto del rilascio con il gestore di pacchetti.</span> Rimanda alla pagina del rilascio e mostra <span class="ci-ui" data-key="UpdCmdPackage">Aggiorna con il gestore di pacchetti</span>: un backup (`contextindex backup`), poi `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` o `sudo dnf install ./contextindex-<version>.x86_64.rpm` (Debian e RPM scrivono una versione preliminare come `0.9.0-beta.1` nella forma `0.9.0~beta.1`). L'installazione dall'applicazione non viene offerta; il controllo degli aggiornamenti e le sue notifiche funzionano come al solito, e la sezione termina con lo stesso avviso sul ripristino.
+
+<Screenshot
+  name="updates/package"
+  alt="La sezione di aggiornamento di un'installazione fatta da un pacchetto Debian: la pagina del rilascio e i comandi del gestore di pacchetti"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. La pagina del rilascio con il nuovo pacchetto.
+2. I comandi: un backup, poi il nuovo pacchetto con il gestore di pacchetti, con un pulsante di copia.
+
 | Messaggio | Causa | Soluzione |
 |---|---|---|
 | <span class="ci-ui">Questa release non contiene un archivio per questa piattaforma (…).</span> | Nessun archivio per questo identificatore del runtime. | Scarica manualmente un archivio adatto oppure usa l'immagine container. |

@@ -189,6 +189,21 @@ versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia d
 Ambos terminam com o aviso <span class="ci-ui" data-key="UpdRollbackWarning">Reverter para a versão anterior não reverte as migrações da base de dados: restaure a cópia de segurança feita antes da atualização (consulte docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</span> Mais informações:
 [Atualização](../installation/upgrading).
 
+**Pacote de instalação** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): o instalador escreve o ficheiro `install-source` junto a `VERSION`, e <span class="ci-ui" data-key="UpdDeployment">Implementação</span> mostra <span class="ci-ui" data-key="UpdDeploymentPackage">Pacote de instalação (deb)</span>. A secção indica <span class="ci-ui" data-key="UpdPackageIntro">Esta instância foi instalada por um pacote de instalação (deb). Os seus ficheiros de programa pertencem ao gestor de pacotes, por isso o ContextIndex não os substitui: faça uma cópia de segurança e depois instale o novo pacote da versão com o gestor de pacotes.</span> Liga à página da versão e mostra <span class="ci-ui" data-key="UpdCmdPackage">Atualizar com o gestor de pacotes</span>: uma cópia de segurança (`contextindex backup`) e depois `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` ou `sudo dnf install ./contextindex-<version>.x86_64.rpm` (Debian e RPM escrevem uma pré-versão como `0.9.0-beta.1` na forma `0.9.0~beta.1`). A instalação a partir da aplicação não é oferecida; a verificação de atualizações e as respetivas notificações funcionam como habitualmente, e a secção termina com o mesmo aviso sobre a reversão.
+
+<Screenshot
+  name="updates/package"
+  alt="A secção de atualização de uma instalação feita por um pacote Debian: a página da versão e os comandos do gestor de pacotes"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. A página da versão com o novo pacote.
+2. Os comandos: uma cópia de segurança e depois o novo pacote com o gestor de pacotes, com um botão de cópia.
+
 | Mensagem | Causa | Solução |
 |---|---|---|
 | <span class="ci-ui">Esta versão não tem um arquivo para esta plataforma (…).</span> | Não existe nenhum arquivo para este identificador do ambiente de execução. | Transfira manualmente um arquivo adequado ou utilize a imagem de contentor. |

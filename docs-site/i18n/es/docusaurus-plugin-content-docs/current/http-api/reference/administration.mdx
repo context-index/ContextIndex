@@ -7947,7 +7947,7 @@ Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de
 
 ### `DeploymentKind` {#schema-deploymentkind}
 
-Tipo: uno de los valores `Direct`, `Container`.
+Tipo: uno de los valores `Direct`, `Container`, `Package`.
 
 ### `DeploymentMode` {#schema-deploymentmode}
 
@@ -11114,6 +11114,7 @@ Tipo: uno de los valores `None`, `WindowsService`, `Systemd`, `Launchd`.
 | `installed` | [`ProductBuild`](#schema-productbuild) | sí |  |
 | `runtimeIdentifier` | cadena | sí |  |
 | `deployment` | [`DeploymentKind`](#schema-deploymentkind) | sí |  |
+| `packageSource` | cadena, admite null | no |  |
 | `settings` | [`UpdateSettings`](#schema-updatesettings) | sí |  |
 | `allowedByConfiguration` | booleano | sí |  |
 | `repository` | cadena, admite null | no |  |

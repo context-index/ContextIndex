@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Distribuzione</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Immagine container</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Installazione diretta</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Pacchetto di installazione ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Versione dell'API dei plugin</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Verifica degli aggiornamenti</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>Ultima versione (canale selezionato)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Impostazioni di aggiornamento salvate.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Aggiornamento a {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Questa istanza viene eseguita da un'immagine container. Aggiornare cambiando la versione dell'immagine; ContextIndex non controlla mai Docker direttamente.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Questa istanza è stata installata da un pacchetto di installazione ({0}). I suoi file di programma appartengono al gestore di pacchetti, quindi ContextIndex non li sostituisce: eseguire un backup, poi installare il nuovo pacchetto del rilascio con il gestore di pacchetti.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Aggiorna con il gestore di pacchetti</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandi (file Compose di produzione)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Il ritorno alla versione precedente non annulla le migrazioni del database: ripristinare il backup eseguito prima dell'aggiornamento (vedere docs/UPGRADING.md). I dati persistenti non vengono mai eliminati da un aggiornamento.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Il processo web non ha accesso al socket Docker; un amministratore ricrea il container.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed è false: controlli, download e installazioni degli aggiornamenti sono disattivati.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall è false: gli aggiornamenti vengono installati dall'operatore (installazione gestita).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Questa istanza viene eseguita da un'immagine container. Un container non può sostituire la propria immagine, e i file del programma modificati andrebbero persi (e l'applicazione tornerebbe senza avviso alla versione precedente) alla successiva ricreazione del container. Scaricare il nuovo tag dell'immagine e ricreare il container.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>Questa istanza è stata installata da un pacchetto di installazione ({0}), quindi i suoi file di programma appartengono al gestore di pacchetti. Installare invece il nuovo pacchetto del rilascio con il gestore di pacchetti.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Questa è una build di sviluppo (compilata dal codice sorgente); non è stata installata da un archivio di rilascio.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Il programma non viene eseguito da un archivio di rilascio estratto (una cartella con web/, cli/ e VERSION), ad esempio con dotnet run, come strumento .NET o con una struttura personalizzata. Installare la nuova versione manualmente.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Solo l'host web installa gli aggiornamenti (si arresta e si riavvia da solo).</value></data>
