@@ -45,7 +45,8 @@
 }
 .ci-section-titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 240px; }
 .ci-section-title { margin: 0; font-size: var(--ci-text-lg); font-weight: 600; color: var(--ci-text-strong); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ci-section-desc { margin: 0; font-size: var(--ci-text-sm); color: var(--ci-text-muted); }
+/* overflow-wrap: a description may carry a long path (the models folder) that must wrap at 400 % zoom. */
+.ci-section-desc { margin: 0; font-size: var(--ci-text-sm); color: var(--ci-text-muted); overflow-wrap: anywhere; }
 .ci-section-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ci-section-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; flex: 1; }
 .ci-section-flush > .ci-section-body { padding: 14px 0 0; gap: 0; }
