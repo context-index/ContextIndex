@@ -67,9 +67,10 @@ jobs:
           rpm -qip rpm/*.rpm
           rpm -qp --requires rpm/*.rpm
           rpm -qp --scripts rpm/*.rpm
-      - name: rpmlint (Fedora)
-        continue-on-error: true
-        run: docker run --rm -v "$PWD/rpm:/pkgs:ro" fedora:latest sh -c 'dnf install -y -q rpmlint >/dev/null && rpmlint /pkgs/*.rpm'
+      - name: rpmlint (Fedora; fails on errors, deliberate findings are filtered in packaging/rpm/rpmlint.toml)
+        run: >-
+          docker run --rm -v "$PWD/rpm:/pkgs:ro" -v "$PWD/packaging/rpm:/config:ro" fedora:latest
+          sh -c 'dnf install -y -q rpmlint >/dev/null && rpmlint -c /config/rpmlint.toml /pkgs/*.rpm'
       - name: Test on Fedora (install, service, upgrade, removal, reinstall)
         run: scripts/release/test-rpm.sh rpm/*.rpm rpm-newer/*.rpm fedora:latest
       - name: Test on AlmaLinux 9 (RHEL 9 family)
