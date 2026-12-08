@@ -127,7 +127,9 @@ public sealed class PostgresConnectorTests(PostgresConnectorServer server) : ICl
         Assert.Matches("^ci_orders_[0-9a-f]{10}$", database.Location);
         Assert.Equal(server.Owner, await server.ScalarAsync<string>($"SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = '{database.Location}'"));
         Assert.True(await server.ScalarAsync<long>("SELECT COUNT(*) FROM kn_documents WHERE project_id = 'orders'", database.Location) > 0);
-        Assert.Equal("0.8", (await server.ScalarAsync<string>("SELECT extversion FROM pg_extension WHERE extname = 'vector'", database.Location))[..3]);
+        // pgvector 0.8 or newer (the floating CI image moves to new releases, 1.0 since 2026-12-08).
+        var pgvector = await server.ScalarAsync<string>("SELECT extversion FROM pg_extension WHERE extname = 'vector'", database.Location);
+        Assert.True(Version.Parse(pgvector) >= new Version(0, 8), $"pgvector {pgvector}");
 
         // The runtime role reads and writes but cannot change the schema or create databases.
         await using (var runtime = server.Connect(server.Runtime, server.RuntimePassword, database.Location))
