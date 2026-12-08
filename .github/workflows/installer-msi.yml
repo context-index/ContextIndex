@@ -76,10 +76,21 @@ jobs:
           scripts/release/package-msi.ps1 -Version $env:UPGRADE_VERSION -Archive "dist/contextindex-$env:VERSION-win-x64.zip" -OutputDir upgrade -SkipVersionCheck
           Get-ChildItem msi, upgrade | Format-Table Name, Length
 
+      - name: A ContextIndex service the package did not install blocks the installation with a clear message
+        run: |
+          . scripts/ci/msi-test.ps1
+          sc.exe create ContextIndex binPath= "$env:SystemRoot\System32\cmd.exe" start= demand | Out-Host
+          try {
+            $log = Invoke-Msi '/i' "msi/contextindex-$env:VERSION-win-x64.msi" foreign-service -ExpectedExitCode 1603
+            if (-not (Select-String -Path $log -SimpleMatch 'A ContextIndex service already exists' -Quiet)) { throw 'the message is not in the installer log' }
+            if (Test-Path $InstallRoot) { throw "$InstallRoot was created" }
+          }
+          finally { sc.exe delete ContextIndex | Out-Host }
+
       - name: Install silently; service running, web host healthy, CLI on PATH in a new shell
         run: |
           . scripts/ci/msi-test.ps1
-          Invoke-Msi '/i' "msi/contextindex-$env:VERSION-win-x64.msi" install
+          Invoke-Msi '/i' "msi/contextindex-$env:VERSION-win-x64.msi" install | Out-Null
           Assert-Installed -ExpectedCliVersion $env:VERSION
           # Data written by the running installation must survive the upgrade and the uninstall.
           Set-Content -Path "$env:ProgramData\ContextIndex\msi-test-sentinel.txt" -Value 'kept'
@@ -87,7 +98,7 @@ jobs:
       - name: Upgrade to a higher version (MajorUpgrade); service running the new installation
         run: |
           . scripts/ci/msi-test.ps1
-          Invoke-Msi '/i' "upgrade/contextindex-$env:UPGRADE_VERSION-win-x64.msi" upgrade
+          Invoke-Msi '/i' "upgrade/contextindex-$env:UPGRADE_VERSION-win-x64.msi" upgrade | Out-Null
           Assert-Installed -ExpectedCliVersion $env:VERSION # same archive, packaged with a higher MSI version
           $entries = @(Get-ArpEntries)
           if ($entries.Count -ne 1) { throw "expected one ContextIndex entry in Installed apps, found $($entries.Count)" }
@@ -98,7 +109,7 @@ jobs:
       - name: Uninstall silently; service and program folder gone, PATH entry removed, data directory kept
         run: |
           . scripts/ci/msi-test.ps1
-          Invoke-Msi '/x' "upgrade/contextindex-$env:UPGRADE_VERSION-win-x64.msi" uninstall
+          Invoke-Msi '/x' "upgrade/contextindex-$env:UPGRADE_VERSION-win-x64.msi" uninstall | Out-Null
           if (Get-Service ContextIndex -ErrorAction SilentlyContinue) { throw 'the service ContextIndex still exists' }
           if (Test-Path "$env:ProgramFiles\ContextIndex") {
             Get-ChildItem -Recurse "$env:ProgramFiles\ContextIndex" | Select-Object -First 20 | Format-Table FullName
