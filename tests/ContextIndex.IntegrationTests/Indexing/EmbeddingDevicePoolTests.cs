@@ -410,7 +410,7 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         Assert.Equal(Model, modelKey);
         Assert.Equal(("gpu:a+gpu:b", false, 1200L), (string.Join("+", stage.DeviceIds), stage.Single, stage.Texts));
         Assert.InRange(stage.Seconds, EmbeddingDeviceSetStage.MinSeconds, 60);
-        Assert.Equal(result.Seconds, stage.Seconds, 1);
+        Assert.Equal(result.Seconds, stage.Seconds);
     }
 
     [Fact]
