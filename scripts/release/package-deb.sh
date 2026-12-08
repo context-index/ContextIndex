@@ -38,8 +38,9 @@ echo deb > "$APP/install-source"
 chmod -R u+rwX,go+rX,go-w "$PKG"
 ln -s /opt/contextindex/cli/contextindex "$PKG/usr/bin/contextindex"
 
-# The newest glibc symbol version any binary needs (readelf reads every architecture's ELF files).
-GLIBC=$(find "$APP" -type f \( -name '*.so*' -o -perm -u+x \) -exec readelf -V --wide {} + 2>/dev/null \
+# The newest glibc symbol version any binary needs (readelf reads every architecture's ELF files). readelf fails on the executable
+# scripts (not ELF), so the pipeline status is ignored here (set -e would end the script silently); the check below catches no result.
+GLIBC=$(set +o pipefail; find "$APP" -type f \( -name '*.so*' -o -perm -u+x \) -exec readelf -V --wide {} + 2>/dev/null \
   | grep -o 'Name: GLIBC_[0-9.]*' | sed 's/.*GLIBC_//' | sort -uV | tail -n 1)
 [ -n "$GLIBC" ] || { echo "error: no glibc version found in the binaries" >&2; exit 1; }
 # .NET loads ICU and OpenSSL at run time (dlopen, any version): one alternative per version the supported distributions ship.
