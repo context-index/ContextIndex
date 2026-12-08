@@ -80,7 +80,9 @@ public sealed class VulkanGpuProbe(ILogger<VulkanGpuProbe> logger) : IGpuProbe
             }
             catch (Exception ex) { completion.TrySetResult(GpuProbeResult.Unavailable(GpuFallbackReasons.ProbeFailed, ex.GetBaseException().Message)); }
         }) { IsBackground = true, Name = "vulkan-probe" };
-        thread.Start();
+        // Without the caller's execution context: a probe that hangs in the driver must not keep the caller's async-local state (and with it
+        // a host and its services) reachable.
+        thread.UnsafeStart();
         return completion.Task;
     }
 }

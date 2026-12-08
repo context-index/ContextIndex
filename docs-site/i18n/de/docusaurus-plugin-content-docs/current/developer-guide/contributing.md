@@ -46,11 +46,15 @@ ContextIndex akzeptiert nur Plugins, die von ContextIndex signiert wurden.
 Pull Request aus:
 
 1. Wenn ein Autor die aktuelle Vereinbarung noch nicht akzeptiert hat, schlägt die Prüfung fehl und der Bot hinterlässt einen Kommentar mit einem Link zur Vereinbarung.
-2. Der Autor liest `CONTRIBUTOR_ASSIGNMENT.md` und kommentiert den Pull Request mit **genau** diesem Satz:
+2. Der Autor liest `CONTRIBUTOR_ASSIGNMENT.md` und postet **genau** diesen Satz als eigenen Kommentar im Pull Request:
 
    ```text
    I have read the ContextIndex Contributor Copyright Assignment Agreement 1.0 (SHA-256 af16f4ee490e2beface909527a0913c1c092bc917582bcd5b78d5cc7e3202f89) and I hereby accept it.
    ```
+
+   Nichts darf hinzugefügt, entfernt oder geändert werden, kein Wort und kein Zeichen; Leerzeichen und Leerzeilen um den Satz herum
+   spielen keine Rolle. Ein Kommentar wie `I do not agree with Section 5: I have read …` ist keine Zustimmung: Es wird kein Nachweis
+   gespeichert und die Prüfung bleibt rot. Ein bearbeiteter Kommentar zählt nicht; poste einen neuen.
 
 3. Das Projektteam speichert den Nachweis in einem privaten Repository. Er enthält deinen GitHub-Benutzernamen und deine ID, den Pull Request, die Kommentar-ID und den Zeitpunkt der Zustimmung. Mit einem Kommentar `recheck` im Pull Request kannst du die Prüfung erneut starten.
 4. Sobald alle Autoren akzeptiert haben, bestätigt der Bot dies. Maintainer prüfen vor dem Zusammenführen weiterhin Mitautoren und Arbeitgeberrechte manuell
@@ -65,8 +69,10 @@ Actions, das aktiviert wird, sobald das Repository öffentlich wird.
 
 ## Workflow {#workflow}
 
-- **Niemand pusht direkt auf `main`**: weder Maintainer noch Automatisierungen noch Dependabot. Jede Änderung erfolgt über einen Branch (`feature/…`, `fix/…`,
-  `chore/…`, `dependabot/…`) und einen Pull Request nach `main`. Öffne bei umfangreichen Änderungen zuerst ein Issue.
+- **Niemand pusht direkt auf `main`**: weder Maintainer noch Automatisierungen noch Dependabot. Jede Änderung erfolgt über einen Branch
+  und einen Pull Request nach `main`. Beitragende arbeiten in einem Fork; Maintainer pushen ihre Branches in dieses Repository unter
+  `maintainer/…`, dem einzigen Präfix, unter dem der Branch-Regelsatz sie Branches erstellen lässt
+  ([einmalige Einrichtung](#one-time-setup)); Dependabot verwendet `dependabot/…`. Öffne bei umfangreichen Änderungen zuerst ein Issue.
 - **Vor dem Review läuft die vollständige Verifikation** auf dem mit dem aktuellen `main` zusammengeführten Branch: ein Release-Build ohne Warnungen und die
   vier Testsuiten (Unit, Integration einschliesslich PostgreSQL, bUnit, End-to-End; [Tests](./testing.md)). Solange GitHub Actions nicht verwendet wird,
   läuft die Verifikation lokal. Die Ergebnisse kommen in die Pull-Request-Beschreibung: Anzahlen, Wiederholungen bekanntermassen instabiler Tests
@@ -533,14 +539,19 @@ Für den Repository-Inhaber in der GitHub-Weboberfläche (*Settings* erfordert d
 ein Probelauf.
 
 1. **Branch-Regelsatz** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, leere Ausnahmeliste,
-   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`. Regeln: *Restrict deletions*; *Require a pull request
+   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`, `docs-screenshots` (die veröffentlichten Bilder, die bei
+   jeder Neuerzeugung ersetzt werden) und `maintainer/**` (Arbeits-Branches der Maintainer; auch sie erreichen `main` nur über einen
+   Pull Request mit allen erforderlichen Prüfungen).
+   Regeln: *Restrict deletions*; *Require a pull request
    before merging* mit *Required approvals* **0, solange es nur einen Maintainer gibt** (GitHub lässt Autoren nie ihren eigenen Pull
    Request genehmigen), **1**, sobald es einen zweiten gibt (dann auch *Dismiss stale approvals*, *Require approval of the most recent reviewable
    push*, *Require conversation resolution*); *Require status checks to pass* mit *Require branches to be up to date* und den Prüfungen
-   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (macos-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
-   profile)` (eine Prüfung wird erst angeboten, nachdem sie einmal ausgeführt wurde); *Block force pushes*. Verlange `CodeQL (C#)` nicht auf allen
-   Branches (es läuft nur für Pull Requests nach `main`).
+   profile)` und `cca` (die [CCA-Prüfung](#the-cca-check)), jeweils von GitHub Actions; *Block force pushes*. Verlange nicht
+   `Build & test (macos-latest)` (macOS läuft nur bei Pushes auf `main`, beim Release-Gate und bei manuellen Läufen, nie für einen Pull
+   Request; eine erforderliche macOS-Prüfung würde also jeden Pull Request blockieren) oder `CodeQL (C#)` (es läuft nur für Pull
+   Requests nach `main`).
    Eine leere Ausnahmeliste bedeutet, dass die Regeln für alle gelten, auch für den Inhaber. Wenn ein alleiniger Maintainer blockiert wird, füge den Inhaber *for pull
    requests only* hinzu, nie mit *Always*.
 2. **Tag-Regelsatz** `release-tags` für `v*`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; lasse *Restrict creations*
@@ -550,6 +561,11 @@ ein Probelauf.
    approve pull requests* deaktiviert; die strengste Genehmigung für Workflows von Pull Requests aus Forks externer Mitwirkender; nur von GitHub gehostete
    Runner. Ein selbst gehosteter Runner behält seinen Zustand zwischen Jobs bei, sodass ein bösartiger Pull Request etwas für einen späteren Release-Job hinterlassen
    könnte; von GitHub gehostete Runner werden nach jedem Job verworfen.
+   GitHub blockiert `pull_request_target` in öffentlichen Repositorys, sofern keine Actions-Ereignisrichtlinie es erlaubt: Füge die
+   Repository-Richtlinie *Allow pull_request_target for the CCA check only* hinzu (REST: `POST /repos/{owner}/{repo}/actions/policies`)
+   mit dem Workflow-Pfad `.github/workflows/cla.yml` und den erlaubten Ereignissen `issue_comment` und `pull_request_target`. Kein
+   anderer Workflow darf `pull_request_target` verwenden (`scripts/ci/check-workflows.py`), und ohne die Richtlinie startet die
+   CCA-Prüfung nie.
 4. **Code-Sicherheit**: Dependabot-Warnungen und Sicherheitsupdates, Secret-Scanning mit Push-Schutz, Code-Scanning; danach die Repository-Variable
    `CODE_SCANNING_ENABLED` = `true`.
 5. **Umgebungen** `test` (keine Prüfer), `prerelease` und `release` (erforderliche Prüfer: der Inhaber, später die Maintainer; *Prevent
