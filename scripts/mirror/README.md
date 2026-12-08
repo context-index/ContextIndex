@@ -18,7 +18,8 @@ A mirror never loses a commit to a rewrite or deletion at the source. Before a b
 deleted, the value the mirror holds is saved as `refs/backup/<date>/<time>-<run>/heads|tags/<name>`. A host that refuses that
 namespace gets the same names under `refs/tags/backup/`. If the backup cannot be saved, the mirror stays unchanged. After the update the
 run fails and opens (or comments on) the issue "Backup mirror alert". Deleting a merged branch counts as a deletion too; the counts
-say how many deletions left commits on no other ref.
+say how many deletions left commits on no other ref. Branches under `dependabot/` are the exception: Dependabot rebases and deletes them all
+the time, so they are updated and deleted without backup refs and without an alert (the counts list them as `dependabot=`).
 
 Logs and the issue carry counts only. Ref names and commit ids are written to the mirror itself: branch `mirror-export`, folder
 `alerts/`. The export is on the same branch, folder `export/`. The names `mirror-export` and `backup/*` (tags) are reserved.
@@ -26,7 +27,8 @@ Logs and the issue carry counts only. Ref names and commit ids are written to th
 ## Configuration
 
 Nothing runs until the repository variable `MIRROR_ENABLED` is `true`. The secrets belong to the environment `mirror`, with the
-deployment branch rule `main` only. A run without them ends successfully and does nothing.
+deployment branch rule `main` only. The job uses it with `deployment: false`, so a run leaves no deployment record on the public
+repository page. A run without the secrets ends successfully and does nothing.
 
 | Secret | Content |
 | --- | --- |

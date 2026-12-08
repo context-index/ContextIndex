@@ -80,6 +80,7 @@ jobs:
     # The environment's deployment rules (main, release/*, v*) stop runs from any other branch before anything is built.
     environment:
       name: test
+      deployment: false # no deployment record on the public page for the test stage
     outputs:
       action: ${{ steps.plan.outputs.action }}
       tag: ${{ steps.plan.outputs.tag }}
@@ -266,7 +267,9 @@ jobs:
           # Built on macOS so the apphost is code-signed (ad hoc) as Apple Silicon requires.
           - { rid: osx-arm64, os: macos-latest }
     runs-on: ${{ matrix.os }}
-    environment: ${{ needs.plan.outputs.publish != 'true' && 'test' || (needs.plan.outputs.action == 'promote' && 'release' || 'prerelease') }}
+    environment:
+      name: ${{ needs.plan.outputs.publish != 'true' && 'test' || (needs.plan.outputs.action == 'promote' && 'release' || 'prerelease') }}
+      deployment: false # the publishing job records the deployment once; reviewers still approve
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -382,6 +385,7 @@ jobs:
     # environment's deployment rules (main, release/*, v*) apply to it directly; it publishes nothing (scripts/ci/check-workflows.py).
     environment:
       name: test
+      deployment: false # no deployment record on the public page for the test stage
     permissions:
       contents: read
       id-token: write # keyless signing of SHA256SUMS.txt (OIDC); nothing else

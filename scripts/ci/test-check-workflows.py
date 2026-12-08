@@ -51,7 +51,7 @@ def in_signing_job(old, new):
 
 
 signing_permissions = "    permissions:\n      contents: read\n      id-token: write # keyless signing of SHA256SUMS.txt (OIDC); nothing else\n"
-test_environment = "    environment:\n      name: test\n"
+test_environment = "    environment:\n      name: test\n      deployment: false # no deployment record on the public page for the test stage\n"
 release_cases = {
     "contents: write in the signing job": in_signing_job("      contents: read\n      id-token: write", "      contents: write\n      id-token: write"),
     "packages: write in the signing job": in_signing_job(signing_permissions, signing_permissions + "      packages: write\n"),
