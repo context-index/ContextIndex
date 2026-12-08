@@ -49,7 +49,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/archive"
           tar -xzf "dist/contextindex-$VERSION-osx-arm64.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
-          if "$RUNNER_TEMP/archive/cli/contextindex" service status 2>&1 | grep -q "supports Windows services and systemd"; then
+          STATUS=$("$RUNNER_TEMP/archive/cli/contextindex" service status 2>&1 || true)
+          echo "$STATUS"
+          if [[ "$STATUS" == *"supports Windows services and systemd"* ]]; then
             echo "::warning::This CLI has no launchd support yet: the package is tested without its service (files, link, receipt only)"
             sed -i '' '/ service install /d' packaging/pkg/scripts/postinstall.sh
             sed -i '' '/ service uninstall/d' packaging/pkg/scripts/preinstall.sh packaging/pkg/uninstall.sh
