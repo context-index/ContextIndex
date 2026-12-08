@@ -51,7 +51,7 @@ jobs:
         os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
     # Windows runs the largest suite on the slowest runner (integration ~25 min plus E2E).
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 60 }}
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 150 || 60 }}
     services:
       # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
       postgres:
