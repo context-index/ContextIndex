@@ -193,6 +193,21 @@ Les deux se terminent par l'avertissement <span class="ci-ui" data-key="UpdRollb
 sauvegarde effectuée avant la mise à niveau (voir docs/UPGRADING.md). Les données persistantes ne sont jamais supprimées par une mise à niveau.</span> Pour en savoir plus :
 [Mise à niveau](../installation/upgrading).
 
+**Paquet d'installation** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`) : le programme d'installation écrit le fichier `install-source` à côté de `VERSION`, et <span class="ci-ui" data-key="UpdDeployment">Déploiement</span> affiche <span class="ci-ui" data-key="UpdDeploymentPackage">Paquet d'installation (deb)</span>. La section indique <span class="ci-ui" data-key="UpdPackageIntro">Cette instance a été installée par un paquet d'installation (deb). Ses fichiers de programme appartiennent au gestionnaire de paquets, ContextIndex ne les remplace donc pas : effectuez une sauvegarde, puis installez le nouveau paquet de la version avec le gestionnaire de paquets.</span> Elle renvoie vers la page de la version et affiche <span class="ci-ui" data-key="UpdCmdPackage">Mettre à niveau avec le gestionnaire de paquets</span> : une sauvegarde (`contextindex backup`), puis `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` ou `sudo dnf install ./contextindex-<version>.x86_64.rpm` (Debian et RPM écrivent une préversion telle que `0.9.0-beta.1` sous la forme `0.9.0~beta.1`). L'installation depuis l'application n'est pas proposée ; la vérification des mises à jour et ses notifications fonctionnent comme d'habitude, et la section se termine par le même avertissement sur le retour en arrière.
+
+<Screenshot
+  name="updates/package"
+  alt="La section de mise à niveau d'une installation faite par un paquet Debian : la page de la version et les commandes du gestionnaire de paquets"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. La page de la version avec le nouveau paquet.
+2. Les commandes : une sauvegarde, puis le nouveau paquet avec le gestionnaire de paquets, avec un bouton de copie.
+
 | Message | Cause | Solution |
 |---|---|---|
 | <span class="ci-ui">Cette version ne contient aucune archive pour cette plateforme (…).</span> | Aucune archive pour cet identifiant d'environnement d'exécution. | Téléchargez manuellement une archive adaptée ou utilisez l'image de conteneur. |

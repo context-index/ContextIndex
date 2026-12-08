@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Dağıtım</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Kapsayıcı görüntüsü</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Doğrudan kurulum</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Kurulum paketi ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Eklenti API sürümü</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Güncelleme denetimi</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>En son sürüm (seçili kanal)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Güncelleme ayarları kaydedildi.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>{0} sürümüne yükseltme</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Görüntü sürümünü değiştirerek yükseltin; ContextIndex, Docker'ı hiçbir zaman kendisi denetlemez.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Bu örnek bir kurulum paketiyle ({0}) kuruldu. Program dosyaları paket yöneticisine ait olduğundan ContextIndex bunları değiştirmez: yedek alın, ardından sürümün yeni paketini paket yöneticisiyle kurun.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Paket yöneticisiyle yükselt</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Komutlar (üretim Compose dosyaları)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed değeri false: güncelleme denetimleri, indirmeler ve kurulumlar kapalı.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall değeri false: güncellemeleri operatör kurar (yönetilen kurulum).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Bu örnek bir kapsayıcı görüntüsünden çalışıyor. Bir kapsayıcı kendi görüntüsünü değiştiremez; değiştirilen program dosyaları kapsayıcı bir sonraki sefer yeniden oluşturulduğunda kaybolur (ve uygulama fark ettirmeden eski sürüme döner). Yeni görüntü etiketini çekin ve kapsayıcıyı yeniden oluşturun.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>Bu örnek bir kurulum paketiyle ({0}) kuruldu; bu nedenle program dosyaları paket yöneticisine aittir. Bunun yerine sürümün yeni paketini paket yöneticisiyle kurun.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Bu bir geliştirme derlemesidir (kaynak koddan derlendi); bir sürüm arşivinden kurulmadı.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Program, çıkarılmış bir sürüm arşivinden (web/, cli/ ve VERSION içeren bir klasör) çalışmıyor; örneğin dotnet run ile, bir .NET aracı olarak veya özel bir düzenle çalışıyor. Yeni sürümü manuel olarak kurun.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Güncellemeleri yalnızca web ana bilgisayarı kurar (kendini durdurur ve yeniden başlatır).</value></data>

@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Ανάπτυξη</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Εικόνα κοντέινερ</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Άμεση εγκατάσταση</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Πακέτο εγκατάστασης ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Έκδοση API προσθέτων</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Έλεγχος ενημερώσεων</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>Τελευταία έκδοση (επιλεγμένο κανάλι)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις ενημερώσεων αποθηκεύτηκαν.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Αναβάθμιση στην {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Αυτή η εγκατάσταση εκτελείται από εικόνα κοντέινερ. Αναβαθμίστε αλλάζοντας την έκδοση της εικόνας· το ContextIndex δεν ελέγχει ποτέ το ίδιο το Docker.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Αυτή η εγκατάσταση έγινε από πακέτο εγκατάστασης ({0}). Τα αρχεία του προγράμματος ανήκουν στον διαχειριστή πακέτων, γι' αυτό το ContextIndex δεν τα αντικαθιστά: δημιουργήστε αντίγραφο ασφαλείας και, στη συνέχεια, εγκαταστήστε το νέο πακέτο της έκδοσης με τον διαχειριστή πακέτων.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Αναβάθμιση με τον διαχειριστή πακέτων</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Εντολές (αρχεία Compose παραγωγής)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Η επαναφορά στην προηγούμενη έκδοση δεν αναιρεί τις μεταβάσεις της βάσης δεδομένων: επαναφέρετε το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση (βλ. docs/UPGRADING.md). Τα μόνιμα δεδομένα δεν διαγράφονται ποτέ από μια αναβάθμιση.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Η διεργασία web δεν έχει πρόσβαση στο socket του Docker· ένας διαχειριστής δημιουργεί ξανά το κοντέινερ.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>Το ContextIndex:Updates:Allowed είναι false: οι έλεγχοι, οι λήψεις και οι εγκαταστάσεις ενημερώσεων είναι απενεργοποιημένοι.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>Το ContextIndex:Updates:InAppInstall είναι false: τις ενημερώσεις τις εγκαθιστά ο υπεύθυνος λειτουργίας (διαχειριζόμενη εγκατάσταση).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Αυτή η εγκατάσταση εκτελείται από εικόνα κοντέινερ. Ένα κοντέινερ δεν μπορεί να αντικαταστήσει τη δική του εικόνα, και τα αλλαγμένα αρχεία του προγράμματος θα χάνονταν (και η εφαρμογή θα επέστρεφε αθόρυβα στην παλιά έκδοση) την επόμενη φορά που θα δημιουργηθεί ξανά το κοντέινερ. Κατεβάστε τη νέα ετικέτα της εικόνας και δημιουργήστε ξανά το κοντέινερ.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>Αυτή η εγκατάσταση έγινε από πακέτο εγκατάστασης ({0}), επομένως τα αρχεία του προγράμματος ανήκουν στον διαχειριστή πακέτων. Εγκαταστήστε αντί γι' αυτό το νέο πακέτο της έκδοσης με τον διαχειριστή πακέτων.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Πρόκειται για έκδοση ανάπτυξης (μεταγλωττισμένη από τον πηγαίο κώδικα)· δεν εγκαταστάθηκε από αρχειοθήκη έκδοσης.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Το πρόγραμμα δεν εκτελείται από αποσυμπιεσμένη αρχειοθήκη έκδοσης (φάκελο με web/, cli/ και VERSION), για παράδειγμα με dotnet run, ως εργαλείο .NET ή με δική σας διάταξη. Εγκαταστήστε τη νέα έκδοση χειροκίνητα.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Μόνο ο web host εγκαθιστά ενημερώσεις (σταματά και επανεκκινείται μόνος του).</value></data>

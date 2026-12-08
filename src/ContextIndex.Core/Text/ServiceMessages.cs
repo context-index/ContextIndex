@@ -408,6 +408,8 @@ public static class ServiceMessages
     public const string UpdateBlockDisabledByPolicy = "ContextIndex:Updates:InAppInstall is false: updates are installed by the operator (managed installation).";
     public const string UpdateBlockContainer = "This instance runs from a container image. A container cannot replace its own image, and changed program files would be lost (and the " +
                                                "application silently downgraded) the next time the container is recreated. Pull the new image tag and recreate the container.";
+    public const string UpdateBlockPackage = "This instance was installed by an installer package ({0}), so its program files belong to the package manager. Install the new " +
+                                             "package of the release with the package manager instead.";
     public const string UpdateBlockDevelopmentBuild = "This is a development build (built from source); it is not installed from a release archive.";
     public const string UpdateBlockUnknownLayout = "The program does not run from an extracted release archive (a folder with web/, cli/ and VERSION), for example dotnet run, a .NET tool " +
                                                    "or a custom layout. Install the new version by hand.";

@@ -101,7 +101,7 @@ public sealed class InAppUpdateService(
         var commands = latest is null
             ? []
             : UpgradeCommands.For(environment.Deployment, environment.Layout, status.Installed.Version, latest.Version, status.RuntimeIdentifier, updates.Repository,
-                paths.DataDirectory, environment.Windows, environment.MacOs);
+                paths.DataDirectory, environment.Windows, environment.MacOs, environment.PackageSource);
         var journal = Journal.Read();
         var current = Progress;
         // After a restart the in-memory progress is gone: a prepared journal of this version is ready to restart again.

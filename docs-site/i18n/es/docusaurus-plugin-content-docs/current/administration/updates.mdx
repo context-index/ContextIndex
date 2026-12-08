@@ -195,6 +195,21 @@ Ambas opciones terminan con la advertencia <span class="ci-ui" data-key="UpdRoll
 copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING.md). Una actualización nunca elimina los datos persistentes.</span> Más información:
 [Actualización](../installation/upgrading).
 
+**Paquete de instalación** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): el instalador escribe el archivo `install-source` junto a `VERSION`, y <span class="ci-ui" data-key="UpdDeployment">Implementación</span> muestra <span class="ci-ui" data-key="UpdDeploymentPackage">Paquete de instalación (deb)</span>. La sección indica <span class="ci-ui" data-key="UpdPackageIntro">Esta instancia se instaló con un paquete de instalación (deb). Sus archivos de programa pertenecen al gestor de paquetes, por lo que ContextIndex no los sustituye: haga una copia de seguridad y luego instale el nuevo paquete de la versión con el gestor de paquetes.</span> Enlaza la página de la versión y muestra <span class="ci-ui" data-key="UpdCmdPackage">Actualizar con el gestor de paquetes</span>: una copia de seguridad (`contextindex backup`) y luego `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` o `sudo dnf install ./contextindex-<version>.x86_64.rpm` (Debian y RPM escriben una versión preliminar como `0.9.0-beta.1` como `0.9.0~beta.1`). No se ofrece la instalación desde la aplicación; la comprobación de actualizaciones y sus notificaciones funcionan como siempre, y la sección termina con la misma advertencia sobre la vuelta atrás.
+
+<Screenshot
+  name="updates/package"
+  alt="La sección de actualización de una instalación hecha con un paquete Debian: la página de la versión y los comandos del gestor de paquetes"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. La página de la versión con el nuevo paquete.
+2. Los comandos: una copia de seguridad y luego el nuevo paquete con el gestor de paquetes, con un botón para copiar.
+
 | Mensaje | Causa | Solución |
 |---|---|---|
 | <span class="ci-ui">Esta versión no tiene ningún archivo comprimido para esta plataforma (…).</span> | No hay ningún archivo comprimido para este identificador del entorno de ejecución. | Descargue manualmente un archivo comprimido adecuado o utilice la imagen de contenedor. |
