@@ -82,6 +82,15 @@
 .ci-stage-icon-wrap { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; }
 .ci-stage-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .ci-stage-name ::deep .ci-infohint { flex: none; display: inline-flex; }
+/* "Whole run": a pending row is lighter (500) than a running one (600). The label's slot is as wide as the label at 600 in both states (a
+   hidden copy of the text in the same grid cell, not read by screen readers), so the hint after it does not move when the run starts, in
+   either direction and with any font. */
+.ci-stage-label-slot { display: grid; grid-template-columns: minmax(0, max-content); min-width: 0; }
+.ci-stage-label-slot > .ci-stage-label, .ci-stage-label-slot::after { grid-area: 1 / 1; }
+.ci-stage-label-slot::after {
+    content: attr(data-label) / ""; font-weight: 600; visibility: hidden; height: 0; min-width: 0; overflow: hidden; white-space: nowrap;
+    pointer-events: none;
+}
 .ci-stage-workers { grid-area: workers; font-size: 12px; }
 .ci-stage-state { grid-area: state; font-size: 11.5px; color: var(--ci-text-muted); }
 .ci-stage-count { grid-area: count; color: var(--ci-text-2, inherit); }
