@@ -65,7 +65,7 @@ au texte exact. Toute modification de l'accord nécessite une nouvelle version, 
 `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_hash_of_the_agreement` échoue dans le cas contraire. Accepter une fois une version inchangée
 suffit normalement pour les pull requests suivantes, mais chaque pull request doit réussir le contrôle. Le workflow nécessite le secret
 `PERSONAL_ACCESS_TOKEN` (un jeton à autorisations fines limité au dépôt de signatures, *Contenu : lecture et écriture*) et s'exécute avec GitHub
-Actions, qui est activé lorsque le dépôt devient public.
+Actions.
 
 ## Processus de contribution {#workflow}
 
@@ -75,8 +75,9 @@ Actions, qui est activé lorsque le dépôt devient public.
   ([configuration initiale](#one-time-setup)) ; Dependabot utilise `dependabot/…`. Pour les modifications importantes, ouvrez d'abord
   une issue.
 - **Avant la revue, la vérification complète est exécutée** sur la branche fusionnée avec la version actuelle de `main` : une compilation Release sans avertissement et les
-  quatre suites de tests (unitaires, d'intégration incluant PostgreSQL, bUnit, de bout en bout ; [Tests](./testing.md)). Tant que GitHub Actions n'est pas utilisé,
-  elle s'exécute localement et les résultats figurent dans la description de la pull request : nombres de tests, réexécutions des tests connus pour leur instabilité
+  quatre suites de tests (unitaires, d'intégration incluant PostgreSQL, bUnit, de bout en bout ; [Tests](./testing.md)). GitHub Actions l'exécute pour chaque
+  pull request sous Linux x64, Linux ARM et Windows (macOS aussi pour les push vers `main`, le contrôle préalable à la publication et les
+  exécutions manuelles), et la description de la pull request la résume : nombres de tests, réexécutions des tests connus pour leur instabilité
   ([politique](./testing.md#flaky-tests)), captures d'écran des modifications de l'interface dans le thème clair.
 - **Le modèle de pull request** (`.github/pull_request_template.md`) demande un résumé, les vérifications et les informations sur les *Auteurs et
   la provenance* : les auteurs, tout employeur ou client susceptible de détenir des droits, les éléments provenant de tiers et ceux issus d'outils externes. Ses
@@ -186,7 +187,7 @@ Les versions publiées sont des **tags sur `main`** (ou sur une branche de corre
 `vX.Y.Z-beta.N` ; lorsqu'elle a fait ses preuves, elle est **promue** en version stable `vX.Y.Z`, compilée à partir du **même commit** avec le numéro de
 version stable et testée à nouveau. Une version stable ne contient donc jamais de modification qui n'a pas d'abord été livrée et testée en bêta.
 
-GitHub Actions ne s'exécute qu'une fois le dépôt public. Tout est prêt ; la [configuration initiale](#one-time-setup) l'active.
+Tant que la [configuration initiale](#one-time-setup) n'a pas activé la publication, chaque exécution du pipeline est une simulation.
 
 ```mermaid
 flowchart LR
@@ -535,7 +536,7 @@ Mo et CUDA/cuDNN installés par l'utilisateur) et Windows ML (nécessite Windows
 
 Il n'existe aucun workflow de compilation nocturne ni aucune autre compilation planifiée, et aucun n'est prévu.
 
-## Configuration initiale lors de l'ouverture du dépôt au public {#one-time-setup}
+## Configuration initiale du dépôt {#one-time-setup}
 
 Pour le propriétaire du dépôt, dans l'interface web de GitHub (*Paramètres* nécessite le rôle d'administrateur). Jusqu'à l'étape 7, chaque exécution du pipeline de publication reste
 une simulation.
