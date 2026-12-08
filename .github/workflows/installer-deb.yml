@@ -121,13 +121,14 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends /deb/*.deb
             contextindex --version
-            # Libraries no binary may miss with the dependencies alone (the GPU libraries are optional and loaded only when present).
+            # Libraries no binary may miss with the dependencies alone (optional, loaded only when present: the GPU libraries, and LTTng
+            # for the tracing provider of .NET, libcoreclrtraceptprovider.so).
             find /opt/contextindex -type f \( -name "*.so*" -o -perm -u+x \) -print0 | xargs -0 -n 1 sh -c "ldd \"\$0\" 2>/dev/null | grep \"not found\" | sed \"s|^|\$0:|\"" > /tmp/missing || true
             cat /tmp/missing
             # Libraries the package ships itself (llama.cpp variants in other folders, loaded by the application) are not missing; the
             # llama.cpp libraries of linux-arm64 need glibc 2.38 (the local chat models only, documented): Debian 12 has 2.36.
             find /opt/contextindex -type f -name "*.so*" -printf "%f =>\n" | sort -u > /tmp/shipped
-            if grep -v -F -f /tmp/shipped /tmp/missing | grep -v -E "^[^:]*/lib(ggml|llama|mtmd)[^/:]*:.*version .GLIBC_" | grep -v -E "lib(vulkan|cuda|cudart|cublas|cublasLt|cudnn|cufft|curand|nvrtc|nvinfer|nvonnxparser)[^ ]*\.so"; then
+            if grep -v -F -f /tmp/shipped /tmp/missing | grep -v -E "^[^:]*/lib(ggml|llama|mtmd)[^/:]*:.*version .GLIBC_" | grep -v -E "lib(vulkan|cuda|cudart|cublas|cublasLt|cudnn|cufft|curand|nvrtc|nvinfer|nvonnxparser|lttng-ust)[^ ]*\.so"; then
               echo "error: shared libraries missing with the declared dependencies" >&2; exit 1
             fi
             export ContextIndex__DataDirectory=/tmp/contextindex ContextIndex__UsageStatistics__Endpoint=off
