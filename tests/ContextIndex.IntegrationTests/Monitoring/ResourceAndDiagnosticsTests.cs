@@ -26,6 +26,13 @@ public sealed class ResourceProbeTests
         while (DateTime.UtcNow < until) spin++;
         await Task.Delay(200, TestContext.Current.CancellationToken);
         var sample = probe.Sample(dataDirectory);
+        // Host CPU comes from tick counters: on a loaded shared runner one short interval can show no new ticks, which the probe
+        // reports as warm-up (null). Sample again for up to two seconds instead of failing on that one interval.
+        for (var attempt = 0; attempt < 10 && (sample.Cpu.HostPercent is null || sample.Cpu.ProcessPercent is null); attempt++)
+        {
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+            sample = probe.Sample(dataDirectory);
+        }
 
         Assert.True(spin > 0);
         Assert.Equal(Environment.ProcessorCount, sample.Cpu.LogicalCores);
