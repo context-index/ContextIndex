@@ -549,6 +549,7 @@ MB και εγκατάσταση των CUDA/cuDNN από τον χρήστη) �
    request), **1** μόλις προστεθεί δεύτερος (τότε ενεργοποιήστε επίσης τις επιλογές *Απόρριψη παρωχημένων εγκρίσεων*, *Απαίτηση έγκρισης της πιο πρόσφατης προώθησης που μπορεί να
    αξιολογηθεί*, *Απαίτηση επίλυσης συζητήσεων*)· *Απαίτηση επιτυχούς ολοκλήρωσης ελέγχων κατάστασης* με *Απαίτηση ενημερωμένων κλάδων* και τους ελέγχους
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` και `cca` (ο [έλεγχος CCA](#the-cca-check)), τον καθένα από το GitHub Actions· *Αποκλεισμός αναγκαστικών προωθήσεων*.
    Μην απαιτείτε τον έλεγχο `Build & test (macos-latest)` (το macOS εκτελείται μόνο για push στον `main`, για την πύλη έκδοσης και για

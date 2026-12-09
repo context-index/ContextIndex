@@ -1800,7 +1800,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Build the PostgreSQL vector index after the bulk load `admin.settings.indexing-performance.vector-index-deferred-build` (setting): 7 / 0 / 0 — **changed**
       - Documents per write transaction `admin.settings.indexing-performance.write-batch-size` (setting): 7 / 0 / 0 — **changed**
     - Loading `admin.settings.loading` (element): 9 / 0 / 0 — **changed**
-    - Plugin settings (Administration settings) `admin.settings.plugin-settings` (section): 0 / 0 / 0 — **changed**
+    - Plugin settings (Administration settings) `admin.settings.plugin-settings` (section): 0 / 0 / 0
     - Privacy & retention `admin.settings.privacy-retention` (section): 11 / 0 / 0 — **changed**
       - Delete audit entries after (days) `admin.settings.privacy-retention.audit-retention` (setting): 7 / 0 / 0 — **changed**
       - Diagnostics retention (days) `admin.settings.privacy-retention.diagnostics-retention` (setting): 7 / 0 / 0 — **changed**
@@ -2609,7 +2609,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - {0} registered folders violate the source policy and are not indexed `home.needs-attention.source-policy` (element): 7 / 0 / 0
   - Overview `home.permissions` (behavior): 7 / 0 / 0 — **changed**
   - Plugin cards (Overview) `home.plugin-cards` (section): 1 / 0 / 0 — **changed**
-  - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0 — **changed**
+  - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0
   - Projects `home.projects` (section): 7 / 0 / 0 — **changed**
     - Branch / worktree `home.projects.branch` (element): 7 / 0 / 0 — **changed**
     - Project `home.projects.project` (element): 7 / 0 / 0 — **changed**
@@ -3217,15 +3217,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Loading skeleton `operations.loading` (element): 3 / 0 / 0 — **changed**
   - Dashboard meta line `operations.meta` (element): 1 / 0 / 0 — **changed**
   - Monitoring is disabled `operations.monitoring-disabled` (element): 0 / 0 / 0 — **changed**
-  - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0 — **changed**
-  - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0 — **changed**
+  - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0
+  - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0
   - Resource usage `operations.resources` (section): 1 / 0 / 0
     - CPU usage `operations.resources.chart` (element): 1 / 0 / 0 — **changed**
   - Storage `operations.storage` (section): 1 / 0 / 0 — **changed**
   - API and MCP trends `operations.trends` (section): 1 / 0 / 0 — **changed**
     - Requests per hour `operations.trends.chart` (element): 1 / 0 / 0 — **changed**
 - Plugin page `plugins.plugin-id.page-id` (page, /plugins/{pluginId}/{pageId}): 1 / 0 / 0 — **changed**
-  - Your file is ready `plugins.plugin-id.page-id.download` (element): 0 / 0 / 0 — **changed**
+  - Your file is ready `plugins.plugin-id.page-id.download` (element): 0 / 0 / 0
   - This plugin page is not available `plugins.plugin-id.page-id.unavailable` (element): 6 / 0 / 0 — **changed**
 - Published plugin teaser `plugins.teaser` (section): 103 / 0 / 0
   - Catalog screenshots and features `plugins.teaser.dialog` (dialog): 103 / 0 / 0
@@ -3349,7 +3349,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Loading project `projects.id.loading` (element): 1 / 0 / 0 — **changed**
     - Project "{0}" was not found or you do not have access to it. `projects.id.not-found` (element): 1 / 0 / 0 — **changed**
     - Who can change what `projects.id.permissions` (behavior): 0 / 0 / 0 — **changed**
-    - Plugin sections (Project) `projects.id.plugin-sections` (section): 0 / 0 / 0 — **changed**
+    - Plugin sections (Project) `projects.id.plugin-sections` (section): 0 / 0 / 0
     - You can read this project but not change its configuration. `projects.id.read-only` (element): 0 / 0 / 0 — **changed**
     - Recent runs `projects.id.recent-runs` (section): 0 / 0 / 0 — **changed**
     - Search `projects.id.run-search` (setting): 6 / 0 / 0 — **changed**

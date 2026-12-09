@@ -548,6 +548,7 @@ a dry run.
    request), **1** as soon as there is a second one (then also *Dismiss stale approvals*, *Require approval of the most recent reviewable
    push*, *Require conversation resolution*); *Require status checks to pass* with *Require branches to be up to date* and the checks
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` and `cca` (the [CCA check](#the-cca-check)), each from GitHub Actions; *Block force pushes*. Do not require
    `Build & test (macos-latest)` (macOS runs only for pushes to `main`, the release gate and manual runs, never for a pull request, so
