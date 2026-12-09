@@ -25,13 +25,16 @@ internal sealed class UiProjectLinkReader : IDisposable
     private readonly CancellationTokenSource lifetime;
     private readonly CancellationToken lifetimeToken;
     private volatile bool wasRead;
+    private readonly HostReadClock? hostReads;
 
-    public UiProjectLinkReader(IServiceScopeFactory scopes, AccessScope viewer, string? projectId, Func<bool> isCurrent, CancellationToken cancellationToken)
+    public UiProjectLinkReader(IServiceScopeFactory scopes, AccessScope viewer, string? projectId, Func<bool> isCurrent, CancellationToken cancellationToken,
+        HostReadClock? hostReads = null)
     {
         this.scopes = scopes;
         this.viewer = viewer;
         this.projectId = projectId;
         this.isCurrent = isCurrent;
+        this.hostReads = hostReads;
         this.lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         this.lifetimeToken = this.lifetime.Token;
     }
@@ -43,6 +46,7 @@ internal sealed class UiProjectLinkReader : IDisposable
     {
         if (this.lifetimeToken.IsCancellationRequested) return [];
         this.wasRead = true;
+        using var measured = this.hostReads?.Measure();
         var current = this.projectId;
         if (current is null || !this.viewer.IsAuthenticated || !this.viewer.CanRead(current) || !this.isCurrent()) return [];
         using var read = CancellationTokenSource.CreateLinkedTokenSource(this.lifetimeToken, cancellationToken);
