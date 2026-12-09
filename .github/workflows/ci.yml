@@ -53,8 +53,9 @@ jobs:
         # macOS runners are fewer and queue longer.
         os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
-    # Windows runs the largest suite on the slowest runner (integration ~25 min plus E2E); macOS needs ~70 min (integration ~29 min plus E2E).
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 150 || matrix.os == 'macos-latest' && 90 || 60 }}
+    # Windows is the slowest runner: its integration tests (60 min in one job) run in three parts, part 1 here and parts 2 and 3 in the
+    # job windows-integration, in parallel. macOS needs ~70 min (integration ~29 min plus E2E).
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 100 || matrix.os == 'macos-latest' && 90 || 60 }}
     services:
       # Service containers are only supported on Linux runners; other OSes skip the PostgreSQL suite.
       postgres:
@@ -123,7 +124,12 @@ jobs:
           # reachable): disposed hosts that stayed reachable grew the process to several GB and stalled the run (HostTracker.cs).
           export CONTEXTINDEX_TEST_MEMPROBE="$RUNNER_TEMP/integration-memory.txt" CONTEXTINDEX_TEST_MEMPROBE_SECONDS=60
           status=0
-          bash scripts/ci/test-retry-failed.sh tests/ContextIndex.IntegrationTests || status=$?
+          parts=()
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            classes=$(python scripts/ci/test-part.py tests/ContextIndex.IntegrationTests 1 3 | tr -d '\r')
+            while IFS= read -r class; do parts+=(--filter-class "$class"); done <<< "$classes"
+          fi
+          bash scripts/ci/test-retry-failed.sh tests/ContextIndex.IntegrationTests "${parts[@]}" || status=$?
           echo "Memory of the integration test process:"; cat "$CONTEXTINDEX_TEST_MEMPROBE" 2>/dev/null || true
           exit $status
       # The server side of PostgreSQL failures (connection limits, crashes, slow checkpoints); only the failed step's log is at hand otherwise.
@@ -191,6 +197,38 @@ jobs:
       - name: Compile the CPU-only build (-p:ContextIndexDirectML=false)
         if: matrix.os == 'windows-latest'
         run: dotnet build src/ContextIndex.Web/ContextIndex.Web.csproj -c Release -p:ContextIndexDirectML=false
+
+  # Parts 2 and 3 of the Windows integration tests (part 1 runs in build-test), so the slowest runner finishes with the others.
+  windows-integration:
+    name: Integration tests (windows-latest, part ${{ matrix.part }} of 3)
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [2, 3]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build
+        run: dotnet build ContextIndex.sln -c Release
+      - name: Integration tests, part ${{ matrix.part }} of 3
+        shell: bash
+        run: |
+          export CONTEXTINDEX_TEST_MEMPROBE="$RUNNER_TEMP/integration-memory.txt" CONTEXTINDEX_TEST_MEMPROBE_SECONDS=60
+          status=0
+          classes=$(python scripts/ci/test-part.py tests/ContextIndex.IntegrationTests ${{ matrix.part }} 3 | tr -d '\r')
+          parts=()
+          while IFS= read -r class; do parts+=(--filter-class "$class"); done <<< "$classes"
+          bash scripts/ci/test-retry-failed.sh tests/ContextIndex.IntegrationTests "${parts[@]}" || status=$?
+          echo "Memory of the integration test process:"; cat "$CONTEXTINDEX_TEST_MEMPROBE" 2>/dev/null || true
+          exit $status
 
   supply-chain:
     name: Dependencies, release scripts, plugin SDK package

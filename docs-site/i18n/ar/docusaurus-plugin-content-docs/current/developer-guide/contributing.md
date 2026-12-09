@@ -479,6 +479,7 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
    طلبه)، وعلى **1** بمجرد انضمام قائم ثانٍ على الصيانة (وعندئذٍ فعّل أيضًا *Dismiss stale approvals*، و*Require approval of the most recent reviewable
    push*، و*Require conversation resolution*)؛ و*Require status checks to pass* مع *Require branches to be up to date* والفحوصات
    `Build & test (ubuntu-latest)`، و`Build & test (windows-latest)`، و`Build & test (ubuntu-24.04-arm)`،
+   و`Integration tests (windows-latest, part 2 of 3)`، و`Integration tests (windows-latest, part 3 of 3)`،
    و`Dependencies, release scripts, plugin SDK package`، و`Docker image + Compose (SQLite and PostgreSQL)`، و`Aspire AppHost (PostgreSQL
    profile)`، و`cca` ([فحص CCA](#the-cca-check))، على أن يكون مصدر كل منها GitHub Actions؛ و*Block force pushes*. لا تشترط
    `Build & test (macos-latest)` (لا يعمل macOS إلا عند الدفع إلى `main` وعند بوابة الإصدار وفي التشغيل اليدوي، ولا يعمل أبدًا لطلب سحب، ولذلك
