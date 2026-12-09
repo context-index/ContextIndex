@@ -192,7 +192,6 @@ public static class UpgradeCommands
     /// <summary>The package file of a release (named by the installer builds) and the package manager's upgrade, after a backup.</summary>
     private static UpgradeCommand Package(string source, InstallationLayout? layout, string version, string runtimeIdentifier, string dataDirectory)
     {
-        var arm = runtimeIdentifier.EndsWith("arm64", StringComparison.Ordinal);
         var cli = layout is null ? "contextindex" : InstallationLayout.CliExecutable(layout.Root, source == PackageInstall.Msi);
         return source switch
         {
@@ -207,14 +206,14 @@ public static class UpgradeCommands
                 sudo installer -pkg contextindex-{version}-{runtimeIdentifier}.pkg -target /
                 """),
             PackageInstall.Rpm => new(UpgradeCommandKinds.Rpm, "bash", $"""
-                # Download the package from the release page, then:
+                # Download contextindex-{version}-{runtimeIdentifier}.rpm from the release page, then:
                 sudo -u contextindex {cli} --data {dataDirectory} backup
-                sudo dnf install ./contextindex-{PackageInstall.LinuxVersion(version)}-1.{(arm ? "aarch64" : "x86_64")}.rpm
+                sudo dnf install ./contextindex-{version}-{runtimeIdentifier}.rpm
                 """),
             _ => new(UpgradeCommandKinds.Deb, "bash", $"""
-                # Download the package from the release page, then:
+                # Download contextindex-{version}-{runtimeIdentifier}.deb from the release page, then:
                 sudo -u contextindex {cli} --data {dataDirectory} backup
-                sudo apt install ./contextindex_{PackageInstall.LinuxVersion(version)}_{(arm ? "arm64" : "amd64")}.deb
+                sudo apt install ./contextindex-{version}-{runtimeIdentifier}.deb
                 """),
         };
     }
