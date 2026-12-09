@@ -28,8 +28,10 @@ COPY . .
 # no CUDA library or provider is part of the image. linux/arm64 has no such build (the CPU package's core). The value is passed explicitly: the
 # restore does not see the runtime identifier, and the build machine may have another architecture than the image.
 # The Vulkan backend can use a physical adapter passed to the container.
+# _WebGpuRid: the RID-agnostic libraries build Infrastructure without a runtime identifier, where it would take the WebGPU provider of the
+# build machine (linux-x64 next to linux-arm64 when cross-building: NETSDK1152); the global property pins it to the image's architecture.
 RUN case "$TARGETARCH" in amd64) RID=linux-x64; GPU_CORE=true ;; arm64) RID=linux-arm64; GPU_CORE=false ;; *) echo "unsupported architecture $TARGETARCH" >&2; exit 1 ;; esac \
- && set -- -m:2 -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexOnnxGpuCore="$GPU_CORE" \
+ && set -- -m:2 -c Release -r "$RID" --self-contained false -p:UseAppHost=false -p:ContextIndexOnnxGpuCore="$GPU_CORE" -p:_WebGpuRid="$RID" \
       -p:ContextIndexLlamaVulkan="$CONTEXTINDEX_LLAMA_VULKAN" \
       -p:ContextIndexReleaseVersion="$CONTEXTINDEX_RELEASE_VERSION" -p:ContextIndexBuildTimestamp="$CONTEXTINDEX_BUILD_TIMESTAMP" \
       -p:ContextIndexRepository="$CONTEXTINDEX_REPOSITORY" -p:SourceRevisionId="$CONTEXTINDEX_COMMIT" \
