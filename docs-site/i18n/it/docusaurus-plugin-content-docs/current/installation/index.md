@@ -7,8 +7,9 @@ description: "Scegli come installare ContextIndex: archivio di rilascio per piat
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex si installa estraendo un archivio o avviando un container. Non ci sono programmi di installazione, voci nel registro di sistema né
-modifiche a livello di sistema: il programma è una cartella e tutto ciò che memorizza si trova nella sua **directory dei dati**.
+ContextIndex si installa con un pacchetto di installazione nativo (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), estraendo un archivio o
+avviando un container. L'archivio non richiede un programma di installazione, voci di registro né modifiche a livello di sistema: il programma è una cartella e
+tutto ciò che salva si trova nella sua **directory dei dati**.
 
 ## Scegli la tua installazione {#choose-your-installation}
 
@@ -43,6 +44,26 @@ La directory dei dati predefinita:
 La posizione predefinita dipende dall'**account utente** che esegue ContextIndex. Per usare un'altra cartella, imposta la variabile d'ambiente
 `ContextIndex__DataDirectory` (o `CONTEXTINDEX_DATA`) per l'host web **e** per la CLI e il server MCP, oppure passa `--data <folder>`
 alla CLI.
+
+## Pacchetti di installazione {#installer-packages}
+
+Per **una macchina su cui ContextIndex è sempre in esecuzione**, il pacchetto di installazione è il modo più semplice: installa il programma, aggiunge
+il comando `contextindex` al `PATH` e registra e avvia il servizio (`contextindex service install`). Ogni versione contiene questi
+pacchetti accanto agli archivi:
+
+| File | Per | Si installa in |
+|---|---|---|
+| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-osx-arm64.pkg` | macOS su Apple Silicon | `/usr/local/contextindex` |
+| `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian e Ubuntu | `/opt/contextindex` |
+| `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL e distribuzioni compatibili | `/opt/contextindex` |
+
+Tutti i pacchetti sono elencati in `SHA256SUMS.txt` ([Verificare un download](./installation/verify-download)). I comandi e ciò che fa ogni pacchetto
+sono nelle pagine delle singole piattaforme: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
+[Linux](./installation/linux#installer-package). Il servizio ha una **propria directory dei dati**, non quella del tuo account utente, e
+la rimozione di un pacchetto non la elimina mai. Per l'uso personale con il tuo account, dove ContextIndex mantiene la tua directory dei dati (e, su
+Windows, la GPU), l'archivio resta la scelta migliore. Le installazioni da pacchetto si aggiornano con il gestore di pacchetti o con un
+programma di installazione più recente ([Aggiornamento](./installation/upgrading#installer-packages)); l'aggiornamento integrato nell'applicazione non le sostituisce.
 
 ## L'archivio di rilascio {#the-release-archive}
 

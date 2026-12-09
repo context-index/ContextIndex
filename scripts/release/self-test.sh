@@ -76,11 +76,14 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
       "ContextIndex.Cli.linux-x64.$2.nupkg" "ContextIndex.Cli.linux-arm64.$2.nupkg" "ContextIndex.Cli.osx-arm64.$2.nupkg"; do
     printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
   done
+  for name in win-x64.msi osx-arm64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
+    printf '%s' "$name" > "$1/contextindex-$2-$name"
+  done
   scripts/release/checksums.sh "$1" >/dev/null
 }
 V=1.2.3-beta.1; REL="$TMP/release"
 release_folder "$REL" "$V"
-[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 18 ] || fail "checksums: 9 assets and 9 SBOMs listed"
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 24 ] || fail "checksums: 9 assets, 9 SBOMs and 6 installer packages listed"
 checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
 must_fail_checksums "a missing signature bundle" "$REL" --signed
 must_fail_checksums "another version" "$REL" --version 1.2.3
@@ -97,6 +100,8 @@ rm "$REL/contextindex-$V-osx-arm64.tar.gz"; must_fail_checksums "a line without 
 release_folder "$REL" "$V"; rm "$REL/contextindex-$V-osx-arm64.tar.gz"; scripts/release/checksums.sh "$REL" >/dev/null
 checksums "$REL" >/dev/null || fail "checksums: a consistent but incomplete folder fails only the release check"
 must_fail_checksums "a release without the osx-arm64 archive" "$REL" --version "$V"
+release_folder "$REL" "$V"; rm "$REL/contextindex-$V-linux-arm64.rpm"; scripts/release/checksums.sh "$REL" >/dev/null
+must_fail_checksums "a release without the linux-arm64 RPM package" "$REL" --version "$V"
 release_folder "$REL" "$V"; printf 'x' > "$REL/ContextIndex.Other.$V.nupkg"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "an asset that is not part of the release" "$REL" --version "$V"
 sums_variant() { # a well-formed release folder whose SHA256SUMS.txt has one defect

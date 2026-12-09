@@ -267,7 +267,12 @@
     {
         await TryAsync(async () =>
         {
-            status = await QueryAsync((sp, scope, ct) => sp.Get<ProjectStorageStatusService>().GetAsync(scope, ProjectId, check, ct));
+            var loaded = await QueryAsync((sp, scope, ct) => sp.Get<ProjectStorageStatusService>().GetAsync(scope, ProjectId, check, ct));
+            // A load without a check (the page's first load, a render of the page) that ends after a connection check keeps that check's
+            // result for the same database: the check is not stored, so "not checked" would replace it.
+            if (!check && loaded.LastCheckedAt is null && status is { LastCheckedAt: not null } checkedBefore && checkedBefore.DatabaseId == loaded.DatabaseId)
+                loaded = loaded with { Healthy = checkedBefore.Healthy, HealthMessage = checkedBefore.HealthMessage, LastCheckedAt = checkedBefore.LastCheckedAt };
+            status = loaded;
             others = IsAdministrator
                 ? (await QueryAdminAsync((sp, scope, ct) => sp.Get<StorageJobService>().ListDatabasesAsync(scope, ProjectId, ct)))
                     .Where(d => d.Id != status.DatabaseId && d.State is ProjectDatabaseStates.Retired or ProjectDatabaseStates.Failed).ToList()
