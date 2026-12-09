@@ -51,11 +51,11 @@ Sprache hat eine Datei pro Ressourcensatz.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Die Oberflächentexte der API-Referenz (Scalar) für die Sprachen, die Scalar nicht mitliefert |
 
 Fehlt ein Schlüssel in einer Sprache, wird der englische Text verwendet, in jeder Kultur der Sprache (`pt-PT` und `pt-BR` verwenden `pt`,
-`de-CH` verwendet `de`). Bis das Projekt öffentlich wird, ist ein solcher Schlüssel eine **ausstehende Übersetzung**: Änderungen fügen neue
-Texte nur auf Englisch hinzu, die Tests melden die ausstehenden Schlüssel (ihre Anzahl und die ersten) statt fehlzuschlagen, und die
-Übersetzungen entstehen einmal, im Übersetzungsdurchgang vor der Veröffentlichung. Dieser Durchgang endet mit den Tests, ausgeführt mit
-`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, bei denen eine ausstehende Übersetzung wieder fehlschlägt, sodass keine in eine Veröffentlichung gelangt
-(siehe [Tests](#tests)).
+`de-CH` verwendet `de`).
+Jede Änderung fügt ihre Texte in derselben Änderung in allen neun Sprachen hinzu. Ein Schlüssel, den nur Englisch hat, ist eine
+**ausstehende Übersetzung**: Standardmässig melden die Tests die ausstehenden Schlüssel (ihre Anzahl und die ersten) statt fehlzuschlagen. Die CI
+führt sie mit `CONTEXTINDEX_STRICT_TRANSLATIONS=1` aus, wo eine ausstehende Übersetzung fehlschlägt, sodass keine `main` oder eine
+Veröffentlichung erreicht (siehe [Tests](#tests)).
 
 ### Schlüsselnamen {#key-names}
 
@@ -227,11 +227,11 @@ Die arabische Oberfläche muss sich lesen, als wäre sie auf Arabisch geschriebe
 ## Einen Text hinzufügen oder ändern {#adding-or-changing-a-text}
 
 1. Füge den englischen Text in `SharedResource.resx` hinzu oder ändere ihn dort, mit einem Schlüssel, der das Präfix seines Bereichs hat.
-2. Lass die anderen Sprachen unverändert: Dort ist der Schlüssel ausstehend und zeigt den englischen Text bis zum Übersetzungsdurchgang vor der
-   Veröffentlichung (`media translations export --pending`, `tools/media/README.md`). Die Tests melden eine Sprache, der der Schlüssel fehlt, und
-   schlagen fehl, wenn eine Sprache einen zusätzlichen Schlüssel, einen leeren Wert oder andere Platzhalter enthält (und, mit
-   `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, auch beim fehlenden Schlüssel). Ein Test, der den Text in jeder Sprache prüft, überspringt die Sprachen,
-   in denen er ausstehend ist: `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
+2. Übersetze ihn in derselben Änderung in jede `SharedResource.<code>.resx` (lies zuerst `media translations context <key>` und halte dich an das
+   Glossar, `tools/media/README.md`). Die Tests schlagen fehl, wenn einer Sprache der Schlüssel fehlt (die CI führt sie mit
+   `CONTEXTINDEX_STRICT_TRANSLATIONS=1` aus) oder wenn sie einen zusätzlichen Schlüssel, einen leeren Wert oder andere Platzhalter enthält. Ein Test,
+   der den Text in jeder Sprache prüft, überspringt die Sprachen, in denen ein älterer Schlüssel noch aussteht:
+   `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Verwende den Text in der Komponente über `L["Key"]` oder `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Schreibe niemals
    englischen Text direkt ins Markup: `LocalizationTests` schlägt dabei fehl (Produkt- und Protokollnamen stehen auf einer kurzen Ausnahmeliste). `TranslationStyleTests`
    schlägt fehl, wenn eine Übersetzung englischen Fliesstext beibehält, eine Sprache Anredeformen mischt, im Spanischen, Griechischen oder Arabischen die eigenen
