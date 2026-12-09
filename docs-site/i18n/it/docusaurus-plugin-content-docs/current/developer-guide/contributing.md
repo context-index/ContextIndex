@@ -548,6 +548,7 @@ un'esecuzione di prova.
    request), **1** non appena se ne aggiunge un secondo (quindi anche *Revoca le approvazioni obsolete*, *Richiedi l'approvazione del push più recente sottoponibile a
    revisione*, *Richiedi la risoluzione delle conversazioni*); *Richiedi il superamento dei controlli di stato* con *Richiedi che i branch siano aggiornati* e i controlli
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` e `cca` (la [verifica del CCA](#the-cca-check)), ciascuno da GitHub Actions; *Blocca i push forzati*. Non rendere
    obbligatorio `Build & test (macos-latest)` (macOS viene eseguito solo per i push su `main`, per il gate di release e per le

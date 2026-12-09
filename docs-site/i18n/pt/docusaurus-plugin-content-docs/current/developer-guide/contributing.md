@@ -547,6 +547,7 @@ simulações.
    request), **1** assim que existir um segundo (nessa altura, também *Dismiss stale approvals*, *Require approval of the most recent reviewable push*, *Require
    conversation resolution*); *Require status checks to pass* com *Require branches to be up to date* e as verificações
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` e `cca` (a [verificação do CCA](#the-cca-check)), cada uma do GitHub Actions; *Block force pushes*. Não exija
    `Build & test (macos-latest)` (o macOS só é executado para pushes para `main`, para o controlo de publicação e para execuções manuais,

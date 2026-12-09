@@ -548,6 +548,7 @@ ein Probelauf.
    Request genehmigen), **1**, sobald es einen zweiten gibt (dann auch *Dismiss stale approvals*, *Require approval of the most recent reviewable
    push*, *Require conversation resolution*); *Require status checks to pass* mit *Require branches to be up to date* und den Prüfungen
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` und `cca` (die [CCA-Prüfung](#the-cca-check)), jeweils von GitHub Actions; *Block force pushes*. Verlange nicht
    `Build & test (macos-latest)` (macOS läuft nur bei Pushes auf `main`, beim Release-Gate und bei manuellen Läufen, nie für einen Pull
