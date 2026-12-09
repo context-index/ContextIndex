@@ -13,7 +13,7 @@ The envelope is a signed ECDSA P-256 document (`BuildAttestation`) over the buil
 ## First beta release checklist
 
 1. Confirm the reviewed commit on `main` has a dated `[0.9.0-beta.1]` section. Review the output of `scripts/release/changelog-notes.sh 0.9.0-beta.1`. Keep `ContextIndexVersionPrefix` at `0.9.0`.
-2. Run **Release pipeline** from `main` on that commit with action `prerelease`, version `0.9.0-beta.1` and **Dry run** selected. Check the native archives, CLI packages, container tests, SBOMs and signed checksums. The hosted test records the checksum signature in the public Sigstore transparency log.
+2. Run **Release pipeline** from `main` on that commit with action `prerelease`, version `0.9.0-beta.1` and **Dry run** selected. Check the native archives, installer packages (MSI, pkg, deb, RPM), CLI packages, container tests, SBOMs and signed checksums. The hosted test records the checksum signature in the public Sigstore transparency log.
 3. For publication, confirm the protected prerelease environment has the official signing key and the production licensing service trusts its public key. Run the workflow against the same commit with **Dry run** cleared and publishing enabled. Approve the protected stage. The workflow creates tag `v0.9.0-beta.1` on the tested commit.
 4. Download the release assets and follow [Verify a download](VERIFY-DOWNLOAD.md) to check the checksums, signature and provenance. Extract the archive and start its web host. Confirm the build state in administrator diagnostics is `official` for the downloaded host and the published image by digest before enabling `REQUIRE_BUILD_ATTESTATION=true` on the production licensing service.
 

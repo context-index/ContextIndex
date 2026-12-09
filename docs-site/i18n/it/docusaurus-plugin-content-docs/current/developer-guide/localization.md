@@ -51,10 +51,10 @@ lingua ha un file per ciascun insieme di risorse.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | I testi dell'interfaccia della documentazione di riferimento dell'API (Scalar) per le lingue non incluse in Scalar |
 
 Se manca una chiave in una lingua, viene usato il testo inglese come ripiego, in ogni cultura della lingua (`pt-PT` e `pt-BR` usano `pt`,
-`de-CH` usa `de`). Finché il progetto non diventa pubblico, una chiave del genere è una **traduzione in sospeso**: le modifiche aggiungono i nuovi testi
-solo in inglese, i test riportano le chiavi in sospeso (il loro numero e le prime) invece di fallire, e le traduzioni vengono fatte una sola volta, nel
-passaggio di traduzione prima della pubblicazione. Quel passaggio termina con i test eseguiti con `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, in cui una
-traduzione in sospeso torna a far fallire i test, così nessuna arriva in una versione rilasciata (vedi [Test](#tests)).
+`de-CH` usa `de`).
+Ogni modifica aggiunge i suoi testi in tutte e nove le lingue nella stessa modifica. Una chiave presente solo in inglese è una **traduzione in
+sospeso**: per impostazione predefinita i test riportano le chiavi in sospeso (il loro numero e le prime) invece di fallire. La CI li esegue con
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, in cui una traduzione in sospeso fa fallire i test, così nessuna arriva su `main` o in una versione rilasciata (vedi [Test](#tests)).
 
 ### Nomi delle chiavi {#key-names}
 
@@ -226,10 +226,10 @@ L'interfaccia araba deve leggersi come se fosse stata scritta in arabo, non trad
 ## Aggiungere o modificare un testo {#adding-or-changing-a-text}
 
 1. Aggiungi o modifica il testo inglese in `SharedResource.resx`, con una chiave che abbia il prefisso della propria area.
-2. Lascia stare le altre lingue: lì la chiave è in sospeso e mostra il testo inglese fino al passaggio di traduzione prima della pubblicazione
-   (`media translations export --pending`, `tools/media/README.md`). I test segnalano una lingua a cui manca la chiave e falliscono quando una
-   lingua ha una chiave in più, un valore vuoto o segnaposto diversi (e, con `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, anche per la chiave
-   mancante). Un test che verifica il testo in ogni lingua salta le lingue in cui è in sospeso:
+2. Traducilo nella stessa modifica in ogni `SharedResource.<code>.resx` (leggi prima `media translations context <key>` e rispetta il glossario,
+   `tools/media/README.md`). I test falliscono quando a una lingua manca la chiave (la CI li esegue con `CONTEXTINDEX_STRICT_TRANSLATIONS=1`) o
+   quando ha una chiave in più, un valore vuoto o segnaposto diversi. Un test che verifica il testo in ogni lingua salta le lingue in cui una chiave
+   più vecchia è ancora in sospeso:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Usa il testo nel componente tramite `L["Key"]` o `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Non
    scrivere mai testo inglese nel markup: in questo caso `LocalizationTests` fallisce (i nomi dei prodotti e dei protocolli sono in un breve elenco di eccezioni consentite). `TranslationStyleTests`
