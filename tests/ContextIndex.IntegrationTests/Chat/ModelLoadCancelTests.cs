@@ -55,11 +55,14 @@ public sealed class ModelLoadCancelTests
         }
     }
 
-    /// <summary>A minute-long native load like llama.cpp's: the callback every few milliseconds; false aborts it.</summary>
+    /// <summary>
+    /// A minute-long native load like llama.cpp's: the callback every few milliseconds; false aborts it (once <c>abort</c> is set, when
+    /// given: until then the load is still loading after a cancel).
+    /// </summary>
     private int NativeLoads;
     private int Stopped;
 
-    private void LongNativeLoad() => backend.LoadScript = (load, _) =>
+    private void LongNativeLoad(ManualResetEventSlim? abort = null) => backend.LoadScript = (load, _) =>
     {
         Interlocked.Increment(ref NativeLoads);
         load.Progress!.Phase(ModelLoadPhases.Offloading);
@@ -70,6 +73,7 @@ public sealed class ModelLoadCancelTests
                 Thread.Sleep(3);
                 if (!load.Progress.Report(i / 20_000.0))
                 {
+                    abort?.Wait();
                     Interlocked.Increment(ref Stopped);
                     throw new OperationCanceledException("The progress callback returned false.");
                 }
@@ -193,10 +197,16 @@ public sealed class ModelLoadCancelTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => runtime.CancelLoadAsync(Alpha, "admin", null));
 
         await runtime.EjectAsync(Alpha, force: false, "admin", null);
-        LongNativeLoad();
+        // The load ends only after both cancels were made: on a busy runner the whole stop can run before the second call starts, and a load
+        // that already ended is rightly refused as not loading.
+        using var abort = new ManualResetEventSlim();
+        LongNativeLoad(abort);
         var load = runtime.LoadAsync(Alpha, settings, "admin", null, CancellationToken.None);
         await UntilAsync(() => Status(settings)?.LoadProgress is { Percent: > 0 }, "the load reports progress");
-        var both = await Task.WhenAll(runtime.CancelLoadAsync(Alpha, "admin", null), runtime.CancelLoadAsync(Alpha, "other", null));
+        var first = runtime.CancelLoadAsync(Alpha, "admin", null);
+        var second = runtime.CancelLoadAsync(Alpha, "other", null);
+        abort.Set();
+        var both = await Task.WhenAll(first, second);
         Assert.All(both, r => Assert.True(r.Stopped));
         await Assert.ThrowsAsync<ChatModelLoadCancelledException>(() => load.WaitAsync(Wait));
         Assert.Single(Status(settings)!.Events, e => e.Kind == ModelRuntimeEventKinds.LoadCancelled);

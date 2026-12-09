@@ -37,7 +37,7 @@ public sealed class UiProjectStateTests
         await env.CreateProjectAsync("private");
 
         var viewer = new AccessScope { IsAuthenticated = true, UserId = "reader", ReadableProjects = new HashSet<string> { "visible" } };
-        Assert.Equal(["visible", "visible", "True", "Manual", "never", "Idle", "0"], await RowAsync(service, viewer));
+        Assert.Equal(["visible", "visible", "True", "Manual", "never", "Idle", "0"], await RowAsync(service, viewer, resolver));
         Assert.Equal("visible", Assert.Single(plugin.AvailabilityProjects).Id);
 
         // A key for the same user can have different project grants within the availability cache lifetime.
@@ -45,7 +45,7 @@ public sealed class UiProjectStateTests
         {
             Channel = "api", ApiKeyId = "scoped-key", ApiKeyScopes = [ApiKeyScopes.Read], ReadableProjects = new HashSet<string> { "private" },
         };
-        Assert.Equal("private", (await RowAsync(service, otherKey))[0]);
+        Assert.Equal("private", (await RowAsync(service, otherKey, resolver))[0]);
         Assert.Equal("private", Assert.Single(plugin.AvailabilityProjects).Id);
         Assert.Empty(await service.VisibleAsync(viewer with { ReadableProjects = new HashSet<string>() }, UiContributionKinds.Page, null, null, Ct));
         Assert.Empty(plugin.AvailabilityProjects);
@@ -72,7 +72,7 @@ public sealed class UiProjectStateTests
             return await db.SaveChangesAsync(Ct);
         });
 
-        Assert.Equal(["visible", "Renamed project", "False", "Watch", lastSuccessful, "Queued", "1"], await RowAsync(service, viewer));
+        Assert.Equal(["visible", "Renamed project", "False", "Watch", lastSuccessful, "Queued", "1"], await RowAsync(service, viewer, resolver));
         Assert.Equal(1, Assert.Single(plugin.AvailabilityProjects).DocumentCount);
         Assert.Empty(await plugin.LastRenderRequest!.GetProjectsAsync(Ct));
         Assert.Empty(await plugin.LastAvailabilityRequest!.GetProjectsAsync(Ct));
@@ -93,9 +93,41 @@ public sealed class UiProjectStateTests
         Assert.Empty(await plugin.LastRenderRequest!.GetProjectsAsync(Ct));
     }
 
-    private static async Task<IReadOnlyList<string>> RowAsync(IUiContributions service, AccessScope viewer)
+    [Fact]
+    public async Task The_hosts_reads_for_a_plugin_call_do_not_count_against_the_plugins_time_limit()
     {
-        var rendered = await service.RenderAsync(viewer, Page, null, Ct);
+        var limit = TimeSpan.FromSeconds(1);
+        // A cold host read (2 s) and then the plugin's own work (0.1 s): within the limit.
+        var reads = new Infrastructure.Extensions.HostReadClock();
+        var call = Task.Run(async () =>
+        {
+            using (reads.Measure()) await Task.Delay(TimeSpan.FromSeconds(2), Ct);
+            await Task.Delay(100, Ct);
+            return "answer";
+        }, Ct);
+        Assert.Equal("answer", await reads.WaitAsync(call, limit, Ct));
+        Assert.InRange(reads.Elapsed, TimeSpan.FromSeconds(1.9), TimeSpan.FromSeconds(30));
+        // The plugin's own work beyond the limit still times out.
+        var slow = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(10), Ct);
+            return "late";
+        }, Ct);
+        await Assert.ThrowsAsync<TimeoutException>(() => new Infrastructure.Extensions.HostReadClock().WaitAsync(slow, limit, Ct));
+    }
+
+    private static async Task<IReadOnlyList<string>> RowAsync(IUiContributions service, AccessScope viewer, FakeExtensionResolver resolver)
+    {
+        UiRenderedContribution rendered;
+        try
+        {
+            rendered = await service.RenderAsync(viewer, Page, null, Ct);
+        }
+        catch (NotFoundException ex)
+        {
+            // Unavailable: name why (the host's fallback reports: too slow, failed, no answer).
+            throw new Xunit.Sdk.XunitException(ex.Message + " Fallbacks: " + string.Join("; ", resolver.Fallbacks.Select(f => f.Key + ": " + f.Reason)));
+        }
         Assert.False(rendered.Failed);
         return Assert.Single(Assert.IsType<UiTable>(Assert.Single(rendered.Content.Blocks)).Rows);
     }

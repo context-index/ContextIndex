@@ -55,7 +55,9 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         Assert.Equal(1.0, result.PoolDevices!.Sum(d => d.Share), 2);
         Assert.Equal(EmbeddingPoolDeviceKinds.Npu, result.PoolDevices!.Single(d => d.DeviceId == "gpu:npu").Kind);
         Assert.Same(result.PoolDevices, settings.Recorded.Single().Outcomes);
-        // The batch observer saw every batch; the pool was announced with its executors.
+        // The batch observer saw every batch (it is called off the pipeline's threads: the last calls may come after the stage returned); the pool
+        // was announced with its executors.
+        await WaitUntilAsync(() => scheduler.Completions.Where(c => c.Succeeded).Sum(c => c.Texts) >= 600);
         Assert.Equal(600, scheduler.Completions.Where(c => c.Succeeded).Sum(c => c.Texts));
         Assert.Equal(3, scheduler.Opened!.Executors.Count);
         Assert.All(scheduler.Opened.Executors, e => Assert.NotNull(e.DeviceId));
@@ -410,7 +412,7 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         Assert.Equal(Model, modelKey);
         Assert.Equal(("gpu:a+gpu:b", false, 1200L), (string.Join("+", stage.DeviceIds), stage.Single, stage.Texts));
         Assert.InRange(stage.Seconds, EmbeddingDeviceSetStage.MinSeconds, 60);
-        Assert.Equal(result.Seconds, stage.Seconds, 1);
+        Assert.Equal(result.Seconds, stage.Seconds);
     }
 
     [Fact]
