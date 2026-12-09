@@ -3,17 +3,16 @@
 # Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-"""Runs one part of a test project, so a slow runner can run a large suite as parallel CI jobs.
+"""Prints the test classes of one part of a test project, so a slow runner can run a large suite as parallel CI jobs.
 
-    test-part.py <test project folder> <part> <parts> [--print]
+    test-part.py <test project folder> <part> <parts>
 
 The test classes are listed with `dotnet test --list-tests` (the project must be built), counted by their tests and dealt out largest
 first to the part with the fewest tests so far: the parts are about equal, every class is in exactly one part, and the same set of tests
-gives the same parts. The part runs through scripts/ci/test-retry-failed.sh (one retry of a few failed tests). --print only lists the
-classes of the part.
+gives the same parts. The caller runs them through scripts/ci/test-retry-failed.sh with one --filter-class per printed line, from bash
+(on Windows a "bash" started by Python is WSL, not Git Bash).
 """
 import collections
-import pathlib
 import subprocess
 import sys
 
@@ -50,12 +49,8 @@ def main(args):
     load, members = split(classes(project), parts)
     mine = sorted(members[part - 1])
     print(f"part {part} of {parts}: {len(mine)} classes, {load[part - 1]} of {sum(load)} tests", file=sys.stderr, flush=True)
-    if "--print" in args[3:]:
-        print("\n".join(mine))
-        return 0
-    filters = [arg for name in mine for arg in ("--filter-class", name)]
-    retry = pathlib.Path(__file__).with_name("test-retry-failed.sh")
-    return subprocess.run(["bash", str(retry), project, *filters]).returncode
+    print("\n".join(mine))
+    return 0
 
 
 if __name__ == "__main__":
