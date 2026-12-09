@@ -18,6 +18,7 @@ using ContextIndex.Modules.Knowledge.Search;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using static ContextIndex.IntegrationTests.Extensions.SearchRerankerTests;
 
 namespace ContextIndex.IntegrationTests.Extensions;
 
@@ -32,7 +33,7 @@ public sealed class SearchRerankerTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private const string Query = "parcel";
 
-    private static async Task<(TestEnvironment Env, FakeExtensionResolver Resolver)> CreateAsync(int topK = SearchRerankLimits.DefaultTopK,
+    internal static async Task<(TestEnvironment Env, FakeExtensionResolver Resolver)> CreateAsync(int topK = SearchRerankLimits.DefaultTopK,
         int timeoutMs = SearchRerankLimits.DefaultTimeoutMs, TestDatabase database = TestDatabase.Sqlite)
     {
         var resolver = new FakeExtensionResolver();
@@ -64,7 +65,7 @@ public sealed class SearchRerankerTests
         return (env, resolver);
     }
 
-    private static Task<SearchResponse> SearchAsync(TestEnvironment env, string[]? projects = null, int page = 1, int pageSize = 10, bool rerank = true,
+    internal static Task<SearchResponse> SearchAsync(TestEnvironment env, string[]? projects = null, int page = 1, int pageSize = 10, bool rerank = true,
         string mode = SearchModes.Keyword) =>
         env.WithScopeAsync(sp => sp.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
             new SearchRequest { Query = Query, Mode = mode, Projects = projects ?? ["alpha"], Page = page, PageSize = pageSize, Rerank = rerank }, Ct));
@@ -286,45 +287,6 @@ public sealed class SearchRerankerTests
     }
 
     [Fact]
-    public async Task The_reranker_sees_the_resource_limits_of_reranking()
-    {
-        var (env, resolver) = await CreateAsync();
-        await using (env)
-        {
-            var previous = ResourceLimits.Policy;
-            ResourceLimits.Configure(previous with { EmbeddingCpuPercent = 50, BackgroundPriority = true });
-            try
-            {
-                (int Percent, int Threads, bool Background, ThreadPriority Inside, ThreadPriority After)? seen = null;
-                var device = new SearchRerankDevice(Name: "Reranker test GPU " + Guid.NewGuid().ToString("N")[..6]);
-                resolver.Add(PluginExtensionPoints.SearchReranker, new TestReranker(async (request, resources, ct) =>
-                {
-                    using (await resources.EnterGpuAsync(device, ct)) await Task.Delay(5, ct);
-                    ThreadPriority inside;
-                    using (resources.EnterBackgroundPriority()) inside = Thread.CurrentThread.Priority;
-                    seen = (resources.CpuLimitPercent, resources.CpuThreads(10_000), resources.BackgroundPriority, inside, Thread.CurrentThread.Priority);
-                    return new SearchRerankResult([new SearchRerankedCandidate(request.Candidates[0].Id)]);
-                }));
-                Assert.Equal(SearchRerankStatuses.Applied, (await SearchAsync(env)).Reranking!.Status);
-                Assert.NotNull(seen);
-                // Reranking uses the CPU limit of embedding and the thread budget of that limit.
-                Assert.Equal(50, seen.Value.Percent);
-                Assert.Equal(ResourceLimits.ThreadsFor(50, Environment.ProcessorCount), seen.Value.Threads);
-                Assert.True(seen.Value.Background);
-                if (OperatingSystem.IsWindows()) Assert.Equal(ThreadPriority.BelowNormal, seen.Value.Inside);
-                Assert.Equal(ThreadPriority.Normal, seen.Value.After);
-                // The GPU call was recorded on the device by the GPU limit's controller (its share of busy time is reported per device).
-                Assert.Contains(GpuBudget.Shared.Status(), d => d.Keys.Contains("name:" + device.Name, StringComparer.OrdinalIgnoreCase));
-                Assert.Equal(ResourceLimits.Policy.GpuPercent(ResourceFeature.Embedding, null, null), ResourceLimits.Policy.GpuPercent(ResourceFeature.Reranking, null, null));
-            }
-            finally
-            {
-                ResourceLimits.Configure(previous);
-            }
-        }
-    }
-
-    [Fact]
     public async Task Top_k_and_the_time_limit_are_validated()
     {
         await using var env = await TestEnvironment.CreateAsync();
@@ -479,7 +441,7 @@ public sealed class SearchRerankerTests
     }
 
     /// <summary>The fake reranker plugin.</summary>
-    private sealed class TestReranker : ISearchReranker
+    internal sealed class TestReranker : ISearchReranker
     {
         private readonly Func<SearchRerankRequest, ISearchRerankResources, CancellationToken, Task<SearchRerankResult>> rerank;
         public ConcurrentQueue<SearchRerankRequest> Requests { get; } = new();
@@ -509,6 +471,53 @@ public sealed class SearchRerankerTests
         {
             fake.ReportFallback(point, key, reason);
             host.ReportFallback(point, key, reason);
+        }
+    }
+}
+
+/// <summary>
+/// The reranker sees the resource limits of reranking. Not parallel: the policy is process-wide (<see cref="ResourceLimits"/>),
+/// and every other test host that reads its settings applies its own limits to it.
+/// </summary>
+[Collection(ContextIndex.IntegrationTests.Modules.PerformanceCollection.Name)]
+public sealed class SearchRerankerResourceLimitTests
+{
+    [Fact]
+    public async Task The_reranker_sees_the_resource_limits_of_reranking()
+    {
+        var (env, resolver) = await CreateAsync();
+        await using (env)
+        {
+            var previous = ResourceLimits.Policy;
+            ResourceLimits.Configure(previous with { EmbeddingCpuPercent = 50, BackgroundPriority = true });
+            try
+            {
+                (int Percent, int Threads, bool Background, ThreadPriority Inside, ThreadPriority After)? seen = null;
+                var device = new SearchRerankDevice(Name: "Reranker test GPU " + Guid.NewGuid().ToString("N")[..6]);
+                resolver.Add(PluginExtensionPoints.SearchReranker, new SearchRerankerTests.TestReranker(async (request, resources, ct) =>
+                {
+                    using (await resources.EnterGpuAsync(device, ct)) await Task.Delay(5, ct);
+                    ThreadPriority inside;
+                    using (resources.EnterBackgroundPriority()) inside = Thread.CurrentThread.Priority;
+                    seen = (resources.CpuLimitPercent, resources.CpuThreads(10_000), resources.BackgroundPriority, inside, Thread.CurrentThread.Priority);
+                    return new SearchRerankResult([new SearchRerankedCandidate(request.Candidates[0].Id)]);
+                }));
+                Assert.Equal(SearchRerankStatuses.Applied, (await SearchAsync(env)).Reranking!.Status);
+                Assert.NotNull(seen);
+                // Reranking uses the CPU limit of embedding and the thread budget of that limit.
+                Assert.Equal(50, seen.Value.Percent);
+                Assert.Equal(ResourceLimits.ThreadsFor(50, Environment.ProcessorCount), seen.Value.Threads);
+                Assert.True(seen.Value.Background);
+                if (OperatingSystem.IsWindows()) Assert.Equal(ThreadPriority.BelowNormal, seen.Value.Inside);
+                Assert.Equal(ThreadPriority.Normal, seen.Value.After);
+                // The GPU call was recorded on the device by the GPU limit's controller (its share of busy time is reported per device).
+                Assert.Contains(GpuBudget.Shared.Status(), d => d.Keys.Contains("name:" + device.Name, StringComparer.OrdinalIgnoreCase));
+                Assert.Equal(ResourceLimits.Policy.GpuPercent(ResourceFeature.Embedding, null, null), ResourceLimits.Policy.GpuPercent(ResourceFeature.Reranking, null, null));
+            }
+            finally
+            {
+                ResourceLimits.Configure(previous);
+            }
         }
     }
 }
