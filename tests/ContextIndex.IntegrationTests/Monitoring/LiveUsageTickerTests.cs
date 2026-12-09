@@ -59,6 +59,10 @@ public sealed class LiveUsageTickerTests
         using var first = ticker.Subscribe(() => Interlocked.Increment(ref updates[0]));
         using var second = ticker.Subscribe(() => Interlocked.Increment(ref updates[1]));
         await EventuallyAsync(() => ticker.Ticks >= 1 && !ticker.Running, "the idle state is fetched and the clock stops");
+        // The second card's wake can arrive while the first fetch ends: the clock then runs once more (one more idle fetch). Measure once it has
+        // stayed stopped.
+        await Task.Delay(1500);
+        await EventuallyAsync(() => !ticker.Running, "the clock stops after the idle state");
         var idleTicks = ticker.Ticks;
         Assert.InRange(idleTicks, 1, 2);
         Assert.False(ticker.Current!.Active);
