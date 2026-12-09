@@ -1,21 +1,21 @@
 ---
 title: Als Dienst ausführen
-description: "Den ContextIndex-Webhost als Windows-Dienst, systemd-Dienst oder launchd-Agent ausführen: das Verhalten des Hosts unter einer Dienstverwaltung, das Datenverzeichnis eines Dienstes, die systemd-Unit mit ihrer Härtung und dem GPU-Zugriff, Updates und die CLI neben einem Dienst."
+description: "Den ContextIndex-Webhost als Windows-Dienst, systemd-Dienst oder launchd-Daemon ausführen: das Verhalten des Hosts unter einer Dienstverwaltung, das Datenverzeichnis eines Dienstes, die systemd-Unit mit ihrer Härtung und dem GPU-Zugriff, Updates und die CLI neben einem Dienst."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Der Webhost läuft nativ als **Windows-Dienst** und als **systemd-Dienst**, und das macOS-Archiv enthält ein **launchd**-Beispiel. Der
-Host erkennt die Dienstverwaltung, die ihn gestartet hat. Wird er über eine Konsole, in Docker, durch launchd oder durch Tests gestartet, verhält er sich genau wie
-bisher.
+Der Webhost läuft nativ als **Windows-Dienst**, als **systemd-Dienst** und als **launchd-Daemon** (macOS). Der Host erkennt
+Windows-Dienste und systemd; wird er über eine Konsole, in Docker, durch launchd oder durch Tests gestartet, behält er sein Konsolenverhalten bei, und genau das
+braucht auch launchd (siehe unten).
 
 | Plattform | Registrieren mit | Beispiel im Release-Archiv |
 |---|---|---|
 | Windows | [`contextindex service install`](../cli/service.md) in einem Terminal mit Administratorrechten | – |
 | Linux (systemd) | [`contextindex service install`](../cli/service.md) als root oder manuell mit der Beispiel-Unit | `contrib/systemd/contextindex.service` |
-| macOS (launchd) | manuell mit dem Beispiel (kein `service`-Befehl) | `contrib/launchd/local.contextindex.plist` |
+| macOS (launchd) | [`contextindex service install`](../cli/service.md) als root (`sudo`) oder manuell mit dem Beispiel | `contrib/launchd/local.contextindex.plist` |
 | Docker | der Container ist der Dienst: [Docker](../installation/docker.md) | – |
 
 ## Unter einer Dienstverwaltung {#under-a-service-manager}
@@ -27,7 +27,9 @@ bisher.
 - **systemd** (`Type=notify`): Der Host meldet seine Bereitschaft, sobald er Anfragen bedient, sodass `systemctl start` und `systemctl enable --now`
   darauf warten, und beim Herunterfahren meldet er `STOPPING`. Seine Protokolle werden mit den richtigen Prioritäten ins Journal geschrieben
   (`journalctl -u contextindex -p warning` zeigt nur Warnungen und Fehler).
-- **Das Beenden** (`sc.exe stop`, `systemctl stop`, Herunterfahren des Systems) erfolgt geordnet: Laufende Indizierungsläufe enden als *Unterbrochen*, und eingereihte
+- **launchd**: Der Host behält seine Konsolen-Lebensdauer. launchd beendet ihn mit `SIGTERM` (geordnet, innerhalb von `ExitTimeOut`, 45 Sekunden), seine
+  Ausgabe geht in die Protokolldatei der Property-List, und der von der Ersteinrichtung angeforderte Neustart erfolgt innerhalb des Prozesses.
+- **Das Beenden** (`sc.exe stop`, `systemctl stop`, `launchctl bootout`, Herunterfahren des Systems) erfolgt geordnet: Laufende Indizierungsläufe enden als *Unterbrochen*, und eingereihte
   Läufe bleiben für den nächsten Start eingereiht. Dies geschieht innerhalb des Zeitlimits von 30 Sekunden für das Herunterfahren des Hosts (`TimeoutStopSec=45` in der Unit lässt dafür genügend
   Zeit). Beim Herunterfahren kann Windows einen Dienst früher beenden; noch laufende Läufe werden beim nächsten Start als *Unterbrochen* markiert.
 - **Ein von der Ersteinrichtung angeforderter Neustart** (nachdem du die Datenbank gewählt hast) beendet den Prozess mit dem Exitcode `75`, und die Dienstverwaltung
@@ -45,7 +47,7 @@ aus seinem Protokoll:
 |---|---|
 | Windows-Dienst | Ereignisanzeige → *Windows-Protokolle → Anwendung*, Quelle `ContextIndex` (eine Warnung: `ContextIndex has no users yet. First-run setup token: …`) |
 | systemd | `journalctl -u contextindex` |
-| launchd | die in der plist angegebene Protokolldatei (`StandardOutPath` / `StandardErrorPath`) |
+| launchd | `sudo tail -f /Library/Logs/ContextIndex/contextindex.log` (die Datei, die die Property-List in `StandardOutPath` angibt) |
 | Docker | `docker logs <container>` oder `docker compose logs contextindex` |
 
 Das Token ist 30 Minuten gültig. Wähle für ein neues Token auf der Einrichtungsseite <span class="ci-ui" data-key="SetupTokenRequest">Neues Token anfordern</span> (es erscheint
@@ -54,6 +56,7 @@ Installation erreicht:
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # Linux
+sudo -u _contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data "/Library/Application Support/ContextIndex"   # macOS
 docker compose exec contextindex contextindex setup-token --new                                                  # Docker
 ```
 
@@ -65,12 +68,13 @@ Wiederherstellungscodes des Administrators einmal aus). Details: [Passwortwieder
 
 Ohne Konfiguration ist das [Datenverzeichnis](./data-directory.md) ein Ordner des **Kontos**, unter dem der Prozess läuft:
 `%LOCALAPPDATA%\ContextIndex` (Windows), `~/.local/share/contextindex` (Linux) oder `~/Library/Application Support/ContextIndex` (macOS).
-Ein Dienst läuft unter einem anderen Konto (Windows: *LocalService*; Linux: der Systembenutzer `contextindex`), sodass sein Standardverzeichnis ein anderer
-Ordner wäre (`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex`, das Home-Verzeichnis des Systembenutzers) mit einer **neuen, leeren
+Ein Dienst läuft unter einem anderen Konto (Windows: *LocalService*; Linux: der Systembenutzer `contextindex`; macOS: der Systembenutzer
+`_contextindex`), sodass sein Standardverzeichnis ein anderer Ordner wäre (`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex`, das Home-Verzeichnis des Systembenutzers) mit einer **neuen, leeren
 Installation**: ohne die Projekte, Benutzer und Einstellungen, die du interaktiv erstellt hast. Deshalb:
 
 - `service install`, das systemd-Beispiel und das launchd-Beispiel setzen das Datenverzeichnis immer explizit (`ContextIndex__DataDirectory`):
-  `%ProgramData%\ContextIndex` unter Windows, `/var/lib/contextindex` unter Linux (`--data <dir>` wählt ein anderes).
+  `%ProgramData%\ContextIndex` unter Windows, `/var/lib/contextindex` unter Linux, `/Library/Application Support/ContextIndex` unter macOS
+  (`--data <dir>` wählt ein anderes).
 - `service install` gibt an, ob dieses Verzeichnis bereits eine Installation enthält, und weist darauf hin, dass der Dienst deine Installation **nicht** verwendet,
   wenn dieses Verzeichnis keine Installation enthält, das Standarddatenverzeichnis deines Kontos jedoch schon.
 - Ein Dienst, der ohne konfiguriertes Datenverzeichnis läuft, protokolliert bei jedem Start eine Warnung (Ereignisprotokoll oder Journal). Die Warnung nennt das
@@ -88,12 +92,20 @@ oder verschiebe die Installation in das Datenverzeichnis des Dienstes.
   ihn nicht vorher: Der Schlüsselbund dieses Ordners kann nur von deinem Konto gelesen werden.
 - **Linux:** `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. Die Unit hält diesen
   Ordner trotz `ProtectHome=read-only` beschreibbar.
-- **macOS:** Der Launch-Agent läuft ohnehin unter deinem Konto ([unten](#macos-launchd)).
+- **macOS:** `sudo contextindex service install --user <you> --data "/Users/<you>/Library/Application Support/ContextIndex" --web …`;
+  der Daemon läuft dann unter deinem Konto, auch ohne Anmeldung. Oder verwende einen Launch-Agent, der unter deinem Konto läuft, während du angemeldet bist
+  ([unten](#launch-agent)).
 
 **Verschieben:** Beende den interaktiven Host und kopiere das gesamte Datenverzeichnis in dasjenige des Dienstes. Linux:
 
 ```bash
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
+```
+
+macOS:
+
+```bash
+sudo cp -a ~/Library/Application\ Support/ContextIndex/. "/Library/Application Support/ContextIndex/" && sudo chown -R _contextindex:_contextindex "/Library/Application Support/ContextIndex"
 ```
 
 Unter Windows ist der Schlüsselbund (`keys\`) mit DPAPI für das Konto verschlüsselt, das ihn erstellt hat. Nach dem Kopieren zu einem anderen Konto müssen sich Benutzer
@@ -102,11 +114,12 @@ daher erneut anmelden und gespeicherte Passwörter für Datenbankkonnektoren mü
 
 ### Die CLI neben einem Dienst {#the-cli-next-to-a-service}
 
-CLI-Befehle für eine Dienstinstallation benötigen deren Datenverzeichnis: `contextindex --data <service data directory> …`. Führe sie unter Linux
+CLI-Befehle für eine Dienstinstallation benötigen deren Datenverzeichnis: `contextindex --data <service data directory> …`. Führe sie unter Linux und macOS
 als Dienstbenutzer aus, damit neue Dateien ihm gehören:
 
 ```bash
-sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info
+sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info                                # Linux
+sudo -u _contextindex /opt/contextindex/current/cli/contextindex --data "/Library/Application Support/ContextIndex" info      # macOS
 ```
 
 Unter Windows gehört der Schlüsselbund dem Dienstkonto; verwende die Weboberfläche für alles, was gespeicherte Geheimnisse betrifft. Siehe
@@ -222,23 +235,57 @@ verwendet bewusst **kein** `PrivateDevices=`, `ProtectClock=` (ältere systemd-V
 
 ## macOS (launchd) {#macos-launchd}
 
-`contrib/launchd/local.contextindex.plist` ist ein **Launch-Agent**: Er läuft unter deinem Benutzer, während du angemeldet bist, verwendet dein Datenverzeichnis
-(in der Datei explizit gesetzt) und kann deine Repositorys lesen. Ersetze darin `YOUR-USER` (launchd ersetzt weder `~` noch Variablen
-durch ihre Werte) und führe dann Folgendes aus:
+Entpacke jedes Release in einen eigenen Ordner und lasse `/opt/contextindex/current` auf die verwendete Version zeigen. Führe dann Folgendes aus:
 
 ```bash
-cp local.contextindex.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.contextindex.plist
-launchctl print gui/$(id -u)/local.contextindex          # the state
-launchctl bootout gui/$(id -u)/local.contextindex        # stop and unload
+sudo ln -sfn /opt/contextindex/contextindex-1.2.3-osx-arm64 /opt/contextindex/current
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status                                   # or: launchctl print system/local.contextindex
+sudo tail -f /Library/Logs/ContextIndex/contextindex.log      # the log, with the one-time setup token of a new installation
+sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 
-launchd startet ihn nach einem Absturz oder einem Exitcode ungleich null neu (`KeepAlive` mit `SuccessfulExit=false`) und beendet ihn mit `SIGTERM` (geordnet,
-innerhalb von `ExitTimeOut`, 45 Sekunden). Das Protokoll liegt unter `~/Library/Logs/contextindex.log`. Das Beispiel erwartet das Archiv unter
-`/opt/contextindex/current`; ändere die Pfade, falls du es an einem anderen Ort entpackt hast.
+`service install` benötigt root-Rechte (ohne sie bricht der Befehl mit einem entsprechenden Hinweis ab). Er erstellt den versteckten Systembenutzer `_contextindex`
+mit `dscl`, falls er fehlt (`--user` für einen anderen; eine Gruppe mit demselben Namen, keine Login-Shell, kein Passwort), erstellt das Datenverzeichnis
+(`--data`, standardmässig `/Library/Application Support/ContextIndex`, Modus `0700`) und die Protokolldatei `/Library/Logs/ContextIndex/contextindex.log`
+(nur für den Dienstbenutzer lesbar, in einem Ordner, der root gehört), schreibt `/Library/LaunchDaemons/local.contextindex.plist` anhand des Beispiels mit
+den Pfaden dieser Installation und führt `launchctl enable` und `launchctl bootstrap system …` aus. Der Daemon startet mit dem Rechner, ohne Anmeldung.
+Übergib `--web` wie oben mit der Verknüpfung `current`: Ohne diese Option verweist die Property-List auf den versionierten Ordner, aus dem die CLI ausgeführt
+wird.
 
-Ein systemweiter Daemon (`/Library/LaunchDaemons`, startet ohne Anmeldung) benötigt zusätzlich einen Schlüssel `UserName` und ein Datenverzeichnis, das diesem
-Benutzer gehört; es gelten die obigen [Regeln zum Datenverzeichnis](#data-directory-of-a-service). Für launchd gibt es keinen `service`-Befehl.
+**Update:** Entpacke die neue Version, ändere die Verknüpfung und führe `sudo launchctl kickstart -k system/local.contextindex` aus.
+
+### Die Property-List {#the-property-list}
+
+`contrib/launchd/local.contextindex.plist` lässt sich auch manuell installieren; ihre Kommentare enthalten die Befehle (der Benutzer muss existieren). Die
+wichtigsten Schlüssel:
+
+| Schlüssel | Zweck |
+|---|---|
+| `Label` `local.contextindex` | Der Name des Daemons für `launchctl` (`--name` ändert ihn in `local.<name>`). |
+| `ProgramArguments`, `WorkingDirectory` | Der Webhost der verwendeten Version (`/opt/contextindex/current/web`). |
+| `UserName`, `GroupName` `_contextindex` | Ein versteckter Systembenutzer ohne Login-Shell. |
+| `EnvironmentVariables`: `ContextIndex__DataDirectory` | Immer explizit (siehe [oben](#data-directory-of-a-service)). |
+| `EnvironmentVariables`: `PATH` | Der eigene `PATH` von launchd enthält keine Homebrew-Ordner; mit diesem wird ein mit Homebrew installiertes Git gefunden. |
+| `Umask` `63` (`0077`) | Neue Dateien sind nur für den Dienstbenutzer lesbar. |
+| `RunAtLoad`, `KeepAlive` mit `SuccessfulExit` `false` | Startet mit dem Rechner und startet nach einem Absturz oder einem Exitcode ungleich null neu (auch nach Exitcode `75` nach einem Update aus der Anwendung), nicht nach einem regulären Beenden. |
+| `ExitTimeOut` `45` | Genügend Zeit für das geordnete Herunterfahren innerhalb von 30 Sekunden. |
+| `StandardOutPath`, `StandardErrorPath` | Die Protokolldatei. |
+
+Weitere Einstellungen kommen in `EnvironmentVariables` (zum Beispiel `ASPNETCORE_URLS`). Nach einer Änderung:
+`sudo launchctl bootout system/local.contextindex`, dann `sudo launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`.
+
+- **Quellordner** müssen vom Dienstbenutzer gelesen werden können (zum Beispiel `sudo chmod -R +a "_contextindex allow read,list,search,readattr,file_inherit,directory_inherit" /path/to/repos`).
+  macOS schützt zudem Schreibtisch, Dokumente, Downloads, iCloud Drive und externe Volumes: Ein Daemon kann sie ohne *Festplattenvollzugriff*
+  für `ContextIndex.Web` (*Systemeinstellungen → Datenschutz & Sicherheit*) nicht lesen. Lege Repositorys, die der Daemon indiziert, an einem anderen Ort ab,
+  zum Beispiel unter `/Users/Shared` oder `/opt`.
+- **GPU:** Der KI-Chat verwendet auf Apple Silicon Metal; eine Gruppenmitgliedschaft ist nicht nötig.
+
+### Launch-Agent {#launch-agent}
+
+Um ContextIndex unter **deinem** Benutzer auszuführen, während du angemeldet bist (dein Datenverzeichnis, deine Repositorys, kein separater Benutzer), erstelle
+stattdessen einen Launch-Agent: [Bei der Anmeldung starten (launchd)](../installation/macos.md#4-start-at-login-launchd). `contextindex service` verwaltet nur
+den Daemon.
 
 ## Verwandte Seiten {#related-pages}
 

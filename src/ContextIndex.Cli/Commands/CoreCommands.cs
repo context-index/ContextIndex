@@ -65,13 +65,13 @@ public static class CoreCommands
         foreach (var verb in new[] { "install", "uninstall", "status" })
             yield return new("service " + verb, "", verb switch
                 {
-                    "install" => "Run the web host as a Windows service or systemd service (docs/DEPLOYMENT.md, \"Running as a service\").",
-                    "uninstall" => "Remove the Windows service or systemd service.",
+                    "install" => "Run the web host as a Windows service, systemd service or launchd daemon (docs/DEPLOYMENT.md, \"Running as a service\").",
+                    "uninstall" => "Remove the Windows service, systemd service or launchd daemon.",
                     _ => "Show whether the service is installed and running (exit 0 running, 3 stopped, 4 not installed).",
                 }, CliModes.Local, verb == "install"
                     ? [CliOption.Text("web", "path", "The web host executable."), CliOption.Text("name", "name", "The service name (default ContextIndex)."),
                        CliOption.Text("account", "account", "Windows: LocalService (default), NetworkService or LocalSystem."),
-                       CliOption.Text("user", "user", "Linux: the system user (default contextindex)."), CliOption.Flag("no-start", "Register without starting.")]
+                       CliOption.Text("user", "user", "Linux and macOS: the system user (default contextindex, on macOS _contextindex)."), CliOption.Flag("no-start", "Register without starting.")]
                     : [CliOption.Text("name", "name", "The service name (default ContextIndex).")],
                 null, [], c => Task.FromResult(ServiceCommands.Run(ParsedCommand.From(c, verb))),
                 Details: "Opens no database; the operating system records the change.");

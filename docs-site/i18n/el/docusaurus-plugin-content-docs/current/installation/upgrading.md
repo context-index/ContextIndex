@@ -145,7 +145,7 @@ description: "Αναβαθμίστε το ContextIndex σε νέα έκδοση:
 
 ## Από την εφαρμογή {#from-the-application}
 
-Μια άμεση εγκατάσταση (μια αποσυμπιεσμένη αρχειοθήκη έκδοσης, ως υπηρεσία Windows, υπηρεσία systemd, πράκτορας launchd ή σε κονσόλα) μπορεί
+Μια άμεση εγκατάσταση (μια αποσυμπιεσμένη αρχειοθήκη έκδοσης, ως υπηρεσία Windows, υπηρεσία systemd, δαίμονας ή πράκτορας launchd, ή σε κονσόλα) μπορεί
 να εγκαταστήσει μόνη της μια νεότερη έκδοση: **Διαχείριση → Ενημερώσεις**, <span class="ci-ui" data-key="UpdInstButton">Εγκατάσταση ενημέρωσης</span> και έπειτα
 <span class="ci-ui" data-key="UpdInstRestart">Επανεκκίνηση και εγκατάσταση</span> (ή `contextindex updates install <version>` και `contextindex updates install-restart`).
 Ακολουθεί τους ίδιους κανόνες με τη χειροκίνητη διαδικασία παρακάτω, αυτοματοποιημένα:

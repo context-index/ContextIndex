@@ -195,6 +195,21 @@ Both end with the warning <span class="ci-ui" data-key="UpdRollbackWarning">Roll
 backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</span> More:
 [Upgrading](../installation/upgrading).
 
+**Installer package** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): the installer writes the file `install-source` next to `VERSION`, and <span class="ci-ui" data-key="UpdDeployment">Deployment</span> shows <span class="ci-ui" data-key="UpdDeploymentPackage">Installer package (deb)</span>. The section says <span class="ci-ui" data-key="UpdPackageIntro">This instance was installed by an installer package (deb). Its program files belong to the package manager, so ContextIndex does not replace them: back up, then install the new package of the release with the package manager.</span> It links the release page and shows <span class="ci-ui" data-key="UpdCmdPackage">Upgrade with the package manager</span>: a backup (`contextindex backup`), then `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` or `sudo dnf install ./contextindex-<version>-1.x86_64.rpm` (Debian and RPM write a prerelease such as `0.9.0-beta.1` as `0.9.0~beta.1`). The in-app installation is not offered; the update check and its notifications work as usual, and the section ends with the same rollback warning.
+
+<Screenshot
+  name="updates/package"
+  alt="The upgrade section of an installation made by a Debian package: the release page and the package manager's commands"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. The release page with the new package.
+2. The commands: a backup, then the new package with the package manager, with a copy button.
+
 | Message | Cause | Solution |
 |---|---|---|
 | <span class="ci-ui">This release has no archive for this platform (…).</span> | No archive for this runtime identifier. | Download a suitable archive by hand, or use the container image. |

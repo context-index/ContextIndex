@@ -1,0 +1,119 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+name: macOS service (launchd)
+
+# `contextindex service install|status|uninstall` on a real macOS runner: installs the web host as a launchd daemon (hidden system user,
+# /Library/LaunchDaemons), waits until it answers, checks the exit codes of `status` (0 running, 3 installed but not running, 4 not
+# installed), reinstalls it for the existing user with --no-start and removes it again. The unit tests cover the generated property list;
+# this job covers launchctl, dscl and the daemon itself. Only when the service code changes (macOS minutes are expensive) or by hand.
+on:
+  push:
+    paths:
+      - "src/ContextIndex.Cli/ServiceCommands.cs"
+      - "src/ContextIndex.Infrastructure/Hosting/ServiceDefinition.cs"
+      - "contrib/launchd/**"
+      - ".github/workflows/service-macos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: service-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  CLI: /opt/contextindex/current/cli/contextindex
+  WEB: /opt/contextindex/current/web/ContextIndex.Web
+
+jobs:
+  launchd:
+    name: launchd daemon (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Publish the web host and the CLI into the release layout under /opt/contextindex
+        run: |
+          stage="$RUNNER_TEMP/contextindex-ci-osx-arm64"
+          dotnet publish src/ContextIndex.Web/ContextIndex.Web.csproj -m:2 -c Release -r osx-arm64 --self-contained true -o "$stage/web"
+          dotnet publish src/ContextIndex.Cli/ContextIndex.Cli.csproj -m:2 -c Release -r osx-arm64 --self-contained true -o "$stage/cli"
+          sudo mkdir -p /opt/contextindex
+          sudo cp -R "$stage" /opt/contextindex/
+          sudo ln -sfn /opt/contextindex/contextindex-ci-osx-arm64 /opt/contextindex/current
+      - name: Not installed yet (status 4)
+        run: |
+          set +e; "$CLI" service status; code=$?; set -e
+          test "$code" -eq 4
+      - name: Without root install and uninstall are refused and write nothing
+        run: |
+          cd "$RUNNER_TEMP"
+          set +e; "$CLI" service install --web "$WEB"; install=$?; "$CLI" service uninstall; uninstall=$?; set -e
+          test "$install" -eq 2 && test "$uninstall" -eq 2
+          test ! -e "$RUNNER_TEMP/local.contextindex.plist"
+          test ! -e /Library/LaunchDaemons/local.contextindex.plist
+      - name: Install as root
+        run: |
+          sudo "$CLI" service install --web "$WEB"
+          plutil -lint /Library/LaunchDaemons/local.contextindex.plist
+          dscl . -read /Users/_contextindex UniqueID PrimaryGroupID UserShell NFSHomeDirectory IsHidden
+          dscl . -read /Groups/_contextindex PrimaryGroupID
+          # The log folder belongs to root, the log file to the service user only.
+          test "$(stat -f '%Su:%Sg %Lp' /Library/Logs/ContextIndex)" = "root:wheel 755"
+          test "$(stat -f '%Su %Lp' /Library/Logs/ContextIndex/contextindex.log)" = "_contextindex 600"
+      - name: The web host answers on its port
+        run: |
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5184/health || true)
+            if [ "$code" != "000" ]; then echo "GET /health: HTTP $code after $((i * 2)) s"; exit 0; fi
+            sleep 2
+          done
+          echo "the web host did not answer within 180 s"; exit 1
+      - name: Running (status 0) as the service user with the service data directory
+        run: |
+          "$CLI" service status
+          sudo "$CLI" service status
+          pid=$(sudo launchctl print system/local.contextindex | awk '/^\tpid = / { print $3; exit }')
+          echo "pid $pid runs as $(ps -o user= -p "$pid")"
+          test "$(ps -o user= -p "$pid" | tr -d ' ')" = "_contextindex"
+          sudo ls -la "/Library/Application Support/ContextIndex"
+          sudo test -f "/Library/Application Support/ContextIndex/contextindex.db"
+          test "$(stat -f '%Su' "/Library/Application Support/ContextIndex")" = "_contextindex"
+          sudo grep -qi "setup token" /Library/Logs/ContextIndex/contextindex.log   # -q: the token itself stays out of the CI log
+      - name: A second install is refused
+        run: |
+          set +e; sudo "$CLI" service install --web "$WEB"; code=$?; set -e
+          test "$code" -ne 0
+      - name: Uninstall (status 4, data, user and log kept)
+        run: |
+          sudo "$CLI" service uninstall
+          set +e; "$CLI" service status; code=$?; set -e
+          test "$code" -eq 4
+          if curl -s -o /dev/null http://127.0.0.1:5184/health; then echo "the web host still answers"; exit 1; fi
+          sudo test -f "/Library/Application Support/ContextIndex/contextindex.db"
+          dscl . -read /Users/_contextindex UniqueID
+          sudo test -f /Library/Logs/ContextIndex/contextindex.log
+      - name: Reinstall for the existing user without starting it (status 3), then remove it
+        run: |
+          sudo "$CLI" service install --web "$WEB" --no-start
+          set +e; "$CLI" service status; code=$?; set -e
+          test "$code" -eq 3
+          sudo "$CLI" service uninstall
+          set +e; "$CLI" service status; code=$?; set -e
+          test "$code" -eq 4
+      - name: Diagnostics
+        if: failure()
+        run: |
+          sudo launchctl print system/local.contextindex || true
+          sudo cat /Library/LaunchDaemons/local.contextindex.plist || true
+          sudo tail -n 200 /Library/Logs/ContextIndex/contextindex.log | grep -vi "setup token" || true
+          sudo log show --last 10m --predicate 'process == "launchd" AND eventMessage CONTAINS "contextindex"' --style compact | tail -n 100 || true

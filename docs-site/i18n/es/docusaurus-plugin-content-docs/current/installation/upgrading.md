@@ -146,7 +146,7 @@ siguen funcionando.
 
 ## Desde la aplicación {#from-the-application}
 
-Una instalación directa (un archivo comprimido de versión extraído, como servicio de Windows, servicio systemd, agente launchd o en una consola) puede
+Una instalación directa (un archivo comprimido de versión extraído, como servicio de Windows, servicio systemd, demonio o agente launchd, o en una consola) puede
 instalar por sí misma una versión más reciente: **Administración → Actualizaciones**, <span class="ci-ui" data-key="UpdInstButton">Instalar actualización</span> y, después,
 <span class="ci-ui" data-key="UpdInstRestart">Reiniciar e instalar</span> (o `contextindex updates install <version>` y `contextindex updates install-restart`).
 Sigue las mismas reglas que el procedimiento manual que se describe a continuación, de forma automatizada:

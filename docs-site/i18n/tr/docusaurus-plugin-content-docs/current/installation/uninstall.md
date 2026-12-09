@@ -27,7 +27,8 @@ bunları yalnızca okur.
 | Windows hizmeti | Yönetici yetkileriyle açılmış bir terminalde `contextindex service uninstall` komutunu çalıştırın (hizmeti durdurur ve kaldırır; `C:\ProgramData\ContextIndex` veri dizini korunur). Bir sarmalayıcıyla kurulmuş hizmeti sarmalayıcının araçlarıyla kaldırın. |
 | Linux kullanıcı hizmeti | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
 | Linux sistem hizmeti | `sudo contextindex service uninstall` veya elle `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. `contextindex` hizmet kullanıcısı ve `/var/lib/contextindex` dizini kalır: `sudo userdel contextindex` komutunu çalıştırın ve veri dizinini aşağıda açıklandığı gibi silin. |
-| macOS başlatma aracısı | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` (arşivdeki örnek: `local.contextindex` ve `local.contextindex.plist`) |
+| macOS başlatma aracısı | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
+| macOS launchd arka plan hizmeti | `sudo contextindex service uninstall` veya elle `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. `_contextindex` hizmet kullanıcısı, `/Library/Application Support/ContextIndex` ve `/Library/Logs/ContextIndex` kalır: `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex` komutlarını çalıştırın ve veri dizinini aşağıda açıklandığı gibi silin. |
 | Docker | `docker compose -f compose.release.yaml down` (kullanıyorsanız PostgreSQL ek yapılandırma dosyasını da ekleyin) |
 
 ContextIndex'i kodlama ajanlarınızın MCP yapılandırmasından da kaldırın (Claude Code için: `claude mcp remove contextindex`); aksi takdirde

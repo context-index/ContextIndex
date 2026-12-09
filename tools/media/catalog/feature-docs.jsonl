@@ -4635,68 +4635,84 @@
 {"feature": "admin.sign-in.validation", "page": "administration/sign-in-methods", "rules": ["screenshot sign-in-methods/sms"]}
 {"feature": "admin.updates", "page": "administration/diagnostics", "rules": ["quote Runtime"]}
 {"feature": "admin.updates", "page": "administration/notifications", "rules": ["quote NavUpdates"]}
-{"feature": "admin.updates", "page": "administration/updates", "rules": ["quote Cancel","quote RnInstalledNotesLink","quote UpdArchive","screenshot updates/container","screenshot updates/install","screenshot updates/page"]}
+{"feature": "admin.updates", "page": "administration/plugins", "rules": ["quote Cancel"]}
+{"feature": "admin.updates", "page": "administration/updates", "rules": ["quote Cancel","quote RnInstalledNotesLink","quote UpdArchive","screenshot updates/container","screenshot updates/install","screenshot updates/package"]}
 {"feature": "admin.updates", "page": "installation/upgrading", "rules": ["child admin.updates.upgrade.install.confirm-backup","child admin.updates.upgrade.install.restart","child admin.updates.upgrade.install.start"]}
 {"feature": "admin.updates", "page": "user-guide/interface", "rules": ["quote NavUpdates"]}
 {"feature": "admin.updates", "page": "user-guide/model-performance", "rules": ["child admin.updates.tab.available"]}
 {"feature": "admin.updates", "page": "user-guide/my-notifications", "rules": ["quote Cancel","quote NavUpdates"]}
 {"feature": "admin.updates", "page": "user-guide/overview", "rules": ["child admin.updates.tab.available"]}
-{"feature": "admin.updates.announcer", "page": "administration/updates", "rules": ["screenshot updates/container","screenshot updates/settings"]}
-{"feature": "admin.updates.availability", "page": "administration/updates", "rules": ["quote UpdDisabledByConfiguration","quote UpdNeverChecked","quote UpdOffByDefault","screenshot updates/security-release"]}
-{"feature": "admin.updates.availability.errors", "page": "administration/updates", "rules": ["quote UpdErrorHttp","quote UpdErrorInvalid","quote UpdErrorMoved"]}
-{"feature": "admin.updates.availability.warnings", "page": "administration/updates", "rules": ["quote UpdWarnDevelopment","quote UpdWarnMajor","quote UpdWarnNotPublished","screenshot updates/security-release"]}
-{"feature": "admin.updates.check", "page": "administration/updates", "rules": ["quote UpdCheckSection","quote UpdDue","quote UpdLatest","screenshot updates/security-release"]}
-{"feature": "admin.updates.check-now", "page": "administration/updates", "rules": ["quote UpdCheckNow","screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.announcer", "page": "administration/updates", "rules": ["screenshot updates/container","screenshot updates/package","screenshot updates/settings"]}
+{"feature": "admin.updates.availability", "page": "administration/updates", "rules": ["quote UpdDisabledByConfiguration","quote UpdNeverChecked","quote UpdOffByDefault","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.availability.errors", "page": "administration/updates", "rules": ["quote UpdErrorHttp","quote UpdErrorInvalid","quote UpdErrorMoved","screenshot updates/package"]}
+{"feature": "admin.updates.availability.warnings", "page": "administration/updates", "rules": ["quote UpdWarnDevelopment","quote UpdWarnMajor","quote UpdWarnNotPublished","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.check", "page": "administration/updates", "rules": ["quote UpdCheckSection","quote UpdDue","quote UpdLatest","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.check-now", "page": "administration/updates", "rules": ["quote UpdCheckNow","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.installed", "page": "administration/diagnostics", "rules": ["quote Runtime"]}
-{"feature": "admin.updates.installed", "page": "administration/updates", "rules": ["quote UpdBuildDate","quote UpdBuildDateFileTime","quote UpdChannel","screenshot updates/page","screenshot updates/settings"]}
-{"feature": "admin.updates.installed.release-notes-link", "page": "administration/updates", "rules": ["quote RnInstalledNotesLink","screenshot updates/page"]}
-{"feature": "admin.updates.loading", "page": "administration/updates", "rules": ["quote UpdLoadFailed"]}
-{"feature": "admin.updates.release-notes", "page": "administration/updates", "rules": ["quote UpdNoReleases","quote UpdNoReleasesHint","screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.installed", "page": "administration/updates", "rules": ["quote UpdBuildDate","quote UpdBuildDateFileTime","quote UpdChannel","screenshot updates/package","screenshot updates/page","screenshot updates/settings"]}
+{"feature": "admin.updates.installed.release-notes-link", "page": "administration/updates", "rules": ["quote RnInstalledNotesLink","screenshot updates/package","screenshot updates/page"]}
+{"feature": "admin.updates.loading", "page": "administration/updates", "rules": ["quote UpdLoadFailed","screenshot updates/package"]}
+{"feature": "admin.updates.release-notes", "page": "administration/updates", "rules": ["quote UpdNoReleases","quote UpdNoReleasesHint","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.release-search", "page": "administration/notifications", "rules": ["quote Search"]}
-{"feature": "admin.updates.release-search", "page": "administration/updates", "rules": ["screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.release-search", "page": "administration/updates", "rules": ["screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.settings", "page": "administration/notifications", "rules": ["child admin.updates.settings.save","child admin.updates.settings.save-bar","child admin.updates.settings.save-bar.changed"]}
-{"feature": "admin.updates.settings", "page": "administration/updates", "rules": ["quote UpdSettings","quote UpdSettingsHint","screenshot updates/page","screenshot updates/settings"]}
-{"feature": "admin.updates.settings.channel", "page": "administration/updates", "rules": ["quote UpdChannelHint","screenshot updates/page","screenshot updates/settings"]}
-{"feature": "admin.updates.settings.enabled", "page": "administration/updates", "rules": ["quote UpdEnable","quote UpdEnableHint","screenshot updates/page","screenshot updates/settings"]}
-{"feature": "admin.updates.settings.interval", "page": "administration/updates", "rules": ["quote UpdInterval","screenshot updates/page","screenshot updates/settings"]}
-{"feature": "admin.updates.settings.notify", "page": "administration/updates", "rules": ["quote UpdNotify","quote UpdNotifyHint","screenshot updates/page","screenshot updates/security-release","screenshot updates/settings"]}
+{"feature": "admin.updates.settings", "page": "administration/plugins", "rules": ["child admin.updates.settings.save"]}
+{"feature": "admin.updates.settings", "page": "administration/updates", "rules": ["quote UpdSettings","quote UpdSettingsHint","screenshot updates/package","screenshot updates/page","screenshot updates/settings"]}
+{"feature": "admin.updates.settings.channel", "page": "administration/updates", "rules": ["quote UpdChannelHint","screenshot updates/package","screenshot updates/page","screenshot updates/settings"]}
+{"feature": "admin.updates.settings.enabled", "page": "administration/updates", "rules": ["quote UpdEnable","quote UpdEnableHint","screenshot updates/package","screenshot updates/page","screenshot updates/settings"]}
+{"feature": "admin.updates.settings.interval", "page": "administration/updates", "rules": ["quote UpdInterval","screenshot updates/package","screenshot updates/page","screenshot updates/settings"]}
+{"feature": "admin.updates.settings.notify", "page": "administration/updates", "rules": ["quote UpdNotify","quote UpdNotifyHint","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.settings.save", "page": "administration/notifications", "rules": ["quote Save"]}
-{"feature": "admin.updates.settings.save", "page": "administration/updates", "rules": ["quote Save","quote UpdSettingsSaved"]}
+{"feature": "admin.updates.settings.save", "page": "administration/plugins", "rules": ["quote Save"]}
+{"feature": "admin.updates.settings.save", "page": "administration/updates", "rules": ["quote Save","quote UpdSettingsSaved","screenshot updates/package"]}
 {"feature": "admin.updates.settings.save-bar", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
-{"feature": "admin.updates.settings.save-bar", "page": "administration/updates", "rules": ["child admin.updates.settings.save-bar.discard"]}
+{"feature": "admin.updates.settings.save-bar", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "admin.updates.settings.save-bar.changed", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
+{"feature": "admin.updates.settings.save-bar.changed", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "admin.updates.settings.save-bar.discard", "page": "administration/notifications", "rules": ["quote DiscardChanges"]}
-{"feature": "admin.updates.settings.save-bar.discard", "page": "administration/updates", "rules": ["quote DiscardChanges"]}
+{"feature": "admin.updates.settings.save-bar.discard", "page": "administration/updates", "rules": ["quote DiscardChanges","screenshot updates/package"]}
 {"feature": "admin.updates.tab.available", "page": "administration/diagnostics", "rules": ["quote Available"]}
-{"feature": "admin.updates.tab.available", "page": "administration/updates", "rules": ["quote Available","screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.tab.available", "page": "administration/updates", "rules": ["quote Available","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.tab.available", "page": "user-guide/model-performance", "rules": ["quote Available"]}
 {"feature": "admin.updates.tab.available", "page": "user-guide/overview", "rules": ["quote Available"]}
-{"feature": "admin.updates.tab.current", "page": "administration/updates", "rules": ["quote UpdatesTabCurrent","screenshot updates/page","screenshot updates/security-release"]}
-{"feature": "admin.updates.tab.history", "page": "administration/updates", "rules": ["quote ResourceHistory","screenshot updates/page","screenshot updates/security-release"]}
-{"feature": "admin.updates.upgrade", "page": "administration/updates", "rules": ["screenshot updates/security-release"]}
+{"feature": "admin.updates.tab.current", "page": "administration/updates", "rules": ["quote UpdatesTabCurrent","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.tab.history", "page": "administration/updates", "rules": ["quote ResourceHistory","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade", "page": "administration/plugins", "rules": ["child admin.updates.upgrade.cancel","child admin.updates.upgrade.install.discard","child admin.updates.upgrade.package.release-page"]}
+{"feature": "admin.updates.upgrade", "page": "administration/updates", "rules": ["screenshot updates/package","screenshot updates/security-release"]}
 {"feature": "admin.updates.upgrade", "page": "installation/upgrading", "rules": ["child admin.updates.upgrade.install.confirm-backup","child admin.updates.upgrade.install.restart","child admin.updates.upgrade.install.start"]}
 {"feature": "admin.updates.upgrade", "page": "user-guide/my-notifications", "rules": ["child admin.updates.upgrade.cancel","child admin.updates.upgrade.install.discard"]}
-{"feature": "admin.updates.upgrade.archive", "page": "administration/updates", "rules": ["quote UpdArchive","quote UpdNoChecksums","screenshot updates/security-release"]}
-{"feature": "admin.updates.upgrade.cancel", "page": "administration/updates", "rules": ["quote Cancel","quote UpdDownloadCancelled"]}
+{"feature": "admin.updates.upgrade.archive", "page": "administration/updates", "rules": ["quote UpdArchive","quote UpdNoChecksums","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
+{"feature": "admin.updates.upgrade.cancel", "page": "administration/updates", "rules": ["quote Cancel","quote UpdDownloadCancelled","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.cancel", "page": "user-guide/my-notifications", "rules": ["quote Cancel"]}
-{"feature": "admin.updates.upgrade.container", "page": "administration/updates", "rules": ["quote UpdCmdComposePostgres","quote UpdCmdDocker","quote UpdContainerCommands","screenshot updates/container"]}
-{"feature": "admin.updates.upgrade.download", "page": "administration/updates", "rules": ["quote UpdDownload","quote UpdDownloadHint"]}
-{"feature": "admin.updates.upgrade.install", "page": "administration/updates", "rules": ["quote UpdInstByHand","quote UpdInstTitle","screenshot updates/install","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.container", "page": "administration/updates", "rules": ["quote UpdCmdComposePostgres","quote UpdCmdDocker","quote UpdContainerCommands","screenshot updates/container","screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.download", "page": "administration/updates", "rules": ["quote UpdDownload","quote UpdDownloadHint","screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.failed", "page": "administration/updates", "rules": ["screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.install", "page": "administration/plugins", "rules": ["child admin.updates.upgrade.install.discard"]}
+{"feature": "admin.updates.upgrade.install", "page": "administration/updates", "rules": ["quote UpdInstByHand","quote UpdInstTitle","screenshot updates/install","screenshot updates/package","screenshot updates/security-release"]}
 {"feature": "admin.updates.upgrade.install", "page": "installation/upgrading", "rules": ["child admin.updates.upgrade.install.confirm-backup","child admin.updates.upgrade.install.restart","child admin.updates.upgrade.install.start"]}
 {"feature": "admin.updates.upgrade.install", "page": "user-guide/my-notifications", "rules": ["child admin.updates.upgrade.install.discard"]}
-{"feature": "admin.updates.upgrade.install.blocked", "page": "administration/updates", "rules": ["quote UpdInstBlockNotWritable","quote UpdInstBlockRestartNotConfigured","quote UpdInstBlocked","screenshot updates/install","screenshot updates/security-release"]}
-{"feature": "admin.updates.upgrade.install.confirm-backup", "page": "administration/updates", "rules": ["quote UpdInstConfirmBackup"]}
+{"feature": "admin.updates.upgrade.install.blocked", "page": "administration/updates", "rules": ["quote UpdInstBlockNotWritable","quote UpdInstBlockRestartNotConfigured","quote UpdInstBlocked","screenshot updates/install","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.install.confirm-backup", "page": "administration/updates", "rules": ["quote UpdInstConfirmBackup","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.install.confirm-backup", "page": "installation/upgrading", "rules": ["quote UpdInstConfirmBackup"]}
-{"feature": "admin.updates.upgrade.install.discard", "page": "administration/updates", "rules": ["quote Cancel"]}
+{"feature": "admin.updates.upgrade.install.discard", "page": "administration/plugins", "rules": ["quote Cancel"]}
+{"feature": "admin.updates.upgrade.install.discard", "page": "administration/updates", "rules": ["quote Cancel","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.install.discard", "page": "user-guide/my-notifications", "rules": ["quote Cancel"]}
-{"feature": "admin.updates.upgrade.install.restart", "page": "administration/updates", "rules": ["quote UpdInstRestart"]}
+{"feature": "admin.updates.upgrade.install.failed", "page": "administration/updates", "rules": ["screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.install.last", "page": "administration/updates", "rules": ["screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.install.progress", "page": "administration/updates", "rules": ["screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.install.restart", "page": "administration/updates", "rules": ["quote UpdInstRestart","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.install.restart", "page": "installation/upgrading", "rules": ["quote UpdInstRestart"]}
-{"feature": "admin.updates.upgrade.install.start", "page": "administration/updates", "rules": ["quote UpdInstButton"]}
+{"feature": "admin.updates.upgrade.install.start", "page": "administration/updates", "rules": ["quote UpdInstButton","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.install.start", "page": "installation/upgrading", "rules": ["quote UpdInstButton"]}
-{"feature": "admin.updates.upgrade.manual-commands", "page": "administration/updates", "rules": ["quote UpdManualCommands","screenshot updates/install"]}
-{"feature": "admin.updates.upgrade.manual-steps", "page": "administration/updates", "rules": ["quote UpdManualSteps","quote UpdStepExtract","quote UpdStepStart","screenshot updates/security-release"]}
-{"feature": "admin.updates.upgrade.rollback-warning", "page": "administration/updates", "rules": ["quote UpdRollbackWarning","screenshot updates/container","screenshot updates/security-release"]}
-{"feature": "admin.updates.upgrade.verified", "page": "administration/updates", "rules": ["quote UpdDownloadVerified","quote UpdSha256"]}
+{"feature": "admin.updates.upgrade.manual-commands", "page": "administration/updates", "rules": ["quote UpdManualCommands","screenshot updates/install","screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.manual-steps", "page": "administration/updates", "rules": ["quote UpdManualSteps","quote UpdStepExtract","quote UpdStepStart","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.package", "page": "administration/updates", "rules": ["quote UpdCmdPackage","quote UpdPackageIntro","quote UpdRollbackWarning","screenshot updates/container","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.package.release-page", "page": "administration/plugins", "rules": ["quote PluginReleasePage"]}
+{"feature": "admin.updates.upgrade.package.release-page", "page": "administration/updates", "rules": ["screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.progress", "page": "administration/updates", "rules": ["screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.rollback-warning", "page": "administration/updates", "rules": ["quote UpdRollbackWarning","screenshot updates/container","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.verified", "page": "administration/updates", "rules": ["quote UpdDownloadVerified","quote UpdSha256","screenshot updates/package"]}
 {"feature": "admin.usage-statistics", "page": "administration/configuration-reference", "rules": ["child admin.usage-statistics.schedule"]}
 {"feature": "admin.usage-statistics", "page": "administration/plugin-store", "rules": ["child admin.usage-statistics.setup-option"]}
 {"feature": "admin.usage-statistics", "page": "administration/plugins", "rules": ["child admin.usage-statistics.preview.plugin-sharing","child admin.usage-statistics.setup-option"]}
@@ -8933,6 +8949,7 @@
 {"feature": "plugins.teaser", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/connection","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "plugins.teaser", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove","screenshot plugins/host-version","screenshot plugins/install"]}
 {"feature": "plugins.teaser", "page": "administration/security-and-audit", "rules": ["screenshot audit/failures"]}
+{"feature": "plugins.teaser", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "plugins.teaser", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "plugins.teaser", "page": "administration/users-and-access", "rules": ["screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "plugins.teaser", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
@@ -8962,6 +8979,7 @@
 {"feature": "plugins.teaser.dialog", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/connection","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove","screenshot plugins/host-version","screenshot plugins/install"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/security-and-audit", "rules": ["screenshot audit/failures"]}
+{"feature": "plugins.teaser.dialog", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/users-and-access", "rules": ["screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "plugins.teaser.dialog", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
@@ -8991,6 +9009,7 @@
 {"feature": "plugins.teaser.dialog.close", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/connection","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/plugins", "rules": ["quote Close","screenshot plugins/credential-remove","screenshot plugins/host-version","screenshot plugins/install"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/security-and-audit", "rules": ["screenshot audit/failures"]}
+{"feature": "plugins.teaser.dialog.close", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/users-and-access", "rules": ["screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "plugins.teaser.dialog.close", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
@@ -9020,6 +9039,7 @@
 {"feature": "plugins.teaser.dialog.store", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/connection","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove","screenshot plugins/host-version","screenshot plugins/install"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/security-and-audit", "rules": ["screenshot audit/failures"]}
+{"feature": "plugins.teaser.dialog.store", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/users-and-access", "rules": ["screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "plugins.teaser.dialog.store", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
@@ -9049,6 +9069,7 @@
 {"feature": "plugins.teaser.dismiss", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/connection","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove","screenshot plugins/host-version","screenshot plugins/install"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/security-and-audit", "rules": ["screenshot audit/failures"]}
+{"feature": "plugins.teaser.dismiss", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/users-and-access", "rules": ["screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "plugins.teaser.dismiss", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
@@ -9078,6 +9099,7 @@
 {"feature": "plugins.teaser.open", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/connection","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "plugins.teaser.open", "page": "administration/plugins", "rules": ["screenshot plugins/credential-remove","screenshot plugins/host-version","screenshot plugins/install"]}
 {"feature": "plugins.teaser.open", "page": "administration/security-and-audit", "rules": ["screenshot audit/failures"]}
+{"feature": "plugins.teaser.open", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "plugins.teaser.open", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "plugins.teaser.open", "page": "administration/users-and-access", "rules": ["screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "plugins.teaser.open", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
@@ -9834,7 +9856,7 @@
 {"feature": "release-notes.release.sections", "page": "user-guide/release-notes", "rules": ["quote RnBadgeDeprecated","quote RnBadgeFix","quote RnBadgeImproved","screenshot release-notes/new-for-you","screenshot release-notes/page"]}
 {"feature": "release-notes.result", "page": "user-guide/release-notes", "rules": ["quote RnClearFilters"]}
 {"feature": "release-notes.search", "page": "user-guide/release-notes", "rules": ["quote RnSearchLabel","screenshot release-notes/new-for-you","screenshot release-notes/page"]}
-{"feature": "release-notes.update-check-timeline", "page": "administration/updates", "rules": ["quote UpdNoReleases","quote UpdNoReleasesHint"]}
+{"feature": "release-notes.update-check-timeline", "page": "administration/updates", "rules": ["quote UpdNoReleases","quote UpdNoReleasesHint","screenshot updates/package"]}
 {"feature": "reports", "page": "administration/logs", "rules": ["quote Content"]}
 {"feature": "reports", "page": "administration/usage-statistics", "rules": ["quote Content"]}
 {"feature": "reports", "page": "user-guide/overview", "rules": ["quote Entities","quote FilesIndexed","quote McpRequests"]}

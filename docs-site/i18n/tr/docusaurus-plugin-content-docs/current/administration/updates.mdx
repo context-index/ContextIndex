@@ -194,6 +194,21 @@ Her ikisi de şu uyarıyla biter: <span class="ci-ui" data-key="UpdRollbackWarni
 Daha fazla bilgi:
 [Yükseltme](../installation/upgrading).
 
+**Kurulum paketi** (Windows `.msi`, macOS `.pkg`, Debian `.deb`, RPM `.rpm`): kurulum programı `VERSION` dosyasının yanına `install-source` dosyasını yazar ve <span class="ci-ui" data-key="UpdDeployment">Dağıtım</span> alanında <span class="ci-ui" data-key="UpdDeploymentPackage">Kurulum paketi (deb)</span> görünür. Bölüm şunu söyler: <span class="ci-ui" data-key="UpdPackageIntro">Bu örnek bir kurulum paketiyle (deb) kuruldu. Program dosyaları paket yöneticisine ait olduğundan ContextIndex bunları değiştirmez: yedek alın, ardından sürümün yeni paketini paket yöneticisiyle kurun.</span> Sürüm sayfasına bağlantı verir ve <span class="ci-ui" data-key="UpdCmdPackage">Paket yöneticisiyle yükselt</span> başlığı altında komutları gösterir: bir yedek (`contextindex backup`), ardından `msiexec /i contextindex-<version>-win-x64.msi`, `sudo installer -pkg contextindex-<version>-osx-arm64.pkg -target /`, `sudo apt install ./contextindex_<version>_amd64.deb` veya `sudo dnf install ./contextindex-<version>-1.x86_64.rpm` (Debian ve RPM, `0.9.0-beta.1` gibi bir ön sürümü `0.9.0~beta.1` olarak yazar). Uygulama içinden kurulum sunulmaz; güncelleme denetimi ve bildirimleri her zamanki gibi çalışır ve bölüm aynı geri alma uyarısıyla biter.
+
+<Screenshot
+  name="updates/package"
+  alt="Debian paketiyle yapılmış bir kurulumun yükseltme bölümü: sürüm sayfası ve paket yöneticisinin komutları"
+  marks={[
+    {n: 1, region: 'release'},
+    {n: 2, region: 'commands'},
+  ]}
+  pending
+/>
+
+1. Yeni paketin bulunduğu sürüm sayfası.
+2. Komutlar: bir yedek, ardından paket yöneticisiyle yeni paket; bir kopyalama düğmesiyle.
+
 | Mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-ui">Bu sürümde bu platform (…) için arşiv yok.</span> | Bu çalışma zamanı tanımlayıcısı için arşiv yok. | Uygun bir arşivi manuel olarak indirin veya kapsayıcı görüntüsünü kullanın. |

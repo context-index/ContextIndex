@@ -62,6 +62,8 @@ public sealed class AccessibilityKeyboardTests(SeededServerFixture fixture, Play
         await Expect(opener).ToBeFocusedAsync();
 
         await Page.Keyboard.PressAsync("Enter");
+        // A slow runner may still be opening the menu; a link focused before that loses its Enter.
+        await Expect(sidebar).ToBeVisibleAsync();
         var link = Page.Locator("#ci-sidebar a[href='/projects']");
         await link.FocusAsync();
         await Page.Keyboard.PressAsync("Enter");
