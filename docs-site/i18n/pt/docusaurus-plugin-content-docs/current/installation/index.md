@@ -7,8 +7,9 @@ description: "Escolha como instalar o ContextIndex: arquivo da versão por plata
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-O ContextIndex é instalado extraindo um arquivo ou iniciando um contentor. Não há instalador, entrada no registo nem
-alterações ao nível do sistema: o programa é uma pasta e tudo o que guarda fica no seu **diretório de dados**.
+O ContextIndex é instalado com um pacote de instalação nativo (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), extraindo um arquivo ou
+iniciando um contentor. O arquivo não precisa de instalador, de entrada no registo nem de alterações em todo o sistema: o programa é uma pasta e
+tudo o que guarda está no seu **diretório de dados**.
 
 ## Escolher a instalação {#choose-your-installation}
 
@@ -43,6 +44,26 @@ O diretório de dados predefinido:
 A predefinição depende da **conta de utilizador** que executa o ContextIndex. Para utilizar outra pasta, defina a variável de ambiente
 `ContextIndex__DataDirectory` (ou `CONTEXTINDEX_DATA`) para o anfitrião web **e** para a CLI e o servidor MCP, ou passe `--data <folder>`
 à CLI.
+
+## Pacotes de instalação {#installer-packages}
+
+Para **uma máquina que executa o ContextIndex em permanência**, o pacote de instalação é o caminho mais simples: instala o programa, coloca
+o comando `contextindex` no `PATH` e regista e inicia o serviço (`contextindex service install`). Cada versão inclui estes
+pacotes ao lado dos arquivos:
+
+| Ficheiro | Para | Instala em |
+|---|---|---|
+| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-osx-arm64.pkg` | macOS com Apple Silicon | `/usr/local/contextindex` |
+| `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian e Ubuntu | `/opt/contextindex` |
+| `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL e distribuições compatíveis | `/opt/contextindex` |
+
+Todos os pacotes constam de `SHA256SUMS.txt` ([Verificar uma transferência](./installation/verify-download)). Os comandos e o que cada pacote faz
+estão nas páginas de cada plataforma: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
+[Linux](./installation/linux#installer-package). O serviço tem o seu **próprio diretório de dados**, e não o da sua conta de utilizador, e
+a remoção de um pacote nunca o apaga. Para uso pessoal com a sua própria conta, em que o ContextIndex mantém o seu diretório de dados (e, no
+Windows, a GPU), o arquivo continua a ser a melhor escolha. As instalações por pacote são atualizadas com o gestor de pacotes ou com um
+instalador mais recente ([Atualização](./installation/upgrading#installer-packages)); o atualizador da aplicação não as substitui.
 
 ## O arquivo da versão {#the-release-archive}
 

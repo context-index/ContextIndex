@@ -27,6 +27,74 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
+## Paquete de instalación (recomendado para un servicio) {#installer-package}
+
+Los paquetes **deb** (Debian, Ubuntu) y **rpm** (Fedora, RHEL y distribuciones compatibles) instalan ContextIndex como servicio de systemd en un solo paso.
+Son la opción adecuada para un equipo que ofrece ContextIndex de forma permanente. Los pasos 1 a 3 siguientes describen el archivo comprimido.
+
+| Paquete | Distribuciones | Arquitecturas |
+|---|---|---|
+| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 y Ubuntu (probadas), y compatibles | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora y AlmaLinux 9 (probadas), RHEL 9 y compatibles | x86-64, ARM64 |
+
+Los paquetes necesitan systemd y declaran sus bibliotecas como dependencias (el gestor de paquetes las instala); las bibliotecas de la GPU solo son
+recomendadas. **Limitación:** en `linux-arm64`, el chat de IA local necesita glibc 2.38 (las bibliotecas de llama.cpp); con una glibc más antigua, como la de
+Debian 12 o RHEL 9 y sus derivadas, solo fallan los modelos de chat locales y todo lo demás funciona.
+
+1. Descargue el paquete de su distribución y arquitectura y `SHA256SUMS.txt` de la página de GitHub Releases del proyecto y compruebe
+   el archivo ([Verificar una descarga](./verify-download)):
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt --ignore-missing
+   ```
+
+2. Instálelo con el gestor de paquetes. Debian y Ubuntu:
+
+   ```bash
+   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   ```
+
+   Fedora, RHEL y distribuciones compatibles:
+
+   ```bash
+   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   ```
+
+3. Compruebe el servicio y lea en el diario el token de configuración de un solo uso de una instalación nueva:
+
+   ```bash
+   contextindex service status
+   sudo journalctl -u contextindex -f
+   ```
+
+4. Abra **http://127.0.0.1:5184** y complete la [configuración inicial](../getting-started/first-run-setup).
+
+| Qué | Dónde |
+|---|---|
+| El programa | `/opt/contextindex` (el contenido del archivo comprimido) |
+| La CLI | `/usr/bin/contextindex` |
+| El servicio | `contextindex.service`, ejecutado por el usuario de sistema `contextindex`, creado e iniciado por `contextindex service install`; se inicia con el arranque |
+| El directorio de datos | `/var/lib/contextindex` (modo `0700`), no `~/.local/share/contextindex` |
+| El registro y el token de configuración | `journalctl -u contextindex` |
+
+Sin systemd en ejecución (por ejemplo, al construir una imagen de contenedor), el paquete solo instala los archivos e indica cómo iniciar el
+host web o ejecutar más tarde `sudo contextindex service install`. La unidad, su refuerzo de seguridad y el acceso a la GPU son los mismos que en
+[Instalar como servidor](#3-install-as-a-server-systemd-system-service) y en
+[Ejecutar como servicio](../administration/running-as-a-service.md#linux-systemd).
+
+**Actualización:** instale el paquete de la nueva versión con el mismo comando; los archivos se sustituyen y el servicio se reinicia (un servicio
+que haya detenido o desactivado sigue así en Debian y Ubuntu). [Actualización](./upgrading#installer-packages) detalla los pasos.
+
+**Desinstalación:**
+
+```bash
+sudo apt remove contextindex      # Debian, Ubuntu
+sudo dnf remove contextindex      # Fedora, RHEL and compatible
+```
+
+Esto detiene y elimina el servicio y el programa. El usuario de sistema `contextindex` y el directorio de datos `/var/lib/contextindex` se
+conservan siempre, también con `apt purge`: bórrelos usted mismo si ya no los necesita ([Desinstalación](./uninstall)).
+
 ## 1. Descargar y verificar {#1-download-and-verify}
 
 Descargue `contextindex-<version>-linux-x64.tar.gz` (o `linux-arm64`) y `SHA256SUMS.txt` desde la página de versiones del proyecto en GitHub y, a continuación:

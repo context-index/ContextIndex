@@ -7,8 +7,9 @@ description: "ContextIndex'i nasıl kuracağınızı seçin: platforma özel sü
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex, bir arşiv çıkarılarak veya bir kapsayıcı başlatılarak kurulur. Kurulum programı, kayıt defteri girdisi veya
-sistem genelinde bir değişiklik yoktur: program bir klasörden oluşur ve sakladığı her şey **veri dizininde** bulunur.
+ContextIndex, yerel bir kurulum paketiyle (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), bir arşiv çıkarılarak veya bir kapsayıcı
+başlatılarak kurulur. Arşiv için kurulum programı, kayıt defteri girdisi veya sistem genelinde bir değişiklik gerekmez: program bir klasörden oluşur ve
+sakladığı her şey **veri dizininde** bulunur.
 
 ## Kurulumunuzu seçin {#choose-your-installation}
 
@@ -43,6 +44,25 @@ Varsayılan veri dizini:
 Varsayılan konum, ContextIndex'i çalıştıran **kullanıcı hesabına** bağlıdır. Başka bir klasör kullanmak için
 `ContextIndex__DataDirectory` (veya `CONTEXTINDEX_DATA`) ortam değişkenini web barındırıcısı **ve** CLI ile MCP sunucusu için ayarlayın veya
 CLI'ye `--data <folder>` parametresini iletin.
+
+## Kurulum paketleri {#installer-packages}
+
+**ContextIndex'in sürekli çalıştığı tek bir makine** için kurulum paketi en basit yoldur: programı kurar, `contextindex` komutunu `PATH` içine koyar ve
+hizmeti kaydedip başlatır (`contextindex service install`). Her sürümde arşivlerin yanında şu paketler bulunur:
+
+| Dosya | Hedef | Kurulum yeri |
+|---|---|---|
+| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-osx-arm64.pkg` | Apple Silicon'lu macOS | `/usr/local/contextindex` |
+| `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian ve Ubuntu | `/opt/contextindex` |
+| `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL ve uyumlu dağıtımlar | `/opt/contextindex` |
+
+Tüm paketler `SHA256SUMS.txt` içinde listelenir ([İndirmeyi doğrulama](./installation/verify-download)). Komutlar ve her paketin yaptıkları
+platform sayfalarındadır: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
+[Linux](./installation/linux#installer-package). Hizmetin kullanıcı hesabınızınkinden farklı, **kendi veri dizini** vardır ve
+bir paketi kaldırmak bu dizini asla silmez. Kendi hesabınızla kişisel kullanım için, yani ContextIndex'in veri dizininizi (ve Windows'ta
+GPU'yu) koruduğu durumda, arşiv hâlâ daha iyi seçimdir. Paketle yapılan kurulumlar paket yöneticisiyle veya daha yeni bir
+kurulum programıyla yükseltilir ([Yükseltme](./installation/upgrading#installer-packages)); uygulama içi güncelleyici bunların yerini almaz.
 
 ## Sürüm arşivi {#the-release-archive}
 

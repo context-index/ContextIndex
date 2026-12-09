@@ -98,15 +98,15 @@
 {"page": "http-api/versioning", "stale": ["config.plugins: sources, settings"], "sources_changed": ["chat.answer-pipeline.release-notes","chat.log.answer.attribution","chat.log.answer.body.origin-chips","chat.log.answer.source-cards","config.plugins.max-package-size","config.remote-mcp.requests-per-minute"]}
 {"page": "installation/backup-and-restore", "sources_changed": ["admin.database.schema-upgrades","config.data-protection.certificate","config.database","config.database.backup-directory","config.general","config.general.data-directory"]}
 {"page": "installation/docker", "sources_changed": ["admin.ai-models.disabled-by-config","config.chat","config.chat.allowed","config.general","config.general.data-directory"]}
-{"page": "installation/index", "sources_changed": ["config.general","config.general.data-directory"]}
-{"page": "installation/linux", "sources_changed": ["config.data-protection.certificate","config.general","config.general.allow-insecure-http","config.general.data-directory","config.general.public-base-url","config.oauth.enabled","config.passkeys.server-domain"]}
+{"page": "installation/index"}
+{"page": "installation/linux"}
 {"page": "installation/macos"}
 {"page": "installation/postgresql", "sources_changed": ["config.database","config.database.connection-string","config.database.provider","config.storage","config.storage.postgres-max-open-databases","config.storage.postgres-max-pool-size","projects.id","projects.id.save-bar"]}
 {"page": "installation/sqlite", "sources_changed": ["config.search","config.search.warm-up","config.search.warm-up.auto","config.search.warm-up.keyword","config.search.warm-up.off","config.storage","config.storage.large-sqlite-project-chunks","config.storage.sqlite-directory","config.storage.vector-cache-idle-minutes","projects.id","search.behavior.warm-up"]}
 {"page": "installation/uninstall", "sources_changed": ["config.updates","config.updates.download-directory"]}
-{"page": "installation/upgrading", "sources_changed": ["admin.updates.upgrade.install.confirm-backup","admin.updates.upgrade.install.restart","admin.updates.upgrade.install.start"]}
+{"page": "installation/upgrading"}
 {"page": "installation/verify-download"}
-{"page": "installation/windows", "sources_changed": ["chat.log.answer.status","config.embeddings","config.embeddings.directml-feed","config.general","config.general.data-directory"]}
+{"page": "installation/windows"}
 {"page": "mcp/clickable-citations", "sources_changed": ["config.general","config.general.public-base-url","config.oauth.enabled","config.passkeys.server-domain"]}
 {"page": "mcp/connect-a-client", "sources_changed": ["admin.ai-models","admin.ai-models.catalog.verify","admin.ai-models.other-models.actions","config.database","config.database.connection-string","config.database.provider","config.general","config.general.data-directory","config.general.public-base-url","config.oauth.enabled","config.passkeys.server-domain","config.remote-mcp.enabled"]}
 {"page": "mcp/index"}

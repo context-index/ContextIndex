@@ -166,6 +166,42 @@ or the manual commands below. ContextIndex never changes permissions or services
 
 Containers are never updated from the application: [Docker](#docker) below.
 
+## Installer packages (MSI, pkg, deb, rpm) {#installer-packages}
+
+The program files of an installation made with an installer package belong to the package manager. The in-app updater does not
+replace them: **Administration → Updates** shows the command instead ([Updates](../administration/updates)).
+
+**1. Back up.** The package never changes the data directory of the service, but a backup is your way back
+([Backup and restore](./backup-and-restore)).
+
+**2. Download** the package of the new version and check it ([Verify a download](./verify-download)).
+
+**3. Install it** with the same command as the first installation:
+
+```powershell
+# Windows (elevated PowerShell)
+msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+```bash
+# macOS
+sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+# Debian, Ubuntu
+sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+# Fedora, RHEL and compatible
+sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+```
+
+The installer replaces the program and starts the service again (a service that you stopped stays stopped on Debian, Ubuntu and RPM
+systems). In the package version of Debian and RPM systems a pre-release such as `0.9.0-beta.1` is written `0.9.0~beta.1`; the
+Windows package maps it to `0.9.201`.
+
+**4. Check.** The new web host upgrades the databases when it starts ([the migration policy](#the-migration-policy)); `contextindex migrate status`
+shows the state beforehand.
+
+An older package is a downgrade: the MSI refuses it, and an older version refuses a database that a newer version has upgraded
+(restore the backup first, see [Rollback](#rollback)).
+
 ## Direct installation with SQLite {#direct-installation-with-sqlite}
 
 This is the default local installation (Windows, Linux, macOS).

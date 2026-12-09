@@ -27,6 +27,74 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
+## Installer package (recommended for a service) {#installer-package}
+
+The **deb** (Debian, Ubuntu) and **rpm** (Fedora, RHEL and compatible) packages install ContextIndex as a systemd service in one step.
+They are the right choice for one machine that serves ContextIndex all the time. Steps 1 to 3 below describe the archive.
+
+| Package | Distributions | Architectures |
+|---|---|---|
+| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 and Ubuntu (tested), and compatible | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora and AlmaLinux 9 (tested), RHEL 9 and compatible | x86-64, ARM64 |
+
+The packages need systemd and declare their libraries as dependencies (the package manager installs them); the GPU libraries are only
+recommended. **Limit:** on `linux-arm64`, the local AI chat needs glibc 2.38 (the llama.cpp libraries); on an older glibc, such as
+Debian 12 or RHEL 9 and its rebuilds, only the local chat models fail to load and everything else works.
+
+1. Download the package of your distribution and architecture and `SHA256SUMS.txt` from the project's GitHub Releases page and check
+   the file ([Verify a download](./verify-download)):
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt --ignore-missing
+   ```
+
+2. Install it with the package manager. Debian and Ubuntu:
+
+   ```bash
+   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   ```
+
+   Fedora, RHEL and compatible:
+
+   ```bash
+   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   ```
+
+3. Check the service and read the one-time setup token of a new installation from the journal:
+
+   ```bash
+   contextindex service status
+   sudo journalctl -u contextindex -f
+   ```
+
+4. Open **http://127.0.0.1:5184** and complete the [first-run setup](../getting-started/first-run-setup).
+
+| What | Where |
+|---|---|
+| The program | `/opt/contextindex` (the contents of the archive) |
+| The CLI | `/usr/bin/contextindex` |
+| The service | `contextindex.service`, run by the system user `contextindex`, created and started by `contextindex service install`; it starts at boot |
+| The data directory | `/var/lib/contextindex` (mode `0700`), not `~/.local/share/contextindex` |
+| The log and the setup token | `journalctl -u contextindex` |
+
+Without a running systemd (for example in a container image build) the package installs only the files and prints how to start the
+web host or to run `sudo contextindex service install` later. The unit, its hardening and GPU access are the same as in
+[Install as a server](#3-install-as-a-server-systemd-system-service) and on
+[Running as a service](../administration/running-as-a-service.md#linux-systemd).
+
+**Upgrade:** install the package of the new version with the same command; the files are replaced and the service restarts (a service
+that you stopped or disabled stays so on Debian and Ubuntu). [Upgrading](./upgrading#installer-packages) has the steps.
+
+**Remove:**
+
+```bash
+sudo apt remove contextindex      # Debian, Ubuntu
+sudo dnf remove contextindex      # Fedora, RHEL and compatible
+```
+
+This stops and removes the service and the program. The system user `contextindex` and the data directory `/var/lib/contextindex` are
+always kept, also with `apt purge`: delete them yourself if you no longer need them ([Uninstall](./uninstall)).
+
 ## 1. Download and verify {#1-download-and-verify}
 
 Download `contextindex-<version>-linux-x64.tar.gz` (or `linux-arm64`) and `SHA256SUMS.txt` from the project's GitHub Releases page, then:
