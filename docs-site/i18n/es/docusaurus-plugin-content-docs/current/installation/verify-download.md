@@ -12,7 +12,7 @@ archivo es exactamente el que generó el flujo de publicación del proyecto:
 
 | Archivo / comprobación | Qué demuestra |
 |---|---|
-| `SHA256SUMS.txt` | La suma de comprobación SHA-256 de cada archivo de la versión (archivos comprimidos, paquetes `.nupkg`, SBOM). |
+| `SHA256SUMS.txt` | La suma de comprobación SHA-256 de cada archivo de la versión (archivos comprimidos, paquetes de instalación `.msi`, `.pkg`, `.deb` y `.rpm`, paquetes `.nupkg`, SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | Una firma sin clave de [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, creada por el flujo de publicación de `context-index/ContextIndex`. |
 | Procedencia de la compilación (`gh attestation verify`) | Qué repositorio, flujo de trabajo y commit generaron cada archivo. |
 | Firma de la imagen de contenedor (`cosign verify`) | Que la imagen `ghcr.io/context-index/contextindex` se subió y firmó mediante el mismo flujo de publicación, identificada por su digest. |

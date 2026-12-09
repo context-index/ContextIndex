@@ -27,6 +27,74 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
+## Paquet d'installation (recommandé pour un service) {#installer-package}
+
+Les paquets **deb** (Debian, Ubuntu) et **rpm** (Fedora, RHEL et distributions compatibles) installent ContextIndex comme service systemd en une seule étape.
+Ils conviennent à une machine qui fournit ContextIndex en permanence. Les étapes 1 à 3 ci-dessous décrivent l'archive.
+
+| Paquet | Distributions | Architectures |
+|---|---|---|
+| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 et Ubuntu (testés), et compatibles | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora et AlmaLinux 9 (testés), RHEL 9 et compatibles | x86-64, ARM64 |
+
+Les paquets exigent systemd et déclarent leurs bibliothèques comme dépendances (le gestionnaire de paquets les installe) ; les bibliothèques GPU sont seulement
+recommandées. **Limite :** sur `linux-arm64`, le chat IA local exige glibc 2.38 (les bibliothèques llama.cpp) ; avec une glibc plus ancienne, comme sur
+Debian 12 ou RHEL 9 et ses dérivés, seuls les modèles de chat locaux ne se chargent pas, tout le reste fonctionne.
+
+1. Téléchargez le paquet de votre distribution et de votre architecture, ainsi que `SHA256SUMS.txt`, depuis la page GitHub Releases du projet, puis vérifiez
+   le fichier ([Vérifier un téléchargement](./verify-download)) :
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt --ignore-missing
+   ```
+
+2. Installez-le avec le gestionnaire de paquets. Debian et Ubuntu :
+
+   ```bash
+   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   ```
+
+   Fedora, RHEL et distributions compatibles :
+
+   ```bash
+   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   ```
+
+3. Vérifiez le service et lisez dans le journal le jeton de configuration à usage unique d'une nouvelle installation :
+
+   ```bash
+   contextindex service status
+   sudo journalctl -u contextindex -f
+   ```
+
+4. Ouvrez **http://127.0.0.1:5184** et terminez la [configuration initiale](../getting-started/first-run-setup).
+
+| Quoi | Où |
+|---|---|
+| Le programme | `/opt/contextindex` (le contenu de l'archive) |
+| La CLI | `/usr/bin/contextindex` |
+| Le service | `contextindex.service`, exécuté par l'utilisateur système `contextindex`, créé et démarré par `contextindex service install` ; il démarre au boot |
+| Le répertoire de données | `/var/lib/contextindex` (mode `0700`), et non `~/.local/share/contextindex` |
+| Le journal et le jeton de configuration | `journalctl -u contextindex` |
+
+Sans systemd en cours d'exécution (par exemple lors de la construction d'une image de conteneur), le paquet n'installe que les fichiers et indique comment démarrer
+l'hôte web ou exécuter plus tard `sudo contextindex service install`. L'unité, son durcissement et l'accès au GPU sont les mêmes que dans
+[Installer comme serveur](#3-install-as-a-server-systemd-system-service) et dans
+[Exécuter en tant que service](../administration/running-as-a-service.md#linux-systemd).
+
+**Mise à niveau :** installez le paquet de la nouvelle version avec la même commande ; les fichiers sont remplacés et le service redémarre (un service
+que vous avez arrêté ou désactivé le reste sous Debian et Ubuntu). [Mise à niveau](./upgrading#installer-packages) détaille les étapes.
+
+**Suppression :**
+
+```bash
+sudo apt remove contextindex      # Debian, Ubuntu
+sudo dnf remove contextindex      # Fedora, RHEL and compatible
+```
+
+Cela arrête et supprime le service et le programme. L'utilisateur système `contextindex` et le répertoire de données `/var/lib/contextindex` sont
+toujours conservés, y compris avec `apt purge` : supprimez-les vous-même si vous n'en avez plus besoin ([Désinstallation](./uninstall)).
+
 ## 1. Télécharger et vérifier {#1-download-and-verify}
 
 Téléchargez `contextindex-<version>-linux-x64.tar.gz` (ou `linux-arm64`) et `SHA256SUMS.txt` depuis la page des versions du projet sur GitHub, puis :
