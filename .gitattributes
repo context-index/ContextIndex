@@ -21,3 +21,8 @@ tools/media/catalog/*.sqlite binary
 tools/media/**/*.jsonl text eol=lf
 tools/media/**/*.md text eol=lf
 scripts/git-hooks/pre-commit text eol=lf
+
+# GitHub language statistics (owner 2026-12-09): the documentation site is documentation, and the
+# generated API reference pages (also collapsed in pull request diffs). The root Markdown files (README, LICENSE, ...) are not affected.
+docs-site/** linguist-documentation
+docs-site/**/http-api/reference/** linguist-generated
