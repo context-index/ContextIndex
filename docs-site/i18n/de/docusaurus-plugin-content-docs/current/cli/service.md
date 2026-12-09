@@ -189,7 +189,7 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 2. **Das Datenverzeichnis** (`--data`, standardmässig `/Library/Application Support/ContextIndex`) wird mit dem Modus `0700` für den Dienstbenutzer erstellt.
    Übergeordnete Ordner eines Datenverzeichnisses innerhalb des Home-Verzeichnisses eines vorhandenen Benutzers werden für diesen Benutzer erstellt.
 3. **Die Protokolldatei** `/Library/Logs/ContextIndex/contextindex.log` wird nur für den Dienstbenutzer (Modus `0600`) in einem Ordner erstellt, der root
-   gehört. Sie erhält die Konsolenausgabe des Hosts, einschliesslich des einmaligen Einrichtungs-Tokens einer neuen Installation.
+   gehört. Die Datei erhält die Konsolenausgabe des Hosts, einschliesslich des einmaligen Einrichtungs-Tokens einer neuen Installation.
 4. **Der Daemon** `/Library/LaunchDaemons/local.contextindex.plist` wird aus der Vorlage des Release-Archivs
    (`contrib/launchd/local.contextindex.plist`) erstellt, mit dem Webhost, Benutzer, der Gruppe, dem Datenverzeichnis und der Protokolldatei dieser Installation.
 5. `launchctl enable system/local.contextindex` und `launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`, das ihn
