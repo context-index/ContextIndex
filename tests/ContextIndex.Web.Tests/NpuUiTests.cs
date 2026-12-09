@@ -114,7 +114,8 @@ public sealed class NpuUiTests : IAsyncDisposable
         // A real button (no link): it closes the dialog first, then opens the plugin's detail view in the plugin store.
         Assert.Equal("BUTTON", One(cut, "[data-testid=npu-plugin-open]").TagName);
         One(cut, "[data-testid=npu-plugin-open]").Click();
-        Assert.Contains(usage.Snapshot(), c => c.Key == "feature:plugins.upsell.npu.opened");
+        // Click does not wait for the handler when the renderer is busy with another render (a background reading).
+        cut.WaitForAssertion(() => Assert.Contains(usage.Snapshot(), c => c.Key == "feature:plugins.upsell.npu.opened"), TestHost.Wait);
         cut.WaitForAssertion(() => Assert.Empty(All(cut, "[data-testid=npu-plugin-text]")), TestHost.Wait);
         Assert.EndsWith("/admin/plugins/store?plugin=contextindex.npu-acceleration", context.Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
     }
