@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Builds the RPM package (Fedora, RHEL and rebuilds) from a self-contained linux-x64 or linux-arm64 release archive
-# (scripts/release/build-artifact.sh) with packaging/rpm/contextindex.spec: <output-dir>/contextindex-<rpm version>-1.<arch>.rpm.
+# (scripts/release/build-artifact.sh) with packaging/rpm/contextindex.spec: <output-dir>/contextindex-<version>-<rid>.rpm (the release asset name, no "~").
 # Usage: scripts/release/package-rpm.sh <version> <rid> <archive.tar.gz> <output-dir>
 #   version  X.Y.Z[-pre], the release version. RPM version: X.Y.Z, a pre-release becomes X.Y.Z~pre (0.9.0-beta.1 -> 0.9.0~beta.1,
 #            "~" sorts before the release, so 0.9.0~beta.1 < 0.9.0~rc.1 < 0.9.0); a "-" inside the pre-release part becomes ".".
@@ -28,5 +28,5 @@ ARCHIVE_VERSION=$(cat "$TOP/stage/VERSION")
 [ "$ARCHIVE_VERSION" = "$VERSION" ] || echo "warning: the archive reports version $ARCHIVE_VERSION, the package is $VERSION" >&2
 rpmbuild -bb --target "$ARCH" --define "_topdir $TOP/rpmbuild" --define "ci_version $RPM_VERSION" --define "ci_stage $TOP/stage" \
   "$ROOT/packaging/rpm/contextindex.spec"
-cp "$TOP/rpmbuild/RPMS/$ARCH/contextindex-$RPM_VERSION-1.$ARCH.rpm" "$OUT/"
-echo "rpm=$OUT/contextindex-$RPM_VERSION-1.$ARCH.rpm"
+cp "$TOP/rpmbuild/RPMS/$ARCH/contextindex-$RPM_VERSION-1.$ARCH.rpm" "$OUT/contextindex-$VERSION-$RID.rpm"
+echo "rpm=$OUT/contextindex-$VERSION-$RID.rpm"

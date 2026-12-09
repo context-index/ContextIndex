@@ -26,6 +26,8 @@ BUNDLE = SUMS + ".sigstore.json"
 LINE = re.compile(r"([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._+-]*)")
 # The platforms of the release archives (the matrix of the archives job in .github/workflows/release.yml; check-cli-tool-packages.py).
 RIDS = ["win-x64", "linux-x64", "linux-arm64", "osx-arm64"]
+# The installer packages (the installers job): built from the archive of their platform, so its SBOM covers them.
+PACKAGES = [("win-x64", "msi"), ("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
 
 
 def expected_assets(version):
@@ -33,7 +35,8 @@ def expected_assets(version):
     built = [f"contextindex-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
     built += [f"ContextIndex.Cli.{version}.nupkg"]
     built += [f"ContextIndex.Cli.{rid}.{version}.nupkg" for rid in RIDS]
-    return set(built) | {name + ".spdx.json" for name in built}
+    packages = {f"contextindex-{version}-{rid}.{kind}" for rid, kind in PACKAGES}
+    return set(built) | {name + ".spdx.json" for name in built} | packages
 
 
 def sha256(path):
