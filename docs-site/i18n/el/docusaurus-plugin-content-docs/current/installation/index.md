@@ -7,8 +7,9 @@ description: "Επιλέξτε πώς θα εγκαταστήσετε το Conte
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Το ContextIndex εγκαθίσταται με την εξαγωγή ενός συμπιεσμένου αρχείου ή με την εκκίνηση ενός κοντέινερ. Δεν υπάρχει πρόγραμμα εγκατάστασης, καταχώριση στο μητρώο ή
-αλλαγή σε όλο το σύστημα: το πρόγραμμα είναι ένας φάκελος και όλα όσα αποθηκεύει βρίσκονται στον **κατάλογο δεδομένων** του.
+Το ContextIndex εγκαθίσταται με ένα εγγενές πακέτο εγκατάστασης (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), με την εξαγωγή ενός συμπιεσμένου αρχείου ή με
+την εκκίνηση ενός κοντέινερ. Το συμπιεσμένο αρχείο δεν απαιτεί πρόγραμμα εγκατάστασης, καταχώριση στο μητρώο ή αλλαγή σε όλο το σύστημα: το πρόγραμμα είναι ένας φάκελος και
+όλα όσα αποθηκεύει βρίσκονται στον **κατάλογο δεδομένων** του.
 
 ## Επιλέξτε την εγκατάστασή σας {#choose-your-installation}
 
@@ -43,6 +44,26 @@ Windows x64 και Linux x64 (δείτε [Απαιτήσεις συστήματ�
 Η προεπιλογή εξαρτάται από τον **λογαριασμό χρήστη** που εκτελεί το ContextIndex. Για να χρησιμοποιήσετε άλλον φάκελο, ορίστε τη μεταβλητή περιβάλλοντος
 `ContextIndex__DataDirectory` (ή `CONTEXTINDEX_DATA`) για τον web host **και** για το CLI και τον διακομιστή MCP ή περάστε το `--data <folder>`
 στο CLI.
+
+## Πακέτα εγκατάστασης {#installer-packages}
+
+Για **ένα μηχάνημα που εκτελεί το ContextIndex συνεχώς**, το πακέτο εγκατάστασης είναι ο απλούστερος τρόπος: εγκαθιστά το πρόγραμμα, προσθέτει
+την εντολή `contextindex` στο `PATH` και καταχωρίζει και ξεκινά την υπηρεσία (`contextindex service install`). Κάθε έκδοση περιλαμβάνει αυτά τα
+πακέτα δίπλα στα συμπιεσμένα αρχεία:
+
+| Αρχείο | Για | Εγκαθίσταται στο |
+|---|---|---|
+| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-osx-arm64.pkg` | macOS σε Apple Silicon | `/usr/local/contextindex` |
+| `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian και Ubuntu | `/opt/contextindex` |
+| `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL και συμβατές διανομές | `/opt/contextindex` |
+
+Όλα τα πακέτα αναφέρονται στο `SHA256SUMS.txt` ([Επαλήθευση λήψης](./installation/verify-download)). Οι εντολές και ό,τι κάνει κάθε πακέτο
+περιγράφονται στις σελίδες των πλατφορμών: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
+[Linux](./installation/linux#installer-package). Η υπηρεσία έχει **δικό της κατάλογο δεδομένων**, όχι τον κατάλογο του λογαριασμού χρήστη σας, και
+η αφαίρεση ενός πακέτου δεν τον διαγράφει ποτέ. Για προσωπική χρήση με τον δικό σας λογαριασμό, όπου το ContextIndex διατηρεί τον κατάλογο δεδομένων σας (και, στα
+Windows, την GPU), το συμπιεσμένο αρχείο παραμένει η καλύτερη επιλογή. Οι εγκαταστάσεις με πακέτο αναβαθμίζονται με τον διαχειριστή πακέτων ή με ένα νεότερο
+πρόγραμμα εγκατάστασης ([Αναβάθμιση](./installation/upgrading#installer-packages)). Ο ενημερωτής της εφαρμογής δεν τις αντικαθιστά.
 
 ## Το συμπιεσμένο αρχείο έκδοσης {#the-release-archive}
 

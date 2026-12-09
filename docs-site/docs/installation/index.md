@@ -7,8 +7,9 @@ description: "Choose how to install ContextIndex: release archive per platform, 
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-ContextIndex is installed by extracting an archive or by starting a container. There is no installer, no registry entry and no
-system-wide change: the program is a folder, and everything it stores is in its **data directory**.
+ContextIndex is installed with a native installer package (Windows, macOS, Debian, Ubuntu, Fedora, RHEL), by extracting an archive or by
+starting a container. The archive needs no installer, no registry entry and no system-wide change: the program is a folder, and
+everything it stores is in its **data directory**.
 
 ## Choose your installation {#choose-your-installation}
 
@@ -43,6 +44,26 @@ The default data directory:
 The default depends on the **user account** that runs ContextIndex. To use another folder, set the environment variable
 `ContextIndex__DataDirectory` (or `CONTEXTINDEX_DATA`) for the web host **and** for the CLI and the MCP server, or pass `--data <folder>`
 to the CLI.
+
+## Installer packages {#installer-packages}
+
+For **one machine that runs ContextIndex all the time**, the installer package is the simplest way: it installs the program, puts the
+`contextindex` command on the `PATH` and registers and starts the service (`contextindex service install`). Each release has these
+packages next to the archives:
+
+| File | For | Installs into |
+|---|---|---|
+| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-osx-arm64.pkg` | macOS on Apple Silicon | `/usr/local/contextindex` |
+| `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian and Ubuntu | `/opt/contextindex` |
+| `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL and compatible | `/opt/contextindex` |
+
+All packages are listed in `SHA256SUMS.txt` ([Verify a download](./installation/verify-download)). The commands and what each package
+does are on the platform pages: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
+[Linux](./installation/linux#installer-package). The service has its **own data directory**, not the one of your user account, and
+removing a package never deletes it. For personal use under your own account, where ContextIndex keeps your data directory (and, on
+Windows, the GPU), the archive remains the better choice. Package installations are upgraded with the package manager or a newer
+installer ([Upgrading](./installation/upgrading#installer-packages)); the in-app updater does not replace them.
 
 ## The release archive {#the-release-archive}
 

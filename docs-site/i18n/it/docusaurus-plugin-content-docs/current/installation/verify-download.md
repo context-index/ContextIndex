@@ -12,7 +12,7 @@ file sia esattamente quello prodotto dalla pipeline di rilascio del progetto:
 
 | File / verifica | Cosa dimostra |
 |---|---|
-| `SHA256SUMS.txt` | Il checksum SHA-256 di ogni file della versione (archivi, pacchetti `.nupkg`, SBOM). |
+| `SHA256SUMS.txt` | Il checksum SHA-256 di ogni file della versione (archivi, pacchetti di installazione `.msi`, `.pkg`, `.deb` e `.rpm`, pacchetti `.nupkg`, SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | Una firma senza chiave [Sigstore](https://www.sigstore.dev/) di `SHA256SUMS.txt`, generata dalla pipeline di rilascio di `context-index/ContextIndex`. |
 | Provenienza della build (`gh attestation verify`) | Quali repository, workflow e commit hanno prodotto ciascun file. |
 | Firma dell'immagine container (`cosign verify`) | L'immagine `ghcr.io/context-index/contextindex`, identificata dal digest, è stata pubblicata e firmata dalla stessa pipeline. |

@@ -27,6 +27,74 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
+## Πακέτο εγκατάστασης (προτείνεται για υπηρεσία) {#installer-package}
+
+Τα πακέτα **deb** (Debian, Ubuntu) και **rpm** (Fedora, RHEL και συμβατές διανομές) εγκαθιστούν το ContextIndex ως υπηρεσία systemd με ένα βήμα.
+Είναι η σωστή επιλογή για ένα μηχάνημα που παρέχει το ContextIndex συνεχώς. Τα βήματα 1 έως 3 παρακάτω περιγράφουν το συμπιεσμένο αρχείο.
+
+| Πακέτο | Διανομές | Αρχιτεκτονικές |
+|---|---|---|
+| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 και Ubuntu (δοκιμασμένες) και συμβατές | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora και AlmaLinux 9 (δοκιμασμένες), RHEL 9 και συμβατές | x86-64, ARM64 |
+
+Τα πακέτα απαιτούν systemd και δηλώνουν τις βιβλιοθήκες τους ως εξαρτήσεις (τις εγκαθιστά ο διαχειριστής πακέτων)· οι βιβλιοθήκες GPU απλώς
+συνιστώνται. **Περιορισμός:** στο `linux-arm64`, η τοπική συνομιλία AI απαιτεί glibc 2.38 (οι βιβλιοθήκες llama.cpp)· με παλαιότερη glibc, όπως στο
+Debian 12 ή στο RHEL 9 και τα παράγωγά του, μόνο τα τοπικά μοντέλα συνομιλίας δεν φορτώνονται και όλα τα υπόλοιπα λειτουργούν.
+
+1. Κατεβάστε το πακέτο για τη διανομή και την αρχιτεκτονική σας και το `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου και ελέγξτε
+   το αρχείο ([Επαλήθευση λήψης](./verify-download)):
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt --ignore-missing
+   ```
+
+2. Εγκαταστήστε το με τον διαχειριστή πακέτων. Debian και Ubuntu:
+
+   ```bash
+   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   ```
+
+   Fedora, RHEL και συμβατές διανομές:
+
+   ```bash
+   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   ```
+
+3. Ελέγξτε την υπηρεσία και διαβάστε από το journal το εφάπαξ διακριτικό ρύθμισης μιας νέας εγκατάστασης:
+
+   ```bash
+   contextindex service status
+   sudo journalctl -u contextindex -f
+   ```
+
+4. Ανοίξτε το **http://127.0.0.1:5184** και ολοκληρώστε τη [ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup).
+
+| Τι | Πού |
+|---|---|
+| Το πρόγραμμα | `/opt/contextindex` (τα περιεχόμενα του συμπιεσμένου αρχείου) |
+| Το CLI | `/usr/bin/contextindex` |
+| Η υπηρεσία | `contextindex.service`, που εκτελείται από τον χρήστη συστήματος `contextindex`, δημιουργείται και ξεκινά από το `contextindex service install`· ξεκινά με την εκκίνηση του συστήματος |
+| Ο κατάλογος δεδομένων | `/var/lib/contextindex` (λειτουργία `0700`), όχι `~/.local/share/contextindex` |
+| Η καταγραφή και το διακριτικό ρύθμισης | `journalctl -u contextindex` |
+
+Χωρίς systemd σε λειτουργία (για παράδειγμα κατά τη δημιουργία μιας εικόνας κοντέινερ), το πακέτο εγκαθιστά μόνο τα αρχεία και εμφανίζει πώς θα ξεκινήσετε τον
+web host ή πώς θα εκτελέσετε αργότερα `sudo contextindex service install`. Η μονάδα, η θωράκισή της και η πρόσβαση στη GPU είναι ίδιες με όσες περιγράφονται στο
+[Εγκατάσταση ως διακομιστής](#3-install-as-a-server-systemd-system-service) και στο
+[Εκτέλεση ως υπηρεσία](../administration/running-as-a-service.md#linux-systemd).
+
+**Αναβάθμιση:** εγκαταστήστε το πακέτο της νέας έκδοσης με την ίδια εντολή· τα αρχεία αντικαθίστανται και η υπηρεσία επανεκκινείται (μια υπηρεσία
+που έχετε σταματήσει ή απενεργοποιήσει παραμένει έτσι σε Debian και Ubuntu). Η [Αναβάθμιση](./upgrading#installer-packages) περιγράφει τα βήματα.
+
+**Αφαίρεση:**
+
+```bash
+sudo apt remove contextindex      # Debian, Ubuntu
+sudo dnf remove contextindex      # Fedora, RHEL and compatible
+```
+
+Η υπηρεσία και το πρόγραμμα σταματούν και αφαιρούνται. Ο χρήστης συστήματος `contextindex` και ο κατάλογος δεδομένων `/var/lib/contextindex`
+διατηρούνται πάντα, ακόμη και με `apt purge`: διαγράψτε τους εσείς αν δεν τους χρειάζεστε πια ([Απεγκατάσταση](./uninstall)).
+
 ## 1. Λήψη και επαλήθευση {#1-download-and-verify}
 
 Κάντε λήψη του `contextindex-<version>-linux-x64.tar.gz` (ή `linux-arm64`) και του `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου και στη συνέχεια:

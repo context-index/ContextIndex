@@ -23,6 +23,63 @@ Yerel yapay zekâ sohbeti macOS'ta CPU üzerinde çalışır (Apple Silicon'ın 
 (*Apple GPU / Neural Engine*) kullanabilir; bu henüz gerçek donanımda doğrulanmamıştır ve herhangi bir
 hata durumunda CPU'ya geri dönülür.
 
+## Kurulum paketi {#installer-package}
+
+**pkg**, ContextIndex'i tüm kullanıcılar için kurar ve bilgisayarla birlikte başlayan bir launchd arka plan hizmeti olarak çalıştırır. ContextIndex'i sürekli sunan
+bir Mac için doğru seçimdir. Aşağıdaki 1 ile 4 arasındaki adımlar, kendi hesabınızla kullanım için geçerli olmaya devam eden arşivi anlatır.
+
+1. Projenin GitHub Releases sayfasından `contextindex-0.9.0-beta.1-osx-arm64.pkg` ve `SHA256SUMS.txt` dosyalarını indirin ve dosyayı denetleyin
+   ([İndirmeyi doğrulama](./verify-download)):
+
+   ```bash
+   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   ```
+
+2. Terminal'de kurun (veya dosyayı Finder'da açıp kurulum programını izleyin):
+
+   ```bash
+   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   ```
+
+3. **http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın. Bu adım, hizmetin günlük dosyasına yazdığı tek kullanımlık
+   bir kurulum belirteci ister:
+
+   ```bash
+   sudo tail -f /Library/Logs/ContextIndex/contextindex.log
+   ```
+
+**Gatekeeper.** Paket henüz bir Developer ID ile **imzalı değildir** (ve noter onayından geçmemiştir). Bir tarayıcı indirdiyse macOS, Finder'da açtığınızda
+paketi *"contextindex-… .pkg" açılmadı* gibi bir iletiyle engeller. İndirmeyi `SHA256SUMS.txt` ile denetledikten sonra
+*Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç* bölümünden izin verin veya önce karantina işaretini kaldırın:
+
+```bash
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+```
+
+`curl` veya `gh release download` ile indirilen dosyalarda karantina işareti olmaz. Ayrıntılar: [İndirmeyi doğrulama](./verify-download#macos-gatekeeper).
+
+| Ne | Nerede |
+|---|---|
+| Program | `/usr/local/contextindex` (arşivin içeriği) |
+| CLI | `/usr/local/bin/contextindex` bağlantısı |
+| Hizmet | `local.contextindex` launchd arka plan hizmeti (`/Library/LaunchDaemons/local.contextindex.plist`), gizli bir sistem kullanıcısı tarafından çalıştırılır; kurulumun sonunda ve her açılışta başlatılır |
+| Veri dizini | `/Library/Application Support/ContextIndex`, sizin `~/Library/Application Support/ContextIndex` dizininiz değil |
+| Günlük ve kurulum belirteci | `/Library/Logs/ContextIndex/contextindex.log` |
+| Paket makbuzu | `ch.contextindex.contextindex` (`pkgutil --pkg-info ch.contextindex.contextindex`) |
+
+Arka plan hizmetinin ayrıntıları [Hizmet olarak çalıştırma](../administration/running-as-a-service.md#macos-launchd) sayfasındadır.
+
+**Yükseltme:** yeni sürümün pkg dosyasını kurun. preinstall adımı önce eski sürümü hizmetiyle birlikte kaldırır; böylece yeni dosyaların yanında eski dosya
+kalmaz. Veri dizinine hiçbir zaman dokunulmaz. [Yükseltme](./upgrading#installer-packages) adımları anlatır.
+
+**Kaldırma:** macOS paketlerinin kaldırma programı yoktur; bu nedenle paket kendi kaldırma betiğini getirir:
+
+```bash
+sudo /usr/local/contextindex/uninstall.sh
+```
+
+Bu betik hizmeti, `/usr/local/contextindex` klasörünü, bağlantıyı ve paket makbuzunu kaldırır. Veri dizini korunur.
+
 ## 1. İndirin ve doğrulayın {#1-download-and-verify}
 
 Projenin GitHub Releases sayfasından `contextindex-<version>-osx-arm64.tar.gz` ve `SHA256SUMS.txt` dosyalarını indirin, ardından:

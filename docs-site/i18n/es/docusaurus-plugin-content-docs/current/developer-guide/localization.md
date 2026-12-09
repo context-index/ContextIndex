@@ -51,10 +51,10 @@ idiomas tiene un archivo por conjunto de recursos.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Los textos de la interfaz de la referencia de la API (Scalar) para los idiomas que Scalar no incluye |
 
 Cuando falta una clave en un idioma, se utiliza el texto en inglés como alternativa, en todas las referencias culturales del idioma (`pt-PT` y `pt-BR` usan `pt`,
-`de-CH` usa `de`). Hasta que el proyecto se haga público, una clave así es una **traducción pendiente**: los cambios añaden los textos nuevos solo en inglés,
-las pruebas informan de las claves pendientes (su número y las primeras) en lugar de fallar, y las traducciones se hacen una sola vez, en la pasada de
-traducción previa a la publicación. Esa pasada termina con las pruebas ejecutadas con `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, donde una traducción pendiente
-vuelve a fallar, de modo que ninguna llega a una versión publicada (consulte [Pruebas](#tests)).
+`de-CH` usa `de`).
+Cada cambio añade sus textos en los nueve idiomas en el mismo cambio. Una clave que solo tiene el inglés es una **traducción pendiente**: de forma
+predeterminada, las pruebas informan de las claves pendientes (su número y las primeras) en lugar de fallar. La CI las ejecuta con
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, donde una traducción pendiente falla, de modo que ninguna llega a `main` ni a una versión publicada (consulte [Pruebas](#tests)).
 
 ### Nombres de las claves {#key-names}
 
@@ -226,10 +226,10 @@ La interfaz en árabe debe leerse como si se hubiera escrito en árabe, no tradu
 ## Añadir o modificar un texto {#adding-or-changing-a-text}
 
 1. Añada o modifique el texto en inglés en `SharedResource.resx`, con una clave que tenga el prefijo de su área.
-2. No toque los demás idiomas: allí la clave está pendiente y muestra el texto en inglés hasta la pasada de traducción previa a la publicación
-   (`media translations export --pending`, `tools/media/README.md`). Las pruebas informan de un idioma al que le falta la clave y fallan cuando un
-   idioma tiene una clave adicional, un valor vacío o marcadores de posición diferentes (y, con `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, también por la
-   clave que falta). Una prueba que comprueba el texto en todos los idiomas omite los idiomas en los que está pendiente:
+2. Tradúzcalo en el mismo cambio a cada `SharedResource.<code>.resx` (lea primero `media translations context <key>` y respete el glosario,
+   `tools/media/README.md`). Las pruebas fallan cuando a un idioma le falta la clave (la CI las ejecuta con `CONTEXTINDEX_STRICT_TRANSLATIONS=1`)
+   o cuando tiene una clave adicional, un valor vacío o marcadores de posición diferentes. Una prueba que comprueba el texto en todos los idiomas
+   omite los idiomas en los que una clave más antigua sigue pendiente:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use el texto en el componente mediante `L["Key"]` o `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
    escriba texto en inglés en el marcado: `LocalizationTests` falla si lo encuentra (los nombres de productos y protocolos figuran en una breve lista de permitidos). `TranslationStyleTests`
