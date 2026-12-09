@@ -37,8 +37,8 @@ public sealed class CloudDownloadManager(IServiceScopeFactory scopes, ILogger<Cl
     /// <summary>The downloads that run in this process now.</summary>
     public IReadOnlySet<string> RunningIds() => running.Where(r => !r.Value.Task.IsCompleted).Select(r => r.Key).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>Bytes of the part in progress (verified parts are counted from the stored state).</summary>
-    public long InProgressBytes(string id) => progress.GetValueOrDefault(id);
+    /// <summary>Bytes of the part in progress while the worker reports them (verified parts are counted from the stored state).</summary>
+    public long? InProgressBytes(string id) => progress.TryGetValue(id, out var bytes) ? bytes : null;
 
     internal void Report(string id, long bytes) => progress[id] = bytes;
 
@@ -169,7 +169,8 @@ public sealed partial class CloudService
         var done = d.Parts.Where(p => p.Done).Sum(p => p.Size);
         var active = runningAtRead || Downloads.IsRunning(d.Id);
         var status = d.Status == "running" && !active ? "interrupted" : d.Status;
-        var partial = active ? Downloads.InProgressBytes(d.Id) : d.Status is "completed" or "cancelled" ? 0 : PartialBytes(d);
+        // The worker's count while it reports one, else the bytes on disk (a worker that has just ended no longer reports; its part file holds them).
+        var partial = d.Status is "completed" or "cancelled" ? 0 : Downloads.InProgressBytes(d.Id) ?? PartialBytes(d);
         return new CloudDownloadInfo(d.Id, d.ArtifactId, d.PluginId, d.Kind, d.Version, status, d.TotalBytes,
             d.Status == "completed" ? d.TotalBytes : Math.Min(d.TotalBytes, done + partial), d.Parts.Count, d.Parts.Count(p => p.Done), d.LinksRenewed,
             d.ChargedCycleBytes, d.ChargedCreditBytes, d.StartedAt, d.StartedBy, d.CompletedAt, d.Error, d.FileName, d.Installed);
