@@ -119,6 +119,8 @@ public sealed class LicenseTests(LicenseServerFixture fixture, PlaywrightFixture
         await GotoAsync("/projects");
         await Page.GetByTestId("user-menu").ClickAsync();
         var items = Page.GetByRole(AriaRole.Menuitem);
+        // AllTextContentsAsync does not wait: read the items only once the menu has rendered its License entry.
+        await Expect(Page.GetByRole(AriaRole.Menuitem, new() { Name = "License", Exact = true })).ToBeVisibleAsync();
         var names = (await items.AllTextContentsAsync()).Select(n => n.Trim()).ToList();
         var license = names.IndexOf("License");
         Assert.True(license > 0, string.Join(", ", names));

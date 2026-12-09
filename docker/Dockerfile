@@ -64,7 +64,9 @@ LABEL org.opencontainers.image.title="ContextIndex" \
 # git: Git-aware indexing (.gitignore, branches, worktrees, approved refs). curl: health check. libgomp1: OpenMP runtime needed by the
 # llama.cpp libraries of the optional AI chat (loaded only when a local chat model generates).
 # /data/models exists in the image so that a separate named volume mounted there inherits the non-root owner.
+# apt-get upgrade: security fixes of the base image's packages (e.g. glibc) published after the pinned base digest was built.
 RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends git curl libgomp1 libvulkan1 mesa-vulkan-drivers \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /data/models /sources \
