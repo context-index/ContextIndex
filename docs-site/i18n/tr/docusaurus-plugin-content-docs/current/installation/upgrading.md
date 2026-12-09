@@ -143,7 +143,7 @@ istemcileri çalışmaya devam eder.
 
 ## Uygulamadan {#from-the-application}
 
-Doğrudan bir kurulum (Windows hizmeti, systemd hizmeti, launchd aracısı olarak veya bir konsolda çalışan, çıkarılmış bir sürüm arşivi) daha
+Doğrudan bir kurulum (Windows hizmeti, systemd hizmeti, launchd arka plan hizmeti veya aracısı olarak ya da bir konsolda çalışan, çıkarılmış bir sürüm arşivi) daha
 yeni bir sürümü kendisi kurabilir: **Yönetim → Güncellemeler**, <span class="ci-ui" data-key="UpdInstButton">Güncellemeyi kur</span>, ardından
 <span class="ci-ui" data-key="UpdInstRestart">Yeniden başlat ve kur</span> (veya `contextindex updates install <version>` ve `contextindex updates install-restart`).
 Aşağıdaki manuel prosedürle aynı kuralları otomatik olarak izler:

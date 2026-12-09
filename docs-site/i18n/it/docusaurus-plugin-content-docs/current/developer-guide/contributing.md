@@ -65,7 +65,7 @@ al testo esatto. Una modifica all'accordo richiede una nuova versione, un nuovo 
 in caso contrario, `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_hash_of_the_agreement` fallisce. Accettare una volta una versione rimasta invariata
 è normalmente sufficiente per le pull request successive, ma ogni pull request deve superare il controllo. Il flusso di lavoro richiede il segreto
 `PERSONAL_ACCESS_TOKEN` (un token con autorizzazioni granulari limitato al repository delle firme, *Contenuti: lettura e scrittura*) e viene eseguito con GitHub
-Actions, che viene abilitato quando il repository diventa pubblico.
+Actions.
 
 ## Flusso di lavoro {#workflow}
 
@@ -74,8 +74,9 @@ Actions, che viene abilitato quando il repository diventa pubblico.
   repository sotto `maintainer/…`, l'unico prefisso con cui il set di regole per i branch consente loro di crearli
   ([configurazione iniziale](#one-time-setup)); Dependabot usa `dependabot/…`. Per modifiche sostanziali, apri prima una issue.
 - **Prima della revisione viene eseguita la verifica completa** sul branch unito al `main` corrente: una build Release senza avvisi e le
-  quattro suite di test (unitari, di integrazione incluso PostgreSQL, bUnit, end-to-end; [Test](./testing.md)). Finché non viene usato GitHub Actions,
-  la verifica viene eseguita localmente e i risultati vengono riportati nella descrizione della pull request: conteggi, riesecuzioni dei test notoriamente instabili
+  quattro suite di test (unitari, di integrazione incluso PostgreSQL, bUnit, end-to-end; [Test](./testing.md)). GitHub Actions la esegue per ogni
+  pull request su Linux x64, Linux ARM e Windows (anche su macOS per i push su `main`, per il gate di release e per le esecuzioni manuali),
+  e la descrizione della pull request la riassume: conteggi, riesecuzioni dei test notoriamente instabili
   ([criteri](./testing.md#flaky-tests)), screenshot delle modifiche all'interfaccia nel tema chiaro.
 - **Il modello di pull request** (`.github/pull_request_template.md`) richiede un riepilogo, la verifica e *Autori e
   provenienza*: gli autori, un datore di lavoro o un committente che potrebbe detenere diritti, il materiale di terzi, il materiale proveniente da strumenti esterni. Le
@@ -185,7 +186,7 @@ I rilasci sono **tag su `main`** (o su un branch `release/X.Y` per gli hotfix), 
 `vX.Y.Z-beta.N`; dopo aver dimostrato la propria affidabilità, viene **promossa** alla versione stabile `vX.Y.Z`, compilata a partire dallo **stesso commit** con la
 versione stabile e nuovamente testata. Un rilascio stabile, quindi, non contiene mai una modifica che non sia stata prima distribuita e testata come beta.
 
-GitHub Actions viene eseguito solo quando il repository è pubblico. È tutto predisposto; la [configurazione iniziale](#one-time-setup) ne abilita l'esecuzione.
+Finché la [configurazione iniziale](#one-time-setup) non abilita la pubblicazione, ogni esecuzione della pipeline è un'esecuzione di prova.
 
 ```mermaid
 flowchart LR
@@ -533,7 +534,7 @@ di MB e CUDA/cuDNN installati dall'utente) e Windows ML (richiede Windows 11 24H
 
 Non esiste alcun workflow di compilazione notturno o con altra pianificazione periodica, e non ne è previsto nessuno.
 
-## Configurazione iniziale quando il repository diventa pubblico {#one-time-setup}
+## Configurazione iniziale del repository {#one-time-setup}
 
 Per il proprietario del repository, nell'interfaccia web di GitHub (*Impostazioni* richiede il ruolo di amministratore). Fino al passaggio 7, ogni esecuzione della pipeline di release rimane
 un'esecuzione di prova.

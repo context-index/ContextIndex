@@ -1,13 +1,13 @@
 ---
 title: "contextindex service"
-description: "تسجيل مضيف الويب في صورة خدمة Windows أو خدمة systemd، وإزالته وعرض حالته: الخيارات، وما تفعله كل خطوة، والمخرجات، وملاحظات دليل البيانات، ورموز الخروج."
+description: "تسجيل مضيف الويب في صورة خدمة Windows أو خدمة systemd أو خدمة launchd خلفية، وإزالته وعرض حالته: الخيارات، وما تفعله كل خطوة، والمخرجات، وملاحظات دليل البيانات، ورموز الخروج."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-يسجّل `contextindex service` **مضيف الويب** الموجود في أرشيف الإصدار خدمةً في نظام التشغيل، ويزيلها لاحقًا ويعرض حالتها. وهو يدعم **خدمات Windows** و**systemd** (Linux). لا يتوفر الأمر `service` على macOS: استخدم نموذج launchd الموجود في أرشيف الإصدار ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+يسجّل `contextindex service` **مضيف الويب** الموجود في أرشيف الإصدار خدمةً في نظام التشغيل، ويزيلها لاحقًا ويعرض حالتها. وهو يدعم **خدمات Windows** و**systemd** (Linux) و**launchd** (macOS).
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -16,17 +16,17 @@ contextindex service uninstall [--name <name>]
 contextindex service status [--name <name>]
 ```
 
-بخلاف الأوامر الأخرى، لا يفتح `service` أي قاعدة بيانات ولا يحتاج إلى دليل بيانات خاص به. وهو يشغّل أدوات نظام التشغيل (`sc.exe`، وسجل النظام، و`useradd`، و`systemctl`). لمعرفة ما تفعله الخدمة بعد تشغيلها، وقواعد دليل البيانات التي تستند إليها القيم الافتراضية، راجع [التشغيل بوصفه خدمة](../administration/running-as-a-service.md).
+بخلاف الأوامر الأخرى، لا يفتح `service` أي قاعدة بيانات ولا يحتاج إلى دليل بيانات خاص به. وهو يشغّل أدوات نظام التشغيل (`sc.exe`، وسجل النظام، و`useradd`، و`systemctl`، و`dscl`، و`launchctl`). لمعرفة ما تفعله الخدمة بعد تشغيلها، وقواعد دليل البيانات التي تستند إليها القيم الافتراضية، راجع [التشغيل بوصفه خدمة](../administration/running-as-a-service.md).
 
 ## الخيارات {#options}
 
 | الخيار | التأثير | القيمة الافتراضية |
 |---|---|---|
 | `--web <path>` | الملف التنفيذي لمضيف الويب الذي تبدأه الخدمة. | `web/ContextIndex.Web[.exe]` بجوار مجلد `cli/` في أرشيف الإصدار الذي تنتمي إليه أداة CLI هذه |
-| `--data <dir>` | دليل بيانات الخدمة، ويُضبط صراحةً في بيئة الخدمة (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`)؛ Linux `/var/lib/contextindex` |
-| `--name <name>` | اسم الخدمة. يكون اسم وحدة systemd هو هذا الاسم بأحرف صغيرة. | `ContextIndex` (الوحدة `contextindex.service`) |
+| `--data <dir>` | دليل بيانات الخدمة، ويُضبط صراحةً في بيئة الخدمة (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`)؛ Linux `/var/lib/contextindex`؛ macOS `/Library/Application Support/ContextIndex` |
+| `--name <name>` | اسم الخدمة. يكون اسم وحدة systemd هو هذا الاسم بأحرف صغيرة، وتسمية launchd هي `local.` متبوعةً بهذا الاسم بأحرف صغيرة. | `ContextIndex` (الوحدة `contextindex.service`، والتسمية `local.contextindex`) |
 | `--account <account>` | Windows: حساب الخدمة، `LocalService` أو `NetworkService` أو `LocalSystem`. | `LocalService` |
-| `--user <user>` | Linux: مستخدم النظام المخصّص (يُنشأ إذا لم يكن موجودًا). | `contextindex` |
+| `--user <user>` | Linux وmacOS: مستخدم النظام المخصّص (يُنشأ إذا لم يكن موجودًا). | Linux `contextindex`؛ macOS `_contextindex` |
 | `--no-start` | تسجيل الخدمة (وتفعيلها) دون بدء تشغيلها، لتغيير حسابها أولًا مثلًا. | يبدأ تشغيل الخدمة |
 
 الخيار `--data` هو خيار عام لكل الأوامر؛ وفي `service install` يحدّد دليل بيانات **الخدمة**، وليس المجلد الذي يعمل عليه استدعاء CLI هذا. يُعدّ أي خيار آخر خطأً (راجع [الوسيطات والخيارات](./index.md#arguments-and-options)). يؤدي تشغيل `contextindex service` دون `install` أو `uninstall` أو `status` إلى طباعة طريقة الاستخدام أعلاه والانتهاء برمز الخروج `2`.
@@ -137,6 +137,52 @@ Service contextindex.service: active (running)
 
 لا يحتاج `status` إلى root.
 
+## macOS (launchd) {#macos}
+
+يحتاج الأمر إلى صلاحيات **root**: شغّله باستخدام `sudo`. ودون root، يتوقف `install` و`uninstall` مع الرسالة
+<span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
+(أو <span class="ci-msg">Removing a launchd daemon needs root. …</span>) دون كتابة أي شيء. استخرج أرشيف الإصدار ضمن `/opt/contextindex` ومرّر `--web` مع الرابط `current` في [بنية المجلدات الموصى بها](../administration/running-as-a-service.md#macos-launchd): لا يستطيع مستخدم الخدمة قراءة المجلدات الموجودة داخل مجلدك الرئيسي، ويصدر الأمر تحذيرًا عندما يكون مضيف الويب ضمن `/Users`.
+
+```bash
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status
+sudo /opt/contextindex/current/cli/contextindex service uninstall
+```
+
+### install {#macos-install}
+
+1. يُنشأ **مستخدم الخدمة** `_contextindex` (أو المحدّد في `--user`) باستخدام `dscl` إذا لم يكن موجودًا: مستخدم نظام مخفي له مجموعة بالاسم نفسه وبالمعرّف نفسه (أعلى معرّف متاح أقل من 500)، دون واجهة أوامر لتسجيل الدخول (`/usr/bin/false`) ودون كلمة مرور، ويكون دليل البيانات مجلده الرئيسي.
+2. يُنشأ **دليل البيانات** (`--data`، وافتراضيًا `/Library/Application Support/ContextIndex`) بوضع الأذونات `0700` لمستخدم الخدمة. إذا كان دليل البيانات داخل المجلد الرئيسي لمستخدم موجود، فتُنشأ المجلدات الأعلى منه لذلك المستخدم.
+3. يُنشأ **ملف السجل** `/Library/Logs/ContextIndex/contextindex.log` لمستخدم الخدمة وحده (بوضع الأذونات `0600`) في مجلد يملكه root. ويتلقى هذا الملف مخرجات وحدة التحكم الخاصة بالمضيف، بما فيها رمز الإعداد الذي يُستخدم مرة واحدة للتثبيت الجديد.
+4. تُكتب **الخدمة الخلفية** `/Library/LaunchDaemons/local.contextindex.plist` انطلاقًا من النموذج الموجود في أرشيف الإصدار (`contrib/launchd/local.contextindex.plist`)، باستخدام مضيف الويب والمستخدم والمجموعة ودليل البيانات وملف السجل في هذا التثبيت.
+5. يُشغّل `launchctl enable system/local.contextindex` و`launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`، ويبدأ الأخير تشغيل الخدمة الخلفية (ومع `--no-start`: يُستخدم `enable` فقط، فتبدأ الخدمة الخلفية عند الإقلاع التالي). يُطبع كل أمر مسبوقًا بالعلامة `+`.
+
+```text
+Installed and started the launchd daemon local.contextindex as user '_contextindex' with the data directory /Library/Application Support/ContextIndex.
+Log: sudo tail -f /Library/Logs/ContextIndex/contextindex.log. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
+```
+
+يتوقف الأمر عندما تكون قائمة الخصائص موجودة بالفعل (<span class="ci-msg">error: /Library/LaunchDaemons/local.contextindex.plist
+already exists. Remove the service first: contextindex service uninstall</span>)، وعندما تفشل خطوة (يذكر الخطوة ورمز خروجها، ويقترح `launchctl print system/local.contextindex` وملف السجل).
+
+### uninstall {#macos-uninstall}
+
+يُشغّل `launchctl bootout system/local.contextindex` (الذي يوقف الخدمة الخلفية إيقافًا منظّمًا وينتظر توقفها) و`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **يُحتفظ بمستخدم الخدمة ودليل البيانات والسجل** (أزلها باستخدام `dscl . -delete /Users/_contextindex` و`dscl . -delete /Groups/_contextindex` و`rm -r` عندما لا تعود بحاجة إليها).
+
+### status {#macos-status}
+
+```text
+Service local.contextindex: running
+  property list:  /Library/LaunchDaemons/local.contextindex.plist
+  user:           _contextindex
+  executable:     /opt/contextindex/current/web/ContextIndex.Web
+  main process:   48213 (last exit code (never exited))
+  data directory: /Library/Application Support/ContextIndex
+  log:            /Library/Logs/ContextIndex/contextindex.log
+```
+
+لا يحتاج `status` إلى root. وتظهر الخدمة الخلفية المثبّتة غير المحمّلة (بعد `--no-start`) بالحالة `not loaded`.
+
 ## التثبيت الذي تعمل عليه الخدمة {#which-installation}
 
 لا تستخدم الخدمة أبدًا دليل البيانات التابع **لحسابك** أنت. يوضّح `install` ما ستجده الخدمة في دليل بياناتها:
@@ -152,8 +198,8 @@ Service contextindex.service: active (running)
 
 | الرمز | `install`، `uninstall` | `status` |
 |---|---|---|
-| `0` | اكتملت العملية (وكذلك عند عدم وجود ما يُزال) | الخدمة قيد التشغيل (systemd: `active`) |
-| `2` | يوضّح سطر `error:` السبب: عدم توفر صلاحيات المسؤول، أو وجود الخدمة بالفعل، أو عدم العثور على مضيف الويب، أو عدم تشغيل systemd، أو فشل خطوة | تعذّرت قراءة الحالة |
+| `0` | اكتملت العملية (وكذلك عند عدم وجود ما يُزال) | الخدمة قيد التشغيل (systemd: `active`؛ launchd: `running`) |
+| `2` | يوضّح سطر `error:` السبب: عدم توفر صلاحيات المسؤول أو صلاحيات root (macOS)، أو وجود الخدمة بالفعل، أو عدم العثور على مضيف الويب، أو عدم تشغيل systemd، أو فشل خطوة | تعذّرت قراءة الحالة |
 | `3` | – | مثبَّت، لكنه ليس قيد التشغيل |
 | `4` | – | غير مثبَّت |
 
@@ -161,7 +207,7 @@ Service contextindex.service: active (running)
 
 ## صفحات ذات صلة {#related-pages}
 
-- [التشغيل بوصفه خدمة](../administration/running-as-a-service.md): التكامل مع مدير الخدمات، وقواعد دليل البيانات، ووحدة systemd وتعزيز أمانها، والوصول إلى GPU، ونموذج launchd.
+- [التشغيل بوصفه خدمة](../administration/running-as-a-service.md): التكامل مع مدير الخدمات، وقواعد دليل البيانات، ووحدة systemd وتعزيز أمانها، والوصول إلى GPU، والخدمة الخلفية في launchd.
 - [دليل البيانات](../administration/data-directory.md).
 - التثبيت على [Windows](../installation/windows.md) و[Linux](../installation/linux.md) و[macOS](../installation/macos.md).
 - [مرجع CLI](./index.md).

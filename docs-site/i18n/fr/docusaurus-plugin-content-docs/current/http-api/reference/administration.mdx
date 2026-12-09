@@ -7947,7 +7947,7 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 
 ### `DeploymentKind` {#schema-deploymentkind}
 
-Type : l'une des valeurs `Direct`, `Container`.
+Type : l'une des valeurs `Direct`, `Container`, `Package`.
 
 ### `DeploymentMode` {#schema-deploymentmode}
 
@@ -11114,6 +11114,7 @@ Type : l'une des valeurs `None`, `WindowsService`, `Systemd`, `Launchd`.
 | `installed` | [`ProductBuild`](#schema-productbuild) | oui |  |
 | `runtimeIdentifier` | chaîne | oui |  |
 | `deployment` | [`DeploymentKind`](#schema-deploymentkind) | oui |  |
+| `packageSource` | chaîne, accepte null | non |  |
 | `settings` | [`UpdateSettings`](#schema-updatesettings) | oui |  |
 | `allowedByConfiguration` | booléen | oui |  |
 | `repository` | chaîne, accepte null | non |  |

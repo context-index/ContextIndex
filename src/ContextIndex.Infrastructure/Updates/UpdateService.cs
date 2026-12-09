@@ -53,8 +53,9 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
         !string.IsNullOrWhiteSpace(options.Repository) ? options.Repository.Trim() : installed.Repository;
 
     public static DeploymentKind DetectDeployment() =>
-        string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase)
-            ? DeploymentKind.Container : DeploymentKind.Direct;
+        string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase) ? DeploymentKind.Container
+        : PackageInstall.Current is not null ? DeploymentKind.Package
+        : DeploymentKind.Direct;
 
     public async Task<UpdateSettings> GetSettingsAsync(CancellationToken cancellationToken) =>
         await ReadAsync<UpdateSettings>(SettingsKey, cancellationToken) ?? new UpdateSettings();
@@ -83,7 +84,8 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     {
         var settings = await GetSettingsAsync(cancellationToken);
         var state = await ReadAsync<UpdateCheckState>(StateKey, cancellationToken);
-        var status = Evaluate(Installed, settings, state, options.Allowed, Repository, DetectDeployment());
+        var deployment = DetectDeployment();
+        var status = Evaluate(Installed, settings, state, options.Allowed, Repository, deployment, deployment == DeploymentKind.Package ? PackageInstall.Current : null);
         Publish(status);
         return status;
     }
@@ -156,7 +158,8 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
     }
 
     /// <summary>Pure evaluation of a check result against the installed build (unit-tested).</summary>
-    public static UpdateStatus Evaluate(ProductBuild installed, UpdateSettings settings, UpdateCheckState? state, bool allowed, string? repository, DeploymentKind deployment)
+    public static UpdateStatus Evaluate(ProductBuild installed, UpdateSettings settings, UpdateCheckState? state, bool allowed, string? repository, DeploymentKind deployment,
+        string? packageSource = null)
     {
         var warnings = new List<string>();
         if (installed.IsDevelopmentBuild) warnings.Add(UpdateWarnings.DevelopmentBuild);
@@ -171,8 +174,8 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
         if (state?.Warnings.Contains(UpdateWarnings.SkippedReleases) == true) warnings.Add(UpdateWarnings.SkippedReleases);
         return new UpdateStatus
         {
-            Installed = installed, RuntimeIdentifier = ProductInfo.RuntimeIdentifier, Deployment = deployment, Settings = settings,
-            AllowedByConfiguration = allowed, Repository = repository, LastCheck = state, Latest = latest, UpdateAvailable = newer.Count > 0,
+            Installed = installed, RuntimeIdentifier = ProductInfo.RuntimeIdentifier, Deployment = deployment, PackageSource = packageSource,
+            Settings = settings, AllowedByConfiguration = allowed, Repository = repository, LastCheck = state, Latest = latest, UpdateAvailable = newer.Count > 0,
             SecurityUpdate = newer.Any(r => r.Security),
             Newer = newer, Warnings = warnings, NextCheckAt = NextCheck(settings, state, allowed),
         };

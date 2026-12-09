@@ -14,6 +14,14 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **`contextindex service install|uninstall|status` on macOS:** as root (`sudo`) the web host becomes a launchd daemon
+  (`/Library/LaunchDaemons/local.contextindex.plist`) that starts with the computer and runs as the hidden system user `_contextindex`,
+  with the data directory `/Library/Application Support/ContextIndex` and the log `/Library/Logs/ContextIndex/contextindex.log`.
+  `--web`, `--data`, `--name`, `--user` and `--no-start` work as on Linux; `uninstall` keeps the user, the data and the log; `status`
+  returns 0 (running), 3 (installed, not running) or 4 (not installed). `contrib/launchd/local.contextindex.plist` is now this daemon.
+
 ## [0.9.0-beta.1] - 2026-12-08
 
 ### Highlights

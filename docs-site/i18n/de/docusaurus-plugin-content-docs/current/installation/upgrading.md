@@ -146,7 +146,7 @@ weiterhin funktionieren.
 
 ## Aus der Anwendung {#from-the-application}
 
-Eine direkte Installation (ein entpacktes Release-Archiv, als Windows-Dienst, als systemd-Dienst, als launchd-Agent oder in einer Konsole) kann
+Eine direkte Installation (ein entpacktes Release-Archiv, als Windows-Dienst, als systemd-Dienst, als launchd-Daemon oder -Agent oder in einer Konsole) kann
 ein neueres Release selbst installieren: **Administration → Updates**, <span class="ci-ui" data-key="UpdInstButton">Update installieren</span>, dann
 <span class="ci-ui" data-key="UpdInstRestart">Neu starten und installieren</span> (oder `contextindex updates install <version>` und `contextindex updates install-restart`).
 Dabei gelten dieselben Regeln wie beim manuellen Vorgehen unten, nur automatisiert:
