@@ -606,8 +606,9 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
                        + "|" + CultureInfo.CurrentUICulture.Name;
         var now = clock.GetUtcNow();
         if (availability.TryGetValue(cacheKey, out var cached) && now - cached.At < AvailabilityLifetime) return cached.Value;
-        using var projects = new UiProjectStateReader(scopes, scope, () => IsCurrent(provider), cancellationToken);
-        using var links = new UiProjectLinkReader(scopes, scope, projectId, () => IsCurrent(provider), cancellationToken);
+        var hostReads = new HostReadClock();
+        using var projects = new UiProjectStateReader(scopes, scope, () => IsCurrent(provider), cancellationToken, hostReads);
+        using var links = new UiProjectLinkReader(scopes, scope, projectId, () => IsCurrent(provider), cancellationToken, hostReads);
         Availability value;
         try
         {
@@ -616,8 +617,8 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
                 ReadProjects = projects.ReadAsync,
                 ReadLinks = links.ReadAsync,
             };
-            var answer = await Task.Run(() => provider.Extension.GetAvailabilityAsync(request, CancellationToken.None), CancellationToken.None)
-                .WaitAsync(AvailabilityTimeout, cancellationToken);
+            var answer = await hostReads.WaitAsync(Task.Run(() => provider.Extension.GetAvailabilityAsync(request, CancellationToken.None), CancellationToken.None),
+                AvailabilityTimeout, cancellationToken);
             value = answer is null
                 ? new Availability(false, new HashSet<string>(), "The plugin gave no answer.")
                 : new Availability(answer.Available, (answer.Unavailable ?? []).Where(u => u is not null).ToHashSet(StringComparer.Ordinal),
@@ -658,14 +659,16 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
     private async Task<(UiContent? Result, bool Failed)> RenderContentAsync(AccessScope scope, Entry entry, UiRequest request,
         CancellationToken cancellationToken)
     {
+        var hostReads = new HostReadClock();
         using var projects = entry.View.Kind == UiContributionKinds.Page
-            ? new UiProjectStateReader(scopes, scope, () => IsCurrent(entry.Provider), cancellationToken)
+            ? new UiProjectStateReader(scopes, scope, () => IsCurrent(entry.Provider), cancellationToken, hostReads)
             : null;
         if (projects is not null) request = request with { ReadProjects = projects.ReadAsync };
         // The links of the project the contribution is shown for (plugin API 1.8): only where the request has a project.
-        using var links = request.ProjectId is null ? null : new UiProjectLinkReader(scopes, scope, request.ProjectId, () => IsCurrent(entry.Provider), cancellationToken);
+        using var links = request.ProjectId is null ? null : new UiProjectLinkReader(scopes, scope, request.ProjectId, () => IsCurrent(entry.Provider), cancellationToken,
+            hostReads);
         if (links is not null) request = request with { ReadLinks = links.ReadAsync };
-        return await CallAsync(entry, p => p.RenderAsync(request, CancellationToken.None), cancellationToken);
+        return await CallAsync(entry, p => p.RenderAsync(request, CancellationToken.None), cancellationToken, hostReads);
     }
 
     /// <summary>The stored values of every settings section of a provider: the user's own and the installation's.</summary>
@@ -699,12 +702,17 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         return mine;
     }
 
-    /// <summary>One call of a provider on the thread pool with <see cref="CallTimeout"/>: a failure, a timeout or no answer is reported as a fallback.</summary>
-    private async Task<(T? Result, bool Failed)> CallAsync<T>(Entry entry, Func<IUiContributionProvider, Task<T>> call, CancellationToken cancellationToken) where T : class
+    /// <summary>
+    /// One call of a provider on the thread pool with <see cref="CallTimeout"/> (plus the time the host reads for it, <paramref name="hostReads"/>): a
+    /// failure, a timeout or no answer is reported as a fallback.
+    /// </summary>
+    private async Task<(T? Result, bool Failed)> CallAsync<T>(Entry entry, Func<IUiContributionProvider, Task<T>> call, CancellationToken cancellationToken,
+        HostReadClock? hostReads = null) where T : class
     {
         try
         {
-            var result = await Task.Run(() => call(entry.Provider.Extension), CancellationToken.None).WaitAsync(CallTimeout, cancellationToken);
+            var running = Task.Run(() => call(entry.Provider.Extension), CancellationToken.None);
+            var result = hostReads is null ? await running.WaitAsync(CallTimeout, cancellationToken) : await hostReads.WaitAsync(running, CallTimeout, cancellationToken);
             if (result is null) resolver.ReportFallback(PluginExtensionPoints.UiContributions, entry.View.Key, "no answer");
             return (result, result is null);
         }
