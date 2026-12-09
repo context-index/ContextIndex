@@ -125,7 +125,7 @@ jobs:
           parts=()
           if [ "${{ matrix.os }}" = "windows-latest" ]; then
             classes=$(python scripts/ci/test-part.py tests/ContextIndex.IntegrationTests 1 3)
-            while IFS= read -r class; do parts+=(--filter-class "${class%$''}"); done <<< "$classes"
+            while IFS= read -r class; do parts+=(--filter-class "${class%$'\r'}"); done <<< "$classes"
           fi
           bash scripts/ci/test-retry-failed.sh tests/ContextIndex.IntegrationTests "${parts[@]}" || status=$?
           echo "Memory of the integration test process:"; cat "$CONTEXTINDEX_TEST_MEMPROBE" 2>/dev/null || true
@@ -213,7 +213,7 @@ jobs:
           status=0
           classes=$(python scripts/ci/test-part.py tests/ContextIndex.IntegrationTests ${{ matrix.part }} 3)
           parts=()
-          while IFS= read -r class; do parts+=(--filter-class "${class%$''}"); done <<< "$classes"
+          while IFS= read -r class; do parts+=(--filter-class "${class%$'\r'}"); done <<< "$classes"
           bash scripts/ci/test-retry-failed.sh tests/ContextIndex.IntegrationTests "${parts[@]}" || status=$?
           echo "Memory of the integration test process:"; cat "$CONTEXTINDEX_TEST_MEMPROBE" 2>/dev/null || true
           exit $status
