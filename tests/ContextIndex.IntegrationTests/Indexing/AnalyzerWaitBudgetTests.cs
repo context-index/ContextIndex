@@ -82,7 +82,7 @@ public sealed class AnalyzerWaitBudgetTests : IDisposable
     public async Task A_computing_analyzer_keeps_the_only_slot_past_the_grace_so_indexing_stays_within_the_cpu_limit()
     {
         Assert.SkipUnless(IndexingCpuBudget.MeasuresAwaitedWork, "no per-thread CPU clock on this platform: the time alone decides");
-        var computing = new ComputingAnalyzer(TimeSpan.FromSeconds(4));
+        var computing = new ComputingAnalyzer(3 * IndexingCpuBudget.WaitingGrace);
         var probe = new ProbeAnalyzer();
         await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
         {
@@ -98,17 +98,17 @@ public sealed class AnalyzerWaitBudgetTests : IDisposable
         await env.CreateProjectAsync("big", ("docs", bigFolder, SourceKind.Documentation));
         await env.CreateProjectAsync("other", ("docs", otherFolder, SourceKind.Documentation));
 
-        // Two processors at 50 %: one indexing thread for the whole process; a grace of a tenth of the analysis.
+        // Two processors at 50 %: one indexing thread for the whole process. The default grace (2 s): a shorter one (400 ms, tried) let a GC
+        // pause or a busy runner keep the computing thread below a tenth of a thread for one window, and the slot was handed on.
         IndexingCpuBudget.SetProcessorCountForTesting(2);
         IndexingCpuBudget.Configure(50);
-        IndexingCpuBudget.SetWaitingGraceForTesting(TimeSpan.FromMilliseconds(400));
         Assert.Equal(1, IndexingCpuBudget.MaxThreads);
         Assert.Equal(0, IndexingCpuBudget.Active);
 
         var big = Task.Run(() => env.IndexAsync("big"), Ct);
         await computing.Started.WaitAsync(Limit, Ct);
         IndexingCpuBudget.ResetPeak();
-        // The other project's file wants the slot while compute-1.md is analyzed for ten grace periods.
+        // The other project's file wants the slot while compute-1.md is analyzed for three grace periods.
         var other = Task.Run(() => env.IndexAsync("other"), Ct);
         await computing.Finished.WaitAsync(Limit, Ct);
 
