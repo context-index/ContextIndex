@@ -12,7 +12,7 @@ ficheiro é exatamente aquele que o pipeline de publicação do projeto criou:
 
 | Ficheiro / verificação | O que comprova |
 |---|---|
-| `SHA256SUMS.txt` | A soma de verificação SHA-256 de cada ficheiro da versão (arquivos, pacotes `.nupkg`, SBOMs). |
+| `SHA256SUMS.txt` | A soma de verificação SHA-256 de cada ficheiro da versão (arquivos, pacotes de instalação `.msi`, `.pkg`, `.deb` e `.rpm`, pacotes `.nupkg`, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | Uma assinatura sem chave do [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, criada pelo pipeline de publicação de `context-index/ContextIndex`. |
 | Proveniência da compilação (`gh attestation verify`) | Que repositório, workflow e commit criaram cada ficheiro. |
 | Assinatura da imagem de contentor (`cosign verify`) | A imagem `ghcr.io/context-index/contextindex` foi enviada e assinada pelo mesmo pipeline, por digest. |

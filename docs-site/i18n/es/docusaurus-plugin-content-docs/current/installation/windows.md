@@ -18,6 +18,60 @@ Esta página explica cómo instalar el archivo de versión en **Windows 10 u 11 
   sin confirmar, referencias de Git, réplicas remotas).
 - Opcional: un controlador de GPU actualizado para la aceleración por GPU del chat de IA local (consulte [Controladores de GPU](#gpu-drivers)).
 
+## Paquete de instalación (recomendado para un servicio) {#installer-package}
+
+El **MSI** instala ContextIndex para todo el equipo y lo ejecuta como servicio de Windows. Es la opción adecuada para un PC que ofrece
+ContextIndex de forma permanente. Los pasos 1 a 5 siguientes describen el archivo comprimido, que sigue siendo la opción para el uso con su propia cuenta.
+
+1. Descargue `contextindex-0.9.0-beta.1-win-x64.msi` y `SHA256SUMS.txt` de la página de GitHub Releases del proyecto y compare la
+   suma de comprobación con su línea en `SHA256SUMS.txt` ([Verificar una descarga](./verify-download)):
+
+   ```powershell
+   (Get-FileHash .\contextindex-0.9.0-beta.1-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   ```
+
+2. Instálelo en una ventana de PowerShell **con privilegios de administrador** (o haga doble clic en el archivo y acepte la solicitud de administrador):
+
+   ```powershell
+   msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+   ```
+
+   El paquete no está firmado con Authenticode, así que SmartScreen puede mostrar una advertencia al abrirlo ([SmartScreen](#smartscreen)).
+3. Abra un terminal **nuevo** (el `PATH` ha cambiado) y compruebe el servicio:
+
+   ```powershell
+   contextindex service status
+   ```
+
+4. Abra **http://127.0.0.1:5184** y complete la [configuración inicial](../getting-started/first-run-setup). Esta pide un token de configuración de un solo uso,
+   que el servicio escribe en el registro de eventos (véase más abajo).
+
+| Qué | Dónde |
+|---|---|
+| El programa | `C:\Program Files\ContextIndex` (el contenido del archivo comprimido) |
+| La CLI | La carpeta `cli` se añade al `PATH` del sistema: `contextindex` funciona en cada terminal nuevo |
+| El servicio | `ContextIndex`, inicio *Automático (inicio retrasado)*, cuenta *LocalService*; se inicia al final de la instalación |
+| El directorio de datos | `C:\ProgramData\ContextIndex`, no su `%LOCALAPPDATA%\ContextIndex` |
+| El registro y el token de configuración | Visor de eventos → *Registros de Windows → Aplicación*, origen `ContextIndex` (el token aparece en una advertencia: `ContextIndex has no users yet. First-run setup token: …`) |
+
+El servicio se comporta como se describe en [Ejecutar como servicio de Windows](#run-as-a-windows-service): su propio directorio de datos, carpetas de origen
+que su cuenta debe poder leer y el chat de IA en la CPU. El instalador se niega a continuar si ya existe un servicio `ContextIndex` que
+no instaló él (por ejemplo, uno registrado desde un archivo comprimido): quítelo antes con `contextindex service uninstall`
+en un terminal con privilegios de administrador. El directorio de datos se conserva.
+
+**Actualización:** ejecute el MSI de la nueva versión; elimina la versión anterior con su servicio, instala los archivos nuevos y vuelve a iniciar el
+servicio. El instalador rechaza una versión anterior. [Actualización](./upgrading#installer-packages) detalla los pasos, y el actualizador
+de la aplicación solo muestra el comando ([Actualizaciones](../administration/updates)).
+
+**Desinstalación:** *Configuración → Aplicaciones → Aplicaciones instaladas → ContextIndex → Desinstalar*, o en un terminal con privilegios de administrador:
+
+```powershell
+msiexec /x contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+Esto elimina el programa, el servicio y la entrada del `PATH`. El directorio de datos `C:\ProgramData\ContextIndex` se conserva; bórrelo
+usted mismo si ya no lo necesita ([Desinstalación](./uninstall)).
+
 ## 1. Descargar y verificar {#1-download-and-verify}
 
 Descargue `contextindex-<version>-win-x64.zip` y `SHA256SUMS.txt` de la página de versiones del proyecto en GitHub. Compare la suma de comprobación en

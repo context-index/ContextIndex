@@ -27,6 +27,74 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
+## Kurulum paketi (hizmet için önerilir) {#installer-package}
+
+**deb** (Debian, Ubuntu) ve **rpm** (Fedora, RHEL ve uyumlu dağıtımlar) paketleri ContextIndex'i tek adımda bir systemd hizmeti olarak kurar.
+ContextIndex'i sürekli sunan bir makine için doğru seçimdir. Aşağıdaki 1 ile 3 arasındaki adımlar arşivi anlatır.
+
+| Paket | Dağıtımlar | Mimariler |
+|---|---|---|
+| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 ve Ubuntu (test edildi) ile uyumlu olanlar | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora ve AlmaLinux 9 (test edildi), RHEL 9 ve uyumlu olanlar | x86-64, ARM64 |
+
+Paketler systemd gerektirir ve kitaplıklarını bağımlılık olarak bildirir (paket yöneticisi bunları kurar); GPU kitaplıkları yalnızca
+önerilir. **Sınırlama:** `linux-arm64` üzerinde yerel yapay zekâ sohbeti glibc 2.38 gerektirir (llama.cpp kitaplıkları); Debian 12 veya RHEL 9 ve türevleri gibi
+daha eski bir glibc'de yalnızca yerel sohbet modelleri yüklenemez, geri kalan her şey çalışır.
+
+1. Dağıtımınıza ve mimarinize uygun paketi ve `SHA256SUMS.txt` dosyasını projenin GitHub Releases sayfasından indirin ve dosyayı
+   denetleyin ([İndirmeyi doğrulama](./verify-download)):
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt --ignore-missing
+   ```
+
+2. Paket yöneticisiyle kurun. Debian ve Ubuntu:
+
+   ```bash
+   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   ```
+
+   Fedora, RHEL ve uyumlu dağıtımlar:
+
+   ```bash
+   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   ```
+
+3. Hizmeti denetleyin ve yeni bir kurulumun tek kullanımlık kurulum belirtecini günlükten (journal) okuyun:
+
+   ```bash
+   contextindex service status
+   sudo journalctl -u contextindex -f
+   ```
+
+4. **http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın.
+
+| Ne | Nerede |
+|---|---|
+| Program | `/opt/contextindex` (arşivin içeriği) |
+| CLI | `/usr/bin/contextindex` |
+| Hizmet | `contextindex.service`, `contextindex` sistem kullanıcısı tarafından çalıştırılır, `contextindex service install` tarafından oluşturulur ve başlatılır; sistem açılışında başlar |
+| Veri dizini | `/var/lib/contextindex` (kip `0700`), `~/.local/share/contextindex` değil |
+| Günlük ve kurulum belirteci | `journalctl -u contextindex` |
+
+systemd çalışmıyorsa (örneğin bir kapsayıcı imajı oluşturulurken) paket yalnızca dosyaları kurar ve web sunucusunu nasıl başlatacağınızı ya da daha sonra
+`sudo contextindex service install` komutunu nasıl çalıştıracağınızı yazar. Birim dosyası, sertleştirmesi ve GPU erişimi,
+[Sunucu olarak kurulum](#3-install-as-a-server-systemd-system-service) ve
+[Hizmet olarak çalıştırma](../administration/running-as-a-service.md#linux-systemd) bölümlerindekiyle aynıdır.
+
+**Yükseltme:** yeni sürümün paketini aynı komutla kurun; dosyalar değiştirilir ve hizmet yeniden başlar (durdurduğunuz veya devre dışı bıraktığınız
+bir hizmet Debian ve Ubuntu'da öyle kalır). [Yükseltme](./upgrading#installer-packages) adımları anlatır.
+
+**Kaldırma:**
+
+```bash
+sudo apt remove contextindex      # Debian, Ubuntu
+sudo dnf remove contextindex      # Fedora, RHEL and compatible
+```
+
+Bu işlem hizmeti ve programı durdurup kaldırır. `contextindex` sistem kullanıcısı ve `/var/lib/contextindex` veri dizini
+`apt purge` ile bile her zaman korunur: artık gerekmiyorsa kendiniz silin ([Kaldırma](./uninstall)).
+
 ## 1. İndirin ve doğrulayın {#1-download-and-verify}
 
 Projenin GitHub Releases sayfasından `contextindex-<version>-linux-x64.tar.gz` (veya `linux-arm64`) ve `SHA256SUMS.txt` dosyalarını indirin, ardından:

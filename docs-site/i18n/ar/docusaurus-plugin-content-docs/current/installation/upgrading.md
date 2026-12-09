@@ -164,6 +164,41 @@ description: "ترقية ContextIndex إلى إصدار جديد: من التط�
 
 لا تُحدَّث الحاويات من التطبيق أبدًا: راجع [Docker](#docker) أدناه.
 
+## حزم التثبيت (MSI وpkg وdeb وrpm) {#installer-packages}
+
+ملفات البرنامج في أي تثبيت تم بحزمة تثبيت تتبع مدير الحزم. ولا يستبدلها المحدّث المدمج
+في التطبيق: بل تعرض **الإدارة ← التحديثات** الأمر المطلوب ([التحديثات](../administration/updates)).
+
+**1. انسخ احتياطيًّا.** لا تغيّر الحزمة دليل بيانات الخدمة أبدًا، لكن النسخة الاحتياطية هي طريق عودتك
+([النسخ الاحتياطي والاستعادة](./backup-and-restore)).
+
+**2. نزّل** حزمة الإصدار الجديد وتحقق منها ([التحقق من التنزيل](./verify-download)).
+
+**3. ثبّتها** بالأمر نفسه المستخدم في التثبيت الأول:
+
+```powershell
+# Windows (elevated PowerShell)
+msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+```bash
+# macOS
+sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+# Debian, Ubuntu
+sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+# Fedora, RHEL and compatible
+sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+```
+
+يستبدل برنامج التثبيت البرنامج ويعيد تشغيل الخدمة (الخدمة التي أوقفتَها تبقى متوقفة على Debian وUbuntu وأنظمة RPM). في
+رقم إصدار الحزمة على أنظمة Debian وRPM يُكتب الإصدار التجريبي مثل `0.9.0-beta.1` بالشكل `0.9.0~beta.1`؛ وتحوّله حزمة Windows إلى `0.9.201`.
+
+**4. تحقق.** يرقّي مضيف الويب الجديد قواعد البيانات عند بدء تشغيله ([سياسة الترحيل](#the-migration-policy))؛ ويعرض الأمر `contextindex migrate status`
+الحالة مسبقًا.
+
+الحزمة الأقدم تعني الرجوع إلى إصدار سابق: ترفضه حزمة MSI، ويرفض الإصدار الأقدم قاعدة بيانات رقّاها إصدار أحدث
+(استعد النسخة الاحتياطية أولًا، انظر [التراجع](#rollback)).
+
 ## التثبيت المباشر باستخدام SQLite {#direct-installation-with-sqlite}
 
 هذا هو التثبيت المحلي الافتراضي (Windows وLinux وmacOS).
