@@ -48,6 +48,9 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
     public string? GpuName { get; init; }
     /// <summary>Passage calls after which the provider pauses (throws <see cref="EmbeddingPausedException"/>, like the vector-space guard).</summary>
     public int? PauseAfterCalls { get; set; }
+    /// <summary>Passage calls after which the provider waits for <see cref="Release"/> (or for the call's cancellation, e.g. a pause).</summary>
+    public int? HoldAfterCalls { get; set; }
+    public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     /// <summary>Query calls (the device probe before the stage).</summary>
     public int QueryCalls => Volatile.Read(ref queryCalls);
     private int queryCalls;
@@ -91,6 +94,7 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
             var call = Interlocked.Increment(ref owner.calls);
             if (call > owner.PauseAfterCalls) throw new EmbeddingPausedException("Embedding paused: the GPU of the vector space is not available (test).");
             if (call == 1 && owner.Probe is { } probe) owner.ProbeAtFirstCall = probe();
+            if (call > owner.HoldAfterCalls) await owner.Release.Task.WaitAsync(cancellationToken);
             await Task.Delay(owner.Delay, cancellationToken);
             owner.BatchSizes.Enqueue(inputs.Count);
             foreach (var input in inputs) owner.Texts.Enqueue(input);
@@ -559,7 +563,9 @@ public sealed class ParallelPipelineTests
     [Fact]
     public async Task A_paused_run_keeps_its_work_and_resumes_without_redoing_it()
     {
-        var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(150) };
+        // The stage stops after a few batches until the test lets it go on: the pause always comes while it embeds (on a busy runner the whole
+        // run could otherwise end before the pause, and a run that has ended is not paused).
+        var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(150), HoldAfterCalls = 4 };
         await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(embeddings));
         await CountingEmbeddingProviderFactory.UseAsync(env);
         await SettingsAsync(env, s =>
@@ -600,6 +606,7 @@ public sealed class ParallelPipelineTests
             Assert.Equal(run.Id, absorbed.Id);
             Assert.Equal(IndexRunStatus.Paused, (await WaitForRunAsync(env, r => r.Id == run.Id, "the run")).Status);
 
+            embeddings.Release.TrySetResult();
             var resumed = await coordinator.ResumeAsync(run.Id, Ct);
             Assert.NotNull(resumed);
             var finished = await WaitForRunAsync(env, r => r.Id == run.Id && r.Status is IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors or IndexRunStatus.Failed,

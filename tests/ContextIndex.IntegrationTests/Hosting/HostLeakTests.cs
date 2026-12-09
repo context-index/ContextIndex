@@ -130,7 +130,10 @@ public sealed class HostLeakTests
             HostTracker.CollectFully();
             if (references.Any(r => r.IsAlive)) await Task.Delay(250, TestContext.Current.CancellationToken);
         }
-        var alive = references.Count(r => r.IsAlive);
-        Assert.True(alive == 0, $"{alive} of {references.Count} disposed {what}s are still reachable.");
+        var alive = references.Where(r => r.IsAlive).ToList();
+        if (alive.Count == 0) return;
+        var which = string.Join(", ", references.Select((r, i) => (r, i)).Where(x => x.r.IsAlive).Select(x => "#" + x.i));
+        Assert.Fail($"{alive.Count} of {references.Count} disposed {what}s are still reachable ({which}). What keeps them:" +
+                    HeapRoots.Describe(alive, TimeSpan.FromMinutes(5)));
     }
 }
