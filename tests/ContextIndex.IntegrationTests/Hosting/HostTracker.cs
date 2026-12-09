@@ -55,9 +55,27 @@ internal static class HostTracker
         GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
     }
 
+    /// <summary>
+    /// Keeps the process-wide file watcher thread (".NET File Watcher": Linux inotify, macOS FSEvents) running from the start. The first
+    /// <see cref="FileSystemWatcher"/> starts it with the execution context of its caller and it lives while any watcher exists: started by a
+    /// host being built (configuration reload, project folders), it kept that host reachable through its asynchronous locals for as long as other
+    /// tests had watchers (HostLeakTests on ubuntu-latest: Thread ".NET File Watcher" -> _executionContext -> HostFactoryResolver+HostingListener
+    /// -> Host). Started here without a context and never stopped, it holds none.
+    /// </summary>
+    internal static FileSystemWatcher? WatcherThreadAnchor { get; private set; }
+
     [ModuleInitializer]
     internal static void Start()
     {
+        try
+        {
+            using (ExecutionContext.SuppressFlow())
+                WatcherThreadAnchor = new FileSystemWatcher(AppContext.BaseDirectory) { NotifyFilter = NotifyFilters.FileName, EnableRaisingEvents = true };
+        }
+        catch (Exception ex) when (ex is IOException or PlatformNotSupportedException or UnauthorizedAccessException)
+        {
+            // No watcher on this system: then no test host starts the thread either.
+        }
         DiagnosticListener.AllListeners.Subscribe(new ListenerObserver());
         var path = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_MEMPROBE");
         if (string.IsNullOrWhiteSpace(path)) return;

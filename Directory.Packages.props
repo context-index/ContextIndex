@@ -113,6 +113,8 @@
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion)" />
+    <!-- The host leak test names what keeps a disposed host alive (GC root paths from a snapshot of the test process; MIT). Tests only. -->
+    <PackageVersion Include="Microsoft.Diagnostics.Runtime" Version="4.1.745802" />
     <PackageVersion Include="bunit" Version="2.15.2" />
     <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <!-- Accessibility audit of the end-to-end tests (axe-core run through Playwright; MIT, axe-core itself MPL-2.0). Tests only, never shipped. -->
