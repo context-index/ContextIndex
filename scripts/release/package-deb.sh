@@ -3,7 +3,7 @@
 # Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-# Builds the Debian/Ubuntu package contextindex_<debversion>_<arch>.deb from a self-contained linux-x64 or linux-arm64 release archive
+# Builds the Debian/Ubuntu package contextindex-<version>-<rid>.deb (the release asset name, no "~") from a self-contained linux-x64 or linux-arm64 release archive
 # (scripts/release/build-artifact.sh), with dpkg-deb only (no debhelper). Needs: tar, gzip, dpkg-deb, readelf (binutils).
 #   /opt/contextindex/            the archive's contents, unchanged (web/, cli/, contrib/, benchmark/, VERSION, LICENSE.md, ...)
 #   /opt/contextindex/install-source   "deb": how this installation was installed (next to VERSION)
@@ -116,6 +116,6 @@ contextindex: unstripped-binary-or-object *
 EOF
 chmod 0644 "$PKG/usr/share/lintian/overrides/contextindex"
 
-DEB="$OUT/contextindex_${DEBVERSION}_${ARCH}.deb"
+DEB="$OUT/contextindex-${VERSION}-${RID}.deb"
 dpkg-deb --root-owner-group -Zxz --build "$PKG" "$DEB"
 echo "deb=$DEB"

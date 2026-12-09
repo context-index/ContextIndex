@@ -167,6 +167,42 @@ und Meldungen: [Updates: Ein Update installieren](../administration/updates#inst
 
 Container werden nie aus der Anwendung aktualisiert: siehe [Docker](#docker) unten.
 
+## Installationspakete (MSI, pkg, deb, rpm) {#installer-packages}
+
+Die Programmdateien einer Installation, die mit einem Installationspaket erfolgte, gehören der Paketverwaltung. Der Updater in der Anwendung
+ersetzt sie nicht: **Administration → Updates** zeigt stattdessen den Befehl an ([Updates](../administration/updates)).
+
+**1. Sichern.** Das Paket ändert das Datenverzeichnis des Dienstes nie, aber ein Backup ist dein Weg zurück
+([Backup und Wiederherstellung](./backup-and-restore)).
+
+**2. Herunterladen** des Pakets der neuen Version und überprüfen ([Download überprüfen](./verify-download)).
+
+**3. Installieren** mit demselben Befehl wie bei der ersten Installation:
+
+```powershell
+# Windows (elevated PowerShell)
+msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+```bash
+# macOS
+sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+# Debian, Ubuntu
+sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+# Fedora, RHEL and compatible
+sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+```
+
+Der Installer ersetzt das Programm und startet den Dienst wieder (ein Dienst, den du gestoppt hast, bleibt unter Debian, Ubuntu und RPM-Systemen
+gestoppt). In der Paketversion von Debian- und RPM-Systemen wird ein Pre-Release wie `0.9.0-beta.1` als `0.9.0~beta.1` geschrieben; das
+Windows-Paket bildet es auf `0.9.201` ab.
+
+**4. Prüfen.** Der neue Webhost aktualisiert die Datenbanken beim Start ([die Migrationsrichtlinie](#the-migration-policy)); `contextindex migrate status`
+zeigt den Stand vorher an.
+
+Ein älteres Paket ist ein Downgrade: Das MSI lehnt es ab, und eine ältere Version lehnt eine Datenbank ab, die eine neuere Version aktualisiert hat
+(stelle zuerst das Backup wieder her, siehe [Rollback](#rollback)).
+
 ## Direkte Installation mit SQLite {#direct-installation-with-sqlite}
 
 Dies ist die standardmässige lokale Installation (Windows, Linux, macOS).

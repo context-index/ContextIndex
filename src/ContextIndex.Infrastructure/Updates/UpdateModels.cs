@@ -182,14 +182,6 @@ public static class PackageInstall
             return null;
         }
     }
-
-    /// <summary>The Debian and RPM form of a version: the prerelease separator becomes <c>~</c> (sorts before the release), build metadata is dropped.</summary>
-    public static string LinuxVersion(string version)
-    {
-        var core = version.Split('+', 2)[0];
-        var dash = core.IndexOf('-');
-        return dash < 0 ? core : core[..dash] + "~" + core[(dash + 1)..];
-    }
 }
 
 /// <summary>Everything the updates page shows.</summary>

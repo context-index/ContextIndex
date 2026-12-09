@@ -12,7 +12,7 @@ işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol etmek içi
 
 | Dosya / kontrol | Kanıtladığı şey |
 |---|---|
-| `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı (arşivler, `.nupkg` paketleri, SBOM'lar). |
+| `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı (arşivler, `.msi`, `.pkg`, `.deb` ve `.rpm` kurulum paketleri, `.nupkg` paketleri, SBOM'lar). |
 | `SHA256SUMS.txt.sigstore.json` | `context-index/ContextIndex` deposunun sürüm yayımlama işlem hattı tarafından oluşturulan, `SHA256SUMS.txt` dosyasının anahtarsız [Sigstore](https://www.sigstore.dev/) imzası. |
 | Derleme kökeni (`gh attestation verify`) | Her dosyanın hangi depo, iş akışı ve commit ile derlendiği. |
 | Kapsayıcı görüntüsü imzası (`cosign verify`) | `ghcr.io/context-index/contextindex` görüntüsünün aynı işlem hattı tarafından gönderildiği ve özet değeri üzerinden imzalandığı. |

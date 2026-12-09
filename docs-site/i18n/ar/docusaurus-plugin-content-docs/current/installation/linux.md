@@ -27,6 +27,74 @@ sudo apt update
 sudo apt install libgomp1 git
 ```
 
+## حزمة التثبيت (موصى بها للخدمة) {#installer-package}
+
+تثبّت الحزمتان **deb** (Debian وUbuntu) و**rpm** (Fedora وRHEL والتوزيعات المتوافقة) برنامج ContextIndex بوصفه خدمة systemd في خطوة واحدة.
+وهما الخيار المناسب لجهاز يقدّم ContextIndex بصورة دائمة. تصف الخطوات من 1 إلى 3 أدناه الأرشيف.
+
+| الحزمة | التوزيعات | البنى |
+|---|---|---|
+| `contextindex-0.9.0-beta.1-linux-x64.deb`، `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 وUbuntu (مُختبَرتان) والتوزيعات المتوافقة | x86-64 وARM64 |
+| `contextindex-0.9.0-beta.1-linux-x64.rpm`، `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora وAlmaLinux 9 (مُختبَرتان) وRHEL 9 والتوزيعات المتوافقة | x86-64 وARM64 |
+
+تحتاج الحزم إلى systemd وتعلن مكتباتها تبعيات (يثبّتها مدير الحزم)؛ أما مكتبات وحدة معالجة الرسومات فهي موصى بها
+فقط. **قيد:** على `linux-arm64` تحتاج دردشة الذكاء الاصطناعي المحلية إلى glibc 2.38 (مكتبات llama.cpp)؛ ومع glibc أقدم، كما في
+Debian 12 أو RHEL 9 ومشتقاته، لا تُحمَّل نماذج الدردشة المحلية فقط، ويعمل كل ما عداها.
+
+1. نزّل حزمة توزيعتك وبنيتك و`SHA256SUMS.txt` من صفحة GitHub Releases الخاصة بالمشروع، وتحقق
+   من الملف ([التحقق من التنزيل](./verify-download)):
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt --ignore-missing
+   ```
+
+2. ثبّتها بمدير الحزم. على Debian وUbuntu:
+
+   ```bash
+   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   ```
+
+   وعلى Fedora وRHEL والتوزيعات المتوافقة:
+
+   ```bash
+   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   ```
+
+3. تحقق من الخدمة واقرأ من السجل (journal) رمز الإعداد الذي يُستخدم مرة واحدة لتثبيت جديد:
+
+   ```bash
+   contextindex service status
+   sudo journalctl -u contextindex -f
+   ```
+
+4. افتح **http://127.0.0.1:5184** وأكمل [الإعداد عند التشغيل الأول](../getting-started/first-run-setup).
+
+| ماذا | أين |
+|---|---|
+| البرنامج | `/opt/contextindex` (محتويات الأرشيف) |
+| واجهة سطر الأوامر | `/usr/bin/contextindex` |
+| الخدمة | `contextindex.service`، يشغّلها مستخدم النظام `contextindex`، وينشئها ويشغّلها الأمر `contextindex service install`؛ وتبدأ عند الإقلاع |
+| دليل البيانات | `/var/lib/contextindex` (الوضع `0700`) وليس `~/.local/share/contextindex` |
+| السجل ورمز الإعداد | `journalctl -u contextindex` |
+
+إذا لم يكن systemd قيد التشغيل (مثلًا عند بناء صورة حاوية) فإن الحزمة تثبّت الملفات فقط وتطبع كيفية تشغيل
+مضيف الويب أو تنفيذ `sudo contextindex service install` لاحقًا. وحدة الخدمة وتحصينها والوصول إلى وحدة معالجة الرسومات هي نفسها الموضّحة في
+[التثبيت بوصفه خادمًا](#3-install-as-a-server-systemd-system-service) وفي
+[التشغيل بوصفه خدمة](../administration/running-as-a-service.md#linux-systemd).
+
+**الترقية:** ثبّت حزمة الإصدار الجديد بالأمر نفسه؛ تُستبدل الملفات وتُعاد تشغيل الخدمة (الخدمة
+التي أوقفتَها أو عطّلتَها تبقى كذلك على Debian وUbuntu). تشرح [الترقية](./upgrading#installer-packages) الخطوات.
+
+**الإزالة:**
+
+```bash
+sudo apt remove contextindex      # Debian, Ubuntu
+sudo dnf remove contextindex      # Fedora, RHEL and compatible
+```
+
+يوقف هذا الخدمة والبرنامج ويزيلهما. يبقى مستخدم النظام `contextindex` ودليل البيانات `/var/lib/contextindex`
+محفوظين دائمًا، حتى مع `apt purge`: احذفهما بنفسك إذا لم تعد بحاجة إليهما ([إلغاء التثبيت](./uninstall)).
+
 ## 1. التنزيل والتحقق {#1-download-and-verify}
 
 نزّل `contextindex-<version>-linux-x64.tar.gz` (أو `linux-arm64`) و`SHA256SUMS.txt` من صفحة إصدارات المشروع على GitHub، ثم:

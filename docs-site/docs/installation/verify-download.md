@@ -12,7 +12,7 @@ file is exactly the one the project's release pipeline built:
 
 | File / check | What it proves |
 |---|---|
-| `SHA256SUMS.txt` | The SHA-256 checksum of every file of the release (archives, `.nupkg` packages, SBOMs). |
+| `SHA256SUMS.txt` | The SHA-256 checksum of every file of the release (archives, installer packages `.msi`, `.pkg`, `.deb` and `.rpm`, `.nupkg` packages, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | A keyless [Sigstore](https://www.sigstore.dev/) signature of `SHA256SUMS.txt`, made by the release pipeline of `context-index/ContextIndex`. |
 | Build provenance (`gh attestation verify`) | Which repository, workflow and commit built each file. |
 | Container image signature (`cosign verify`) | The image `ghcr.io/context-index/contextindex` was pushed and signed by the same pipeline, by digest. |
