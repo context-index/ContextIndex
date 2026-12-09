@@ -550,6 +550,7 @@ una ejecución de prueba.
    incorporación de cambios), **1** en cuanto haya un segundo responsable de mantenimiento (entonces también *Descartar aprobaciones obsoletas*, *Exigir la aprobación del último
    push que se pueda revisar*, *Exigir la resolución de conversaciones*); *Exigir que se superen las comprobaciones de estado* con *Exigir que las ramas estén actualizadas* y las comprobaciones
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` y `cca` (la [comprobación del CCA](#the-cca-check)), cada una de GitHub Actions; *Bloquear los pushes forzados*. No exija
    `Build & test (macos-latest)` (macOS solo se ejecuta para los pushes a `main`, la puerta de publicación y las ejecuciones manuales,
