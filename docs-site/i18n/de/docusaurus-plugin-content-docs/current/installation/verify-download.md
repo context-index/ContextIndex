@@ -12,7 +12,7 @@ Datei genau diejenige ist, die von der Release-Pipeline des Projekts erstellt wu
 
 | Datei / Prüfung | Was damit nachgewiesen wird |
 |---|---|
-| `SHA256SUMS.txt` | Die SHA-256-Prüfsumme jeder Datei des Releases (Archive, `.nupkg`-Pakete, SBOMs). |
+| `SHA256SUMS.txt` | Die SHA-256-Prüfsumme jeder Datei des Releases (Archive, Installationspakete `.msi`, `.pkg`, `.deb` und `.rpm`, `.nupkg`-Pakete, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | Eine schlüssellose [Sigstore](https://www.sigstore.dev/)-Signatur von `SHA256SUMS.txt`, erstellt von der Release-Pipeline von `context-index/ContextIndex`. |
 | Build-Herkunft (`gh attestation verify`) | Welches Repository, welcher Workflow und welcher Commit die jeweilige Datei erstellt haben. |
 | Signatur des Container-Images (`cosign verify`) | Das Image `ghcr.io/context-index/contextindex` wurde von derselben Pipeline hochgeladen und signiert, anhand seines Digests. |
