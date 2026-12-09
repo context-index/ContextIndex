@@ -7,7 +7,8 @@ description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-يُثبَّت ContextIndex باستخراج أرشيف أو بتشغيل حاوية. لا يوجد برنامج تثبيت، ولا إدخال في سجل النظام، ولا تغيير على مستوى النظام: البرنامج عبارة عن مجلد، وكل ما يخزّنه موجود في **دليل بياناته**.
+يُثبَّت ContextIndex بحزمة تثبيت أصلية (Windows وmacOS وDebian وUbuntu وFedora وRHEL)، أو باستخراج أرشيف، أو بتشغيل حاوية. لا يحتاج الأرشيف إلى برنامج تثبيت،
+ولا إلى إدخال في سجل النظام، ولا إلى تغيير على مستوى النظام: البرنامج عبارة عن مجلد، وكل ما يخزّنه موجود في **دليل البيانات**.
 
 ## اختر طريقة التثبيت {#choose-your-installation}
 
@@ -41,6 +42,26 @@ description: "اختر طريقة تثبيت ContextIndex: أرشيف إصدار
 يعتمد المسار الافتراضي على **حساب المستخدم** الذي يشغّل ContextIndex. لاستخدام مجلد آخر، عيّن متغير البيئة
 `ContextIndex__DataDirectory` (أو `CONTEXTINDEX_DATA`) لمضيف الويب **وكذلك** لأداة CLI وخادم MCP، أو مرّر `--data <folder>`
 إلى أداة CLI.
+
+## حزم التثبيت {#installer-packages}
+
+لـ**جهاز واحد يشغّل ContextIndex بصورة دائمة**، تُعدّ حزمة التثبيت أبسط طريقة: فهي تثبّت البرنامج، وتضيف الأمر
+`contextindex` إلى `PATH`، وتسجّل الخدمة وتشغّلها (`contextindex service install`). يتضمن كل إصدار هذه
+الحزم إلى جانب الأرشيفات:
+
+| الملف | مخصّص لـ | موضع التثبيت |
+|---|---|---|
+| `contextindex-<version>-win-x64.msi` | Windows x64 | `C:\Program Files\ContextIndex` |
+| `contextindex-<version>-osx-arm64.pkg` | macOS على Apple Silicon | `/usr/local/contextindex` |
+| `contextindex-<version>-linux-x64.deb`، `contextindex-<version>-linux-arm64.deb` | Debian وUbuntu | `/opt/contextindex` |
+| `contextindex-<version>-linux-x64.rpm`، `contextindex-<version>-linux-arm64.rpm` | Fedora وRHEL والتوزيعات المتوافقة | `/opt/contextindex` |
+
+جميع الحزم مدرجة في `SHA256SUMS.txt` ([التحقق من التنزيل](./installation/verify-download)). الأوامر وما تفعله كل حزمة
+موضّحة في صفحات المنصات: [Windows](./installation/windows#installer-package) و[macOS](./installation/macos#installer-package) و
+[Linux](./installation/linux#installer-package). للخدمة **دليل بيانات خاص بها** وليس دليل حساب المستخدم الخاص بك، و
+إزالة الحزمة لا تحذفه أبدًا. للاستخدام الشخصي بحسابك، حيث يحتفظ ContextIndex بدليل بياناتك (وبوحدة معالجة الرسومات على
+Windows)، يبقى الأرشيف هو الخيار الأفضل. تُرقّى التثبيتات المعتمدة على الحزم بمدير الحزم أو ببرنامج تثبيت أحدث
+([الترقية](./installation/upgrading#installer-packages))؛ ولا يستبدلها المحدّث المدمج في التطبيق.
 
 ## أرشيف الإصدار {#the-release-archive}
 

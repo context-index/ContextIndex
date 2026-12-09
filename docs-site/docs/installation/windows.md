@@ -18,6 +18,60 @@ This page installs the release archive on **Windows 10 or 11 (x64)** for your ow
   changes, Git refs, remote mirrors).
 - Optional: a current GPU driver for GPU acceleration of the local AI chat (see [GPU drivers](#gpu-drivers)).
 
+## Installer package (recommended for a service) {#installer-package}
+
+The **MSI** installs ContextIndex for the whole computer and runs it as a Windows service. It is the right choice for one PC that serves
+ContextIndex all the time. Steps 1 to 5 below describe the archive, which stays the choice for use under your own account.
+
+1. Download `contextindex-0.9.0-beta.1-win-x64.msi` and `SHA256SUMS.txt` from the project's GitHub Releases page and compare the
+   checksum with its line in `SHA256SUMS.txt` ([Verify a download](./verify-download)):
+
+   ```powershell
+   (Get-FileHash .\contextindex-0.9.0-beta.1-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   ```
+
+2. Install it in an **elevated** PowerShell (or double-click the file and approve the administrator prompt):
+
+   ```powershell
+   msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+   ```
+
+   The package is not Authenticode-signed, so SmartScreen may warn when you open it ([SmartScreen](#smartscreen)).
+3. Open a **new** terminal (the `PATH` has changed) and check the service:
+
+   ```powershell
+   contextindex service status
+   ```
+
+4. Open **http://127.0.0.1:5184** and complete the [first-run setup](../getting-started/first-run-setup). It asks for a one-time setup
+   token, which the service writes to the Event Log (below).
+
+| What | Where |
+|---|---|
+| The program | `C:\Program Files\ContextIndex` (the contents of the archive) |
+| The CLI | The `cli` folder is added to the system `PATH`: `contextindex` works in every new terminal |
+| The service | `ContextIndex`, start *Automatic (Delayed Start)*, account *LocalService*; it is started at the end of the installation |
+| The data directory | `C:\ProgramData\ContextIndex`, not your `%LOCALAPPDATA%\ContextIndex` |
+| The log and the setup token | Event Viewer → *Windows Logs → Application*, source `ContextIndex` (the token is a warning: `ContextIndex has no users yet. First-run setup token: …`) |
+
+The service behaves as described in [Run as a Windows service](#run-as-a-windows-service): its own data directory, source folders
+that its account must be able to read, and the AI chat on the CPU. The installer refuses to run when a `ContextIndex` service that
+it did not install already exists (for example one registered from an archive): remove that one first with `contextindex service uninstall`
+in an elevated terminal. The data directory is kept.
+
+**Upgrade:** run the MSI of the new version; it removes the old version with its service, installs the new files and starts the
+service again. The installer refuses an older version. [Upgrading](./upgrading#installer-packages) has the steps, and the in-app
+updater only shows the command ([Updates](../administration/updates)).
+
+**Remove:** *Settings → Apps → Installed apps → ContextIndex → Uninstall*, or in an elevated terminal:
+
+```powershell
+msiexec /x contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+This removes the program, the service and the `PATH` entry. The data directory `C:\ProgramData\ContextIndex` is kept; delete it
+yourself if you no longer need it ([Uninstall](./uninstall)).
+
 ## 1. Download and verify {#1-download-and-verify}
 
 Download `contextindex-<version>-win-x64.zip` and `SHA256SUMS.txt` from the project's GitHub Releases page. Compare the checksum in
