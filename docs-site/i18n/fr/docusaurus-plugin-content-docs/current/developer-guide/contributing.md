@@ -550,6 +550,7 @@ une simulation.
    request), puis **1** dès qu'il y en a un deuxième (activez alors aussi *Révoquer les approbations obsolètes*, *Exiger l'approbation du push révisable le plus récent*,
    *Exiger la résolution des conversations*) ; *Exiger la réussite des vérifications de statut* avec *Exiger que les branches soient à jour* et les vérifications
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
+   `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` et `cca` (la [vérification du CCA](#the-cca-check)), chacune provenant de GitHub Actions ; *Bloquer les push forcés*.
    N'exigez pas `Build & test (macos-latest)` (macOS ne s'exécute que pour les push vers `main`, le contrôle préalable à la publication
