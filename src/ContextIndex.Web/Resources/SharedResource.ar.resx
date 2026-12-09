@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>النشر</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>صورة حاوية</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>تثبيت مباشر</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>حزمة تثبيت ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>إصدار واجهة API للمكوّنات الإضافية</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>التحقق من التحديثات</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>أحدث إصدار (القناة المحددة)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات التحديث.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>الترقية إلى {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>يعمل هذا المثيل من صورة حاوية. للترقية، غيّر إصدار الصورة؛ فلا يتحكم ContextIndex في Docker بنفسه أبدًا.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>ثُبِّت هذا المثيل بواسطة حزمة تثبيت ({0}). تعود ملفات البرنامج إلى مدير الحزم، لذا لا يستبدلها ContextIndex: أنشئ نسخة احتياطية، ثم ثبّت الحزمة الجديدة لهذا الإصدار باستخدام مدير الحزم.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>الترقية باستخدام مدير الحزم</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>الأوامر (ملفات Compose للإنتاج)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>لا يؤدي الرجوع إلى الإصدار السابق إلى التراجع عن ترحيلات قاعدة البيانات: استعد النسخة الاحتياطية المأخوذة قبل الترقية (راجع docs/UPGRADING.md). لا تحذف الترقية البيانات الدائمة أبدًا.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>لا تملك عملية الويب حق الوصول إلى مقبس Docker، لذا يعيد أحد المسؤولين إنشاء الحاوية.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>قيمة ContextIndex:Updates:Allowed هي false: التحقق من التحديثات وتنزيلها وتثبيتها متوقف.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>قيمة ContextIndex:Updates:InAppInstall هي false: يتولى المشغّل تثبيت التحديثات (تثبيت مُدار).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>يعمل هذا المثيل من صورة حاوية. لا تستطيع الحاوية استبدال صورتها، وستضيع ملفات البرنامج المعدَّلة عند إعادة إنشاء الحاوية في المرة القادمة (ويعود التطبيق إلى الإصدار القديم دون أي تنبيه). اسحب وسم الصورة الجديد ثم أعد إنشاء الحاوية.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>ثُبِّت هذا المثيل بواسطة حزمة تثبيت ({0})، لذا تعود ملفات البرنامج إلى مدير الحزم. ثبّت بدلًا من ذلك الحزمة الجديدة لهذا الإصدار باستخدام مدير الحزم.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>هذا إصدار تطوير (بُني من الكود البرمجي المصدري)، ولم يُثبَّت من أرشيف إصدار.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>لا يعمل البرنامج من أرشيف إصدار مستخرَج (مجلد يحتوي على web/ و cli/ و VERSION)، كأن يعمل عبر dotnet run أو كأداة .NET أو ببنية مخصصة. ثبّت الإصدار الجديد يدويًا.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>لا يثبّت التحديثات إلا مضيف الويب (فهو يوقف نفسه ثم يعيد تشغيلها).</value></data>

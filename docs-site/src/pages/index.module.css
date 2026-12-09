@@ -159,6 +159,90 @@
   transform: scaleX(-1);
 }
 
+/* Intro video: a card-shaped 16:9 frame, first the poster button, after the click the player. */
+.video {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  padding-block-start: clamp(32px, 5vw, 56px);
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--ci-border);
+  border-radius: var(--ci-radius-lg);
+  background: var(--ci-surface);
+  transition: border-color 0.25s var(--ci-ease), box-shadow 0.25s var(--ci-ease);
+}
+
+.frame:hover {
+  border-color: var(--ci-accent-soft-border);
+  box-shadow: 0 14px 36px -18px color-mix(in srgb, var(--ci-accent) 45%, transparent);
+}
+
+.frame:has(.poster:focus-visible) {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 2px;
+}
+
+.frame iframe,
+.poster,
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.poster:focus-visible {
+  outline: none;
+}
+
+.poster img {
+  object-fit: cover;
+}
+
+/* The play symbol keeps its direction in right-to-left pages, as media controls do. */
+.play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ci-accent);
+  color: var(--ci-on-accent);
+  transition: background-color var(--ci-duration) var(--ci-ease), transform var(--ci-duration) var(--ci-ease);
+}
+
+.poster:hover .play {
+  background: var(--ci-accent-hover);
+}
+
+.videoNote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--ci-text-2);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
 /* Sections: the website's feature cards; the whole card is the link. */
 .sections {
   padding-block: clamp(40px, 6vw, 72px) 0;
@@ -271,10 +355,21 @@
   .primary:hover {
     transform: translateY(-1px);
   }
+  .poster:hover .play {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .play {
+    transition: none;
+  }
 }
 
 @media (forced-colors: active) {
-  .button {
-    border-color: ButtonText;
+  .button,
+  .play {
+    border: 1px solid ButtonText;
   }
 }

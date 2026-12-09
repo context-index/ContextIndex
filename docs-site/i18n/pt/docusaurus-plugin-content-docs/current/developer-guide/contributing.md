@@ -65,7 +65,7 @@ texto exato. Uma alteração do acordo exige uma nova versão, um novo hash no f
 caso contrário, `RepositoryHygieneTests.The_cca_workflow_names_the_version_and_hash_of_the_agreement` falha. Aceitar uma vez uma versão que permaneça inalterada
 é normalmente suficiente para pull requests posteriores, mas cada pull request tem de passar a verificação. O fluxo de trabalho exige o segredo
 `PERSONAL_ACCESS_TOKEN` (um token com permissões granulares limitado ao repositório de assinaturas, *Contents: read and write*) e é executado com o GitHub
-Actions, que é ativado quando o repositório se torna público.
+Actions.
 
 ## Fluxo de trabalho {#workflow}
 
@@ -74,8 +74,9 @@ Actions, que é ativado quando o repositório se torna público.
   suas branches para este repositório sob `maintainer/…`, o único prefixo com que o conjunto de regras de branches lhes permite criá-las
   ([configuração única](#one-time-setup)); o Dependabot usa `dependabot/…`. Para alterações substanciais, abra primeiro uma issue.
 - **Antes da revisão, é executada a verificação completa** sobre a branch integrada com o `main` atual: uma compilação Release sem avisos e os
-  quatro conjuntos de testes (unitários, de integração incluindo PostgreSQL, bUnit, de ponta a ponta; [Testes](./testing.md)). Enquanto o GitHub Actions não for utilizado,
-  a verificação é executada localmente e os resultados são incluídos na descrição do pull request: contagens, novas execuções de testes conhecidamente instáveis
+  quatro conjuntos de testes (unitários, de integração incluindo PostgreSQL, bUnit, de ponta a ponta; [Testes](./testing.md)). O GitHub Actions executa-a para cada
+  pull request em Linux x64, Linux ARM e Windows (também em macOS para pushes para `main`, para o controlo de publicação e para execuções
+  manuais), e a descrição do pull request resume-a: contagens, novas execuções de testes conhecidamente instáveis
   ([política](./testing.md#flaky-tests)), capturas de ecrã das alterações da interface no tema claro.
 - **O modelo de pull request** (`.github/pull_request_template.md`) pede um resumo, a verificação e a *Autoria e
   proveniência*: os autores, uma entidade empregadora ou um cliente que possa deter direitos, material de terceiros e material de ferramentas externas. As suas
@@ -185,7 +186,7 @@ As versões são **tags em `main`** (ou numa branch `release/X.Y` para correçõ
 `vX.Y.Z-beta.N`; quando demonstra ser fiável, é **promovida** à versão estável `vX.Y.Z`, compilada a partir do **mesmo commit** com a versão
 estável e testada novamente. Por conseguinte, uma versão estável nunca contém uma alteração que não tenha sido primeiro disponibilizada e testada como beta.
 
-O GitHub Actions só é executado quando o repositório for público. Está tudo preparado; a [configuração inicial](#one-time-setup) ativa-o.
+Até a [configuração inicial](#one-time-setup) ativar a publicação, todas as execuções do pipeline são simulações.
 
 ```mermaid
 flowchart LR
@@ -533,7 +534,7 @@ MB e CUDA/cuDNN instalados pelo utilizador) e Windows ML (exige Windows 11 24H2 
 
 Não existe nenhum workflow de compilação noturna ou com outro agendamento, nem está previsto.
 
-## Configuração única quando o repositório se tornar público {#one-time-setup}
+## Configuração única do repositório {#one-time-setup}
 
 Para o proprietário do repositório, na interface web do GitHub (*Settings* exige a função de administrador). Até ao passo 7, todas as execuções do pipeline de publicação permanecem
 simulações.

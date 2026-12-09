@@ -84,8 +84,8 @@ Plus de détails, notamment pour les applications démarrées depuis le Dock et 
 ## 4. Démarrer à l'ouverture de session (launchd) {#4-start-at-login-launchd}
 
 ContextIndex n'a ni élément dans la barre des menus ni élément d'ouverture de session propre. Un agent launchd le démarre à l'ouverture de votre session et le redémarre s'il s'arrête.
-L'archive contient un exemple, `contrib/launchd/local.contextindex.plist`, pour une installation sous `/opt/contextindex/current` ; il est
-décrit dans [Exécution en tant que service](../administration/running-as-a-service.md#macos-launchd). Pour le dossier utilisé sur cette page, créez
+(L'exemple fourni dans l'archive, `contrib/launchd/local.contextindex.plist`, est un daemon à l'échelle du système, décrit dans
+[Exécution en tant que service](../administration/running-as-a-service.md#macos-launchd).) Pour le dossier utilisé sur cette page, créez
 l'agent comme suit :
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
@@ -118,7 +118,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 L'agent s'exécute sous votre identité : il utilise donc votre répertoire de données et peut lire vos dépôts. launchd l'arrête avec `SIGTERM`, et l'hôte
 s'arrête proprement (les exécutions d'indexation en cours se terminent avec le statut *Interrompue*) ; ajoutez `<key>ExitTimeOut</key><integer>45</integer>` pour lui accorder les
-30 secondes complètes. Il n'existe pas de commande `contextindex service` pour macOS.
+30 secondes complètes. Pour démarrer ContextIndex avec l'ordinateur, sans ouverture de session et sous un utilisateur système distinct,
+installez-le plutôt comme daemon launchd : `sudo contextindex service install` ([Exécution en tant que service](../administration/running-as-a-service.md#macos-launchd)).
 
 launchd démarre les programmes avec un `PATH` minimal. Si Git a été installé avec Homebrew, ajoutez une entrée `EnvironmentVariables` avec
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` au fichier plist, sinon l'indexation traitera les dossiers comme de simples dossiers sans tenir compte de Git. Les clés de configuration se placent

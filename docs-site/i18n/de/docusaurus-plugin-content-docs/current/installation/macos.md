@@ -84,8 +84,8 @@ Mehr dazu, auch für Apps, die aus dem Dock gestartet werden, und bei *command n
 ## 4. Bei der Anmeldung starten (launchd) {#4-start-at-login-launchd}
 
 ContextIndex hat keinen Menüleisteneintrag und kein eigenes Anmeldeobjekt. Ein Launch-Agent startet es bei deiner Anmeldung und startet es neu, wenn es beendet wird.
-Das Archiv enthält ein Beispiel, `contrib/launchd/local.contextindex.plist`, für eine Installation unter `/opt/contextindex/current`; es wird unter
-[Als Dienst ausführen](../administration/running-as-a-service.md#macos-launchd) beschrieben. Für den auf dieser Seite verwendeten Ordner erstellst du
+(Das Beispiel `contrib/launchd/local.contextindex.plist` aus dem Archiv ist ein systemweiter Daemon, beschrieben unter
+[Als Dienst ausführen](../administration/running-as-a-service.md#macos-launchd).) Für den auf dieser Seite verwendeten Ordner erstellst du
 den Agenten so:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
@@ -118,7 +118,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 Der Agent läuft unter deinem Benutzerkonto, verwendet daher dein Datenverzeichnis und kann deine Repositorys lesen. launchd beendet ihn mit `SIGTERM`, und der Host
 fährt geordnet herunter (laufende Indizierungsläufe enden mit dem Status *Unterbrochen*); füge `<key>ExitTimeOut</key><integer>45</integer>` hinzu, um ihm die
-vollen 30 Sekunden zu geben. Für macOS gibt es keinen Befehl `contextindex service`.
+vollen 30 Sekunden zu geben. Um ContextIndex mit dem Rechner zu starten, ohne Anmeldung und als eigener Systembenutzer, installiere es stattdessen als
+launchd-Daemon: `sudo contextindex service install` ([Als Dienst ausführen](../administration/running-as-a-service.md#macos-launchd)).
 
 launchd startet Programme mit einem minimalen `PATH`. Wenn Git mit Homebrew installiert wurde, füge der plist einen `EnvironmentVariables`-Eintrag mit
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` hinzu, sonst greift die Indizierung mit Git-Unterstützung auf einfache Ordner zurück. Konfigurationsschlüssel gehören

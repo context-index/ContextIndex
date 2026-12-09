@@ -7947,7 +7947,7 @@ curl -X DELETE \
 
 ### `DeploymentKind` {#schema-deploymentkind}
 
-Τύπος: μία από τις τιμές `Direct`, `Container`.
+Τύπος: μία από τις τιμές `Direct`, `Container`, `Package`.
 
 ### `DeploymentMode` {#schema-deploymentmode}
 
@@ -11114,6 +11114,7 @@ curl -X DELETE \
 | `installed` | [`ProductBuild`](#schema-productbuild) | ναι |  |
 | `runtimeIdentifier` | συμβολοσειρά | ναι |  |
 | `deployment` | [`DeploymentKind`](#schema-deploymentkind) | ναι |  |
+| `packageSource` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `settings` | [`UpdateSettings`](#schema-updatesettings) | ναι |  |
 | `allowedByConfiguration` | λογική τιμή | ναι |  |
 | `repository` | συμβολοσειρά, με δυνατότητα null | όχι |  |

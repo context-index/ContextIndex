@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<!-- The product archive of the macOS package (scripts/release/package-pkg.sh replaces @VERSION@): Apple Silicon only, the boot volume
+     only, no choices. -->
+<installer-gui-script minSpecVersion="2">
+  <title>ContextIndex @VERSION@</title>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <choices-outline>
+    <line choice="default">
+      <line choice="ch.contextindex.contextindex"/>
+    </line>
+  </choices-outline>
+  <choice id="default"/>
+  <choice id="ch.contextindex.contextindex" visible="false">
+    <pkg-ref id="ch.contextindex.contextindex"/>
+  </choice>
+  <pkg-ref id="ch.contextindex.contextindex" version="@VERSION@" onConclusion="none">contextindex.pkg</pkg-ref>
+</installer-gui-script>

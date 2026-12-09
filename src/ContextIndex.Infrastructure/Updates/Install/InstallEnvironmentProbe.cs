@@ -118,6 +118,7 @@ public sealed class InstallEnvironmentProbe(UpdateOptions options, ContextIndexO
         return new InstallEnvironment
         {
             AllowedByConfiguration = options.Allowed, InAppInstallAllowed = options.InAppInstall, Deployment = Deployment(),
+            PackageSource = PackageInstall.Current,
             DevelopmentBuild = Installed.IsDevelopmentBuild, Layout = layout, Windows = OperatingSystem.IsWindows(), MacOs = OperatingSystem.IsMacOS(),
             ParentWritable = layout is null ? null : CanCreateAndRename(layout.Parent), Account = Account(), ServiceManager = manager,
             RestartConfigured = restart, ServiceName = serviceName, HelperAvailable = !OperatingSystem.IsWindows() || File.Exists(WindowsUpdateHelper.PowerShellPath),

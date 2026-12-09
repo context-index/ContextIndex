@@ -1,26 +1,27 @@
 ---
 title: التشغيل بوصفه خدمة
-description: "شغّل مضيف الويب في ContextIndex بوصفه خدمة Windows أو خدمة systemd أو وكيل launchd: سلوك المضيف تحت إدارة مدير خدمات، ودليل بيانات الخدمة، ووحدة systemd مع إعدادات تعزيز الأمان والوصول إلى GPU، والتحديثات، واستخدام CLI إلى جانب الخدمة."
+description: "شغّل مضيف الويب في ContextIndex بوصفه خدمة Windows أو خدمة systemd أو خدمة launchd خلفية: سلوك المضيف تحت إدارة مدير خدمات، ودليل بيانات الخدمة، ووحدة systemd مع إعدادات تعزيز الأمان والوصول إلى GPU، والتحديثات، واستخدام CLI إلى جانب الخدمة."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-يعمل مضيف الويب مباشرةً بوصفه **خدمة Windows** أو **خدمة systemd**، ويتضمن أرشيف macOS نموذجًا لـ **launchd**. ويكتشف المضيف مدير الخدمات الذي بدأ تشغيله. أما عند تشغيله من وحدة تحكم أو في Docker أو من launchd أو من الاختبارات، فيبقى سلوكه كما كان من قبل تمامًا.
+يعمل مضيف الويب مباشرةً بوصفه **خدمة Windows** و**خدمة systemd** و**خدمة launchd خلفية** (macOS). ويكتشف المضيف خدمات Windows وsystemd، أما عند تشغيله من وحدة تحكم أو في Docker أو من launchd أو من الاختبارات، فيحتفظ بسلوكه المعتاد في وحدة التحكم، وهو ما يحتاج إليه launchd أيضًا (انظر أدناه).
 
 | المنصة | طريقة التسجيل | النموذج في أرشيف الإصدار |
 |---|---|---|
 | Windows | [`contextindex service install`](../cli/service.md) في طرفية بصلاحيات المسؤول | – |
 | Linux (systemd) | [`contextindex service install`](../cli/service.md) بصلاحيات root، أو تثبيت نموذج الوحدة يدويًا | `contrib/systemd/contextindex.service` |
-| macOS (launchd) | تثبيت النموذج يدويًا (لا يوجد أمر `service`) | `contrib/launchd/local.contextindex.plist` |
+| macOS (launchd) | [`contextindex service install`](../cli/service.md) بصلاحيات root (`sudo`)، أو تثبيت النموذج يدويًا | `contrib/launchd/local.contextindex.plist` |
 | Docker | الحاوية هي الخدمة: [Docker](../installation/docker.md) | – |
 
 ## تحت إدارة مدير خدمات {#under-a-service-manager}
 
 - **خدمة Windows** (اسم الخدمة `ContextIndex`): يُبلّغ المضيف مدير التحكم بالخدمات ببدء التشغيل والإيقاف. ومجلد جذر المحتوى هو المجلد الذي يحتوي على `ContextIndex.Web.exe` (وملف `appsettings.json` والملفات الثابتة الخاصة به)، وليس دليل عمل الخدمة `C:\Windows\System32`. وتُرسَل التحذيرات والأخطاء أيضًا إلى سجل الأحداث (*سجلات Windows ← التطبيق*، والمصدر `ContextIndex` الذي يسجّله `service install`)، بما فيها رمز الإعداد الذي يُستخدم مرة واحدة للتثبيت الجديد ([أدناه](#the-setup-token-of-a-new-service)).
 - **systemd** (`Type=notify`): يُبلّغ المضيف بأنه جاهز بمجرد أن يبدأ خدمة الطلبات، لذا ينتظر الأمران `systemctl start` و`systemctl enable --now` حتى يصبح جاهزًا، ويُرسل `STOPPING` عند إيقاف تشغيله. وتُرسَل سجلاته إلى journal بمستويات الأولوية الصحيحة (يعرض `journalctl -u contextindex -p warning` التحذيرات والأخطاء فقط).
-- **الإيقاف** (`sc.exe stop` أو `systemctl stop` أو إيقاف تشغيل النظام) سلس، فتنتهي تشغيلات الفهرسة الجارية بالحالة *منقطع*، وتبقى التشغيلات المنتظرة في قائمة الانتظار حتى بدء التشغيل التالي، ضمن مهلة إيقاف تشغيل المضيف البالغة 30 ثانية (وتترك قيمة `TimeoutStopSec=45` في الوحدة وقتًا كافيًا لذلك). وقد يُنهي Windows الخدمة قبل ذلك عند إيقاف تشغيله، فتُوسَم التشغيلات التي كانت لا تزال جارية بالحالة *منقطع* عند بدء التشغيل التالي.
+- **launchd**: يحتفظ المضيف بدورة حياته المعتادة في وحدة التحكم. ويوقفه launchd باستخدام `SIGTERM` (بسلاسة، ضمن `ExitTimeOut` البالغة 45 ثانية)، وتُرسَل مخرجاته إلى ملف السجل المحدد في قائمة الخصائص، أما إعادة التشغيل التي يطلبها إعداد التشغيل الأول فتجري داخل العملية نفسها.
+- **الإيقاف** (`sc.exe stop` أو `systemctl stop` أو `launchctl bootout` أو إيقاف تشغيل النظام) سلس، فتنتهي تشغيلات الفهرسة الجارية بالحالة *منقطع*، وتبقى التشغيلات المنتظرة في قائمة الانتظار حتى بدء التشغيل التالي، ضمن مهلة إيقاف تشغيل المضيف البالغة 30 ثانية (وتترك قيمة `TimeoutStopSec=45` في الوحدة وقتًا كافيًا لذلك). وقد يُنهي Windows الخدمة قبل ذلك عند إيقاف تشغيله، فتُوسَم التشغيلات التي كانت لا تزال جارية بالحالة *منقطع* عند بدء التشغيل التالي.
 - **إعادة التشغيل التي يطلبها إعداد التشغيل الأول** (بعد اختيارك قاعدة البيانات) تُنهي العملية برمز الخروج `75`، ويبدأ مدير الخدمات تشغيلها مجددًا: على Windows عبر إجراءات الاسترداد مع *إجراءات الفشل في حالات الفشل غير الناتجة عن تعطل* (`sc.exe failureflag ContextIndex 1`)، وتحت systemd عبر `Restart=on-failure`. ويضبط `service install` ونموذج الوحدة هذين الإعدادين. أما الخدمة التي أُعدّت دونهما فتبقى متوقفة بعد تلك الخطوة، فابدأ تشغيلها مجددًا.
 
 ## رمز الإعداد لخدمة جديدة {#the-setup-token-of-a-new-service}
@@ -31,13 +32,14 @@ description: "شغّل مضيف الويب في ContextIndex بوصفه خدمة
 |---|---|
 | خدمة Windows | عارض الأحداث ← *سجلات Windows ← التطبيق*، والمصدر `ContextIndex` (تحذير: `ContextIndex has no users yet. First-run setup token: …`) |
 | systemd | `journalctl -u contextindex` |
-| launchd | ملف السجل المحدد في plist (`StandardOutPath` / `StandardErrorPath`) |
+| launchd | `sudo tail -f /Library/Logs/ContextIndex/contextindex.log` (الملف الذي تحدده قائمة الخصائص في `StandardOutPath`) |
 | Docker | `docker logs <container>` أو `docker compose logs contextindex` |
 
 يبقى الرمز صالحًا لمدة 30 دقيقة. وللحصول على رمز جديد، اختر <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span> في صفحة الإعداد (يظهر الرمز في السجل)، أو أصدِر رمزًا على الخادم **باستخدام حساب الخدمة**، مع دليل بيانات الخدمة، كي يُصدَر للتثبيت الصحيح:
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # Linux
+sudo -u _contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data "/Library/Application Support/ContextIndex"   # macOS
 docker compose exec contextindex contextindex setup-token --new                                                  # Docker
 ```
 
@@ -47,9 +49,9 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 عند عدم ضبطه صراحةً، يكون [دليل البيانات](./data-directory.md) مجلدًا تابعًا **للحساب** الذي تعمل العملية باسمه:
 `%LOCALAPPDATA%\ContextIndex` (Windows) أو `~/.local/share/contextindex` (Linux) أو `~/Library/Application Support/ContextIndex` (macOS).
-تعمل الخدمة باسم حساب آخر (Windows: *LocalService*؛ Linux: مستخدم النظام `contextindex`)، لذا سيكون دليلها الافتراضي مجلدًا مختلفًا (`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex` أو المجلد الرئيسي لمستخدم النظام)، وفيه **تثبيت جديد وفارغ**، لا المشاريع والمستخدمون والإعدادات التي أنشأتها تفاعليًا. لذلك:
+تعمل الخدمة باسم حساب آخر (Windows: *LocalService*؛ Linux: مستخدم النظام `contextindex`؛ macOS: مستخدم النظام `_contextindex`)، لذا سيكون دليلها الافتراضي مجلدًا مختلفًا (`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex` أو المجلد الرئيسي لمستخدم النظام)، وفيه **تثبيت جديد وفارغ**، لا المشاريع والمستخدمون والإعدادات التي أنشأتها تفاعليًا. لذلك:
 
-- يضبط `service install` ونموذج systemd ونموذج launchd دليل البيانات دائمًا بصورة صريحة (`ContextIndex__DataDirectory`): `%ProgramData%\ContextIndex` على Windows، و`/var/lib/contextindex` على Linux (يختار `--data <dir>` دليلًا آخر).
+- يضبط `service install` ونموذج systemd ونموذج launchd دليل البيانات دائمًا بصورة صريحة (`ContextIndex__DataDirectory`): `%ProgramData%\ContextIndex` على Windows، و`/var/lib/contextindex` على Linux، و`/Library/Application Support/ContextIndex` على macOS (يختار `--data <dir>` دليلًا آخر).
 - يوضّح `service install` ما إذا كان ذلك الدليل يحتوي بالفعل على تثبيت، ويوضّح أن الخدمة **لن** تستخدم تثبيتك إذا لم يحتوِ على تثبيت بينما يحتوي دليل البيانات الافتراضي لحسابك على واحد.
 - تسجّل الخدمة التي تعمل دون دليل بيانات مضبوط تحذيرًا عند كل بدء تشغيل (في سجل الأحداث أو journal). ويذكر التحذير الدليل الذي تستخدمه، ويوضّح ما إذا أُنشئ فيه تثبيت جديد وفارغ.
 
@@ -61,7 +63,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 - **Windows:** شغّل `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` (في PowerShell بصلاحيات المسؤول)، ثم عيّن حسابك في علامة التبويب *تسجيل الدخول* الخاصة بالخدمة في `services.msc` (يمنح هذا أيضًا حق *تسجيل الدخول كخدمة*) وابدأ تشغيلها. ولا تبدأ تشغيلها قبل ذلك، فلا يستطيع قراءة حلقة مفاتيح ذلك المجلد إلا حسابك.
 - **Linux:** شغّل `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. تُبقي الوحدة ذلك المجلد قابلًا للكتابة رغم `ProtectHome=read-only`.
-- **macOS:** يعمل وكيل launchd باسمك أصلًا ([أدناه](#macos-launchd)).
+- **macOS:** شغّل `sudo contextindex service install --user <you> --data "/Users/<you>/Library/Application Support/ContextIndex" --web …`، فتعمل الخدمة الخلفية عندئذٍ باسمك، حتى دون تسجيل دخول. أو استخدم وكيل launchd، الذي يعمل باسمك أثناء تسجيل دخولك ([أدناه](#launch-agent)).
 
 **نقل التثبيت:** أوقف المضيف الذي شغّلته تفاعليًا وانسخ دليل البيانات بالكامل إلى دليل بيانات الخدمة. على Linux:
 
@@ -69,14 +71,21 @@ docker compose exec contextindex contextindex setup-token --new                 
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
 ```
 
+على macOS:
+
+```bash
+sudo cp -a ~/Library/Application\ Support/ContextIndex/. "/Library/Application Support/ContextIndex/" && sudo chown -R _contextindex:_contextindex "/Library/Application Support/ContextIndex"
+```
+
 على Windows، تُشفَّر حلقة المفاتيح (`keys\`) باستخدام DPAPI للحساب الذي أنشأها، لذا يسجّل المستخدمون الدخول مجددًا بعد نسخها إلى حساب آخر، ويجب إدخال كلمات المرور المحفوظة لموصّلات قواعد البيانات مجددًا. وعند استخدام شهادة Data Protection (`ContextIndex__DataProtection__CertificatePath`)، تنتقل حلقة المفاتيح مع المجلد على جميع المنصات.
 
 ### استخدام CLI إلى جانب الخدمة {#the-cli-next-to-a-service}
 
-تحتاج أوامر CLI التي تعمل على تثبيت الخدمة إلى دليل بياناتها: `contextindex --data <service data directory> …`. على Linux، شغّلها باسم مستخدم الخدمة، كي تكون الملفات الجديدة مملوكة له:
+تحتاج أوامر CLI التي تعمل على تثبيت الخدمة إلى دليل بياناتها: `contextindex --data <service data directory> …`. على Linux وmacOS، شغّلها باسم مستخدم الخدمة، كي تكون الملفات الجديدة مملوكة له:
 
 ```bash
-sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info
+sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info                                # Linux
+sudo -u _contextindex /opt/contextindex/current/cli/contextindex --data "/Library/Application Support/ContextIndex" info      # macOS
 ```
 
 على Windows، تنتمي حلقة المفاتيح إلى حساب الخدمة، فاستخدم واجهة الويب لكل ما يتضمن أسرارًا مخزّنة. راجع [مرجع CLI](../cli/index.md#the-data-directory).
@@ -174,18 +183,45 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 
 ## macOS (launchd) {#macos-launchd}
 
-الملف `contrib/launchd/local.contextindex.plist` **وكيل launchd**، فهو يعمل باسم مستخدمك أثناء تسجيل دخولك، ويستخدم دليل بياناتك (المضبوط صراحةً في الملف)، ويمكنه قراءة مستودعاتك. استبدل `YOUR-USER` فيه (لا يوسّع launchd الرمز `~` ولا المتغيرات)، ثم:
+استخرج كل إصدار إلى مجلد خاص به واجعل `/opt/contextindex/current` يشير إلى الإصدار المستخدم، ثم:
 
 ```bash
-cp local.contextindex.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.contextindex.plist
-launchctl print gui/$(id -u)/local.contextindex          # the state
-launchctl bootout gui/$(id -u)/local.contextindex        # stop and unload
+sudo ln -sfn /opt/contextindex/contextindex-1.2.3-osx-arm64 /opt/contextindex/current
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status                                   # or: launchctl print system/local.contextindex
+sudo tail -f /Library/Logs/ContextIndex/contextindex.log      # the log, with the one-time setup token of a new installation
+sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 
-يعيد launchd تشغيله بعد التعطل أو الخروج برمز غير صفري (`KeepAlive` مع `SuccessfulExit=false`)، ويوقفه باستخدام `SIGTERM` (بسلاسة، ضمن `ExitTimeOut` البالغة 45 ثانية). ويوجد السجل في `~/Library/Logs/contextindex.log`. ويفترض النموذج وجود الأرشيف ضمن `/opt/contextindex/current`؛ غيّر المسارات إذا استخرجته في مكان آخر.
+يحتاج `service install` إلى صلاحيات root (ودونها يتوقف ويوضّح السبب). وينشئ مستخدم النظام المخفي `_contextindex` باستخدام `dscl` إذا لم يكن موجودًا (`--user` لتحديد مستخدم آخر؛ مع مجموعة بالاسم نفسه، ودون صدفة تسجيل دخول، ودون كلمة مرور)، وينشئ دليل البيانات (`--data`، والافتراضي `/Library/Application Support/ContextIndex`، بالنمط `0700`) وملف السجل `/Library/Logs/ContextIndex/contextindex.log` (لا يقرؤه إلا مستخدم الخدمة، ويقع في مجلد يملكه root)، ويكتب `/Library/LaunchDaemons/local.contextindex.plist` انطلاقًا من النموذج مع مسارات هذا التثبيت، ويشغّل `launchctl enable` و`launchctl bootstrap system …`. وتبدأ الخدمة الخلفية مع بدء تشغيل الكمبيوتر، دون تسجيل دخول. ومرّر `--web` مع رابط `current` كما هو موضّح أعلاه، وإلا تشير قائمة الخصائص إلى مجلد الإصدار الذي يعمل منه CLI.
 
-تحتاج الخدمة الخلفية على مستوى النظام (`/Library/LaunchDaemons`، وتبدأ دون تسجيل دخول) أيضًا إلى مفتاح `UserName` ودليل بيانات يملكه ذلك المستخدم، وتنطبق عليها [قواعد دليل البيانات](#data-directory-of-a-service) المذكورة أعلاه. ولا يوجد أمر `service` لـ launchd.
+**التحديث:** استخرج الإصدار الجديد، وغيّر وجهة الرابط، ثم شغّل `sudo launchctl kickstart -k system/local.contextindex`.
+
+### قائمة الخصائص {#the-property-list}
+
+يمكنك أيضًا تثبيت `contrib/launchd/local.contextindex.plist` يدويًا، وتسرد تعليقاته الأوامر اللازمة (يجب أن يكون المستخدم موجودًا). ومفاتيحه الرئيسية هي:
+
+| المفتاح | السبب |
+|---|---|
+| `Label` `local.contextindex` | اسم الخدمة الخلفية لدى `launchctl` (يغيّره `--name` إلى `local.<name>`). |
+| `ProgramArguments`, `WorkingDirectory` | مضيف الويب للإصدار المستخدم (`/opt/contextindex/current/web`). |
+| `UserName`, `GroupName` `_contextindex` | مستخدم نظام مخفي دون صدفة تسجيل دخول. |
+| `EnvironmentVariables`: `ContextIndex__DataDirectory` | يُضبط دائمًا بصورة صريحة (انظر [أعلاه](#data-directory-of-a-service)). |
+| `EnvironmentVariables`: `PATH` | لا يتضمن `PATH` الخاص بـ launchd مجلدات Homebrew، أما هذا فيعثر على Git المثبّت باستخدام Homebrew. |
+| `Umask` `63` (`0077`) | لا يستطيع قراءة الملفات الجديدة إلا مستخدم الخدمة. |
+| `RunAtLoad`, `KeepAlive` مع `SuccessfulExit` `false` | يبدأ مع بدء تشغيل الكمبيوتر، ويعيد التشغيل بعد التعطل أو الخروج برمز غير صفري (بما في ذلك رمز الخروج `75` بعد تحديث من داخل التطبيق)، لا بعد الإيقاف العادي. |
+| `ExitTimeOut` `45` | يتيح وقتًا كافيًا لإيقاف التشغيل السلس الذي يستغرق حتى 30 ثانية. |
+| `StandardOutPath`, `StandardErrorPath` | ملف السجل. |
+
+تُضاف الإعدادات الأخرى إلى `EnvironmentVariables` (مثل `ASPNETCORE_URLS`). وبعد أي تغيير:
+`sudo launchctl bootout system/local.contextindex`، ثم `sudo launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist`.
+
+- **مجلدات المصادر** يجب أن يستطيع مستخدم الخدمة قراءتها (مثلًا `sudo chmod -R +a "_contextindex allow read,list,search,readattr,file_inherit,directory_inherit" /path/to/repos`). ويحمي macOS أيضًا مجلدات سطح المكتب والمستندات والتنزيلات وiCloud Drive ووحدات التخزين الخارجية، فلا تستطيع الخدمة الخلفية قراءتها دون منح `ContextIndex.Web` إذن *الوصول الكامل إلى القرص* (*إعدادات النظام ← الخصوصية والأمن*). لذا احتفظ بالمستودعات التي تفهرسها الخدمة الخلفية في مكان آخر، مثل `/Users/Shared` أو `/opt`.
+- **GPU:** تستخدم محادثة الذكاء الاصطناعي Metal على Apple Silicon، ولا حاجة إلى الانضمام إلى أي مجموعة.
+
+### وكيل launchd {#launch-agent}
+
+لتشغيل ContextIndex باسم مستخدمك **أنت** أثناء تسجيل دخولك (بدليل بياناتك ومستودعاتك، ودون مستخدم منفصل)، اكتب وكيل launchd بدلًا من ذلك: [التشغيل عند تسجيل الدخول (launchd)](../installation/macos.md#4-start-at-login-launchd). ولا يدير `contextindex service` إلا الخدمة الخلفية.
 
 ## صفحات ذات صلة {#related-pages}
 
