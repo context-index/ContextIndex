@@ -1800,7 +1800,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Build the PostgreSQL vector index after the bulk load `admin.settings.indexing-performance.vector-index-deferred-build` (setting): 7 / 0 / 0 — **changed**
       - Documents per write transaction `admin.settings.indexing-performance.write-batch-size` (setting): 7 / 0 / 0 — **changed**
     - Loading `admin.settings.loading` (element): 9 / 0 / 0 — **changed**
-    - Plugin settings (Administration settings) `admin.settings.plugin-settings` (section): 0 / 0 / 0 — **changed**
+    - Plugin settings (Administration settings) `admin.settings.plugin-settings` (section): 0 / 0 / 0
     - Privacy & retention `admin.settings.privacy-retention` (section): 11 / 0 / 0 — **changed**
       - Delete audit entries after (days) `admin.settings.privacy-retention.audit-retention` (setting): 7 / 0 / 0 — **changed**
       - Diagnostics retention (days) `admin.settings.privacy-retention.diagnostics-retention` (setting): 7 / 0 / 0 — **changed**
@@ -2609,7 +2609,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - {0} registered folders violate the source policy and are not indexed `home.needs-attention.source-policy` (element): 7 / 0 / 0
   - Overview `home.permissions` (behavior): 7 / 0 / 0 — **changed**
   - Plugin cards (Overview) `home.plugin-cards` (section): 1 / 0 / 0 — **changed**
-  - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0 — **changed**
+  - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0
   - Projects `home.projects` (section): 7 / 0 / 0 — **changed**
     - Branch / worktree `home.projects.branch` (element): 7 / 0 / 0 — **changed**
     - Project `home.projects.project` (element): 7 / 0 / 0 — **changed**
@@ -3217,15 +3217,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Loading skeleton `operations.loading` (element): 3 / 0 / 0 — **changed**
   - Dashboard meta line `operations.meta` (element): 1 / 0 / 0 — **changed**
   - Monitoring is disabled `operations.monitoring-disabled` (element): 0 / 0 / 0 — **changed**
-  - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0 — **changed**
-  - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0 — **changed**
+  - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0
+  - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0
   - Resource usage `operations.resources` (section): 1 / 0 / 0
     - CPU usage `operations.resources.chart` (element): 1 / 0 / 0 — **changed**
   - Storage `operations.storage` (section): 1 / 0 / 0 — **changed**
   - API and MCP trends `operations.trends` (section): 1 / 0 / 0 — **changed**
     - Requests per hour `operations.trends.chart` (element): 1 / 0 / 0 — **changed**
 - Plugin page `plugins.plugin-id.page-id` (page, /plugins/{pluginId}/{pageId}): 1 / 0 / 0 — **changed**
-  - Your file is ready `plugins.plugin-id.page-id.download` (element): 0 / 0 / 0 — **changed**
+  - Your file is ready `plugins.plugin-id.page-id.download` (element): 0 / 0 / 0
   - This plugin page is not available `plugins.plugin-id.page-id.unavailable` (element): 6 / 0 / 0 — **changed**
 - Published plugin teaser `plugins.teaser` (section): 103 / 0 / 0
   - Catalog screenshots and features `plugins.teaser.dialog` (dialog): 103 / 0 / 0
@@ -3252,7 +3252,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Delete project `projects.id.danger-zone.delete` (action): 0 / 0 / 0 — **changed**
     - Knowledge database `projects.id.database` (section): 1 / 0 / 0 — **changed**
       - Change database `projects.id.database.change-database` (action): 2 / 0 / 0 — **changed**
-      - Change database `projects.id.database.change-dialog` (dialog): 2 / 0 / 0
+      - Change database `projects.id.database.change-dialog` (dialog): 2 / 0 / 0 — **changed**
         - Check target `projects.id.database.change-dialog.check-target` (action): 1 / 0 / 0 — **changed**
         - I have read the warning and want to move this project to a new database. `projects.id.database.change-dialog.first-confirmation` (setting): 1 / 0 / 0 — **changed**
         - Method `projects.id.database.change-dialog.method` (setting): 1 / 0 / 0 — **changed**
@@ -3264,7 +3264,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Earlier databases of this project `projects.id.database.earlier-databases` (element): 0 / 0 / 0 — **changed**
       - Database provider `projects.id.database.facts` (element): 1 / 0 / 0 — **changed**
       - SQLite was chosen after PostgreSQL was unavailable `projects.id.database.fallback-recorded` (element): 0 / 0 / 0 — **changed**
-      - Large project on SQLite `projects.id.database.large-sqlite` (element): 2 / 0 / 0
+      - Large project on SQLite `projects.id.database.large-sqlite` (element): 2 / 0 / 0 — **changed**
       - Migration status `projects.id.database.migration-status` (element): 1 / 0 / 0 — **changed**
       - Reactivate `projects.id.database.reactivate` (action): 0 / 0 / 0 — **changed**
       - Remove database `projects.id.database.remove-database` (action): 0 / 0 / 0 — **changed**
@@ -3349,7 +3349,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Loading project `projects.id.loading` (element): 1 / 0 / 0 — **changed**
     - Project "{0}" was not found or you do not have access to it. `projects.id.not-found` (element): 1 / 0 / 0 — **changed**
     - Who can change what `projects.id.permissions` (behavior): 0 / 0 / 0 — **changed**
-    - Plugin sections (Project) `projects.id.plugin-sections` (section): 0 / 0 / 0 — **changed**
+    - Plugin sections (Project) `projects.id.plugin-sections` (section): 0 / 0 / 0
     - You can read this project but not change its configuration. `projects.id.read-only` (element): 0 / 0 / 0 — **changed**
     - Recent runs `projects.id.recent-runs` (section): 0 / 0 / 0 — **changed**
     - Search `projects.id.run-search` (setting): 6 / 0 / 0 — **changed**
@@ -33552,15 +33552,16 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (101)
+### Pages with changed source files only (102)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 131 feature(s)
 - `administration/contextindex-cloud`: 37 feature(s)
 - `administration/data-directory`: 14 feature(s)
-- `administration/database`: 8 feature(s)
-- `administration/database-connections`: 18 feature(s)
-- `administration/diagnostics`: 24 feature(s)
+- `administration/database`: 10 feature(s)
+- `administration/database-connections`: 21 feature(s)
+- `administration/deployment-modes`: 1 feature(s)
+- `administration/diagnostics`: 25 feature(s)
 - `administration/index`: 5 feature(s)
 - `administration/indexing-performance`: 72 feature(s)
 - `administration/logs`: 10 feature(s)
@@ -33577,9 +33578,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/security-and-audit`: 42 feature(s)
 - `administration/security-hardening`: 2 feature(s)
 - `administration/settings`: 8 feature(s)
-- `administration/sign-in-methods`: 15 feature(s)
+- `administration/sign-in-methods`: 16 feature(s)
 - `administration/single-sign-on`: 8 feature(s)
-- `administration/updates`: 1 feature(s)
+- `administration/updates`: 2 feature(s)
 - `administration/usage-statistics`: 45 feature(s)
 - `administration/users-and-access`: 14 feature(s)
 - `cli/backup`: 3 feature(s)
@@ -33595,8 +33596,8 @@ English strings or settings of a feature the page describes changed after the pa
 - `developer-guide/database-migrations`: 3 feature(s)
 - `developer-guide/testing`: 2 feature(s)
 - `developer-guide/visual-studio`: 3 feature(s)
-- `getting-started/concepts`: 14 feature(s)
-- `getting-started/first-run-setup`: 8 feature(s)
+- `getting-started/concepts`: 15 feature(s)
+- `getting-started/first-run-setup`: 9 feature(s)
 - `getting-started/how-indexing-works`: 7 feature(s)
 - `getting-started/quick-start`: 14 feature(s)
 - `getting-started/system-requirements`: 4 feature(s)
@@ -33608,8 +33609,8 @@ English strings or settings of a feature the page describes changed after the pa
 - `installation/docker`: 5 feature(s)
 - `installation/index`: 2 feature(s)
 - `installation/linux`: 7 feature(s)
-- `installation/postgresql`: 8 feature(s)
-- `installation/sqlite`: 11 feature(s)
+- `installation/postgresql`: 9 feature(s)
+- `installation/sqlite`: 16 feature(s)
 - `installation/uninstall`: 2 feature(s)
 - `installation/upgrading`: 3 feature(s)
 - `installation/windows`: 5 feature(s)
@@ -33620,7 +33621,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `plugins/index`: 4 feature(s)
 - `plugins/nvidia-acceleration`: 2 feature(s)
 - `troubleshooting/gpu-not-used`: 18 feature(s)
-- `troubleshooting/indexing-problems`: 42 feature(s)
+- `troubleshooting/indexing-problems`: 43 feature(s)
 - `troubleshooting/mcp-connection`: 10 feature(s)
 - `troubleshooting/pgvector-not-available`: 1 feature(s)
 - `troubleshooting/postgresql-connection`: 5 feature(s)
@@ -33633,7 +33634,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/chat-analytics`: 12 feature(s)
 - `user-guide/graph-explorer`: 14 feature(s)
 - `user-guide/impact-analysis`: 10 feature(s)
-- `user-guide/indexing-jobs`: 26 feature(s)
+- `user-guide/indexing-jobs`: 28 feature(s)
 - `user-guide/integrations`: 9 feature(s)
 - `user-guide/interface`: 199 feature(s)
 - `user-guide/knowledge-explorer`: 34 feature(s)
@@ -33641,19 +33642,19 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/local-ai-models`: 336 feature(s)
 - `user-guide/mcp-analytics`: 6 feature(s)
 - `user-guide/model-performance`: 21 feature(s)
-- `user-guide/models-and-embeddings`: 179 feature(s)
+- `user-guide/models-and-embeddings`: 181 feature(s)
 - `user-guide/my-notifications`: 124 feature(s)
 - `user-guide/my-usage`: 27 feature(s)
 - `user-guide/operations-dashboard`: 11 feature(s)
-- `user-guide/overview`: 29 feature(s)
-- `user-guide/projects`: 90 feature(s)
+- `user-guide/overview`: 30 feature(s)
+- `user-guide/projects`: 111 feature(s)
 - `user-guide/release-notes`: 6 feature(s)
 - `user-guide/reports`: 4 feature(s)
 - `user-guide/search`: 10 feature(s)
 - `user-guide/search-quality`: 13 feature(s)
-- `user-guide/signing-in`: 4 feature(s)
+- `user-guide/signing-in`: 7 feature(s)
 - `user-guide/support`: 1 feature(s)
-- `user-guide/system-monitor`: 19 feature(s)
+- `user-guide/system-monitor`: 20 feature(s)
 - `user-guide/token-analytics`: 62 feature(s)
 
 ### Missing language pages (0)
