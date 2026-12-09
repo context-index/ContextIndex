@@ -18,6 +18,60 @@ Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64)** üzerind
   değişiklikler, Git referansları, uzak yansılar) için `PATH` üzerinde [Git for Windows](https://git-scm.com/download/win).
 - İsteğe bağlı: yerel yapay zekâ sohbetinde GPU hızlandırması için güncel bir GPU sürücüsü (bkz. [GPU sürücüleri](#gpu-drivers)).
 
+## Kurulum paketi (hizmet için önerilir) {#installer-package}
+
+**MSI**, ContextIndex'i tüm bilgisayar için kurar ve bir Windows hizmeti olarak çalıştırır. ContextIndex'i sürekli sunan bir PC için doğru seçimdir.
+Aşağıdaki 1 ile 5 arasındaki adımlar, kendi hesabınızla kullanım için geçerli olmaya devam eden arşivi anlatır.
+
+1. Projenin GitHub Releases sayfasından `contextindex-0.9.0-beta.1-win-x64.msi` ve `SHA256SUMS.txt` dosyalarını indirin ve sağlama
+   toplamını `SHA256SUMS.txt` içindeki satırıyla karşılaştırın ([İndirmeyi doğrulama](./verify-download)):
+
+   ```powershell
+   (Get-FileHash .\contextindex-0.9.0-beta.1-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   ```
+
+2. **Yönetici olarak açılmış** bir PowerShell'de kurun (veya dosyaya çift tıklayıp yönetici istemini onaylayın):
+
+   ```powershell
+   msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+   ```
+
+   Paket Authenticode ile imzalı değildir; bu yüzden SmartScreen açarken uyarı gösterebilir ([SmartScreen](#smartscreen)).
+3. **Yeni** bir terminal açın (`PATH` değişti) ve hizmeti denetleyin:
+
+   ```powershell
+   contextindex service status
+   ```
+
+4. **http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın. Bu adım, hizmetin Olay Günlüğü'ne yazdığı tek kullanımlık
+   bir kurulum belirteci ister (aşağıya bakın).
+
+| Ne | Nerede |
+|---|---|
+| Program | `C:\Program Files\ContextIndex` (arşivin içeriği) |
+| CLI | `cli` klasörü sistem `PATH` değişkenine eklenir: `contextindex` her yeni terminalde çalışır |
+| Hizmet | `ContextIndex`, başlatma türü *Otomatik (Gecikmeli Başlatma)*, hesap *LocalService*; kurulumun sonunda başlatılır |
+| Veri dizini | `C:\ProgramData\ContextIndex`, sizin `%LOCALAPPDATA%\ContextIndex` dizininiz değil |
+| Günlük ve kurulum belirteci | Olay Görüntüleyicisi → *Windows Günlükleri → Uygulama*, kaynak `ContextIndex` (belirteç bir uyarıdadır: `ContextIndex has no users yet. First-run setup token: …`) |
+
+Hizmet, [Windows hizmeti olarak çalıştırma](#run-as-a-windows-service) bölümünde anlatıldığı gibi davranır: kendi veri dizini, hesabının okuyabilmesi gereken kaynak klasörler
+ve CPU üzerinde çalışan yapay zekâ sohbeti. Kurulum programı, kendisinin kurmadığı bir `ContextIndex` hizmeti zaten varsa (örneğin bir arşivden kaydedilmiş bir hizmet)
+çalışmayı reddeder: önce yönetici olarak açılmış bir terminalde `contextindex service uninstall` ile onu kaldırın.
+Veri dizini korunur.
+
+**Yükseltme:** yeni sürümün MSI dosyasını çalıştırın; eski sürümü hizmetiyle birlikte kaldırır, yeni dosyaları kurar ve hizmeti yeniden
+başlatır. Kurulum programı daha eski bir sürümü reddeder. [Yükseltme](./upgrading#installer-packages) adımları anlatır; uygulama içi güncelleyici
+yalnızca komutu gösterir ([Güncellemeler](../administration/updates)).
+
+**Kaldırma:** *Ayarlar → Uygulamalar → Yüklü uygulamalar → ContextIndex → Kaldır* veya yönetici olarak açılmış bir terminalde:
+
+```powershell
+msiexec /x contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+Bu işlem programı, hizmeti ve `PATH` girdisini kaldırır. `C:\ProgramData\ContextIndex` veri dizini korunur; artık gerekmiyorsa
+kendiniz silin ([Kaldırma](./uninstall)).
+
 ## 1. İndirin ve doğrulayın {#1-download-and-verify}
 
 Projenin GitHub Releases sayfasından `contextindex-<version>-win-x64.zip` ve `SHA256SUMS.txt` dosyalarını indirin. Sağlama toplamını

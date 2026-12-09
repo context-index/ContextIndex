@@ -23,6 +23,64 @@ description: "ثبّت ContextIndex من أرشيف الإصدار على جها
 [النماذج والتضمينات ← العتاد](../user-guide/models-and-embeddings#hardware)؛ لم يُتحقق من ذلك على عتاد فعلي بعد، وعند حدوث أي
 فشل تُستخدم CPU تلقائيًا.
 
+## حزمة التثبيت {#installer-package}
+
+تثبّت حزمة **pkg** برنامج ContextIndex لجميع المستخدمين وتشغّله بوصفه خدمة launchd تبدأ مع الحاسوب. وهي الخيار المناسب
+لجهاز Mac يقدّم ContextIndex بصورة دائمة. تصف الخطوات من 1 إلى 4 أدناه الأرشيف، وهو يبقى الخيار للاستخدام بحسابك
+الخاص.
+
+1. نزّل `contextindex-0.9.0-beta.1-osx-arm64.pkg` و`SHA256SUMS.txt` من صفحة GitHub Releases الخاصة بالمشروع، وتحقق من الملف
+   ([التحقق من التنزيل](./verify-download)):
+
+   ```bash
+   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   ```
+
+2. ثبّتها في Terminal (أو افتح الملف في Finder واتبع برنامج التثبيت):
+
+   ```bash
+   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   ```
+
+3. افتح **http://127.0.0.1:5184** وأكمل [الإعداد عند التشغيل الأول](../getting-started/first-run-setup). يطلب الإعداد رمز إعداد يُستخدم مرة واحدة،
+   تكتبه الخدمة في ملف سجلها:
+
+   ```bash
+   sudo tail -f /Library/Logs/ContextIndex/contextindex.log
+   ```
+
+**Gatekeeper.** الحزمة **غير موقّعة بعد** بمعرّف Developer ID (وغير موثّقة لدى Apple). إذا نزّلها متصفح، يحجبها macOS
+عند فتحها في Finder برسالة مثل *لم يتم فتح «contextindex-… .pkg»*. بعد أن تتحقق من التنزيل باستخدام
+`SHA256SUMS.txt`، اسمح بها من *إعدادات النظام ← الخصوصية والأمان ← فتح على أي حال*، أو أزل علامة الحجر أولًا:
+
+```bash
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+```
+
+الملفات المنزّلة بالأمر `curl` أو `gh release download` لا تحمل علامة الحجر. للمزيد: [التحقق من التنزيل](./verify-download#macos-gatekeeper).
+
+| ماذا | أين |
+|---|---|
+| البرنامج | `/usr/local/contextindex` (محتويات الأرشيف) |
+| واجهة سطر الأوامر | الرابط `/usr/local/bin/contextindex` |
+| الخدمة | خدمة launchd باسم `local.contextindex` (`/Library/LaunchDaemons/local.contextindex.plist`)، يشغّلها مستخدم نظام مخفي؛ وتبدأ في نهاية التثبيت وعند كل إقلاع |
+| دليل البيانات | `/Library/Application Support/ContextIndex` وليس `~/Library/Application Support/ContextIndex` الخاص بك |
+| السجل ورمز الإعداد | `/Library/Logs/ContextIndex/contextindex.log` |
+| إيصال الحزمة | `ch.contextindex.contextindex` (`pkgutil --pkg-info ch.contextindex.contextindex`) |
+
+تفاصيل الخدمة موجودة في [التشغيل بوصفه خدمة](../administration/running-as-a-service.md#macos-launchd).
+
+**الترقية:** ثبّت حزمة pkg للإصدار الجديد. تزيل خطوة preinstall الإصدار القديم مع خدمته أولًا، فلا يبقى أي ملف قديم
+بجانب الملفات الجديدة؛ ولا يُمسّ دليل البيانات أبدًا. تشرح [الترقية](./upgrading#installer-packages) الخطوات.
+
+**الإزالة:** ليس لحزم macOS برنامج إلغاء تثبيت، لذلك تتضمن الحزمة نصًّا برمجيًّا لذلك:
+
+```bash
+sudo /usr/local/contextindex/uninstall.sh
+```
+
+يزيل هذا النص الخدمة و`/usr/local/contextindex` والرابط وإيصال الحزمة. يبقى دليل البيانات محفوظًا.
+
 ## 1. التنزيل والتحقق {#1-download-and-verify}
 
 نزّل `contextindex-<version>-osx-arm64.tar.gz` و`SHA256SUMS.txt` من صفحة إصدارات المشروع على GitHub، ثم:

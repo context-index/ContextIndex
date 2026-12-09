@@ -274,14 +274,6 @@ public sealed class InstallLogicTests : IDisposable
         Assert.DoesNotContain(":latest", string.Concat(commands.Select(c => c.Code)), StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData("1.2.0", "1.2.0")]
-    [InlineData("0.9.0-beta.1", "0.9.0~beta.1")]
-    [InlineData("1.0.0-rc.2+abcdef1", "1.0.0~rc.2")]
-    [InlineData("1.0.0-rc-2", "1.0.0~rc-2")]
-    public void Linux_packages_sort_a_prerelease_before_its_release(string version, string expected) =>
-        Assert.Equal(expected, PackageInstall.LinuxVersion(version));
-
     [Fact]
     public void Installer_packages_get_the_package_manager_commands()
     {
@@ -290,13 +282,13 @@ public sealed class InstallLogicTests : IDisposable
 
         var deb = Command(PackageInstall.Deb, "linux-x64");
         Assert.Equal(UpgradeCommandKinds.Deb, deb.Kind);
-        Assert.Contains("sudo apt install ./contextindex_0.9.0~beta.2_amd64.deb", deb.Code, StringComparison.Ordinal);
+        Assert.Contains("sudo apt install ./contextindex-0.9.0-beta.2-linux-x64.deb", deb.Code, StringComparison.Ordinal);
         Assert.Contains("--data /data backup", deb.Code, StringComparison.Ordinal);
-        Assert.Contains("_arm64.deb", Command(PackageInstall.Deb, "linux-arm64").Code, StringComparison.Ordinal);
+        Assert.Contains("-linux-arm64.deb", Command(PackageInstall.Deb, "linux-arm64").Code, StringComparison.Ordinal);
         var rpm = Command(PackageInstall.Rpm, "linux-x64");
         Assert.Equal(UpgradeCommandKinds.Rpm, rpm.Kind);
-        Assert.Contains("sudo dnf install ./contextindex-0.9.0~beta.2-1.x86_64.rpm", rpm.Code, StringComparison.Ordinal);
-        Assert.Contains("-1.aarch64.rpm", Command(PackageInstall.Rpm, "linux-arm64").Code, StringComparison.Ordinal);
+        Assert.Contains("sudo dnf install ./contextindex-0.9.0-beta.2-linux-x64.rpm", rpm.Code, StringComparison.Ordinal);
+        Assert.Contains("-linux-arm64.rpm", Command(PackageInstall.Rpm, "linux-arm64").Code, StringComparison.Ordinal);
         var msi = Command(PackageInstall.Msi, "win-x64");
         Assert.Equal(UpgradeCommandKinds.Msi, msi.Kind);
         Assert.Equal("powershell", msi.Language);

@@ -51,10 +51,10 @@ langue possède un fichier par ensemble de ressources.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Les textes de l'interface de la référence de l'API (Scalar) pour les langues que Scalar ne fournit pas |
 
 Lorsqu'une clé manque dans une langue, le texte anglais est utilisé, dans chaque culture de la langue (`pt-PT` et `pt-BR` utilisent `pt`,
-`de-CH` utilise `de`). Jusqu'à ce que le projet devienne public, une telle clé est une **traduction en attente** : les modifications ajoutent les nouveaux textes en anglais uniquement, les
-tests signalent les clés en attente (leur nombre et les premières) au lieu d'échouer, et les traductions sont faites une seule fois, lors de la
-passe de traduction précédant la publication. Cette passe se termine par les tests exécutés avec `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, où une traduction en attente
-échoue de nouveau, si bien qu'aucune n'atteint une version publiée (voir [Tests](#tests)).
+`de-CH` utilise `de`).
+Chaque modification ajoute ses textes dans les neuf langues dans la même modification. Une clé que seul l'anglais possède est une **traduction en
+attente** : par défaut, les tests signalent les clés en attente (leur nombre et les premières) au lieu d'échouer. La CI les exécute avec
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, où une traduction en attente échoue, si bien qu'aucune n'atteint `main` ni une version publiée (voir [Tests](#tests)).
 
 ### Noms des clés {#key-names}
 
@@ -226,10 +226,10 @@ L'interface arabe doit se lire comme si elle avait été écrite en arabe, et no
 ## Ajouter ou modifier un texte {#adding-or-changing-a-text}
 
 1. Ajoutez ou modifiez le texte anglais dans `SharedResource.resx`, avec une clé portant le préfixe de son domaine.
-2. Ne touchez pas aux autres langues : la clé y est en attente et affiche le texte anglais jusqu'à la passe de traduction précédant la publication
-   (`media translations export --pending`, `tools/media/README.md`). Les tests signalent une langue à laquelle la clé manque, et échouent lorsqu'une
-   langue présente une clé supplémentaire, une valeur vide ou des paramètres de substitution différents (et, avec `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, aussi lorsque la
-   clé manque). Un test qui vérifie le texte dans chaque langue ignore les langues où il est en attente :
+2. Traduisez-le dans la même modification dans chaque `SharedResource.<code>.resx` (lisez d'abord `media translations context <key>` et respectez le
+   glossaire, `tools/media/README.md`). Les tests échouent lorsqu'une langue n'a pas la clé (la CI les exécute avec `CONTEXTINDEX_STRICT_TRANSLATIONS=1`)
+   ou présente une clé supplémentaire, une valeur vide ou des paramètres de substitution différents. Un test qui vérifie le texte dans chaque langue
+   ignore les langues où une clé plus ancienne est encore en attente :
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Utilisez le texte dans le composant via `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). N'écrivez jamais
    de texte anglais dans le balisage : `LocalizationTests` échoue dans ce cas (les noms de produits et de protocoles figurent dans une courte liste d'autorisation). `TranslationStyleTests`
