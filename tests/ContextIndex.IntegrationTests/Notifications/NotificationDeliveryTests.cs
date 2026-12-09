@@ -133,12 +133,15 @@ public sealed class NotificationDeliveryTests
         Assert.Null(queued.UserId);
         Assert.Equal("ops (" + receiver.BaseUrl + ")", queued.Target);
 
+        var beforeDispatch = DateTimeOffset.UtcNow;
         Assert.True(await kit.Dispatcher.RunOnceAsync(CancellationToken.None) >= 1);
+        var afterDispatch = DateTimeOffset.UtcNow;
         var retrying = (await kit.DeliveriesAsync()).Single(d => d.Id == queued.Id);
         Assert.Equal(DeliveryStatus.Retrying, retrying.Status);
         Assert.Equal(1, retrying.Attempts);
         Assert.Contains("HTTP 503", retrying.LastError, StringComparison.Ordinal);
-        Assert.InRange(retrying.NextAttemptAt - DateTimeOffset.UtcNow, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(40));
+        // The backoff (20-40 s) counts from the failed attempt, somewhere between the dispatch start and its end (a busy runner takes seconds).
+        Assert.InRange(retrying.NextAttemptAt, beforeDispatch + TimeSpan.FromSeconds(20), afterDispatch + TimeSpan.FromSeconds(40));
         Assert.DoesNotContain("url-secret-123", retrying.LastError ?? "", StringComparison.Ordinal);
         // Not due yet: nothing happens.
         await kit.Dispatcher.RunOnceAsync(CancellationToken.None);

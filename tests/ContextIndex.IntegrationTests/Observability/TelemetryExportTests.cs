@@ -110,6 +110,9 @@ public sealed class TelemetryExportTests(TelemetryExportFactory factory) : IClas
         var admin = await factory.EnsureAdminAsync();
         var client = factory.CreateKeyClient(await factory.CreateKeyAsync(admin));
         await WebTestFactory.CallMcpToolAsync(client, "search_knowledge", new { query = "SECRET-MCP-QUERY-5678", mode = "keyword" });
+        // The server stops the request span after the response has reached the client: wait for it.
+        var deadline = DateTime.UtcNow + Wait;
+        while (!spans.Any(s => s.GetTagItem("gen_ai.tool.name") is "search_knowledge") && DateTime.UtcNow < deadline) await Task.Delay(20);
         var span = Assert.Single(spans, s => s.GetTagItem("gen_ai.tool.name") is "search_knowledge");
         Assert.Equal("tools/call", span.GetTagItem("mcp.method.name"));
         Assert.DoesNotContain(spans.SelectMany(s => s.TagObjects), t => t.Value is string text && text.Contains("SECRET-MCP-QUERY-5678", StringComparison.Ordinal));
