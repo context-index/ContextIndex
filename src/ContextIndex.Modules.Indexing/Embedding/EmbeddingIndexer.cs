@@ -349,11 +349,13 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             try { poolSettings?.Record(pool.Model, poolDevices); }
             catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Recording the device pool's outcome failed"); }
         }
+        // One reading of the stage's clock: the recorded rate of the device set and the reported stage time are the same stage.
+        var seconds = meter.Elapsed.TotalSeconds;
         if (poolSource is not null && !outcome.Paused && !outcome.Degraded
             && StageSet(pool, ownDevice, undecided || joining is { IsCompletedSuccessfully: true, Result: not null }) is { } set)
         {
             // The whole stage's throughput of its device set, kept across restarts: the scheduler compares the sets with it (P-26).
-            var stage = new EmbeddingDeviceSetStage(set.Devices, set.Single, outcome.Embedded, meter.Elapsed.TotalSeconds);
+            var stage = new EmbeddingDeviceSetStage(set.Devices, set.Single, outcome.Embedded, seconds);
             if (stage.Counts)
             {
                 logger.LogInformation("Embedding stage of {Project} on {Set}: {Texts} texts in {Seconds:0.0} s ({Rate:0} texts/s)", projectId, stage.SetKey,
@@ -374,7 +376,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             DeviceKind = states.Where(s => Interlocked.Read(ref s.Completed) > 0).Select(s => s.Executor.Capacity.DeviceKind).FirstOrDefault(),
             Sessions = states.Count == 0 ? 0 : states.Max(s => s.Max),
             SessionsAutomatic = options.Sessions.SessionsPerDevice is null,
-            Seconds = meter.Elapsed.TotalSeconds,
+            Seconds = seconds,
         };
         if (result.Paused)
         {

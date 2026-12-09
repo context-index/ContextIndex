@@ -510,8 +510,13 @@ public sealed class PluginStoreUiTests : IAsyncDisposable
         string? reported = "none reported";
         var cut = context.Render<FreePluginTermsNotice>(p => p.Add(c => c.UiId, "admin.plugins.cloud.store.install.licence-terms")
             .Add(c => c.LicenseTermsVersionChanged, (string? v) => reported = v));
-        // The terms are looked up off the render thread: wait for the reported version.
-        cut.WaitForAssertion(() => Assert.Equal(published ? "2026-12" : null, reported));
+        // The terms are looked up off the render thread: wait for the reported version and for the render after it (the version is reported
+        // at the end of the lookup, before that render).
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(published ? "2026-12" : null, reported);
+            Assert.Equal(published ? 1 : 0, cut.FindAll("[data-ui-id='admin.plugins.cloud.store.install.licence-terms']").Count);
+        });
         Assert.Contains("This plugin is free.", cut.Markup, StringComparison.Ordinal);
         var links = cut.FindAll("[data-ui-id='admin.plugins.cloud.store.install.licence-terms']");
         if (published)
