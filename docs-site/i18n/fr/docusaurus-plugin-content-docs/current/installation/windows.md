@@ -18,6 +18,60 @@ Cette page explique comment installer l'archive de version sous **Windows 10 ou 
   références Git, miroirs distants).
 - Facultatif : un pilote GPU récent pour l'accélération GPU du chat IA local (voir [Pilotes GPU](#gpu-drivers)).
 
+## Paquet d'installation (recommandé pour un service) {#installer-package}
+
+Le **MSI** installe ContextIndex pour tout l'ordinateur et l'exécute comme service Windows. C'est le bon choix pour un PC qui fournit
+ContextIndex en permanence. Les étapes 1 à 5 ci-dessous décrivent l'archive, qui reste le choix pour un usage sous votre propre compte.
+
+1. Téléchargez `contextindex-0.9.0-beta.1-win-x64.msi` et `SHA256SUMS.txt` depuis la page GitHub Releases du projet, puis comparez la
+   somme de contrôle avec sa ligne dans `SHA256SUMS.txt` ([Vérifier un téléchargement](./verify-download)) :
+
+   ```powershell
+   (Get-FileHash .\contextindex-0.9.0-beta.1-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   ```
+
+2. Installez-le dans une fenêtre PowerShell **avec élévation de privilèges** (ou double-cliquez sur le fichier et validez la demande d'administrateur) :
+
+   ```powershell
+   msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+   ```
+
+   Le paquet n'est pas signé avec Authenticode : SmartScreen peut donc afficher un avertissement à l'ouverture ([SmartScreen](#smartscreen)).
+3. Ouvrez un **nouveau** terminal (le `PATH` a changé) et vérifiez le service :
+
+   ```powershell
+   contextindex service status
+   ```
+
+4. Ouvrez **http://127.0.0.1:5184** et terminez la [configuration initiale](../getting-started/first-run-setup). Elle demande un jeton de configuration à usage unique,
+   que le service écrit dans le journal des événements (voir ci-dessous).
+
+| Quoi | Où |
+|---|---|
+| Le programme | `C:\Program Files\ContextIndex` (le contenu de l'archive) |
+| La CLI | Le dossier `cli` est ajouté au `PATH` du système : `contextindex` fonctionne dans chaque nouveau terminal |
+| Le service | `ContextIndex`, démarrage *Automatique (début différé)*, compte *LocalService* ; il est démarré à la fin de l'installation |
+| Le répertoire de données | `C:\ProgramData\ContextIndex`, et non votre `%LOCALAPPDATA%\ContextIndex` |
+| Le journal et le jeton de configuration | Observateur d'événements → *Journaux Windows → Application*, source `ContextIndex` (le jeton figure dans un avertissement : `ContextIndex has no users yet. First-run setup token: …`) |
+
+Le service se comporte comme décrit dans [Exécuter en tant que service Windows](#run-as-a-windows-service) : son propre répertoire de données, des dossiers sources
+que son compte doit pouvoir lire, et le chat IA sur le CPU. L'installateur refuse de s'exécuter si un service `ContextIndex` qu'il
+n'a pas installé existe déjà (par exemple un service enregistré depuis une archive) : supprimez-le d'abord avec `contextindex service uninstall`
+dans un terminal avec élévation de privilèges. Le répertoire de données est conservé.
+
+**Mise à niveau :** exécutez le MSI de la nouvelle version ; il supprime l'ancienne version avec son service, installe les nouveaux fichiers et redémarre le
+service. L'installateur refuse une version plus ancienne. [Mise à niveau](./upgrading#installer-packages) détaille les étapes, et la mise à jour
+intégrée à l'application affiche seulement la commande ([Mises à jour](../administration/updates)).
+
+**Suppression :** *Paramètres → Applications → Applications installées → ContextIndex → Désinstaller*, ou dans un terminal avec élévation de privilèges :
+
+```powershell
+msiexec /x contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+Cela supprime le programme, le service et l'entrée du `PATH`. Le répertoire de données `C:\ProgramData\ContextIndex` est conservé ; supprimez-le
+vous-même si vous n'en avez plus besoin ([Désinstallation](./uninstall)).
+
 ## 1. Télécharger et vérifier {#1-download-and-verify}
 
 Téléchargez `contextindex-<version>-win-x64.zip` et `SHA256SUMS.txt` depuis la page GitHub Releases du projet. Comparez la somme de contrôle dans

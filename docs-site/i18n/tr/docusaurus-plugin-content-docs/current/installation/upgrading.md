@@ -164,6 +164,41 @@ Ayrıntılar, tüm durumlar ve mesajlar: [Güncellemeler: Güncelleme kurma](../
 
 Kapsayıcılar hiçbir zaman uygulamadan güncellenmez: aşağıdaki [Docker](#docker) bölümüne bakın.
 
+## Kurulum paketleri (MSI, pkg, deb, rpm) {#installer-packages}
+
+Bir kurulum paketiyle yapılan kurulumun program dosyaları paket yöneticisine aittir. Uygulama içi güncelleyici bunların yerini almaz:
+**Yönetim → Güncellemeler** bunun yerine komutu gösterir ([Güncellemeler](../administration/updates)).
+
+**1. Yedekleyin.** Paket hizmetin veri dizinini hiçbir zaman değiştirmez, ancak geri dönüş yolunuz yedektir
+([Yedekleme ve geri yükleme](./backup-and-restore)).
+
+**2. İndirin:** yeni sürümün paketini indirin ve denetleyin ([İndirmeyi doğrulama](./verify-download)).
+
+**3. Kurun:** ilk kurulumdaki komutun aynısıyla:
+
+```powershell
+# Windows (elevated PowerShell)
+msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+```bash
+# macOS
+sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+# Debian, Ubuntu
+sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+# Fedora, RHEL and compatible
+sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+```
+
+Kurulum programı programı değiştirir ve hizmeti yeniden başlatır (durdurduğunuz bir hizmet Debian, Ubuntu ve RPM sistemlerinde durmuş kalır). Debian ve RPM sistemlerinde
+paket sürümünde `0.9.0-beta.1` gibi bir ön sürüm `0.9.0~beta.1` olarak yazılır; Windows paketi bunu `0.9.201` olarak eşler.
+
+**4. Denetleyin.** Yeni web sunucusu başlarken veritabanlarını yükseltir ([geçiş ilkesi](#the-migration-policy)); `contextindex migrate status`
+durumu önceden gösterir.
+
+Daha eski bir paket sürüm düşürmedir: MSI bunu reddeder ve eski bir sürüm, daha yeni bir sürümün yükselttiği bir veritabanını reddeder
+(önce yedeği geri yükleyin, bkz. [Geri alma](#rollback)).
+
 ## SQLite ile doğrudan kurulum {#direct-installation-with-sqlite}
 
 Bu, varsayılan yerel kurulumdur (Windows, Linux, macOS).

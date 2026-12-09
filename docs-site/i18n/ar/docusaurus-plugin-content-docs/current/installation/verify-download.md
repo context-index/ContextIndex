@@ -12,7 +12,7 @@ description: "تحقّق من أن ملف ContextIndex المنزَّل هو ب�
 
 | الملف / الفحص | ما يثبته |
 |---|---|
-| `SHA256SUMS.txt` | المجموع الاختباري SHA-256 لكل ملف في الإصدار (الأرشيفات، وحزم `.nupkg`، وقوائم مكونات البرمجيات SBOM). |
+| `SHA256SUMS.txt` | المجموع الاختباري SHA-256 لكل ملف في الإصدار (الأرشيفات، وحزم التثبيت `.msi` و`.pkg` و`.deb` و`.rpm`، وحزم `.nupkg`، وقوائم مكونات البرمجيات SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | توقيع [Sigstore](https://www.sigstore.dev/) بلا مفتاح لملف `SHA256SUMS.txt`، أنشأه مسار إصدار `context-index/ContextIndex`. |
 | بيانات منشأ البناء (`gh attestation verify`) | المستودع وسير العمل والإيداع التي أُنشئ منها كل ملف. |
 | توقيع صورة الحاوية (`cosign verify`) | أن مسار الإصدار نفسه دفع الصورة `ghcr.io/context-index/contextindex` ووقّعها، بحسب بصمتها. |

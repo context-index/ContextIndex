@@ -167,6 +167,41 @@ executar, ou os comandos manuais abaixo. O ContextIndex nunca altera permissões
 
 Os contentores nunca são atualizados a partir da aplicação: consulte [Docker](#docker) abaixo.
 
+## Pacotes de instalação (MSI, pkg, deb, rpm) {#installer-packages}
+
+Os ficheiros do programa de uma instalação feita com um pacote de instalação pertencem ao gestor de pacotes. O atualizador da aplicação
+não os substitui: **Administração → Atualizações** mostra o comando em vez disso ([Atualizações](../administration/updates)).
+
+**1. Cópia de segurança.** O pacote nunca altera o diretório de dados do serviço, mas uma cópia de segurança é o seu caminho de volta
+([Cópia de segurança e restauro](./backup-and-restore)).
+
+**2. Transfira** o pacote da nova versão e verifique-o ([Verificar uma transferência](./verify-download)).
+
+**3. Instale-o** com o mesmo comando da primeira instalação:
+
+```powershell
+# Windows (elevated PowerShell)
+msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+```bash
+# macOS
+sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+# Debian, Ubuntu
+sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+# Fedora, RHEL and compatible
+sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+```
+
+O instalador substitui o programa e volta a iniciar o serviço (um serviço que tenha parado continua parado no Debian, no Ubuntu e em sistemas RPM). Na
+versão do pacote dos sistemas Debian e RPM, uma pré-versão como `0.9.0-beta.1` escreve-se `0.9.0~beta.1`; o pacote do Windows converte-a em `0.9.201`.
+
+**4. Verifique.** O novo anfitrião web atualiza as bases de dados ao arrancar ([a política de migração](#the-migration-policy)); `contextindex migrate status`
+mostra antes o estado.
+
+Um pacote mais antigo é uma reversão de versão: o MSI recusa-o, e uma versão mais antiga recusa uma base de dados que uma versão mais recente atualizou
+(restaure primeiro a cópia de segurança, veja [Reversão](#rollback)).
+
 ## Instalação direta com SQLite {#direct-installation-with-sqlite}
 
 Esta é a instalação local predefinida (Windows, Linux, macOS).

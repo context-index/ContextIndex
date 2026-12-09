@@ -23,6 +23,64 @@ description: "Εγκατάσταση του ContextIndex από το συμπι�
 [Μοντέλα & ενσωματώσεις → Υλικό](../user-guide/models-and-embeddings#hardware)· αυτό δεν έχει επαληθευτεί ακόμη σε πραγματικό υλικό και, σε περίπτωση
 αποτυχίας, η εκτέλεση επιστρέφει στη CPU.
 
+## Πακέτο εγκατάστασης {#installer-package}
+
+Το **pkg** εγκαθιστά το ContextIndex για όλους τους χρήστες και το εκτελεί ως δαίμονα launchd που ξεκινά μαζί με τον υπολογιστή. Είναι η σωστή επιλογή
+για ένα Mac που παρέχει το ContextIndex συνεχώς. Τα βήματα 1 έως 4 παρακάτω περιγράφουν το συμπιεσμένο αρχείο, που παραμένει η επιλογή για χρήση με τον δικό σας
+λογαριασμό.
+
+1. Κατεβάστε τα `contextindex-0.9.0-beta.1-osx-arm64.pkg` και `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου και ελέγξτε το αρχείο
+   ([Επαλήθευση λήψης](./verify-download)):
+
+   ```bash
+   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   ```
+
+2. Εγκαταστήστε το στο Terminal (ή ανοίξτε το αρχείο στο Finder και ακολουθήστε το πρόγραμμα εγκατάστασης):
+
+   ```bash
+   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   ```
+
+3. Ανοίξτε το **http://127.0.0.1:5184** και ολοκληρώστε τη [ρύθμιση πρώτης εκτέλεσης](../getting-started/first-run-setup). Ζητά ένα εφάπαξ διακριτικό ρύθμισης,
+   το οποίο η υπηρεσία γράφει στο αρχείο καταγραφής της:
+
+   ```bash
+   sudo tail -f /Library/Logs/ContextIndex/contextindex.log
+   ```
+
+**Gatekeeper.** Το πακέτο **δεν είναι ακόμη υπογεγραμμένο** με Developer ID (ούτε πιστοποιημένο από την Apple). Όταν το έχει κατεβάσει ένα πρόγραμμα περιήγησης, το macOS το αποκλείει
+κατά το άνοιγμα στο Finder με ένα μήνυμα όπως *Δεν ήταν δυνατό το άνοιγμα του «contextindex-… .pkg»*. Αφού ελέγξετε τη λήψη με το
+`SHA256SUMS.txt`, επιτρέψτε το από *Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Άνοιγμα ούτως ή άλλως* ή αφαιρέστε πρώτα την ένδειξη καραντίνας:
+
+```bash
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+```
+
+Τα αρχεία που κατεβαίνουν με `curl` ή `gh release download` δεν φέρουν ένδειξη καραντίνας. Περισσότερα: [Επαλήθευση λήψης](./verify-download#macos-gatekeeper).
+
+| Τι | Πού |
+|---|---|
+| Το πρόγραμμα | `/usr/local/contextindex` (τα περιεχόμενα του συμπιεσμένου αρχείου) |
+| Το CLI | Ο σύνδεσμος `/usr/local/bin/contextindex` |
+| Η υπηρεσία | Ο δαίμονας launchd `local.contextindex` (`/Library/LaunchDaemons/local.contextindex.plist`), που εκτελείται από κρυφό χρήστη συστήματος· ξεκινά στο τέλος της εγκατάστασης και σε κάθε εκκίνηση |
+| Ο κατάλογος δεδομένων | `/Library/Application Support/ContextIndex`, όχι το `~/Library/Application Support/ContextIndex` σας |
+| Η καταγραφή και το διακριτικό ρύθμισης | `/Library/Logs/ContextIndex/contextindex.log` |
+| Η απόδειξη του πακέτου | `ch.contextindex.contextindex` (`pkgutil --pkg-info ch.contextindex.contextindex`) |
+
+Οι λεπτομέρειες του δαίμονα βρίσκονται στο [Εκτέλεση ως υπηρεσία](../administration/running-as-a-service.md#macos-launchd).
+
+**Αναβάθμιση:** εγκαταστήστε το pkg της νέας έκδοσης. Το βήμα preinstall αφαιρεί πρώτα την παλιά έκδοση μαζί με την υπηρεσία της, ώστε κανένα παλιό αρχείο
+να μην μείνει δίπλα στα νέα· ο κατάλογος δεδομένων δεν αγγίζεται ποτέ. Η [Αναβάθμιση](./upgrading#installer-packages) περιγράφει τα βήματα.
+
+**Αφαίρεση:** τα πακέτα macOS δεν έχουν πρόγραμμα απεγκατάστασης, γι' αυτό το πακέτο περιλαμβάνει ένα:
+
+```bash
+sudo /usr/local/contextindex/uninstall.sh
+```
+
+Αφαιρεί την υπηρεσία, το `/usr/local/contextindex`, τον σύνδεσμο και την απόδειξη του πακέτου. Ο κατάλογος δεδομένων διατηρείται.
+
 ## 1. Λήψη και επαλήθευση {#1-download-and-verify}
 
 Κατεβάστε τα `contextindex-<version>-osx-arm64.tar.gz` και `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου και, στη συνέχεια:

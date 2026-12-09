@@ -168,6 +168,41 @@ Détails, tous les états et messages : [Mises à jour : Installer une mise à
 
 Les conteneurs ne sont jamais mis à jour depuis l'application : voir [Docker](#docker) ci-dessous.
 
+## Paquets d'installation (MSI, pkg, deb, rpm) {#installer-packages}
+
+Les fichiers du programme d'une installation faite avec un paquet d'installation appartiennent au gestionnaire de paquets. La mise à jour intégrée à l'application
+ne les remplace pas : **Administration → Mises à jour** affiche la commande à la place ([Mises à jour](../administration/updates)).
+
+**1. Sauvegarder.** Le paquet ne modifie jamais le répertoire de données du service, mais une sauvegarde est votre chemin de retour
+([Sauvegarde et restauration](./backup-and-restore)).
+
+**2. Télécharger** le paquet de la nouvelle version et le vérifier ([Vérifier un téléchargement](./verify-download)).
+
+**3. L'installer** avec la même commande que pour la première installation :
+
+```powershell
+# Windows (elevated PowerShell)
+msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+```
+
+```bash
+# macOS
+sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+# Debian, Ubuntu
+sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+# Fedora, RHEL and compatible
+sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+```
+
+L'installateur remplace le programme et redémarre le service (un service que vous avez arrêté reste arrêté sous Debian, Ubuntu et les systèmes RPM). Dans la
+version de paquet des systèmes Debian et RPM, une préversion comme `0.9.0-beta.1` s'écrit `0.9.0~beta.1` ; le paquet Windows la convertit en `0.9.201`.
+
+**4. Contrôler.** Le nouvel hôte web met à niveau les bases de données à son démarrage ([la politique de migration](#the-migration-policy)) ; `contextindex migrate status`
+affiche l'état au préalable.
+
+Un paquet plus ancien est une rétrogradation : le MSI la refuse, et une version plus ancienne refuse une base de données qu'une version plus récente a mise à niveau
+(restaurez d'abord la sauvegarde, voir [Retour en arrière](#rollback)).
+
 ## Installation directe avec SQLite {#direct-installation-with-sqlite}
 
 Il s'agit de l'installation locale par défaut (Windows, Linux, macOS).

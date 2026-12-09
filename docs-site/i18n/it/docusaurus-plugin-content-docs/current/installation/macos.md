@@ -23,6 +23,64 @@ La Chat IA locale usa la CPU su macOS (la CPU di Apple Silicon è veloce; Contex
 [Modelli ed embedding → Hardware](../user-guide/models-and-embeddings#hardware); questa funzionalità non è ancora stata verificata su hardware reale e, in caso di
 errore, viene usata la CPU come ripiego.
 
+## Pacchetto di installazione {#installer-package}
+
+Il **pkg** installa ContextIndex per tutti gli utenti e lo esegue come daemon launchd che parte con il computer. È la scelta giusta
+per un Mac che offre ContextIndex in modo continuo. I passaggi da 1 a 4 qui sotto descrivono l'archivio, che resta la scelta per l'uso con il tuo
+account.
+
+1. Scarica `contextindex-0.9.0-beta.1-osx-arm64.pkg` e `SHA256SUMS.txt` dalla pagina GitHub Releases del progetto e controlla il file
+   ([Verificare un download](./verify-download)):
+
+   ```bash
+   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   ```
+
+2. Installalo nel Terminale (oppure apri il file nel Finder e segui il programma di installazione):
+
+   ```bash
+   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   ```
+
+3. Apri **http://127.0.0.1:5184** e completa la [configurazione iniziale](../getting-started/first-run-setup). Richiede un token di configurazione monouso,
+   che il servizio scrive nel suo file di log:
+
+   ```bash
+   sudo tail -f /Library/Logs/ContextIndex/contextindex.log
+   ```
+
+**Gatekeeper.** Il pacchetto **non è ancora firmato** con un Developer ID (e non è notarizzato). Se è stato scaricato con un browser, macOS lo blocca
+all'apertura nel Finder con un messaggio come *«contextindex-… .pkg» non è stato aperto*. Dopo aver controllato il download con
+`SHA256SUMS.txt`, consentilo in *Impostazioni di Sistema → Privacy e sicurezza → Apri comunque*, oppure rimuovi prima il contrassegno di quarantena:
+
+```bash
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+```
+
+I file scaricati con `curl` o `gh release download` non hanno il contrassegno di quarantena. Altro: [Verificare un download](./verify-download#macos-gatekeeper).
+
+| Cosa | Dove |
+|---|---|
+| Il programma | `/usr/local/contextindex` (il contenuto dell'archivio) |
+| La CLI | Il collegamento `/usr/local/bin/contextindex` |
+| Il servizio | Il daemon launchd `local.contextindex` (`/Library/LaunchDaemons/local.contextindex.plist`), eseguito da un utente di sistema nascosto; avviato al termine dell'installazione e a ogni avvio |
+| La directory dei dati | `/Library/Application Support/ContextIndex`, non il tuo `~/Library/Application Support/ContextIndex` |
+| Il log e il token di configurazione | `/Library/Logs/ContextIndex/contextindex.log` |
+| La ricevuta del pacchetto | `ch.contextindex.contextindex` (`pkgutil --pkg-info ch.contextindex.contextindex`) |
+
+I dettagli del daemon sono in [Esecuzione come servizio](../administration/running-as-a-service.md#macos-launchd).
+
+**Aggiornamento:** installa il pkg della nuova versione. Il suo passaggio preinstall rimuove prima la vecchia versione con il suo servizio, così nessun vecchio file
+resta accanto a quelli nuovi; la directory dei dati non viene mai toccata. [Aggiornamento](./upgrading#installer-packages) descrive i passaggi.
+
+**Rimozione:** i pacchetti macOS non hanno un programma di disinstallazione, quindi il pacchetto ne include uno:
+
+```bash
+sudo /usr/local/contextindex/uninstall.sh
+```
+
+Rimuove il servizio, `/usr/local/contextindex`, il collegamento e la ricevuta del pacchetto. La directory dei dati viene mantenuta.
+
 ## 1. Scarica e verifica {#1-download-and-verify}
 
 Scarica `contextindex-<version>-osx-arm64.tar.gz` e `SHA256SUMS.txt` dalla pagina delle release del progetto su GitHub, poi esegui:

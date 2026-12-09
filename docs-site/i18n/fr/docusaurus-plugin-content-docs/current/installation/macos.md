@@ -23,6 +23,64 @@ Le chat IA local s'exécute sur le CPU sous macOS (le CPU d'Apple Silicon est ra
 [Modèles et embeddings → Matériel](../user-guide/models-and-embeddings#hardware) ; cela n'a pas encore été vérifié sur du matériel réel, et tout
 échec entraîne un repli sur le CPU.
 
+## Paquet d'installation {#installer-package}
+
+Le **pkg** installe ContextIndex pour tous les utilisateurs et l'exécute comme démon launchd qui démarre avec l'ordinateur. C'est le bon choix
+pour un Mac qui fournit ContextIndex en permanence. Les étapes 1 à 4 ci-dessous décrivent l'archive, qui reste le choix pour un usage sous votre
+propre compte.
+
+1. Téléchargez `contextindex-0.9.0-beta.1-osx-arm64.pkg` et `SHA256SUMS.txt` depuis la page GitHub Releases du projet, puis vérifiez le fichier
+   ([Vérifier un téléchargement](./verify-download)) :
+
+   ```bash
+   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   ```
+
+2. Installez-le dans le Terminal (ou ouvrez le fichier dans le Finder et suivez l'installateur) :
+
+   ```bash
+   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   ```
+
+3. Ouvrez **http://127.0.0.1:5184** et terminez la [configuration initiale](../getting-started/first-run-setup). Elle demande un jeton de configuration à usage unique,
+   que le service écrit dans son fichier journal :
+
+   ```bash
+   sudo tail -f /Library/Logs/ContextIndex/contextindex.log
+   ```
+
+**Gatekeeper.** Le paquet n'est **pas encore signé** avec un Developer ID (ni notarisé). Lorsqu'un navigateur l'a téléchargé, macOS le bloque
+à l'ouverture dans le Finder avec un message du type *« contextindex-… .pkg » n'a pas été ouvert*. Après avoir vérifié le téléchargement avec
+`SHA256SUMS.txt`, autorisez-le sous *Réglages Système → Confidentialité et sécurité → Ouvrir quand même*, ou supprimez d'abord la marque de quarantaine :
+
+```bash
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+```
+
+Les fichiers téléchargés avec `curl` ou `gh release download` ne portent pas de marque de quarantaine. Plus d'informations : [Vérifier un téléchargement](./verify-download#macos-gatekeeper).
+
+| Quoi | Où |
+|---|---|
+| Le programme | `/usr/local/contextindex` (le contenu de l'archive) |
+| La CLI | Le lien `/usr/local/bin/contextindex` |
+| Le service | Le démon launchd `local.contextindex` (`/Library/LaunchDaemons/local.contextindex.plist`), exécuté par un utilisateur système masqué ; démarré à la fin de l'installation et à chaque démarrage |
+| Le répertoire de données | `/Library/Application Support/ContextIndex`, et non votre `~/Library/Application Support/ContextIndex` |
+| Le journal et le jeton de configuration | `/Library/Logs/ContextIndex/contextindex.log` |
+| Le reçu du paquet | `ch.contextindex.contextindex` (`pkgutil --pkg-info ch.contextindex.contextindex`) |
+
+Les détails du démon se trouvent dans [Exécuter en tant que service](../administration/running-as-a-service.md#macos-launchd).
+
+**Mise à niveau :** installez le pkg de la nouvelle version. Son étape preinstall supprime d'abord l'ancienne version avec son service, afin qu'aucun ancien fichier
+ne reste à côté des nouveaux ; le répertoire de données n'est jamais touché. [Mise à niveau](./upgrading#installer-packages) détaille les étapes.
+
+**Suppression :** les paquets macOS n'ont pas de désinstallateur ; le paquet en fournit donc un :
+
+```bash
+sudo /usr/local/contextindex/uninstall.sh
+```
+
+Il supprime le service, `/usr/local/contextindex`, le lien et le reçu du paquet. Le répertoire de données est conservé.
+
 ## 1. Télécharger et vérifier {#1-download-and-verify}
 
 Téléchargez `contextindex-<version>-osx-arm64.tar.gz` et `SHA256SUMS.txt` depuis la page GitHub Releases du projet, puis :

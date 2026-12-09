@@ -51,10 +51,10 @@ dil için kaynak kümesi başına bir dosya bulunur.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Scalar'ın sağlamadığı diller için API başvurusunun (Scalar) arayüz metinleri |
 
 Bir dilde eksik olan anahtar için, o dilin her kültüründe İngilizce metin kullanılır (`pt-PT` ve `pt-BR` `pt` dosyasını,
-`de-CH` `de` dosyasını kullanır). Proje herkese açılana kadar böyle bir anahtar **bekleyen bir çeviridir**: değişiklikler yeni metinleri yalnızca
-İngilizce ekler, testler başarısız olmak yerine bekleyen anahtarları (sayılarını ve ilklerini) bildirir ve çeviriler bir kez, herkese açılmadan
-önceki çeviri geçişinde yapılır. Bu geçiş, testlerin `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile çalıştırılmasıyla biter; bu modda bekleyen bir
-çeviri yeniden başarısız olur, böylece hiçbiri bir sürüme ulaşmaz (bkz. [Testler](#tests)).
+`de-CH` `de` dosyasını kullanır).
+Her değişiklik, metinlerini aynı değişiklikte dokuz dilin tamamında ekler. Yalnızca İngilizcede bulunan bir anahtar **bekleyen bir çeviridir**:
+varsayılan olarak testler başarısız olmak yerine bekleyen anahtarları (sayılarını ve ilklerini) bildirir. CI testleri
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile çalıştırır; bu modda bekleyen bir çeviri başarısız olur, böylece hiçbiri `main` dalına veya bir sürüme ulaşmaz (bkz. [Testler](#tests)).
 
 ### Anahtar adları {#key-names}
 
@@ -225,10 +225,10 @@ Arapça arayüz, İngilizceden sözcük sözcük çevrilmiş gibi değil, Arapç
 ## Metin ekleme veya değiştirme {#adding-or-changing-a-text}
 
 1. İngilizce metni, ait olduğu alanın önekini taşıyan bir anahtarla `SharedResource.resx` dosyasına ekleyin veya dosyada değiştirin.
-2. Diğer dillere dokunmayın: anahtar orada bekleyen durumdadır ve herkese açılmadan önceki çeviri geçişine kadar İngilizce metni gösterir
-   (`media translations export --pending`, `tools/media/README.md`). Testler anahtarı eksik olan bir dili bildirir; bir dilde fazladan anahtar,
-   boş değer veya farklı yer tutucular olduğunda (ve `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile eksik anahtarda da) başarısız olur. Metni her
-   dilde denetleyen bir test, metnin beklemede olduğu dilleri atlar:
+2. Aynı değişiklikte her `SharedResource.<code>.resx` dosyasına çevirin (önce `media translations context <key>` çıktısını okuyun ve sözlüğe
+   uyun, `tools/media/README.md`). Bir dilde anahtar eksik olduğunda (CI testleri `CONTEXTINDEX_STRICT_TRANSLATIONS=1` ile çalıştırır) ya da
+   fazladan anahtar, boş değer veya farklı yer tutucular olduğunda testler başarısız olur. Metni her dilde denetleyen bir test, daha eski bir
+   anahtarın hâlâ beklediği dilleri atlar:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Metni bileşende `L["Key"]` veya `L["Key", argument]` aracılığıyla kullanın (`@inject IStringLocalizer<SharedResource> L`). İşaretlemeye asla
    İngilizce metin yazmayın: `LocalizationTests` bu durumda başarısız olur (ürün ve protokol adları kısa bir izin listesindedir). `TranslationStyleTests`,
