@@ -58,19 +58,20 @@ public sealed class UsageRangeTests(SeededServerFixture fixture, PlaywrightFixtu
         Histogram = "0,0,0," + count.ToString(CultureInfo.InvariantCulture),
     };
 
-    private async Task<long> TotalAsync(ILocator scope)
+    private async Task<long> TotalAsync(ILocator scope, string stat = "total-requests")
     {
-        var text = await scope.GetByTestId("total-requests").Locator(".ci-stat-value").TextContentAsync() ?? "";
+        var text = await scope.GetByTestId(stat).Locator(".ci-stat-value").TextContentAsync() ?? "";
         return long.Parse(Regex.Replace(text, "[^0-9]", ""), CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Waits (bounded) until the shown request total is in [<paramref name="min"/>, <paramref name="max"/>] (the view reloads after a range change).</summary>
-    private async Task WaitForTotalAsync(ILocator scope, long min, long max)
+    /// <summary>Waits (bounded) until the shown request total is in [<paramref name="min"/>, <paramref name="max"/>] (the view loads its figures after it
+    /// shows, and reloads them after a range change).</summary>
+    private async Task WaitForTotalAsync(ILocator scope, long min, long max, string stat = "total-requests")
     {
         long total = -1;
         for (var attempt = 0; attempt < 50; attempt++)
         {
-            if (await scope.GetByTestId("total-requests").CountAsync() > 0 && (total = await TotalAsync(scope)) >= min && total <= max) return;
+            if (await scope.GetByTestId(stat).CountAsync() > 0 && (total = await TotalAsync(scope, stat)) >= min && total <= max) return;
             await Page.WaitForTimeoutAsync(200);
         }
         Assert.Fail($"The request total is {total}, expected {min}–{max}.");
@@ -138,7 +139,7 @@ public sealed class UsageRangeTests(SeededServerFixture fixture, PlaywrightFixtu
         await WaitForInteractiveAsync();
         await Expect(Presets.GetByRole(AriaRole.Radio, new() { Name = "Custom" })).ToHaveAttributeAsync("aria-checked", "true");
         await Expect(Page.GetByTestId("project-usage").GetByTestId("request-analytics")).ToBeVisibleAsync();
-        Assert.InRange(await TotalAsync(Page.GetByTestId("project-usage")), 98 * ProjectPerDay, 102 * ProjectPerDay);
+        await WaitForTotalAsync(Page.GetByTestId("project-usage"), 98 * ProjectPerDay, 102 * ProjectPerDay);
         await AssertThemesAsync("project-usage-custom");
 
         // Phone: the picker wraps (also with the custom fields open), nothing scrolls sideways.
@@ -169,8 +170,8 @@ public sealed class UsageRangeTests(SeededServerFixture fixture, PlaywrightFixtu
         await Page.GetByRole(AriaRole.Tab, new() { Name = "MCP" }).ClickAsync();
         var mcp = Page.GetByTestId("my-mcp-usage");
         await Expect(mcp).ToBeVisibleAsync();
-        var year = long.Parse(Regex.Replace(await mcp.GetByTestId("my-mcp-requests").Locator(".ci-stat-value").TextContentAsync() ?? "", "[^0-9]", ""), CultureInfo.InvariantCulture);
-        Assert.InRange(year, 362 * McpPerDay, 366 * McpPerDay + 1000);
+        // The figures load after the tab shows (0 until then).
+        await WaitForTotalAsync(mcp, 362 * McpPerDay, 366 * McpPerDay + 1000, "my-mcp-requests");
         await AssertThemesAsync("my-usage-1y");
 
         // The chat usage export follows a custom range.
