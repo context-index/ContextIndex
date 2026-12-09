@@ -1502,10 +1502,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Tax note `admin.plugins.cloud.purchase.tax-note` (element): 6 / 0 / 0 — **changed**
             - Users `admin.plugins.cloud.purchase.user-seats` (setting): 6 / 0 / 0 — **changed**
         - Not compatible (store) `admin.plugins.cloud.store.compatibility` (element): 6 / 0 / 0 — **changed**
-        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0 — **changed**
+        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0
           - Downloads of a plugin `admin.plugins.cloud.artifacts.dialog` (dialog): 8 / 0 / 0 — **changed**
             - Close `admin.plugins.cloud.artifacts.close` (action): 7 / 0 / 0 — **changed**
-            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0 — **changed**
+            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0
               - Download `admin.plugins.cloud.artifacts.download` (action): 8 / 0 / 0 — **changed**
               - Test badge `admin.plugins.cloud.artifacts.entry.test` (element): 7 / 0 / 0 — **changed**
         - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0
@@ -33486,7 +33486,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (99)
+### Pages with changed source files only (100)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 131 feature(s)
@@ -33504,8 +33504,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/observability`: 2 feature(s)
 - `administration/password-recovery`: 6 feature(s)
 - `administration/plugin-data`: 18 feature(s)
+- `administration/plugin-store`: 3 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
-- `administration/plugins`: 5 feature(s)
+- `administration/plugins`: 7 feature(s)
 - `administration/resource-limits`: 41 feature(s)
 - `administration/security-and-audit`: 42 feature(s)
 - `administration/security-hardening`: 2 feature(s)
