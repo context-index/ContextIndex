@@ -51,10 +51,10 @@ idiomas tem um ficheiro por conjunto de recursos.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | Os textos da interface da referência da API (Scalar) para os idiomas que o Scalar não inclui |
 
 Quando falta uma chave num idioma, é utilizado o texto em inglês, em todas as culturas do idioma (`pt-PT` e `pt-BR` usam `pt`,
-`de-CH` usa `de`). Até o projeto se tornar público, uma chave assim é uma **tradução pendente**: as alterações acrescentam textos novos apenas em inglês, os
-testes indicam as chaves pendentes (o seu número e as primeiras) em vez de falharem, e as traduções são feitas uma única vez, na
-passagem de tradução anterior à publicação. Essa passagem termina com os testes executados com `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, em que uma tradução pendente
-volta a falhar, pelo que nenhuma chega a uma versão publicada (consulte [Testes](#tests)).
+`de-CH` usa `de`).
+Cada alteração acrescenta os seus textos nos nove idiomas na mesma alteração. Uma chave que só existe em inglês é uma **tradução pendente**: por
+predefinição, os testes indicam as chaves pendentes (o seu número e as primeiras) em vez de falharem. A CI executa-os com
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, em que uma tradução pendente falha, pelo que nenhuma chega a `main` nem a uma versão publicada (consulte [Testes](#tests)).
 
 ### Nomes das chaves {#key-names}
 
@@ -226,10 +226,10 @@ A interface em árabe deve ler-se como se tivesse sido escrita em árabe, e não
 ## Adicionar ou alterar um texto {#adding-or-changing-a-text}
 
 1. Adicione ou altere o texto em inglês em `SharedResource.resx`, com uma chave que tenha o prefixo da respetiva área.
-2. Não altere os outros idiomas: a chave fica pendente neles e mostra o texto em inglês até à passagem de tradução anterior à publicação
-   (`media translations export --pending`, `tools/media/README.md`). Os testes indicam um idioma a que falte a chave, e falham quando um
-   idioma tem uma chave a mais, um valor vazio ou marcadores de posição diferentes (e, com `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, também
-   quando falta a chave). Um teste que verifica o texto em todos os idiomas ignora os idiomas em que está pendente:
+2. Traduza-o na mesma alteração para cada `SharedResource.<code>.resx` (leia primeiro `media translations context <key>` e respeite o glossário,
+   `tools/media/README.md`). Os testes falham quando falta a chave num idioma (a CI executa-os com `CONTEXTINDEX_STRICT_TRANSLATIONS=1`) ou quando
+   um idioma tem uma chave a mais, um valor vazio ou marcadores de posição diferentes. Um teste que verifica o texto em todos os idiomas ignora os
+   idiomas em que uma chave mais antiga ainda está pendente:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use o texto no componente através de `L["Key"]` ou `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Nunca
    escreva texto em inglês na marcação: `LocalizationTests` falha quando o encontra (os nomes de produtos e protocolos constam de uma pequena lista de permissões). `TranslationStyleTests`

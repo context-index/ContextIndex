@@ -51,10 +51,10 @@ language has one file per resource set.
 | `ScalarUi` | `ScalarUi.resx`, `ScalarUi.it.resx`, `ScalarUi.tr.resx`, `ScalarUi.el.resx` | `ApiReferenceLocalization` | The interface texts of the API reference (Scalar) for the languages Scalar does not ship |
 
 A key that is missing in a language falls back to the English text, in every culture of the language (`pt-PT` and `pt-BR` use `pt`,
-`de-CH` uses `de`). Until the project goes public such a key is a **pending translation**: changes add new texts in English only, the
-tests report the pending keys (their number and the first ones) instead of failing, and the translations are made once, in the
-pre-public translation pass. That pass ends with the tests run with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, where a pending translation
-fails again, so none reaches a release (see [Tests](#tests)).
+`de-CH` uses `de`).
+Every change adds its texts in all nine languages in the same change. A key that only English has is a **pending translation**: by
+default the tests report the pending keys (their number and the first ones) instead of failing. CI runs them with
+`CONTEXTINDEX_STRICT_TRANSLATIONS=1`, where a pending translation fails, so none reaches `main` or a release (see [Tests](#tests)).
 
 ### Key names {#key-names}
 
@@ -226,10 +226,10 @@ The Arabic interface must read as if it was written in Arabic, not translated wo
 ## Adding or changing a text {#adding-or-changing-a-text}
 
 1. Add or change the English text in `SharedResource.resx`, with a key that has the prefix of its area.
-2. Leave the other languages alone: the key is pending there and shows the English text until the pre-public translation pass
-   (`media translations export --pending`, `tools/media/README.md`). The tests report a language that misses the key, and fail when a
-   language has an extra key, an empty value or different placeholders (and, with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`, on the
-   missing key too). A test that checks the text in every language skips the languages where it is pending:
+2. Translate it in the same change into every `SharedResource.<code>.resx` (read `media translations context <key>` first and keep the
+   glossary, `tools/media/README.md`). The tests fail when a language misses the key (CI runs them with `CONTEXTINDEX_STRICT_TRANSLATIONS=1`),
+   has an extra key, an empty value or different placeholders. A test that checks the text in every language skips the languages where an
+   older key is still pending:
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use the text in the component through `L["Key"]` or `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Never
    write English text into markup: `LocalizationTests` fails on it (product and protocol names are on a short allow-list). `TranslationStyleTests`

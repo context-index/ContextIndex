@@ -2320,13 +2320,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:Support:Sponsors `config.support.sponsors` (setting): 0 / 0 / 0
     - ContextIndex:Support:Stripe `config.support.stripe` (setting): 0 / 0 / 0
     - ContextIndex:Support `config.support.validation` (behavior): 0 / 0 / 0
-  - Configuration: updates `config.updates` (section): 0 / 0 / 0 — **changed**
-    - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0 — **changed**
-    - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
-    - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0 — **changed**
-    - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 0 — **changed**
-    - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
-    - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: updates `config.updates` (section): 0 / 0 / 0
+    - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0
+    - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0
+    - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0
+    - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 0
+    - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 0
+    - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 0
   - Configuration: usage-statistics `config.usage-statistics` (section): 0 / 0 / 0
     - ContextIndex:UsageStatistics:Endpoint `config.usage-statistics.endpoint` (setting): 0 / 0 / 0
     - ContextIndex:UsageStatistics:MaxBatchesPerSend `config.usage-statistics.max-batches` (setting): 0 / 0 / 0
