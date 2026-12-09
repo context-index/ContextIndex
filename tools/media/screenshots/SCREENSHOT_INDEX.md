@@ -1471,9 +1471,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `profile/recovery-codes` | all | outdated | changed: style |
 | `profile/rename-method` | all | outdated | changed: style |
 | `profile/security` | all | outdated | changed: style |
-| `projects/change-database` | all | outdated | changed: style |
+| `projects/change-database` | all | outdated | changed: code, style |
 | `projects/compositions` | all | outdated | changed: style |
-| `projects/database` | all | outdated | changed: style |
+| `projects/database` | all | outdated | changed: code, style |
 | `projects/detail` | all | outdated | changed: code, style |
 | `projects/file-limits` | all | outdated | changed: style |
 | `projects/links` | all | outdated | changed: code, style |
