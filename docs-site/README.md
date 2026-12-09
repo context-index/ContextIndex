@@ -14,7 +14,8 @@ them.
 ## Requirements
 
 - Node.js 20 or later (Node 24 is used for development). The site is the only part of the repository that needs Node.
-- No network access at runtime: the site loads no fonts, scripts or search services from third parties. Fonts are the product's own
+- No network access at runtime: the site loads no fonts, scripts or search services from third parties. The one exception is the intro
+  video on the home page, which loads from YouTube (`youtube-nocookie.com`) only after a click. Fonts are the product's own
   files (`src/ContextIndex.Web/wwwroot/fonts`, bundled at build time), search is a local index built with the site
   ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)).
 

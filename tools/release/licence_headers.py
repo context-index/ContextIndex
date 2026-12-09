@@ -67,11 +67,11 @@ def comment_style(path):
         return "@* ", " *@"
     if ext == ".mdx" or (ext == ".md" and path.parts[:2] in {("docs-site", "docs"), ("docs-site", "i18n")}):
         return "{/* ", " */}"
-    if ext in {".md", ".html", ".xml", ".csproj", ".props", ".targets", ".resx", ".plist"}:
+    if ext in {".md", ".html", ".xml", ".csproj", ".props", ".targets", ".resx", ".plist", ".wxs"}:
         return "<!-- ", " -->"
     if ext == ".sql":
         return "-- ", ""
-    if (ext in {".sh", ".py", ".ps1", ".yaml", ".yml", ".toml", ".ini", ".service", ".sln"}
+    if (ext in {".sh", ".py", ".ps1", ".yaml", ".yml", ".toml", ".ini", ".service", ".sln", ".spec"}
             or path.name in {".gitignore", ".git-blame-ignore-revs", ".dockerignore", ".gitattributes", ".npmrc", "CODEOWNERS", "Dockerfile", "pre-commit"}):
         return "# ", ""
     raise ValueError(f"{path}: choose a comment style or record its licence in REUSE.toml")

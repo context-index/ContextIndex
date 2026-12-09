@@ -17,7 +17,7 @@
 @* Administration → Updates: installed build facts, the optional update check (off until enabled), release notes of newer releases
    (rendered without HTML), and the upgrade path: for direct installations the in-app installation an administrator starts (prepare,
    restart, automatic rollback; UpdateInstallPanel) or the verified download and manual steps, for containers the image commands (a
-   container never replaces its own files). No demo data: everything comes from the last real check. *@
+   container never replaces its own files), for installer packages the package manager's commands. No demo data: everything comes from the last real check. *@
 
 <BrandedPageTitle>@L["NavUpdates"]</BrandedPageTitle>
 
@@ -72,7 +72,12 @@
                                 <dd>@Ui.Date(status.Installed.BuildTimestamp)@if (status.Installed.BuildTimestampApproximate) { @(" ")<span class="ci-xs ci-muted">@L["UpdBuildDateFileTime"]</span> }</dd>
                             </div>
                             <div><dt>@L["Runtime"]</dt><dd>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription · <span class="ci-mono">@status.RuntimeIdentifier</span></dd></div>
-                            <div><dt>@L["UpdDeployment"]</dt><dd data-testid="update-deployment">@(status.Deployment == DeploymentKind.Container ? L["UpdDeploymentContainer"] : L["UpdDeploymentDirect"])</dd></div>
+                            <div><dt>@L["UpdDeployment"]</dt><dd data-testid="update-deployment">@(status.Deployment switch
+                            {
+                                DeploymentKind.Container => L["UpdDeploymentContainer"],
+                                DeploymentKind.Package => L["UpdDeploymentPackage", status.PackageSource ?? "–"],
+                                _ => L["UpdDeploymentDirect"],
+                            })</dd></div>
                             <div><dt>@L["UpdPluginApi"]</dt><dd>@ContextIndex.Core.Plugins.PluginSdk.ApiVersion</dd></div>
                         </dl>
                         @* The installed version's own notes (embedded in the build, no network). *@
@@ -155,6 +160,26 @@
                                 <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning" data-testid="update-container-downgrade">@L["UpdContainerDowngradeWarning"]</Callout>
                                 <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
                                 <p class="ci-help">@L["UpdNoDockerSocket"]</p>
+                            </div>
+                        }
+                        else if (status.Deployment == DeploymentKind.Package)
+                        {
+                            @* The package manager owns the program files: the new package is installed with it, never by the application. *@
+                            <div class="ci-stack" data-testid="update-package" data-ui-id="admin.updates.upgrade.package">
+                                <p>@L["UpdPackageIntro", status.PackageSource ?? "–"]</p>
+                                @if (target.HtmlUrl is { } releaseUrl)
+                                {
+                                    <div class="ci-cluster">
+                                        <Button Variant="ButtonVariant.Secondary" Href="@releaseUrl" Target="_blank" IconEnd="@Icons.External"
+                                                AriaLabel="@($"{L["PluginReleasePage"]} {L["ChatOpensInNewTab"]}")" data-ui-id="admin.updates.upgrade.package.release-page"
+                                                data-testid="update-package-release">@L["PluginReleasePage"]</Button>
+                                    </div>
+                                }
+                                @foreach (var command in install?.ManualCommands ?? [])
+                                {
+                                    <CodeBlock Language="@command.Language" Title="@L["UpdCmdPackage"]" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
+                                }
+                                <Callout Tone="Tone.Warning" Dense="true" Icon="@Icons.Warning">@L["UpdRollbackWarning"]</Callout>
                             </div>
                         }
                         else
@@ -273,6 +298,11 @@
         if (status.Deployment == DeploymentKind.Container)
         {
             usage.Count(feature, "updates.install.view.container");
+            return;
+        }
+        if (status.Deployment == DeploymentKind.Package)
+        {
+            usage.Count(feature, "updates.install.view.package");
             return;
         }
         usage.Count(feature, install.Readiness.Possible ? "updates.install.view.possible" : "updates.install.view.blocked");

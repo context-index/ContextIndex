@@ -116,7 +116,7 @@ const config: Config = {
   },
 
   // Preview phase: not indexed by search engines. The site loads nothing from third parties (no analytics, no font CDN, no
-  // external search service).
+  // external search service). The one exception: the home page's intro video loads from YouTube, only after a click.
   noIndex: true,
 
   i18n: {

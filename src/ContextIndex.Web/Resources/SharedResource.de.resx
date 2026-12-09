@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Bereitstellung</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Container-Image</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Direkte Installation</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Installationspaket ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Plugin-API-Version</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Update-Prüfung</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>Neueste Version (gewählter Kanal)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Update-Einstellungen gespeichert.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Upgrade auf {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Diese Instanz läuft aus einem Container-Image. Aktualisiere, indem du die Image-Version änderst; ContextIndex steuert Docker nie selbst.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Diese Instanz wurde mit einem Installationspaket ({0}) installiert. Die Programmdateien gehören dem Paketmanager, deshalb ersetzt ContextIndex sie nicht: Erstelle eine Sicherung und installiere dann das neue Paket des Releases mit dem Paketmanager.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Mit dem Paketmanager aktualisieren</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Befehle (Produktions-Compose-Dateien)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Ein Zurücksetzen auf die vorherige Version macht Datenbankmigrationen nicht rückgängig: Stelle die vor dem Upgrade erstellte Sicherung wieder her (siehe docs/UPGRADING.md). Ein Upgrade löscht nie persistente Daten.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Der Webprozess hat keinen Zugriff auf den Docker-Socket; ein Administrator erstellt den Container neu.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed ist false: Update-Prüfungen, Downloads und Installationen sind ausgeschaltet.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall ist false: Updates installiert der Betreiber (verwaltete Installation).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Diese Instanz läuft aus einem Container-Image. Ein Container kann sein eigenes Image nicht ersetzen, und geänderte Programmdateien gingen beim nächsten Neuerstellen des Containers verloren (die Anwendung fiele unbemerkt auf die alte Version zurück). Lade das neue Image-Tag herunter und erstelle den Container neu.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>Diese Instanz wurde mit einem Installationspaket ({0}) installiert, daher gehören die Programmdateien dem Paketmanager. Installiere stattdessen das neue Paket des Releases mit dem Paketmanager.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Dies ist ein Entwicklungs-Build (aus dem Quellcode gebaut); er wurde nicht aus einem Release-Archiv installiert.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>Das Programm läuft nicht aus einem entpackten Release-Archiv (einem Ordner mit web/, cli/ und VERSION), zum Beispiel mit dotnet run, als .NET-Tool oder in einem eigenen Aufbau. Installiere die neue Version von Hand.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Nur der Web-Host installiert Updates (er hält an und startet sich selbst neu).</value></data>

@@ -1,6 +1,6 @@
 ---
 title: "contextindex service"
-description: "Web sunucusunu Windows hizmeti veya systemd hizmeti olarak kaydetme, kaldırma ve durumunu gösterme: seçenekler, her adımın yaptığı işlemler, çıktı, veri dizini notları ve çıkış kodları."
+description: "Web sunucusunu Windows hizmeti, systemd hizmeti veya launchd arka plan hizmeti olarak kaydetme, kaldırma ve durumunu gösterme: seçenekler, her adımın yaptığı işlemler, çıktı, veri dizini notları ve çıkış kodları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -8,8 +8,7 @@ description: "Web sunucusunu Windows hizmeti veya systemd hizmeti olarak kaydetm
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
 `contextindex service`, bir sürüm arşivinin **web sunucusunu** işletim sistemi hizmeti olarak kaydeder, kaldırır ve
-durumunu gösterir. **Windows hizmetleri** ve **systemd** (Linux) ile çalışır. macOS'ta `service` komutu yoktur: sürüm arşivindeki
-launchd örneğini kullanın ([macOS (launchd)](../administration/running-as-a-service.md#macos-launchd)).
+durumunu gösterir. **Windows hizmetleri**, **systemd** (Linux) ve **launchd** (macOS) ile çalışır.
 
 ```text
 contextindex service install [--web <path>] [--data <dir>] [--name <name>] [--account LocalService|NetworkService|LocalSystem]
@@ -19,7 +18,7 @@ contextindex service status [--name <name>]
 ```
 
 Diğer komutlardan farklı olarak `service` hiçbir veritabanını açmaz ve kendine ait bir veri dizini gerektirmez. İşletim sisteminin araçlarını
-(`sc.exe`, kayıt defteri, `useradd`, `systemctl`) çalıştırır. Hizmetin çalışmaya başladıktan sonra yaptığı işlemler ve varsayılanların
+(`sc.exe`, kayıt defteri, `useradd`, `systemctl`, `dscl`, `launchctl`) çalıştırır. Hizmetin çalışmaya başladıktan sonra yaptığı işlemler ve varsayılanların
 dayandığı veri dizini kuralları [Hizmet olarak çalıştırma](../administration/running-as-a-service.md) sayfasındadır.
 
 ## Seçenekler {#options}
@@ -27,10 +26,10 @@ dayandığı veri dizini kuralları [Hizmet olarak çalıştırma](../administra
 | Seçenek | Etkisi | Varsayılan |
 |---|---|---|
 | `--web <path>` | Hizmetin başlattığı web sunucusunun yürütülebilir dosyası. | Bu CLI'nin ait olduğu sürüm arşivinin `cli/` klasörünün yanındaki `web/ContextIndex.Web[.exe]` |
-| `--data <dir>` | Hizmetin ortamında açıkça ayarlanan veri dizini (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`); Linux `/var/lib/contextindex` |
-| `--name <name>` | Hizmetin adı. systemd birimi, bu adın küçük harfli biçimidir. | `ContextIndex` (birim `contextindex.service`) |
+| `--data <dir>` | Hizmetin ortamında açıkça ayarlanan veri dizini (`ContextIndex__DataDirectory`). | Windows `%ProgramData%\ContextIndex` (`C:\ProgramData\ContextIndex`); Linux `/var/lib/contextindex`; macOS `/Library/Application Support/ContextIndex` |
+| `--name <name>` | Hizmetin adı. systemd birimi, bu adın küçük harfli biçimidir; launchd etiketi ise `local.` ile bu adın küçük harfli biçimidir. | `ContextIndex` (birim `contextindex.service`, etiket `local.contextindex`) |
 | `--account <account>` | Windows: hizmet hesabı, `LocalService`, `NetworkService` veya `LocalSystem`. | `LocalService` |
-| `--user <user>` | Linux: hizmete ayrılmış sistem kullanıcısı (yoksa oluşturulur). | `contextindex` |
+| `--user <user>` | Linux ve macOS: hizmete ayrılmış sistem kullanıcısı (yoksa oluşturulur). | Linux `contextindex`; macOS `_contextindex` |
 | `--no-start` | Örneğin önce hesabını değiştirmek için hizmeti başlatmadan kaydeder (ve etkinleştirir). | hizmet başlatılır |
 
 `--data`, her komutta kullanılabilen genel seçenektir; `service install` için bu CLI çağrısının üzerinde çalıştığı veri dizinini değil,
@@ -168,6 +167,64 @@ Service contextindex.service: active (running)
 
 `status` root yetkileri gerektirmez.
 
+## macOS (launchd) {#macos}
+
+Komut **root** yetkisi gerektirir: `sudo` ile çalıştırın. root yetkisi olmadan `install` ve `uninstall` şu mesajla durur:
+<span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
+(veya <span class="ci-msg">Removing a launchd daemon needs root. …</span>) ve hiçbir şey yazmaz. Sürüm arşivini `/opt/contextindex`
+altına çıkarın ve `--web` seçeneğine [önerilen dizin düzenindeki](../administration/running-as-a-service.md#macos-launchd) `current` bağlantısını verin:
+hizmet kullanıcısı ev klasörünüzün içindeki klasörleri okuyamaz ve komut, web sunucusu `/Users` altında olduğunda uyarı verir.
+
+```bash
+sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
+contextindex service status
+sudo /opt/contextindex/current/cli/contextindex service uninstall
+```
+
+### install {#macos-install}
+
+1. **Hizmet kullanıcısı** `_contextindex` (veya `--user` ile belirtilen kullanıcı) yoksa `dscl` ile oluşturulur: aynı adlı ve aynı kimlikli
+   (500'ün altındaki en yüksek boş kimlik) bir grubu olan, oturum açma kabuğu (`/usr/bin/false`) ve parolası olmayan, ev dizini
+   olarak veri dizinini kullanan gizli bir sistem kullanıcısı.
+2. **Veri dizini** (`--data`, varsayılan `/Library/Application Support/ContextIndex`), hizmet kullanıcısı için `0700` izinleriyle oluşturulur.
+   Veri dizini mevcut bir kullanıcının ev dizininin içindeyse üst klasörler o kullanıcı için oluşturulur.
+3. **Günlük dosyası** `/Library/Logs/ContextIndex/contextindex.log`, root'a ait bir klasörde yalnızca hizmet kullanıcısı için (`0600` izinleriyle)
+   oluşturulur. Yeni bir kurulumun tek kullanımlık kurulum token'ı da dahil olmak üzere barındırıcının konsol çıktısını alır.
+4. **Arka plan hizmeti** `/Library/LaunchDaemons/local.contextindex.plist`, sürüm arşivindeki örnekten
+   (`contrib/launchd/local.contextindex.plist`), bu kurulumun web sunucusu, kullanıcısı, grubu, veri dizini ve günlük dosyasıyla yazılır.
+5. `launchctl enable system/local.contextindex` ve `launchctl bootstrap system /Library/LaunchDaemons/local.contextindex.plist` çalıştırılır;
+   bu, hizmeti başlatır (`--no-start` ile: yalnızca `enable`; arka plan hizmeti bu durumda bir sonraki sistem açılışında başlar). Her komut
+   başında `+` ile yazdırılır.
+
+```text
+Installed and started the launchd daemon local.contextindex as user '_contextindex' with the data directory /Library/Application Support/ContextIndex.
+Log: sudo tail -f /Library/Logs/ContextIndex/contextindex.log. Open http://127.0.0.1:5184 (default address) to complete the first-run setup of a new installation.
+```
+
+Komut, özellik listesi zaten varsa (<span class="ci-msg">error: /Library/LaunchDaemons/local.contextindex.plist
+already exists. Remove the service first: contextindex service uninstall</span>) ve bir adım başarısız olursa durur (adımı ve çıkış
+kodunu belirtir; `launchctl print system/local.contextindex` komutunu ve günlük dosyasını önerir).
+
+### uninstall {#macos-uninstall}
+
+`launchctl bootout system/local.contextindex` (arka plan hizmetini düzgün biçimde durdurur ve bitmesini bekler) ve
+`rm -f /Library/LaunchDaemons/local.contextindex.plist` çalıştırılır. **Hizmet kullanıcısı, veri dizini ve günlük korunur** (artık
+gerekmediğinde `dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` ve `rm -r` ile kaldırın).
+
+### status {#macos-status}
+
+```text
+Service local.contextindex: running
+  property list:  /Library/LaunchDaemons/local.contextindex.plist
+  user:           _contextindex
+  executable:     /opt/contextindex/current/web/ContextIndex.Web
+  main process:   48213 (last exit code (never exited))
+  data directory: /Library/Application Support/ContextIndex
+  log:            /Library/Logs/ContextIndex/contextindex.log
+```
+
+`status` root yetkileri gerektirmez. Kurulu ancak yüklenmemiş bir arka plan hizmeti (`--no-start` sonrasında) `not loaded` olarak gösterilir.
+
 ## Hizmetin hangi kurulumu kullanıma sunduğu {#which-installation}
 
 Hizmet hiçbir zaman **sizin** kullanıcı hesabınızın veri dizinini kullanmaz. `install`, hizmetin veri dizininde ne bulacağını belirtir:
@@ -186,8 +243,8 @@ kurulumu taşıyın: [Mevcut kurulum](../administration/running-as-a-service.md#
 
 | Kod | `install`, `uninstall` | `status` |
 |---|---|---|
-| `0` | Tamamlandı (kaldırılacak bir şey olmadığında da) | Hizmet çalışıyor (systemd: `active`) |
-| `2` | Bir `error:` satırı nedenini belirtir: yönetici hakları yok, hizmet zaten var, web sunucusu bulunamadı, systemd çalışmıyor, bir adım başarısız oldu | Durum okunamadı |
+| `0` | Tamamlandı (kaldırılacak bir şey olmadığında da) | Hizmet çalışıyor (systemd: `active`; launchd: `running`) |
+| `2` | Bir `error:` satırı nedenini belirtir: yönetici hakları veya root yetkisi (macOS) yok, hizmet zaten var, web sunucusu bulunamadı, systemd çalışmıyor, bir adım başarısız oldu | Durum okunamadı |
 | `3` | – | Kurulu, ancak çalışmıyor |
 | `4` | – | Kurulu değil |
 
@@ -196,7 +253,7 @@ kurulumu taşıyın: [Mevcut kurulum](../administration/running-as-a-service.md#
 ## İlgili sayfalar {#related-pages}
 
 - [Hizmet olarak çalıştırma](../administration/running-as-a-service.md): hizmet yöneticisi entegrasyonu, veri dizini kuralları,
-  systemd birimi ve güvenlik önlemleri, GPU erişimi ve launchd örneği.
+  systemd birimi ve güvenlik önlemleri, GPU erişimi ve launchd arka plan hizmeti.
 - [Veri dizini](../administration/data-directory.md).
 - [Windows](../installation/windows.md), [Linux](../installation/linux.md) ve [macOS](../installation/macos.md) kurulumu.
 - [CLI başvurusu](./index.md).

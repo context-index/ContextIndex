@@ -84,9 +84,9 @@ More, also for apps started from the Dock and for *command not found*: [Installi
 ## 4. Start at login (launchd) {#4-start-at-login-launchd}
 
 ContextIndex has no menu bar item and no login item of its own. A launch agent starts it when you log in and restarts it if it stops.
-The archive ships a sample, `contrib/launchd/local.contextindex.plist`, for an installation under `/opt/contextindex/current`; it is
-described on [Running as a service](../administration/running-as-a-service.md#macos-launchd). For the folder of this page, write
-the agent like this:
+(The archive's sample `contrib/launchd/local.contextindex.plist` is a system-wide daemon, described on
+[Running as a service](../administration/running-as-a-service.md#macos-launchd).) For the folder of this page, write the agent like
+this:
 
 ```xml title="~/Library/LaunchAgents/org.contextindex.web.plist"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -118,7 +118,8 @@ tail -f ~/Library/Logs/ContextIndex.log                       # the log
 
 The agent runs as you, so it uses your data directory and can read your repositories. launchd stops it with `SIGTERM`, and the host
 shuts down gracefully (running indexing runs end as *Interrupted*); add `<key>ExitTimeOut</key><integer>45</integer>` to give it the
-full 30 seconds. There is no `contextindex service` command for macOS.
+full 30 seconds. To start ContextIndex with the computer, without a login and as a separate system user, install it as a launchd
+daemon instead: `sudo contextindex service install` ([Running as a service](../administration/running-as-a-service.md#macos-launchd)).
 
 launchd starts programs with a minimal `PATH`. If Git was installed with Homebrew, add an `EnvironmentVariables` entry with
 `PATH` = `/opt/homebrew/bin:/usr/bin:/bin` to the plist, or Git-aware indexing falls back to plain folders. Configuration keys go

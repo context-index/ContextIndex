@@ -7947,7 +7947,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 
 ### `DeploymentKind` {#schema-deploymentkind}
 
-Type: one of `Direct`, `Container`.
+Type: one of `Direct`, `Container`, `Package`.
 
 ### `DeploymentMode` {#schema-deploymentmode}
 
@@ -11114,6 +11114,7 @@ Type: one of `None`, `WindowsService`, `Systemd`, `Launchd`.
 | `installed` | [`ProductBuild`](#schema-productbuild) | yes |  |
 | `runtimeIdentifier` | string | yes |  |
 | `deployment` | [`DeploymentKind`](#schema-deploymentkind) | yes |  |
+| `packageSource` | string, nullable | no |  |
 | `settings` | [`UpdateSettings`](#schema-updatesettings) | yes |  |
 | `allowedByConfiguration` | boolean | yes |  |
 | `repository` | string, nullable | no |  |

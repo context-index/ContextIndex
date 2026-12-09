@@ -2,8 +2,9 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-import React, {type ReactNode} from 'react';
+import React, {useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import Translate, {translate} from '@docusaurus/Translate';
 import clsx from 'clsx';
@@ -76,9 +77,62 @@ const sections: Section[] = [
   },
 ];
 
+const VIDEO_ID = 'CbO4Fdy7XvA';
+const VIDEO_MP4 =
+  'https://huggingface.co/datasets/context-index/media/resolve/main/videos/intro/2026-12-06/en/contextindex-intro-v5.en.mp4';
+
+/* The intro video, click-to-load: until the click the page holds only the self-hosted poster, so nothing is requested from YouTube. */
+function IntroVideo(): ReactNode {
+  const [playing, setPlaying] = useState(false);
+  const poster = useBaseUrl('/img/intro/contextindex-intro-v5.poster.webp');
+  const title = translate({id: 'home.video.title', message: 'ContextIndex intro video'});
+  return (
+    <section className={styles.video} aria-label={title}>
+      <div className={styles.frame}>
+        {playing ? (
+          <iframe
+            // The button that had the focus is gone: the player takes it over.
+            ref={frame => frame?.focus()}
+            src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1`}
+            title={title}
+            loading="lazy"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <button
+            type="button"
+            className={styles.poster}
+            aria-label={translate({id: 'home.video.play', message: 'Play the intro video (1:48), loads YouTube'})}
+            onClick={() => setPlaying(true)}>
+            <img src={poster} alt="" width="1280" height="720" />
+            <span className={styles.play} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          </button>
+        )}
+      </div>
+      <p className={styles.videoNote}>
+        <span>
+          <Translate id="home.video.note">Playing loads the video from YouTube.</Translate>
+        </span>
+        <Link href={`https://youtu.be/${VIDEO_ID}`}>
+          <Translate id="home.video.youtube">Watch on YouTube</Translate>
+        </Link>
+        <Link href={VIDEO_MP4}>
+          <Translate id="home.video.mp4">MP4 file</Translate>
+        </Link>
+      </p>
+    </section>
+  );
+}
+
 /*
  * The documentation's home page in the website's visual language (contextindex-website: wwwroot/css/home.css): the hero with the eyebrow,
- * the display headline, the introduction and the two buttons, then the sections as feature cards. Styles: index.module.css.
+ * the display headline, the introduction and the two buttons, then the intro video and the sections as feature cards. Styles: index.module.css.
  */
 export default function Home(): ReactNode {
   return (
@@ -115,6 +169,8 @@ export default function Home(): ReactNode {
             </div>
           </div>
         </section>
+
+        <IntroVideo />
 
         <section className={styles.sections} aria-label={translate({id: 'home.sections', message: 'Sections of the documentation'})}>
           <ul className={styles.grid} role="list">

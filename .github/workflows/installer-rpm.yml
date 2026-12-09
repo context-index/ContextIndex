@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# RPM packages (Fedora, RHEL and rebuilds) for x86_64 and aarch64: builds the self-contained archive (scripts/release/build-artifact.sh),
+# packages it (scripts/release/package-rpm.sh, packaging/rpm/contextindex.spec), lints it (rpmlint on Fedora) and tests it in containers
+# with systemd (scripts/release/test-rpm.sh: install and service, upgrade, removal, reinstall) on Fedora and AlmaLinux 9.
+# Nothing is signed or published; the packages are kept as workflow artifacts.
+name: RPM installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version the archive and the package are built with (X.Y.Z[-pre])"
+        required: false
+        type: string
+        default: "0.9.0-beta.1"
+  push:
+    branches: [maintainer/installer-rpm]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-rpm-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rpm:
+    name: "RPM ${{ matrix.rid }}"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version || '0.9.0-beta.1' }}
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "11.0.x"
+      - name: Build the self-contained archive
+        run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Build the package, and a newer one for the upgrade test
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q rpm
+          # The upgrade goes from the pre-release to its release (checks that X.Y.Z~pre sorts first), or from X.Y.Z to X.Y.(Z+1).
+          if [[ "$VERSION" == *-* ]]; then NEWER=${VERSION%%-*}; else IFS=. read -r major minor patch <<<"$VERSION"; NEWER=$major.$minor.$((patch + 1)); fi
+          scripts/release/package-rpm.sh "$VERSION" "$RID" "dist/contextindex-$VERSION-$RID.tar.gz" rpm
+          scripts/release/package-rpm.sh "$NEWER" "$RID" "dist/contextindex-$VERSION-$RID.tar.gz" rpm-newer
+          rpm -qip rpm/*.rpm
+          rpm -qp --requires rpm/*.rpm
+          rpm -qp --scripts rpm/*.rpm
+      - name: rpmlint (Fedora; fails on errors, deliberate findings are filtered in packaging/rpm/rpmlint.toml)
+        run: >-
+          docker run --rm -v "$PWD/rpm:/pkgs:ro" -v "$PWD/packaging/rpm:/config:ro" fedora:latest
+          sh -c 'dnf install -y -q rpmlint >/dev/null && rpmlint -c /config/rpmlint.toml /pkgs/*.rpm'
+      - name: Test on Fedora (install, service, upgrade, removal, reinstall)
+        run: scripts/release/test-rpm.sh rpm/*.rpm rpm-newer/*.rpm fedora:latest
+      - name: Test on AlmaLinux 9 (RHEL 9 family)
+        run: scripts/release/test-rpm.sh rpm/*.rpm rpm-newer/*.rpm almalinux:9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rpm-${{ matrix.rid }}
+          path: rpm/*.rpm
+          if-no-files-found: error
+          retention-days: 14

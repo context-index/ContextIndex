@@ -2316,6 +2316,7 @@
   <data name="UpdDeployment" xml:space="preserve"><value>Implementação</value></data>
   <data name="UpdDeploymentContainer" xml:space="preserve"><value>Imagem de contentor</value></data>
   <data name="UpdDeploymentDirect" xml:space="preserve"><value>Instalação direta</value></data>
+  <data name="UpdDeploymentPackage" xml:space="preserve"><value>Pacote de instalação ({0})</value></data>
   <data name="UpdPluginApi" xml:space="preserve"><value>Versão da API de plugins</value></data>
   <data name="UpdCheckSection" xml:space="preserve"><value>Verificação de atualizações</value></data>
   <data name="UpdLatest" xml:space="preserve"><value>Versão mais recente (canal selecionado)</value></data>
@@ -2341,6 +2342,8 @@
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Definições de atualização guardadas.</value></data>
   <data name="UpdHowToUpgrade" xml:space="preserve"><value>Atualizar para {0}</value></data>
   <data name="UpdContainerIntro" xml:space="preserve"><value>Esta instância é executada a partir de uma imagem de contentor. Atualize alterando a versão da imagem; o ContextIndex nunca controla o próprio Docker.</value></data>
+  <data name="UpdPackageIntro" xml:space="preserve"><value>Esta instância foi instalada por um pacote de instalação ({0}). Os seus ficheiros de programa pertencem ao gestor de pacotes, por isso o ContextIndex não os substitui: faça uma cópia de segurança e depois instale o novo pacote da versão com o gestor de pacotes.</value></data>
+  <data name="UpdCmdPackage" xml:space="preserve"><value>Atualizar com o gestor de pacotes</value></data>
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandos (ficheiros Compose de produção)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Reverter para a versão anterior não reverte as migrações da base de dados: restaure a cópia de segurança feita antes da atualização (consulte docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>O processo web não tem acesso ao socket do Docker; um administrador recria o contentor.</value></data>
@@ -2442,6 +2445,7 @@
   <data name="Svc_UpdateBlockDisabledByConfiguration" xml:space="preserve"><value>ContextIndex:Updates:Allowed é false: as verificações, transferências e instalações de atualizações estão desativadas.</value></data>
   <data name="Svc_UpdateBlockDisabledByPolicy" xml:space="preserve"><value>ContextIndex:Updates:InAppInstall é false: as atualizações são instaladas pelo operador (instalação gerida).</value></data>
   <data name="Svc_UpdateBlockContainer" xml:space="preserve"><value>Esta instância é executada a partir de uma imagem de contentor. Um contentor não consegue substituir a sua própria imagem, e os ficheiros do programa alterados perder-se-iam (e a aplicação voltaria sem aviso à versão anterior) da próxima vez que o contentor fosse recriado. Obtenha a nova etiqueta da imagem e recrie o contentor.</value></data>
+  <data name="Svc_UpdateBlockPackage" xml:space="preserve"><value>Esta instância foi instalada por um pacote de instalação ({0}), por isso os seus ficheiros de programa pertencem ao gestor de pacotes. Em vez disso, instale o novo pacote da versão com o gestor de pacotes.</value></data>
   <data name="Svc_UpdateBlockDevelopmentBuild" xml:space="preserve"><value>Esta é uma compilação de desenvolvimento (compilada a partir do código-fonte); não foi instalada a partir de um arquivo de versão.</value></data>
   <data name="Svc_UpdateBlockUnknownLayout" xml:space="preserve"><value>O programa não é executado a partir de um arquivo de versão extraído (uma pasta com web/, cli/ e VERSION), por exemplo com dotnet run, como ferramenta .NET ou com uma estrutura própria. Instale a nova versão manualmente.</value></data>
   <data name="Svc_UpdateBlockNoRestartHost" xml:space="preserve"><value>Só o host web instala atualizações (para e reinicia-se a si próprio).</value></data>
