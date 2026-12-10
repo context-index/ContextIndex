@@ -34,24 +34,34 @@ internal static class AgentCommands
                 throw new AgentException($"This computer is already enrolled with {enrolled}. Use --force to replace the enrollment, or logout first.");
             await LogoutCoreAsync(context, workspace, quiet: true);
         }
-        var code = NormalizeCode(context.Get("code") ?? (context.Environment(EnrollCodeVariable) is { Length: > 0 } fromEnvironment ? fromEnvironment : null)
-                                 ?? ReadCode(context));
+        var given = context.Get("code") ?? (context.Environment(EnrollCodeVariable) is { Length: > 0 } fromEnvironment ? fromEnvironment : null);
+        if (given is not null && context.Has("browser")) throw new AgentException("Use either --code or --browser.");
+        // Without a code: the browser approval when asked for, or at an interactive terminal; a code on standard input otherwise (scripts).
+        var browser = given is null && (context.Has("browser") || !context.InputRedirected);
+        var code = browser ? null : NormalizeCode(given ?? ReadCode(context));
         var name = context.Get("name") ?? workspace.Settings.Settings.DeviceName ?? Environment.MachineName;
         if (name.Length is 0 or > 64) throw new AgentException("The device name must have 1 to 64 characters.");
         AgentEnrollResponse response;
         using (var anonymous = new AgentApiClient(server, null, workspace.Settings.Settings))
         {
-            try
+            if (code is null)
             {
-                response = await anonymous.EnrollAsync(new AgentEnrollRequest(code, name, Core.Versioning.ProductInfo.RuntimeIdentifier, AgentVersion.Current)
-                {
-                    OsDescription = Truncate(RuntimeInformation.OSDescription, 128),
-                }, context.CancellationToken);
+                response = await ConnectInBrowserAsync(context, anonymous, name);
             }
-            catch (AgentApiException ex) when (ex.Code == ClientAgentErrorCodes.InvalidCode || ex.Status is System.Net.HttpStatusCode.NotFound)
+            else
             {
-                throw new AgentException("The enrollment code is invalid, expired or already used. Create a new one in the dashboard (Account › Client agent).",
-                    AgentExitCodes.Failed, ex);
+                try
+                {
+                    response = await anonymous.EnrollAsync(new AgentEnrollRequest(code, name, Core.Versioning.ProductInfo.RuntimeIdentifier, AgentVersion.Current)
+                    {
+                        OsDescription = Truncate(RuntimeInformation.OSDescription, 128),
+                    }, context.CancellationToken);
+                }
+                catch (AgentApiException ex) when (ex.Code == ClientAgentErrorCodes.InvalidCode || ex.Status is System.Net.HttpStatusCode.NotFound)
+                {
+                    throw new AgentException("The enrollment code is invalid, expired or already used. Create a new one in the dashboard (Account › Client agent).",
+                        AgentExitCodes.Failed, ex);
+                }
             }
         }
         workspace.Tokens.Write(response.Token);
@@ -88,6 +98,82 @@ internal static class AgentCommands
         return AgentExitCodes.Success;
     }
 
+    /// <summary>Waits between two polls of the browser connect (tests replace it).</summary>
+    internal static Func<TimeSpan, CancellationToken, Task> ConnectDelay { get; set; } = (delay, token) => Task.Delay(delay, token);
+
+    /// <summary>Opens an address in the user's browser; false when it could not (tests replace it).</summary>
+    internal static Func<string, bool> OpenBrowser { get; set; } = OpenInBrowser;
+
+    /// <summary>
+    /// The browser approval (plan ticket P2-04): the server gives a user code; the user approves it on the dashboard's connect page, signed in
+    /// as usual; the agent polls until the request is approved (then it receives its device token once), denied or expired.
+    /// </summary>
+    private static async Task<AgentEnrollResponse> ConnectInBrowserAsync(AgentContext context, AgentApiClient api, string name)
+    {
+        AgentConnectStartResponse start;
+        try
+        {
+            start = await api.ConnectAsync(new AgentConnectStartRequest(name, Core.Versioning.ProductInfo.RuntimeIdentifier, AgentVersion.Current)
+            {
+                OsDescription = Truncate(RuntimeInformation.OSDescription, 128),
+            }, context.CancellationToken);
+        }
+        catch (AgentApiException ex) when (ex.Status is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.MethodNotAllowed)
+        {
+            throw new AgentException("This server does not offer the browser approval. Create an enrollment code in the dashboard and pass it with --code.",
+                AgentExitCodes.Failed, ex);
+        }
+        // The instructions go to standard error with --json, so standard output stays one JSON document.
+        var say = context.Json ? context.Error : context.Output;
+        say.WriteLine($"To connect this computer, open {start.VerificationUri} in your browser, sign in and approve the code {start.UserCode}.");
+        say.WriteLine($"Code: {start.UserCode}   valid until {start.ExpiresAt.ToLocalTime():HH:mm}");
+        if (!context.Has("no-open") && OpenBrowser(start.VerificationUriComplete)) say.WriteLine("The browser was opened. Waiting for the approval...");
+        else say.WriteLine("Waiting for the approval...");
+        say.Flush();
+        var interval = TimeSpan.FromSeconds(Math.Max(1, start.IntervalSeconds));
+        while (true)
+        {
+            await ConnectDelay(interval, context.CancellationToken);
+            AgentConnectPollResponse poll;
+            try
+            {
+                poll = await api.PollConnectAsync(start.DeviceCode, context.CancellationToken);
+            }
+            catch (AgentApiException ex) when (ex.IsTransient)
+            {
+                continue;
+            }
+            interval = TimeSpan.FromSeconds(Math.Max(1, poll.IntervalSeconds));
+            switch (poll.Status)
+            {
+                case AgentConnectStatuses.Approved when poll.Enrollment is { } enrollment:
+                    return enrollment;
+                case AgentConnectStatuses.Denied:
+                    throw new AgentException("The connect request was denied in the browser. Nothing was stored.", AgentExitCodes.Failed);
+                case AgentConnectStatuses.Expired:
+                    throw new AgentException("The connect request expired before it was approved. Run contextindex-agent enroll again.", AgentExitCodes.Failed);
+            }
+            if (DateTimeOffset.UtcNow > start.ExpiresAt.AddMinutes(1))
+                throw new AgentException("The connect request expired before it was approved. Run contextindex-agent enroll again.", AgentExitCodes.Failed);
+        }
+    }
+
+    private static bool OpenInBrowser(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)) return false;
+        try
+        {
+            var start = OperatingSystem.IsWindows() ? new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }
+                : new System.Diagnostics.ProcessStartInfo(OperatingSystem.IsMacOS() ? "open" : "xdg-open", uri.AbsoluteUri) { UseShellExecute = false };
+            using var process = System.Diagnostics.Process.Start(start);
+            return process is not null || OperatingSystem.IsWindows();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Normalizes an enrollment code (12 Crockford base32 characters, any case, with or without hyphens) to <c>XXXX-XXXX-XXXX</c>.</summary>
     internal static string NormalizeCode(string code)
     {
@@ -107,7 +193,7 @@ internal static class AgentCommands
         }
         return context.Input.ReadLine()?.Trim() is { Length: > 0 } line
             ? line
-            : throw new AgentException($"No enrollment code: pass --code <code>, set {EnrollCodeVariable} or type it when asked.");
+            : throw new AgentException($"No enrollment code: pass --code <code>, set {EnrollCodeVariable}, type it when asked, or use --browser.");
     }
 
     // ---- status and list ------------------------------------------------------------------------------------------------------------------
