@@ -92,28 +92,28 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     // ------------------------------------------------------------------ addresses
 
     [Theory]
-    [InlineData("", "en", "https://context-index.github.io/ContextIndex/docs/user-guide/overview")]
-    [InlineData("admin/models", "en", "https://context-index.github.io/ContextIndex/docs/user-guide/models-and-embeddings")]
-    [InlineData("admin/models?tab=catalog#profiles", "de", "https://context-index.github.io/ContextIndex/de/docs/user-guide/models-and-embeddings")]
-    [InlineData("projects/7/statistics", "ar", "https://context-index.github.io/ContextIndex/ar/docs/user-guide/projects")]
-    [InlineData("search?q=order", "fr", "https://context-index.github.io/ContextIndex/fr/docs/user-guide/search")]
-    [InlineData("documents/42", "it", "https://context-index.github.io/ContextIndex/it/docs/user-guide/search")]
-    [InlineData("chat/0b9c4b8e-3b7f-4a52-9f43-1d7a2f6e0c11", "es", "https://context-index.github.io/ContextIndex/es/docs/user-guide/ai-chat")]
-    [InlineData("admin/users", "pt", "https://context-index.github.io/ContextIndex/pt/docs/administration/users-and-access")]
-    [InlineData("admin/settings", "el", "https://context-index.github.io/ContextIndex/el/docs/administration/settings")]
-    [InlineData("monitoring/system", "tr", "https://context-index.github.io/ContextIndex/tr/docs/user-guide/system-monitor")]
-    [InlineData("admin/database-connections", "en", "https://context-index.github.io/ContextIndex/docs/administration/database-connections")]
-    [InlineData("admin/database", "en", "https://context-index.github.io/ContextIndex/docs/administration/database")]
-    [InlineData("plugins/contextindex.dark-mode/overview", "en", "https://context-index.github.io/ContextIndex/docs/plugins/dark-mode")]
-    [InlineData("plugins/contextindex.dark-mode/settings?tab=colours", "ar", "https://context-index.github.io/ContextIndex/ar/docs/plugins/dark-mode")]
-    [InlineData("admin/plugins/details/contextindex.amd-acceleration", "de", "https://context-index.github.io/ContextIndex/de/docs/plugins/amd-acceleration")]
-    [InlineData("admin/plugins/contextindex.nvidia-acceleration", "en", "https://context-index.github.io/ContextIndex/docs/plugins/nvidia-acceleration")]
-    [InlineData("admin/plugins/store?plugin=contextindex.dark-mode#plugin-catalog", "ar", "https://context-index.github.io/ContextIndex/ar/docs/plugins/dark-mode")]
-    [InlineData("admin/plugins/store?plugin=example.other", "en", "https://context-index.github.io/ContextIndex/docs/administration/plugin-store")]
-    [InlineData("admin/plugins/details/example.other", "en", "https://context-index.github.io/ContextIndex/docs/administration/plugins")]
-    [InlineData("plugins/example.other/page", "en", "https://context-index.github.io/ContextIndex/docs/administration/plugin-ui")]
-    [InlineData("ui-kit", "en", "https://context-index.github.io/ContextIndex/")]
-    [InlineData("ui-kit", "de", "https://context-index.github.io/ContextIndex/de/")]
+    [InlineData("", "en", "https://docs.contextindex.ch/docs/user-guide/overview")]
+    [InlineData("admin/models", "en", "https://docs.contextindex.ch/docs/user-guide/models-and-embeddings")]
+    [InlineData("admin/models?tab=catalog#profiles", "de", "https://docs.contextindex.ch/de/docs/user-guide/models-and-embeddings")]
+    [InlineData("projects/7/statistics", "ar", "https://docs.contextindex.ch/ar/docs/user-guide/projects")]
+    [InlineData("search?q=order", "fr", "https://docs.contextindex.ch/fr/docs/user-guide/search")]
+    [InlineData("documents/42", "it", "https://docs.contextindex.ch/it/docs/user-guide/search")]
+    [InlineData("chat/0b9c4b8e-3b7f-4a52-9f43-1d7a2f6e0c11", "es", "https://docs.contextindex.ch/es/docs/user-guide/ai-chat")]
+    [InlineData("admin/users", "pt", "https://docs.contextindex.ch/pt/docs/administration/users-and-access")]
+    [InlineData("admin/settings", "el", "https://docs.contextindex.ch/el/docs/administration/settings")]
+    [InlineData("monitoring/system", "tr", "https://docs.contextindex.ch/tr/docs/user-guide/system-monitor")]
+    [InlineData("admin/database-connections", "en", "https://docs.contextindex.ch/docs/administration/database-connections")]
+    [InlineData("admin/database", "en", "https://docs.contextindex.ch/docs/administration/database")]
+    [InlineData("plugins/contextindex.dark-mode/overview", "en", "https://docs.contextindex.ch/docs/plugins/dark-mode")]
+    [InlineData("plugins/contextindex.dark-mode/settings?tab=colours", "ar", "https://docs.contextindex.ch/ar/docs/plugins/dark-mode")]
+    [InlineData("admin/plugins/details/contextindex.amd-acceleration", "de", "https://docs.contextindex.ch/de/docs/plugins/amd-acceleration")]
+    [InlineData("admin/plugins/contextindex.nvidia-acceleration", "en", "https://docs.contextindex.ch/docs/plugins/nvidia-acceleration")]
+    [InlineData("admin/plugins/store?plugin=contextindex.dark-mode#plugin-catalog", "ar", "https://docs.contextindex.ch/ar/docs/plugins/dark-mode")]
+    [InlineData("admin/plugins/store?plugin=example.other", "en", "https://docs.contextindex.ch/docs/administration/plugin-store")]
+    [InlineData("admin/plugins/details/example.other", "en", "https://docs.contextindex.ch/docs/administration/plugins")]
+    [InlineData("plugins/example.other/page", "en", "https://docs.contextindex.ch/docs/administration/plugin-ui")]
+    [InlineData("ui-kit", "en", "https://docs.contextindex.ch/")]
+    [InlineData("ui-kit", "de", "https://docs.contextindex.ch/de/")]
     public void The_address_follows_the_screen_and_the_language(string path, string culture, string expected) =>
         Assert.Equal(expected, DocumentationLinks.For(Site, path, CultureInfo.GetCultureInfo(culture)));
 
@@ -141,16 +141,16 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("en", "https://context-index.github.io/ContextIndex/docs/cli/install")]
-    [InlineData("ar", "https://context-index.github.io/ContextIndex/ar/docs/cli/install")]
-    [InlineData("pt-PT", "https://context-index.github.io/ContextIndex/pt/docs/cli/install")]
+    [InlineData("en", "https://docs.contextindex.ch/docs/cli/install")]
+    [InlineData("ar", "https://docs.contextindex.ch/ar/docs/cli/install")]
+    [InlineData("pt-PT", "https://docs.contextindex.ch/pt/docs/cli/install")]
     public void An_inline_topic_link_follows_the_ui_language(string culture, string expected) =>
         Assert.Equal(expected, DocumentationLinks.ForPage(Site, DocumentationLinks.CliInstallPage, CultureInfo.GetCultureInfo(culture)));
 
     [Fact]
     public void The_default_is_the_project_site_and_an_empty_value_turns_it_off()
     {
-        Assert.Equal("https://context-index.github.io/ContextIndex/", new ContextIndexOptions().Documentation.BaseUrl);
+        Assert.Equal("https://docs.contextindex.ch/", new ContextIndexOptions().Documentation.BaseUrl);
 
         var options = new ContextIndexOptions();
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["ContextIndex:Documentation:BaseUrl"] = "" }).Build()
@@ -162,13 +162,13 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     // ------------------------------------------------------------------ the Help icon
 
     [Theory]
-    [InlineData("admin/models", "en", "https://context-index.github.io/ContextIndex/docs/user-guide/models-and-embeddings",
+    [InlineData("admin/models", "en", "https://docs.contextindex.ch/docs/user-guide/models-and-embeddings",
         "Help: documentation for this page", "(opens in a new tab)")]
-    [InlineData("projects", "de", "https://context-index.github.io/ContextIndex/de/docs/user-guide/projects",
+    [InlineData("projects", "de", "https://docs.contextindex.ch/de/docs/user-guide/projects",
         "Hilfe: Dokumentation zu dieser Seite", "(öffnet in einem neuen Tab)")]
-    [InlineData("chat", "ar", "https://context-index.github.io/ContextIndex/ar/docs/user-guide/ai-chat",
+    [InlineData("chat", "ar", "https://docs.contextindex.ch/ar/docs/user-guide/ai-chat",
         "المساعدة: توثيق هذه الصفحة", "(يُفتح في علامة تبويب جديدة)")]
-    [InlineData("admin/users", "pt", "https://context-index.github.io/ContextIndex/pt/docs/administration/users-and-access",
+    [InlineData("admin/users", "pt", "https://docs.contextindex.ch/pt/docs/administration/users-and-access",
         "Ajuda: documentação desta página", "(abre num novo separador)")]
     public void Help_icon_opens_the_page_of_the_screen_in_a_new_tab(string path, string culture, string href, string title, string newTab)
     {
@@ -220,10 +220,10 @@ public sealed class DocumentationLinksTests : IAsyncDisposable
     // ------------------------------------------------------------------ the user menu
 
     [Theory]
-    [InlineData("en", "https://context-index.github.io/ContextIndex/", "Documentation")]
-    [InlineData("de", "https://context-index.github.io/ContextIndex/de/", "Dokumentation")]
-    [InlineData("ar", "https://context-index.github.io/ContextIndex/ar/", "التوثيق")]
-    [InlineData("tr", "https://context-index.github.io/ContextIndex/tr/", "Dokümantasyon")]
+    [InlineData("en", "https://docs.contextindex.ch/", "Documentation")]
+    [InlineData("de", "https://docs.contextindex.ch/de/", "Dokumentation")]
+    [InlineData("ar", "https://docs.contextindex.ch/ar/", "التوثيق")]
+    [InlineData("tr", "https://docs.contextindex.ch/tr/", "Dokümantasyon")]
     public void User_menu_opens_the_documentation_start_page(string culture, string href, string label)
     {
         UseCulture(culture);

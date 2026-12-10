@@ -614,10 +614,66 @@ function localTimes() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", localTimes);
 else localTimes();
 
+// Static pages that post with enhanced form handling (the first-run setup): the page is patched, not reloaded. The element marked
+// [data-ci-focus-on-load] (the error summary of a refused post, the result of a test) receives the focus and scrolls into view; after an
+// enhanced navigation without one, the heading marked [data-ci-focus-after-navigation] (the new step) does, so screen readers announce it.
+function focusOnLoad(afterNavigation) {
+    const target = document.querySelector("[data-ci-focus-on-load]")
+        ?? (afterNavigation ? document.querySelector("[data-ci-focus-after-navigation]") : null);
+    if (!target) return;
+    if (!isFocusable(target)) target.setAttribute("tabindex", "-1");
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+}
+
+// The setup's restart with the chosen database: wait until the new host answers (another boot id), then continue with the next step.
+function setupRestart() {
+    const element = document.querySelector("[data-ci-setup-restarting]");
+    if (!element || element.ciPolling) return;
+    element.ciPolling = true;
+    const boot = element.getAttribute("data-ci-setup-restarting");
+    const next = element.getAttribute("data-ci-continue") || "/account/setup";
+    const poll = async () => {
+        try {
+            const response = await fetch("/account/setup/status", { cache: "no-store" });
+            if (response.ok && (await response.json()).boot !== boot) { location.href = next; return; }
+        } catch { /* the host is restarting */ }
+        setTimeout(poll, 1000);
+    };
+    setTimeout(poll, 1500);
+}
+
+// The setup's PostgreSQL host: inside a container localhost is the container itself. The hint (rendered when ContextIndex runs in a
+// container) shows while the field holds localhost or a loopback address, before the connection is tested.
+function isLoopbackHost(value) {
+    const host = (value || "").trim().replace(/\.$/, "").toLowerCase().replace(/^\[/, "").replace(/\]$/, "");
+    return host === "localhost" || host.endsWith(".localhost") || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)
+        || host === "::1" || host === "0:0:0:0:0:0:0:1";
+}
+document.addEventListener("input", (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.hasAttribute("data-ci-loopback-hint")) return;
+    const loopback = isLoopbackHost(input.value);
+    const hint = document.getElementById(input.getAttribute("data-ci-loopback-hint"));
+    if (hint) hint.hidden = !loopback;
+    // The notes on the right host inside a container open (they are never closed for the reader).
+    if (loopback) document.querySelectorAll("details[data-ci-loopback-open]").forEach(note => { note.open = true; });
+});
+
+function staticPageLoaded() {
+    focusOnLoad(false);
+    setupRestart();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", staticPageLoaded);
+else staticPageLoaded();
+
 // Enhanced navigation of static pages may replace the <html> attributes: re-apply the theme.
 function reapplyTheme() {
     resolveTheme();
     localTimes();
+    focusOnLoad(true);
+    setupRestart();
 }
 if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
     window.Blazor.addEventListener("enhancedload", reapplyTheme);

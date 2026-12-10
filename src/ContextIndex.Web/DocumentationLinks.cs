@@ -119,8 +119,11 @@ public static class DocumentationLinks
     /// <summary>The docs page "Installing the CLI" (the command on the PATH): linked from the CLI hints of Integrations &amp; MCP.</summary>
     public const string CliInstallPage = "cli/install";
 
+    /// <summary>The docs page "First-run setup": linked from the "More help" of every step of the setup page (with the step's anchor).</summary>
+    public const string FirstRunSetupPage = "getting-started/first-run-setup";
+
     /// <summary>Docs pages that screens link to inline (besides <see cref="Pages"/>); DocumentationLinksTests checks that each exists.</summary>
-    public static IReadOnlyList<string> Topics { get; } = [CliInstallPage];
+    public static IReadOnlyList<string> Topics { get; } = [CliInstallPage, FirstRunSetupPage];
 
     /// <summary>
     /// The address of the docs page <paramref name="page"/> (below <c>docs/</c>, without extension) in the language of

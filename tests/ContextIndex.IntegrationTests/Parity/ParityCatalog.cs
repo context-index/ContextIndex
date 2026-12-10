@@ -75,7 +75,7 @@ public static class ParityCatalog
             "Part of the sign-in of the account itself."),
         R("Sign-in and account", "Setup, SetupEmail", "First-run setup (setup token, management database, first administrator, e-mail)", true,
             "SetupService, FirstRunDatabaseSetup, SetupTokenAnnouncer", null, "setup-token, setup-admin", Anyone,
-            "setup.administrator-created setup.completed setup.token-issued setup.token-issue-refused setup.token-rejected setup.email-skipped", "cli",
+            "setup.administrator-created setup.completed setup.token-issued setup.token-issue-refused setup.token-accepted setup.token-rejected setup.email-skipped", "cli",
             ParityStatus.InteractiveOnly, "The wizard runs before any user or key exists; on the server the CLI does the same (setup-token, setup-admin, migrate, notifications set)."),
         R("Sign-in and account", "Consent", "Allow or deny an OAuth client", true, "OAuthEndpoints.AuthorizeAsync", null, null, User,
             "oauth.consent-granted oauth.consent-denied oauth.code-issued oauth.token-issued oauth.token-rejected oauth.token-revoked oauth.client-registered", "none",

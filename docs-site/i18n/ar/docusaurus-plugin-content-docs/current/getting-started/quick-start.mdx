@@ -95,17 +95,27 @@ info: Microsoft.Hosting.Lifetime[14]
 
 <Screenshot
   name="setup/page"
-  alt="صفحة إعداد التشغيل الأول: خطوة قاعدة البيانات مع SQLite وخطوة المسؤول"
+  alt="صفحة إعداد التشغيل الأول: مؤشر الخطوات وخطوة رمز الإعداد مع حقلها وزر المتابعة"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **قاعدة البيانات**: أبقِ SQLite، فلا حاجة إلى إدخال أي شيء.
-2. **المسؤول**: أبقِ اسم المستخدم `admin`، وأدخل كلمة مرور لا تقل عن 12 محرفًا (تتضمن 4 محارف مختلفة
-   على الأقل) مرتين، وانسخ <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> من الطرفية، واختر
+تعرض الصفحة خطوة واحدة في كل مرة (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">رمز الإعداد</span>** (2): انسخه من الطرفية واختر
+   <span class="ci-ui" data-key="Continue">متابعة</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">قاعدة البيانات</span>**: أبقِ SQLite، فلا حاجة إلى إدخال أي شيء، ثم اختر
+   <span class="ci-ui" data-key="Continue">متابعة</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">إحصاءات الاستخدام</span>**: أبقِ الاختيار كما هو أو غيّره، ثم اختر
+   <span class="ci-ui" data-key="Continue">متابعة</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">المسؤول</span>**: أبقِ اسم المستخدم `admin`، وأدخل مرتين كلمة مرور لا تقل عن
+   12 محرفًا (تتضمن 4 محارف مختلفة على الأقل)، ثم اختر
    <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span>.
+
+وتبقى البيانات التي أدخلتها محفوظة إذا أبلغت إحدى الخطوات عن مشكلة، حتى بعد إعادة تحميل الصفحة.
 
 ثم احفظ **رموز الاسترداد** العشرة للمسؤول (نزّلها أو انسخها أو اطبعها، فهي وسيلة استعادة الوصول عند نسيان كلمة
 المرور)، واضبط البريد الإلكتروني أو تخطَّ تلك الخطوة. وبذلك تكون قد سجّلت الدخول، وتظهر لك صفحة «نظرة عامة».

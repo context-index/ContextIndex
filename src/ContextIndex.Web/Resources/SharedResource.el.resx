@@ -4844,8 +4844,8 @@
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Ο έλεγχος σύνδεσης PostgreSQL απέτυχε</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Ο έλεγχος σύνδεσης PostgreSQL απέτυχε ({0})</value></data>
   <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Δεν μπορούν να δημιουργηθούν νέες βάσεις έργων PostgreSQL μέχρι να διορθωθεί αυτό (Διαχείριση → Συνδέσεις βάσεων δεδομένων).</value></data>
-  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Βάση δεδομένων</value></data>
-  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Διαχειριστής</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>Βάση δεδομένων</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>Διαχειριστής</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Οι χρήστες, οι ρυθμίσεις και τα έργα αποθηκεύονται σε {0}.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>Το SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος): {0}.</value></data>
@@ -4857,7 +4857,7 @@
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Έλεγχος και χρήση PostgreSQL</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>Το PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Επανεκκίνηση με τη νέα βάση δεδομένων</value></data>
-  <data name="SetupRestarting" xml:space="preserve"><value>Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με τον λογαριασμό διαχειριστή μόλις είναι έτοιμη.</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με το επόμενο βήμα μόλις είναι έτοιμη.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Συνέχεια</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>Ο '{0}' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>Ο '{0}' μπορεί να δημιουργεί βάσεις δεδομένων (CREATEDB), όπως απαιτούν οι βάσεις έργων.</value></data>
@@ -7886,4 +7886,20 @@
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Επιτρέπονται έως {0} καταχωρίσεις.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι αριθμός έκδοσης (για παράδειγμα 1.2.0).</value></data>
   <data name="Trigger_ClientSync" xml:space="preserve"><value>Συγχρονισμός πράκτορα πελάτη</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>Βήματα ρύθμισης</value></data>
+  <data name="SetupStepUsage" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
+  <data name="SetupMoreHelp" xml:space="preserve"><value>Περισσότερη βοήθεια</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>Εισαγάγετε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>Εισαγάγετε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</value></data>
+  <data name="SetupUsageIntro" xml:space="preserve"><value>Επιλέξτε αν αυτή η εγκατάσταση θα μοιράζεται ανώνυμα στατιστικά χρήσης.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σας. Εισαγάγετε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</value></data>
+  <data name="SetupPasswordKept" xml:space="preserve"><value>Για αυτή τη ρύθμιση διατηρείται ένας κωδικός πρόσβασης (κρυπτογραφημένος, δεν επιστρέφεται ποτέ): αφήστε το πεδίο κενό για να τον χρησιμοποιήσετε.</value></data>
+  <data name="SetupShowChecks" xml:space="preserve"><value>Εμφάνιση όλων των ελέγχων</value></data>
+  <data name="SetupDocsLink" xml:space="preserve"><value>Ρύθμιση πρώτης εκτέλεσης στην τεκμηρίωση</value></data>
+  <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex σε Docker, PostgreSQL στο ίδιο έργο Compose</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Εισαγάγετε ως κεντρικό υπολογιστή το όνομα υπηρεσίας της βάσης δεδομένων (για παράδειγμα postgres), όχι localhost: μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ.</value></data>
+  <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex σε Docker, PostgreSQL στον κεντρικό υπολογιστή</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>Εισαγάγετε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκινήστε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</value></data>
+  <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex εγκατεστημένο απευθείας στον υπολογιστή</value></data>
+  <data name="SetupHostNoteDirect" xml:space="preserve"><value>Εγκατάσταση με πακέτο msi, pkg, deb ή rpm ή από το αρχείο: το localhost είναι σωστό όταν το PostgreSQL εκτελείται στον ίδιο υπολογιστή.</value></data>
 </root>

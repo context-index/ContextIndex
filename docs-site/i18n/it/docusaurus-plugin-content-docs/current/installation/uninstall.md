@@ -49,7 +49,7 @@ collegamento simbolico `~/.local/bin/contextindex`, le variabili d'ambiente `Con
 (`sudo userdel contextindex`) su un server.
 
 ContextIndex non scrive voci nel registro, non installa driver e non aggiunge autonomamente servizi di sistema. Per Docker, rimuovi l'immagine con
-`docker image rm ghcr.io/<owner>/contextindex:<version>`.
+`docker image rm ghcr.io/context-index/contextindex:<version>`.
 
 ## 3. Rimuovi i dati (facoltativo) {#3-remove-the-data-optional}
 

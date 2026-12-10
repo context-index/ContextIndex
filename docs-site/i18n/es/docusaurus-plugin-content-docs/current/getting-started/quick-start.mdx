@@ -95,17 +95,27 @@ Abra **http://127.0.0.1:5184** en su navegador. Todas las páginas muestran la c
 
 <Screenshot
   name="setup/page"
-  alt="La página de configuración inicial: el paso de la base de datos con SQLite y el paso del administrador"
+  alt="La página de configuración inicial: el indicador de pasos, el paso del token de configuración con su campo y Continuar"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Base de datos**: mantenga SQLite. No tiene que introducir nada.
-2. **Administrador**: mantenga el nombre de usuario `admin`, introduzca dos veces una contraseña de al menos 12 caracteres (con al menos 4
-   caracteres distintos), copie el <span class="ci-ui" data-key="SetupToken">Token de configuración</span> del terminal y seleccione
+La página muestra un paso cada vez (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">Token de configuración</span>** (2): cópielo del terminal y seleccione
+   <span class="ci-ui" data-key="Continue">Continuar</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Base de datos</span>**: mantenga SQLite. No tiene que introducir nada; seleccione
+   <span class="ci-ui" data-key="Continue">Continuar</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Estadísticas de uso</span>**: mantenga o cambie la opción y seleccione
+   <span class="ci-ui" data-key="Continue">Continuar</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrador</span>**: mantenga el nombre de usuario `admin`, introduzca dos veces una contraseña de
+   al menos 12 caracteres (con al menos 4 caracteres distintos) y seleccione
    <span class="ci-ui" data-key="CreateAdministrator">Crear administrador</span>.
+
+Lo que haya introducido se conserva si un paso indica un problema, también después de recargar la página.
 
 A continuación, guarde los 10 **códigos de recuperación** del administrador (descárguelos, cópielos o imprímalos: permiten recuperar el acceso si olvida la
 contraseña) y configure el correo electrónico u omita ese paso. La sesión queda iniciada y se muestra Resumen.

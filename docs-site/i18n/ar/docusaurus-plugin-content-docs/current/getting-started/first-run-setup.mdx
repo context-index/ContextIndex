@@ -1,6 +1,6 @@
 ---
 title: إعداد التشغيل الأول
-description: رمز الإعداد، وقاعدة البيانات، وأول مسؤول، ورموز الاسترداد، وخطوة البريد الإلكتروني الاختيارية. كل حقل وكل تحقق وكل رسالة في إعداد التشغيل الأول.
+description: رمز الإعداد، وقاعدة البيانات، وإحصاءات الاستخدام، وأول مسؤول، خطوة بخطوة، ثم رموز الاسترداد وخطوة البريد الإلكتروني الاختيارية. كل حقل وكل تحقق وكل رسالة في إعداد التشغيل الأول.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,10 +10,11 @@ description: رمز الإعداد، وقاعدة البيانات، وأول م
 import Screenshot from '@site/src/components/Screenshot';
 
 عند تشغيل ContextIndex للمرة الأولى لا يكون فيه أي مستخدم، وحتى إنشاء أول مسؤول تفتح كل صفحة من واجهة الويب
-**صفحة الإعداد** (`/account/setup`). ويتكون الإعداد من ثلاث خطوات:
+**صفحة الإعداد** (`/account/setup`). ويتكون التشغيل الأول من ثلاث خطوات:
 
-1. في صفحة الإعداد: **رمز الإعداد** الذي يُستخدم مرة واحدة من وحدة تحكم الخادم أو سجله، و**قاعدة البيانات** التي تخزّن المستخدمين والإعدادات
-   والمشاريع، و**حساب المسؤول** (<span class="ci-ui" data-key="SetupStep">التشغيل الأول · الخطوة 1 من 3</span>).
+1. **صفحة الإعداد** (<span class="ci-ui" data-key="SetupTitle">مرحبًا بك في ContextIndex</span>)، وتعرض جزءًا واحدًا في كل مرة: **رمز الإعداد** الذي
+   يُستخدم مرة واحدة من وحدة تحكم الخادم أو سجله، و**قاعدة البيانات** التي تخزّن المستخدمين والإعدادات والمشاريع، وخيار **إحصاءات
+   الاستخدام**، و**حساب المسؤول**.
 2. **رموز الاسترداد** للمسؤول (<span class="ci-ui" data-key="SetupStepCodes">التشغيل الأول · الخطوة 2 من 3</span>).
 3. اختياريًا، إعداد **البريد الإلكتروني (SMTP)** مع رسالة اختبار (<span class="ci-ui" data-key="SetupStepEmail">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>).
 
@@ -21,27 +22,42 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="setup/page"
-  alt="صفحة إعداد التشغيل الأول: خطوة قاعدة البيانات مع SQLite وخطوة المسؤول"
+  alt="صفحة إعداد التشغيل الأول: مؤشر الخطوات وجزء رمز الإعداد مع حقله وزر المتابعة"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **قاعدة البيانات**: مكان تخزين المستخدمين والإعدادات والمشاريع، وتُستخدم SQLite ما لم تختر PostgreSQL.
-2. **المسؤول**: الحساب الأول، ويُمنح دور المسؤول ويُسجَّل دخوله فورًا.
-
-فوق القسمين، يوضح قسم <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> مكان العثور على الرمز ([أدناه](#the-setup-token)).
+1. مؤشر الخطوات (<span class="ci-ui" data-key="SetupSteps">خطوات الإعداد</span>): يظهر فيه الجزء الحالي باسمه، والأجزاء الأخرى بأرقامها. وتحمل الأجزاء
+   المكتملة علامة اختيار ويمكن فتحها مجددًا بنقرة، أما الأجزاء اللاحقة فتُفتح بعد قبول الرمز.
+2. الجزء الحالي: جملة إرشادية واحدة وحقول هذا الجزء.
+3. يحفظ <span class="ci-ui" data-key="Continue">متابعة</span> الجزء ويفتح الجزء التالي.
 
 :::info[متى تظهر صفحة الإعداد]
 
 - لا تظهر إلا ما دام لا يوجد أي مستخدم، وبمجرد إنشاء المسؤول يوجّهك `/account/setup` إلى صفحة تسجيل الدخول.
 - وحتى ذلك الحين تعيد كل صفحة من الواجهة توجيهك إلى هنا. ولا يُعاد توجيه HTTP API (`/api`) أو نقطة نهاية MCP (`/mcp`) أو `/health` أو الملفات
   الثابتة، لذا تستمر فحوص الحالة الصحية في العمل أثناء الإعداد.
-- يعرض رأس الصفحة <span class="ci-ui" data-key="SetupStep">التشغيل الأول · الخطوة 1 من 3</span> و<span class="ci-ui" data-key="SetupTitle">مرحبًا بك في ContextIndex</span>:
-  <span class="ci-ui" data-key="SetupIntro">أنشئ أول حساب مسؤول. يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.</span>
+- يعرض رأس الصفحة <span class="ci-ui" data-key="SetupTitle">مرحبًا بك في ContextIndex</span>.
 
 :::
+
+## كيف تعمل صفحة الإعداد {#how-the-setup-page-works}
+
+- **جزء واحد في كل مرة.** لكل جزء جملة إرشادية واحدة، أما الشروح الأطول فتجدها ضمن
+  <span class="ci-ui" data-key="SetupMoreHelp">مزيد من المساعدة</span>، وهو قسم يبقى مغلقًا حتى تفتحه، ويتضمن رابطًا إلى هذه الصفحة.
+- **لا يضيع شيء مما أدخلته.** ترسل الصفحة كل جزء دون أن تُعيد تحميل نفسها، ويحتفظ الخادم بالقيم التي أُدخلت في هذا المتصفح طوال
+  الإعداد: فبعد فشل اختبار الاتصال أو رفض النموذج أو إعادة تحميل الصفحة، تعرض الحقول ما أدخلته.
+- **لا تُعاد كلمات المرور إلى المتصفح أبدًا.** تُحفظ كلمة مرور PostgreSQL على الخادم مشفّرةً بمفاتيح التثبيت، وطوال مدة الإعداد فقط،
+  لتتمكن من اختبار الخادم ثم استخدامه دون كتابتها مجددًا: يبقى الحقل فارغًا ويعرض
+  <span class="ci-ui" data-key="SetupPasswordKept">توجد كلمة مرور محفوظة لهذا الإعداد (مشفّرة ولا تُرسل إلى المتصفح أبدًا): اترك الحقل فارغًا لاستخدامها.</span>
+  أما كلمة مرور المسؤول فلا تُحفظ أبدًا، فبعد رفض النموذج تُدخلها مرة أخرى.
+- **تظهر الأخطاء حيث تنظر.** عند رفض النموذج تظهر قائمة بالمشكلات أعلى الجزء
+  (<span class="ci-ui" data-key="ValidationProblemsOne">مشكلة واحدة تحتاج إلى انتباهك</span>)، ويعرض كل حقل رسالته الخاصة.
+  وتنتقل بؤرة التركيز إلى القائمة (فتقرؤها قارئات الشاشة)، وينقلك كل بند فيها إلى الحقل المعني. وتظهر نتيجة اختبار الاتصال مباشرةً
+  أسفل زر الاختبار.
 
 ## قبل أن تبدأ {#before-you-start}
 
@@ -49,6 +65,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | أي قاعدة بيانات أختار؟ | **SQLite** لجهاز واحد: لا تحتاج إلى تثبيت أي شيء أو إدخال أي بيانات. **PostgreSQL مع pgvector** لخادم فريق أو لعدد كبير من المشاريع الكبيرة. راجع [المقارنة](#sqlite-or-postgresql) أدناه. |
 | هل أحتاج إلى رمز الإعداد؟ | نعم، دائمًا، حتى عند استخدام متصفح على الجهاز نفسه. وتجده في وحدة تحكم الخادم أو سجله، فراجع [رمز الإعداد](#the-setup-token). |
+| هل يعمل ContextIndex في Docker، وPostgreSQL كذلك؟ | مضيف قاعدة البيانات **ليس** `localhost`، فراجع [أي مضيف تُدخل؟ Docker وlocalhost](#which-host-docker-and-localhost). |
 | ما متطلبات كلمة المرور؟ | 12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل. |
 | هل أحتاج إلى البريد الإلكتروني؟ | لا. عند إعداد خادم SMTP يرسل ContextIndex الإشعارات، ويستطيع المستخدمون إعادة تعيين كلمة المرور المنسية عبر البريد الإلكتروني، ودونه تظل [رموز الاسترداد](#step-2--recovery-codes) صالحة. ويمكنك إعداده لاحقًا. |
 
@@ -68,40 +85,88 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::
 
-## الخطوة 1 · قاعدة البيانات {#step-1--database}
+## الخطوة 1 · صفحة الإعداد {#step-1--the-setup-page}
 
-### SQLite (الافتراضي) {#sqlite-the-default}
+### 1. رمز الإعداد {#setup-token-step}
+
+<span class="ci-ui" data-key="SetupTokenStepIntro">أدخل رمز الإعداد الصالح لمرة واحدة الذي عرضه ContextIndex في وحدة التحكم أو في السجل.</span>
 
 <Screenshot
-  name="setup/database-sqlite"
-  alt="خطوة قاعدة البيانات مع SQLite: قاعدة البيانات الحالية وزر استخدام PostgreSQL بدلًا من ذلك"
+  name="setup/token"
+  alt="جزء رمز الإعداد: مدة الصلاحية وحقل الرمز وزر المتابعة وقسم مزيد من المساعدة مع أماكن العثور على الرمز وطلب رمز جديد"
   marks={[
-    {n: 1, region: 'current'},
-    {n: 2, region: 'use-postgres'},
+    {n: 1, region: 'validity'},
+    {n: 2, region: 'field'},
+    {n: 3, region: 'help'},
+    {n: 4, region: 'request'},
   ]}
 />
 
-1. <span class="ci-ui">تُخزَّن بيانات المستخدمين والإعدادات والمشاريع في SQLite (ملف محلي).</span> قاعدة البيانات المستخدمة. ويظهر أسفلها:
-   <span class="ci-ui" data-key="SetupDatabaseNote">SQLite هو الخيار الافتراضي والموصى به لجهاز واحد، ولا يتطلب أي إدخال. اختر الآن، فتغيير قاعدة بيانات الإدارة لاحقًا يعني البدء بقاعدة بيانات فارغة.</span>
-2. يفتح <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL. ولا يظهر إلا إذا كانت هذه البنية تتضمن موفّر PostgreSQL.
+1. <span class="ci-ui">الرمز الحالي صالح حتى ….</span> (بحسب المنطقة الزمنية للمتصفح). وإلا فتظهر
+   <span class="ci-ui" data-key="SetupTokenExpiredNotice">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا، وسيظهر في وحدة التحكم والسجل.</span> أو
+   <span class="ci-ui" data-key="SetupTokenMissingNotice">لا يوجد رمز إعداد نشط. اطلب رمزًا، وسيظهر في وحدة التحكم والسجل.</span>
+2. <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span>: بالتنسيق `XXXXX-XXXXX-XXXXX-XXXXX`، ويتحقق منه <span class="ci-ui" data-key="Continue">متابعة</span>.
+   ويحتفظ هذا المتصفح بإثبات مشفّر للرمز طوال بقية الإعداد، فيمكن حينئذٍ ترك الحقل فارغًا
+   (<span class="ci-ui" data-key="SetupTokenAccepted">قُبل رمز الإعداد في هذا المتصفح، فيمكنك ترك هذا الحقل فارغًا.</span>).
+3. <span class="ci-ui" data-key="SetupMoreHelp">مزيد من المساعدة</span>: <span class="ci-ui" data-key="SetupTokenWhere">يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة، ولا يُعرض أبدًا في هذه الصفحة. تجده:</span>
+   في نافذة وحدة التحكم أو الطرفية التي شغّلت ContextIndex، أو في سجل الخدمة (`journalctl -u contextindex`،
+   <span class="ci-ui" data-key="SetupTokenEventViewer">عارض أحداث Windows ← التطبيق ← ContextIndex</span>، `docker logs <container>`)، أو أصدر رمزًا جديدًا على
+   الخادم باستخدام `contextindex setup-token --new`. ويُفتح هذا القسم تلقائيًا عند انتهاء صلاحية الرمز أو عدم وجود رمز نشط.
+4. <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span>: <span class="ci-ui" data-key="SetupTokenIssued">صدر رمز إعداد جديد. راجع وحدة التحكم أو سجل الخادم، فالرمز السابق لم يعد صالحًا.</span>
+   مرة واحدة في الدقيقة على الأكثر.
 
-مع SQLite لا يلزمك أي إجراء لقاعدة البيانات، فتابع إلى [المسؤول](#step-1--administrator).
+ويُرفض الرمز الخاطئ برسالة أعلى الجزء وبجوار الحقل:
+
+<Screenshot
+  name="setup/token-error"
+  alt="رمز إعداد خاطئ: قائمة المشكلات في الأعلى والرسالة أسفل الحقل"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. قائمة المشكلات: <span class="ci-msg" data-key="SetupTokenInvalid">رمز الإعداد غير صالح.</span> وتنتقل إليها بؤرة التركيز.
+2. الرسالة نفسها أسفل الحقل. انسخ أحدث رمز من وحدة التحكم أو السجل، أو اطلب رمزًا جديدًا.
+
+للمزيد عن الرمز، وأين تقرؤه، وكيف يُحمى: [رمز الإعداد](#the-setup-token).
+
+### 2. قاعدة البيانات {#step-1--database}
+
+#### SQLite (الافتراضي) {#sqlite-the-default}
+
+<Screenshot
+  name="setup/database-sqlite"
+  alt="جزء قاعدة البيانات مع SQLite: قاعدة البيانات المستخدمة وزر المتابعة وزر استخدام PostgreSQL بدلًا من ذلك"
+  marks={[
+    {n: 1, region: 'current'},
+    {n: 2, region: 'continue'},
+    {n: 3, region: 'use-postgres'},
+  ]}
+/>
+
+1. <span class="ci-ui">تُخزَّن بيانات المستخدمين والإعدادات والمشاريع في SQLite (ملف محلي).</span> قاعدة البيانات المستخدمة.
+2. <span class="ci-ui" data-key="Continue">متابعة</span>: يُبقي على SQLite ويفتح [إحصاءات الاستخدام](#usage-statistics-step).
+3. يفتح <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL. ولا يظهر إلا إذا كانت هذه البنية تتضمن موفّر PostgreSQL.
+
+ويكرر قسم <span class="ci-ui" data-key="SetupMoreHelp">مزيد من المساعدة</span> النصيحة: <span class="ci-ui" data-key="SetupDatabaseNote">SQLite هو الخيار الافتراضي والموصى به لجهاز واحد، ولا يتطلب أي إدخال. اختر الآن، فتغيير قاعدة بيانات الإدارة لاحقًا يعني البدء بقاعدة بيانات فارغة.</span>
 
 :::note[استخدام SQLite (الافتراضي)]
 
-إذا سبق اختيار PostgreSQL وأُعيد تشغيل المضيف قبل إنشاء حساب المسؤول، فستعرض الخطوة قاعدة البيانات الحالية
-(PostgreSQL) وزر <span class="ci-ui" data-key="SetupUseSqlite">استخدام SQLite (الافتراضي)</span> بدلًا من ذلك. ويحفظ هذا الزر SQLite بوصفه الخيار المحدد ويعيد تشغيل
+إذا سبق اختيار PostgreSQL وأُعيد تشغيل المضيف قبل إنشاء حساب المسؤول، فسيعرض الجزء قاعدة البيانات الحالية
+(PostgreSQL) وزر <span class="ci-ui" data-key="SetupUseSqlite">استخدام SQLite (الافتراضي)</span> أيضًا. ويحفظ هذا الزر SQLite بوصفه الخيار المحدد ويعيد تشغيل
 ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-postgresql-the-automatic-restart).
 
 :::
 
-### PostgreSQL {#postgresql}
+#### PostgreSQL {#postgresql}
 
-يعرض <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL مع هذا التلميح: <span class="ci-ui" data-key="SetupPostgresHint">PostgreSQL مع pgvector على خادم. يحتاج المستخدم إلى CREATEDB لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. لا يمكنك المتابعة إلا إذا نجحت كل الفحوص، ويُحفظ الاتصال أيضًا ضمن اتصالات قواعد البيانات.</span>
+يعرض <span class="ci-ui" data-key="SetupUsePostgres">استخدام PostgreSQL بدلًا من ذلك</span> نموذج PostgreSQL:
+<span class="ci-ui" data-key="SetupPostgresIntro">أدخل بيانات خادم PostgreSQL مع pgvector. يجب أن تنجح كل الفحوص قبل استخدامه.</span>
 
 <Screenshot
   name="setup/postgres-form"
-  alt="نموذج PostgreSQL في الإعداد: المضيف والمنفذ ومستخدم التهيئة وكلمة المرور واسم قاعدة بيانات الإدارة ووضع TLS والأزرار"
+  alt="نموذج PostgreSQL في الإعداد: المضيف والمنفذ ومستخدم التهيئة وكلمة المرور واسم قاعدة بيانات الإدارة ووضع TLS وملاحظات اختيار المضيف والأزرار"
   marks={[
     {n: 1, region: 'host'},
     {n: 2, region: 'port'},
@@ -109,38 +174,55 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
     {n: 4, region: 'password'},
     {n: 5, region: 'database'},
     {n: 6, region: 'tls'},
-    {n: 7, region: 'test'},
-    {n: 8, region: 'use'},
-    {n: 9, region: 'back'},
+    {n: 7, region: 'notes'},
+    {n: 8, region: 'test'},
+    {n: 9, region: 'use'},
+    {n: 10, region: 'back'},
   ]}
 />
 
 | # | الحقل أو الزر | مطلوب | افتراضي | القواعد والرسائل |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | نعم | – | حتى 253 حرفًا. وإذا كان غير صالح أو فارغًا: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">أدخل اسم مضيف أو عنوان IP.</span> |
+| 1 | <span class="ci-ui" data-key="HostOrIp">اسم المضيف أو عنوان IP</span> | نعم | – | حتى 253 حرفًا. وإذا كان غير صالح أو فارغًا: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">أدخل اسم مضيف أو عنوان IP.</span> وداخل الحاوية لا تُدخل `localhost`، فراجع [أي مضيف تُدخل؟](#which-host-docker-and-localhost) |
 | 2 | <span class="ci-ui" data-key="Port">المنفذ</span> | نعم | 5432 | من 1 إلى 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">يجب أن يكون المنفذ بين 1 و65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">مستخدم التهيئة</span> | نعم | – | دور PostgreSQL، حتى 63 حرفًا. نص المساعدة: <span class="ci-ui" data-key="ProvisioningUserHint">يحتاج إلى CREATEDB؛ ويملك قواعد بيانات المشاريع ومخططاتها.</span> وإذا كان غير صالح: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">أدخل اسم دور PostgreSQL صالحًا.</span> |
-| 4 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم | – | حتى 1024 حرفًا. وإذا كانت فارغة: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">كلمة المرور مطلوبة.</span> وإذا كانت طويلة جدًا: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">كلمة المرور طويلة جدًا.</span> |
+| 4 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم، في المرة الأولى | – | حتى 1024 حرفًا. وإذا كانت فارغة ولا توجد كلمة مرور محفوظة: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">كلمة المرور مطلوبة.</span> وإذا كانت طويلة جدًا: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">كلمة المرور طويلة جدًا.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">اسم قاعدة بيانات الإدارة</span> | نعم | `contextindex` | من 1 إلى 63 حرفًا: أحرف وأرقام و`_` و`-`. وتنشئها عمليات الترحيل إذا لم تكن موجودة. وإذا كان غير صالح: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">أدخل اسم قاعدة بيانات صالحًا.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">وضع SSL/TLS</span> | لا | تفضيل | انظر [أوضاع TLS](#tls-modes). |
-| 7 | <span class="ci-ui" data-key="TestConnection">اختبار الاتصال</span> | | | يجري [الفحوص](#what-test-connection-checks)، ولا يحفظ أي شيء ولا يغيّر أي شيء على الخادم. |
-| 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> | | | يجري الفحوص مرة أخرى، وعند نجاح كل الفحوص المطلوبة يحفظ PostgreSQL ويعيد [تشغيل ContextIndex](#after-choosing-postgresql-the-automatic-restart)؛ وإلا [يُرفض الاختيار](#test-and-use-postgresql-was-refused). |
-| 9 | <span class="ci-ui" data-key="SetupBackToSqlite">العودة إلى SQLite</span> | | | يعود إلى عرض SQLite، ولا يُحفظ أي شيء. |
-
-ويحتوي النموذج على حقل إضافي هو <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> (انظر [رمز الإعداد](#the-setup-token)). وبعد قبول الرمز في هذا المتصفح
-يمكنك ترك الحقل فارغًا: <span class="ci-ui" data-key="SetupTokenAccepted">قُبل رمز الإعداد في هذا المتصفح، فيمكنك ترك هذا الحقل فارغًا.</span>
+| 7 | ملاحظات اختيار المضيف | | | ثلاث ملاحظات مغلقة حول الأخطاء الشائعة في المضيف، فراجع [أي مضيف تُدخل؟](#which-host-docker-and-localhost) |
+| 8 | <span class="ci-ui" data-key="TestConnection">اختبار الاتصال</span> | | | يجري [الفحوص](#what-test-connection-checks)، ولا يحفظ أي شيء ولا يغيّر أي شيء على الخادم. |
+| 9 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> | | | يجري الفحوص مرة أخرى، وعند نجاح كل الفحوص المطلوبة يحفظ PostgreSQL ويعيد [تشغيل ContextIndex](#after-choosing-postgresql-the-automatic-restart)؛ وإلا [يُرفض الاختيار](#test-and-use-postgresql-was-refused). |
+| 10 | <span class="ci-ui" data-key="SetupBackToSqlite">العودة إلى SQLite</span> | | | يعود إلى عرض SQLite، ولا يُحفظ أي شيء. |
 
 :::tip[لا تُعاد كلمة المرور إلى المتصفح أبدًا]
 
-بعد الاختبار، تعرض الصفحة القيم التي أدخلتها مجددًا، باستثناء كلمة المرور: <span class="ci-ui" data-key="SetupPasswordAgain">أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</span> وأدخلها قبل كل اختبار لاحق.
+بعد الاختبار تعرض الصفحة القيم التي أدخلتها مجددًا، ويبقى حقل كلمة المرور فارغًا: فكلمة المرور التي أدخلتها تُحفظ على الخادم مشفّرةً،
+لهذا الإعداد فقط، وتُستخدم عندما يبقى الحقل فارغًا
+(<span class="ci-ui" data-key="SetupPasswordKept">توجد كلمة مرور محفوظة لهذا الإعداد (مشفّرة ولا تُرسل إلى المتصفح أبدًا): اترك الحقل فارغًا لاستخدامها.</span>).
+واكتب كلمة مرور جديدة لاستبدالها. ويتوقف حفظها عند حفظ PostgreSQL، أو عند العودة إلى SQLite، أو عند اكتمال الإعداد، أو بعد 30 دقيقة
+دون استخدام، أو عند إعادة تشغيل ContextIndex.
 
 :::
 
-وتظهر رسالة بالقيمة غير الصحيحة فوق الفحوص قبل إجراء أي اختبار، مثل اسم قاعدة بيانات يحتوي على مسافة.
+ويشرح قسم <span class="ci-ui" data-key="SetupMoreHelp">مزيد من المساعدة</span> أسفل النموذج الخادمَ واسمَ قاعدة البيانات:
+<span class="ci-ui" data-key="SetupPostgresHint">PostgreSQL مع pgvector على خادم. يحتاج المستخدم إلى CREATEDB لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة. لا يمكنك المتابعة إلا إذا نجحت كل الفحوص، ويُحفظ الاتصال أيضًا ضمن اتصالات قواعد البيانات.</span>
 
-<Screenshot name="setup/postgres-invalid-name" alt="رسالة التحقق: أدخل اسم قاعدة بيانات صالحًا." width={520} />
+وتُرفض القيمة غير الصحيحة قبل إجراء أي اختبار، وتظهر الرسالة أعلى النموذج وبجوار الحقل، مثل اسم قاعدة بيانات يحتوي على
+مسافة.
 
-#### أوضاع TLS {#tls-modes}
+<Screenshot
+  name="setup/postgres-invalid-name"
+  alt="رسالة التحقق: أدخل اسم قاعدة بيانات صالحًا، في القائمة العلوية وأسفل الحقل"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. قائمة المشكلات، وتنتقل إليها بؤرة التركيز. وينقلك كل بند فيها إلى الحقل المعني.
+2. <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">أدخل اسم قاعدة بيانات صالحًا.</span> أسفل الحقل، وتبقى القيم الأخرى كما أدخلتها.
+
+##### أوضاع TLS {#tls-modes}
 
 | الخيار | المعنى |
 |---|---|
@@ -148,7 +230,63 @@ ContextIndex، كما يحدث عند [اختيار PostgreSQL](#after-choosing-
 | <span class="ci-ui" data-key="TlsRequire">اشتراط</span> | يكون الاتصال مشفّرًا، ويُتحقَّق من الشهادة واسم المضيف. ويفشل الاتصال إذا لم تكن لدى الخادم شهادة صالحة لاسم المضيف هذا. |
 | <span class="ci-ui" data-key="TlsDisable">تعطيل (غير مشفّر)</span> | دون TLS. ولا تستخدمه إلا لخادم على الجهاز نفسه أو على شبكة موثوقة. |
 
-### ما الذي يفحصه اختبار الاتصال {#what-test-connection-checks}
+#### أي مضيف تُدخل؟ Docker وlocalhost {#which-host-docker-and-localhost}
+
+السبب الأكثر شيوعًا لفشل الاختبار هو المضيف، وتشرحه ثلاث ملاحظات مغلقة أسفل الحقول:
+
+| الملاحظة | المضيف الذي تُدخله |
+|---|---|
+| <span class="ci-ui" data-key="SetupHostNoteComposeTitle">ContextIndex في Docker وPostgreSQL في مشروع Compose نفسه</span> | <span class="ci-ui" data-key="SetupHostNoteCompose">أدخل اسم خدمة قاعدة البيانات (مثل postgres) في حقل المضيف، لا localhost: داخل الحاوية يشير localhost إلى الحاوية نفسها.</span> |
+| <span class="ci-ui" data-key="SetupHostNoteHostTitle">ContextIndex في Docker وPostgreSQL على الجهاز المضيف</span> | <span class="ci-ui" data-key="SetupHostNoteHost">أدخل host.docker.internal في حقل المضيف. وعلى Linux شغّل الحاوية أيضًا مع --add-host=host.docker.internal:host-gateway (في Compose: extra_hosts).</span> |
+| <span class="ci-ui" data-key="SetupHostNoteDirectTitle">ContextIndex مثبّت مباشرة على الجهاز</span> | <span class="ci-ui" data-key="SetupHostNoteDirect">عند التثبيت بحزمة msi أو pkg أو deb أو rpm أو من الأرشيف: يصلح localhost إذا كان PostgreSQL يعمل على الجهاز نفسه.</span> |
+
+عندما يعمل ContextIndex في حاوية (تضبط الصورة الرسمية `DOTNET_RUNNING_IN_CONTAINER=true`) ويكون المضيف `localhost`
+أو `127.0.0.1` أو `::1`، تعرض الصفحة تحذيرًا أثناء الكتابة ومرة أخرى بعد الاختبار، وتفتح ملاحظتَي Docker:
+
+<Screenshot
+  name="setup/postgres-docker-hint"
+  alt="ContextIndex في حاوية مع localhost مضيفًا: التحذير أسفل الحقل وملاحظتا Docker مفتوحتان"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'notes'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SetupDockerLoopback">داخل الحاوية يشير localhost إلى الحاوية نفسها، لا إلى خادم قاعدة البيانات. أدخل اسم الخدمة في Compose (مثل postgres) أو host.docker.internal.</span>
+2. الملاحظتان الخاصتان بتشغيل PostgreSQL في مشروع Compose نفسه وعلى الجهاز المضيف، وهما مفتوحتان.
+
+في Compose، أضف `extra_hosts` إلى خدمة ContextIndex:
+
+```yaml
+services:
+  contextindex:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+ومع `docker run`: `--add-host=host.docker.internal:host-gateway`. ويتعرّف Docker Desktop (على Windows وmacOS) على `host.docker.internal`
+دون ذلك. ويجب كذلك أن يستمع PostgreSQL على الجهاز المضيف على عنوان تصل إليه الحاوية (`listen_addresses` في
+`postgresql.conf`)، وأن يسمح بشبكة الحاوية في `pg_hba.conf`.
+
+يعرض الاختبار الفاشل سببه الدقيق مباشرةً أسفل الأزرار، ويعرض السبب نفسه في القائمة العلوية:
+
+<Screenshot
+  name="setup/postgres-test-failed"
+  alt="اختبار اتصال فاشل: قائمة المشكلات في الأعلى، والقيم المحفوظة، والسبب أسفل الأزرار"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'values'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. قائمة المشكلات: كل فحص فاشل مع رسالته (هنا <span class="ci-ui" data-key="CheckConnectivity">الاتصال بالخادم</span>).
+2. تبقى قيمك في الحقول، وتُحفظ كلمة المرور على الخادم.
+3. النتيجة: <span class="ci-ui" data-key="ConnectorNotReady">لا يمكن بعد تهيئة قواعد بيانات مشاريع جديدة بهذه الإعدادات. تحقق من العناصر أدناه.</span>
+   مع الفحوص الفاشلة. ويفتح <span class="ci-ui" data-key="SetupShowChecks">عرض كل الفحوص</span> القائمة الكاملة، وتُفتح هذه القائمة تلقائيًا عندما
+   يستجيب الخادم ويكون أحد المتطلبات ناقصًا (CREATEDB أو pgvector)، لأن طرق الإصلاح موجودة فيها.
+
+#### ما الذي يفحصه اختبار الاتصال {#what-test-connection-checks}
 
 يتصل الاختبار بقاعدة بيانات `postgres` على الخادم باستخدام مستخدم التهيئة (بمهلة 15 ثانية) ويفحص ما يلي.
 ويعرض كل سطر حالة: <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> أو <span class="ci-ui" data-key="CheckNotPermitted">غير مسموح</span>
@@ -199,10 +337,10 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
 
 :::
 
-### رُفض اختبار PostgreSQL واستخدامه {#test-and-use-postgresql-was-refused}
+#### رُفض اختبار PostgreSQL واستخدامه {#test-and-use-postgresql-was-refused}
 
 لا يحفظ <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> الخيار المحدد إلا عند نجاح كل الفحوص المطلوبة. وإلا فلن يُحفظ أي شيء،
-وستعرض الصفحة السبب فوق الفحوص:
+وستعرض الصفحة السبب أعلى النموذج وأسفل الأزرار:
 
 <Screenshot
   name="setup/postgres-refused"
@@ -214,15 +352,15 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
   ]}
 />
 
-1. حقل كلمة المرور فارغ مجددًا، فأدخلها للمحاولة التالية.
+1. حقل كلمة المرور فارغ، لكن كلمة المرور التي أدخلتها محفوظة للمحاولة التالية (اترك الحقل فارغًا).
 2. <span class="ci-msg" data-key="SetupPostgresRefused">لم يُختر PostgreSQL: يجب أن تنجح كل الفحوص أدناه أولًا (أصلح البنود المعلَّمة بالفشل أو بعدم السماح).</span> عند غياب CREATEDB، توضّح رسالة ثانية سبب الحاجة إليه: <span class="ci-msg" data-key="ConnectorCreateDbRequired">لا يمكن استخدام PostgreSQL للمشاريع الجديدة بعد: لأن كل مشروع يمكن أن تكون له قاعدة بيانات مستقلة، يحتاج مستخدم التهيئة إلى CREATEDB. امنحه هذا الحق (راجع فحص CREATEDB) ثم اختبر مجددًا.</span>
-3. الفحص الذي يتطلب إصلاحًا، مع العبارة التي تصلحه.
+3. الفحص الذي يتطلب إصلاحًا، مع العبارة التي تصلحه. وتُفتح القائمة الكاملة للفحوص هنا تلقائيًا لأن الخادم استجاب.
 
 وإذا كانت المشكلة في **pgvector**، فسيعرض فحص <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span>
 <span class="ci-msg" data-key="Svc_PgVectorMissing">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> وتشرح صفحة
 [pgvector غير متاح](../troubleshooting/pgvector-not-available) طريقة التثبيت على كل منصة.
 
-### بعد اختيار PostgreSQL: إعادة التشغيل التلقائية {#after-choosing-postgresql-the-automatic-restart}
+#### بعد اختيار PostgreSQL: إعادة التشغيل التلقائية {#after-choosing-postgresql-the-automatic-restart}
 
 عند نجاح كل الفحوص، ينفّذ <span class="ci-ui" data-key="SetupUsePostgresSubmit">اختبار PostgreSQL واستخدامه</span> ما يلي:
 
@@ -230,11 +368,11 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
    التثبيت، ويملك مستخدم التهيئة قاعدة بيانات الإدارة، لأن عمليات الترحيل تحتاج إلى إنشاء جداولها؛
 2. يحتفظ بنسخة مشفّرة من الاتصال لإعادة التشغيل، ويكتب إدخالًا في سجل التدقيق (`database.selection-saved`)؛
 3. **يعيد تشغيل ContextIndex** داخل العملية نفسها، وتعرض الصفحة <span class="ci-ui" data-key="SetupRestartingTitle">إعادة التشغيل بقاعدة البيانات الجديدة</span>
-   و<span class="ci-ui" data-key="SetupRestarting">يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة، وتنتقل هذه الصفحة إلى إنشاء حساب المسؤول فور جاهزيتها.</span> وتتحقّق الصفحة كل ثانية وتتابع تلقائيًا؛
+   و<span class="ci-ui" data-key="SetupRestarting">يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة، وتنتقل هذه الصفحة إلى الخطوة التالية فور جاهزيتها.</span> وتتحقّق الصفحة كل ثانية وتتابع تلقائيًا؛
 4. بعد إعادة التشغيل، تنشئ عمليات الترحيل قاعدة بيانات الإدارة (بالاسم المحدد في الحقل 5) وجداولها، ويُحفظ الاتصال
    ضمن **الإدارة ← اتصالات قواعد البيانات**، لتتمكن من إنشاء قواعد بيانات المشاريع دون إدخال بيانات الخادم مجددًا.
 
-ثم تُفتح صفحة الإعداد مجددًا، وتكون PostgreSQL قاعدة البيانات الحالية، فتابع إلى [المسؤول](#step-1--administrator).
+ثم ينتقل الإعداد إلى [إحصاءات الاستخدام](#usage-statistics-step)، ويعرض جزء قاعدة البيانات الآن PostgreSQL بوصفها قاعدة البيانات المستخدمة.
 
 :::note[إذا لم تتابع الصفحة]
 
@@ -245,81 +383,52 @@ connection could not be saved under Database connections; enter it there`)، ف�
 
 :::
 
-### عندما تُحدَّد قاعدة البيانات عبر الإعدادات {#when-the-database-is-set-by-configuration}
+#### عندما تُحدَّد قاعدة البيانات عبر الإعدادات {#when-the-database-is-set-by-configuration}
 
 إذا ضُبط `ContextIndex:Database:Provider` (متغير البيئة `ContextIndex__Database__Provider`) أو سلسلة اتصال
 (`ContextIndex__Database__ConnectionString`) في `appsettings.json` أو في البيئة، فإن التكوين يحدّد قاعدة البيانات.
-وتكون الخطوة حينئذٍ للقراءة فقط:
+ويكون الجزء حينئذٍ للقراءة فقط:
 
 <Screenshot
   name="setup/central-database"
-  alt="خطوة قاعدة البيانات عندما تُحدَّد قاعدة البيانات من خلال التكوين"
-  marks={[{n: 1, region: 'configured'}]}
+  alt="جزء قاعدة البيانات عندما تُحدَّد قاعدة البيانات من خلال التكوين"
+  marks={[
+    {n: 1, region: 'configured'},
+    {n: 2, region: 'continue'},
+  ]}
 />
 
 1. <span class="ci-msg">تُحدَّد قاعدة البيانات في الإعدادات (appsettings أو متغيرات البيئة): SQLite (ملف محلي).</span>
+2. يفتح <span class="ci-ui" data-key="Continue">متابعة</span> إحصاءات الاستخدام.
 
 لاستخدام قاعدة بيانات أخرى، غيّر التكوين وأعد تشغيل ContextIndex. وهذا هو الإعداد المعتاد لـ Docker Compose
 ولعمليات النشر المُدارة، حيث تكون قاعدة البيانات جزءًا من النشر.
 
-## الخطوة 1 · المسؤول {#step-1--administrator}
+### 3. إحصاءات الاستخدام {#usage-statistics-step}
+
+<span class="ci-ui" data-key="SetupUsageIntro">اختر ما إذا كان هذا التثبيت يشارك إحصاءات استخدام مجهولة الهوية.</span>
 
 <Screenshot
-  name="setup/administrator"
-  alt="خطوة المسؤول: اسم المستخدم والاسم المعروض وكلمة المرور وتأكيدها وإنشاء مسؤول"
+  name="setup/usage"
+  alt="جزء إحصاءات الاستخدام: الخياران وقسم مزيد من المساعدة وزر المتابعة"
   marks={[
-    {n: 1, region: 'user-name'},
-    {n: 2, region: 'display-name'},
-    {n: 3, region: 'password'},
-    {n: 4, region: 'confirm'},
-    {n: 5, region: 'create'},
+    {n: 1, region: 'choice'},
+    {n: 2, region: 'help'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-| # | الحقل أو الزر | مطلوب | افتراضي | القواعد |
-|---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UserName">اسم المستخدم</span> | نعم | `admin` | حتى 64 حرفًا: أحرف وأرقام و`- . _ @ +`، ويُستخدم لتسجيل الدخول. |
-| 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | لا | `Administrator` | حتى 120 حرفًا، ويظهر في الواجهة وسجل التدقيق. وإذا تركته فارغًا يُستخدم اسم المستخدم. |
-| 3 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم | – | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
-| 4 | <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span> | نعم | – | كلمة المرور نفسها مرة أخرى. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
+1. <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span>
+   و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>، وكلاهما محدد مسبقًا
+   (<span class="ci-ui">موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← إحصاءات الاستخدام.</span>
+   و<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>).
+2. <span class="ci-ui" data-key="SetupMoreHelp">مزيد من المساعدة</span>: ما يُرسل وما لا يُرسل أبدًا، وخيار
+   <span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span>، الذي يفتح التقرير الفعلي الذي سيُرسل
+   (<span class="ci-ui" data-key="UsageStatsPreviewTitle">التقرير التالي (معاينة)</span>، `/account/setup/usage-statistics`) في علامة تبويب جديدة.
+3. <span class="ci-ui" data-key="Continue">متابعة</span>: يُحفظ الاختيار طوال الإعداد ويُطبَّق عند إنشاء المسؤول.
 
-وفي النموذج جزءان آخران لم يُشر إليهما في الصورة أعلاه:
-
-- <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span> (مطلوب): <span class="ci-ui" data-key="SetupTokenHint">رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</span> التنسيق `XXXXX-XXXXX-XXXXX-XXXXX`.
-- <span class="ci-ui" data-key="UsageStatsTitle">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span>
-  و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>، وكلاهما محدد مسبقًا (<span class="ci-ui">موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← إحصاءات الاستخدام.</span>
-  و<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>)، مع شرح وخيار
-  <span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span>، الذي يفتح التقرير الفعلي الذي سيُرسل (<span class="ci-ui" data-key="UsageStatsPreviewTitle">التقرير التالي (معاينة)</span>، `/account/setup/usage-statistics`) في علامة تبويب جديدة. ويمكنك تغيير الخيارين لاحقًا ضمن الإدارة ← إحصاءات الاستخدام
-  ([إحصاءات استخدام مجهولة الهوية](../administration/usage-statistics)).
-
-<Screenshot
-  name="setup/administrator-token"
-  alt="خطوة المسؤول أسفل كلمة المرور: حقل رمز الإعداد وخيارا إحصاءات الاستخدام مجهولة الهوية"
-  marks={[
-    {n: 1, region: 'token'},
-    {n: 2, region: 'usage'},
-  ]}
-/>
-
-1. <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span>.
-2. <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span> و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>.
-
-ويظهر أسفل الخيارين الشرح (ما يُرسل وما لا يُرسل أبدًا)، ثم:
-
-<Screenshot
-  name="setup/administrator-create"
-  alt="نهاية خطوة المسؤول: معاينة التقرير التالي وإنشاء مسؤول"
-  marks={[
-    {n: 1, region: 'preview'},
-    {n: 2, region: 'create'},
-  ]}
-/>
-
-1. <span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span>.
-2. <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span>.
-
-المعاينة هي JSON الفعلي للتقرير التالي من هذا التثبيت، قبل إرسال أي شيء:
+ويمكنك تغيير الخيارين لاحقًا ضمن الإدارة ← إحصاءات الاستخدام ([إحصاءات استخدام مجهولة الهوية](../administration/usage-statistics)).
+والمعاينة هي JSON الفعلي للتقرير التالي من هذا التثبيت، قبل إرسال أي شيء:
 
 <Screenshot
   name="setup/usage-statistics-preview"
@@ -336,7 +445,46 @@ connection could not be saved under Database connections; enter it there`)، ف�
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">العودة إلى الإعداد</span>. لا تتوفر المعاينة إلا ما دام الإعداد مطلوبًا؛ وبعده
    تعرضها صفحة الإدارة ← إحصاءات الاستخدام.
 
-أسفل الزر: <span class="ci-ui" data-key="SetupNextSteps">الخطوة التالية: احفظ رموز الاسترداد للحساب، واضبط البريد الإلكتروني إن شئت، ثم أضف مشروعًا بمجلدات الكود البرمجي والتوثيق، واربط وكيل البرمجة.</span>
+### 4. المسؤول {#step-1--administrator}
+
+<span class="ci-ui" data-key="SetupIntro">أنشئ أول حساب مسؤول. يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل.</span>
+
+<Screenshot
+  name="setup/administrator"
+  alt="جزء المسؤول: اسم المستخدم والاسم المعروض وكلمة المرور وتأكيدها وإنشاء مسؤول"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'create'},
+  ]}
+/>
+
+| # | الحقل أو الزر | مطلوب | افتراضي | القواعد |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="UserName">اسم المستخدم</span> | نعم | `admin` | حتى 64 حرفًا: أحرف وأرقام و`- . _ @ +`، ويُستخدم لتسجيل الدخول. |
+| 2 | <span class="ci-ui" data-key="DisplayName">الاسم المعروض</span> | لا | `Administrator` | حتى 120 حرفًا، ويظهر في الواجهة وسجل التدقيق. وإذا تركته فارغًا يُستخدم اسم المستخدم. |
+| 3 | <span class="ci-ui" data-key="Password">كلمة المرور</span> | نعم | – | <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span> حتى 256 حرفًا. |
+| 4 | <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span> | نعم | – | كلمة المرور نفسها مرة أخرى. |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">إنشاء مسؤول</span> | | | ينشئ الحساب بدور المسؤول مع خيار إحصاءات الاستخدام، ويسجّل دخولك، ويفتح [رموز الاسترداد](#step-2--recovery-codes). |
+
+وعند رفض النموذج يبقى اسم المستخدم والاسم المعروض، ويُفرَّغ حقلا كلمة المرور
+(<span class="ci-ui" data-key="SetupPasswordAgain">أدخل كلمة المرور مرة أخرى: لا تُرسل أبدًا إلى المتصفح.</span>):
+
+<Screenshot
+  name="setup/administrator-error"
+  alt="جزء المسؤول بعد رفض النموذج: قائمة المشكلات في الأعلى والرسالة أسفل تأكيد كلمة المرور"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'confirm'},
+  ]}
+/>
+
+1. قائمة المشكلات، وتنتقل إليها بؤرة التركيز: هنا <span class="ci-msg" data-key="PasswordMismatch">كلمتا المرور غير متطابقتين.</span>
+2. الرسالة نفسها أسفل الحقل.
+
+ويذكر قسم <span class="ci-ui" data-key="SetupMoreHelp">مزيد من المساعدة</span> الخطوات التالية: <span class="ci-ui" data-key="SetupNextSteps">الخطوة التالية: احفظ رموز الاسترداد للحساب، واضبط البريد الإلكتروني إن شئت، ثم أضف مشروعًا بمجلدات الكود البرمجي والتوثيق، واربط وكيل البرمجة.</span>
 
 :::tip[استخدم مدير كلمات مرور]
 
@@ -413,35 +561,9 @@ connection could not be saved under Database connections; enter it there`)، ف�
 حساب المسؤول. **يلزم هذا الرمز لكل إعداد**، في الوضع المحلي والوضع المركزي، وحتى عند استخدام متصفح على الجهاز نفسه. ولا يُعرض أبدًا على صفحة ويب،
 بل تكتفي صفحة الإعداد ببيان مكانه.
 
-<Screenshot
-  name="setup/token"
-  alt="قسم رمز الإعداد في صفحة الإعداد: أين تجد الرمز وموعد انتهاء صلاحيته وطلب رمز جديد"
-  marks={[
-    {n: 1, region: 'places'},
-    {n: 2, region: 'validity'},
-    {n: 3, region: 'request'},
-  ]}
-/>
-
-1. <span class="ci-ui" data-key="SetupTokenWhere">يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة، ولا يُعرض أبدًا في هذه الصفحة. تجده:</span> في
-   نافذة وحدة التحكم أو الطرفية التي شغّلت ContextIndex (داخل لافتة مؤطَّرة)؛ أو في سجل الخدمة (`journalctl -u contextindex`،
-   <span class="ci-ui" data-key="SetupTokenEventViewer">عارض أحداث Windows ← التطبيق ← ContextIndex</span>، `docker logs <container>`)؛ أو أصدر رمزًا جديدًا على
-   الخادم باستخدام `contextindex setup-token --new`.
-2. <span class="ci-ui">الرمز الحالي صالح حتى ….</span> وإلا فتظهر <span class="ci-ui" data-key="SetupTokenExpiredNotice">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا، وسيظهر في وحدة التحكم والسجل.</span> أو <span class="ci-ui" data-key="SetupTokenMissingNotice">لا يوجد رمز إعداد نشط. اطلب رمزًا، وسيظهر في وحدة التحكم والسجل.</span>
-3. <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span>: <span class="ci-ui" data-key="SetupTokenIssued">صدر رمز إعداد جديد. راجع وحدة التحكم أو سجل الخادم، فالرمز السابق لم يعد صالحًا.</span> مرة واحدة في الدقيقة على الأكثر.
-
-حقل الرمز في النماذج:
-
-<Screenshot
-  name="setup/central-administrator"
-  alt="خطوة المسؤول مع حقل رمز الإعداد"
-  marks={[{n: 1, region: 'token'}]}
-/>
-
-1. <span class="ci-ui" data-key="SetupToken">رمز الإعداد</span>: <span class="ci-ui" data-key="SetupTokenHint">رمز الإعداد من وحدة التحكم أو سجل الخادم (راجع «رمز الإعداد» أعلاه).</span>
-
-ويطلبه كل نموذج في الصفحة: خطوة المسؤول، وكل اختبار PostgreSQL، و<span class="ci-ui" data-key="SetupUseSqlite">استخدام SQLite (الافتراضي)</span>.
-وبعد قبوله مرة واحدة يمكنك ترك الحقل فارغًا في هذا المتصفح لبقية الإعداد.
+تطلب صفحة الإعداد الرمز مرة واحدة، في [الجزء الأول منها](#setup-token-step). وبعد قبوله يحتفظ هذا المتصفح بإثبات مشفّر له (ملف تعريف
+ارتباط HttpOnly خاص بصفحات الإعداد، يُطابَق مع الرمز الحالي في كل طلب)، فلا تطلبه الأجزاء الأخرى مجددًا. ويُسجَّل قبول الرمز في سجل
+التدقيق (`setup.token-accepted`)، وكذلك رفضه (`setup.token-rejected`)، أما الرمز نفسه فلا يُسجَّل أبدًا.
 
 **أين تجده.** عند بدء التشغيل، يطبع ContextIndex لافتة مؤطَّرة في وحدة التحكم:
 
@@ -493,6 +615,8 @@ contextindex setup-token --new      # a new token (the previous one stops workin
 | <span class="ci-msg" data-key="UnexpectedError">حدث خطأ غير متوقع.</span> | خطأ لا تستطيع الصفحة تفسيره (التفاصيل في سجل الخادم). | افحص سجل الخادم، وأعد تحميل الصفحة وحاول مرة أخرى. |
 | صفحة خطأ بعد محاولات كثيرة (HTTP 429 Too Many Requests) | تخضع نماذج الإعداد لحد تسجيل الدخول نفسه: 10 محاولات كل 5 دقائق لكل عنوان عميل. | انتظر حتى 5 دقائق. ويمكن للمسؤولين تغيير الحد باستخدام `ContextIndex:RateLimiting:AuthPermitLimit` و`AuthWindow`. |
 | تفتح صفحة تسجيل الدخول بدلًا من الإعداد | يوجد مسؤول بالفعل (ربما أُنشئ في علامة تبويب أخرى أو باستخدام CLI). | سجّل الدخول، وإذا لم يكن أحد يعرف كلمة المرور، فاستخدم `contextindex reset-password <user>` على الخادم. |
+| <span class="ci-ui" data-key="SetupDockerLoopback">داخل الحاوية يشير localhost إلى الحاوية نفسها، لا إلى خادم قاعدة البيانات. أدخل اسم الخدمة في Compose (مثل postgres) أو host.docker.internal.</span> | يعمل ContextIndex في Docker، والمضيف هو `localhost` أو `127.0.0.1` أو `::1`. | أدخل اسم الخدمة في Compose (`postgres`) أو `host.docker.internal`، وراجع [أي مضيف تُدخل؟](#which-host-docker-and-localhost) |
+| <span class="ci-msg">رُفض الاتصال بـ localhost:5432: لا يوجد خادم PostgreSQL يستمع على هذا المنفذ.</span> | لا يستمع أي خادم على هذا المضيف والمنفذ، وغالبًا لأن `localhost` داخل الحاوية يشير إلى الحاوية نفسها. | تحقق من المضيف والمنفذ، وراجع [أي مضيف تُدخل؟](#which-host-docker-and-localhost) |
 | تفشل فحوصات PostgreSQL | راجع رسالة الفحص. | [ما الذي يفحصه اختبار الاتصال](#what-test-connection-checks)، [pgvector غير متاح](../troubleshooting/pgvector-not-available)، [فشل فحوص اتصال PostgreSQL](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">تُحدَّد قاعدة بيانات الإدارة في الإعدادات (appsettings أو متغيرات البيئة)، ولا يمكن تغييرها هنا.</span> | يحدد التكوين قاعدة البيانات. | [غيّر التكوين](#when-the-database-is-set-by-configuration) وأعد التشغيل. |
 
@@ -502,6 +626,9 @@ contextindex setup-token --new      # a new token (the previous one stops workin
   البريد الإلكتروني، ثم اربط وكلاء البرمجة على الفور.
 - **خادم فريق.** شغّل ContextIndex في الوضع المركزي خلف HTTPS، واختر PostgreSQL مع دور مخصص يملك CREATEDB، واحتفظ برمز الإعداد
   من سجل الخادم في متناولك، واضبط البريد الإلكتروني في الخطوة 3 ليتمكن المستخدمون من إعادة تعيين كلمات المرور المنسية.
+- **Docker Compose مع PostgreSQL.** يحدّد الملف `compose.release.postgres.yaml`، الذي يُطبَّق فوق ملف Compose الأساسي، قاعدة البيانات عبر
+  الإعدادات، فيكون جزء قاعدة البيانات للقراءة فقط. ودون هذا الملف أدخل اسم الخدمة `postgres` مضيفًا، ولا تُدخل `localhost` أبدًا
+  ([Docker](../installation/docker#troubleshooting)).
 - **تثبيت آلي.** أنشئ المسؤول دون متصفح باستخدام CLI على الخادم:
   `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. ويطبع الأمر رموز الاسترداد
   للمسؤول مرة واحدة، ويرفض التشغيل عند وجود مسؤول بالفعل.

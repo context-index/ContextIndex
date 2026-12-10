@@ -21,19 +21,49 @@ Die PostgreSQL-Overlays binden das Initialisierungsskript `docker/postgres/initd
 neben den Compose-Dateien. Am einfachsten erhältst du alle Dateien am richtigen Ort mit dem Quellcodearchiv der Version (oder einem
 Klon des Repositorys auf dem Release-Tag).
 
+## Schnellstart {#quick-start}
+
+Zum Ausprobieren genügt ein einziges `docker run`. Lade das Image der aktuellen Version herunter (`linux/amd64` und `linux/arm64`):
+
+```bash
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+Starte es mit einem benannten Volume für die Daten und einem deiner Ordner, nur lesend, unter `/sources`:
+
+```bash
+docker run -d --name contextindex --restart unless-stopped \
+  -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data \
+  -v /home/me/src/shop:/sources/shop:ro \
+  ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+In PowerShell beendest du die Zeilen mit einem Backtick (`` ` ``) statt mit `\` und gibst den Ordner des Hosts als `C:\src\shop` an.
+
+Lies das einmalige Einrichtungs-Token aus dem Protokoll, öffne **http://127.0.0.1:5184** und gib es in der Ersteinrichtung ein:
+
+```bash
+docker logs contextindex     # ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)
+```
+
+Das Token ist 30 Minuten gültig; `docker exec contextindex contextindex setup-token --new` stellt ein neues aus (siehe [Das Einrichtungs-Token](../getting-started/first-run-setup#the-setup-token)). In ContextIndex registrierst du den Ordner mit seinem Container-Pfad (`/sources/shop`). `docker ps` zeigt den Container als `healthy`, sobald er antwortet.
+
+Für den täglichen Einsatz nimm [`compose.release.yaml`](#sqlite-composereleaseyaml): Es hält die Version in `.env` fest, speichert die Modelle in einem eigenen Volume und härtet den Container (Root-Dateisystem nur lesend, keine Capabilities). Compose legt eigene Volumes an und beginnt deshalb mit einer neuen Installation; entferne zuerst den Container des Schnellstarts (`docker rm -f contextindex`), denn beide verwenden den Port 5184.
+
 ## Das Image {#the-image}
 
 | Eigenschaft | Wert |
 |---|---|
-| Name | `ghcr.io/<owner>/contextindex`, Tags `X.Y.Z` (sowie `X.Y` und `latest` für die neueste stabile Version; die Compose-Dateien verwenden nie `latest`) |
+| Name | `ghcr.io/context-index/contextindex`, Tags `X.Y.Z` (sowie `X.Y` und `latest` für die neueste stabile Version; die Compose-Dateien verwenden nie `latest`), `X.Y.Z-beta.N` für eine Vorabversion, zum Beispiel `0.9.0-beta.1` |
 | Plattformen | `linux/amd64`, `linux/arm64` |
 | Basis | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), per Digest fixiert |
 | Benutzer | der Benutzer `app` ohne Root-Rechte (UID 1654) |
 | Port | `8080` im Container (`ASPNETCORE_URLS=http://+:8080`) |
 | Daten | das Volume `/data` (`ContextIndex__DataDirectory=/data`) |
 | Modus | `ContextIndex__DeploymentMode=Local` |
-| Pakete | `git`, `curl` (Zustandsprüfung), `libgomp1` (lokaler KI-Chat) |
-| Zustandsprüfung | `curl -fsS http://localhost:8080/health` alle 30 s |
+| Pakete | `git`, `curl` (Zustandsprüfung), `libgomp1` (lokaler KI-Chat), `libvulkan1` und `mesa-vulkan-drivers` (Vulkan für GPUs) |
+| Zustandsprüfung | `curl -fsS http://localhost:8080/api/v1/health` alle 30 s (die Compose-Dateien prüfen `/health`) |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), mit demselben Datenverzeichnis |
 
 Im Standardcontainer laufen Embeddings und lokaler Chat auf der CPU. Für eine physische GPU wähle bei AMD oder Intel das Profil `gpu-vulkan`, bei NVIDIA das Profil `gpu-nvidia` mit NVIDIA Container Toolkit und Vulkan-ICD.
@@ -43,9 +73,9 @@ Das NVIDIA Container Toolkit verwendet standardmässig `compute,utility`. Damit 
 Überprüfe ein veröffentlichtes Image, bevor du es verwendest (optional):
 
 ```bash
-gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
-cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+gh attestation verify oci://ghcr.io/context-index/contextindex:<version> --repo context-index/ContextIndex
+cosign verify ghcr.io/context-index/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/context-index/ContextIndex/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -56,7 +86,7 @@ cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
 Erstelle `.env` neben den Compose-Dateien. Committe sie niemals.
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
@@ -133,7 +163,7 @@ die Verwaltungsdatenbank von ContextIndex darauf aus.
 ### Die Datei `.env` {#the-env-file}
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
@@ -144,7 +174,7 @@ Erzeuge die Passwörter beispielsweise mit `openssl rand -hex 24`. Beide sind er
 
 | Variable | Standardwert | Bedeutung |
 |---|---|---|
-| `CONTEXTINDEX_IMAGE` | – (erforderlich) | Image-Name, beispielsweise `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_IMAGE` | – (erforderlich) | Image-Name, beispielsweise `ghcr.io/context-index/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (erforderlich) | Eine explizite Release-Version, niemals `latest` |
 | `CONTEXTINDEX_PORT` | `5184` | Der Port auf der Loopback-Schnittstelle des Hosts |
 | `CONTEXTINDEX_DB_PASSWORD` | – (erforderlich) | Passwort der **Anwendungsrolle**, mit der ContextIndex die Verbindung herstellt |
@@ -274,6 +304,7 @@ Im offiziellen Image (`DOTNET_RUNNING_IN_CONTAINER=true`) kommt die Adresse des 
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` oder `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | Die Variable fehlt in `.env`. | Füge sie hinzu; die Datei muss neben den Compose-Dateien liegen (oder verwende `--env-file`). |
 | <span class="ci-msg" data-key="SetupTokenInvalid">Das Einrichtungs-Token ist ungültig.</span> | Das Token wurde durch ein neueres ersetzt oder falsch eingegeben. | Kopiere das neueste Token aus dem Protokoll oder fordere eines an: `docker compose $F exec contextindex contextindex setup-token --new`. |
 | <span class="ci-msg" data-key="SetupTokenExpired">Das Einrichtungs-Token ist abgelaufen. Fordere ein neues an und gib es ein.</span> | Das Token ist älter als 30 Minuten. | Wähle auf der Einrichtungsseite <span class="ci-ui" data-key="SetupTokenRequest">Neues Token anfordern</span> und kopiere es aus dem Protokoll. |
+| Der Verbindungstest der Einrichtung schlägt mit `localhost` oder `127.0.0.1` als Host fehl | Im Container ist `localhost` der ContextIndex-Container selbst, nicht PostgreSQL. | PostgreSQL im selben Compose-Projekt: Gib seinen Dienstnamen ein, `postgres`. PostgreSQL auf dem Host-Rechner: Gib `host.docker.internal` ein; unter Linux ergänzt du zusätzlich `extra_hosts: ["host.docker.internal:host-gateway"]` beim Dienst `contextindex` (`docker run`: `--add-host=host.docker.internal:host-gateway`). ContextIndex direkt auf dem Rechner installiert (msi, pkg, deb, rpm, Archiv): `localhost` ist richtig. Siehe [Ersteinrichtung → Welcher Host?](../getting-started/first-run-setup#which-host-docker-and-localhost). |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` im Protokoll von `postgres` | Die beiden Passwörter sind gleich. | Wähle zwei unterschiedliche Passwörter, entferne das Volume (`docker volume rm <project>_contextindex-postgres`, nur wenn es neu und leer ist) und starte erneut. |
 | ContextIndex wartet endlos auf `postgres` | Das Initialisierungsskript ist fehlgeschlagen, deshalb ist die Zustandsprüfung nie erfolgreich. | `docker compose $F logs postgres`; korrigiere die Variablen; eine fehlgeschlagene Initialisierung hinterlässt ein unvollständiges Volume, entferne es. |
 | Eine Änderung von `CONTEXTINDEX_DB_PASSWORD` verhindert den Zugriff von ContextIndex | Das Passwort der Rolle wurde einmalig bei der Initialisierung gesetzt. | Ändere es auch in PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (als `postgres`), und starte anschliessend neu. |

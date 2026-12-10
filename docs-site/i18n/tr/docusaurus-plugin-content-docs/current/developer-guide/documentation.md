@@ -27,11 +27,11 @@ için kısa sürüm `docs-site/README.md` dosyasındadır.
 ```bash
 cd docs-site
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into docs-site/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -45,8 +45,8 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | Ayar | Anlamı |
 |---|---|
 | `LICENSE_URL` | Üst bilgi ve alt bilgideki **Lisans** bağlantısının hedefi: yayımlanan lisans metni, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | Sitenin herkese açık URL'si, `https://context-index.github.io` (GitHub Pages); başka bir dağıtım için ortam değişkeni `DOCS_URL`. |
-| `BASE_URL` | Temel yol, `/ContextIndex/` (site `https://context-index.github.io/ContextIndex/` adresindedir); ortam değişkeni `DOCS_BASE_URL`. |
+| `SITE_URL` | Sitenin herkese açık URL'si, `https://docs.contextindex.ch` (GitHub Pages); başka bir dağıtım için ortam değişkeni `DOCS_URL`. |
+| `BASE_URL` | Temel yol, `/` (site `https://docs.contextindex.ch/` adresindedir); ortam değişkeni `DOCS_BASE_URL`. |
 | `LOCALES` | Diller; `localeConfigs` etiketlerini, HTML dilini (Almanca için `de-CH`) ve yönünü (Arapça için `rtl`) ayarlar. |
 
 ### Yapı {#structure}

@@ -21,19 +21,49 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 بجوار ملفات Compose. أسهل طريقة لوضع جميع الملفات في أماكنها الصحيحة هي استخدام أرشيف المصدر للإصدار (أو
 استنساخ المستودع عند وسم الإصدار).
 
+## البدء السريع {#quick-start}
+
+لتجربة ContextIndex يكفي أمر `docker run` واحد. نزّل صورة الإصدار الحالي (`linux/amd64` و`linux/arm64`):
+
+```bash
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+شغّلها مع وحدة تخزين مسمّاة للبيانات وأحد مجلداتك للقراءة فقط ضمن `/sources`:
+
+```bash
+docker run -d --name contextindex --restart unless-stopped \
+  -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data \
+  -v /home/me/src/shop:/sources/shop:ro \
+  ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+في PowerShell، أنهِ الأسطر بعلامة الاقتباس المائلة (`` ` ``) بدلًا من `\`، واكتب مجلد المضيف بالصيغة `C:\src\shop`.
+
+اقرأ رمز الإعداد الصالح لمرة واحدة من السجل، ثم افتح **http://127.0.0.1:5184** وأدخله في إعداد التشغيل الأول:
+
+```bash
+docker logs contextindex     # ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)
+```
+
+يظل الرمز صالحًا 30 دقيقة، ويُصدر الأمر `docker exec contextindex contextindex setup-token --new` رمزًا جديدًا (راجع [رمز الإعداد](../getting-started/first-run-setup#the-setup-token)). سجّل المجلد في ContextIndex بمساره داخل الحاوية (`/sources/shop`). ويعرض `docker ps` الحاوية بالحالة `healthy` بمجرد أن تبدأ بالاستجابة.
+
+للاستخدام اليومي، استخدم [`compose.release.yaml`](#sqlite-composereleaseyaml): فهو يثبّت الإصدار في `.env`، ويحفظ النماذج في وحدة تخزين مستقلة، ويعزّز أمان الحاوية (نظام ملفات جذر للقراءة فقط، ومن دون أي قدرات Linux). ينشئ Compose وحدات تخزين خاصة به، لذا يبدأ تثبيتًا جديدًا؛ احذف حاوية البدء السريع أولًا (`docker rm -f contextindex`)، لأن كلتيهما تستخدمان المنفذ 5184.
+
 ## الصورة {#the-image}
 
 | الخاصية | القيمة |
 |---|---|
-| الاسم | `ghcr.io/<owner>/contextindex`، بالوسوم `X.Y.Z` (و`X.Y` و`latest` لأحدث إصدار مستقر؛ لا تستخدم ملفات Compose الوسم `latest` أبدًا) |
+| الاسم | `ghcr.io/context-index/contextindex`، بالوسوم `X.Y.Z` (و`X.Y` و`latest` لأحدث إصدار مستقر؛ لا تستخدم ملفات Compose الوسم `latest` أبدًا)، و`X.Y.Z-beta.N` للإصدار التجريبي، مثل `0.9.0-beta.1` |
 | المنصات | `linux/amd64`، `linux/arm64` |
 | الأساس | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04)، مثبّت ببصمة المحتوى |
 | المستخدم | المستخدم `app` الذي لا يملك صلاحيات root (UID 1654) |
 | المنفذ | `8080` داخل الحاوية (`ASPNETCORE_URLS=http://+:8080`) |
 | البيانات | وحدة التخزين `/data` (`ContextIndex__DataDirectory=/data`) |
 | الوضع | `ContextIndex__DeploymentMode=Local` |
-| الحزم | `git` و`curl` (لفحص السلامة) و`libgomp1` (لمحادثة الذكاء الاصطناعي المحلية) |
-| فحص السلامة | `curl -fsS http://localhost:8080/health` كل 30 ثانية |
+| الحزم | `git` و`curl` (لفحص السلامة) و`libgomp1` (لمحادثة الذكاء الاصطناعي المحلية) و`libvulkan1` و`mesa-vulkan-drivers` (لدعم Vulkan على وحدات الرسومات) |
+| فحص السلامة | `curl -fsS http://localhost:8080/api/v1/health` كل 30 ثانية (تفحص ملفات Compose المسار `/health`) |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`)، مع دليل البيانات نفسه |
 
 تعتمد التضمينات والمحادثة المحلية على وحدة المعالجة المركزية في الحاوية افتراضيًا. لاستخدام وحدة رسومات فعلية من AMD أو Intel، اختر ملف التعريف `gpu-vulkan`. وبالنسبة إلى NVIDIA، اختر `gpu-nvidia` مع NVIDIA Container Toolkit وبرنامج تشغيل Vulkan ICD.
@@ -43,9 +73,9 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 تحقّق من الصورة المنشورة قبل استخدامها (اختياري):
 
 ```bash
-gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
-cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+gh attestation verify oci://ghcr.io/context-index/contextindex:<version> --repo context-index/ContextIndex
+cosign verify ghcr.io/context-index/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/context-index/ContextIndex/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -56,7 +86,7 @@ cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
 أنشئ `.env` بجوار ملفات Compose. لا تودعه في Git أبدًا.
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
@@ -133,7 +163,7 @@ docker compose -f compose.release.yaml exec contextindex contextindex models dow
 ### ملف `.env` {#the-env-file}
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
@@ -144,7 +174,7 @@ CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser
 
 | المتغير | القيمة الافتراضية | المعنى |
 |---|---|---|
-| `CONTEXTINDEX_IMAGE` | – (مطلوب) | اسم الصورة، مثل `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_IMAGE` | – (مطلوب) | اسم الصورة، مثل `ghcr.io/context-index/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (مطلوب) | إصدار محدد صراحةً، وليس `latest` أبدًا |
 | `CONTEXTINDEX_PORT` | `5184` | المنفذ على واجهة الاسترجاع المحلية للمضيف |
 | `CONTEXTINDEX_DB_PASSWORD` | – (مطلوب) | كلمة مرور **دور التطبيق** الذي يتصل ContextIndex باستخدامه |
@@ -274,6 +304,7 @@ docker compose logs contextindex                                          # the 
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` أو `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | المتغير غير موجود في `.env`. | أضفه؛ يجب أن يكون الملف بجوار ملفات Compose (أو استخدم `--env-file`). |
 | <span class="ci-msg" data-key="SetupTokenInvalid">رمز الإعداد غير صالح.</span> | استُبدل الرمز بآخر أحدث، أو أُخطئ في كتابته. | انسخ أحدث رمز من السجل، أو أصدر رمزًا: `docker compose $F exec contextindex contextindex setup-token --new`. |
 | <span class="ci-msg" data-key="SetupTokenExpired">انتهت صلاحية رمز الإعداد. اطلب رمزًا جديدًا وأدخله.</span> | مضى على إصدار الرمز أكثر من 30 دقيقة. | اختر <span class="ci-ui" data-key="SetupTokenRequest">طلب رمز جديد</span> في صفحة الإعداد وانسخه من السجل. |
+| يفشل اختبار الاتصال في الإعداد عند إدخال `localhost` أو `127.0.0.1` مضيفًا | داخل الحاوية يشير `localhost` إلى حاوية ContextIndex نفسها، لا إلى PostgreSQL. | إذا كان PostgreSQL في مشروع Compose نفسه، فأدخل اسم خدمته `postgres`. وإذا كان PostgreSQL على الجهاز المضيف، فأدخل `host.docker.internal`، وعلى Linux أضف كذلك `extra_hosts: ["host.docker.internal:host-gateway"]` إلى الخدمة `contextindex` (ومع `docker run`: `--add-host=host.docker.internal:host-gateway`). وإذا كان ContextIndex مثبّتًا مباشرة على الجهاز (msi أو pkg أو deb أو rpm أو الأرشيف)، فإن `localhost` هو الصحيح. راجع [إعداد التشغيل الأول ← أي مضيف تُدخل؟](../getting-started/first-run-setup#which-host-docker-and-localhost). |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` في سجل `postgres` | كلمتا المرور متطابقتان. | اختر كلمتَي مرور مختلفتين، وأزل وحدة التخزين (`docker volume rm <project>_contextindex-postgres`، فقط إذا كانت جديدة وفارغة)، ثم ابدأ مجددًا. |
 | يظل ContextIndex ينتظر `postgres` إلى ما لا نهاية | فشل برنامج التهيئة النصي، لذلك لا ينجح فحص السلامة أبدًا. | نفّذ `docker compose $F logs postgres`، وصحّح المتغيرات، ثم أزل وحدة التخزين غير المكتملة التي تتركها التهيئة الفاشلة. |
 | يمنع تغيير `CONTEXTINDEX_DB_PASSWORD` اتصال ContextIndex | ضُبطت كلمة مرور الدور مرة واحدة عند التهيئة. | غيّرها في PostgreSQL أيضًا: `ALTER ROLE contextindex PASSWORD '…'` (بصفتك `postgres`)، ثم أعد التشغيل. |

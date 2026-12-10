@@ -10,8 +10,8 @@ namespace ContextIndex.Infrastructure.Configuration;
 /// </summary>
 public sealed class DocumentationOptions
 {
-    /// <summary>The project's documentation site (GitHub Pages).</summary>
-    public const string DefaultBaseUrl = "https://context-index.github.io/ContextIndex/";
+    /// <summary>The project's documentation site (GitHub Pages, custom domain).</summary>
+    public const string DefaultBaseUrl = "https://docs.contextindex.ch/";
 
     /// <summary>
     /// Address of the documentation site (the Docusaurus site of <c>docs-site/</c>), for example a mirror inside a company network. An
