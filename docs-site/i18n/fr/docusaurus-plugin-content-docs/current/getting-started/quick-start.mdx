@@ -95,17 +95,27 @@ Ouvrez **http://127.0.0.1:5184** dans votre navigateur. Toutes les pages ouvrent
 
 <Screenshot
   name="setup/page"
-  alt="La page de configuration au premier démarrage : l'étape de base de données avec SQLite et l'étape de création de l'administrateur"
+  alt="La page de configuration au premier démarrage : l'indicateur d'étapes, la partie Jeton de configuration avec son champ et Continuer"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Base de données** : conservez SQLite. Vous n'avez rien à saisir.
-2. **Administrateur** : conservez le nom d'utilisateur `admin`, saisissez deux fois un mot de passe d'au moins 12 caractères (avec au moins 4 caractères
-   différents), copiez le <span class="ci-ui" data-key="SetupToken">Jeton de configuration</span> depuis le terminal et sélectionnez
+La page affiche une étape à la fois (1) :
+
+1. **<span class="ci-ui" data-key="SetupToken">Jeton de configuration</span>** (2) : copiez-le depuis le terminal et sélectionnez
+   <span class="ci-ui" data-key="Continue">Continuer</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Base de données</span>** : conservez SQLite. Vous n'avez rien à saisir ; sélectionnez
+   <span class="ci-ui" data-key="Continue">Continuer</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Statistiques d'utilisation</span>** : conservez ou modifiez le choix et sélectionnez
+   <span class="ci-ui" data-key="Continue">Continuer</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrateur</span>** : conservez le nom d'utilisateur `admin`, saisissez deux fois un mot de passe
+   d'au moins 12 caractères (avec au moins 4 caractères différents) et sélectionnez
    <span class="ci-ui" data-key="CreateAdministrator">Créer l'administrateur</span>.
+
+Vos saisies sont conservées si une étape signale un problème, y compris après un rechargement de la page.
 
 Enregistrez ensuite les 10 **codes de récupération** de l'administrateur (téléchargez-les, copiez-les ou imprimez-les : ils permettent de retrouver l'accès en cas d'oubli du mot de passe),
 puis configurez l'e-mail ou passez cette étape. Vous êtes connecté et la page Vue d'ensemble s'affiche.

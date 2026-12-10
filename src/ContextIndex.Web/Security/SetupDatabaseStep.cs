@@ -61,6 +61,7 @@ public sealed class SetupDatabaseResults(TimeProvider? timeProvider = null)
 /// The database step of the first-run setup (<c>/account/setup</c>): only while no user exists, antiforgery-protected forms,
 /// the setup token and the sign-in rate limit, like the administrator form. Choosing another database
 /// saves the selection and restarts the host in the same process (<see cref="HostRestart"/>); the page waits for the new host.
+/// The entered values (the password encrypted) stay in this browser's draft (<see cref="SetupDrafts"/>), so a failed test loses nothing.
 /// </summary>
 public static class SetupDatabaseStep
 {
@@ -68,10 +69,13 @@ public static class SetupDatabaseStep
     public const string IntentPostgres = "postgresql";
     public const string IntentSqlite = "sqlite";
 
+    /// <summary>Longer passwords are refused by the connector validation (and not kept).</summary>
+    private const int MaxPasswordLength = 1024;
+
     public static void MapSetupDatabaseEndpoints(this RouteGroupBuilder account)
     {
         account.MapPost("/setup/database", async (HttpContext http, SetupService setup, ISetupTokenStore tokens, FirstRunDatabaseSetup databases,
-            SetupDatabaseResults results, HostRestart restart, ContextIndexOptions options, Core.Auditing.IAuditLog audit, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
+            SetupDrafts drafts, HostRestart restart, Core.Auditing.IAuditLog audit, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port,
             [FromForm] string? username, [FromForm] string? password, [FromForm] string? databaseName, [FromForm] string? sslMode,
             [FromForm] string? setupToken) =>
         {
@@ -80,24 +84,30 @@ public static class SetupDatabaseStep
             if (await AccountEndpoints.RejectSetupTokenAsync(tokens.Verify(candidate), audit, "database step") is { } tokenError)
                 return Results.Redirect("/account/setup?error=" + tokenError);
             SetupTokenProof.Remember(http, candidate!);
-            if (databases.LockedByConfiguration) return Results.LocalRedirect("/account/setup");
+            if (databases.LockedByConfiguration) return Results.LocalRedirect("/account/setup?step=" + SetupSteps.Database);
             if (intent == IntentSqlite)
             {
-                if (databases.CurrentProvider == DatabaseProvider.Sqlite) return Results.LocalRedirect("/account/setup");
+                // The PostgreSQL values are not needed any more: the kept password ends here.
+                drafts.Update(http, d => d with { Database = new SetupDatabaseDraft() });
+                if (databases.CurrentProvider == DatabaseProvider.Sqlite) return Results.LocalRedirect("/account/setup?step=" + SetupSteps.Usage);
                 await databases.UseSqliteAsync(http.RequestAborted);
                 restart.Request("first-run setup selected SQLite");
                 return Results.LocalRedirect("/account/setup?restarting=" + restart.BootId);
             }
 
-            var entry = new SetupDatabaseEntry
+            // An empty password field uses the password kept (encrypted) from an earlier post of this browser.
+            var kept = drafts.Find(http)?.Database.ProtectedPassword;
+            var entry = new SetupDatabaseDraft
             {
-                Host = host?.Trim(), Username = username?.Trim(), DatabaseName = databaseName?.Trim(),
+                Host = host?.Trim(), Username = username?.Trim(), DatabaseName = databaseName?.Trim() ?? "",
                 Port = int.TryParse(port, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : 0,
                 SslMode = ConnectorSslModes.All.Contains(sslMode ?? "") ? sslMode! : ConnectorSslModes.Prefer,
+                ProtectedPassword = string.IsNullOrEmpty(password) ? kept : password.Length > MaxPasswordLength ? null : drafts.Protect(password),
             };
             var request = new FirstRunPostgresRequest
             {
-                Host = entry.Host, Port = entry.Port, Username = entry.Username, Password = password, DatabaseName = entry.DatabaseName, SslMode = entry.SslMode,
+                Host = entry.Host, Port = entry.Port, Username = entry.Username, DatabaseName = entry.DatabaseName, SslMode = entry.SslMode,
+                Password = string.IsNullOrEmpty(password) ? drafts.Unprotect(kept) : password,
             };
             try
             {
@@ -106,6 +116,8 @@ public static class SetupDatabaseStep
                     var result = await databases.UsePostgresAsync(request, http.RequestAborted);
                     if (result.Saved)
                     {
+                        // Saved in the selection (encrypted): the draft's copy of the values and the password end here.
+                        drafts.Update(http, d => d with { Database = new SetupDatabaseDraft() });
                         restart.Request("first-run setup selected PostgreSQL");
                         return Results.LocalRedirect("/account/setup?restarting=" + restart.BootId);
                     }
@@ -118,13 +130,14 @@ public static class SetupDatabaseStep
             }
             catch (ValidationException ex)
             {
-                entry = entry with { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() };
+                entry = entry with { Issues = ex.Errors.SelectMany(e => e.Value.Select(message => new SetupIssue(e.Key, message))).Distinct().ToList() };
             }
             catch (Exception ex) when (SafeErrors.IsUserFacing(ex))
             {
-                entry = entry with { Errors = [ex.Message] };
+                entry = entry with { Issues = [new SetupIssue(null, ex.Message)] };
             }
-            return Results.LocalRedirect("/account/setup?database=postgresql&result=" + results.Add(entry));
+            var draft = drafts.Update(http, d => d with { Database = entry, Result = d.Result + 1 });
+            return Results.LocalRedirect("/account/setup?database=postgresql&result=" + draft.Result.ToString(CultureInfo.InvariantCulture));
         }).Audited("database.selection-saved", "management database").RequireRateLimiting(RateLimiting.AuthPolicy);
 
         // Polled by the restarting page: a different boot id means the new host answers.

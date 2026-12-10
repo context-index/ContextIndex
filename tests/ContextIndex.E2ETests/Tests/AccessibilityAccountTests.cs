@@ -50,14 +50,17 @@ public sealed class AccessibilityFirstRunTests(AccessibilityFirstRunFixture fixt
     [Fact]
     public async Task First_run_setup_has_no_accessibility_problems()
     {
-        await AuditInBothLanguagesAsync("/account/setup?database=postgresql", "/account/setup?database=postgresql");
+        // Every step of the setup page, also with its error summary.
         await AuditInBothLanguagesAsync("/account/setup", "/account/setup");
+        await AuditInBothLanguagesAsync("/account/setup?error=token", "/account/setup?error=token");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
+        await AuditInBothLanguagesAsync("/account/setup?step=database", "/account/setup?step=database");
+        await AuditInBothLanguagesAsync("/account/setup?database=postgresql", "/account/setup?database=postgresql");
+        await AuditInBothLanguagesAsync("/account/setup?step=usage", "/account/setup?step=usage");
+        await AuditInBothLanguagesAsync("/account/setup?step=administrator", "/account/setup?step=administrator");
+        await AuditInBothLanguagesAsync("/account/setup?step=administrator&error=mismatch", "/account/setup?step=administrator&error=mismatch");
 
-        await Page.Locator("#setupToken").FillAsync(Server.IssueSetupToken());
-        await Page.GetByLabel("User name").FillAsync("admin");
-        await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(AppServer.AdminPassword);
-        await Page.GetByLabel("Confirm password").FillAsync(AppServer.AdminPassword);
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
+        await SubmitAdministratorAsync("admin", AppServer.AdminPassword);
         await Expect(Page).ToHaveURLAsync(new Regex(@"/account/recovery-codes\?setup=1$"));
         await AuditInBothLanguagesAsync("/account/recovery-codes?setup=1", "/account/recovery-codes?setup=1");
         await Page.GetByTestId("recovery-codes-saved-check").CheckAsync();
