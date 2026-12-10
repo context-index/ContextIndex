@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 namespace ContextIndex.Agent.Cli;
 
-/// <summary>Every command of <c>contextindex-agent</c> (phase 1 of the client agent plan).</summary>
+/// <summary>Every command of <c>contextindex-agent</c> (phases 1 and 2 of the client agent plan).</summary>
 public static class AgentCatalog
 {
     private const string Base = "/api/agent/v1";
@@ -23,6 +23,8 @@ public static class AgentCatalog
                 AgentOption.Text("code", "code", "The enrollment code (also read from standard input or CONTEXTINDEX_AGENT_ENROLL_CODE); it is never stored."),
                 AgentOption.Text("name", "name", "The device name shown in the dashboard (default: the computer name)."),
                 AgentOption.Flag("force", "Replace an existing enrollment: the old device is logged out and the list of synced folders is cleared."),
+                AgentOption.Flag("installer", "Used by installers: keep an existing enrollment, and when the server cannot be reached, enroll later when the agent starts."),
+                AgentOption.Text("link", "url", "A contextindex-agent://connect link with the server and the code (the Windows installer registers the link type); asks before connecting."),
                 ProxyOverride, CertificateOverride,
             ],
             $"POST {Base}/enroll, POST {Base}/hello", ["agent.device-enrolled", "agent.enrollment-failed"], AgentCommands.EnrollAsync,
@@ -62,10 +64,13 @@ public static class AgentCatalog
                      "placeholders and locked files are skipped and reported. Unchanged content is never uploaded twice."),
         new("run", "",
             "Run in the foreground: watch the synced folders, sync changes after they settle, rescan periodically and send a heartbeat; stop with Ctrl+C.",
-            [ProxyOverride, CertificateOverride],
+            [
+                AgentOption.Flag("background", "Used by the background start: write to the log only, wait for an enrollment instead of ending, and keep running after the device was refused."),
+                ProxyOverride, CertificateOverride,
+            ],
             $"POST {Base}/hello, the sync endpoints", ["agent.sync-started", "agent.sync-committed"], AgentCommands.RunAsync,
             Details: "While the server is unreachable changes are kept and sent later; retries back off up to 15 minutes. The command ends with exit code 4 " +
-                     "when the device is revoked."),
+                     "when the device is revoked. Only one run per OS user: with --background a second start ends at once."),
         new("pause", "[dir]",
             "Pause syncing of every synced folder (or of one); changes are picked up after resume.",
             [], null, [], AgentCommands.PauseAsync),
@@ -87,11 +92,24 @@ public static class AgentCatalog
                 AgentOption.Text("extra-exclude", "pattern", "A gitignore-style pattern excluded in addition to the server's rules.", repeatable: true),
                 AgentOption.Text("unset", "setting", "Remove a setting from the file.", repeatable: true),
                 AgentOption.Text("import", "file", "Take the settings of a JSON file in the agent.json format (installers, MDM)."),
+                AgentOption.Text("import-next-to", "file", "Take the settings of contextindex-agent.json in the folder of this file, if there is one (installers pass their own path)."),
                 AgentOption.Text("scope", "user|machine", "The file to change (default: machine when run as administrator or root, else user)."),
             ],
             null, [], AgentCommands.ConfigureAsync,
-            Details: "Precedence, highest first: a locked machine configuration (\"locked\": true), command-line options, CONTEXTINDEX_AGENT_* environment " +
-                     "variables, the user configuration, the machine configuration. The server's policy always wins for limits, exclusions and secret scanning."),
+            Details: "Precedence, highest first: policy (on Windows the Group Policy or Intune settings, or a locked machine configuration with \"locked\": true), " +
+                     "command-line options, CONTEXTINDEX_AGENT_* environment variables, the user configuration, the machine configuration, the values the Windows " +
+                     "installer wrote. An imported file with \"locked\": true locks the machine configuration. The server's policy always wins for limits, exclusions " +
+                     "and secret scanning."),
+        new("autostart", "<install|uninstall|status>",
+            "Start the agent in the background at every sign-in of this OS user (or of every user), remove that start, or show it.",
+            [
+                AgentOption.Flag("all-users", "For every user of this computer instead of this OS user only (needs an elevated prompt or root)."),
+                AgentOption.Flag("start", "With install: also start the agent now (this OS user only)."),
+            ],
+            null, [], AutostartCommand.RunAsync,
+            Details: "Windows: a scheduled task started at sign-in (\"ContextIndex Agent\" for every user); macOS: a LaunchAgent; Linux: a systemd user unit. " +
+                     "The agent always runs as the signed-in user, never as a service, and starts 'contextindex-agent run --background'. status ends with exit code 1 " +
+                     "when nothing is installed."),
     ];
 
     public static AgentCommand? Find(string name) => All.FirstOrDefault(c => c.Name == name);

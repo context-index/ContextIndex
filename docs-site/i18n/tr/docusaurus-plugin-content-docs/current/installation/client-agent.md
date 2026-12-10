@@ -31,6 +31,7 @@ arşivini içerir. Panodaki sayfa, sunucunuzun sürümüne ait arşivlere bağla
 | macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+| Windows yükleyicisi (x64) | `contextindex-agent-<version>-win-x64.msi` |
 
 Her arşiv kendi kendine yeterli tek bir yürütülebilir dosya (`contextindex-agent`, Windows'ta `contextindex-agent.exe`; .NET kurulumu
 gerekmez), kısa bir `README.md`, lisans dosyaları ve `VERSION` içerir. Sürümdeki `SHA256SUMS.txt` dosyası her arşivin sağlama
@@ -48,7 +49,13 @@ Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # SH
 
 Araç, oturum açmış işletim sistemi kullanıcısı için çalışır; yönetici hakları gerektirmez.
 
-**Windows** (PowerShell):
+**Windows, yükleyiciyle**: `contextindex-agent-<version>-win-x64.msi` dosyasını çalıştırın. Yükleyici aracı sizin için (yönetici
+hakları olmadan) `%LOCALAPPDATA%\Programs\ContextIndex Agent` klasörüne kurar, `PATH` değişkeninize ekler ve her oturum açışınızda
+arka planda başlatır ([Arka planda çalıştırma](#background)). Paket kod imzalı değildir: SmartScreen sorarsa sağlama toplamını kontrol
+edin, ardından **Ek bilgi → Yine de çalıştır** seçeneğini seçin. Aracı çok sayıda bilgisayara kuran yöneticiler için:
+[İstemci aracını kullanıma sunma](./client-agent-rollout).
+
+**Windows, arşivden** (PowerShell):
 
 ```powershell
 Unblock-File .\contextindex-agent-<version>-win-x64.zip
@@ -134,6 +141,33 @@ Aracın asla yüklemediği ve bunun yerine bildirdiği dosyalar:
 - **Boyut sınırını aşan dosyalar** ve sunucunun saklayamayacağı adlara sahip dosyalar (örneğin yalnızca Unicode normalleştirmesi
   bakımından farklılık gösteren iki ad).
 
+## Arka planda çalıştırma {#background}
+
+`run` yalnızca terminali açık kaldığı sürece çalışır. Terminal olmadan eşitlemek için aracın, işletim sistemi kullanıcınızın her
+oturum açışında arka planda başlamasını sağlayın:
+
+```bash
+contextindex-agent autostart install --start   # arka planda başlatmayı kaydeder ve aracı hemen başlatır
+contextindex-agent autostart status            # kurulu mu? çalışıyor mu? hangi yürütülebilir dosya?
+contextindex-agent autostart uninstall         # aracı durdurur ve arka planda başlatmayı kaldırır
+```
+
+| | Arka planda başlatma |
+|---|---|
+| Windows | oturum açıldığında pencere olmadan çalışan `ContextIndex Agent (<your user SID>)` zamanlanmış görevi (Windows yükleyicisi bunu kaydeder) |
+| macOS | `~/Library/LaunchAgents/local.contextindex.agent.plist` LaunchAgent'ı |
+| Linux | `~/.config/systemd/user/contextindex-agent.service` systemd kullanıcı birimi |
+
+Arka plandaki araç `contextindex-agent run --background` komutunu çalıştırır: yalnızca günlüğüne yazar, düşük öncelikle çalışır ve
+asla kendiliğinden sonlanmaz. Bilgisayar bağlanmadan önce kaydı bekler; sunucu cihazı reddettikten sonra yeni bir kaydı bekler.
+İşletim sistemi kullanıcısı başına yalnızca bir araç çalışır; bu nedenle arka plandaki araç çalışırken terminalde başlatılan bir `run`
+hemen sona erer. Arka planda başlatmayı yürütülebilir dosyanın son konumundan kurun: başlatılan dosya odur. Linux'ta kullanıcı birimi
+siz oturum açıkken çalışır; `loginctl enable-linger` onu oturum olmadan da çalışır durumda tutar.
+
+Yöneticiler bunu `--all-users` ile bilgisayarın tüm kullanıcıları için ayarlayabilir (yükseltilmiş komut istemi veya `sudo`):
+Kullanıcılar grubu için zamanlanmış bir görev, `/Library/LaunchAgents` içinde bir LaunchAgent, `/etc/systemd/user` içinde bir birim.
+Araç, her kullanıcının bir sonraki oturum açışında o kullanıcı olarak başlar.
+
 ## Bir klasörü veya bilgisayarı kaldırma {#remove}
 
 ```bash
@@ -141,6 +175,8 @@ contextindex-agent remove ~/src/my-app                        # eşitlemeyi durd
 contextindex-agent remove ~/src/my-app --delete-server-copy   # sunucudaki kopyayı ve kişisel projesini de siler
 contextindex-agent logout                                     # bu cihazı iptal eder, belirteci ve yerel durumu siler
 ```
+
+`logout` önce çalışan bir aracı durdurur; arka planda başlatma yerinde kalır ve yeni bir kaydı bekler.
 
 Cihazı panoda iptal etmek, sunucuda `logout` ile aynı etkiye sahiptir: araç bir sonraki isteğinde durur.
 
@@ -155,8 +191,9 @@ contextindex-agent configure --proxy http://proxy.example.org:8080
 contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
 ```
 
-Ayarlar, en yüksek öncelikli olandan başlayarak şu kaynaklardan gelir: kilitli bir makine yapılandırması, komut satırı seçenekleri,
-`CONTEXTINDEX_AGENT_*` ortam değişkenleri, kullanıcı yapılandırmanız ve makine yapılandırması. Dosyaların bulunduğu yerler:
+Ayarlar, en yüksek öncelikli olandan başlayarak şu kaynaklardan gelir: kuruluşunuzun Windows ilkesi (Grup İlkesi veya Intune) ve
+kilitli bir makine yapılandırması, komut satırı seçenekleri, `CONTEXTINDEX_AGENT_*` ortam değişkenleri, kullanıcı yapılandırmanız,
+makine yapılandırması ve Windows yükleyicisinin değerleri. Dosyaların bulunduğu yerler:
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
@@ -169,9 +206,13 @@ Durum, eşitlenen dosyaların yollarını, boyutlarını, zamanlarını ve karma
 
 ## Güncelleme ve kaldırma {#update}
 
-Güncellemek için yürütülebilir dosyayı daha yeni bir arşivdekiyle değiştirin; kayıt ve klasörler korunur. Sunucu daha yeni bir araç
-gerektirdiğinde araç bunu belirtir ve güncellenene kadar eşitlemeyi durdurur. Kaldırmak için `contextindex-agent logout` komutunu
-çalıştırın, ardından yürütülebilir dosyayı ve yukarıdaki tablodaki klasörleri silin.
+Güncellemek için daha yeni Windows yükleyici paketini kurun veya yürütülebilir dosyayı daha yeni bir arşivdekiyle değiştirin (arka
+plandaki araç çalışıyorsa önce `contextindex-agent autostart uninstall`, sonra `autostart install --start` komutunu çalıştırın); kayıt
+ve klasörler korunur. Sunucu daha yeni bir araç gerektirdiğinde araç bunu belirtir ve güncellenene kadar eşitlemeyi durdurur.
+
+Windows yükleyici paketini kaldırmak için **Ayarlar → Uygulamalar** altında **ContextIndex Agent** öğesini kaldırın: bu işlem arka
+planda başlatmayı kaldırır, bu cihazın oturumunu kapatır ve programı kaldırır. Aksi halde `contextindex-agent autostart uninstall` ve
+`contextindex-agent logout` komutlarını çalıştırın, ardından yürütülebilir dosyayı ve yukarıdaki tablodaki klasörleri silin.
 
 ## Sorun giderme {#troubleshooting}
 
@@ -190,6 +231,9 @@ eşitlenemedi), `2` hatalı kullanım veya reddedildi, `3` sunucuya ulaşılamad
 | `status` çıktısında *kota aşıldı* | Sunucudaki depolama alanınız dolmuştur. Artık ihtiyacınız olmayan klasörleri `--delete-server-copy` ile kaldırın veya daha büyük bir kota isteyin. |
 | Bir dosya aramada bulunamıyor | `contextindex-agent status` komutunu çalıştırın: atlanan dosyaları nedeniyle (gizli bilgi, yer tutucu, kilitli, çok büyük, dışlanmış) ve son dizinleme çalıştırmasının durumunu listeler. |
 | macOS: *Apple, "contextindex-agent" programını doğrulayamadı* | Karantina işaretini kaldırın (bkz. [Kurulum](#install)). Belgeler, Masaüstü veya İndirilenler klasörlerindeki klasörler, **Sistem Ayarları → Gizlilik ve Güvenlik** altında terminal için izninizi gerektirebilir. |
+| *Araç bu işletim sistemi kullanıcısı için zaten çalışıyor* | Arka plandaki araç (veya başka bir terminaldeki `run`) çalışıyor; `contextindex-agent autostart status` bunu gösterir. Terminalde `run` komutunu çalıştırmadan önce aracı `autostart uninstall` ile durdurun. |
+| Arka plandaki araç eşitleme yapmıyor | `contextindex-agent autostart status`, aracın kurulu olup olmadığını ve çalışıp çalışmadığını gösterir; aracın günlüğü (aşağıda) neden beklediğini belirtir (kayıtlı değil, cihaz reddedildi, sunucuya ulaşılamıyor). |
+| Linux: `autostart install`, *Failed to connect to bus* hatasıyla başarısız oluyor | systemd kullanıcı oturumu yok (örneğin oturum açılmadan SSH üzerinden bağlanıldığında): masaüstünde oturum açın veya `loginctl enable-linger` komutunu çalıştırıp yeniden deneyin. |
 | Linux: `run` değişiklikleri yalnızca birkaç dakikada bir alıyor | Dosya izleyici sınırına ulaşılmıştır (`fs.inotify.max_user_watches`) ve araç yeniden taramalara geri döner; sınırı yükseltin veya değişikliklerden sonra `sync` komutunu çalıştırın. |
 
 Araç her gün için bir günlük dosyası yazar (`agent-YYYYMMDD.log`, 7 gün saklanır, klasörü yukarıdaki tabloda). Günlük asla dosya

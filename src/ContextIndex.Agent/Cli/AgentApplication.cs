@@ -83,6 +83,18 @@ public static class AgentApplication
             return Fail(error, $"'{command.Name}' needs {command.Arguments}.", AgentUsage.Command(command));
 
         using var context = new AgentContext(command, arguments, options, output, error, input, redirected, environment, cancellationToken);
+        var exitCode = await RunCommandAsync(command, context, error, cancellationToken);
+        // A link opened from the browser runs in a console window of its own that closes when the command ends: keep the result readable.
+        if (context.Get("link") is not null && !redirected)
+        {
+            output.WriteLine("Press Enter to close this window.");
+            input.ReadLine();
+        }
+        return exitCode;
+    }
+
+    private static async Task<int> RunCommandAsync(AgentCommand command, AgentContext context, TextWriter error, CancellationToken cancellationToken)
+    {
         try
         {
             return await command.Run(context);

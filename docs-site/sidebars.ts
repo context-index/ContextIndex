@@ -35,6 +35,7 @@ const all: Items = [
         'installation/macos',
         'installation/docker',
         'installation/client-agent',
+        'installation/client-agent-rollout',
         'installation/verify-download',
         'installation/sqlite',
         'installation/postgresql',

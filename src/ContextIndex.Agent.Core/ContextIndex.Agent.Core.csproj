@@ -19,6 +19,12 @@
     <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The background start templates (ticket P2-01: Autostart/AgentServiceDefinition.cs). -->
+    <EmbeddedResource Include="..\..\contrib\windows-agent\contextindex-agent.task.xml" Link="Autostart\contextindex-agent.task.xml" LogicalName="ContextIndex.Agent.Autostart.contextindex-agent.task.xml" />
+    <EmbeddedResource Include="..\..\contrib\launchd-agent\local.contextindex.agent.plist" Link="Autostart\local.contextindex.agent.plist" LogicalName="ContextIndex.Agent.Autostart.local.contextindex.agent.plist" />
+    <EmbeddedResource Include="..\..\contrib\systemd-agent\contextindex-agent.service" Link="Autostart\contextindex-agent.service" LogicalName="ContextIndex.Agent.Autostart.contextindex-agent.service" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
   </ItemGroup>
 </Project>

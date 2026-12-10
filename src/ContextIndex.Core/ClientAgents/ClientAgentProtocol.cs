@@ -181,7 +181,12 @@ public sealed record AgentEnrollRequest(string Code, string DeviceName, string P
 public sealed record AgentEnrollResponse(Guid DeviceId, string Token, string AccountName, DateTimeOffset ServerTime);
 
 /// <summary><c>POST /hello</c>: the handshake at start and periodically (heartbeat).</summary>
-public sealed record AgentHelloRequest(string AgentVersion, string Platform, string? OsDescription, string DeviceName);
+public sealed record AgentHelloRequest(string AgentVersion, string Platform, string? OsDescription, string DeviceName)
+{
+    /// <summary>The agent runs from its background start (Scheduled Task, LaunchAgent, systemd user unit) and says so for the first time
+    /// on this device: the server counts the meter <c>agent.autostart.installed</c> once per device.</summary>
+    public bool AutostartInstalled { get; init; }
+}
 
 /// <summary>The answer to <see cref="AgentHelloRequest"/>: the effective rules, limits, quota and the device's sources.</summary>
 public sealed record AgentHelloResponse

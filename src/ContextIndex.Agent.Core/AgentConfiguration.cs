@@ -55,12 +55,14 @@ public sealed record AgentSettingKey(string Name, string Variable, string? Optio
 /// <summary>Where the effective value of a setting came from, highest precedence first.</summary>
 public static class AgentSettingSources
 {
-    /// <summary>A locked machine configuration (<c>"locked": true</c>); later phases add the Windows policy registry and MDM preferences.</summary>
+    /// <summary>The Windows policy key (Group Policy, Intune) or a locked machine configuration (<c>"locked": true</c>).</summary>
     public const string Policy = "policy";
     public const string Option = "option";
     public const string Environment = "environment";
     public const string User = "user";
     public const string Machine = "machine";
+    /// <summary>Written by the MSI from its properties (Windows registry, <see cref="AgentRegistrySettings.InstallerKey"/>).</summary>
+    public const string Installer = "installer";
     public const string Default = "default";
 }
 
@@ -68,9 +70,10 @@ public static class AgentSettingSources
 public sealed record EffectiveAgentSettings(AgentSettings Settings, IReadOnlyDictionary<string, string> Sources, IReadOnlyList<string> Problems);
 
 /// <summary>
-/// Reads the agent's settings. Precedence, highest first: (1) a locked machine configuration (<c>"locked": true</c>), (2) command-line
-/// options, (3) environment variables <c>CONTEXTINDEX_AGENT_*</c>, (4) the user configuration, (5) the machine configuration (written by
-/// installers and MDM), (6) the defaults. List settings (<c>extraExcludePatterns</c>) combine every source. The server's policy always wins
+/// Reads the agent's settings. Precedence, highest first: (1) policy: the Windows policy key (Group Policy, Intune) and a locked machine
+/// configuration (<c>"locked": true</c>), (2) command-line options, (3) environment variables <c>CONTEXTINDEX_AGENT_*</c>, (4) the user
+/// configuration, (5) the machine configuration (written by installers and MDM), (6) the MSI's properties in the registry, (7) the
+/// defaults. List settings (<c>extraExcludePatterns</c>) combine every source. The server's policy always wins
 /// for limits, exclusions and secret scanning; agent settings can only make the selection stricter.
 /// </summary>
 public static class AgentConfiguration
@@ -78,11 +81,14 @@ public static class AgentConfiguration
     /// <param name="paths">The configuration files.</param>
     /// <param name="options">Values from the command line, by setting name (<see cref="AgentSettingKey.Name"/>); lists separated by ';'.</param>
     /// <param name="environment">Reads environment variables (default: the process environment).</param>
-    public static EffectiveAgentSettings Load(AgentPaths paths, IReadOnlyDictionary<string, string>? options = null, Func<string, string?>? environment = null)
+    /// <param name="registry">The registry layers (default: read from the registry when <see cref="AgentPaths.ReadsRegistry"/>, else none).</param>
+    public static EffectiveAgentSettings Load(AgentPaths paths, IReadOnlyDictionary<string, string>? options = null, Func<string, string?>? environment = null,
+        AgentRegistryLayers? registry = null)
     {
         ArgumentNullException.ThrowIfNull(paths);
         environment ??= System.Environment.GetEnvironmentVariable;
         var problems = new List<string>();
+        registry ??= paths.ReadsRegistry && OperatingSystem.IsWindows() ? AgentRegistrySettings.Read(problems) : AgentRegistryLayers.Empty;
         var machine = ReadFile(paths.MachineConfigFile, problems, out var locked);
         var user = ReadFile(paths.UserConfigFile, problems, out _);
         var variables = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -91,12 +97,14 @@ public static class AgentConfiguration
         // Lowest first; a later layer overrides an earlier one.
         var layers = new List<(string Source, IReadOnlyDictionary<string, string> Values)>
         {
+            (AgentSettingSources.Installer, registry.Installer),
             (AgentSettingSources.Machine, machine),
             (AgentSettingSources.User, user),
             (AgentSettingSources.Environment, variables),
             (AgentSettingSources.Option, options ?? new Dictionary<string, string>()),
         };
         if (locked) layers.Add((AgentSettingSources.Policy, machine));
+        layers.Add((AgentSettingSources.Policy, registry.Policy));
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         var sources = AgentSettingKey.All.ToDictionary(k => k.Name, _ => AgentSettingSources.Default, StringComparer.Ordinal);
         var lists = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -225,9 +233,10 @@ public static class AgentConfiguration
 
     /// <summary>
     /// Changes a configuration file: sets (<paramref name="set"/>; a list value replaces the list) and removes (<paramref name="unset"/>)
-    /// settings and keeps everything else. Written atomically; the machine file needs an elevated prompt.
+    /// settings and keeps everything else; <paramref name="locked"/> sets or clears <c>"locked"</c> (machine file only). Written atomically;
+    /// the machine file needs an elevated prompt.
     /// </summary>
-    public static void Update(string path, IReadOnlyDictionary<AgentSettingKey, string> set, IEnumerable<AgentSettingKey> unset)
+    public static void Update(string path, IReadOnlyDictionary<AgentSettingKey, string> set, IEnumerable<AgentSettingKey> unset, bool? locked = null)
     {
         JsonObject root;
         try
@@ -242,6 +251,8 @@ public static class AgentConfiguration
             throw new AgentException($"{path} is not valid JSON ({ex.Message}); fix or delete it first.");
         }
         foreach (var key in unset) Remove(root, key.Name);
+        if (locked == true) root["locked"] = true;
+        else if (locked == false) root.Remove("locked");
         foreach (var (key, value) in set)
         {
             JsonNode node = key.IsList

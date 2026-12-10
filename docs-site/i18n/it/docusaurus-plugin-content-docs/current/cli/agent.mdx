@@ -7,7 +7,7 @@ description: "Tutti i comandi di contextindex-agent, l'agente client che sincron
 
 Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corrisponde sempre a `contextindex-agent --help` e `contextindex-agent <command> --help`. L'agente viene eseguito per un utente del sistema operativo, comunica via HTTPS con gli endpoint `/api/agent/v1` del server con il proprio token del dispositivo e carica solo i file che il server indicizzerebbe.
 
-11 comandi. Ogni comando accetta `--json` (output JSON) e `--help`; i comandi che chiedono conferma prima di un'azione distruttiva accettano `--yes`.
+12 comandi. Ogni comando accetta `--json` (output JSON) e `--help`; i comandi che chiedono conferma prima di un'azione distruttiva accettano `--yes`.
 
 | Comando | Riepilogo |
 |---|---|
@@ -22,10 +22,11 @@ Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corr
 | [`resume`](#resume) | Riprende la sincronizzazione delle cartelle sospese. |
 | [`logout`](#logout) | Revoca questo dispositivo sul server ed elimina il token del dispositivo e lo stato locale di questo utente del sistema operativo. |
 | [`configure`](#configure) | Mostra le impostazioni effettive e la loro origine, oppure modifica le impostazioni di questo utente del sistema operativo o del computer. |
+| [`autostart`](#autostart) | Avvia l'agente in background a ogni accesso di questo utente del sistema (o di tutti gli utenti), rimuove questo avvio o lo mostra. |
 
 ## Impostazioni {#settings}
 
-Le impostazioni provengono, dalla più prioritaria: da una configurazione della macchina bloccata (`"locked": true`), dalle opzioni della riga di comando, dalle variabili d'ambiente, dalla configurazione dell'utente e dalla configurazione della macchina (`agent.json`). Gli elenchi come `extraExcludePatterns` combinano tutte le origini. Il criterio del server prevale sempre per limiti, esclusioni e ricerca di segreti.
+Le impostazioni provengono da queste fonti, la più prioritaria per prima: i criteri di Windows (Criteri di gruppo o Intune, `HKLM\SOFTWARE\Policies\ContextIndex\Agent`) e una configurazione di macchina bloccata (`"locked": true`), le opzioni della riga di comando, le variabili d'ambiente, la configurazione utente, la configurazione di macchina (`agent.json`) e i valori del programma di installazione di Windows (`SERVER_URL`, `DEVICE_NAME`). Gli elenchi come `extraExcludePatterns` uniscono tutte le fonti. Per limiti, esclusioni e ricerca di segreti prevalgono sempre i criteri del server.
 
 | Impostazione | Variabile d'ambiente | Opzione |
 |---|---|---|
@@ -60,7 +61,7 @@ Collega questo computer a un server ContextIndex con un codice di registrazione 
 L'indirizzo del server richiede HTTPS (HTTP in chiaro solo sull'indirizzo di loopback di questo computer); senza indirizzo viene usato il server configurato. Il token del dispositivo va nell'archivio protetto di questo utente del sistema operativo (DPAPI su Windows, altrove un file che solo il proprietario può leggere).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--installer] [--link <url>] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
@@ -73,6 +74,8 @@ contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--
 | `--code <code>` | Il codice di registrazione (letto anche dallo standard input o da CONTEXTINDEX_AGENT_ENROLL_CODE); non viene mai memorizzato. |
 | `--name <name>` | Il nome del dispositivo mostrato nella dashboard (predefinito: il nome del computer). |
 | `--force` | Sostituisce una registrazione esistente: il vecchio dispositivo viene disconnesso e l'elenco delle cartelle sincronizzate viene svuotato. |
+| `--installer` | Per i programmi di installazione: mantiene una registrazione esistente e, se il server non è raggiungibile, registra il dispositivo più tardi, all'avvio dell'agente. |
+| `--link <url>` | Un link contextindex-agent://connect con il server e il codice (il programma di installazione di Windows registra questo tipo di link); chiede conferma prima di connettersi. |
 | `--proxy <url>` | Usa questo proxy HTTP per questa esecuzione al posto di quello configurato (predefinito: il proxy di sistema). |
 | `--extra-root-certificate <file>` | Considera attendibile questo certificato radice PEM o DER per questa esecuzione, oltre a quelli del sistema. |
 
@@ -176,10 +179,10 @@ contextindex-agent sync [dir] [--full] [--proxy <url>] [--extra-root-certificate
 
 Esegue in primo piano: sorveglia le cartelle sincronizzate, sincronizza le modifiche quando si sono stabilizzate, ripete periodicamente la scansione e invia un heartbeat; si interrompe con Ctrl+C.
 
-Finché il server non è raggiungibile le modifiche vengono conservate e inviate più tardi; i tentativi si diradano fino a 15 minuti. Il comando termina con il codice di uscita 4 quando il dispositivo viene revocato.
+Finché il server non è raggiungibile, le modifiche vengono conservate e inviate in seguito; l'attesa tra i tentativi cresce fino a 15 minuti. Il comando termina con il codice di uscita 4 quando il dispositivo viene revocato. Un solo run per utente del sistema: con --background un secondo avvio termina subito.
 
 ```text
-contextindex-agent run [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent run [--background] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
@@ -189,6 +192,7 @@ contextindex-agent run [--proxy <url>] [--extra-root-certificate <file>]
 
 | Opzione | Descrizione |
 |---|---|
+| `--background` | Per l'avvio in background: scrive solo nel registro, attende una registrazione invece di terminare e continua a funzionare dopo che il dispositivo è stato rifiutato. |
 | `--proxy <url>` | Usa questo proxy HTTP per questa esecuzione al posto di quello configurato (predefinito: il proxy di sistema). |
 | `--extra-root-certificate <file>` | Considera attendibile questo certificato radice PEM o DER per questa esecuzione, oltre a quelli del sistema. |
 
@@ -242,10 +246,10 @@ contextindex-agent logout [--proxy <url>] [--extra-root-certificate <file>]
 
 Mostra le impostazioni effettive e la loro origine, oppure modifica le impostazioni di questo utente del sistema operativo o del computer.
 
-Precedenza, dalla più alta: una configurazione della macchina bloccata ("locked": true), le opzioni della riga di comando, le variabili d'ambiente CONTEXTINDEX_AGENT_*, la configurazione dell'utente, la configurazione della macchina. Il criterio del server prevale sempre per limiti, esclusioni e ricerca di segreti.
+Priorità, la più alta per prima: i criteri (su Windows le impostazioni dei Criteri di gruppo o di Intune, oppure una configurazione di macchina bloccata con "locked": true), le opzioni della riga di comando, le variabili d'ambiente CONTEXTINDEX_AGENT_*, la configurazione utente, la configurazione di macchina, i valori scritti dal programma di installazione di Windows. Un file importato con "locked": true blocca la configurazione di macchina. Per limiti, esclusioni e ricerca di segreti prevalgono sempre i criteri del server.
 
 ```text
-contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <url>] [--extra-root-certificate <file>] [--extra-exclude <pattern>] [--unset <setting>] [--import <file>] [--scope <user|machine>]
+contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <url>] [--extra-root-certificate <file>] [--extra-exclude <pattern>] [--unset <setting>] [--import <file>] [--import-next-to <file>] [--scope <user|machine>]
 ```
 
 | | |
@@ -262,4 +266,25 @@ contextindex-agent configure [--server <url>] [--device-name <name>] [--proxy <u
 | `--extra-exclude <pattern>` | Un pattern in stile gitignore escluso oltre alle regole del server. (ripetibile) |
 | `--unset <setting>` | Rimuove un'impostazione dal file. (ripetibile) |
 | `--import <file>` | Acquisisce le impostazioni di un file JSON nel formato di agent.json (programmi di installazione, MDM). |
+| `--import-next-to <file>` | Prende le impostazioni di contextindex-agent.json nella cartella di questo file, se presente (i programmi di installazione passano il proprio percorso). |
 | `--scope <user\|machine>` | Il file da modificare (predefinito: machine se eseguito come amministratore o root, altrimenti user). |
+
+## `contextindex-agent autostart` {#autostart}
+
+Avvia l'agente in background a ogni accesso di questo utente del sistema (o di tutti gli utenti), rimuove questo avvio o lo mostra.
+
+Windows: un'attività pianificata all'accesso ("ContextIndex Agent" per tutti gli utenti); macOS: un LaunchAgent; Linux: un'unità utente di systemd. L'agente funziona sempre come l'utente che ha effettuato l'accesso, mai come servizio, e avvia 'contextindex-agent run --background'. status termina con il codice di uscita 1 se non è installato nulla.
+
+```text
+contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
+```
+
+| | |
+|---|---|
+| API del server | Nessuno |
+| Audit sul server | Nessuno |
+
+| Opzione | Descrizione |
+|---|---|
+| `--all-users` | Per tutti gli utenti di questo computer invece che solo per questo utente del sistema (richiede un prompt con privilegi elevati o root). |
+| `--start` | Con install: avvia anche subito l'agente (solo questo utente del sistema). |

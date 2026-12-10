@@ -31,6 +31,7 @@ platform. The dashboard page links to the archives of your server's version and 
 | macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+| Windows installer (x64) | `contextindex-agent-<version>-win-x64.msi` |
 
 Each archive holds one self-contained executable (`contextindex-agent`, on Windows `contextindex-agent.exe`; no .NET installation
 needed), a short `README.md`, the licence files and `VERSION`. The release's `SHA256SUMS.txt` lists the checksum of every archive;
@@ -48,7 +49,12 @@ Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # co
 
 The agent runs for the signed-in operating-system user; it needs no administrator rights.
 
-**Windows** (PowerShell):
+**Windows, with the installer**: run `contextindex-agent-<version>-win-x64.msi`. It installs the agent for you (no administrator
+rights) into `%LOCALAPPDATA%\Programs\ContextIndex Agent`, puts it on your `PATH` and starts it in the background at every sign-in
+([Run in the background](#background)). The package is not code-signed: if SmartScreen asks, check the checksum, then choose
+**More info → Run anyway**. Administrators who install it on many computers: [Roll out the client agent](./client-agent-rollout).
+
+**Windows, from the archive** (PowerShell):
 
 ```powershell
 Unblock-File .\contextindex-agent-<version>-win-x64.zip
@@ -132,6 +138,33 @@ What the agent never uploads, and reports instead:
 - **Files over the size limit** and files with names the server cannot store (for example two names that differ only in their
   Unicode normalization).
 
+## Run in the background {#background}
+
+`run` keeps working only while its terminal is open. To sync without a terminal, let the agent start in the background at every
+sign-in of your operating-system user:
+
+```bash
+contextindex-agent autostart install --start   # registers the background start and starts the agent now
+contextindex-agent autostart status            # installed? running? which executable?
+contextindex-agent autostart uninstall         # stops the agent and removes the background start
+```
+
+| | Background start |
+|---|---|
+| Windows | a scheduled task `ContextIndex Agent (<your user SID>)` at sign-in, without a window (the Windows installer registers it) |
+| macOS | a LaunchAgent `~/Library/LaunchAgents/local.contextindex.agent.plist` |
+| Linux | a systemd user unit `~/.config/systemd/user/contextindex-agent.service` |
+
+The background agent runs `contextindex-agent run --background`: it writes only to its log, runs with low priority, and never ends by
+itself. Before the computer is enrolled it waits for the enrollment; after the server refused the device it waits for a new
+enrollment. Only one agent runs per operating-system user, so a `run` in a terminal ends at once while the background agent runs.
+Install the background start from the executable's final place: it starts that file. On Linux the user unit runs while you are
+signed in; `loginctl enable-linger` keeps it running without a session.
+
+Administrators can set it up for every user of the computer with `--all-users` (elevated prompt or `sudo`): a scheduled task for
+the group Users, a LaunchAgent in `/Library/LaunchAgents`, a unit in `/etc/systemd/user`. It starts at each user's next sign-in, as
+that user.
+
 ## Remove a folder or the computer {#remove}
 
 ```bash
@@ -139,6 +172,8 @@ contextindex-agent remove ~/src/my-app                        # stops syncing; t
 contextindex-agent remove ~/src/my-app --delete-server-copy   # also deletes the server copy and its personal project
 contextindex-agent logout                                     # revokes this device and deletes the token and the local state
 ```
+
+`logout` stops a running agent first; the background start stays and waits for a new enrollment.
 
 Revoking the device in the dashboard has the same effect as `logout` on the server: the agent stops with its next request.
 
@@ -153,8 +188,9 @@ contextindex-agent configure --proxy http://proxy.example.org:8080
 contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
 ```
 
-Settings come from, highest first: a locked machine configuration, command-line options, `CONTEXTINDEX_AGENT_*` environment
-variables, your user configuration and the machine configuration. Where the files are:
+Settings come from, highest first: the Windows policy of your organization (Group Policy or Intune) and a locked machine
+configuration, command-line options, `CONTEXTINDEX_AGENT_*` environment variables, your user configuration, the machine
+configuration and the values of the Windows installer. Where the files are:
 
 | | Windows | macOS | Linux |
 |---|---|---|---|
@@ -167,9 +203,13 @@ The state holds paths, sizes, times and hashes of the synced files, never their 
 
 ## Update and uninstall {#update}
 
-To update, replace the executable with the one of a newer archive; the enrollment and the folders stay. When the server needs a
-newer agent, the agent says so and stops syncing until it is updated. To uninstall, run `contextindex-agent logout`, then delete the executable and the folders
-of the table above.
+To update, install the newer Windows installer package, or replace the executable with the one of a newer archive (run
+`contextindex-agent autostart uninstall` first, and `autostart install --start` afterwards, if the background agent runs); the
+enrollment and the folders stay. When the server needs a newer agent, the agent says so and stops syncing until it is updated.
+
+To uninstall the Windows installer package, remove **ContextIndex Agent** in **Settings → Apps**: it removes the background start,
+signs this device out and removes the program. Otherwise run `contextindex-agent autostart uninstall` and
+`contextindex-agent logout`, then delete the executable and the folders of the table above.
 
 ## Troubleshooting {#troubleshooting}
 
@@ -188,6 +228,9 @@ completely), `2` wrong usage or refused, `3` the server could not be reached, `4
 | *quota exceeded* in `status` | Your storage on the server is full. Remove folders you no longer need with `--delete-server-copy`, or ask for a larger quota. |
 | A file is not found in search | Run `contextindex-agent status`: it lists skipped files with the reason (secret, placeholder, locked, too large, excluded) and the state of the last index run. |
 | macOS: *Apple could not verify "contextindex-agent"* | Remove the quarantine mark (see [Install](#install)). Folders in Documents, Desktop or Downloads may need your permission for the terminal in **System Settings → Privacy & Security**. |
+| *The agent already runs for this OS user* | The background agent (or a `run` in another terminal) is running; `contextindex-agent autostart status` shows it. Stop it with `autostart uninstall` before you run `run` in a terminal. |
+| The background agent does not sync | `contextindex-agent autostart status` shows whether it is installed and running; its log (below) says why it waits (not enrolled, device refused, server unreachable). |
+| Linux: `autostart install` fails with *Failed to connect to bus* | There is no systemd user session (for example over SSH without a login session): sign in on the desktop, or run `loginctl enable-linger` and try again. |
 | Linux: `run` picks up changes only every few minutes | The file watcher limit is reached (`fs.inotify.max_user_watches`) and the agent falls back to rescans; raise the limit or run `sync` after changes. |
 
 The agent writes one log file per day (`agent-YYYYMMDD.log`, kept for 7 days, folder in the table above). It never contains file

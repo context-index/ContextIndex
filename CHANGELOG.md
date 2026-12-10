@@ -77,6 +77,20 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   and requires it in the release (`check-checksums.py`); a new CI job runs the released agent executable against a real server on
   Windows, Linux (x64 and ARM64) and macOS: enroll, add a folder, sync, search, change sync, watch mode and revocation (exit code 4),
   plus a locked file and a long path on Windows, case variants on Linux and a Unicode NFD file name.
+- **Client agent in the background:** `contextindex-agent autostart install|uninstall|status [--all-users] [--start]` starts the agent
+  at every sign-in of the OS user (or of every user): a scheduled task without a window on Windows, a LaunchAgent on macOS, a systemd
+  user unit on Linux (templates in `contrib/windows-agent`, `contrib/launchd-agent`, `contrib/systemd-agent`). The background agent
+  (`run --background`) logs only, waits for an enrollment, survives a refused device, and runs once per OS user; `logout` stops it
+  first. The handshake reports the background start once (usage key `agent.autostart.installed`).
+- **Windows installer for the client agent:** release asset `contextindex-agent-<version>-win-x64.msi` (unsigned, listed in
+  `SHA256SUMS.txt`), per user by default without administrator rights, per machine with `ALLUSERS=1`. Properties `SERVER_URL`,
+  `ENROLL_CODE` (never written to the installer log; enrolls on the next start when the server is not reachable yet), `DEVICE_NAME` and
+  `AUTOSTART`; a `contextindex-agent.json` next to the package is imported (`"locked": true` locks the machine configuration). The
+  uninstall removes the background start and signs the device out. The package registers the link type `contextindex-agent:`
+  (`enroll --link contextindex-agent://connect?server=…&code=…`, which shows the server and asks before it connects). The agent reads Group Policy and Intune settings from
+  `HKLM\SOFTWARE\Policies\ContextIndex\Agent` (administrative template in `contrib/policies`, nine languages) before every other source.
+  Documentation: [Roll out the client agent](docs-site/docs/installation/client-agent-rollout.mdx); a new workflow
+  (`installer-agent-msi.yml`) installs, enrolls against a real server, upgrades and uninstalls the package on Windows.
 
 ### Changed
 

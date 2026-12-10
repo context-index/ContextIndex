@@ -33,6 +33,7 @@ votre système d'exploitation.
 | macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+| Installateur Windows (x64) | `contextindex-agent-<version>-win-x64.msi` |
 
 Chaque archive contient un exécutable autonome (`contextindex-agent`, sous Windows `contextindex-agent.exe` ; aucune installation de .NET
 nécessaire), un court `README.md`, les fichiers de licence et `VERSION`. Le fichier `SHA256SUMS.txt` de la version indique la somme de
@@ -50,7 +51,13 @@ Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # co
 
 L'agent s'exécute pour l'utilisateur du système d'exploitation connecté ; il ne nécessite aucun droit d'administrateur.
 
-**Windows** (PowerShell) :
+**Windows, avec l'installateur** : exécutez `contextindex-agent-<version>-win-x64.msi`. Il installe l'agent pour vous (sans droits
+d'administrateur) dans `%LOCALAPPDATA%\Programs\ContextIndex Agent`, l'ajoute à votre `PATH` et le démarre en arrière-plan à chaque
+ouverture de session ([Exécution en arrière-plan](#background)). Le paquet n'est pas signé : si SmartScreen demande une confirmation,
+vérifiez la somme de contrôle, puis choisissez **Informations complémentaires → Exécuter quand même**. Administrateurs qui l'installent sur
+de nombreux ordinateurs : [Déployer l'agent client](./client-agent-rollout).
+
+**Windows, depuis l'archive** (PowerShell) :
 
 ```powershell
 Unblock-File .\contextindex-agent-<version>-win-x64.zip
@@ -139,6 +146,34 @@ Ce que l'agent ne téléverse jamais et signale à la place :
 - **Les fichiers dépassant la limite de taille** et les fichiers dont le nom ne peut pas être enregistré par le serveur (par exemple deux noms
   qui ne diffèrent que par leur normalisation Unicode).
 
+## Exécution en arrière-plan {#background}
+
+`run` ne fonctionne que tant que son terminal reste ouvert. Pour synchroniser sans terminal, laissez l'agent démarrer en arrière-plan à
+chaque ouverture de session de votre utilisateur du système d'exploitation :
+
+```bash
+contextindex-agent autostart install --start   # enregistre le démarrage en arrière-plan et démarre l'agent maintenant
+contextindex-agent autostart status            # installé ? en cours d'exécution ? quel exécutable ?
+contextindex-agent autostart uninstall         # arrête l'agent et supprime le démarrage en arrière-plan
+```
+
+| | Démarrage en arrière-plan |
+|---|---|
+| Windows | une tâche planifiée `ContextIndex Agent (<your user SID>)` à l'ouverture de session, sans fenêtre (l'installateur Windows l'enregistre) |
+| macOS | un LaunchAgent `~/Library/LaunchAgents/local.contextindex.agent.plist` |
+| Linux | une unité utilisateur systemd `~/.config/systemd/user/contextindex-agent.service` |
+
+L'agent en arrière-plan exécute `contextindex-agent run --background` : il n'écrit que dans son journal, s'exécute avec une priorité
+basse et ne s'arrête jamais de lui-même. Tant que l'ordinateur n'est pas inscrit, il attend l'inscription ; si le serveur a refusé
+l'appareil, il attend une nouvelle inscription. Un seul agent s'exécute par utilisateur du système d'exploitation : un `run` lancé dans un
+terminal s'arrête donc immédiatement tant que l'agent en arrière-plan s'exécute. Installez le démarrage en arrière-plan depuis
+l'emplacement définitif de l'exécutable : c'est ce fichier qu'il démarre. Sous Linux, l'unité utilisateur s'exécute tant que vous êtes
+connecté ; `loginctl enable-linger` la maintient active sans session.
+
+Les administrateurs peuvent le configurer pour tous les utilisateurs de l'ordinateur avec `--all-users` (invite avec élévation de
+privilèges ou `sudo`) : une tâche planifiée pour le groupe Utilisateurs, un LaunchAgent dans `/Library/LaunchAgents`, une unité dans
+`/etc/systemd/user`. L'agent démarre à la prochaine ouverture de session de chaque utilisateur, sous l'identité de cet utilisateur.
+
 ## Retirer un dossier ou l'ordinateur {#remove}
 
 ```bash
@@ -146,6 +181,8 @@ contextindex-agent remove ~/src/my-app                        # arrête la synch
 contextindex-agent remove ~/src/my-app --delete-server-copy   # supprime aussi la copie du serveur et son projet personnel
 contextindex-agent logout                                     # révoque cet appareil et supprime le jeton et l'état local
 ```
+
+`logout` arrête d'abord un agent en cours d'exécution ; le démarrage en arrière-plan reste en place et attend une nouvelle inscription.
 
 Révoquer l'appareil dans le tableau de bord a le même effet que `logout` sur le serveur : l'agent s'arrête dès sa requête suivante.
 
@@ -160,8 +197,9 @@ contextindex-agent configure --proxy http://proxy.example.org:8080
 contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
 ```
 
-Les paramètres proviennent, du plus prioritaire au moins prioritaire : d'une configuration machine verrouillée, des options de ligne de
-commande, des variables d'environnement `CONTEXTINDEX_AGENT_*`, de votre configuration utilisateur et de la configuration machine.
+Les paramètres proviennent, du plus prioritaire au moins prioritaire : de la stratégie Windows de votre organisation (stratégie de groupe
+ou Intune) et d'une configuration machine verrouillée, des options de ligne de commande, des variables d'environnement
+`CONTEXTINDEX_AGENT_*`, de votre configuration utilisateur, de la configuration machine et des valeurs de l'installateur Windows.
 Emplacement des fichiers :
 
 | | Windows | macOS | Linux |
@@ -175,9 +213,14 @@ L'état contient les chemins, les tailles, les dates et les hachages des fichier
 
 ## Mise à jour et désinstallation {#update}
 
-Pour mettre à jour, remplacez l'exécutable par celui d'une archive plus récente ; l'inscription et les dossiers sont conservés. Lorsque le
-serveur exige un agent plus récent, l'agent l'indique et cesse de synchroniser jusqu'à sa mise à jour. Pour désinstaller, exécutez
-`contextindex-agent logout`, puis supprimez l'exécutable et les dossiers du tableau ci-dessus.
+Pour mettre à jour, installez le paquet plus récent de l'installateur Windows, ou remplacez l'exécutable par celui d'une archive plus
+récente (si l'agent en arrière-plan s'exécute, lancez `contextindex-agent autostart uninstall` avant et `autostart install --start`
+après) ; l'inscription et les dossiers sont conservés. Lorsque le serveur exige un agent plus récent, l'agent l'indique et cesse de
+synchroniser jusqu'à sa mise à jour.
+
+Pour désinstaller le paquet de l'installateur Windows, supprimez **ContextIndex Agent** dans **Paramètres → Applications** : cela supprime
+le démarrage en arrière-plan, déconnecte cet appareil et supprime le programme. Sinon, exécutez `contextindex-agent autostart uninstall`
+et `contextindex-agent logout`, puis supprimez l'exécutable et les dossiers du tableau ci-dessus.
 
 ## Dépannage {#troubleshooting}
 
@@ -196,6 +239,9 @@ entièrement synchronisé), `2` utilisation incorrecte ou refus, `3` le serveur 
 | *quota dépassé* dans `status` | Votre stockage sur le serveur est plein. Retirez les dossiers dont vous n'avez plus besoin avec `--delete-server-copy`, ou demandez un quota plus important. |
 | Un fichier est introuvable dans la recherche | Exécutez `contextindex-agent status` : la commande liste les fichiers ignorés avec la raison (secret, espace réservé, verrouillé, trop volumineux, exclu) et l'état de la dernière exécution d'indexation. |
 | macOS : *Apple n'a pas pu vérifier « contextindex-agent »* | Retirez la marque de quarantaine (voir [Installation](#install)). Les dossiers situés dans Documents, Bureau ou Téléchargements peuvent nécessiter votre autorisation pour le terminal dans **Réglages Système → Confidentialité et sécurité**. |
+| *L'agent s'exécute déjà pour cet utilisateur du système* | L'agent en arrière-plan (ou un `run` dans un autre terminal) s'exécute ; `contextindex-agent autostart status` l'affiche. Arrêtez-le avec `autostart uninstall` avant d'exécuter `run` dans un terminal. |
+| L'agent en arrière-plan ne synchronise pas | `contextindex-agent autostart status` indique s'il est installé et s'il s'exécute ; son journal (ci-dessous) indique pourquoi il attend (non inscrit, appareil refusé, serveur injoignable). |
+| Linux : `autostart install` échoue avec *Failed to connect to bus* | Il n'y a pas de session utilisateur systemd (par exemple via SSH sans session de connexion) : ouvrez une session sur le bureau, ou exécutez `loginctl enable-linger` et réessayez. |
 | Linux : `run` ne détecte les modifications que toutes les quelques minutes | La limite de surveillance des fichiers est atteinte (`fs.inotify.max_user_watches`) et l'agent se rabat sur des analyses complètes ; augmentez la limite ou exécutez `sync` après les modifications. |
 
 L'agent écrit un fichier journal par jour (`agent-YYYYMMDD.log`, conservé 7 jours, dossier indiqué dans le tableau ci-dessus). Il ne contient

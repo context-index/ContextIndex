@@ -17,6 +17,8 @@ namespace ContextIndex.Agent.Sync;
 public sealed class AgentRunner : IDisposable
 {
     private static readonly TimeSpan FallbackRescan = TimeSpan.FromMinutes(5);
+    /// <summary>How often the loop looks for folders added, removed, paused or resumed by other commands while it runs.</summary>
+    private static readonly TimeSpan FolderCheck = TimeSpan.FromSeconds(5);
     private readonly AgentWorkspace workspace;
     private readonly SyncEngine engine;
     private readonly ConcurrentDictionary<Guid, DateTimeOffset> dirty = new();
@@ -49,7 +51,13 @@ public sealed class AgentRunner : IDisposable
         var nextRescan = time.GetUtcNow() + rescan;
         var nextFallback = time.GetUtcNow() + FallbackRescan;
         var notBefore = DateTimeOffset.MinValue;
-        foreach (var root in workspace.State.ListRoots()) dirty[root.RootId] = DateTimeOffset.MinValue;
+        var nextFolderCheck = time.GetUtcNow() + FolderCheck;
+        var known = new Dictionary<Guid, bool>();
+        foreach (var root in workspace.State.ListRoots())
+        {
+            dirty[root.RootId] = DateTimeOffset.MinValue;
+            known[root.RootId] = root.Paused;
+        }
         workspace.Log.Info($"Agent {AgentVersion.Current} running: {dirty.Count} folder(s), debounce {settings.DebounceSeconds} s, rescan every {settings.RescanMinutes} min.");
         try
         {
@@ -65,6 +73,11 @@ public sealed class AgentRunner : IDisposable
                             await engine.HelloAsync(cancellationToken);
                             nextHello = now + heartbeat;
                             RefreshWatchers();
+                        }
+                        if (now >= nextFolderCheck)
+                        {
+                            nextFolderCheck = now + FolderCheck;
+                            if (CheckFolders(known)) RefreshWatchers();
                         }
                         if (now >= nextRescan)
                         {
@@ -123,6 +136,26 @@ public sealed class AgentRunner : IDisposable
         {
             // Logged by the engine; the folder's state says why (taken over, missing, rejected). Other folders go on.
         }
+    }
+
+    /// <summary>
+    /// Compares the synced folders with <paramref name="known"/> (folder → paused): a folder added or resumed by <c>add</c> or <c>resume</c>
+    /// while the loop runs is synced at once. True when anything changed (the watchers need a refresh).
+    /// </summary>
+    private bool CheckFolders(Dictionary<Guid, bool> known)
+    {
+        var current = workspace.State.ListRoots().ToDictionary(r => r.RootId, r => r.Paused);
+        var changed = current.Count != known.Count;
+        foreach (var (id, paused) in current)
+        {
+            if (known.TryGetValue(id, out var wasPaused) && wasPaused == paused) continue;
+            changed = true;
+            if (!paused) dirty[id] = DateTimeOffset.MinValue;
+        }
+        if (!changed) return false;
+        known.Clear();
+        foreach (var (id, paused) in current) known[id] = paused;
+        return true;
     }
 
     /// <summary>Creates watchers for new folders and drops those of removed or paused folders.</summary>
