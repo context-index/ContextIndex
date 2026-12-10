@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-412 من الأوامر في 52 من المجموعات.
+414 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -137,6 +137,8 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`agents devices list`](#agents-devices-list) | بعيد | عرض أجهزة وكيل العميل (أجهزتك؛ ومع --all أجهزة جميع المستخدمين، للمسؤولين). |
 | [`agents devices rename`](#agents-devices-rename) | بعيد | إعادة تسمية جهاز لوكيل العميل. |
 | [`agents devices revoke`](#agents-devices-revoke) | بعيد | إبطال جهاز لوكيل العميل: يتوقف رمزه المميز عن العمل فورًا (المسؤولون: جهاز أي مستخدم). |
+| [`agents policy show`](#agents-policy-show) | بعيد | عرض سياسة وكيل العميل (للمسؤولين). |
+| [`agents policy set`](#agents-policy-set) | بعيد | تغيير سياسة وكيل العميل (للمسؤولين؛ تحتفظ الخيارات غير المحددة بقيمها). |
 | [`models list`](#models-list) | محلي أو بعيد | نماذج التضمين (الكتالوج المدمج وHugging Face) وما إذا كانت مثبَّتة. |
 | [`models download`](#models-download) | محلي أو بعيد | تنزيل نموذج تضمين مدمج (الافتراضي: multilingual-e5-small)؛ وتتطلب شروط الترخيص --accept-license. |
 | [`models verify`](#models-verify) | محلي أو بعيد | التحقق من ملفات نموذج تضمين مثبَّت بمقارنتها بقيم التجزئة (رمز الخروج 1 عند عدم التطابق). |
@@ -2734,6 +2736,48 @@ contextindex agents devices revoke <id>
 | الوضع | بعيد |
 | HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
 | سجل التدقيق | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+عرض سياسة وكيل العميل (للمسؤولين).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/admin/client-agents/policy` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+تغيير سياسة وكيل العميل (للمسؤولين؛ تحتفظ الخيارات غير المحددة بقيمها).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `PUT /api/v1/admin/client-agents/policy` |
+| سجل التدقيق | `agent.policy-changed` |
+
+| الخيار | الوصف |
+|---|---|
+| `--enabled <true\|false>` | تشغيل وكيل العميل أو إيقافه. |
+| `--allowed-roles <list>` | الأدوار التي يحق لها استخدامه، مفصولة بفواصل (فارغ: بلا تقييد حسب الدور). |
+| `--allowed-groups <list>` | مجموعات موفر الهوية التي يحق لها استخدامه، مفصولة بفواصل. |
+| `--allowed-users <list>` | معرّفات المستخدمين أو أسماؤهم الذين يحق لهم استخدامه، مفصولة بفواصل. |
+| `--quota-mb <number>` | حصة التخزين لكل مستخدم بالميغابايت. |
+| `--max-file-mb <number>` | أكبر ملف يرفعه الوكيل، بالميغابايت. |
+| `--max-devices <number>` | عدد الأجهزة لكل مستخدم. |
+| `--max-folders <number>` | عدد المجلدات المتزامنة لكل مستخدم. |
+| `--code-minutes <number>` | مدة صلاحية رمز التسجيل، بالدقائق. |
+| `--secret-scan <skip\|warn\|off>` | ما يفعله الوكيل بملف يبدو أنه يحتوي على سر. |
+| `--file <path>` | ملف JSON يحتوي على السياسة كاملة (كما يطبعها الأمر agents policy show --json)؛ وتعدّلها الخيارات الأخرى بعد ذلك. |
 
 ## `models` {#models}
 

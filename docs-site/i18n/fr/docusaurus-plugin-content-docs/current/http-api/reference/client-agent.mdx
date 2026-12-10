@@ -19,6 +19,8 @@ protocole propre de l'agent sous `/api/agent/v1` (inscription, établissement de
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Révoquer l'un de vos appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Session |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Les appareils de l'agent client de tous les utilisateurs (métadonnées uniquement : propriétaire, nom, plateforme, version de l'agent, inscription, dernière activité, révocation). | Administrateur |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Révoquer l'appareil de l'agent client de n'importe quel utilisateur : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Administrateur |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | La politique de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour. | Administrateur |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Remplace la politique de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau). | Administrateur |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -296,6 +298,79 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/%3Cid%3E"
 ```
 
+## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
+
+La politique de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
+
+Remplace la politique de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau).
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
 ## Schémas {#schemas}
 
 Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
@@ -317,6 +392,42 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 | `tokenIssuedAt` | chaîne (date-time) | oui |  |
 | `revokedAt` | chaîne (date-time), accepte null | oui |  |
 | `revokedReason` | chaîne, accepte null | oui |  |
+
+### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `maxConcurrentRuns` | entier (int32) | non |  |
+| `cpuLimitPercent` | entier (int32) | non |  |
+| `debounceSeconds` | entier (int32) | non |  |
+| `storageProvider` | chaîne | non |  |
+
+### `ClientAgentPolicy` {#schema-clientagentpolicy}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `enabled` | booléen | non |  |
+| `allowedRoles` | tableau de chaînes | non |  |
+| `allowedGroups` | tableau de chaînes | non |  |
+| `allowedUsers` | tableau de chaînes | non |  |
+| `quotaBytesPerUser` | entier (int64) | non |  |
+| `maxFileBytes` | entier (int64) | non |  |
+| `maxFilesPerSource` | entier (int32) | non |  |
+| `maxSourcesPerUser` | entier (int32) | non |  |
+| `maxDevicesPerUser` | entier (int32) | non |  |
+| `extraExcludePatterns` | tableau de chaînes | non |  |
+| `secretScan` | chaîne | non |  |
+| `enrollmentCodeMinutes` | entier (int32) | non |  |
+| `installerCodeDays` | entier (int32) | non |  |
+| `tokenRotationDays` | entier (int32) | non |  |
+| `deviceInactiveDays` | entier (int32) | non |  |
+| `offboardingRetentionDays` | entier (int32) | non |  |
+| `adminContentAccess` | booléen | non |  |
+| `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | non |  |
+| `autoUpdate` | chaîne | non |  |
+| `minimumAgentVersion` | chaîne, accepte null | non |  |
+| `changedAt` | chaîne (date-time), accepte null | non |  |
+| `changedBy` | chaîne, accepte null | non |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 

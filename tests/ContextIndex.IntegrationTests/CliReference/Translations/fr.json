@@ -872,5 +872,18 @@
   "Also revoked devices.": "Inclure aussi les appareils révoqués.",
   "Rename a client agent device.": "Renommer un appareil de l'agent client.",
   "The new name (1-64 characters).": "Le nouveau nom (1 à 64 caractères).",
-  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Révoquer un appareil de l'agent client : son jeton cesse aussitôt de fonctionner (administrateurs : l'appareil de n'importe quel utilisateur)."
+  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Révoquer un appareil de l'agent client : son jeton cesse aussitôt de fonctionner (administrateurs : l'appareil de n'importe quel utilisateur).",
+  "Show the client agent policy (administrators).": "Afficher la stratégie de l'agent client (administrateurs).",
+  "Change the client agent policy (administrators; options left out keep their value).": "Modifier la stratégie de l'agent client (administrateurs ; les options omises gardent leur valeur).",
+  "Switch the client agent on or off.": "Activer ou désactiver l'agent client.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Rôles autorisés à l'utiliser, séparés par des virgules (vide : aucune restriction par rôle).",
+  "Identity-provider groups that may use it, comma-separated.": "Groupes du fournisseur d'identité autorisés à l'utiliser, séparés par des virgules.",
+  "User ids or user names that may use it, comma-separated.": "Identifiants ou noms d'utilisateur autorisés à l'utiliser, séparés par des virgules.",
+  "Storage quota per user in MB.": "Quota de stockage par utilisateur en Mo.",
+  "Largest file the agent uploads, in MB.": "Plus gros fichier que l'agent envoie, en Mo.",
+  "Devices per user.": "Appareils par utilisateur.",
+  "Synced folders per user.": "Dossiers synchronisés par utilisateur.",
+  "How long an enrollment code is valid, in minutes.": "Durée de validité d'un code d'inscription, en minutes.",
+  "What the agent does with a file that looks like it contains a secret.": "Ce que fait l'agent d'un fichier qui semble contenir un secret.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Un fichier JSON contenant toute la stratégie (telle qu'affichée par agents policy show --json) ; les autres options la modifient en plus."
 }

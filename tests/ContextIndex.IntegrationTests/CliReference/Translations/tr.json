@@ -872,5 +872,18 @@
   "Also revoked devices.": "İptal edilmiş cihazlar da.",
   "Rename a client agent device.": "Bir istemci aracı cihazının adını değiştirir.",
   "The new name (1-64 characters).": "Yeni ad (1-64 karakter).",
-  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı)."
+  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı).",
+  "Show the client agent policy (administrators).": "İstemci aracı ilkesini gösterir (yöneticiler).",
+  "Change the client agent policy (administrators; options left out keep their value).": "İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur).",
+  "Switch the client agent on or off.": "İstemci aracını açar veya kapatır.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Kullanabilecek roller, virgülle ayrılmış (boş: role göre kısıtlama yok).",
+  "Identity-provider groups that may use it, comma-separated.": "Kullanabilecek kimlik sağlayıcı grupları, virgülle ayrılmış.",
+  "User ids or user names that may use it, comma-separated.": "Kullanabilecek kullanıcı kimlikleri veya kullanıcı adları, virgülle ayrılmış.",
+  "Storage quota per user in MB.": "Kullanıcı başına depolama kotası (MB).",
+  "Largest file the agent uploads, in MB.": "Aracın yüklediği en büyük dosya (MB).",
+  "Devices per user.": "Kullanıcı başına cihaz sayısı.",
+  "Synced folders per user.": "Kullanıcı başına eşitlenen klasör sayısı.",
+  "How long an enrollment code is valid, in minutes.": "Bir kayıt kodunun geçerlilik süresi (dakika).",
+  "What the agent does with a file that looks like it contains a secret.": "Aracın gizli bilgi içerdiği görünen bir dosyayla ne yapacağı.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir."
 }

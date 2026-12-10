@@ -108,12 +108,12 @@ e outras ferramentas também as possam ler:
 | [Administração das notificações](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de base de dados](./reference/database-connectors) | 7 | Administrador |
 | [Base de dados de gestão](./reference/management-database) | 3 | Administrador |
-| [Agente cliente](./reference/client-agent) | 7 | Sessão, Administrador |
+| [Agente cliente](./reference/client-agent) | 9 | Sessão, Administrador |
 | [Registos](./reference/logs) | 9 | Administrador |
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-403 endpoints em 24 grupos.
+405 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -503,6 +503,8 @@ e outras ferramentas também as possam ler:
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revogar um dos seus dispositivos do agente cliente: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Sessão |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Os dispositivos do agente cliente de todos os utilizadores (só metadados: proprietário, nome, plataforma, versão do agente, registo, última atividade, revogação). | Agente cliente | Administrador |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | A política do agente cliente: ativado ou desativado, quem o pode usar, quotas e limites, exclusões, análise de segredos, validade de códigos e tokens, indexação pessoal, atualizações. | Agente cliente | Administrador |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Substitui a política do agente cliente (validada; os erros de campo indicam a propriedade a alterar; auditada antigo → novo). | Agente cliente | Administrador |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cursor da página seguinte). | Registos | Administrador |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recentes primeiro) e o cursor da entrada mais recente. | Registos | Administrador |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Pasta, tamanhos, ficheiros, dia mais antigo, espaço livre e avisos do armazenamento de registos. | Registos | Administrador |
