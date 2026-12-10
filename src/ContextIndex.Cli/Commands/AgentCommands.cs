@@ -55,6 +55,102 @@ public static class AgentCommands
             CliOption.Text("secret-scan", "skip|warn|off", "What the agent does with a file that looks like it contains a secret."),
             CliOption.Text("file", "path", "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further."),
         ], "PUT /api/v1/admin/client-agents/policy", ["agent.policy-changed"], SetPolicyAsync);
+        yield return new("agents packages list", "", "Show the client agent packages this server offers its users (administrators).", CliModes.Remote, [],
+            "GET /api/v1/admin/client-agents/packages", [], ListPackagesAsync);
+        yield return new("agents packages fetch", "", "Fetch the client agent packages of the server's version from its release (administrators).", CliModes.Remote,
+            [CliOption.Flag("no-wait", "Start the fetch and return; follow it with agents packages list.")],
+            "POST /api/v1/admin/client-agents/packages/fetch, GET /api/v1/admin/client-agents/packages", ["agent.packages-fetch-started", "agent.packages-fetched"],
+            FetchPackagesAsync,
+            Details: "Every package is checked against the release's SHA256SUMS.txt and, when the release publishes it, the owner's signature SHA256SUMS.txt.sig. " +
+                     "The server needs HTTPS access to the release host; without it use agents packages import.");
+        yield return new("agents packages import", "<file...>", "Import client agent packages into this server (offline sites; administrators).", CliModes.Remote, [],
+            "POST /api/v1/admin/client-agents/packages/import", ["agent.packages-imported"], ImportPackagesAsync,
+            Details: "Pass the release's SHA256SUMS.txt, SHA256SUMS.txt.sig when it is published, and the contextindex-agent packages of the server's version " +
+                     "(or a folder that holds them). All files are verified before any is offered.");
+        yield return new("agents packages remove", "", "Remove the client agent packages from this server (users get the links to the release again).", CliModes.Remote, [],
+            "DELETE /api/v1/admin/client-agents/packages", ["agent.packages-removed"], async c =>
+            {
+                c.Confirm("Remove the client agent packages from this server?");
+                await c.Remote.DeleteAsync("api/v1/admin/client-agents/packages");
+                c.Line("Removed the client agent packages from this server.");
+                return 0;
+            }, Confirm: true);
+    }
+
+    private static readonly string[] PackageColumns = ["fileName", "runtimeIdentifier", "kind", "sizeBytes", "sha256"];
+
+    private static async Task<int> ListPackagesAsync(CliContext c)
+    {
+        var status = await c.Remote.GetAsync("api/v1/admin/client-agents/packages");
+        if (c.Json)
+        {
+            c.PrintNode(status);
+            return 0;
+        }
+        var mirror = status?["mirror"];
+        c.Line(mirror is null
+            ? $"No client agent packages on this server (version {status?["serverVersion"]}); users get the links to the release."
+            : $"Version {mirror["version"]}, {mirror["source"]} by {mirror["storedBy"]} at {CliOutput.Scalar(mirror["storedAt"])}; owner signature " +
+              (mirror["signatureVerified"]?.GetValue<bool>() == true ? "verified." : "not published."));
+        if (mirror?["files"] is JsonArray files) c.PrintNode(files, PackageColumns);
+        if (status?["fetch"]?["state"]?.GetValue<string>() is "Running" or "running") c.Line("A fetch is running.");
+        return 0;
+    }
+
+    private static async Task<int> FetchPackagesAsync(CliContext c)
+    {
+        await c.Remote.PostAsync("api/v1/admin/client-agents/packages/fetch", new JsonObject());
+        if (c.Has("no-wait"))
+        {
+            c.Line("Fetching the client agent packages; follow it with: contextindex agents packages list");
+            return 0;
+        }
+        while (true)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(2));
+            var status = await c.Remote.GetAsync("api/v1/admin/client-agents/packages");
+            var state = status?["fetch"]?["state"]?.ToString();
+            if (state is "Running" or "running") continue;
+            if (state is "Failed" or "failed") throw new CliException("Fetching the client agent packages failed: " + status?["fetch"]?["error"]);
+            if (c.Json) c.PrintNode(status?["mirror"]);
+            else c.Line($"Fetched {(status?["mirror"]?["files"] as JsonArray)?.Count ?? 0} client agent packages of version {status?["mirror"]?["version"]}.");
+            return 0;
+        }
+    }
+
+    private static async Task<int> ImportPackagesAsync(CliContext c)
+    {
+        var files = new List<string>();
+        foreach (var argument in c.Arguments)
+        {
+            if (Directory.Exists(argument))
+                files.AddRange(Directory.GetFiles(argument).Where(f => Path.GetFileName(f) is var n
+                    && (n.StartsWith("contextindex-agent-", StringComparison.Ordinal) || n is "SHA256SUMS.txt" or "SHA256SUMS.txt.sig")));
+            else if (File.Exists(argument)) files.Add(argument);
+            else throw new CliException($"{argument} does not exist.");
+        }
+        if (files.Count == 0) throw new CliException("Pass SHA256SUMS.txt and the contextindex-agent packages (or a folder that holds them).");
+        using var form = new System.Net.Http.MultipartFormDataContent();
+        var streams = new List<Stream>();
+        try
+        {
+            foreach (var file in files)
+            {
+                var stream = File.OpenRead(file);
+                streams.Add(stream);
+                form.Add(new System.Net.Http.StreamContent(stream), "files", Path.GetFileName(file));
+            }
+            using var response = await c.Remote.SendRawAsync(HttpMethod.Post, "api/v1/admin/client-agents/packages/import", form);
+            var mirror = JsonNode.Parse(await response.Content.ReadAsStringAsync());
+            if (c.Json) c.PrintNode(mirror);
+            else c.Line($"Imported {(mirror?["files"] as JsonArray)?.Count ?? 0} client agent packages of version {mirror?["version"]}" +
+                        (mirror?["signatureVerified"]?.GetValue<bool>() == true ? " (owner signature verified)." : "."));
+            return 0;
+        }
+        finally
+        {
+            foreach (var stream in streams) await stream.DisposeAsync();
+        }
     }
 
     private static async Task<int> SetPolicyAsync(CliContext c)

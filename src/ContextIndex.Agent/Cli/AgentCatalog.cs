@@ -18,15 +18,21 @@ public static class AgentCatalog
     public static IReadOnlyList<AgentCommand> All { get; } =
     [
         new("enroll", "[server]",
-            "Connect this computer to a ContextIndex server with a one-time enrollment code from the dashboard.",
+            "Connect this computer to a ContextIndex server: approve it in the browser, or use a one-time enrollment code from the dashboard.",
             [
                 AgentOption.Text("code", "code", "The enrollment code (also read from standard input or CONTEXTINDEX_AGENT_ENROLL_CODE); it is never stored."),
+                AgentOption.Flag("browser", "Connect by approving this computer in the browser (the default at a terminal when no code is given)."),
+                AgentOption.Flag("no-open", "With the browser approval: only print the address and the code, do not open the browser."),
                 AgentOption.Text("name", "name", "The device name shown in the dashboard (default: the computer name)."),
                 AgentOption.Flag("force", "Replace an existing enrollment: the old device is logged out and the list of synced folders is cleared."),
                 ProxyOverride, CertificateOverride,
             ],
-            $"POST {Base}/enroll, POST {Base}/hello", ["agent.device-enrolled", "agent.enrollment-failed"], AgentCommands.EnrollAsync,
-            Details: "The server address needs HTTPS (plain HTTP only on this computer's loopback address); without it the configured server is used. " +
+            $"POST {Base}/enroll, POST {Base}/connect, POST {Base}/connect/poll, POST {Base}/hello", ["agent.device-enrolled", "agent.enrollment-failed"],
+            AgentCommands.EnrollAsync,
+            Details: "Without a code (or with --browser) the agent shows a short code and opens the connect page of the dashboard: sign in as usual " +
+                     "(single sign-on, passkey, two-step verification), compare the code and approve; the agent then receives its device token. " +
+                     "With input redirected and no --browser, the code is read from standard input. " +
+                     "The server address needs HTTPS (plain HTTP only on this computer's loopback address); without it the configured server is used. " +
                      "The device token goes to the protected store of this OS user (DPAPI on Windows, a file only the owner can read elsewhere)."),
         new("status", "",
             "Show the server, account, device, synced folders, pending changes, skipped files, storage and index state.",

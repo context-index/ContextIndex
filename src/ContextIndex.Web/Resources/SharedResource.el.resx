@@ -7930,7 +7930,7 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>Κανένας διαχειριστής δεν έχει ενεργοποιήσει ακόμη τον πράκτορα πελάτη. Οι συσκευές και οι φάκελοί σας παραμένουν στη λίστα παρακάτω.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη δεν περιλαμβάνει τον λογαριασμό σας. Ζητήστε πρόσβαση από έναν διαχειριστή.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>Λήψη</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>Ο πράκτορας πελάτη για την έκδοση αυτού του διακομιστή. Αποσυμπιέστε το αρχείο και εκτελέστε το contextindex-agent από ένα τερματικό.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>Ο πράκτορας πελάτη για την έκδοση αυτού του διακομιστή: ένα πρόγραμμα εγκατάστασης ή ένα αρχείο για κάθε λειτουργικό σύστημα.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>Λήψη για {0} ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>Άλλες πλατφόρμες</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>Ελέγξτε τη λήψη με το αρχείο αθροισμάτων ελέγχου της έκδοσης:</value></data>
@@ -8055,4 +8055,75 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Ελάχιστη έκδοση πράκτορα</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Οι παλαιότεροι πράκτορες απορρίπτονται. Κενό: οποιαδήποτε έκδοση.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη αποθηκεύτηκε.</value></data>
+  <data name="AgentApproveTitle" xml:space="preserve"><value>Έγκριση υπολογιστή</value></data>
+  <data name="AgentApproveSubtitle" xml:space="preserve"><value>Συνδέστε έναν υπολογιστή του οποίου ο πράκτορας πελάτη εμφανίζει έναν κωδικό, χωρίς κωδικό εγγραφής.</value></data>
+  <data name="AgentApproveCodeTitle" xml:space="preserve"><value>Κωδικός από τον πράκτορα πελάτη</value></data>
+  <data name="AgentApproveCodeHint" xml:space="preserve"><value>Εκτελέστε το contextindex-agent enroll στον υπολογιστή. Εμφανίζει έναν κωδικό και ανοίγει αυτή τη σελίδα· πληκτρολογήστε τον κωδικό εδώ, αν δεν έχει συμπληρωθεί.</value></data>
+  <data name="AgentApproveCodeLabel" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="AgentApproveFind" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="AgentApproveNotFound" xml:space="preserve"><value>Κανένα αίτημα σε αναμονή δεν έχει αυτόν τον κωδικό. Ελέγξτε τον κωδικό ή εκτελέστε ξανά το contextindex-agent enroll: το αίτημα μπορεί να έχει λήξει.</value></data>
+  <data name="AgentApproveRequestTitle" xml:space="preserve"><value>Αίτημα σύνδεσης</value></data>
+  <data name="AgentApproveWarning" xml:space="preserve"><value>Εγκρίνετε μόνο ένα αίτημα που ξεκινήσατε εσείς στον υπολογιστή σας, και μόνο αν ο κωδικός ταιριάζει με αυτόν που εμφανίζει ο πράκτορας πελάτη.</value></data>
+  <data name="AgentApproveFrom" xml:space="preserve"><value>Αίτημα από</value></data>
+  <data name="AgentApproveRequested" xml:space="preserve"><value>Υποβλήθηκε</value></data>
+  <data name="AgentApproveApprove" xml:space="preserve"><value>Έγκριση</value></data>
+  <data name="AgentApproveDeny" xml:space="preserve"><value>Απόρριψη</value></data>
+  <data name="AgentApproveDialogTitle" xml:space="preserve"><value>Σύνδεση αυτού του υπολογιστή;</value></data>
+  <data name="AgentApproveDialogBody" xml:space="preserve"><value>Το {0} γίνεται συσκευή του λογαριασμού σας και μπορεί να ανεβάζει τους φακέλους που προσθέτετε με τον πράκτορα πελάτη. Κωδικός: {1}.</value></data>
+  <data name="AgentApproveDoneTitle" xml:space="preserve"><value>Το {0} συνδέεται</value></data>
+  <data name="AgentApproveDoneBody" xml:space="preserve"><value>Επιστρέψτε στο τερματικό: ο πράκτορας πελάτη ολοκληρώνει τη σύνδεση σε λίγα δευτερόλεπτα. Μπορείτε να κλείσετε αυτή τη σελίδα.</value></data>
+  <data name="AgentDenyDoneTitle" xml:space="preserve"><value>Το {0} απορρίφθηκε</value></data>
+  <data name="AgentDenyDoneBody" xml:space="preserve"><value>Ο πράκτορας πελάτη σταματά να περιμένει και δεν συνδέεται.</value></data>
+  <data name="AgentConnectBrowserHint" xml:space="preserve"><value>Ή συνδέστε χωρίς κωδικό: εκτελέστε αυτή την εντολή στον υπολογιστή και εγκρίνετε στο πρόγραμμα περιήγησης τον κωδικό που εμφανίζει.</value></data>
+  <data name="AgentConnectBrowserCommand" xml:space="preserve"><value>Σύνδεση στο πρόγραμμα περιήγησης</value></data>
+  <data name="AgentConnectEnterCode" xml:space="preserve"><value>Εισαγωγή κωδικού από τον πράκτορα πελάτη</value></data>
+  <data name="AgentCopySha256" xml:space="preserve"><value>Αντιγραφή SHA-256</value></data>
+  <data name="AgentDownloadFromServer" xml:space="preserve"><value>Λήψη από αυτόν τον διακομιστή (έκδοση {0}). Ελέγξτε τη με</value></data>
+  <data name="AgentSignatureVerified" xml:space="preserve"><value>Η υπογραφή του κατόχου επαληθεύτηκε</value></data>
+  <data name="AgentSignatureMissing" xml:space="preserve"><value>Χωρίς υπογραφή του κατόχου</value></data>
+  <data name="AgentKindArchive" xml:space="preserve"><value>αρχείο, {0}</value></data>
+  <data name="AgentKindInstaller" xml:space="preserve"><value>πρόγραμμα εγκατάστασης {0}, {1}</value></data>
+  <data name="AgentSettingsFileTitle" xml:space="preserve"><value>Αρχείο ρυθμίσεων για το πρόγραμμα εγκατάστασης</value></data>
+  <data name="AgentSettingsFileHint" xml:space="preserve"><value>Τοποθετήστε το contextindex-agent.json δίπλα στο πρόγραμμα εγκατάστασης: παίρνει από αυτό τη διεύθυνση του διακομιστή και, με κωδικό, συνδέει τον υπολογιστή με τον λογαριασμό σας.</value></data>
+  <data name="AgentSettingsFileIncludeCode" xml:space="preserve"><value>Συμπερίληψη κωδικού εγγραφής μίας χρήσης (ισχύει {0} ημέρες, λειτουργεί μία φορά)</value></data>
+  <data name="AgentSettingsFileDownload" xml:space="preserve"><value>Λήψη contextindex-agent.json</value></data>
+  <data name="AgentInstallCommand" xml:space="preserve"><value>Εγκατάσταση και σύνδεση</value></data>
+  <data name="AgentTabDownloads" xml:space="preserve"><value>Λήψεις</value></data>
+  <data name="AgentPackagesTitle" xml:space="preserve"><value>Πακέτα του πράκτορα σε αυτόν τον διακομιστή</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>Οι χρήστες κατεβάζουν τον πράκτορα πελάτη από αυτόν τον διακομιστή. Ανακτήστε τα πακέτα της έκδοσης του διακομιστή από την κυκλοφορία της ή εισαγάγετέ τα σε τοποθεσίες χωρίς πρόσβαση στο διαδίκτυο.</value></data>
+  <data name="AgentPackagesFetch" xml:space="preserve"><value>Ανάκτηση της έκδοσης {0} από την κυκλοφορία</value></data>
+  <data name="AgentPackagesImport" xml:space="preserve"><value>Εισαγωγή</value></data>
+  <data name="AgentPackagesRemove" xml:space="preserve"><value>Κατάργηση</value></data>
+  <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>Κατάργηση των πακέτων του πράκτορα από αυτόν τον διακομιστή; Οι χρήστες λαμβάνουν ξανά τους συνδέσμους προς την κυκλοφορία.</value></data>
+  <data name="AgentPackagesUnavailable" xml:space="preserve"><value>Αυτός ο διακομιστής δεν μπορεί να αποθηκεύσει πακέτα του πράκτορα.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>Η ανάκτηση από την κυκλοφορία είναι απενεργοποιημένη σε αυτόν τον διακομιστή (ο έλεγχος ενημερώσεων είναι απενεργοποιημένος ή δεν υπάρχει αποθετήριο κυκλοφοριών). Εισαγάγετε τα πακέτα αντί γι' αυτό.</value></data>
+  <data name="AgentPackagesFetching" xml:space="preserve"><value>Ανάκτηση των πακέτων του πράκτορα</value></data>
+  <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} από {1} πακέτα, {2}</value></data>
+  <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>Η ανάκτηση απέτυχε: {0}</value></data>
+  <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>Έκδοση {0}, ανακτήθηκε από την κυκλοφορία από τον χρήστη {1} στις {2}.</value></data>
+  <data name="AgentPackagesImportedBy" xml:space="preserve"><value>Έκδοση {0}, εισήχθη από τον χρήστη {1} στις {2}.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>Τα αποθηκευμένα πακέτα είναι της έκδοσης {0}, αλλά αυτός ο διακομιστής είναι της έκδοσης {1}. Ανακτήστε ή εισαγάγετε τα πακέτα της έκδοσης {1}.</value></data>
+  <data name="AgentPackageFile" xml:space="preserve"><value>Αρχείο</value></data>
+  <data name="AgentPackagesNone" xml:space="preserve"><value>Δεν υπάρχουν πακέτα του πράκτορα σε αυτόν τον διακομιστή</value></data>
+  <data name="AgentPackagesNoneHint" xml:space="preserve"><value>Μέχρι να τα ανακτήσετε ή να τα εισαγάγετε, οι χρήστες λαμβάνουν τους συνδέσμους προς την κυκλοφορία.</value></data>
+  <data name="AgentPackagesImportTitle" xml:space="preserve"><value>Εισαγωγή πακέτων του πράκτορα</value></data>
+  <data name="AgentPackagesImportHint" xml:space="preserve"><value>Επιλέξτε το SHA256SUMS.txt της κυκλοφορίας, το SHA256SUMS.txt.sig αν έχει δημοσιευτεί, και τα πακέτα contextindex-agent της έκδοσης {0}. Κάθε αρχείο ελέγχεται πριν προσφερθεί οποιοδήποτε.</value></data>
+  <data name="AgentPackagesImporting" xml:space="preserve"><value>Έλεγχος και αποθήκευση των πακέτων</value></data>
+  <data name="AgentPackagesImported" xml:space="preserve"><value>Εισήχθησαν {0} πακέτα του πράκτορα.</value></data>
+  <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>Κανένα αίτημα σύνδεσης σε αναμονή δεν έχει αυτόν τον κωδικό. Ελέγξτε τον κωδικό που εμφανίζει ο πράκτορας ή ξεκινήστε ξανά: το αίτημα μπορεί να έχει λήξει ή να έχει ήδη αποφασιστεί.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>Δεν έχει ρυθμιστεί αποθετήριο κυκλοφοριών, επομένως τα πακέτα του πράκτορα δεν μπορούν να ανακτηθούν. Εισαγάγετέ τα αντί γι' αυτό.</value></data>
+  <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>Τα πακέτα του πράκτορα ανακτώνται ήδη.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>Η κυκλοφορία {0} δεν βρέθηκε. Εισαγάγετε τα πακέτα του πράκτορα αντί γι' αυτό.</value></data>
+  <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>Η κυκλοφορία {0} δεν περιέχει πακέτα του πράκτορα πελάτη.</value></data>
+  <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>Το {0} δεν αναφέρεται στο SHA256SUMS.txt.</value></data>
+  <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>Το άθροισμα ελέγχου του {0} δεν ταιριάζει με το SHA256SUMS.txt. Δεν αποθηκεύτηκε τίποτα.</value></data>
+  <data name="Svc_AgentPackagesTooLarge" xml:space="preserve"><value>Το {0} είναι μεγαλύτερο από {1} byte.</value></data>
+  <data name="Svc_AgentPackagesBadSignature" xml:space="preserve"><value>Το SHA256SUMS.txt.sig δεν είναι η υπογραφή του κατόχου για το SHA256SUMS.txt. Δεν αποθηκεύτηκε τίποτα.</value></data>
+  <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>Το SHA256SUMS.txt δεν αναφέρει κανένα αρχείο.</value></data>
+  <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>Προσθέστε το SHA256SUMS.txt της κυκλοφορίας στα αρχεία που εισάγετε.</value></data>
+  <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>Προσθέστε τουλάχιστον ένα πακέτο του πράκτορα πελάτη (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>Τα πακέτα ανήκουν σε διαφορετικές εκδόσεις. Εισαγάγετε τα πακέτα μίας κυκλοφορίας.</value></data>
+  <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>Τα πακέτα είναι της έκδοσης {0}, αλλά αυτός ο διακομιστής προσφέρει τον πράκτορα της έκδοσης {1}.</value></data>
+  <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>Το '{0}' δεν είναι πακέτο του πράκτορα πελάτη, ούτε SHA256SUMS.txt ή SHA256SUMS.txt.sig, ή προστέθηκε δύο φορές.</value></data>
+  <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>Αυτό το πακέτο του πράκτορα δεν βρίσκεται στον διακομιστή.</value></data>
 </root>

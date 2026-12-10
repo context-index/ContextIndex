@@ -7930,7 +7930,7 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>لم يفعّل أي مسؤول وكيل العميل بعد. تبقى أجهزتك ومجلداتك مدرجة أدناه.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>لا تشمل سياسة وكيل العميل حسابك. اطلب الوصول من أحد المسؤولين.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>التنزيل</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>وكيل العميل المطابق لرقم إصدار هذا الخادم. فك ضغط الأرشيف وشغّل contextindex-agent من الطرفية.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>وكيل العميل المطابق لرقم إصدار هذا الخادم: برنامج تثبيت أو أرشيف لكل نظام تشغيل.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>تنزيل لنظام {0} ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>منصات أخرى</value></data>
   <data name="AgentDownloadVerify" xml:space="preserve"><value>تحقّق من الملف الذي نزّلته بمقارنته بملف المجاميع الاختبارية للإصدار:</value></data>
@@ -8055,4 +8055,75 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>أدنى رقم إصدار للوكيل</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>تُرفض الوكلاء الأقدم. فارغ: أي رقم إصدار.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>حُفظت سياسة وكيل العميل.</value></data>
+  <data name="AgentApproveTitle" xml:space="preserve"><value>الموافقة على حاسوب</value></data>
+  <data name="AgentApproveSubtitle" xml:space="preserve"><value>اربط حاسوبًا يعرض وكيل العميل فيه رمزًا، من دون رمز تسجيل.</value></data>
+  <data name="AgentApproveCodeTitle" xml:space="preserve"><value>الرمز الذي يعرضه وكيل العميل</value></data>
+  <data name="AgentApproveCodeHint" xml:space="preserve"><value>شغّل الأمر contextindex-agent enroll على الحاسوب، فيعرض رمزًا ويفتح هذه الصفحة؛ أدخل الرمز هنا إن لم يكن معبّأً.</value></data>
+  <data name="AgentApproveCodeLabel" xml:space="preserve"><value>الرمز</value></data>
+  <data name="AgentApproveFind" xml:space="preserve"><value>بحث</value></data>
+  <data name="AgentApproveNotFound" xml:space="preserve"><value>لا يوجد طلب قيد الانتظار بهذا الرمز. تحقّق من الرمز أو شغّل الأمر contextindex-agent enroll مجددًا، فربما انتهت صلاحية الطلب.</value></data>
+  <data name="AgentApproveRequestTitle" xml:space="preserve"><value>طلب الربط</value></data>
+  <data name="AgentApproveWarning" xml:space="preserve"><value>لا توافق إلا على طلب بدأته بنفسك على حاسوبك، وفقط إذا طابق الرمز الرمزَ الذي يعرضه وكيل العميل.</value></data>
+  <data name="AgentApproveFrom" xml:space="preserve"><value>مصدر الطلب</value></data>
+  <data name="AgentApproveRequested" xml:space="preserve"><value>وقت الطلب</value></data>
+  <data name="AgentApproveApprove" xml:space="preserve"><value>موافقة</value></data>
+  <data name="AgentApproveDeny" xml:space="preserve"><value>رفض</value></data>
+  <data name="AgentApproveDialogTitle" xml:space="preserve"><value>هل تريد ربط هذا الحاسوب؟</value></data>
+  <data name="AgentApproveDialogBody" xml:space="preserve"><value>يصبح {0} جهازًا تابعًا لحسابك، ويمكنه رفع المجلدات التي تضيفها عبر وكيل العميل. الرمز: {1}.</value></data>
+  <data name="AgentApproveDoneTitle" xml:space="preserve"><value>جارٍ ربط {0}</value></data>
+  <data name="AgentApproveDoneBody" xml:space="preserve"><value>عُد إلى الطرفية: يُكمل وكيل العميل الربط خلال ثوانٍ. يمكنك إغلاق هذه الصفحة.</value></data>
+  <data name="AgentDenyDoneTitle" xml:space="preserve"><value>رُفض {0}</value></data>
+  <data name="AgentDenyDoneBody" xml:space="preserve"><value>يتوقف وكيل العميل عن الانتظار ولا يُربط.</value></data>
+  <data name="AgentConnectBrowserHint" xml:space="preserve"><value>أو اربط من دون رمز: شغّل هذا الأمر على الحاسوب ووافق في متصفحك على الرمز الذي يعرضه.</value></data>
+  <data name="AgentConnectBrowserCommand" xml:space="preserve"><value>الربط عبر المتصفح</value></data>
+  <data name="AgentConnectEnterCode" xml:space="preserve"><value>إدخال رمز من وكيل العميل</value></data>
+  <data name="AgentCopySha256" xml:space="preserve"><value>نسخ SHA-256</value></data>
+  <data name="AgentDownloadFromServer" xml:space="preserve"><value>نُزّل من هذا الخادم (رقم الإصدار {0}). تحقّق منه باستخدام</value></data>
+  <data name="AgentSignatureVerified" xml:space="preserve"><value>تم التحقق من توقيع المالك</value></data>
+  <data name="AgentSignatureMissing" xml:space="preserve"><value>لا يوجد توقيع للمالك</value></data>
+  <data name="AgentKindArchive" xml:space="preserve"><value>أرشيف، {0}</value></data>
+  <data name="AgentKindInstaller" xml:space="preserve"><value>برنامج تثبيت {0}، {1}</value></data>
+  <data name="AgentSettingsFileTitle" xml:space="preserve"><value>ملف الإعدادات لبرنامج التثبيت</value></data>
+  <data name="AgentSettingsFileHint" xml:space="preserve"><value>ضع الملف contextindex-agent.json بجوار برنامج التثبيت: يأخذ منه برنامج التثبيت عنوان الخادم، ويربط الحاسوب بحسابك إن تضمّن رمزًا.</value></data>
+  <data name="AgentSettingsFileIncludeCode" xml:space="preserve"><value>تضمين رمز تسجيل لمرة واحدة (صالح لمدة {0} أيام، ويعمل مرة واحدة)</value></data>
+  <data name="AgentSettingsFileDownload" xml:space="preserve"><value>تنزيل contextindex-agent.json</value></data>
+  <data name="AgentInstallCommand" xml:space="preserve"><value>التثبيت والربط</value></data>
+  <data name="AgentTabDownloads" xml:space="preserve"><value>التنزيلات</value></data>
+  <data name="AgentPackagesTitle" xml:space="preserve"><value>حزم الوكيل على هذا الخادم</value></data>
+  <data name="AgentPackagesHint" xml:space="preserve"><value>ينزّل المستخدمون وكيل العميل من هذا الخادم. اجلب حزم رقم إصدار الخادم من إصدارها المنشور، أو استوردها في المواقع التي لا تتصل بالإنترنت.</value></data>
+  <data name="AgentPackagesFetch" xml:space="preserve"><value>جلب رقم الإصدار {0} من الإصدار المنشور</value></data>
+  <data name="AgentPackagesImport" xml:space="preserve"><value>استيراد</value></data>
+  <data name="AgentPackagesRemove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="AgentPackagesRemoveConfirm" xml:space="preserve"><value>هل تريد إزالة حزم الوكيل من هذا الخادم؟ سيحصل المستخدمون مجددًا على روابط الإصدار المنشور.</value></data>
+  <data name="AgentPackagesUnavailable" xml:space="preserve"><value>لا يستطيع هذا الخادم تخزين حزم الوكيل.</value></data>
+  <data name="AgentPackagesFetchNotAllowed" xml:space="preserve"><value>الجلب من الإصدار المنشور معطّل على هذا الخادم (التحقق من التحديثات معطّل أو لا يوجد مستودع للإصدارات). استورد الحزم بدلًا من ذلك.</value></data>
+  <data name="AgentPackagesFetching" xml:space="preserve"><value>جارٍ جلب حزم الوكيل</value></data>
+  <data name="AgentPackagesFetchProgress" xml:space="preserve"><value>{0} من {1} حزم، {2}</value></data>
+  <data name="AgentPackagesFetchFailed" xml:space="preserve"><value>فشل الجلب: {0}</value></data>
+  <data name="AgentPackagesFetchedBy" xml:space="preserve"><value>رقم الإصدار {0}، جلبه {1} من الإصدار المنشور في {2}.</value></data>
+  <data name="AgentPackagesImportedBy" xml:space="preserve"><value>رقم الإصدار {0}، استورده {1} في {2}.</value></data>
+  <data name="AgentPackagesOtherVersion" xml:space="preserve"><value>رقم إصدار الحزم المخزنة هو {0}، أما رقم إصدار هذا الخادم فهو {1}. اجلب حزم رقم الإصدار {1} أو استوردها.</value></data>
+  <data name="AgentPackageFile" xml:space="preserve"><value>الملف</value></data>
+  <data name="AgentPackagesNone" xml:space="preserve"><value>لا توجد حزم للوكيل على هذا الخادم</value></data>
+  <data name="AgentPackagesNoneHint" xml:space="preserve"><value>إلى أن تجلبها أو تستوردها، يحصل المستخدمون على روابط الإصدار المنشور.</value></data>
+  <data name="AgentPackagesImportTitle" xml:space="preserve"><value>استيراد حزم الوكيل</value></data>
+  <data name="AgentPackagesImportHint" xml:space="preserve"><value>اختر الملف SHA256SUMS.txt الخاص بالإصدار المنشور، والملف SHA256SUMS.txt.sig إن كان منشورًا، وحزم contextindex-agent لرقم الإصدار {0}. يُتحقّق من كل ملف قبل إتاحة أي منها.</value></data>
+  <data name="AgentPackagesImporting" xml:space="preserve"><value>جارٍ التحقق من الحزم وتخزينها</value></data>
+  <data name="AgentPackagesImported" xml:space="preserve"><value>استُوردت {0} من حزم الوكيل.</value></data>
+  <data name="Svc_AgentConnectUnknown" xml:space="preserve"><value>لا يوجد طلب ربط قيد الانتظار بهذا الرمز. تحقّق من الرمز الذي يعرضه الوكيل أو ابدأ من جديد، فربما انتهت صلاحية الطلب أو بُتّ فيه.</value></data>
+  <data name="Svc_AgentPackagesNoRepository" xml:space="preserve"><value>لم يُضبط مستودع للإصدارات، لذا لا يمكن جلب حزم الوكيل. استوردها بدلًا من ذلك.</value></data>
+  <data name="Svc_AgentPackagesFetchRunning" xml:space="preserve"><value>يجري جلب حزم الوكيل بالفعل.</value></data>
+  <data name="Svc_AgentPackagesNoRelease" xml:space="preserve"><value>لم يُعثر على الإصدار {0}. استورد حزم الوكيل بدلًا من ذلك.</value></data>
+  <data name="Svc_AgentPackagesNoneInRelease" xml:space="preserve"><value>لا يحتوي الإصدار {0} على حزم لوكيل العميل.</value></data>
+  <data name="Svc_AgentPackagesNotListed" xml:space="preserve"><value>الملف {0} غير مدرج في SHA256SUMS.txt.</value></data>
+  <data name="Svc_AgentPackagesChecksumMismatch" xml:space="preserve"><value>المجموع الاختباري للملف {0} لا يطابق SHA256SUMS.txt. لم يُخزَّن شيء.</value></data>
+  <data name="Svc_AgentPackagesTooLarge" xml:space="preserve"><value>حجم {0} أكبر من {1} بايت.</value></data>
+  <data name="Svc_AgentPackagesBadSignature" xml:space="preserve"><value>الملف SHA256SUMS.txt.sig ليس توقيع المالك للملف SHA256SUMS.txt. لم يُخزَّن شيء.</value></data>
+  <data name="Svc_AgentPackagesChecksumsEmpty" xml:space="preserve"><value>لا يُدرج SHA256SUMS.txt أي ملف.</value></data>
+  <data name="Svc_AgentPackagesImportNeedsChecksums" xml:space="preserve"><value>أضف الملف SHA256SUMS.txt الخاص بالإصدار إلى الملفات المستوردة.</value></data>
+  <data name="Svc_AgentPackagesImportEmpty" xml:space="preserve"><value>أضف حزمة واحدة على الأقل لوكيل العميل (contextindex-agent-&lt;version&gt;-&lt;platform&gt;.&lt;type&gt;).</value></data>
+  <data name="Svc_AgentPackagesImportMixedVersions" xml:space="preserve"><value>تنتمي الحزم إلى أرقام إصدار مختلفة. استورد حزم إصدار واحد.</value></data>
+  <data name="Svc_AgentPackagesImportWrongVersion" xml:space="preserve"><value>رقم إصدار الحزم هو {0}، لكن هذا الخادم يقدّم الوكيل برقم الإصدار {1}.</value></data>
+  <data name="Svc_AgentPackagesImportUnknownFile" xml:space="preserve"><value>'{0}' ليس حزمة لوكيل العميل ولا SHA256SUMS.txt ولا SHA256SUMS.txt.sig، أو أُضيف مرتين.</value></data>
+  <data name="Svc_AgentPackageNotFound" xml:space="preserve"><value>حزمة الوكيل هذه غير موجودة على الخادم.</value></data>
 </root>

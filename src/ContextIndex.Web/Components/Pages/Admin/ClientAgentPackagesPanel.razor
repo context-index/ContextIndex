@@ -1,0 +1,176 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.ClientAgents
+@inject IServiceProvider Services
+@* The downloads tab of /admin/client-agents (plan ticket P2-05, owner decision Q13): the agent packages this server offers its users. The
+   administrator fetches them from the release of the server's version or imports them (offline sites); every file is checked against
+   SHA256SUMS.txt and, when the release publishes it, the owner's signature SHA256SUMS.txt.sig. Audited by the service: agent.packages-fetch-started,
+   agent.packages-fetched, agent.packages-imported, agent.packages-removed. *@
+
+<Section Title="@L["AgentPackagesTitle"]" Description="@L["AgentPackagesHint"]" Flush="true" data-testid="agent-admin-packages" data-ui-id="admin.client-agents.downloads">
+    <Actions>
+        <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Icon="@Icons.Download" OnClick="FetchAsync" Loading="@Running"
+                Disabled="@(status is not { FetchAllowed: true } || Running)" data-testid="agent-packages-fetch" data-ui-id="admin.client-agents.downloads.fetch">
+            @L["AgentPackagesFetch", status?.ServerVersion ?? ""]
+        </Button>
+        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Upload" OnClick="() => importOpen = true" Disabled="@(status is null || Running)"
+                data-testid="agent-packages-import" data-ui-id="admin.client-agents.downloads.import">@L["AgentPackagesImport"]</Button>
+        @if (status?.Mirror is not null)
+        {
+            <Button Variant="ButtonVariant.Danger" Size="ControlSize.Small" Icon="@Icons.Trash" OnClick="RemoveAsync" Disabled="@Running" data-testid="agent-packages-remove"
+                    data-ui-id="admin.client-agents.downloads.remove">@L["AgentPackagesRemove"]</Button>
+        }
+    </Actions>
+    <ChildContent>
+        @if (service is null)
+        {
+            <Callout Tone="Tone.Info" Dense="true">@L["AgentPackagesUnavailable"]</Callout>
+        }
+        else if (status is { } s)
+        {
+            @if (!s.FetchAllowed)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="agent-packages-no-fetch">@L["AgentPackagesFetchNotAllowed"]</Callout>
+            }
+            @if (s.Fetch.State == AgentPackageFetchState.Running)
+            {
+                <ProgressBar Value="@(s.Fetch.FilesTotal == 0 ? null : (double)s.Fetch.FilesDone / s.Fetch.FilesTotal)" Label="@L["AgentPackagesFetching"]"
+                             ValueText="@L["AgentPackagesFetchProgress", s.Fetch.FilesDone, s.Fetch.FilesTotal, Ui.Bytes(s.Fetch.BytesReceived)]" TestId="agent-packages-progress" />
+            }
+            else if (s.Fetch.State == AgentPackageFetchState.Failed)
+            {
+                <Callout Tone="Tone.Error" Dense="true" data-testid="agent-packages-error">@L["AgentPackagesFetchFailed", L.Localize(s.Fetch.Error ?? "")]</Callout>
+            }
+            @if (s.Mirror is { } m)
+            {
+                <p class="ci-small ci-text-2" data-testid="agent-packages-summary">
+                    @L[m.Source == ClientAgentPackageService.SourceFetched ? "AgentPackagesFetchedBy" : "AgentPackagesImportedBy", m.Version, m.StoredBy, Ui.Date(m.StoredAt)]
+                    @if (m.SignatureVerified)
+                    {
+                        <Badge Tone="Tone.Success" Icon="@Icons.Check" data-testid="agent-packages-signed">@L["AgentSignatureVerified"]</Badge>
+                    }
+                    else
+                    {
+                        <Badge Tone="Tone.Warning" data-testid="agent-packages-unsigned">@L["AgentSignatureMissing"]</Badge>
+                    }
+                </p>
+                @if (m.Version != s.ServerVersion)
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="agent-packages-other-version">@L["AgentPackagesOtherVersion", m.Version, s.ServerVersion]</Callout>
+                }
+            }
+            <DataTable Items="Files" Caption="@L["AgentPackagesTitle"]" MinWidth="320px" Key="f => f.FileName">
+                <HeaderContent>
+                    <SortHeader Title="@L["AgentPackageFile"]" SortBy="f => f.FileName" />
+                    <th scope="col" class="ci-col-md">@L["AgentPlatform"]</th>
+                    <SortHeader Title="@L["Size"]" SortBy="f => f.SizeBytes" Class="ci-col-md" />
+                    <th scope="col" class="ci-col-lg">SHA-256</th>
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-ui-key="@context.FileName"><span class="ci-mono ci-break">@context.FileName</span></td>
+                    <td class="ci-col-md">@context.RuntimeIdentifier · @context.Kind</td>
+                    <td class="ci-col-md ci-nowrap">@Ui.Bytes(context.SizeBytes)</td>
+                    <td class="ci-col-lg"><span class="ci-mono ci-small" title="@context.Sha256">@context.Sha256[..16]…</span>
+                        <CopyButton Text="@context.Sha256" Label="@L["AgentCopySha256"]" IconOnly="true" /></td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Download" Title="@L["AgentPackagesNone"]" Description="@L["AgentPackagesNoneHint"]" data-testid="agent-packages-none" /></EmptyContent>
+            </DataTable>
+        }
+    </ChildContent>
+</Section>
+
+<Dialog @bind-Open="importOpen" Title="@L["AgentPackagesImportTitle"]" Icon="@Icons.Upload" TestId="agent-packages-import-dialog">
+    <ChildContent>
+        <div class="ci-stack ci-stack-sm" data-ui-id="admin.client-agents.downloads.import-dialog">
+            <p class="ci-small ci-text-2">@L["AgentPackagesImportHint", status?.ServerVersion ?? ""]</p>
+            <InputFile multiple OnChange="ImportAsync" disabled="@importing" data-testid="agent-packages-import-input" />
+            @if (importing)
+            {
+                <ProgressBar Value="null" Label="@L["AgentPackagesImporting"]" TestId="agent-packages-import-progress" />
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Secondary" OnClick="() => importOpen = false" Disabled="importing">@L["Close"]</Button>
+    </Footer>
+</Dialog>
+
+@code {
+    private ClientAgentPackageService? service;
+    private AgentPackagesStatus? status;
+    private bool importOpen;
+    private bool importing;
+    private Timer? timer;
+
+    private bool Running => status?.Fetch.State == AgentPackageFetchState.Running;
+
+    private IReadOnlyList<AgentPackageFile> Files => status?.Mirror?.Files ?? [];
+
+    protected override void OnInitialized()
+    {
+        service = Services.GetService(typeof(ClientAgentPackageService)) as ClientAgentPackageService;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        status = service?.Status();
+        if (Running && timer is null) timer = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+    }
+
+    private void Tick()
+    {
+        status = service?.Status();
+        if (!Running)
+        {
+            timer?.Dispose();
+            timer = null;
+        }
+        StateHasChanged();
+    }
+
+    private async Task FetchAsync()
+    {
+        if (service is not { } packages) return;
+        await TryAsync(() => ExecuteAsync((_, scope, _) => packages.StartFetchAsync(scope.DisplayName, scope.UserId)));
+        Refresh();
+    }
+
+    private async Task ImportAsync(InputFileChangeEventArgs e)
+    {
+        if (service is not { } packages) return;
+        importing = true;
+        var files = e.GetMultipleFiles(64);
+        AgentPackageMirror? imported = null;
+        await TryAsync(async () =>
+        {
+            await using var import = packages.BeginImport();
+            foreach (var file in files)
+            {
+                await using var stream = file.OpenReadStream(long.MaxValue);
+                await import.AddAsync(file.Name, stream, CancellationToken.None);
+            }
+            imported = await QueryAsync((_, scope, ct) => import.CompleteAsync(scope.DisplayName, scope.UserId, ct));
+        });
+        importing = false;
+        if (imported is not null)
+        {
+            importOpen = false;
+            Toast.Success(L["AgentPackagesImported", imported.Files.Count]);
+        }
+        Refresh();
+    }
+
+    private async Task RemoveAsync()
+    {
+        if (service is not { } packages) return;
+        if (!await Confirm.AskAsync(L["AgentPackagesRemove"], L["AgentPackagesRemoveConfirm"], L["AgentPackagesRemove"], L["Cancel"])) return;
+        await TryAsync(() => ExecuteAsync((_, scope, _) => packages.RemoveAsync(scope.DisplayName, scope.UserId)));
+        Refresh();
+    }
+
+    protected override void OnDispose() => timer?.Dispose();
+}
