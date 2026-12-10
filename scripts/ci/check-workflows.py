@@ -57,7 +57,9 @@ def check_pages(code):
         if (job != "deploy" or scopes != {"pages", "id-token"}
                 or f"    if: {guard}" not in body.splitlines()
                 or not re.search(r"^    environment:\n      name: github-pages$", body, re.MULTILINE)
-                or not re.fullmatch(r"- id: deployment\n        uses: actions/deploy-pages@[0-9a-f]{40} +# v[^\n]+", steps)):
+                # The single deploy step; its only allowed input is a numeric timeout (the whole site takes Pages more than 10 minutes).
+                or not re.fullmatch(r"- id: deployment\n        uses: actions/deploy-pages@[0-9a-f]{40} +# v[^\n]+"
+                                    r"(\n        with:\n          timeout: \d+(?: +# [^\n]*)?)?", steps)):
             errors.append(f"docs-site.yml: job '{job}' may only deploy the Pages artifact from public upstream main")
 
 
