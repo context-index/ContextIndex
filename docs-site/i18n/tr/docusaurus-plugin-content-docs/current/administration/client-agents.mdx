@@ -91,6 +91,31 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 `agents policy set` yalnızca verdiğiniz seçenekleri değiştirir; `--file policy.json` ilkenin tamamını
 `agents policy show --json` komutunun yazdırdığı JSON ile değiştirir. HTTP üzerinden: `GET` ve `PUT /api/v1/admin/client-agents/policy`.
 
+## İstemci aracını kullanıma sunma {#roll-out}
+
+1. **Açın**: ilkede istemci aracını açın; onu kimlerin kullanabileceğini (tüm etkin kullanıcılar veya yalnızca bazı roller, gruplar ya
+   da kullanıcılar) ve kotaları seçin. Küçük bir grupla başlayın: her ilk eşitleme bir klasörün tamamını yükler.
+2. **Kullanıcılara nereden başlayacaklarını söyleyin.** <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> kenar çubuklarında görünür (`/account/agent`). Sayfa, GitHub sürümünde
+   sunucunun sürümüne ait araç arşivlerine (`win-x64`, `osx-arm64`, `linux-x64` ve `linux-arm64` için `contextindex-agent-<version>-<rid>`)
+   ve bu sürümün `SHA256SUMS.txt` dosyasına bağlantı verir. Kurulum, bağlama ve klasör ekleme
+   [İstemci aracını kurma](../installation/client-agent) sayfasında açıklanır.
+3. **Kendiniz dağıtın**: kullanıcıların program indirmesine izin verilmiyorsa arşivleri sürümden alın, kontrol edin
+   ([İndirilen bir dosyayı doğrulama](../installation/verify-download)) ve yürütülebilir dosyayı yazılım dağıtım aracınızla dağıtın.
+   Platform başına tek bir yürütülebilir dosya yeterlidir; .NET kurulumu ve yönetici hakları gerekmez. Bir makine yapılandırması
+   (`"server"`, `"proxy"` veya `"tls": {"extraRootCertificate": …}` içeren `agent.json`; kullanıcıların geçersiz kılamaması için `"locked": true` ekleyin)
+   sunucu adresini, proxy'yi ve bir şirket kök sertifikasını önceden ayarlar.
+4. **Yardım masası.** O bilgisayarda panoda oturum açamayan bir kullanıcı için sunucuda bir kod oluşturun:
+   `contextindex agents codes create --user <name>` (CLI yapılandırmasında `ContextIndex:DeploymentMode=Central` gerekir).
+
+Bir araç çalışmadığında şunlara bakın:
+
+| Belirti | Nereye bakılmalı |
+|---|---|
+| Bir kullanıcı <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> öğesini göremiyor | İlke kapalıdır veya kullanıcıya izin vermez (roller, gruplar, kullanıcılar). Yalnızca Central modunda. |
+| Kayıt başarısız oluyor | Denetim günlüğü (nedeniyle birlikte `agent.enrollment-failed`: geçersiz, süresi dolmuş veya kullanılmış kod, cihaz sınırı, ilke). Tek bir adresten gelen çok sayıda başarısız deneme hız sınırlamasına tabi tutulur. |
+| Bir araç 4 çıkış koduyla duruyor | Cihaz iptal edilmiştir (sahibi veya bir yönetici tarafından, 90 gün boyunca bağlantı kurulmadığı için ya da belirtecin yeniden kullanıldığı tespit edildikten sonra) veya sahibi devre dışı bırakılmıştır; cihazlar sekmesine ve `agent.device-revoked` / `agent.token-reuse-detected` kayıtlarına bakın. |
+| Yüklemeler reddediliyor | Kullanıcının kotası veya sunucunun boş alanı (araç *kota aşıldı* veya *yetersiz depolama alanı* bildirir); kullanıcı başına depolama alanı yönetim sayfasında gösterilir. |
+| Eşitlemeler başarılı oluyor ancak sonuçlar geç görünüyor | Kişisel projeler kendi kulvarlarında, varsayılan olarak aynı anda tek bir çalıştırmayla dizinlenir; ilkedeki kişisel dizinleme ayarına ve dizinleme çalıştırmalarına bakın. |
 ## Cihazlar ve kayıt
 
 - **Kayıt kodu.** Oturum açmış bir kullanıcı tarayıcıda tek kullanımlık bir kod oluşturur (`POST /api/v1/account/agent/codes`;

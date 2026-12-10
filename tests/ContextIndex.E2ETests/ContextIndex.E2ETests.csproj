@@ -24,6 +24,8 @@
     <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Web\ContextIndex.Web.csproj" />
     <ProjectReference Include="..\..\samples\ContextIndex.Samples.ProtoAnalyzer\ContextIndex.Samples.ProtoAnalyzer.csproj" ReferenceOutputAssembly="false" />
+    <!-- AgentPlatformTests runs the real client agent executable (built, not referenced). -->
+    <ProjectReference Include="..\..\src\ContextIndex.Agent\ContextIndex.Agent.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

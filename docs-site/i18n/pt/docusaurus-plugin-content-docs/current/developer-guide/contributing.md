@@ -233,7 +233,7 @@ Uma execução é iniciada com **Run workflow** no separador Actions (sempre par
 2. **Inicie o pipeline**: *Actions → Release pipeline → Run workflow* com *Use workflow from* `main` (ou `release/X.Y` para uma correção urgente),
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vazio (o commit mais recente da branch) ou um commit anterior dessa branch, *Dry run*
    desmarcado. A execução surge na lista como «Prerelease 0.9.0-beta.2».
-3. **A fase test é executada automaticamente**: o plano; toda a CI nesse commit; os arquivos autónomos das quatro plataformas (cada um tem de
+3. **A fase test é executada automaticamente**: o plano; toda a CI nesse commit; os arquivos autónomos das quatro plataformas, do servidor e do agente cliente (cada um tem de
    indicar a versão);; os pacotes da ferramenta .NET da CLI (tarefa *Test · CLI .NET tool packages*: empacotados, verificados por
    `scripts/release/check-cli-tool-packages.py`, instalados exclusivamente a partir destes pacotes e executados); SBOMs SPDX; a imagem de contentor (compilada, verificada quanto à versão e ao utilizador não root, analisada pelo
    Trivy; deteções de gravidade Alta ou Crítica com correção disponível fazem a execução falhar). Em seguida, é escrito `SHA256SUMS.txt` para todos os artefactos, verifica-se que enumera exatamente a
@@ -302,7 +302,7 @@ criada.
 | A secção do registo de alterações não está vazia e começa com `### Highlights` quando tem destaques | `scripts/release/changelog-notes.sh` |
 | Uma versão publicada no GitHub nunca é alterada; um rascunho de uma execução falhada é substituído | `scripts/release/github-release.sh` |
 | Só é promovida uma beta publicada cujos artefactos e imagem incluam as somas de verificação, assinaturas e proveniência da compilação deste repositório | *Test · verify the beta* |
-| `SHA256SUMS.txt` enumera todos os artefactos com o respetivo SHA-256, sem omissões nem extras, e a versão está completa (4 arquivos, pacote do SDK, pacotes da ferramenta CLI, um SBOM para cada um) | `scripts/release/check-checksums.py`: na fase test, novamente na tarefa de publicação, nos artefactos anexados ao rascunho antes da publicação (`github-release.sh`) e na beta antes de uma promoção |
+| `SHA256SUMS.txt` enumera todos os artefactos com o respetivo SHA-256, sem omissões nem extras, e a versão está completa (4 arquivos, 4 arquivos do agente cliente, pacote do SDK, pacotes da ferramenta CLI, um SBOM para cada um) | `scripts/release/check-checksums.py`: na fase test, novamente na tarefa de publicação, nos artefactos anexados ao rascunho antes da publicação (`github-release.sh`) e na beta antes de uma promoção |
 | `SHA256SUMS.txt` e a imagem (pelo digest) são assinados sem chave e verificados na mesma execução com a identidade que os utilizadores verificam; uma assinatura inválida faz a execução falhar antes de qualquer publicação | `scripts/release/sigstore.sh`, *Test · SHA256SUMS.txt and its keyless signature*, as tarefas de publicação |
 | Todos os programas compilados, pacotes e imagens indicam a versão publicada | `build-artifact.sh`, as tarefas do SDK e da imagem |
 | Uma publicação por tag de cada vez | `concurrency` do fluxo de trabalho e da tarefa |
@@ -366,6 +366,7 @@ Para a primeira versão beta, reveja as notas de `0.9.0-beta.1` e execute o flux
 | Artefacto | Conteúdo |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (anfitrião web), `cli/` (CLI e MCP por stdio), `LICENSE.md`, `THIRD-PARTY-NOTICES.md`, `README.md`, `CHANGELOG.md`, `VERSION`. Autónomo (não requer instalação do .NET), não é um ficheiro único. |
+| `contextindex-agent-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | O [agente cliente](../installation/client-agent): `contextindex-agent` (`.exe` no Windows), um único executável autónomo, reduzido e num só ficheiro, com `README.md`, `LICENSE.md`, `THIRD-PARTY-NOTICES.md` e `VERSION` (`scripts/release/build-agent-artifact.sh`, compilado pela tarefa dos arquivos, que verifica a versão que indica). `/account/agent` tem ligações para estes nomes. |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | A CLI como ferramenta .NET (comando `contextindex`): um pacote de encaminhamento mais um pacote dependente do framework por RID (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) apenas com as bibliotecas nativas dessa plataforma (cerca de 32 MB cada; um único pacote independente da plataforma incluiria as bibliotecas nativas de todas as plataformas, cerca de 230 MB). Sem apphost: é executada com `dotnet contextindex.dll`. Instalada com `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([Referência da CLI](../cli/index.md#net-tool)); não está no nuget.org. |
 | `*.spdx.json` | SBOM SPDX 2.3 de cada arquivo e pacote. |
 | `SHA256SUMS.txt` | SHA-256 de todos os artefactos (formato `sha256sum`, ordenado); `scripts/release/check-checksums.py` verifica que enumera exatamente os ficheiros anexados. |
@@ -395,7 +396,7 @@ documentadas (sem assinatura de código paga; em alternativa, somas de verifica�
 ### Somas de verificação e assinaturas {#checksums-and-signatures}
 
 - **Um ficheiro de somas de verificação, uma assinatura.** A fase test escreve `SHA256SUMS.txt` (`scripts/release/checksums.sh`) para todos os artefactos: os quatro
-  arquivos, os pacotes da ferramenta CLI e os respetivos SBOMs. `scripts/release/check-checksums.py --version <version>`
+  arquivos, os quatro arquivos do agente cliente, os pacotes da ferramenta CLI e os respetivos SBOMs. `scripts/release/check-checksums.py --version <version>`
   exige exatamente esse conjunto: todos os ficheiros enumerados com um SHA-256 correspondente, nenhum ficheiro sem uma linha, nenhuma linha sem um ficheiro, nada que
   não faça parte da versão. O cosign assina o ficheiro de somas de verificação (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`); uma assinatura
   abrange todos os ficheiros enumerados.

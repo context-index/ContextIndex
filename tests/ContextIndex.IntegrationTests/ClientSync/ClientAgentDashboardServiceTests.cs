@@ -175,17 +175,50 @@ public sealed class ClientAgentDashboardServiceTests
     public void Downloads_link_the_release_assets_of_the_version_and_the_latest_release_for_development_builds()
     {
         var release = ClientAgentDownloads.For("1.4.0", null, developmentBuild: false);
-        Assert.Equal(6, release.Count);
+        Assert.Equal(4, release.Count);
         var windows = release.First(a => a.Os == "windows");
         Assert.Equal(("win-x64", "contextindex-agent-1.4.0-win-x64.zip"), (windows.RuntimeIdentifier, windows.FileName));
         Assert.Equal("https://github.com/context-index/ContextIndex/releases/download/v1.4.0/contextindex-agent-1.4.0-win-x64.zip", windows.Url);
         Assert.EndsWith("-linux-arm64.tar.gz", release.Single(a => a.RuntimeIdentifier == "linux-arm64").FileName, StringComparison.Ordinal);
-        Assert.Equal("https://github.com/context-index/ContextIndex/releases/download/v1.4.0/SHA256SUMS", ClientAgentDownloads.Checksums("1.4.0", null, false));
+        Assert.Equal("https://github.com/context-index/ContextIndex/releases/download/v1.4.0/SHA256SUMS.txt", ClientAgentDownloads.Checksums("1.4.0", null, false));
         Assert.All(ClientAgentDownloads.For("1.4.0-dev", null, developmentBuild: true), a => Assert.Equal("https://github.com/context-index/ContextIndex/releases/latest", a.Url));
 
         Assert.Equal("windows", ClientAgentDownloads.OsFromBrowser("Win32"));
         Assert.Equal("macos", ClientAgentDownloads.OsFromBrowser("macOS"));
         Assert.Equal("linux", ClientAgentDownloads.OsFromBrowser("Linux x86_64"));
         Assert.Null(ClientAgentDownloads.OsFromBrowser("iPhone"));
+    }
+
+    /// <summary>
+    /// Every link of /account/agent names an asset the release really publishes: the platforms and names of
+    /// <c>scripts/release/build-agent-artifact.sh</c>, the asset list of <c>scripts/release/check-checksums.py</c> and the archives job of
+    /// <c>.github/workflows/release.yml</c>, and the checksum file of <c>scripts/release/checksums.sh</c> (named in check-checksums.py).
+    /// </summary>
+    [Fact]
+    public void The_download_links_name_the_release_assets_of_the_release_scripts()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "ContextIndex.sln"))) root = root.Parent;
+        Assert.NotNull(root);
+        string Read(string relative) => File.ReadAllText(Path.Combine(root.FullName, relative));
+
+        var checksums = Read("scripts/release/check-checksums.py");
+        var rids = System.Text.RegularExpressions.Regex.Match(checksums, @"^RIDS = \[(?<list>[^\]]*)\]", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Groups["list"].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(r => r.Trim('"')).ToList();
+        Assert.Equal(rids.Order(StringComparer.Ordinal), ClientAgentDownloads.Platforms.Select(p => p.Rid).Order(StringComparer.Ordinal));
+        Assert.Contains("contextindex-agent-{version}-{rid}", checksums, StringComparison.Ordinal);
+
+        var script = Read("scripts/release/build-agent-artifact.sh");
+        Assert.Contains("NAME=\"contextindex-agent-${VERSION}-${RID}\"", script, StringComparison.Ordinal);
+        foreach (var rid in rids) Assert.Contains(rid, script, StringComparison.Ordinal);
+        Assert.Contains("scripts/release/build-agent-artifact.sh", Read(".github/workflows/release.yml"), StringComparison.Ordinal);
+        Assert.Contains($"SUMS = \"{ClientAgentDownloads.ChecksumsFileName}\"", checksums, StringComparison.Ordinal);
+
+        foreach (var archive in ClientAgentDownloads.For("2.0.0-beta.1", "acme/contextindex", developmentBuild: false))
+        {
+            var extension = archive.RuntimeIdentifier.StartsWith("win-", StringComparison.Ordinal) ? "zip" : "tar.gz";
+            Assert.Equal($"contextindex-agent-2.0.0-beta.1-{archive.RuntimeIdentifier}.{extension}", archive.FileName);
+            Assert.Equal($"https://github.com/acme/contextindex/releases/download/v2.0.0-beta.1/{archive.FileName}", archive.Url);
+        }
     }
 }

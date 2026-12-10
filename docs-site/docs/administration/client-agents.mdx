@@ -90,6 +90,32 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 `agents policy set` changes only the options you give; `--file policy.json` replaces the whole policy with the JSON printed by
 `agents policy show --json`. Over HTTP: `GET` and `PUT /api/v1/admin/client-agents/policy`.
 
+## Roll out the client agent {#roll-out}
+
+1. **Switch it on** in the policy and choose who may use it (all active users, or only some roles, groups or users) and the quotas.
+   Start with a small group: every first sync uploads a whole folder.
+2. **Tell the users where to start.** <span class="ci-ui" data-key="NavClientAgent">Client agent</span> appears in their sidebar (`/account/agent`). The page links to the agent
+   archives of the server's version on the GitHub release (`contextindex-agent-<version>-<rid>` for `win-x64`, `osx-arm64`,
+   `linux-x64` and `linux-arm64`) and to its `SHA256SUMS.txt`. Installing, connecting and adding folders are described in
+   [Install the client agent](../installation/client-agent).
+3. **Distribute it yourself** if users may not download programs: take the archives from the release, check them
+   ([Verify a download](../installation/verify-download)) and hand out the executable with your software distribution. One executable
+   per platform, no .NET installation and no administrator rights are needed. A machine configuration
+   (`agent.json` with `"server"`, `"proxy"` or `"tls": {"extraRootCertificate": …}`; add `"locked": true` so users cannot override it)
+   presets the server address, the proxy and a company root certificate.
+4. **Help desk.** For a user who cannot sign in to the dashboard on that computer, create a code on the server:
+   `contextindex agents codes create --user <name>` (it needs `ContextIndex:DeploymentMode=Central` in the CLI's configuration).
+
+When an agent does not work, look at:
+
+| Symptom | Where to look |
+|---|---|
+| A user cannot see <span class="ci-ui" data-key="NavClientAgent">Client agent</span> | The policy is off, or it does not allow the user (roles, groups, users). Central mode only. |
+| Enrollment fails | The audit log (`agent.enrollment-failed` with the reason: invalid, expired or used code, device limit, policy). Many failures from one address are rate-limited. |
+| An agent stops with exit code 4 | The device was revoked (by its owner, an administrator, after 90 days without contact, after a detected token reuse) or the owner was disabled; see the devices tab and `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Uploads are refused | The user's quota or the server's free space (the agent reports *quota exceeded* or *insufficient storage*); the storage per user is on the administration page. |
+| Syncs succeed but results appear late | Personal projects are indexed in their own lane, one run at a time by default; see the policy's personal indexing and the index runs. |
+
 ## Devices and enrollment
 
 - **Enrollment code.** A signed-in user creates a one-time code in the browser (`POST /api/v1/account/agent/codes`; only a browser

@@ -92,6 +92,33 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 `agents policy set` ne modifie que les options indiquées ; `--file policy.json` remplace l'ensemble de la stratégie par le JSON affiché par
 `agents policy show --json`. Via HTTP : `GET` et `PUT /api/v1/admin/client-agents/policy`.
 
+## Déployer l'agent client {#roll-out}
+
+1. **Activez-le** dans la stratégie et choisissez qui peut l'utiliser (tous les utilisateurs actifs, ou seulement certains rôles, groupes
+   ou utilisateurs) ainsi que les quotas. Commencez par un petit groupe : chaque première synchronisation téléverse un dossier entier.
+2. **Indiquez aux utilisateurs par où commencer.** <span class="ci-ui" data-key="NavClientAgent">Agent client</span> apparaît dans leur barre latérale (`/account/agent`). La page renvoie
+   vers les archives de l'agent correspondant à la version du serveur dans la version publiée sur GitHub (`contextindex-agent-<version>-<rid>`
+   pour `win-x64`, `osx-arm64`, `linux-x64` et `linux-arm64`) et vers son `SHA256SUMS.txt`. L'installation, la connexion et l'ajout de
+   dossiers sont décrits dans [Installer l'agent client](../installation/client-agent).
+3. **Distribuez-le vous-même** si les utilisateurs n'ont pas le droit de télécharger des programmes : prenez les archives de la version
+   publiée, vérifiez-les ([Vérifier un téléchargement](../installation/verify-download)) et distribuez l'exécutable avec votre outil de
+   distribution de logiciels. Un seul exécutable par plateforme, aucune installation de .NET ni aucun droit d'administrateur n'est
+   nécessaire. Une configuration machine (`agent.json` avec `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}` ; ajoutez
+   `"locked": true` pour que les utilisateurs ne puissent pas la remplacer) prédéfinit l'adresse du serveur, le proxy et un certificat
+   racine de l'entreprise.
+4. **Support.** Pour un utilisateur qui ne peut pas se connecter au tableau de bord sur cet ordinateur, créez un code sur le serveur :
+   `contextindex agents codes create --user <name>` (la configuration de la CLI doit contenir `ContextIndex:DeploymentMode=Central`).
+
+Lorsqu'un agent ne fonctionne pas, vérifiez les points suivants :
+
+| Symptôme | Où regarder |
+|---|---|
+| Un utilisateur ne voit pas <span class="ci-ui" data-key="NavClientAgent">Agent client</span> | La stratégie est désactivée ou n'autorise pas l'utilisateur (rôles, groupes, utilisateurs). Mode Central uniquement. |
+| L'inscription échoue | Le journal d'audit (`agent.enrollment-failed` avec la raison : code invalide, expiré ou déjà utilisé, limite d'appareils, stratégie). De nombreux échecs depuis une même adresse sont limités en débit. |
+| Un agent s'arrête avec le code de sortie 4 | L'appareil a été révoqué (par son propriétaire, par un administrateur, après 90 jours sans contact, après la détection d'une réutilisation du jeton) ou le propriétaire a été désactivé ; voir l'onglet des appareils et `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Les téléversements sont refusés | Le quota de l'utilisateur ou l'espace libre du serveur (l'agent signale un *quota dépassé* ou un *stockage insuffisant*) ; le stockage par utilisateur figure sur la page d'administration. |
+| Les synchronisations réussissent mais les résultats apparaissent tardivement | Les projets personnels sont indexés dans leur propre file, une exécution à la fois par défaut ; voir l'indexation personnelle de la stratégie et les exécutions d'indexation. |
+
 ## Appareils et inscription
 
 - **Code d'inscription.** Un utilisateur connecté crée un code à usage unique dans le navigateur (`POST /api/v1/account/agent/codes` ;

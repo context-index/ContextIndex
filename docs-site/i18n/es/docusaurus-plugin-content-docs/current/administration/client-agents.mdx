@@ -92,6 +92,33 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 `agents policy set` solo cambia las opciones que indique; `--file policy.json` sustituye toda la directiva por el JSON que imprime
 `agents policy show --json`. Por HTTP: `GET` y `PUT /api/v1/admin/client-agents/policy`.
 
+## Implantar el agente cliente {#roll-out}
+
+1. **Actívelo** en la directiva y elija quién puede usarlo (todos los usuarios activos, o solo algunos roles, grupos o usuarios) y las
+   cuotas. Empiece con un grupo reducido: cada primera sincronización sube una carpeta entera.
+2. **Indique a los usuarios por dónde empezar.** <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> aparece en su barra lateral (`/account/agent`). La página enlaza a
+   los archivos comprimidos del agente de la misma versión que el servidor, publicados en GitHub (`contextindex-agent-<version>-<rid>` para
+   `win-x64`, `osx-arm64`, `linux-x64` y `linux-arm64`) y a su `SHA256SUMS.txt`. La instalación, la conexión y la adición de carpetas se
+   describen en [Instalar el agente cliente](../installation/client-agent).
+3. **Distribúyalo usted mismo** si los usuarios no pueden descargar programas: tome los archivos comprimidos de la versión, compruébelos
+   ([Verificar una descarga](../installation/verify-download)) y reparta el ejecutable con su sistema de distribución de software. Basta
+   un ejecutable por plataforma, sin instalar .NET y sin derechos de administrador. Una configuración del equipo (`agent.json` con
+   `"server"`, `"proxy"` o `"tls": {"extraRootCertificate": …}`; añada `"locked": true` para que los usuarios no puedan sobrescribirla)
+   preestablece la dirección del servidor, el proxy y un certificado raíz de la empresa.
+4. **Servicio de asistencia.** Para un usuario que no puede iniciar sesión en el panel desde ese ordenador, cree un código en el
+   servidor: `contextindex agents codes create --user <name>` (requiere `ContextIndex:DeploymentMode=Central` en la configuración de la
+   CLI).
+
+Cuando un agente no funciona, revise lo siguiente:
+
+| Síntoma | Dónde mirar |
+|---|---|
+| Un usuario no ve <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> | La directiva está desactivada o no permite al usuario (roles, grupos, usuarios). Solo en modo Central. |
+| El registro falla | El registro de auditoría (`agent.enrollment-failed` con el motivo: código no válido, caducado o ya usado, límite de dispositivos, directiva). Muchos fallos desde una misma dirección se limitan. |
+| Un agente se detiene con el código de salida 4 | El dispositivo se revocó (por su propietario, por un administrador, tras 90 días sin contacto o tras detectarse la reutilización de un token) o el propietario se desactivó; consulte la pestaña de dispositivos y `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Se rechazan las subidas | La cuota del usuario o el espacio libre del servidor (el agente informa de *cuota superada* o *almacenamiento insuficiente*); el almacenamiento por usuario figura en la página de administración. |
+| Las sincronizaciones se completan, pero los resultados aparecen tarde | Los proyectos personales se indexan en su propio carril, de forma predeterminada una ejecución a la vez; consulte la indexación personal de la directiva y las ejecuciones de indexación. |
+
 ## Dispositivos y registro
 
 - **Código de registro.** Un usuario con sesión iniciada crea un código de un solo uso en el navegador
