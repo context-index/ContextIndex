@@ -469,9 +469,14 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
             .OrderByDescending(e => e.Id).Take(limit + 1)
             .Select(e => new { e.Id, e.Action, e.Actor, e.Target, e.Success, e.Timestamp })
             .ToListAsync(cancellationToken);
+        // Entries about a personal project show its id only, and a match in the path after it does not count (privacy boundary).
+        var personal = await services.GetRequiredService<IPersonalProjectDirectory>().GetAsync(cancellationToken);
+        rows = rows.Where(e => Infrastructure.Auditing.AuditLogQuery.PersonalProjectOf(e.Target, personal) is not { } id
+                               || e.Action.ToLower().Contains(needle) || e.Actor.ToLower().Contains(needle) || id.Contains(needle, StringComparison.Ordinal)).ToList();
         var items = rows.Take(limit).Select(e => new QuickSearchItem
         {
-            Id = "audit:" + e.Id.ToString(CultureInfo.InvariantCulture), Group = QuickSearchGroups.Audit, Title = e.Action, Detail = e.Target,
+            Id = "audit:" + e.Id.ToString(CultureInfo.InvariantCulture), Group = QuickSearchGroups.Audit, Title = e.Action,
+            Detail = Infrastructure.Auditing.AuditLogQuery.PersonalProjectOf(e.Target, personal) ?? e.Target,
             Subtitle = e.Actor + " · " + Ui.Date(e.Timestamp), Badge = e.Success ? null : L("GsFailed"), Icon = Icons.Shield, Href = "/admin/audit",
             Score = 1,
         }).ToList();
