@@ -13,7 +13,7 @@
 // - opened with ?ci-theme=light|dark|system (the other sites add it to their links here), it applies and keeps that choice and drops
 //   the parameter from the address before the first paint (themeInlineScript);
 // - its own links to those sites carry ?ci-theme=<choice> while the reader has made a choice (withThemeParam), so the choice also
-//   travels from a host that cannot read the cookie (context-index.github.io). Without a choice of the reader the links carry nothing
+//   travels from a host that cannot read the cookie (a mirror, the former GitHub Pages address). Without a choice of the reader the links carry nothing
 //   and the other site keeps its own.
 // Docusaurus applies the theme: its storage key "theme" holds light or dark (no key: follow the system), html[data-theme] is the applied
 // theme and html[data-theme-choice] the choice. The documentation's own key ci-theme remembers that the reader chose, also "system".

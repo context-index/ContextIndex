@@ -27,11 +27,11 @@ breve para quienes redactan la documentación está en `docs-site/README.md`.
 ```bash
 cd docs-site
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into docs-site/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -45,8 +45,8 @@ Al principio de `docs-site/docusaurus.config.ts`:
 | Ajuste | Significado |
 |---|---|
 | `LICENSE_URL` | El destino del enlace **Licencia** en el encabezado y el pie de página: el texto publicado de la licencia, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | La URL pública del sitio, `https://context-index.github.io` (GitHub Pages); variable de entorno `DOCS_URL` para otro despliegue. |
-| `BASE_URL` | La ruta base, `/ContextIndex/` (el sitio es `https://context-index.github.io/ContextIndex/`); variable de entorno `DOCS_BASE_URL`. |
+| `SITE_URL` | La URL pública del sitio, `https://docs.contextindex.ch` (GitHub Pages); variable de entorno `DOCS_URL` para otro despliegue. |
+| `BASE_URL` | La ruta base, `/` (el sitio es `https://docs.contextindex.ch/`); variable de entorno `DOCS_BASE_URL`. |
 | `LOCALES` | Los idiomas; `localeConfigs` establece sus etiquetas, el idioma del HTML (`de-CH` para alemán) y la dirección (`rtl` para árabe). |
 
 ### Estructura {#structure}

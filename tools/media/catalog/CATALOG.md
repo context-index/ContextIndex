@@ -33550,11 +33550,10 @@ Which English documentation page documents which feature, derived by `media sync
 
 None.
 
-### Pages whose features changed since the page was last edited (20)
+### Pages whose features changed since the page was last edited (19)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
-- `administration/configuration-reference` (9): admin.ai-models.settings.accelerators.docs: sources, strings; admin.models.hardware-tab.accelerators.docs: sources, strings; config.database: sources, settings; config.database.provider: sources, settings; config.documentation: sources, settings; config.documentation.base-url: sources, settings; config.plugins: sources, settings; config.plugins.enabled: sources, settings; config.plugins.package-install-available: sources, settings
 - `administration/contextindex-cloud` (12): admin.plugins.assemblies.card.license.free: sources, strings; admin.plugins.assemblies.card.untested-flag: sources, strings; admin.plugins.catalog.install.licence-terms: sources, strings; admin.plugins.cloud.link: sources, strings; admin.plugins.cloud.store.install.licence-terms: sources, strings; admin.plugins.host-version.acknowledge: sources, strings; admin.plugins.host-version.entry: sources, strings; admin.plugins.host-version.entry.state: sources, strings; admin.plugins.host-version.licence-terms: sources, strings; admin.plugins.install.free-terms.licence-terms: sources, strings; admin.plugins.store.card.tested: sources, strings; admin.plugins.store.detail.tested: sources, strings
 - `administration/data-directory` (1): config.plugins: sources, settings
 - `administration/diagnostics` (4): admin.diagnostics.system: settings; admin.updates.installed: sources, strings; config.plugins: sources, settings; config.plugins.enabled: sources, settings
@@ -33575,10 +33574,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (96)
+### Pages with changed source files only (95)
 
 - `about/accessibility`: 3 feature(s)
-- `administration/configuration-reference`: 131 feature(s)
 - `administration/contextindex-cloud`: 37 feature(s)
 - `administration/data-directory`: 14 feature(s)
 - `administration/database`: 10 feature(s)
