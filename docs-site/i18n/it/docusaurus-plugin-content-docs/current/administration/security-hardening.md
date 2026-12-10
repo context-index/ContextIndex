@@ -57,6 +57,9 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
   ([Client OAuth](./oauth-clients)).
 - Chiedi agli utenti di assegnare alle chiavi API una scadenza e una restrizione ai progetti, e di lasciarle in sola lettura a meno che uno script debba modificare qualcosa
   ([Accesso API](../user-guide/api-access)).
+- Attiva l'[agente client](./client-agents) solo per gli utenti che ne hanno bisogno (ruoli, gruppi o utenti consentiti dal suo criterio). I suoi
+  token di dispositivo funzionano solo nel protocollo dell'agente, vengono verificati nel database a ogni richiesta, ruotano ogni 7 giorni e revocano il
+  dispositivo se un token sostituito viene riutilizzato. Revoca subito i dispositivi di un computer smarrito; eliminare un utente revoca tutti i suoi dispositivi.
 
 ### Sorgenti {#sources}
 

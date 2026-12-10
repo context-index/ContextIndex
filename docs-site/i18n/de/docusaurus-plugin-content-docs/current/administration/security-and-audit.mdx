@@ -776,6 +776,14 @@ Lesezugriffe (Exporte und Downloads).
 | `agent.source-taken-over` | Ein anderes Gerät des Besitzers hat einen synchronisierten Ordner übernommen; das bisherige Gerät synchronisiert ihn nicht mehr (von und zu Gerät). |
 | `agent.policy-changed` | Die Richtlinie des Client-Agents wurde geändert (aktiviert, zugelassene Rollen, Gruppen und Benutzer, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indizierung, Updates: alt → neu). |
 | `agent.notice-raised` | Die Administratoren wurden einmalig darauf hingewiesen, dass der Client-Agent verfügbar und ausgeschaltet ist (Modus Central, Richtlinie aus). |
+| `agent.code-created` | Ein einmaliger Registrierungscode für den Client-Agent wurde erstellt (Besitzer, Zweck interactive oder installer, Ablauf; gespeichert wird nur sein Hash). |
+| `agent.code-revoked` | Ein unbenutzter Registrierungscode wurde vor seinem Ablauf zurückgezogen. |
+| `agent.enrollment-failed` | Ein Client-Agent konnte sich nicht registrieren (ungültiger, abgelaufener oder bereits benutzter Code, Besitzer deaktiviert oder nicht zugelassen, Gerätelimit, Richtlinie aus). |
+| `agent.device-enrolled` | Ein Client-Agent wurde als Gerät seines Besitzers registriert (Name, Plattform, Agent-Version; das Geräte-Token sieht nur der Agent, und nur einmal). |
+| `agent.device-renamed` | Ein Gerät des Client-Agents wurde umbenannt (alter → neuer Name). |
+| `agent.device-revoked` | Ein Gerät des Client-Agents wurde widerrufen: Sein Geräte-Token funktioniert sofort nicht mehr (durch seinen Besitzer, die Abmeldung des Agents, einen Administrator, das Offboarding oder Inaktivität). |
+| `agent.token-rotated` | Ein Client-Agent hat sein rotiertes Geräte-Token bestätigt; das vorherige Token funktioniert nicht mehr. |
+| `agent.token-reuse-detected` | Ein ersetztes Geräte-Token wurde nach seiner Rotation verwendet: Das Gerät wurde widerrufen (ein kopiertes Token wird vermutet). |
 
 Umbenannte Aktionen (ältere Einträge behalten den alten Namen; Filter finden beide): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

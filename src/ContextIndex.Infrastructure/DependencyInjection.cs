@@ -461,6 +461,7 @@ public static class DependencyInjection
         // administrators once that it exists.
         services.AddClientSyncModule(central: options.DeploymentMode == DeploymentMode.Central, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddScoped<IClientSyncDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        services.AddScoped<IAgentUserDirectory, ClientAgents.ClientAgentUserDirectory>();
         // AI chat (optional; disabled until an administrator enables it). Nothing here loads a model or a native library: the local GGUF
         // runtime is registered by the web host (ContextIndex.Infrastructure.LlamaCpp) and loads llama.cpp only for the first generation.
         services.AddChatModule(options.Chat);

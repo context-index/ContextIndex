@@ -108,11 +108,12 @@ und andere Tools sie ebenfalls lesen können:
 | [Administration der Benachrichtigungen](./reference/notification-administration) | 14 | Administrator |
 | [Datenbank-Konnektoren](./reference/database-connectors) | 7 | Administrator |
 | [Verwaltungsdatenbank](./reference/management-database) | 3 | Administrator |
+| [Client-Agent](./reference/client-agent) | 7 | Sitzung, Administrator |
 | [Protokolle](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-396 Endpunkte in 23 Gruppen.
+403 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -495,6 +496,13 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen Neustart wartet (nie eine Verbindungszeichenfolge). | Verwaltungsdatenbank | Administrator |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Eine Verwaltungsdatenbank testen: erreichbar, unterstützt, pgvector und bei PostgreSQL, ob die Rolle Datenbanken anlegen darf (CREATEDB). | Verwaltungsdatenbank | Administrator |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Verwaltungsdatenbank auswählen (wirksam nach einem Neustart; die neue Datenbank beginnt leer, es wird nichts migriert). | Verwaltungsdatenbank | Administrator |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Einen einmaligen Registrierungscode für den Client-Agent erstellen (nur in Browsersitzungen; der Code wird nur einmal zurückgegeben). | Client-Agent | Sitzung |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Einen unbenutzten Registrierungscode vor seinem Ablauf zurückziehen. | Client-Agent | Sitzung |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Deine Geräte des Client-Agents: Name, Plattform, Agent-Version, zuletzt gesehen, wie sie registriert wurden (widerrufene mit includeRevoked=true). | Client-Agent | Sitzung |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Eines deiner Geräte des Client-Agents umbenennen (protokolliert alt → neu). | Client-Agent | Sitzung |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Eines deiner Geräte des Client-Agents widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Sitzung |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Die Geräte des Client-Agents aller Benutzer (nur Metadaten: Besitzer, Name, Plattform, Agent-Version, registriert, zuletzt gesehen, widerrufen). | Client-Agent | Administrator |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Administrator |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Die gespeicherten Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite). | Protokolle | Administrator |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Live-Verfolgung: Einträge nach dem Cursor 'after' (neueste zuerst) und der Cursor des neuesten Eintrags. | Protokolle | Administrator |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des Protokollspeichers. | Protokolle | Administrator |

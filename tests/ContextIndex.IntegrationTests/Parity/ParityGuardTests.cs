@@ -27,6 +27,10 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
     public static readonly IReadOnlyDictionary<string, string> EndpointsWithoutCommand = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["POST /api/v1/chat/conversations/{id}/viewed"] = "An unread marker of the interface.",
+        ["POST /api/agent/v1/enroll"] = "The client agent protocol (contextindex-agent enroll), not an action of the dashboard.",
+        ["POST /api/agent/v1/hello"] = "The client agent protocol (the agent's handshake with its device token).",
+        ["POST /api/agent/v1/token/confirm"] = "The client agent protocol (the agent confirms its rotated device token).",
+        ["POST /api/agent/v1/logout"] = "The client agent protocol (contextindex-agent logout).",
     };
 
     private static readonly string[] Mutating = [HttpMethods.Post, HttpMethods.Put, HttpMethods.Patch, HttpMethods.Delete];

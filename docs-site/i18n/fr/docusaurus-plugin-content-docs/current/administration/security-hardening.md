@@ -57,6 +57,9 @@ quelques décisions réfléchies. Cette page constitue la liste de contrôle ; 
   ([Clients OAuth](./oauth-clients)).
 - Demandez aux utilisateurs de définir une expiration et une restriction par projet pour leurs clés d'API, et de les laisser en lecture seule sauf si un script doit modifier quelque chose
   ([Accès API](../user-guide/api-access)).
+- N'activez l'[agent client](./client-agents) que pour les utilisateurs qui en ont besoin (rôles, groupes ou utilisateurs autorisés de sa stratégie). Ses
+  jetons d'appareil ne fonctionnent que dans le protocole de l'agent, sont vérifiés dans la base de données à chaque requête, sont renouvelés tous les 7 jours et
+  révoquent l'appareil si un jeton remplacé est réutilisé. Révoquez immédiatement les appareils d'un ordinateur perdu ; supprimer un utilisateur révoque tous ses appareils.
 
 ### Sources {#sources}
 

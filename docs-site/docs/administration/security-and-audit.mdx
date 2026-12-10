@@ -771,6 +771,14 @@ reads (exports and downloads).
 | `agent.source-taken-over` | Another device of the owner took a synced folder over; the previous device stops syncing it (from and to device). |
 | `agent.policy-changed` | The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new). |
 | `agent.notice-raised` | The administrators were told once that the client agent is available and switched off (Central mode, policy off). |
+| `agent.code-created` | A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored). |
+| `agent.code-revoked` | An unused enrollment code was withdrawn before it expired. |
+| `agent.enrollment-failed` | A client agent could not enroll (invalid, expired or used code, owner disabled or not allowed, device limit, policy off). |
+| `agent.device-enrolled` | A client agent enrolled as a device of its owner (name, platform, agent version; the device token is shown to the agent once). |
+| `agent.device-renamed` | A client agent device was renamed (old → new name). |
+| `agent.device-revoked` | A client agent device was revoked: its device token stops working at once (by its owner, the agent's logout, an administrator, offboarding or inactivity). |
+| `agent.token-rotated` | A client agent confirmed its rotated device token; the previous token no longer works. |
+| `agent.token-reuse-detected` | A superseded device token was used after its rotation: the device was revoked (a copied token is suspected). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

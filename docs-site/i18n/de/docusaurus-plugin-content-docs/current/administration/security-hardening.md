@@ -57,6 +57,9 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
   ([OAuth-Clients](./oauth-clients)).
 - Bitte Benutzer, für API-Schlüssel ein Ablaufdatum und eine Projektbeschränkung festzulegen und sie auf Lesezugriff zu belassen, solange kein Skript etwas ändern muss
   ([API-Zugriff](../user-guide/api-access)).
+- Schalte den [Client-Agent](./client-agents) nur für die Benutzer ein, die ihn brauchen (zugelassene Rollen, Gruppen oder Benutzer seiner Richtlinie). Seine
+  Geräte-Tokens funktionieren nur im Agent-Protokoll, werden bei jeder Anfrage gegen die Datenbank geprüft, alle 7 Tage rotiert und widerrufen das Gerät,
+  wenn ein ersetztes Token erneut verwendet wird. Widerrufe die Geräte eines verlorenen Computers sofort; das Löschen eines Benutzers widerruft alle seine Geräte.
 
 ### Quellen {#sources}
 
