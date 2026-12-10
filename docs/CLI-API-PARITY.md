@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 214 | 113 | 18 | 10 |
-| Now | 214 | 200 | 204 | 199 |
+| Before | 221 | 113 | 18 | 10 |
+| Now | 221 | 207 | 209 | 204 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicable. CLI commands: 422 (16 local only, 311 remote only, 95 both).
+Status now: 203 complete, 9 browser only by design, 3 open gaps, 6 not applicable. CLI commands: 426 (16 local only, 315 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -73,6 +73,13 @@ Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicabl
 | ClientAgentsPage (administration) | Overview and personal areas (counts and bytes only) | R | IClientAgentDashboard.GetAdminAsync, PersonalAreaService.ListAsync | – | – | administrator | – | ⚠️ gap: Read-only metadata of the administration page; the areas endpoints and agents areas commands come with P2-06 (suspend, resume, delete). | none |
 | ClientAgentsPage (administration) | Dismiss the notice that explains the switched-off client agent | W | IClientAgentDashboard.DismissNoticeAsync | – | – | administrator | `agent.notice-dismissed` | n/a: A per-administrator display state of the page (the notification of the bell is acknowledged with alerts ack). | none |
 | ClientAgentPage | My synced folders and personal projects with their sync and index state | R | IClientAgentDashboard.GetAccountAsync | – | – | signed-in user (own data) | – | ⚠️ gap: The sources endpoints (GET /api/v1/account/agent/sources) and the agent's status command come with the sync protocol (P1-05, P1-06). | none |
+| ClientAgentConnectPage (account, /account/agent/connect) | Approve or deny a client agent's browser connect request | W | AgentConnectService.FindPendingAsync / ApproveAsync / DenyAsync | `GET /api/v1/account/agent/connect/{userCode}`<br/>`POST /api/v1/account/agent/connect/{userCode}/approve`<br/>`POST /api/v1/account/agent/connect/{userCode}/deny` | – | signed-in user (own data) | `agent.connect-approved`<br/>`agent.connect-denied` | 🔒 browser only: The approval is the device-authorization step: it must happen in a signed-in browser session (single sign-on, passkey, two-step verification); the agent side is contextindex-agent enroll without a code. | none |
+| ClientAgentPage (account, download section) | Download the client agent from this server (packages, SHA256SUMS.txt) | R | ClientAgentPackageService.Mirror / Open | `GET /api/v1/account/agent/downloads`<br/>`GET /api/v1/account/agent/downloads/{fileName}` | – | signed-in user (own data) | `agent.package-downloaded` | n/a: A file download: any HTTP client (curl with the session or an API key) fetches it; the CLI does not install the agent. | none |
+| ClientAgentPage (account, download section) | Download the settings file for the installer (server address, optional installer code) | W | IClientAgentDashboard.CreateCodeAsync (purpose installer) | `POST /api/v1/account/agent/codes` | `agents codes create` | signed-in user (own data) | `agent.code-created` | ✅: The file is {"server": ..., "enrollmentCode": ...}; over the API create an installer code (purpose installer) and write the file yourself. | none |
+| ClientAgentsPage (administration, downloads tab) | Show the agent packages on this server and the fetch progress | R | ClientAgentPackageService.Status | `GET /api/v1/admin/client-agents/packages` | `agents packages list` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, downloads tab) | Fetch the agent packages of the server's version from the release | W | ClientAgentPackageService.StartFetchAsync | `POST /api/v1/admin/client-agents/packages/fetch` | `agents packages fetch` | administrator | `agent.packages-fetch-started`<br/>`agent.packages-fetched` | ✅ | none |
+| ClientAgentsPage (administration, downloads tab) | Import agent packages (offline sites) | W | ClientAgentPackageService.BeginImport / CompleteImportAsync | `POST /api/v1/admin/client-agents/packages/import` | `agents packages import` | administrator | `agent.packages-imported` | ✅ | none |
+| ClientAgentsPage (administration, downloads tab) | Remove the agent packages from this server | W | ClientAgentPackageService.RemoveAsync | `DELETE /api/v1/admin/client-agents/packages` | `agents packages remove` | administrator | `agent.packages-removed` | ✅ | none |
 
 ## Users and access
 
@@ -319,6 +326,10 @@ Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicabl
 - `POST /api/agent/v1/hello`: The client agent protocol (the agent's handshake with its device token).
 - `POST /api/agent/v1/token/confirm`: The client agent protocol (the agent confirms its rotated device token).
 - `POST /api/agent/v1/logout`: The client agent protocol (contextindex-agent logout).
+- `POST /api/agent/v1/connect`: The client agent protocol (contextindex-agent enroll without a code starts the browser approval).
+- `POST /api/agent/v1/connect/poll`: The client agent protocol (contextindex-agent enroll waits for the browser approval).
+- `POST /api/v1/account/agent/connect/{userCode}/approve`: The browser approval of a client agent: it must happen in a signed-in browser session (the device-authorization step).
+- `POST /api/v1/account/agent/connect/{userCode}/deny`: The browser approval of a client agent: it must happen in a signed-in browser session (the device-authorization step).
 - `POST /api/agent/v1/sources/{sourceId}/sessions`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
 - `PUT /api/agent/v1/sessions/{sessionId}/manifest`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
 - `PUT /api/agent/v1/sessions/{sessionId}/changes`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
@@ -397,8 +408,8 @@ Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicabl
 - `usage-statistics.pruned`: Written by the statistics cleanup.
 - `model.download-completed`: Written when a download finishes in the background.
 - `agent.notice-raised`: Written once at the start of a Central-mode web host while the client agent policy is off (actor system).
-- `agent.enrollment-failed`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent cannot enroll.
-- `agent.device-enrolled`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.
+- `agent.enrollment-failed`: Written by the client agent protocol (POST /api/agent/v1/enroll, POST /api/agent/v1/connect/poll) when an agent cannot enroll.
+- `agent.device-enrolled`: Written by the client agent protocol when an agent enrolls with a code (POST /api/agent/v1/enroll) or receives its token after the browser approval (POST /api/agent/v1/connect/poll).
 - `agent.token-rotated`: Written by the client agent protocol (POST /api/agent/v1/token/confirm) when an agent confirms its rotated device token.
 - `agent.token-reuse-detected`: Written when a superseded device token is presented after its rotation (the device is revoked).
 - `agent.sync-started`: Written by the client agent sync protocol (POST /api/agent/v1/sources/{sourceId}/sessions) when an agent opens a sync session.
