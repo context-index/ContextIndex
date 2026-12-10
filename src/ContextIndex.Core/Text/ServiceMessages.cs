@@ -695,6 +695,14 @@ public static class ServiceMessages
     public const string PluginDownloadExpired = "The download link is invalid or has expired. Press the button again.";
     public const string NtfPluginTypeUnavailable = "The notification type '{0}' cannot be switched on while its plugin is not usable.";
 
+    // ------------------------------------------------------------------ client agent policy
+    public const string AgentPolicyRoleInvalid = "'{0}' is not a role (Administrator, Maintainer or Reader), or it is listed twice.";
+    public const string AgentPolicyEntryInvalid = "'{0}' is not a valid entry (1-256 characters without control characters or surrounding spaces), or it is listed twice.";
+    public const string AgentPolicyTooManyEntries = "At most {0} entries are allowed.";
+    public const string AgentPolicyOptionInvalid = "'{0}' is not one of the allowed values: {1}.";
+    public const string AgentPolicyQuotaBelowFileSize = "The storage quota per user must be at least the maximum file size.";
+    public const string AgentPolicyVersionInvalid = "'{0}' is not a version number (for example 1.2.0).";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

@@ -89,10 +89,18 @@ public static class PluginApiRevisions
     public const int UsageMeters = 6;
 
     /// <summary>
-    /// The newest revision this SDK offers, 1.8 (<see cref="LinkedProjectKeyLookup"/> and <see cref="ProjectLinks"/>; 1.7 added
-    /// <see cref="ExplicitRelationTargetProject"/>, <see cref="ConditionalDataDelete"/> and <see cref="UiLiveProjectState"/>).
+    /// The newest revision this SDK offers, 1.9 (<see cref="ClientSyncGitMode"/>; 1.8 added <see cref="LinkedProjectKeyLookup"/> and
+    /// <see cref="ProjectLinks"/>; 1.7 added <see cref="ExplicitRelationTargetProject"/>, <see cref="ConditionalDataDelete"/> and
+    /// <see cref="UiLiveProjectState"/>).
     /// </summary>
-    public const int Current = LinkedProjectKeyLookup;
+    public const int Current = ClientSyncGitMode;
+
+    /// <summary>
+    /// 1.9: the Git mode <see cref="ContextIndex.Core.Projects.GitMode.ClientSync"/> (a folder of a personal project whose files a client agent
+    /// uploads; the server never reads a path for it). Connectors and plugins that switch over <c>GitMode</c> treat an unknown value as "not
+    /// mine": a plugin of an older revision keeps working and simply never handles such a folder.
+    /// </summary>
+    public const int ClientSyncGitMode = 9;
 
     /// <summary>
     /// 1.8: analyzers ask whether keys exist in a project linked from the analyzed project (<see cref="ILinkedProjects.LookupKeysAsync"/> on

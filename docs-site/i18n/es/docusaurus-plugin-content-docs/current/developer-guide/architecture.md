@@ -34,6 +34,7 @@ sigan compilándose.
 | `ContextIndex.Modules.Monitoring` | Módulo | Supervisor de recursos, análisis de solicitudes y de MCP, registros de indexación, calidad de búsqueda, alertas, agregaciones. |
 | `ContextIndex.Modules.Chat` | Módulo | Chat de IA: conversaciones, el proceso RAG, herramientas de proyecto, búsqueda web, el entorno de ejecución compartido de modelos, el catálogo de modelos. |
 | `ContextIndex.Modules.Notifications` | Módulo | Catálogo de eventos, suscripciones y permisos, el despachador de la bandeja de salida, canales de correo electrónico, Telegram, webhook y de la aplicación. |
+| `ContextIndex.Modules.ClientSync` | Módulo | Agente cliente: dispositivos, códigos de inscripción, proyectos personales, orígenes del cliente y sesiones de sincronización (esquema), la directiva del agente cliente y el aviso a los administradores. |
 | `ContextIndex.Infrastructure` | Infraestructura | El contexto de EF Core y la base de datos de gestión, configuración, el publicador de eventos, Git, conectores, proveedores de embeddings, el entorno de ejecución de plugins, enrutamiento del almacenamiento, los backends de endpoints de chat, actualizaciones, estadísticas de uso. |
 | `ContextIndex.Infrastructure.Sqlite` | Infraestructura | SQLite: el almacén de conocimiento (FTS5, búsqueda vectorial SIMD dentro del proceso) y las migraciones de EF Core del proveedor de SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infraestructura | PostgreSQL: el almacén de conocimiento (`tsvector`, HNSW de pgvector), el conector del servidor y las migraciones de EF Core del proveedor de PostgreSQL. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

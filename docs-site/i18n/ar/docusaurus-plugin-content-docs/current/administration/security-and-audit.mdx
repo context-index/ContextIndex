@@ -52,7 +52,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | <span class="ci-ui" data-key="Time">الوقت</span> | وقت حدوث الإجراء، ويُعرض بحسب المنطقة الزمنية للخادم؛ ويُظهر التلميح الوقت بتوقيت UTC. |
 | <span class="ci-ui" data-key="Actor">المنفِّذ</span> | من نفّذه: اسم العرض للمستخدم، وتحته بيانات الاعتماد عندما لا تكون جلسة تسجيل دخول (`apikey:…`، `oauth:…`)؛ و`system` لإجراءات الخادم؛ و`cli:<user>` لسطر الأوامر؛ واسم المستخدم الذي أُدخل لمحاولات تسجيل الدخول الفاشلة (`?` عندما لا يكون الاسم معروفًا). |
-| <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="AuditChannelUi">واجهة المستخدم</span> أو <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> أو <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> أو <span class="ci-ui" data-key="AuditChannelCli">سطر الأوامر</span> أو <span class="ci-ui" data-key="AuditChannelSystem">النظام</span>؛ و`–` للسجلات المكتوبة قبل بدء تسجيل القنوات. |
+| <span class="ci-ui" data-key="Channel">القناة</span> | <span class="ci-ui" data-key="AuditChannelUi">واجهة المستخدم</span> أو <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> أو <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> أو <span class="ci-ui" data-key="AuditChannelCli">سطر الأوامر</span>، <span class="ci-ui" data-key="AuditChannelSystem">النظام</span> أو <span class="ci-ui" data-key="AuditChannelAgent">وكيل العميل</span>؛ و`–` للسجلات المكتوبة قبل بدء تسجيل القنوات. |
 | <span class="ci-ui" data-key="Action">الإجراء</span> | معرّف ثابت مثل `login.failed` أو `permission.granted`؛ ويوضّح التلميح ما يسجّله ([كل إجراء](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">الهدف</span> | ما نُفّذ الإجراء عليه: اسم مستخدم، أو مشروع، أو جهة أمنية (`User:…`، `Role:…`، `Group:…`)، أو مفتاح API، أو إعداد، أو `–`. |
 | <span class="ci-ui" data-key="Result">النتيجة</span> | <span class="ci-ui" data-key="Success">نجاح</span> أو <span class="ci-ui" data-key="Failure">الإخفاق</span>. |
@@ -755,6 +755,13 @@ import Screenshot from '@site/src/components/Screenshot';
 | `usage-statistics.registration-failed` | فشل التسجيل لدى مستقبِل إحصاءات الاستخدام. |
 | `usage-statistics.send-failed` | فشل إرسال تقرير إحصاءات الاستخدام. |
 | `usage-statistics.pruned` | حُذفت بيانات إحصاءات الاستخدام التي تجاوزت مدة الاحتفاظ بها. |
+
+**وكيل العميل**
+
+| الإجراء | ما يُسجَّل |
+|---|---|
+| `agent.policy-changed` | تم تغيير سياسة وكيل العميل (التفعيل، والأدوار والمجموعات والمستخدمون المسموح لهم، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز والرموز المميزة، والفهرسة الشخصية، والتحديثات: القديم → الجديد). |
+| `agent.notice-raised` | تم إبلاغ المسؤولين مرة واحدة بأن وكيل العميل متاح ومتوقف (وضع Central، السياسة متوقفة). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

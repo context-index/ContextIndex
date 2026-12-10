@@ -53,7 +53,7 @@ leur utilisation ou leur refus le sont.
 |---|---|
 | <span class="ci-ui" data-key="Time">Heure</span> | Le moment de l'événement, affiché dans le fuseau horaire du serveur ; l'infobulle indique l'heure UTC. |
 | <span class="ci-ui" data-key="Actor">Acteur</span> | L'auteur de l'action : le nom d'affichage de l'utilisateur, avec l'identifiant d'authentification en dessous lorsqu'il ne s'agissait pas d'une session de connexion (`apikey:…`, `oauth:…`) ; `system` pour les actions du serveur ; `cli:<user>` pour la ligne de commande ; le nom d'utilisateur saisi pour les échecs de connexion (`?` lorsqu'aucun n'est connu). |
-| <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="AuditChannelUi">Interface utilisateur</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Ligne de commande</span> ou <span class="ci-ui" data-key="AuditChannelSystem">Système</span> ; `–` pour les entrées écrites avant que les canaux ne soient enregistrés. |
+| <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="AuditChannelUi">Interface utilisateur</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Ligne de commande</span>, <span class="ci-ui" data-key="AuditChannelSystem">Système</span> ou <span class="ci-ui" data-key="AuditChannelAgent">Agent client</span> ; `–` pour les entrées écrites avant que les canaux ne soient enregistrés. |
 | <span class="ci-ui" data-key="Action">Action</span> | Un identifiant stable tel que `login.failed` ou `permission.granted` ; l'infobulle décrit ce qu'il consigne ([toutes les actions](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Cible</span> | L'objet de l'action : un nom d'utilisateur, un projet, un principal (`User:…`, `Role:…`, `Group:…`), une clé d'API, un paramètre ou `–`. |
 | <span class="ci-ui" data-key="Result">Résultat</span> | <span class="ci-ui" data-key="Success">Succès</span> ou <span class="ci-ui" data-key="Failure">Échec</span>. |
@@ -759,6 +759,13 @@ lectures auditées (exports et téléchargements).
 | `usage-statistics.registration-failed` | L'enregistrement auprès du récepteur des statistiques d'utilisation a échoué. |
 | `usage-statistics.send-failed` | L'envoi du rapport des statistiques d'utilisation a échoué. |
 | `usage-statistics.pruned` | Les données des statistiques d'utilisation dépassant leur durée de rétention ont été supprimées. |
+
+**agent**
+
+| Action | Informations consignées |
+|---|---|
+| `agent.policy-changed` | La stratégie de l'agent client a été modifiée (activation, rôles, groupes et utilisateurs autorisés, quotas et limites, exclusions, analyse des secrets, durées de validité des codes et des jetons, indexation personnelle, mises à jour : ancien → nouveau). |
+| `agent.notice-raised` | Les administrateurs ont été informés une fois que l'agent client est disponible et désactivé (mode Central, stratégie désactivée). |
 
 Actions renommées (les anciennes entrées conservent l'ancien nom ; les filtres trouvent les deux) : `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 
