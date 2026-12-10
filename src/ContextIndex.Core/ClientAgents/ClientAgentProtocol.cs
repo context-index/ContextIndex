@@ -105,6 +105,12 @@ public static class ClientAgentErrorCodes
     public const string TooLarge = "too-large";
     public const string Limit = "limit";
     public const string AgentTooOld = "agent-too-old";
+    /// <summary>A token rotation was confirmed with a token other than the new one.</summary>
+    public const string TokenNotCurrent = "token-not-current";
+    /// <summary>The device token is unknown or malformed.</summary>
+    public const string InvalidToken = "invalid-token";
+    /// <summary>The device's owner is disabled, locked out or deleted.</summary>
+    public const string OwnerDisabled = "owner-disabled";
 }
 
 /// <summary>Why a manifest entry was rejected (<see cref="ClientRejectedEntry.Reason"/>).</summary>

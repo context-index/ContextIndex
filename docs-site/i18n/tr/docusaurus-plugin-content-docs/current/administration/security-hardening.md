@@ -57,6 +57,9 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
   ([OAuth istemcileri](./oauth-clients)).
 - Kullanıcılardan API anahtarlarına bir sona erme tarihi ve proje kısıtlaması eklemelerini ve bir betiğin bir şey değiştirmesi gerekmedikçe onları salt okunur tutmalarını isteyin
   ([API Erişimi](../user-guide/api-access)).
+- [İstemci aracını](./client-agents) yalnızca ihtiyaç duyan kullanıcılar için açın (ilkesinde izin verilen roller, gruplar veya kullanıcılar). Cihaz
+  belirteçleri yalnızca araç protokolünde çalışır, her istekte veritabanına karşı denetlenir, her 7 günde bir yenilenir ve yerine yenisi verilmiş bir belirteç
+  yeniden kullanılırsa cihazı iptal eder. Kaybolan bir bilgisayarın cihazlarını hemen iptal edin; bir kullanıcıyı silmek tüm cihazlarını iptal eder.
 
 ### Kaynaklar {#sources}
 
