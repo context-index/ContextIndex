@@ -95,17 +95,27 @@ Apri **http://127.0.0.1:5184** nel browser. Finché non viene creato il primo am
 
 <Screenshot
   name="setup/page"
-  alt="La pagina di configurazione iniziale: il passaggio del database con SQLite e quello dell'amministratore"
+  alt="La pagina di configurazione iniziale: l'indicatore dei passaggi, la parte Token di configurazione con il suo campo e Continua"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Database**: mantieni SQLite. Non devi inserire nulla.
-2. **Amministratore**: mantieni il nome utente `admin`, inserisci due volte una password di almeno 12 caratteri (con almeno 4 caratteri
-   diversi), copia il <span class="ci-ui" data-key="SetupToken">Token di configurazione</span> dal terminale e seleziona
+La pagina mostra un passaggio alla volta (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">Token di configurazione</span>** (2): copialo dal terminale e seleziona
+   <span class="ci-ui" data-key="Continue">Continua</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Database</span>**: mantieni SQLite. Non devi inserire nulla; seleziona
+   <span class="ci-ui" data-key="Continue">Continua</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Statistiche d'uso</span>**: mantieni o modifica la scelta e seleziona
+   <span class="ci-ui" data-key="Continue">Continua</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Amministratore</span>**: mantieni il nome utente `admin`, inserisci due volte una password di
+   almeno 12 caratteri (con almeno 4 caratteri diversi) e seleziona
    <span class="ci-ui" data-key="CreateAdministrator">Crea amministratore</span>.
+
+I dati che hai inserito restano invariati se un passaggio segnala un problema, anche dopo aver ricaricato la pagina.
 
 Poi salva i 10 **codici di recupero** dell'amministratore (scaricali, copiali o stampali: ti permettono di accedere di nuovo se dimentichi la
 password) e configura l'e-mail oppure salta questo passaggio. Hai effettuato l'accesso e viene visualizzata la Panoramica.

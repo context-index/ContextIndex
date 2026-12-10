@@ -36,12 +36,15 @@
 
     // A form of the static account pages that posts (sign-in, two-factor, recovery, setup): its submit button turns busy (A2 Frame sweep
     // from the page's <template id="ci-busy-mark">, aria-busy) until the next page arrives; restored when the page comes back from the cache.
+    // An enhanced form (data-enhance, the setup) is submitted by Blazor, which prevents the browser's own submit: busy as well, until the
+    // patched page replaces the button.
     document.addEventListener("submit", function (event) {
         var form = event.target;
         if (!form || !form.closest || !form.closest(".ci-auth-card")) return;
         var button = event.submitter;
+        var enhanced = form.hasAttribute("data-enhance");
         setTimeout(function () {
-            if (event.defaultPrevented || !button || !button.classList || !button.classList.contains("ci-btn") || button.getAttribute("aria-busy") === "true") return;
+            if ((event.defaultPrevented && !enhanced) || !button || !button.classList || !button.classList.contains("ci-btn") || button.getAttribute("aria-busy") === "true") return;
             button.setAttribute("aria-busy", "true");
             button.classList.add("ci-btn-loading");
             var template = document.getElementById("ci-busy-mark");

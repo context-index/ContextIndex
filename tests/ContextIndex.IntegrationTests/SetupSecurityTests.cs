@@ -159,7 +159,7 @@ public sealed class SetupSecurityTests
             ["setupToken"] = factory.IssueSetupToken(),
         }));
         var location = weak.Headers.Location?.ToString() ?? "";
-        Assert.StartsWith("/account/setup?error=validation&details=", location, StringComparison.Ordinal);
+        Assert.StartsWith("/account/setup?step=administrator&error=validation&result=", location, StringComparison.Ordinal);
         var shown = await (await client.GetAsync(location)).Content.ReadAsStringAsync();
         Assert.Contains("id=\"setup-error\"", shown, StringComparison.Ordinal);
         Assert.DoesNotContain("An unexpected error occurred.", shown, StringComparison.Ordinal);

@@ -4844,8 +4844,8 @@
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL bağlantı denetimi başarısız</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL bağlantı denetimi başarısız ({0})</value></data>
   <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Bu düzeltilene kadar yeni PostgreSQL proje veritabanları oluşturulamaz (Yönetim → Veritabanı bağlantıları).</value></data>
-  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Veritabanı</value></data>
-  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Yönetici</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>Veritabanı</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>Yönetici</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Kullanıcılar, ayarlar ve projeler {0} içinde saklanır.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite varsayılandır ve tek bir makine için önerilir; giriş gerektirmez. Şimdi seçin: yönetim veritabanını sonradan değiştirmek boş bir veritabanıyla başlar.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>Veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri): {0}.</value></data>
@@ -4857,7 +4857,7 @@
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Test et ve PostgreSQL kullan</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>PostgreSQL seçilmedi: önce aşağıdaki tüm denetimlerin geçmesi gerekir (başarısız veya izin verilmedi olarak işaretlenenleri düzeltin).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Yeni veritabanıyla yeniden başlatılıyor</value></data>
-  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex yeniden başlıyor ve yönetim veritabanını oluşturuyor. Hazır olur olmaz bu sayfa yönetici hesabıyla devam eder.</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex yeniden başlıyor ve yönetim veritabanını oluşturuyor. Hazır olur olmaz bu sayfa sonraki adımla devam eder.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Devam</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' veritabanı oluşturamaz. Her proje kendi PostgreSQL veritabanını alabildiğinden bu rolün CREATEDB yetkisi olmalıdır. Şununla verin: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' proje veritabanlarının gerektirdiği gibi veritabanı oluşturabilir (CREATEDB).</value></data>
@@ -7875,4 +7875,20 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Üçüncü taraf eklentilerin toplamlarında</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2, NVIDIA GPU’ya Windows sürücüsü üzerinden erişir. Vulkan orada yalnızca bir yazılım işleyicisi listeler; bu yüzden Vulkan üzerinden yerel sohbet ve WebGPU embedding'leri GPU’yu kullanamaz ve bir Linux sürücüsü kurmak bunu değiştirmez. Bir hızlandırma paketinin (NVIDIA CUDA paketi) durumu, WSL 2’yi destekleyip desteklemediğini gösterir.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>NVIDIA sürücüsü (NVML) üzerinden bulundu, Vulkan tarafından değil: yalnızca bir hızlandırma paketi kullanabilir</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>Kurulum adımları</value></data>
+  <data name="SetupStepUsage" xml:space="preserve"><value>Kullanım istatistikleri</value></data>
+  <data name="SetupMoreHelp" xml:space="preserve"><value>Daha fazla yardım</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>ContextIndex'in konsolda veya günlükte gösterdiği tek kullanımlık kurulum token'ını girin.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>pgvector içeren bir PostgreSQL sunucusu girin. Kullanılmadan önce tüm denetimlerin geçmesi gerekir.</value></data>
+  <data name="SetupUsageIntro" xml:space="preserve"><value>Bu kurulumun anonim kullanım istatistiklerini paylaşıp paylaşmayacağını seçin.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>Bir kapsayıcının içinde localhost kapsayıcının kendisidir, veritabanı sunucunuz değildir. Compose hizmet adını (örneğin postgres) veya host.docker.internal adresini girin.</value></data>
+  <data name="SetupPasswordKept" xml:space="preserve"><value>Bu kurulum için bir parola saklanıyor (şifreli, asla geri gönderilmez): kullanmak için alanı boş bırakın.</value></data>
+  <data name="SetupShowChecks" xml:space="preserve"><value>Tüm denetimleri göster</value></data>
+  <data name="SetupDocsLink" xml:space="preserve"><value>Dokümantasyonda ilk çalıştırma kurulumu</value></data>
+  <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex Docker'da, PostgreSQL aynı Compose projesinde</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Ana bilgisayar olarak localhost değil, veritabanının hizmet adını (örneğin postgres) girin: bir kapsayıcının içinde localhost kapsayıcının kendisidir.</value></data>
+  <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex Docker'da, PostgreSQL ana makinede</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>Ana bilgisayar olarak host.docker.internal girin. Linux'ta kapsayıcıyı ayrıca --add-host=host.docker.internal:host-gateway ile başlatın (Compose'da: extra_hosts).</value></data>
+  <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex doğrudan makineye kurulu</value></data>
+  <data name="SetupHostNoteDirect" xml:space="preserve"><value>msi, pkg, deb veya rpm paketiyle ya da arşivden kurulduysa: PostgreSQL aynı makinede çalışıyorsa localhost uygundur.</value></data>
 </root>

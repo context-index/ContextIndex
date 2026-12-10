@@ -241,11 +241,13 @@ public sealed class SetupContentSecurityPolicyTests(PgvectorGuideSetupFixture fi
     public async Task The_setup_page_and_its_pgvector_guide_run_without_violations()
     {
         var violations = await CspViolations.AttachAsync(Context);
+        // The steps post with enhanced form handling and js/ci.js moves the focus: none of it needs an inline script.
+        await Page.GotoAsync("/account/setup");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
         await Page.GotoAsync("/account/setup?database=postgresql");
         await Page.GetByLabel("Host name or IP address").FillAsync("127.0.0.1");
         await Page.GetByLabel("Provisioning user").FillAsync("postgres");
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync("E2e-Csp-Secret-31!");
-        await Page.Locator("#pgSetupToken").FillAsync(Server.IssueSetupToken());
         await Page.GetByRole(AriaRole.Button, new() { Name = "Test connection" }).ClickAsync();
         var guide = Page.GetByTestId("pgvector-guide");
         await Expect(guide).ToBeVisibleAsync();

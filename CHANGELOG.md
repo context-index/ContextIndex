@@ -14,6 +14,52 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.3] - 2026-12-10
+
+### Highlights
+
+- **First-run setup, one step at a time:** the setup page now walks you through the setup token, the database, usage statistics and
+  the administrator account step by step. What you typed is kept when something goes wrong, and every error shows at the top of the
+  step and next to the field, right where you are looking.
+- **Docker and PostgreSQL made clearer:** when ContextIndex runs in a container, the setup warns you that `localhost` means the
+  container itself and tells you which host to enter instead (the Compose service name or `host.docker.internal`).
+- **The documentation has a new home:** <https://docs.contextindex.ch>. Old links redirect, and the documentation follows the light,
+  dark or system theme you choose.
+
+### Changed
+
+- **First-run setup in steps:** `/account/setup` shows one step at a time (setup token, database, usage statistics, administrator)
+  with a compact step indicator; the long explanations moved under *More help*, which links to the matching section of the
+  documentation. Every form posts without reloading the page. The token is checked in its own step (`POST /account/setup/token/verify`,
+  audited as the new action `setup.token-accepted`); the usage statistics choice is kept by `POST /account/setup/usage` until the
+  administrator is created.
+- **Values kept while setting up:** the values entered in the setup are kept on the server per browser for 30 minutes (the cookie holds
+  only a random id) and removed when the setup is done. The PostgreSQL password is kept only encrypted and never sent back to the
+  browser (leave the field empty to reuse it); the administrator password is never kept.
+- **Errors where you look:** a refused step shows a summary at the top that links to each field (and receives the focus), the fields
+  show their own messages, and a PostgreSQL test shows its result (success or every failed check with its reason) right below the
+  test buttons.
+- **Docker and PostgreSQL host notes:** the PostgreSQL form of the setup explains which host to enter for each installation (same
+  Compose project: the service name, e.g. `postgres`; PostgreSQL on the host machine: `host.docker.internal`, on Linux with
+  `--add-host=host.docker.internal:host-gateway`; installed directly: `localhost`). In a container, `localhost` or a loopback address
+  shows a warning while you type and after a test, and opens the notes.
+- **Documentation at <https://docs.contextindex.ch>:** the documentation site moved to its own domain (the former
+  `context-index.github.io/ContextIndex/` addresses redirect), and `ContextIndex:Documentation:BaseUrl` now defaults to
+  `https://docs.contextindex.ch/`, so the documentation links of the application go there directly.
+- **Documentation theme menu:** the documentation site has the same *Light / Dark / System* theme menu as the other contextindex.ch
+  sites and keeps the choice in sync with them; `/docs/` opens *Getting started*.
+- **Docker quick start:** the Docker installation guide starts with a quick start for the published image
+  `ghcr.io/context-index/contextindex` (one `docker run`, the setup token from `docker logs`), uses the real image name throughout, and
+  its troubleshooting table explains a connection test that fails with `localhost` inside the container (nine languages).
+
+### Fixed
+
+- **Setup input lost on errors:** a refused setup form (wrong token, a failed PostgreSQL test, passwords that differ) reloaded the page
+  and emptied the fields. The values now stay, also after reloading the page (passwords excepted, see above).
+- **Setup errors out of sight:** on the long setup page the result of a failed database test was out of view, so a setup in Docker
+  seemed to fail without a reason. The result and every error now show in the current step, which scrolls to them and moves the focus
+  there for screen readers.
+
 ## [0.9.0-beta.2] - 2026-12-10
 
 ### Highlights
