@@ -26,7 +26,7 @@ clone du dépôt au tag de cette version).
 Pour essayer ContextIndex, un seul `docker run` suffit. Téléchargez l'image de la version actuelle (`linux/amd64` et `linux/arm64`) :
 
 ```bash
-docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 Démarrez-la avec un volume nommé pour les données et l'un de vos dossiers, en lecture seule, sous `/sources` :
@@ -36,7 +36,7 @@ docker run -d --name contextindex --restart unless-stopped \
   -p 127.0.0.1:5184:8080 \
   -v contextindex-data:/data \
   -v /home/me/src/shop:/sources/shop:ro \
-  ghcr.io/context-index/contextindex:0.9.0-beta.1
+  ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 Dans PowerShell, terminez les lignes par un accent grave (`` ` ``) au lieu de `\` et indiquez le dossier de l'hôte sous la forme `C:\src\shop`.
@@ -55,7 +55,7 @@ Pour un usage quotidien, utilisez [`compose.release.yaml`](#sqlite-composereleas
 
 | Propriété | Valeur |
 |---|---|
-| Nom | `ghcr.io/context-index/contextindex`, tags `X.Y.Z` (ainsi que `X.Y` et `latest` pour la version stable la plus récente ; les fichiers Compose n'utilisent jamais `latest`), `X.Y.Z-beta.N` pour une préversion, par exemple `0.9.0-beta.1` |
+| Nom | `ghcr.io/context-index/contextindex`, tags `X.Y.Z` (ainsi que `X.Y` et `latest` pour la version stable la plus récente ; les fichiers Compose n'utilisent jamais `latest`), `X.Y.Z-beta.N` pour une préversion, par exemple `0.9.0-beta.3` |
 | Plateformes | `linux/amd64`, `linux/arm64` |
 | Base | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), figée par empreinte |
 | Utilisateur | l'utilisateur non root `app` (UID 1654) |
