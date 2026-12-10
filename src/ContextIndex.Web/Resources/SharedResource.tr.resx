@@ -7902,4 +7902,7 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>Ana bilgisayar olarak host.docker.internal girin. Linux'ta kapsayıcıyı ayrıca --add-host=host.docker.internal:host-gateway ile başlatın (Compose'da: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex doğrudan makineye kurulu</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>msi, pkg, deb veya rpm paketiyle ya da arşivden kurulduysa: PostgreSQL aynı makinede çalışıyorsa localhost uygundur.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>'u-' ile başlayan proje kimlikleri kişisel projelere ayrılmıştır.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>'{0}' projesi kişisel bir projedir: klasörlerini ve bağlantılarını yalnızca istemci aracı yönetir.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>İstemci aracının senkronize ettiği klasörleri yalnızca istemci aracı ekler.</value></data>
 </root>

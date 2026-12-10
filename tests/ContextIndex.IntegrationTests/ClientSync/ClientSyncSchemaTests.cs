@@ -42,7 +42,8 @@ public sealed class ClientSyncSchemaTests : IAsyncLifetime
     {
         await using var env = await TestEnvironment.CreateAsync(database: database);
         var folderPath = Directory.CreateDirectory(Path.Combine(env.Root, "sources", "app")).FullName;
-        var project = await env.CreateProjectAsync("u-a1b2c3d4e5", ("app", folderPath, SourceKind.Code));
+        // A schema test: the rows are written directly. Ids starting with "u-" are reserved for PersonalProjectService (PersonalProjectAccessTests).
+        var project = await env.CreateProjectAsync("laptop-app", ("app", folderPath, SourceKind.Code));
         var folderId = project.Folders.Single().Id;
         var device = new AgentDevice
         {

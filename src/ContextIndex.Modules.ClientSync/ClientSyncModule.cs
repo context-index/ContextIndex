@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using ContextIndex.Core.Events;
+using ContextIndex.Core.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -22,6 +23,11 @@ public static class ClientSyncModule
         services.TryAddSingleton<ClientAgentPolicyService>();
         services.AddSingleton<IDomainEventHandler<SettingsChanged>>(sp => sp.GetRequiredService<ClientAgentPolicyService>());
         services.TryAddSingleton<ClientAgentNotice>();
+        // The privacy boundary of personal projects (every host: the access-scope resolver requires it, so a host without it fails to start).
+        services.TryAddSingleton<PersonalProjectDirectory>();
+        services.TryAddSingleton<IPersonalProjectDirectory>(sp => sp.GetRequiredService<PersonalProjectDirectory>());
+        services.TryAddScoped<PersonalProjectService>();
+        services.TryAddScoped<PersonalAreaService>();
         if (backgroundServices) services.AddHostedService<ClientAgentNoticeService>();
         return services;
     }
