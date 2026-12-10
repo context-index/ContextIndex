@@ -91,7 +91,7 @@ public partial class ClientAgentsPage
     private bool IsDirty => form is not null && savedForm is not null && JsonSerializer.Serialize(form) != savedForm;
 
     private IReadOnlyList<AgentDeviceInfo> FilteredDevices => view is null ? [] : string.IsNullOrWhiteSpace(deviceFilter) ? view.Devices
-        : view.Devices.Where(d => (d.OwnerName ?? d.OwnerUserId).Contains(deviceFilter.Trim(), StringComparison.CurrentCultureIgnoreCase)
+        : view.Devices.Where(d => OwnerLabel(d).Contains(deviceFilter.Trim(), StringComparison.CurrentCultureIgnoreCase)
                                   || d.Name.Contains(deviceFilter.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
 
     private IReadOnlyList<ValidationIssue> Issues => IssuesFor(
@@ -182,13 +182,16 @@ public partial class ClientAgentsPage
 
     private async Task RevokeAsync(AgentDeviceInfo device)
     {
-        if (!await Confirm.AskAsync(L["Revoke"], L["AgentAdminRevokeConfirm", device.Name, device.OwnerName ?? device.OwnerUserId], L["Revoke"], L["Cancel"])) return;
+        if (!await Confirm.AskAsync(L["Revoke"], L["AgentAdminRevokeConfirm", device.Name, OwnerLabel(device)], L["Revoke"], L["Cancel"])) return;
         if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().RevokeDeviceAsync(scope, device.Id, ct)),
                 L["AgentDeviceRevokedToast", device.Name]))
             await LoadAsync(resetForm: false);
     }
 
     private string OwnerName(string userId) => view?.OwnerNames.GetValueOrDefault(userId) ?? userId;
+
+    /// <summary>A device's owner as the table shows it: the display name, else the user id.</summary>
+    private static string OwnerLabel(AgentDeviceInfo device) => device.OwnerName ?? device.OwnerUserId;
 
     private static string N(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
 }
