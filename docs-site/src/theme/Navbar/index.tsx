@@ -2,11 +2,12 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-import React, {useEffect, useRef, type ReactNode} from 'react';
+import React, {useCallback, useEffect, useRef, type ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useLocation} from '@docusaurus/router';
 import {translate} from '@docusaurus/Translate';
 import {useColorMode, useThemeConfig} from '@docusaurus/theme-common';
@@ -22,11 +23,13 @@ import {
   websitePage,
   websitePages,
 } from '@site/src/components/siteLinks';
+import type {ThemeChoice} from '@site/src/components/themeChoice';
+import {keepThemeChoice, onSharedHost, sharedThemeCookie, themeChoiceFromLink} from '@site/src/clientModules/themeSync';
 
 /*
  * The top bar of the website (contextindex-website: Layout/MainLayout.razor, Components/LanguageSwitch.razor, wwwroot/js/site.js),
  * copied 1:1 like the performance site does, so the three sites share one navigation: Home, How it works, Performance, Docs, the
- * language menu and the theme toggle. Here Docs is the active item. Below it, the documentation's own sections as a row of section
+ * language menu and the theme menu. Here Docs is the active item. Below it, the documentation's own sections as a row of section
  * tabs (the performance site's report pages), with the search and, on narrow screens, the button of the documentation menu.
  * Styles: src/css/site.css (the website's rules) and src/css/custom.css (the tab row).
  */
@@ -125,16 +128,175 @@ function LanguageMenu(): ReactNode {
   );
 }
 
-function ThemeToggle(): ReactNode {
-  const {colorMode, setColorMode} = useColorMode();
-  const dark = colorMode === 'dark';
-  const label = translate({id: 'ci.site.theme', message: 'Toggle dark theme', description: 'Label of the theme button in the top bar'});
+/** The theme menu's options (the values of the shared ci-theme cookie): sun, moon and a monitor for the system's choice. */
+const themeOptions: ReadonlyArray<{value: ThemeChoice; icon: ReactNode}> = [
+  {
+    value: 'light',
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </>
+    ),
+  },
+  {value: 'dark', icon: <path d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z" />},
+  {
+    value: 'system',
+    icon: (
+      <>
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </>
+    ),
+  },
+];
+
+/*
+ * The theme menu of the contextindex.ch sites (website Layout/MainLayout.razor and wwwroot/js/theme-init.js, copied 1:1): Light, Dark or
+ * System, built like the language menu (details/summary, a role menu of menuitemradio options marked by aria-checked; the arrow keys,
+ * Home and End move through them, Escape closes and returns the focus). The trigger shows the icon of the choice (CSS on
+ * html[data-theme-choice], which Docusaurus sets before the first paint). Docusaurus' color mode applies the theme; the choice is shared
+ * with the other sites (src/clientModules/themeSync.ts, src/components/themeChoice.ts).
+ */
+function ThemeMenu(): ReactNode {
+  const {colorModeChoice, setColorMode} = useColorMode();
+  const isBrowser = useIsBrowser();
+  const {pathname} = useLocation();
+  const menu = useRef<HTMLDetailsElement>(null);
+  // Docusaurus' choice is null for the system's theme. Before hydration no option is marked (as on the website before theme-init.js).
+  const choice: ThemeChoice | null = isBrowser ? (colorModeChoice ?? 'system') : null;
+  const label = translate({id: 'ci.site.theme', message: 'Theme', description: 'Label of the theme menu in the top bar (light, dark or the system\'s theme)'});
+  const labels: Record<ThemeChoice, string> = {
+    light: translate({id: 'ci.site.themeLight', message: 'Light', description: 'Theme menu in the top bar: the light theme'}),
+    dark: translate({id: 'ci.site.themeDark', message: 'Dark', description: 'Theme menu in the top bar: the dark theme'}),
+    system: translate({id: 'ci.site.themeSystem', message: 'System', description: 'Theme menu in the top bar: follow the theme of the operating system'}),
+  };
+
+  // Applies a choice through Docusaurus (html[data-theme], html[data-theme-choice], its storage), unless it is already shown.
+  const apply = useCallback(
+    (value: ThemeChoice) => {
+      if (value !== document.documentElement.getAttribute('data-theme-choice')) setColorMode(value === 'system' ? null : value);
+    },
+    [setColorMode],
+  );
+
+  const close = (focus: boolean) => {
+    const picker = menu.current;
+    if (!picker) return;
+    picker.open = false;
+    if (focus) picker.querySelector('summary')?.focus();
+  };
+
+  // theme-init.js: closes on a click or focus outside and on Escape (focus back on the trigger); the arrow keys, Home and End move
+  // through the options and open the menu.
+  useEffect(() => {
+    const picker = menu.current;
+    if (!picker) return undefined;
+    const outside = (event: Event) => {
+      if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
+    };
+    const keys = (event: KeyboardEvent) => {
+      if (!picker.contains(event.target as Node)) return;
+      if (event.key === 'Escape' && picker.open) {
+        event.preventDefault();
+        picker.open = false;
+        picker.querySelector('summary')?.focus();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const options = Array.from(picker.querySelectorAll<HTMLButtonElement>('[data-ci-theme-option]'));
+      const index = options.indexOf(document.activeElement as HTMLButtonElement);
+      const last = options.length - 1;
+      picker.open = true;
+      let next: number;
+      if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = last;
+      else if (index < 0) next = event.key === 'ArrowUp' ? last : 0;
+      else next = (index + (event.key === 'ArrowUp' ? last : 1)) % options.length;
+      options[next]?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', keys);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', keys);
+    };
+  }, []);
+
+  // A choice that arrived with ?ci-theme but could not be stored applies to this tab. On a contextindex.ch host the shared cookie
+  // holds the choice: it is followed when it changes on another site or in another tab (cookieStore where supported, else on return,
+  // as theme-init.js does).
+  useEffect(() => {
+    const fromLink = themeChoiceFromLink();
+    if (fromLink) apply(fromLink);
+    if (!onSharedHost()) return undefined;
+    const follow = () => {
+      const shared = sharedThemeCookie();
+      if (shared && shared !== document.documentElement.getAttribute('data-theme-choice')) {
+        apply(shared);
+        keepThemeChoice(shared);
+      }
+    };
+    const visible = () => {
+      if (!document.hidden) follow();
+    };
+    const cookieStore = (window as {cookieStore?: EventTarget}).cookieStore;
+    follow();
+    window.addEventListener('focus', follow);
+    window.addEventListener('pageshow', follow);
+    document.addEventListener('visibilitychange', visible);
+    cookieStore?.addEventListener?.('change', follow);
+    return () => {
+      window.removeEventListener('focus', follow);
+      window.removeEventListener('pageshow', follow);
+      document.removeEventListener('visibilitychange', visible);
+      cookieStore?.removeEventListener?.('change', follow);
+    };
+  }, [apply]);
+
+  // A page change inside the documentation closes the menu.
+  useEffect(() => {
+    if (menu.current) menu.current.open = false;
+  }, [pathname]);
+
   return (
-    <button className="header-control theme-toggle" type="button" onClick={() => setColorMode(dark ? 'light' : 'dark')} aria-label={label} title={label} aria-pressed={dark}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path d="M20 15.1A8.5 8.5 0 0 1 8.9 4 8.5 8.5 0 1 0 20 15.1Z" />
-      </svg>
-    </button>
+    <details className="ci-langpick ci-themepick" data-ci-theme-menu data-ui-id="header.theme" data-testid="theme-picker" ref={menu}>
+      <summary className="header-control ci-themepick-trigger" aria-label={label} title={label} data-testid="theme-picker-trigger">
+        {themeOptions.map(option => (
+          <svg key={option.value} className={`ci-themepick-icon ci-themepick-icon-${option.value}`} viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            {option.icon}
+          </svg>
+        ))}
+      </summary>
+      <div className="ci-langpick-list" role="menu" aria-label={label}>
+        {themeOptions.map(option => (
+          <button
+            key={option.value}
+            type="button"
+            className="ci-langpick-item"
+            role="menuitemradio"
+            aria-checked={choice === option.value}
+            data-ci-theme-option={option.value}
+            data-testid={`theme-option-${option.value}`}
+            onClick={() => {
+              apply(option.value);
+              keepThemeChoice(option.value);
+              close(true);
+            }}>
+            <svg className="ci-themepick-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              {option.icon}
+            </svg>
+            <span className="ci-langpick-name">{labels[option.value]}</span>
+            <svg className="ci-langpick-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m20 6-11 11-5-5" />
+            </svg>
+          </button>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -199,7 +361,7 @@ function TopBar(): ReactNode {
         </nav>
         <div className="header-settings">
           <LanguageMenu />
-          <ThemeToggle />
+          <ThemeMenu />
         </div>
       </header>
     </div>

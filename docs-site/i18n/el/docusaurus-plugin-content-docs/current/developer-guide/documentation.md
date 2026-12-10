@@ -27,11 +27,11 @@ description: "Πώς δημιουργείται, γράφεται και μετ�
 ```bash
 cd docs-site
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into docs-site/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -45,8 +45,8 @@ npm run typecheck                 # TypeScript check of the configuration and co
 | Ρύθμιση | Σημασία |
 |---|---|
 | `LICENSE_URL` | Ο προορισμός του συνδέσμου **Άδεια** στην κεφαλίδα και το υποσέλιδο: το δημοσιευμένο κείμενο της άδειας, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | Το δημόσιο URL του ιστοτόπου, `https://context-index.github.io` (GitHub Pages)· μεταβλητή περιβάλλοντος `DOCS_URL` για άλλη ανάπτυξη. |
-| `BASE_URL` | Η βασική διαδρομή, `/ContextIndex/` (ο ιστότοπος βρίσκεται στο `https://context-index.github.io/ContextIndex/`)· μεταβλητή περιβάλλοντος `DOCS_BASE_URL`. |
+| `SITE_URL` | Το δημόσιο URL του ιστοτόπου, `https://docs.contextindex.ch` (GitHub Pages)· μεταβλητή περιβάλλοντος `DOCS_URL` για άλλη ανάπτυξη. |
+| `BASE_URL` | Η βασική διαδρομή, `/` (ο ιστότοπος βρίσκεται στο `https://docs.contextindex.ch/`)· μεταβλητή περιβάλλοντος `DOCS_BASE_URL`. |
 | `LOCALES` | Οι γλώσσες· το `localeConfigs` ορίζει τις ετικέτες τους, τη γλώσσα HTML (`de-CH` για τα γερμανικά) και την κατεύθυνση (`rtl` για τα αραβικά). |
 
 ### Δομή {#structure}

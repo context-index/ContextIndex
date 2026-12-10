@@ -21,19 +21,49 @@ PostgreSQL ek yapılandırmaları, depodaki `docker/postgres/initdb/10-contextin
 klasörünü Compose dosyalarının yanında tutun. Tüm dosyaları doğru konuma yerleştirmenin en kolay yolu, sürümün kaynak arşivini
 (veya deponun ilgili sürüm etiketindeki bir klonunu) kullanmaktır.
 
+## Hızlı başlangıç {#quick-start}
+
+ContextIndex'i denemek için tek bir `docker run` yeterlidir. Güncel sürümün görüntüsünü indirin (`linux/amd64` ve `linux/arm64`):
+
+```bash
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+Görüntüyü, veriler için adlandırılmış bir birim ve `/sources` altına salt okunur olarak bağlanan klasörlerinizden biriyle başlatın:
+
+```bash
+docker run -d --name contextindex --restart unless-stopped \
+  -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data \
+  -v /home/me/src/shop:/sources/shop:ro \
+  ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+PowerShell'de satırları `\` yerine ters tırnak (`` ` ``) ile bitirin ve ana makinedeki klasörü `C:\src\shop` biçiminde verin.
+
+Tek kullanımlık kurulum token'ını günlükten okuyun, **http://127.0.0.1:5184** adresini açın ve token'ı ilk çalıştırma kurulumunda girin:
+
+```bash
+docker logs contextindex     # ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)
+```
+
+Token 30 dakika geçerlidir; `docker exec contextindex contextindex setup-token --new` yeni bir token oluşturur ([Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bakın). ContextIndex'te klasörü kapsayıcı yoluyla (`/sources/shop`) kaydedin. Kapsayıcı yanıt vermeye başladığında `docker ps` onu `healthy` olarak gösterir.
+
+Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) dosyasını kullanın: sürümü `.env` içinde sabitler, modelleri ayrı bir birimde saklar ve kapsayıcının güvenliğini sıkılaştırır (salt okunur kök dosya sistemi, Linux yetenekleri yok). Compose kendi birimlerini oluşturduğu için yeni bir kurulumla başlar; ikisi de 5184 portunu kullandığından önce hızlı başlangıç kapsayıcısını kaldırın (`docker rm -f contextindex`).
+
 ## Görüntü {#the-image}
 
 | Özellik | Değer |
 |---|---|
-| Ad | `ghcr.io/<owner>/contextindex`, etiketler: `X.Y.Z` (ve en yeni kararlı sürüm için `X.Y` ve `latest`; Compose dosyaları hiçbir zaman `latest` kullanmaz) |
+| Ad | `ghcr.io/context-index/contextindex`, etiketler: `X.Y.Z` (ve en yeni kararlı sürüm için `X.Y` ve `latest`; Compose dosyaları hiçbir zaman `latest` kullanmaz), ön sürümler için `X.Y.Z-beta.N`, örneğin `0.9.0-beta.1` |
 | Platformlar | `linux/amd64`, `linux/arm64` |
 | Temel | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), özet değeriyle sabitlenmiş |
 | Kullanıcı | root olmayan `app` kullanıcısı (UID 1654) |
 | Port | Kapsayıcıda `8080` (`ASPNETCORE_URLS=http://+:8080`) |
 | Veriler | `/data` birimi (`ContextIndex__DataDirectory=/data`) |
 | Mod | `ContextIndex__DeploymentMode=Local` |
-| Paketler | `git`, `curl` (sağlık kontrolü), `libgomp1` (yerel yapay zekâ sohbeti) |
-| Sağlık kontrolü | Her 30 saniyede bir `curl -fsS http://localhost:8080/health` |
+| Paketler | `git`, `curl` (sağlık kontrolü), `libgomp1` (yerel yapay zekâ sohbeti), `libvulkan1` ve `mesa-vulkan-drivers` (GPU'lar için Vulkan) |
+| Sağlık kontrolü | Her 30 saniyede bir `curl -fsS http://localhost:8080/api/v1/health` (Compose dosyaları `/health` adresini denetler) |
 | CLI | Aynı veri dizinini kullanan `contextindex` (`/usr/local/bin/contextindex`) |
 
 Varsayılan kapsayıcıda embedding ve yerel sohbet CPU üzerinde çalışır. Fiziksel AMD veya Intel GPU için `gpu-vulkan` profilini seçin. NVIDIA için NVIDIA Container Toolkit ve Vulkan ICD ile `gpu-nvidia` profilini kullanın.
@@ -43,9 +73,9 @@ NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüz
 Yayımlanmış bir görüntüyü kullanmadan önce doğrulayın (isteğe bağlı):
 
 ```bash
-gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
-cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+gh attestation verify oci://ghcr.io/context-index/contextindex:<version> --repo context-index/ContextIndex
+cosign verify ghcr.io/context-index/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/context-index/ContextIndex/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -56,7 +86,7 @@ cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
 Compose dosyalarının yanında `.env` dosyasını oluşturun. Bu dosyayı hiçbir zaman depoya işlemeyin.
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
@@ -133,7 +163,7 @@ ContextIndex'in yönetim veritabanını bu hizmete yönlendirir.
 ### `.env` dosyası {#the-env-file}
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
@@ -144,7 +174,7 @@ Parolaları örneğin `openssl rand -hex 24` komutuyla oluşturun. İkisi de ger
 
 | Değişken | Varsayılan | Anlamı |
 |---|---|---|
-| `CONTEXTINDEX_IMAGE` | – (gerekli) | Görüntü adı, örneğin `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_IMAGE` | – (gerekli) | Görüntü adı, örneğin `ghcr.io/context-index/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (gerekli) | Açıkça belirtilmiş bir sürüm; hiçbir zaman `latest` değil |
 | `CONTEXTINDEX_PORT` | `5184` | Ana makinenin geri döngü arayüzündeki port |
 | `CONTEXTINDEX_DB_PASSWORD` | – (gerekli) | ContextIndex'in bağlantı kurarken kullandığı **uygulama rolünün** parolası |

@@ -490,8 +490,20 @@
     "description": "Label of the language menu in the top bar"
   },
   "ci.site.theme": {
-    "message": "تبديل السمة الداكنة",
-    "description": "Label of the theme button in the top bar"
+    "message": "مظهر العرض",
+    "description": "Label of the theme menu in the top bar (light, dark or the system's theme)"
+  },
+  "ci.site.themeLight": {
+    "message": "فاتح",
+    "description": "Theme menu in the top bar: the light theme"
+  },
+  "ci.site.themeDark": {
+    "message": "داكن",
+    "description": "Theme menu in the top bar: the dark theme"
+  },
+  "ci.site.themeSystem": {
+    "message": "حسب النظام",
+    "description": "Theme menu in the top bar: follow the theme of the operating system"
   },
   "ci.site.madeBefore": {
     "message": "صُنع بكل",

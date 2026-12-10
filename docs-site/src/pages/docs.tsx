@@ -3,10 +3,14 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 import React, {type ReactNode} from 'react';
-import {Redirect} from '@docusaurus/router';
+import {Redirect, useLocation} from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-/** "/docs" has no page of its own (every document lives below it): send the reader to the documentation's home page. */
+/**
+ * "/docs" has no page of its own (every document lives below it): send the reader to the getting-started page, with the query and the
+ * fragment. "/docs/" is the static redirect of docusaurus.config.ts (docsIndexPlugin) with the same target.
+ */
 export default function DocsRoot(): ReactNode {
-  return <Redirect to={useBaseUrl('/')} />;
+  const {search, hash} = useLocation();
+  return <Redirect to={{pathname: useBaseUrl('/docs/getting-started'), search, hash}} />;
 }
