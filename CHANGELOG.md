@@ -52,6 +52,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
   bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
   names. Its folders, links and storage are managed by the client agent only. Free in every edition.
+- **Personal projects are indexed from the synced folders (client agent).** The agent adds a folder with `POST /api/agent/v1/sources`
+  (a new personal project with its own SQLite knowledge database, also on PostgreSQL, or an existing one of the owner), lists them with
+  `GET` and stops syncing with `DELETE` (the server copy is kept unless `deleteProject=true` deletes its index and content). A commit
+  queues an index run with the trigger `ClientSync` in a separate personal lane of the indexing coordinator (one run at a time, 50 % CPU,
+  60 seconds debounce by default); the new `client-sync` connector reads the committed manifest generation, so only changed, renamed
+  and deleted files are reindexed. Results reach the owner only, in search, the AI chat and MCP. The folder status reports the last
+  run. Audited as `agent.source-added` and `agent.source-removed`. Free in every edition.
 
 ### Changed
 

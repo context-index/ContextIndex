@@ -50,6 +50,32 @@ Un dossier n'est synchronisé que par un appareil à la fois. Un autre appareil 
 `POST /sources/{sourceId}/takeover` : il synchronise alors le dossier, la session ouverte de l'appareil précédent est annulée et l'appareil précédent
 reçoit désormais `409 source-taken-over`. La reprise est consignée dans le journal d'audit sous `agent.source-taken-over`.
 
+## Dossiers {#folders}
+
+| Requête | Ce que fait le serveur |
+|---|---|
+| `POST /sources` avec `rootId` (l'identifiant stable que l'agent attribue au dossier local), `displayName` et, en option, `gitRemote`, `projectName` et `existingProjectId` | Crée un projet personnel (identifiant `u-` aléatoire, sa propre base de connaissances : SQLite par défaut, également sous PostgreSQL) contenant le dossier, ou ajoute le dossier à `existingProjectId`, qui doit être un projet personnel du même propriétaire (`404` sinon). Répond `201` avec le dossier, ou `200` si l'appareil a déjà enregistré ce `rootId` (un dossier arrêté reprend sa synchronisation). Au-delà du nombre de dossiers autorisé par la stratégie, la réponse est `409 limit`. |
+| `GET /sources` | Les dossiers synchronisés du propriétaire, avec leur projet, leur état, leur génération courante et leur type (code, documents ou mixte, détecté lors de la première validation). |
+| `DELETE /sources/{sourceId}` | L'appareil cesse de synchroniser le dossier ; seul l'appareil qui le synchronise peut le faire (`409 source-taken-over` sinon). La copie sur le serveur est **conservée** et son propriétaire peut toujours y rechercher. Avec `?deleteProject=true`, l'index du dossier, ses manifestes et le contenu qu'il était seul à utiliser sont supprimés, ainsi que tout le projet personnel s'il s'agissait de son dernier dossier. |
+| `GET /sources/{sourceId}/status` | L'état de synchronisation du dossier et sa dernière exécution d'indexation : `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` et `diagnosticCount`. |
+
+L'agent n'envoie que le nom d'affichage du dossier et une adresse de dépôt Git distant nettoyée, jamais un chemin local. Le dossier est enregistré comme
+dossier source avec le mode Git `ClientSync` et sans chemin sur le serveur ; ni le tableau de bord ni l'API ne peuvent lui ajouter un chemin sur le serveur,
+un lien ou un changement de stockage.
+
+## Indexation {#indexing}
+
+Une validation déclenche `ClientSourceCommitted`. Après un délai d'anti-rebond (les secondes de la stratégie, 60 par défaut ; plusieurs validations pendant ce délai ne
+lancent qu'une exécution), le projet est mis en file d'attente avec le déclencheur `ClientSync` dans sa propre **voie personnelle** du coordinateur d'indexation : les
+exécutions personnelles ne prennent jamais la place des projets de l'entreprise, au plus le nombre d'exécutions fixé par la stratégie tournent en même temps (1 par défaut),
+et chacune est limitée au pourcentage de CPU de la stratégie (50 par défaut). Le connecteur `client-sync` lit la génération validée dans le stockage de contenu, jamais
+sur le disque de l'agent ; la génération reste épinglée jusqu'à la fin de l'exécution, si bien que le nettoyage nocturne ne la supprime pas.
+
+L'indexation est incrémentielle : le hachage du contenu sert de jeton de modification, si bien qu'un fichier inchangé est ignoré, qu'un fichier modifié est réindexé seul,
+qu'un fichier renommé conserve ses fragments et qu'un fichier retiré du manifeste quitte l'index. Un manifeste manquant fait échouer l'exécution et conserve l'index
+précédent. La recherche, les documents, le chat IA et MCP ne renvoient un projet personnel qu'à son propriétaire ([Projets
+personnels](../administration/users-and-access#personal-projects)).
+
 ## Quotas et contre-pression {#quotas-and-backpressure}
 
 | Réponse | Cas |
@@ -65,9 +91,10 @@ Chaque refus est une réponse de détails du problème avec un `code` (`ClientAg
 ## Audit et utilisation {#audit-and-usage}
 
 Chaque session est consignée dans le journal d'audit avec des totaux, jamais avec des chemins : `agent.sync-started`, `agent.sync-committed` (génération, fichiers, octets, fichiers ajoutés,
-modifiés, supprimés et renommés, octets envoyés), `agent.sync-rejected` et `agent.sync-aborted`. Le transfert de contenu au sein d'une session
+modifiés, supprimés et renommés, octets envoyés), `agent.sync-rejected` et `agent.sync-aborted`. L'ajout et le retrait d'un dossier sont consignés
+dans le journal d'audit sous `agent.source-added` et `agent.source-removed`, avec des identifiants uniquement. Le transfert de contenu au sein d'une session
 (manifestes, paquets, parties) n'est pas audité élément par élément. L'utilisation est comptabilisée sous `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`,
-`agent.sync.rejected.quota`, `agent.sync.rejected.policy` et `agent.source.taken-over`.
+`agent.sync.rejected.quota`, `agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` et `agent.source.removed`.
 
 ## Nettoyage {#cleanup}
 

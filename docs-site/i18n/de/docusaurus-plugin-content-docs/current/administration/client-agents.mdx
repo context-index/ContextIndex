@@ -44,12 +44,27 @@ Administratoren sehen **nur Metadaten**: Besitzer, Name, Plattform, Agent-Versio
 ein Token oder eine Datei. Der Besitzer erhält eine In-App-Benachrichtigung, wenn ein neues Gerät verbunden wird ([Meine
 Benachrichtigungen](../user-guide/my-notifications)). Details der Endpunkte: [HTTP-API: Client-Agent](../http-api/reference/client-agent).
 
+## Synchronisierte Ordner und persönliche Projekte {#synced-folders}
+
+Jeder Ordner, den ein Benutzer im Agent hinzufügt, wird zu einem Ordner eines [persönlichen Projekts](./users-and-access#personal-projects):
+eines neuen mit einer zufälligen `u-`-ID und einer eigenen Wissensdatenbank (standardmässig SQLite, auch wenn der Server PostgreSQL
+verwendet) oder eines bestehenden persönlichen Projekts desselben Benutzers. Jede Synchronisierung wird in einer **eigenen Spur**
+indiziert: standardmässig ein persönlicher Lauf gleichzeitig, höchstens 50 % CPU, Start 60 Sekunden nach dem letzten Commit, sodass
+viele kurz aufeinanderfolgende Speichervorgänge nur einen Lauf auslösen (Richtlinie: persönliche Indizierung). Firmenprojekte warten nie
+darauf. Nur die geänderten, umbenannten und gelöschten Dateien werden neu indiziert. Nur der Besitzer findet die Ergebnisse in der Suche,
+im KI-Chat und über MCP; Administratoren sehen nur die Metadaten.
+
+Entfernt der Benutzer einen Ordner aus dem Agent, **bleibt seine Serverkopie erhalten** und durchsuchbar, bis der Benutzer verlangt, sie
+ebenfalls zu löschen; dann werden ihr Index und die Inhalte, die nur sie genutzt hat, gelöscht (mit dem persönlichen Projekt, wenn dies
+sein letzter Ordner war). Das Protokoll ist unter [Sync-Protokoll des
+Client-Agents](../developer-guide/client-agent-protocol#folders) beschrieben.
+
 ## Audit und Nutzungsstatistik
 
 Jeder Schritt wird protokolliert: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` und `agent.token-reuse-detected` ([Sicherheit &
-Audit](./security-and-audit)). Anfragen eines Agents werden mit dem Kanal `agent` und den Zugangsdaten `device:<id>` erfasst; Tokens
-und Codes werden nie protokolliert.
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` und
+`agent.source-removed` ([Sicherheit & Audit](./security-and-audit)). Anfragen eines Agents werden mit dem Kanal `agent` und den
+Zugangsdaten `device:<id>` erfasst; Tokens und Codes werden nie protokolliert.
 
 Die Registrierung ist pro Client-Adresse (bemessen für viele Mitarbeitende hinter einer Firmenadresse) und pro Code begrenzt; die
 Anfragen eines Geräts sind pro Gerät begrenzt. Die anonyme [Nutzungsstatistik](./usage-statistics) zählt Codes, Registrierungen,

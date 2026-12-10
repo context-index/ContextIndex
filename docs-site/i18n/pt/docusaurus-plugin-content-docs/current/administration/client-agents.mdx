@@ -45,12 +45,27 @@ Os administradores veem **só metadados**: proprietário, nome, plataforma, vers
 nunca um token nem um ficheiro. O proprietário recebe uma notificação na aplicação quando é ligado um novo dispositivo ([As minhas
 notificações](../user-guide/my-notifications)). Detalhes dos endpoints: [API HTTP: agente cliente](../http-api/reference/client-agent).
 
+## Pastas sincronizadas e projetos pessoais {#synced-folders}
+
+Cada pasta que um utilizador adiciona no agente passa a ser uma pasta de um [projeto pessoal](./users-and-access#personal-projects): um
+novo, com um id `u-` aleatório e a sua própria base de dados de conhecimento (SQLite por predefinição, também quando o servidor usa
+PostgreSQL), ou um projeto pessoal existente do mesmo utilizador. Cada sincronização é indexada numa **faixa separada**: por predefinição,
+uma execução pessoal de cada vez, no máximo 50 % de CPU, com início 60 segundos após a última confirmação, pelo que uma série de gravações
+dá origem a uma única execução (política: indexação pessoal). Os projetos da empresa nunca esperam por ela. Só são reindexados os ficheiros
+alterados, renomeados e eliminados. Só o proprietário encontra os resultados na pesquisa, no chat de IA e no MCP; os administradores veem
+apenas os metadados.
+
+Quando o utilizador remove uma pasta do agente, a sua **cópia no servidor é mantida** e continua pesquisável até que o utilizador peça
+também a sua eliminação; nessa altura, o seu índice e o conteúdo que só ela usava são eliminados (com o projeto pessoal, quando era a sua
+última pasta). O protocolo é descrito em [Protocolo de sincronização do agente
+cliente](../developer-guide/client-agent-protocol#folders).
+
 ## Auditoria e estatísticas de utilização
 
 Cada passo é auditado: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` e `agent.token-reuse-detected` ([Segurança e
-auditoria](./security-and-audit)). Os pedidos de um agente são registados com o canal `agent` e a credencial `device:<id>`; os tokens
-e os códigos nunca são registados.
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` e
+`agent.source-removed` ([Segurança e auditoria](./security-and-audit)). Os pedidos de um agente são registados com o canal `agent` e a
+credencial `device:<id>`; os tokens e os códigos nunca são registados.
 
 O registo é limitado por endereço do cliente (dimensionado para muitos colaboradores atrás de um mesmo endereço da empresa) e por
 código; os pedidos de um dispositivo são limitados por dispositivo. As [estatísticas de utilização](./usage-statistics) anónimas

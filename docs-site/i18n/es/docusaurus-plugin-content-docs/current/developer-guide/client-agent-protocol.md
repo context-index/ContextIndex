@@ -52,6 +52,33 @@ Una carpeta la sincroniza un solo dispositivo a la vez. Otro dispositivo del mis
 `POST /sources/{sourceId}/takeover`: a partir de entonces es él quien sincroniza la carpeta, la sesión abierta del dispositivo anterior se cancela y
 el dispositivo anterior recibe en adelante `409 source-taken-over`. La asunción se audita como `agent.source-taken-over`.
 
+## Carpetas {#folders}
+
+| Solicitud | Qué hace el servidor |
+|---|---|
+| `POST /sources` con `rootId` (el id estable que el agente asigna a la carpeta local), `displayName` y, opcionalmente, `gitRemote`, `projectName` y `existingProjectId` | Crea un proyecto personal (id `u-` aleatorio, su propia base de conocimiento: SQLite de forma predeterminada, también cuando el servidor usa PostgreSQL) con la carpeta, o añade la carpeta a `existingProjectId`, que debe ser un proyecto personal del mismo propietario (`404` en caso contrario). Responde `201` con la carpeta, o `200` si el dispositivo ya registró ese `rootId` (una carpeta detenida se reanuda). Más carpetas de las que permite la directiva responden `409 limit`. |
+| `GET /sources` | Las carpetas sincronizadas del propietario, con su proyecto, su estado, su generación actual y su tipo (código, documentos o mixto, detectado en la primera confirmación). |
+| `DELETE /sources/{sourceId}` | El dispositivo deja de sincronizar la carpeta; solo puede hacerlo el dispositivo que la sincroniza (`409 source-taken-over` en caso contrario). La copia en el servidor **se conserva** y su propietario puede seguir buscando en ella. Con `?deleteProject=true` se eliminan el índice de la carpeta, sus manifiestos y el contenido que solo ella usaba, y todo el proyecto personal si era su última carpeta. |
+| `GET /sources/{sourceId}/status` | El estado de sincronización de la carpeta y su última ejecución de indexación: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` y `diagnosticCount`. |
+
+El agente solo envía el nombre visible de la carpeta y un remoto de Git saneado, nunca una ruta local. La carpeta se guarda como carpeta de
+origen con el modo Git `ClientSync` y sin ruta en el servidor; ni el panel ni la API pueden añadirle una ruta del servidor, un vínculo ni un
+cambio de almacenamiento.
+
+## Indexación {#indexing}
+
+Una confirmación emite `ClientSourceCommitted`. Tras un tiempo de espera (los segundos de la directiva, 60 de forma predeterminada; varias
+confirmaciones dentro de ese tiempo inician una sola ejecución), el proyecto se pone en cola con el desencadenante `ClientSync` en su propio
+**carril personal** del coordinador de indexación: las ejecuciones personales nunca ocupan el lugar de los proyectos de la empresa, como máximo
+se ejecutan a la vez las que indica la directiva (1 de forma predeterminada) y cada una se limita al porcentaje de CPU de la directiva (50 de
+forma predeterminada). El conector `client-sync` lee la generación confirmada del almacén de contenido, nunca el disco del agente; la
+generación queda fijada hasta que termina la ejecución, de modo que la limpieza nocturna no la elimina.
+
+La indexación es incremental: el hash del contenido sirve de indicador de cambio, de modo que un archivo sin cambios se omite, un archivo
+modificado se vuelve a indexar por sí solo, un archivo renombrado conserva sus fragmentos y un archivo que desaparece del manifiesto sale del
+índice. Si falta el manifiesto, la ejecución falla y se conserva el índice anterior. La búsqueda, los documentos, el chat de IA y MCP solo
+devuelven un proyecto personal a su propietario ([Proyectos personales](../administration/users-and-access#personal-projects)).
+
 ## Cuotas y contrapresión {#quotas-and-backpressure}
 
 | Respuesta | Cuándo |
@@ -67,9 +94,10 @@ Cada rechazo es una respuesta de detalles del problema con un `code` (`ClientAge
 ## Auditoría y uso {#audit-and-usage}
 
 Cada sesión se audita con totales, nunca con rutas: `agent.sync-started`, `agent.sync-committed` (generación, archivos, bytes, archivos añadidos,
-cambiados, eliminados y renombrados, bytes subidos), `agent.sync-rejected` y `agent.sync-aborted`. La transferencia de contenido dentro de una
-sesión (manifiestos, paquetes, partes) no se audita elemento por elemento. El uso se contabiliza como `agent.sync.full`, `agent.sync.delta`,
-`agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy` y `agent.source.taken-over`.
+cambiados, eliminados y renombrados, bytes subidos), `agent.sync-rejected` y `agent.sync-aborted`. Añadir y quitar una carpeta se audita
+como `agent.source-added` y `agent.source-removed`, solo con ids. La transferencia de contenido dentro de una sesión (manifiestos, paquetes,
+partes) no se audita elemento por elemento. El uso se contabiliza como `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`,
+`agent.sync.rejected.quota`, `agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` y `agent.source.removed`.
 
 ## Limpieza {#cleanup}
 
