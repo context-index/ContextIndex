@@ -53,7 +53,7 @@ used or refused.
 |---|---|
 | <span class="ci-ui" data-key="Time">Time</span> | When it happened, shown in the time zone of the server; the tooltip shows the UTC time. |
 | <span class="ci-ui" data-key="Actor">Actor</span> | Who did it: the display name of the user, with the credential below it when it was not a sign-in session (`apikey:…`, `oauth:…`); `system` for actions of the server; `cli:<user>` for the command line; the entered user name for failed sign-ins (`?` when none is known). |
-| <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelUi">User interface</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Command line</span> or <span class="ci-ui" data-key="AuditChannelSystem">System</span>; `–` for entries written before channels were recorded. |
+| <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelUi">User interface</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Command line</span>, <span class="ci-ui" data-key="AuditChannelSystem">System</span> or <span class="ci-ui" data-key="AuditChannelAgent">Client agent</span>; `–` for entries written before channels were recorded. |
 | <span class="ci-ui" data-key="Action">Action</span> | A stable id such as `login.failed` or `permission.granted`; the tooltip says what it records ([every action](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Target</span> | What it was done to: a user name, a project, a principal (`User:…`, `Role:…`, `Group:…`), an API key, a setting, or `–`. |
 | <span class="ci-ui" data-key="Result">Result</span> | <span class="ci-ui" data-key="Success">Success</span> or <span class="ci-ui" data-key="Failure">Failure</span>. |
@@ -758,6 +758,13 @@ reads (exports and downloads).
 | `usage-statistics.registration-failed` | Registering with the usage statistics receiver failed. |
 | `usage-statistics.send-failed` | Sending the usage statistics report failed. |
 | `usage-statistics.pruned` | Usage statistics data older than its retention was deleted. |
+
+**agent**
+
+| Action | Records |
+|---|---|
+| `agent.policy-changed` | The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new). |
+| `agent.notice-raised` | The administrators were told once that the client agent is available and switched off (Central mode, policy off). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

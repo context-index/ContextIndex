@@ -25,7 +25,7 @@ public sealed class AuditEvent
     public string? IpAddress { get; set; }
     /// <summary>Old → new values of a change (secrets masked), or the reason of a failure. Never content (code, queries, chat messages).</summary>
     public string? Details { get; set; }
-    /// <summary>How the action arrived: ui, api, mcp, cli or system (<see cref="AuditChannels"/>); null for entries written before the channel was recorded.</summary>
+    /// <summary>How the action arrived: ui, api, mcp, cli, system or agent (<see cref="AuditChannels"/>); null for entries written before the channel was recorded.</summary>
     public string? Channel { get; set; }
     /// <summary>The credential other than a sign-in session: "apikey:&lt;id&gt;" or "oauth:&lt;client id&gt;"; null otherwise.</summary>
     public string? Credential { get; set; }
@@ -39,8 +39,10 @@ public static class AuditChannels
     public const string Mcp = "mcp";
     public const string Cli = "cli";
     public const string System = "system";
+    /// <summary>A client agent with its device token (<c>/api/agent/v1</c>; the credential is "device:&lt;id&gt;").</summary>
+    public const string Agent = "agent";
 
-    public static readonly IReadOnlyList<string> All = [Ui, Api, Mcp, Cli, System];
+    public static readonly IReadOnlyList<string> All = [Ui, Api, Mcp, Cli, System, Agent];
 }
 
 public interface IAuditLog

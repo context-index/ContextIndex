@@ -54,7 +54,7 @@ zum Zurücksetzen des Passworts werden nie aufgezeichnet, sondern nur, dass sie 
 |---|---|
 | <span class="ci-ui" data-key="Time">Zeit</span> | Wann es geschah, angezeigt in der Zeitzone des Servers; der Tooltip zeigt die UTC-Zeit. |
 | <span class="ci-ui" data-key="Actor">Akteur</span> | Wer die Aktion ausgeführt hat: der Anzeigename des Benutzers, darunter die Zugangsdaten, wenn es sich nicht um eine Anmeldesitzung handelte (`apikey:…`, `oauth:…`); `system` für Aktionen des Servers; `cli:<user>` für die Kommandozeile; der eingegebene Benutzername bei fehlgeschlagenen Anmeldungen (`?`, wenn keiner bekannt ist). |
-| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Benutzeroberfläche</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Kommandozeile</span> oder <span class="ci-ui" data-key="AuditChannelSystem">System</span>; `–` für Einträge, die vor der Erfassung von Kanälen geschrieben wurden. |
+| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Benutzeroberfläche</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Kommandozeile</span>, <span class="ci-ui" data-key="AuditChannelSystem">System</span> oder <span class="ci-ui" data-key="AuditChannelAgent">Client-Agent</span>; `–` für Einträge, die vor der Erfassung von Kanälen geschrieben wurden. |
 | <span class="ci-ui" data-key="Action">Aktion</span> | Eine stabile ID wie `login.failed` oder `permission.granted`; der Tooltip beschreibt, was sie erfasst ([jede Aktion](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Ziel</span> | Worauf die Aktion angewendet wurde: ein Benutzername, ein Projekt, ein Berechtigungsträger (`User:…`, `Role:…`, `Group:…`), ein API-Schlüssel, eine Einstellung oder `–`. |
 | <span class="ci-ui" data-key="Result">Ergebnis</span> | <span class="ci-ui" data-key="Success">Erfolg</span> oder <span class="ci-ui" data-key="Failure">Fehlschlag</span>. |
@@ -763,6 +763,13 @@ Lesezugriffe (Exporte und Downloads).
 | `usage-statistics.registration-failed` | Die Registrierung beim Empfänger der Nutzungsstatistik ist fehlgeschlagen. |
 | `usage-statistics.send-failed` | Das Senden des Nutzungsstatistikberichts ist fehlgeschlagen. |
 | `usage-statistics.pruned` | Nutzungsstatistikdaten, deren Aufbewahrungsdauer überschritten war, wurden gelöscht. |
+
+**Client-Agent**
+
+| Aktion | Aufzeichnung |
+|---|---|
+| `agent.policy-changed` | Die Richtlinie des Client-Agents wurde geändert (aktiviert, zugelassene Rollen, Gruppen und Benutzer, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indizierung, Updates: alt → neu). |
+| `agent.notice-raised` | Die Administratoren wurden einmalig darauf hingewiesen, dass der Client-Agent verfügbar und ausgeschaltet ist (Modus Central, Richtlinie aus). |
 
 Umbenannte Aktionen (ältere Einträge behalten den alten Namen; Filter finden beide): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

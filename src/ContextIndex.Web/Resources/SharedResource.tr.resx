@@ -7875,4 +7875,15 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Üçüncü taraf eklentilerin toplamlarında</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2, NVIDIA GPU’ya Windows sürücüsü üzerinden erişir. Vulkan orada yalnızca bir yazılım işleyicisi listeler; bu yüzden Vulkan üzerinden yerel sohbet ve WebGPU embedding'leri GPU’yu kullanamaz ve bir Linux sürücüsü kurmak bunu değiştirmez. Bir hızlandırma paketinin (NVIDIA CUDA paketi) durumu, WSL 2’yi destekleyip desteklemediğini gösterir.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>NVIDIA sürücüsü (NVML) üzerinden bulundu, Vulkan tarafından değil: yalnızca bir hızlandırma paketi kullanabilir</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>İstemci aracı</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>Çalışanlar bilgisayarlarındaki klasörleri özel kişisel projelere senkronize edebilir. İstemci aracı, bir yönetici istemci aracı ilkesinde onu açana kadar kapalı kalır.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>İstemci aracı kullanılabilir ve kapalı</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>İstemci aracı kullanılabilir</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' geçerli bir girdi değil (denetim karakteri ve başta ya da sonda boşluk içermeyen 1-256 karakter) ya da iki kez listelenmiş.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' izin verilen değerlerden biri değil: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Kullanıcı başına depolama kotası en az en büyük dosya boyutu kadar olmalıdır.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' bir rol değil (Administrator, Maintainer veya Reader) ya da iki kez listelenmiş.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>En fazla {0} girdiye izin verilir.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' bir sürüm numarası değil (örneğin 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>İstemci aracı senkronizasyonu</value></data>
 </root>

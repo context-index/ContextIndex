@@ -192,6 +192,8 @@ public static class NotificationCatalog
         new(NotificationEventTypes.SignInLockout, NotificationGroups.Security, NotificationSeverity.Warning, true, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ApiKeyCreated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),
         new(NotificationEventTypes.AdminChange, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeSystem),
+        // Client agent (once per installation: the feature exists and is off)
+        new(NotificationEventTypes.ClientAgentAvailable, NotificationGroups.System, NotificationSeverity.Info, true, InApp, ScopeSystem),
     ];
 
     private static readonly Dictionary<string, NotificationTypeDefinition> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);

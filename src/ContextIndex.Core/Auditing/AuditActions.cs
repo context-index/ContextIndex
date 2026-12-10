@@ -435,6 +435,10 @@ public static partial class AuditActions
         new("usage-statistics.registration-failed", "Registering with the usage statistics receiver failed."),
         new("usage-statistics.send-failed", "Sending the usage statistics report failed."),
         new("usage-statistics.pruned", "Usage statistics data older than its retention was deleted."),
+
+        // Client agent (employees sync folders from their computers into personal projects; area and channel "agent")
+        new("agent.policy-changed", "The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new)."),
+        new("agent.notice-raised", "The administrators were told once that the client agent is available and switched off (Central mode, policy off)."),
     ];
 
     /// <summary>Actions renamed to the past tense: old name → current name (stored entries keep their old name; filters include it).</summary>

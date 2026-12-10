@@ -52,7 +52,7 @@ utilizzati o rifiutati.
 |---|---|
 | <span class="ci-ui" data-key="Time">Ora</span> | Quando è avvenuto l'evento, nel fuso orario del server; il suggerimento mostra l'ora UTC. |
 | <span class="ci-ui" data-key="Actor">Autore</span> | Chi ha eseguito l'azione: il nome visualizzato dell'utente, con la credenziale sotto quando non si trattava di una sessione di accesso (`apikey:…`, `oauth:…`); `system` per le azioni del server; `cli:<user>` per la riga di comando; il nome utente inserito per gli accessi non riusciti (`?` quando non è noto). |
-| <span class="ci-ui" data-key="Channel">Canale</span> | <span class="ci-ui" data-key="AuditChannelUi">Interfaccia utente</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Riga di comando</span> o <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span>; `–` per le voci scritte prima che venissero registrati i canali. |
+| <span class="ci-ui" data-key="Channel">Canale</span> | <span class="ci-ui" data-key="AuditChannelUi">Interfaccia utente</span>, <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Riga di comando</span>, <span class="ci-ui" data-key="AuditChannelSystem">Sistema</span> o <span class="ci-ui" data-key="AuditChannelAgent">Agente client</span>; `–` per le voci scritte prima che venissero registrati i canali. |
 | <span class="ci-ui" data-key="Action">Azione</span> | Un ID stabile come `login.failed` o `permission.granted`; il suggerimento spiega cosa registra ([tutte le azioni](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Destinazione</span> | L'oggetto dell'azione: un nome utente, un progetto, un principal (`User:…`, `Role:…`, `Group:…`), una chiave API, un'impostazione oppure `–`. |
 | <span class="ci-ui" data-key="Result">Risultato</span> | <span class="ci-ui" data-key="Success">Successo</span> o <span class="ci-ui" data-key="Failure">Errore</span>. |
@@ -755,6 +755,13 @@ di lettura sottoposte ad audit (esportazioni e download).
 | `usage-statistics.registration-failed` | La registrazione presso il servizio che riceve le statistiche di utilizzo non è riuscita. |
 | `usage-statistics.send-failed` | L'invio del rapporto delle statistiche di utilizzo non è riuscito. |
 | `usage-statistics.pruned` | Sono stati eliminati i dati delle statistiche di utilizzo che avevano superato il periodo di conservazione. |
+
+**Agente client**
+
+| Azione | Dati registrati |
+|---|---|
+| `agent.policy-changed` | Il criterio dell'agente client è stato modificato (attivazione, ruoli, gruppi e utenti consentiti, quote e limiti, esclusioni, scansione dei segreti, validità di codici e token, indicizzazione personale, aggiornamenti: vecchio → nuovo). |
+| `agent.notice-raised` | Gli amministratori sono stati informati una volta che l'agente client è disponibile e disattivato (modalità Central, criterio disattivato). |
 
 Azioni rinominate (le voci precedenti mantengono il vecchio nome; i filtri trovano entrambi): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

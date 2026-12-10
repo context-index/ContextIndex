@@ -4658,7 +4658,7 @@ contextindex logs query [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | معرّف طلب. |
 | `--user <id>` | معرّف مستخدم. |
 | `--project <id>` | مشروع. |
-| `--channel <channel>` | ui أو api أو mcp أو cli أو system. |
+| `--channel <channel>` | ui أو api أو mcp أو cli أو system أو agent. |
 | `--cursor <cursor>` | مؤشر الصفحة التالية. |
 | `--limit <n>` | عدد الإدخالات في الصفحة. |
 
@@ -4688,7 +4688,7 @@ contextindex logs tail [--stream <stream>] [--text <text>] [--level <level>] [--
 | `--request <id>` | معرّف طلب. |
 | `--user <id>` | معرّف مستخدم. |
 | `--project <id>` | مشروع. |
-| `--channel <channel>` | ui أو api أو mcp أو cli أو system. |
+| `--channel <channel>` | ui أو api أو mcp أو cli أو system أو agent. |
 
 ### `contextindex logs status` {#logs-status}
 
@@ -4744,7 +4744,7 @@ contextindex logs export [--stream <stream>] [--text <text>] [--level <level>] [
 | `--request <id>` | معرّف طلب. |
 | `--user <id>` | معرّف مستخدم. |
 | `--project <id>` | مشروع. |
-| `--channel <channel>` | ui أو api أو mcp أو cli أو system. |
+| `--channel <channel>` | ui أو api أو mcp أو cli أو system أو agent. |
 | `--format <format>` | jsonl (الافتراضي) أو csv. |
 | `--output <file>` | موضع حفظ الملف (ملف أو مجلد؛ الافتراضي: اسم الملف الذي يحدده الخادم في المجلد الحالي). |
 
@@ -4795,7 +4795,7 @@ contextindex logs email [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | معرّف طلب. |
 | `--user <id>` | معرّف مستخدم. |
 | `--project <id>` | مشروع. |
-| `--channel <channel>` | ui أو api أو mcp أو cli أو system. |
+| `--channel <channel>` | ui أو api أو mcp أو cli أو system أو agent. |
 | `--files-from <date>` | إرسال الملفات بدءًا من هذا اليوم. |
 | `--files-to <date>` | إرسال الملفات حتى هذا اليوم. |
 
@@ -4944,7 +4944,7 @@ contextindex audit query [--actor <text>] [--action <action>] [--area <area>] [-
 | `--actor <text>` | جزء من اسم المنفِّذ (أو معرّف مستخدم). |
 | `--action <action>` | إجراء من الكتالوج، أو جزء من اسم. |
 | `--area <area>` | user، project، chat، ... |
-| `--channel <channel>` | ui أو api أو mcp أو cli أو system. |
+| `--channel <channel>` | ui أو api أو mcp أو cli أو system أو agent. |
 | `--target <text>` | جزء من الهدف. |
 | `--from <time>` | من (UTC، ISO 8601). |
 | `--to <time>` | إلى (UTC، غير شامل). |
@@ -4971,7 +4971,7 @@ contextindex audit export [--actor <text>] [--action <action>] [--area <area>] [
 | `--actor <text>` | جزء من اسم المنفِّذ (أو معرّف مستخدم). |
 | `--action <action>` | إجراء من الكتالوج، أو جزء من اسم. |
 | `--area <area>` | user، project، chat، ... |
-| `--channel <channel>` | ui أو api أو mcp أو cli أو system. |
+| `--channel <channel>` | ui أو api أو mcp أو cli أو system أو agent. |
 | `--target <text>` | جزء من الهدف. |
 | `--from <time>` | من (UTC، ISO 8601). |
 | `--to <time>` | إلى (UTC، غير شامل). |
