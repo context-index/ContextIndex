@@ -769,6 +769,8 @@ lecturas auditadas (exportaciones y descargas).
 | `agent.sync-aborted` | Su agente canceló una sesión de sincronización, o caducó tras un día sin actividad (se libera su espacio reservado). |
 | `agent.blobs-collected` | La limpieza del almacén de contenido del agente cliente eliminó datos de preparación y subidas caducados, generaciones antiguas de manifiestos y contenido que ya no usa ninguna carpeta sincronizada (recuentos y bytes). |
 | `agent.source-taken-over` | Otro dispositivo del propietario asumió una carpeta sincronizada; el dispositivo anterior deja de sincronizarla (dispositivo de origen y de destino). |
+| `agent.source-added` | Un agente cliente añadió una carpeta sincronizada: un nuevo proyecto personal (id aleatorio, su propia base de conocimiento) o una carpeta de un proyecto personal existente del propietario (solo ids, nunca nombres ni rutas). |
+| `agent.source-removed` | Un agente cliente dejó de sincronizar una carpeta: su copia en el servidor se conserva (su propietario aún puede buscar en ella) o se elimina con su índice y su contenido (y con el proyecto personal cuando era su última carpeta). |
 | `agent.policy-changed` | Se cambió la directiva del agente cliente (activación, roles, grupos y usuarios permitidos, cuotas y límites, exclusiones, análisis de secretos, validez de códigos y tokens, indexación personal, actualizaciones: anterior → nuevo). |
 | `agent.notice-raised` | Se informó una vez a los administradores de que el agente cliente está disponible y desactivado (modo Central, directiva desactivada). |
 | `agent.code-created` | Se creó un código de registro de un solo uso para el agente cliente (propietario, finalidad interactive o installer, caducidad; solo se guarda su hash). |

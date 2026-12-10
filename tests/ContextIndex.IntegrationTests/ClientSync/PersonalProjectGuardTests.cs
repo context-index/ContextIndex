@@ -55,6 +55,8 @@ public sealed partial class PersonalProjectGuardTests
         ["src/ContextIndex.Infrastructure/Search/SearchWarmupService.cs | var administrator = AccessScope.LocalAdministrator(\"warm-up\");"] = "Warms caches; returns nothing to a user.",
         ["src/ContextIndex.Modules.Monitoring/Notifications/AlertEvaluator.cs | .GetManyAsync(AccessScope.LocalAdministrator(\"monitoring\"), null, 0, cancellationToken);"] = "Raises notifications; recipients are filtered with their own boundary.",
         ["src/ContextIndex.Web/Observability/TelemetryGaugeRefresher.cs | var admin = AccessScope.LocalAdministrator(\"telemetry\");"] = "Gauges by project id (metadata only).",
+        ["src/ContextIndex.Api/ClientSyncEndpoints.cs | return new AccessScope { IsAuthenticated = true, UserId = caller.OwnerUserId, DisplayName = string.IsNullOrEmpty(name) ? caller.OwnerUserId : name };"] =
+            "The owner as the audit actor of what the client agent changes (personal projects it creates or deletes); empty readable and manageable sets: reads nothing.",
     };
 
     [GeneratedRegex(@"ReadableProjects\s*(is null|\?\?|is \{)|ManageableProjects\s*(is null|\?\?)|IsAdministrator\s*\?\s*null|CanManageAll\s*\?\s*null|\bLocalAdministrator\(|\bLocalReader\(|new AccessScope\b", RegexOptions.IgnoreCase)]

@@ -102,32 +102,40 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
         var caller = new AccessScope { IsAuthenticated = true, UserId = ownerUserId, DisplayName = ownerUserId };
         return (await scope.ServiceProvider.GetRequiredService<AgentDeviceService>().CreateCodeAsync(caller, null, null, null, CancellationToken.None)).Code;
     }
-    /// <summary>A personal project of <paramref name="ownerUserId"/> with one synced folder that <paramref name="deviceId"/> syncs; returns the folder id.</summary>
-    public async Task<(string ProjectId, Guid SourceId)> AddSourceAsync(string ownerUserId, Guid deviceId)
+    /// <summary>
+    /// A synced folder that <paramref name="deviceId"/> registers the way the agent does (<c>POST /sources</c>): a new personal project of the
+    /// device's owner, or a folder of <paramref name="existingProjectId"/>. <paramref name="ownerUserId"/> is the device's owner (kept for the
+    /// callers' readability; the server takes the owner from the device token).
+    /// </summary>
+    public async Task<(string ProjectId, Guid SourceId)> AddSourceAsync(string ownerUserId, Guid deviceId, string displayName = "app",
+        string? existingProjectId = null, Guid? rootId = null)
     {
-        var projectId = "u-" + Guid.NewGuid().ToString("N")[..10];
-        var folder = Directory.CreateDirectory(Path.Combine(Root, "sources", projectId)).FullName;
-        Project project;
-        using (var scope = Services.CreateScope())
-        {
-            project = await scope.ServiceProvider.GetRequiredService<ProjectService>().CreateAsync(Admin, new Project
-            {
-                Id = projectId, Name = "app", IndexingMode = IndexingMode.Manual,
-                Folders = [new SourceFolder { Name = "app", Path = folder, Kind = SourceKind.Code, GitMode = GitMode.None }],
-            });
-        }
-        var sourceId = project.Folders.Single().Id;
-        using (var scope = Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<IClientSyncDb>();
-            db.PersonalProjects.Add(new PersonalProject { ProjectId = projectId, OwnerUserId = ownerUserId, CreatedByDeviceId = deviceId });
-            db.ClientSources.Add(new ClientSource
-            {
-                FolderId = sourceId, ProjectId = projectId, OwnerUserId = ownerUserId, DeviceId = deviceId, RootId = Guid.NewGuid(), DisplayName = "app",
-            });
-            await db.SaveChangesAsync();
-        }
-        return (projectId, sourceId);
+        ArgumentException.ThrowIfNullOrEmpty(ownerUserId);
+        using var client = Device(deviceId);
+        var request = new CreateClientSourceRequest(rootId ?? Guid.NewGuid(), displayName) { ExistingProjectId = existingProjectId };
+        var response = await client.PostAsync(Url(ClientAgentProtocol.Routes.Sources), Json(request, Types.CreateClientSourceRequest));
+        var source = await ReadAsync(response, Types.ClientSourceInfo);
+        return (source.ProjectId, source.SourceId);
+    }
+
+    /// <summary>Enrolls a device of <paramref name="ownerUserId"/> through the enrollment endpoint (<c>POST /enroll</c>) with a fresh code.</summary>
+    public async Task<Guid> EnrollOverHttpAsync(string ownerUserId, string name = "Laptop")
+    {
+        var code = await CodeAsync(ownerUserId);
+        using var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri(ServerAddress) });
+        var response = await client.PostAsync(Url(ClientAgentProtocol.Routes.Enroll),
+            Json(new AgentEnrollRequest(code, name, "linux-x64", "1.0.0"), Types.AgentEnrollRequest));
+        var enrolled = await ReadAsync(response, Types.AgentEnrollResponse);
+        tokens[enrolled.DeviceId] = enrolled.Token;
+        return enrolled.DeviceId;
+    }
+
+    /// <summary>A client with an API key (the server's public address: Central mode serves HTTPS only).</summary>
+    public HttpClient KeyClient(string key)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri(ServerAddress) });
+        client.DefaultRequestHeaders.Add("X-Api-Key", key);
+        return client;
     }
 
     public async Task<T> WithDbAsync<T>(Func<IClientSyncDb, Task<T>> action)
