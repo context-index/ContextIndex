@@ -15,7 +15,7 @@ the numbers measured during development.
 
 | | Minimum | Recommended |
 |---|---|---|
-| Operating system | Windows x64, Linux x64 or ARM64, macOS on Apple Silicon (see [below](#operating-systems)) | Windows 10/11 x64 or a current Linux x64 distribution |
+| Operating system | Windows x64 or ARM64, Linux x64 or ARM64, macOS on Apple Silicon or Intel (see [below](#operating-systems)) | Windows 10/11 x64 or a current Linux x64 distribution |
 | Processor | Any x64 or ARM64 processor | 8 cores or more for large repositories and the local AI chat |
 | Memory (RAM) | 4 GB for indexing and search | 16 GB with the local AI chat (4B models) |
 | Disk | About 1 GB for the program, the default embedding model and small projects | Several GB per large repository, plus the chat models (0.5 to 5 GB each) |
@@ -31,15 +31,36 @@ the numbers measured during development.
 | Linux x64 (glibc) | `linux-x64` (`.tar.gz`) | Verified on Ubuntu 26.04 |
 | Linux ARM64 | `linux-arm64` (`.tar.gz`) | Built and tested in continuous integration |
 | macOS on Apple Silicon | `osx-arm64` (`.tar.gz`) | Built and tested in continuous integration |
+| Windows ARM64 | `win-arm64` (`.zip`) | Built and tested in continuous integration (Windows 11 on ARM); [limits](#windows-arm64-and-intel-macs) |
+| macOS on Intel | `osx-x64` (`.tar.gz`) | Built and tested in continuous integration (macOS 15 on Intel); [limits](#windows-arm64-and-intel-macs) |
 | Docker | Image for `linux/amd64` and `linux/arm64` | Built and tested in continuous integration |
 
-Other combinations (Windows ARM64, Intel Macs, Linux with musl such as Alpine) have no release archive. They can be built from source
-with `dotnet publish -r <runtime>` and the .NET 11 SDK; they are not tested.
+Linux with musl (such as Alpine) has no release archive. It can be built from source with `dotnet publish -r <runtime>` and the .NET 11
+SDK; it is not tested.
+
+### Windows ARM64 and Intel Macs {#windows-arm64-and-intel-macs}
+
+Both platforms have every feature: indexing, search, the MCP tools, embeddings and the local AI chat. Some of the AI work runs on the
+CPU there:
+
+| | Windows ARM64 (`win-arm64`) | macOS on Intel (`osx-x64`) |
+|---|---|---|
+| Embeddings (ONNX) | GPU through DirectML, as on Windows x64, or the CPU | CPU only. ONNX Runtime no longer builds for Intel Macs; the `osx-x64` archive ships ONNX Runtime 1.23.2, the last release with Intel Mac support |
+| Local AI chat (llama.cpp) | CPU only (no Vulkan build for ARM64) | CPU only (Metal is used only on Apple Silicon) |
+| Installer package | `win-arm64.msi` | `osx-x64.pkg` |
+| Client agent | Archive, MSI and .NET tool | Archive, pkg and .NET tool |
+
+The dashboard says so too. Under **AI → Local AI models**, the GPU status shows that GPU acceleration is not available on this system and
+that models run on the CPU. Under [Models & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware), an Intel Mac has no GPU
+to choose. Nothing fails silently.
+
+On a Mac with Apple Silicon, use the `osx-arm64` archive. The `osx-x64` archive also runs there through Rosetta 2, but more slowly.
+Windows on ARM runs the `win-x64` archive through emulation too; the native `win-arm64` archive is faster and uses less memory.
 
 The release archives are **self-contained**: they contain the .NET 11 runtime. A build from source that is not self-contained needs
 the ASP.NET Core 11 runtime on the machine. The optional [CLI as a .NET tool](../cli/index.md#net-tool) is framework-dependent too: it
-needs the .NET 11 SDK (which includes the .NET 11 and ASP.NET Core 11 runtimes it runs on) and exists for `win-x64`, `linux-x64`,
-`linux-arm64` and `osx-arm64`.
+needs the .NET 11 SDK (which includes the .NET 11 and ASP.NET Core 11 runtimes it runs on) and exists for `win-x64`, `win-arm64`,
+`linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`.
 
 On Linux, a few system libraries are used:
 
@@ -119,7 +140,7 @@ A GPU is **never required**. ContextIndex uses one in two places:
 | Part | GPU support | Without a GPU |
 |---|---|---|
 | **Local AI chat** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
-| **Embeddings** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
+| **Embeddings** (ONNX) | Windows (x64 and ARM64) · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). Intel Macs: CPU only. [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
 
 Measured with a reference laptop (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA GeForce RTX 5080 Laptop GPU with 16 GB):
 

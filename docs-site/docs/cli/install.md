@@ -118,8 +118,8 @@ Notes:
 
 ## macOS {#macos}
 
-The macOS archive is for **Apple silicon** (`osx-arm64`, M1 and later; `uname -m` prints `arm64`). There is no archive and no .NET
-tool package for Intel Macs; they can build from source (`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`, untested).
+The macOS archives are `osx-arm64` for **Apple silicon** (M1 and later; `uname -m` prints `arm64`) and `osx-x64` for **Intel Macs**
+(`uname -m` prints `x86_64`). The steps below use `osx-arm64`; on an Intel Mac, use `osx-x64` in the file and folder names.
 
 1. **Remove the quarantine.** A browser marks downloaded files, and Gatekeeper then refuses to run the CLI and its native libraries
    (the binaries are signed ad hoc, not notarized). After [verifying the download](../installation/verify-download.md), remove the mark
@@ -202,10 +202,11 @@ contextindex --help
 ```
 
 On Windows the build uses the DirectML build of ONNX Runtime (GPU embeddings), which exists only for Windows. `dotnet pack` therefore
-writes only `ContextIndex.Cli.win-x64.<version>.nupkg` and reports errors for the other platforms (`linux-x64`, `linux-arm64`,
-`osx-arm64`); the package is usable all the same. Install it by its own name, `ContextIndex.Cli.win-x64`. With
-`-p:ContextIndexDirectML=false`, the pack writes all five packages (with the CPU build of ONNX Runtime), and
-`dotnet tool install -g ContextIndex.Cli …` works as with a release.
+writes only `ContextIndex.Cli.win-x64.<version>.nupkg` and reports errors for the other platforms (`win-arm64`, `linux-x64`,
+`linux-arm64`, `osx-arm64`); the package is usable all the same. Install it by its own name, `ContextIndex.Cli.win-x64`. With
+`-p:ContextIndexDirectML=false`, the pack writes the pointer package and the packages of every platform except `osx-x64` (with the CPU
+build of ONNX Runtime), and `dotnet tool install -g ContextIndex.Cli …` works as with a release. The `osx-x64` package needs an older
+ONNX Runtime and its own command: `dotnet pack src/ContextIndex.Cli -c Release -r osx-x64 -o artifacts/cli-tool`.
 
 **Linux and macOS:**
 

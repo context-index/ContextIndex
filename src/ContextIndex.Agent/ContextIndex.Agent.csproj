@@ -8,16 +8,44 @@
     <RootNamespace>ContextIndex.Agent</RootNamespace>
     <AssemblyName>contextindex-agent</AssemblyName>
     <Description>ContextIndex client agent: syncs folders of an employee's computer to the personal area on a ContextIndex server.</Description>
-    <IsPackable>false</IsPackable>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
+
+  <!--
+    .NET tool package ContextIndex.Agent, command "contextindex-agent" (docs: installation/client-agent, "As a .NET tool"): the same program as
+    the archives, framework-dependent (it runs on the .NET 11 runtime of the .NET 11 SDK), in the same RID-specific layout as ContextIndex.Cli:
+    the pointer package ContextIndex.Agent.<version>.nupkg plus ContextIndex.Agent.<rid>.<version>.nupkg per platform with only that platform's
+    SQLite library. The RIDs are those of the agent archives (ContextIndexToolRuntimeIdentifiers). No apphost: the shim that `dotnet tool
+    install` creates starts it with `dotnet contextindex-agent.dll`. Checked by scripts/release/check-cli-tool-packages.py (tool "agent").
+  -->
+  <PropertyGroup>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>contextindex-agent</ToolCommandName>
+    <PackageId>ContextIndex.Agent</PackageId>
+    <ToolPackageRuntimeIdentifiers>$(ContextIndexToolRuntimeIdentifiers)</ToolPackageRuntimeIdentifiers>
+    <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
+    <UseAppHost Condition="'$(_IsPacking)' == 'true'">false</UseAppHost>
+    <Authors>Husam Ebish</Authors>
+    <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>contextindex-icon-128.png</PackageIcon>
+    <PackageTags>contextindex;agent;sync;mcp;knowledge</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\docs\brand\contextindex-icon-128.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
   <!--
     Release archives (P1-09: scripts/release/build-agent-artifact.sh): `dotnet publish src/ContextIndex.Agent -c Release -r <rid>` for win-x64,
     win-arm64, osx-arm64, osx-x64, linux-x64 and linux-arm64 gives one self-contained, trimmed, single-file executable (no .NET runtime
     needed on the employee's computer); the SQLite library of the state database is bundled into it and extracted on first start.
+    Not while packing the tool (dotnet pack sets _IsPacking): its RID packages are framework-dependent.
   -->
-  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != '' and '$(_IsPacking)' != 'true'">
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <PublishTrimmed>true</PublishTrimmed>
