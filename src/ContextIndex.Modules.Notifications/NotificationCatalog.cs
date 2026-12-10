@@ -201,7 +201,7 @@ public static class NotificationCatalog
         new(NotificationEventTypes.ClientAgentQuotaWarning, NotificationGroups.Usage, NotificationSeverity.Warning, false, InApp, ScopeUser),
         new(NotificationEventTypes.ClientAgentQuotaExceeded, NotificationGroups.Usage, NotificationSeverity.Warning, false, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ClientAgentSyncFailed, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeUser),
-        new(NotificationEventTypes.ClientAgentRevokedDeviceCalling, NotificationGroups.Security, NotificationSeverity.Warning, false, InApp, ScopeUser),
+        new(NotificationEventTypes.ClientAgentRevokedDeviceCalling, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeUser),
         new(NotificationEventTypes.ClientAgentTokenReuse, NotificationGroups.Security, NotificationSeverity.Critical, true, InAppEmail, ScopeUser),
     ];
 

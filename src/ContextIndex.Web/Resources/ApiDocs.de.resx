@@ -1573,4 +1573,15 @@ Deklarationen sind eine Freigabe- und Richtlinienebene, keine Sandbox.</value></
   <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>ID des Registrierungscodes (id in der Antwort, die den Code erstellt hat; nicht der Code selbst).</value></data>
   <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Eingeschaltet für die Mitglieder einer Gruppe</value></data>
   <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Nur die Geräte dieses Benutzers: ID oder Benutzername.</value></data>
+  <data name="An_own_quota_of_78d10e2e" xml:space="preserve"><value>Ein eigenes Kontingent von 20 GB</value></data>
+  <data name="Delete_a_user_s_6b38fbcd" xml:space="preserve"><value>Den persönlichen Bereich eines Benutzers sofort löschen: jedes persönliche Projekt mit seinem Index, die synchronisierten Ordner und die hochgeladenen Inhalte (die Geräte bleiben registriert).</value></data>
+  <data name="Diagnostics_of_one_device_01945a16" xml:space="preserve"><value>Diagnose eines Geräts: letzter Kontakt, Token-Rotation, Agent-Version, Zustand und Läufe seiner Ordner, Synchronisierungssitzungen der letzten 7 Tage, Probleme.</value></data>
+  <data name="Diagnostics_of_one_user_bccb295f" xml:space="preserve"><value>Diagnose eines Benutzers: Konto und Richtlinie, Bereich, Kontingentnutzung, Sperrung und Ausscheiden des Benutzers, Geräte, Synchronisierungssitzungen der letzten 7 Tage, Probleme.</value></data>
+  <data name="Every_user_s_personal_7c70fdd3" xml:space="preserve"><value>Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Geräte, Dateien, Bytes, Kontingent, letzte Synchronisierung, Sperrung und Ausscheiden des Benutzers (nur Metadaten).</value></data>
+  <data name="One_user_s_personal_3f30ffce" xml:space="preserve"><value>Der persönliche Bereich eines Benutzers (nur Metadaten).</value></data>
+  <data name="Resume_a_suspended_personal_247ba5f3" xml:space="preserve"><value>Einen gesperrten persönlichen Bereich entsperren (abgelehnt, solange der Bereich eines gelöschten Benutzers auf seine Löschung wartet).</value></data>
+  <data name="Set_a_user_s_7c7d6e7b" xml:space="preserve"><value>Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (quotaBytes null: wieder das Kontingent der Richtlinie).</value></data>
+  <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (sein Inhalt bleibt für seinen Besitzer durchsuchbar).</value></data>
+  <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet).</value></data>
+  <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Wieder das Kontingent der Richtlinie</value></data>
 </root>

@@ -108,12 +108,12 @@ y otras herramientas también puedan leerlas:
 | [Administración de notificaciones](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de bases de datos](./reference/database-connectors) | 7 | Administrador |
 | [Base de datos de gestión](./reference/management-database) | 3 | Administrador |
-| [Agente cliente](./reference/client-agent) | 9 | Sesión, Administrador |
+| [Agente cliente](./reference/client-agent) | 17 | Sesión, Administrador |
 | [Registros](./reference/logs) | 9 | Administrador |
 | [Observabilidad](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Lectura, Sesión |
 
-405 endpoints en 24 grupos.
+413 endpoints en 24 grupos.
 
 ## Todos los endpoints {#all-endpoints}
 
@@ -505,6 +505,14 @@ y otras herramientas también puedan leerlas:
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revocar el dispositivo del agente cliente de cualquier usuario: su token de dispositivo deja de funcionar con su siguiente solicitud. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | La directiva del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones. | Agente cliente | Administrador |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Reemplaza la directiva del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después). | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | El área personal de cada usuario: proyectos, carpetas sincronizadas, dispositivos, archivos, bytes, cuota, última sincronización, suspensión y baja del usuario (solo metadatos). | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | El área personal de un usuario (solo metadatos). | Agente cliente | Administrador |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Eliminar ahora el área personal de un usuario: cada proyecto personal con su índice, las carpetas sincronizadas y el contenido subido (los dispositivos siguen registrados). | Agente cliente | Administrador |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Suspender el área personal de un usuario: sin sincronización ni nuevas carpetas sincronizadas hasta que se reanude (su propietario puede seguir buscando en su contenido). | Agente cliente | Administrador |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Reanudar un área personal suspendida (se rechaza mientras el área de un usuario eliminado espera su eliminación). | Agente cliente | Administrador |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Establecer una cuota de almacenamiento propia para un usuario en lugar de la de la directiva (quotaBytes null: de nuevo la cuota de la directiva). | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Diagnóstico de un dispositivo: último contacto, rotación del token, versión del agente, estados y ejecuciones de sus carpetas, sesiones de sincronización de los últimos 7 días, problemas. | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Diagnóstico de un usuario: cuenta y directiva, área, uso de la cuota, suspensión y baja del usuario, dispositivos, sesiones de sincronización de los últimos 7 días, problemas. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Buscar en las entradas de registro almacenadas, primero las más recientes (next: el cursor de la página siguiente). | Registros | Administrador |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Seguimiento en directo: entradas posteriores al cursor 'after' (primero las más recientes) y el cursor de la entrada más reciente. | Registros | Administrador |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Carpeta, tamaños, archivos, día más antiguo, espacio libre y advertencias del almacén de registros. | Registros | Administrador |

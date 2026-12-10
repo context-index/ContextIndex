@@ -1573,4 +1573,15 @@ bildirimler bir onay ve politika katmanıdır, bir korumalı alan (sandbox) değ
   <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Kayıt kodu kimliği (kodu oluşturan yanıttaki id; kodun kendisi değil).</value></data>
   <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Bir grubun üyeleri için açık</value></data>
   <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Yalnızca bu kullanıcının cihazları: kimlik veya kullanıcı adı.</value></data>
+  <data name="An_own_quota_of_78d10e2e" xml:space="preserve"><value>20 GB'lık özel bir kota</value></data>
+  <data name="Delete_a_user_s_6b38fbcd" xml:space="preserve"><value>Bir kullanıcının kişisel alanını hemen siler: dizini ile birlikte her kişisel proje, eşitlenen klasörler ve yüklenen içerik (cihazlar kayıtlı kalır).</value></data>
+  <data name="Diagnostics_of_one_device_01945a16" xml:space="preserve"><value>Bir cihazın tanılama verileri: son bağlantı, belirteç yenileme, araç sürümü, klasörlerinin durumları ve çalıştırmaları, son 7 günün eşitleme oturumları, sorunlar.</value></data>
+  <data name="Diagnostics_of_one_user_bccb295f" xml:space="preserve"><value>Bir kullanıcının tanılama verileri: hesap ve ilke, alan, kota kullanımı, askıya alma ve kullanıcının ayrılması, cihazlar, son 7 günün eşitleme oturumları, sorunlar.</value></data>
+  <data name="Every_user_s_personal_7c70fdd3" xml:space="preserve"><value>Her kullanıcının kişisel alanı: projeler, eşitlenen klasörler, cihazlar, dosyalar, baytlar, kota, son eşitleme, askıya alma ve kullanıcının ayrılması (yalnızca meta veriler).</value></data>
+  <data name="One_user_s_personal_3f30ffce" xml:space="preserve"><value>Bir kullanıcının kişisel alanı (yalnızca meta veriler).</value></data>
+  <data name="Resume_a_suspended_personal_247ba5f3" xml:space="preserve"><value>Askıya alınmış bir kişisel alanı sürdürür (silinen bir kullanıcının alanı silinmeyi beklerken reddedilir).</value></data>
+  <data name="Set_a_user_s_7c7d6e7b" xml:space="preserve"><value>Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (quotaBytes null: yeniden ilkedeki kota).</value></data>
+  <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (sahibi içeriğinde arama yapmaya devam edebilir).</value></data>
+  <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>Kişisel alanın sahibi: kimlik veya kullanıcı adı (alanı silinmeyi bekleyen silinmiş bir kullanıcının kimliği).</value></data>
+  <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Yeniden ilkedeki kota</value></data>
 </root>

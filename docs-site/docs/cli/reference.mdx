@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-414 commands in 52 groups.
+422 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -139,6 +139,14 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`agents devices revoke`](#agents-devices-revoke) | Remote | Revoke a client agent device: its token stops working at once (administrators: any user's device). |
 | [`agents policy show`](#agents-policy-show) | Remote | Show the client agent policy (administrators). |
 | [`agents policy set`](#agents-policy-set) | Remote | Change the client agent policy (administrators; options left out keep their value). |
+| [`agents areas list`](#agents-areas-list) | Remote | List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding). |
+| [`agents areas show`](#agents-areas-show) | Remote | Show one user's personal area (administrators; metadata only). |
+| [`agents areas suspend`](#agents-areas-suspend) | Remote | Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators). |
+| [`agents areas resume`](#agents-areas-resume) | Remote | Resume a suspended personal area (administrators). |
+| [`agents areas delete`](#agents-areas-delete) | Remote | Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators). |
+| [`agents areas quota`](#agents-areas-quota) | Remote | Set a user's own storage quota instead of the policy's (administrators). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | Remote | Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | Remote | Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems. |
 | [`models list`](#models-list) | Local or remote | Embedding models (built-in catalog and Hugging Face) and whether they are installed. |
 | [`models download`](#models-download) | Local or remote | Download a built-in embedding model (default: multilingual-e5-small); license terms need --accept-license. |
 | [`models verify`](#models-verify) | Local or remote | Verify the files of an installed embedding model against their hashes (exit 1 when they do not match). |
@@ -2756,7 +2764,7 @@ contextindex agents policy show
 Change the client agent policy (administrators; options left out keep their value).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2777,7 +2785,128 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Synced folders per user. |
 | `--code-minutes <number>` | How long an enrollment code is valid, in minutes. |
 | `--secret-scan <skip\|warn\|off>` | What the agent does with a file that looks like it contains a secret. |
+| `--exclusions <list>` | Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none). |
+| `--offboarding-days <number>` | Days a deleted user's personal area is kept before it is deleted (0: at once). |
+| `--stale-device-days <number>` | Days without contact after which the owner and the administrators are told about a device (0: never). |
+| `--quota-warning-percent <number>` | Share of the quota at which the owner is told (50-99; 0: never). |
 | `--file <path>` | A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further. |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| Audited | None |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Show one user's personal area (administrators; metadata only).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
+| Audited | None |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| Audited | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+Resume a suspended personal area (administrators).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| Audited | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| Audited | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+Set a user's own storage quota instead of the policy's (administrators).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| Audited | `agent.area-quota-changed` |
+
+| Option | Description |
+|---|---|
+| `--mb <number>` | The quota in MB. |
+| `--policy` | Use the policy's quota per user again. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.
+
+```text
+contextindex agents diagnostics device <id>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| Audited | None |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.
+
+```text
+contextindex agents diagnostics user <user>
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| Audited | None |
 
 ## `models` {#models}
 

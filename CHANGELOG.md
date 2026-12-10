@@ -73,6 +73,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`, `agent.source-added`, `agent.source-removed`,
   `agent.source-taken-over` and `agent.blobs-collected` (per sync session with totals, never paths). Usage statistics count the policy
   state, codes, enrollments, refusals, revocations, syncs, folders, the pages and the operating-system family of enrolled devices.
+- **Personal area administration, offboarding, notifications and diagnostics (client agent):** a *Personal areas* tab
+  (`/admin/client-agents?tab=areas`) lists every user's area with metadata only (projects, folders, devices, storage, quota, status)
+  and lets administrators set an own quota, suspend, resume and delete an area; `contextindex agents areas list|show|suspend|resume|delete|quota`
+  and `/api/v1/admin/client-agents/areas` do the same. Offboarding follows the account: disabling a user suspends the area at once,
+  enabling resumes it, deleting schedules its deletion after the policy's retention (30 days; the daily maintenance deletes it, 0: at
+  once). Groups of the policy are evaluated against the groups of the user's browser session, recorded at enrollment and refreshed at
+  every sign-in. New notification types: device not seen (policy: 14 days), personal area almost full (policy: 90 %) and full, sync
+  failed (owner only), revoked device still calling and token reused. Per device and per user diagnostics list the problems, the
+  device, the sync sessions of 7 days and the folders (`contextindex agents diagnostics device|user`). Audited as `agent.area-*`,
+  counted as `agent.area.*`, `agent.diagnostics.viewed` and `agent.notification.*`. The maintenance now also revokes devices inactive
+  for the policy's days. Documentation: [Client agents](docs-site/docs/administration/client-agents.mdx#personal-areas).
 - **Release and CI:** the release pipeline builds and checks the agent archive of each platform (`scripts/release/build-agent-artifact.sh`)
   and requires it in the release (`check-checksums.py`); a new CI job runs the released agent executable against a real server on
   Windows, Linux (x64 and ARM64) and macOS: enroll, add a folder, sync, search, change sync, watch mode and revocation (exit code 4),

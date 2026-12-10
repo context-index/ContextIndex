@@ -940,5 +940,19 @@
   "Synced folders per user.": "Carpetas sincronizadas por usuario.",
   "How long an enrollment code is valid, in minutes.": "Cuánto tiempo es válido un código de registro, en minutos.",
   "What the agent does with a file that looks like it contains a secret.": "Qué hace el agente con un archivo que parece contener un secreto.",
-  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Un archivo JSON con la directiva completa (tal como la imprime agents policy show --json); las demás opciones la modifican además."
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Un archivo JSON con la directiva completa (tal como la imprime agents policy show --json); las demás opciones la modifican además.",
+  "Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none).": "Patrones de exclusión adicionales (sintaxis .gitignore), separados por comas (vacío: ninguno).",
+  "Days a deleted user's personal area is kept before it is deleted (0: at once).": "Días que se conserva el área personal de un usuario eliminado antes de eliminarla (0: de inmediato).",
+  "Days without contact after which the owner and the administrators are told about a device (0: never).": "Días sin contacto tras los cuales se avisa al propietario y a los administradores sobre un dispositivo (0: nunca).",
+  "Share of the quota at which the owner is told (50-99; 0: never).": "Parte de la cuota a partir de la cual se avisa al propietario (50-99; 0: nunca).",
+  "List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).": "Listar el área personal de cada usuario (administradores; solo metadatos: recuentos, bytes, cuota, suspensión, baja del usuario).",
+  "Show one user's personal area (administrators; metadata only).": "Mostrar el área personal de un usuario (administradores; solo metadatos).",
+  "Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).": "Suspender el área personal de un usuario: sin sincronización ni nuevas carpetas sincronizadas hasta que se reanude (administradores).",
+  "Resume a suspended personal area (administrators).": "Reanudar un área personal suspendida (administradores).",
+  "Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).": "Eliminar ahora el área personal de un usuario: sus proyectos personales, carpetas sincronizadas y contenido subido (administradores).",
+  "Set a user's own storage quota instead of the policy's (administrators).": "Establecer una cuota de almacenamiento propia para un usuario en lugar de la de la directiva (administradores).",
+  "The quota in MB.": "La cuota en MB.",
+  "Use the policy's quota per user again.": "Volver a usar la cuota por usuario de la directiva.",
+  "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.": "Diagnóstico de un dispositivo del agente cliente (administradores): último contacto, token, versión, carpetas, sesiones, problemas.",
+  "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.": "Diagnóstico del área personal y los dispositivos de un usuario (administradores): directiva, cuota, baja del usuario, sesiones, problemas."
 }
