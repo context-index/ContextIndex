@@ -1151,6 +1151,25 @@ html.search-page-wrapper main {
   unicode-bidi: plaintext;
 }
 
+/* The release notes (docs/release-notes, generated from CHANGELOG.md): the entries and the version numbers are English and keep
+   their direction on the Arabic page, like the in-app release notes ("0.9.0-beta.3" otherwise reads "beta.3-0.9.0"). The Arabic build
+   mirrors the style sheet (rtlcss), so these rules are excluded from it: they are written for the right-to-left page already. */
+/*rtl:begin:ignore*/
+[dir='rtl'].docs-doc-id-release-notes .theme-doc-markdown :is(ul, ol) {
+  direction: ltr;
+  text-align: left;
+}
+
+[dir='rtl'].docs-doc-id-release-notes .theme-doc-markdown h2 {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+[dir='rtl'].docs-doc-id-release-notes .table-of-contents__link {
+  unicode-bidi: plaintext;
+}
+/*rtl:end:ignore*/
+
 @media (forced-colors: active) {
   .menu__link--active:not(.menu__link--sublist),
   .tabs a[aria-current='page'] {
