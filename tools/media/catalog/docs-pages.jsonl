@@ -97,13 +97,13 @@
 {"page": "http-api/reference/users-and-access"}
 {"page": "http-api/versioning", "stale": ["config.plugins: sources, settings"], "sources_changed": ["chat.answer-pipeline.release-notes","chat.log.answer.attribution","chat.log.answer.body.origin-chips","chat.log.answer.source-cards","config.plugins.max-package-size","config.remote-mcp.requests-per-minute"]}
 {"page": "installation/backup-and-restore", "sources_changed": ["admin.database.schema-upgrades","config.data-protection.certificate","config.database","config.database.backup-directory","config.general","config.general.data-directory"]}
-{"page": "installation/docker", "sources_changed": ["admin.ai-models.disabled-by-config","config.chat","config.chat.allowed","config.general","config.general.data-directory"]}
+{"page": "installation/docker"}
 {"page": "installation/index"}
 {"page": "installation/linux"}
 {"page": "installation/macos"}
 {"page": "installation/postgresql", "sources_changed": ["config.database","config.database.connection-string","config.database.provider","config.storage","config.storage.postgres-max-open-databases","config.storage.postgres-max-pool-size","projects.id","projects.id.database","projects.id.save-bar"]}
 {"page": "installation/sqlite", "sources_changed": ["config.search","config.search.warm-up","config.search.warm-up.auto","config.search.warm-up.keyword","config.search.warm-up.off","config.storage","config.storage.large-sqlite-project-chunks","config.storage.sqlite-directory","config.storage.vector-cache-idle-minutes","projects.id","projects.id.database","projects.id.database.change-database","projects.id.database.change-dialog","projects.id.database.change-dialog.method","projects.id.database.large-sqlite","search.behavior.warm-up"]}
-{"page": "installation/uninstall", "sources_changed": ["config.updates","config.updates.download-directory"]}
+{"page": "installation/uninstall"}
 {"page": "installation/upgrading"}
 {"page": "installation/verify-download"}
 {"page": "installation/windows"}
