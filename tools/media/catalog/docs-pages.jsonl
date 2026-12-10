@@ -99,14 +99,14 @@
 {"page": "installation/backup-and-restore", "sources_changed": ["admin.database.schema-upgrades","config.data-protection.certificate","config.database","config.database.backup-directory","config.general","config.general.data-directory"]}
 {"page": "installation/docker"}
 {"page": "installation/index", "sources_changed": ["config.general"]}
-{"page": "installation/linux", "sources_changed": ["config.general","config.general.allow-insecure-http","config.oauth.enabled"]}
-{"page": "installation/macos", "sources_changed": ["config.general"]}
+{"page": "installation/linux"}
+{"page": "installation/macos"}
 {"page": "installation/postgresql", "stale": ["account.setup.database.postgres-form.password: sources, strings"], "sources_changed": ["account.setup.administrator.password","account.setup.database.postgres-form.host","account.setup.database.postgres-form.port","account.setup.database.postgres-form.test","account.setup.database.postgres-form.tls","account.setup.database.postgres-form.use","account.setup.database.postgres-form.user","account.setup.database.use-postgres","admin.database-connections.connector-checks.checks","admin.database-connections.postgres-connection.test","config.database","config.database.connection-string","config.database.provider","config.storage","config.storage.postgres-max-open-databases","config.storage.postgres-max-pool-size","projects.id","projects.id.database","projects.id.save-bar"]}
 {"page": "installation/sqlite", "sources_changed": ["config.search","config.search.warm-up","config.search.warm-up.auto","config.search.warm-up.keyword","config.search.warm-up.off","config.storage","config.storage.large-sqlite-project-chunks","config.storage.sqlite-directory","config.storage.vector-cache-idle-minutes","projects.id","projects.id.database","projects.id.database.change-database","projects.id.database.change-dialog","projects.id.database.change-dialog.method","projects.id.database.large-sqlite","search.behavior.warm-up"]}
 {"page": "installation/uninstall", "sources_changed": ["config.general"]}
-{"page": "installation/upgrading", "sources_changed": ["account.setup.database.postgres-form.user","admin.database-connections.connector-checks.checks","config.general"]}
+{"page": "installation/upgrading"}
 {"page": "installation/verify-download"}
-{"page": "installation/windows", "sources_changed": ["config.general"]}
+{"page": "installation/windows"}
 {"page": "mcp/clickable-citations", "sources_changed": ["config.general","config.general.public-base-url","config.oauth.enabled","config.passkeys.server-domain"]}
 {"page": "mcp/connect-a-client", "sources_changed": ["admin.ai-models","admin.ai-models.catalog.verify","admin.ai-models.other-models.actions","config.database","config.database.connection-string","config.database.provider","config.general","config.general.data-directory","config.general.public-base-url","config.oauth.enabled","config.passkeys.server-domain","config.remote-mcp.enabled"]}
 {"page": "mcp/index"}
