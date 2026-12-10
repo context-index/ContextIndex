@@ -26,7 +26,7 @@ description: "Εκτελέστε το ContextIndex σε κοντέινερ: η �
 Για να δοκιμάσετε το ContextIndex, αρκεί ένα μόνο `docker run`. Κατεβάστε την εικόνα της τρέχουσας έκδοσης (`linux/amd64` και `linux/arm64`):
 
 ```bash
-docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 Εκκινήστε την με έναν επώνυμο τόμο για τα δεδομένα και έναν από τους φακέλους σας, μόνο για ανάγνωση, κάτω από το `/sources`:
@@ -36,7 +36,7 @@ docker run -d --name contextindex --restart unless-stopped \
   -p 127.0.0.1:5184:8080 \
   -v contextindex-data:/data \
   -v /home/me/src/shop:/sources/shop:ro \
-  ghcr.io/context-index/contextindex:0.9.0-beta.1
+  ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 Στο PowerShell, τερματίστε τις γραμμές με ανάποδο τόνο (`` ` ``) αντί για `\` και δώστε τον φάκελο του κεντρικού υπολογιστή (host) ως `C:\src\shop`.
@@ -55,7 +55,7 @@ docker logs contextindex     # ContextIndex has no users yet. First-run setup to
 
 | Ιδιότητα | Τιμή |
 |---|---|
-| Όνομα | `ghcr.io/context-index/contextindex`, ετικέτες `X.Y.Z` (και `X.Y` και `latest` για την πιο πρόσφατη σταθερή έκδοση· τα αρχεία Compose δεν χρησιμοποιούν ποτέ το `latest`), `X.Y.Z-beta.N` για μια προέκδοση, για παράδειγμα `0.9.0-beta.1` |
+| Όνομα | `ghcr.io/context-index/contextindex`, ετικέτες `X.Y.Z` (και `X.Y` και `latest` για την πιο πρόσφατη σταθερή έκδοση· τα αρχεία Compose δεν χρησιμοποιούν ποτέ το `latest`), `X.Y.Z-beta.N` για μια προέκδοση, για παράδειγμα `0.9.0-beta.3` |
 | Πλατφόρμες | `linux/amd64`, `linux/arm64` |
 | Βάση | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), σταθερά καθορισμένη μέσω digest |
 | Χρήστης | ο χρήστης `app` χωρίς δικαιώματα root (UID 1654) |

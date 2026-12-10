@@ -528,6 +528,7 @@ sonlandırdı; önizlemeden çıktığında yeniden test edilmeye değer, Linux'
 | `codeql.yml` | `main` dalına gönderim ve çekme istekleri, haftalık | CodeQL C#; sonuçlar yalnızca `CODE_SCANNING_ENABLED` değeri `true` olduğunda kod taramasına gider, aksi takdirde `codeql-csharp-sarif` çıktısı olarak saklanır. |
 | `release.yml` | *Run workflow*, bir ön sürüm etiketinin gönderilmesi | Release işlem hattı. |
 | `cla.yml` | çekme istekleri, yorumlar | [CCA denetimi](#the-cca-check). |
+| `rerun-capacity.yml` | 15 dakikada bir (`main` üzerinde), elle | GitHub'ın, hiçbir barındırılan çalıştırıcı devralmadığı için iptal ettiği CI ve sürüm işlerini yeniden çalıştırır (*The job was not acquired by Runner…*): yalnızca bu deponun gönderim, etiket ve elle başlatılan çalıştırmaları, yalnızca başarısız her iş böyle bir iptal olduğunda, çalıştırma başına en fazla üç kez; yalnızca `actions: write` iznine sahiptir ve hiçbir gizli bilgi kullanmaz. |
 | Dependabot | haftalık | NuGet, GitHub Actions, Dockerfile ve Compose özet değerleri (yalnızca çekme istekleri). |
 
 Her gece veya başka bir zamanlamayla çalışan derleme iş akışı yoktur ve planlanmamaktadır.

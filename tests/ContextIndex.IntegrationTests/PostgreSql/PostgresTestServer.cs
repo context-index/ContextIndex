@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.TestSupport;
 using Npgsql;
 
 namespace ContextIndex.IntegrationTests.PostgreSql;
@@ -20,14 +21,18 @@ internal static class PostgresTestServer
 {
     private const int OpenAttempts = 3;
 
-    public static Task CreateDatabaseAsync(string server, string database, CancellationToken cancellationToken = default) =>
-        ExecuteAsync(server, $"CREATE DATABASE \"{database}\"", cancellationToken);
+    /// <summary>
+    /// Creates a temporary database named after the tests' pattern (<see cref="TestPostgresDatabases"/>: <c>ci_t_&lt;kind&gt;_&lt;created&gt;_&lt;hex&gt;</c>),
+    /// after the once-per-process sweep of older leftovers; it is dropped at process exit at the latest.
+    /// </summary>
+    public static Task<string> CreateDatabaseAsync(string server, string kind, CancellationToken cancellationToken = default) =>
+        TestPostgresDatabases.CreateAsync(server, kind, cancellationToken);
 
     /// <summary>Drops the database (terminating its sessions) after clearing the client pool of its connection string.</summary>
     public static async Task DropDatabaseAsync(string server, string database, string? connectionString = null)
     {
         ClearPool(connectionString ?? new NpgsqlConnectionStringBuilder(server) { Database = database }.ConnectionString);
-        await ExecuteAsync(server, $"DROP DATABASE IF EXISTS \"{database}\" WITH (FORCE)", CancellationToken.None);
+        await TestPostgresDatabases.DropAsync(server, database);
     }
 
     /// <summary>Closes the idle pooled connections of one connection string (no-op when it has no pool).</summary>
@@ -35,13 +40,6 @@ internal static class PostgresTestServer
     {
         using var connection = new NpgsqlConnection(connectionString);
         NpgsqlConnection.ClearPool(connection);
-    }
-
-    private static async Task ExecuteAsync(string server, string sql, CancellationToken cancellationToken)
-    {
-        await using var connection = await OpenAdminAsync(server, cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
-        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     internal static async Task<NpgsqlConnection> OpenAdminAsync(string connectionString, CancellationToken cancellationToken = default)

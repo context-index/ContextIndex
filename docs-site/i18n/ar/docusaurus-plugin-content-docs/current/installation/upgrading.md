@@ -178,20 +178,20 @@ description: "ترقية ContextIndex إلى إصدار جديد: من التط�
 
 ```powershell
 # Windows (elevated PowerShell)
-msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
 ```
 
 ```bash
 # macOS
-sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
 # Debian, Ubuntu
-sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb
 # Fedora, RHEL and compatible
-sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm
 ```
 
 يستبدل برنامج التثبيت البرنامج ويعيد تشغيل الخدمة (الخدمة التي أوقفتَها تبقى متوقفة على Debian وUbuntu وأنظمة RPM). في
-رقم إصدار الحزمة على أنظمة Debian وRPM يُكتب الإصدار التجريبي مثل `0.9.0-beta.1` بالشكل `0.9.0~beta.1`؛ وتحوّله حزمة Windows إلى `0.9.201`.
+رقم إصدار الحزمة على أنظمة Debian وRPM يُكتب الإصدار التجريبي مثل `0.9.0-beta.3` بالشكل `0.9.0~beta.1`؛ وتحوّله حزمة Windows إلى `0.9.201`.
 
 **4. تحقق.** يرقّي مضيف الويب الجديد قواعد البيانات عند بدء تشغيله ([سياسة الترحيل](#the-migration-policy))؛ ويعرض الأمر `contextindex migrate status`
 الحالة مسبقًا.

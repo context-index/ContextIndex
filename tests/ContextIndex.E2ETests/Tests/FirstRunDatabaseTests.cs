@@ -10,6 +10,7 @@ using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
 using ContextIndex.Web;
 using Microsoft.Extensions.DependencyInjection;
+using ContextIndex.TestSupport;
 using Npgsql;
 using static Microsoft.Playwright.Assertions;
 
@@ -134,7 +135,7 @@ public sealed class FirstRunPostgresDatabaseTests(FirstRunDatabaseServerFixture 
     {
         Assert.SkipWhen(TestPostgresRoles.AdminConnectionString is null,
             "Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL superuser connection string (with pgvector) to run this test.");
-        var database = "contextindex_e2e_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
+        var database = TestPostgresDatabases.NewName("browser");
         var (role, rolePassword) = await TestPostgresRoles.CreateWithoutCreateDbAsync();
         var restarted = false;
         try
