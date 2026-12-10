@@ -256,7 +256,8 @@ public sealed class ClientAgentDashboardService(
 /// <summary>
 /// The agent archives of a release on GitHub (plan decision Q13: phase 1 links to the release assets; a server mirror follows in P2). The asset
 /// names are those of <c>scripts/release/build-agent-artifact.sh</c>: <c>contextindex-agent-&lt;version&gt;-&lt;rid&gt;.zip</c> on Windows, <c>.tar.gz</c>
-/// elsewhere, with <c>SHA256SUMS</c> next to them.
+/// elsewhere, with <c>SHA256SUMS.txt</c> next to them. The release builds the platforms of <see cref="Platforms"/> (the matrix of the archives job in
+/// <c>.github/workflows/release.yml</c> and <c>scripts/release/check-checksums.py</c>); a link to an asset the release does not have would be a 404.
 /// </summary>
 public static class ClientAgentDownloads
 {
@@ -265,11 +266,14 @@ public static class ClientAgentDownloads
     /// <summary>One archive: the operating-system family (windows, macos, linux), the runtime identifier and its link.</summary>
     public sealed record Archive(string Os, string RuntimeIdentifier, string FileName, string Url);
 
-    /// <summary>The platforms of the agent, the usual one of each family first.</summary>
+    /// <summary>The platforms the release builds the agent for, the usual one of each family first.</summary>
     public static readonly IReadOnlyList<(string Os, string Rid)> Platforms =
     [
-        ("windows", "win-x64"), ("windows", "win-arm64"), ("macos", "osx-arm64"), ("macos", "osx-x64"), ("linux", "linux-x64"), ("linux", "linux-arm64"),
+        ("windows", "win-x64"), ("macos", "osx-arm64"), ("linux", "linux-x64"), ("linux", "linux-arm64"),
     ];
+
+    /// <summary>The checksum file of every release (<c>scripts/release/checksums.sh</c>).</summary>
+    public const string ChecksumsFileName = "SHA256SUMS.txt";
 
     /// <summary>The archives of <paramref name="version"/> (development builds link to the latest release, whose version they cannot know).</summary>
     public static IReadOnlyList<Archive> For(string version, string? repository, bool developmentBuild)
@@ -284,7 +288,7 @@ public static class ClientAgentDownloads
         }).ToList();
     }
 
-    /// <summary>The release page that lists the archives and <c>SHA256SUMS</c>.</summary>
+    /// <summary>The release page that lists the archives and <c>SHA256SUMS.txt</c>.</summary>
     public static string ReleasePage(string version, string? repository, bool developmentBuild)
     {
         var repo = string.IsNullOrWhiteSpace(repository) ? DefaultRepository : repository.Trim();
@@ -295,7 +299,7 @@ public static class ClientAgentDownloads
     public static string Checksums(string version, string? repository, bool developmentBuild)
     {
         var repo = string.IsNullOrWhiteSpace(repository) ? DefaultRepository : repository.Trim();
-        return developmentBuild ? ReleasePage(version, repo, true) : $"https://github.com/{repo}/releases/download/v{version}/SHA256SUMS";
+        return developmentBuild ? ReleasePage(version, repo, true) : $"https://github.com/{repo}/releases/download/v{version}/{ChecksumsFileName}";
     }
 
     /// <summary>The operating-system family of a browser platform string (navigator.userAgentData.platform or navigator.platform), or null.</summary>

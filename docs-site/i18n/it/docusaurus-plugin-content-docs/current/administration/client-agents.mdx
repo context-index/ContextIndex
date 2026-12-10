@@ -92,6 +92,32 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 `agents policy set` modifica solo le opzioni che specifichi; `--file policy.json` sostituisce l'intero criterio con il JSON stampato da
 `agents policy show --json`. Via HTTP: `GET` e `PUT /api/v1/admin/client-agents/policy`.
 
+## Distribuire l'agente client {#roll-out}
+
+1. **Attivalo** nel criterio e scegli chi può usarlo (tutti gli utenti attivi, oppure solo alcuni ruoli, gruppi o utenti) e le quote.
+   Inizia con un gruppo ristretto: ogni prima sincronizzazione carica un'intera cartella.
+2. **Indica agli utenti da dove iniziare.** <span class="ci-ui" data-key="NavClientAgent">Agente client</span> compare nella loro barra laterale (`/account/agent`). La pagina rimanda agli
+   archivi dell'agente della versione del server nella release su GitHub (`contextindex-agent-<version>-<rid>` per `win-x64`, `osx-arm64`,
+   `linux-x64` e `linux-arm64`) e al relativo `SHA256SUMS.txt`. L'installazione, il collegamento e l'aggiunta di cartelle sono descritti in
+   [Installare l'agente client](../installation/client-agent).
+3. **Distribuiscilo tu stesso** se gli utenti non possono scaricare programmi: prendi gli archivi dalla release, verificali
+   ([Verificare un download](../installation/verify-download)) e distribuisci l'eseguibile con il tuo sistema di distribuzione del software. Basta un
+   eseguibile per piattaforma, senza installazione di .NET né diritti di amministratore. Una configurazione della macchina
+   (`agent.json` con `"server"`, `"proxy"` o `"tls": {"extraRootCertificate": …}`; aggiungi `"locked": true` perché gli utenti non possano modificarla)
+   preimposta l'indirizzo del server, il proxy e un certificato radice aziendale.
+4. **Help desk.** Per un utente che non può accedere alla dashboard da quel computer, crea un codice sul server:
+   `contextindex agents codes create --user <name>` (richiede `ContextIndex:DeploymentMode=Central` nella configurazione della CLI).
+
+Quando un agente non funziona, controlla:
+
+| Sintomo | Dove guardare |
+|---|---|
+| Un utente non vede <span class="ci-ui" data-key="NavClientAgent">Agente client</span> | Il criterio è disattivato oppure non consente l'accesso all'utente (ruoli, gruppi, utenti). Solo in modalità Central. |
+| La registrazione non riesce | Il log di audit (`agent.enrollment-failed` con il motivo: codice non valido, scaduto o già usato, limite di dispositivi, criterio). I numerosi tentativi falliti da uno stesso indirizzo vengono limitati. |
+| Un agente si ferma con il codice di uscita 4 | Il dispositivo è stato revocato (dal proprietario, da un amministratore, dopo 90 giorni senza contatto, dopo un riutilizzo del token rilevato) oppure il proprietario è stato disattivato; vedi la scheda dei dispositivi e `agent.device-revoked` / `agent.token-reuse-detected`. |
+| I caricamenti vengono rifiutati | La quota dell'utente o lo spazio libero del server (l'agente segnala *quota superata* o *spazio di archiviazione insufficiente*); lo spazio di archiviazione per utente è indicato nella pagina di amministrazione. |
+| Le sincronizzazioni riescono ma i risultati compaiono in ritardo | I progetti personali vengono indicizzati in una corsia separata, per impostazione predefinita un'esecuzione alla volta; vedi l'indicizzazione personale del criterio e le esecuzioni dell'indicizzazione. |
+
 ## Dispositivi e registrazione
 
 - **Codice di registrazione.** Un utente connesso crea un codice monouso nel browser (`POST /api/v1/account/agent/codes`; può farlo

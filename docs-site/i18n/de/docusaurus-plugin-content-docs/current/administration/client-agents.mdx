@@ -92,6 +92,32 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 `agents policy set` ändert nur die angegebenen Optionen; `--file policy.json` ersetzt die gesamte Richtlinie durch das JSON, das
 `agents policy show --json` ausgibt. Über HTTP: `GET` und `PUT /api/v1/admin/client-agents/policy`.
 
+## Den Client-Agent einführen {#roll-out}
+
+1. **Schalte ihn ein** in der Richtlinie und lege fest, wer ihn verwenden darf (alle aktiven Benutzer oder nur bestimmte Rollen, Gruppen
+   oder Benutzer), sowie die Kontingente. Beginne mit einer kleinen Gruppe: Jede erste Synchronisierung lädt einen ganzen Ordner hoch.
+2. **Sag den Benutzern, wo sie anfangen.** <span class="ci-ui" data-key="NavClientAgent">Client-Agent</span> erscheint in ihrer Seitenleiste (`/account/agent`). Die Seite verlinkt auf die
+   Agent-Archive der Serverversion im GitHub-Release (`contextindex-agent-<version>-<rid>` für `win-x64`, `osx-arm64`,
+   `linux-x64` und `linux-arm64`) und auf dessen `SHA256SUMS.txt`. Installieren, Verbinden und Hinzufügen von Ordnern sind unter
+   [Client-Agent installieren](../installation/client-agent) beschrieben.
+3. **Verteile ihn selbst**, wenn Benutzer keine Programme herunterladen dürfen: Nimm die Archive aus dem Release, prüfe sie
+   ([Einen Download überprüfen](../installation/verify-download)) und verteile die ausführbare Datei mit deiner Softwareverteilung. Pro
+   Plattform genügt eine ausführbare Datei, ohne .NET-Installation und ohne Administratorrechte. Eine Maschinenkonfiguration
+   (`agent.json` mit `"server"`, `"proxy"` oder `"tls": {"extraRootCertificate": …}`; füge `"locked": true` hinzu, damit Benutzer sie nicht
+   überschreiben können) gibt die Serveradresse, den Proxy und ein Stammzertifikat des Unternehmens vor.
+4. **Helpdesk.** Für einen Benutzer, der sich auf diesem Computer nicht am Dashboard anmelden kann, erstellst du einen Code auf dem Server:
+   `contextindex agents codes create --user <name>` (dafür braucht die Konfiguration der CLI `ContextIndex:DeploymentMode=Central`).
+
+Wenn ein Agent nicht funktioniert, prüfe Folgendes:
+
+| Symptom | Wo du nachsehen solltest |
+|---|---|
+| Ein Benutzer sieht <span class="ci-ui" data-key="NavClientAgent">Client-Agent</span> nicht | Die Richtlinie ist ausgeschaltet oder lässt den Benutzer nicht zu (Rollen, Gruppen, Benutzer). Nur im Modus Central. |
+| Die Registrierung schlägt fehl | Das Audit-Protokoll (`agent.enrollment-failed` mit dem Grund: ungültiger, abgelaufener oder bereits verwendeter Code, Gerätegrenze, Richtlinie). Viele Fehlschläge von einer Adresse werden gedrosselt. |
+| Ein Agent endet mit Exitcode 4 | Das Gerät wurde widerrufen (vom Besitzer, von einem Administrator, nach 90 Tagen ohne Kontakt, nach einer erkannten Wiederverwendung eines Tokens) oder der Besitzer wurde deaktiviert; siehe die Registerkarte Geräte und `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Uploads werden abgelehnt | Das Kontingent des Benutzers oder der freie Speicherplatz des Servers (der Agent meldet *Kontingent überschritten* oder *nicht genügend Speicherplatz*); der Speicher pro Benutzer steht auf der Administrationsseite. |
+| Synchronisierungen gelingen, aber Ergebnisse erscheinen spät | Persönliche Projekte werden in einer eigenen Spur indiziert, standardmässig ein Lauf gleichzeitig; siehe die persönliche Indizierung in der Richtlinie und die Indexläufe. |
+
 ## Geräte und Registrierung
 
 - **Registrierungscode.** Ein angemeldeter Benutzer erstellt im Browser einen einmaligen Code (`POST /api/v1/account/agent/codes`;

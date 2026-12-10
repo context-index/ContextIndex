@@ -1,0 +1,196 @@
+---
+title: "İstemci aracı"
+description: "İstemci aracını Windows, macOS veya Linux'a kurun, tek kullanımlık bir kayıt koduyla bağlayın, klasör ekleyin, bunları eşitlenmiş tutun ve sık karşılaşılan sorunları giderin."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+**İstemci aracı** (`contextindex-agent`), bir çalışanın bilgisayarında çalışır ve seçilen klasörleri bir ContextIndex sunucusundaki
+**kişisel projelere** eşitler. Bir kişisel projede yalnızca sahibi arama yapabilir; yöneticiler sayıları ve depolama alanını görür,
+adları, yolları veya içeriği asla görmez. Bu sayfa aracın kurulmasını, bağlanmasını ve klasör eklenmesini açıklar. Panonun neler
+gösterdiği [İstemci aracı](../user-guide/client-agent) sayfasında, tüm komutlar [İstemci aracısı başvurusu](../cli/agent) sayfasında açıklanır.
+
+Başlamadan önce:
+
+- Sunucu **Central** modunda çalışır ve bir yönetici **istemci aracını açmış** ve onu kullanmanıza izin vermiştir
+  ([İstemci araçları](../administration/client-agents)). İstemci aracı varsayılan olarak kapalıdır. Açık olduğunda panonun kenar
+  çubuğunda <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> görünür (adres `/account/agent`).
+- Sunucuya bilgisayarınızdan **HTTPS** ile erişilebilir. Şifresiz HTTP yalnızca aynı bilgisayardaki bir sunucu (geri döngü adresi)
+  için, testlerde kabul edilir.
+
+## İndirme {#download}
+
+[GitHub](https://github.com/context-index/ContextIndex/releases) üzerindeki her ContextIndex sürümü, her platform için aracın bir
+arşivini içerir. Panodaki sayfa, sunucunuzun sürümüne ait arşivlere bağlantı verir ve işletim sisteminize uygun olanı önce sunar.
+
+| Platform | Arşiv |
+|---|---|
+| Windows (x64; ARM üzerinde Windows'ta da öykünmeyle çalışır) | `contextindex-agent-<version>-win-x64.zip` |
+| macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
+| Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+
+Her arşiv kendi kendine yeterli tek bir yürütülebilir dosya (`contextindex-agent`, Windows'ta `contextindex-agent.exe`; .NET kurulumu
+gerekmez), kısa bir `README.md`, lisans dosyaları ve `VERSION` içerir. Sürümdeki `SHA256SUMS.txt` dosyası her arşivin sağlama
+toplamını listeler; aracı çalıştırmadan önce bunu kontrol edin ([İndirilen bir dosyayı doğrulama](./verify-download)):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+```
+
+```powershell
+Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # SHA256SUMS.txt içindeki satırıyla karşılaştırın
+```
+
+## Kurulum {#install}
+
+Araç, oturum açmış işletim sistemi kullanıcısı için çalışır; yönetici hakları gerektirmez.
+
+**Windows** (PowerShell):
+
+```powershell
+Unblock-File .\contextindex-agent-<version>-win-x64.zip
+Expand-Archive .\contextindex-agent-<version>-win-x64.zip "$env:LOCALAPPDATA\Programs"
+$dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+```
+
+Ardından yeni bir terminal açın. `Unblock-File`, "internetten indirildi" işaretini kaldırır; böylece
+[SmartScreen](./verify-download#windows-smartscreen) ilk başlatmada sormaz.
+
+**macOS**:
+
+```bash
+tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
+mkdir -p ~/.local/bin && cp contextindex-agent-<version>-osx-arm64/contextindex-agent ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/contextindex-agent 2>/dev/null || true
+```
+
+Yürütülebilir dosya ad hoc olarak imzalanmıştır ancak noter onayı almamıştır; `xattr` komutu, tarayıcıyla indirmenin koyduğu
+karantina işaretini kaldırır ([macOS Gatekeeper](./verify-download#macos-gatekeeper)). Henüz orada değilse `~/.local/bin` klasörünü
+`PATH` değişkeninize ekleyin.
+
+**Linux**:
+
+```bash
+tar -xzf contextindex-agent-<version>-linux-x64.tar.gz
+install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.local/bin/contextindex-agent
+```
+
+Kurulumu `contextindex-agent --version` komutuyla kontrol edin.
+
+## Bilgisayarı bağlama {#enroll}
+
+1. Panoda <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> sayfasını açın ve <span class="ci-ui" data-key="AgentCreateCode">Kayıt kodu oluştur</span> seçeneğini seçin. Kod yalnızca
+   bir kez gösterilir, yalnızca bir kez çalışır ve birkaç dakika sonra (varsayılan 15) geçerliliğini yitirir.
+2. Sayfanın gösterdiği komutu sunucunuzun adresiyle çalıştırın:
+
+   ```bash
+   contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX
+   ```
+
+   `--name`, panoda gösterilen cihaz adını belirler (varsayılan: bilgisayarın adı). `--code` verilmezse araç kodu sorar; böylece
+   kod kabuk geçmişine girmez.
+
+Araç **cihaz belirtecini** işletim sistemi kullanıcınızın korumalı deposunda saklar (Windows'ta DPAPI, macOS ve Linux'ta yalnızca
+sizin okuyabildiğiniz bir dosya) ve kodu asla saklamaz. Hesabınıza bir cihaz bağlandığında panoda bir bildirim alırsınız;
+cihazlarınız <span class="ci-ui" data-key="AgentDevicesTitle">Cihazlarım</span> altında listelenir, orada onları yeniden adlandırabilir veya iptal edebilirsiniz.
+
+## Klasör ekleme {#add-folders}
+
+```bash
+contextindex-agent add ~/src/my-app                      # klasörün adını taşıyan yeni bir kişisel proje
+contextindex-agent add ~/notes --project "Team notes"    # bu adı taşıyan yeni bir kişisel proje
+contextindex-agent add ~/src/api --project u-abcd2345ef  # kişisel projelerinizden birine ait başka bir klasör
+```
+
+Sunucuya yalnızca klasörün adı, rastgele bir kimlik ve kimlik bilgileri olmadan Git uzak adresi gider, yerel yol asla gitmez. Hangi
+dosyaların dizinleneceğine sunucu karar verir (`.gitignore`, dışlamaları, uzantılar ve boyut sınırı) ve bu kuralları araca gönderir;
+böylece sunucunun dizinlemeyeceği dosyalar asla yüklenmez.
+
+## Eşitleme {#sync}
+
+```bash
+contextindex-agent sync     # her klasörün değişikliklerini bir kez yükler ve çıkar
+contextindex-agent run      # çalışmaya devam eder: klasörleri izler, değişiklikler durulduktan birkaç saniye sonra eşitler; Ctrl+C ile durdurulur
+```
+
+İlk eşitleme seçilen her dosyayı yükler; sonraki eşitlemeler yalnızca değişen, yeniden adlandırılan veya silinen dosyaları gönderir.
+Sunucuda zaten bulunan içerik asla iki kez yüklenmez ve yarıda kesilen bir yükleme kaldığı yerden devam eder. Bir eşitlemeden sonra
+sunucu klasörü kişisel projeler için ayrılmış kendi kulvarında dizinler (varsayılan olarak son eşitlemeden yaklaşık bir dakika sonra);
+ardından klasörü aramada, yapay zekâ sohbetinde ve MCP üzerinden bulursunuz.
+
+`contextindex-agent status`; sunucuyu, hesabınızı, cihazı, bekleyen değişiklikleri, atlanan dosyaları ve dizin durumuyla birlikte her
+klasörü ve depolama alanınızı gösterir. `contextindex-agent pause` ve `resume`, bir klasörün eşitlenmesini durdurur ve yeniden başlatır.
+
+Aracın asla yüklemediği ve bunun yerine bildirdiği dosyalar:
+
+- **Gizli bilgi içeriyor gibi görünen dosyalar** (yapılandırma dosyalarındaki anahtarlar, belirteçler, parolalar). Gizli bilgiyi
+  klasörün dışına taşıyın veya dosyayı dışlayın; ondan hiçbir şey bilgisayardan çıkmaz.
+- **Bulut yer tutucuları** (Windows'ta yalnızca çevrimiçi olan OneDrive ve Dropbox dosyaları); böylece bir eşitleme bunları indirmez.
+- **Kilitli dosyalar** (başka bir programda özel olarak açık olanlar); bunlar bir sonraki eşitlemede alınır.
+- **Boyut sınırını aşan dosyalar** ve sunucunun saklayamayacağı adlara sahip dosyalar (örneğin yalnızca Unicode normalleştirmesi
+  bakımından farklılık gösteren iki ad).
+
+## Bir klasörü veya bilgisayarı kaldırma {#remove}
+
+```bash
+contextindex-agent remove ~/src/my-app                        # eşitlemeyi durdurur; sunucudaki kopya korunur ve aranabilir kalır
+contextindex-agent remove ~/src/my-app --delete-server-copy   # sunucudaki kopyayı ve kişisel projesini de siler
+contextindex-agent logout                                     # bu cihazı iptal eder, belirteci ve yerel durumu siler
+```
+
+Cihazı panoda iptal etmek, sunucuda `logout` ile aynı etkiye sahiptir: araç bir sonraki isteğinde durur.
+
+## Ayarlar, proxy'ler ve sertifikalar {#settings}
+
+`contextindex-agent configure`, geçerli ayarları ve her birinin nereden geldiğini gösterir. Araç, sistem proxy'sini (Windows'ta
+WinHTTP ve PAC ayarları, diğer sistemlerde `HTTPS_PROXY` ve `NO_PROXY`) oturum açmış kullanıcının kimlik bilgileriyle kullanır. TLS'i
+denetleyen bir proxy veya özel bir sertifika yetkilisinin sertifikasını kullanan bir sunucu için o kök sertifikayı ekleyin:
+
+```bash
+contextindex-agent configure --proxy http://proxy.example.org:8080
+contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
+```
+
+Ayarlar, en yüksek öncelikli olandan başlayarak şu kaynaklardan gelir: kilitli bir makine yapılandırması, komut satırı seçenekleri,
+`CONTEXTINDEX_AGENT_*` ortam değişkenleri, kullanıcı yapılandırmanız ve makine yapılandırması. Dosyaların bulunduğu yerler:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Makine yapılandırması | `%ProgramData%\ContextIndex Agent\agent.json` | `/Library/Application Support/ContextIndex Agent/agent.json` | `/etc/contextindex-agent/agent.json` |
+| Kullanıcı yapılandırması | `%APPDATA%\ContextIndex Agent\agent.json` | `~/Library/Application Support/ContextIndex Agent/agent.json` | `~/.config/contextindex-agent/agent.json` |
+| Durum ve cihaz belirteci | `%LOCALAPPDATA%\ContextIndex Agent` | `~/Library/Application Support/ContextIndex Agent` | `~/.local/state/contextindex-agent` |
+| Günlükler | `%LOCALAPPDATA%\ContextIndex Agent\logs` | `~/Library/Logs/ContextIndex Agent` | `~/.local/state/contextindex-agent/logs` |
+
+Durum, eşitlenen dosyaların yollarını, boyutlarını, zamanlarını ve karmalarını tutar, içeriklerini asla tutmaz.
+
+## Güncelleme ve kaldırma {#update}
+
+Güncellemek için yürütülebilir dosyayı daha yeni bir arşivdekiyle değiştirin; kayıt ve klasörler korunur. Sunucu daha yeni bir araç
+gerektirdiğinde araç bunu belirtir ve güncellenene kadar eşitlemeyi durdurur. Kaldırmak için `contextindex-agent logout` komutunu
+çalıştırın, ardından yürütülebilir dosyayı ve yukarıdaki tablodaki klasörleri silin.
+
+## Sorun giderme {#troubleshooting}
+
+Her komut bir çıkış koduyla sona erer: `0` tamamlandı, `1` olumsuz bir sonuçla tamamlandı (örneğin bir klasör tamamen
+eşitlenemedi), `2` hatalı kullanım veya reddedildi, `3` sunucuya ulaşılamadı, `4` sunucu cihazı reddetti.
+
+| Mesaj veya belirti | Yapılacaklar |
+|---|---|
+| *Araç yalnızca HTTPS ile bağlanır* | Sunucunun `https://` adresini kullanın. Şifresiz HTTP yalnızca aynı bilgisayardaki bir sunucu için çalışır. |
+| *Kayıt kodu geçersiz, süresi dolmuş veya zaten kullanılmış* | Panoda yeni bir kod oluşturun; bir kod yalnızca bir kez ve yalnızca sizin hesabınız için çalışır. |
+| *zaten 5 bağlı cihaz var* | Artık kullanmadığınız bir cihazı <span class="ci-ui" data-key="AgentDevicesTitle">Cihazlarım</span> altında iptal edin, ardından yeniden kaydolun. |
+| *İstemci aracı kapalı* veya hemen `4` çıkış kodu | Yönetici istemci aracını kapatmıştır veya hesabınıza izin vermemektedir. Yöneticinize başvurun. |
+| Daha sonra `run` veya `sync` komutundan `4` çıkış kodu | Cihaz iptal edilmiştir (panoda, bir yönetici tarafından veya kopyalanmış bir belirteç tespit edildiği için) ya da hesabınız devre dışı bırakılmıştır. Yeni bir kodla yeniden kaydolun. |
+| `3` çıkış kodu, *ulaşılamadı* | Adresi, ağı ve proxy ayarlarını (yukarıda) kontrol edin. `run` değişikliklerinizi saklar ve kendiliğinden yeniden dener. |
+| TLS veya sertifika hataları | Bir proxy TLS'i denetliyor veya sunucu özel bir sertifika yetkilisi kullanıyor: kök sertifikasını `configure --extra-root-certificate` ile ekleyin. |
+| `status` çıktısında *kota aşıldı* | Sunucudaki depolama alanınız dolmuştur. Artık ihtiyacınız olmayan klasörleri `--delete-server-copy` ile kaldırın veya daha büyük bir kota isteyin. |
+| Bir dosya aramada bulunamıyor | `contextindex-agent status` komutunu çalıştırın: atlanan dosyaları nedeniyle (gizli bilgi, yer tutucu, kilitli, çok büyük, dışlanmış) ve son dizinleme çalıştırmasının durumunu listeler. |
+| macOS: *Apple, "contextindex-agent" programını doğrulayamadı* | Karantina işaretini kaldırın (bkz. [Kurulum](#install)). Belgeler, Masaüstü veya İndirilenler klasörlerindeki klasörler, **Sistem Ayarları → Gizlilik ve Güvenlik** altında terminal için izninizi gerektirebilir. |
+| Linux: `run` değişiklikleri yalnızca birkaç dakikada bir alıyor | Dosya izleyici sınırına ulaşılmıştır (`fs.inotify.max_user_watches`) ve araç yeniden taramalara geri döner; sınırı yükseltin veya değişikliklerden sonra `sync` komutunu çalıştırın. |
+
+Araç her gün için bir günlük dosyası yazar (`agent-YYYYMMDD.log`, 7 gün saklanır, klasörü yukarıdaki tabloda). Günlük asla dosya
+içeriği veya cihaz belirteci içermez.
