@@ -20,6 +20,9 @@ public sealed class PluginBuiltInInventoryTests(PluginUiServerFixture fixture, P
         await Expect(Page.Locator("[data-ui-id='admin.plugins.tabs.link'][aria-current=page]")).ToHaveAttributeAsync("data-ui-key", "installed");
         await Expect(Page.Locator("[data-ui-id='admin.plugins.assemblies.card.builds'][data-ui-key='sample-proto']")).ToBeVisibleAsync();
         Assert.True(await Page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= window.innerWidth"));
+        // The link's #plugin-assemblies is revealed once the plugins are loaded: scrolled to and focused (ci.reveal, a moment after the
+        // render). Pressing a key before that let the reveal take the focus between the chip's focus and the key, and the key was lost.
+        await Expect(Page.Locator("#plugin-assemblies")).ToBeFocusedAsync();
         var chip = Page.Locator("[data-testid=plugin-filter][data-ui-key=built-in]");
         await chip.PressAsync("Space");
         await Expect(chip).ToHaveAttributeAsync("aria-pressed", "true");

@@ -284,7 +284,7 @@ jobs:
         with:
           dotnet-version: "11.0.x"
       - name: Workflow policy (pinned actions, minimal permissions, gated publishing)
-        run: python3 scripts/ci/check-workflows.py && python3 scripts/ci/test-check-workflows.py
+        run: python3 scripts/ci/check-workflows.py && python3 scripts/ci/test-check-workflows.py && python3 scripts/ci/test-rerun-capacity.py
       - name: Vulnerable NuGet packages (direct and transitive)
         run: scripts/ci/check-vulnerable-packages.sh
       - name: Release script self-test (tag validation, release notes, checksums)

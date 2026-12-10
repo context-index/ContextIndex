@@ -9,6 +9,7 @@ using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ContextIndex.TestSupport;
 using Npgsql;
 using static Microsoft.Playwright.Assertions;
 
@@ -85,7 +86,7 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
                 Password = string.IsNullOrEmpty(real?.Password) ? secret : real.Password, SslMode = ConnectorSslModes.Disable,
                 CertificateValidation = ConnectorCertificateValidation.None, ConnectTimeoutSeconds = 3,
             }, CancellationToken.None));
-        var name = "contextindex_e2e_" + Guid.NewGuid().ToString("N")[..8];
+        var name = TestPostgresDatabases.NewName("browser");
         try
         {
             await GotoAsync("/admin/database");
@@ -141,7 +142,7 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
     {
         var connection = Environment.GetEnvironmentVariable("CONTEXTINDEX_TEST_POSTGRES");
         Assert.SkipWhen(string.IsNullOrWhiteSpace(connection), "Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.");
-        var builder = new NpgsqlConnectionStringBuilder(connection) { Database = "contextindex_e2e_" + Guid.NewGuid().ToString("N")[..8] };
+        var builder = new NpgsqlConnectionStringBuilder(connection) { Database = TestPostgresDatabases.NewName("browser") };
 
         await GotoAsync("/admin/database");
         await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
@@ -218,7 +219,7 @@ public sealed class DatabaseTests(ServerFixture fixture, PlaywrightFixture playw
             // The management database: Test reports the missing privilege with the fix, Save is refused.
             var connection = new NpgsqlConnectionStringBuilder(TestPostgresRoles.AdminConnectionString)
             {
-                Username = role, Password = password, Database = "contextindex_e2e_" + Guid.NewGuid().ToString("N")[..8], Timeout = 5,
+                Username = role, Password = password, Database = TestPostgresDatabases.NewName("browser"), Timeout = 5,
             };
             await Page.GetByTestId("change-database").GetByText("PostgreSQL + pgvector", new() { Exact = true }).ClickAsync();
             await ConnectionString.FillAsync(connection.ConnectionString);
