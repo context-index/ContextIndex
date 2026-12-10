@@ -95,7 +95,10 @@ public sealed class SetupTokenTests : IDisposable
         var plain = SetupTokenBanner.Render(lines, colors: false);
         Assert.Contains("ABCDE-FGHJK-MNPQR-STUVW", plain, StringComparison.Ordinal);
         Assert.Contains("http://localhost:5184/account/setup", plain, StringComparison.Ordinal);
-        Assert.Contains("(30 minutes)", plain, StringComparison.Ordinal);
+        Assert.Contains("Valid for:    30 minutes (until ", plain, StringComparison.Ordinal);
+        // The zone is spelled out, so a server on UTC (a container) does not look an hour off to a reader in another zone.
+        Assert.Matches(@"until \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC[+-]\d{2}:\d{2}\)", plain);
+        Assert.Matches(@"^12:30 UTC[+-]\d{2}:\d{2}$", SetupTokenBanner.ServerTime(new DateTimeOffset(2026, 12, 10, 12, 30, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 10, 12, 30, 0))), "HH:mm"));
         Assert.Contains("contextindex setup-token --new", plain, StringComparison.Ordinal);
         Assert.DoesNotContain("\u001b[", plain, StringComparison.Ordinal);
         Assert.Contains("\u001b[", SetupTokenBanner.Render(lines, colors: true), StringComparison.Ordinal);
@@ -207,7 +210,7 @@ public sealed class SetupTokenTests : IDisposable
         var status = await CliRunner.RunAsync(factory.DataDirectory, null, "setup-token");
         Assert.Equal(0, status.ExitCode);
         Assert.Contains("contextindex setup-token --new", status.Output, StringComparison.Ordinal);
-        Assert.Contains("valid until", status.Output, StringComparison.Ordinal);
+        Assert.Contains("valid for", status.Output, StringComparison.Ordinal);
 
         var issued = await CliRunner.RunAsync(factory.DataDirectory, null, "setup-token", "--new");
         Assert.Equal(0, issued.ExitCode);
