@@ -529,11 +529,12 @@ public sealed class ExtensionPointTests
     public async Task The_plugin_catalog_is_shown_only_when_a_trusted_publisher_signed_it()
     {
         var publisher = PublisherKeys.Generate();
-        var index = Encoding.UTF8.GetBytes("""
+        // acme.future needs the revision after the current one, so it stays incompatible whenever the plugin API grows.
+        var index = Encoding.UTF8.GetBytes($$"""
             {"format":"contextindex-plugin-catalog","formatVersion":1,"version":"2026.11.25","plugins":[
               {"id":"contextindex.mcp-write","name":"MCP write tools","version":"1.0.0","publisher":"ContextIndex","url":"https://example.org/mcp",
                "capabilities":["mcp-tools","no-such-capability"],"pluginApi":"1.3","premium":true},
-              {"id":"acme.future","name":"Future","version":"1.0.0","pluginApi":"1.9"}]}
+              {"id":"acme.future","name":"Future","version":"1.0.0","pluginApi":"1.{{PluginApiRevisions.Current + 1}}"}]}
             """);
         var signature = PackageSigner.Sign(new Dictionary<string, string> { ["index.json"] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(index)) },
             PluginCatalogService.CatalogId, "2026.11.25", "ContextIndex", publisher.PrivateKeyPem);
