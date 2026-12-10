@@ -32,6 +32,10 @@ arşivini içerir. Panodaki sayfa, sunucunuzun sürümüne ait arşivlere bağla
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
+macOS ve Linux için ayrıca aracı bilgisayarın tüm kullanıcıları için kuran, arka planda çalıştıran ve BT ekibinden veya bir MDM'den
+gelen bir makine yapılandırmasını alan yükleyici paketleri (`.pkg`, `.deb`, `.rpm`) de vardır:
+[macOS ve Linux için istemci aracı paketleri](./client-agent-macos-linux).
+
 Her arşiv kendi kendine yeterli tek bir yürütülebilir dosya (`contextindex-agent`, Windows'ta `contextindex-agent.exe`; .NET kurulumu
 gerekmez), kısa bir `README.md`, lisans dosyaları ve `VERSION` içerir. Sürümdeki `SHA256SUMS.txt` dosyası her arşivin sağlama
 toplamını listeler; aracı çalıştırmadan önce bunu kontrol edin ([İndirilen bir dosyayı doğrulama](./verify-download)):

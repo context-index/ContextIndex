@@ -33,6 +33,10 @@ Agents. Die Seite im Dashboard verlinkt auf die Archive der Version deines Serve
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
+Für macOS und Linux gibt es zusätzlich Installationspakete (`.pkg`, `.deb`, `.rpm`), die den Agent für alle Benutzer des Computers
+einrichten, ihn im Hintergrund ausführen und eine Maschinenkonfiguration von der IT oder einem MDM übernehmen:
+[Client-Agent-Pakete für macOS und Linux](./client-agent-macos-linux).
+
 Jedes Archiv enthält eine eigenständig ausführbare Datei (`contextindex-agent`, unter Windows `contextindex-agent.exe`; keine
 .NET-Installation nötig), eine kurze `README.md`, die Lizenzdateien und `VERSION`. Die `SHA256SUMS.txt` des Releases führt die Prüfsumme
 jedes Archivs auf; prüfe sie, bevor du den Agent ausführst ([Einen Download überprüfen](./verify-download)):

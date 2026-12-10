@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# rpmlint settings of the client agent's RPM package (rpmlint -c packaging/rpm-agent/rpmlint.toml;
+# .github/workflows/installer-agent-rpm.yml). Only deliberate findings are filtered, each with its reason; warnings stay visible.
+Filters = [
+    # Automatic dependencies are off (the bundled .NET runtime would become wrong Provides), so the runtime libraries are named
+    # explicitly; ICU and OpenSSL are loaded at run time and have no fixed soname.
+    'E: explicit-lib-dependency (libgcc|libstdc\+\+|libicu|openssl-libs)$',
+    # The release notes are the GitHub release; the spec has no changelog of its own.
+    'E: no-changelogname-tag',
+    # A .NET single-file executable carries its managed code and bundled libraries after the ELF image, as published.
+    'E: unstripped-binary-or-object',
+]
