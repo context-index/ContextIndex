@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-475 screenshots, 8496 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `10f5051e`.
+475 screenshots, 8496 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `a6d20c31`.
 
 | Status | Variants |
 |---|---|
-| valid | 8496 |
-| outdated | 0 |
+| valid | 8370 |
+| outdated | 126 |
 | missing | 0 |
 | failed | 0 |
 
@@ -187,8 +187,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 366 | 6133 | admin | 18/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 366 | 6133 | admin | 18/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 366 | 6134 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 366 | 6134 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -201,7 +201,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 366 | 6133 | admin | 18/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 366 | 6134 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -211,7 +211,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 366 | 6133 | admin | 18/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 366 | 6134 | admin | 0/18 |  |
 
 ### explorer
 
@@ -555,8 +555,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -580,7 +580,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 366 | 6133 | workspace | 18/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 366 | 6134 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -1219,3 +1219,15 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginStoreBrowse | 10 |
 | Recover | 10 |
 | ResetPassword | 10 |
+
+## Not valid
+
+| Screenshot | Variants | Status | Reason |
+|---|---|---|---|
+| `embeddings/accelerators` | all | outdated | changed: code, text |
+| `embeddings/calibration` | all | outdated | changed: code, text |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
+| `release-notes/new-for-you` | all | outdated | changed: code |
+| `release-notes/page` | all | outdated | changed: code, capture |
+| `search/reranked` | all | outdated | changed: code, text |

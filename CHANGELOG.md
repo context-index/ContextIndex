@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **All release notes in one place:** the documentation site has a *Release notes* page with every version (highlights first, then
+  every section), newest first, generated from this changelog at every build of the site: <https://docs.contextindex.ch/docs/release-notes>.
+  Each version has a stable anchor (e.g. `#0-9-0-beta-3`) and links to its GitHub release. The in-app *Release notes* page links to it
+  (*All release notes*, in the user's language), the documentation footer has a *What's new* link, and every GitHub release names it.
+
 ## [0.9.0-beta.3] - 2026-12-10
 
 ### Highlights

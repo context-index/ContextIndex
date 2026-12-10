@@ -240,6 +240,8 @@ const all: Items = [
     },
     // A plain doc item: its label is the page's (translated) title. An empty category kept the English label in every locale.
     {type: 'doc', id: 'benchmarks/index'},
+    // Generated from CHANGELOG.md at every build (scripts/release-notes.cjs); its label is the page's translated title.
+    {type: 'doc', id: 'release-notes'},
     {
       type: 'category',
       label: 'About',
@@ -263,7 +265,7 @@ const sidebars: SidebarsConfig = {
   userGuide: section('User guide'),
   administration: section('Administration & configuration', 'Plugins'),
   developers: section('Developer guide'),
-  reference: section('CLI reference', 'MCP', 'HTTP API', 'Troubleshooting', 'benchmarks/index', 'About'),
+  reference: section('CLI reference', 'MCP', 'HTTP API', 'Troubleshooting', 'benchmarks/index', 'release-notes', 'About'),
 };
 
 export default sidebars;
