@@ -271,7 +271,9 @@ public static class CoreCommands
             var state = tokens.GetState();
             c.Line(state switch
             {
-                { Exists: true, Expired: false, ExpiresAt: { } expires } => $"A setup token is valid until {expires.ToLocalTime():yyyy-MM-dd HH:mm:ss zzz}.",
+                { Exists: true, Expired: false, ExpiresAt: { } expires } =>
+                    $"A setup token is valid for {Math.Max(1, (int)Math.Ceiling((expires - DateTimeOffset.UtcNow).TotalMinutes))} more minute(s) " +
+                    $"(until {ContextIndex.Infrastructure.Setup.SetupTokenBanner.ServerTime(expires)}).",
                 { Exists: true } => "The last setup token has expired.",
                 _ => "No setup token has been issued yet.",
             });

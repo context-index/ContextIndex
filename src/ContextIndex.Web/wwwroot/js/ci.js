@@ -600,9 +600,24 @@ if (window.matchMedia) {
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => resolveTheme());
 }
 
+// Times in the reader's time zone: <time datetime="<UTC>" data-ci-local-time> (the server renders its own time with the zone spelled
+// out as the fallback; a server in a container usually runs on UTC, so its bare time looks an hour or more off to the reader).
+function localTimes() {
+    const lang = document.documentElement.lang || undefined;
+    document.querySelectorAll("time[data-ci-local-time]").forEach(element => {
+        const at = new Date(element.getAttribute("datetime"));
+        if (Number.isNaN(at.getTime())) return;
+        element.textContent = at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+        element.title = at.toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" });
+    });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", localTimes);
+else localTimes();
+
 // Enhanced navigation of static pages may replace the <html> attributes: re-apply the theme.
 function reapplyTheme() {
     resolveTheme();
+    localTimes();
 }
 if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
     window.Blazor.addEventListener("enhancedload", reapplyTheme);

@@ -16,17 +16,29 @@ namespace ContextIndex.Infrastructure.Setup;
 /// </summary>
 public static class SetupTokenBanner
 {
+    /// <summary>
+    /// The server's time of <paramref name="at"/> with its zone spelled out ("2026-12-10 09:30:00 UTC+00:00"): a server in a container
+    /// usually runs on UTC while the reader's clock does not, so a bare time looks an hour or more off and the token seems expired.
+    /// </summary>
+    public static string ServerTime(DateTimeOffset at, string format = "yyyy-MM-dd HH:mm:ss")
+    {
+        var local = at.ToLocalTime();
+        var offset = local.Offset;
+        var zone = "UTC" + (offset < TimeSpan.Zero ? "-" : "+") + offset.ToString(@"hh\:mm", CultureInfo.InvariantCulture);
+        return local.ToString(format, CultureInfo.InvariantCulture) + " " + zone;
+    }
+
     /// <summary>The banner text (without colours).</summary>
     public static IReadOnlyList<string> Lines(IssuedSetupToken token, string? setupUrl)
     {
-        var expires = token.ExpiresAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture);
         var minutes = Math.Max(1, (int)Math.Round((token.ExpiresAt - token.IssuedAt).TotalMinutes)).ToString(CultureInfo.InvariantCulture);
         var lines = new List<string>
         {
             "ContextIndex first-run setup",
             "",
             "Setup token:  " + token.Value,
-            $"Valid until:  {expires} ({minutes} minutes)",
+            // The duration first: it does not depend on the time zone of the server or of the reader.
+            $"Valid for:    {minutes} minutes (until {ServerTime(token.ExpiresAt)})",
         };
         if (!string.IsNullOrEmpty(setupUrl)) lines.Add("Setup page:   " + setupUrl);
         lines.Add("");
