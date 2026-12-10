@@ -151,6 +151,52 @@ Gli amministratori vedono **solo metadati**: proprietario, nome, piattaforma, ve
 revoca, mai un token o un file. Il proprietario riceve una notifica nell'app quando viene collegato un nuovo dispositivo ([Le mie
 notifiche](../user-guide/my-notifications)). Dettagli degli endpoint: [API HTTP: agente client](../http-api/reference/client-agent).
 
+## Approvazione nel browser {#browser-approval}
+
+Gli utenti possono collegare un computer senza codice: `contextindex-agent enroll <server>` avvia una richiesta e mostra un codice breve; l'utente
+la approva su `/account/agent/connect` in una sessione del browser autenticata (single sign-on, passkey e verifica in due passaggi si applicano come per
+ogni accesso). L'agente interroga il server finché la richiesta non viene approvata, rifiutata o scade; il token di dispositivo viene consegnato una sola volta, alla prima interrogazione
+dopo l'approvazione, e ne viene memorizzato solo l'hash. Le richieste scadono dopo i minuti del codice di registrazione del criterio, il loro avvio è limitato
+per indirizzo come la registrazione, e a un agente che interroga troppo spesso viene chiesto di rallentare. Il dispositivo appartiene all'utente che
+lo approva; il criterio, l'autorizzazione dell'utente e il limite di dispositivi vengono verificati all'approvazione e di nuovo alla consegna. Registrato nell'audit come
+`agent.connect-approved` e `agent.connect-denied`; la consegna come `agent.device-enrolled` (tramite `browser`).
+
+## Download dell'agente su questo server {#agent-downloads}
+
+La scheda <span class="ci-ui" data-key="AgentTabDownloads">Download</span> memorizza sul server i pacchetti dell'agente della versione del server, così
+gli utenti li scaricano dalla dashboard anziché da GitHub (utile quando GitHub è bloccato e per i siti offline).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="La scheda dei download: versione, origine e firma del proprietario dei pacchetti memorizzati, i file con il loro SHA-256, recupero e importazione"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **I pacchetti**: versione, origine (recuperati o importati), chi li ha memorizzati, se la firma del proprietario è stata verificata, e ogni
+   file con la sua dimensione e il suo SHA-256.
+2. **Recupera dalla release** scarica in background i programmi di installazione e gli archivi della versione del server dalla sua release su GitHub
+   (richiede che il controllo degli aggiornamenti sia consentito e l'accesso HTTPS a GitHub; valgono le stesse regole in uscita del controllo degli aggiornamenti).
+3. **Importa** prende i file dal tuo computer (siti offline): il `SHA256SUMS.txt` della release, `SHA256SUMS.txt.sig` quando è
+   pubblicato, e i pacchetti `contextindex-agent-<version>-<rid>`.
+
+Ogni file viene verificato con `SHA256SUMS.txt` prima che ne venga offerto uno; quando la release pubblica `SHA256SUMS.txt.sig`, il server
+verifica la firma del proprietario con la chiave pubblica di release integrata nel server e rifiuta un elenco che non riesce a verificare. I pacchetti di
+un'altra versione vengono rifiutati. Rimuovendo i pacchetti, la pagina torna a rimandare alla release.
+
+| Attività | API HTTP | CLI |
+|---|---|---|
+| Mostrare i pacchetti | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Recuperare dalla release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importare | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Rimuovere | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Registrato nell'audit come `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` e, per ogni
+download di un utente, `agent.package-downloaded`.
+
 ## Cartelle sincronizzate e progetti personali {#synced-folders}
 
 Ogni cartella che un utente aggiunge nell'agente diventa una cartella di un [progetto personale](./users-and-access#personal-projects): uno nuovo con
