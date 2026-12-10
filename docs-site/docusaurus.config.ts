@@ -5,6 +5,7 @@
 import {copyFile, mkdir, writeFile} from 'node:fs/promises';
 import {existsSync, readFileSync} from 'node:fs';
 import {readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
+import {writeReleaseNotesPages} from './scripts/release-notes.cjs';
 import {themeInlineScript} from './src/components/themeChoice';
 import path from 'node:path';
 import type {Config, LoadContext, Plugin} from '@docusaurus/types';
@@ -153,6 +154,12 @@ function docsIndexPlugin(context: LoadContext): Plugin {
   };
 }
 
+/*
+ * The "Release notes" page (docs/release-notes, every language) is generated from ../CHANGELOG.md each time this configuration loads
+ * (start and build), before the docs plugin reads the pages: scripts/release-notes.cjs. The generated files are not committed.
+ */
+writeReleaseNotesPages(__dirname);
+
 const config: Config = {
   title: 'ContextIndex',
   tagline: 'Project knowledge, ready for your AI agents.',
@@ -260,7 +267,7 @@ const config: Config = {
           to: '/docs/cli',
           label: 'Reference',
           position: 'left',
-          activeBaseRegex: '/docs/(cli|mcp|http-api|troubleshooting|benchmarks|about)(/|$)',
+          activeBaseRegex: '/docs/(cli|mcp|http-api|troubleshooting|benchmarks|release-notes|about)(/|$)',
         },
       ],
     },
