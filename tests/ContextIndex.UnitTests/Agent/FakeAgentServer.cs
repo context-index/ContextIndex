@@ -197,7 +197,7 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
             var create = JsonSerializer.Deserialize(body, Json.CreateClientSourceRequest)!;
             var source = new Source
             {
-                Id = Guid.NewGuid(), RootId = create.RootId, ProjectId = create.ExistingProjectId ?? "u-" + RandomId(), DisplayName = create.ProjectName ?? create.DisplayName,
+                Id = Guid.NewGuid(), RootId = create.RootId, ProjectId = create.ExistingProjectId ?? "u-" + RandomId(), DisplayName = create.ProjectName is { } projectName ? projectName : create.DisplayName,
                 GitRemote = create.GitRemote, ActiveDevice = DeviceId,
             };
             Sources[source.Id] = source;

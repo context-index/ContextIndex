@@ -309,6 +309,45 @@ public sealed class ClientSyncProtocolTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task A_folder_of_an_existing_personal_project_names_it_by_its_stored_id_and_only_for_its_owner(bool postgres)
+    {
+        var (host, database) = await CreateAsync(postgres);
+        try
+        {
+            var alice = await host.CreateUserAsync("alice", Roles.Reader);
+            var bob = await host.CreateUserAsync("bob", Roles.Reader);
+            var aliceDevice = await host.AddDeviceAsync(alice);
+            var bobDevice = await host.AddDeviceAsync(bob);
+            var (projectId, _) = await host.AddSourceAsync(alice, aliceDevice, "app");
+
+            // Another spelling of the id (case, surrounding blanks) reaches the stored project; the folder, its audit entry and the answer carry
+            // the stored id.
+            var (sameProject, second) = await host.AddSourceAsync(alice, aliceDevice, "docs", existingProjectId: "  " + projectId.ToUpperInvariant() + " ");
+            Assert.Equal(projectId, sameProject);
+            Assert.Equal(projectId, (await SourceAsync(host, second)).ProjectId);
+            Assert.Contains(await AuditAsync(host, ClientSourceAuditActions.SourceAdded),
+                a => a.Details is { } details && details.StartsWith("project: " + projectId + ";", StringComparison.Ordinal) && details.Contains("existing", StringComparison.Ordinal));
+
+            // Another user's project and an id with a line break do not exist for the caller (404, no existence oracle, nothing stored).
+            using var bobClient = host.Device(bobDevice);
+            foreach (var existing in new[] { projectId, projectId + "\r\nforged log line" })
+            {
+                var response = await bobClient.PostAsync(Url(Routes.Sources),
+                    Json(new CreateClientSourceRequest(Guid.NewGuid(), "app") { ExistingProjectId = existing }, Types.CreateClientSourceRequest));
+                Assert.Equal(404, (await ProblemAsync(response)).Status);
+            }
+            Assert.Equal(2, await host.WithDbAsync(db => db.ClientSources.AsNoTracking().CountAsync(s => s.ProjectId == projectId)));
+            Assert.Equal(0, await host.WithDbAsync(db => db.ClientSources.AsNoTracking().CountAsync(s => s.OwnerUserId == bob)));
+        }
+        finally
+        {
+            await DisposeAsync(host, database);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task Another_user_can_neither_read_nor_write_someone_elses_area_nor_learn_which_content_it_holds(bool postgres)
     {
         var (host, database) = await CreateAsync(postgres);
