@@ -44,12 +44,25 @@ Yöneticiler **yalnızca meta verileri** görür: sahip, ad, platform, araç sü
 dosya görmez. Yeni bir cihaz bağlandığında sahibi uygulama içi bir bildirim alır ([Bildirimlerim](../user-guide/my-notifications)).
 Uç nokta ayrıntıları: [HTTP API: istemci aracı](../http-api/reference/client-agent).
 
+## Eşitlenen klasörler ve kişisel projeler {#synced-folders}
+
+Bir kullanıcının araçta eklediği her klasör, bir [kişisel projenin](./users-and-access#personal-projects) klasörü olur: rastgele bir
+`u-` kimliği ve kendi bilgi veritabanı (varsayılan olarak SQLite, sunucu PostgreSQL kullandığında da) olan yeni bir proje ya da aynı
+kullanıcının mevcut bir kişisel projesi. Her eşitleme **ayrı bir şeritte** dizinlenir: varsayılan olarak aynı anda bir kişisel çalışma,
+en fazla %50 CPU, son tamamlamadan 60 saniye sonra başlar; böylece art arda yapılan kaydetmeler tek bir çalışma oluşturur (ilke: kişisel
+dizinleme). Şirket projeleri onu asla beklemez. Yalnızca değiştirilen, yeniden adlandırılan ve silinen dosyalar yeniden dizinlenir.
+Sonuçları aramada, yapay zekâ sohbetinde ve MCP'de yalnızca sahibi bulur; yöneticiler yalnızca meta verileri görür.
+
+Kullanıcı bir klasörü araçtan kaldırdığında, klasörün **sunucudaki kopyası korunur** ve kullanıcı onun da silinmesini isteyene kadar
+aranabilir kalır; o zaman dizini ve yalnızca onun kullandığı içerik silinir (son klasörüyse kişisel projeyle birlikte). Protokol,
+[İstemci aracı eşitleme protokolü](../developer-guide/client-agent-protocol#folders) sayfasında açıklanır.
+
 ## Denetim ve kullanım istatistikleri
 
 Her adım denetlenir: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` ve `agent.token-reuse-detected` ([Güvenlik ve
-denetim](./security-and-audit)). Bir aracın istekleri `agent` kanalı ve `device:<id>` kimlik bilgisiyle kaydedilir; belirteçler ve
-kodlar asla günlüğe yazılmaz.
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` ve
+`agent.source-removed` ([Güvenlik ve denetim](./security-and-audit)). Bir aracın istekleri `agent` kanalı ve `device:<id>` kimlik
+bilgisiyle kaydedilir; belirteçler ve kodlar asla günlüğe yazılmaz.
 
 Kayıt, istemci adresi başına (tek bir kurumsal adresin arkasındaki çok sayıda çalışana göre boyutlandırılmış) ve kod başına
 sınırlandırılır; bir cihazın istekleri cihaz başına sınırlandırılır. Anonim [kullanım istatistikleri](./usage-statistics) kodları,
