@@ -31,7 +31,19 @@ public sealed partial class ParityGuardTests(ParityGuardTests.Fixture fixture) :
         ["POST /api/agent/v1/hello"] = "The client agent protocol (the agent's handshake with its device token).",
         ["POST /api/agent/v1/token/confirm"] = "The client agent protocol (the agent confirms its rotated device token).",
         ["POST /api/agent/v1/logout"] = "The client agent protocol (contextindex-agent logout).",
+        ["POST /api/agent/v1/sources/{sourceId}/sessions"] = AgentSync,
+        ["PUT /api/agent/v1/sessions/{sessionId}/manifest"] = AgentSync,
+        ["PUT /api/agent/v1/sessions/{sessionId}/changes"] = AgentSync,
+        ["POST /api/agent/v1/sessions/{sessionId}/commit"] = AgentSync,
+        ["DELETE /api/agent/v1/sessions/{sessionId}"] = AgentSync,
+        ["POST /api/agent/v1/blobs/packs"] = AgentSync,
+        ["POST /api/agent/v1/blobs/uploads"] = AgentSync,
+        ["PUT /api/agent/v1/blobs/uploads/{uploadId}/parts/{partNumber}"] = AgentSync,
+        ["POST /api/agent/v1/blobs/uploads/{uploadId}/complete"] = AgentSync,
+        ["POST /api/agent/v1/sources/{sourceId}/takeover"] = "The client agent protocol (the agent takes a synced folder over for its device).",
     };
+
+    private const string AgentSync = "The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.";
 
     private static readonly string[] Mutating = [HttpMethods.Post, HttpMethods.Put, HttpMethods.Patch, HttpMethods.Delete];
 

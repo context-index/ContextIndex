@@ -93,6 +93,16 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `agent.enrollment-failed`, `agent.device-enrolled`, `agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`,
   `agent.token-reuse-detected`), counted (`agent.code.*`, `agent.enroll.*`, `agent.device.revoked.*`, `agent.platform.*`) and
   the owner is notified of a new device (`agent.device_enrolled`). Documentation: Administration > Client agents.
+- **Client agent content store and sync protocol (free core, off by default):** a per-user, content-addressed store
+  (`ContextIndex:ClientAgents:StorageDirectory`, Brotli-compressed, one area per user named by a keyed hash of the user id) and the sync
+  protocol under `/api/agent/v1` for device tokens: sessions with full manifests or deltas (renames and deletes included), the missing
+  content in pages, packs, resumable uploads of large files, commit into a new manifest generation, one device per folder with an explicit
+  takeover, quotas and limits (5 GB per user, 50 MB per file by default) with clear refusals, backpressure (`429`/`503` with
+  `Retry-After`, `507` below `MinimumFreeSpaceMb`), and no cross-user hash lookup. The nightly maintenance expires idle sessions, removes
+  old generations and unused content, and marks folders whose content went missing for a full resync; deleting a personal project
+  removes its content. Audited per session (`agent.sync-started`, `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`,
+  `agent.source-taken-over`, `agent.blobs-collected`) and counted (`agent.sync.*`, `agent.source.taken-over`). See the new
+  [client agent sync protocol](docs-site/docs/developer-guide/client-agent-protocol.md) page.
 
 ### Changed
 

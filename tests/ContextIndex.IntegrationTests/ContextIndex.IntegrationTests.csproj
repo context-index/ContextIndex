@@ -28,6 +28,13 @@
     <!-- The stdio MCP tests start the real command-line tool as a child process; the parity tests read its command catalog. -->
     <ProjectReference Include="..\..\src\ContextIndex.Cli\ContextIndex.Cli.csproj" />
   </ItemGroup>
+  <!-- The client agent engine (its protocol client is tested against the server: ClientSync/AgentClientCompatibilityTests), when present. -->
+  <PropertyGroup Condition="Exists('..\..\src\ContextIndex.Agent.Core\ContextIndex.Agent.Core.csproj')">
+    <DefineConstants>$(DefineConstants);CONTEXTINDEX_AGENT_CORE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('..\..\src\ContextIndex.Agent.Core\ContextIndex.Agent.Core.csproj')">
+    <ProjectReference Include="..\..\src\ContextIndex.Agent.Core\ContextIndex.Agent.Core.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>

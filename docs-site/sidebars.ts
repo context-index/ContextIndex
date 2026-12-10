@@ -140,6 +140,7 @@ const all: Items = [
         'developer-guide/analyzers',
         'developer-guide/testing',
         'developer-guide/database-migrations',
+        'developer-guide/client-agent-protocol',
         'developer-guide/localization',
         'developer-guide/design-system',
         'developer-guide/documentation',

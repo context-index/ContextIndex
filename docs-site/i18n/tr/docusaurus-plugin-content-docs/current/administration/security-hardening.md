@@ -70,6 +70,7 @@ birkaç konuda bilinçli karar vermeniz gerekir. Bu sayfa kontrol listesini suna
 - `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` ayarını kullanmak yerine ContextIndex'i depoların sahibi olan hesapla çalıştırın.
 - Çalışma ağacı politikasını *Otomatik* olarak tutun: Merkezi modda bir deponun çalışma ağaçlarını karıştıran projeleri engeller
   ([Ayarlar](./settings#indexing-defaults)).
+- İstemci aracı: içerik deposunu (`ContextIndex:ClientAgents:StorageDirectory`) şifreli bir birime koyun ve veri diziniyle birlikte yedekleyin; her çalışanın eşitlenen kaynak kodunu içerir. Her kullanıcının, kullanıcı kimliğinin anahtarlı karmasıyla adlandırılan kendi alanı vardır ve hiçbir istek başka bir kullanıcının ne depoladığını açığa çıkarmaz ([İstemci aracı eşitleme protokolü](../developer-guide/client-agent-protocol#isolation)).
 
 ### Veritabanları {#databases}
 

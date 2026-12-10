@@ -764,6 +764,12 @@ lectures auditées (exports et téléchargements).
 
 | Action | Informations consignées |
 |---|---|
+| `agent.sync-started` | Un agent client a ouvert une session de synchronisation d'un dossier synchronisé (manifeste complet ou modifications, génération de base). |
+| `agent.sync-committed` | Une session de synchronisation a été validée : la nouvelle génération du dossier avec ses fichiers, octets, fichiers ajoutés, modifiés, supprimés et renommés et les octets envoyés (des nombres uniquement, jamais de chemins). |
+| `agent.sync-rejected` | Une session de synchronisation a été refusée (stratégie désactivée, dossier suspendu, en pause ou repris par un autre appareil, autre session ouverte, conflit de génération, quota dépassé, serveur occupé). |
+| `agent.sync-aborted` | Une session de synchronisation a été annulée par son agent, ou a expiré après une journée sans activité (son espace réservé est libéré). |
+| `agent.blobs-collected` | Le nettoyage du stockage de contenu de l'agent client a supprimé les données de préparation et envois expirés, les anciennes générations de manifeste et le contenu qu'aucun dossier synchronisé n'utilise plus (nombres et octets). |
+| `agent.source-taken-over` | Un autre appareil du propriétaire a repris un dossier synchronisé ; l'appareil précédent cesse de le synchroniser (appareil d'origine et de destination). |
 | `agent.policy-changed` | La stratégie de l'agent client a été modifiée (activation, rôles, groupes et utilisateurs autorisés, quotas et limites, exclusions, analyse des secrets, durées de validité des codes et des jetons, indexation personnelle, mises à jour : ancien → nouveau). |
 | `agent.notice-raised` | Les administrateurs ont été informés une fois que l'agent client est disponible et désactivé (mode Central, stratégie désactivée). |
 | `agent.code-created` | Un code d'inscription à usage unique pour l'agent client a été créé (propriétaire, usage interactive ou installer, expiration ; seul son hachage est enregistré). |
