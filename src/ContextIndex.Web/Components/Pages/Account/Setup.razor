@@ -71,7 +71,7 @@
     </ul>
     @if (TokenState is { Exists: true, Expired: false, ExpiresAt: { } expires })
     {
-        <p class="ci-help" data-testid="setup-token-valid-until">@L["SetupTokenValidUntil", expires.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture)]</p>
+        <p class="ci-help" data-testid="setup-token-valid-until">@ValidUntil(expires)</p>
     }
     else if (TokenState is { Exists: true, Expired: true })
     {
@@ -239,6 +239,20 @@
 }
 
 @code {
+    /// <summary>
+    /// "The current token is valid until {0}." with {0} as a &lt;time&gt; that js/ci.js shows in the browser's time zone. The fallback
+    /// (no script) is the server's time with its zone spelled out: a server in a container usually runs on UTC, so a bare time looked an
+    /// hour or more off and the token seemed expired.
+    /// </summary>
+    private MarkupString ValidUntil(DateTimeOffset expires)
+    {
+        const string Marker = "__CI_TIME__";
+        var sentence = System.Net.WebUtility.HtmlEncode(L["SetupTokenValidUntil", Marker].Value);
+        var fallback = System.Net.WebUtility.HtmlEncode(ContextIndex.Infrastructure.Setup.SetupTokenBanner.ServerTime(expires, "HH:mm"));
+        var at = expires.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        return new MarkupString(sentence.Replace(Marker, $"<time datetime=\"{at}\" data-ci-local-time>{fallback}</time>", StringComparison.Ordinal));
+    }
+
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
     [SupplyParameterFromQuery] private string? Error { get; set; }
     /// <summary><c>postgresql</c> shows the PostgreSQL form of the database step.</summary>
