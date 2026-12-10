@@ -764,6 +764,12 @@ okuma işlemleridir (dışa aktarma ve indirme).
 
 | Eylem | Kaydedilenler |
 |---|---|
+| `agent.sync-started` | Bir istemci aracı, eşitlenen bir klasör için eşitleme oturumu açtı (tam bildirim veya değişiklikler, temel nesil). |
+| `agent.sync-committed` | Bir eşitleme oturumu tamamlandı: klasörün yeni nesli; dosyalar, baytlar, eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyalar ve yüklenen baytlarla (yalnızca sayılar, asla yollar değil). |
+| `agent.sync-rejected` | Bir eşitleme oturumu reddedildi (ilke kapalı, klasör askıya alınmış, duraklatılmış veya başka bir cihaz tarafından devralınmış, başka bir oturum açık, nesil çakışması, kota aşıldı, sunucu meşgul). |
+| `agent.sync-aborted` | Bir eşitleme oturumu aracısı tarafından iptal edildi veya etkinlik olmadan bir günün ardından süresi doldu (ayrılan alanı serbest bırakılır). |
+| `agent.blobs-collected` | İstemci aracının içerik deposu temizliği; süresi dolmuş hazırlık verilerini ve yüklemeleri, eski bildirim nesillerini ve artık hiçbir eşitlenen klasörün kullanmadığı içeriği kaldırdı (sayılar ve baytlar). |
+| `agent.source-taken-over` | Sahibin başka bir cihazı eşitlenen bir klasörü devraldı; önceki cihaz onu eşitlemeyi bırakır (kaynak ve hedef cihaz). |
 | `agent.policy-changed` | İstemci aracı ilkesi değiştirildi (etkinlik, izin verilen roller, gruplar ve kullanıcılar, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler: eski → yeni). |
 | `agent.notice-raised` | Yöneticilere istemci aracının kullanılabilir ve kapalı olduğu bir kez bildirildi (Central modu, ilke kapalı). |
 | `agent.code-created` | İstemci aracı için tek kullanımlık bir kayıt kodu oluşturuldu (sahibi, amaç interactive veya installer, son geçerlilik; yalnızca karması saklanır). |

@@ -438,6 +438,13 @@ public static partial class AuditActions
         new("usage-statistics.pruned", "Usage statistics data older than its retention was deleted."),
 
         // Client agent (employees sync folders from their computers into personal projects; area and channel "agent")
+        // Sync sessions are audited per session with totals; the blob transfers inside a session are counted in agent.sync-committed.
+        new("agent.sync-started", "A client agent opened a sync session of a synced folder (full manifest or changes, base generation)."),
+        new("agent.sync-committed", "A sync session was committed: the folder's new generation with its files, bytes, added, changed, deleted and renamed files and the bytes uploaded (counts only, never paths)."),
+        new("agent.sync-rejected", "A sync session was refused (policy off, folder suspended, paused or taken over by another device, another session open, generation conflict, quota exceeded, server busy)."),
+        new("agent.sync-aborted", "A sync session was aborted by its agent, or expired after a day without activity (its reserved space is released)."),
+        new("agent.blobs-collected", "The cleanup of the client agent's content store removed expired staging, uploads, old manifest generations and content no synced folder uses anymore (counts and bytes)."),
+        new("agent.source-taken-over", "Another device of the owner took a synced folder over; the previous device stops syncing it (from and to device)."),
         new("agent.policy-changed", "The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new)."),
         new("agent.notice-raised", "The administrators were told once that the client agent is available and switched off (Central mode, policy off)."),
         new("agent.code-created", "A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored)."),

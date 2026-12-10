@@ -769,6 +769,12 @@ Lesezugriffe (Exporte und Downloads).
 
 | Aktion | Aufzeichnung |
 |---|---|
+| `agent.sync-started` | Ein Client-Agent hat eine Sync-Sitzung eines synchronisierten Ordners geöffnet (vollständiges Manifest oder Änderungen, Basisgeneration). |
+| `agent.sync-committed` | Eine Sync-Sitzung wurde übernommen: die neue Generation des Ordners mit Dateien, Bytes, hinzugefügten, geänderten, gelöschten und umbenannten Dateien und den hochgeladenen Bytes (nur Zahlen, nie Pfade). |
+| `agent.sync-rejected` | Eine Sync-Sitzung wurde abgelehnt (Richtlinie aus, Ordner gesperrt, pausiert oder von einem anderen Gerät übernommen, andere Sitzung offen, Generationskonflikt, Kontingent überschritten, Server ausgelastet). |
+| `agent.sync-aborted` | Eine Sync-Sitzung wurde von ihrem Agent abgebrochen oder ist nach einem Tag ohne Aktivität abgelaufen (ihr reservierter Platz wird freigegeben). |
+| `agent.blobs-collected` | Die Bereinigung des Inhaltsspeichers des Client-Agents hat abgelaufene Staging-Daten und Uploads, alte Manifest-Generationen und Inhalte entfernt, die kein synchronisierter Ordner mehr nutzt (Zahlen und Bytes). |
+| `agent.source-taken-over` | Ein anderes Gerät des Besitzers hat einen synchronisierten Ordner übernommen; das bisherige Gerät synchronisiert ihn nicht mehr (von und zu Gerät). |
 | `agent.policy-changed` | Die Richtlinie des Client-Agents wurde geändert (aktiviert, zugelassene Rollen, Gruppen und Benutzer, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indizierung, Updates: alt → neu). |
 | `agent.notice-raised` | Die Administratoren wurden einmalig darauf hingewiesen, dass der Client-Agent verfügbar und ausgeschaltet ist (Modus Central, Richtlinie aus). |
 | `agent.code-created` | Ein einmaliger Registrierungscode für den Client-Agent wurde erstellt (Besitzer, Zweck interactive oder installer, Ablauf; gespeichert wird nur sein Hash). |

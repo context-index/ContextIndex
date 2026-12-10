@@ -104,6 +104,7 @@ public static class ApiEndpoints
         app.MapParityApi();
         app.MapDiagnosticsApi();
         app.MapTopBarIndicators();
+        app.MapClientSyncApi();
         app.MapUiContributions();
         return app;
     }

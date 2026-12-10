@@ -243,6 +243,16 @@ Catalog entries maintained by the operator, for example internally mirrored mode
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | boolean | `false` | Marked as a recommended first choice. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | text | (none) | Further remarks shown in the catalog. |
 
+## Client agent {#client-agents}
+
+The content store of the [client agent](../developer-guide/client-agent-protocol): the folders employees sync from their computers.
+
+| Key | Type | Default | Effect |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | text | (none) | Folder of the content store: one area per user (named by a keyed hash of the user id, never the user name) with the synced files (by content hash, Brotli-compressed), manifests and unfinished uploads. Put it on an encrypted volume; back it up with the data directory. Not set: `<data directory>/client-sync`. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | integer | 1024 | Free space the store keeps on its volume: below it new sync sessions are refused with `503` (Retry-After), and uploads that would go below it with `507`. `0`: no reserve. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | integer | 32 | Uploads (packs, parts, manifests) the server receives at the same time across all devices; more get `429` with Retry-After. |
+
 ## Monitoring {#monitoring}
 
 The resource monitor, request analytics, alerts and the resource budgets of background work. Everything stays in the database; only a configured OpenTelemetry endpoint ([Observability](#observability)) receives telemetry. Thresholds and retention are set in the UI ([Monitoring settings](./monitoring)).

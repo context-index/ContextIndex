@@ -1,0 +1,84 @@
+---
+title: "Sync-Protokoll des Client-Agents"
+description: "Wie der Client-Agent Ordner in den Inhaltsspeicher des jeweiligen Benutzers synchronisiert: Sitzungen, Manifeste, fehlende Inhalte, Packs, fortsetzbare Uploads, Commit, Übernahme durch ein anderes Gerät, Kontingente und Lastdrosselung, Bereinigung."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Der Client-Agent synchronisiert Ordner von den Computern der Mitarbeitenden in ihr jeweiliges persönliches Projekt. Der Server legt die Dateien in
+einem **Inhaltsspeicher** ab: ein Bereich pro Benutzer, in dem jede Datei genau einmal unter ihrem SHA-256-Hash gespeichert wird. Jeder Commit
+eines Ordners schreibt eine neue **Generation** seines Manifests (der Liste der Pfade mit ihren Hashes). Die Indizierung liest die
+festgeschriebene Generation, nie die Festplatte des Agents.
+
+Das Protokoll liegt unter `/api/agent/v1` (Konstanten in `ClientAgentProtocol`, Records in `ContextIndex.Core.ClientAgents`). Es ist nur für
+Aufrufer erreichbar, die sich als Gerät authentifizieren: mit dem Gerätetoken eines registrierten, nicht widerrufenen Geräts, dessen Besitzer
+den Client-Agent verwenden darf. Andere Anmeldeinformationen (Anmeldesitzungen, API-Schlüssel, OAuth-Tokens) werden abgelehnt. Die Endpunkte
+gehören nicht zum öffentlichen OpenAPI-Dokument.
+
+## Eine Synchronisierung Schritt für Schritt {#one-sync}
+
+| Schritt | Anfrage | Was der Server tut |
+|---|---|---|
+| 1. Sitzung öffnen | `POST /sources/{sourceId}/sessions` mit der Basisgeneration und dem Modus (`full` oder `delta`) | Prüft die Richtlinie, das Gerät und den Ordner; lehnt eine zweite offene Sitzung desselben Ordners (`409 session-open`) und eine veraltete Basisgeneration (`409 generation-conflict`) ab. Eine Sitzung gilt 24 Stunden und wird durch jede Anfrage verlängert. |
+| 2. Manifest senden | `PUT /sessions/{id}/manifest` (vollständig) oder `PUT /sessions/{id}/changes` (Änderungen): Brotli-komprimiertes NDJSON | Prüft jeden Eintrag (Pfadregeln, Hash, Größenlimit, Ausschlüsse wie Geheimnisse, Duplikate, Konflikte bei Groß- und Kleinschreibung oder Unicode, Dateilimit) und antwortet mit den abgelehnten Einträgen und den Hashes, die im Bereich des Besitzers fehlen. |
+| 3. Fehlende Inhalte seitenweise abrufen | `GET /sessions/{id}/missing?page=<cursor>` | 10.000 Hashes pro Seite; auf der letzten Seite ist `nextPage` null. |
+| 4. Hochladen | `POST /blobs/packs` (kleine Dateien) oder ein fortsetzbarer Upload (große Dateien) | Prüft jeden Hash gegen den Inhalt, bevor er ihn speichert; Inhalte, die nicht passen, werden als `invalid` gemeldet und nie gespeichert. |
+| 5. Commit | `POST /sessions/{id}/commit` | Lehnt ab, solange Inhalte fehlen (`409 missing-blobs` mit der Liste), schreibt die neue Generation und löst `ClientSourceCommitted` aus, das die Indizierung startet. |
+
+Ein Änderungsmanifest enthält Zeilen vom Typ `upsert`, `delete` und `rename` relativ zur Basisgeneration; ein vollständiges Manifest ersetzt
+sie. Geprüft werden nur Hashes, auf die die Basisgeneration nicht verweist, daher wird eine unveränderte Datei nie erneut übertragen.
+`DELETE /sessions/{id}` bricht eine Sitzung ab.
+
+### Packs und fortsetzbare Uploads {#packs-and-uploads}
+
+Ein Pack ist ein Brotli-komprimierter Strom von Frames: 32 Bytes Hash, eine 8 Byte lange Längenangabe im Big-Endian-Format und der Inhalt.
+Nach der Dekomprimierung ist ein Pack auf 32 MB begrenzt, eine Dekompressionsbombe endet also mit `413 too-large`. Dateien ab 8 MB verwenden
+einen fortsetzbaren Upload: `POST /blobs/uploads` mit Hash und Größe startet ihn (derselbe Hash findet denselben Upload wieder),
+`PUT /blobs/uploads/{id}/parts/{n}` sendet Teil `n` (8 MB, ab 0 nummeriert, der letzte Teil kürzer), `GET /blobs/uploads/{id}` listet die
+bereits empfangenen Teile auf, und `POST /blobs/uploads/{id}/complete` setzt die Datei zusammen und prüft sie. Nach einer Unterbrechung fragt
+der Agent ab, welche Teile vorhanden sind, und sendet den Rest.
+
+## Isolation {#isolation}
+
+Jeder Benutzer hat einen eigenen Bereich, benannt nach einem HMAC der Benutzer-ID mit einem Geheimnis des Speichers (`v1/owner-key`), sodass
+weder der Benutzername noch die ID auf der Festplatte erscheinen. Alle Abfragen gehen ausschließlich in den Bereich des Aufrufers: Ob ein
+anderer Benutzer bestimmte Inhalte besitzt, wird nie preisgegeben (kein Hash-Orakel), daher wird dieselbe Datei zweier Benutzer zweimal
+hochgeladen und zweimal gespeichert. Eine Sitzung, ein Upload oder ein Ordner eines anderen Benutzers liefert `404`. Leg den Speicher auf ein
+verschlüsseltes Volume; er enthält denselben Quellcode wie die Indizes.
+
+## Ein Gerät pro Ordner {#takeover}
+
+Ein Ordner wird jeweils von genau einem Gerät synchronisiert. Ein anderes Gerät desselben Besitzers erhält `409 source-taken-over`, bis es
+`POST /sources/{sourceId}/takeover` aufruft: Dann synchronisiert es den Ordner, die offene Sitzung des bisherigen Geräts wird abgebrochen, und
+das bisherige Gerät erhält von da an `409 source-taken-over`. Die Übernahme wird als `agent.source-taken-over` auditiert.
+
+## Kontingente und Lastdrosselung {#quotas-and-backpressure}
+
+| Antwort | Wann |
+|---|---|
+| `507 quota-exceeded` | Die fehlenden Inhalte einer Sitzung (oder eines Uploads) würden das Kontingent des Besitzers überschreiten (unkomprimierte Bytes; das Kontingent der Richtlinie, standardmäßig 5 GB, oder ein benutzerspezifischer Wert). Die Sitzung wird abgebrochen und der Ordner als `quota-exceeded` markiert, bis wieder eine Synchronisierung hineinpasst. |
+| `507 insufficient-storage` | Das Speichern der Inhalte würde weniger als `ContextIndex:ClientAgents:MinimumFreeSpaceMb` freien Platz auf dem Volume des Speichers übrig lassen. |
+| `503 server-busy` | Eine neue Sitzung, während das Volume diese Reserve bereits unterschritten hat (mit `Retry-After`). |
+| `429 server-busy` | Mehr als `ContextIndex:ClientAgents:MaxConcurrentUploads` gleichzeitige Uploads (mit `Retry-After`). |
+| `413 too-large` | Eine Anfrage oder eine Datei über ihrem Limit (die maximale Dateigröße der Richtlinie, standardmäßig 50 MB). |
+
+Jede Ablehnung ist eine Problem-Details-Antwort mit einem `code` (`ClientAgentErrorCodes`) und, wo es hilft, `missing` und `Retry-After`.
+
+## Audit und Nutzung {#audit-and-usage}
+
+Jede Sitzung wird mit Summen auditiert, nie mit Pfaden: `agent.sync-started`, `agent.sync-committed` (Generation, Dateien, Bytes, hinzugefügte,
+geänderte, gelöschte und umbenannte Dateien, hochgeladene Bytes), `agent.sync-rejected` und `agent.sync-aborted`. Die Übertragung der Inhalte
+innerhalb einer Sitzung (Manifeste, Packs, Teile) wird nicht einzeln auditiert. Die Nutzung wird unter `agent.sync.full`, `agent.sync.delta`,
+`agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy` und `agent.source.taken-over` gezählt.
+
+## Bereinigung {#cleanup}
+
+Die nächtliche Wartung lässt Sitzungen ablaufen, die einen Tag lang keine Aktivität hatten (ihr reservierter Platz wird freigegeben), und
+bereinigt jeden Bereich: unfertige Staging-Daten und Uploads, die älter als einen Tag sind, Generationen, die älter als die aktuelle sind,
+sofern kein Indizierungslauf sie noch liest, und Inhalte, die kein Manifest mehr nutzt, sobald sie älter als 48 Stunden sind. Fehlen das
+aktuelle Manifest oder Inhalte, auf die es verweist (zum Beispiel nach dem Wiederherstellen einer älteren Sicherung), wird der Ordner als
+`resync-required` markiert, und die nächste vollständige Synchronisierung des Agents lädt hoch, was fehlt. Das Löschen eines persönlichen
+Projekts entfernt die Manifeste seiner Ordner und die Inhalte, die nur sie genutzt haben. Die Bereinigung wird als `agent.blobs-collected`
+auditiert.
