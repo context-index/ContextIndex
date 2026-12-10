@@ -68,6 +68,21 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
     private static ILocator Choice(ILocator scope, string key) => scope.Locator($"[data-testid=embedding-choice][data-key='{key}']");
 
     /// <summary>
+    /// Chooses the scope of the change of all projects and waits until its preview is back. The choice computes the preview again, Continue is
+    /// disabled meanwhile and a click on it is ignored (ProjectEmbeddingsPanel.ContinueToConfirm). The counts of the earlier preview can be
+    /// the same as the new ones ("1 already uses this model · 0 keep their own profile" with and without own profiles), so waiting for the
+    /// text alone clicked Continue while the preview was computed, and the confirmation never opened.
+    /// </summary>
+    private async Task ChooseScopeAsync(string label)
+    {
+        var card = ChangeDialog.Locator("label.ci-radio-card", new() { HasText = label });
+        await card.ClickAsync();
+        // The server rendered the choice (with Continue disabled while the preview is computed), then the preview arrived.
+        await Expect(card).ToHaveClassAsync(new Regex(@"\bci-radio-card-selected\b"));
+        await Expect(ChangeDialog.GetByTestId("project-embedding-continue")).ToBeEnabledAsync();
+    }
+
+    /// <summary>
     /// Tests run in any order: restore the seeded assignments (Gamma uses Hash B, every other project follows the default). This includes
     /// the projects other tests of the class created with their own model (Delta Search with Arctic, the picker projects): left as they
     /// were, they changed the counts of the bulk dialog ("1 keeps its own profile") depending on which tests had run before.
@@ -235,7 +250,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await changeAll.ClickAsync();
         await Expect(ChangeDialog.GetByRole(AriaRole.Heading, new() { Name = "Change the embedding model of all projects" })).ToBeVisibleAsync();
         await Choice(ChangeDialog, "profile:hash-b").Locator("input").CheckAsync();
-        await ChangeDialog.GetByText("Keep own profiles").ClickAsync();
+        await ChooseScopeAsync("Keep own profiles");
         // Gamma already uses Hash B; no project has another own profile (whatever the other tests created, see ResetAssignmentsAsync).
         await Expect(ChangeDialog.GetByTestId("project-embedding-affected")).ToContainTextAsync("1 already uses this model · 0 keep their own profile");
         await ChangeDialog.GetByRole(AriaRole.Button, new() { Name = "Continue" }).ClickAsync();
