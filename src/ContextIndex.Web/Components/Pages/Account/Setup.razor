@@ -5,6 +5,9 @@
 @page "/account/setup"
 @layout AuthLayout
 @attribute [AllowAnonymous]
+@* Static server rendering (not interactive): the setup's endpoints set cookies (the setup token proof, the draft, the sign-in of the new
+   administrator) and the database choice restarts the host, which would end a circuit. The forms post with Blazor's enhanced form
+   handling instead, so the page is not reloaded (SetupWizard). *@
 @attribute [ExcludeFromInteractiveRouting]
 @using System.Text.RegularExpressions
 @using ContextIndex.Infrastructure.Configuration
@@ -16,287 +19,89 @@
 @inject NavigationManager Navigation
 @inject EffectiveDatabase Database
 @inject IReadOnlyList<IDatabaseProviderModule> Providers
-@inject SetupDatabaseResults DatabaseResults
+@inject SetupDrafts Drafts
 @inject DatabaseConnectorService Connectors
 @inject ContextIndexOptions Options
 @inject ISetupTokenStore SetupTokens
+@inject IConfiguration Configuration
 
 <BrandedPageTitle>@L["Setup"]</BrandedPageTitle>
 
 @if (RestartingBoot is { } boot)
 {
-    @* The host restarts with the chosen database; wait for the new one (another boot id), then continue with the setup. *@
-    <div class="ci-stack ci-stack-sm" data-testid="setup-restarting" aria-live="polite">
+    @* The host restarts with the chosen database; js/ci.js waits for the new one (another boot id), then continues with the next step. *@
+    <div class="ci-stack ci-stack-sm" data-testid="setup-restarting" aria-live="polite" data-ui-id="account.setup.database.restarting"
+         data-ci-setup-restarting="@boot" data-ci-continue="@ContinueAfterRestart">
         @* A6 Assemble (app start, docs/design-system.md#motion): the mark builds itself while the server starts again. *@
         <Assemble Size="72" Label="@L["SetupRestartingTitle"]" ShowLabel="false" Class="is-start" />
         <h1>@L["SetupRestartingTitle"]</h1>
         <p class="ci-text-2">@L["SetupRestarting"]</p>
-        <p class="ci-help"><a href="/account/setup">@L["SetupRestartingContinue"]</a></p>
+        <p class="ci-help"><a href="@ContinueAfterRestart">@L["SetupRestartingContinue"]</a></p>
     </div>
-    <script nonce="@ContextIndex.Web.Security.ContentSecurityPolicy.Nonce(HttpContext)">
-        (() => {
-            const boot = "@boot";
-            const poll = async () => {
-                try {
-                    const response = await fetch("/account/setup/status", { cache: "no-store" });
-                    if (response.ok && (await response.json()).boot !== boot) { location.href = "/account/setup"; return; }
-                } catch { /* the host is restarting */ }
-                setTimeout(poll, 1000);
-            };
-            setTimeout(poll, 1500);
-        })();
-    </script>
     return;
 }
 
-<div class="ci-stack ci-stack-sm">
-    <span class="ci-mono ci-small ci-muted">@L["SetupStep"]</span>
-    <h1>@L["SetupTitle"]</h1>
-    <p class="ci-text-2">@L["SetupIntro"]</p>
-</div>
-@if (!string.IsNullOrEmpty(Error))
-{
-    @* Only known error codes are shown; validation messages come from the server-side result store, never from the URL. *@
-    <Callout Tone="Tone.Error" Live="true" id="setup-error">@ErrorText</Callout>
-}
-
-@* The setup token: required for every setup, shown only in the console and the log (never on this page). *@
-<section class="ci-stack ci-stack-sm" data-testid="setup-token" aria-labelledby="setup-token-title">
-    <h2 id="setup-token-title">@L["SetupToken"]</h2>
-    <p class="ci-text-2">@L["SetupTokenWhere"]</p>
-    <ul class="ci-setup-token-places" data-testid="setup-token-places">
-        <li>@L["SetupTokenConsole"]</li>
-        <li>@L["SetupTokenLog"] <code class="ci-mono">@JournalCommand</code> · @L["SetupTokenEventViewer"] · <code class="ci-mono">@DockerCommand</code></li>
-        <li>@L["SetupTokenCli"] <code class="ci-mono">@CliCommand</code></li>
-    </ul>
-    @if (TokenState is { Exists: true, Expired: false, ExpiresAt: { } expires })
-    {
-        <p class="ci-help" data-testid="setup-token-valid-until">@ValidUntil(expires)</p>
-    }
-    else if (TokenState is { Exists: true, Expired: true })
-    {
-        <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-token-expired">@L["SetupTokenExpiredNotice"]</Callout>
-    }
-    else
-    {
-        <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-token-missing">@L["SetupTokenMissingNotice"]</Callout>
-    }
-    @if (TokenRequest == "issued")
-    {
-        <Callout Tone="Tone.Success" Dense="true" Live="true" data-testid="setup-token-issued">@L["SetupTokenIssued"]</Callout>
-    }
-    else if (TokenRequest == "wait")
-    {
-        <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="setup-token-wait">@L["SetupTokenWait"]</Callout>
-    }
-    <form method="post" action="/account/setup/token">
-        <AntiforgeryToken />
-        <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" data-testid="setup-token-request">@L["SetupTokenRequest"]</Button>
-    </form>
-</section>
-
-<section class="ci-stack ci-stack-sm" data-testid="setup-database" aria-labelledby="setup-database-title">
-    <h2 id="setup-database-title">@L["SetupDatabaseTitle"]</h2>
-    @if (Database.LockedByConfiguration)
-    {
-        <Callout Tone="Tone.Info" Dense="true" data-testid="setup-database-configured">@L["SetupDatabaseConfigured", ProviderName(Database.Provider)]</Callout>
-    }
-    else if (!ShowPostgres)
-    {
-        <p data-testid="setup-database-current">@L["SetupDatabaseCurrent", ProviderName(Database.Provider)]</p>
-        <p class="ci-help">@L["SetupDatabaseNote"]</p>
-        @if (Database.Provider == DatabaseProvider.Sqlite)
-        {
-            @if (Connectors.IsSupported(ConnectorTypes.PostgreSql))
-            {
-                <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Server" Href="/account/setup?database=postgresql" data-testid="setup-use-postgres">@L["SetupUsePostgres"]</Button>
-            }
-        }
-        else
-        {
-            <form method="post" action="/account/setup/database" class="ci-stack">
-                <AntiforgeryToken />
-                <input type="hidden" name="intent" value="@SetupDatabaseStep.IntentSqlite" />
-                <div class="ci-field">
-                    <label for="sqliteSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-                    <div class="ci-control"><input id="sqliteSetupToken" name="setupToken" class="ci-input ci-input-mono" required="@(!TokenProven)" autocomplete="off" spellcheck="false"
-                                                    placeholder="@(TokenProven ? L["SetupTokenAccepted"].Value : null)" /></div>
-                </div>
-                <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Database">@L["SetupUseSqlite"]</Button>
-            </form>
-        }
-    }
-    else
-    {
-        <p class="ci-help">@L["SetupPostgresHint"]</p>
-        <form method="post" action="/account/setup/database" class="ci-stack" id="setup-postgres-form" data-testid="setup-postgres-form">
-            <AntiforgeryToken />
-            <div class="ci-field">
-                <label for="pgHost" class="ci-label ci-label-required">@L["HostOrIp"]</label>
-                <div class="ci-control"><input id="pgHost" name="host" class="ci-input ci-input-mono" required maxlength="253" autocomplete="off" value="@Entry?.Host" /></div>
-            </div>
-            <div class="ci-field">
-                <label for="pgPort" class="ci-label ci-label-required">@L["Port"]</label>
-                <div class="ci-control"><input id="pgPort" name="port" type="number" min="1" max="65535" class="ci-input" required value="@(Entry?.Port is > 0 and var p ? p : 5432)" /></div>
-            </div>
-            <div class="ci-field">
-                <label for="pgUser" class="ci-label ci-label-required">@L["ProvisioningUser"]</label>
-                <div class="ci-control"><input id="pgUser" name="username" class="ci-input ci-input-mono" required maxlength="63" autocomplete="off" value="@Entry?.Username"
-                                                aria-describedby="pg-user-help" /></div>
-                <div class="ci-help" id="pg-user-help">@L["ProvisioningUserHint"]</div>
-            </div>
-            <div class="ci-field">
-                <label for="pgPassword" class="ci-label ci-label-required">@L["Password"]</label>
-                @* The password is never sent back: after a test it has to be entered again. *@
-                <div class="ci-control"><input id="pgPassword" name="password" type="password" class="ci-input" required maxlength="1024" autocomplete="new-password"
-                                                aria-describedby="pg-password-help" /></div>
-                @if (Entry is not null)
-                {
-                    <div class="ci-help" id="pg-password-help">@L["SetupPasswordAgain"]</div>
-                }
-            </div>
-            <div class="ci-field">
-                <label for="pgDatabase" class="ci-label ci-label-required">@L["DbManagementDatabaseName"]</label>
-                <div class="ci-control"><input id="pgDatabase" name="databaseName" class="ci-input ci-input-mono" required maxlength="63" autocomplete="off"
-                                                value="@(Entry?.DatabaseName ?? "contextindex")" aria-describedby="pg-database-help" /></div>
-                <div class="ci-help" id="pg-database-help">@L["DbManagementDatabaseNameHint"]</div>
-            </div>
-            <div class="ci-field">
-                <label for="pgSsl" class="ci-label">@L["TlsMode"]</label>
-                <div class="ci-control">
-                    <select id="pgSsl" name="sslMode" class="ci-input">
-                        <option value="@ConnectorSslModes.Prefer" selected="@(SslMode == ConnectorSslModes.Prefer)">@L["TlsPrefer"]</option>
-                        <option value="@ConnectorSslModes.Require" selected="@(SslMode == ConnectorSslModes.Require)">@L["TlsRequire"]</option>
-                        <option value="@ConnectorSslModes.Disable" selected="@(SslMode == ConnectorSslModes.Disable)">@L["TlsDisable"]</option>
-                    </select>
-                </div>
-            </div>
-            <div class="ci-field">
-                <label for="pgSetupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-                <div class="ci-control"><input id="pgSetupToken" name="setupToken" class="ci-input ci-input-mono" required="@(!TokenProven)" autocomplete="off" spellcheck="false"
-                                                placeholder="@(TokenProven ? L["SetupTokenAccepted"].Value : null)" /></div>
-            </div>
-            <div class="ci-cluster">
-                <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" name="intent" value="@SetupDatabaseStep.IntentTest">@L["TestConnection"]</Button>
-                <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Database" name="intent" value="@SetupDatabaseStep.IntentPostgres">@L["SetupUsePostgresSubmit"]</Button>
-                <Button Variant="ButtonVariant.Ghost" Href="/account/setup">@L["SetupBackToSqlite"]</Button>
-            </div>
-        </form>
-        @if (Entry is { } entry)
-        {
-            @if (entry.Errors.Count > 0)
-            {
-                <Callout Tone="Tone.Error" Live="true" data-testid="setup-database-errors">@string.Join(" ", entry.Errors.Select(e => L.Localize(e)))</Callout>
-            }
-            @if (entry.Refused)
-            {
-                <Callout Tone="Tone.Error" Live="true" data-testid="setup-postgres-refused">@L["SetupPostgresRefused"]</Callout>
-            }
-            @if (entry.Report is { } report)
-            {
-                <ConnectorChecks Report="report" Static="true" RetestForm="setup-postgres-form" RetestName="intent" RetestValue="@SetupDatabaseStep.IntentTest" />
-            }
-        }
-    }
-</section>
-
-@if (!ShowPostgres)
-{
-    <section class="ci-stack" aria-labelledby="setup-admin-title">
-        <h2 id="setup-admin-title">@L["SetupAdministratorTitle"]</h2>
-        <form method="post" action="/account/setup" class="ci-stack">
-            <AntiforgeryToken />
-            <div class="ci-field">
-                <label for="userName" class="ci-label ci-label-required">@L["UserName"]</label>
-                <div class="ci-control"><input id="userName" name="userName" class="ci-input" required maxlength="64" autocomplete="username" value="admin" /></div>
-            </div>
-            <div class="ci-field">
-                <label for="displayName" class="ci-label">@L["DisplayName"]</label>
-                <div class="ci-control"><input id="displayName" name="displayName" class="ci-input" maxlength="120" value="Administrator" /></div>
-            </div>
-            <div class="ci-field">
-                <label for="password" class="ci-label ci-label-required">@L["Password"]</label>
-                <div class="ci-control"><input id="password" name="password" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password"
-                                                aria-describedby="password-help" /></div>
-                <div class="ci-help" id="password-help">@L["PasswordRules"]</div>
-            </div>
-            <div class="ci-field">
-                <label for="confirmPassword" class="ci-label ci-label-required">@L["ConfirmPassword"]</label>
-                <div class="ci-control"><input id="confirmPassword" name="confirmPassword" type="password" class="ci-input" required minlength="12" maxlength="256" autocomplete="new-password" /></div>
-            </div>
-            <div class="ci-field">
-                <label for="setupToken" class="ci-label ci-label-required">@L["SetupToken"]</label>
-                <div class="ci-control"><input id="setupToken" name="setupToken" class="ci-input ci-input-mono" required="@(!TokenProven)" autocomplete="off" spellcheck="false"
-                                                placeholder="XXXXX-XXXXX-XXXXX-XXXXX" dir="ltr" aria-describedby="token-help" /></div>
-                <div class="ci-help" id="token-help">@(TokenProven ? L["SetupTokenAccepted"] : L["SetupTokenHint"])</div>
-            </div>
-            @* Anonymous usage statistics: on by default, explained here, the real report one click away. *@
-            <UsageStatisticsSetupOption />
-            <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.ShieldCheck">@L["CreateAdministrator"]</Button>
-        </form>
-        <p class="ci-help">@L["SetupNextSteps"]</p>
-    </section>
-}
+<h1>@L["SetupTitle"]</h1>
+<SetupWizard State="State" />
 
 @code {
-    /// <summary>
-    /// "The current token is valid until {0}." with {0} as a &lt;time&gt; that js/ci.js shows in the browser's time zone. The fallback
-    /// (no script) is the server's time with its zone spelled out: a server in a container usually runs on UTC, so a bare time looked an
-    /// hour or more off and the token seemed expired.
-    /// </summary>
-    private MarkupString ValidUntil(DateTimeOffset expires)
-    {
-        const string Marker = "__CI_TIME__";
-        var sentence = System.Net.WebUtility.HtmlEncode(L["SetupTokenValidUntil", Marker].Value);
-        var fallback = System.Net.WebUtility.HtmlEncode(ContextIndex.Infrastructure.Setup.SetupTokenBanner.ServerTime(expires, "HH:mm"));
-        var at = expires.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
-        return new MarkupString(sentence.Replace(Marker, $"<time datetime=\"{at}\" data-ci-local-time>{fallback}</time>", StringComparison.Ordinal));
-    }
-
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
     [SupplyParameterFromQuery] private string? Error { get; set; }
+    /// <summary>The step to show (<see cref="SetupSteps.All"/>); without it the page chooses (the token step until the token was accepted).</summary>
+    [SupplyParameterFromQuery(Name = "step")] private string? Step { get; set; }
     /// <summary><c>postgresql</c> shows the PostgreSQL form of the database step.</summary>
     [SupplyParameterFromQuery(Name = "database")] private string? DatabaseChoice { get; set; }
-    /// <summary>Id of the last database step result (checks and entered values, never the password).</summary>
+    /// <summary>Number of the draft's post whose problems and test result are shown (<see cref="SetupDraft.Result"/>).</summary>
     [SupplyParameterFromQuery(Name = "result")] private string? ResultId { get; set; }
     /// <summary>Boot id of the host that is restarting with the chosen database.</summary>
     [SupplyParameterFromQuery(Name = "restarting")] private string? Restarting { get; set; }
-
-    /// <summary>Id of the stored validation messages of the administrator form (<c>error=validation</c>).</summary>
-    [SupplyParameterFromQuery(Name = "details")] private string? DetailsId { get; set; }
-
     /// <summary><c>issued</c> or <c>wait</c>: the answer to "Request a new token".</summary>
     [SupplyParameterFromQuery(Name = "token")] private string? TokenRequest { get; set; }
 
-    private const string JournalCommand = "journalctl -u contextindex";
-    private const string DockerCommand = "docker logs <container>";
-    private const string CliCommand = "contextindex setup-token --new";
+    /// <summary>After the restart with the chosen database the setup continues with the usage statistics step.</summary>
+    private static readonly string ContinueAfterRestart = "/account/setup?step=" + SetupSteps.Usage;
 
-    private SetupTokenState? TokenState { get; set; }
-    /// <summary>This browser already entered the current token (SetupTokenProof): the token fields may stay empty.</summary>
-    private bool TokenProven { get; set; }
-
-    private string ErrorText => Error switch
-    {
-        "token" => L["SetupTokenInvalid"],
-        "token-expired" => L["SetupTokenExpired"],
-        "mismatch" => L["PasswordMismatch"],
-        "username" => L["UserNameInvalid"],
-        "validation" when DatabaseResults.Get(DetailsId) is { Errors.Count: > 0 } details => string.Join(" ", details.Errors.Select(e => L.Localize(e))),
-        _ => L["UnexpectedError"],
-    };
-    private SetupDatabaseEntry? Entry { get; set; }
-    private bool ShowPostgres => !Database.LockedByConfiguration && DatabaseChoice == "postgresql" && Connectors.IsSupported(ConnectorTypes.PostgreSql);
-    private string SslMode => Entry?.SslMode ?? ConnectorSslModes.Prefer;
+    private SetupWizardState State { get; set; } = new();
     private string? RestartingBoot => Restarting is { } value && Regex.IsMatch(value, "^[0-9a-f]{16}$") ? value : null;
 
     protected override async Task OnInitializedAsync()
     {
         if (RestartingBoot is not null) return;
         if (!await SetupService.IsSetupRequiredAsync()) Navigation.NavigateTo("/account/login", forceLoad: true);
-        Entry = DatabaseResults.Get(ResultId);
-        TokenState = SetupTokens.GetState();
-        TokenProven = SetupTokenProof.IsValid(HttpContext, SetupTokens);
+        var proven = SetupTokenProof.IsValid(HttpContext, SetupTokens);
+        var draft = Drafts.Find(HttpContext);
+        var locked = Database.LockedByConfiguration;
+        var postgres = Connectors.IsSupported(ConnectorTypes.PostgreSql);
+        var showPostgres = !locked && DatabaseChoice == "postgresql" && postgres;
+        var step = ResolveStep(showPostgres);
+        // The later steps need the token: without the proof the token step is shown (the forms would refuse anyway).
+        if (!proven) step = SetupSteps.Token;
+        State = new SetupWizardState
+        {
+            Step = step,
+            TokenProven = proven,
+            Token = SetupTokens.GetState(),
+            TokenRequest = TokenRequest is "issued" or "wait" ? TokenRequest : null,
+            Error = string.IsNullOrEmpty(Error) ? null : Error,
+            Draft = draft ?? new SetupDraft(),
+            ShowResult = draft is not null && ResultId == draft.Result.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            DatabaseLocked = locked,
+            ProviderName = ProviderName(Database.Provider),
+            CurrentIsSqlite = Database.Provider == DatabaseProvider.Sqlite,
+            PostgresAvailable = postgres,
+            ShowPostgres = showPostgres && step == SetupSteps.Database,
+            InContainer = SetupDrafts.InContainer(Configuration),
+            DocsUrl = DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.FirstRunSetupPage, System.Globalization.CultureInfo.CurrentUICulture),
+        };
+    }
+
+    private string ResolveStep(bool showPostgres)
+    {
+        if (TokenRequest is not null || Error is "token" or "token-expired") return SetupSteps.Token;
+        if (Error is "mismatch" or "username" or "validation") return SetupSteps.Administrator;
+        if (showPostgres) return SetupSteps.Database;
+        if (Step is { } step && SetupSteps.All.Contains(step)) return step;
+        return SetupSteps.Database;
     }
 
     private string ProviderName(DatabaseProvider value) => Providers.FirstOrDefault(p => p.Provider == value)?.DisplayName ?? value.ToString();

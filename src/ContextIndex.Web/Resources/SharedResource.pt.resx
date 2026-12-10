@@ -4844,8 +4844,8 @@
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Falha na verificação da ligação PostgreSQL</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Falha na verificação da ligação PostgreSQL ({0})</value></data>
   <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} Não é possível criar novas bases de dados de projeto PostgreSQL até isto ser corrigido (Administração → Ligações de base de dados).</value></data>
-  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Base de dados</value></data>
-  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrador</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>Base de dados</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>Administrador</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Os utilizadores, definições e projetos são guardados em {0}.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>O SQLite é a opção predefinida e recomendada para uma só máquina; não requer nenhuma configuração. Escolha agora: mudar a base de dados de gestão mais tarde começa com uma base vazia.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>A base de dados é definida pela configuração (appsettings ou variáveis de ambiente): {0}.</value></data>
@@ -4857,7 +4857,7 @@
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Testar e usar PostgreSQL</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>O PostgreSQL não foi selecionado: primeiro todas as verificações abaixo têm de passar (corrija os itens com falha ou não permitidos).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>A reiniciar com a nova base de dados</value></data>
-  <data name="SetupRestarting" xml:space="preserve"><value>O ContextIndex reinicia e cria a base de dados de gestão. Esta página continua com a conta de administrador assim que estiver pronta.</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>O ContextIndex reinicia e cria a base de dados de gestão. Esta página continua com o passo seguinte assim que estiver pronta.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Continuar</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>«{0}» não pode criar bases de dados. Cada projeto pode ter a sua própria base de dados PostgreSQL, por isso esta função precisa de CREATEDB. Conceda-o com: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>«{0}» pode criar bases de dados (CREATEDB), como exigem as bases de dados de projetos.</value></data>
@@ -7875,4 +7875,20 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Nos totais dos plugins de terceiros</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>O WSL 2 acede à GPU NVIDIA através do controlador do Windows. O Vulkan só lista aí um renderizador por software, por isso o chat local sobre Vulkan e os embeddings WebGPU não podem usar a GPU, e instalar um controlador Linux não altera isso. O estado de um pacote de aceleração (o pacote NVIDIA CUDA) mostra se este suporta o WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>encontrada através do controlador NVIDIA (NVML), não pelo Vulkan: só um pacote de aceleração a pode usar</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>Passos da configuração</value></data>
+  <data name="SetupStepUsage" xml:space="preserve"><value>Estatísticas de utilização</value></data>
+  <data name="SetupMoreHelp" xml:space="preserve"><value>Mais ajuda</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>Introduza o token de configuração de utilização única que o ContextIndex mostrou na consola ou no registo.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>Indique um servidor PostgreSQL com pgvector. Todas as verificações têm de passar antes de ser utilizado.</value></data>
+  <data name="SetupUsageIntro" xml:space="preserve"><value>Escolha se esta instalação partilha estatísticas de utilização anónimas.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>Dentro de um contentor, localhost é o próprio contentor, não o seu servidor de base de dados. Introduza o nome do serviço do Compose (por exemplo postgres) ou host.docker.internal.</value></data>
+  <data name="SetupPasswordKept" xml:space="preserve"><value>É guardada uma palavra-passe para esta configuração (encriptada, nunca é devolvida): deixe o campo vazio para a utilizar.</value></data>
+  <data name="SetupShowChecks" xml:space="preserve"><value>Mostrar todas as verificações</value></data>
+  <data name="SetupDocsLink" xml:space="preserve"><value>Configuração inicial na documentação</value></data>
+  <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex no Docker, PostgreSQL no mesmo projeto do Compose</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Introduza como anfitrião o nome do serviço da base de dados (por exemplo postgres), não localhost: dentro de um contentor, localhost é o próprio contentor.</value></data>
+  <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex no Docker, PostgreSQL na máquina anfitriã</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>Introduza host.docker.internal como anfitrião. No Linux, inicie também o contentor com --add-host=host.docker.internal:host-gateway (no Compose: extra_hosts).</value></data>
+  <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex instalado diretamente na máquina</value></data>
+  <data name="SetupHostNoteDirect" xml:space="preserve"><value>Instalado com o pacote msi, pkg, deb ou rpm ou a partir do arquivo: localhost serve quando o PostgreSQL é executado na mesma máquina.</value></data>
 </root>
