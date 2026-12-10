@@ -6,17 +6,17 @@
 # Verifies the owner's signature of a release's SHA256SUMS.txt (SHA256SUMS.txt.sig, docs: installation/verify-download).
 #
 # After a release is published, the owner signs its SHA256SUMS.txt offline with the release signing key (ECDSA P-256 over SHA-256,
-# DER encoded signature). The release pipeline never has that key. The public key is keys/release-signing.pem; its SPKI SHA-256 is
+# DER encoded signature). The release pipeline never has that key. The public key is keys/release-signing.pub; its SPKI SHA-256 is
 # pinned below, so a changed key file is refused.
 #
 #   scripts/release/verify-owner-signature.sh [SHA256SUMS.txt] [--sig <file>] [--key <public key PEM>] [--fingerprint <spki sha256>]
-#       Defaults: ./SHA256SUMS.txt, <file>.sig, keys/release-signing.pem of this checkout, the pinned fingerprint.
+#       Defaults: ./SHA256SUMS.txt, <file>.sig, keys/release-signing.pub of this checkout, the pinned fingerprint.
 #       Then check the files themselves: sha256sum -c SHA256SUMS.txt --ignore-missing
 # Needs openssl (OpenSSL or LibreSSL) and sha256sum or shasum.
 set -euo pipefail
 PINNED=8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
 die() { echo "error: $*" >&2; exit 1; }
-SUMS=SHA256SUMS.txt; SIG=; KEY="$(cd "$(dirname "$0")/../.." && pwd)/keys/release-signing.pem"; EXPECT=$PINNED
+SUMS=SHA256SUMS.txt; SIG=; KEY="$(cd "$(dirname "$0")/../.." && pwd)/keys/release-signing.pub"; EXPECT=$PINNED
 while [ $# -gt 0 ]; do
   case "$1" in
     --sig) SIG=${2:?--sig <file>}; shift 2 ;;

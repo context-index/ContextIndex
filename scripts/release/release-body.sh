@@ -67,11 +67,11 @@ case "${1:-}" in
     echo '```'
     echo
     echo "\`SHA256SUMS.txt.sig\` is the owner's own signature of \`SHA256SUMS.txt\`, added offline shortly after the release is published"
-    echo "(ECDSA P-256, SHA-256; public key [keys/release-signing.pem](https://github.com/$REPOSITORY/blob/v$IMAGE_TAG/keys/release-signing.pem),"
+    echo "(ECDSA P-256, SHA-256; public key [keys/release-signing.pub](https://github.com/$REPOSITORY/blob/v$IMAGE_TAG/keys/release-signing.pub),"
     echo "SPKI SHA-256 \`$OWNER_KEY\`). The release pipeline has no access to this key."
     echo
     echo '```bash'
-    echo "curl -fsSLO https://raw.githubusercontent.com/$REPOSITORY/v$IMAGE_TAG/keys/release-signing.pem"
+    echo "curl -fsSL -o release-signing.pem https://raw.githubusercontent.com/$REPOSITORY/v$IMAGE_TAG/keys/release-signing.pub"
     echo "openssl pkey -pubin -in release-signing.pem -outform DER | sha256sum   # $OWNER_KEY"
     echo "openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt   # Verified OK"
     echo '```'

@@ -114,7 +114,7 @@ esta clave, así que esta firma sigue siendo válida aunque se abusara del pipel
 `SHA256SUMS.txt.sig` de la página de la versión en la misma carpeta. Si una versión aún no tiene `SHA256SUMS.txt.sig`, el propietario
 todavía no la ha firmado: vuelve a comprobarlo más tarde y, mientras tanto, confía en los pasos 2 y 3.
 
-La clave pública (ECDSA P-256) también está en el repositorio como [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Guárdala como
+La clave pública (ECDSA P-256) también está en el repositorio como [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Guárdala como
 `release-signing.pem`:
 
 ```text

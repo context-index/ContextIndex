@@ -7,7 +7,7 @@
   Verifies the owner's signature of a release's SHA256SUMS.txt (SHA256SUMS.txt.sig); twin of verify-owner-signature.sh.
 .DESCRIPTION
   After a release is published, the owner signs its SHA256SUMS.txt offline with the release signing key (ECDSA P-256 over SHA-256,
-  DER encoded signature). The release pipeline never has that key. The public key is keys/release-signing.pem; its SPKI SHA-256 is
+  DER encoded signature). The release pipeline never has that key. The public key is keys/release-signing.pub; its SPKI SHA-256 is
   pinned below, so a changed key file is refused. Runs in Windows PowerShell 5.1 and PowerShell 7 with .NET only (no openssl).
   Then check the files themselves (docs: installation/verify-download).
 .EXAMPLE
@@ -19,7 +19,7 @@
 param(
     [string]$Sums = 'SHA256SUMS.txt',
     [string]$Signature,
-    [string]$Key = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'keys/release-signing.pem'),
+    [string]$Key = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'keys/release-signing.pub'),
     [ValidatePattern('^[0-9a-f]{64}$')][string]$Fingerprint = '8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40'
 )
 $ErrorActionPreference = 'Stop'

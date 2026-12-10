@@ -114,7 +114,7 @@ signature still holds if the pipeline or a GitHub account were misused. Download
 same folder. If a release has no `SHA256SUMS.txt.sig` yet, the owner has not signed it yet: check again later and rely on steps 2 and 3
 meanwhile.
 
-The public key (ECDSA P-256) is also in the repository as [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Save it as
+The public key (ECDSA P-256) is also in the repository as [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Save it as
 `release-signing.pem`:
 
 ```text

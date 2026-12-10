@@ -114,7 +114,7 @@ nedenle hat ya da bir GitHub hesabı kötüye kullanılsa bile bu imza geçerlil
 aynı klasöre indirin. Bir sürümde henüz `SHA256SUMS.txt.sig` yoksa sahibi onu henüz imzalamamıştır: daha sonra tekrar kontrol edin ve o
 zamana kadar 2. ve 3. adımlara güvenin.
 
-Genel anahtar (ECDSA P-256) depoda da [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem) olarak bulunur. Onu `release-signing.pem`
+Genel anahtar (ECDSA P-256) depoda da [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub) olarak bulunur. Onu `release-signing.pem`
 adıyla kaydedin:
 
 ```text

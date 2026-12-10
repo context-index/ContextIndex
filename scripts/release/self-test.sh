@@ -268,11 +268,11 @@ must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' |
 must_fail "another image's digest" bash -c "echo 'ghcr.io/other/contextindex-x@$D1' | scripts/release/release-body.sh digest $IMG"
 OWNER_FP=$(sed -n 's/^PINNED=//p' scripts/release/verify-owner-signature.sh)
 grep -qF "openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt" <<<"$BODY" || fail "the body shows the owner signature check"
-grep -qF "https://raw.githubusercontent.com/owner/repo/v0.9.0-beta.1/keys/release-signing.pem" <<<"$BODY" || fail "the body links the owner key of the tag"
+grep -qF "https://raw.githubusercontent.com/owner/repo/v0.9.0-beta.1/keys/release-signing.pub" <<<"$BODY" || fail "the body links the owner key of the tag"
 grep -qF "$OWNER_FP" <<<"$BODY" || fail "the body names the pinned owner key fingerprint"
 
-# ---- Owner signature of SHA256SUMS.txt (keys/release-signing.pem, verify-owner-signature.sh/.ps1); a throwaway key, never the real one ----
-[ "$(openssl pkey -pubin -in keys/release-signing.pem -outform DER | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)" = "$OWNER_FP" ]   || fail "keys/release-signing.pem does not match the pinned fingerprint"
+# ---- Owner signature of SHA256SUMS.txt (keys/release-signing.pub, verify-owner-signature.sh/.ps1); a throwaway key, never the real one ----
+[ "$(openssl pkey -pubin -in keys/release-signing.pub -outform DER | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)" = "$OWNER_FP" ]   || fail "keys/release-signing.pub does not match the pinned fingerprint"
 OS="$TMP/owner"; mkdir -p "$OS"
 openssl ecparam -name prime256v1 -genkey -noout -out "$OS/throwaway.pem" 2>/dev/null
 openssl pkey -in "$OS/throwaway.pem" -pubout -out "$OS/throwaway.pub.pem"

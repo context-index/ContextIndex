@@ -114,7 +114,7 @@ esta chave, por isso esta assinatura continua válida mesmo que o pipeline ou um
 `SHA256SUMS.txt.sig` da página da versão para a mesma pasta. Se uma versão ainda não tiver `SHA256SUMS.txt.sig`, o proprietário ainda
 não a assinou: volte a verificar mais tarde e, entretanto, confie nos passos 2 e 3.
 
-A chave pública (ECDSA P-256) também está no repositório como [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Guarde-a como
+A chave pública (ECDSA P-256) também está no repositório como [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Guarde-a como
 `release-signing.pem`:
 
 ```text
