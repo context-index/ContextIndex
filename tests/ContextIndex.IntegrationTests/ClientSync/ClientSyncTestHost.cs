@@ -87,13 +87,20 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
     /// </summary>
     public async Task<Guid> AddDeviceAsync(string ownerUserId, string name = "Laptop")
     {
+        var code = await CodeAsync(ownerUserId);
         using var scope = Services.CreateScope();
-        var devices = scope.ServiceProvider.GetRequiredService<AgentDeviceService>();
-        var caller = new AccessScope { IsAuthenticated = true, UserId = ownerUserId, DisplayName = ownerUserId };
-        var code = await devices.CreateCodeAsync(caller, null, null, null, CancellationToken.None);
-        var enrolled = await devices.EnrollAsync(new AgentEnrollRequest(code.Code, name, "win-x64", "1.0.0"), null, CancellationToken.None);
+        var enrolled = await scope.ServiceProvider.GetRequiredService<AgentDeviceService>()
+            .EnrollAsync(new AgentEnrollRequest(code, name, "win-x64", "1.0.0"), null, CancellationToken.None);
         tokens[enrolled.DeviceId] = enrolled.Token;
         return enrolled.DeviceId;
+    }
+
+    /// <summary>A one-time enrollment code of <paramref name="ownerUserId"/> (as created in a browser session).</summary>
+    public async Task<string> CodeAsync(string ownerUserId)
+    {
+        using var scope = Services.CreateScope();
+        var caller = new AccessScope { IsAuthenticated = true, UserId = ownerUserId, DisplayName = ownerUserId };
+        return (await scope.ServiceProvider.GetRequiredService<AgentDeviceService>().CreateCodeAsync(caller, null, null, null, CancellationToken.None)).Code;
     }
     /// <summary>A personal project of <paramref name="ownerUserId"/> with one synced folder that <paramref name="deviceId"/> syncs; returns the folder id.</summary>
     public async Task<(string ProjectId, Guid SourceId)> AddSourceAsync(string ownerUserId, Guid deviceId)
@@ -166,7 +173,11 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
     }
 
     /// <summary>A pack of frames <c>[hash][u64 length][bytes]</c>; <paramref name="hashOverride"/> replaces the hash of the frames it names.</summary>
-    public static HttpContent Pack(IEnumerable<byte[]> contents, IReadOnlyDictionary<int, string>? hashOverride = null)
+    public static HttpContent Pack(IEnumerable<byte[]> contents, IReadOnlyDictionary<int, string>? hashOverride = null) =>
+        CompressedPack(Frames(contents, hashOverride));
+
+    /// <summary>The uncompressed frames of a pack.</summary>
+    public static byte[] Frames(IEnumerable<byte[]> contents, IReadOnlyDictionary<int, string>? hashOverride = null)
     {
         using var frames = new MemoryStream();
         var index = 0;
@@ -180,7 +191,7 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
             frames.Write(content);
             index++;
         }
-        return CompressedPack(frames.ToArray());
+        return frames.ToArray();
     }
 
     public static HttpContent CompressedPack(byte[] frames)
