@@ -238,10 +238,12 @@ jobs:
   # runner was free.
   agent-platforms:
     name: Client agent on the real OS (${{ matrix.rid }})
+    # Pull requests: x64 Windows and Linux on x64 and arm64. Main, dispatches and releases (inputs.ref) add the scarcer runners: macOS on Apple
+    # Silicon and Intel (macos-15-intel), Windows on ARM (windows-11-arm).
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"},{"rid":"osx-arm64","os":"macos-latest"}]' || '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"}]') }}
+        include: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"},{"rid":"osx-arm64","os":"macos-latest"},{"rid":"win-arm64","os":"windows-11-arm"},{"rid":"osx-x64","os":"macos-15-intel"}]' || '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:

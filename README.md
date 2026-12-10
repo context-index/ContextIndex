@@ -35,11 +35,11 @@ Open `http://127.0.0.1:5184` and complete first-run setup using the one-time set
 
 | Platform | Archive | Start the web host |
 | --- | --- | --- |
-| Windows x64 | `contextindex-<version>-win-x64.zip` | `.\web\ContextIndex.Web.exe` |
+| Windows x64 or ARM64 | `contextindex-<version>-win-x64.zip` or `contextindex-<version>-win-arm64.zip` | `.\web\ContextIndex.Web.exe` |
 | Linux x64 or ARM64 | `contextindex-<version>-linux-x64.tar.gz` or `contextindex-<version>-linux-arm64.tar.gz` | `./web/ContextIndex.Web` |
-| macOS Apple Silicon | `contextindex-<version>-osx-arm64.tar.gz` | `./web/ContextIndex.Web` |
+| macOS Apple Silicon or Intel | `contextindex-<version>-osx-arm64.tar.gz` or `contextindex-<version>-osx-x64.tar.gz` | `./web/ContextIndex.Web` |
 
-The archives include the .NET runtime and use the same local address and setup flow.
+The archives include the .NET runtime and use the same local address and setup flow. On Windows ARM64 and Intel Macs the local AI runs on the CPU only (see [System requirements](docs-site/docs/getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 **From the Docker image.** After publication, run these commands from the folder you want to index. Set `VERSION` to the published version without the leading `v`. The example uses a POSIX shell.
 

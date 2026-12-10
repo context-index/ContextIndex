@@ -175,11 +175,15 @@ public sealed class ClientAgentDashboardServiceTests
     public void Downloads_link_the_release_assets_of_the_version_and_the_latest_release_for_development_builds()
     {
         var release = ClientAgentDownloads.For("1.4.0", null, developmentBuild: false);
-        Assert.Equal(4, release.Count);
+        Assert.Equal(6, release.Count);
         var windows = release.First(a => a.Os == "windows");
         Assert.Equal(("win-x64", "contextindex-agent-1.4.0-win-x64.zip"), (windows.RuntimeIdentifier, windows.FileName));
         Assert.Equal("https://github.com/context-index/ContextIndex/releases/download/v1.4.0/contextindex-agent-1.4.0-win-x64.zip", windows.Url);
         Assert.EndsWith("-linux-arm64.tar.gz", release.Single(a => a.RuntimeIdentifier == "linux-arm64").FileName, StringComparison.Ordinal);
+        // Windows on ARM and Intel Macs have their own archives; the usual platform of each family stays first.
+        Assert.Equal("contextindex-agent-1.4.0-win-arm64.zip", release.Single(a => a.RuntimeIdentifier == "win-arm64").FileName);
+        Assert.Equal("contextindex-agent-1.4.0-osx-x64.tar.gz", release.Single(a => a.RuntimeIdentifier == "osx-x64").FileName);
+        Assert.Equal("osx-arm64", release.First(a => a.Os == "macos").RuntimeIdentifier);
         Assert.Equal("https://github.com/context-index/ContextIndex/releases/download/v1.4.0/SHA256SUMS.txt", ClientAgentDownloads.Checksums("1.4.0", null, false));
         Assert.All(ClientAgentDownloads.For("1.4.0-dev", null, developmentBuild: true), a => Assert.Equal("https://github.com/context-index/ContextIndex/releases/latest", a.Url));
 

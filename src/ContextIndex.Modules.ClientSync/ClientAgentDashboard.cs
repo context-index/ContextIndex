@@ -266,10 +266,13 @@ public static class ClientAgentDownloads
     /// <summary>One archive: the operating-system family (windows, macos, linux), the runtime identifier and its link.</summary>
     public sealed record Archive(string Os, string RuntimeIdentifier, string FileName, string Url);
 
-    /// <summary>The platforms the release builds the agent for, the usual one of each family first.</summary>
+    /// <summary>
+    /// The platforms the release builds the agent for, the usual one of each family first (the page offers it for the browser's operating
+    /// system; a browser does not reliably tell the processor, so Windows on ARM and Intel Macs pick theirs from the list).
+    /// </summary>
     public static readonly IReadOnlyList<(string Os, string Rid)> Platforms =
     [
-        ("windows", "win-x64"), ("macos", "osx-arm64"), ("linux", "linux-x64"), ("linux", "linux-arm64"),
+        ("windows", "win-x64"), ("windows", "win-arm64"), ("macos", "osx-arm64"), ("macos", "osx-x64"), ("linux", "linux-x64"), ("linux", "linux-arm64"),
     ];
 
     /// <summary>The checksum file of every release (<c>scripts/release/checksums.sh</c>).</summary>

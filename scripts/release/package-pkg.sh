@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 # Builds the macOS installer package contextindex-<version>-<rid>.pkg from the osx-arm64 or osx-x64 release archive (build-artifact.sh;
-# the platform comes from the archive's name; the package's host architecture is arm64 or x86_64).
+# the platform comes from the archive's top-level folder; the package's host architecture is arm64 or x86_64).
 #   /usr/local/contextindex  the archive's contents, unchanged (web/, cli/, contrib/, VERSION, ...; the ad-hoc code signatures are part
 #                            of the Mach-O files and survive), plus install-source ("pkg", next to VERSION) and uninstall.sh
 #   preinstall               an upgrade: removes the installed version's launchd service and files (packaging/pkg/scripts)
@@ -17,10 +17,12 @@ VERSION=${1:?version}; ARCHIVE=${2:?archive}; OUT=${3:?output directory}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SRC=$ROOT/packaging/pkg
 ID=ch.contextindex.contextindex
-case "$(basename "$ARCHIVE")" in
-  *-osx-arm64.tar.gz) RID=osx-arm64; HOST_ARCH=arm64 ;;
-  *-osx-x64.tar.gz) RID=osx-x64; HOST_ARCH=x86_64 ;;
-  *) echo "error: $ARCHIVE is not an osx-arm64 or osx-x64 release archive (contextindex-<version>-<rid>.tar.gz)" >&2; exit 1 ;;
+# The platform comes from the archive's top-level folder (also for a repacked archive with another file name).
+TOP=$(tar -tzf "$ARCHIVE" | awk 'NR == 1'); TOP=${TOP%%/*}  # awk reads the whole list: no SIGPIPE under pipefail
+case "$TOP" in
+  *-osx-arm64) RID=osx-arm64; HOST_ARCH=arm64 ;;
+  *-osx-x64) RID=osx-x64; HOST_ARCH=x86_64 ;;
+  *) echo "error: $ARCHIVE is not an osx-arm64 or osx-x64 release archive (contextindex-<version>-<rid>/)" >&2; exit 1 ;;
 esac
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT

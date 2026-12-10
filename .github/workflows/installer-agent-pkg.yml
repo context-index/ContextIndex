@@ -2,7 +2,7 @@
 # Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-# macOS installer package of the client agent: builds the agent's osx-arm64 release archive (scripts/release/build-agent-artifact.sh),
+# macOS installer package of the client agent: builds the agent's osx-arm64 or osx-x64 release archive (scripts/release/build-agent-artifact.sh),
 # packages it (scripts/release/package-agent-pkg.sh) and tests the package on the runner (a signed-in user "runner"):
 #   install    with contextindex-agent.json next to the package: the settings become the machine configuration (the folder of
 #              $PACKAGE_PATH), an enrollment code in it is used for the signed-in user and never written anywhere (not to the
@@ -41,11 +41,19 @@ defaults:
 
 jobs:
   pkg:
-    name: Build and test the client agent's macOS package (osx-arm64)
-    runs-on: macos-latest
+    name: Build and test the client agent's macOS package (${{ matrix.rid }})
+    # Apple Silicon and Intel: each package is built and tested natively (macos-15-intel is GitHub's last Intel macOS image).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       VERSION: 0.9.0-pkgtest.${{ github.run_number }}
+      RID: ${{ matrix.rid }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,29 +61,29 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "11.0.x"
-      - name: Build the agent's osx-arm64 release archive
-        run: scripts/release/build-agent-artifact.sh "$VERSION" osx-arm64 dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+      - name: Build the agent's ${{ matrix.rid }} release archive
+        run: scripts/release/build-agent-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
       - name: Extract the archive (the reference for the installed files)
         run: |
           mkdir -p "$RUNNER_TEMP/archive"
-          tar -xzf "dist/contextindex-agent-$VERSION-osx-arm64.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
+          tar -xzf "dist/contextindex-agent-$VERSION-$RID.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
       - name: Build the packages (the release version and an upgrade)
         run: |
-          scripts/release/package-agent-pkg.sh "$VERSION" "dist/contextindex-agent-$VERSION-osx-arm64.tar.gz" dist
-          mkdir -p "$RUNNER_TEMP/newer" && cp -R "$RUNNER_TEMP/archive" "$RUNNER_TEMP/newer/contextindex-agent-$VERSION.1-osx-arm64"
-          echo "$VERSION.1" > "$RUNNER_TEMP/newer/contextindex-agent-$VERSION.1-osx-arm64/VERSION"
-          tar -czf "$RUNNER_TEMP/newer.tar.gz" -C "$RUNNER_TEMP/newer" "contextindex-agent-$VERSION.1-osx-arm64"
+          scripts/release/package-agent-pkg.sh "$VERSION" "dist/contextindex-agent-$VERSION-$RID.tar.gz" dist
+          mkdir -p "$RUNNER_TEMP/newer" && cp -R "$RUNNER_TEMP/archive" "$RUNNER_TEMP/newer/contextindex-agent-$VERSION.1-$RID"
+          echo "$VERSION.1" > "$RUNNER_TEMP/newer/contextindex-agent-$VERSION.1-$RID/VERSION"
+          tar -czf "$RUNNER_TEMP/newer.tar.gz" -C "$RUNNER_TEMP/newer" "contextindex-agent-$VERSION.1-$RID"
           scripts/release/package-agent-pkg.sh "$VERSION.1" "$RUNNER_TEMP/newer.tar.gz" "$RUNNER_TEMP/upgrade"
-          pkgutil --payload-files "dist/contextindex-agent-$VERSION-osx-arm64.pkg"
-          pkgutil --check-signature "dist/contextindex-agent-$VERSION-osx-arm64.pkg" || true # unsigned (owner decision: no Developer ID)
+          pkgutil --payload-files "dist/contextindex-agent-$VERSION-$RID.pkg"
+          pkgutil --check-signature "dist/contextindex-agent-$VERSION-$RID.pkg" || true # unsigned (owner decision: no Developer ID)
       - name: Install with a settings file next to the package (machine configuration, enrollment code)
         run: |
           # The code cannot work (no server listens on port 9): the installation must still succeed and the code must not be stored.
           CODE=CITEST-$RANDOM-$RANDOM
           mkdir -p "$RUNNER_TEMP/install"
-          cp "dist/contextindex-agent-$VERSION-osx-arm64.pkg" "$RUNNER_TEMP/install/"
+          cp "dist/contextindex-agent-$VERSION-$RID.pkg" "$RUNNER_TEMP/install/"
           printf '{ "server": "https://127.0.0.1:9", "deviceName": "ci-mac", "enrollmentCode": "%s" }\n' "$CODE" > "$RUNNER_TEMP/install/contextindex-agent.json"
-          sudo installer -pkg "$RUNNER_TEMP/install/contextindex-agent-$VERSION-osx-arm64.pkg" -target /
+          sudo installer -pkg "$RUNNER_TEMP/install/contextindex-agent-$VERSION-$RID.pkg" -target /
           sudo cat "$MACHINE_CONFIG"
           grep -q '"https://127.0.0.1:9"' "$MACHINE_CONFIG"
           grep -q '"ci-mac"' "$MACHINE_CONFIG"
@@ -137,7 +145,7 @@ jobs:
           sudo touch "$PREFIX/left-by-the-old-version"
           mkdir -p "$HOME/Library/Application Support/ContextIndex Agent"
           echo kept > "$HOME/Library/Application Support/ContextIndex Agent/ci-sentinel"
-          sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-agent-$VERSION.1-osx-arm64.pkg" -target /
+          sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-agent-$VERSION.1-$RID.pkg" -target /
           [ ! -e "$PREFIX/left-by-the-old-version" ]
           pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION.1"
           grep -q '"https://127.0.0.1:9"' "$MACHINE_CONFIG"
@@ -160,7 +168,7 @@ jobs:
           test -f "$MACHINE_CONFIG"
       - name: Reinstall without a settings file, uninstall with --remove-machine-configuration
         run: |
-          sudo installer -pkg "dist/contextindex-agent-$VERSION-osx-arm64.pkg" -target /
+          sudo installer -pkg "dist/contextindex-agent-$VERSION-$RID.pkg" -target /
           grep -q '"https://127.0.0.1:9"' "$MACHINE_CONFIG"
           sudo "$PREFIX/uninstall.sh" --remove-machine-configuration
           if [ -e "$MACHINE_CONFIG" ]; then echo "::error::the machine configuration is still there"; exit 1; fi
@@ -170,7 +178,7 @@ jobs:
         run: sudo grep -i "contextindex\|installer\[" /var/log/install.log | tail -n 200
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: agent-pkg-osx-arm64
+          name: agent-pkg-${{ matrix.rid }}
           path: dist/*.pkg
           if-no-files-found: error
           retention-days: 14
