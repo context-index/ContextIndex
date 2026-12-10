@@ -181,20 +181,20 @@ no los sustituye: **Administración → Actualizaciones** muestra el comando en 
 
 ```powershell
 # Windows (elevated PowerShell)
-msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
 ```
 
 ```bash
 # macOS
-sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
 # Debian, Ubuntu
-sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb
+sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb
 # Fedora, RHEL and compatible
-sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm
+sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm
 ```
 
 El instalador sustituye el programa y vuelve a iniciar el servicio (un servicio que haya detenido sigue detenido en Debian, Ubuntu y sistemas RPM). En la
-versión del paquete de los sistemas Debian y RPM, una versión preliminar como `0.9.0-beta.1` se escribe `0.9.0~beta.1`; el paquete de Windows la convierte en `0.9.201`.
+versión del paquete de los sistemas Debian y RPM, una versión preliminar como `0.9.0-beta.3` se escribe `0.9.0~beta.1`; el paquete de Windows la convierte en `0.9.201`.
 
 **4. Compruebe.** El nuevo host web actualiza las bases de datos al iniciarse ([la política de migración](#the-migration-policy)); `contextindex migrate status`
 muestra antes el estado.
