@@ -316,6 +316,8 @@ jobs:
       matrix:
         include:
           - { kind: msi, rid: win-x64, os: windows-latest }
+          # The client agent's package (installer-agent-msi.yml): per user by default, Intune/GPO per machine.
+          - { kind: agent-msi, rid: win-x64, os: windows-latest }
           - { kind: pkg, rid: osx-arm64, os: macos-latest }
           - { kind: deb, rid: linux-x64, os: ubuntu-latest }
           - { kind: deb, rid: linux-arm64, os: ubuntu-24.04-arm }
@@ -340,18 +342,23 @@ jobs:
           KIND: ${{ matrix.kind }}
         run: |
           archive="dist/contextindex-$VERSION-$RID.$([ "$RID" = win-x64 ] && echo zip || echo tar.gz)"
+          package="packages/contextindex-$VERSION-$RID.$KIND"
           case "$KIND" in
             msi) pwsh -NoProfile -File scripts/release/package-msi.ps1 -Version "$VERSION" -Archive "$archive" -OutputDir packages ;;
+            agent-msi)
+              pwsh -NoProfile -File scripts/release/package-agent-msi.ps1 -Version "$VERSION" -Archive "dist/contextindex-agent-$VERSION-$RID.zip" -OutputDir packages
+              package="packages/contextindex-agent-$VERSION-$RID.msi" ;;
             pkg) scripts/release/package-pkg.sh "$VERSION" "$archive" packages ;;
             deb) scripts/release/package-deb.sh "$VERSION" "$RID" "$archive" packages ;;
             rpm) sudo apt-get update -q && sudo apt-get install -y -q rpm && scripts/release/package-rpm.sh "$VERSION" "$RID" "$archive" packages ;;
           esac
           ls -la packages
-          test -f "packages/contextindex-$VERSION-$RID.$KIND"
+          test -f "$package"
+          [ "$(ls packages | wc -l)" -eq 1 ] # the upload takes the folder
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-${{ matrix.rid }}-${{ matrix.kind }}
-          path: packages/contextindex-*.${{ matrix.kind }}
+          path: packages/*
           if-no-files-found: error
           retention-days: 30
 

@@ -82,13 +82,17 @@ public sealed class SyncEngine
     /// <summary>The last handshake answer.</summary>
     public AgentHelloResponse? Hello { get; private set; }
 
+    /// <summary>The engine runs in the background start (<c>run --background</c>): the first handshake of the device says so once.</summary>
+    public bool Background { get; init; }
+
     /// <summary>
     /// The handshake: sends the agent's version and platform, stores the rules, quota and sources, and stores and confirms a rotated token.
     /// </summary>
     public async Task<AgentHelloResponse> HelloAsync(CancellationToken cancellationToken = default)
     {
+        var reportAutostart = Background && workspace.State.GetMeta(AgentMeta.AutostartReported) is null;
         var request = new AgentHelloRequest(AgentVersion.Current, Core.Versioning.ProductInfo.RuntimeIdentifier, Truncate(RuntimeInformation.OSDescription, 128),
-            workspace.DeviceName);
+            workspace.DeviceName) { AutostartInstalled = reportAutostart };
         var hello = await RetryAsync(() => api.HelloAsync(request, cancellationToken), cancellationToken);
         if (hello.MinimumAgentVersion is { } minimum && SemanticVersion.TryParse(minimum, out var required)
             && SemanticVersion.TryParse(AgentVersion.Current, out var current) && current.CompareTo(required) < 0)
@@ -110,6 +114,7 @@ public sealed class SyncEngine
         state.SetMeta(AgentMeta.AccountName, hello.AccountName);
         state.SetMeta(AgentMeta.LastHello, JsonSerializer.Serialize(hello with { RotateToken = null }, ClientAgentJsonContext.Default.AgentHelloResponse));
         state.SetMeta(AgentMeta.LastHelloAt, DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        if (reportAutostart) state.SetMeta(AgentMeta.AutostartReported, "1");
         if (api.ClockSkew is { } skew && skew.Duration() > TimeSpan.FromMinutes(5))
             workspace.Log.Warn($"The clock of this computer differs from the server's by {(int)skew.Duration().TotalMinutes} minutes; check the time settings.");
         Hello = hello;

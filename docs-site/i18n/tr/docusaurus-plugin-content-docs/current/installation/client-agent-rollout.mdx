@@ -1,0 +1,160 @@
+---
+title: "İstemci aracını kullanıma sunma (Windows)"
+description: "İstemci aracının Windows Installer paketini Intune veya Grup İlkesi ile dağıtın: MSI özellikleri, kullanıcı başına veya makine başına kurulum, kayıt kodları, kilitli ayarlar ve yönetim şablonu."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+Bu sayfa, [istemci aracını](./client-agent) çok sayıda Windows bilgisayara kuran yöneticiler içindir. Her sürüm, arşivlerinin yanında
+aracın bir Windows Installer paketini içerir: `contextindex-agent-<version>-win-x64.msi`. Paket aracı kurar, `PATH` değişkenine ekler,
+sunucu adresini ayarlar, isteğe bağlı olarak bilgisayarı kaydeder ve aracı her oturum açışta arka planda başlatır. Önce sunucunun
+istemci aracına izin vermesi gerekir ([İstemci araçları](../administration/client-agents)); istemci aracı varsayılan olarak kapalıdır.
+
+Paket, aracın kendisi gibi **kod imzalı değildir**. Intune'a veya bir yazılım paylaşımına yüklemeden önce paketi sürümün imzalı
+`SHA256SUMS.txt` dosyasıyla kontrol edin ([İndirilen bir dosyayı doğrulama](./verify-download)). Intune veya Grup İlkesi üzerinden
+yapılan dağıtımlarda SmartScreen görünmez; AppLocker veya Windows Defender Application Control kullanıyorsanız araca yolu veya karması
+üzerinden izin verin.
+
+## Paketin yaptıkları {#what-it-does}
+
+| | Kullanıcı başına (varsayılan) | Makine başına (`ALLUSERS=1`) |
+|---|---|---|
+| Yönetici hakları gerekir | Hayır | Evet (Intune: sistem bağlamı) |
+| Program klasörü | `%LOCALAPPDATA%\Programs\ContextIndex Agent` | `%ProgramFiles%\ContextIndex Agent` |
+| `PATH` | kullanıcınınki | bilgisayarınki |
+| Arka planda başlatma | `ContextIndex Agent (<user SID>)` zamanlanmış görevi, hemen başlatılır | Kullanıcılar grubu için `ContextIndex Agent` zamanlanmış görevi, bir sonraki oturum açışta başlar |
+| Sunucu adresi ve cihaz adı | `HKCU\SOFTWARE\ContextIndex\Agent` | `HKLM\SOFTWARE\ContextIndex\Agent` |
+| Paketin yanındaki `contextindex-agent.json` | kullanıcı yapılandırmasına aktarılır | makine yapılandırmasına aktarılır; `"locked": true` onu kilitler |
+| `ENROLL_CODE` ile kayıt | kurulumu yapan kullanıcı için | kurulumu yapan kullanıcı için; Windows'un kendisi (SYSTEM) kurduğunda asla |
+
+Araç her zaman oturum açmış kullanıcı olarak çalışır, asla bir Windows hizmeti olarak çalışmaz ve her kullanıcı kendi cihazını
+kaydeder: cihaz belirteci o kullanıcı için korunur (DPAPI) ve eşitlenen klasörler o kullanıcının kişisel projeleridir.
+
+Bir **yükseltme** (daha yeni bir paket veya aynı paketin yeniden kurulması) kaydı, klasörleri, ayarları ve arka planda başlatmayı
+korur; dosyalar değiştirilirken çalışan araçları durdurur. Bir **kaldırma** işlemi arka planda başlatmayı kaldırır, kurulumu yapan
+kullanıcının cihazının oturumunu kapatır (cihaz sunucuda iptal edilir ve belirteci silinir) ve program dosyalarını ve yükleyicinin
+kayıt defteri değerlerini kaldırır. Kullanıcıların kendi yapılandırmaları, durumları ve günlükleri, klasörlerinin sunucudaki kopyaları
+gibi korunur.
+
+Paket ayrıca `contextindex-agent:` bağlantı türünü kaydeder. Örneğin
+`contextindex-agent://connect?server=https://ci.example.org&code=ABCD-EFGH-JKMN` gibi bir bağlantı, `contextindex-agent enroll --link`
+komutunu bir pencerede açar: aracı sunucunun adresini gösterir ve yalnızca kullanıcı onayladıktan sonra bağlanır. Bir bağlantı hiçbir
+zaman mevcut bir kaydın yerini almaz.
+
+## Özellikler {#properties}
+
+| Özellik | Varsayılan | Anlamı |
+|---|---|---|
+| `SERVER_URL` | (yok) | Sunucunun adresi, örneğin `https://contextindex.example.org`. Yükseltmelerde korunur. |
+| `ENROLL_CODE` | (yok) | Kurulumu yapan kullanıcının bir kayıt kodu. Sunucuya henüz ulaşılamıyorsa (VPN yok), araç bir sonraki başlatılışında kaydolur. Kod gizlidir: yükleyici günlüğüne asla yazılmaz. |
+| `DEVICE_NAME` | bilgisayar adı | Panoda gösterilen cihaz adı. |
+| `AUTOSTART` | `1` | `0`, arka planda başlatma olmadan kurar (kullanıcılar `contextindex-agent run` komutunu kendileri çalıştırır). |
+| `ALLUSERS` | `MSIINSTALLPERUSER=1` ile `2` (kullanıcı başına) | `1`, bilgisayarın tüm kullanıcıları için kurar. |
+
+```powershell
+# Kullanıcı başına, sessiz, kayıt koduyla (kullanıcı çalıştırır, yönetici hakları gerekmez):
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn SERVER_URL=https://contextindex.example.org ENROLL_CODE=XXXX-XXXX-XXXX
+
+# Makine başına, sessiz, günlükle:
+msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org /l*v agent-install.log
+
+# Kaldırma:
+msiexec /x contextindex-agent-<version>-win-x64.msi /qn
+```
+
+`0` çıkış kodu başarı, `3010` bekleyen bir yeniden başlatmayla başarı, diğer her değer hata anlamına gelir (günlüğe bakın).
+
+## Yükleyiciler için kayıt kodları {#codes}
+
+Bir kod her zaman **tek bir kullanıcıya** aittir ve **yalnızca bir kez** çalışır. Bir yükleyici kodu dakikalar yerine günlerce
+geçerlidir (varsayılan 7, *yükleyici kodu geçerliliği* ilkesi); böylece uygulamanın atanmasıyla kullanıcının bir sonraki oturum açışı
+arasındaki süreyi atlatır. Kodu sunucuda adı belirtilen bir kullanıcı için oluşturun:
+
+```bash
+contextindex agents codes create --user jane --purpose installer
+```
+
+Bu nedenle tek bir kod çok sayıda bilgisayarı kaydedemez. Geniş çaplı bir dağıtım için paketi yalnızca `SERVER_URL` ile dağıtın (veya
+adresi aşağıda açıklandığı gibi kilitleyin): bu durumda her kullanıcı panodan aldığı bir kodla bir kez kaydolur
+(<span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span>, ardından `contextindex-agent enroll --code …`) ve zaten arka
+planda çalışan araç kaydı bir dakika içinde algılar. `ENROLL_CODE` özelliğini hedefli kurulumlar için kullanın; örneğin yardım masası
+tek bir kullanıcının bilgisayarını hazırlarken.
+
+## Ayarları kilitleme {#locked-settings}
+
+Aracın ayarlarını tüm bilgisayar için, kullanıcıların değiştiremeyeceği şekilde belirlemenin iki yolu vardır:
+
+- **Yönetim şablonu** (Intune ve Grup İlkesi ile önerilir): `contrib/policies/ContextIndexAgent.admx` ilkeleri
+  `HKLM\SOFTWARE\Policies\ContextIndex\Agent` anahtarına yazar; araç bu anahtarı diğer tüm kaynaklardan önce okur: sunucu adresi,
+  proxy, ek kök sertifika, ek dışlama kalıpları ve eşitleme aralıkları. Şablon, metinleri ContextIndex'in dokuz dilinde olacak şekilde
+  kaynak depoda bulunur (`contrib/policies/<language>/ContextIndexAgent.adml`).
+- **Paketin yanındaki `contextindex-agent.json`** (makine başına kurulumlar): `.msi` dosyasının yanına `agent.json` ile aynı adları
+  kullanan bir ayar dosyası koyun; yükleyici bunu `%ProgramData%\ContextIndex Agent\agent.json` konumuna aktarır.
+  `"locked": true` ile bu makine yapılandırması, kullanıcıların ayarladığı her şeye üstün gelir:
+
+  ```json
+  {
+    "server": "https://contextindex.example.org",
+    "proxy": "http://proxy.example.org:8080",
+    "extraExcludePatterns": ["*.pfx", "**/secrets/**"],
+    "locked": true
+  }
+  ```
+
+`extraExcludePatterns` gibi listeler her zaman tüm kaynakları birleştirir: kullanıcılar kalıp ekleyebilir, kilitli olanları asla
+kaldıramaz. Sınırlar, dışlamalar ve gizli bilgi taraması için sunucunun ilkesi yine önceliklidir. `contextindex-agent configure`, her
+geçerli ayarı ve kaynağını gösterir (`policy`, `option`, `environment`, `user`, `machine`, `installer`, `default`).
+
+## Intune {#intune}
+
+**İş kolu uygulaması** (doğrudan yüklenen `.msi`): Intune çift amaçlı paketi tanır ve *Uygulama yükleme bağlamı* değerini sorar:
+*Cihaz* sistem bağlamında makine başına, *Kullanıcı* atanan her kullanıcı için kullanıcı başına kurar. Özellikleri *Komut satırı
+bağımsız değişkenleri* alanına girin, örneğin `SERVER_URL=https://contextindex.example.org`. `ENROLL_CODE` cihaz bağlamında etkisizdir;
+kullanıcılar kendileri kaydolur.
+
+**Win32 uygulaması** (Microsoft Win32 Content Prep Tool ile paketlenmiş `.msi`), daha fazla denetim için:
+
+| Alan | Değer |
+|---|---|
+| Yükleme komutu | `msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=https://contextindex.example.org` |
+| Kaldırma komutu | `msiexec /x {product code} /qn` (Intune bunu paketten doldurur) |
+| Yükleme davranışı | `ALLUSERS=1` için *Sistem*; kullanıcı başına kurulum için *Kullanıcı* (bu durumda `ALLUSERS` olmadan) |
+| Algılama kuralı | MSI ürün kodu veya `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` dosyası |
+
+Ayarları bu yolla kilitliyorsanız, paketlemeden önce `contextindex-agent.json` dosyasını `.msi` ile aynı klasöre koyun. Yönetim
+şablonunu kullanmak için `ContextIndexAgent.admx` dosyasını `en-US` `.adml` dosyasıyla birlikte *Cihazlar → Yapılandırma → ADMX'i içeri
+aktar* altında içeri aktarın, ardından içeri aktarılan şablondan bir profil oluşturun.
+
+## Grup İlkesi {#group-policy}
+
+- **Yazılım yükleme** (Bilgisayar Yapılandırması → İlkeler → Yazılım Ayarları): paketi bilgisayarlara atayın; paket bir sonraki
+  başlatmada makine başına kurulur. Grup İlkesi komut satırında özellik geçiremez: ayarları paylaşımda paketin yanındaki bir
+  `contextindex-agent.json` dosyasına koyun veya `SERVER_URL` değerini ayarlayan bir dönüşüm (`.mst`, örneğin Orca ile) oluşturup
+  *Değişiklikler* sekmesinde ekleyin.
+- **Yönetim şablonu**: `ContextIndexAgent.admx` dosyasını merkezi deponun `PolicyDefinitions` klasörüne (veya
+  `%SystemRoot%\PolicyDefinitions` klasörüne), her dil klasörünü de `.adml` dosyasıyla birlikte `PolicyDefinitions\<language>` konumuna
+  kopyalayın. İlkeler Bilgisayar Yapılandırması → Yönetim Şablonları → ContextIndex → İstemci aracı altında görünür.
+
+## Bir bilgisayarı kontrol etme {#check}
+
+```powershell
+contextindex-agent autostart status --all-users   # makine başına görev (contextindex-agent autostart status: kullanıcının kendi görevi)
+contextindex-agent configure                      # geçerli ayarlar ve kaynakları
+contextindex-agent status                         # kayıt, klasörler, son eşitlemeler
+```
+
+Aracın günlüğü her kullanıcının `%LOCALAPPDATA%\ContextIndex Agent\logs` klasöründedir. Sunucu, istemci aracının yönetim sayfasında,
+bir yükleyici tarafından kaydedilenler de dahil olmak üzere tüm cihazları listeler (`agent.device-enrolled` denetim kaydında
+*via: installer*).
+
+## Sınırlar {#limits}
+
+- Windows'un kendisi tarafından yapılan bir kaldırma işleminin (Intune veya Grup İlkesi'nin makine başına bir kurulumu kaldırması)
+  kullanıcısı yoktur: program ve arka planda başlatma herkes için kaldırılır, ancak kullanıcıların cihazlarının oturumu kapatılamaz.
+  Cihazları yönetim sayfasında iptal edin veya ilkedeki etkinsizlik süresinin (varsayılan 90 gün) onları iptal etmesini bekleyin.
+- Makine başına bir yükseltme, kullanıcıların çalışan araçlarını durdurur; araçlar bir sonraki oturum açışta yeniden başlar (kullanıcı
+  başına bir yükseltme aracı hemen yeniden başlatır).
+- Paket x64 Windows içindir; ARM üzerinde Windows onu öykünmeyle çalıştırır. macOS ve Linux bilgisayarlar arşivleri ve
+  `contextindex-agent autostart install` komutunu kullanır ([Arka planda çalıştırma](./client-agent#background)).

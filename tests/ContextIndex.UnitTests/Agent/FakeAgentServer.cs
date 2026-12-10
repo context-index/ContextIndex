@@ -47,6 +47,9 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
     /// <summary>Every request as "METHOD /path".</summary>
     public ConcurrentQueue<string> Requests { get; } = new();
 
+    /// <summary>The handshake requests received, in order.</summary>
+    public ConcurrentQueue<AgentHelloRequest> Hellos { get; } = new();
+
     /// <summary>Uploaded part numbers per upload, in order.</summary>
     public ConcurrentQueue<(Guid Upload, int Part)> PartsReceived { get; } = new();
 
@@ -164,6 +167,7 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
 
         if (method == "POST" && path == b + "/hello")
         {
+            Hellos.Enqueue(JsonSerializer.Deserialize(body, Json.AgentHelloRequest)!);
             AgentTokenRotation? rotation = null;
             if (RotateOnNextHello)
             {

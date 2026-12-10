@@ -38,11 +38,13 @@ public static class ClientAgentUsage
     public const string CodeCopiedCommand = "agent.code.copied-command";
     /// <summary>An agent archive was opened from /account/agent (the GitHub release asset in phase 1).</summary>
     public const string DownloadArchive = "agent.download.archive";
+    /// <summary>A device's agent ran from its background start (Scheduled Task, LaunchAgent, systemd user unit) for the first time.</summary>
+    public const string AutostartInstalled = "agent.autostart.installed";
 
     public static readonly IReadOnlyList<string> All =
     [
         PolicyEnabled, PolicyDisabled, CodeCreated, EnrollCode, EnrollInstaller, EnrollFailed, RevokedSelf, RevokedAdmin, RevokedOffboarding,
-        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive,
+        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive, AutostartInstalled,
     ];
 
     /// <summary>The platform meter of a .NET runtime identifier (win-x64 → windows, osx-arm64 → macos, linux-x64 → linux), or null.</summary>
