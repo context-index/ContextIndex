@@ -34033,7 +34033,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/signing-in` (2): account.setup.administrator.help: sources, strings; account.setup.database.postgres-form.password: sources, strings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (99)
+### Pages with changed source files only (98)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 14 feature(s)
@@ -34081,7 +34081,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `developer-guide/visual-studio`: 4 feature(s)
 - `getting-started/concepts`: 15 feature(s)
 - `getting-started/how-indexing-works`: 7 feature(s)
-- `getting-started/system-requirements`: 4 feature(s)
 - `http-api/authentication`: 7 feature(s)
 - `http-api/errors`: 3 feature(s)
 - `http-api/reference/index`: 2 feature(s)
