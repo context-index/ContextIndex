@@ -108,12 +108,12 @@ und andere Tools sie ebenfalls lesen können:
 | [Administration der Benachrichtigungen](./reference/notification-administration) | 14 | Administrator |
 | [Datenbank-Konnektoren](./reference/database-connectors) | 7 | Administrator |
 | [Verwaltungsdatenbank](./reference/management-database) | 3 | Administrator |
-| [Client-Agent](./reference/client-agent) | 9 | Sitzung, Administrator |
+| [Client-Agent](./reference/client-agent) | 17 | Sitzung, Administrator |
 | [Protokolle](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-405 Endpunkte in 24 Gruppen.
+413 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -505,6 +505,14 @@ und andere Tools sie ebenfalls lesen können:
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Administrator |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | Die Richtlinie des Client-Agents: ein oder aus, wer ihn nutzen darf, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indexierung, Updates. | Client-Agent | Administrator |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Ersetzt die Richtlinie des Client-Agents (geprüft; Feldfehler nennen die zu ändernde Eigenschaft; protokolliert alt → neu). | Client-Agent | Administrator |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Geräte, Dateien, Bytes, Kontingent, letzte Synchronisierung, Sperrung und Ausscheiden des Benutzers (nur Metadaten). | Client-Agent | Administrator |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | Der persönliche Bereich eines Benutzers (nur Metadaten). | Client-Agent | Administrator |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Den persönlichen Bereich eines Benutzers sofort löschen: jedes persönliche Projekt mit seinem Index, die synchronisierten Ordner und die hochgeladenen Inhalte (die Geräte bleiben registriert). | Client-Agent | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (sein Inhalt bleibt für seinen Besitzer durchsuchbar). | Client-Agent | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Einen gesperrten persönlichen Bereich entsperren (abgelehnt, solange der Bereich eines gelöschten Benutzers auf seine Löschung wartet). | Client-Agent | Administrator |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (quotaBytes null: wieder das Kontingent der Richtlinie). | Client-Agent | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Diagnose eines Geräts: letzter Kontakt, Token-Rotation, Agent-Version, Zustand und Läufe seiner Ordner, Synchronisierungssitzungen der letzten 7 Tage, Probleme. | Client-Agent | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Diagnose eines Benutzers: Konto und Richtlinie, Bereich, Kontingentnutzung, Sperrung und Ausscheiden des Benutzers, Geräte, Synchronisierungssitzungen der letzten 7 Tage, Probleme. | Client-Agent | Administrator |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Die gespeicherten Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite). | Protokolle | Administrator |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Live-Verfolgung: Einträge nach dem Cursor 'after' (neueste zuerst) und der Cursor des neuesten Eintrags. | Protokolle | Administrator |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des Protokollspeichers. | Protokolle | Administrator |

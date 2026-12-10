@@ -940,5 +940,19 @@
   "Synced folders per user.": "Kullanıcı başına eşitlenen klasör sayısı.",
   "How long an enrollment code is valid, in minutes.": "Bir kayıt kodunun geçerlilik süresi (dakika).",
   "What the agent does with a file that looks like it contains a secret.": "Aracın gizli bilgi içerdiği görünen bir dosyayla ne yapacağı.",
-  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir."
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir.",
+  "Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none).": "Ek dışlama kalıpları (.gitignore söz dizimi), virgülle ayrılmış (boş: yok).",
+  "Days a deleted user's personal area is kept before it is deleted (0: at once).": "Silinen bir kullanıcının kişisel alanının silinmeden önce saklandığı gün sayısı (0: hemen).",
+  "Days without contact after which the owner and the administrators are told about a device (0: never).": "Sahibin ve yöneticilerin bir cihaz hakkında bilgilendirilmesi için bağlantısız geçmesi gereken gün sayısı (0: hiçbir zaman).",
+  "Share of the quota at which the owner is told (50-99; 0: never).": "Sahibin bilgilendirildiği kota oranı (50-99; 0: hiçbir zaman).",
+  "List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).": "Tüm kullanıcıların kişisel alanlarını listeler (yöneticiler; yalnızca meta veriler: sayılar, baytlar, kota, askıya alma, kullanıcının ayrılması).",
+  "Show one user's personal area (administrators; metadata only).": "Bir kullanıcının kişisel alanını gösterir (yöneticiler; yalnızca meta veriler).",
+  "Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).": "Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (yöneticiler).",
+  "Resume a suspended personal area (administrators).": "Askıya alınmış bir kişisel alanı sürdürür (yöneticiler).",
+  "Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).": "Bir kullanıcının kişisel alanını hemen siler: kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriği (yöneticiler).",
+  "Set a user's own storage quota instead of the policy's (administrators).": "Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (yöneticiler).",
+  "The quota in MB.": "MB cinsinden kota.",
+  "Use the policy's quota per user again.": "İlkedeki kullanıcı başına kotayı yeniden kullanır.",
+  "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.": "Bir istemci aracı cihazının tanılama verileri (yöneticiler): son bağlantı, belirteç, sürüm, klasörler, oturumlar, sorunlar.",
+  "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.": "Bir kullanıcının kişisel alanının ve cihazlarının tanılama verileri (yöneticiler): ilke, kota, kullanıcının ayrılması, oturumlar, sorunlar."
 }

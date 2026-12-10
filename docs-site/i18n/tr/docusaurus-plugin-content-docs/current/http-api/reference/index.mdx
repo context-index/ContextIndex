@@ -108,12 +108,12 @@ ve diğer araçlar da bunları okuyabilir:
 | [Bildirim yönetimi](./reference/notification-administration) | 14 | Yönetici |
 | [Veritabanı bağlayıcıları](./reference/database-connectors) | 7 | Yönetici |
 | [Yönetim veritabanı](./reference/management-database) | 3 | Yönetici |
-| [İstemci aracı](./reference/client-agent) | 9 | Oturum, Yönetici |
+| [İstemci aracı](./reference/client-agent) | 17 | Oturum, Yönetici |
 | [Günlükler](./reference/logs) | 9 | Yönetici |
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 405 uç nokta.
+24 grupta 413 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -505,6 +505,14 @@ ve diğer araçlar da bunları okuyabilir:
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | İstemci aracı | Yönetici |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | İstemci aracı | Yönetici |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | İstemci aracı | Yönetici |
+| [`GET /api/v1/admin/client-agents/areas`](./reference/client-agent#get-admin-client-agents-areas) | Her kullanıcının kişisel alanı: projeler, eşitlenen klasörler, cihazlar, dosyalar, baytlar, kota, son eşitleme, askıya alma ve kullanıcının ayrılması (yalnızca meta veriler). | İstemci aracı | Yönetici |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#get-admin-client-agents-areas-user) | Bir kullanıcının kişisel alanı (yalnızca meta veriler). | İstemci aracı | Yönetici |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](./reference/client-agent#delete-admin-client-agents-areas-user) | Bir kullanıcının kişisel alanını hemen siler: dizini ile birlikte her kişisel proje, eşitlenen klasörler ve yüklenen içerik (cihazlar kayıtlı kalır). | İstemci aracı | Yönetici |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](./reference/client-agent#post-admin-client-agents-areas-user-suspend) | Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (sahibi içeriğinde arama yapmaya devam edebilir). | İstemci aracı | Yönetici |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](./reference/client-agent#post-admin-client-agents-areas-user-resume) | Askıya alınmış bir kişisel alanı sürdürür (silinen bir kullanıcının alanı silinmeyi beklerken reddedilir). | İstemci aracı | Yönetici |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](./reference/client-agent#put-admin-client-agents-areas-user-quota) | Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (quotaBytes null: yeniden ilkedeki kota). | İstemci aracı | Yönetici |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](./reference/client-agent#get-admin-client-agents-diagnostics-devices-id) | Bir cihazın tanılama verileri: son bağlantı, belirteç yenileme, araç sürümü, klasörlerinin durumları ve çalıştırmaları, son 7 günün eşitleme oturumları, sorunlar. | İstemci aracı | Yönetici |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](./reference/client-agent#get-admin-client-agents-diagnostics-users-user) | Bir kullanıcının tanılama verileri: hesap ve ilke, alan, kota kullanımı, askıya alma ve kullanıcının ayrılması, cihazlar, son 7 günün eşitleme oturumları, sorunlar. | İstemci aracı | Yönetici |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın imleci). | Günlükler | Yönetici |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni kaydın imleci. | Günlükler | Yönetici |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları. | Günlükler | Yönetici |

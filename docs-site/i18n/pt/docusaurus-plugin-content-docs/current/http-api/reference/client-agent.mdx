@@ -21,6 +21,14 @@ protocolo próprio do agente em `/api/agent/v1` (registo, handshake, rotação d
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Administrador |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | A política do agente cliente: ativado ou desativado, quem o pode usar, quotas e limites, exclusões, análise de segredos, validade de códigos e tokens, indexação pessoal, atualizações. | Administrador |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Substitui a política do agente cliente (validada; os erros de campo indicam a propriedade a alterar; auditada antigo → novo). | Administrador |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | A área pessoal de cada utilizador: projetos, pastas sincronizadas, dispositivos, ficheiros, bytes, quota, última sincronização, suspensão e saída do utilizador (só metadados). | Administrador |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | A área pessoal de um utilizador (só metadados). | Administrador |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | Eliminar já a área pessoal de um utilizador: cada projeto pessoal com o seu índice, as pastas sincronizadas e o conteúdo carregado (os dispositivos continuam registados). | Administrador |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (o proprietário continua a poder pesquisar o seu conteúdo). | Administrador |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | Retomar uma área pessoal suspensa (recusado enquanto a área de um utilizador eliminado aguarda a sua eliminação). | Administrador |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (quotaBytes null: novamente a quota da política). | Administrador |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | Diagnóstico de um dispositivo: último contacto, rotação do token, versão do agente, estados e execuções das suas pastas, sessões de sincronização dos últimos 7 dias, problemas. | Administrador |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | Diagnóstico de um utilizador: conta e política, área, utilização da quota, suspensão e saída do utilizador, dispositivos, sessões de sincronização dos últimos 7 dias, problemas. | Administrador |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -385,6 +393,8 @@ Exemplo (Ativado para os membros de um grupo):
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -414,8 +424,306 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+A área pessoal de cada utilizador: projetos, pastas sincronizadas, dispositivos, ficheiros, bytes, quota, última sincronização, suspensão e saída do utilizador (só metadados).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array de [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+A área pessoal de um utilizador (só metadados).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  | O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+Eliminar já a área pessoal de um utilizador: cada projeto pessoal com o seu índice, as pastas sincronizadas e o conteúdo carregado (os dispositivos continuam registados).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  | O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (o proprietário continua a poder pesquisar o seu conteúdo).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  | O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+Retomar uma área pessoal suspensa (recusado enquanto a área de um utilizador eliminado aguarda a sua eliminação).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  | O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (quotaBytes null: novamente a quota da política).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  | O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Corpo do pedido** (obrigatório)
+
+| Tipo de conteúdo | Esquema |
+|---|---|
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+Exemplo (Uma quota própria de 20 GB):
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `204` | Sem conteúdo | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+Diagnóstico de um dispositivo: último contacto, rotação do token, versão do agente, estados e execuções das suas pastas, sessões de sincronização dos últimos 7 dias, problemas.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | Id do dispositivo do agente cliente (id na lista de dispositivos). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+Diagnóstico de um utilizador: conta e política, área, utilização da quota, suspensão e saída do utilizador, dispositivos, sessões de sincronização dos últimos 7 dias, problemas.
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `user` | caminho | cadeia de caracteres | sim |  | O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## Esquemas {#schemas}
@@ -439,6 +747,41 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `tokenIssuedAt` | cadeia de caracteres (date-time) | sim |  |
 | `revokedAt` | cadeia de caracteres (date-time), anulável | sim |  |
 | `revokedReason` | cadeia de caracteres, anulável | sim |  |
+
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | sim |  |
+| `daysSinceSeen` | inteiro (int32) | sim |  |
+| `tokenAgeDays` | inteiro (int32) | sim |  |
+| `rotationPending` | booleano | sim |  |
+| `agentOutdated` | booleano | sim |  |
+| `minimumAgentVersion` | cadeia de caracteres, anulável | sim |  |
+| `folders` | array de [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) | sim |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | sim |  |
+| `problems` | array de [`ClientAgentProblem`](#schema-clientagentproblem) | sim |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `code` | cadeia de caracteres | sim |  |
+| `count` | inteiro (int32) | sim |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `folderId` | cadeia de caracteres (uuid) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `generation` | inteiro (int64) | sim |  |
+| `fileCount` | inteiro (int64) | sim |  |
+| `totalBytes` | inteiro (int64) | sim |  |
+| `lastCommitAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), anulável | sim |  |
+| `lastRunFilesFailed` | inteiro (int32) | sim |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -469,12 +812,52 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `tokenRotationDays` | inteiro (int32) | não |  |
 | `deviceInactiveDays` | inteiro (int32) | não |  |
 | `offboardingRetentionDays` | inteiro (int32) | não |  |
+| `staleDeviceDays` | inteiro (int32) | não |  |
+| `quotaWarningPercent` | inteiro (int32) | não |  |
 | `adminContentAccess` | booleano | não |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | não |  |
 | `autoUpdate` | cadeia de caracteres | não |  |
 | `minimumAgentVersion` | cadeia de caracteres, anulável | não |  |
 | `changedAt` | cadeia de caracteres (date-time), anulável | não |  |
 | `changedBy` | cadeia de caracteres, anulável | não |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `code` | cadeia de caracteres | sim |  |
+| `severity` | cadeia de caracteres | sim |  |
+| `deviceId` | cadeia de caracteres (uuid), anulável | não |  |
+| `projectId` | cadeia de caracteres, anulável | não |  |
+| `count` | inteiro (int32) | não | Predefinição: `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `committed` | inteiro (int32) | sim |  |
+| `aborted` | inteiro (int32) | sim |  |
+| `expired` | inteiro (int32) | sim |  |
+| `open` | inteiro (int32) | sim |  |
+| `uploadedBytes` | inteiro (int64) | sim |  |
+| `lastCommittedAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `errors` | array de [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | sim |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `ownerUserId` | cadeia de caracteres | sim |  |
+| `ownerName` | cadeia de caracteres, anulável | sim |  |
+| `ownerExists` | booleano | sim |  |
+| `ownerActive` | booleano | sim |  |
+| `allowedByPolicy` | booleano, anulável | sim |  |
+| `groupsUpdatedAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | sim |  |
+| `quotaPercent` | inteiro (int32) | sim |  |
+| `devices` | array de [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | sim |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | sim |  |
+| `problems` | array de [`ClientAgentProblem`](#schema-clientagentproblem) | sim |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -492,10 +875,57 @@ Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propried
 | `expiresAt` | cadeia de caracteres (date-time) | sim |  |
 | `enrollCommand` | cadeia de caracteres | sim |  |
 
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+Tipo: um dos valores `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, anulável.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `ownerUserId` | cadeia de caracteres | sim |  |
+| `projectCount` | inteiro (int32) | sim |  |
+| `sourceCount` | inteiro (int32) | sim |  |
+| `activeDeviceCount` | inteiro (int32) | sim |  |
+| `fileCount` | inteiro (int64) | sim |  |
+| `totalBytes` | inteiro (int64) | sim |  |
+| `storedBytes` | inteiro (int64) | sim |  |
+| `quotaOverrideBytes` | inteiro (int64), anulável | sim |  |
+| `lastCommitAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `projects` | array de [`PersonalProjectMetadata`](#schema-personalprojectmetadata) | sim |  |
+| `quotaBytes` | inteiro (int64) | não | Predefinição: `0`. |
+| `suspendedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `suspensionReason` | cadeia de caracteres, anulável | não |  |
+| `deletionDueAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `rawBytes` | inteiro (int64) | não | Predefinição: `0`. |
+| `ownerName` | cadeia de caracteres, anulável | não |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `createdAt` | cadeia de caracteres (date-time) | sim |  |
+| `suspended` | booleano | sim |  |
+| `sourceCount` | inteiro (int32) | sim |  |
+| `fileCount` | inteiro (int64) | sim |  |
+| `totalBytes` | inteiro (int64) | sim |  |
+| `lastCommitAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `sourceStates` | array de cadeias de caracteres | sim |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), anulável | sim |  |
+| `lastRunFinishedAt` | cadeia de caracteres (date-time), anulável | sim |  |
+| `lastRunFilesFailed` | inteiro (int32) | sim |  |
+
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `name` | cadeia de caracteres | sim |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `quotaBytes` | inteiro (int64), anulável | sim |  |
 
 {/* END GENERATED API REFERENCE */}

@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 414 komut.
+52 grupta 422 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -139,6 +139,14 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`agents devices revoke`](#agents-devices-revoke) | Uzak | Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı). |
 | [`agents policy show`](#agents-policy-show) | Uzak | İstemci aracı ilkesini gösterir (yöneticiler). |
 | [`agents policy set`](#agents-policy-set) | Uzak | İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur). |
+| [`agents areas list`](#agents-areas-list) | Uzak | Tüm kullanıcıların kişisel alanlarını listeler (yöneticiler; yalnızca meta veriler: sayılar, baytlar, kota, askıya alma, kullanıcının ayrılması). |
+| [`agents areas show`](#agents-areas-show) | Uzak | Bir kullanıcının kişisel alanını gösterir (yöneticiler; yalnızca meta veriler). |
+| [`agents areas suspend`](#agents-areas-suspend) | Uzak | Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (yöneticiler). |
+| [`agents areas resume`](#agents-areas-resume) | Uzak | Askıya alınmış bir kişisel alanı sürdürür (yöneticiler). |
+| [`agents areas delete`](#agents-areas-delete) | Uzak | Bir kullanıcının kişisel alanını hemen siler: kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriği (yöneticiler). |
+| [`agents areas quota`](#agents-areas-quota) | Uzak | Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (yöneticiler). |
+| [`agents diagnostics device`](#agents-diagnostics-device) | Uzak | Bir istemci aracı cihazının tanılama verileri (yöneticiler): son bağlantı, belirteç, sürüm, klasörler, oturumlar, sorunlar. |
+| [`agents diagnostics user`](#agents-diagnostics-user) | Uzak | Bir kullanıcının kişisel alanının ve cihazlarının tanılama verileri (yöneticiler): ilke, kota, kullanıcının ayrılması, oturumlar, sorunlar. |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
 | [`models download`](#models-download) | Yerel veya uzak | Yerleşik bir embedding modelini indirir (varsayılan: multilingual-e5-small); lisans koşulları --accept-license gerektirir. |
 | [`models verify`](#models-verify) | Yerel veya uzak | Kurulu bir embedding modelinin dosyalarını özetlerine göre doğrular (eşleşmezlerse çıkış kodu 1). |
@@ -2756,7 +2764,7 @@ contextindex agents policy show
 İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2777,7 +2785,128 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Kullanıcı başına eşitlenen klasör sayısı. |
 | `--code-minutes <number>` | Bir kayıt kodunun geçerlilik süresi (dakika). |
 | `--secret-scan <skip\|warn\|off>` | Aracın gizli bilgi içerdiği görünen bir dosyayla ne yapacağı. |
+| `--exclusions <list>` | Ek dışlama kalıpları (.gitignore söz dizimi), virgülle ayrılmış (boş: yok). |
+| `--offboarding-days <number>` | Silinen bir kullanıcının kişisel alanının silinmeden önce saklandığı gün sayısı (0: hemen). |
+| `--stale-device-days <number>` | Sahibin ve yöneticilerin bir cihaz hakkında bilgilendirilmesi için bağlantısız geçmesi gereken gün sayısı (0: hiçbir zaman). |
+| `--quota-warning-percent <number>` | Sahibin bilgilendirildiği kota oranı (50-99; 0: hiçbir zaman). |
 | `--file <path>` | İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir. |
+
+### `contextindex agents areas list` {#agents-areas-list}
+
+Tüm kullanıcıların kişisel alanlarını listeler (yöneticiler; yalnızca meta veriler: sayılar, baytlar, kota, askıya alma, kullanıcının ayrılması).
+
+```text
+contextindex agents areas list
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/areas` |
+| Denetim kaydı | Yok |
+
+### `contextindex agents areas show` {#agents-areas-show}
+
+Bir kullanıcının kişisel alanını gösterir (yöneticiler; yalnızca meta veriler).
+
+```text
+contextindex agents areas show <user>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/areas/{user}` |
+| Denetim kaydı | Yok |
+
+### `contextindex agents areas suspend` {#agents-areas-suspend}
+
+Bir kullanıcının kişisel alanını askıya alır: sürdürülene kadar eşitleme yapılmaz ve yeni eşitlenen klasör eklenemez (yöneticiler).
+
+```text
+contextindex agents areas suspend <user>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/suspend` |
+| Denetim kaydı | `agent.area-suspended` |
+
+### `contextindex agents areas resume` {#agents-areas-resume}
+
+Askıya alınmış bir kişisel alanı sürdürür (yöneticiler).
+
+```text
+contextindex agents areas resume <user>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `POST /api/v1/admin/client-agents/areas/{user}/resume` |
+| Denetim kaydı | `agent.area-resumed` |
+
+### `contextindex agents areas delete` {#agents-areas-delete}
+
+Bir kullanıcının kişisel alanını hemen siler: kişisel projeleri, eşitlenen klasörleri ve yüklenen içeriği (yöneticiler).
+
+```text
+contextindex agents areas delete <user>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/admin/client-agents/areas/{user}` |
+| Denetim kaydı | `agent.area-deleted` |
+
+### `contextindex agents areas quota` {#agents-areas-quota}
+
+Bir kullanıcı için ilkedeki kota yerine ona özel bir depolama kotası belirler (yöneticiler).
+
+```text
+contextindex agents areas quota <user> [--mb <number>] [--policy]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `PUT /api/v1/admin/client-agents/areas/{user}/quota` |
+| Denetim kaydı | `agent.area-quota-changed` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--mb <number>` | MB cinsinden kota. |
+| `--policy` | İlkedeki kullanıcı başına kotayı yeniden kullanır. |
+
+### `contextindex agents diagnostics device` {#agents-diagnostics-device}
+
+Bir istemci aracı cihazının tanılama verileri (yöneticiler): son bağlantı, belirteç, sürüm, klasörler, oturumlar, sorunlar.
+
+```text
+contextindex agents diagnostics device <id>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` |
+| Denetim kaydı | Yok |
+
+### `contextindex agents diagnostics user` {#agents-diagnostics-user}
+
+Bir kullanıcının kişisel alanının ve cihazlarının tanılama verileri (yöneticiler): ilke, kota, kullanıcının ayrılması, oturumlar, sorunlar.
+
+```text
+contextindex agents diagnostics user <user>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` |
+| Denetim kaydı | Yok |
 
 ## `models` {#models}
 

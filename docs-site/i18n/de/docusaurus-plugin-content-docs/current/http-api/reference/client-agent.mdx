@@ -21,6 +21,14 @@ eigene Protokoll des Agents unter `/api/agent/v1` (Registrierung, Handshake, Tok
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Administrator |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | Die Richtlinie des Client-Agents: ein oder aus, wer ihn nutzen darf, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indexierung, Updates. | Administrator |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Ersetzt die Richtlinie des Client-Agents (geprüft; Feldfehler nennen die zu ändernde Eigenschaft; protokolliert alt → neu). | Administrator |
+| [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Geräte, Dateien, Bytes, Kontingent, letzte Synchronisierung, Sperrung und Ausscheiden des Benutzers (nur Metadaten). | Administrator |
+| [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | Der persönliche Bereich eines Benutzers (nur Metadaten). | Administrator |
+| [`DELETE /api/v1/admin/client-agents/areas/{user}`](#delete-admin-client-agents-areas-user) | Den persönlichen Bereich eines Benutzers sofort löschen: jedes persönliche Projekt mit seinem Index, die synchronisierten Ordner und die hochgeladenen Inhalte (die Geräte bleiben registriert). | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/suspend`](#post-admin-client-agents-areas-user-suspend) | Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (sein Inhalt bleibt für seinen Besitzer durchsuchbar). | Administrator |
+| [`POST /api/v1/admin/client-agents/areas/{user}/resume`](#post-admin-client-agents-areas-user-resume) | Einen gesperrten persönlichen Bereich entsperren (abgelehnt, solange der Bereich eines gelöschten Benutzers auf seine Löschung wartet). | Administrator |
+| [`PUT /api/v1/admin/client-agents/areas/{user}/quota`](#put-admin-client-agents-areas-user-quota) | Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (quotaBytes null: wieder das Kontingent der Richtlinie). | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/devices/{id}`](#get-admin-client-agents-diagnostics-devices-id) | Diagnose eines Geräts: letzter Kontakt, Token-Rotation, Agent-Version, Zustand und Läufe seiner Ordner, Synchronisierungssitzungen der letzten 7 Tage, Probleme. | Administrator |
+| [`GET /api/v1/admin/client-agents/diagnostics/users/{user}`](#get-admin-client-agents-diagnostics-users-user) | Diagnose eines Benutzers: Konto und Richtlinie, Bereich, Kontingentnutzung, Sperrung und Ausscheiden des Benutzers, Geräte, Synchronisierungssitzungen der letzten 7 Tage, Probleme. | Administrator |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -385,6 +393,8 @@ Beispiel (Eingeschaltet für die Mitglieder einer Gruppe):
   "tokenRotationDays": 7,
   "deviceInactiveDays": 90,
   "offboardingRetentionDays": 30,
+  "staleDeviceDays": 14,
+  "quotaWarningPercent": 90,
   "adminContentAccess": false,
   "personalIndexing": {
     "maxConcurrentRuns": 1,
@@ -414,8 +424,306 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `GET /api/v1/admin/client-agents/areas` {#get-admin-client-agents-areas}
+
+Der persönliche Bereich jedes Benutzers: Projekte, synchronisierte Ordner, Geräte, Dateien, Bytes, Kontingent, letzte Synchronisierung, Sperrung und Ausscheiden des Benutzers (nur Metadaten).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas"
+```
+
+## `GET /api/v1/admin/client-agents/areas/{user}` {#get-admin-client-agents-areas-user}
+
+Der persönliche Bereich eines Benutzers (nur Metadaten).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`PersonalAreaMetadata`](#schema-personalareametadata) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `DELETE /api/v1/admin/client-agents/areas/{user}` {#delete-admin-client-agents-areas-user}
+
+Den persönlichen Bereich eines Benutzers sofort löschen: jedes persönliche Projekt mit seinem Index, die synchronisierten Ordner und die hochgeladenen Inhalte (die Geräte bleiben registriert).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/suspend` {#post-admin-client-agents-areas-user-suspend}
+
+Den persönlichen Bereich eines Benutzers sperren: keine Synchronisierung und kein neuer synchronisierter Ordner, bis er wieder entsperrt wird (sein Inhalt bleibt für seinen Besitzer durchsuchbar).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/suspend"
+```
+
+## `POST /api/v1/admin/client-agents/areas/{user}/resume` {#post-admin-client-agents-areas-user-resume}
+
+Einen gesperrten persönlichen Bereich entsperren (abgelehnt, solange der Bereich eines gelöschten Benutzers auf seine Löschung wartet).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/resume"
+```
+
+## `PUT /api/v1/admin/client-agents/areas/{user}/quota` {#put-admin-client-agents-areas-user-quota}
+
+Ein eigenes Speicherkontingent für einen Benutzer statt des Kontingents der Richtlinie festlegen (quotaBytes null: wieder das Kontingent der Richtlinie).
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `application/json` | [`SetAreaQuotaRequest`](#schema-setareaquotarequest) |
+
+Beispiel (Ein eigenes Kontingent von 20 GB):
+
+```json
+{
+  "quotaBytes": 21474836480
+}
+```
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"quotaBytes":21474836480}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/areas/alice/quota"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` {#get-admin-client-agents-diagnostics-devices-id}
+
+Diagnose eines Geräts: letzter Kontakt, Token-Rotation, Agent-Version, Zustand und Läufe seiner Ordner, Synchronisierungssitzungen der letzten 7 Tage, Probleme.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des Client-Agent-Geräts (id in der Geräteliste). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/diagnostics/users/{user}` {#get-admin-client-agents-diagnostics-users-user}
+
+Diagnose eines Benutzers: Konto und Richtlinie, Bereich, Kontingentnutzung, Sperrung und Ausscheiden des Benutzers, Geräte, Synchronisierungssitzungen der letzten 7 Tage, Probleme.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `user` | Pfad | Zeichenfolge | ja |  | Der Besitzer des persönlichen Bereichs: ID oder Benutzername (die ID eines gelöschten Benutzers, dessen Bereich auf seine Löschung wartet). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentUserDiagnostics`](#schema-clientagentuserdiagnostics) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/diagnostics/users/alice"
 ```
 
 ## Schemas {#schemas}
@@ -439,6 +747,41 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `tokenIssuedAt` | Zeichenfolge (date-time) | ja |  |
 | `revokedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
 | `revokedReason` | Zeichenfolge, null zulässig | ja |  |
+
+### `ClientAgentDeviceDiagnostics` {#schema-clientagentdevicediagnostics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `device` | [`AgentDeviceInfo`](#schema-agentdeviceinfo) | ja |  |
+| `daysSinceSeen` | Ganzzahl (int32) | ja |  |
+| `tokenAgeDays` | Ganzzahl (int32) | ja |  |
+| `rotationPending` | boolesch | ja |  |
+| `agentOutdated` | boolesch | ja |  |
+| `minimumAgentVersion` | Zeichenfolge, null zulässig | ja |  |
+| `folders` | Array von [`ClientAgentFolderDiagnostics`](#schema-clientagentfolderdiagnostics) | ja |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | ja |  |
+| `problems` | Array von [`ClientAgentProblem`](#schema-clientagentproblem) | ja |  |
+
+### `ClientAgentErrorCount` {#schema-clientagenterrorcount}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `code` | Zeichenfolge | ja |  |
+| `count` | Ganzzahl (int32) | ja |  |
+
+### `ClientAgentFolderDiagnostics` {#schema-clientagentfolderdiagnostics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `folderId` | Zeichenfolge (uuid) | ja |  |
+| `projectId` | Zeichenfolge | ja |  |
+| `state` | Zeichenfolge | ja |  |
+| `generation` | Ganzzahl (int64) | ja |  |
+| `fileCount` | Ganzzahl (int64) | ja |  |
+| `totalBytes` | Ganzzahl (int64) | ja |  |
+| `lastCommitAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), null zulässig | ja |  |
+| `lastRunFilesFailed` | Ganzzahl (int32) | ja |  |
 
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
@@ -469,12 +812,52 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `tokenRotationDays` | Ganzzahl (int32) | nein |  |
 | `deviceInactiveDays` | Ganzzahl (int32) | nein |  |
 | `offboardingRetentionDays` | Ganzzahl (int32) | nein |  |
+| `staleDeviceDays` | Ganzzahl (int32) | nein |  |
+| `quotaWarningPercent` | Ganzzahl (int32) | nein |  |
 | `adminContentAccess` | boolesch | nein |  |
 | `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | nein |  |
 | `autoUpdate` | Zeichenfolge | nein |  |
 | `minimumAgentVersion` | Zeichenfolge, null zulässig | nein |  |
 | `changedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
 | `changedBy` | Zeichenfolge, null zulässig | nein |  |
+
+### `ClientAgentProblem` {#schema-clientagentproblem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `code` | Zeichenfolge | ja |  |
+| `severity` | Zeichenfolge | ja |  |
+| `deviceId` | Zeichenfolge (uuid), null zulässig | nein |  |
+| `projectId` | Zeichenfolge, null zulässig | nein |  |
+| `count` | Ganzzahl (int32) | nein | Standard: `1`. |
+
+### `ClientAgentSessionStats` {#schema-clientagentsessionstats}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `committed` | Ganzzahl (int32) | ja |  |
+| `aborted` | Ganzzahl (int32) | ja |  |
+| `expired` | Ganzzahl (int32) | ja |  |
+| `open` | Ganzzahl (int32) | ja |  |
+| `uploadedBytes` | Ganzzahl (int64) | ja |  |
+| `lastCommittedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `errors` | Array von [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | ja |  |
+
+### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `ownerUserId` | Zeichenfolge | ja |  |
+| `ownerName` | Zeichenfolge, null zulässig | ja |  |
+| `ownerExists` | boolesch | ja |  |
+| `ownerActive` | boolesch | ja |  |
+| `allowedByPolicy` | boolesch, null zulässig | ja |  |
+| `groupsUpdatedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `area` | [`PersonalAreaMetadata`](#schema-personalareametadata) | ja |  |
+| `quotaPercent` | Ganzzahl (int32) | ja |  |
+| `devices` | Array von [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | ja |  |
+| `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | ja |  |
+| `problems` | Array von [`ClientAgentProblem`](#schema-clientagentproblem) | ja |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -492,10 +875,57 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `expiresAt` | Zeichenfolge (date-time) | ja |  |
 | `enrollCommand` | Zeichenfolge | ja |  |
 
+### `IndexRunStatus` {#schema-indexrunstatus}
+
+Typ: einer der Werte `Queued`, `Running`, `Succeeded`, `CompletedWithErrors`, `Failed`, `Cancelled`, `Interrupted`, `Paused`, null zulässig.
+
+### `PersonalAreaMetadata` {#schema-personalareametadata}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `ownerUserId` | Zeichenfolge | ja |  |
+| `projectCount` | Ganzzahl (int32) | ja |  |
+| `sourceCount` | Ganzzahl (int32) | ja |  |
+| `activeDeviceCount` | Ganzzahl (int32) | ja |  |
+| `fileCount` | Ganzzahl (int64) | ja |  |
+| `totalBytes` | Ganzzahl (int64) | ja |  |
+| `storedBytes` | Ganzzahl (int64) | ja |  |
+| `quotaOverrideBytes` | Ganzzahl (int64), null zulässig | ja |  |
+| `lastCommitAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `projects` | Array von [`PersonalProjectMetadata`](#schema-personalprojectmetadata) | ja |  |
+| `quotaBytes` | Ganzzahl (int64) | nein | Standard: `0`. |
+| `suspendedAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `suspensionReason` | Zeichenfolge, null zulässig | nein |  |
+| `deletionDueAt` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `rawBytes` | Ganzzahl (int64) | nein | Standard: `0`. |
+| `ownerName` | Zeichenfolge, null zulässig | nein |  |
+
+### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+| `suspended` | boolesch | ja |  |
+| `sourceCount` | Ganzzahl (int32) | ja |  |
+| `fileCount` | Ganzzahl (int64) | ja |  |
+| `totalBytes` | Ganzzahl (int64) | ja |  |
+| `lastCommitAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `sourceStates` | Array von Zeichenfolgen | ja |  |
+| `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus), null zulässig | ja |  |
+| `lastRunFinishedAt` | Zeichenfolge (date-time), null zulässig | ja |  |
+| `lastRunFilesFailed` | Ganzzahl (int32) | ja |  |
+
 ### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `name` | Zeichenfolge | ja |  |
+
+### `SetAreaQuotaRequest` {#schema-setareaquotarequest}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `quotaBytes` | Ganzzahl (int64), null zulässig | ja |  |
 
 {/* END GENERATED API REFERENCE */}

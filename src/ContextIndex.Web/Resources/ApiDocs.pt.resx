@@ -1573,4 +1573,15 @@ declarações são uma camada de aprovação e de políticas, não uma sandbox.<
   <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Id do código de registo (id na resposta que criou o código; não o código).</value></data>
   <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Ativado para os membros de um grupo</value></data>
   <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Apenas os dispositivos deste utilizador: id ou nome de utilizador.</value></data>
+  <data name="An_own_quota_of_78d10e2e" xml:space="preserve"><value>Uma quota própria de 20 GB</value></data>
+  <data name="Delete_a_user_s_6b38fbcd" xml:space="preserve"><value>Eliminar já a área pessoal de um utilizador: cada projeto pessoal com o seu índice, as pastas sincronizadas e o conteúdo carregado (os dispositivos continuam registados).</value></data>
+  <data name="Diagnostics_of_one_device_01945a16" xml:space="preserve"><value>Diagnóstico de um dispositivo: último contacto, rotação do token, versão do agente, estados e execuções das suas pastas, sessões de sincronização dos últimos 7 dias, problemas.</value></data>
+  <data name="Diagnostics_of_one_user_bccb295f" xml:space="preserve"><value>Diagnóstico de um utilizador: conta e política, área, utilização da quota, suspensão e saída do utilizador, dispositivos, sessões de sincronização dos últimos 7 dias, problemas.</value></data>
+  <data name="Every_user_s_personal_7c70fdd3" xml:space="preserve"><value>A área pessoal de cada utilizador: projetos, pastas sincronizadas, dispositivos, ficheiros, bytes, quota, última sincronização, suspensão e saída do utilizador (só metadados).</value></data>
+  <data name="One_user_s_personal_3f30ffce" xml:space="preserve"><value>A área pessoal de um utilizador (só metadados).</value></data>
+  <data name="Resume_a_suspended_personal_247ba5f3" xml:space="preserve"><value>Retomar uma área pessoal suspensa (recusado enquanto a área de um utilizador eliminado aguarda a sua eliminação).</value></data>
+  <data name="Set_a_user_s_7c7d6e7b" xml:space="preserve"><value>Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (quotaBytes null: novamente a quota da política).</value></data>
+  <data name="Suspend_a_user_s_6c14696d" xml:space="preserve"><value>Suspender a área pessoal de um utilizador: sem sincronização nem novas pastas sincronizadas até ser retomada (o proprietário continua a poder pesquisar o seu conteúdo).</value></data>
+  <data name="The_owner_of_the_2b679de3" xml:space="preserve"><value>O proprietário da área pessoal: id ou nome de utilizador (o id de um utilizador eliminado cuja área aguarda a sua eliminação).</value></data>
+  <data name="The_policy_s_quota_b76b3eb3" xml:space="preserve"><value>Novamente a quota da política</value></data>
 </root>

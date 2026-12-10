@@ -940,5 +940,19 @@
   "Synced folders per user.": "Συγχρονισμένοι φάκελοι ανά χρήστη.",
   "How long an enrollment code is valid, in minutes.": "Πόσο διαρκεί η ισχύς ενός κωδικού εγγραφής, σε λεπτά.",
   "What the agent does with a file that looks like it contains a secret.": "Τι κάνει ο πράκτορας με ένα αρχείο που φαίνεται να περιέχει μυστικό.",
-  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Ένα αρχείο JSON με ολόκληρη την πολιτική (όπως την εμφανίζει το agents policy show --json)· οι άλλες επιλογές την αλλάζουν επιπλέον."
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Ένα αρχείο JSON με ολόκληρη την πολιτική (όπως την εμφανίζει το agents policy show --json)· οι άλλες επιλογές την αλλάζουν επιπλέον.",
+  "Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none).": "Πρόσθετα μοτίβα εξαίρεσης (σύνταξη .gitignore), χωρισμένα με κόμμα (κενό: κανένα).",
+  "Days a deleted user's personal area is kept before it is deleted (0: at once).": "Ημέρες που διατηρείται ο προσωπικός χώρος ενός διαγραμμένου χρήστη πριν διαγραφεί (0: αμέσως).",
+  "Days without contact after which the owner and the administrators are told about a device (0: never).": "Ημέρες χωρίς επικοινωνία μετά από τις οποίες ο κάτοχος και οι διαχειριστές ενημερώνονται για μια συσκευή (0: ποτέ).",
+  "Share of the quota at which the owner is told (50-99; 0: never).": "Ποσοστό του ορίου στο οποίο ενημερώνεται ο κάτοχος (50-99· 0: ποτέ).",
+  "List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).": "Εμφάνιση του προσωπικού χώρου κάθε χρήστη (διαχειριστές· μόνο μεταδεδομένα: πλήθη, byte, όριο, αναστολή, αποχώρηση χρήστη).",
+  "Show one user's personal area (administrators; metadata only).": "Εμφάνιση του προσωπικού χώρου ενός χρήστη (διαχειριστές· μόνο μεταδεδομένα).",
+  "Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).": "Αναστολή του προσωπικού χώρου ενός χρήστη: κανένας συγχρονισμός και κανένας νέος συγχρονισμένος φάκελος μέχρι να συνεχιστεί (διαχειριστές).",
+  "Resume a suspended personal area (administrators).": "Συνέχιση ενός προσωπικού χώρου σε αναστολή (διαχειριστές).",
+  "Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).": "Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: τα προσωπικά του έργα, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (διαχειριστές).",
+  "Set a user's own storage quota instead of the policy's (administrators).": "Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (διαχειριστές).",
+  "The quota in MB.": "Το όριο σε MB.",
+  "Use the policy's quota per user again.": "Χρήση ξανά του ορίου ανά χρήστη της πολιτικής.",
+  "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.": "Διαγνωστικά μιας συσκευής του πράκτορα πελάτη (διαχειριστές): τελευταία επικοινωνία, διακριτικό, έκδοση, φάκελοι, συνεδρίες, προβλήματα.",
+  "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.": "Διαγνωστικά του προσωπικού χώρου και των συσκευών ενός χρήστη (διαχειριστές): πολιτική, όριο, αποχώρηση χρήστη, συνεδρίες, προβλήματα."
 }
