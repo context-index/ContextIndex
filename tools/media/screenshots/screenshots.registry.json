@@ -16,7 +16,7 @@
   "defaultThemes": ["light", "dark"],
   "storage": { "branch": "docs-screenshots", "pattern": "img/docs/{name}.{lang}.{theme}.webp", "metadata": "docs-site/src/data/screenshots.json", "policy": "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main." },
   "capture": { "browser": "Chromium of Microsoft.Playwright (version pinned in Directory.Packages.props), headless", "viewport": "1200 x 900 CSS px (a page view grows to its content, a wide table widens it up to 2000 px)", "deviceScaleFactor": 2, "timeZone": "Europe/Zurich; browser locale of the language (pt-PT for pt)", "motion": "reduced motion; animations disabled in the screenshot; readiness: interactive marker, document.fonts.ready, settle delay", "fonts": "the product's self-hosted fonts (src/ContextIndex.Web/wwwroot/fonts), no system fonts in the UI", "data": "fresh data directories, public example repositories at pinned commits, local chat models from the catalog", "format": "WebP quality 0.80, composed with frame and numbered marks (tools/showcase/templates/docs)" },
-  "scannedAt": "1c4d668b2e5a9949f15e1303e3ef4845b72ca2af",
+  "scannedAt": "e674ce4d7d619d3edf6d99be7bbc4d3e397bb790",
   "shots": [
     {
       "id": "ai-models/accelerators",
@@ -4649,7 +4649,7 @@
     {
       "id": "client-agents/account-approve",
       "area": "client-agents",
-      "description": "Page view client-agents/account-approve",
+      "description": "The approval page: the code, the computer that asks to connect and the approve and deny buttons",
       "kind": "page",
       "route": "",
       "target": "",
@@ -4676,7 +4676,7 @@
         "assets": ["css/api-docs.css", "js/api-docs-csp.js", "lib/flag-icons/flags/4x3/ch.svg", "lib/flag-icons/flags/4x3/es.svg", "lib/flag-icons/flags/4x3/fr.svg", "lib/flag-icons/flags/4x3/gr.svg", "lib/flag-icons/flags/4x3/it.svg", "lib/flag-icons/flags/4x3/pt.svg", "lib/flag-icons/flags/4x3/sy.svg", "lib/flag-icons/flags/4x3/tr.svg", "lib/flag-icons/flags/4x3/us.svg"],
         "evidence": "static"
       },
-      "docs": [],
+      "docs": ["docs-site/docs/user-guide/client-agent.mdx"],
       "videos": [],
       "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id client-agents/account-approve",
       "variants": {
@@ -4864,7 +4864,7 @@
     {
       "id": "client-agents/admin-downloads",
       "area": "client-agents",
-      "description": "Page view client-agents/admin-downloads",
+      "description": "The downloads tab: version, source and owner signature of the stored packages, the files with their SHA-256, fetch and import",
       "kind": "page",
       "route": "/admin/client-agents?tab=downloads",
       "target": "/admin/client-agents?tab=downloads",
@@ -4891,7 +4891,7 @@
         "assets": ["css/api-docs.css", "js/api-docs-csp.js", "lib/flag-icons/flags/4x3/ch.svg", "lib/flag-icons/flags/4x3/es.svg", "lib/flag-icons/flags/4x3/fr.svg", "lib/flag-icons/flags/4x3/gr.svg", "lib/flag-icons/flags/4x3/it.svg", "lib/flag-icons/flags/4x3/pt.svg", "lib/flag-icons/flags/4x3/sy.svg", "lib/flag-icons/flags/4x3/tr.svg", "lib/flag-icons/flags/4x3/us.svg"],
         "evidence": "static"
       },
-      "docs": [],
+      "docs": ["docs-site/docs/administration/client-agents.mdx"],
       "videos": [],
       "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id client-agents/admin-downloads",
       "variants": {

@@ -23,17 +23,17 @@ This page installs the release archive on **Windows 10 or 11 (x64)** for your ow
 The **MSI** installs ContextIndex for the whole computer and runs it as a Windows service. It is the right choice for one PC that serves
 ContextIndex all the time. Steps 1 to 5 below describe the archive, which stays the choice for use under your own account.
 
-1. Download `contextindex-0.9.0-beta.1-win-x64.msi` and `SHA256SUMS.txt` from the project's GitHub Releases page and compare the
+1. Download `contextindex-0.9.0-beta.3-win-x64.msi` and `SHA256SUMS.txt` from the project's GitHub Releases page and compare the
    checksum with its line in `SHA256SUMS.txt` ([Verify a download](./verify-download)):
 
    ```powershell
-   (Get-FileHash .\contextindex-0.9.0-beta.1-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\contextindex-0.9.0-beta.3-win-x64.msi -Algorithm SHA256).Hash.ToLower()
    ```
 
 2. Install it in an **elevated** PowerShell (or double-click the file and approve the administrator prompt):
 
    ```powershell
-   msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+   msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
    ```
 
    The package is not Authenticode-signed, so SmartScreen may warn when you open it ([SmartScreen](#smartscreen)).
@@ -66,7 +66,7 @@ updater only shows the command ([Updates](../administration/updates)).
 **Remove:** *Settings → Apps → Installed apps → ContextIndex → Uninstall*, or in an elevated terminal:
 
 ```powershell
-msiexec /x contextindex-0.9.0-beta.1-win-x64.msi
+msiexec /x contextindex-0.9.0-beta.3-win-x64.msi
 ```
 
 This removes the program, the service and the `PATH` entry. The data directory `C:\ProgramData\ContextIndex` is kept; delete it
