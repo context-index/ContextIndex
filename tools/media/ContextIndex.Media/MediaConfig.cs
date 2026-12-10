@@ -84,6 +84,7 @@ public sealed class CaptureConfig
         new() { File = "tools/showcase/Docs/DocsScenario.cs", Method = "SetupAsync", Step = "setup" },
         new() { File = "tools/showcase/Docs/DocsScenario.cs", Method = "AfterSetupAsync", Step = "setup" },
         new() { File = "tools/showcase/Docs/DocsScenario.cs", Method = "CentralSetupAsync", Step = "setup" },
+        new() { File = "tools/showcase/Docs/DocsScenario.cs", Method = "ContainerSetupAsync", Step = "setup" },
         new() { File = "tools/showcase/Docs/DocsScenario", Step = "models" },
         new() { File = "tools/showcase/Docs/DocsPartC", Step = "admin" },
         new() { File = "tools/showcase/Docs/DocsWorkspace.cs", Step = "workspace" },
