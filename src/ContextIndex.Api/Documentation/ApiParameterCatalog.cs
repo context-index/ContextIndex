@@ -529,6 +529,17 @@ public static partial class ApiParameterCatalog
             Examples = [new("name", "A user name", "alice"), new("id", "A user id", GuidExample)],
         },
         Flag("includeRevoked", "Also list revoked devices."),
+        new()
+        {
+            Name = "user", In = "path", Routes = ["api/v1/admin/client-agents/areas/{user}*", "api/v1/admin/client-agents/diagnostics/users/{user}"],
+            Description = "The owner of the personal area: id or user name (the id of a deleted user whose area waits for its deletion).",
+            Examples = [new("name", "A user name", "alice"), new("id", "A user id", GuidExample)],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/admin/client-agents/diagnostics/devices/{id}"],
+            Description = "Client agent device id (id in the device list).", Examples = [new("device", "A device id", GuidExample2)],
+        },
 
         // ------------------------------------------------------------------ administration
         // Extension points of plugin API 1.3

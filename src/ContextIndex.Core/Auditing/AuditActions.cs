@@ -458,6 +458,11 @@ public static partial class AuditActions
         new("agent.device-revoked", "A client agent device was revoked: its device token stops working at once (by its owner, the agent's logout, an administrator, offboarding or inactivity)."),
         new("agent.token-rotated", "A client agent confirmed its rotated device token; the previous token no longer works."),
         new("agent.token-reuse-detected", "A superseded device token was used after its rotation: the device was revoked (a copied token is suspected)."),
+        new("agent.area-suspended", "A user's personal area was suspended: no sync and no new synced folder (by an administrator, or offboarding when the owner was disabled or deleted)."),
+        new("agent.area-resumed", "A suspended personal area was resumed (by an administrator, or offboarding when the owner was enabled again)."),
+        new("agent.area-deleted", "A user's personal area was deleted with its personal projects, synced folders and uploaded content (by an administrator, or when the offboarding retention of a deleted owner ended)."),
+        new("agent.area-quota-changed", "An administrator set a user's own storage quota for the client agent, or returned the user to the policy's quota (old → new)."),
+        new("agent.area-deletion-scheduled", "A user with a personal area was deleted: the area was suspended and its deletion scheduled after the offboarding retention (due date)."),
     ];
 
     /// <summary>Actions renamed to the past tense: old name → current name (stored entries keep their old name; filters include it).</summary>

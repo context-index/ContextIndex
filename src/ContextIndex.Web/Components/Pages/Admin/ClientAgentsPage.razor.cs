@@ -32,6 +32,8 @@ public partial class ClientAgentsPage
         public int TokenRotationDays { get; set; }
         public int DeviceInactiveDays { get; set; }
         public int OffboardingRetentionDays { get; set; }
+        public int StaleDeviceDays { get; set; }
+        public int QuotaWarningPercent { get; set; }
         public int MaxConcurrentRuns { get; set; }
         public int CpuLimitPercent { get; set; }
         public int DebounceSeconds { get; set; }
@@ -45,7 +47,8 @@ public partial class ClientAgentsPage
             QuotaMb = p.QuotaBytesPerUser / ClientAgentPolicy.MiB, MaxFileMb = p.MaxFileBytes / ClientAgentPolicy.MiB, MaxFilesPerSource = p.MaxFilesPerSource,
             MaxSourcesPerUser = p.MaxSourcesPerUser, MaxDevicesPerUser = p.MaxDevicesPerUser, ExtraExcludePatterns = Lines(p.ExtraExcludePatterns), SecretScan = p.SecretScan,
             EnrollmentCodeMinutes = p.EnrollmentCodeMinutes, InstallerCodeDays = p.InstallerCodeDays, TokenRotationDays = p.TokenRotationDays,
-            DeviceInactiveDays = p.DeviceInactiveDays, OffboardingRetentionDays = p.OffboardingRetentionDays, MaxConcurrentRuns = p.PersonalIndexing.MaxConcurrentRuns,
+            DeviceInactiveDays = p.DeviceInactiveDays, OffboardingRetentionDays = p.OffboardingRetentionDays, StaleDeviceDays = p.StaleDeviceDays,
+            QuotaWarningPercent = p.QuotaWarningPercent, MaxConcurrentRuns = p.PersonalIndexing.MaxConcurrentRuns,
             CpuLimitPercent = p.PersonalIndexing.CpuLimitPercent, DebounceSeconds = p.PersonalIndexing.DebounceSeconds, StorageProvider = p.PersonalIndexing.StorageProvider,
             AutoUpdate = p.AutoUpdate, MinimumAgentVersion = p.MinimumAgentVersion,
         };
@@ -57,7 +60,8 @@ public partial class ClientAgentsPage
             QuotaBytesPerUser = QuotaMb * ClientAgentPolicy.MiB, MaxFileBytes = MaxFileMb * ClientAgentPolicy.MiB, MaxFilesPerSource = MaxFilesPerSource,
             MaxSourcesPerUser = MaxSourcesPerUser, MaxDevicesPerUser = MaxDevicesPerUser, ExtraExcludePatterns = Split(ExtraExcludePatterns), SecretScan = SecretScan,
             EnrollmentCodeMinutes = EnrollmentCodeMinutes, InstallerCodeDays = InstallerCodeDays, TokenRotationDays = TokenRotationDays,
-            DeviceInactiveDays = DeviceInactiveDays, OffboardingRetentionDays = OffboardingRetentionDays,
+            DeviceInactiveDays = DeviceInactiveDays, OffboardingRetentionDays = OffboardingRetentionDays, StaleDeviceDays = StaleDeviceDays,
+            QuotaWarningPercent = QuotaWarningPercent,
             PersonalIndexing = new ClientAgentPersonalIndexing
             {
                 MaxConcurrentRuns = MaxConcurrentRuns, CpuLimitPercent = CpuLimitPercent, DebounceSeconds = DebounceSeconds, StorageProvider = StorageProvider,
@@ -73,8 +77,9 @@ public partial class ClientAgentsPage
 
     private static readonly IReadOnlyList<PageTab> Views =
     [
-        new("overview", "AgentTabOverview", "areas") { Icon = Icons.Overview },
+        new("overview", "AgentTabOverview") { Icon = Icons.Overview },
         new("devices", "AgentTabDevices") { Icon = Icons.Server },
+        new("areas", "AgentTabAreas") { Icon = Icons.Users },
         new("policy", "AgentTabPolicy") { Icon = Icons.Sliders },
     ];
 
@@ -85,6 +90,24 @@ public partial class ClientAgentsPage
     private bool saving;
     private bool dismissing;
     private string? deviceFilter;
+    private bool quotaOpen;
+    private bool quotaUsePolicy;
+    private long quotaMb;
+    private bool savingQuota;
+    private string? quotaOwner;
+    private string quotaOwnerName = "";
+    private bool diagnosticsOpen;
+    private bool diagnosticsLoading;
+    private string diagnosticsName = "";
+    private ClientAgentDeviceDiagnostics? deviceDiagnostics;
+    private ClientAgentUserDiagnostics? userDiagnostics;
+
+    private IReadOnlyList<ClientAgentProblem> DiagnosticsProblems => userDiagnostics?.Problems ?? deviceDiagnostics?.Problems ?? [];
+
+    private ClientAgentSessionStats? DiagnosticsSessions => userDiagnostics?.Sessions ?? deviceDiagnostics?.Sessions;
+
+    private IReadOnlyList<ClientAgentFolderDiagnostics> DiagnosticsFolders =>
+        userDiagnostics is { } user ? user.Devices.SelectMany(d => d.Folders).ToList() : deviceDiagnostics?.Folders ?? [];
 
     private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "administration/client-agents", CircuitCulture.UiCulture);
 
@@ -110,6 +133,8 @@ public partial class ClientAgentsPage
         new("TokenRotationDays", L["AgentPolicyTokenRotation"], "agent-policy-rotation"),
         new("DeviceInactiveDays", L["AgentPolicyInactiveDays"], "agent-policy-inactive"),
         new("OffboardingRetentionDays", L["AgentPolicyOffboarding"], "agent-policy-offboarding"),
+        new("StaleDeviceDays", L["AgentPolicyStaleDays"], "agent-policy-stale-days"),
+        new("QuotaWarningPercent", L["AgentPolicyQuotaWarning"], "agent-policy-quota-warning"),
         new("MaxConcurrentRuns", L["AgentPolicyConcurrentRuns"], "agent-policy-runs"),
         new("CpuLimitPercent", L["AgentPolicyCpu"], "agent-policy-cpu"),
         new("DebounceSeconds", L["AgentPolicyDebounce"], "agent-policy-debounce"),
@@ -187,6 +212,97 @@ public partial class ClientAgentsPage
                 L["AgentDeviceRevokedToast", device.Name]))
             await LoadAsync(resetForm: false);
     }
+
+    // ---------------------------------------------------------------------------------------------------------------- personal areas
+
+    private string AreaName(PersonalAreaMetadata area) => area.OwnerName ?? OwnerName(area.OwnerUserId);
+
+    private async Task SuspendAreaAsync(PersonalAreaMetadata area)
+    {
+        if (!await Confirm.AskAsync(L["AgentAreaSuspend"], L["AgentAreaSuspendConfirm", AreaName(area)], L["AgentAreaSuspend"], L["Cancel"])) return;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().SuspendAreaAsync(scope, area.OwnerUserId, ct)),
+                L["AgentAreaSuspendedToast", AreaName(area)]))
+            await LoadAsync(resetForm: false);
+    }
+
+    private async Task ResumeAreaAsync(PersonalAreaMetadata area)
+    {
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().ResumeAreaAsync(scope, area.OwnerUserId, ct)),
+                L["AgentAreaResumedToast", AreaName(area)]))
+            await LoadAsync(resetForm: false);
+    }
+
+    private async Task DeleteAreaAsync(PersonalAreaMetadata area)
+    {
+        if (!await Confirm.AskAsync(L["Delete"], L["AgentAreaDeleteConfirm", AreaName(area), area.ProjectCount], L["Delete"], L["Cancel"])) return;
+        if (await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().DeleteAreaAsync(scope, area.OwnerUserId, ct)),
+                L["AgentAreaDeletedToast", AreaName(area)]))
+            await LoadAsync(resetForm: false);
+    }
+
+    private void OpenQuota(PersonalAreaMetadata area)
+    {
+        FieldErrors.Clear();
+        quotaOwner = area.OwnerUserId;
+        quotaOwnerName = AreaName(area);
+        quotaUsePolicy = area.QuotaOverrideBytes is null;
+        quotaMb = (area.QuotaOverrideBytes ?? area.QuotaBytes) / ClientAgentPolicy.MiB;
+        quotaOpen = true;
+    }
+
+    private async Task SaveQuotaAsync()
+    {
+        if (quotaOwner is not { } owner) return;
+        savingQuota = true;
+        long? bytes = quotaUsePolicy ? null : quotaMb * ClientAgentPolicy.MiB;
+        var ok = await TryAsync(() => ExecuteAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().SetAreaQuotaAsync(scope, owner, bytes, ct)),
+            L["AgentAreaQuotaSaved", quotaOwnerName]);
+        savingQuota = false;
+        if (!ok) return;
+        quotaOpen = false;
+        await LoadAsync(resetForm: false);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------- diagnostics
+
+    private async Task OpenDeviceDiagnosticsAsync(AgentDeviceInfo device)
+    {
+        userDiagnostics = null;
+        deviceDiagnostics = null;
+        diagnosticsName = device.Name;
+        diagnosticsLoading = true;
+        diagnosticsOpen = true;
+        await TryAsync(async () => deviceDiagnostics = await QueryAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().DeviceDiagnosticsAsync(scope, device.Id, ct)));
+        diagnosticsLoading = false;
+    }
+
+    private async Task OpenUserDiagnosticsAsync(PersonalAreaMetadata area)
+    {
+        userDiagnostics = null;
+        deviceDiagnostics = null;
+        diagnosticsName = AreaName(area);
+        diagnosticsLoading = true;
+        diagnosticsOpen = true;
+        await TryAsync(async () => userDiagnostics = await QueryAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().UserDiagnosticsAsync(scope, area.OwnerUserId, ct)));
+        diagnosticsLoading = false;
+    }
+
+    /// <summary>The text of a problem: its localized description, with the device or the count where it names one.</summary>
+    private string ProblemText(ClientAgentProblem problem)
+    {
+        var text = L["AgentProblem_" + problem.Code.Replace('-', '_'), problem.Count].Value;
+        var device = problem.DeviceId is { } id && userDiagnostics?.Devices.FirstOrDefault(d => d.Device.Id == id) is { } match ? match.Device.Name : null;
+        return device is null ? text : $"{device}: {text}";
+    }
+
+    private static Tone ProblemTone(string severity) => severity switch
+    {
+        Core.Notifications.NotificationSeverities.Critical => Tone.Error,
+        Core.Notifications.NotificationSeverities.Warning => Tone.Warning,
+        _ => Tone.Info,
+    };
+
+    private static string ProblemIcon(string severity) => severity == Core.Notifications.NotificationSeverities.Info ? Icons.Info : Icons.Warning;
 
     private string OwnerName(string userId) => view?.OwnerNames.GetValueOrDefault(userId) ?? userId;
 

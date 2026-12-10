@@ -17,6 +17,8 @@ namespace ContextIndex.Cli.Commands;
 public static class AgentCommands
 {
     private static readonly string[] DeviceColumns = ["id", "name", "ownerName", "platform", "agentVersion", "enrolledVia", "lastSeenAt", "revokedAt"];
+    private static readonly string[] AreaColumns =
+        ["ownerUserId", "ownerName", "projectCount", "sourceCount", "activeDeviceCount", "fileCount", "storedBytes", "quotaBytes", "lastCommitAt", "suspensionReason", "deletionDueAt"];
 
     public static IEnumerable<CliCommand> All()
     {
@@ -53,8 +55,63 @@ public static class AgentCommands
             CliOption.Text("max-folders", "number", "Synced folders per user."),
             CliOption.Text("code-minutes", "number", "How long an enrollment code is valid, in minutes."),
             CliOption.Text("secret-scan", "skip|warn|off", "What the agent does with a file that looks like it contains a secret."),
+            CliOption.Text("exclusions", "list", "Extra exclusion patterns (.gitignore syntax), comma-separated (empty: none)."),
+            CliOption.Text("offboarding-days", "number", "Days a deleted user's personal area is kept before it is deleted (0: at once)."),
+            CliOption.Text("stale-device-days", "number", "Days without contact after which the owner and the administrators are told about a device (0: never)."),
+            CliOption.Text("quota-warning-percent", "number", "Share of the quota at which the owner is told (50-99; 0: never)."),
             CliOption.Text("file", "path", "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further."),
         ], "PUT /api/v1/admin/client-agents/policy", ["agent.policy-changed"], SetPolicyAsync);
+        yield return Get("agents areas list", "", "List every user's personal area (administrators; metadata only: counts, bytes, quota, suspension, offboarding).",
+            "GET /api/v1/admin/client-agents/areas", _ => "api/v1/admin/client-agents/areas", AreaColumns);
+        yield return Get("agents areas show", "<user>", "Show one user's personal area (administrators; metadata only).", "GET /api/v1/admin/client-agents/areas/{user}",
+            c => $"api/v1/admin/client-agents/areas/{E(c.Argument(0, "user"))}");
+        yield return new("agents areas suspend", "<user>", "Suspend a user's personal area: no sync and no new synced folder until it is resumed (administrators).",
+            CliModes.Remote, [], "POST /api/v1/admin/client-agents/areas/{user}/suspend", ["agent.area-suspended"],
+            c => AreaActionAsync(c, HttpMethod.Post, "suspend", $"Suspend the personal area of {c.Argument(0, "user")}? Its agents stop syncing until it is resumed.",
+                "Suspended the personal area of {0}."), Confirm: true);
+        yield return new("agents areas resume", "<user>", "Resume a suspended personal area (administrators).", CliModes.Remote, [],
+            "POST /api/v1/admin/client-agents/areas/{user}/resume", ["agent.area-resumed"],
+            c => AreaActionAsync(c, HttpMethod.Post, "resume", null, "Resumed the personal area of {0}."));
+        yield return new("agents areas delete", "<user>", "Delete a user's personal area now: its personal projects, synced folders and uploaded content (administrators).",
+            CliModes.Remote, [], "DELETE /api/v1/admin/client-agents/areas/{user}", ["agent.area-deleted"],
+            c => AreaActionAsync(c, HttpMethod.Delete, null, $"Delete the personal area of {c.Argument(0, "user")} with all its personal projects and content? This cannot be undone.",
+                "Deleted the personal area of {0}."), Confirm: true);
+        yield return new("agents areas quota", "<user>", "Set a user's own storage quota instead of the policy's (administrators).", CliModes.Remote,
+        [
+            CliOption.Text("mb", "number", "The quota in MB."), CliOption.Flag("policy", "Use the policy's quota per user again."),
+        ], "PUT /api/v1/admin/client-agents/areas/{user}/quota", ["agent.area-quota-changed"], SetQuotaAsync);
+        yield return Get("agents diagnostics device", "<id>", "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.",
+            "GET /api/v1/admin/client-agents/diagnostics/devices/{id}", c => $"api/v1/admin/client-agents/diagnostics/devices/{E(c.Argument(0, "device id"))}");
+        yield return Get("agents diagnostics user", "<user>", "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.",
+            "GET /api/v1/admin/client-agents/diagnostics/users/{user}", c => $"api/v1/admin/client-agents/diagnostics/users/{E(c.Argument(0, "user"))}");
+    }
+
+    private static async Task<int> AreaActionAsync(CliContext c, HttpMethod method, string? action, string? confirm, string done)
+    {
+        var user = c.Argument(0, "user");
+        if (confirm is not null) c.Confirm(confirm);
+        await c.Remote.SendAsync(method, $"api/v1/admin/client-agents/areas/{E(user)}" + (action is null ? "" : "/" + action), null);
+        c.Line(string.Format(System.Globalization.CultureInfo.InvariantCulture, done, user));
+        return 0;
+    }
+
+    private static async Task<int> SetQuotaAsync(CliContext c)
+    {
+        var user = c.Argument(0, "user");
+        long? bytes;
+        if (c.Has("policy"))
+        {
+            if (c.Has("mb")) throw new CliException("Use either --mb or --policy.");
+            bytes = null;
+        }
+        else
+        {
+            bytes = long.TryParse(c.Value("mb"), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var mb) && mb > 0
+                ? mb * ClientAgentPolicy.MiB : throw new CliException("--mb <number> or --policy is required.");
+        }
+        await c.Remote.PutAsync($"api/v1/admin/client-agents/areas/{E(user)}/quota", new JsonObject { ["quotaBytes"] = bytes });
+        c.Line(bytes is { } b ? $"The quota of {user} is {b / ClientAgentPolicy.MiB} MB." : $"{user} has the policy's quota again.");
+        return 0;
     }
 
     private static async Task<int> SetPolicyAsync(CliContext c)
@@ -76,6 +133,10 @@ public static class AgentCommands
         if (c.Has("max-folders")) policy["maxSourcesPerUser"] = Number("max-folders");
         if (c.Has("code-minutes")) policy["enrollmentCodeMinutes"] = Number("code-minutes");
         if (c.Value("secret-scan") is { } scan) policy["secretScan"] = scan;
+        if (c.Value("exclusions") is { } exclusions) policy["extraExcludePatterns"] = List(exclusions);
+        if (c.Has("offboarding-days")) policy["offboardingRetentionDays"] = Number("offboarding-days");
+        if (c.Has("stale-device-days")) policy["staleDeviceDays"] = Number("stale-device-days");
+        if (c.Has("quota-warning-percent")) policy["quotaWarningPercent"] = Number("quota-warning-percent");
         policy.Remove("changedAt");
         policy.Remove("changedBy");
         var saved = await c.Remote.PutAsync("api/v1/admin/client-agents/policy", policy);
