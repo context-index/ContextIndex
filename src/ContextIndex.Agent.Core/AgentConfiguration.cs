@@ -98,7 +98,8 @@ public static class AgentConfiguration
         var layers = new List<(string Source, IReadOnlyDictionary<string, string> Values)>
         {
             (AgentSettingSources.Installer, registry.Installer),
-            (AgentSettingSources.Machine, machine),
+            // A locked machine configuration is policy only (below): listed here too, its list values would also count as "machine".
+            (AgentSettingSources.Machine, locked ? new Dictionary<string, string>() : machine),
             (AgentSettingSources.User, user),
             (AgentSettingSources.Environment, variables),
             (AgentSettingSources.Option, options ?? new Dictionary<string, string>()),
