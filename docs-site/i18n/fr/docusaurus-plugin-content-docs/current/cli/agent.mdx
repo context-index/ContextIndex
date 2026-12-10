@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'agent ; e
 
 | Commande | Résumé |
 |---|---|
-| [`enroll`](#enroll) | Connecter cet ordinateur à un serveur ContextIndex avec un code d'enrôlement à usage unique obtenu dans le tableau de bord. |
+| [`enroll`](#enroll) | Connecter cet ordinateur à un serveur ContextIndex : approuve-le dans le navigateur ou utilise un code d'inscription à usage unique du tableau de bord. |
 | [`status`](#status) | Afficher le serveur, le compte, l'appareil, les dossiers synchronisés, les modifications en attente, les fichiers ignorés, le stockage et l'état de l'index. |
 | [`list`](#list) | Répertorier les dossiers synchronisés de cet ordinateur sans contacter le serveur. |
 | [`add`](#add) | Synchroniser un dossier local : le serveur crée pour lui un projet personnel que vous seul pouvez lire. |
@@ -55,22 +55,24 @@ Codes de sortie : 0 succès ; 1 le résultat est négatif (un dossier n'a pas pu
 
 ## `contextindex-agent enroll` {#enroll}
 
-Connecter cet ordinateur à un serveur ContextIndex avec un code d'enrôlement à usage unique obtenu dans le tableau de bord.
+Connecter cet ordinateur à un serveur ContextIndex : approuve-le dans le navigateur ou utilise un code d'inscription à usage unique du tableau de bord.
 
-L'adresse du serveur doit utiliser HTTPS (HTTP en clair uniquement sur l'adresse de bouclage de cet ordinateur) ; sans adresse, le serveur configuré est utilisé. Le jeton d'appareil est placé dans le magasin protégé de cet utilisateur du système d'exploitation (DPAPI sous Windows, ailleurs un fichier que seul le propriétaire peut lire).
+Sans code (ou avec --browser), l'agent affiche un code court et ouvre la page de connexion du tableau de bord : connecte-toi comme d'habitude (authentification unique, clé d'accès, vérification en deux étapes), compare le code et approuve ; l'agent reçoit ensuite son jeton d'appareil. Avec une entrée redirigée et sans --browser, le code est lu sur l'entrée standard. L'adresse du serveur nécessite HTTPS (HTTP non chiffré uniquement sur l'adresse de bouclage de cet ordinateur) ; sans adresse, le serveur configuré est utilisé. Le jeton d'appareil est placé dans le stockage protégé de cet utilisateur du système (DPAPI sous Windows, ailleurs un fichier que seul son propriétaire peut lire).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--browser] [--no-open] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
 |---|---|
-| API du serveur | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/hello` |
+| API du serveur | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/connect`<br/>`POST /api/agent/v1/connect/poll`<br/>`POST /api/agent/v1/hello` |
 | Audité sur le serveur | `agent.device-enrolled`<br/>`agent.enrollment-failed` |
 
 | Option | Description |
 |---|---|
 | `--code <code>` | Le code d'enrôlement (lu aussi depuis l'entrée standard ou CONTEXTINDEX_AGENT_ENROLL_CODE) ; il n'est jamais stocké. |
+| `--browser` | Se connecter en approuvant cet ordinateur dans le navigateur (par défaut dans un terminal lorsqu'aucun code n'est indiqué). |
+| `--no-open` | Avec l'approbation dans le navigateur : afficher seulement l'adresse et le code, sans ouvrir le navigateur. |
 | `--name <name>` | Le nom d'appareil affiché dans le tableau de bord (par défaut : le nom de l'ordinateur). |
 | `--force` | Remplacer un enrôlement existant : l'ancien appareil est déconnecté et la liste des dossiers synchronisés est vidée. |
 | `--proxy <url>` | Utiliser ce proxy HTTP pour cette exécution au lieu de celui configuré (par défaut : le proxy du système). |

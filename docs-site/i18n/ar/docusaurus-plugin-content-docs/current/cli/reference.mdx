@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-414 من الأوامر في 52 من المجموعات.
+418 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -139,6 +139,10 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`agents devices revoke`](#agents-devices-revoke) | بعيد | إبطال جهاز لوكيل العميل: يتوقف رمزه المميز عن العمل فورًا (المسؤولون: جهاز أي مستخدم). |
 | [`agents policy show`](#agents-policy-show) | بعيد | عرض سياسة وكيل العميل (للمسؤولين). |
 | [`agents policy set`](#agents-policy-set) | بعيد | تغيير سياسة وكيل العميل (للمسؤولين؛ تحتفظ الخيارات غير المحددة بقيمها). |
+| [`agents packages list`](#agents-packages-list) | بعيد | عرض حزم وكيل العميل التي يتيحها هذا الخادم لمستخدميه (للمسؤولين). |
+| [`agents packages fetch`](#agents-packages-fetch) | بعيد | جلب حزم وكيل العميل الخاصة بإصدار الخادم من صفحة إصداره (للمسؤولين). |
+| [`agents packages import`](#agents-packages-import) | بعيد | استيراد حزم وكيل العميل إلى هذا الخادم (للمواقع غير المتصلة؛ للمسؤولين). |
+| [`agents packages remove`](#agents-packages-remove) | بعيد | إزالة حزم وكيل العميل من هذا الخادم (يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار). |
 | [`models list`](#models-list) | محلي أو بعيد | نماذج التضمين (الكتالوج المدمج وHugging Face) وما إذا كانت مثبَّتة. |
 | [`models download`](#models-download) | محلي أو بعيد | تنزيل نموذج تضمين مدمج (الافتراضي: multilingual-e5-small)؛ وتتطلب شروط الترخيص --accept-license. |
 | [`models verify`](#models-verify) | محلي أو بعيد | التحقق من ملفات نموذج تضمين مثبَّت بمقارنتها بقيم التجزئة (رمز الخروج 1 عند عدم التطابق). |
@@ -2778,6 +2782,70 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--code-minutes <number>` | مدة صلاحية رمز التسجيل، بالدقائق. |
 | `--secret-scan <skip\|warn\|off>` | ما يفعله الوكيل بملف يبدو أنه يحتوي على سر. |
 | `--file <path>` | ملف JSON يحتوي على السياسة كاملة (كما يطبعها الأمر agents policy show --json)؛ وتعدّلها الخيارات الأخرى بعد ذلك. |
+
+### `contextindex agents packages list` {#agents-packages-list}
+
+عرض حزم وكيل العميل التي يتيحها هذا الخادم لمستخدميه (للمسؤولين).
+
+```text
+contextindex agents packages list
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/admin/client-agents/packages` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex agents packages fetch` {#agents-packages-fetch}
+
+جلب حزم وكيل العميل الخاصة بإصدار الخادم من صفحة إصداره (للمسؤولين).
+
+يُتحقق من كل حزمة مقابل ملف SHA256SUMS.txt الخاص بالإصدار، ومقابل توقيع المالك SHA256SUMS.txt.sig عندما ينشره الإصدار. يحتاج الخادم إلى وصول HTTPS إلى مضيف الإصدار؛ ومن دونه استخدم agents packages import.
+
+```text
+contextindex agents packages fetch [--no-wait]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/fetch`<br/>`GET /api/v1/admin/client-agents/packages` |
+| سجل التدقيق | `agent.packages-fetch-started`<br/>`agent.packages-fetched` |
+
+| الخيار | الوصف |
+|---|---|
+| `--no-wait` | ابدأ الجلب وعُد فورًا؛ تابعه عبر agents packages list. |
+
+### `contextindex agents packages import` {#agents-packages-import}
+
+استيراد حزم وكيل العميل إلى هذا الخادم (للمواقع غير المتصلة؛ للمسؤولين).
+
+مرّر ملف SHA256SUMS.txt الخاص بالإصدار، وSHA256SUMS.txt.sig عند نشره، وحزم contextindex-agent الخاصة بإصدار الخادم (أو مجلدًا يحتويها). يُتحقق من جميع الملفات قبل إتاحة أي منها.
+
+```text
+contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/admin/client-agents/packages/import` |
+| سجل التدقيق | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+إزالة حزم وكيل العميل من هذا الخادم (يحصل المستخدمون مجددًا على الروابط إلى صفحة الإصدار).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/admin/client-agents/packages` |
+| سجل التدقيق | `agent.packages-removed` |
 
 ## `models` {#models}
 

@@ -440,7 +440,7 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         cut.Find("[data-testid='agent-approve-find']").Click();
         cut.WaitForAssertion(() => Assert.Contains("find-connect:WXYZ-2345", dashboard.Calls));
         Assert.Empty(cut.FindAll("[data-testid='agent-approve-request']"));
-        Assert.NotEmpty(cut.FindAll(".ci-field-error"));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".ci-field-error")));
 
         dashboard.ConnectRequest = ConnectRequest();
         cut.Find("#agent-approve-code").Input("abcd efgh");
@@ -453,11 +453,9 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
     [Fact]
     public void The_settings_file_names_the_server_and_only_a_requested_code()
     {
-        Assert.Equal("{
-  \"server\": \"https://ci.example.org\"
-}
-", ClientAgentPage.SettingsFile("https://ci.example.org", null).ReplaceLineEndings("
-"));
+        var plain = System.Text.Json.JsonDocument.Parse(ClientAgentPage.SettingsFile("https://ci.example.org", null)).RootElement;
+        Assert.Equal("https://ci.example.org", plain.GetProperty("server").GetString());
+        Assert.False(plain.TryGetProperty("enrollmentCode", out _));
         var withCode = System.Text.Json.JsonDocument.Parse(ClientAgentPage.SettingsFile("https://ci.example.org", "ABCD-EFGH-JKMN")).RootElement;
         Assert.Equal("ABCD-EFGH-JKMN", withCode.GetProperty("enrollmentCode").GetString());
     }

@@ -11,7 +11,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 
 **Locale**: in questo processo, sulla directory dei dati (nessun server, nessuna chiave API). **Remota**: l'API HTTP di un server in esecuzione (`--server` o `CONTEXTINDEX_SERVER` e una chiave API). Ogni comando accetta anche `--json` (output JSON), `--help` e, in modalità locale, `--data`; i comandi remoti accettano `--server` e `--api-key-file`; i comandi che modificano qualcosa accettano `--yes` (conferma senza chiedere).
 
-414 comandi in 52 gruppi.
+418 comandi in 52 gruppi.
 
 | Comando | Modalità | Riepilogo |
 |---|---|---|
@@ -139,6 +139,10 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`agents devices revoke`](#agents-devices-revoke) | Remota | Revocare un dispositivo dell'agente client: il suo token smette subito di funzionare (amministratori: il dispositivo di qualsiasi utente). |
 | [`agents policy show`](#agents-policy-show) | Remota | Mostrare il criterio dell'agente client (amministratori). |
 | [`agents policy set`](#agents-policy-set) | Remota | Modificare il criterio dell'agente client (amministratori; le opzioni omesse mantengono il loro valore). |
+| [`agents packages list`](#agents-packages-list) | Remota | Mostra i pacchetti dell'agente client che questo server offre ai suoi utenti (amministratori). |
+| [`agents packages fetch`](#agents-packages-fetch) | Remota | Recupera i pacchetti dell'agente client della versione del server dalla sua release (amministratori). |
+| [`agents packages import`](#agents-packages-import) | Remota | Importa i pacchetti dell'agente client in questo server (siti offline; amministratori). |
+| [`agents packages remove`](#agents-packages-remove) | Remota | Rimuovi i pacchetti dell'agente client da questo server (gli utenti ricevono di nuovo i link alla release). |
 | [`models list`](#models-list) | Locale o remota | Modelli di embedding (catalogo integrato e Hugging Face) e se sono installati. |
 | [`models download`](#models-download) | Locale o remota | Scarica un modello di embedding integrato (predefinito: multilingual-e5-small); i termini di licenza richiedono --accept-license. |
 | [`models verify`](#models-verify) | Locale o remota | Verifica i file di un modello di embedding installato rispetto ai loro hash (uscita 1 se non corrispondono). |
@@ -2778,6 +2782,70 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--code-minutes <number>` | Per quanto tempo un codice di registrazione è valido, in minuti. |
 | `--secret-scan <skip\|warn\|off>` | Cosa fa l'agente con un file che sembra contenere un segreto. |
 | `--file <path>` | Un file JSON con l'intero criterio (come lo stampa agents policy show --json); le altre opzioni lo modificano ulteriormente. |
+
+### `contextindex agents packages list` {#agents-packages-list}
+
+Mostra i pacchetti dell'agente client che questo server offre ai suoi utenti (amministratori).
+
+```text
+contextindex agents packages list
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `GET /api/v1/admin/client-agents/packages` |
+| Audit | Nessuno |
+
+### `contextindex agents packages fetch` {#agents-packages-fetch}
+
+Recupera i pacchetti dell'agente client della versione del server dalla sua release (amministratori).
+
+Ogni pacchetto viene verificato con lo SHA256SUMS.txt della release e, se la release la pubblica, con la firma del proprietario SHA256SUMS.txt.sig. Il server ha bisogno di accesso HTTPS all'host della release; senza, usa agents packages import.
+
+```text
+contextindex agents packages fetch [--no-wait]
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `POST /api/v1/admin/client-agents/packages/fetch`<br/>`GET /api/v1/admin/client-agents/packages` |
+| Audit | `agent.packages-fetch-started`<br/>`agent.packages-fetched` |
+
+| Opzione | Descrizione |
+|---|---|
+| `--no-wait` | Avvia il recupero e torna subito; seguilo con agents packages list. |
+
+### `contextindex agents packages import` {#agents-packages-import}
+
+Importa i pacchetti dell'agente client in questo server (siti offline; amministratori).
+
+Indica lo SHA256SUMS.txt della release, SHA256SUMS.txt.sig se pubblicato, e i pacchetti contextindex-agent della versione del server (o una cartella che li contiene). Tutti i file vengono verificati prima che uno venga offerto.
+
+```text
+contextindex agents packages import <file...>
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `POST /api/v1/admin/client-agents/packages/import` |
+| Audit | `agent.packages-imported` |
+
+### `contextindex agents packages remove` {#agents-packages-remove}
+
+Rimuovi i pacchetti dell'agente client da questo server (gli utenti ricevono di nuovo i link alla release).
+
+```text
+contextindex agents packages remove
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `DELETE /api/v1/admin/client-agents/packages` |
+| Audit | `agent.packages-removed` |
 
 ## `models` {#models}
 

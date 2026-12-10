@@ -11,7 +11,7 @@ Questa pagina è generata dalle definizioni dei comandi dell'agente, quindi corr
 
 | Comando | Riepilogo |
 |---|---|
-| [`enroll`](#enroll) | Collega questo computer a un server ContextIndex con un codice di registrazione monouso preso dalla dashboard. |
+| [`enroll`](#enroll) | Collega questo computer a un server ContextIndex: approvalo nel browser oppure usa un codice di registrazione monouso della dashboard. |
 | [`status`](#status) | Mostra il server, l'account, il dispositivo, le cartelle sincronizzate, le modifiche in sospeso, i file ignorati, lo spazio di archiviazione e lo stato dell'indice. |
 | [`list`](#list) | Elenca le cartelle sincronizzate di questo computer senza contattare il server. |
 | [`add`](#add) | Sincronizza una cartella locale: il server crea per essa un progetto personale che solo tu puoi leggere. |
@@ -55,22 +55,24 @@ Codici di uscita: 0 successo; 1 l'esito è negativo (una cartella non è stata s
 
 ## `contextindex-agent enroll` {#enroll}
 
-Collega questo computer a un server ContextIndex con un codice di registrazione monouso preso dalla dashboard.
+Collega questo computer a un server ContextIndex: approvalo nel browser oppure usa un codice di registrazione monouso della dashboard.
 
-L'indirizzo del server richiede HTTPS (HTTP in chiaro solo sull'indirizzo di loopback di questo computer); senza indirizzo viene usato il server configurato. Il token del dispositivo va nell'archivio protetto di questo utente del sistema operativo (DPAPI su Windows, altrove un file che solo il proprietario può leggere).
+Senza codice (o con --browser) l'agente mostra un codice breve e apre la pagina di connessione della dashboard: accedi come al solito (single sign-on, passkey, verifica in due passaggi), confronta il codice e approva; l'agente riceve poi il suo token del dispositivo. Con l'input reindirizzato e senza --browser, il codice viene letto dallo standard input. L'indirizzo del server richiede HTTPS (HTTP non cifrato solo sull'indirizzo di loopback di questo computer); senza indirizzo viene usato il server configurato. Il token del dispositivo finisce nell'archivio protetto di questo utente del sistema operativo (DPAPI su Windows, altrove un file leggibile solo dal proprietario).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--browser] [--no-open] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
 |---|---|
-| API del server | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/hello` |
+| API del server | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/connect`<br/>`POST /api/agent/v1/connect/poll`<br/>`POST /api/agent/v1/hello` |
 | Audit sul server | `agent.device-enrolled`<br/>`agent.enrollment-failed` |
 
 | Opzione | Descrizione |
 |---|---|
 | `--code <code>` | Il codice di registrazione (letto anche dallo standard input o da CONTEXTINDEX_AGENT_ENROLL_CODE); non viene mai memorizzato. |
+| `--browser` | Collega approvando questo computer nel browser (impostazione predefinita in un terminale quando non viene indicato alcun codice). |
+| `--no-open` | Con l'approvazione nel browser: mostra solo l'indirizzo e il codice, senza aprire il browser. |
 | `--name <name>` | Il nome del dispositivo mostrato nella dashboard (predefinito: il nome del computer). |
 | `--force` | Sostituisce una registrazione esistente: il vecchio dispositivo viene disconnesso e l'elenco delle cartelle sincronizzate viene svuotato. |
 | `--proxy <url>` | Usa questo proxy HTTP per questa esecuzione al posto di quello configurato (predefinito: il proxy di sistema). |

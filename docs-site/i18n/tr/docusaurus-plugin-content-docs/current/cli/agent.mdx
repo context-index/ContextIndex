@@ -11,7 +11,7 @@ Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `conte
 
 | Komut | Özet |
 |---|---|
-| [`enroll`](#enroll) | Bu bilgisayarı panodan alınan tek kullanımlık bir kayıt koduyla bir ContextIndex sunucusuna bağlar. |
+| [`enroll`](#enroll) | Bu bilgisayarı bir ContextIndex sunucusuna bağla: tarayıcıda onayla ya da panodan tek kullanımlık bir kayıt kodu kullan. |
 | [`status`](#status) | Sunucuyu, hesabı, cihazı, eşitlenen klasörleri, bekleyen değişiklikleri, atlanan dosyaları, depolamayı ve dizin durumunu gösterir. |
 | [`list`](#list) | Sunucuya bağlanmadan bu bilgisayarın eşitlenen klasörlerini listeler. |
 | [`add`](#add) | Yerel bir klasörü eşitler: sunucu onun için yalnızca sizin okuyabileceğiniz kişisel bir proje oluşturur. |
@@ -55,22 +55,24 @@ Ayarlar, en yüksek öncelikli olandan başlayarak şu kaynaklardan gelir: kilit
 
 ## `contextindex-agent enroll` {#enroll}
 
-Bu bilgisayarı panodan alınan tek kullanımlık bir kayıt koduyla bir ContextIndex sunucusuna bağlar.
+Bu bilgisayarı bir ContextIndex sunucusuna bağla: tarayıcıda onayla ya da panodan tek kullanımlık bir kayıt kodu kullan.
 
-Sunucu adresi HTTPS gerektirir (şifresiz HTTP yalnızca bu bilgisayarın geri döngü adresinde); adres verilmezse yapılandırılmış sunucu kullanılır. Cihaz belirteci bu işletim sistemi kullanıcısının korumalı deposuna kaydedilir (Windows'ta DPAPI, diğer sistemlerde yalnızca sahibinin okuyabildiği bir dosya).
+Kod olmadan (veya --browser ile) aracı kısa bir kod gösterir ve panonun bağlantı sayfasını açar: her zamanki gibi oturum aç (çoklu oturum açma, geçiş anahtarı, iki adımlı doğrulama), kodu karşılaştır ve onayla; ardından aracı cihaz belirtecini alır. Girdi yönlendirilmişse ve --browser yoksa kod standart girdiden okunur. Sunucu adresi HTTPS gerektirir (şifresiz HTTP yalnızca bu bilgisayarın geri döngü adresinde); adres verilmezse yapılandırılmış sunucu kullanılır. Cihaz belirteci bu işletim sistemi kullanıcısının korumalı deposuna gider (Windows'ta DPAPI, diğer sistemlerde yalnızca sahibinin okuyabildiği bir dosya).
 
 ```text
-contextindex-agent enroll [server] [--code <code>] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
+contextindex-agent enroll [server] [--code <code>] [--browser] [--no-open] [--name <name>] [--force] [--proxy <url>] [--extra-root-certificate <file>]
 ```
 
 | | |
 |---|---|
-| Sunucu API'si | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/hello` |
+| Sunucu API'si | `POST /api/agent/v1/enroll`<br/>`POST /api/agent/v1/connect`<br/>`POST /api/agent/v1/connect/poll`<br/>`POST /api/agent/v1/hello` |
 | Sunucudaki denetim kaydı | `agent.device-enrolled`<br/>`agent.enrollment-failed` |
 
 | Seçenek | Açıklama |
 |---|---|
 | `--code <code>` | Kayıt kodu (standart girdiden veya CONTEXTINDEX_AGENT_ENROLL_CODE değişkeninden de okunur); hiçbir zaman saklanmaz. |
+| `--browser` | Bu bilgisayarı tarayıcıda onaylayarak bağlan (kod verilmediğinde terminalde varsayılan). |
+| `--no-open` | Tarayıcı onayıyla: yalnızca adresi ve kodu yazdır, tarayıcıyı açma. |
 | `--name <name>` | Panoda gösterilen cihaz adı (varsayılan: bilgisayarın adı). |
 | `--force` | Mevcut bir kaydı değiştirir: eski cihazın oturumu kapatılır ve eşitlenen klasörlerin listesi temizlenir. |
 | `--proxy <url>` | Bu çalıştırmada yapılandırılmış olan yerine bu HTTP proxy'sini kullanır (varsayılan: sistem proxy'si). |

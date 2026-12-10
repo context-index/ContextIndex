@@ -108,12 +108,12 @@ e outras ferramentas também as possam ler:
 | [Administração das notificações](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de base de dados](./reference/database-connectors) | 7 | Administrador |
 | [Base de dados de gestão](./reference/management-database) | 3 | Administrador |
-| [Agente cliente](./reference/client-agent) | 9 | Sessão, Administrador |
+| [Agente cliente](./reference/client-agent) | 18 | Sessão, Administrador |
 | [Registos](./reference/logs) | 9 | Administrador |
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-405 endpoints em 24 grupos.
+414 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -501,10 +501,19 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Os seus dispositivos do agente cliente: nome, plataforma, versão do agente, última atividade, como foram registados (os revogados com includeRevoked=true). | Agente cliente | Sessão |
 | [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Mudar o nome de um dos seus dispositivos do agente cliente (auditado antigo → novo). | Agente cliente | Sessão |
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revogar um dos seus dispositivos do agente cliente: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Sessão |
+| [`GET /api/v1/account/agent/connect/{userCode}`](./reference/client-agent#get-account-agent-connect-usercode) | O pedido de ligação pendente de um agente cliente com este código de utilizador: nome do dispositivo, plataforma, versão do agente e endereço (apenas sessões do navegador). | Agente cliente | Sessão |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](./reference/client-agent#post-account-agent-connect-usercode-approve) | Aprovar o pedido de ligação de um agente cliente: o agente passa a ser o teu dispositivo e recebe o seu token de dispositivo uma única vez (apenas sessões do navegador). | Agente cliente | Sessão |
+| [`POST /api/v1/account/agent/connect/{userCode}/deny`](./reference/client-agent#post-account-agent-connect-usercode-deny) | Recusar o pedido de ligação de um agente cliente: o agente deixa de esperar e não recebe nenhum token de dispositivo (apenas sessões do navegador). | Agente cliente | Sessão |
+| [`GET /api/v1/account/agent/downloads`](./reference/client-agent#get-account-agent-downloads) | As transferências do agente cliente para o teu computador: os pacotes deste servidor (com o seu SHA-256), caso contrário as ligações para a publicação. | Agente cliente | Sessão |
+| [`GET /api/v1/account/agent/downloads/{fileName}`](./reference/client-agent#get-account-agent-downloads-filename) | Transferir um pacote do agente cliente (ou SHA256SUMS.txt) do espelho deste servidor; o pacote é o ficheiro da versão publicada, nunca alterado. | Agente cliente | Sessão |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Os dispositivos do agente cliente de todos os utilizadores (só metadados: proprietário, nome, plataforma, versão do agente, registo, última atividade, revogação). | Agente cliente | Administrador |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | A política do agente cliente: ativado ou desativado, quem o pode usar, quotas e limites, exclusões, análise de segredos, validade de códigos e tokens, indexação pessoal, atualizações. | Agente cliente | Administrador |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Substitui a política do agente cliente (validada; os erros de campo indicam a propriedade a alterar; auditada antigo → novo). | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/packages`](./reference/client-agent#get-admin-client-agents-packages) | Os pacotes do agente cliente neste servidor: versão, origem (obtidos ou importados), assinatura do proprietário verificada, ficheiros com SHA-256, progresso da obtenção. | Agente cliente | Administrador |
+| [`DELETE /api/v1/admin/client-agents/packages`](./reference/client-agent#delete-admin-client-agents-packages) | Remover os pacotes do agente cliente deste servidor: os utilizadores voltam a receber as ligações para a publicação. | Agente cliente | Administrador |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](./reference/client-agent#post-admin-client-agents-packages-fetch) | Obter em segundo plano os pacotes do agente cliente da versão deste servidor a partir da sua publicação (verificados com SHA256SUMS.txt e, quando publicada, com a assinatura do proprietário; acompanha o progresso com GET .../packages). | Agente cliente | Administrador |
+| [`POST /api/v1/admin/client-agents/packages/import`](./reference/client-agent#post-admin-client-agents-packages-import) | Importar pacotes do agente cliente (locais sem ligação): multipart/form-data com o SHA256SUMS.txt da publicação, opcionalmente SHA256SUMS.txt.sig, e os ficheiros contextindex-agent-&lt;version>-&lt;platform>.&lt;type> da versão deste servidor. Todos os ficheiros são verificados antes de algum ser disponibilizado. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cursor da página seguinte). | Registos | Administrador |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recentes primeiro) e o cursor da entrada mais recente. | Registos | Administrador |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Pasta, tamanhos, ficheiros, dia mais antigo, espaço livre e avisos do armazenamento de registos. | Registos | Administrador |

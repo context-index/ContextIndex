@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using ContextIndex.Api;
 using ContextIndex.Core.ClientAgents;
+using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.ClientAgents;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Modules.ClientSync;
@@ -27,6 +28,9 @@ namespace ContextIndex.IntegrationTests.ClientSync;
 public sealed class ClientAgentConnectDownloadEndpointTests
 {
     private const string Version = "9.8.7";
+
+    private static readonly System.Text.Json.JsonSerializerOptions Web =
+        new(System.Text.Json.JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
 
     private sealed class Factory : WebTestFactory
     {
@@ -151,7 +155,7 @@ public sealed class ClientAgentConnectDownloadEndpointTests
 
         var imported = await admin.PostAsync("/api/v1/admin/client-agents/packages/import", Form(("SHA256SUMS.txt", sums), (msiName, msi), (debName, deb)));
         Assert.True(imported.IsSuccessStatusCode, await imported.Content.ReadAsStringAsync());
-        var status = (await admin.GetFromJsonAsync<AgentPackagesStatus>("/api/v1/admin/client-agents/packages"))!;
+        var status = (await admin.GetFromJsonAsync<AgentPackagesStatus>("/api/v1/admin/client-agents/packages", Web))!;
         Assert.Equal((Version, ClientAgentPackageService.SourceImported, false, 2), (status.Mirror!.Version, status.Mirror.Source, status.Mirror.SignatureVerified,
             status.Mirror.Files.Count));
 
