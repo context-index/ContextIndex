@@ -60,7 +60,8 @@ public sealed class ClientSyncService(
     TimeProvider time,
     IAuditLog? audit = null,
     FeatureUsageCounters? counters = null,
-    IDomainEventPublisher? events = null)
+    IDomainEventPublisher? events = null,
+    Indexing.IIndexingDb? indexing = null)
 {
     /// <summary>How long an open session lives without activity.</summary>
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(24);
@@ -309,13 +310,27 @@ public sealed class ClientSyncService(
         return Info(source);
     }
 
-    /// <summary>The folder's generation and state (no paths, no server data).</summary>
+    /// <summary>The folder's generation and state, and the latest index run of its personal project (counts only: no paths, no server data).</summary>
     public async Task<ClientSourceStatus> StatusAsync(ClientSyncCaller caller, Guid sourceId, CancellationToken cancellationToken)
     {
         await EnsureAllowedAsync(caller, cancellationToken);
         var source = await OwnSourceAsync(caller, sourceId, tracking: false, cancellationToken);
-        return new ClientSourceStatus { SourceId = source.FolderId, Generation = source.Generation, State = source.State };
+        var status = new ClientSourceStatus { SourceId = source.FolderId, Generation = source.Generation, State = source.State };
+        if (indexing is null) return status;
+        var run = await indexing.IndexRuns.AsNoTracking().Where(r => r.ProjectId == source.ProjectId).OrderByDescending(r => r.QueuedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (run is null) return status;
+        var diagnostics = await indexing.IndexDiagnostics.AsNoTracking().CountAsync(d => d.RunId == run.Id, cancellationToken);
+        return status with
+        {
+            RunState = RunState(run.Status), RunFinishedAt = run.FinishedAt, DiagnosticCount = diagnostics,
+            FilesIndexed = run.FilesAdded + run.FilesChanged + run.FilesRenamed + run.FilesUnchanged,
+        };
     }
+
+    /// <summary>The protocol's name of a run status: <c>queued</c>, <c>running</c>, <c>succeeded</c>, <c>completed-with-errors</c>, ...</summary>
+    public static string RunState(Core.Indexing.IndexRunStatus status) =>
+        string.Concat(status.ToString().Select((c, i) => char.IsUpper(c) ? (i > 0 ? "-" : "") + char.ToLowerInvariant(c) : c.ToString()));
 
     /// <summary>A folder as the protocol reports it.</summary>
     public static ClientSourceInfo Info(ClientSource source)
@@ -491,7 +506,7 @@ public sealed class ClientSyncService(
     // ---- Access, quota, plumbing ----------------------------------------------------------------------------------------------------------
 
     /// <summary>The feature is on (Central mode, policy enabled) and the device is the caller's and not revoked.</summary>
-    private async Task<ClientAgentPolicy> EnsureAllowedAsync(ClientSyncCaller caller, CancellationToken cancellationToken)
+    internal async Task<ClientAgentPolicy> EnsureAllowedAsync(ClientSyncCaller caller, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(caller);
         var policy = await policies.GetAsync(cancellationToken);

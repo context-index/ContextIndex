@@ -51,4 +51,9 @@ internal static class ClientSyncMessages
     public const string UploadHashMismatch = "The uploaded content does not match its hash; the upload was discarded.";
     public const string InvalidPart = "The part number or the part's length is not valid for this upload.";
     public const string SameDevice = "This device already syncs the folder.";
+    public const string InvalidSource = "A synced folder needs the agent's folder id and a display name of at most 120 characters.";
+    public const string SourceLimit = "Your account syncs the most folders the server allows; remove one first.";
+    public const string ProjectNotFound = "The personal project does not exist (it was deleted, or it belongs to another account).";
+    public const string ProjectFull = "The personal project has the most folders a project can have.";
+    public const string RemoveNotActiveDevice = "Only the device that syncs the folder can remove it; take it over first.";
 }

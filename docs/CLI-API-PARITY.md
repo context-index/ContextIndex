@@ -324,6 +324,8 @@ Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `PUT /api/agent/v1/blobs/uploads/{uploadId}/parts/{partNumber}`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
 - `POST /api/agent/v1/blobs/uploads/{uploadId}/complete`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
 - `POST /api/agent/v1/sources/{sourceId}/takeover`: The client agent protocol (the agent takes a synced folder over for its device).
+- `POST /api/agent/v1/sources`: The client agent protocol (the agent registers a local folder of its device as a synced folder of a personal project).
+- `DELETE /api/agent/v1/sources/{sourceId}`: The client agent protocol (the agent stops syncing a folder of its device, keeping or deleting its server copy).
 
 ## Audited actions written by the server itself
 
@@ -401,3 +403,5 @@ Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `agent.sync-aborted`: Written when an agent aborts a sync session (DELETE /api/agent/v1/sessions/{sessionId}) or the maintenance expires it (actor system).
 - `agent.blobs-collected`: Written by the nightly maintenance and the deletion of a personal project (actor system).
 - `agent.source-taken-over`: Written by the client agent protocol (POST /api/agent/v1/sources/{sourceId}/takeover) when another device of the owner takes a folder over.
+- `agent.source-added`: Written by the client agent protocol (POST /api/agent/v1/sources) when an agent adds a synced folder to a personal project.
+- `agent.source-removed`: Written by the client agent protocol (DELETE /api/agent/v1/sources/{sourceId}) when an agent stops syncing a folder (server copy kept or deleted).

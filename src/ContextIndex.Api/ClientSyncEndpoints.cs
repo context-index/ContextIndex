@@ -97,6 +97,23 @@ public static class ClientSyncEndpoints
             return Results.NoContent();
         });
 
+        // Synced folders: a local folder of the device becomes a folder of a personal project (new or existing); removing it keeps the server copy
+        // unless the agent asks to delete it (deleteProject=true: the folder's index and content, and the project when it was its last folder).
+        agent.MapPost(ClientAgentProtocol.Routes.Sources, async (HttpContext http, ClientSourceService sources, CreateClientSourceRequest request) =>
+            {
+                var (source, created) = await sources.CreateAsync(Caller(http), Actor(http), request, http.RequestAborted);
+                return created ? Results.Created(ClientAgentProtocol.BasePath + "/sources/" + source.SourceId.ToString("D"), source) : Results.Ok(source);
+            })
+            .Audited("agent.source-added");
+        agent.MapGet(ClientAgentProtocol.Routes.Sources, async (HttpContext http, ClientSourceService sources) =>
+            Results.Ok(await sources.ListAsync(Caller(http), http.RequestAborted)));
+        agent.MapDelete(ClientAgentProtocol.Routes.Source, async (HttpContext http, ClientSourceService sources, Guid sourceId, bool? deleteProject) =>
+            {
+                await sources.RemoveAsync(Caller(http), Actor(http), sourceId, deleteProject == true, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("agent.source-removed");
+
         agent.MapPost(ClientAgentProtocol.Routes.SourceTakeover, async (HttpContext http, ClientSyncService sync, Guid sourceId) =>
                 Results.Ok(await sync.TakeoverAsync(Caller(http), sourceId, http.RequestAborted)))
             .Audited("agent.source-taken-over");
@@ -113,6 +130,17 @@ public static class ClientSyncEndpoints
         if (string.IsNullOrEmpty(owner) || !Guid.TryParse(http.User.FindFirstValue(ContextIndexClaims.DeviceId), out var device))
             throw new ClientSyncException(401, ClientAgentErrorCodes.DeviceRevoked, "A device token is required.");
         return new ClientSyncCaller(device, owner);
+    }
+
+    /// <summary>
+    /// The owner as the actor of what the agent changes on the owner's behalf (personal projects it creates or deletes): the device principal
+    /// itself reads nothing (its access scope is empty), and the audit records the agent channel and the device credential.
+    /// </summary>
+    public static AccessScope Actor(HttpContext http)
+    {
+        var caller = Caller(http);
+        var name = http.User.Identity?.Name;
+        return new AccessScope { IsAuthenticated = true, UserId = caller.OwnerUserId, DisplayName = string.IsNullOrEmpty(name) ? caller.OwnerUserId : name };
     }
 
     private static async Task<long> ManifestCapAsync(ClientAgentPolicyService policies, CancellationToken cancellationToken)

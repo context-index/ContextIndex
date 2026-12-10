@@ -444,6 +444,8 @@ public static partial class AuditActions
         new("agent.sync-aborted", "A sync session was aborted by its agent, or expired after a day without activity (its reserved space is released)."),
         new("agent.blobs-collected", "The cleanup of the client agent's content store removed expired staging, uploads, old manifest generations and content no synced folder uses anymore (counts and bytes)."),
         new("agent.source-taken-over", "Another device of the owner took a synced folder over; the previous device stops syncing it (from and to device)."),
+        new("agent.source-added", "A client agent added a synced folder: a new personal project (random id, its own knowledge database) or a folder of an existing personal project of the owner (ids only, never names or paths)."),
+        new("agent.source-removed", "A client agent stopped syncing a folder: its server copy kept (still searchable by its owner) or deleted with its index and content (and the personal project when it was its last folder)."),
         new("agent.policy-changed", "The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new)."),
         new("agent.notice-raised", "The administrators were told once that the client agent is available and switched off (Central mode, policy off)."),
         new("agent.code-created", "A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored)."),
