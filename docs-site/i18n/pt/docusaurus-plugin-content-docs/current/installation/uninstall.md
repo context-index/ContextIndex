@@ -49,7 +49,7 @@ ligação simbólica `~/.local/bin/contextindex`, as variáveis de ambiente `Con
 (`sudo userdel contextindex`) num servidor.
 
 O ContextIndex não escreve entradas no registo, não instala controladores nem adiciona serviços de sistema por si só. Docker: remova a imagem com
-`docker image rm ghcr.io/<owner>/contextindex:<version>`.
+`docker image rm ghcr.io/context-index/contextindex:<version>`.
 
 ## 3. Remover os dados (opcional) {#3-remove-the-data-optional}
 

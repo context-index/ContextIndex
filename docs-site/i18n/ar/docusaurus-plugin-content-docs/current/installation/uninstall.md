@@ -49,7 +49,7 @@ description: "إزالة ContextIndex: إيقافه، وإزالة البرنا�
 (`sudo userdel contextindex`) على الخادم.
 
 لا يكتب ContextIndex أي إدخالات في سجل Windows، ولا يثبّت برامج تشغيل، ولا يضيف خدمات نظام من تلقاء نفسه. في Docker، أزل الصورة باستخدام
-`docker image rm ghcr.io/<owner>/contextindex:<version>`.
+`docker image rm ghcr.io/context-index/contextindex:<version>`.
 
 ## 3. إزالة البيانات (اختياري) {#3-remove-the-data-optional}
 

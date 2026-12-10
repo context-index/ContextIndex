@@ -11,7 +11,7 @@
 
 **ContextIndex is a source-available, offline-first knowledge engine for developers and AI coding agents.** It indexes code, documentation and configuration from read-only folders and Git repositories. Search results cite files and lines, and the knowledge graph shows relationships between projects. You can query the index from the web UI, HTTP API, CLI or Model Context Protocol (MCP).
 
-**Status: beta.** [Project website](https://contextindex.ch) ? [Documentation site](https://context-index.github.io/ContextIndex/) ? [Read the documentation in this repository](docs-site/docs/getting-started/index.md)
+**Status: beta.** [Project website](https://contextindex.ch) ? [Documentation site](https://docs.contextindex.ch/) ? [Read the documentation in this repository](docs-site/docs/getting-started/index.md)
 
 <p align="center">
   <a href="https://youtu.be/CbO4Fdy7XvA">

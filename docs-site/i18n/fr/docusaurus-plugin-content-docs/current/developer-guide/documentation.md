@@ -27,11 +27,11 @@ des différents éléments. La version courte destinée aux rédacteurs se trouv
 ```bash
 cd docs-site
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into docs-site/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -45,8 +45,8 @@ Au début de `docs-site/docusaurus.config.ts` :
 | Paramètre | Signification |
 |---|---|
 | `LICENSE_URL` | La cible du lien **Licence** dans l'en-tête et le pied de page : le texte publié de la licence, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | L'URL publique du site, `https://context-index.github.io` (GitHub Pages) ; variable d'environnement `DOCS_URL` pour un autre déploiement. |
-| `BASE_URL` | Le chemin de base, `/ContextIndex/` (le site se trouve à l'adresse `https://context-index.github.io/ContextIndex/`) ; variable d'environnement `DOCS_BASE_URL`. |
+| `SITE_URL` | L'URL publique du site, `https://docs.contextindex.ch` (GitHub Pages) ; variable d'environnement `DOCS_URL` pour un autre déploiement. |
+| `BASE_URL` | Le chemin de base, `/` (le site se trouve à l'adresse `https://docs.contextindex.ch/`) ; variable d'environnement `DOCS_BASE_URL`. |
 | `LOCALES` | Les langues ; `localeConfigs` définit leurs libellés, la langue HTML (`de-CH` pour l'allemand) et le sens de lecture (`rtl` pour l'arabe). |
 
 ### Structure {#structure}

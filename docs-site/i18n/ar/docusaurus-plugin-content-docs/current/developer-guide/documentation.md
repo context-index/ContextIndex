@@ -25,11 +25,11 @@ description: "كيفية بناء موقع التوثيق هذا وكتابته 
 ```bash
 cd docs-site
 npm ci                            # once, and after package-lock.json changes
-npm run start                     # English at http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start                     # English at http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar      # one other language (de, fr, es, it, pt, tr, el, ar)
 npm run build -- --locale en      # build English only: fast, and checks every link
 npm run build                     # all nine languages into docs-site/build
-npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/ContextIndex/
+npm run serve                     # serve the build with the language switcher at http://127.0.0.1:3000/
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
@@ -42,8 +42,8 @@ npm run typecheck                 # TypeScript check of the configuration and co
 | إعداد | المعنى |
 |---|---|
 | `LICENSE_URL` | وجهة رابط **الترخيص** في رأس الصفحة وتذييلها: نص الترخيص المنشور، `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
-| `SITE_URL` | عنوان URL العام للموقع، `https://context-index.github.io` (GitHub Pages)؛ ومتغير البيئة `DOCS_URL` لأي نشر آخر. |
-| `BASE_URL` | المسار الأساسي، `/ContextIndex/` (فعنوان الموقع هو `https://context-index.github.io/ContextIndex/`)؛ ومتغير البيئة `DOCS_BASE_URL`. |
+| `SITE_URL` | عنوان URL العام للموقع، `https://docs.contextindex.ch` (GitHub Pages)؛ ومتغير البيئة `DOCS_URL` لأي نشر آخر. |
+| `BASE_URL` | المسار الأساسي، `/` (فعنوان الموقع هو `https://docs.contextindex.ch/`)؛ ومتغير البيئة `DOCS_BASE_URL`. |
 | `LOCALES` | اللغات؛ يحدد `localeConfigs` تسمياتها ولغة HTML (`de-CH` للألمانية) واتجاه العرض (`rtl` للعربية). |
 
 ### البنية {#structure}

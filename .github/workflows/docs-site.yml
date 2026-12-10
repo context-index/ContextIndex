@@ -55,9 +55,9 @@ jobs:
           persist-credentials: false
       - name: Build all languages
         env:
-          # The project site of the repository on GitHub Pages (no custom domain yet); also the defaults of docusaurus.config.ts.
-          DOCS_URL: https://context-index.github.io
-          DOCS_BASE_URL: /ContextIndex/
+          # GitHub Pages with the custom domain docs.contextindex.ch at the root path; also the defaults of docusaurus.config.ts.
+          DOCS_URL: https://docs.contextindex.ch
+          DOCS_BASE_URL: /
         run: npm run build
       - name: Check Pages publishing source
         id: pages

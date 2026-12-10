@@ -21,19 +21,49 @@ Les surcouches PostgreSQL montent le script d'initialisation `docker/postgres/in
 à côté des fichiers Compose. Le moyen le plus simple d'obtenir tous les fichiers au bon endroit est d'utiliser l'archive des sources de la version (ou un
 clone du dépôt au tag de cette version).
 
+## Démarrage rapide {#quick-start}
+
+Pour essayer ContextIndex, un seul `docker run` suffit. Téléchargez l'image de la version actuelle (`linux/amd64` et `linux/arm64`) :
+
+```bash
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+Démarrez-la avec un volume nommé pour les données et l'un de vos dossiers, en lecture seule, sous `/sources` :
+
+```bash
+docker run -d --name contextindex --restart unless-stopped \
+  -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data \
+  -v /home/me/src/shop:/sources/shop:ro \
+  ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+Dans PowerShell, terminez les lignes par un accent grave (`` ` ``) au lieu de `\` et indiquez le dossier de l'hôte sous la forme `C:\src\shop`.
+
+Lisez dans le journal le jeton de configuration à usage unique, ouvrez **http://127.0.0.1:5184** et saisissez-le dans la configuration au premier démarrage :
+
+```bash
+docker logs contextindex     # ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)
+```
+
+Le jeton est valable 30 minutes ; `docker exec contextindex contextindex setup-token --new` en émet un nouveau (voir [Le jeton de configuration](../getting-started/first-run-setup#the-setup-token)). Dans ContextIndex, enregistrez le dossier par son chemin dans le conteneur (`/sources/shop`). `docker ps` affiche le conteneur comme `healthy` dès qu'il répond.
+
+Pour un usage quotidien, utilisez [`compose.release.yaml`](#sqlite-composereleaseyaml) : il fixe la version dans `.env`, stocke les modèles dans un volume dédié et durcit le conteneur (système de fichiers racine en lecture seule, aucune capacité). Compose crée ses propres volumes et démarre donc une nouvelle installation ; supprimez d'abord le conteneur du démarrage rapide (`docker rm -f contextindex`), car les deux utilisent le port 5184.
+
 ## L'image {#the-image}
 
 | Propriété | Valeur |
 |---|---|
-| Nom | `ghcr.io/<owner>/contextindex`, tags `X.Y.Z` (ainsi que `X.Y` et `latest` pour la version stable la plus récente ; les fichiers Compose n'utilisent jamais `latest`) |
+| Nom | `ghcr.io/context-index/contextindex`, tags `X.Y.Z` (ainsi que `X.Y` et `latest` pour la version stable la plus récente ; les fichiers Compose n'utilisent jamais `latest`), `X.Y.Z-beta.N` pour une préversion, par exemple `0.9.0-beta.1` |
 | Plateformes | `linux/amd64`, `linux/arm64` |
 | Base | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), figée par empreinte |
 | Utilisateur | l'utilisateur non root `app` (UID 1654) |
 | Port | `8080` dans le conteneur (`ASPNETCORE_URLS=http://+:8080`) |
 | Données | le volume `/data` (`ContextIndex__DataDirectory=/data`) |
 | Mode | `ContextIndex__DeploymentMode=Local` |
-| Paquets | `git`, `curl` (contrôle de santé), `libgomp1` (chat IA local) |
-| Contrôle de santé | `curl -fsS http://localhost:8080/health` toutes les 30 s |
+| Paquets | `git`, `curl` (contrôle de santé), `libgomp1` (chat IA local), `libvulkan1` et `mesa-vulkan-drivers` (Vulkan pour les GPU) |
+| Contrôle de santé | `curl -fsS http://localhost:8080/api/v1/health` toutes les 30 s (les fichiers Compose vérifient `/health`) |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), avec le même répertoire de données |
 
 Par défaut, les embeddings et le chat local utilisent le CPU dans le conteneur. Pour utiliser un GPU physique AMD ou Intel, choisissez le profil `gpu-vulkan`. Pour NVIDIA, utilisez `gpu-nvidia` avec NVIDIA Container Toolkit et un pilote ICD Vulkan.
@@ -43,9 +73,9 @@ Par défaut, le NVIDIA Container Toolkit utilise `compute,utility`. Ainsi, `nvid
 Vérifiez une image publiée avant de l'utiliser (facultatif) :
 
 ```bash
-gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
-cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+gh attestation verify oci://ghcr.io/context-index/contextindex:<version> --repo context-index/ContextIndex
+cosign verify ghcr.io/context-index/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/context-index/ContextIndex/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -56,7 +86,7 @@ cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
 Créez `.env` à côté des fichiers Compose. Ne le commitez jamais.
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
@@ -133,7 +163,7 @@ configure ContextIndex pour qu'il y utilise sa base de données de gestion.
 ### Le fichier `.env` {#the-env-file}
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
@@ -144,7 +174,7 @@ Générez les mots de passe, par exemple avec `openssl rand -hex 24`. Les deux s
 
 | Variable | Valeur par défaut | Signification |
 |---|---|---|
-| `CONTEXTINDEX_IMAGE` | – (obligatoire) | Nom de l'image, par exemple `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_IMAGE` | – (obligatoire) | Nom de l'image, par exemple `ghcr.io/context-index/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (obligatoire) | Une version publiée explicite, jamais `latest` |
 | `CONTEXTINDEX_PORT` | `5184` | Le port sur l'interface de bouclage de l'hôte |
 | `CONTEXTINDEX_DB_PASSWORD` | – (obligatoire) | Mot de passe du **rôle applicatif** avec lequel ContextIndex se connecte |
