@@ -1,0 +1,16 @@
+// ContextIndex client agent: the machine configuration of this computer (installed by the contextindex-agent package as a
+// configuration file: package upgrades never overwrite your changes). Fleet tools (Ansible, Puppet, Salt ...) or
+// "sudo contextindex-agent configure --scope machine ..." write it. Every user's agent reads it; a user's own settings
+// (~/.config/contextindex-agent/agent.json) override it unless it is locked. It must not hold secrets: every user can read it.
+// Documentation: https://docs.contextindex.ch/installation/client-agent-macos-linux
+//
+// Example:
+// {
+//   "server": "https://contextindex.example.org",
+//   "proxy": "http://proxy.example.org:8080",
+//   "tls": { "extraRootCertificate": "/etc/ssl/certs/company-root-ca.pem" },
+//   "extraExcludePatterns": ["*.log", "tmp/"],
+//   "locked": true
+// }
+{
+}
