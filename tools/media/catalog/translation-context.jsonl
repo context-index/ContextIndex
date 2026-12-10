@@ -808,12 +808,14 @@
 {"key": "ApiDocs:Check_the_connection_to_9c751f83", "terms": ["project"]}
 {"key": "ApiDocs:Check_the_target_estimate_edf8f61e", "terms": ["project"]}
 {"key": "ApiDocs:Choose_the_execution_provider_49cd4a0d", "terms": ["plugin"]}
+{"key": "ApiDocs:Client_agent_6aaa8f5c", "terms": ["client-agent"]}
 {"key": "ApiDocs:Code_repository_on_the_bfb7075d", "terms": ["repository"]}
 {"key": "ApiDocs:Components_grouped_by_project_f16f7dc3", "terms": ["project"]}
 {"key": "ApiDocs:Composition_id_the_id_358ccc14", "terms": ["project"]}
 {"key": "ApiDocs:Confirm_with_the_project_fefcd279", "terms": ["project"]}
 {"key": "ApiDocs:ContextIndex_requests_this_licence_668d86b7", "terms": ["license","plugin"]}
 {"key": "ApiDocs:Create_a_conversation_with_42d22baa", "terms": ["project"]}
+{"key": "ApiDocs:Create_a_one_time_6c6b3059", "terms": ["client-agent","enrollment-code"]}
 {"key": "ApiDocs:Create_a_project_and_c4e5f0a0", "terms": ["project"]}
 {"key": "ApiDocs:Create_or_replace_a_32a024e5", "terms": ["plugin","project"]}
 {"key": "ApiDocs:Create_or_update_an_507eeba3", "terms": ["embedding"]}
@@ -859,6 +861,7 @@
 {"key": "ApiDocs:Every_readable_project_f6d71c79", "terms": ["project"]}
 {"key": "ApiDocs:Every_reader_reads_every_9cba2dec", "terms": ["project"]}
 {"key": "ApiDocs:Every_untested_plugin_keeps_f521a16b", "terms": ["plugin"]}
+{"key": "ApiDocs:Every_user_s_client_6d7809dc", "terms": ["client-agent"]}
 {"key": "ApiDocs:Exactly_one_target_profileId_d3292699", "terms": ["project"]}
 {"key": "ApiDocs:Example_0_ac23939f", "placeholders": ["{0}"]}
 {"key": "ApiDocs:Export_a_plugin_s_02d3c08d", "terms": ["license","plugin","project"]}
@@ -1011,6 +1014,7 @@
 {"key": "ApiDocs:Remove_the_installed_DirectML_0dded222", "terms": ["embedding"]}
 {"key": "ApiDocs:Remove_the_license_file_3134016c", "terms": ["license","plugin"]}
 {"key": "ApiDocs:Remove_the_rows_a_bdfad4b3", "terms": ["project"]}
+{"key": "ApiDocs:Rename_one_of_your_0865c30a", "terms": ["client-agent","you"]}
 {"key": "ApiDocs:Request_a_refund_of_240c0d3a", "terms": ["plugin"]}
 {"key": "ApiDocs:Request_the_free_Personal_53bd17f3", "terms": ["license","plugin","seat"]}
 {"key": "ApiDocs:Request_the_free_licence_b6adee4a", "terms": ["license","plugin","seat"]}
@@ -1018,6 +1022,8 @@
 {"key": "ApiDocs:Resolve_a_catalog_id_c50180ac", "terms": ["license","repository"]}
 {"key": "ApiDocs:Return_the_project_to_5f12474d", "terms": ["project","vector-space"]}
 {"key": "ApiDocs:Revoke_a_project_permission_b921f208", "terms": ["project"]}
+{"key": "ApiDocs:Revoke_any_user_s_636da2e1", "terms": ["client-agent"]}
+{"key": "ApiDocs:Revoke_one_of_your_85416b50", "terms": ["client-agent","you"]}
 {"key": "ApiDocs:Revoke_the_database_approval_6b7bbcac", "terms": ["plugin"]}
 {"key": "ApiDocs:Roll_back_to_a_ab95a169", "terms": ["project"]}
 {"key": "ApiDocs:Running_failed_and_paused_0b27db65", "terms": ["embedding"]}
@@ -1143,7 +1149,9 @@
 {"key": "ApiDocs:Whether_the_usage_statistics_6b40ee95", "terms": ["plugin"]}
 {"key": "ApiDocs:Why_the_plugin_needs_82d632d0", "terms": ["plugin"]}
 {"key": "ApiDocs:Windows_11_24H2_or_81cb8113", "terms": ["embedding"]}
+{"key": "ApiDocs:Withdraw_an_unused_enrollment_e5d5d5e3", "terms": ["enrollment-code"]}
 {"key": "ApiDocs:Works_whatever_the_plugin_0431056b", "terms": ["license","plugin"]}
+{"key": "ApiDocs:Your_client_agent_devices_8766117f", "terms": ["client-agent","you"]}
 {"key": "ApiDocs:Your_favourite_plugins_of_f69aa471", "terms": ["plugin","you"]}
 {"key": "ApiDocs:Your_own_token_usage_8725c24a", "terms": ["you"]}
 {"key": "ApiDocs:actor_target_part_of_d645a0b4", "terms": ["project"]}
@@ -1162,6 +1170,7 @@
 {"key": "ApiDocs:pluginIds_limits_the_acknowledgement_21bf30b8", "terms": ["plugin"]}
 {"key": "ApiDocs:postgresql_requires_the_saved_a309c992", "terms": ["project"]}
 {"key": "ApiDocs:projectId_grants_every_project_6e646a8f", "terms": ["project"]}
+{"key": "ApiDocs:purpose_interactive_default_is_d41c6e71", "terms": ["client-agent"]}
 {"key": "ApiDocs:range_is_7d_30d_ed00f129", "terms": ["project","you"]}
 {"key": "ApiDocs:refresh_true_detects_the_9f025c14", "terms": ["chat-model"]}
 {"key": "ApiDocs:scopes_read_is_always_296322bb", "terms": ["project"]}
@@ -4376,6 +4385,7 @@
 {"key": "NtfAllowUsersNamed", "placeholders": ["{0}"], "components": ["NotificationsPage"], "ui_ids": ["admin.notifications.event-types.channel-policies.allow-users"], "features": ["admin.notifications.event-types.channel-policies.allow-users"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","notifications/channel-rules","notifications/tab-types","search/reranked"]}
 {"key": "NtfAttempts", "components": ["NotificationsPage"], "ui_ids": ["admin.notifications"], "features": ["admin.notifications","admin.notifications.delivery-log.table"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","notifications/delivery","notifications/page","notifications/tab-channels","search/reranked"], "docs": ["administration/notifications"]}
 {"key": "NtfBody_agent_available", "terms": ["client-agent","personal-project","project"]}
+{"key": "NtfBody_agent_device_enrolled", "terms": ["client-agent","you"]}
 {"key": "NtfBody_ai_model_download_failed", "placeholders": ["{1}"], "screenshots": ["notifications/tab-templates"]}
 {"key": "NtfBody_ai_model_download_finished", "placeholders": ["{1}"], "screenshots": ["notifications/tab-templates"]}
 {"key": "NtfBody_ai_model_energy_save_unload", "placeholders": ["{1}"], "plural": ["{1}"], "screenshots": ["notifications/tab-templates"]}
@@ -4599,6 +4609,7 @@
 {"key": "NtfTimeZoneInUse", "placeholders": ["{0}"], "features": ["account.notifications.quiet-hours.time-zone"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","my-notifications/page","my-notifications/quiet-hours","search/reranked"]}
 {"key": "NtfTimeZoneServerDefault", "placeholders": ["{0}"], "features": ["account.notifications.quiet-hours.time-zone"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","search/reranked"]}
 {"key": "NtfTitle_agent_available", "terms": ["client-agent"]}
+{"key": "NtfTitle_agent_device_enrolled", "placeholders": ["{0}"]}
 {"key": "NtfTitle_ai_model_download_failed", "placeholders": ["{0}"], "screenshots": ["my-notifications/matrix","my-notifications/page","notifications/tab-templates","notifications/tab-types","notifications/types","notifications/webhook-editor"]}
 {"key": "NtfTitle_ai_model_download_finished", "placeholders": ["{0}"], "screenshots": ["my-notifications/matrix","my-notifications/page","notifications/log","notifications/tab-log","notifications/tab-templates","notifications/tab-types","notifications/types","notifications/webhook-editor"]}
 {"key": "NtfTitle_ai_model_energy_save_unload", "placeholders": ["{0}"], "screenshots": ["notifications/tab-types","notifications/types"]}
@@ -4642,6 +4653,7 @@
 {"key": "NtfTypeMatrix", "components": ["NotificationsPage","NotificationTypeMatrix"], "ui_ids": ["admin.notifications"], "features": ["admin.notifications","admin.notifications.event-types.type-matrix"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","notifications/tab-types","notifications/types","search/reranked"], "docs": ["administration/notifications"]}
 {"key": "NtfTypeMatrixHint", "components": ["NotificationsPage"], "ui_ids": ["admin.notifications"], "features": ["admin.notifications","admin.notifications.event-types.type-matrix"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","notifications/tab-types","notifications/types","search/reranked"], "docs": ["administration/notifications"]}
 {"key": "NtfType_agent_available", "docs": ["user-guide/my-notifications"], "terms": ["client-agent"]}
+{"key": "NtfType_agent_device_enrolled", "docs": ["user-guide/my-notifications"], "terms": ["client-agent"]}
 {"key": "NtfType_ai_model_download_failed", "features": ["admin.notifications.event-types.type-matrix.ai-model-download-failed"], "screenshots": ["my-notifications/matrix","my-notifications/page","notifications/tab-templates","notifications/tab-types","notifications/types","notifications/webhook-editor"], "docs": ["user-guide/my-notifications"]}
 {"key": "NtfType_ai_model_download_finished", "features": ["admin.notifications.event-types.type-matrix.ai-model-download-finished"], "screenshots": ["my-notifications/matrix","my-notifications/page","notifications/log","notifications/tab-log","notifications/tab-templates","notifications/tab-types","notifications/types","notifications/webhook-editor"], "docs": ["user-guide/my-notifications"]}
 {"key": "NtfType_ai_model_energy_save_unload", "features": ["admin.notifications.event-types.type-matrix.ai-model-energy-save-unload"], "screenshots": ["my-notifications/matrix","my-notifications/page","notifications/tab-templates","notifications/tab-types","notifications/types","notifications/webhook-editor"], "docs": ["user-guide/my-notifications"]}
@@ -6896,11 +6908,20 @@
 {"key": "SupportedLanguages", "components": ["CodeExtensionRegistries"], "ui_ids": ["admin.settings.code-extensions.languages"], "features": ["admin.settings.code-extensions.languages"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","plugins/languages","search/reranked","settings/code-extensions","settings/tab-code-extensions"], "docs": ["administration/settings"]}
 {"key": "SupportedLanguagesHint", "components": ["CodeExtensionRegistries"], "ui_ids": ["admin.settings.code-extensions.languages"], "features": ["admin.settings.code-extensions.languages"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","plugins/languages","search/reranked","settings/code-extensions","settings/tab-code-extensions"], "docs": ["administration/settings"]}
 {"key": "SupportedLanguagesSettingsLink", "components": ["CodeExtensionRegistries"], "ui_ids": ["admin.settings.code-extensions.languages"], "features": ["admin.settings.code-extensions.languages"], "screenshots": ["embeddings/accelerators","embeddings/calibration","embeddings/nvidia-vulkan","embeddings/vulkan-driver","plugins/languages","search/reranked","settings/code-extensions","settings/tab-code-extensions"], "docs": ["administration/settings"]}
+{"key": "Svc_AgentCodeInvalid", "terms": ["enrollment-code","you"]}
+{"key": "Svc_AgentCodeNotFound", "terms": ["enrollment-code"]}
+{"key": "Svc_AgentCodeOtherUsersAdminOnly", "terms": ["enrollment-code"]}
+{"key": "Svc_AgentDeviceLimit", "placeholders": ["{0}"], "terms": ["you"]}
+{"key": "Svc_AgentFieldInvalid", "placeholders": ["{0}","{1}"]}
+{"key": "Svc_AgentNotAvailable", "terms": ["client-agent"]}
+{"key": "Svc_AgentPolicyDisabled", "terms": ["client-agent"]}
 {"key": "Svc_AgentPolicyEntryInvalid", "placeholders": ["{0}"]}
 {"key": "Svc_AgentPolicyOptionInvalid", "placeholders": ["{0}","{1}"]}
 {"key": "Svc_AgentPolicyRoleInvalid", "placeholders": ["{0}"]}
 {"key": "Svc_AgentPolicyTooManyEntries", "placeholders": ["{0}"]}
 {"key": "Svc_AgentPolicyVersionInvalid", "placeholders": ["{0}"]}
+{"key": "Svc_AgentTooOld", "placeholders": ["{0}","{1}"]}
+{"key": "Svc_AgentUserNotAllowed", "terms": ["client-agent"]}
 {"key": "Svc_ApiKeyAdminScopeAllProjects", "docs": ["http-api/authentication"], "terms": ["project"]}
 {"key": "Svc_ApiKeyAdminScopeNeedsAdministrator", "docs": ["http-api/authentication"]}
 {"key": "Svc_ApiKeyCannotRevoke", "docs": ["http-api/authentication","user-guide/api-access"], "terms": ["you"]}

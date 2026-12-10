@@ -57,6 +57,9 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
   ([Clientes OAuth](./oauth-clients)).
 - Pida a los usuarios que establezcan una fecha de caducidad y una restricción de proyectos para las claves de API, y que las mantengan de solo lectura salvo que un script deba cambiar algo
   ([Acceso a la API](../user-guide/api-access)).
+- Active el [agente cliente](./client-agents) solo para los usuarios que lo necesiten (roles, grupos o usuarios permitidos de su directiva). Sus
+  tokens de dispositivo solo funcionan en el protocolo del agente, se comprueban en la base de datos en cada solicitud, rotan cada 7 días y revocan el
+  dispositivo si se reutiliza un token sustituido. Revoque de inmediato los dispositivos de un ordenador perdido; eliminar un usuario revoca todos sus dispositivos.
 
 ### Orígenes {#sources}
 

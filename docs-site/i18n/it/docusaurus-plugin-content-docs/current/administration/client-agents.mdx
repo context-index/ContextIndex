@@ -1,0 +1,58 @@
+---
+title: "Agenti client"
+description: "Gli agenti client in modalità Central: codici di registrazione monouso, dispositivi, token di dispositivo con rotazione e revoca, i limiti, e cosa viene registrato e conteggiato."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+L'**agente client** è un piccolo programma sul computer di un dipendente che sincronizza le cartelle scelte nel progetto personale
+dell'utente su un server ContextIndex in modalità **Central**. È **disattivato per impostazione predefinita**: un amministratore lo
+attiva nel criterio dell'agente client, che stabilisce anche chi può usarlo. Questa pagina descrive come gli agenti vengono collegati
+agli account e come vengono gestiti i loro dispositivi.
+
+## Dispositivi e registrazione
+
+- **Codice di registrazione.** Un utente connesso crea un codice monouso nel browser (`POST /api/v1/account/agent/codes`; può farlo
+  solo una sessione del browser, non una chiave API) e lo inserisce nell'agente: `contextindex-agent enroll https://server --code
+  XXXX-XXXX-XXXX`. Un codice funziona **una sola volta**, solo per l'utente per cui è stato creato, e scade dopo i minuti del criterio
+  (15 per impostazione predefinita); un codice di installazione scade dopo i giorni del criterio (7 per impostazione predefinita).
+  Viene salvato solo il suo hash. Sul server, l'help desk crea un codice per un utente specifico: `contextindex agents codes create
+  --user <name>`.
+- **Token di dispositivo.** La registrazione consegna all'agente un token di dispositivo (`cid_…`), una sola volta. Il server ne
+  salva solo il prefisso e l'hash, lo verifica nel database a **ogni** richiesta e lo accetta solo nel protocollo dell'agente
+  (`/api/agent/v1`): un token di dispositivo non legge mai la conoscenza, non usa mai MCP e non chiama mai l'API HTTP.
+- **Rotazione.** Il token viene ruotato ogni 7 giorni (criterio: giorni alla rotazione del token). Il token precedente continua a
+  funzionare per 24 ore, finché l'agente non conferma quello nuovo; se viene usato dopo, il dispositivo viene revocato e l'evento viene
+  registrato come `agent.token-reuse-detected`, perché si sospetta una copia del token.
+- **Limiti.** Al massimo 5 dispositivi attivi per utente (criterio: numero massimo di dispositivi per utente), una registrazione per
+  dispositivo e utente del sistema operativo. Un dispositivo non visto da 90 giorni viene revocato (criterio: giorni di inattività di
+  un dispositivo).
+- **La revoca è immediata.** Gli utenti revocano i propri dispositivi, gli amministratori qualsiasi dispositivo. L'eliminazione di un
+  utente revoca tutti i suoi dispositivi; i dispositivi di un utente disattivato o bloccato vengono rifiutati alla richiesta
+  successiva. Anche disattivare il criterio, o togliervi un utente, ferma subito i suoi agenti.
+
+| Attività | API HTTP | CLI |
+|---|---|---|
+| Creare un codice | `POST /api/v1/account/agent/codes` | `contextindex agents codes create --user <name>` (sul server) |
+| Ritirare un codice | `DELETE /api/v1/account/agent/codes/{id}` | `contextindex agents codes revoke <id>` |
+| Elencare i dispositivi | `GET /api/v1/account/agent/devices`; amministratori: `GET /api/v1/admin/client-agents/devices` | `contextindex agents devices list [--all] [--user <name>] [--revoked]` |
+| Rinominare un dispositivo | `PATCH /api/v1/account/agent/devices/{id}` | `contextindex agents devices rename <id> --name <name>` |
+| Revocare un dispositivo | `DELETE /api/v1/account/agent/devices/{id}`; amministratori: `DELETE /api/v1/admin/client-agents/devices/{id}` | `contextindex agents devices revoke <id>` |
+
+Gli amministratori vedono **solo metadati**: proprietario, nome, piattaforma, versione dell'agente, registrazione, ultimo accesso e
+revoca, mai un token o un file. Il proprietario riceve una notifica nell'app quando viene collegato un nuovo dispositivo ([Le mie
+notifiche](../user-guide/my-notifications)). Dettagli degli endpoint: [API HTTP: agente client](../http-api/reference/client-agent).
+
+## Audit e statistiche di utilizzo
+
+Ogni passaggio viene registrato: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` e `agent.token-reuse-detected` ([Sicurezza e
+audit](./security-and-audit)). Le richieste di un agente vengono registrate con il canale `agent` e la credenziale `device:<id>`; token
+e codici non vengono mai registrati.
+
+La registrazione è limitata per indirizzo client (dimensionata per molti dipendenti dietro un unico indirizzo aziendale) e per codice;
+le richieste di un dispositivo sono limitate per dispositivo. Le [statistiche di utilizzo](./usage-statistics) anonime contano codici,
+registrazioni, rifiuti e revoche per tipo e la famiglia di sistema operativo dei dispositivi registrati, mai un utente, un
+dispositivo o un percorso.

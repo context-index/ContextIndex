@@ -7886,4 +7886,19 @@
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>En fazla {0} girdiye izin verilir.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' bir sürüm numarası değil (örneğin 1.2.0).</value></data>
   <data name="Trigger_ClientSync" xml:space="preserve"><value>İstemci aracı senkronizasyonu</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>İstemci aracı yalnızca merkezi modda çalışan bir sunucuda kullanılabilir.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>İstemci aracı bu sunucuda kapalı. Açması için bir yöneticiye başvurun.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>İstemci aracı ilkesi bu kullanıcının istemci aracını kullanmasına izin vermiyor.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>Kayıt kodu geçersiz, süresi dolmuş veya daha önce kullanılmış. Hesabınızda yeni bir kod oluşturun.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Kayıt kodu bulunamadı.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Başka kullanıcılar için kayıt kodlarını yalnızca yöneticiler oluşturabilir.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Bu hesabın zaten {0} bağlı cihazı var; bu en yüksek sayıdır. Önce hesabınızdan bir cihazı kaldırın.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Cihaz bulunamadı.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>Cihaz adı denetim karakteri içermeden 1-64 karakter olmalıdır.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} zorunludur ve en fazla {1} karakter olabilir.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Yenilemeyi yeni cihaz belirteciyle onaylayın.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Bu araç ({0}), sunucunun kabul ettiği en eski sürümden ({1}) daha eski. Aracı güncelleyin.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Yeni istemci aracı cihazı</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Yeni cihaz {0} bağlandı</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Hesabınıza bir istemci aracı bağlandı. Bu siz değilseniz cihazı iptal edin.</value></data>
 </root>

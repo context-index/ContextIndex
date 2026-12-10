@@ -194,6 +194,8 @@ public static class NotificationCatalog
         new(NotificationEventTypes.AdminChange, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeSystem),
         // Client agent (once per installation: the feature exists and is off)
         new(NotificationEventTypes.ClientAgentAvailable, NotificationGroups.System, NotificationSeverity.Info, true, InApp, ScopeSystem),
+        // Client agent: a new device of the user (its owner)
+        new(NotificationEventTypes.ClientAgentDeviceEnrolled, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),
     ];
 
     private static readonly Dictionary<string, NotificationTypeDefinition> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);

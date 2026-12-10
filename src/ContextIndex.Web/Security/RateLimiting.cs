@@ -23,9 +23,14 @@ public static class RateLimiting
     public const string OAuthPolicy = "oauth";
     /// <summary>Plugin administration API (approve, revoke and re-scan hash and load files): per user, small fixed window.</summary>
     public const string PluginAdminPolicy = ContextIndex.Api.PluginEndpoints.RateLimitPolicy;
+    /// <summary>Client agent enrollment: per client address, sized for many employees behind one corporate address (plus a limit per code prefix).</summary>
+    public const string AgentEnrollPolicy = ContextIndex.Api.ClientAgentEndpoints.EnrollRateLimitPolicy;
+    /// <summary>Client agent device requests: a token bucket per device.</summary>
+    public const string AgentPolicy = ContextIndex.Api.ClientAgentEndpoints.RateLimitPolicy;
 
     public sealed record Settings(int AuthPermitLimit, TimeSpan AuthWindow, int ApiRequestsPerMinute, int ApiBurst, int ApiQueueLimit,
-        int InteractiveConcurrency, int PluginAdminRequestsPerMinute = 30);
+        int InteractiveConcurrency, int PluginAdminRequestsPerMinute = 30, int AgentEnrollPermitLimit = 60, TimeSpan? AgentEnrollWindow = null,
+        int AgentEnrollPerCodePrefix = 20, int AgentRequestsPerMinute = 600);
 
     public static Settings Read(IConfiguration configuration, ContextIndexOptions options)
     {
@@ -40,7 +45,11 @@ public static class RateLimiting
             ApiBurst: Math.Max(1, section.GetValue<int?>("ApiBurst") ?? perMinute),
             ApiQueueLimit: Math.Max(0, section.GetValue<int?>("ApiQueueLimit") ?? 20),
             InteractiveConcurrency: Math.Max(1, section.GetValue<int?>("InteractiveConcurrency") ?? 4),
-            PluginAdminRequestsPerMinute: Math.Max(1, section.GetValue<int?>("PluginAdminRequestsPerMinute") ?? 30));
+            PluginAdminRequestsPerMinute: Math.Max(1, section.GetValue<int?>("PluginAdminRequestsPerMinute") ?? 30),
+            AgentEnrollPermitLimit: Math.Max(1, section.GetValue<int?>("AgentEnrollPermitLimit") ?? 60),
+            AgentEnrollWindow: section.GetValue<TimeSpan?>("AgentEnrollWindow") ?? TimeSpan.FromMinutes(5),
+            AgentEnrollPerCodePrefix: Math.Max(1, section.GetValue<int?>("AgentEnrollPerCodePrefix") ?? 20),
+            AgentRequestsPerMinute: Math.Max(1, section.GetValue<int?>("AgentRequestsPerMinute") ?? 600));
     }
 
     /// <summary>Partition key: API key id, then user id, then client address.</summary>
@@ -60,6 +69,8 @@ public static class RateLimiting
         var settings = Read(configuration, options);
         services.AddSingleton(settings);
         services.AddSingleton<InteractiveOperationLimiter>();
+        // Enrollment attempts per code prefix (the window of the per-address limit).
+        services.AddSingleton(_ => new ContextIndex.Api.AgentEnrollThrottle(settings.AgentEnrollPerCodePrefix, settings.AgentEnrollWindow ?? TimeSpan.FromMinutes(5)));
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -73,6 +84,16 @@ public static class RateLimiting
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             o.AddPolicy(PluginAdminPolicy, context => RateLimitPartition.GetFixedWindowLimiter(PartitionKey(context),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.PluginAdminRequestsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            o.AddPolicy(AgentEnrollPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.AgentEnrollPermitLimit, Window = settings.AgentEnrollWindow ?? TimeSpan.FromMinutes(5), QueueLimit = 0 }));
+            o.AddPolicy(AgentPolicy, context => RateLimitPartition.GetTokenBucketLimiter(
+                context.User.FindFirstValue(ContextIndexClaims.DeviceId) is { Length: > 0 } device ? "device:" + device : PartitionKey(context),
+                _ => new TokenBucketRateLimiterOptions
+                {
+                    TokenLimit = settings.AgentRequestsPerMinute, TokensPerPeriod = settings.AgentRequestsPerMinute, ReplenishmentPeriod = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0, AutoReplenishment = true,
+                }));
             o.AddPolicy(ApiPolicy, context => RateLimitPartition.GetTokenBucketLimiter(PartitionKey(context),
                 _ => new TokenBucketRateLimiterOptions
                 {
@@ -88,7 +109,7 @@ public static class RateLimiting
     /// server answers invalid token and authorization requests during authentication, and those must not bypass the limit.
     /// </summary>
     public static bool IsAnonymousPolicyEndpoint(HttpContext context) =>
-        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is AuthPolicy or OAuthPolicy;
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is AuthPolicy or OAuthPolicy or AgentEnrollPolicy;
 
     /// <summary>
     /// <see cref="RateLimiterApplicationBuilderExtensions.UseRateLimiter(IApplicationBuilder)"/> whose limiters are disposed when the

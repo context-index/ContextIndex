@@ -770,6 +770,14 @@ import Screenshot from '@site/src/components/Screenshot';
 | `agent.source-taken-over` | Μια άλλη συσκευή του κατόχου ανέλαβε έναν συγχρονισμένο φάκελο· η προηγούμενη συσκευή σταματά να τον συγχρονίζει (από και προς συσκευή). |
 | `agent.policy-changed` | Η πολιτική του πράκτορα πελάτη άλλαξε (ενεργοποίηση, επιτρεπόμενοι ρόλοι, ομάδες και χρήστες, όρια χώρου και άλλα όρια, εξαιρέσεις, σάρωση μυστικών, διάρκεια ισχύος κωδικών και διακριτικών, προσωπική ευρετηρίαση, ενημερώσεις: παλιό → νέο). |
 | `agent.notice-raised` | Οι διαχειριστές ενημερώθηκαν μία φορά ότι ο πράκτορας πελάτη είναι διαθέσιμος και απενεργοποιημένος (λειτουργία Central, πολιτική απενεργοποιημένη). |
+| `agent.code-created` | Δημιουργήθηκε κωδικός εγγραφής μίας χρήσης για τον πράκτορα πελάτη (κάτοχος, σκοπός interactive ή installer, λήξη· αποθηκεύεται μόνο το hash του). |
+| `agent.code-revoked` | Ένας αχρησιμοποίητος κωδικός εγγραφής ανακλήθηκε πριν λήξει. |
+| `agent.enrollment-failed` | Ένας πράκτορας πελάτη δεν μπόρεσε να εγγραφεί (μη έγκυρος, ληγμένος ή ήδη χρησιμοποιημένος κωδικός, κάτοχος απενεργοποιημένος ή χωρίς άδεια, όριο συσκευών, πολιτική απενεργοποιημένη). |
+| `agent.device-enrolled` | Ένας πράκτορας πελάτη εγγράφηκε ως συσκευή του κατόχου του (όνομα, πλατφόρμα, έκδοση πράκτορα· το διακριτικό της συσκευής εμφανίζεται στον πράκτορα μόνο μία φορά). |
+| `agent.device-renamed` | Μια συσκευή του πράκτορα πελάτη μετονομάστηκε (παλιό → νέο όνομα). |
+| `agent.device-revoked` | Μια συσκευή του πράκτορα πελάτη ανακλήθηκε: το διακριτικό της συσκευής παύει αμέσως να λειτουργεί (από τον κάτοχό της, την αποσύνδεση του πράκτορα, έναν διαχειριστή, την αποχώρηση του χρήστη ή λόγω αδράνειας). |
+| `agent.token-rotated` | Ένας πράκτορας πελάτη επιβεβαίωσε το νέο διακριτικό συσκευής μετά την εναλλαγή· το προηγούμενο διακριτικό δεν λειτουργεί πια. |
+| `agent.token-reuse-detected` | Χρησιμοποιήθηκε ένα αντικατεστημένο διακριτικό συσκευής μετά την εναλλαγή του: η συσκευή ανακλήθηκε (υπάρχει υποψία αντιγραφής του διακριτικού). |
 
 Ενέργειες που μετονομάστηκαν (οι παλαιότερες καταχωρίσεις διατηρούν το παλιό όνομα· τα φίλτρα βρίσκουν και τα δύο): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

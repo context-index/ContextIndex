@@ -156,7 +156,9 @@ public static class ContextIndexWebHost
                 // tokens, cookies for the browser. Unauthenticated MCP requests are challenged with RFC 9728 metadata.
                 o.ForwardDefaultSelector = context => SelectScheme(context, options);
             })
-            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthentication.Scheme, null);
+            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthentication.Scheme, null)
+            // Client agent devices (Bearer cid_...): accepted only by the agent protocol under /api/agent/v1.
+            .AddScheme<AuthenticationSchemeOptions, ContextIndex.Api.DeviceTokenAuthenticationHandler>(ContextIndex.Api.DeviceTokenAuthentication.Scheme, null);
         if (options.OAuth.Enabled) builder.Services.AddContextIndexOAuth(authentication, options);
         if (options.Oidc.Enabled)
         {
@@ -199,7 +201,10 @@ public static class ContextIndexWebHost
                 || SessionSecurity.HasApiKeyScope(c.User, ApiKeyScopes.Write)))
             .AddPolicy(Policies.Administrator, p => p.RequireAuthenticatedUser().RequireAssertion(c =>
                 (SessionSecurity.IsCookieSession(c.User) && c.User.IsInRole(Roles.Administrator))
-                || SessionSecurity.HasApiKeyScope(c.User, ApiKeyScopes.Admin)));
+                || SessionSecurity.HasApiKeyScope(c.User, ApiKeyScopes.Admin)))
+            // Client agent devices: only their own protocol (the handler refuses device tokens elsewhere; this policy refuses every other principal).
+            .AddPolicy(Policies.AgentDevice, p => p.RequireAuthenticatedUser().RequireAssertion(c =>
+                c.User.FindFirstValue(ContextIndexClaims.AuthMethod) == ContextIndex.Api.DeviceTokenAuthentication.AuthMethod));
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSessionRevalidation(builder.Configuration);
         builder.Services.AddScoped<UiSession>();
@@ -607,6 +612,8 @@ public static class ContextIndexWebHost
 
     internal static string SelectScheme(HttpContext context, ContextIndexOptions options)
     {
+        // Device tokens of the client agent never reach another handler (the OAuth handler would try them as access tokens).
+        if (ContextIndex.Api.DeviceTokenAuthentication.ExtractToken(context.Request.Headers) is not null) return ContextIndex.Api.DeviceTokenAuthentication.Scheme;
         if (ApiKeyAuthenticationHandler.ExtractSecret(context.Request.Headers) is not null) return ApiKeyAuthentication.Scheme;
         if (!options.OAuth.Enabled) return IdentityConstants.ApplicationScheme;
         // "Bearer" without a token (an API client with an empty token field) is no credential: the session cookie still applies.

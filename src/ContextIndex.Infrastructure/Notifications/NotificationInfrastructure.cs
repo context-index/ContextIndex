@@ -96,6 +96,15 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
                     Arguments = [target, actor], Link = "/account/api-keys", UserId = audit.ActorId,
                     DedupKey = $"{NotificationEventTypes.ApiKeyCreated}|{audit.ActorId}|{target}",
                 };
+            case "agent.device-enrolled" when audit.Success && audit.ActorId is not null:
+                // The owner of the new device (the agent acts as its owner): a device the owner does not know is a copied enrollment code.
+                return new NotificationEvent
+                {
+                    Type = NotificationEventTypes.ClientAgentDeviceEnrolled, Severity = NotificationSeverity.Info,
+                    Title = $"New device {target} connected", Body = "A client agent was connected to your account. If this was not you, revoke the device.",
+                    Arguments = [target], Link = "/account/agent", UserId = audit.ActorId,
+                    DedupKey = $"{NotificationEventTypes.ClientAgentDeviceEnrolled}|{audit.ActorId}|{audit.Credential}",
+                };
             case "project.storage.change-failed":
                 return new NotificationEvent
                 {

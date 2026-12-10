@@ -7886,4 +7886,19 @@
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>{0} entrées au maximum sont autorisées.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' n'est pas un numéro de version (par exemple 1.2.0).</value></data>
   <data name="Trigger_ClientSync" xml:space="preserve"><value>Synchronisation de l'agent client</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>L'agent client n'est disponible que sur un serveur en mode central.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>L'agent client est désactivé sur ce serveur. Demandez à un administrateur de l'activer.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>La stratégie de l'agent client n'autorise pas cet utilisateur à utiliser l'agent client.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>Le code d'inscription n'est pas valide, a expiré ou a déjà été utilisé. Créez un nouveau code dans votre compte.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Code d'inscription introuvable.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Seuls les administrateurs peuvent créer des codes d'inscription pour d'autres utilisateurs.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Ce compte a déjà {0} appareils connectés, le maximum. Supprimez d'abord un appareil dans votre compte.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Appareil introuvable.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>Le nom de l'appareil doit comporter de 1 à 64 caractères, sans caractères de contrôle.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} est obligatoire et peut comporter au plus {1} caractères.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Confirmez la rotation avec le nouveau jeton d'appareil.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Cet agent ({0}) est plus ancien que la plus ancienne version acceptée par le serveur ({1}). Mettez l'agent à jour.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Nouvel appareil de l'agent client</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Nouvel appareil {0} connecté</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Un agent client a été connecté à votre compte. Si ce n'était pas vous, révoquez l'appareil.</value></data>
 </root>

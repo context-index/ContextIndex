@@ -7899,4 +7899,19 @@
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>At most {0} entries are allowed.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' is not a version number (for example 1.2.0).</value></data>
   <data name="Trigger_ClientSync" xml:space="preserve"><value>Client agent sync</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>The client agent is available only on a server in Central mode.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>The client agent is switched off on this server. Ask an administrator to switch it on.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>The client agent policy does not allow this user to use the client agent.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>The enrollment code is invalid, has expired or was already used. Create a new code in your account.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Enrollment code not found.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Only administrators can create enrollment codes for other users.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>This account already has {0} connected devices, the maximum. Remove a device in your account first.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Device not found.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>The device name must have 1-64 characters without control characters.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} is required and may have at most {1} characters.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Confirm the rotation with the new device token.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>This agent ({0}) is older than the oldest version the server accepts ({1}). Update the agent.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>New client agent device</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>New device {0} connected</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>A client agent was connected to your account. If this was not you, revoke the device.</value></data>
 </root>
