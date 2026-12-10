@@ -102,6 +102,26 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             Admin = Admin with { ShowNotice = false };
             return Task.CompletedTask;
         }
+
+        public AgentConnectRequestInfo? ConnectRequest { get; set; }
+
+        public Task<AgentConnectRequestInfo?> FindConnectRequestAsync(AccessScope caller, string userCode, CancellationToken cancellationToken)
+        {
+            Calls.Add($"find-connect:{userCode}");
+            return Task.FromResult(ConnectRequest);
+        }
+
+        public Task<AgentConnectRequestInfo> ApproveConnectAsync(AccessScope caller, string userCode, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
+        {
+            Calls.Add($"approve-connect:{userCode}");
+            return Task.FromResult(ConnectRequest!);
+        }
+
+        public Task<AgentConnectRequestInfo> DenyConnectAsync(AccessScope caller, string userCode, CancellationToken cancellationToken)
+        {
+            Calls.Add($"deny-connect:{userCode}");
+            return Task.FromResult(ConnectRequest!);
+        }
     }
 
     public ClientAgentPagesUiTests()
