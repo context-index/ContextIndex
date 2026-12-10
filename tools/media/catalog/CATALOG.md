@@ -2094,7 +2094,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 0
     - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 0
     - API docs `api.docs.language` (behavior): 0 / 0 / 0 — **changed**
-    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0
+    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0 — **changed**
 - AI chat `chat` (page, /chat): 6 / 0 / 0 — **changed**
   - How an answer is made `chat.answer-pipeline` (behavior): 0 / 0 / 0 — **changed**
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 0 — **changed**
