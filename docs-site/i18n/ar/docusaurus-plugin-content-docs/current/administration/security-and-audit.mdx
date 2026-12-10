@@ -762,6 +762,14 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | `agent.policy-changed` | تم تغيير سياسة وكيل العميل (التفعيل، والأدوار والمجموعات والمستخدمون المسموح لهم، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز والرموز المميزة، والفهرسة الشخصية، والتحديثات: القديم → الجديد). |
 | `agent.notice-raised` | تم إبلاغ المسؤولين مرة واحدة بأن وكيل العميل متاح ومتوقف (وضع Central، السياسة متوقفة). |
+| `agent.code-created` | أُنشئ رمز تسجيل لمرة واحدة لوكيل العميل (المالك، والغرض interactive أو installer، وتاريخ الانتهاء؛ ولا تُخزَّن إلا تجزئته). |
+| `agent.code-revoked` | سُحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته. |
+| `agent.enrollment-failed` | تعذّر تسجيل وكيل العميل (رمز غير صالح أو منتهي الصلاحية أو سبق استخدامه، أو مالك معطَّل أو غير مسموح له، أو بلوغ حد الأجهزة، أو السياسة متوقفة). |
+| `agent.device-enrolled` | سُجّل وكيل العميل جهازًا لمالكه (الاسم والمنصة ورقم إصدار الوكيل؛ ويُعرض الرمز المميز للجهاز على الوكيل مرة واحدة فقط). |
+| `agent.device-renamed` | أُعيدت تسمية جهاز لوكيل العميل (الاسم القديم → الاسم الجديد). |
+| `agent.device-revoked` | أُبطل جهاز لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل فورًا (بواسطة مالكه، أو تسجيل خروج الوكيل، أو مسؤول، أو إنهاء حساب المستخدم، أو عدم النشاط). |
+| `agent.token-rotated` | أكّد وكيل العميل الرمز المميز الجديد للجهاز بعد تدويره؛ ولم يعد الرمز المميز السابق يعمل. |
+| `agent.token-reuse-detected` | استُخدم رمز مميز مستبدَل للجهاز بعد تدويره: أُبطل الجهاز (يُشتبه في نسخ الرمز المميز). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

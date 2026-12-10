@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-407 من الأوامر في 51 من المجموعات.
+412 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -132,6 +132,11 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`oauth-clients create`](#oauth-clients-create) | بعيد | تسجيل عميل OAuth عام (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | بعيد | تغيير اسم عميل OAuth أو عناوين URI لإعادة التوجيه الخاصة به. |
 | [`oauth-clients delete`](#oauth-clients-delete) | بعيد | حذف عميل OAuth (تتوقف رموزه المميزة عن العمل). |
+| [`agents codes create`](#agents-codes-create) | محلي | إنشاء رمز تسجيل لمرة واحدة لوكيل العميل الخاص بمستخدم (على الخادم؛ ويطبع الرمز مرة واحدة). |
+| [`agents codes revoke`](#agents-codes-revoke) | بعيد | سحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته. |
+| [`agents devices list`](#agents-devices-list) | بعيد | عرض أجهزة وكيل العميل (أجهزتك؛ ومع --all أجهزة جميع المستخدمين، للمسؤولين). |
+| [`agents devices rename`](#agents-devices-rename) | بعيد | إعادة تسمية جهاز لوكيل العميل. |
+| [`agents devices revoke`](#agents-devices-revoke) | بعيد | إبطال جهاز لوكيل العميل: يتوقف رمزه المميز عن العمل فورًا (المسؤولون: جهاز أي مستخدم). |
 | [`models list`](#models-list) | محلي أو بعيد | نماذج التضمين (الكتالوج المدمج وHugging Face) وما إذا كانت مثبَّتة. |
 | [`models download`](#models-download) | محلي أو بعيد | تنزيل نموذج تضمين مدمج (الافتراضي: multilingual-e5-small)؛ وتتطلب شروط الترخيص --accept-license. |
 | [`models verify`](#models-verify) | محلي أو بعيد | التحقق من ملفات نموذج تضمين مثبَّت بمقارنتها بقيم التجزئة (رمز الخروج 1 عند عدم التطابق). |
@@ -2640,6 +2645,95 @@ contextindex oauth-clients delete <client>
 | الوضع | بعيد |
 | HTTP API | `DELETE /api/v1/admin/oauth-clients/{clientId}` |
 | سجل التدقيق | `oauth.client-deleted` |
+
+## `agents` {#agents}
+
+### `contextindex agents codes create` {#agents-codes-create}
+
+إنشاء رمز تسجيل لمرة واحدة لوكيل العميل الخاص بمستخدم (على الخادم؛ ويطبع الرمز مرة واحدة).
+
+يعمل على الخادم (الوضع المحلي)، ضمن حدود الثقة لدليل البيانات: ينشئ مكتب الدعم رمزًا لمستخدم محدد ويسلّمه إياه. وينشئ المستخدمون رموزهم بأنفسهم في حساباتهم. ويجب أن تكون سياسة وكيل العميل مفعّلة وأن تسمح للمستخدم. ويعمل الرمز مرة واحدة.
+
+```text
+contextindex agents codes create [--user <user>] [--purpose <purpose>]
+```
+
+| | |
+|---|---|
+| الوضع | محلي |
+| HTTP API | `POST /api/v1/account/agent/codes` |
+| سجل التدقيق | `agent.code-created` |
+
+| الخيار | الوصف |
+|---|---|
+| `--user <user>` | المستخدم الذي سيرفع الوكيل الملفات لحسابه (المعرّف أو اسم المستخدم). |
+| `--purpose <purpose>` | interactive (الافتراضي: صالح لبضع دقائق) أو installer (صالح لبضعة أيام). |
+
+### `contextindex agents codes revoke` {#agents-codes-revoke}
+
+سحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته.
+
+```text
+contextindex agents codes revoke <id>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/account/agent/codes/{id}` |
+| سجل التدقيق | `agent.code-revoked` |
+
+### `contextindex agents devices list` {#agents-devices-list}
+
+عرض أجهزة وكيل العميل (أجهزتك؛ ومع --all أجهزة جميع المستخدمين، للمسؤولين).
+
+```text
+contextindex agents devices list [--all] [--user <user>] [--revoked]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` |
+| سجل التدقيق | لا شيء |
+
+| الخيار | الوصف |
+|---|---|
+| `--all` | أجهزة جميع المستخدمين (المسؤولون). |
+| `--user <user>` | مع --all: أجهزة هذا المستخدم فقط (المعرّف أو اسم المستخدم). |
+| `--revoked` | الأجهزة المُبطلة أيضًا. |
+
+### `contextindex agents devices rename` {#agents-devices-rename}
+
+إعادة تسمية جهاز لوكيل العميل.
+
+```text
+contextindex agents devices rename <id> [--name <text>]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `PATCH /api/v1/account/agent/devices/{id}` |
+| سجل التدقيق | `agent.device-renamed` |
+
+| الخيار | الوصف |
+|---|---|
+| `--name <text>` | الاسم الجديد (من 1 إلى 64 حرفًا). |
+
+### `contextindex agents devices revoke` {#agents-devices-revoke}
+
+إبطال جهاز لوكيل العميل: يتوقف رمزه المميز عن العمل فورًا (المسؤولون: جهاز أي مستخدم).
+
+```text
+contextindex agents devices revoke <id>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
+| سجل التدقيق | `agent.device-revoked` |
 
 ## `models` {#models}
 

@@ -1,0 +1,54 @@
+---
+title: "Client agents"
+description: "Client agents in Central mode: one-time enrollment codes, devices, device tokens with rotation and revocation, the limits, and what is audited and counted."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+The **client agent** is a small program on an employee's computer that syncs chosen folders into the user's personal project on a
+ContextIndex server in **Central** mode. It is **off by default**: an administrator switches it on in the client agent policy, which
+also says who may use it. This page describes how agents are connected to accounts and how their devices are managed.
+
+## Devices and enrollment
+
+- **Enrollment code.** A signed-in user creates a one-time code in the browser (`POST /api/v1/account/agent/codes`; only a browser
+  session can, not an API key) and enters it in the agent: `contextindex-agent enroll https://server --code XXXX-XXXX-XXXX`. A code
+  works **once**, only for the user it was created for, and expires after the policy's minutes (15 by default); an installer code
+  expires after the policy's days (7 by default). Only its hash is stored. On the server, the help desk creates a code for a named
+  user: `contextindex agents codes create --user <name>`.
+- **Device token.** Enrollment returns a device token (`cid_…`) to the agent, once. The server stores only its prefix and hash,
+  checks it against the database on **every** request and accepts it only on the agent protocol (`/api/agent/v1`): a device token
+  never reads knowledge, never uses MCP and never calls the HTTP API.
+- **Rotation.** The token is rotated every 7 days (policy: token rotation days). The previous token keeps working for 24 hours until
+  the agent confirms the new one; using it after that revokes the device and is audited as `agent.token-reuse-detected`, because a
+  copied token is suspected.
+- **Limits.** At most 5 active devices per user (policy: maximum devices per user), one enrollment per device and operating-system
+  user. A device not seen for 90 days is revoked (policy: device inactivity days).
+- **Revocation works at once.** Users revoke their own devices, administrators any device. Deleting a user revokes all of the user's
+  devices; a disabled or locked-out user's devices are refused with their next request. Switching the policy off, or removing a user
+  from it, stops their agents at once too.
+
+| Task | HTTP API | CLI |
+|---|---|---|
+| Create a code | `POST /api/v1/account/agent/codes` | `contextindex agents codes create --user <name>` (on the server) |
+| Withdraw a code | `DELETE /api/v1/account/agent/codes/{id}` | `contextindex agents codes revoke <id>` |
+| List devices | `GET /api/v1/account/agent/devices`; administrators: `GET /api/v1/admin/client-agents/devices` | `contextindex agents devices list [--all] [--user <name>] [--revoked]` |
+| Rename a device | `PATCH /api/v1/account/agent/devices/{id}` | `contextindex agents devices rename <id> --name <name>` |
+| Revoke a device | `DELETE /api/v1/account/agent/devices/{id}`; administrators: `DELETE /api/v1/admin/client-agents/devices/{id}` | `contextindex agents devices revoke <id>` |
+
+Administrators see **metadata only**: owner, name, platform, agent version, enrollment, last seen and revocation, never a token or a
+file. The owner gets an in-app notification when a new device is connected ([My notifications](../user-guide/my-notifications)).
+Endpoint details: [HTTP API: Client agent](../http-api/reference/client-agent).
+
+## Audit and usage statistics
+
+Every step is audited: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` and `agent.token-reuse-detected` ([Security &
+Audit](./security-and-audit)). Requests of an agent are recorded with the channel `agent` and the credential `device:<id>`; tokens and
+codes are never logged.
+
+Enrollment is rate-limited per client address (sized for many employees behind one corporate address) and per code; the requests of
+a device are limited per device. The anonymous [usage statistics](./usage-statistics) count codes, enrollments, refusals and
+revocations by kind and the operating-system family of enrolled devices, never a user, a device or a path.

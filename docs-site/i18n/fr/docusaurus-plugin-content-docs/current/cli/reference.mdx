@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-407 commandes dans 51 groupes.
+412 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -132,6 +132,11 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`oauth-clients create`](#oauth-clients-create) | Distant | Enregistrer un client OAuth public (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Distant | Modifier le nom ou les URI de redirection d'un client OAuth. |
 | [`oauth-clients delete`](#oauth-clients-delete) | Distant | Supprimer un client OAuth (ses jetons cessent de fonctionner). |
+| [`agents codes create`](#agents-codes-create) | Local | Créer un code d'inscription à usage unique pour l'agent client d'un utilisateur (sur le serveur ; affiche le code une seule fois). |
+| [`agents codes revoke`](#agents-codes-revoke) | Distant | Retirer un code d'inscription inutilisé avant son expiration. |
+| [`agents devices list`](#agents-devices-list) | Distant | Lister les appareils de l'agent client (les vôtres ; avec --all ceux de tous les utilisateurs, pour les administrateurs). |
+| [`agents devices rename`](#agents-devices-rename) | Distant | Renommer un appareil de l'agent client. |
+| [`agents devices revoke`](#agents-devices-revoke) | Distant | Révoquer un appareil de l'agent client : son jeton cesse aussitôt de fonctionner (administrateurs : l'appareil de n'importe quel utilisateur). |
 | [`models list`](#models-list) | Local ou distant | Modèles d'embedding (catalogue intégré et Hugging Face) et leur état d'installation. |
 | [`models download`](#models-download) | Local ou distant | Télécharger un modèle d'embedding intégré (par défaut : multilingual-e5-small) ; des conditions de licence nécessitent --accept-license. |
 | [`models verify`](#models-verify) | Local ou distant | Vérifier les fichiers d'un modèle d'embedding installé par rapport à leurs empreintes (code de sortie 1 s'ils ne correspondent pas). |
@@ -2640,6 +2645,95 @@ contextindex oauth-clients delete <client>
 | Mode | Distant |
 | API HTTP | `DELETE /api/v1/admin/oauth-clients/{clientId}` |
 | Audité | `oauth.client-deleted` |
+
+## `agents` {#agents}
+
+### `contextindex agents codes create` {#agents-codes-create}
+
+Créer un code d'inscription à usage unique pour l'agent client d'un utilisateur (sur le serveur ; affiche le code une seule fois).
+
+S'exécute sur le serveur (mode local), dans la limite de confiance du répertoire de données : le support crée un code pour un utilisateur nommé et le lui remet. Les utilisateurs créent leurs propres codes dans leur compte. La stratégie de l'agent client doit être activée et autoriser l'utilisateur. Le code fonctionne une seule fois.
+
+```text
+contextindex agents codes create [--user <user>] [--purpose <purpose>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | `POST /api/v1/account/agent/codes` |
+| Audité | `agent.code-created` |
+
+| Option | Description |
+|---|---|
+| `--user <user>` | L'utilisateur pour lequel l'agent enverra des fichiers (identifiant ou nom d'utilisateur). |
+| `--purpose <purpose>` | interactive (par défaut : valable quelques minutes) ou installer (valable quelques jours). |
+
+### `contextindex agents codes revoke` {#agents-codes-revoke}
+
+Retirer un code d'inscription inutilisé avant son expiration.
+
+```text
+contextindex agents codes revoke <id>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `DELETE /api/v1/account/agent/codes/{id}` |
+| Audité | `agent.code-revoked` |
+
+### `contextindex agents devices list` {#agents-devices-list}
+
+Lister les appareils de l'agent client (les vôtres ; avec --all ceux de tous les utilisateurs, pour les administrateurs).
+
+```text
+contextindex agents devices list [--all] [--user <user>] [--revoked]
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` |
+| Audité | Aucun |
+
+| Option | Description |
+|---|---|
+| `--all` | Les appareils de tous les utilisateurs (administrateurs). |
+| `--user <user>` | Avec --all : uniquement les appareils de cet utilisateur (identifiant ou nom d'utilisateur). |
+| `--revoked` | Inclure aussi les appareils révoqués. |
+
+### `contextindex agents devices rename` {#agents-devices-rename}
+
+Renommer un appareil de l'agent client.
+
+```text
+contextindex agents devices rename <id> [--name <text>]
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `PATCH /api/v1/account/agent/devices/{id}` |
+| Audité | `agent.device-renamed` |
+
+| Option | Description |
+|---|---|
+| `--name <text>` | Le nouveau nom (1 à 64 caractères). |
+
+### `contextindex agents devices revoke` {#agents-devices-revoke}
+
+Révoquer un appareil de l'agent client : son jeton cesse aussitôt de fonctionner (administrateurs : l'appareil de n'importe quel utilisateur).
+
+```text
+contextindex agents devices revoke <id>
+```
+
+| | |
+|---|---|
+| Mode | Distant |
+| API HTTP | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
+| Audité | `agent.device-revoked` |
 
 ## `models` {#models}
 

@@ -7905,4 +7905,19 @@
   <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Τα id έργων που αρχίζουν με 'u-' προορίζονται για τα προσωπικά έργα.</value></data>
   <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Το έργο '{0}' είναι προσωπικό έργο: τους φακέλους και τις συνδέσεις του τους διαχειρίζεται μόνο ο πράκτορας πελάτη.</value></data>
   <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Τους φακέλους που συγχρονίζει ο πράκτορας πελάτη τους προσθέτει μόνο ο πράκτορας πελάτη.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι διαθέσιμος μόνο σε διακομιστή σε κεντρική λειτουργία.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι απενεργοποιημένος σε αυτόν τον διακομιστή. Ζητήστε από έναν διαχειριστή να τον ενεργοποιήσει.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη δεν επιτρέπει σε αυτόν τον χρήστη να χρησιμοποιεί τον πράκτορα πελάτη.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>Ο κωδικός εγγραφής δεν είναι έγκυρος, έχει λήξει ή έχει ήδη χρησιμοποιηθεί. Δημιουργήστε νέο κωδικό στον λογαριασμό σας.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Ο κωδικός εγγραφής δεν βρέθηκε.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να δημιουργούν κωδικούς εγγραφής για άλλους χρήστες.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Αυτός ο λογαριασμός έχει ήδη {0} συνδεδεμένες συσκευές, το μέγιστο. Αφαιρέστε πρώτα μια συσκευή στον λογαριασμό σας.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Η συσκευή δεν βρέθηκε.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>Το όνομα της συσκευής πρέπει να έχει 1-64 χαρακτήρες χωρίς χαρακτήρες ελέγχου.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>Το {0} είναι υποχρεωτικό και μπορεί να έχει έως {1} χαρακτήρες.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Επιβεβαιώστε την εναλλαγή με το νέο διακριτικό της συσκευής.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Αυτός ο πράκτορας ({0}) είναι παλαιότερος από την παλαιότερη έκδοση που δέχεται ο διακομιστής ({1}). Ενημερώστε τον πράκτορα.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Νέα συσκευή πράκτορα πελάτη</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Συνδέθηκε νέα συσκευή {0}</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Ένας πράκτορας πελάτη συνδέθηκε στον λογαριασμό σας. Αν δεν ήσασταν εσείς, ανακαλέστε τη συσκευή.</value></data>
 </root>

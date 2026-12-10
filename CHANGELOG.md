@@ -81,6 +81,25 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
   bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
   names. Its folders, links and storage are managed by the client agent only. Free in every edition.
+- **Client agent devices (off by default, Central mode):** a signed-in user creates a one-time enrollment code in the browser
+  (`POST /api/v1/account/agent/codes`; hashed, single use, bound to the user, 15 minutes, installer codes 7 days) and the agent exchanges it
+  for a `cid_` device token (`/api/agent/v1/enroll`, `hello`, `token/confirm`, `logout`). Device tokens are stored as prefix and
+  SHA-256, checked against the database on every request (a revocation or a disabled owner works with the next request), accepted only on
+  the agent protocol, rotated every 7 days with a 24-hour grace period, and a reused superseded token revokes the device. At most 5 devices
+  per user; devices not seen for 90 days are revoked; deleting a user revokes the user's devices. Users list, rename and revoke their
+  devices, administrators every user's (`/api/v1/admin/client-agents/devices`, metadata only). CLI: `contextindex agents codes create
+  --user` (on the server, for the help desk), `agents codes revoke`, `agents devices list|rename|revoke`. Rate limits `agent-enroll`
+  (per address and per code) and `agent` (per device). Audited (`agent.code-created`, `agent.code-revoked`,
+  `agent.enrollment-failed`, `agent.device-enrolled`, `agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`,
+  `agent.token-reuse-detected`), counted (`agent.code.*`, `agent.enroll.*`, `agent.device.revoked.*`, `agent.platform.*`) and
+  the owner is notified of a new device (`agent.device_enrolled`). Documentation: Administration > Client agents.
+
+### Changed
+
+- **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
+  (`SourceTreeWalker`) and the secret patterns (`SecretPatterns`) moved into `ContextIndex.Core`, next to the agent's protocol types and
+  path rules (`ClientPath`), so the coming client agent selects exactly the files the server indexes. Indexing behaves as before (parity
+  tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens of the client agent.
 
 ## [0.9.0-beta.2] - 2026-12-10
 

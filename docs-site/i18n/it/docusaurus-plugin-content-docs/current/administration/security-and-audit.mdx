@@ -763,6 +763,14 @@ di lettura sottoposte ad audit (esportazioni e download).
 |---|---|
 | `agent.policy-changed` | Il criterio dell'agente client è stato modificato (attivazione, ruoli, gruppi e utenti consentiti, quote e limiti, esclusioni, scansione dei segreti, validità di codici e token, indicizzazione personale, aggiornamenti: vecchio → nuovo). |
 | `agent.notice-raised` | Gli amministratori sono stati informati una volta che l'agente client è disponibile e disattivato (modalità Central, criterio disattivato). |
+| `agent.code-created` | È stato creato un codice di registrazione monouso per l'agente client (proprietario, scopo interactive o installer, scadenza; viene salvato solo il suo hash). |
+| `agent.code-revoked` | Un codice di registrazione non usato è stato ritirato prima della scadenza. |
+| `agent.enrollment-failed` | Un agente client non è riuscito a registrarsi (codice non valido, scaduto o già usato, proprietario disattivato o non autorizzato, limite di dispositivi, criterio disattivato). |
+| `agent.device-enrolled` | Un agente client è stato registrato come dispositivo del suo proprietario (nome, piattaforma, versione dell'agente; il token del dispositivo viene mostrato all'agente una sola volta). |
+| `agent.device-renamed` | Un dispositivo dell'agente client è stato rinominato (vecchio → nuovo nome). |
+| `agent.device-revoked` | Un dispositivo dell'agente client è stato revocato: il suo token di dispositivo smette subito di funzionare (dal proprietario, con la disconnessione dell'agente, da un amministratore, con l'uscita dell'utente o per inattività). |
+| `agent.token-rotated` | Un agente client ha confermato il suo token di dispositivo ruotato; il token precedente non funziona più. |
+| `agent.token-reuse-detected` | Un token di dispositivo sostituito è stato usato dopo la rotazione: il dispositivo è stato revocato (si sospetta una copia del token). |
 
 Azioni rinominate (le voci precedenti mantengono il vecchio nome; i filtri trovano entrambi): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 
