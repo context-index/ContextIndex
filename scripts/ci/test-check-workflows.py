@@ -98,6 +98,8 @@ pages_cases = {
     "no source check": pages.replace(" && needs.build.outputs.pages_ready == 'true'", ""),
     "another branch": pages.replace("refs/heads/main", "refs/heads/topic"),
     "another deploy step": pages + "      - run: echo extra\n",
+    "another deploy input": pages.replace("          timeout: ", "          artifact_name: other\n          timeout: "),
+    "non-numeric deploy timeout": pages.replace("          timeout: 2400000", "          timeout: ${{ inputs.t }}"),
 }
 gpu_cases = {
     "hardware in the product repository": gpu.replace("github.repository != 'context-index/ContextIndex' && ", ""),

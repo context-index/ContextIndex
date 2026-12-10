@@ -45,6 +45,27 @@ public sealed class RealRepositoryMediaTests
     }
 
     [Fact]
+    public void Every_capture_method_of_a_step_is_planned_in_that_step()
+    {
+        // DocsScenario runs each capture method under `if (Runs("<step>"))`; a method the step rules miss falls through to another step
+        // (ContainerSetupAsync once landed in "models"), and `media regenerate` then plans a run that never captures the screenshot.
+        var (root, config, registry, _) = State.Value;
+        var guards = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(Path.Combine(root, "tools/showcase/Docs/DocsScenario.cs")),
+            @"if \(Runs\(""(?<step>[a-z]+)""\)\) await (?<method>\w+)\(");
+        Assert.NotEmpty(guards);
+        foreach (System.Text.RegularExpressions.Match guard in guards)
+        {
+            var (step, method) = (guard.Groups["step"].Value, guard.Groups["method"].Value);
+            // The method may live in another part of the partial class (DocsWorkspace.cs): the step rule of its own file applies.
+            foreach (var shot in registry.Shots.Where(s => s.Capture.Method == method))
+            {
+                Assert.Equal(step, CaptureCatalog.StepOf(config, shot.Capture.File, method));
+                Assert.True(shot.Step == step, $"{shot.Id} ({method}) is in step {shot.Step}, expected {step}");
+            }
+        }
+    }
+
+    [Fact]
     public void The_documentation_quotes_of_the_real_site_match_the_product_and_the_English_page()
     {
         var (root, config, _, _) = State.Value;
