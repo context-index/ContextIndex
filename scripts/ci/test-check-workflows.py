@@ -8,6 +8,9 @@
 - id-token: write in the test stage of release.yml (the keyless signature of SHA256SUMS.txt, also in dry runs): the real release.yml
   must pass; any other write permission, another or no environment, a stored secret, signing nothing or without verifying, id-token in
   another job or at the top level must fail (and so must a publishing job without the publishing decision).
+- actions: write for rerun-capacity.yml: the real workflow must pass; another trigger (push, pull_request, workflow_run), another write
+  scope, no main guard, a secret, another run step or action, persisted credentials, another runner or job must fail; and a write scope
+  in a workflow without a WRITE_SCOPES entry (ci.yml) must fail.
 Usage: python3 scripts/ci/test-check-workflows.py"""
 import pathlib
 import subprocess
@@ -110,8 +113,34 @@ gpu_cases = {
     "self-hosted platform matrix": gpu.replace("os: [ubuntu-24.04, macos-15]", "os: [self-hosted, macos-15]"),
     "unexpected hardware job": gpu.replace("  hardware-chat:\n", "  other:\n"),
 }
-extra_checks = 0
-for name, original, mutations in [("docs-site.yml", pages, pages_cases), ("gpu-platforms.yml", gpu, gpu_cases)]:
+rerun = (workflows / "rerun-capacity.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+rerun_cases = {
+    "a push trigger": rerun.replace("on:\n", "on:\n  push:\n"),
+    "a pull_request trigger": rerun.replace("on:\n", "on:\n  pull_request:\n"),
+    "workflow_run": rerun.replace("on:\n", "on:\n  workflow_run:\n    workflows: [CI]\n"),
+    "a top-level write permission": rerun.replace("permissions:\n  contents: read\n", "permissions:\n  contents: read\n  actions: write\n", 1),
+    "contents: write": rerun.replace("      contents: read\n      actions: write", "      contents: write\n      actions: write"),
+    "another write scope": rerun.replace("      actions: write", "      actions: write\n      pull-requests: write"),
+    "no main guard": rerun.replace(" && github.ref == 'refs/heads/main'", ""),
+    "a guard that admits other refs": rerun.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/main' || true"),
+    "a stored secret": rerun.replace("${{ github.token }}", "${{ secrets.ADMIN_TOKEN }}"),
+    "another run step": rerun.replace("        run: python3 scripts/ci/rerun-capacity.py $DRY_RUN", "        run: bash -c \"$SCRIPT\""),
+    "a second run step": rerun + "      - run: echo more\n",
+    "persisted credentials": rerun.replace("persist-credentials: false", "persist-credentials: true"),
+    "another action": rerun.replace("      - uses: actions/checkout@", "      - uses: someone/action@3d3c42e5aac5ba805825da76410c181273ba90b1 # v1\n      - uses: actions/checkout@"),
+    "a pull request reference": rerun.replace("GH_REPO: ${{ github.repository }}", "GH_REPO: ${{ github.event.pull_request.head.repo.full_name }}"),
+    "a self-hosted runner": rerun.replace("runs-on: ubuntu-latest", "runs-on: macos-latest"),
+    "a second job": rerun + "  other:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n",
+}
+# actions: write anywhere else (WRITE_SCOPES): a workflow without an entry may hold no write scope at all.
+ci = (workflows / "ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+if passes({"ci.yml": ci.replace("permissions:\n  contents: read\n", "permissions:\n  contents: read\n  actions: write\n", 1)})[0]:
+    failures.append("ci.yml with actions: write must fail")
+if passes({"other.yml": rerun})[0]:
+    failures.append("the exception for rerun-capacity.yml must be scoped to that workflow")
+extra_checks = 2
+for name, original, mutations in [("docs-site.yml", pages, pages_cases), ("gpu-platforms.yml", gpu, gpu_cases),
+                                  ("rerun-capacity.yml", rerun, rerun_cases)]:
     extra_checks += 2 + len(mutations)
     ok, output = passes({name: original})
     if not ok:

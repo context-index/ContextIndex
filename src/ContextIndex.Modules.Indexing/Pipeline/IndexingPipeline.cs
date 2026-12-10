@@ -331,6 +331,11 @@ public sealed class IndexingPipeline(
                 try { await persistTask; }
                 catch (Exception) { /* stopped */ }
             }
+            // A run that stops early (paused, cancelled, failed) keeps the count of every vector its embedding stage stored. The live progress
+            // copies it to the run only every few seconds, so the batches stored after the last copy were missing: a paused run counted too few,
+            // and the resumed run, which starts from that count, ended with fewer vectors than it stored.
+            if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
+                run.ChunksEmbedded = (int)Math.Min(int.MaxValue, Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + state.Embed.Done));
             state.CompleteMetrics();
             ContextIndex.Core.Diagnostics.ProductMetrics.RunFinished(run.ProjectId, run.Trigger.ToString().ToLowerInvariant(), run.Status.ToString().ToLowerInvariant(),
                 state.Elapsed.TotalSeconds,
@@ -409,6 +414,11 @@ public sealed class IndexingPipeline(
                 catch (DbUpdateException ex)
                 {
                     logger.LogDebug(ex, "Could not persist the progress of run {RunId}", state.Run.Id);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Any other error ended the loop silently: the run went on without its progress being saved again. It tries again next time.
+                    logger.LogWarning(ex, "Could not persist the progress of run {RunId}", state.Run.Id);
                 }
                 finally
                 {

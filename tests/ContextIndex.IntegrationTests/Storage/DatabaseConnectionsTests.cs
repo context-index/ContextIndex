@@ -112,12 +112,11 @@ public sealed class DatabaseConnectionsTests
     public async Task Explicit_pool_settings_of_the_connection_string_are_shown_and_lower_the_worst_case()
     {
         var server = PostgresTestDatabase.ServerConnectionString!;
-        var database = "ci_conn_" + Guid.NewGuid().ToString("N")[..10];
+        var database = await PostgresTestServer.CreateDatabaseAsync(server, "conn", Ct);
         var connectionString = new Npgsql.NpgsqlConnectionStringBuilder(server)
         {
             Database = database, MaxPoolSize = 7, MinPoolSize = 1, Timeout = 60, CommandTimeout = 45, ApplicationName = database,
         }.ToString();
-        await PostgresTestServer.CreateDatabaseAsync(server, database, Ct);
         try
         {
             await using var env = await TestEnvironment.CreateAsync(settingsOverrides: new Dictionary<string, string?>

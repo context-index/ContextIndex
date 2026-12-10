@@ -34,8 +34,8 @@ Son la opción adecuada para un equipo que ofrece ContextIndex de forma permanen
 
 | Paquete | Distribuciones | Arquitecturas |
 |---|---|---|
-| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 y Ubuntu (probadas), y compatibles | x86-64, ARM64 |
-| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora y AlmaLinux 9 (probadas), RHEL 9 y compatibles | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.3-linux-x64.deb`, `contextindex-0.9.0-beta.3-linux-arm64.deb` | Debian 12 y Ubuntu (probadas), y compatibles | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.3-linux-x64.rpm`, `contextindex-0.9.0-beta.3-linux-arm64.rpm` | Fedora y AlmaLinux 9 (probadas), RHEL 9 y compatibles | x86-64, ARM64 |
 
 Los paquetes necesitan systemd y declaran sus bibliotecas como dependencias (el gestor de paquetes las instala); las bibliotecas de la GPU solo son
 recomendadas. **Limitación:** en `linux-arm64`, el chat de IA local necesita glibc 2.38 (las bibliotecas de llama.cpp); con una glibc más antigua, como la de
@@ -51,13 +51,13 @@ Debian 12 o RHEL 9 y sus derivadas, solo fallan los modelos de chat locales y to
 2. Instálelo con el gestor de paquetes. Debian y Ubuntu:
 
    ```bash
-   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb      # linux-arm64.deb on ARM64
    ```
 
    Fedora, RHEL y distribuciones compatibles:
 
    ```bash
-   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm      # linux-arm64.rpm on ARM64
    ```
 
 3. Compruebe el servicio y lea en el diario el token de configuración de un solo uso de una instalación nueva:

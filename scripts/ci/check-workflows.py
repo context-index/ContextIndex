@@ -11,6 +11,10 @@
   (contributor-assistant/github-action pinned to a commit SHA), no actions/checkout, no run steps, no reference to the pull
   request's head, no contents write (docs/RELEASING.md, "Contributor agreement check");
 - only the guarded docs-site.yml Pages deployment may request pages and id-token write outside release.yml;
+- every other workflow may hold only the write scopes listed for it in WRITE_SCOPES (none for the rest);
+- rerun-capacity.yml (reruns the jobs no hosted runner picked up) may hold actions: write only while it runs the default branch's code
+  and nothing else: triggers schedule/workflow_dispatch only, one job on ubuntu-latest guarded by the main ref, no stored secrets, no
+  reference to a pull request, checkout without persisted credentials, and its only run step is scripts/ci/rerun-capacity.py;
 - release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
   top-level permissions are read-only, and each of its jobs with write permissions runs in a protected environment (prerelease or
   release), only when publishing was decided. One narrow exception: a job whose only write permission is id-token (the OIDC token for a
@@ -40,6 +44,47 @@ def jobs_of(text):
 
 
 CLA_ACTION = re.compile(r"contributor-assistant/github-action@[0-9a-f]{40}")
+# The write scopes a workflow outside release.yml and docs-site.yml may request (each checked further where noted).
+WRITE_SCOPES = {
+    "cla.yml": {"actions", "pull-requests", "statuses"},  # cla_exception_problems
+    "codeql.yml": {"security-events"},
+    "mirror.yml": {"actions", "issues"},  # the dispatch relay to main; the mirror secrets live in the environment "mirror"
+    "rerun-capacity.yml": {"actions"},  # rerun_capacity_problems
+}
+
+
+def rerun_capacity_problems(code):
+    """Why rerun-capacity.yml may not hold actions: write (empty list: it runs only the default branch's own script)."""
+    problems = []
+    head, _, body = code.partition("\njobs:\n")
+    trigger = head.split("\npermissions:", 1)[0]
+    events = set(re.findall(r"^  ([A-Za-z_]+):", trigger.split("\non:", 1)[-1], re.MULTILINE))
+    if not events or not events <= {"schedule", "workflow_dispatch"}:
+        problems.append(f"only the triggers schedule and workflow_dispatch are allowed, found {sorted(events)}")
+    if any_write.search(head):
+        problems.append("its top-level permissions must be read-only")
+    jobs = jobs_of(code)
+    if len(jobs) != 1:
+        problems.append("it must have exactly one job")
+    for job, text in jobs.items():
+        if set(any_write.findall(text)) != {"actions"}:
+            problems.append(f"job '{job}' may hold actions: write and nothing else")
+        guard = re.search(r"^    if: (.*)$", text, re.MULTILINE)
+        if not guard or "github.ref == 'refs/heads/main'" not in guard.group(1) or "||" in guard.group(1):
+            problems.append(f"job '{job}' must run only on refs/heads/main")
+    if any(value.strip() != "ubuntu-latest" for value in re.findall(r"^\s*runs-on:(.*)$", code, re.MULTILINE)):
+        problems.append("it must run on ubuntu-latest")
+    if "secrets." in code:
+        problems.append("it must not use stored secrets")
+    if re.search(r"pull_request|github\.head_ref|merge_commit_sha", code):
+        problems.append("it must not reference pull requests")
+    runs = re.findall(r"^\s*(?:-\s*)?run:\s*(.*)$", code, re.MULTILINE)
+    if runs != ["python3 scripts/ci/rerun-capacity.py $DRY_RUN"]:
+        problems.append("its only run step must be python3 scripts/ci/rerun-capacity.py $DRY_RUN")
+    actions = [m.group(1) for m in (uses.match(line) for line in code.splitlines()) if m]
+    if any(not a.startswith("actions/checkout@") for a in actions) or "persist-credentials: false" not in code:
+        problems.append("its only action is actions/checkout with persist-credentials: false")
+    return problems
 
 
 def check_pages(code):
@@ -136,6 +181,13 @@ for workflow in sorted(root.glob("*.y*ml")):
         check_pages(code)
     elif workflow.name != "release.yml" and write.search(code):
         errors.append(f"{workflow.name}: write permissions outside release.yml")
+    if workflow.name not in ("release.yml", "docs-site.yml"):
+        extra = set(any_write.findall(code)) - WRITE_SCOPES.get(workflow.name, set())
+        if extra:
+            errors.append(f"{workflow.name}: write permissions {sorted(extra)} are not allowed for this workflow (WRITE_SCOPES)")
+    if workflow.name == "rerun-capacity.yml":
+        for problem in rerun_capacity_problems(code):
+            errors.append(f"rerun-capacity.yml: holds actions: write; {problem}")
     if workflow.name == "release.yml":
         trigger = code.split("\npermissions:", 1)[0]
         if re.search(r"^\s+(branches|branches-ignore|pull_request)\b", trigger, re.MULTILINE) or "pull_request" in trigger:
