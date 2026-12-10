@@ -205,6 +205,18 @@ public static class NotificationEventTypes
     public const string ClientAgentAvailable = "agent.available";
     /// <summary>A client agent enrolled as a new device of the user (the user who owns it).</summary>
     public const string ClientAgentDeviceEnrolled = "agent.device_enrolled";
+    /// <summary>A client agent device was not seen for the policy's days (its owner and the administrators).</summary>
+    public const string ClientAgentDeviceStale = "agent.device_stale";
+    /// <summary>A personal area uses the policy's share of its storage quota (its owner and the administrators).</summary>
+    public const string ClientAgentQuotaWarning = "agent.quota_warning";
+    /// <summary>A sync was refused because the personal area's storage quota is used up (its owner and the administrators).</summary>
+    public const string ClientAgentQuotaExceeded = "agent.quota_exceeded";
+    /// <summary>A synced folder could not be indexed, or its content must be uploaded again (its owner only: the text names the personal project).</summary>
+    public const string ClientAgentSyncFailed = "agent.sync_failed";
+    /// <summary>A revoked client agent device keeps calling the server (its owner and the administrators).</summary>
+    public const string ClientAgentRevokedDeviceCalling = "agent.revoked_device_calling";
+    /// <summary>A superseded device token was used after its rotation and the device was revoked (administrators; critical).</summary>
+    public const string ClientAgentTokenReuse = "agent.token_reuse";
 
     /// <summary>Test messages of the "Send test" buttons (not subscribable).</summary>
     public const string Test = "notification.test";

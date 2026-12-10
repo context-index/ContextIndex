@@ -61,7 +61,9 @@ public sealed class ClientSyncService(
     IAuditLog? audit = null,
     FeatureUsageCounters? counters = null,
     IDomainEventPublisher? events = null,
-    Indexing.IIndexingDb? indexing = null)
+    Indexing.IIndexingDb? indexing = null,
+    ClientAgentAlerts? alerts = null,
+    IAgentUserDirectory? users = null)
 {
     /// <summary>How long an open session lives without activity.</summary>
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(24);
@@ -186,6 +188,7 @@ public sealed class ClientSyncService(
                 .ExecuteUpdateAsync(u => u.SetProperty(s => s.State, SourceStates.QuotaExceeded).SetProperty(s => s.UpdatedAt, Now), cancellationToken);
             await WriteAuditAsync(ClientSyncAuditActions.SyncRejected, source.FolderId, false,
                 $"session: {session.Id}; reason: {ClientAgentErrorCodes.QuotaExceeded}; missing bytes: {missingBytes}; used bytes: {usage.RawBytes}; quota bytes: {limit}");
+            if (alerts is not null) await alerts.QuotaExceededAsync(owner, await OwnerNameAsync(owner, cancellationToken), limit, cancellationToken);
             throw new ClientSyncException(507, ClientAgentErrorCodes.QuotaExceeded, ClientSyncMessages.QuotaExceeded);
         }
         store.EnsureFreeSpace(missingBytes);
@@ -268,6 +271,7 @@ public sealed class ClientSyncService(
             $"deleted: {session.Deleted}; renamed: {session.Renamed}; missing blobs: {session.MissingCount}; uploaded bytes: {uploaded}"));
         Count(session.Mode == ClientSyncSessionModes.Delta ? ClientSyncUsage.SyncDelta : ClientSyncUsage.SyncFull);
         if (events is not null) await events.PublishAsync(new ClientSourceCommitted(source.ProjectId, source.FolderId, owner, generation), cancellationToken);
+        await WarnQuotaAsync(owner, cancellationToken);
         return new ClientCommitResult
         {
             Generation = generation, Added = session.Added, Changed = session.Changed, Deleted = session.Deleted, Renamed = session.Renamed, UploadedBytes = uploaded,
@@ -516,6 +520,9 @@ public sealed class ClientSyncService(
             .Select(d => new { d.OwnerUserId, d.RevokedAt }).FirstOrDefaultAsync(cancellationToken);
         if (device is null || device.RevokedAt is not null || !string.Equals(device.OwnerUserId, caller.OwnerUserId, StringComparison.Ordinal))
             throw new ClientSyncException(401, ClientAgentErrorCodes.DeviceRevoked, ClientSyncMessages.DeviceRevoked);
+        // A suspended area (an administrator, or offboarding) accepts no sync and no new synced folder.
+        if (await db.ClientStorage.AsNoTracking().AnyAsync(s => s.OwnerUserId == caller.OwnerUserId && s.SuspendedAt != null, cancellationToken))
+            throw new ClientSyncException(403, ClientAgentErrorCodes.SourceNotActive, ClientSyncMessages.SourceSuspended);
         return policy;
     }
 
@@ -607,9 +614,35 @@ public sealed class ClientSyncService(
         return new ClientSyncException(409, ClientAgentErrorCodes.GenerationConflict, ClientSyncMessages.GenerationConflict);
     }
 
-    private async Task MarkResyncRequiredAsync(Guid sourceId, CancellationToken cancellationToken) =>
-        await db.ClientSources.Where(s => s.FolderId == sourceId && s.State != SourceStates.ResyncRequired)
+    private async Task MarkResyncRequiredAsync(Guid sourceId, CancellationToken cancellationToken)
+    {
+        var marked = await db.ClientSources.Where(s => s.FolderId == sourceId && s.State != SourceStates.ResyncRequired)
             .ExecuteUpdateAsync(u => u.SetProperty(s => s.State, SourceStates.ResyncRequired).SetProperty(s => s.UpdatedAt, Now), cancellationToken);
+        if (marked > 0 && alerts is not null) await NotifySyncFailedAsync(db, alerts, sourceId, cancellationToken);
+    }
+
+    /// <summary>Tells the owner of a folder that it must be synced again (its personal project's name is in the text: to the owner only).</summary>
+    internal static async Task NotifySyncFailedAsync(IClientSyncDb db, ClientAgentAlerts alerts, Guid sourceId, CancellationToken cancellationToken)
+    {
+        var folder = await db.ClientSources.AsNoTracking().Where(s => s.FolderId == sourceId).Select(s => new { s.ProjectId, s.OwnerUserId, s.DisplayName })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (folder is not null) await alerts.SyncFailedAsync(folder.OwnerUserId, folder.ProjectId, folder.DisplayName, cancellationToken);
+    }
+
+    /// <summary>After a commit: tells the owner (and the administrators) when the area reached the policy's share of its quota.</summary>
+    private async Task WarnQuotaAsync(string owner, CancellationToken cancellationToken)
+    {
+        if (alerts is null) return;
+        var policy = await policies.GetAsync(cancellationToken);
+        if (policy.QuotaWarningPercent <= 0) return;
+        var (usage, limit) = await QuotaAsync(owner, policy, cancellationToken);
+        if (limit <= 0 || usage.RawBytes * 100 < limit * policy.QuotaWarningPercent) return;
+        var percent = (int)Math.Min(100, usage.RawBytes * 100 / limit);
+        await alerts.QuotaWarningAsync(owner, await OwnerNameAsync(owner, cancellationToken), usage.RawBytes, limit, percent, cancellationToken);
+    }
+
+    private async Task<string> OwnerNameAsync(string owner, CancellationToken cancellationToken) =>
+        users is not null && await users.FindAsync(owner, cancellationToken) is { } user ? user.DisplayName : owner;
 
     private async Task<ClientSyncException> RejectAsync(Guid sourceId, string mode, ClientSyncException exception)
     {

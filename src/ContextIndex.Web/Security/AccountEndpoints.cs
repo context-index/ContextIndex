@@ -367,6 +367,18 @@ public sealed class ExternalLogin(UserManager<ApplicationUser> users, SignInMana
         await signIn.SignInWithClaimsAsync(user, isPersistent: false, claims);
         await http.SignOutAsync(IdentityConstants.ExternalScheme);
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "login.external-succeeded" });
+        // Modules record what the sign-in tells (the client agent refreshes the groups its policy is evaluated against for the user's devices).
+        foreach (var participant in http.RequestServices.GetServices<IUserSignInParticipant>())
+        {
+            try
+            {
+                await participant.UserSignedInAsync(user.Id, groups, http.RequestAborted);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "A sign-in participant failed for an external sign-in");
+            }
+        }
         return true;
     }
 }
