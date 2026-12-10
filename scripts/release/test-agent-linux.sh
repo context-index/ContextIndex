@@ -43,7 +43,10 @@ case "$KIND" in
        setup="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq systemd systemd-sysv dbus procps >/dev/null && apt-get clean" ;;
   rpm) install_old="dnf install -y /pkgs/old.rpm"; upgrade="dnf upgrade -y /pkgs/new.rpm"; remove="dnf remove -y contextindex-agent"
        reinstall="dnf install -y /pkgs/new.rpm"
-       setup="dnf install -y -q systemd dbus procps-ng findutils shadow-utils glibc-common >/dev/null && dnf clean all" ;;
+       # RHEL-family images ship /etc/shadow with mode 0000 (root reads it through CAP_DAC_OVERRIDE). Newer Ubuntu hosts (the arm64
+       # runner) confine unix_chkpwd with an AppArmor profile that denies that capability even in a privileged container, so PAM
+       # fails to start the user manager (user@.service, status 224/PAM). 0400 lets root read it without the capability.
+       setup="dnf install -y -q systemd dbus procps-ng findutils shadow-utils glibc-common >/dev/null && dnf clean all && chmod 0400 /etc/shadow" ;;
 esac
 
 docker build -q -t "$NAME" - <<EOF
