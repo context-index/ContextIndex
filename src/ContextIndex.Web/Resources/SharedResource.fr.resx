@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Paramètres de vérification des mises à jour</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Seuls les administrateurs voient et modifient ces paramètres. Les modifications sont auditées.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Vérifier périodiquement</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Désactivé par défaut. Lorsque cette option est activée, le serveur interroge GitHub Releases à l'intervalle choisi.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Activé par défaut. Le serveur interroge GitHub Releases à l'intervalle choisi ; une fois désactivé, ContextIndex n'établit aucune connexion pour les mises à jour.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Avertir les administrateurs</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Afficher une notification dans l'application et un repère dans la navigation lorsqu'une version plus récente est disponible.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Lorsqu'une version plus récente est disponible : une notification dans l'application et un repère dans la navigation, ainsi que les messages e-mail, Telegram et webhook des paramètres de notification. La notification propose elle-même de les désactiver.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Les notifications de mise à jour sont désactivées. Réactivez-les sous Administration → Mises à jour.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Vous pouvez les réactiver sous Administration → Mises à jour.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Désactiver les notifications de mise à jour</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Préversion propose également les release candidates et les bêtas.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stable (par défaut) ne propose que les versions finales. Préversion propose également les release candidates et les bêtas : pour tester tôt les nouvelles versions, par exemple sur un serveur de préproduction.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalle de vérification</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Paramètres de mise à jour enregistrés.</value></data>
@@ -4329,7 +4332,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Raison : {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Nouvelle version disponible</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} est disponible</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Version installée : {1}. Ouvrez Mises à jour pour consulter les notes de version et les étapes de mise à niveau.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Version installée : {1}. Ouvrez Mises à jour pour consulter les notes de version et les étapes de mise à niveau. Pour ne plus recevoir ces messages, désactivez les notifications de mise à jour dans la cloche des notifications ou sous Administration → Mises à jour ; vous pourrez les réactiver au même endroit.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Verrouillage de connexion</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Compte {0} verrouillé après des échecs de connexion</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Les nouvelles tentatives de connexion sont refusées jusqu'à la fin du verrouillage.</value></data>

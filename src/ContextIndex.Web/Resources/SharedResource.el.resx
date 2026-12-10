@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Ρυθμίσεις ελέγχου ενημερώσεων</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Μόνο οι διαχειριστές βλέπουν και αλλάζουν αυτές τις ρυθμίσεις. Οι αλλαγές καταγράφονται στο αρχείο ελέγχου.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Περιοδικός έλεγχος</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή. Όταν είναι ενεργοποιημένο, ο διακομιστής ελέγχει το GitHub Releases στο επιλεγμένο διάστημα.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Ενεργοποιημένο από προεπιλογή. Ο διακομιστής ελέγχει το GitHub Releases στο επιλεγμένο διάστημα· αν το απενεργοποιήσετε, το ContextIndex δεν πραγματοποιεί καμία σύνδεση για ενημερώσεις.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Ειδοποίηση διαχειριστών</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Εμφάνιση ειδοποίησης εντός εφαρμογής και σήμανσης στην πλοήγηση όταν είναι διαθέσιμη νεότερη έκδοση.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Όταν είναι διαθέσιμη νεότερη έκδοση: ειδοποίηση εντός εφαρμογής και σήμανση στην πλοήγηση, καθώς και τα μηνύματα email, Telegram και webhook των ρυθμίσεων ειδοποιήσεων. Η ίδια η ειδοποίηση προσφέρει την απενεργοποίησή τους.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Οι ειδοποιήσεις ενημερώσεων απενεργοποιήθηκαν. Ενεργοποιήστε τις ξανά στη Διαχείριση → Ενημερώσεις.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Μπορείτε να τις ενεργοποιήσετε ξανά στη Διαχείριση → Ενημερώσεις.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Απενεργοποίηση ειδοποιήσεων ενημερώσεων</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Κανάλι</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Η προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Διάστημα ελέγχου</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>ώρ.</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις ενημερώσεων αποθηκεύτηκαν.</value></data>
@@ -4329,7 +4332,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Αιτία: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Διαθέσιμη νέα έκδοση</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>Το ContextIndex {0} είναι διαθέσιμο</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Εγκατεστημένη: {1}. Ανοίξτε τις Ενημερώσεις για τις σημειώσεις έκδοσης και τα βήματα αναβάθμισης.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Εγκατεστημένη: {1}. Ανοίξτε τις Ενημερώσεις για τις σημειώσεις έκδοσης και τα βήματα αναβάθμισης. Για να σταματήσουν αυτά τα μηνύματα, απενεργοποιήστε τις ειδοποιήσεις ενημερώσεων από το καμπανάκι ειδοποιήσεων ή στη Διαχείριση → Ενημερώσεις· εκεί μπορείτε να τις ενεργοποιήσετε ξανά.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Κλείδωμα σύνδεσης</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Ο λογαριασμός {0} κλειδώθηκε μετά από αποτυχημένες συνδέσεις</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Οι περαιτέρω απόπειρες σύνδεσης απορρίπτονται μέχρι να λήξει το κλείδωμα.</value></data>

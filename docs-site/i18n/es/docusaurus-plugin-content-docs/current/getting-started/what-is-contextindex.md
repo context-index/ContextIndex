@@ -20,7 +20,8 @@ modifico la tabla Orders?»* y obtener una respuesta agrupada con rutas de depen
 la línea exactos de los que procede.
 
 Todo se ejecuta en su propio equipo o servidor. No se necesita ningún servicio en la nube ni ninguna cuenta. La red solo se utiliza cuando usted
-descarga un modelo, busca actualizaciones, utiliza la búsqueda web opcional del chat de IA o envía las estadísticas de uso anónimas.
+descarga un modelo, utiliza la búsqueda web opcional del chat de IA o envía las estadísticas de uso anónimas, y para la comprobación de actualizaciones (activada de forma
+predeterminada, una solicitud al día a GitHub sin datos de la instalación; los administradores pueden desactivarla).
 
 ## Qué hace {#what-it-does}
 
@@ -48,7 +49,7 @@ con un tema claro; el tema oscuro es el plugin [Dark Mode](../plugins/dark-mode.
 - **No indexa secretos.** Los archivos `.env`, las claves privadas, los certificados, los archivos de credenciales y otros archivos similares nunca se indexan,
   independientemente de la configuración de la carpeta.
 - **No necesita la nube.** Los modelos de embeddings y los modelos de chat se ejecutan en local. Cada conexión saliente la inicia usted o puede
-  desactivarla: las descargas de modelos, la comprobación de actualizaciones (desactivada hasta que un administrador la active), la búsqueda web del chat de IA y las
+  desactivarla: las descargas de modelos, la comprobación de actualizaciones (activada de forma predeterminada; los administradores la desactivan en **Administración → Actualizaciones**), la búsqueda web del chat de IA y las
   estadísticas de uso anónimas (una opción de la configuración inicial, disponible después en **Administración → Estadísticas de uso**).
 
 ## Cómo encajan los componentes {#how-the-parts-fit-together}
