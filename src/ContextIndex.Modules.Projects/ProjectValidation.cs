@@ -23,6 +23,14 @@ public static partial class ProjectValidation
 
     public static bool IsValidSlug(string? value) => value is not null && SlugRegex().IsMatch(value);
 
+    /// <summary>
+    /// The Git modes a user may choose for a folder (CLI, API, UI pickers). <see cref="GitMode.ClientSync"/> is internal: only the client
+    /// agent's personal projects use it, so user-facing parsers neither accept nor list it.
+    /// </summary>
+    public static IReadOnlyList<GitMode> UserSelectableGitModes { get; } = [.. Enum.GetValues<GitMode>().Where(m => m != GitMode.ClientSync)];
+
+    public static bool IsUserSelectable(GitMode mode) => UserSelectableGitModes.Contains(mode);
+
     /// <summary>Creates a slug suggestion from a display name.</summary>
     public static string Slugify(string name)
     {
