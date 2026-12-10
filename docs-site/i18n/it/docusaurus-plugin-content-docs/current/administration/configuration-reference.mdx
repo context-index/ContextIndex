@@ -249,7 +249,7 @@ L'archivio dei contenuti dell'[agente client](../developer-guide/client-agent-pr
 
 | Chiave | Tipo | Valore predefinito | Effetto |
 |---|---|---|---|
-| `ContextIndex:ClientAgents:StorageDirectory` | testo | `<data directory>/client-sync` | Cartella dell'archivio dei contenuti: un'area per utente (con il nome di un hash con chiave dell'id utente, mai il nome utente) con i file sincronizzati (per hash del contenuto, compressi con Brotli), i manifesti e i caricamenti non completati. Mettila su un volume cifrato e includila nel backup con la directory dei dati. |
+| `ContextIndex:ClientAgents:StorageDirectory` | testo | (nessuno) | Cartella dell'archivio dei contenuti: un'area per utente (con il nome di un hash con chiave dell'id utente, mai il nome utente) con i file sincronizzati (per hash del contenuto, compressi con Brotli), i manifesti e i caricamenti non completati. Mettila su un volume cifrato e includila nel backup con la directory dei dati. Non impostato: `<data directory>/client-sync`. |
 | `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | intero | 1024 | Spazio libero che l'archivio mantiene sul suo volume: al di sotto, le nuove sessioni di sincronizzazione vengono rifiutate con `503` (Retry-After) e i caricamenti che scenderebbero al di sotto con `507`. `0`: nessuna riserva. |
 | `ContextIndex:ClientAgents:MaxConcurrentUploads` | intero | 32 | Caricamenti (pacchetti, parti, manifesti) che il server riceve contemporaneamente da tutti i dispositivi; gli altri ricevono `429` con Retry-After. |
 

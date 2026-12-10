@@ -795,5 +795,11 @@ public static class ParityCatalog
         ["agent.device-enrolled"] = "Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.",
         ["agent.token-rotated"] = "Written by the client agent protocol (POST /api/agent/v1/token/confirm) when an agent confirms its rotated device token.",
         ["agent.token-reuse-detected"] = "Written when a superseded device token is presented after its rotation (the device is revoked).",
+        ["agent.sync-started"] = "Written by the client agent sync protocol (POST /api/agent/v1/sources/{sourceId}/sessions) when an agent opens a sync session.",
+        ["agent.sync-committed"] = "Written by the client agent sync protocol (POST /api/agent/v1/sessions/{sessionId}/commit) with the session's totals.",
+        ["agent.sync-rejected"] = "Written by the client agent sync protocol when a session is refused (quota, conflict, policy).",
+        ["agent.sync-aborted"] = "Written when an agent aborts a sync session (DELETE /api/agent/v1/sessions/{sessionId}) or the maintenance expires it (actor system).",
+        ["agent.blobs-collected"] = "Written by the nightly maintenance and the deletion of a personal project (actor system).",
+        ["agent.source-taken-over"] = "Written by the client agent protocol (POST /api/agent/v1/sources/{sourceId}/takeover) when another device of the owner takes a folder over.",
     };
 }

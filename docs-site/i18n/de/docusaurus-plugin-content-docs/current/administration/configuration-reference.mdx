@@ -251,7 +251,7 @@ Der Inhaltsspeicher des [Client-Agents](../developer-guide/client-agent-protocol
 
 | Schlüssel | Typ | Standardwert | Wirkung |
 |---|---|---|---|
-| `ContextIndex:ClientAgents:StorageDirectory` | Text | `<data directory>/client-sync` | Ordner des Inhaltsspeichers: ein Bereich pro Benutzer (benannt nach einem verschlüsselten Hash der Benutzer-ID, nie nach dem Benutzernamen) mit den synchronisierten Dateien (nach Inhalts-Hash, Brotli-komprimiert), Manifesten und unfertigen Uploads. Leg ihn auf ein verschlüsseltes Volume und sichere ihn mit dem Datenverzeichnis. |
+| `ContextIndex:ClientAgents:StorageDirectory` | Text | (keiner) | Ordner des Inhaltsspeichers: ein Bereich pro Benutzer (benannt nach einem verschlüsselten Hash der Benutzer-ID, nie nach dem Benutzernamen) mit den synchronisierten Dateien (nach Inhalts-Hash, Brotli-komprimiert), Manifesten und unfertigen Uploads. Leg ihn auf ein verschlüsseltes Volume und sichere ihn mit dem Datenverzeichnis. Nicht gesetzt: `<data directory>/client-sync`. |
 | `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | Ganzzahl | 1024 | Freier Platz, den der Speicher auf seinem Volume freihält: darunter werden neue Sync-Sitzungen mit `503` (Retry-After) abgelehnt, und Uploads, die ihn unterschreiten würden, mit `507`. `0`: keine Reserve. |
 | `ContextIndex:ClientAgents:MaxConcurrentUploads` | Ganzzahl | 32 | Uploads (Packs, Teile, Manifeste), die der Server gleichzeitig von allen Geräten annimmt; weitere erhalten `429` mit Retry-After. |
 

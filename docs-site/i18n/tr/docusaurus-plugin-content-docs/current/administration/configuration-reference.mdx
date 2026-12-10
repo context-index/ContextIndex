@@ -249,7 +249,7 @@ Operatör tarafından yönetilen katalog girdileri; örneğin, yerleşik katalo�
 
 | Anahtar | Tür | Varsayılan | Etki |
 |---|---|---|---|
-| `ContextIndex:ClientAgents:StorageDirectory` | metin | `<data directory>/client-sync` | İçerik deposunun klasörü: kullanıcı başına bir alan (kullanıcı kimliğinin anahtarlı karmasıyla adlandırılır, asla kullanıcı adıyla değil); eşitlenen dosyalar (içerik karmasına göre, Brotli ile sıkıştırılmış), bildirimler ve tamamlanmamış yüklemeler burada durur. Şifreli bir birime koyun ve veri diziniyle birlikte yedekleyin. |
+| `ContextIndex:ClientAgents:StorageDirectory` | metin | (yok) | İçerik deposunun klasörü: kullanıcı başına bir alan (kullanıcı kimliğinin anahtarlı karmasıyla adlandırılır, asla kullanıcı adıyla değil); eşitlenen dosyalar (içerik karmasına göre, Brotli ile sıkıştırılmış), bildirimler ve tamamlanmamış yüklemeler burada durur. Şifreli bir birime koyun ve veri diziniyle birlikte yedekleyin. Ayarlanmazsa: `<data directory>/client-sync`. |
 | `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | tam sayı | 1024 | Deponun biriminde ayırdığı boş alan: bunun altında yeni eşitleme oturumları `503` (Retry-After) ile, bu sınırın altına düşürecek yüklemeler ise `507` ile reddedilir. `0`: ayrılmış alan yok. |
 | `ContextIndex:ClientAgents:MaxConcurrentUploads` | tam sayı | 32 | Sunucunun tüm cihazlardan aynı anda kabul ettiği yüklemeler (paketler, parçalar, bildirimler); fazlası Retry-After ile `429` alır. |
 
