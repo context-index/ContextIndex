@@ -29,17 +29,17 @@ El **pkg** instala ContextIndex para todos los usuarios y lo ejecuta como demoni
 para un Mac que ofrece ContextIndex de forma permanente. Los pasos 1 a 4 siguientes describen el archivo comprimido, que sigue siendo la opción para el uso con su
 propia cuenta.
 
-1. Descargue `contextindex-0.9.0-beta.1-osx-arm64.pkg` y `SHA256SUMS.txt` de la página de GitHub Releases del proyecto y compruebe el archivo
+1. Descargue `contextindex-0.9.0-beta.3-osx-arm64.pkg` y `SHA256SUMS.txt` de la página de GitHub Releases del proyecto y compruebe el archivo
    ([Verificar una descarga](./verify-download)):
 
    ```bash
-   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   grep '  contextindex-0.9.0-beta.3-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
    ```
 
 2. Instálelo en Terminal (o abra el archivo en el Finder y siga el instalador):
 
    ```bash
-   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
    ```
 
 3. Abra **http://127.0.0.1:5184** y complete la [configuración inicial](../getting-started/first-run-setup). Esta pide un token de configuración de un solo uso,
@@ -54,7 +54,7 @@ al abrirlo en el Finder con un mensaje como *No se ha abierto «contextindex-…
 `SHA256SUMS.txt`, permítalo en *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*, o quite antes la marca de cuarentena:
 
 ```bash
-xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.3-osx-arm64.pkg
 ```
 
 Los archivos descargados con `curl` o `gh release download` no llevan marca de cuarentena. Más información: [Verificar una descarga](./verify-download#macos-gatekeeper).

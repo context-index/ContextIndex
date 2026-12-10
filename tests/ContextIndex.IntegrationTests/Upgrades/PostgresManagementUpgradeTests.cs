@@ -22,11 +22,7 @@ public sealed class PostgresManagementUpgradeTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         if (PostgresTestDatabase.ServerConnectionString is not { } server) return;
-        database = "ci_upg_" + Guid.NewGuid().ToString("N")[..12];
-        await using var admin = new NpgsqlConnection(server);
-        await admin.OpenAsync();
-        await using var create = new NpgsqlCommand($"CREATE DATABASE \"{database}\"", admin);
-        await create.ExecuteNonQueryAsync();
+        database = await PostgresTestServer.CreateDatabaseAsync(server, "upg");
         connectionString = new NpgsqlConnectionStringBuilder(server) { Database = database }.ToString();
     }
 
@@ -34,11 +30,7 @@ public sealed class PostgresManagementUpgradeTests : IAsyncLifetime
     {
         TestPaths.TryDeleteDirectory(root);
         if (database is null) return;
-        NpgsqlConnection.ClearAllPools();
-        await using var admin = new NpgsqlConnection(PostgresTestDatabase.ServerConnectionString!);
-        await admin.OpenAsync();
-        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{database}\" WITH (FORCE)", admin);
-        await drop.ExecuteNonQueryAsync();
+        await PostgresTestServer.DropDatabaseAsync(PostgresTestDatabase.ServerConnectionString!, database, connectionString);
     }
 
     private UpgradeTestHost Host(string? mode = null) => UpgradeTestHost.Create(Path.Combine(root, "data"), connectionString,

@@ -43,10 +43,14 @@ export function performancePage(origin: string, locale: string): string {
   return `${origin}/${locale}/`;
 }
 
+/** The public repository (the website's SiteCulture.RepositoryUrl): the GitHub button of the top bar. */
+export const REPOSITORY_URL = 'https://github.com/context-index/ContextIndex';
+
 /** The website's page names (SiteCulture.cs). */
 export const websitePages = {
   howIndexingWorks: 'how-indexing-works',
   indexingPipeline: 'indexing-pipeline',
+  download: 'download',
   privacy: 'privacy',
   legal: 'legal',
 } as const;

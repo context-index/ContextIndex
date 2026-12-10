@@ -186,24 +186,11 @@ public sealed class KnowledgeSchemaUpgradeTests : IDisposable
     private static async Task<(string Database, string ConnectionString)> PostgresDatabaseAsync()
     {
         var server = PostgresTestDatabase.ServerConnectionString!;
-        var name = "ci_kschema_" + Guid.NewGuid().ToString("N")[..10];
-        await using (var admin = new NpgsqlConnection(server))
-        {
-            await admin.OpenAsync();
-            await using var create = new NpgsqlCommand($"CREATE DATABASE \"{name}\"", admin);
-            await create.ExecuteNonQueryAsync();
-        }
+        var name = await PostgresTestServer.CreateDatabaseAsync(server, "kschema");
         return (name, new NpgsqlConnectionStringBuilder(server) { Database = name }.ToString());
     }
 
-    private static async Task DropAsync(string name)
-    {
-        NpgsqlConnection.ClearAllPools();
-        await using var admin = new NpgsqlConnection(PostgresTestDatabase.ServerConnectionString!);
-        await admin.OpenAsync();
-        await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)", admin);
-        await drop.ExecuteNonQueryAsync();
-    }
+    private static Task DropAsync(string name) => PostgresTestServer.DropDatabaseAsync(PostgresTestDatabase.ServerConnectionString!, name);
 
     [PostgresFact]
     public async Task Postgres_knowledge_databases_are_checked_and_upgraded_only_with_a_confirmed_backup()
