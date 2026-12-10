@@ -46,6 +46,13 @@ sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux ; macOS : shasum -a 
 Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # comparez avec sa ligne dans SHA256SUMS.txt
 ```
 
+### Depuis votre serveur {#download-from-server}
+
+Lorsque votre administrateur a stocké l'agent sur le serveur, la page du tableau de bord propose ses programmes d'installation (`.msi`,
+`.pkg`, `.deb`, `.rpm`) et ses archives depuis le serveur, avec le même `SHA256SUMS.txt`. À côté, **Fichier de paramètres pour le programme
+d'installation** télécharge `contextindex-agent.json` avec l'adresse du serveur (et, si vous le demandez, un code d'inscription à usage
+unique) ; placez-le à côté du programme d'installation avant de l'exécuter.
+
 ## Installation {#install}
 
 L'agent s'exécute pour l'utilisateur du système d'exploitation connecté ; il ne nécessite aucun droit d'administrateur.
@@ -99,6 +106,18 @@ Vérifiez l'installation avec `contextindex-agent --version`.
 L'agent enregistre son **jeton d'appareil** dans le magasin protégé de votre utilisateur du système d'exploitation (DPAPI sous Windows, un
 fichier que vous seul pouvez lire sous macOS et Linux) et n'enregistre jamais le code. Vous recevez une notification dans le tableau de bord
 lorsqu'un appareil est connecté à votre compte ; vos appareils sont listés sous <span class="ci-ui" data-key="AgentDevicesTitle">Mes appareils</span>, où vous pouvez les renommer ou les révoquer.
+
+### Connecter dans le navigateur {#enroll-browser}
+
+Sans code, l'agent se connecte par l'intermédiaire de votre navigateur :
+
+```bash
+contextindex-agent enroll https://contextindex.example.org
+```
+
+Il affiche un code court et ouvre la page **Approuver un ordinateur** du tableau de bord ; connectez-vous, vérifiez le code et approuvez.
+L'agent reçoit alors son jeton d'appareil et poursuit. `--browser` demande explicitement ce mode (par exemple dans un script dont l'entrée
+est redirigée), `--no-open` affiche seulement l'adresse et le code (pour un shell distant).
 
 ## Ajouter des dossiers {#add-folders}
 

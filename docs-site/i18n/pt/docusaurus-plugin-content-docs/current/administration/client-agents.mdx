@@ -151,6 +151,54 @@ Os administradores veem **só metadados**: proprietário, nome, plataforma, vers
 nunca um token nem um ficheiro. O proprietário recebe uma notificação na aplicação quando é ligado um novo dispositivo ([As minhas
 notificações](../user-guide/my-notifications)). Detalhes dos endpoints: [API HTTP: agente cliente](../http-api/reference/client-agent).
 
+## Aprovação no navegador {#browser-approval}
+
+Os utilizadores podem ligar um computador sem código: `contextindex-agent enroll <server>` inicia um pedido e apresenta um código curto; o
+utilizador aprova-o em `/account/agent/connect` numa sessão do navegador com sessão iniciada (o início de sessão único, as chaves de acesso e
+a verificação em dois passos aplicam-se como em qualquer início de sessão). O agente consulta o servidor periodicamente até o pedido ser
+aprovado, recusado ou expirar; o token de dispositivo é entregue uma única vez, na primeira consulta após a aprovação, e só o seu hash é
+guardado. Os pedidos expiram após os minutos do código de registo definidos na política, o seu início é limitado por endereço tal como o
+registo, e um agente que consulta com demasiada frequência é instruído a abrandar. O dispositivo pertence ao utilizador que o aprova; a
+política, a autorização do utilizador e o limite de dispositivos são verificados na aprovação e novamente na entrega. Auditado como
+`agent.connect-approved` e `agent.connect-denied`; a entrega como `agent.device-enrolled` (via `browser`).
+
+## Transferências do agente neste servidor {#agent-downloads}
+
+O separador <span class="ci-ui" data-key="AgentTabDownloads">Transferências</span> guarda no servidor os pacotes do agente da versão do servidor, para que
+os utilizadores os transfiram a partir do painel em vez do GitHub (útil quando o GitHub está bloqueado e em ambientes sem acesso à Internet).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="O separador de transferências: versão, origem e assinatura do proprietário dos pacotes guardados, os ficheiros com o respetivo SHA-256, obter e importar"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Os pacotes**: versão, origem (obtidos ou importados), quem os guardou, se a assinatura do proprietário foi verificada, e cada
+   ficheiro com o respetivo tamanho e SHA-256.
+2. **Obter a versão da release** transfere em segundo plano os instaladores e os arquivos da versão do servidor a partir da respetiva
+   release no GitHub (requer que as verificações de atualizações estejam permitidas e acesso HTTPS ao GitHub; aplicam-se as mesmas regras
+   de saída que à verificação de atualizações).
+3. **Importar** recebe os ficheiros a partir do seu computador (ambientes sem acesso à Internet): o `SHA256SUMS.txt` da release, o
+   `SHA256SUMS.txt.sig` quando é publicado, e os pacotes `contextindex-agent-<version>-<rid>`.
+
+Cada ficheiro é verificado face ao `SHA256SUMS.txt` antes de qualquer um ser disponibilizado; quando a release publica `SHA256SUMS.txt.sig`,
+o servidor verifica a assinatura do proprietário com a chave pública de releases incorporada no servidor e recusa uma lista que não
+consiga verificar. Os pacotes de outra versão são recusados. Remover os pacotes faz com que a página volte a ter ligações para a release.
+
+| Tarefa | API HTTP | CLI |
+|---|---|---|
+| Mostrar os pacotes | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Obter da release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importar | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Remover | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Auditado como `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` e, para cada
+transferência de um utilizador, `agent.package-downloaded`.
+
 ## Pastas sincronizadas e projetos pessoais {#synced-folders}
 
 Cada pasta que um utilizador adiciona no agente passa a ser uma pasta de um [projeto pessoal](./users-and-access#personal-projects): um
