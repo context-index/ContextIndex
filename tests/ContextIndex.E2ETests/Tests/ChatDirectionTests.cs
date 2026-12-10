@@ -30,12 +30,20 @@ public sealed class ChatDirectionTests(ChatServerFixture fixture, PlaywrightFixt
         }
         """;
 
+    /// <summary>
+    /// Asks in the open conversation and returns the body of the new answer once it is complete. The answer is taken by its position, not as
+    /// the last one: until the new answer is on the page, the last answer is the previous one, already complete, and the measurements ran
+    /// on it or on the new one while it was still streaming.
+    /// </summary>
     private async Task<ILocator> AskAsync(string question)
     {
+        var answers = Page.GetByTestId("chat-answer");
+        var before = await answers.CountAsync();
         await Page.GetByTestId("chat-input").FillAsync(question);
         await Expect(Page.GetByTestId("chat-send")).ToBeEnabledAsync();
         await Page.GetByTestId("chat-input").PressAsync("Enter");
-        var answer = Page.GetByTestId("chat-answer").Last;
+        await Expect(answers).ToHaveCountAsync(before + 1, new() { Timeout = 30_000 });
+        var answer = answers.Nth(before);
         await Expect(answer).ToHaveAttributeAsync("data-status", "complete", new() { Timeout = 30_000 });
         return answer.GetByTestId("chat-answer-body");
     }
@@ -76,6 +84,8 @@ public sealed class ChatDirectionTests(ChatServerFixture fixture, PlaywrightFixt
 
         // A list and a code block from the project sources, in English.
         await Page.GetByTestId("chat-toggle-projects").ClickAsync();
+        // The question goes to the projects only once the server has switched the mode.
+        await Expect(Page.GetByTestId("chat-toggle-projects")).ToHaveAttributeAsync("aria-pressed", "true");
         var sources = await AskAsync("How is an order closed?");
         await Expect(sources.Locator("ul").First).ToHaveCSSAsync("direction", "ltr");
         ends = await sources.Locator("li").First.EvaluateAsync<double[]>(Ends);
