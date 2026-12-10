@@ -22,7 +22,7 @@ while [ $# -gt 0 ]; do
     --sig) SIG=${2:?--sig <file>}; shift 2 ;;
     --key) KEY=${2:?--key <file>}; shift 2 ;;
     --fingerprint) EXPECT=${2:?--fingerprint <hex>}; shift 2 ;;
-    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '6,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) die "unknown option $1" ;;
     *) SUMS=$1; shift ;;
   esac
