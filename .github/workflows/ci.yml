@@ -233,18 +233,15 @@ jobs:
   # The client agent on the real operating systems (ticket P1-09): the archive the release ships (scripts/release/build-agent-artifact.sh:
   # the trimmed single-file executable, built and checked on its platform) against the real web host on a loopback port
   # (tests/ContextIndex.E2ETests/Tests/AgentPlatformTests.cs: enroll with a code, add a folder, sync, search, change sync, run, revoke ->
-  # exit code 4; Windows: a locked file and a long path; Linux: case variants; every OS: an NFD file name). macOS runs for pull requests too:
-  # the agent is the part of the product employees run on their Macs, and this job is short.
+  # exit code 4; Windows: a locked file and a long path; Linux: case variants; every OS: an NFD file name). Like build-test, osx-arm64 runs
+  # for pushes to main, the release gate (inputs.ref) and manual runs only: queued macOS jobs of pull requests were cancelled before a
+  # runner was free.
   agent-platforms:
     name: Client agent on the real OS (${{ matrix.rid }})
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { rid: win-x64, os: windows-latest }
-          - { rid: linux-x64, os: ubuntu-latest }
-          - { rid: linux-arm64, os: ubuntu-24.04-arm }
-          - { rid: osx-arm64, os: macos-latest }
+        include: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"},{"rid":"osx-arm64","os":"macos-latest"}]' || '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
