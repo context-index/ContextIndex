@@ -7882,6 +7882,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' ليس إدخالًا صالحًا (من 1 إلى 256 حرفًا دون أحرف تحكم أو مسافات في البداية أو النهاية)، أو أنه مُدرَج مرتين.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' ليست من القيم المسموح بها: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>يجب ألا تقل حصة التخزين لكل مستخدم عن الحد الأقصى لحجم الملف.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>يجب أن يُعدّ الجهاز غير ظاهر قبل إبطاله بسبب عدم النشاط: أدخل عدد أيام أقل من عدد أيام إبطال الأجهزة غير النشطة، أو 0.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>يجب أن يكون التحذير من الحصة 0 (إيقاف) أو بين {0} و{1} بالمئة.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>ليست لدى هذا المستخدم مساحة شخصية.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>يجب أن تكون الحصة بين {0} MB و{1} MB.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>حُذف مالك هذه المساحة: تبقى المساحة معلّقة وتُحذف في {0}.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' ليس دورًا (Administrator أو Maintainer أو Reader)، أو أنه مُدرَج مرتين.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>يُسمح بـ {0} إدخال كحد أقصى.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' ليس رقم إصدار (مثل 1.2.0).</value></data>
@@ -7920,6 +7925,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>جهاز جديد لوكيل العميل</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>اتصال جهاز جديد {0}</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>تم ربط وكيل عميل بحسابك. إذا لم تكن أنت من فعل ذلك، فأبطل الجهاز.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>جهاز وكيل العميل غير ظاهر</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>الجهاز {0} غير ظاهر منذ {1} يومًا</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>لم يتصل وكيل العميل {0} التابع للمستخدم {2} بالخادم منذ {3}. لا تُزامن التغييرات على ذلك الحاسوب.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>المساحة الشخصية ممتلئة تقريبًا</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>المساحة الشخصية للمستخدم {0} عند {1} %</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>استُخدم {2} MB من {3} MB. عند بلوغ الحصة تُرفض التغييرات الجديدة.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>المساحة الشخصية ممتلئة</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>المساحة الشخصية للمستخدم {0} ممتلئة</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>بُلغت الحصة البالغة {1} MB: لا يستطيع وكيل العميل رفع تغييرات جديدة. أزل مجلدات أو اطلب مساحة إضافية من أحد المسؤولين.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>فشل مزامنة وكيل العميل</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>فشلت مزامنة {0}</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>تعذّرت مزامنة المجلد {0} أو فهرسته. افتح صفحة وكيل العميل لمعرفة التفاصيل.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>جهاز مُبطَل ما زال يتصل</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>الجهاز المُبطَل {0} ما زال يتصل</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>ما زال وكيل العميل المُبطَل {0} التابع للمستخدم {1} يحاول الوصول إلى الخادم. يُرفض اتصاله؛ أزل تثبيت الوكيل من ذلك الحاسوب.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>إعادة استخدام رمز مميز لوكيل العميل</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>أُعيد استخدام رمز مميز قديم للجهاز {0}</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>استُخدم من جديد رمز مميز مستبدَل لوكيل العميل {0} التابع للمستخدم {1}. أُبطل الجهاز احتياطًا، ويمكن لمالكه ربطه من جديد.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>وكيل العميل</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>وكلاء العملاء</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>ربط حاسوب</value></data>
@@ -8055,4 +8078,75 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>أدنى رقم إصدار للوكيل</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>تُرفض الوكلاء الأقدم. فارغ: أي رقم إصدار.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>حُفظت سياسة وكيل العميل.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>المساحات الشخصية</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>الحصة</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>حصة السياسة</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>حصة خاصة بهذا المستخدم</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>تغيير حصة المستخدم {0}</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>حصة المستخدم {0}</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>استخدام حصة السياسة ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>الحصة</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>حُفظت حصة المستخدم {0}.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>تعليق</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>تعليق المساحة الشخصية للمستخدم {0}</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>هل تريد تعليق المساحة الشخصية للمستخدم {0}؟ ستتوقف أجهزتها عن المزامنة فورًا، وتبقى المشاريع قابلة للبحث لمالكها. يمكنك استئناف المساحة لاحقًا.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>عُلّقت المساحة الشخصية للمستخدم {0}.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>استئناف المساحة الشخصية للمستخدم {0}</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>عادت المساحة الشخصية للمستخدم {0} إلى المزامنة.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>حذف المساحة الشخصية للمستخدم {0}</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>هل تريد حذف المساحة الشخصية للمستخدم {0} مع مشاريعها الشخصية ({1}) وفهرسها والملفات المخزنة؟ لا يمكن التراجع عن ذلك. تبقى الأجهزة متصلة ويمكنها المزامنة من جديد.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>حُذفت المساحة الشخصية للمستخدم {0}.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>تُحذف في {0}</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>حُذف المالك. تبقى المساحة معلّقة وتُحذف في هذا التاريخ.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>معلّقة</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>معلّقة (المالك معطَّل)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>المزامنة معلّقة</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>علّق أحد المسؤولين مزامنة مساحتك الشخصية. لن ترفع أجهزتك أي تغييرات حتى تُستأنف، وتبقى مشاريعك الشخصية قابلة للبحث.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>التشخيص: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>عرض تشخيص {0}</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>المشكلات</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>لم يُعثر على مشكلات.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>الحساب</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>محذوف</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>السياسة</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>مسموح به في السياسة</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>غير مسموح به في السياسة</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>سُجّلت في {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>لم تُسجَّل أي مجموعات بعد</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>التخزين</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>الحد الأدنى {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>الرمز المميز</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>صدر في {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>التدوير معلّق</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>جلسات المزامنة (آخر 7 أيام)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>مفتوحة</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>المرفوع</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>المشروع</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>الجيل</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>متى يُبلَّغ المالك والمسؤولون عن الأجهزة التي توقفت عن المزامنة وعن المساحات الممتلئة.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>الجهاز غير ظاهر بعد (أيام)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>يُبلغ المالك والمسؤولين مرة واحدة عندما لا يتصل جهاز بالخادم طوال هذا العدد من الأيام. 0: إيقاف.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>التحذير من الحصة عند</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>يُبلغ المالك والمسؤولين عندما تبلغ مساحة شخصية هذه النسبة من حصتها. 0: إيقاف.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>علّق أحد المسؤولين المساحة الشخصية: الأجهزة لا تُزامن.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>حُذف المالك: ستُحذف المساحة عند انتهاء مدة الاحتفاظ.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>حساب المالك معطَّل: المزامنة متوقفة.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>حساب المالك لم يعد موجودًا.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>لا تسمح السياسة لهذا المستخدم باستخدام وكيل العميل (الدور أو المجموعة).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>اقتربت المساحة الشخصية من حصتها.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>تجاوزت المساحة الشخصية حصتها: تُرفض التغييرات الجديدة.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>لم يتصل الجهاز بالخادم منذ مدة طويلة.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>أُبطل الجهاز.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>الوكيل أقدم من الحد الأدنى للإصدار في السياسة ويُرفض.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>لم يؤكد الجهاز بعد تدوير الرمز المميز.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>مجلدات يجب مزامنتها من جديد من البداية: {0}.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>مجلدات فشل آخر تشغيل لفهرستها: {0}.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>جلسات مزامنة رُفضت أو أُلغيت في آخر 7 أيام: {0}.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>لم يُكمل الجهاز أي مزامنة حتى الآن.</value></data>
 </root>

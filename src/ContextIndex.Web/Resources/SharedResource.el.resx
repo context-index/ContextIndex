@@ -7882,6 +7882,11 @@
   <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρη καταχώριση (1-256 χαρακτήρες χωρίς χαρακτήρες ελέγχου ή κενά στην αρχή και στο τέλος) ή αναφέρεται δύο φορές.</value></data>
   <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι μία από τις επιτρεπόμενες τιμές: {1}.</value></data>
   <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Το όριο αποθήκευσης ανά χρήστη πρέπει να είναι τουλάχιστον όσο το μέγιστο μέγεθος αρχείου.</value></data>
+  <data name="Svc_AgentPolicyStaleAfterInactive" xml:space="preserve"><value>Μια συσκευή πρέπει να θεωρείται ότι δεν εμφανίζεται πριν ανακληθεί λόγω αδράνειας: εισαγάγετε λιγότερες ημέρες από ό,τι για την ανάκληση ανενεργών συσκευών, ή 0.</value></data>
+  <data name="Svc_AgentPolicyQuotaWarningRange" xml:space="preserve"><value>Η προειδοποίηση ορίου πρέπει να είναι 0 (απενεργοποιημένη) ή μεταξύ {0} και {1} τοις εκατό.</value></data>
+  <data name="Svc_AgentAreaNotFound" xml:space="preserve"><value>Αυτός ο χρήστης δεν έχει προσωπικό χώρο.</value></data>
+  <data name="Svc_AgentAreaQuotaRange" xml:space="preserve"><value>Το όριο πρέπει να είναι μεταξύ {0} MB και {1} MB.</value></data>
+  <data name="Svc_AgentAreaOwnerDeleted" xml:space="preserve"><value>Ο κάτοχος αυτού του χώρου διαγράφηκε: ο χώρος παραμένει σε αναστολή και διαγράφεται στις {0}.</value></data>
   <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι ρόλος (Administrator, Maintainer ή Reader) ή αναφέρεται δύο φορές.</value></data>
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Επιτρέπονται έως {0} καταχωρίσεις.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι αριθμός έκδοσης (για παράδειγμα 1.2.0).</value></data>
@@ -7920,6 +7925,24 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Νέα συσκευή πράκτορα πελάτη</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Συνδέθηκε νέα συσκευή {0}</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Ένας πράκτορας πελάτη συνδέθηκε στον λογαριασμό σας. Αν δεν ήσασταν εσείς, ανακαλέστε τη συσκευή.</value></data>
+  <data name="NtfType_agent_device_stale" xml:space="preserve"><value>Συσκευή πράκτορα πελάτη που δεν εμφανίζεται</value></data>
+  <data name="NtfTitle_agent_device_stale" xml:space="preserve"><value>Η συσκευή {0} δεν έχει εμφανιστεί εδώ και {1} ημέρες</value></data>
+  <data name="NtfBody_agent_device_stale" xml:space="preserve"><value>Ο πράκτορας πελάτη {0} του χρήστη {2} δεν έχει επικοινωνήσει με τον διακομιστή από {3}. Οι αλλαγές σε εκείνον τον υπολογιστή δεν συγχρονίζονται.</value></data>
+  <data name="NtfType_agent_quota_warning" xml:space="preserve"><value>Προσωπικός χώρος σχεδόν γεμάτος</value></data>
+  <data name="NtfTitle_agent_quota_warning" xml:space="preserve"><value>Ο προσωπικός χώρος του χρήστη {0} στο {1} %</value></data>
+  <data name="NtfBody_agent_quota_warning" xml:space="preserve"><value>Χρησιμοποιούνται {2} MB από {3} MB. Όταν συμπληρωθεί το όριο, οι νέες αλλαγές απορρίπτονται.</value></data>
+  <data name="NtfType_agent_quota_exceeded" xml:space="preserve"><value>Προσωπικός χώρος γεμάτος</value></data>
+  <data name="NtfTitle_agent_quota_exceeded" xml:space="preserve"><value>Ο προσωπικός χώρος του χρήστη {0} είναι γεμάτος</value></data>
+  <data name="NtfBody_agent_quota_exceeded" xml:space="preserve"><value>Συμπληρώθηκε το όριο των {1} MB: ο πράκτορας πελάτη δεν μπορεί να ανεβάσει νέες αλλαγές. Αφαιρέστε φακέλους ή ζητήστε περισσότερο χώρο από έναν διαχειριστή.</value></data>
+  <data name="NtfType_agent_sync_failed" xml:space="preserve"><value>Αποτυχία συγχρονισμού πράκτορα πελάτη</value></data>
+  <data name="NtfTitle_agent_sync_failed" xml:space="preserve"><value>Αποτυχία συγχρονισμού: {0}</value></data>
+  <data name="NtfBody_agent_sync_failed" xml:space="preserve"><value>Δεν ήταν δυνατός ο συγχρονισμός ή η ευρετηρίαση του φακέλου {0}. Ανοίξτε τη σελίδα του πράκτορα πελάτη για λεπτομέρειες.</value></data>
+  <data name="NtfType_agent_revoked_device_calling" xml:space="preserve"><value>Ανακληθείσα συσκευή επικοινωνεί ακόμη</value></data>
+  <data name="NtfTitle_agent_revoked_device_calling" xml:space="preserve"><value>Η ανακληθείσα συσκευή {0} επικοινωνεί ακόμη</value></data>
+  <data name="NtfBody_agent_revoked_device_calling" xml:space="preserve"><value>Ο ανακληθείς πράκτορας πελάτη {0} του χρήστη {1} προσπαθεί ακόμη να επικοινωνήσει με τον διακομιστή. Απορρίπτεται· απεγκαταστήστε τον πράκτορα σε εκείνον τον υπολογιστή.</value></data>
+  <data name="NtfType_agent_token_reuse" xml:space="preserve"><value>Επαναχρησιμοποίηση διακριτικού πράκτορα πελάτη</value></data>
+  <data name="NtfTitle_agent_token_reuse" xml:space="preserve"><value>Παλιό διακριτικό της συσκευής {0} χρησιμοποιήθηκε ξανά</value></data>
+  <data name="NtfBody_agent_token_reuse" xml:space="preserve"><value>Ένα αντικατεστημένο διακριτικό του πράκτορα πελάτη {0} του χρήστη {1} χρησιμοποιήθηκε ξανά. Για ασφάλεια η συσκευή ανακλήθηκε· ο κάτοχος μπορεί να τη συνδέσει ξανά.</value></data>
   <data name="NavClientAgent" xml:space="preserve"><value>Πράκτορας πελάτη</value></data>
   <data name="NavClientAgents" xml:space="preserve"><value>Πράκτορες πελάτη</value></data>
   <data name="GsActionConnectComputer" xml:space="preserve"><value>Σύνδεση υπολογιστή</value></data>
@@ -8055,4 +8078,75 @@
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Ελάχιστη έκδοση πράκτορα</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Οι παλαιότεροι πράκτορες απορρίπτονται. Κενό: οποιαδήποτε έκδοση.</value></data>
   <data name="AgentPolicySaved" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη αποθηκεύτηκε.</value></data>
+  <data name="AgentTabAreas" xml:space="preserve"><value>Προσωπικοί χώροι</value></data>
+  <data name="AgentAreaQuota" xml:space="preserve"><value>Όριο</value></data>
+  <data name="AgentAreaQuotaFromPolicy" xml:space="preserve"><value>Όριο της πολιτικής</value></data>
+  <data name="AgentAreaQuotaOwn" xml:space="preserve"><value>Δικό του όριο για αυτόν τον χρήστη</value></data>
+  <data name="AgentAreaQuotaNamed" xml:space="preserve"><value>Αλλαγή του ορίου του χρήστη {0}</value></data>
+  <data name="AgentAreaQuotaTitle" xml:space="preserve"><value>Όριο του χρήστη {0}</value></data>
+  <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Χρήση του ορίου της πολιτικής ({0})</value></data>
+  <data name="AgentAreaQuotaField" xml:space="preserve"><value>Όριο</value></data>
+  <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>Το όριο του χρήστη {0} αποθηκεύτηκε.</value></data>
+  <data name="AgentAreaSuspend" xml:space="preserve"><value>Αναστολή</value></data>
+  <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Αναστολή του προσωπικού χώρου του χρήστη {0}</value></data>
+  <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Αναστολή του προσωπικού χώρου του χρήστη {0}; Οι συσκευές του σταματούν αμέσως τον συγχρονισμό· ο κάτοχος μπορεί ακόμη να κάνει αναζήτηση στα έργα. Μπορείτε να συνεχίσετε τον χώρο αργότερα.</value></data>
+  <data name="AgentAreaSuspendedToast" xml:space="preserve"><value>Ο προσωπικός χώρος του χρήστη {0} τέθηκε σε αναστολή.</value></data>
+  <data name="AgentAreaResume" xml:space="preserve"><value>Συνέχιση</value></data>
+  <data name="AgentAreaResumeNamed" xml:space="preserve"><value>Συνέχιση του προσωπικού χώρου του χρήστη {0}</value></data>
+  <data name="AgentAreaResumedToast" xml:space="preserve"><value>Ο προσωπικός χώρος του χρήστη {0} συγχρονίζεται ξανά.</value></data>
+  <data name="AgentAreaDeleteNamed" xml:space="preserve"><value>Διαγραφή του προσωπικού χώρου του χρήστη {0}</value></data>
+  <data name="AgentAreaDeleteConfirm" xml:space="preserve"><value>Διαγραφή του προσωπικού χώρου του χρήστη {0} μαζί με τα {1} προσωπικά έργα του, το ευρετήριό τους και τα αποθηκευμένα αρχεία; Αυτή η ενέργεια δεν αναιρείται. Οι συσκευές παραμένουν συνδεδεμένες και μπορούν να συγχρονίσουν ξανά.</value></data>
+  <data name="AgentAreaDeletedToast" xml:space="preserve"><value>Ο προσωπικός χώρος του χρήστη {0} διαγράφηκε.</value></data>
+  <data name="AgentAreaDeletionDue" xml:space="preserve"><value>Διαγραφή στις {0}</value></data>
+  <data name="AgentAreaOwnerDeletedHint" xml:space="preserve"><value>Ο κάτοχος διαγράφηκε. Ο χώρος παραμένει σε αναστολή και διαγράφεται σε αυτή την ημερομηνία.</value></data>
+  <data name="AgentAreaSuspended" xml:space="preserve"><value>Σε αναστολή</value></data>
+  <data name="AgentAreaSuspendedOffboarding" xml:space="preserve"><value>Σε αναστολή (ο κάτοχος απενεργοποιήθηκε)</value></data>
+  <data name="AgentAreaSuspendedTitle" xml:space="preserve"><value>Ο συγχρονισμός είναι σε αναστολή</value></data>
+  <data name="AgentAreaSuspendedBody" xml:space="preserve"><value>Ένας διαχειριστής ανέστειλε τον συγχρονισμό του προσωπικού σας χώρου. Οι συσκευές σας δεν ανεβάζουν αλλαγές μέχρι να συνεχιστεί· μπορείτε ακόμη να κάνετε αναζήτηση στα προσωπικά σας έργα.</value></data>
+  <data name="AgentDiagnosticsTitle" xml:space="preserve"><value>Διαγνωστικά: {0}</value></data>
+  <data name="AgentDiagnosticsNamed" xml:space="preserve"><value>Εμφάνιση διαγνωστικών για {0}</value></data>
+  <data name="AgentDiagProblems" xml:space="preserve"><value>Προβλήματα</value></data>
+  <data name="AgentDiagNoProblems" xml:space="preserve"><value>Δεν βρέθηκαν προβλήματα.</value></data>
+  <data name="AgentDiagAccount" xml:space="preserve"><value>Λογαριασμός</value></data>
+  <data name="AgentDiagOwnerDeleted" xml:space="preserve"><value>Διαγράφηκε</value></data>
+  <data name="AgentDiagPolicy" xml:space="preserve"><value>Πολιτική</value></data>
+  <data name="AgentDiagAllowed" xml:space="preserve"><value>Επιτρέπεται από την πολιτική</value></data>
+  <data name="AgentDiagNotAllowed" xml:space="preserve"><value>Δεν επιτρέπεται από την πολιτική</value></data>
+  <data name="AgentDiagGroups" xml:space="preserve"><value>Ομάδες</value></data>
+  <data name="AgentDiagGroupsRecorded" xml:space="preserve"><value>Καταγράφηκαν στις {0}</value></data>
+  <data name="AgentDiagGroupsNever" xml:space="preserve"><value>Δεν έχουν καταγραφεί ακόμη ομάδες</value></data>
+  <data name="AgentDiagQuota" xml:space="preserve"><value>Αποθηκευτικός χώρος</value></data>
+  <data name="AgentDiagDevice" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="AgentDiagMinimum" xml:space="preserve"><value>ελάχιστη {0}</value></data>
+  <data name="AgentDiagToken" xml:space="preserve"><value>Διακριτικό</value></data>
+  <data name="AgentDiagTokenIssued" xml:space="preserve"><value>Εκδόθηκε στις {0}</value></data>
+  <data name="AgentDiagRotationPending" xml:space="preserve"><value>εκκρεμεί εναλλαγή</value></data>
+  <data name="AgentDiagSessions" xml:space="preserve"><value>Συνεδρίες συγχρονισμού (τελευταίες 7 ημέρες)</value></data>
+  <data name="AgentDiagCommitted" xml:space="preserve"><value>Ολοκληρώθηκαν</value></data>
+  <data name="AgentDiagAborted" xml:space="preserve"><value>Ακυρώθηκαν</value></data>
+  <data name="AgentDiagOpen" xml:space="preserve"><value>Ανοιχτές</value></data>
+  <data name="AgentDiagUploaded" xml:space="preserve"><value>Ανέβηκαν</value></data>
+  <data name="AgentDiagProject" xml:space="preserve"><value>Έργο</value></data>
+  <data name="AgentDiagGeneration" xml:space="preserve"><value>Γενιά</value></data>
+  <data name="AgentPolicyNotifications" xml:space="preserve"><value>Ειδοποιήσεις</value></data>
+  <data name="AgentPolicyNotificationsHint" xml:space="preserve"><value>Πότε ενημερώνονται ο κάτοχος και οι διαχειριστές για συσκευές που σταμάτησαν να συγχρονίζουν και για γεμάτους χώρους.</value></data>
+  <data name="AgentPolicyStaleDays" xml:space="preserve"><value>Συσκευή που δεν εμφανίστηκε μετά από (ημέρες)</value></data>
+  <data name="AgentPolicyStaleDaysHint" xml:space="preserve"><value>Ενημερώνει μία φορά τον κάτοχο και τους διαχειριστές όταν μια συσκευή δεν έχει επικοινωνήσει με τον διακομιστή για τόσες ημέρες. 0: απενεργοποιημένο.</value></data>
+  <data name="AgentPolicyQuotaWarning" xml:space="preserve"><value>Προειδοποίηση ορίου στο</value></data>
+  <data name="AgentPolicyQuotaWarningHint" xml:space="preserve"><value>Ενημερώνει τον κάτοχο και τους διαχειριστές όταν ένας προσωπικός χώρος φτάνει αυτό το ποσοστό του ορίου του. 0: απενεργοποιημένο.</value></data>
+  <data name="AgentProblem_area_suspended" xml:space="preserve"><value>Ένας διαχειριστής ανέστειλε τον προσωπικό χώρο: οι συσκευές δεν συγχρονίζουν.</value></data>
+  <data name="AgentProblem_deletion_scheduled" xml:space="preserve"><value>Ο κάτοχος διαγράφηκε: ο χώρος διαγράφεται όταν λήξει η περίοδος διατήρησης.</value></data>
+  <data name="AgentProblem_owner_disabled" xml:space="preserve"><value>Ο λογαριασμός του κατόχου είναι απενεργοποιημένος: ο συγχρονισμός έχει σταματήσει.</value></data>
+  <data name="AgentProblem_owner_deleted" xml:space="preserve"><value>Ο λογαριασμός του κατόχου δεν υπάρχει πλέον.</value></data>
+  <data name="AgentProblem_not_allowed" xml:space="preserve"><value>Η πολιτική δεν επιτρέπει σε αυτόν τον χρήστη τον πράκτορα πελάτη (ρόλος ή ομάδα).</value></data>
+  <data name="AgentProblem_quota_near" xml:space="preserve"><value>Ο προσωπικός χώρος πλησιάζει το όριό του.</value></data>
+  <data name="AgentProblem_quota_exceeded" xml:space="preserve"><value>Ο προσωπικός χώρος υπερβαίνει το όριό του: οι νέες αλλαγές απορρίπτονται.</value></data>
+  <data name="AgentProblem_device_stale" xml:space="preserve"><value>Η συσκευή δεν έχει επικοινωνήσει με τον διακομιστή για πολύ καιρό.</value></data>
+  <data name="AgentProblem_device_revoked" xml:space="preserve"><value>Η συσκευή ανακλήθηκε.</value></data>
+  <data name="AgentProblem_agent_outdated" xml:space="preserve"><value>Ο πράκτορας είναι παλαιότερος από την ελάχιστη έκδοση της πολιτικής και απορρίπτεται.</value></data>
+  <data name="AgentProblem_rotation_pending" xml:space="preserve"><value>Η συσκευή δεν έχει επιβεβαιώσει ακόμη μια εναλλαγή διακριτικού.</value></data>
+  <data name="AgentProblem_resync_required" xml:space="preserve"><value>Φάκελοι που πρέπει να συγχρονιστούν ξανά από την αρχή: {0}.</value></data>
+  <data name="AgentProblem_index_failed" xml:space="preserve"><value>Φάκελοι των οποίων η τελευταία ευρετηρίαση απέτυχε: {0}.</value></data>
+  <data name="AgentProblem_sync_errors" xml:space="preserve"><value>Συνεδρίες συγχρονισμού που απορρίφθηκαν ή ακυρώθηκαν τις τελευταίες 7 ημέρες: {0}.</value></data>
+  <data name="AgentProblem_never_synced" xml:space="preserve"><value>Η συσκευή δεν έχει ολοκληρώσει ποτέ συγχρονισμό.</value></data>
 </root>
