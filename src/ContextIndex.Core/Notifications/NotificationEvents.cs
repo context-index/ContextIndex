@@ -200,6 +200,10 @@ public static class NotificationEventTypes
     public const string ApiKeyCreated = "security.api_key_created";
     public const string AdminChange = "security.admin_change";
 
+    // ---------------------------------------------------------------- client agent
+    /// <summary>The client agent is available and switched off: raised once per installation in Central mode (administrators).</summary>
+    public const string ClientAgentAvailable = "agent.available";
+
     /// <summary>Test messages of the "Send test" buttons (not subscribable).</summary>
     public const string Test = "notification.test";
 }

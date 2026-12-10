@@ -7875,6 +7875,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>In den Summen der Plugins von Drittanbietern</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 erreicht die NVIDIA-GPU über den Windows-Treiber. Vulkan listet dort nur einen Software-Renderer auf, deshalb können der lokale Chat über Vulkan und WebGPU-Embeddings die GPU nicht nutzen, und ein Linux-Treiber ändert daran nichts. Der Status eines Beschleunigungspakets (des NVIDIA-CUDA-Pakets) zeigt, ob es WSL 2 unterstützt.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>über den NVIDIA-Treiber (NVML) gefunden, nicht von Vulkan: nur ein Beschleunigungspaket kann sie nutzen</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>Client-Agent</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>Mitarbeitende können Ordner von ihren Computern in private persönliche Projekte synchronisieren. Der Client-Agent bleibt ausgeschaltet, bis ein Administrator ihn in der Client-Agent-Richtlinie einschaltet.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>Der Client-Agent ist verfügbar und ausgeschaltet</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>Client-Agent verfügbar</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' ist kein gültiger Eintrag (1-256 Zeichen ohne Steuerzeichen und ohne Leerzeichen am Anfang oder Ende) oder steht doppelt in der Liste.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' ist keiner der erlaubten Werte: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Das Speicherkontingent pro Benutzer muss mindestens so gross sein wie die maximale Dateigrösse.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' ist keine Rolle (Administrator, Maintainer oder Reader) oder steht doppelt in der Liste.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Höchstens {0} Einträge sind erlaubt.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' ist keine Versionsnummer (zum Beispiel 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>Synchronisierung durch den Client-Agent</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>Schritte der Einrichtung</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>Nutzungsstatistik</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>Mehr Hilfe</value></data>

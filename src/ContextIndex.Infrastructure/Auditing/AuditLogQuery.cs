@@ -19,7 +19,7 @@ public sealed record AuditFilter
     public string? Action { get; init; }
     /// <summary>An area ("user", "chat", ...): every action of the area.</summary>
     public string? Area { get; init; }
-    /// <summary>ui, api, mcp, cli or system.</summary>
+    /// <summary>ui, api, mcp, cli, system or agent.</summary>
     public string? Channel { get; init; }
     public string? Target { get; init; }
     public DateTimeOffset? From { get; init; }

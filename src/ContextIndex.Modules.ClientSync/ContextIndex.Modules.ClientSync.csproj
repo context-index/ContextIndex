@@ -1,0 +1,22 @@
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>ContextIndex.Modules.ClientSync</RootNamespace>
+    <Description>Client agent: devices, enrollment codes, personal projects, synced folders and their sync sessions, the per-user storage area and the client agent policy.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+    <InternalsVisibleTo Include="ContextIndex.Web.Tests" />
+  </ItemGroup>
+</Project>

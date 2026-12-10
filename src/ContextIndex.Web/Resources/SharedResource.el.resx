@@ -7875,6 +7875,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Στα σύνολα των προσθέτων τρίτων</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>Το WSL 2 φτάνει στην GPU της NVIDIA μέσω του προγράμματος οδήγησης των Windows. Το Vulkan εκεί εμφανίζει μόνο έναν renderer λογισμικού, επομένως η τοπική συνομιλία μέσω Vulkan και οι ενσωματώσεις WebGPU δεν μπορούν να χρησιμοποιήσουν την GPU, και η εγκατάσταση οδηγού Linux δεν το αλλάζει. Η κατάσταση ενός πακέτου επιτάχυνσης (του πακέτου NVIDIA CUDA) δείχνει αν υποστηρίζει το WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>βρέθηκε μέσω του προγράμματος οδήγησης NVIDIA (NVML), όχι από το Vulkan: μόνο ένα πακέτο επιτάχυνσης μπορεί να τη χρησιμοποιήσει</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>Πράκτορας πελάτη</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>Οι υπάλληλοι μπορούν να συγχρονίζουν φακέλους από τους υπολογιστές τους σε ιδιωτικά προσωπικά έργα. Ο πράκτορας πελάτη παραμένει απενεργοποιημένος μέχρι να τον ενεργοποιήσει ένας διαχειριστής στην πολιτική του πράκτορα πελάτη.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι διαθέσιμος και απενεργοποιημένος</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>Διαθέσιμος πράκτορας πελάτη</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρη καταχώριση (1-256 χαρακτήρες χωρίς χαρακτήρες ελέγχου ή κενά στην αρχή και στο τέλος) ή αναφέρεται δύο φορές.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι μία από τις επιτρεπόμενες τιμές: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Το όριο αποθήκευσης ανά χρήστη πρέπει να είναι τουλάχιστον όσο το μέγιστο μέγεθος αρχείου.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι ρόλος (Administrator, Maintainer ή Reader) ή αναφέρεται δύο φορές.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Επιτρέπονται έως {0} καταχωρίσεις.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι αριθμός έκδοσης (για παράδειγμα 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>Συγχρονισμός πράκτορα πελάτη</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>Βήματα ρύθμισης</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>Περισσότερη βοήθεια</value></data>

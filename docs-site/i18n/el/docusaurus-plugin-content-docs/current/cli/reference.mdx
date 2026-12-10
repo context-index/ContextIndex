@@ -4658,7 +4658,7 @@ contextindex logs query [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--cursor <cursor>` | Ο cursor της επόμενης σελίδας. |
 | `--limit <n>` | Εγγραφές ανά σελίδα. |
 
@@ -4688,7 +4688,7 @@ contextindex logs tail [--stream <stream>] [--text <text>] [--level <level>] [--
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 
 ### `contextindex logs status` {#logs-status}
 
@@ -4744,7 +4744,7 @@ contextindex logs export [--stream <stream>] [--text <text>] [--level <level>] [
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--format <format>` | jsonl (προεπιλογή) ή csv. |
 | `--output <file>` | Πού θα αποθηκευτεί το αρχείο (αρχείο ή φάκελος· προεπιλογή: το όνομα αρχείου του διακομιστή στον τρέχοντα φάκελο). |
 
@@ -4795,7 +4795,7 @@ contextindex logs email [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Ένα request id. |
 | `--user <id>` | Ένα id χρήστη. |
 | `--project <id>` | Ένα έργο. |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--files-from <date>` | Αποστολή των αρχείων από αυτή την ημέρα. |
 | `--files-to <date>` | Αποστολή των αρχείων έως αυτή την ημέρα. |
 
@@ -4944,7 +4944,7 @@ contextindex audit query [--actor <text>] [--action <action>] [--area <area>] [-
 | `--actor <text>` | Μέρος του εκτελούντος (ή ένα id χρήστη). |
 | `--action <action>` | Μια ενέργεια του καταλόγου ή μέρος ενός ονόματος. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--target <text>` | Μέρος του στόχου. |
 | `--from <time>` | Από (UTC, ISO 8601). |
 | `--to <time>` | Έως (UTC, αποκλειστικά). |
@@ -4971,7 +4971,7 @@ contextindex audit export [--actor <text>] [--action <action>] [--area <area>] [
 | `--actor <text>` | Μέρος του εκτελούντος (ή ένα id χρήστη). |
 | `--action <action>` | Μια ενέργεια του καταλόγου ή μέρος ενός ονόματος. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli ή system. |
+| `--channel <channel>` | ui, api, mcp, cli, system ή agent. |
 | `--target <text>` | Μέρος του στόχου. |
 | `--from <time>` | Από (UTC, ISO 8601). |
 | `--to <time>` | Έως (UTC, αποκλειστικά). |

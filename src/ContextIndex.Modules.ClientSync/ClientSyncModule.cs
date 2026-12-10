@@ -1,0 +1,28 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.Core.Events;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace ContextIndex.Modules.ClientSync;
+
+public static class ClientSyncModule
+{
+    /// <summary>
+    /// Registers the client agent module (a core feature, free, off until an administrator enables its policy). Hosts provide
+    /// <see cref="IClientSyncDb"/>. <paramref name="central"/>: the server runs in Central mode (the only mode that offers the client agent).
+    /// <paramref name="backgroundServices"/> (web host): raises the administrator notice once the server has started.
+    /// </summary>
+    public static IServiceCollection AddClientSyncModule(this IServiceCollection services, bool central, bool backgroundServices)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(new ClientAgentDeployment(central));
+        services.TryAddSingleton<ClientAgentPolicyService>();
+        services.AddSingleton<IDomainEventHandler<SettingsChanged>>(sp => sp.GetRequiredService<ClientAgentPolicyService>());
+        services.TryAddSingleton<ClientAgentNotice>();
+        if (backgroundServices) services.AddHostedService<ClientAgentNoticeService>();
+        return services;
+    }
+}

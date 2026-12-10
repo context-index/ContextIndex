@@ -52,7 +52,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | <span class="ci-ui" data-key="Time">Ώρα</span> | Πότε συνέβη, στη ζώνη ώρας του διακομιστή· η συμβουλή εργαλείου εμφανίζει την ώρα UTC. |
 | <span class="ci-ui" data-key="Actor">Εκτελών</span> | Ποιος το εκτέλεσε: το εμφανιζόμενο όνομα του χρήστη, με το διαπιστευτήριο από κάτω όταν δεν επρόκειτο για συνεδρία σύνδεσης (`apikey:…`, `oauth:…`)· `system` για ενέργειες του διακομιστή· `cli:<user>` για τη γραμμή εντολών· το όνομα χρήστη που εισήχθη για αποτυχημένες συνδέσεις (`?` όταν δεν είναι γνωστό κανένα). |
-| <span class="ci-ui" data-key="Channel">Κανάλι</span> | <span class="ci-ui" data-key="AuditChannelUi">Διεπαφή χρήστη</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Γραμμή εντολών</span> ή <span class="ci-ui" data-key="AuditChannelSystem">Σύστημα</span>· `–` για εγγραφές που γράφτηκαν πριν αρχίσει η καταγραφή καναλιών. |
+| <span class="ci-ui" data-key="Channel">Κανάλι</span> | <span class="ci-ui" data-key="AuditChannelUi">Διεπαφή χρήστη</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Γραμμή εντολών</span>, <span class="ci-ui" data-key="AuditChannelSystem">Σύστημα</span> ή <span class="ci-ui" data-key="AuditChannelAgent">Πράκτορας πελάτη</span>· `–` για εγγραφές που γράφτηκαν πριν αρχίσει η καταγραφή καναλιών. |
 | <span class="ci-ui" data-key="Action">Ενέργεια</span> | Ένα σταθερό αναγνωριστικό, όπως `login.failed` ή `permission.granted`· η συμβουλή εργαλείου αναφέρει τι καταγράφει ([κάθε ενέργεια](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Στόχος</span> | Σε τι εφαρμόστηκε: ένα όνομα χρήστη, ένα έργο, μια οντότητα ασφαλείας (`User:…`, `Role:…`, `Group:…`), ένα κλειδί API, μια ρύθμιση ή `–`. |
 | <span class="ci-ui" data-key="Result">Αποτέλεσμα</span> | <span class="ci-ui" data-key="Success">Επιτυχία</span> ή <span class="ci-ui" data-key="Failure">Αποτυχία</span>. |
@@ -758,6 +758,13 @@ import Screenshot from '@site/src/components/Screenshot';
 | `usage-statistics.registration-failed` | Η καταχώριση στον δέκτη στατιστικών χρήσης απέτυχε. |
 | `usage-statistics.send-failed` | Η αποστολή της αναφοράς στατιστικών χρήσης απέτυχε. |
 | `usage-statistics.pruned` | Διαγράφηκαν δεδομένα στατιστικών χρήσης που είχαν υπερβεί την περίοδο διατήρησής τους. |
+
+**Πράκτορας πελάτη**
+
+| Ενέργεια | Τι καταγράφεται |
+|---|---|
+| `agent.policy-changed` | Η πολιτική του πράκτορα πελάτη άλλαξε (ενεργοποίηση, επιτρεπόμενοι ρόλοι, ομάδες και χρήστες, όρια χώρου και άλλα όρια, εξαιρέσεις, σάρωση μυστικών, διάρκεια ισχύος κωδικών και διακριτικών, προσωπική ευρετηρίαση, ενημερώσεις: παλιό → νέο). |
+| `agent.notice-raised` | Οι διαχειριστές ενημερώθηκαν μία φορά ότι ο πράκτορας πελάτη είναι διαθέσιμος και απενεργοποιημένος (λειτουργία Central, πολιτική απενεργοποιημένη). |
 
 Ενέργειες που μετονομάστηκαν (οι παλαιότερες καταχωρίσεις διατηρούν το παλιό όνομα· τα φίλτρα βρίσκουν και τα δύο): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

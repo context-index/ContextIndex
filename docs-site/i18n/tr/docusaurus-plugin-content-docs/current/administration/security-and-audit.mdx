@@ -53,7 +53,7 @@ kullanıldığı veya reddedildiği kaydedilir.
 |---|---|
 | <span class="ci-ui" data-key="Time">Zaman</span> | Olayın gerçekleştiği zaman, sunucunun saat diliminde gösterilir; araç ipucu UTC zamanını gösterir. |
 | <span class="ci-ui" data-key="Actor">Gerçekleştiren</span> | Eylemi gerçekleştiren: kullanıcının görünen adı; bir oturum açma oturumu kullanılmadığında altında kimlik bilgisi (`apikey:…`, `oauth:…`); sunucu eylemleri için `system`; komut satırı için `cli:<user>`; başarısız oturum açmalarda girilen kullanıcı adı (bilinmiyorsa `?`). |
-| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Kullanıcı arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Komut satırı</span> veya <span class="ci-ui" data-key="AuditChannelSystem">Sistem</span>; kanallar kaydedilmeye başlamadan önce yazılan kayıtlar için `–`. |
+| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Kullanıcı arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Komut satırı</span>, <span class="ci-ui" data-key="AuditChannelSystem">Sistem</span> veya <span class="ci-ui" data-key="AuditChannelAgent">İstemci aracı</span>; kanallar kaydedilmeye başlamadan önce yazılan kayıtlar için `–`. |
 | <span class="ci-ui" data-key="Action">Eylem</span> | `login.failed` veya `permission.granted` gibi sabit bir kimlik; araç ipucu neyi kaydettiğini açıklar ([tüm eylemler](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Hedef</span> | Eylemin uygulandığı öğe: bir kullanıcı adı, proje, güvenlik sorumlusu (`User:…`, `Role:…`, `Group:…`), API anahtarı, ayar veya `–`. |
 | <span class="ci-ui" data-key="Result">Sonuç</span> | <span class="ci-ui" data-key="Success">Başarılı</span> veya <span class="ci-ui" data-key="Failure">Başarısız</span>. |
@@ -759,6 +759,13 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `usage-statistics.registration-failed` | Kullanım istatistikleri alıcısına kaydolma başarısız oldu. |
 | `usage-statistics.send-failed` | Kullanım istatistikleri raporunun gönderilmesi başarısız oldu. |
 | `usage-statistics.pruned` | Saklama süresini aşan kullanım istatistikleri verileri silindi. |
+
+**agent**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `agent.policy-changed` | İstemci aracı ilkesi değiştirildi (etkinlik, izin verilen roller, gruplar ve kullanıcılar, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler: eski → yeni). |
+| `agent.notice-raised` | Yöneticilere istemci aracının kullanılabilir ve kapalı olduğu bir kez bildirildi (Central modu, ilke kapalı). |
 
 Yeniden adlandırılan eylemler (eski kayıtlar eski adı korur; filtreler her ikisini de bulur): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

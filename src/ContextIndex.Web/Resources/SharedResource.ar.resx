@@ -7875,6 +7875,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>ضمن مجاميع المكوّنات الإضافية الخارجية</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows. لا يعرض Vulkan هناك سوى مُصيِّر برمجي، لذلك لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدام البطاقة، ولا يغيّر تثبيت مشغّل لينكس هذا الوضع. وتبيّن حالة حزمة التسريع (حزمة NVIDIA CUDA) ما إذا كانت تدعم WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>وكيل العميل</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>يمكن للموظفين مزامنة المجلدات من حواسيبهم إلى مشاريع شخصية خاصة. ويظل وكيل العميل معطَّلًا إلى أن يشغّله أحد المسؤولين في سياسة وكيل العميل.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>وكيل العميل متاح وهو معطَّل حاليًا</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>وكيل العميل متاح</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' ليس إدخالًا صالحًا (من 1 إلى 256 حرفًا دون أحرف تحكم أو مسافات في البداية أو النهاية)، أو أنه مُدرَج مرتين.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' ليست من القيم المسموح بها: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>يجب ألا تقل حصة التخزين لكل مستخدم عن الحد الأقصى لحجم الملف.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' ليس دورًا (Administrator أو Maintainer أو Reader)، أو أنه مُدرَج مرتين.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>يُسمح بـ {0} إدخال كحد أقصى.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' ليس رقم إصدار (مثل 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>مزامنة وكيل العميل</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>خطوات الإعداد</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>مزيد من المساعدة</value></data>
