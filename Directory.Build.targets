@@ -57,17 +57,4 @@
       <RuntimeTargetsCopyLocalItems Remove="@(_ContextIndexTreeSitterUnused);@(_ContextIndexTreeSitterOtherPlatform)" />
     </ItemGroup>
   </Target>
-
-  <!-- RID-specific .NET tool packages (ContextIndex.Cli, ContextIndex.Agent; Directory.Build.props, ContextIndexToolRuntimeIdentifiers): the
-       multi-RID `dotnet pack` packs every platform except ContextIndexToolRuntimeIdentifiersPackedSeparately (osx-x64: another ONNX Runtime
-       version, so its own restore: `dotnet pack -r osx-x64`, .github/workflows/release.yml). The pointer package keeps listing every platform. -->
-  <Target Name="ContextIndexToolRuntimeIdentifiersToPack" BeforeTargets="ComputeToolPackageRuntimeIdentifiersToPack"
-          Condition="'$(PackAsTool)' == 'true' and '$(RuntimeIdentifier)' == '' and '$(ToolPackageRuntimeIdentifiers)' != ''">
-    <ItemGroup>
-      <_ContextIndexToolRid Include="$(ToolPackageRuntimeIdentifiers)" />
-      <_ContextIndexToolRidSeparate Include="$(ContextIndexToolRuntimeIdentifiersPackedSeparately)" />
-      <_ContextIndexToolRid Remove="@(_ContextIndexToolRidSeparate)" />
-      <ToolPackageRuntimeIdentifiersToPack Include="@(_ContextIndexToolRid)" />
-    </ItemGroup>
-  </Target>
 </Project>

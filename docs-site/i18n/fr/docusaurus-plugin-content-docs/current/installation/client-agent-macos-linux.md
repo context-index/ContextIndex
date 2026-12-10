@@ -15,7 +15,7 @@ autre utilisateur.
 
 | Plateforme | Paquet | Installe |
 |---|---|---|
-| macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`, la commande `/usr/local/bin/contextindex-agent`, le LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
+| macOS (Apple Silicon ; Intel : `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`, `…-osx-x64.pkg` | `/usr/local/contextindex-agent/`, la commande `/usr/local/bin/contextindex-agent`, le LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
 | Debian, Ubuntu (x64, ARM64) | `contextindex-agent-<version>-linux-x64.deb`, `…-linux-arm64.deb` | `/usr/bin/contextindex-agent`, l'unité utilisateur systemd `contextindex-agent.service`, `/etc/contextindex-agent/agent.json` |
 | Fedora, RHEL, AlmaLinux, Rocky Linux (x64, ARM64) | `contextindex-agent-<version>-linux-x64.rpm`, `…-linux-arm64.rpm` | la même chose que le paquet Debian |
 
@@ -24,6 +24,8 @@ L'installation des paquets nécessite des droits d'administrateur ; l'agent lui-
 jamais en tant que root.
 
 ## macOS {#macos}
+
+Sur un Mac Intel, prenez `contextindex-agent-<version>-osx-x64.pkg` ; tout le reste est identique.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /

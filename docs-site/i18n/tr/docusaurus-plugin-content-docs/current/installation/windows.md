@@ -7,12 +7,13 @@ description: "Windows x64 üzerinde sürüm arşivinden ContextIndex kurulumu: i
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64)** üzerinde sürüm arşivinden kurulum anlatılmaktadır. Bir ekip sunucusu için bu sayfayı
+Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64 veya ARM64)** üzerinde sürüm arşivinden kurulum anlatılmaktadır. Bir ekip sunucusu için bu sayfayı
 [Dağıtım modları](../administration/deployment-modes) ile birlikte okuyun.
 
 ## Gereksinimler {#requirements}
 
-- Windows x64. Windows on ARM için sürüm arşivi yoktur.
+- Windows x64 veya ARM üzerinde Windows (ARM64). ARM üzerinde Windows'ta `win-x64` yerine `win-arm64` dosyalarını (arşiv ve MSI)
+  kullanın; tüm adımlar aynıdır. Yerel yapay zekâ sohbeti orada CPU üzerinde çalışır ([Windows ARM64 ve Intel Mac'ler](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - .NET kurulumu gerekmez: arşiv, çalışma zamanını içerir.
 - İsteğe bağlı: Git bilgilerini kullanan dizinleme (dallar, commit'ler, commit edilmemiş
   değişiklikler, Git referansları, uzak yansılar) için `PATH` üzerinde [Git for Windows](https://git-scm.com/download/win).

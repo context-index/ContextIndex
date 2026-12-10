@@ -121,7 +121,9 @@ sudo -u contextindex contextindex --data /var/lib/contextindex info
 ## macOS {#macos}
 
 Η αρχειοθήκη για macOS προορίζεται για **Apple Silicon** (`osx-arm64`, M1 και νεότερα· το `uname -m` εκτυπώνει `arm64`). Δεν υπάρχει αρχειοθήκη ούτε πακέτο
-εργαλείου .NET για Mac με Intel· σε αυτά μπορείτε να κάνετε δόμηση από τον πηγαίο κώδικα (`dotnet publish src/ContextIndex.Cli -c Release -r osx-x64`, δεν έχει δοκιμαστεί).
+εργαλείου .NET για Mac με Intel: το ONNX Runtime δεν διαθέτει έκδοση για Mac με Intel μετά την 1.23.2, γι’ αυτό ο διακομιστής και το CLI του δεν
+δομούνται για αυτά. Ένα Mac με Intel μπορεί να χρησιμοποιήσει τον [πράκτορα πελάτη](../installation/client-agent.md) με έναν διακομιστή σε άλλον υπολογιστή
+([Απαιτήσεις συστήματος](../getting-started/system-requirements.md#windows-arm64-and-intel-macs)).
 
 1. **Αφαιρέστε την καραντίνα.** Ένα πρόγραμμα περιήγησης επισημαίνει τα αρχεία που λαμβάνονται και στη συνέχεια το Gatekeeper αρνείται να εκτελέσει το CLI και
    τις εγγενείς βιβλιοθήκες του (τα δυαδικά αρχεία έχουν υπογραφή ad hoc και δεν έχουν επικυρωθεί από την Apple). Αφού [επαληθεύσετε τη λήψη](../installation/verify-download.md),
@@ -204,9 +206,9 @@ contextindex --help
 ```
 
 Στα Windows, η δόμηση χρησιμοποιεί την παραλλαγή DirectML του ONNX Runtime (ενσωματώσεις σε GPU), η οποία υπάρχει μόνο για Windows. Γι’ αυτό το `dotnet pack`
-γράφει μόνο το `ContextIndex.Cli.win-x64.<version>.nupkg` και αναφέρει σφάλματα για τις άλλες πλατφόρμες (`linux-x64`, `linux-arm64`, `osx-arm64`)·
+γράφει μόνο το `ContextIndex.Cli.win-x64.<version>.nupkg` και αναφέρει σφάλματα για τις άλλες πλατφόρμες (`win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`)·
 το πακέτο είναι παρ’ όλα αυτά χρησιμοποιήσιμο. Εγκαταστήστε το με το δικό του όνομα, `ContextIndex.Cli.win-x64`. Με το `-p:ContextIndexDirectML=false`,
-το pack γράφει και τα πέντε πακέτα (με την παραλλαγή CPU του ONNX Runtime) και το `dotnet tool install -g ContextIndex.Cli …` λειτουργεί όπως με τα πακέτα
+το pack γράφει και τα έξι πακέτα (με την παραλλαγή CPU του ONNX Runtime) και το `dotnet tool install -g ContextIndex.Cli …` λειτουργεί όπως με τα πακέτα
 μιας έκδοσης.
 
 **Linux και macOS:**

@@ -26,7 +26,13 @@ VERSION=${1:?version}; RID=${2:?rid}; OUT=${3:?output directory}
 COMMIT=${4:-$(git rev-parse HEAD 2>/dev/null || true)}
 TIMESTAMP=${5:-}
 REPOSITORY=${6:-}
-case "$RID" in win-x64|linux-x64|linux-arm64|osx-arm64|osx-x64|win-arm64) ;; *) echo "error: unsupported RID $RID" >&2; exit 1 ;; esac
+# The server's platforms (Directory.Build.props, ContextIndexToolRuntimeIdentifiers). Not osx-x64: ONNX Runtime has no Intel Mac build after
+# 1.23.2, so Intel Macs get only the client agent (build-agent-artifact.sh).
+case "$RID" in
+  win-x64|win-arm64|linux-x64|linux-arm64|osx-arm64) ;;
+  osx-x64) echo "error: the server is not built for osx-x64 (ONNX Runtime has no Intel Mac build after 1.23.2); Intel Macs get only the client agent (build-agent-artifact.sh)" >&2; exit 1 ;;
+  *) echo "error: unsupported RID $RID" >&2; exit 1 ;;
+esac
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 RELEASE_VERSION=$VERSION; [ "$VERSION" = "dev" ] && RELEASE_VERSION=""

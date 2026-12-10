@@ -7,12 +7,13 @@ description: "تثبيت ContextIndex من أرشيف الإصدار على Wind
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-تشرح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **Windows 10 أو 11 (x64)** لاستخدامك الشخصي. لإعداد خادم لفريق، اقرأها مع
+تشرح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **Windows 10 أو 11 (x64 أو ARM64)** لاستخدامك الشخصي. لإعداد خادم لفريق، اقرأها مع
 [أوضاع النشر](../administration/deployment-modes).
 
 ## المتطلبات {#requirements}
 
-- Windows x64. لا يتوفر أرشيف إصدار لنظام Windows على ARM.
+- Windows x64، أو Windows على ARM ‏(ARM64). على Windows على ARM، استخدم ملفات `win-arm64` بدلًا من `win-x64` (الأرشيف وحزمة MSI)؛ وتبقى
+  كل الخطوات كما هي. وتعمل محادثة الذكاء الاصطناعي المحلية هناك على CPU ([Windows ARM64 وأجهزة Mac بمعالجات Intel](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - لا تحتاج إلى تثبيت .NET؛ إذ يحتوي الأرشيف على بيئة التشغيل.
 - اختياري: [Git for Windows](https://git-scm.com/download/win) ضمن `PATH`، لدعم معلومات Git أثناء الفهرسة (الفروع والإيداعات والتغييرات غير المودَعة
   ومراجع Git والمرايا البعيدة).

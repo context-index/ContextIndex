@@ -15,14 +15,14 @@
     .NET tool package ContextIndex.Agent, command "contextindex-agent" (docs: installation/client-agent, "As a .NET tool"): the same program as
     the archives, framework-dependent (it runs on the .NET 11 runtime of the .NET 11 SDK), in the same RID-specific layout as ContextIndex.Cli:
     the pointer package ContextIndex.Agent.<version>.nupkg plus ContextIndex.Agent.<rid>.<version>.nupkg per platform with only that platform's
-    SQLite library. The RIDs are those of the agent archives (ContextIndexToolRuntimeIdentifiers). No apphost: the shim that `dotnet tool
+    SQLite library. The RIDs are those of the agent archives (ContextIndexAgentRuntimeIdentifiers). No apphost: the shim that `dotnet tool
     install` creates starts it with `dotnet contextindex-agent.dll`. Checked by scripts/release/check-cli-tool-packages.py (tool "agent").
   -->
   <PropertyGroup>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>contextindex-agent</ToolCommandName>
     <PackageId>ContextIndex.Agent</PackageId>
-    <ToolPackageRuntimeIdentifiers>$(ContextIndexToolRuntimeIdentifiers)</ToolPackageRuntimeIdentifiers>
+    <ToolPackageRuntimeIdentifiers>$(ContextIndexAgentRuntimeIdentifiers)</ToolPackageRuntimeIdentifiers>
     <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
     <UseAppHost Condition="'$(_IsPacking)' == 'true'">false</UseAppHost>
     <Authors>Husam Ebish</Authors>

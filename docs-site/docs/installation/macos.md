@@ -7,13 +7,14 @@ description: "Install ContextIndex from the release archive on a Mac with Apple 
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-This page installs the release archive on a **Mac with Apple Silicon** (M1 or later). For a **Mac with an Intel processor**, take the
-`osx-x64` files instead of `osx-arm64` (archive and package); every step is the same. `uname -m` prints `arm64` on Apple Silicon and
-`x86_64` on Intel.
+This page installs the release archive on a **Mac with Apple Silicon** (M1 or later; `uname -m` prints `arm64`). There is no server
+for **Intel Macs** (`uname -m` prints `x86_64`): ONNX Runtime has no Intel Mac build after 1.23.2. An Intel Mac can use the
+[client agent](./client-agent) with a server on another computer
+([System requirements](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## Requirements {#requirements}
 
-- macOS on Apple Silicon (`osx-arm64`) or on Intel (`osx-x64`).
+- macOS on Apple Silicon (`osx-arm64`).
 - No .NET installation: the archive contains the runtime.
 - Optional: Git for Git-aware indexing. macOS offers to install the Command Line Tools the first time you run `git`
   (`xcode-select --install`), or use Homebrew (`brew install git`).
@@ -22,8 +23,7 @@ The local AI chat runs on the CPU on macOS (Apple Silicon's CPU is fast; Context
 [System requirements](../getting-started/system-requirements#gpu-optional). Embedding models can use CoreML on Apple Silicon
 (*Apple GPU / Neural Engine*) when an administrator chooses it under
 [Models & Embeddings → Hardware](../user-guide/models-and-embeddings#hardware); this is not verified on real hardware yet, and any
-failure falls back to the CPU. On an Intel Mac, embeddings and the local AI chat run on the CPU only
-([Windows ARM64 and Intel Macs](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
+failure falls back to the CPU.
 
 ## Installer package {#installer-package}
 

@@ -14,7 +14,7 @@ computador à sua própria conta; nada do que um pacote instala consegue ler as 
 
 | Plataforma | Pacote | Instala |
 |---|---|---|
-| macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`, o comando `/usr/local/bin/contextindex-agent`, o LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
+| macOS (Apple Silicon; Intel: `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`, `…-osx-x64.pkg` | `/usr/local/contextindex-agent/`, o comando `/usr/local/bin/contextindex-agent`, o LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
 | Debian, Ubuntu (x64, ARM64) | `contextindex-agent-<version>-linux-x64.deb`, `…-linux-arm64.deb` | `/usr/bin/contextindex-agent`, a unidade de utilizador do systemd `contextindex-agent.service`, `/etc/contextindex-agent/agent.json` |
 | Fedora, RHEL, AlmaLinux, Rocky Linux (x64, ARM64) | `contextindex-agent-<version>-linux-x64.rpm`, `…-linux-arm64.rpm` | o mesmo que o pacote Debian |
 
@@ -22,6 +22,8 @@ Verifique primeiro a transferência com o `SHA256SUMS.txt` da versão ([Verifica
 dos pacotes requer direitos de administrador; o próprio agente é sempre executado como o utilizador com sessão iniciada, nunca como root.
 
 ## macOS {#macos}
+
+Num Mac Intel, use `contextindex-agent-<version>-osx-x64.pkg`; tudo o resto é igual.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /
