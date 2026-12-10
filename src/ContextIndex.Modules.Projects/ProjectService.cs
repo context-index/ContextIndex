@@ -124,6 +124,75 @@ public sealed class ProjectService(
         }
     }
 
+    /// <summary>
+    /// Adds a folder synced by the client agent to a personal project (client agent module only): <see cref="GitMode.ClientSync"/>, no server
+    /// path, a name unique in the project derived from <paramref name="displayName"/>. <paramref name="stage"/> adds the module's row of the
+    /// folder to the same unit of work. Not audited here: the module audits <c>agent.source-added</c> (names stay the owner's).
+    /// </summary>
+    internal async Task<SourceFolder> AddClientSyncFolderAsync(string projectId, string displayName, SourceKind kind, Action<SourceFolder> stage,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        if (!await IsPersonalAsync(projectId, cancellationToken)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
+        var project = await db.Projects.Include(p => p.Folders).FirstOrDefaultAsync(p => p.Id == projectId, cancellationToken)
+                      ?? throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, projectId));
+        if (await IsBeingDeletedAsync(projectId, cancellationToken))
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectBeingDeleted, projectId));
+        if (project.Folders.Count >= ProjectValidation.MaxFolders) throw ValidationException.For(nameof(Project.Folders), ServiceMessages.ProjectTooManyFolders);
+        var folder = new SourceFolder
+        {
+            ProjectId = projectId, Name = UniqueFolderName(project, displayName), Path = "", Kind = kind, GitMode = GitMode.ClientSync,
+            // The agent already applied .gitignore on the employee's computer; the knowledge is a developer's working copy.
+            RespectGitIgnore = false, Scope = KnowledgeScope.Local,
+        };
+        ProjectValidation.ValidateFolder(folder);
+        project.Folders.Add(folder);
+        db.SourceFolders.Add(folder);
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+        stage(folder);
+        await db.SaveChangesAsync(cancellationToken);
+        await events.PublishAsync(new ProjectChanged(projectId, "updated"), cancellationToken);
+        return folder;
+    }
+
+    /// <summary>
+    /// Removes a folder synced by the client agent from its personal project with its indexed documents (client agent module only; the module
+    /// audits <c>agent.source-removed</c>). False when the folder is not a synced folder of the project.
+    /// </summary>
+    internal async Task<bool> RemoveClientSyncFolderAsync(string projectId, Guid folderId, CancellationToken cancellationToken = default)
+    {
+        var folder = await db.SourceFolders.FirstOrDefaultAsync(f => f.Id == folderId && f.ProjectId == projectId, cancellationToken);
+        if (folder is null || folder.GitMode != GitMode.ClientSync) return false;
+        db.SourceFolders.Remove(folder);
+        await db.SaveChangesAsync(cancellationToken);
+        await index.DeleteSourceAsync(projectId, folderId, cancellationToken);
+        await events.PublishAsync(new ProjectChanged(projectId, "updated"), cancellationToken);
+        return true;
+    }
+
+    /// <summary>Sets the kind of a folder synced by the client agent (detected from its first manifest); false when it is not one.</summary>
+    internal async Task<bool> SetClientSyncFolderKindAsync(Guid folderId, SourceKind kind, CancellationToken cancellationToken = default)
+    {
+        var folder = await db.SourceFolders.FirstOrDefaultAsync(f => f.Id == folderId, cancellationToken);
+        if (folder is null || folder.GitMode != GitMode.ClientSync) return false;
+        if (folder.Kind == kind) return true;
+        folder.Kind = kind;
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    /// <summary>A folder name (slug) from the agent's display name, unique in the project (<c>app</c>, <c>app-2</c>, ...).</summary>
+    private static string UniqueFolderName(Project project, string displayName)
+    {
+        var slug = ProjectValidation.Slugify(displayName ?? "");
+        if (slug.Length > 56) slug = slug[..56].TrimEnd('-', '_');
+        if (!ProjectValidation.IsValidSlug(slug)) slug = "folder";
+        var taken = project.Folders.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var name = slug;
+        for (var n = 2; taken.Contains(name); n++) name = $"{slug}-{n}";
+        return name;
+    }
+
     private async Task<Project> CreateCoreAsync(AccessScope scope, Project project, ProjectStorageRequest? storage, Action? stage, CancellationToken cancellationToken)
     {
         var personal = stage is not null;
@@ -411,6 +480,23 @@ public sealed class ProjectService(
         id = id.Trim().ToLowerInvariant();
         // Another user's personal project does not exist for this caller (its area is deleted through the client agent administration).
         if (scope.IsHidden(id)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
+        return await RequestDeletionCoreAsync(scope, id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Requests the deletion of a personal project on behalf of its owner (client agent module only: the owner's agent removes a synced folder
+    /// with its server copy; the owner is no administrator and never manages the project otherwise). Same steps as
+    /// <see cref="RequestDeletionAsync"/>.
+    /// </summary>
+    internal async Task<ProjectDeletionStatus> RequestPersonalDeletionAsync(AccessScope actor, string id, CancellationToken cancellationToken = default)
+    {
+        id = id.Trim().ToLowerInvariant();
+        if (!await IsPersonalAsync(id, cancellationToken)) throw new NotFoundException(ServiceMessages.Format(ServiceMessages.ProjectNotFound, id));
+        return await RequestDeletionCoreAsync(actor, id, cancellationToken);
+    }
+
+    private async Task<ProjectDeletionStatus> RequestDeletionCoreAsync(AccessScope scope, string id, CancellationToken cancellationToken)
+    {
         var actor = await AuditContext.CurrentAsync();
         var journal = await db.ProjectDeletions.FirstOrDefaultAsync(d => d.ProjectId == id, cancellationToken);
         if (journal is not null && ProjectDeletionStates.IsUnfinished(journal.State))
@@ -439,7 +525,8 @@ public sealed class ProjectService(
             journal = new ProjectDeletion { ProjectId = id };
             db.ProjectDeletions.Add(journal);
         }
-        journal.ProjectName = project.Name;
+        // A personal project's name is its owner's: the journal (and the audit entries written from it) name it by its id.
+        journal.ProjectName = await IsPersonalAsync(id, cancellationToken) ? id : project.Name;
         journal.State = ProjectDeletionStates.Pending;
         journal.RequestedAt = DateTimeOffset.UtcNow;
         journal.RequestedBy = scope.DisplayName;
@@ -466,7 +553,7 @@ public sealed class ProjectService(
         await audit.WriteAsync(new AuditEvent
         {
             Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.deletion-requested", Target = id,
-            Details = $"Project '{project.Name}' is being deleted: indexing is cancelled, its databases are removed, then the project. " +
+            Details = $"Project '{journal.ProjectName}' is being deleted: indexing is cancelled, its databases are removed, then the project. " +
                       "Original source files are untouched.",
         }, CancellationToken.None);
         logger.LogInformation("Deletion of project {ProjectId} requested by {Actor}", id, scope.DisplayName);

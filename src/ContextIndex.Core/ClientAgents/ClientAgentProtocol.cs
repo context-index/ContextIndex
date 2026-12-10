@@ -262,7 +262,8 @@ public sealed record ClientSourceInfo
     public Guid? ActiveDeviceId { get; init; }
     /// <summary>One of <see cref="ClientSourceStates"/>.</summary>
     public string State { get; init; } = ClientSourceStates.Active;
-    /// <summary>The detected kind, once the first manifest is committed.</summary>
+    /// <summary>The detected kind, once the first manifest is committed (<c>Documentation</c>, <c>Code</c> or <c>Mixed</c>).</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<Projects.SourceKind>))]
     public Projects.SourceKind? Kind { get; init; }
     public int FileCount { get; init; }
     public long TotalBytes { get; init; }

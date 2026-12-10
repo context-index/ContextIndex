@@ -53,6 +53,32 @@ Bir klasör aynı anda yalnızca bir cihaz tarafından eşitlenir. Aynı sahibin
 yapana kadar `409 source-taken-over` alır: bu çağrıdan sonra klasörü o cihaz eşitler, önceki cihazın açık oturumu iptal edilir ve önceki cihaz
 o andan itibaren `409 source-taken-over` alır. Devralma, `agent.source-taken-over` olarak denetim kaydına geçer.
 
+## Klasörler {#folders}
+
+| İstek | Sunucunun yaptığı |
+|---|---|
+| `rootId` (aracın yerel klasöre verdiği kalıcı kimlik), `displayName` ve isteğe bağlı olarak `gitRemote`, `projectName` ve `existingProjectId` ile `POST /sources` | Klasörle birlikte bir kişisel proje oluşturur (rastgele `u-` kimliği, kendi bilgi veritabanı: varsayılan olarak SQLite, PostgreSQL kullanıldığında da) ya da klasörü, aynı sahibin bir kişisel projesi olması gereken `existingProjectId` projesine ekler (aksi hâlde `404`). Klasörle birlikte `201` yanıtını verir; cihaz bu `rootId` değerini zaten kaydetmişse `200` döner (durdurulmuş bir klasör yeniden etkinleşir). İlkenin izin verdiğinden fazla klasör `409 limit` yanıtını alır. |
+| `GET /sources` | Sahibin eşitlenen klasörleri; projesi, durumu, geçerli nesli ve türüyle (kod, belgeler veya karma; ilk tamamlamada belirlenir) birlikte. |
+| `DELETE /sources/{sourceId}` | Cihaz klasörü eşitlemeyi bırakır; bunu yalnızca klasörü eşitleyen cihaz yapabilir (aksi hâlde `409 source-taken-over`). Sunucudaki kopya **korunur** ve sahibi içinde arama yapmaya devam edebilir. `?deleteProject=true` ile klasörün dizini, bildirimleri ve yalnızca onun kullandığı içerik silinir; son klasörüyse kişisel projenin tamamı da silinir. |
+| `GET /sources/{sourceId}/status` | Klasörün eşitleme durumu ve son dizinleme çalışması: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` ve `diagnosticCount`. |
+
+Araç yalnızca klasörün görünen adını ve temizlenmiş bir Git uzak depo adresini gönderir, asla yerel bir yol göndermez. Klasör, Git modu
+`ClientSync` olan ve sunucu yolu bulunmayan bir kaynak klasör olarak saklanır; ne pano ne de API ona bir sunucu yolu, bağlantı veya
+depolama değişikliği ekleyebilir.
+
+## Dizinleme {#indexing}
+
+Bir tamamlama `ClientSourceCommitted` olayını tetikler. Bir bekleme süresinden sonra (ilkedeki saniyeler, varsayılan olarak 60; bu süre
+içindeki diğer tamamlamalar tek bir çalışma başlatır), proje dizinleme koordinatörünün kendi **kişisel şeridinde** `ClientSync`
+tetikleyicisiyle kuyruğa alınır: kişisel çalışmalar asla şirket projelerinin yerini almaz, aynı anda en fazla ilkedeki sayıda kişisel çalışma
+yürütülür (varsayılan olarak 1) ve her biri ilkedeki CPU yüzdesiyle sınırlıdır (varsayılan olarak 50). `client-sync` bağlayıcısı tamamlanmış
+nesli aracın diskinden değil, her zaman içerik deposundan okur; nesil çalışma bitene kadar sabitlenir, böylece gecelik temizlik onu kaldırmaz.
+
+Dizinleme artımlıdır: içerik karması değişiklik belirtecidir; bu nedenle değişmemiş bir dosya atlanır, değişmiş bir dosya tek başına
+yeniden dizinlenir, yeniden adlandırılmış bir dosya parçalarını korur ve bildirimden çıkarılan bir dosya dizinden çıkar. Eksik bir bildirim
+çalışmayı başarısız kılar ve önceki dizin korunur. Arama, belgeler, yapay zekâ sohbeti ve MCP bir kişisel projeyi yalnızca sahibine
+döndürür ([Kişisel projeler](../administration/users-and-access#personal-projects)).
+
 ## Kotalar ve geri basınç {#quotas-and-backpressure}
 
 | Yanıt | Ne zaman |
@@ -68,9 +94,11 @@ Her ret, bir `code` (`ClientAgentErrorCodes`) ve yararlı olduğu durumlarda `mi
 ## Denetim ve kullanım {#audit-and-usage}
 
 Her oturum, asla yollarla değil, toplamlarla denetlenir: `agent.sync-started`, `agent.sync-committed` (nesil, dosyalar, baytlar; eklenen,
-değiştirilen, silinen ve yeniden adlandırılan dosyalar; yüklenen baytlar), `agent.sync-rejected` ve `agent.sync-aborted`. Bir oturum içindeki
+değiştirilen, silinen ve yeniden adlandırılan dosyalar; yüklenen baytlar), `agent.sync-rejected` ve `agent.sync-aborted`. Bir klasörün
+eklenmesi ve kaldırılması, yalnızca kimliklerle, `agent.source-added` ve `agent.source-removed` olarak denetlenir. Bir oturum içindeki
 içerik aktarımı (bildirimler, paketler, parçalar) tek tek denetlenmez. Kullanım `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`,
-`agent.sync.rejected.quota`, `agent.sync.rejected.policy` ve `agent.source.taken-over` olarak sayılır.
+`agent.sync.rejected.quota`, `agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` ve `agent.source.removed`
+olarak sayılır.
 
 ## Temizlik {#cleanup}
 

@@ -770,6 +770,8 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `agent.sync-aborted` | Bir eşitleme oturumu aracısı tarafından iptal edildi veya etkinlik olmadan bir günün ardından süresi doldu (ayrılan alanı serbest bırakılır). |
 | `agent.blobs-collected` | İstemci aracının içerik deposu temizliği; süresi dolmuş hazırlık verilerini ve yüklemeleri, eski bildirim nesillerini ve artık hiçbir eşitlenen klasörün kullanmadığı içeriği kaldırdı (sayılar ve baytlar). |
 | `agent.source-taken-over` | Sahibin başka bir cihazı eşitlenen bir klasörü devraldı; önceki cihaz onu eşitlemeyi bırakır (kaynak ve hedef cihaz). |
+| `agent.source-added` | Bir istemci aracısı eşitlenen bir klasör ekledi: yeni bir kişisel proje (rastgele kimlik, kendi bilgi veritabanı) ya da sahibin mevcut bir kişisel projesinin klasörü (yalnızca kimlikler, asla adlar veya yollar). |
+| `agent.source-removed` | Bir istemci aracısı bir klasörü eşitlemeyi bıraktı: sunucudaki kopyası korunur (sahibi hâlâ içinde arama yapabilir) ya da dizini ve içeriğiyle birlikte silinir (son klasörüyse kişisel projeyle birlikte). |
 | `agent.policy-changed` | İstemci aracı ilkesi değiştirildi (etkinlik, izin verilen roller, gruplar ve kullanıcılar, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler: eski → yeni). |
 | `agent.notice-raised` | Yöneticilere istemci aracının kullanılabilir ve kapalı olduğu bir kez bildirildi (Central modu, ilke kapalı). |
 | `agent.code-created` | İstemci aracı için tek kullanımlık bir kayıt kodu oluşturuldu (sahibi, amaç interactive veya installer, son geçerlilik; yalnızca karması saklanır). |

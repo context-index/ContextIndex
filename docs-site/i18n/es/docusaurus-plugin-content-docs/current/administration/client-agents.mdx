@@ -46,11 +46,26 @@ revocación, nunca un token ni un archivo. El propietario recibe una notificaci�
 nuevo ([Mis notificaciones](../user-guide/my-notifications)). Detalles de los endpoints: [API HTTP: agente
 cliente](../http-api/reference/client-agent).
 
+## Carpetas sincronizadas y proyectos personales {#synced-folders}
+
+Cada carpeta que un usuario añade en el agente se convierte en una carpeta de un [proyecto personal](./users-and-access#personal-projects):
+uno nuevo, con un id `u-` aleatorio y su propia base de conocimiento (SQLite de forma predeterminada, también cuando el servidor usa
+PostgreSQL), o un proyecto personal existente del mismo usuario. Cada sincronización se indexa en un **carril aparte**: de forma
+predeterminada, una ejecución personal a la vez, como máximo un 50 % de CPU y a partir de 60 segundos después de la última confirmación, de
+modo que una ráfaga de guardados produce una sola ejecución (directiva: indexación personal). Los proyectos de la empresa nunca esperan a las
+ejecuciones personales. Solo se vuelven a indexar los archivos modificados, renombrados y eliminados. Solo el propietario encuentra los
+resultados en la búsqueda, el chat de IA y MCP; los administradores solo ven los metadatos.
+
+Cuando el usuario quita una carpeta del agente, su **copia en el servidor se conserva** y se puede seguir buscando en ella hasta que el
+usuario pida eliminarla también; entonces se eliminan su índice y el contenido que solo ella usaba (con el proyecto personal si era su
+última carpeta). El protocolo se describe en [Protocolo de sincronización del agente
+cliente](../developer-guide/client-agent-protocol#folders).
+
 ## Auditoría y estadísticas de uso
 
 Cada paso se audita: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` y `agent.token-reuse-detected` ([Seguridad y
-auditoría](./security-and-audit)). Las solicitudes de un agente se registran con el canal `agent` y la credencial `device:<id>`; los
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` y
+`agent.source-removed` ([Seguridad y auditoría](./security-and-audit)). Las solicitudes de un agente se registran con el canal `agent` y la credencial `device:<id>`; los
 tokens y los códigos nunca se registran.
 
 El registro está limitado por dirección del cliente (dimensionado para muchos empleados tras una misma dirección corporativa) y por

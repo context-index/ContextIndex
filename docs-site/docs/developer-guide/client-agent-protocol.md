@@ -50,6 +50,32 @@ A folder is synced by one device at a time. Another device of the same owner get
 `POST /sources/{sourceId}/takeover`: then it syncs the folder, the open session of the previous device is aborted, and the previous device
 gets `409 source-taken-over` from then on. The takeover is audited as `agent.source-taken-over`.
 
+## Folders {#folders}
+
+| Request | What the server does |
+|---|---|
+| `POST /sources` with `rootId` (the agent's stable id of the local folder), `displayName` and optionally `gitRemote`, `projectName` and `existingProjectId` | Creates a personal project (random `u-` id, its own knowledge database: SQLite by default, also on PostgreSQL) with the folder, or adds the folder to `existingProjectId`, which must be a personal project of the same owner (`404` otherwise). Answers `201` with the folder, or `200` when the device already registered this `rootId` (a stopped folder is resumed). More folders than the policy allows answer `409 limit`. |
+| `GET /sources` | The owner's synced folders, with their project, state, current generation and kind (code, documents or mixed, detected at the first commit). |
+| `DELETE /sources/{sourceId}` | The device stops syncing the folder; only the device that syncs it may (`409 source-taken-over` otherwise). The server copy is **kept** and stays searchable by its owner. With `?deleteProject=true` the folder's index, manifests and the content only it used are deleted, and the whole personal project when it was its last folder. |
+| `GET /sources/{sourceId}/status` | The folder's sync state and its last index run: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` and `diagnosticCount`. |
+
+The agent sends only the folder's display name and a sanitized Git remote, never a local path. The folder is stored as a source folder
+with the Git mode `ClientSync` and no server path; neither the dashboard nor the API can add a server path, a link or a storage change to
+it.
+
+## Indexing {#indexing}
+
+A commit raises `ClientSourceCommitted`. After a debounce (the policy's seconds, 60 by default; more commits within it start one run),
+the project is queued with the trigger `ClientSync` in its own **personal lane** of the indexing coordinator: personal runs never take
+the place of company projects, at most the policy's number of them run at once (1 by default), and each is limited to the policy's CPU
+percentage (50 by default). The `client-sync` connector reads the committed generation from the content store, never the agent's disk;
+the generation stays pinned until the run ends, so the nightly cleanup does not remove it.
+
+Indexing is incremental: the content hash is the change token, so an unchanged file is skipped, a changed file is reindexed alone, a
+renamed file keeps its chunks, and a file removed from the manifest leaves the index. A missing manifest fails the run and keeps the
+previous index. Search, documents, the AI chat and MCP return a personal project to its owner only ([Personal
+projects](../administration/users-and-access#personal-projects)).
+
 ## Quotas and backpressure {#quotas-and-backpressure}
 
 | Answer | When |
@@ -65,9 +91,10 @@ Every refusal is a problem response with a `code` (`ClientAgentErrorCodes`) and,
 ## Audit and usage {#audit-and-usage}
 
 Each session is audited with totals, never with paths: `agent.sync-started`, `agent.sync-committed` (generation, files, bytes, added,
-changed, deleted, renamed, uploaded bytes), `agent.sync-rejected` and `agent.sync-aborted`. The content transfer inside a session
-(manifests, packs, parts) is not audited one by one. Usage is counted as `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`,
-`agent.sync.rejected.quota`, `agent.sync.rejected.policy` and `agent.source.taken-over`.
+changed, deleted, renamed, uploaded bytes), `agent.sync-rejected` and `agent.sync-aborted`. Adding and removing a folder is audited
+as `agent.source-added` and `agent.source-removed`, with ids only. The content transfer inside a session (manifests, packs, parts) is
+not audited one by one. Usage is counted as `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`, `agent.sync.rejected.quota`,
+`agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` and `agent.source.removed`.
 
 ## Cleanup {#cleanup}
 

@@ -45,10 +45,26 @@ Gli amministratori vedono **solo metadati**: proprietario, nome, piattaforma, ve
 revoca, mai un token o un file. Il proprietario riceve una notifica nell'app quando viene collegato un nuovo dispositivo ([Le mie
 notifiche](../user-guide/my-notifications)). Dettagli degli endpoint: [API HTTP: agente client](../http-api/reference/client-agent).
 
+## Cartelle sincronizzate e progetti personali {#synced-folders}
+
+Ogni cartella che un utente aggiunge nell'agente diventa una cartella di un [progetto personale](./users-and-access#personal-projects): uno nuovo con
+un id `u-` casuale e un proprio database della conoscenza (SQLite per impostazione predefinita, anche quando il server usa PostgreSQL), oppure un
+progetto personale esistente dello stesso utente. Ogni sincronizzazione viene indicizzata in una **corsia separata**: per impostazione predefinita
+un'esecuzione personale alla volta, al massimo il 50 % della CPU, con avvio 60 secondi dopo l'ultima conferma, così una raffica di salvataggi produce
+una sola esecuzione (criterio: indicizzazione personale). I progetti aziendali non aspettano mai queste esecuzioni. Vengono reindicizzati solo i file
+modificati, rinominati ed eliminati. Solo il proprietario trova i risultati nella ricerca, nella chat IA e in MCP; gli amministratori vedono solo i
+metadati.
+
+Quando l'utente rimuove una cartella dall'agente, la sua **copia sul server viene conservata** e resta ricercabile finché l'utente non chiede di
+eliminare anche quella; a quel punto vengono eliminati il suo indice e i contenuti usati solo da essa (insieme al progetto personale se era la sua
+ultima cartella). Il protocollo è descritto in [Protocollo di sincronizzazione dell'agente
+client](../developer-guide/client-agent-protocol#folders).
+
 ## Audit e statistiche di utilizzo
 
 Ogni passaggio viene registrato: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` e `agent.token-reuse-detected` ([Sicurezza e
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` e
+`agent.source-removed` ([Sicurezza e
 audit](./security-and-audit)). Le richieste di un agente vengono registrate con il canale `agent` e la credenziale `device:<id>`; token
 e codici non vengono mai registrati.
 
