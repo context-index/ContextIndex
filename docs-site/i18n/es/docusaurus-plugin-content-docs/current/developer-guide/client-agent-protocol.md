@@ -1,0 +1,81 @@
+---
+title: "Protocolo de sincronización del agente cliente"
+description: "Cómo sincroniza el agente cliente las carpetas en el almacén de contenido de cada usuario: sesiones, manifiestos, contenido que falta, paquetes, subidas reanudables, confirmación, asunción por otro dispositivo, cuotas y contrapresión, limpieza."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+El agente cliente sincroniza carpetas del equipo de un empleado con su proyecto personal. El servidor guarda los archivos en un **almacén de
+contenido**: un área por usuario, en la que cada archivo se almacena una sola vez según su hash SHA-256, y cada confirmación de una carpeta escribe
+una nueva **generación** de su manifiesto (la lista de rutas con sus hashes). La indexación lee la generación confirmada, nunca el disco del agente.
+
+El protocolo se encuentra bajo `/api/agent/v1` (constantes en `ClientAgentProtocol`, registros en `ContextIndex.Core.ClientAgents`). Solo accede a
+él una entidad de seguridad de dispositivo: el token de un dispositivo inscrito y no revocado cuyo propietario tiene permitido usar el agente
+cliente. Las demás credenciales (sesiones iniciadas, claves de API, tokens de OAuth) se rechazan. Los endpoints no forman parte del documento
+OpenAPI público.
+
+## Una sincronización, paso a paso {#one-sync}
+
+| Paso | Solicitud | Qué hace el servidor |
+|---|---|---|
+| 1. Abrir una sesión | `POST /sources/{sourceId}/sessions` con la generación base y el modo (`full` o `delta`) | Comprueba la directiva, el dispositivo y la carpeta; rechaza una segunda sesión abierta de la misma carpeta (`409 session-open`) y una generación base desactualizada (`409 generation-conflict`). Una sesión dura 24 horas y cada solicitud la renueva. |
+| 2. Enviar el manifiesto | `PUT /sessions/{id}/manifest` (completo) o `PUT /sessions/{id}/changes` (cambios): NDJSON comprimido con Brotli | Valida cada entrada (reglas de rutas, hash, límite de tamaño, exclusiones como los secretos, duplicados, conflictos de mayúsculas y minúsculas y de Unicode, el límite de archivos) y responde con las entradas rechazadas y los hashes que faltan en el área del propietario. |
+| 3. Recorrer por páginas el contenido que falta | `GET /sessions/{id}/missing?page=<cursor>` | 10.000 hashes por página; en la última página, `nextPage` es null. |
+| 4. Subir el contenido | `POST /blobs/packs` (archivos pequeños) o una subida reanudable (archivos grandes) | Verifica cada hash con el contenido antes de almacenarlo; el contenido que no coincide se notifica como `invalid` y nunca se almacena. |
+| 5. Confirmar | `POST /sessions/{id}/commit` | Rechaza la solicitud mientras falte contenido (`409 missing-blobs` con la lista), escribe la nueva generación y emite `ClientSourceCommitted`, que inicia la indexación. |
+
+Un manifiesto de cambios contiene líneas `upsert`, `delete` y `rename` respecto a la generación base; un manifiesto completo la sustituye. Solo se
+comprueban los hashes a los que la generación base no hace referencia, de modo que un archivo sin cambios nunca vuelve a transferirse.
+`DELETE /sessions/{id}` cancela una sesión.
+
+### Paquetes y subidas reanudables {#packs-and-uploads}
+
+Un paquete es un flujo de tramas comprimido con Brotli: 32 bytes de hash, una longitud de 8 bytes en orden big-endian y el contenido. Un paquete
+está limitado a 32 MB tras la descompresión, por lo que una bomba de descompresión termina con `413 too-large`. Los archivos a partir de 8 MB usan
+una subida reanudable: `POST /blobs/uploads` con el hash y el tamaño la inicia (el mismo hash vuelve a encontrar la misma subida),
+`PUT /blobs/uploads/{id}/parts/{n}` envía la parte `n` (8 MB, numeradas desde 0; la última parte es más corta), `GET /blobs/uploads/{id}` enumera
+las partes ya recibidas y `POST /blobs/uploads/{id}/complete` ensambla y verifica el archivo. Tras una interrupción, el agente pregunta qué partes
+ya están y envía las restantes.
+
+## Aislamiento {#isolation}
+
+Cada usuario tiene su propia área, cuyo nombre es un HMAC del id del usuario con un secreto del almacén (`v1/owner-key`), de modo que ni el nombre
+ni el id del usuario aparecen en el disco. Todas las búsquedas se dirigen al área del propio llamador: nunca se revela si otro usuario tiene un
+determinado contenido (no hay oráculo de hashes), por lo que el mismo archivo de dos usuarios se sube y se almacena dos veces. Una sesión, una subida
+o una carpeta de otro usuario responde `404`. Coloque el almacén en un volumen cifrado: contiene el mismo código fuente que los índices.
+
+## Un dispositivo por carpeta {#takeover}
+
+Una carpeta la sincroniza un solo dispositivo a la vez. Otro dispositivo del mismo propietario recibe `409 source-taken-over` hasta que llama a
+`POST /sources/{sourceId}/takeover`: a partir de entonces es él quien sincroniza la carpeta, la sesión abierta del dispositivo anterior se cancela y
+el dispositivo anterior recibe en adelante `409 source-taken-over`. La asunción se audita como `agent.source-taken-over`.
+
+## Cuotas y contrapresión {#quotas-and-backpressure}
+
+| Respuesta | Cuándo |
+|---|---|
+| `507 quota-exceeded` | El contenido que falta de una sesión (o una subida) superaría la cuota del propietario (bytes sin comprimir; la de la directiva, 5 GB de forma predeterminada, o una cuota propia del usuario). La sesión se cancela y la carpeta se marca como `quota-exceeded` hasta que una sincronización vuelva a caber. |
+| `507 insufficient-storage` | Almacenar el contenido dejaría en el volumen del almacén menos espacio libre que `ContextIndex:ClientAgents:MinimumFreeSpaceMb`. |
+| `503 server-busy` | Una sesión nueva cuando el volumen ya está por debajo de esa reserva (con `Retry-After`). |
+| `429 server-busy` | Más de `ContextIndex:ClientAgents:MaxConcurrentUploads` subidas simultáneas (con `Retry-After`). |
+| `413 too-large` | Una solicitud o un archivo que supera su límite (el tamaño máximo de archivo de la directiva, 50 MB de forma predeterminada). |
+
+Cada rechazo es una respuesta de detalles del problema con un `code` (`ClientAgentErrorCodes`) y, cuando resulta útil, `missing` y `Retry-After`.
+
+## Auditoría y uso {#audit-and-usage}
+
+Cada sesión se audita con totales, nunca con rutas: `agent.sync-started`, `agent.sync-committed` (generación, archivos, bytes, archivos añadidos,
+cambiados, eliminados y renombrados, bytes subidos), `agent.sync-rejected` y `agent.sync-aborted`. La transferencia de contenido dentro de una
+sesión (manifiestos, paquetes, partes) no se audita elemento por elemento. El uso se contabiliza como `agent.sync.full`, `agent.sync.delta`,
+`agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy` y `agent.source.taken-over`.
+
+## Limpieza {#cleanup}
+
+El mantenimiento nocturno da por caducadas las sesiones sin actividad durante un día (y libera su espacio reservado) y limpia cada área: datos de
+preparación y subidas sin terminar de más de un día, generaciones anteriores a la actual salvo que una ejecución de indexación aún las lea, y
+contenido que ya no usa ningún manifiesto, en cuanto tiene más de 48 horas. Cuando falta el manifiesto actual o contenido al que hace referencia
+(por ejemplo, tras restaurar una copia de seguridad antigua), la carpeta se marca como `resync-required` y la siguiente sincronización completa del
+agente sube lo que falta. Al eliminar un proyecto personal se eliminan los manifiestos de sus carpetas y el contenido que solo ellas usaban. La
+limpieza se audita como `agent.blobs-collected`.

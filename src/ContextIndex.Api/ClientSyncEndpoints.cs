@@ -8,6 +8,7 @@ using System.Security.Claims;
 using ContextIndex.Core.ClientAgents;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.ClientSync;
+using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -23,11 +24,6 @@ namespace ContextIndex.Api;
 /// </summary>
 public static class ClientSyncEndpoints
 {
-    /// <summary>The auth method claim of a device principal (set by the device token handler).</summary>
-    public const string DeviceAuthMethod = "device";
-
-    /// <summary>The claim with the device id of a device principal.</summary>
-    public const string DeviceIdClaim = "contextindex:device_id";
 
     /// <summary>The largest compressed manifest or changes body (the decompressed size is capped by the policy's file count).</summary>
     public const long MaxManifestRequestBytes = 512L * 1024 * 1024;
@@ -40,9 +36,10 @@ public static class ClientSyncEndpoints
 
     public static IEndpointRouteBuilder MapClientSyncApi(this IEndpointRouteBuilder app)
     {
+        // Device principals only (the device token handler), the device's owner allowed now (AgentDeviceFilter), the per-device rate limit.
         var agent = app.MapGroup(ClientAgentProtocol.BasePath).ExcludeFromDescription()
-            .RequireAuthorization(p => p.RequireAuthenticatedUser().RequireClaim(ContextIndexClaims.AuthMethod, DeviceAuthMethod).RequireClaim(DeviceIdClaim))
-            .AddEndpointFilter<ClientSyncProblemFilter>();
+            .RequireAuthorization(Policies.AgentDevice).RequireRateLimiting(ClientAgentEndpoints.RateLimitPolicy)
+            .AddEndpointFilter<ClientAgentProblemFilter>().AddEndpointFilter<ClientSyncProblemFilter>().AddEndpointFilter<AgentDeviceFilter>();
 
         agent.MapPost(ClientAgentProtocol.Routes.Sessions, async (HttpContext http, ClientSyncService sync, Guid sourceId, OpenClientSyncSessionRequest request) =>
                 Results.Ok(await sync.OpenSessionAsync(Caller(http), sourceId, request, http.RequestAborted)))
@@ -113,7 +110,7 @@ public static class ClientSyncEndpoints
     {
         ArgumentNullException.ThrowIfNull(http);
         var owner = http.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (string.IsNullOrEmpty(owner) || !Guid.TryParse(http.User.FindFirstValue(DeviceIdClaim), out var device))
+        if (string.IsNullOrEmpty(owner) || !Guid.TryParse(http.User.FindFirstValue(ContextIndexClaims.DeviceId), out var device))
             throw new ClientSyncException(401, ClientAgentErrorCodes.DeviceRevoked, "A device token is required.");
         return new ClientSyncCaller(device, owner);
     }
