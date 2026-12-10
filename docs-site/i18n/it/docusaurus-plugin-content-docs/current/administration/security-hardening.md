@@ -67,6 +67,7 @@ alcune scelte consapevoli. Questa pagina contiene la lista di controllo; le pagi
 - Esegui ContextIndex con l'account proprietario dei repository anziché impostare `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Mantieni il criterio per i worktree su *Automatico*: in modalità centralizzata blocca i progetti che combinano worktree dello stesso repository
   ([Impostazioni](./settings#indexing-defaults)).
+- Agente client: metti l'archivio dei contenuti (`ContextIndex:ClientAgents:StorageDirectory`) su un volume cifrato e includilo nel backup con la directory dei dati; contiene il codice sorgente sincronizzato di ogni dipendente. Ogni utente ha un'area propria, con il nome di un hash con chiave del suo id, e nessuna richiesta rivela ciò che archivia un altro utente ([Protocollo di sincronizzazione dell'agente client](../developer-guide/client-agent-protocol#isolation)).
 
 ### Database {#databases}
 

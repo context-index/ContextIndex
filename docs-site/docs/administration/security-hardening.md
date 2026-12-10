@@ -67,6 +67,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 - Run ContextIndex as the owner of the repositories rather than setting `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Keep the worktree policy at *Automatic*: it blocks projects that mix worktrees of one repository in Central mode
   ([Settings](./settings#indexing-defaults)).
+- Client agent: put the content store (`ContextIndex:ClientAgents:StorageDirectory`) on an encrypted volume and back it up with the data directory; it holds the synced source code of every employee. Each user has an area of their own, named by a keyed hash of the user id, and no request reveals what another user stores ([Client agent sync protocol](../developer-guide/client-agent-protocol#isolation)).
 
 ### Databases {#databases}
 

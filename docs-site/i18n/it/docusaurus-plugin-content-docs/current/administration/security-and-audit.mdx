@@ -760,6 +760,12 @@ di lettura sottoposte ad audit (esportazioni e download).
 
 | Azione | Dati registrati |
 |---|---|
+| `agent.sync-started` | Un agente client ha aperto una sessione di sincronizzazione di una cartella sincronizzata (manifesto completo o modifiche, generazione di base). |
+| `agent.sync-committed` | Una sessione di sincronizzazione è stata confermata: la nuova generazione della cartella con file, byte, file aggiunti, modificati, eliminati e rinominati e i byte caricati (solo conteggi, mai percorsi). |
+| `agent.sync-rejected` | Una sessione di sincronizzazione è stata rifiutata (criterio disattivato, cartella sospesa, in pausa o rilevata da un altro dispositivo, altra sessione aperta, conflitto di generazione, quota superata, server occupato). |
+| `agent.sync-aborted` | Una sessione di sincronizzazione è stata annullata dal suo agente, o è scaduta dopo un giorno senza attività (lo spazio riservato viene liberato). |
+| `agent.blobs-collected` | La pulizia dell'archivio dei contenuti dell'agente client ha rimosso dati di preparazione e caricamenti scaduti, vecchie generazioni di manifesto e contenuti che nessuna cartella sincronizzata usa più (conteggi e byte). |
+| `agent.source-taken-over` | Un altro dispositivo del proprietario ha rilevato una cartella sincronizzata; il dispositivo precedente smette di sincronizzarla (dispositivo di origine e di destinazione). |
 | `agent.policy-changed` | Il criterio dell'agente client è stato modificato (attivazione, ruoli, gruppi e utenti consentiti, quote e limiti, esclusioni, scansione dei segreti, validità di codici e token, indicizzazione personale, aggiornamenti: vecchio → nuovo). |
 | `agent.notice-raised` | Gli amministratori sono stati informati una volta che l'agente client è disponibile e disattivato (modalità Central, criterio disattivato). |
 

@@ -1,0 +1,78 @@
+---
+title: "Client agent sync protocol"
+description: "How the client agent syncs folders into the per-user content store: sessions, manifests, missing content, packs, resumable uploads, commit, takeover, quotas and backpressure, cleanup."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+The client agent syncs folders of an employee's computer into their personal project. The server keeps the files in a **content store**:
+one area per user, where every file is stored once by its SHA-256 hash, and every commit of a folder writes a new **generation** of its
+manifest (the list of paths with their hashes). Indexing reads the committed generation, never the agent's disk.
+
+The protocol lives under `/api/agent/v1` (constants in `ClientAgentProtocol`, records in `ContextIndex.Core.ClientAgents`). Only a device
+principal reaches it: a device token of an enrolled, not revoked device whose owner may use the client agent. Other credentials (sign-in
+sessions, API keys, OAuth tokens) are refused. The endpoints are not part of the public OpenAPI document.
+
+## One sync, step by step {#one-sync}
+
+| Step | Request | What the server does |
+|---|---|---|
+| 1. Open a session | `POST /sources/{sourceId}/sessions` with the base generation and the mode (`full` or `delta`) | Checks the policy, the device and the folder; refuses a second open session of the folder (`409 session-open`) and an outdated base generation (`409 generation-conflict`). A session lives 24 hours, renewed by every request. |
+| 2. Send the manifest | `PUT /sessions/{id}/manifest` (full) or `PUT /sessions/{id}/changes` (delta): Brotli-compressed NDJSON | Validates every entry (path rules, hash, size limit, exclusions such as secrets, duplicates, case and Unicode conflicts, the file limit) and answers the rejected entries and the hashes the owner's area lacks. |
+| 3. Page through missing content | `GET /sessions/{id}/missing?page=<cursor>` | 10,000 hashes per page; `nextPage` is null on the last page. |
+| 4. Upload | `POST /blobs/packs` (small files) or a resumable upload (large files) | Verifies every hash against the content before it stores it; content that does not match is reported as `invalid` and never stored. |
+| 5. Commit | `POST /sessions/{id}/commit` | Refuses while content is missing (`409 missing-blobs` with the list), writes the new generation and raises `ClientSourceCommitted`, which starts indexing. |
+
+A delta carries `upsert`, `delete` and `rename` lines against the base generation; a full manifest replaces it. Only hashes the base
+generation does not reference are checked, so an unchanged file never travels again. `DELETE /sessions/{id}` aborts a session.
+
+### Packs and resumable uploads {#packs-and-uploads}
+
+A pack is a Brotli-compressed stream of frames: 32 bytes of hash, an 8-byte big-endian length and the content. A pack is limited to
+32 MB after decompression, so a decompression bomb ends with `413 too-large`. Files from 8 MB up use a resumable upload:
+`POST /blobs/uploads` with the hash and size starts it (the same hash finds the same upload again), `PUT /blobs/uploads/{id}/parts/{n}`
+sends part `n` (8 MB, numbered from 0, the last part shorter), `GET /blobs/uploads/{id}` lists the parts already received, and
+`POST /blobs/uploads/{id}/complete` assembles and verifies the file. After an interruption the agent asks which parts are there and sends
+the rest.
+
+## Isolation {#isolation}
+
+Every user has their own area, named by an HMAC of the user id with a secret of the store (`v1/owner-key`), so neither the user name nor
+the id appears on disk. All lookups go to the caller's own area: whether another user holds some content is never revealed (no hash
+oracle), so the same file of two users is uploaded and stored twice. A session, upload or folder of another user answers `404`. Put the
+store on an encrypted volume; it holds the same source code as the indexes.
+
+## One device per folder {#takeover}
+
+A folder is synced by one device at a time. Another device of the same owner gets `409 source-taken-over` until it calls
+`POST /sources/{sourceId}/takeover`: then it syncs the folder, the open session of the previous device is aborted, and the previous device
+gets `409 source-taken-over` from then on. The takeover is audited as `agent.source-taken-over`.
+
+## Quotas and backpressure {#quotas-and-backpressure}
+
+| Answer | When |
+|---|---|
+| `507 quota-exceeded` | The missing content of a session (or an upload) would exceed the owner's quota (uncompressed bytes; the policy, 5 GB by default, or a per-user override). The session is aborted and the folder marked `quota-exceeded` until a sync fits again. |
+| `507 insufficient-storage` | Storing the content would leave less than `ContextIndex:ClientAgents:MinimumFreeSpaceMb` free on the store's volume. |
+| `503 server-busy` | A new session while the volume is already below that reserve (with `Retry-After`). |
+| `429 server-busy` | More than `ContextIndex:ClientAgents:MaxConcurrentUploads` uploads at once (with `Retry-After`). |
+| `413 too-large` | A request or a file above its limit (the policy's maximum file size, 50 MB by default). |
+
+Every refusal is a problem response with a `code` (`ClientAgentErrorCodes`) and, where it helps, `missing` and `Retry-After`.
+
+## Audit and usage {#audit-and-usage}
+
+Each session is audited with totals, never with paths: `agent.sync-started`, `agent.sync-committed` (generation, files, bytes, added,
+changed, deleted, renamed, uploaded bytes), `agent.sync-rejected` and `agent.sync-aborted`. The content transfer inside a session
+(manifests, packs, parts) is not audited one by one. Usage is counted as `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`,
+`agent.sync.rejected.quota`, `agent.sync.rejected.policy` and `agent.source.taken-over`.
+
+## Cleanup {#cleanup}
+
+The nightly maintenance expires sessions that saw no activity for a day (releasing their reserved space) and cleans each area: unfinished
+staging and uploads older than a day, generations older than the current one unless an index run still reads them, and content no
+manifest uses anymore once it is older than 48 hours. When the current manifest or content it references is missing (for example after
+restoring an older backup), the folder is marked `resync-required` and the agent's next full sync uploads what is missing. Deleting a
+personal project removes its folders' manifests and the content only they used. The cleanup is audited as `agent.blobs-collected`.

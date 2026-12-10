@@ -245,6 +245,16 @@ Vom Betreiber gepflegte Katalogeinträge, zum Beispiel intern gespiegelte Modell
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | boolesch | `false` | Als empfohlene erste Wahl gekennzeichnet. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | Text | (nicht gesetzt) | Weitere im Katalog angezeigte Hinweise. |
 
+## Client-Agent {#client-agents}
+
+Der Inhaltsspeicher des [Client-Agents](../developer-guide/client-agent-protocol): die Ordner, die Mitarbeitende von ihren Computern synchronisieren.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | Text | `<data directory>/client-sync` | Ordner des Inhaltsspeichers: ein Bereich pro Benutzer (benannt nach einem verschlüsselten Hash der Benutzer-ID, nie nach dem Benutzernamen) mit den synchronisierten Dateien (nach Inhalts-Hash, Brotli-komprimiert), Manifesten und unfertigen Uploads. Leg ihn auf ein verschlüsseltes Volume und sichere ihn mit dem Datenverzeichnis. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | Ganzzahl | 1024 | Freier Platz, den der Speicher auf seinem Volume freihält: darunter werden neue Sync-Sitzungen mit `503` (Retry-After) abgelehnt, und Uploads, die ihn unterschreiten würden, mit `507`. `0`: keine Reserve. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | Ganzzahl | 32 | Uploads (Packs, Teile, Manifeste), die der Server gleichzeitig von allen Geräten annimmt; weitere erhalten `429` mit Retry-After. |
+
 ## Überwachung {#monitoring}
 
 Der Ressourcenmonitor, die Anfrageanalyse, Warnungen und die Ressourcenbudgets für Hintergrundarbeiten. Alles bleibt in der Datenbank; nur ein konfigurierter OpenTelemetry-Endpunkt ([Observability](#observability)) empfängt Telemetrie. Schwellenwerte und Aufbewahrung werden in der Benutzeroberfläche festgelegt ([Überwachungseinstellungen](./monitoring)).

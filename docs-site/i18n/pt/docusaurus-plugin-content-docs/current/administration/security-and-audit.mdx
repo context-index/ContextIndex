@@ -762,6 +762,12 @@ leituras auditadas (exportações e transferências).
 
 | Ação | Regista |
 |---|---|
+| `agent.sync-started` | Um agente cliente abriu uma sessão de sincronização de uma pasta sincronizada (manifesto completo ou alterações, geração base). |
+| `agent.sync-committed` | Uma sessão de sincronização foi confirmada: a nova geração da pasta com os ficheiros, bytes, ficheiros adicionados, alterados, eliminados e renomeados e os bytes enviados (apenas contagens, nunca caminhos). |
+| `agent.sync-rejected` | Uma sessão de sincronização foi recusada (política desativada, pasta suspensa, em pausa ou assumida por outro dispositivo, outra sessão aberta, conflito de geração, quota excedida, servidor ocupado). |
+| `agent.sync-aborted` | Uma sessão de sincronização foi cancelada pelo seu agente, ou expirou após um dia sem atividade (o espaço reservado é libertado). |
+| `agent.blobs-collected` | A limpeza do armazenamento de conteúdo do agente cliente removeu dados de preparação e envios expirados, gerações antigas de manifesto e conteúdo que nenhuma pasta sincronizada usa mais (contagens e bytes). |
+| `agent.source-taken-over` | Outro dispositivo do proprietário assumiu uma pasta sincronizada; o dispositivo anterior deixa de a sincronizar (dispositivo de origem e de destino). |
 | `agent.policy-changed` | A política do agente cliente foi alterada (ativação, funções, grupos e utilizadores permitidos, quotas e limites, exclusões, análise de segredos, validade de códigos e tokens, indexação pessoal, atualizações: antigo → novo). |
 | `agent.notice-raised` | Os administradores foram informados uma vez de que o agente cliente está disponível e desligado (modo Central, política desligada). |
 

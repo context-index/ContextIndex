@@ -67,6 +67,7 @@ einige bewusste Entscheidungen. Diese Seite enthält die Checkliste; die verlink
 - Führe ContextIndex unter dem Eigentümer der Repositorys aus, statt `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` zu setzen.
 - Lass die Worktree-Richtlinie auf *Automatisch*: Im Central-Modus blockiert sie Projekte, die Worktrees desselben Repositorys mischen
   ([Einstellungen](./settings#indexing-defaults)).
+- Client-Agent: Leg den Inhaltsspeicher (`ContextIndex:ClientAgents:StorageDirectory`) auf ein verschlüsseltes Volume und sichere ihn mit dem Datenverzeichnis; er enthält den synchronisierten Quellcode aller Mitarbeitenden. Jeder Benutzer hat einen eigenen Bereich, benannt nach einem verschlüsselten Hash der Benutzer-ID, und keine Anfrage verrät, was ein anderer Benutzer speichert ([Sync-Protokoll des Client-Agents](../developer-guide/client-agent-protocol#isolation)).
 
 ### Datenbanken {#databases}
 
