@@ -139,10 +139,10 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`agents devices revoke`](#agents-devices-revoke) | Uzak | Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı). |
 | [`agents policy show`](#agents-policy-show) | Uzak | İstemci aracı ilkesini gösterir (yöneticiler). |
 | [`agents policy set`](#agents-policy-set) | Uzak | İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur). |
-| [`agents packages list`](#agents-packages-list) | Uzak | Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini göster (yöneticiler). |
-| [`agents packages fetch`](#agents-packages-fetch) | Uzak | Sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getir (yöneticiler). |
-| [`agents packages import`](#agents-packages-import) | Uzak | İstemci aracısı paketlerini bu sunucuya içe aktar (çevrimdışı siteler; yöneticiler). |
-| [`agents packages remove`](#agents-packages-remove) | Uzak | İstemci aracısı paketlerini bu sunucudan kaldır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır). |
+| [`agents packages list`](#agents-packages-list) | Uzak | Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini gösterir (yöneticiler). |
+| [`agents packages fetch`](#agents-packages-fetch) | Uzak | Sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getirir (yöneticiler). |
+| [`agents packages import`](#agents-packages-import) | Uzak | İstemci aracısı paketlerini bu sunucuya içe aktarır (çevrimdışı siteler; yöneticiler). |
+| [`agents packages remove`](#agents-packages-remove) | Uzak | İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır). |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
 | [`models download`](#models-download) | Yerel veya uzak | Yerleşik bir embedding modelini indirir (varsayılan: multilingual-e5-small); lisans koşulları --accept-license gerektirir. |
 | [`models verify`](#models-verify) | Yerel veya uzak | Kurulu bir embedding modelinin dosyalarını özetlerine göre doğrular (eşleşmezlerse çıkış kodu 1). |
@@ -2785,7 +2785,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 
 ### `contextindex agents packages list` {#agents-packages-list}
 
-Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini göster (yöneticiler).
+Bu sunucunun kullanıcılarına sunduğu istemci aracısı paketlerini gösterir (yöneticiler).
 
 ```text
 contextindex agents packages list
@@ -2799,9 +2799,9 @@ contextindex agents packages list
 
 ### `contextindex agents packages fetch` {#agents-packages-fetch}
 
-Sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getir (yöneticiler).
+Sunucunun sürümüne ait istemci aracısı paketlerini sürüm yayınından getirir (yöneticiler).
 
-Her paket, yayının SHA256SUMS.txt dosyasıyla ve yayın yayımlıyorsa sahibin imzası SHA256SUMS.txt.sig ile doğrulanır. Sunucunun yayın sunucusuna HTTPS erişimi olmalıdır; yoksa agents packages import kullan.
+Her paket, yayının SHA256SUMS.txt dosyasıyla ve yayın yayımlıyorsa sahibin imzası SHA256SUMS.txt.sig ile doğrulanır. Sunucunun yayın sunucusuna HTTPS erişimi olmalıdır; yoksa agents packages import kullanın.
 
 ```text
 contextindex agents packages fetch [--no-wait]
@@ -2815,13 +2815,13 @@ contextindex agents packages fetch [--no-wait]
 
 | Seçenek | Açıklama |
 |---|---|
-| `--no-wait` | Getirmeyi başlat ve geri dön; agents packages list ile izle. |
+| `--no-wait` | Getirmeyi başlatır ve hemen döner; ilerlemeyi agents packages list ile izleyin. |
 
 ### `contextindex agents packages import` {#agents-packages-import}
 
-İstemci aracısı paketlerini bu sunucuya içe aktar (çevrimdışı siteler; yöneticiler).
+İstemci aracısı paketlerini bu sunucuya içe aktarır (çevrimdışı siteler; yöneticiler).
 
-Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve sunucunun sürümüne ait contextindex-agent paketlerini (veya bunları içeren bir klasörü) ver. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
+Yayının SHA256SUMS.txt dosyasını, yayımlanmışsa SHA256SUMS.txt.sig dosyasını ve sunucunun sürümüne ait contextindex-agent paketlerini (veya bunları içeren bir klasörü) verin. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
 
 ```text
 contextindex agents packages import <file...>
@@ -2835,7 +2835,7 @@ contextindex agents packages import <file...>
 
 ### `contextindex agents packages remove` {#agents-packages-remove}
 
-İstemci aracısı paketlerini bu sunucudan kaldır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır).
+İstemci aracısı paketlerini bu sunucudan kaldırır (kullanıcılar yeniden sürüm yayınına giden bağlantıları alır).
 
 ```text
 contextindex agents packages remove

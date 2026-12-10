@@ -18,18 +18,18 @@ cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıc�
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | İstemci aracı cihazlarınızdan birinin adını değiştirir (eski → yeni olarak denetlenir). | Oturum |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Oturum |
 | [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | Bu kullanıcı koduna sahip bir istemci aracısının bekleyen bağlantı isteği: cihaz adı, platform, aracı sürümü ve adres (yalnızca tarayıcı oturumları). | Oturum |
-| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Bir istemci aracısının bağlantı isteğini onayla: aracı senin cihazın olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları). | Oturum |
-| [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Bir istemci aracısının bağlantı isteğini reddet: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları). | Oturum |
-| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Bilgisayarın için istemci aracısı indirmeleri: bu sunucudaki paketler (SHA-256 değerleriyle), yoksa sürüm yayınına giden bağlantılar. | Oturum |
-| [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indir; paket, sürümün hiç değiştirilmemiş dosyasıdır. | Oturum |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları). | Oturum |
+| [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları). | Oturum |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Bilgisayarınız için istemci aracısı indirmeleri: bu sunucudaki paketler (SHA-256 değerleriyle), yoksa sürüm yayınına giden bağlantılar. | Oturum |
+| [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indirir; paket, sürümün hiç değiştirilmemiş dosyasıdır. | Oturum |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal). | Yönetici |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Yönetici |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | Yönetici |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | Yönetici |
 | [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Bu sunucudaki istemci aracısı paketleri: sürüm, kaynak (getirilmiş veya içe aktarılmış), doğrulanmış sahip imzası, SHA-256 ile dosyalar, getirme ilerlemesi. | Yönetici |
-| [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | İstemci aracısı paketlerini bu sunucudan kaldır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır. | Yönetici |
-| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerlemeyi GET .../packages ile izle). | Yönetici |
-| [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | İstemci aracısı paketlerini içe aktar (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır. | Yönetici |
+| [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | İstemci aracısı paketlerini bu sunucudan kaldırır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır. | Yönetici |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getirir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerleme GET .../packages ile izlenir). | Yönetici |
+| [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | İstemci aracısı paketlerini içe aktarır (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır. | Yönetici |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -284,9 +284,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
 
-Bir istemci aracısının bağlantı isteğini onayla: aracı senin cihazın olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları).
+Bir istemci aracısının bağlantı isteğini onaylar: aracı sizin cihazınız olur ve cihaz belirtecini bir kez alır (yalnızca tarayıcı oturumları).
 
-İstemci aracısı kapalıysa veya sana izin vermiyorsa, en fazla cihaz sayısına ulaştıysan ya da kod bilinmiyorsa, süresi dolduysa veya zaten karara bağlandıysa reddedilir.
+İstemci aracısı kapalıysa veya size izin vermiyorsa, en fazla cihaz sayısına ulaştıysanız ya da kod bilinmiyorsa, süresi dolduysa veya zaten karara bağlandıysa reddedilir.
 
 | | |
 |---|---|
@@ -324,7 +324,7 @@ curl -X POST \
 
 ## `POST /api/v1/account/agent/connect/{userCode}/deny` {#post-account-agent-connect-usercode-deny}
 
-Bir istemci aracısının bağlantı isteğini reddet: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları).
+Bir istemci aracısının bağlantı isteğini reddeder: aracı beklemeyi bırakır ve cihaz belirteci almaz (yalnızca tarayıcı oturumları).
 
 | | |
 |---|---|
@@ -362,7 +362,7 @@ curl -X POST \
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
 
-Bilgisayarın için istemci aracısı indirmeleri: bu sunucudaki paketler (SHA-256 değerleriyle), yoksa sürüm yayınına giden bağlantılar.
+Bilgisayarınız için istemci aracısı indirmeleri: bu sunucudaki paketler (SHA-256 değerleriyle), yoksa sürüm yayınına giden bağlantılar.
 
 | | |
 |---|---|
@@ -390,7 +390,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/account/agent/downloads/{fileName}` {#get-account-agent-downloads-filename}
 
-Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indir; paket, sürümün hiç değiştirilmemiş dosyasıdır.
+Bu sunucunun yansısından bir istemci aracısı paketini (veya SHA256SUMS.txt) indirir; paket, sürümün hiç değiştirilmemiş dosyasıdır.
 
 | | |
 |---|---|
@@ -631,7 +631,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `DELETE /api/v1/admin/client-agents/packages` {#delete-admin-client-agents-packages}
 
-İstemci aracısı paketlerini bu sunucudan kaldır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır.
+İstemci aracısı paketlerini bu sunucudan kaldırır: kullanıcılar yeniden sürüm yayınına giden bağlantıları alır.
 
 | | |
 |---|---|
@@ -668,7 +668,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
 
-Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerlemeyi GET .../packages ile izle).
+Bu sunucunun sürümüne ait istemci aracısı paketlerini arka planda sürüm yayınından getirir (SHA256SUMS.txt ile ve yayımlanmışsa sahibin imzasıyla doğrulanır; ilerleme GET .../packages ile izlenir).
 
 | | |
 |---|---|
@@ -705,7 +705,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/client-agents/packages/import` {#post-admin-client-agents-packages-import}
 
-İstemci aracısı paketlerini içe aktar (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
+İstemci aracısı paketlerini içe aktarır (çevrimdışı siteler): yayının SHA256SUMS.txt dosyası, isteğe bağlı olarak SHA256SUMS.txt.sig ve bu sunucunun sürümüne ait contextindex-agent-&lt;version>-&lt;platform>.&lt;type> dosyalarıyla multipart/form-data. Herhangi biri sunulmadan önce tüm dosyalar doğrulanır.
 
 | | |
 |---|---|
