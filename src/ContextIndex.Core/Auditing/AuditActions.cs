@@ -458,6 +458,13 @@ public static partial class AuditActions
         new("agent.device-revoked", "A client agent device was revoked: its device token stops working at once (by its owner, the agent's logout, an administrator, offboarding or inactivity)."),
         new("agent.token-rotated", "A client agent confirmed its rotated device token; the previous token no longer works."),
         new("agent.token-reuse-detected", "A superseded device token was used after its rotation: the device was revoked (a copied token is suspected)."),
+        new("agent.connect-approved", "A signed-in user approved a browser connect request of a client agent (the device name, platform, agent version and address the agent reported); the agent then receives its device token once."),
+        new("agent.connect-denied", "A signed-in user denied a browser connect request of a client agent: the agent stops waiting and gets no device token."),
+        new("agent.packages-fetch-started", "An administrator started fetching the client agent packages of the server's version from the release (the outcome is audited as agent.packages-fetched)."),
+        new("agent.packages-fetched", "An administrator fetched the client agent packages of the server's version from the release into the server's mirror (packages, bytes, whether the owner's signature of SHA256SUMS.txt was verified), or the fetch failed with its reason."),
+        new("agent.packages-imported", "An administrator imported client agent packages into the server's mirror (offline sites; checked against SHA256SUMS.txt and, when present, the owner's signature)."),
+        new("agent.packages-removed", "An administrator removed the server's mirror of the client agent packages (users get the links to the release again)."),
+        new("agent.package-downloaded", "A user downloaded a client agent package from the server's mirror (the file name and size).", Read: true),
     ];
 
     /// <summary>Actions renamed to the past tense: old name → current name (stored entries keep their old name; filters include it).</summary>
