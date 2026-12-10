@@ -14,6 +14,16 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Client agent groundwork (off by default):** the database tables for client agent devices, enrollment codes, personal projects,
+  client sources, sync sessions and storage use (SQLite and PostgreSQL migrations), and the client agent policy (settings key
+  `client-agents`: who may use it, quotas, limits, code and token lifetimes, personal indexing, updates). Changing the policy is audited as
+  `agent.policy-changed` and counted as `agent.policy.enabled` / `agent.policy.disabled`. In Central mode the administrators get one in-app
+  notice that the client agent is available and switched off (`agent.available`, audited as `agent.notice-raised`). The audit channel
+  `agent`, the index run trigger `client-sync` and the Git mode `ClientSync` (plugin API 1.9) are new. Nothing changes for existing
+  projects; the agent itself and its settings page follow.
+
 ## [0.9.0-beta.2] - 2026-12-10
 
 ### Highlights

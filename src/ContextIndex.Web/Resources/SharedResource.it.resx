@@ -7875,4 +7875,15 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Nei totali dei plugin di terze parti</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 raggiunge la GPU NVIDIA tramite il driver di Windows. Lì Vulkan elenca solo un renderer software, quindi la chat locale su Vulkan e gli embedding WebGPU non possono usare la GPU, e installare un driver Linux non cambia la situazione. Lo stato di un pacchetto di accelerazione (il pacchetto NVIDIA CUDA) mostra se supporta WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>trovata tramite il driver NVIDIA (NVML), non da Vulkan: solo un pacchetto di accelerazione può usarla</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>Agente client</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>I dipendenti possono sincronizzare cartelle dai loro computer in progetti personali privati. L'agente client resta disattivato finché un amministratore non lo attiva nel criterio dell'agente client.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>L'agente client è disponibile e disattivato</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>Agente client disponibile</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' non è una voce valida (da 1 a 256 caratteri, senza caratteri di controllo né spazi iniziali o finali) oppure è elencata due volte.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' non è uno dei valori consentiti: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>La quota di archiviazione per utente deve essere almeno pari alla dimensione massima dei file.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' non è un ruolo (Administrator, Maintainer o Reader) oppure è elencato due volte.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Sono consentite al massimo {0} voci.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' non è un numero di versione (ad esempio 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>Sincronizzazione dell'agente client</value></data>
 </root>

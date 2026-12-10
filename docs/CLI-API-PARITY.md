@@ -365,3 +365,5 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `usage-statistics.registration-failed`: Written by the scheduled report.
 - `usage-statistics.pruned`: Written by the statistics cleanup.
 - `model.download-completed`: Written when a download finishes in the background.
+- `agent.policy-changed`: Written by the client agent policy service when the policy is saved; its settings page, API and CLI operations come with the client agent administration.
+- `agent.notice-raised`: Written once at the start of a Central-mode web host while the client agent policy is off (actor system).

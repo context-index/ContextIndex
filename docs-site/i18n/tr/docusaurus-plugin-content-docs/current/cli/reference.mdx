@@ -4658,7 +4658,7 @@ contextindex logs query [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Bir istek kimliği. |
 | `--user <id>` | Bir kullanıcı kimliği. |
 | `--project <id>` | Bir proje. |
-| `--channel <channel>` | ui, api, mcp, cli veya system. |
+| `--channel <channel>` | ui, api, mcp, cli, system veya agent. |
 | `--cursor <cursor>` | Sonraki sayfanın imleci. |
 | `--limit <n>` | Sayfa başına kayıt. |
 
@@ -4688,7 +4688,7 @@ contextindex logs tail [--stream <stream>] [--text <text>] [--level <level>] [--
 | `--request <id>` | Bir istek kimliği. |
 | `--user <id>` | Bir kullanıcı kimliği. |
 | `--project <id>` | Bir proje. |
-| `--channel <channel>` | ui, api, mcp, cli veya system. |
+| `--channel <channel>` | ui, api, mcp, cli, system veya agent. |
 
 ### `contextindex logs status` {#logs-status}
 
@@ -4744,7 +4744,7 @@ contextindex logs export [--stream <stream>] [--text <text>] [--level <level>] [
 | `--request <id>` | Bir istek kimliği. |
 | `--user <id>` | Bir kullanıcı kimliği. |
 | `--project <id>` | Bir proje. |
-| `--channel <channel>` | ui, api, mcp, cli veya system. |
+| `--channel <channel>` | ui, api, mcp, cli, system veya agent. |
 | `--format <format>` | jsonl (varsayılan) veya csv. |
 | `--output <file>` | Dosyanın kaydedileceği yer (bir dosya veya klasör; varsayılan: geçerli klasörde, sunucunun verdiği dosya adıyla). |
 
@@ -4795,7 +4795,7 @@ contextindex logs email [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Bir istek kimliği. |
 | `--user <id>` | Bir kullanıcı kimliği. |
 | `--project <id>` | Bir proje. |
-| `--channel <channel>` | ui, api, mcp, cli veya system. |
+| `--channel <channel>` | ui, api, mcp, cli, system veya agent. |
 | `--files-from <date>` | Bu günden itibaren dosyaları gönderir. |
 | `--files-to <date>` | Bu güne kadarki dosyaları gönderir. |
 
@@ -4944,7 +4944,7 @@ contextindex audit query [--actor <text>] [--action <action>] [--area <area>] [-
 | `--actor <text>` | İşlemi yapanın bir kısmı (veya bir kullanıcı kimliği). |
 | `--action <action>` | Katalogdaki bir eylem veya bir adın parçası. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli veya system. |
+| `--channel <channel>` | ui, api, mcp, cli, system veya agent. |
 | `--target <text>` | Hedefin bir kısmı. |
 | `--from <time>` | Başlangıç (UTC, ISO 8601). |
 | `--to <time>` | Bitiş (UTC, hariç). |
@@ -4971,7 +4971,7 @@ contextindex audit export [--actor <text>] [--action <action>] [--area <area>] [
 | `--actor <text>` | İşlemi yapanın bir kısmı (veya bir kullanıcı kimliği). |
 | `--action <action>` | Katalogdaki bir eylem veya bir adın parçası. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli veya system. |
+| `--channel <channel>` | ui, api, mcp, cli, system veya agent. |
 | `--target <text>` | Hedefin bir kısmı. |
 | `--from <time>` | Başlangıç (UTC, ISO 8601). |
 | `--to <time>` | Bitiş (UTC, hariç). |

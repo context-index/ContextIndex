@@ -4658,7 +4658,7 @@ contextindex logs query [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Un id de solicitud. |
 | `--user <id>` | Un id de usuario. |
 | `--project <id>` | Un proyecto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--cursor <cursor>` | El cursor de la página siguiente. |
 | `--limit <n>` | Entradas por página. |
 
@@ -4688,7 +4688,7 @@ contextindex logs tail [--stream <stream>] [--text <text>] [--level <level>] [--
 | `--request <id>` | Un id de solicitud. |
 | `--user <id>` | Un id de usuario. |
 | `--project <id>` | Un proyecto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 
 ### `contextindex logs status` {#logs-status}
 
@@ -4744,7 +4744,7 @@ contextindex logs export [--stream <stream>] [--text <text>] [--level <level>] [
 | `--request <id>` | Un id de solicitud. |
 | `--user <id>` | Un id de usuario. |
 | `--project <id>` | Un proyecto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--format <format>` | jsonl (predeterminado) o csv. |
 | `--output <file>` | Dónde guardar el archivo (un archivo o una carpeta; predeterminado: el nombre de archivo del servidor en la carpeta actual). |
 
@@ -4795,7 +4795,7 @@ contextindex logs email [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Un id de solicitud. |
 | `--user <id>` | Un id de usuario. |
 | `--project <id>` | Un proyecto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--files-from <date>` | Envía los archivos desde este día. |
 | `--files-to <date>` | Envía los archivos hasta este día. |
 
@@ -4944,7 +4944,7 @@ contextindex audit query [--actor <text>] [--action <action>] [--area <area>] [-
 | `--actor <text>` | Parte del actor (o un id de usuario). |
 | `--action <action>` | Una acción del catálogo, o parte de un nombre. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--target <text>` | Parte del destino. |
 | `--from <time>` | Desde (UTC, ISO 8601). |
 | `--to <time>` | Hasta (UTC, exclusivo). |
@@ -4971,7 +4971,7 @@ contextindex audit export [--actor <text>] [--action <action>] [--area <area>] [
 | `--actor <text>` | Parte del actor (o un id de usuario). |
 | `--action <action>` | Una acción del catálogo, o parte de un nombre. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--target <text>` | Parte del destino. |
 | `--from <time>` | Desde (UTC, ISO 8601). |
 | `--to <time>` | Hasta (UTC, exclusivo). |

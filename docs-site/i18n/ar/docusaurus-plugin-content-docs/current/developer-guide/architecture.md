@@ -29,6 +29,7 @@ ContextIndex هو **تطبيق موحّد ذو وحدات** يتّبع أسلو�
 | `ContextIndex.Modules.Monitoring` | وحدة | مراقب الموارد، وتحليلات الطلبات وMCP، وسجلات الفهرسة، وجودة البحث، والتنبيهات، والتجميعات. |
 | `ContextIndex.Modules.Chat` | وحدة | محادثة الذكاء الاصطناعي: المحادثات، ومسار RAG، وأدوات المشاريع، والبحث على الويب، وبيئة تشغيل النماذج المشتركة، وكتالوج النماذج. |
 | `ContextIndex.Modules.Notifications` | وحدة | كتالوج الأحداث، والاشتراكات والأذونات، وموزّع صندوق الصادر، وقنوات البريد الإلكتروني وTelegram وwebhook والإشعارات داخل التطبيق. |
+| `ContextIndex.Modules.ClientSync` | وحدة | وكيل العميل: الأجهزة، ورموز التسجيل، والمشاريع الشخصية، ومصادر العميل وجلسات المزامنة (المخطط)، وسياسة وكيل العميل وإشعار المسؤولين. |
 | `ContextIndex.Infrastructure` | البنية التحتية | سياق EF Core وقاعدة بيانات الإدارة، والإعدادات، وناشر الأحداث، وGit، والموصّلات، وموفّرو التضمينات، وبيئة تشغيل المكوّنات الإضافية، وتوجيه التخزين، والأنظمة الخلفية لنقاط نهاية المحادثة، والتحديثات، وإحصاءات الاستخدام. |
 | `ContextIndex.Infrastructure.Sqlite` | البنية التحتية | SQLite: مخزن المعرفة (FTS5، والبحث المتجهي باستخدام SIMD داخل العملية) وعمليات ترحيل EF Core الخاصة بموفّر SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | البنية التحتية | PostgreSQL: مخزن المعرفة (`tsvector`، وpgvector HNSW)، وموصّل الخادم، وعمليات ترحيل EF Core الخاصة بموفّر PostgreSQL. |
@@ -68,6 +69,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -77,6 +79,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]
