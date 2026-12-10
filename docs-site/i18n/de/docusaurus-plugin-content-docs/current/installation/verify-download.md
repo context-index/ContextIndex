@@ -114,7 +114,7 @@ Release-Pipeline hat diesen Schlüssel nie, daher gilt diese Signatur auch dann,
 würde. Lade `SHA256SUMS.txt.sig` von der Release-Seite in denselben Ordner herunter. Hat ein Release noch keine `SHA256SUMS.txt.sig`,
 hat der Inhaber es noch nicht signiert: Prüfe später erneut und verlass dich bis dahin auf die Schritte 2 und 3.
 
-Der öffentliche Schlüssel (ECDSA P-256) liegt auch im Repository als [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Speichere ihn als
+Der öffentliche Schlüssel (ECDSA P-256) liegt auch im Repository als [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Speichere ihn als
 `release-signing.pem`:
 
 ```text

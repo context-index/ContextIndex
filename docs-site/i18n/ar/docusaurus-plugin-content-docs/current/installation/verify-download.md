@@ -113,7 +113,7 @@ gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/C
 استخدام المسار أو حساب على GitHub. نزّل `SHA256SUMS.txt.sig` من صفحة الإصدار إلى المجلد نفسه. إذا لم يكن للإصدار ملف
 `SHA256SUMS.txt.sig` بعد، فهذا يعني أن المالك لم يوقّعه بعد: تحقّق مرة أخرى لاحقًا، واعتمد على الخطوتين 2 و3 إلى ذلك الحين.
 
-المفتاح العام (ECDSA P-256) موجود أيضًا في المستودع باسم [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). احفظه باسم
+المفتاح العام (ECDSA P-256) موجود أيضًا في المستودع باسم [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). احفظه باسم
 `release-signing.pem`:
 
 ```text

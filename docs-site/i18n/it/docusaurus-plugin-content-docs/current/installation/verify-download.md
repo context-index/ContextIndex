@@ -114,7 +114,7 @@ pipeline di rilascio non ha mai questa chiave, quindi questa firma resta valida 
 in modo improprio. Scarica `SHA256SUMS.txt.sig` dalla pagina della versione nella stessa cartella. Se una versione non ha ancora
 `SHA256SUMS.txt.sig`, il proprietario non l'ha ancora firmata: ricontrolla più tardi e nel frattempo affidati ai passaggi 2 e 3.
 
-La chiave pubblica (ECDSA P-256) si trova anche nel repository come [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Salvala come
+La chiave pubblica (ECDSA P-256) si trova anche nel repository come [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Salvala come
 `release-signing.pem`:
 
 ```text

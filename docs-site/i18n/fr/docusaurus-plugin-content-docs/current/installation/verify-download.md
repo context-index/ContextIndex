@@ -114,7 +114,7 @@ publication n'a jamais cette clé : cette signature reste donc valable même si 
 Téléchargez `SHA256SUMS.txt.sig` depuis la page de la version dans le même dossier. Si une version n'a pas encore de
 `SHA256SUMS.txt.sig`, le propriétaire ne l'a pas encore signée : vérifiez plus tard et fiez-vous aux étapes 2 et 3 en attendant.
 
-La clé publique (ECDSA P-256) se trouve aussi dans le dépôt sous [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Enregistrez-la
+La clé publique (ECDSA P-256) se trouve aussi dans le dépôt sous [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Enregistrez-la
 sous le nom `release-signing.pem` :
 
 ```text

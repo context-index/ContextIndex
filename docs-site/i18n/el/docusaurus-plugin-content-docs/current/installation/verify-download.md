@@ -114,7 +114,7 @@ gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/C
 λογαριασμού GitHub. Κατεβάστε το `SHA256SUMS.txt.sig` από τη σελίδα της έκδοσης στον ίδιο φάκελο. Αν μια έκδοση δεν έχει ακόμη
 `SHA256SUMS.txt.sig`, ο κάτοχος δεν την έχει υπογράψει ακόμη: ελέγξτε ξανά αργότερα και μέχρι τότε βασιστείτε στα βήματα 2 και 3.
 
-Το δημόσιο κλειδί (ECDSA P-256) υπάρχει επίσης στο αποθετήριο ως [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Αποθηκεύστε το
+Το δημόσιο κλειδί (ECDSA P-256) υπάρχει επίσης στο αποθετήριο ως [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub). Αποθηκεύστε το
 ως `release-signing.pem`:
 
 ```text
