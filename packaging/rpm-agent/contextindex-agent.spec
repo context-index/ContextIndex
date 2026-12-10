@@ -46,7 +46,7 @@ chooses into personal projects on a ContextIndex server, which indexes them for
 search, the AI chat and MCP. Only the owner can search a personal project.
 The package installs the self-contained executable, the systemd user unit
 contextindex-agent.service (enabled for every user) and the machine
-configuration /etc/contextindex-agent/agent.json. Each user connects the
+configuration in /etc/contextindex-agent. Each user connects the
 computer once with "contextindex-agent enroll".
 
 %prep
