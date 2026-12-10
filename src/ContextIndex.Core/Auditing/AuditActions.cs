@@ -47,6 +47,7 @@ public static partial class AuditActions
         new("setup.token-issued", "A one-time setup token was issued (web host start or contextindex setup-token --new); the token is never recorded."),
         new("setup.token-issue-refused", "Issuing a new setup token was refused."),
         new("setup.token-rejected", "A setup request with a missing, wrong or expired setup token was rejected."),
+        new("setup.token-accepted", "The setup token was entered on the setup page and accepted; the browser keeps an encrypted proof until setup completes (the token is never recorded)."),
         new("setup.email-skipped", "The e-mail step of the first-run setup was skipped."),
 
         // Users, roles, grants, API keys

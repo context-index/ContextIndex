@@ -4896,8 +4896,8 @@
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL connection check failed</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>PostgreSQL connection check failed ({0})</value></data>
   <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} New PostgreSQL project databases cannot be created until this is fixed (Administration → Database connections).</value></data>
-  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Database</value></data>
-  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrator</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>Database</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>Administrator</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Users, settings and projects are stored in {0}.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite is the default and recommended for a single machine; it needs no input. Choose now: changing the management database later starts with an empty database.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>The database is set by configuration (appsettings or environment variables): {0}.</value></data>
@@ -4909,7 +4909,7 @@
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Test and use PostgreSQL</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>PostgreSQL was not selected: every check below must pass first (fix the items marked as failed or not permitted).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Restarting with the new database</value></data>
-  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex restarts and creates the management database. This page continues with the administrator account as soon as it is ready.</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex restarts and creates the management database. This page continues with the next step as soon as it is ready.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Continue</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>'{0}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>'{0}' can create databases (CREATEDB), as project databases require.</value></data>
@@ -7888,4 +7888,20 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>In the third-party totals</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 reaches the NVIDIA GPU through the Windows driver. Vulkan lists only a software renderer there, so local chat on Vulkan and WebGPU embeddings cannot use the GPU, and installing a Linux driver does not change that. The state of an acceleration pack (the NVIDIA CUDA pack) shows whether it supports WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>found through the NVIDIA driver (NVML), not by Vulkan: only an acceleration pack can use it</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>Setup steps</value></data>
+  <data name="SetupStepUsage" xml:space="preserve"><value>Usage statistics</value></data>
+  <data name="SetupMoreHelp" xml:space="preserve"><value>More help</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>Enter the one-time setup token that ContextIndex printed in its console or log.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>Enter a PostgreSQL server with pgvector. Every check must pass before it is used.</value></data>
+  <data name="SetupUsageIntro" xml:space="preserve"><value>Choose whether this installation shares anonymous usage statistics.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>Inside a container, localhost is the container itself, not your database server. Enter the Compose service name (for example postgres) or host.docker.internal.</value></data>
+  <data name="SetupPasswordKept" xml:space="preserve"><value>A password is kept for this setup (encrypted, never sent back): leave the field empty to use it.</value></data>
+  <data name="SetupShowChecks" xml:space="preserve"><value>Show all checks</value></data>
+  <data name="SetupDocsLink" xml:space="preserve"><value>First-run setup in the documentation</value></data>
+  <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex in Docker, PostgreSQL in the same Compose project</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Enter the service name of the database (for example postgres) as the host, not localhost: inside a container, localhost is the container itself.</value></data>
+  <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex in Docker, PostgreSQL on the host machine</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>Enter host.docker.internal as the host. On Linux, also start the container with --add-host=host.docker.internal:host-gateway (in Compose: extra_hosts).</value></data>
+  <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex installed directly on the machine</value></data>
+  <data name="SetupHostNoteDirect" xml:space="preserve"><value>Installed with the msi, pkg, deb or rpm package or from the archive: localhost is fine when PostgreSQL runs on the same machine.</value></data>
 </root>

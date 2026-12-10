@@ -95,17 +95,27 @@ Abra **http://127.0.0.1:5184** no seu navegador. Todas as páginas abrem a confi
 
 <Screenshot
   name="setup/page"
-  alt="A página de configuração inicial: o passo da base de dados com SQLite e o passo do administrador"
+  alt="A página de configuração inicial: o indicador de passos, o passo do token de configuração com o respetivo campo e Continuar"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Base de dados**: mantenha SQLite. Não é necessário introduzir nada.
-2. **Administrador**: mantenha o nome de utilizador `admin`, introduza duas vezes uma palavra-passe com pelo menos 12 caracteres (com pelo menos 4
-   caracteres diferentes), copie o <span class="ci-ui" data-key="SetupToken">Token de configuração</span> do terminal e selecione
+A página mostra um passo de cada vez (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">Token de configuração</span>** (2): copie-o do terminal e selecione
+   <span class="ci-ui" data-key="Continue">Continuar</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Base de dados</span>**: mantenha SQLite. Não é necessário introduzir nada; selecione
+   <span class="ci-ui" data-key="Continue">Continuar</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Estatísticas de utilização</span>**: mantenha ou altere a escolha e selecione
+   <span class="ci-ui" data-key="Continue">Continuar</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrador</span>**: mantenha o nome de utilizador `admin`, introduza duas vezes uma
+   palavra-passe com pelo menos 12 caracteres (com pelo menos 4 caracteres diferentes) e selecione
    <span class="ci-ui" data-key="CreateAdministrator">Criar administrador</span>.
+
+Os dados introduzidos são mantidos se um passo indicar um problema, mesmo depois de recarregar a página.
 
 Em seguida, guarde os 10 **códigos de recuperação** do administrador (transfira-os, copie-os ou imprima-os: permitem recuperar o acesso se se esquecer da
 palavra-passe) e configure o e-mail ou ignore esse passo. A sessão é iniciada e é apresentada a Vista geral.

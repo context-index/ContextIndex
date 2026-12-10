@@ -111,7 +111,8 @@ public sealed class SetupTokenTests : IDisposable
 
     private static async Task<string?> PostSetupAsync(HttpClient client, string? setupToken)
     {
-        var antiforgery = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+        // The token step always has a form (after the token was accepted, /account/setup opens the database step).
+        var antiforgery = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup?step=token");
         var form = new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = antiforgery, ["userName"] = "owner", ["displayName"] = "Owner",
@@ -197,7 +198,9 @@ public sealed class SetupTokenTests : IDisposable
             ["setupToken"] = token,
         }));
         Assert.StartsWith("/account/setup?database=postgresql&result=", database.Headers.Location?.ToString(), StringComparison.Ordinal);
-        Assert.Contains("data-testid=\"setup-token-places\"", await client.GetStringAsync("/account/setup"), StringComparison.Ordinal);
+        // The setup page now opens on the database step (the token step stays reachable).
+        Assert.Contains("data-step=\"database\"", await client.GetStringAsync("/account/setup"), StringComparison.Ordinal);
+        Assert.Contains("data-testid=\"setup-token-places\"", await client.GetStringAsync("/account/setup?step=token"), StringComparison.Ordinal);
         // The administrator form without the token: the proof is used.
         Assert.Equal(WebTestFactory.AfterSetupLocation, await PostSetupAsync(client, null));
     }

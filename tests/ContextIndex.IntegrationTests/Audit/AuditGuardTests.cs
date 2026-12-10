@@ -48,6 +48,9 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["POST /account/passkeys/register/options"] =
             "Starts adding a passkey (a challenge in memory, nothing stored; a password confirmation is audited as user.reauthenticated or user.reauthentication-failed); " +
             "the response endpoint audits user.sign-in-method-added or user.sign-in-method-add-failed.",
+        ["POST /account/setup/usage"] =
+            "Keeps the usage statistics choice of the first-run setup in the browser's setup draft (server memory, nothing stored); creating the " +
+            "administrator applies the choice and audits it (usage-statistics.*, channel setup). A missing or wrong setup token is audited as setup.token-rejected.",
         ["POST /account/passkeys/reauthenticate/options"] =
             "Starts confirming the identity with a passkey (a challenge in memory, nothing stored); the response endpoint audits the outcome.",
     };

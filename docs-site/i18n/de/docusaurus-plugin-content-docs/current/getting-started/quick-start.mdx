@@ -95,17 +95,27 @@ Lass das Fenster offen: Wenn du es schliesst, wird ContextIndex beendet. Wie du 
 
 <Screenshot
   name="setup/page"
-  alt="Die Seite der Ersteinrichtung: der Datenbankschritt mit SQLite und der Administratorschritt"
+  alt="Die Seite der Ersteinrichtung: die Schrittanzeige, der Schritt Einrichtungs-Token mit seinem Feld und Weiter"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Datenbank**: Behalte SQLite bei. Du musst nichts eingeben.
-2. **Administrator**: Behalte den Benutzernamen `admin` bei, gib zweimal ein Passwort mit mindestens 12 Zeichen (darunter mindestens 4 verschiedene
-   Zeichen) ein, kopiere das <span class="ci-ui" data-key="SetupToken">Einrichtungs-Token</span> aus dem Terminal und wähle
+Die Seite zeigt einen Schritt nach dem anderen (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">Einrichtungs-Token</span>** (2): Kopiere es aus dem Terminal und wähle
+   <span class="ci-ui" data-key="Continue">Weiter</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Datenbank</span>**: Behalte SQLite bei. Du musst nichts eingeben; wähle
+   <span class="ci-ui" data-key="Continue">Weiter</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Nutzungsstatistik</span>**: Behalte die Auswahl bei oder ändere sie und wähle
+   <span class="ci-ui" data-key="Continue">Weiter</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrator</span>**: Behalte den Benutzernamen `admin` bei, gib zweimal ein Passwort mit
+   mindestens 12 Zeichen (darunter mindestens 4 verschiedene Zeichen) ein und wähle
    <span class="ci-ui" data-key="CreateAdministrator">Administrator anlegen</span>.
+
+Deine Eingaben bleiben erhalten, wenn ein Schritt ein Problem meldet, auch nach einem Neuladen der Seite.
 
 Speichere anschliessend die 10 **Wiederherstellungscodes** des Administrators (herunterladen, kopieren oder ausdrucken: Damit erhältst du wieder Zugriff, wenn du das Passwort
 vergessen hast) und richte E-Mail ein oder überspringe diesen Schritt. Du bist angemeldet und siehst die Übersicht.
