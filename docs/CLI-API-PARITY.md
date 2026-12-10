@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 209 | 113 | 18 | 10 |
-| Now | 209 | 198 | 202 | 197 |
+| Before | 214 | 113 | 18 | 10 |
+| Now | 214 | 200 | 204 | 199 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicable. CLI commands: 420 (16 local only, 309 remote only, 95 both).
+Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicable. CLI commands: 422 (16 local only, 311 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -63,11 +63,16 @@ Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 
 | UI | Action | | Service | HTTP API | CLI | Permission | Audit | Status | Before |
 |---|---|---|---|---|---|---|---|---|---|
-| AgentPage (account; page follows with the client agent dashboard) | Create a one-time enrollment code | W | AgentDeviceService.CreateCodeAsync | `POST /api/v1/account/agent/codes` | `agents codes create` | signed-in user (own data); other users (CLI on the server): administrator | `agent.code-created` | ✅: The endpoint accepts browser sessions only (like the account's own credentials); the help desk creates codes for named users with the CLI on the server. | none |
-| AgentPage | Withdraw an unused enrollment code | W | AgentDeviceService.RevokeCodeAsync | `DELETE /api/v1/account/agent/codes/{id}` | `agents codes revoke` | signed-in user (own data) | `agent.code-revoked` | ✅ | none |
-| AgentPage, ClientAgentsPage (administration) | List devices (own; administrators every user's, metadata only) | R | AgentDeviceService.ListDevicesAsync | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` | `agents devices list` | signed-in user (own data); all: administrator | – | ✅ | none |
-| AgentPage | Rename a device | W | AgentDeviceService.RenameDeviceAsync | `PATCH /api/v1/account/agent/devices/{id}` | `agents devices rename` | signed-in user (own data) | `agent.device-renamed` | ✅ | none |
-| AgentPage, ClientAgentsPage (administration) | Revoke a device (own; administrators any) | W | AgentDeviceService.RevokeDeviceAsync | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` | `agents devices revoke` | signed-in user (own data); any device: administrator | `agent.device-revoked` | ✅ | none |
+| ClientAgentPage (account) | Create a one-time enrollment code | W | AgentDeviceService.CreateCodeAsync | `POST /api/v1/account/agent/codes` | `agents codes create` | signed-in user (own data); other users (CLI on the server): administrator | `agent.code-created` | ✅: The endpoint accepts browser sessions only (like the account's own credentials); the help desk creates codes for named users with the CLI on the server. | none |
+| ClientAgentPage | Withdraw an unused enrollment code | W | AgentDeviceService.RevokeCodeAsync | `DELETE /api/v1/account/agent/codes/{id}` | `agents codes revoke` | signed-in user (own data) | `agent.code-revoked` | ✅ | none |
+| ClientAgentPage, ClientAgentsPage (administration) | List devices (own; administrators every user's, metadata only) | R | AgentDeviceService.ListDevicesAsync | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` | `agents devices list` | signed-in user (own data); all: administrator | – | ✅ | none |
+| ClientAgentPage | Rename a device | W | AgentDeviceService.RenameDeviceAsync | `PATCH /api/v1/account/agent/devices/{id}` | `agents devices rename` | signed-in user (own data) | `agent.device-renamed` | ✅ | none |
+| ClientAgentPage, ClientAgentsPage (administration) | Revoke a device (own; administrators any) | W | AgentDeviceService.RevokeDeviceAsync | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` | `agents devices revoke` | signed-in user (own data); any device: administrator | `agent.device-revoked` | ✅ | none |
+| ClientAgentsPage (administration, policy tab) | Show the client agent policy | R | ClientAgentPolicyService.GetAsync | `GET /api/v1/admin/client-agents/policy` | `agents policy show` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, policy tab) | Change the client agent policy (on/off, who may use it, limits, lifetimes, personal indexing) | W | IClientAgentDashboard.SavePolicyAsync (ClientAgentPolicyService.SaveAsync) | `PUT /api/v1/admin/client-agents/policy` | `agents policy set` | administrator | `agent.policy-changed` | ✅ | none |
+| ClientAgentsPage (administration) | Overview and personal areas (counts and bytes only) | R | IClientAgentDashboard.GetAdminAsync, PersonalAreaService.ListAsync | – | – | administrator | – | ⚠️ gap: Read-only metadata of the administration page; the areas endpoints and agents areas commands come with P2-06 (suspend, resume, delete). | none |
+| ClientAgentsPage (administration) | Dismiss the notice that explains the switched-off client agent | W | IClientAgentDashboard.DismissNoticeAsync | – | – | administrator | `agent.notice-dismissed` | n/a: A per-administrator display state of the page (the notification of the bell is acknowledged with alerts ack). | none |
+| ClientAgentPage | My synced folders and personal projects with their sync and index state | R | IClientAgentDashboard.GetAccountAsync | – | – | signed-in user (own data) | – | ⚠️ gap: The sources endpoints (GET /api/v1/account/agent/sources) and the agent's status command come with the sync protocol (P1-05, P1-06). | none |
 
 ## Users and access
 
@@ -379,7 +384,6 @@ Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `usage-statistics.registration-failed`: Written by the scheduled report.
 - `usage-statistics.pruned`: Written by the statistics cleanup.
 - `model.download-completed`: Written when a download finishes in the background.
-- `agent.policy-changed`: Written by the client agent policy service when the policy is saved; its settings page, API and CLI operations come with the client agent administration.
 - `agent.notice-raised`: Written once at the start of a Central-mode web host while the client agent policy is off (actor system).
 - `agent.enrollment-failed`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent cannot enroll.
 - `agent.device-enrolled`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.
