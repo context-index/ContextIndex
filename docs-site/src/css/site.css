@@ -4,7 +4,7 @@
 /* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
 /* The website's top bar, footer and section tabs (contextindex-website: wwwroot/css/site.css and language-switch.css), copied 1:1
    like the performance site does (ops repository, performance/worker/src/topbar.ts), so the three sites share one header: logo,
-   Home, How it works, Performance, Docs, the language menu and the theme toggle. Change them together with the website's header.
+   Home, How it works, Performance, Docs, the language menu and the theme menu. Change them together with the website's header.
    The markup is src/theme/Navbar (top bar and section tabs) and src/theme/Footer. Only the first block below is not in the website's
    files: the website's base.css rules the copied rules rely on, scoped to the bar and the footer, and the undoing of Infima's rules
    for links, lists and buttons there. */
@@ -150,11 +150,6 @@ html[data-scrolled='true'] .site-topbar {
   width: 44px;
   display: grid;
   place-items: center;
-}
-.theme-toggle svg {
-  stroke: var(--ci-text-2);
-  stroke-width: 1.7;
-  fill: none;
 }
 
 /* Section tabs at the top of a section's pages, the performance site's rules (report.css .tabs, .section-tabs). */
@@ -310,7 +305,7 @@ html[data-scrolled='true'] .site-topbar {
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--ci-border);
 }
-.ci-langpick-list[role='list'] {
+.ci-langpick-list:is([role='list'], [role='menu']) {
   position: absolute;
   top: calc(100% + 6px);
   inset-inline-end: 0;
@@ -362,4 +357,57 @@ html[data-scrolled='true'] .site-topbar {
 .ci-langpick-item .ci-langpick-check {
   margin-inline-start: auto;
   color: var(--ci-accent-text);
+}
+/* The theme menu (src/theme/Navbar ThemeMenu) reuses the language menu's list and items; its trigger is an icon button like the other
+   header controls and shows the icon of the choice: sun, moon or monitor (system). */
+.ci-themepick-trigger {
+  list-style: none;
+  user-select: none;
+}
+.ci-themepick-trigger::-webkit-details-marker {
+  display: none;
+}
+.ci-themepick-trigger::marker {
+  content: '';
+}
+.ci-themepick-trigger:hover,
+.ci-themepick[open] > .ci-themepick-trigger {
+  background: var(--ci-hover);
+}
+.ci-themepick-trigger:focus-visible {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 1px;
+}
+.ci-themepick-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ci-themepick-trigger .ci-themepick-icon {
+  display: none;
+  stroke: var(--ci-text-2);
+}
+[data-theme-choice='light'] .ci-themepick-trigger .ci-themepick-icon-light,
+[data-theme-choice='dark'] .ci-themepick-trigger .ci-themepick-icon-dark,
+:root:not([data-theme-choice='light'], [data-theme-choice='dark']) .ci-themepick-trigger .ci-themepick-icon-system {
+  display: block;
+}
+.ci-themepick .ci-langpick-list {
+  min-width: 170px;
+}
+button.ci-langpick-item {
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ci-langpick-item[aria-checked='true'] {
+  color: var(--ci-text-strong);
+  font-weight: 600;
+}
+.ci-langpick-item[aria-checked='false'] .ci-langpick-check {
+  visibility: hidden;
 }
