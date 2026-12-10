@@ -92,7 +92,7 @@
                             <DataTable Items="FilteredDevices" Caption="@L["AgentAllDevices"]" MinWidth="320px" Key="d => d.Id.ToString()">
                                 <HeaderContent>
                                     <SortHeader Title="@L["Name"]" SortBy="d => d.Name" />
-                                    <SortHeader Title="@L["Owner"]" SortBy="d => d.OwnerName ?? d.OwnerUserId" Class="ci-col-md" />
+                                    <SortHeader Title="@L["Owner"]" SortBy="d => OwnerLabel(d)" Class="ci-col-md" />
                                     <th scope="col" class="ci-col-lg">@L["AgentPlatform"]</th>
                                     <th scope="col" class="ci-col-lg">@L["AgentVersion"]</th>
                                     <SortHeader Title="@L["AgentLastSeen"]" SortBy="d => d.LastSeenAt" Class="ci-col-md" />
@@ -102,9 +102,9 @@
                                 <RowTemplate>
                                     <td data-ui-key="@context.Id">
                                         <span class="ci-cell-title ci-break">@context.Name</span>
-                                        <div class="ci-cell-sub ci-merge-md">@(context.OwnerName ?? context.OwnerUserId)</div>
+                                        <div class="ci-cell-sub ci-merge-md">@OwnerLabel(context)</div>
                                     </td>
-                                    <td class="ci-col-md">@(context.OwnerName ?? context.OwnerUserId)</td>
+                                    <td class="ci-col-md">@OwnerLabel(context)</td>
                                     <td class="ci-col-lg">@ClientAgentPage.PlatformLabel(context)</td>
                                     <td class="ci-col-lg ci-mono">@(context.AgentVersion ?? "–")</td>
                                     <td class="ci-col-md ci-nowrap" title="@Ui.Date(context.LastSeenAt)">@Ui.Relative(L, context.LastSeenAt)</td>
