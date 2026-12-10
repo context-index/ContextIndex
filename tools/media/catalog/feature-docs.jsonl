@@ -1,7 +1,7 @@
 {"feature": "account", "page": "about/accessibility", "rules": ["child account.auth-layout"]}
 {"feature": "account", "page": "administration/configuration-reference", "rules": ["child account.login.external","child account.login.session"]}
 {"feature": "account", "page": "administration/database", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.setup.administrator"]}
+{"feature": "account", "page": "administration/database-connections", "rules": ["child account.setup.administrator","child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
 {"feature": "account", "page": "administration/notifications", "rules": ["child account.forgot-password","child account.login.forgot-password-link","child account.notifications"]}
 {"feature": "account", "page": "administration/oauth-clients", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle","child account.consent"]}
 {"feature": "account", "page": "administration/observability", "rules": ["child account.notifications.admin-link","child account.notifications.quiet-hours.save-bar.discard","child account.usage.chat"]}
@@ -10,7 +10,6 @@
 {"feature": "account", "page": "administration/plugins", "rules": ["child account.api-keys.list","child account.api-keys.list.revoke","child account.api-keys.list.status"]}
 {"feature": "account", "page": "administration/running-as-a-service", "rules": ["child account.setup.token.request"]}
 {"feature": "account", "page": "administration/security-hardening", "rules": ["child account.login.session","child account.setup.database.postgres-form"]}
-{"feature": "account", "page": "administration/settings", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account", "page": "administration/sign-in-methods", "rules": ["child account.profile.security.methods","child account.two-factor.setup","child account.two-factor.setup.authenticator"]}
 {"feature": "account", "page": "administration/single-sign-on", "rules": ["child account.auth-layout.theme-toggle","child account.login","child account.login.error"]}
 {"feature": "account", "page": "administration/usage-statistics", "rules": ["child account.setup.usage-statistics","child account.setup.usage-statistics.preview"]}
@@ -29,10 +28,11 @@
 {"feature": "account", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
 {"feature": "account", "page": "troubleshooting/pgvector-not-available", "rules": ["child account.setup","child account.setup.connector-checks"]}
 {"feature": "account", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form","child account.setup.database.postgres-form.use"]}
-{"feature": "account", "page": "troubleshooting/sign-in-problems", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.auth-layout.busy-mark"]}
+{"feature": "account", "page": "troubleshooting/sign-in-problems", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle","child account.denied"]}
 {"feature": "account", "page": "user-guide/ai-chat", "rules": ["child account.consent.mcp-write","child account.usage.chat","child account.usage.tabs"]}
 {"feature": "account", "page": "user-guide/api-access", "rules": ["child account.api-keys","child account.api-keys.create","child account.api-keys.create.access"]}
 {"feature": "account", "page": "user-guide/api-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
+{"feature": "account", "page": "user-guide/client-agent", "rules": ["child account.agent","child account.agent.connect.create-code","child account.agent.connect.done"]}
 {"feature": "account", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
 {"feature": "account", "page": "user-guide/interface", "rules": ["child account.auth-layout","child account.auth-layout.theme-toggle","child account.notifications"]}
 {"feature": "account", "page": "user-guide/mcp-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
@@ -40,19 +40,22 @@
 {"feature": "account", "page": "user-guide/my-notifications", "rules": ["child account.notifications","child account.notifications.admin-link","child account.notifications.announcer"]}
 {"feature": "account", "page": "user-guide/my-usage", "rules": ["child account.usage","child account.usage.chat","child account.usage.header"]}
 {"feature": "account", "page": "user-guide/overview", "rules": ["child account.profile.account","child account.profile.account.project-access"]}
-{"feature": "account", "page": "user-guide/projects", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.recovery-codes.continue"]}
+{"feature": "account", "page": "user-guide/projects", "rules": ["child account.recovery-codes.continue","child account.two-factor.setup.done"]}
 {"feature": "account", "page": "user-guide/signing-in", "rules": ["screenshot profile/account"]}
 {"feature": "account", "page": "user-guide/token-analytics", "rules": ["child account.usage.chat","child account.usage.header.refresh","child account.usage.range"]}
-{"feature": "account.api-keys", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
+{"feature": "account.agent", "page": "user-guide/client-agent", "rules": ["quote NavClientAgent"]}
+{"feature": "account.agent.connect", "page": "user-guide/client-agent", "rules": ["child account.agent.connect.create-code","child account.agent.connect.done","child account.agent.connect.withdraw"]}
+{"feature": "account.agent.connect.create-code", "page": "user-guide/client-agent", "rules": ["quote AgentCreateCode"]}
+{"feature": "account.agent.connect.done", "page": "user-guide/client-agent", "rules": ["quote AgentCodeDone"]}
+{"feature": "account.agent.connect.withdraw", "page": "user-guide/client-agent", "rules": ["quote AgentWithdrawCode"]}
+{"feature": "account.agent.devices", "page": "user-guide/client-agent", "rules": ["child account.agent.devices.show-revoked"]}
+{"feature": "account.agent.devices.show-revoked", "page": "user-guide/client-agent", "rules": ["quote AgentShowRevoked"]}
 {"feature": "account.api-keys", "page": "administration/plugins", "rules": ["child account.api-keys.list","child account.api-keys.list.revoke","child account.api-keys.list.status"]}
-{"feature": "account.api-keys", "page": "administration/settings", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account.api-keys", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access","child account.api-keys.list","child account.api-keys.list.access"]}
 {"feature": "account.api-keys", "page": "mcp/connect-a-client", "rules": ["quote NavIntegrations"]}
 {"feature": "account.api-keys", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
-{"feature": "account.api-keys", "page": "troubleshooting/sign-in-problems", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account.api-keys", "page": "user-guide/api-access", "rules": ["quote ApiKeys","quote ApiKeysSubtitle","quote NavIntegrations","screenshot api-access/create","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
-{"feature": "account.api-keys", "page": "user-guide/projects", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account.api-keys.create", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access"]}
 {"feature": "account.api-keys.create", "page": "mcp/connect-a-client", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.create", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
@@ -71,15 +74,11 @@
 {"feature": "account.api-keys.create.submit", "page": "user-guide/integrations", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.integrations-link", "page": "mcp/connect-a-client", "rules": ["quote NavIntegrations"]}
 {"feature": "account.api-keys.integrations-link", "page": "user-guide/api-access", "rules": ["quote NavIntegrations","screenshot api-access/page"]}
-{"feature": "account.api-keys.list", "page": "administration/database-connections", "rules": ["quote Active","quote Created"]}
 {"feature": "account.api-keys.list", "page": "administration/plugins", "rules": ["quote Active","quote Expired","quote Revoke"]}
-{"feature": "account.api-keys.list", "page": "administration/settings", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list", "page": "administration/users-and-access", "rules": ["quote Active","quote Created","quote Revoke"]}
 {"feature": "account.api-keys.list", "page": "mcp/connect-a-client", "rules": ["child account.api-keys.list.access"]}
-{"feature": "account.api-keys.list", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list", "page": "user-guide/api-access", "rules": ["quote Active","quote AllAccessibleProjects","quote ApiKeyAccess","screenshot api-access/create","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list", "page": "user-guide/integrations", "rules": ["quote NeverUsed"]}
-{"feature": "account.api-keys.list", "page": "user-guide/projects", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.access", "page": "administration/users-and-access", "rules": ["quote ApiKeyAccessWrite"]}
 {"feature": "account.api-keys.list.access", "page": "mcp/connect-a-client", "rules": ["quote ApiKeyAccessRead"]}
 {"feature": "account.api-keys.list.access", "page": "user-guide/api-access", "rules": ["quote ApiKeyAccess","quote ApiKeyAccessRead","quote ApiKeyAccessWrite","screenshot api-access/create","screenshot api-access/page","screenshot api-access/secret"]}
@@ -89,13 +88,9 @@
 {"feature": "account.api-keys.list.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list.show-all", "page": "user-guide/api-access", "rules": ["quote Owner","quote ShowAllUsersKeys","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list.show-revoked", "page": "user-guide/api-access", "rules": ["quote ShowRevokedKeys","screenshot api-access/list","screenshot api-access/page"]}
-{"feature": "account.api-keys.list.status", "page": "administration/database-connections", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.status", "page": "administration/plugins", "rules": ["quote Active","quote Expired"]}
-{"feature": "account.api-keys.list.status", "page": "administration/settings", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.status", "page": "administration/users-and-access", "rules": ["quote Active"]}
-{"feature": "account.api-keys.list.status", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.status", "page": "user-guide/api-access", "rules": ["quote Active","quote Expired","quote Revoked","screenshot api-access/list","screenshot api-access/page"]}
-{"feature": "account.api-keys.list.status", "page": "user-guide/projects", "rules": ["quote Active"]}
 {"feature": "account.api-keys.secret", "page": "user-guide/api-access", "rules": ["quote ApiKeyCreated","quote ApiKeySecretOnce","quote SecretStored","screenshot api-access/secret"]}
 {"feature": "account.auth-layout", "page": "about/accessibility", "rules": ["quote SkipToContent"]}
 {"feature": "account.auth-layout", "page": "administration/oauth-clients", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle"]}
@@ -630,6 +625,7 @@
 {"feature": "account.usage.tokens.summary.kpis", "page": "user-guide/my-usage", "rules": ["screenshot my-usage/tokens"]}
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsPerDay","screenshot my-usage/tokens"]}
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsPerDay"]}
+{"feature": "admin", "page": "administration/client-agents", "rules": ["child admin.client-agents","child admin.client-agents.notice.dismiss","child admin.client-agents.policy.enabled"]}
 {"feature": "admin", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.disabled-by-config","child admin.ai-models.download-row.limits","child admin.ai-models.hugging-face.mirror-only"]}
 {"feature": "admin", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.license.free","child admin.plugins.assemblies.card.untested-flag"]}
 {"feature": "admin", "page": "administration/data-directory", "rules": ["child admin.database.schema-upgrades","child admin.plugins.loader-safety"]}
@@ -692,6 +688,7 @@
 {"feature": "admin", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models","child admin.ai-models.download-row.cancel","child admin.ai-models.download-row.failed"]}
 {"feature": "admin", "page": "user-guide/attachments", "rules": ["child admin.settings.attachments","child admin.settings.attachments.enabled","child admin.settings.attachments.excel"]}
 {"feature": "admin", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models","child admin.ai-models.download-row.failed","child admin.ai-models.events.filters.model"]}
+{"feature": "admin", "page": "user-guide/client-agent", "rules": ["child admin.client-agents.devices.show-revoked"]}
 {"feature": "admin", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models","child admin.ai-models.download-row.cancel","child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin", "page": "user-guide/impact-analysis", "rules": ["child admin.ai-models.hardware.acceleration","child admin.ai-models.hardware.acceleration.pack","child admin.settings"]}
 {"feature": "admin", "page": "user-guide/indexing-jobs", "rules": ["child admin.ai-models","child admin.ai-models.download-row.paused","child admin.ai-models.hardware.acceleration.pack"]}
@@ -1904,6 +1901,17 @@
 {"feature": "admin.audit.table.result", "page": "administration/security-and-audit", "rules": ["quote Failure","quote Result","quote Success","screenshot audit/failures","screenshot audit/page"]}
 {"feature": "admin.audit.table.result", "page": "administration/updates", "rules": ["quote Result"]}
 {"feature": "admin.audit.table.result", "page": "administration/usage-statistics", "rules": ["quote Result"]}
+{"feature": "admin.client-agents", "page": "administration/client-agents", "rules": ["quote NavClientAgents"]}
+{"feature": "admin.client-agents", "page": "user-guide/api-access", "rules": ["child admin.client-agents.areas","child admin.client-agents.devices","child admin.client-agents.devices.revoke"]}
+{"feature": "admin.client-agents", "page": "user-guide/client-agent", "rules": ["child admin.client-agents.devices.show-revoked"]}
+{"feature": "admin.client-agents.areas", "page": "user-guide/api-access", "rules": ["quote Owner"]}
+{"feature": "admin.client-agents.devices", "page": "user-guide/api-access", "rules": ["quote Active","quote Owner","quote Revoked"]}
+{"feature": "admin.client-agents.devices", "page": "user-guide/client-agent", "rules": ["child admin.client-agents.devices.show-revoked"]}
+{"feature": "admin.client-agents.devices.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke"]}
+{"feature": "admin.client-agents.devices.show-revoked", "page": "user-guide/client-agent", "rules": ["quote AgentShowRevoked"]}
+{"feature": "admin.client-agents.notice.dismiss", "page": "administration/client-agents", "rules": ["quote AgentNoticeDismiss"]}
+{"feature": "admin.client-agents.policy", "page": "administration/client-agents", "rules": ["child admin.client-agents.policy.enabled"]}
+{"feature": "admin.client-agents.policy.enabled", "page": "administration/client-agents", "rules": ["quote AgentPolicyEnabled"]}
 {"feature": "admin.database", "page": "administration/configuration-reference", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "administration/data-directory", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "administration/database", "rules": ["quote CurrentDatabase","quote DatabaseSubtitle","quote DatabaseSwitchIsMigration","screenshot database/page","screenshot database/postgres-selected"]}
@@ -4306,23 +4314,18 @@
 {"feature": "admin.plugins.unload-pending", "page": "administration/plugins", "rules": ["quote PluginUnloadPendingTitle","screenshot plugins/install"]}
 {"feature": "admin.plugins.upload-dialog", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}
 {"feature": "admin.plugins.warnings", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}
-{"feature": "admin.settings", "page": "administration/database-connections", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.code-extensions.analyzers.page-size","child admin.settings.save-bar"]}
 {"feature": "admin.settings", "page": "administration/indexing-performance", "rules": ["screenshot settings/embedding-scope"]}
 {"feature": "admin.settings", "page": "administration/plugin-ui", "rules": ["child admin.settings.plugin-settings"]}
-{"feature": "admin.settings", "page": "administration/plugins", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.plugin-settings","child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings", "page": "administration/resource-limits", "rules": ["quote IndexingDefaults","screenshot settings/resource-limits"]}
 {"feature": "admin.settings", "page": "administration/security-and-audit", "rules": ["child admin.settings.privacy-retention","child admin.settings.privacy-retention.audit-retention"]}
 {"feature": "admin.settings", "page": "administration/settings", "rules": ["quote ChunkMaxCharacters","quote ChunkTargetCharacters","quote Chunking","screenshot plugins/analyzers","screenshot plugins/languages","screenshot settings/file-types"]}
 {"feature": "admin.settings", "page": "administration/usage-statistics", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
-{"feature": "admin.settings", "page": "administration/users-and-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings", "page": "getting-started/concepts", "rules": ["quote MaxFileSizeKb"]}
 {"feature": "admin.settings", "page": "getting-started/first-run-setup", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
 {"feature": "admin.settings", "page": "getting-started/how-indexing-works", "rules": ["quote ChunkMaxCharacters","quote ChunkTargetCharacters","quote SearchDefaults"]}
 {"feature": "admin.settings", "page": "getting-started/quick-start", "rules": ["child admin.settings.indexing-defaults.auto-index-after-model-download"]}
 {"feature": "admin.settings", "page": "getting-started/system-requirements", "rules": ["child admin.settings.indexing-defaults.cpu-limit"]}
 {"feature": "admin.settings", "page": "troubleshooting/indexing-problems", "rules": ["quote CodeExtensions","quote DocumentationExtensions","quote GlobalExcludePatterns"]}
-{"feature": "admin.settings", "page": "troubleshooting/sign-in-problems", "rules": ["child admin.settings.code-extensions.analyzers"]}
-{"feature": "admin.settings", "page": "user-guide/api-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings", "page": "user-guide/attachments", "rules": ["child admin.settings.attachments","child admin.settings.attachments.enabled","child admin.settings.attachments.excel"]}
 {"feature": "admin.settings", "page": "user-guide/chat-analytics", "rules": ["child admin.settings.privacy-retention","child admin.settings.privacy-retention.usage-retention"]}
 {"feature": "admin.settings", "page": "user-guide/graph-explorer", "rules": ["quote GraphMaxDepth"]}
@@ -4367,27 +4370,16 @@
 {"feature": "admin.settings.attachments.word", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
 {"feature": "admin.settings.attachments.word.max", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "admin.settings.attachments.word.max", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
-{"feature": "admin.settings.code-extensions", "page": "administration/database-connections", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.code-extensions.analyzers.page-size"]}
-{"feature": "admin.settings.code-extensions", "page": "administration/plugins", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings.code-extensions", "page": "administration/settings", "rules": ["screenshot plugins/analyzers","screenshot plugins/languages"]}
-{"feature": "admin.settings.code-extensions", "page": "administration/users-and-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings.code-extensions", "page": "troubleshooting/indexing-problems", "rules": ["child admin.settings.code-extensions.analyzers"]}
-{"feature": "admin.settings.code-extensions", "page": "troubleshooting/sign-in-problems", "rules": ["child admin.settings.code-extensions.analyzers"]}
-{"feature": "admin.settings.code-extensions", "page": "user-guide/api-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/models-and-embeddings", "rules": ["child admin.settings.code-extensions.query-search"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/my-usage", "rules": ["child admin.settings.code-extensions.languages"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/projects", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.code-extensions.query-search"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/system-monitor", "rules": ["child admin.settings.code-extensions.query-search"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/token-analytics", "rules": ["child admin.settings.code-extensions.languages"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "administration/database-connections", "rules": ["quote Active"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "administration/plugins", "rules": ["quote Active"]}
 {"feature": "admin.settings.code-extensions.analyzers", "page": "administration/settings", "rules": ["quote Active","quote Analyzer","quote CircuitOpen","screenshot plugins/analyzers","screenshot plugins/languages"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "administration/users-and-access", "rules": ["quote Active"]}
 {"feature": "admin.settings.code-extensions.analyzers", "page": "troubleshooting/indexing-problems", "rules": ["quote CircuitOpen"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "user-guide/api-access", "rules": ["quote Active"]}
 {"feature": "admin.settings.code-extensions.analyzers", "page": "user-guide/projects", "rules": ["quote Active"]}
-{"feature": "admin.settings.code-extensions.analyzers.page-size", "page": "administration/database-connections", "rules": ["quote RowsPerPage"]}
 {"feature": "admin.settings.code-extensions.analyzers.page-size", "page": "administration/settings", "rules": ["screenshot plugins/analyzers"]}
 {"feature": "admin.settings.code-extensions.languages", "page": "administration/settings", "rules": ["quote AnalysisDepth","quote FileExtensionsAndNames","quote LanguageFeatureCalls","screenshot plugins/analyzers","screenshot plugins/languages","screenshot settings/page"]}
 {"feature": "admin.settings.code-extensions.languages", "page": "user-guide/my-usage", "rules": ["quote LanguageFeatureCalls"]}
@@ -4481,7 +4473,6 @@
 {"feature": "admin.settings.loading", "page": "administration/indexing-performance", "rules": ["screenshot settings/embedding-scope"]}
 {"feature": "admin.settings.loading", "page": "administration/settings", "rules": ["screenshot settings/file-types","screenshot settings/graph","screenshot settings/indexing"]}
 {"feature": "admin.settings.plugin-settings", "page": "administration/plugin-ui", "rules": ["quote PluginContributedBy","quote PluginContributionFailed","quote PluginSettingNumberRange"]}
-{"feature": "admin.settings.plugin-settings", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/security-and-audit", "rules": ["quote AuditRetentionDays"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/settings", "rules": ["quote AuditRetentionDays","quote DiagnosticsRetentionDays","quote PrivacyRetention","screenshot settings/page","screenshot settings/privacy"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/usage-statistics", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
@@ -4511,7 +4502,6 @@
 {"feature": "admin.settings.privacy-retention.usage-statistics", "page": "administration/usage-statistics", "rules": ["quote UsageStatsTitle"]}
 {"feature": "admin.settings.privacy-retention.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsTitle"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/indexing-performance", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
-{"feature": "admin.settings.resource-limits", "page": "administration/plugins", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/resource-limits", "rules": ["quote ResLimFeatures","screenshot settings/resource-limits"]}
 {"feature": "admin.settings.resource-limits", "page": "user-guide/graph-explorer", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits", "page": "user-guide/models-and-embeddings", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
@@ -4542,14 +4532,12 @@
 {"feature": "admin.settings.resource-limits.npu-note", "page": "administration/resource-limits", "rules": ["quote ResLimNpuNoNpu","screenshot settings/resource-limits"]}
 {"feature": "admin.settings.resource-limits.npu-note.plugin", "page": "administration/resource-limits", "rules": ["quote NpuPluginOpen","screenshot settings/resource-limits"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "administration/indexing-performance", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
-{"feature": "admin.settings.resource-limits.npu.plugin", "page": "administration/plugins", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "administration/resource-limits", "rules": ["child admin.settings.resource-limits.npu.plugin.open"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/graph-explorer", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/models-and-embeddings", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/my-usage", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/projects", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
-{"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
@@ -4557,13 +4545,8 @@
 {"feature": "admin.settings.resource-limits.npu.plugin.open", "page": "administration/resource-limits", "rules": ["quote NpuPluginOpen"]}
 {"feature": "admin.settings.resource-limits.warning", "page": "administration/resource-limits", "rules": ["quote ResLimWarningText","quote ResLimWarningTitle"]}
 {"feature": "admin.settings.restore-defaults", "page": "administration/settings", "rules": ["quote RestoreDefaults","quote RestoreDefaultsConfirm","screenshot settings/page"]}
-{"feature": "admin.settings.save", "page": "administration/plugins", "rules": ["quote Save"]}
-{"feature": "admin.settings.save-bar", "page": "administration/database-connections", "rules": ["quote SaveChanges"]}
-{"feature": "admin.settings.save-bar", "page": "administration/plugins", "rules": ["child admin.settings.save-bar.errors"]}
 {"feature": "admin.settings.save-bar", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.settings.save-bar.changed", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
-{"feature": "admin.settings.save-bar.errors", "page": "administration/database-connections", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
-{"feature": "admin.settings.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.settings.search-defaults", "page": "administration/settings", "rules": ["quote SearchDefaults","screenshot settings/search","screenshot settings/validation"]}
 {"feature": "admin.settings.search-defaults", "page": "getting-started/how-indexing-works", "rules": ["quote SearchDefaults"]}
 {"feature": "admin.settings.search-defaults", "page": "user-guide/search", "rules": ["child admin.settings.search-defaults.default-search-mode","child admin.settings.search-defaults.test-file-penalty"]}
@@ -4763,47 +4746,35 @@
 {"feature": "admin.usage-statistics.status.delete", "page": "administration/users-and-access", "rules": ["quote Delete"]}
 {"feature": "admin.usage-statistics.status.result", "page": "administration/usage-statistics", "rules": ["quote UsageStatsResultChainBroken","quote UsageStatsResultNothing","quote UsageStatsResultRegistrationFailed"]}
 {"feature": "admin.usage-statistics.status.send-now", "page": "administration/usage-statistics", "rules": ["quote UsageStatsSendDone","quote UsageStatsSendNow","quote UsageStatsSendNowDisabled","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page","screenshot usage-statistics/status"]}
-{"feature": "admin.users", "page": "administration/database-connections", "rules": ["child admin.users.accounts","child admin.users.accounts.status","child admin.users.permissions.table"]}
 {"feature": "admin.users", "page": "administration/notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "administration/password-recovery", "rules": ["child admin.users.accounts.regenerate-codes","child admin.users.accounts.reset-password","child admin.users.accounts.reset-sign-in-methods"]}
-{"feature": "admin.users", "page": "administration/plugins", "rules": ["child admin.users.accounts.status","child admin.users.permissions.table.revoke","child admin.users.user-dialog"]}
-{"feature": "admin.users", "page": "administration/settings", "rules": ["child admin.users.accounts.status","child admin.users.permissions.project","child admin.users.permissions.table"]}
 {"feature": "admin.users", "page": "administration/sign-in-methods", "rules": ["child admin.users.accounts.reset-sign-in-methods","child admin.users.accounts.sign-in-methods","child admin.users.email-reset-unavailable"]}
 {"feature": "admin.users", "page": "administration/single-sign-on", "rules": ["child admin.users.accounts","child admin.users.accounts.reset-password","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "administration/users-and-access", "rules": ["quote NavUsersAccess","quote UsersSubtitle","screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "admin.users", "page": "getting-started/concepts", "rules": ["child admin.users.accounts.role"]}
 {"feature": "admin.users", "page": "troubleshooting/sign-in-problems", "rules": ["child admin.users.accounts","child admin.users.accounts.reset-password","child admin.users.accounts.reset-sign-in-methods"]}
-{"feature": "admin.users", "page": "user-guide/api-access", "rules": ["child admin.users.accounts","child admin.users.accounts.status","child admin.users.permissions.table"]}
 {"feature": "admin.users", "page": "user-guide/interface", "rules": ["child admin.users.accounts.actions","child admin.users.accounts.role","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "user-guide/my-notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.user-dialog"]}
 {"feature": "admin.users", "page": "user-guide/overview", "rules": ["child admin.users.permissions.level","child admin.users.permissions.table.level"]}
-{"feature": "admin.users", "page": "user-guide/projects", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "user-guide/signing-in", "rules": ["child admin.users.accounts","child admin.users.accounts.sign-in-methods","child admin.users.reset-dialog"]}
-{"feature": "admin.users.accounts", "page": "administration/database-connections", "rules": ["quote Created"]}
 {"feature": "admin.users.accounts", "page": "administration/notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "administration/password-recovery", "rules": ["child admin.users.accounts.regenerate-codes","child admin.users.accounts.reset-password","child admin.users.accounts.reset-sign-in-methods"]}
-{"feature": "admin.users.accounts", "page": "administration/plugins", "rules": ["child admin.users.accounts.status"]}
-{"feature": "admin.users.accounts", "page": "administration/settings", "rules": ["child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "administration/sign-in-methods", "rules": ["child admin.users.accounts.reset-sign-in-methods","child admin.users.accounts.sign-in-methods"]}
 {"feature": "admin.users.accounts", "page": "administration/single-sign-on", "rules": ["quote UserName"]}
 {"feature": "admin.users.accounts", "page": "administration/users-and-access", "rules": ["quote Created","quote DisplayName","quote LastLogin","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.accounts", "page": "getting-started/concepts", "rules": ["child admin.users.accounts.role"]}
 {"feature": "admin.users.accounts", "page": "troubleshooting/sign-in-problems", "rules": ["quote UserName"]}
-{"feature": "admin.users.accounts", "page": "user-guide/api-access", "rules": ["quote Created"]}
 {"feature": "admin.users.accounts", "page": "user-guide/interface", "rules": ["child admin.users.accounts.actions","child admin.users.accounts.role","child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "user-guide/my-notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit"]}
-{"feature": "admin.users.accounts", "page": "user-guide/projects", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "user-guide/signing-in", "rules": ["quote UserName"]}
 {"feature": "admin.users.accounts.actions", "page": "administration/users-and-access", "rules": ["screenshot users/page","screenshot users/permissions"]}
 {"feature": "admin.users.accounts.actions", "page": "user-guide/interface", "rules": ["quote Actions"]}
 {"feature": "admin.users.accounts.delete", "page": "administration/notifications", "rules": ["quote Delete"]}
 {"feature": "admin.users.accounts.delete", "page": "administration/users-and-access", "rules": ["quote Delete"]}
 {"feature": "admin.users.accounts.delete", "page": "user-guide/my-notifications", "rules": ["quote Delete"]}
-{"feature": "admin.users.accounts.delete", "page": "user-guide/projects", "rules": ["quote Delete"]}
 {"feature": "admin.users.accounts.edit", "page": "administration/notifications", "rules": ["quote Edit"]}
 {"feature": "admin.users.accounts.edit", "page": "administration/users-and-access", "rules": ["quote Edit","screenshot users/edit-user"]}
 {"feature": "admin.users.accounts.edit", "page": "user-guide/my-notifications", "rules": ["quote Edit"]}
-{"feature": "admin.users.accounts.edit", "page": "user-guide/projects", "rules": ["quote Edit"]}
 {"feature": "admin.users.accounts.regenerate-codes", "page": "administration/password-recovery", "rules": ["quote RegenerateRecoveryCodes"]}
 {"feature": "admin.users.accounts.regenerate-codes", "page": "administration/users-and-access", "rules": ["quote RegenerateRecoveryCodes"]}
 {"feature": "admin.users.accounts.reset-password", "page": "administration/password-recovery", "rules": ["quote ResetPassword"]}
@@ -4820,64 +4791,44 @@
 {"feature": "admin.users.accounts.sign-in-methods", "page": "administration/sign-in-methods", "rules": ["quote SignInKindAuthenticator","quote SignInKindEmail","quote SignInKindPasskey"]}
 {"feature": "admin.users.accounts.sign-in-methods", "page": "administration/users-and-access", "rules": ["quote SignInMethodsAtProvider","quote SignInMethodsPasswordOnly","screenshot users/page"]}
 {"feature": "admin.users.accounts.sign-in-methods", "page": "user-guide/signing-in", "rules": ["quote SignInKindAuthenticator","quote SignInKindEmail","quote SignInKindPasskey"]}
-{"feature": "admin.users.accounts.status", "page": "administration/database-connections", "rules": ["quote Active"]}
 {"feature": "admin.users.accounts.status", "page": "administration/notifications", "rules": ["quote Disabled"]}
-{"feature": "admin.users.accounts.status", "page": "administration/plugins", "rules": ["quote Active"]}
-{"feature": "admin.users.accounts.status", "page": "administration/settings", "rules": ["quote Active"]}
 {"feature": "admin.users.accounts.status", "page": "administration/single-sign-on", "rules": ["quote ExternalAccount"]}
 {"feature": "admin.users.accounts.status", "page": "administration/users-and-access", "rules": ["quote Active","quote Disabled","quote ExternalAccount","screenshot users/edit-user","screenshot users/page"]}
 {"feature": "admin.users.accounts.status", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active","quote Disabled","quote LockedOut"]}
-{"feature": "admin.users.accounts.status", "page": "user-guide/api-access", "rules": ["quote Active"]}
 {"feature": "admin.users.accounts.status", "page": "user-guide/interface", "rules": ["quote Disabled"]}
-{"feature": "admin.users.accounts.status", "page": "user-guide/projects", "rules": ["quote Active","quote Disabled"]}
 {"feature": "admin.users.accounts.unlock", "page": "administration/password-recovery", "rules": ["quote UnlockUser"]}
 {"feature": "admin.users.accounts.unlock", "page": "administration/users-and-access", "rules": ["quote UnlockUser"]}
 {"feature": "admin.users.accounts.unlock", "page": "troubleshooting/sign-in-problems", "rules": ["quote UnlockUser"]}
 {"feature": "admin.users.email-reset-unavailable", "page": "administration/sign-in-methods", "rules": ["quote EmailResetSmtpSettings"]}
 {"feature": "admin.users.email-reset-unavailable", "page": "administration/users-and-access", "rules": ["quote EmailResetSmtpSettings","quote EmailResetUnavailableAdmin","screenshot users/page"]}
 {"feature": "admin.users.new-user", "page": "administration/users-and-access", "rules": ["quote NewUser","screenshot users/new-user","screenshot users/page"]}
-{"feature": "admin.users.permissions", "page": "administration/database-connections", "rules": ["child admin.users.permissions.table"]}
-{"feature": "admin.users.permissions", "page": "administration/plugins", "rules": ["child admin.users.permissions.table.revoke"]}
-{"feature": "admin.users.permissions", "page": "administration/settings", "rules": ["child admin.users.permissions.project","child admin.users.permissions.table"]}
 {"feature": "admin.users.permissions", "page": "administration/users-and-access", "rules": ["quote ProjectPermissions","quote ProjectPermissionsHint","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions", "page": "user-guide/api-access", "rules": ["child admin.users.permissions.table","child admin.users.permissions.table.revoke"]}
 {"feature": "admin.users.permissions", "page": "user-guide/overview", "rules": ["child admin.users.permissions.level","child admin.users.permissions.table.level"]}
 {"feature": "admin.users.permissions.grant", "page": "administration/users-and-access", "rules": ["quote Grant","quote PermissionGranted","screenshot users/page","screenshot users/permissions"]}
 {"feature": "admin.users.permissions.level", "page": "administration/users-and-access", "rules": ["quote AccessLevel","quote AccessManage","quote AccessRead","screenshot users/page","screenshot users/permissions"]}
 {"feature": "admin.users.permissions.level", "page": "user-guide/overview", "rules": ["quote AccessManage"]}
 {"feature": "admin.users.permissions.principal", "page": "administration/users-and-access", "rules": ["quote GroupHint","quote Principal","quote PrincipalRole","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.permissions.principal-type", "page": "administration/users-and-access", "rules": ["quote PrincipalRole","quote PrincipalType","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
-{"feature": "admin.users.permissions.project", "page": "administration/settings", "rules": ["quote Project"]}
 {"feature": "admin.users.permissions.project", "page": "administration/users-and-access", "rules": ["quote AllProjectsWildcard","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions.table", "page": "administration/database-connections", "rules": ["quote Created"]}
-{"feature": "admin.users.permissions.table", "page": "administration/settings", "rules": ["quote Project"]}
 {"feature": "admin.users.permissions.table", "page": "administration/users-and-access", "rules": ["quote AccessLevel","quote Created","quote NoPermissions","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions.table", "page": "user-guide/api-access", "rules": ["quote Created"]}
 {"feature": "admin.users.permissions.table.level", "page": "administration/users-and-access", "rules": ["quote AccessManage","quote AccessRead","quote GrantGroupManageByRole"]}
 {"feature": "admin.users.permissions.table.level", "page": "user-guide/overview", "rules": ["quote AccessManage"]}
-{"feature": "admin.users.permissions.table.revoke", "page": "administration/plugins", "rules": ["quote Revoke"]}
 {"feature": "admin.users.permissions.table.revoke", "page": "administration/users-and-access", "rules": ["quote PermissionRevoked","quote Revoke","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions.table.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke"]}
 {"feature": "admin.users.reset-dialog", "page": "administration/password-recovery", "rules": ["quote ResetPassword"]}
 {"feature": "admin.users.reset-dialog", "page": "administration/single-sign-on", "rules": ["quote ResetPassword"]}
 {"feature": "admin.users.reset-dialog", "page": "administration/users-and-access", "rules": ["quote ConfirmPassword","quote NewPassword","quote PasswordMismatch","screenshot users/new-user"]}
 {"feature": "admin.users.reset-dialog", "page": "troubleshooting/sign-in-problems", "rules": ["quote ConfirmPassword","quote NewPassword","quote PasswordMismatch"]}
 {"feature": "admin.users.reset-dialog", "page": "user-guide/signing-in", "rules": ["quote ConfirmPassword","quote NewPassword","quote PasswordMismatch"]}
-{"feature": "admin.users.user-dialog", "page": "administration/database-connections", "rules": ["quote Password"]}
 {"feature": "admin.users.user-dialog", "page": "administration/notifications", "rules": ["quote Email","quote Enabled","quote Save"]}
-{"feature": "admin.users.user-dialog", "page": "administration/plugins", "rules": ["quote Cancel","quote Save"]}
 {"feature": "admin.users.user-dialog", "page": "administration/single-sign-on", "rules": ["quote Password","quote UserName"]}
 {"feature": "admin.users.user-dialog", "page": "administration/users-and-access", "rules": ["quote DisplayName","quote Email","quote Enabled","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.user-dialog", "page": "troubleshooting/sign-in-problems", "rules": ["quote Password","quote UserName"]}
 {"feature": "admin.users.user-dialog", "page": "user-guide/my-notifications", "rules": ["quote Cancel","quote Email"]}
-{"feature": "admin.users.user-dialog", "page": "user-guide/projects", "rules": ["quote Cancel","quote Enabled"]}
 {"feature": "admin.users.user-dialog", "page": "user-guide/signing-in", "rules": ["quote Password","quote PasswordRules","quote Save"]}
 {"feature": "admin.users.user-dialog.enabled", "page": "administration/notifications", "rules": ["quote Enabled"]}
 {"feature": "admin.users.user-dialog.enabled", "page": "administration/users-and-access", "rules": ["quote Enabled","screenshot users/edit-user","screenshot users/page"]}
-{"feature": "admin.users.user-dialog.enabled", "page": "user-guide/projects", "rules": ["quote Enabled"]}
 {"feature": "admin.users.user-dialog.role", "page": "administration/users-and-access", "rules": ["quote RoleAdministratorHint","quote RoleMaintainerHint","quote RoleReaderHint","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.user-dialog.save", "page": "administration/notifications", "rules": ["quote Save"]}
-{"feature": "admin.users.user-dialog.save", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.users.user-dialog.save", "page": "administration/users-and-access", "rules": ["screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "admin.users.user-dialog.save", "page": "user-guide/signing-in", "rules": ["quote Save"]}
 {"feature": "api", "page": "user-guide/api-docs", "rules": ["child api.docs","child api.docs.access"]}

@@ -1,0 +1,85 @@
+---
+title: "İstemci aracı"
+description: "Bilgisayarınızı istemci aracıyla bağlayın: aracı indirin, tek kullanımlık bir kayıt kodu oluşturun, cihazlarınızı görün ve iptal edin, klasörlerinizin kişisel projelerinize eşitlenmesini izleyin."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**İstemci aracı**, bilgisayarınız için küçük bir programdır. Seçtiğiniz klasörleri ContextIndex sunucusundaki **kişisel projelere**
+yükler; böylece bunlarda arama yapabilir, bunları sohbette ve MCP istemcileriyle kullanabilirsiniz. Kişisel projelerinizi yalnızca
+siz görebilir ve bunlarda yalnızca siz arama yapabilirsiniz; yöneticiler sayıları ve depolama alanını görür, adları, yolları veya
+içeriği asla görmez.
+
+İstemci aracı yalnızca bir ekip sunucusunda (Central modu) ve yalnızca bir yönetici onu açtıktan sonra kullanılabilir
+([İstemci araçları](../administration/client-agents)). Kenar çubuğunda <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> ile açın (adres `/account/agent`); bu
+giriş yalnızca aracı kullanmanıza izin verildiği sürece gösterilir.
+
+## Sayfa {#the-page}
+
+<Screenshot
+  name="client-agents/account-page"
+  alt="İstemci aracı sayfası: indirme, bilgisayar bağlama, cihazlarım ve eşitlenen klasörler"
+  marks={[
+    {n: 1, region: 'download'},
+    {n: 2, region: 'connect'},
+    {n: 3, region: 'devices'},
+    {n: 4, region: 'folders'},
+  ]}
+/>
+
+1. [İndirme](#download): işletim sisteminize uygun istemci aracı.
+2. [Bilgisayar bağlama](#connect-a-computer): tek kullanımlık bir kayıt kodu.
+3. [Cihazlarım](#my-devices): hesabınıza bağlı bilgisayarlar.
+4. [Eşitlenen klasörler](#synced-folders), kişisel projeleriniz ve kullandığınız depolama alanı.
+
+İstemci aracı kapalıysa veya hesabınıza izin verilmiyorsa sayfa bunu en üstte belirtir; cihazlarınız ve klasörleriniz listelenmeye
+devam eder, böylece bir cihazı yine de iptal edebilirsiniz.
+
+## İndirme {#download}
+
+Sayfa önce tarayıcınızın işletim sistemine uygun arşivi sunar; diğer platformlar (Windows, macOS ve Linux, her biri x64 ve ARM64
+için) **Diğer platformlar** altında yer alır. Arşivler, GitHub'daki ContextIndex sürümünün dosyalarıdır ve yanlarında bir sağlama
+toplamı dosyası (`SHA256SUMS`) bulunur. Arşivi açın ve `contextindex-agent` komutunu bir terminalden çalıştırın.
+
+## Bilgisayar bağlama {#connect-a-computer}
+
+<Screenshot
+  name="client-agents/account-code"
+  alt="Kopyalama düğmesiyle birlikte yeni bir kayıt kodu, çalıştırılacak komut ve kodun geçerlilik süresinin sonu"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'command'},
+    {n: 3, region: 'expires'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="AgentCreateCode">Kayıt kodu oluştur</span> seçeneğini seçin. Kod **yalnızca şimdi** gösterilir; kopyalama düğmesiyle kopyalayın.
+2. Gösterilen komutu bilgisayarınızda çalıştırın, örneğin
+   `contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX`.
+3. Kod, sayfada gösterilen dakikalar boyunca geçerlidir (varsayılan 15; süre sizin saat diliminizde gösterilir) ve **yalnızca bir
+   kez** çalışır.
+
+Bilgisayar bağlandığında <span class="ci-ui" data-key="AgentCodeDone">Tamam</span> seçeneğini, koda artık ihtiyacınız yoksa <span class="ci-ui" data-key="AgentWithdrawCode">Kodu geri &#231;ek</span> seçeneğini seçin.
+Sunucu kodun yalnızca karmasını saklar, bu nedenle kodu yeniden gösteremez. İlkenin izin verdiği sayıda cihaza kadar bağlayabilirsiniz
+(varsayılan 5); bu sayıya ulaştığınızda sayfa bunu belirtir.
+
+## Cihazlarım {#my-devices}
+
+Bağlı her bilgisayar adı, platformu, araç sürümü ve en son ne zaman görüldüğüyle birlikte listelenir. **Yeniden adlandır** ile
+bilgisayara daha anlaşılır bir ad verebilirsiniz; **İptal et** bağlantısını hemen keser: bilgisayardaki istemci aracı bir sonraki
+isteğinde eşitlemeyi durdurur ve yeniden bağlamak için yeni bir kayıt kodu gerekir. <span class="ci-ui" data-key="AgentShowRevoked">İptal edilenleri g&#246;ster</span> iptal edilen cihazları
+da listeler. Hesabınıza yeni bir cihaz bağlandığında bir bildirim alırsınız ([Bildirimlerim](./my-notifications)).
+
+## Eşitlenen klasörler {#synced-folders}
+
+İstemci aracının eşitlediği her klasör; kişisel projesi, geldiği cihaz, eşitleme durumu (etkin, duraklatıldı, kota aşıldı, tam
+eşitleme gerekli veya askıya alındı), dosya sayısı, son eşitleme ve son dizinleme çalıştırmasının durumuyla birlikte listelenir.
+Bilgisayarınızda `contextindex-agent add <folder>` komutuyla klasör ekleyin. Eşitlenen klasörü olmayan kişisel projeler tablonun
+altında listelenir; depolama çubuğu kotanızın ne kadarını kullandığınızı gösterir.
+
+Komut satırından: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` ve
+`contextindex agents devices revoke <id>` ([CLI başvurusu](../cli/reference)).
