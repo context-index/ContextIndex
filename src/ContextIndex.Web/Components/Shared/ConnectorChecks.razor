@@ -69,7 +69,10 @@
         _ => L["CheckUnknown"],
     };
 
-    private string Name(string id) => id switch
+    private string Name(string id) => CheckName(L, id);
+
+    /// <summary>The name of a check (also the setup page's error summary).</summary>
+    public static string CheckName(IStringLocalizer<SharedResource> L, string id) => id switch
     {
         ConnectorCheckIds.Connectivity => L["CheckConnectivity"],
         ConnectorCheckIds.Authentication => L["CheckAuthentication"],

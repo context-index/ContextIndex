@@ -6,16 +6,29 @@
 @inject IStringLocalizer<SharedResource> L
 @* Error summary of a form: an alert callout that lists every problem as a button which scrolls to the field and focuses it.
    When Attempt changes (a submit failed) the first field with a problem receives the focus (the summary itself when no
-   problem names a field). The fields show the same messages (aria-invalid, aria-describedby). *@
+   problem names a field). The fields show the same messages (aria-invalid, aria-describedby). Static pages (Static, e.g. the
+   first-run setup): the problems are links to their fields (js/ci.js scrolls to the field and focuses it) and js/ci.js focuses the
+   summary when the page arrives after a failed post (data-ci-focus-on-load). *@
 @if (Issues.Count > 0)
 {
-    <div id="@SummaryId" class="ci-validation-summary @Class" tabindex="-1" data-testid="@TestId" data-count="@Issues.Count">
+    <div id="@SummaryId" class="ci-validation-summary @Class" tabindex="-1" data-testid="@TestId" data-count="@Issues.Count"
+         data-ci-focus-on-load="@(Static ? "" : null)" @attributes="AdditionalAttributes">
         <Callout Tone="Tone.Error" Live="true" Title="@TitleText">
             <ul class="ci-validation-list" role="list">
                 @foreach (var issue in Issues)
                 {
                     <li>
-                        @if (!string.IsNullOrEmpty(issue.TargetId))
+                        @if (!string.IsNullOrEmpty(issue.TargetId) && Static)
+                        {
+                            <a href="#@issue.TargetId" class="ci-validation-link" data-testid="validation-link" data-target="@issue.TargetId">
+                                @if (!string.IsNullOrEmpty(issue.Label))
+                                {
+                                    <span class="ci-validation-label">@(issue.Label + ": ")</span>
+                                }
+                                <span>@issue.Message</span>
+                            </a>
+                        }
+                        else if (!string.IsNullOrEmpty(issue.TargetId))
                         {
                             <button type="button" class="ci-validation-link" data-testid="validation-link" data-target="@issue.TargetId" @onclick="() => FocusAsync(issue.TargetId)">
                                 @if (!string.IsNullOrEmpty(issue.Label))
@@ -54,6 +67,9 @@
     [Parameter] public string? Id { get; set; }
     [Parameter] public string? TestId { get; set; } = "validation-summary";
     [Parameter] public string? Class { get; set; }
+    /// <summary>Statically rendered page: links instead of buttons, and the focus moves here when the page arrives.</summary>
+    [Parameter] public bool Static { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     [Parameter]
     public EventCallback<string> RevealTarget { get; set; }

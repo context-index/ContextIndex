@@ -24,10 +24,15 @@ public sealed class UsageStatisticsSetupTests(UsageSetupServerFixture fixture, P
     [Fact]
     public async Task The_setup_page_preselects_usage_statistics_and_links_the_preview()
     {
+        // The usage statistics step of the setup page (after the setup token and the database step).
         await Page.GotoAsync("/account/setup");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
+        await Page.GetByTestId("setup-database-continue").ClickAsync();
         var section = Page.Locator("[data-testid=setup-usage-statistics]");
         await Expect(section).ToBeVisibleAsync();
         await Expect(section.GetByRole(AriaRole.Checkbox, new() { Name = "Share anonymous usage statistics" })).ToBeCheckedAsync();
+        // The explanation and the preview link are under "More help".
+        await Page.GetByTestId("setup-usage-help-summary").ClickAsync();
         await Expect(section.Locator("[data-testid=usage-statistics-never]")).ToContainTextAsync("no file contents");
         var link = section.GetByRole(AriaRole.Link, new() { Name = "Preview the next report" });
         await Expect(link).ToHaveAttributeAsync("href", "/account/setup/usage-statistics");

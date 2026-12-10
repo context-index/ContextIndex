@@ -211,7 +211,6 @@ public sealed class PgvectorGuideSetupTests(PgvectorGuideSetupFixture fixture, P
         await Page.GetByLabel("Host name or IP address").FillAsync("127.0.0.1");
         await Page.GetByLabel("Provisioning user").FillAsync("postgres");
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync("E2e-Setup-Secret-23!");
-        await Page.Locator("#pgSetupToken").FillAsync(Server.IssueSetupToken());
         await Page.GetByRole(AriaRole.Button, new() { Name = "Test connection" }).ClickAsync();
     }
 
@@ -219,6 +218,8 @@ public sealed class PgvectorGuideSetupTests(PgvectorGuideSetupFixture fixture, P
     public async Task The_setup_database_step_shows_the_guide_without_a_circuit()
     {
         await Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await Page.GotoAsync("/account/setup");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
         await Page.GotoAsync("/account/setup?database=postgresql");
         await FillAndTestAsync();
         var guide = Page.GetByTestId("pgvector-guide");
@@ -243,7 +244,7 @@ public sealed class PgvectorGuideSetupTests(PgvectorGuideSetupFixture fixture, P
         Assert.StartsWith(@"set ""PGROOT=C:\Program Files\PostgreSQL\18""", copied, StringComparison.Ordinal);
         Assert.DoesNotContain("E2e-Setup-Secret-23!", await Page.ContentAsync(), StringComparison.Ordinal);
 
-        // Test again submits the setup form (the password is entered again first).
+        // Test again submits the setup form (the password entered before is kept on the server; typing it again replaces it).
         await Page.GetByLabel("Password", new() { Exact = true }).FillAsync("E2e-Setup-Secret-23!");
         await Page.GetByTestId("pgvector-retest").ClickAsync();
         await Expect(Page.GetByTestId("pgvector-guide")).ToBeVisibleAsync();

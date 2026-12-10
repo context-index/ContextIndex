@@ -18,7 +18,15 @@
     text-align: start;
 }
 .ci-step-btn:disabled { cursor: default; opacity: 1; }
-.ci-step-btn:not(:disabled):hover { border-color: var(--ci-border-strong); color: var(--ci-text-strong); }
+button.ci-step-btn:not(:disabled):hover, a.ci-step-btn:hover { border-color: var(--ci-border-strong); color: var(--ci-text-strong); }
+/* Static pages: links and plain items look like the buttons. */
+a.ci-step-btn { text-decoration: none; }
+a.ci-step-btn:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: 2px; }
+/* Compact: one row, the current step with its label, the others with their number. */
+.ci-stepper-compact ol { display: flex; flex-wrap: nowrap; gap: 8px; }
+.ci-stepper-compact .ci-step { flex: none; }
+.ci-stepper-compact .ci-step-current { flex: 1 1 auto; min-width: 0; }
+.ci-stepper-compact .ci-step-btn { padding: 0 10px; min-height: 40px; }
 .ci-step-num {
     width: 24px;
     height: 24px;

@@ -212,6 +212,7 @@ public static class ContextIndexWebHost
         builder.Services.AddSingleton<InAppUpdateHost>();
         builder.Services.AddSingleton<Infrastructure.Updates.Install.IInAppUpdateHost>(sp => sp.GetRequiredService<InAppUpdateHost>());
         builder.Services.AddSingleton<SetupDatabaseResults>();
+        builder.Services.AddSingleton<SetupDrafts>();
         builder.Services.AddSingleton<SetupEmailResults>();
         builder.Services.AddSingleton<SetupTokenAnnouncer>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<SetupTokenAnnouncer>());

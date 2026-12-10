@@ -95,17 +95,27 @@ Tarayıcınızda **http://127.0.0.1:5184** adresini açın. İlk yönetici oluş
 
 <Screenshot
   name="setup/page"
-  alt="İlk çalıştırma kurulumu sayfası: SQLite ile veritabanı adımı ve yönetici adımı"
+  alt="İlk çalıştırma kurulumu sayfası: adım göstergesi, alanıyla birlikte kurulum token'ı adımı ve Devam"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Veritabanı**: SQLite seçimini koruyun. Bir şey girmeniz gerekmez.
-2. **Yönetici**: `admin` kullanıcı adını koruyun, en az 12 karakterden oluşan (en az 4 farklı
-   karakter içeren) bir parolayı iki kez girin, terminalden <span class="ci-ui" data-key="SetupToken">Kurulum token'ı</span> değerini kopyalayın ve
+Sayfa her seferinde bir adım gösterir (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">Kurulum token'ı</span>** (2): token'ı terminalden kopyalayın ve
+   <span class="ci-ui" data-key="Continue">Devam</span> (3) seçeneğini seçin.
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Veritabanı</span>**: SQLite seçimini koruyun. Bir şey girmeniz gerekmez;
+   <span class="ci-ui" data-key="Continue">Devam</span> seçeneğini seçin.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Kullanım istatistikleri</span>**: seçimi koruyun veya değiştirin ve
+   <span class="ci-ui" data-key="Continue">Devam</span> seçeneğini seçin.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Yönetici</span>**: `admin` kullanıcı adını koruyun, en az 12 karakterden oluşan
+   (en az 4 farklı karakter içeren) bir parolayı iki kez girin ve
    <span class="ci-ui" data-key="CreateAdministrator">Yönetici oluştur</span> seçeneğini seçin.
+
+Bir adım sorun bildirdiğinde girdiğiniz bilgiler korunur; sayfa yeniden yüklendikten sonra da.
 
 Ardından yöneticinin 10 **kurtarma kodunu** kaydedin (indirin, kopyalayın veya yazdırın: parola
 unutulduğunda yeniden erişim sağlamanın yolu bu kodlardır) ve e-postayı yapılandırın ya da bu adımı atlayın. Oturumunuz açılır ve Genel Bakış sayfasını görürsünüz.

@@ -20,8 +20,9 @@ namespace ContextIndex.Showcase.Docs;
 /// in the nine UI languages (<see cref="DocsVariant.Languages"/>; <c>--langs</c> limits a run to some of them). Three isolated hosts run one after the other, each with a fresh SQLite data directory in the work folder:
 /// <list type="number">
 /// <item>First-run setup (no user yet): the database step with SQLite and, with <c>--postgres-admin</c>, PostgreSQL attempts that fail
-/// the CREATEDB and the pgvector checks (temporary roles, see <see cref="PostgresFixtures"/>); the administrator step.</item>
-/// <item>First-run setup in Central mode with the database set by configuration: the read-only database step and the setup token.</item>
+/// the CREATEDB and the pgvector checks (temporary roles, see <see cref="PostgresFixtures"/>); every step of the page, one at a time, with its refused states.</item>
+/// <item>First-run setup in Central mode with the database set by configuration: the read-only database step (after the setup token).</item>
+/// <item>First-run setup in a container: the localhost hint and the open Docker notes of the PostgreSQL form.</item>
 /// <item>The working installation: the public example projects (<see cref="RealRepositories"/>) indexed with the real embedding
 /// model, real local chat models (downloaded once into the cache) loaded on this machine's GPUs, real chats, and the Local AI models
 /// page in its states: loading, answering with a queue, idle with the energy-saving countdown, the per-model editor, the events.</item>
@@ -89,6 +90,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         {
             if (Runs("setup")) await SetupAsync(browser);
             if (Runs("setup")) await CentralSetupAsync(browser);
+            if (Runs("setup")) await ContainerSetupAsync(browser);
             if (Runs("models")) await InstallationAsync(browser);
             // admin works on a copy of the models step's data as that step left it; workspace changes that data in place.
             if (Runs(DocsPartC.Step)) await new DocsPartC(options, log, shots).RunAsync(browser);
@@ -115,52 +117,57 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             ? await PostgresFixtures.CreateAsync(admin, ShownPaths.RunSuffix(options.WorkDirectory), log)
             : null;
         foreach (var (actual, shown) in postgres?.Names ?? []) shots.Paths.ShowAs(actual, shown);
-        // Every first-run setup needs the one-time token of the console banner, also on this machine: the forms that post get it.
+        // Every first-run setup needs the one-time token of the console banner, also on this machine: its step comes first.
         var tokens = host.Services.GetRequiredService<ISetupTokenStore>();
         var token = ((tokens as ContextIndex.Infrastructure.Setup.SetupTokenFile)?.ReusableFromThisProcess() ?? tokens.Issue()).Value;
         foreach (var variant in DocsVariant.All)
         {
             await using var context = await NewContextAsync(browser, host, variant, storageState: null);
             var page = await context.NewPageAsync();
+            // 1. The setup token: the whole page in a desktop window (the setup card centred, down to the footer line), then the step with
+            // "More help" open (the places of the token and "Request a new token"), then a wrong token.
             await GotoStaticAsync(page, "/account/setup");
-            await shots.DetailAsync(page, variant, "setup/token", "[data-testid=setup-token]", new Regions
-            {
-                { "places", "[data-testid=setup-token-places]" },
-                { "validity", "[data-testid=setup-token-valid-until]" },
-                { "request", "[data-testid=setup-token-request]" },
-            }, pad: CardPad);
-            // The whole page in a desktop window: the setup card centred in the real page, down to the footer line.
             await shots.PageAsync(page, variant, "setup/page", "/account/setup", new Regions
             {
-                { "database", "[data-testid=setup-database]" },
-                { "administrator", "section[aria-labelledby=setup-admin-title]" },
+                { "steps", "[data-testid=setup-steps]" },
+                { "token", ".ci-field:has(#setupToken)" },
+                { "continue", "[data-testid=setup-token-continue]" },
             });
+            await page.Locator("[data-testid=setup-token-help-summary]").ClickAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "setup/token", "[data-testid=setup-token]", new Regions
+            {
+                { "validity", "[data-testid=setup-token-valid-until]" },
+                { "field", ".ci-field:has(#setupToken)" },
+                { "help", "[data-testid=setup-token-places]" },
+                { "request", "[data-testid=setup-token-request]" },
+            }, pad: CardPad);
+            await page.Locator("#setupToken").FillAsync("AAAAA-BBBBB-CCCCC-DDDDD");
+            await SubmitStepAsync(page, "[data-testid=setup-token-continue]", "[data-testid=validation-summary]");
+            await shots.DetailAsync(page, variant, "setup/token-error", "[data-testid=setup-token]", new Regions
+            {
+                { "summary", "[data-testid=validation-summary]" },
+                { "field", ".ci-field:has(#setupToken)" },
+            }, pad: CardPad);
+
+            // 2. The database step with SQLite (after the right token).
+            await AcceptTokenAsync(page, token);
             await shots.DetailAsync(page, variant, "setup/database-sqlite", "[data-testid=setup-database]", new Regions
             {
                 { "current", "[data-testid=setup-database-current]" },
+                { "continue", "[data-testid=setup-database-continue]" },
                 { "use-postgres", "[data-testid=setup-use-postgres]" },
             }, pad: CardPad);
-            await shots.DetailAsync(page, variant, "setup/administrator", "section[aria-labelledby=setup-admin-title]", new Regions
+
+            // 3. The usage statistics step.
+            await GotoStaticAsync(page, "/account/setup?step=usage");
+            await shots.DetailAsync(page, variant, "setup/usage", "[data-testid=setup-usage]", new Regions
             {
-                { "user-name", ".ci-field:has(#userName)" },
-                { "display-name", ".ci-field:has(#displayName)" },
-                { "password", ".ci-field:has(#password)" },
-                { "confirm", ".ci-field:has(#confirmPassword)" },
-                { "create", "button[type=submit]" },
+                { "choice", "union:[data-testid=setup-usage-statistics] label.ci-check" },
+                { "help", "[data-testid=setup-usage-help-summary]" },
+                { "continue", "[data-testid=setup-usage-continue]" },
             }, pad: CardPad);
-            // The lower part of the same form, in two pictures (the explanation of the usage statistics lies between them): the token
-            // field and the two choices of the usage statistics; then the preview link and the button.
-            await shots.DetailAsync(page, variant, "setup/administrator-token", "section[aria-labelledby=setup-admin-title]", new Regions
-            {
-                { "token", ".ci-field:has(#setupToken)" },
-                { "usage", "union:[data-testid=setup-usage-statistics] label.ci-check" },
-            }, pad: CardPad, focus: true);
-            await shots.DetailAsync(page, variant, "setup/administrator-create", "section[aria-labelledby=setup-admin-title]", new Regions
-            {
-                { "preview", "[data-testid=setup-usage-preview-link]" },
-                { "create", "button[type=submit]" },
-            }, pad: CardPad, focus: true);
-            // The preview link opens the real next usage statistics report (only while the setup is required).
+            // The preview link (under "More help") opens the real next usage statistics report (only while the setup is required).
             await GotoStaticAsync(page, "/account/setup/usage-statistics");
             await page.Locator("[data-testid=setup-usage-preview-json]").WaitForAsync();
             await shots.PageAsync(page, variant, "setup/usage-statistics-preview", "/account/setup/usage-statistics", new Regions
@@ -169,8 +176,28 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 { "back", "[data-testid=setup-usage-preview] a[href='/account/setup']" },
             });
 
+            // 4. The administrator step, then a refused form (the passwords differ; nothing is created).
+            await GotoStaticAsync(page, "/account/setup?step=administrator");
+            await shots.DetailAsync(page, variant, "setup/administrator", "[data-testid=setup-administrator]", new Regions
+            {
+                { "user-name", ".ci-field:has(#userName)" },
+                { "display-name", ".ci-field:has(#displayName)" },
+                { "password", ".ci-field:has(#password)" },
+                { "confirm", ".ci-field:has(#confirmPassword)" },
+                { "create", "[data-testid=setup-administrator-create]" },
+            }, pad: CardPad);
+            await page.Locator("#password").FillAsync(DemoHost.AdminPassword);
+            await page.Locator("#confirmPassword").FillAsync(DemoHost.AdminPassword + "-other");
+            await SubmitStepAsync(page, "[data-testid=setup-administrator-create]", "[data-testid=validation-summary]");
+            await shots.DetailAsync(page, variant, "setup/administrator-error", "[data-testid=setup-administrator]", new Regions
+            {
+                { "summary", "[data-testid=validation-summary]" },
+                { "confirm", ".ci-field:has(#confirmPassword)" },
+            }, pad: CardPad, focus: true);
+
+            // The PostgreSQL form of the database step, with the closed notes on the host.
             await GotoStaticAsync(page, "/account/setup?database=postgresql");
-            await shots.DetailAsync(page, variant, "setup/postgres-form", "[data-testid=setup-database]", new Regions
+            await shots.DetailAsync(page, variant, "setup/postgres-form", "[data-testid=setup-postgres]", new Regions
             {
                 { "host", ".ci-field:has(#pgHost)" },
                 { "port", ".ci-field:has(#pgPort)" },
@@ -178,18 +205,34 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 { "password", ".ci-field:has(#pgPassword)" },
                 { "database", ".ci-field:has(#pgDatabase)" },
                 { "tls", ".ci-field:has(#pgSsl)" },
-                { "test", "button[name=intent][value=test]:not([data-testid=pgvector-retest])" },
-                { "use", "button[name=intent][value=postgresql]" },
-                { "back", "a[href='/account/setup']" },
+                { "notes", "[data-testid=setup-host-notes]" },
+                { "test", "[data-testid=setup-postgres-test]" },
+                { "use", "[data-testid=setup-postgres-use]" },
+                { "back", "[data-testid=setup-postgres-back]" },
             }, pad: CardPad);
 
-            // Validation: a database name with a space is refused before anything is tested.
+            // Validation: a database name with a space is refused before anything is tested (the summary at the top, the field's message).
             await FillPostgresAsync(page, "127.0.0.1", 5432, "postgres", "contextindex docs", token);
             await SubmitAsync(page, "test");
-            await shots.DetailAsync(page, variant, "setup/postgres-invalid-name", "[data-testid=setup-database-errors]");
+            await shots.DetailAsync(page, variant, "setup/postgres-invalid-name", "[data-testid=setup-postgres]", new Regions
+            {
+                { "summary", "[data-testid=validation-summary]" },
+                { "field", ".ci-field:has(#pgDatabase)" },
+            }, pad: CardPad, focus: true);
+
+            // A host that does not exist: the reason below the buttons and in the summary, the values kept.
+            await FillPostgresAsync(page, "db.example.invalid", 5432, "contextindex", "contextindex", token);
+            await SubmitAsync(page, "test");
+            await page.Locator("[data-testid=setup-test-result]").WaitForAsync(new LocatorWaitForOptions { Timeout = 60_000 });
+            await shots.DetailAsync(page, variant, "setup/postgres-test-failed", "[data-testid=setup-postgres]", new Regions
+            {
+                { "summary", "[data-testid=validation-summary]" },
+                { "values", "union:.ci-field:has(#pgHost), .ci-field:has(#pgPort), .ci-field:has(#pgUser)" },
+                { "result", "[data-testid=setup-test-result]" },
+            }, pad: CardPad);
 
             if (postgres is null) continue;
-            // CREATEDB missing: the test lists the checks; "Test and use PostgreSQL" is refused.
+            // CREATEDB missing: the test lists the checks (open: the server answered); "Test and use PostgreSQL" is refused.
             await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoCreateDbRole, "contextindex", token);
             await SubmitAsync(page, "test");
             await page.Locator("[data-testid=connector-checks]").WaitForAsync();
@@ -197,7 +240,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             await FillPostgresAsync(page, postgres.Host, postgres.Port, postgres.NoCreateDbRole, "contextindex", token);
             await SubmitAsync(page, "postgresql");
             await page.Locator("[data-testid=setup-postgres-refused]").WaitForAsync();
-            await shots.DetailAsync(page, variant, "setup/postgres-refused", "[data-testid=setup-database]", new Regions
+            await shots.DetailAsync(page, variant, "setup/postgres-refused", "[data-testid=setup-postgres]", new Regions
             {
                 { "password-again", ".ci-field:has(#pgPassword)" },
                 { "refused", "[data-testid=setup-postgres-refused]" },
@@ -235,11 +278,13 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 var page = await context.NewPageAsync();
                 if (pages.Count == 0)
                 {
+                    // The steps of the setup page: the token, then straight to the administrator (SQLite and the usage choice as they are).
                     await GotoStaticAsync(page, "/account/setup");
+                    await AcceptTokenAsync(page, token);
+                    await GotoStaticAsync(page, "/account/setup?step=administrator");
                     await page.Locator("#password").FillAsync(DemoHost.AdminPassword);
                     await page.Locator("#confirmPassword").FillAsync(DemoHost.AdminPassword);
-                    if (await page.Locator("#setupToken[required]").CountAsync() > 0) await page.Locator("#setupToken").FillAsync(token);
-                    await page.Locator("section[aria-labelledby=setup-admin-title] button[type=submit]").ClickAsync();
+                    await page.Locator("[data-testid=setup-administrator-create]").ClickAsync();
                     await page.WaitForURLAsync(url => url.Contains("/account/recovery-codes", StringComparison.Ordinal));
                 }
                 else
@@ -302,8 +347,7 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
     private static async Task FillPostgresAsync(IPage page, string host, int port, string user, string database, string token)
     {
-        // The token field is required until this browser has entered the token once (then it may stay empty and is not shown filled).
-        if (await page.Locator("#pgSetupToken[required]").CountAsync() > 0) await page.Locator("#pgSetupToken").FillAsync(token);
+        // The token was accepted in the token step: this browser keeps the proof, the PostgreSQL form has no token field.
         await page.Locator("#pgHost").FillAsync(host);
         await page.Locator("#pgPort").FillAsync(port.ToString(System.Globalization.CultureInfo.InvariantCulture));
         await page.Locator("#pgUser").FillAsync(user);
@@ -315,10 +359,28 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
 
     private static async Task SubmitAsync(IPage page, string intent)
     {
-        // The form's own button: the pgvector guide below a failed check has a second "test" button (Test again).
+        // The form's own button: the pgvector guide below a failed check has a second "test" button (Test again). The form posts with
+        // enhanced form handling (no page load): wait for the network, then for the patched page.
         await page.Locator($"button[name=intent][value={intent}]:not([data-testid=pgvector-retest])").ClickAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await SettleAsync(page);
+    }
+
+    /// <summary>Submits a step's form (enhanced form handling, no page load) and waits until <paramref name="arrived"/> is on the patched page.</summary>
+    private static async Task SubmitStepAsync(IPage page, string button, string arrived)
+    {
+        await page.Locator(button).ClickAsync();
+        await page.Locator(arrived).First.WaitForAsync(new LocatorWaitForOptions { Timeout = 60_000 });
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await SettleAsync(page);
+    }
+
+    /// <summary>The token step with the right token: this browser keeps the proof and the database step opens.</summary>
+    private static async Task AcceptTokenAsync(IPage page, string token)
+    {
+        if (await page.Locator("#setupToken").CountAsync() == 0) await GotoStaticAsync(page, "/account/setup?step=token");
+        await page.Locator("#setupToken").FillAsync(token);
+        await SubmitStepAsync(page, "[data-testid=setup-token-continue]", "[data-testid=setup-database]");
     }
 
     // ------------------------------------------------------------------ 2. first-run setup (central mode, database by configuration)
@@ -332,18 +394,51 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
             ["ContextIndex:AllowInsecureHttp"] = "true",
             ["ContextIndex:Database:Provider"] = "Sqlite",
         });
+        var tokens = host.Services.GetRequiredService<ISetupTokenStore>();
+        var token = ((tokens as ContextIndex.Infrastructure.Setup.SetupTokenFile)?.ReusableFromThisProcess() ?? tokens.Issue()).Value;
         foreach (var variant in DocsVariant.All)
         {
             await using var context = await NewContextAsync(browser, host, variant, storageState: null);
             var page = await context.NewPageAsync();
             await GotoStaticAsync(page, "/account/setup");
+            await AcceptTokenAsync(page, token);
             await shots.DetailAsync(page, variant, "setup/central-database", "[data-testid=setup-database]", new Regions
             {
                 { "configured", "[data-testid=setup-database-configured]" },
+                { "continue", "[data-testid=setup-database-continue]" },
             }, pad: CardPad);
-            await shots.DetailAsync(page, variant, "setup/central-administrator", "section[aria-labelledby=setup-admin-title]", new Regions
+        }
+    }
+
+    // ------------------------------------------------------------------ 2b. first-run setup in a container (localhost is the container)
+
+    /// <summary>
+    /// ContextIndex in a container (<c>DOTNET_RUNNING_IN_CONTAINER=true</c>, as the official image sets it): the PostgreSQL form warns while
+    /// localhost is typed as the host and opens the two Docker notes on the host. Nothing is tested.
+    /// </summary>
+    private async Task ContainerSetupAsync(IBrowser browser)
+    {
+        log("First-run setup (in a container, localhost as the PostgreSQL host)");
+        await using var host = await StartAsync("data-container", new Dictionary<string, string>
+        {
+            ["DOTNET_RUNNING_IN_CONTAINER"] = "true",
+        });
+        var tokens = host.Services.GetRequiredService<ISetupTokenStore>();
+        var token = ((tokens as ContextIndex.Infrastructure.Setup.SetupTokenFile)?.ReusableFromThisProcess() ?? tokens.Issue()).Value;
+        foreach (var variant in DocsVariant.All)
+        {
+            await using var context = await NewContextAsync(browser, host, variant, storageState: null);
+            var page = await context.NewPageAsync();
+            await GotoStaticAsync(page, "/account/setup");
+            await AcceptTokenAsync(page, token);
+            await GotoStaticAsync(page, "/account/setup?database=postgresql");
+            await page.Locator("#pgHost").FillAsync("localhost");
+            await page.Locator("[data-testid=setup-docker-hint]").WaitForAsync();
+            await SettleAsync(page);
+            await shots.DetailAsync(page, variant, "setup/postgres-docker-hint", "[data-testid=setup-postgres]", new Regions
             {
-                { "token", ".ci-field:has(#setupToken)" },
+                { "hint", "#setup-docker-hint" },
+                { "notes", "[data-testid=setup-host-notes]" },
             }, pad: CardPad);
         }
     }

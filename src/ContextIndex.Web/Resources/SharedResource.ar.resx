@@ -4844,8 +4844,8 @@
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>فشل فحص اتصال PostgreSQL</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>فشل فحص اتصال PostgreSQL ({0})</value></data>
   <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} لا يمكن إنشاء قواعد بيانات PostgreSQL جديدة للمشاريع حتى يُصلح ذلك (الإدارة ← اتصالات قواعد البيانات).</value></data>
-  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · قاعدة البيانات</value></data>
-  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · المسؤول</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>قاعدة البيانات</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>المسؤول</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>تُخزَّن بيانات المستخدمين والإعدادات والمشاريع في {0}.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite هو الخيار الافتراضي والموصى به لجهاز واحد، ولا يتطلب أي إدخال. اختر الآن، فتغيير قاعدة بيانات الإدارة لاحقًا يعني البدء بقاعدة بيانات فارغة.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>تُحدَّد قاعدة البيانات في الإعدادات (appsettings أو متغيرات البيئة): {0}.</value></data>
@@ -4857,7 +4857,7 @@
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>اختبار PostgreSQL واستخدامه</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>لم يُختر PostgreSQL: يجب أن تنجح كل الفحوص أدناه أولًا (أصلح البنود المعلَّمة بالفشل أو بعدم السماح).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>إعادة التشغيل بقاعدة البيانات الجديدة</value></data>
-  <data name="SetupRestarting" xml:space="preserve"><value>يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة، وتنتقل هذه الصفحة إلى إنشاء حساب المسؤول فور جاهزيتها.</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>يعيد ContextIndex التشغيل وينشئ قاعدة بيانات الإدارة، وتنتقل هذه الصفحة إلى الخطوة التالية فور جاهزيتها.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>متابعة</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>لا يستطيع '{0}' إنشاء قواعد بيانات. ولأن كل مشروع يمكن أن تكون له قاعدة بيانات PostgreSQL مستقلة، يحتاج هذا الدور إلى CREATEDB. امنحه بالأمر: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>يستطيع '{0}' إنشاء قواعد بيانات (CREATEDB) كما تتطلب قواعد بيانات المشاريع.</value></data>
@@ -7875,4 +7875,20 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>ضمن مجاميع المكوّنات الإضافية الخارجية</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows. لا يعرض Vulkan هناك سوى مُصيِّر برمجي، لذلك لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدام البطاقة، ولا يغيّر تثبيت مشغّل لينكس هذا الوضع. وتبيّن حالة حزمة التسريع (حزمة NVIDIA CUDA) ما إذا كانت تدعم WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>خطوات الإعداد</value></data>
+  <data name="SetupStepUsage" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
+  <data name="SetupMoreHelp" xml:space="preserve"><value>مزيد من المساعدة</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>أدخل رمز الإعداد الصالح لمرة واحدة الذي عرضه ContextIndex في وحدة التحكم أو في السجل.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>أدخل بيانات خادم PostgreSQL مع pgvector. يجب أن تنجح كل الفحوص قبل استخدامه.</value></data>
+  <data name="SetupUsageIntro" xml:space="preserve"><value>اختر ما إذا كان هذا التثبيت يشارك إحصاءات استخدام مجهولة الهوية.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>داخل الحاوية يشير localhost إلى الحاوية نفسها، لا إلى خادم قاعدة البيانات. أدخل اسم الخدمة في Compose (مثل postgres) أو host.docker.internal.</value></data>
+  <data name="SetupPasswordKept" xml:space="preserve"><value>توجد كلمة مرور محفوظة لهذا الإعداد (مشفّرة ولا تُرسل إلى المتصفح أبدًا): اترك الحقل فارغًا لاستخدامها.</value></data>
+  <data name="SetupShowChecks" xml:space="preserve"><value>عرض كل الفحوص</value></data>
+  <data name="SetupDocsLink" xml:space="preserve"><value>إعداد التشغيل الأول في التوثيق</value></data>
+  <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex في Docker وPostgreSQL في مشروع Compose نفسه</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>أدخل اسم خدمة قاعدة البيانات (مثل postgres) في حقل المضيف، لا localhost: داخل الحاوية يشير localhost إلى الحاوية نفسها.</value></data>
+  <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex في Docker وPostgreSQL على الجهاز المضيف</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>أدخل host.docker.internal في حقل المضيف. وعلى Linux شغّل الحاوية أيضًا مع --add-host=host.docker.internal:host-gateway (في Compose: extra_hosts).</value></data>
+  <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex مثبّت مباشرة على الجهاز</value></data>
+  <data name="SetupHostNoteDirect" xml:space="preserve"><value>عند التثبيت بحزمة msi أو pkg أو deb أو rpm أو من الأرشيف: يصلح localhost إذا كان PostgreSQL يعمل على الجهاز نفسه.</value></data>
 </root>
