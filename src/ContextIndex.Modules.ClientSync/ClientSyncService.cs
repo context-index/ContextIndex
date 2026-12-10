@@ -281,7 +281,7 @@ public sealed class ClientSyncService(
     /// <summary>Aborts a session of this device (an already closed one is left as it is).</summary>
     public async Task AbortAsync(ClientSyncCaller caller, Guid sessionId, CancellationToken cancellationToken)
     {
-        await EnsureAllowedAsync(caller, cancellationToken);
+        await EnsureAllowedAsync(caller, cancellationToken, write: false);
         var session = await db.ClientSyncSessions.AsNoTracking().FirstOrDefaultAsync(s => s.Id == sessionId && s.DeviceId == caller.DeviceId, cancellationToken)
                       ?? throw new ClientSyncException(404, NotFound, ClientSyncMessages.SessionNotFound);
         if (session.State != ClientSyncSessionStates.Open) return;
@@ -317,7 +317,7 @@ public sealed class ClientSyncService(
     /// <summary>The folder's generation and state, and the latest index run of its personal project (counts only: no paths, no server data).</summary>
     public async Task<ClientSourceStatus> StatusAsync(ClientSyncCaller caller, Guid sourceId, CancellationToken cancellationToken)
     {
-        await EnsureAllowedAsync(caller, cancellationToken);
+        await EnsureAllowedAsync(caller, cancellationToken, write: false);
         var source = await OwnSourceAsync(caller, sourceId, tracking: false, cancellationToken);
         var status = new ClientSourceStatus { SourceId = source.FolderId, Generation = source.Generation, State = source.State };
         if (indexing is null) return status;
@@ -433,7 +433,7 @@ public sealed class ClientSyncService(
     /// <summary>The upload's parts received so far (resume after an interruption).</summary>
     public async Task<ClientUploadInfo> GetUploadAsync(ClientSyncCaller caller, Guid uploadId, CancellationToken cancellationToken)
     {
-        await EnsureAllowedAsync(caller, cancellationToken);
+        await EnsureAllowedAsync(caller, cancellationToken, write: false);
         return UploadInfo(caller.OwnerUserId, FindUpload(caller, uploadId));
     }
 
@@ -510,7 +510,7 @@ public sealed class ClientSyncService(
     // ---- Access, quota, plumbing ----------------------------------------------------------------------------------------------------------
 
     /// <summary>The feature is on (Central mode, policy enabled) and the device is the caller's and not revoked.</summary>
-    internal async Task<ClientAgentPolicy> EnsureAllowedAsync(ClientSyncCaller caller, CancellationToken cancellationToken)
+    internal async Task<ClientAgentPolicy> EnsureAllowedAsync(ClientSyncCaller caller, CancellationToken cancellationToken, bool write = true)
     {
         ArgumentNullException.ThrowIfNull(caller);
         var policy = await policies.GetAsync(cancellationToken);
@@ -520,8 +520,9 @@ public sealed class ClientSyncService(
             .Select(d => new { d.OwnerUserId, d.RevokedAt }).FirstOrDefaultAsync(cancellationToken);
         if (device is null || device.RevokedAt is not null || !string.Equals(device.OwnerUserId, caller.OwnerUserId, StringComparison.Ordinal))
             throw new ClientSyncException(401, ClientAgentErrorCodes.DeviceRevoked, ClientSyncMessages.DeviceRevoked);
-        // A suspended area (an administrator, or offboarding) accepts no sync and no new synced folder.
-        if (await db.ClientStorage.AsNoTracking().AnyAsync(s => s.OwnerUserId == caller.OwnerUserId && s.SuspendedAt != null, cancellationToken))
+        // A suspended area (an administrator, or offboarding) accepts no sync and no new synced folder; reading the folders' state, an
+        // upload's state and aborting a session stay possible (write: false), so the agent can show why it stopped.
+        if (write && await db.ClientStorage.AsNoTracking().AnyAsync(s => s.OwnerUserId == caller.OwnerUserId && s.SuspendedAt != null, cancellationToken))
             throw new ClientSyncException(403, ClientAgentErrorCodes.SourceNotActive, ClientSyncMessages.SourceSuspended);
         return policy;
     }
