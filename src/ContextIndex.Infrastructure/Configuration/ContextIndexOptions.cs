@@ -64,6 +64,11 @@ public sealed class ContextIndexOptions
     public SetupOptions Setup { get; set; } = new();
     /// <summary>Passkeys behind a reverse proxy (<c>ContextIndex:Passkeys</c>, docs/CONFIGURATION.md): relying party id and allowed origins.</summary>
     public PasskeyOptions Passkeys { get; set; } = new();
+    /// <summary>
+    /// The content store of the client agent (<c>ContextIndex:ClientAgents</c>): where uploaded files are kept and the server's protection
+    /// (free space, concurrent uploads). Quotas and limits per user are the client agent policy in the dashboard.
+    /// </summary>
+    public ContextIndex.Modules.ClientSync.ClientSyncStoreOptions ClientAgents { get; set; } = new();
 }
 
 public sealed class PasskeyOptions

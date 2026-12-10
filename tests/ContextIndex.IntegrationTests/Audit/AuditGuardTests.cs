@@ -50,7 +50,18 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
             "the response endpoint audits user.sign-in-method-added or user.sign-in-method-add-failed.",
         ["POST /account/passkeys/reauthenticate/options"] =
             "Starts confirming the identity with a passkey (a challenge in memory, nothing stored); the response endpoint audits the outcome.",
+        // Client agent: content transfer inside a sync session, audited once per session with totals (agent.sync-started, agent.sync-committed,
+        // agent.sync-rejected, agent.sync-aborted; owner decision Q17), never per file or blob.
+        ["PUT /api/agent/v1/sessions/{sessionId}/manifest"] = ClientAgentTransfer,
+        ["PUT /api/agent/v1/sessions/{sessionId}/changes"] = ClientAgentTransfer,
+        ["POST /api/agent/v1/blobs/packs"] = ClientAgentTransfer,
+        ["POST /api/agent/v1/blobs/uploads"] = ClientAgentTransfer,
+        ["PUT /api/agent/v1/blobs/uploads/{uploadId}/parts/{partNumber}"] = ClientAgentTransfer,
+        ["POST /api/agent/v1/blobs/uploads/{uploadId}/complete"] = ClientAgentTransfer,
     };
+
+    private const string ClientAgentTransfer =
+        "Content transfer inside an audited sync session: the session is audited with its totals (a refusal for quota as agent.sync-rejected).";
 
     /// <summary>Security-relevant reads that are audited (exports and downloads of data).</summary>
     public static readonly IReadOnlyList<string> AuditedReads =
