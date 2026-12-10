@@ -379,7 +379,7 @@ Vérification facultative des mises à jour sur GitHub Releases ([Mises à jour]
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | booléen | `true` | `false` : la vérification des mises à jour et les téléchargements sont indisponibles (installations isolées du réseau ou gérées de manière centralisée). La vérification elle-même est désactivée jusqu'à ce qu'un administrateur l'active dans [Mises à jour](./updates). |
+| `ContextIndex:Updates:Allowed` | booléen | `true` | `false` : la vérification des mises à jour et les téléchargements sont indisponibles (installations isolées du réseau ou gérées de manière centralisée). La vérification elle-même est activée par défaut sur les nouvelles installations ; les administrateurs la désactivent dans [Mises à jour](./updates). |
 | `ContextIndex:Updates:Repository` | texte | (aucune) | Dépôt GitHub (`owner/name`) dont les versions sont vérifiées. Non défini : dépôt à partir duquel la version a été compilée. |
 | `ContextIndex:Updates:ApiBaseUrl` | texte | `https://api.github.com` | URL de base de l'API REST de GitHub (HTTPS). GitHub Enterprise Server : `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | liste de textes | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hôtes depuis lesquels les fichiers des versions peuvent être téléchargés (après redirections). HTTPS uniquement. |

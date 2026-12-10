@@ -379,7 +379,7 @@ description: Κάθε κλειδί διαμόρφωσης του ContextIndex (a
 
 | Κλειδί | Τύπος | Προεπιλογή | Αποτέλεσμα |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | λογική τιμή | `true` | `false`: ο έλεγχος ενημερώσεων και οι λήψεις δεν είναι διαθέσιμα (εγκαταστάσεις απομονωμένες από το δίκτυο ή με κεντρική διαχείριση). Ο ίδιος ο έλεγχος είναι απενεργοποιημένος μέχρι να τον ενεργοποιήσει διαχειριστής στη σελίδα [Ενημερώσεις](./updates). |
+| `ContextIndex:Updates:Allowed` | λογική τιμή | `true` | `false`: ο έλεγχος ενημερώσεων και οι λήψεις δεν είναι διαθέσιμα (εγκαταστάσεις απομονωμένες από το δίκτυο ή με κεντρική διαχείριση). Ο ίδιος ο έλεγχος είναι ενεργοποιημένος από προεπιλογή στις νέες εγκαταστάσεις· οι διαχειριστές τον απενεργοποιούν στη σελίδα [Ενημερώσεις](./updates). |
 | `ContextIndex:Updates:Repository` | κείμενο | (κανένα) | Αποθετήριο GitHub (`owner/name`) του οποίου ελέγχονται οι εκδόσεις. Αν δεν οριστεί: το αποθετήριο από το οποίο δημιουργήθηκε το build της έκδοσης. |
 | `ContextIndex:Updates:ApiBaseUrl` | κείμενο | `https://api.github.com` | Βασική διεύθυνση URL του GitHub REST API (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | λίστα κειμένων | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Συστήματα από τα οποία επιτρέπεται η λήψη αρχείων έκδοσης (μετά τις ανακατευθύνσεις). Μόνο HTTPS. |

@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Einstellungen der Update-Prüfung</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Nur Administratoren sehen und ändern diese Einstellungen. Änderungen werden protokolliert.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Regelmässig prüfen</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Standardmässig aus. Wenn aktiv, prüft der Server GitHub Releases im gewählten Intervall.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Standardmässig an. Der Server prüft GitHub Releases im gewählten Intervall; schaltest du es aus, baut ContextIndex keine Verbindung für Updates auf.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Administratoren benachrichtigen</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Zeigt eine Benachrichtigung in der App und eine Markierung in der Navigation, wenn eine neuere Version verfügbar ist.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Wenn eine neuere Version verfügbar ist: eine Benachrichtigung in der App und eine Markierung in der Navigation sowie die E-Mail-, Telegram- und Webhook-Nachrichten der Benachrichtigungseinstellungen. Die Benachrichtigung bietet an, dies auszuschalten.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Update-Benachrichtigungen sind aus. Schalte sie unter Administration → Updates wieder ein.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Du kannst sie unter Administration → Updates wieder einschalten.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Update-Benachrichtigungen ausschalten</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Kanal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Vorabversion bietet auch Release Candidates und Betas an.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stabil (Standard) bietet nur finale Versionen an. Vorabversion bietet auch Release Candidates und Betas an: zum frühen Testen neuer Versionen, zum Beispiel auf einem Testserver.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Prüfintervall</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>Std.</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Update-Einstellungen gespeichert.</value></data>
@@ -4329,7 +4332,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Grund: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Neue Version verfügbar</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} ist verfügbar</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Installiert: {1}. Öffne Updates für die Versionshinweise und die Schritte zum Upgrade.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Installiert: {1}. Öffne Updates für die Versionshinweise und die Schritte zum Upgrade. Um diese Nachrichten zu beenden, schalte die Update-Benachrichtigungen in der Benachrichtigungsglocke oder unter Administration → Updates aus; dort kannst du sie wieder einschalten.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Anmeldesperre</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Konto {0} nach fehlgeschlagenen Anmeldungen gesperrt</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Weitere Anmeldeversuche werden abgewiesen, bis die Sperre endet.</value></data>

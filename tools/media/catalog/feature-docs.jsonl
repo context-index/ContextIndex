@@ -7711,7 +7711,7 @@
 {"feature": "layout.top-bar", "page": "administration/logs", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/monitoring", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/notifications", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.link"]}
-{"feature": "layout.top-bar", "page": "administration/oauth-clients", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.plugin-items"]}
+{"feature": "layout.top-bar", "page": "administration/oauth-clients", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.update-turn-off"]}
 {"feature": "layout.top-bar", "page": "administration/observability", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/plugin-store", "rules": ["child layout.top-bar.search.groups.plugins"]}
 {"feature": "layout.top-bar", "page": "administration/plugin-ui", "rules": ["child layout.top-bar.breadcrumbs","child layout.top-bar.notifications","child layout.top-bar.notifications.count"]}
@@ -7719,7 +7719,7 @@
 {"feature": "layout.top-bar", "page": "administration/security-and-audit", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar", "page": "administration/settings", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/sign-in-methods", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
-{"feature": "layout.top-bar", "page": "administration/updates", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.resource-indicator.contribution.settings"]}
+{"feature": "layout.top-bar", "page": "administration/updates", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel"]}
 {"feature": "layout.top-bar", "page": "administration/usage-statistics", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/users-and-access", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "getting-started/how-indexing-works", "rules": ["child layout.top-bar.notifications.panel.link"]}
@@ -7727,7 +7727,7 @@
 {"feature": "layout.top-bar", "page": "mcp/connect-a-client", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.search.groups.actions","child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar", "page": "mcp/remote-mcp", "rules": ["child layout.top-bar.search.groups.oauth-clients"]}
 {"feature": "layout.top-bar", "page": "plugins/dark-mode", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
-{"feature": "layout.top-bar", "page": "troubleshooting/sign-in-problems", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.plugin-items"]}
+{"feature": "layout.top-bar", "page": "troubleshooting/sign-in-problems", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.update-turn-off"]}
 {"feature": "layout.top-bar", "page": "user-guide/ai-chat", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.resource-indicator.contribution.settings"]}
 {"feature": "layout.top-bar", "page": "user-guide/api-access", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "user-guide/api-analytics", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
@@ -7779,7 +7779,7 @@
 {"feature": "layout.top-bar.notifications", "page": "administration/security-and-audit", "rules": ["quote Refresh","screenshot audit/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/sign-in-methods", "rules": ["screenshot sign-in-methods/page"]}
-{"feature": "layout.top-bar.notifications", "page": "administration/updates", "rules": ["screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "layout.top-bar.notifications", "page": "administration/updates", "rules": ["quote UpdTurnOffNotificationsHint","screenshot updates/notification-turn-off","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/users-and-access", "rules": ["screenshot users/page"]}
 {"feature": "layout.top-bar.notifications", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
@@ -7825,7 +7825,7 @@
 {"feature": "layout.top-bar.notifications.count", "page": "administration/security-and-audit", "rules": ["screenshot audit/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/sign-in-methods", "rules": ["screenshot sign-in-methods/page"]}
-{"feature": "layout.top-bar.notifications.count", "page": "administration/updates", "rules": ["screenshot updates/page","screenshot updates/security-release"]}
+{"feature": "layout.top-bar.notifications.count", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/users-and-access", "rules": ["screenshot users/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
@@ -7854,9 +7854,12 @@
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/database-connections", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/diagnostics", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/notifications", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
+{"feature": "layout.top-bar.notifications.panel", "page": "administration/oauth-clients", "rules": ["child layout.top-bar.notifications.panel.update-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "administration/security-and-audit", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
+{"feature": "layout.top-bar.notifications.panel", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "getting-started/how-indexing-works", "rules": ["child layout.top-bar.notifications.panel.link"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "mcp/connect-a-client", "rules": ["child layout.top-bar.notifications.panel.link"]}
+{"feature": "layout.top-bar.notifications.panel", "page": "troubleshooting/sign-in-problems", "rules": ["child layout.top-bar.notifications.panel.update-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/api-analytics", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/chat-analytics", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/indexing-jobs", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
@@ -7870,12 +7873,17 @@
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/overview", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.operations"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/projects", "rules": ["child layout.top-bar.notifications.panel.link","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/search-quality", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
+{"feature": "layout.top-bar.notifications.panel", "page": "user-guide/signing-in", "rules": ["child layout.top-bar.notifications.panel.update-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel", "page": "user-guide/token-analytics", "rules": ["child layout.top-bar.notifications.panel.refresh"]}
+{"feature": "layout.top-bar.notifications.panel.acknowledge", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.acknowledge", "page": "user-guide/interface", "rules": ["quote Acknowledge","screenshot interface/notifications"]}
+{"feature": "layout.top-bar.notifications.panel.empty", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.empty", "page": "user-guide/interface", "rules": ["quote NoNotifications","quote NoNotificationsHint"]}
+{"feature": "layout.top-bar.notifications.panel.item", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.item", "page": "user-guide/interface", "rules": ["quote NotificationTransient","quote NtfPersonalItem","quote Resolved","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "administration/diagnostics", "rules": ["quote NavIndexingJobs"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "administration/notifications", "rules": ["quote NavUpdates"]}
+{"feature": "layout.top-bar.notifications.panel.link", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "getting-started/how-indexing-works", "rules": ["quote NavIndexingJobs"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "mcp/connect-a-client", "rules": ["quote NavMcpAnalytics"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/indexing-jobs", "rules": ["quote NavIndexingJobs","quote NavSystemMonitor"]}
@@ -7884,13 +7892,16 @@
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/operations-dashboard", "rules": ["quote NavIndexingJobs","quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/overview", "rules": ["quote NavIndexingJobs"]}
 {"feature": "layout.top-bar.notifications.panel.link", "page": "user-guide/projects", "rules": ["quote ChangeDatabase"]}
+{"feature": "layout.top-bar.notifications.panel.load-failed", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.load-failed", "page": "user-guide/interface", "rules": ["quote NotificationsLoadFailed"]}
+{"feature": "layout.top-bar.notifications.panel.operations", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.operations", "page": "user-guide/interface", "rules": ["quote NavOperationsDashboard","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.notifications.panel.operations", "page": "user-guide/overview", "rules": ["quote NavOperationsDashboard"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/database-connections", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/diagnostics", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/notifications", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/security-and-audit", "rules": ["quote Refresh"]}
+{"feature": "layout.top-bar.notifications.panel.refresh", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/api-analytics", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/chat-analytics", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/indexing-jobs", "rules": ["quote Refresh"]}
@@ -7903,7 +7914,14 @@
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/projects", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/search-quality", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/token-analytics", "rules": ["quote Refresh"]}
+{"feature": "layout.top-bar.notifications.panel.show-resolved", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.notifications.panel.show-resolved", "page": "user-guide/interface", "rules": ["quote Resolved","quote ShowResolved","screenshot interface/notifications"]}
+{"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
+{"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "administration/updates", "rules": ["quote UpdNotificationsTurnedOff","quote UpdTurnOffNotifications","quote UpdTurnOffNotificationsHint","screenshot updates/notification-turn-off"]}
+{"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "user-guide/interface", "rules": ["screenshot interface/notifications"]}
+{"feature": "layout.top-bar.notifications.panel.update-turn-off", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.notifications.polling", "page": "administration/updates", "rules": ["screenshot updates/notification-turn-off"]}
 {"feature": "layout.top-bar.open-navigation", "page": "user-guide/interface", "rules": ["quote OpenNavigation"]}
 {"feature": "layout.top-bar.plugin-items", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.plugin-items", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}

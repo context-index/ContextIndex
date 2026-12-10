@@ -149,7 +149,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Εξαγωγή των δεδομένων ενός πρόσθετου (όλων, ή ενός έργου με projectId) ως JSON Lines, και μετά τη λήξη της άδειάς του (με καταγραφή ελέγχου). | Διαχειριστής |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Ορισμός του ορίου του χώρου αποθήκευσης δεδομένων ενός πρόσθετου (maxMegabytes 1-1048576, maxEntries 1-100000000)· και τα δύο null: επιστροφή στις προεπιλογές. | Διαχειριστής |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Εγκατεστημένη έκδοση, ρυθμίσεις ενημερώσεων και το αποτέλεσμα του τελευταίου ελέγχου (χωρίς εξερχόμενο αίτημα). | Διαχειριστής |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (απενεργοποιημένος από προεπιλογή), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου). | Διαχειριστής |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (ενεργοποιημένος από προεπιλογή στις νέες εγκαταστάσεις), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου). | Διαχειριστής |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Έλεγχος του διαμορφωμένου αποθετηρίου GitHub για νέες εκδόσεις τώρα (ένα εξερχόμενο αίτημα HTTPS, χωρίς δεδομένα εγκατάστασης· με καταγραφή ελέγχου). | Διαχειριστής |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | Κατάσταση της λήψης του αρχείου. | Διαχειριστής |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Λήψη και επαλήθευση (SHA256SUMS, μέγεθος, επιτρεπόμενοι hosts HTTPS) του αρχείου αυτής της πλατφόρμας από μια ελεγμένη έκδοση. Δεν το εγκαθιστά ποτέ. | Διαχειριστής |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (απενεργοποιημένος από προεπιλογή), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου).
+Ενεργοποίηση ή απενεργοποίηση του περιοδικού ελέγχου (ενεργοποιημένος από προεπιλογή στις νέες εγκαταστάσεις), επιλογή καναλιού (stable/prerelease), διαστήματος και ειδοποιήσεων (με καταγραφή ελέγχου).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 

@@ -149,7 +149,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Export a plugin's data (all of it, or one project's with projectId) as JSON Lines, also after its licence ended (audited). | Administrator |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Set the quota of a plugin's data store (maxMegabytes 1-1048576, maxEntries 1-100000000); both null: back to the defaults. | Administrator |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Installed version, update settings and the result of the last check (no outbound request). | Administrator |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited). | Administrator |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Enable or disable the periodic check (on by default on new installations), choose the channel (stable/prerelease), interval and notifications (audited). | Administrator |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Check the configured GitHub repository for releases now (one outbound HTTPS request, no installation data; audited). | Administrator |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | State of the archive download. | Administrator |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Download and verify (SHA256SUMS, size, allowed HTTPS hosts) this platform's archive of a checked release. Never installs it. | Administrator |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited).
+Enable or disable the periodic check (on by default on new installations), choose the channel (stable/prerelease), interval and notifications (audited).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ Example (Defaults):
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 
