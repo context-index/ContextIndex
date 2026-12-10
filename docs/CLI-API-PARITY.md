@@ -314,6 +314,16 @@ Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `POST /api/agent/v1/hello`: The client agent protocol (the agent's handshake with its device token).
 - `POST /api/agent/v1/token/confirm`: The client agent protocol (the agent confirms its rotated device token).
 - `POST /api/agent/v1/logout`: The client agent protocol (contextindex-agent logout).
+- `POST /api/agent/v1/sources/{sourceId}/sessions`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `PUT /api/agent/v1/sessions/{sessionId}/manifest`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `PUT /api/agent/v1/sessions/{sessionId}/changes`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/sessions/{sessionId}/commit`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `DELETE /api/agent/v1/sessions/{sessionId}`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/blobs/packs`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/blobs/uploads`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `PUT /api/agent/v1/blobs/uploads/{uploadId}/parts/{partNumber}`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/blobs/uploads/{uploadId}/complete`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/sources/{sourceId}/takeover`: The client agent protocol (the agent takes a synced folder over for its device).
 
 ## Audited actions written by the server itself
 
@@ -385,3 +395,9 @@ Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `agent.device-enrolled`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.
 - `agent.token-rotated`: Written by the client agent protocol (POST /api/agent/v1/token/confirm) when an agent confirms its rotated device token.
 - `agent.token-reuse-detected`: Written when a superseded device token is presented after its rotation (the device is revoked).
+- `agent.sync-started`: Written by the client agent sync protocol (POST /api/agent/v1/sources/{sourceId}/sessions) when an agent opens a sync session.
+- `agent.sync-committed`: Written by the client agent sync protocol (POST /api/agent/v1/sessions/{sessionId}/commit) with the session's totals.
+- `agent.sync-rejected`: Written by the client agent sync protocol when a session is refused (quota, conflict, policy).
+- `agent.sync-aborted`: Written when an agent aborts a sync session (DELETE /api/agent/v1/sessions/{sessionId}) or the maintenance expires it (actor system).
+- `agent.blobs-collected`: Written by the nightly maintenance and the deletion of a personal project (actor system).
+- `agent.source-taken-over`: Written by the client agent protocol (POST /api/agent/v1/sources/{sourceId}/takeover) when another device of the owner takes a folder over.

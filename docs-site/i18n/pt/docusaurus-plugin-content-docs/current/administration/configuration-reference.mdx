@@ -249,7 +249,7 @@ O armazenamento de conteúdo do [agente cliente](../developer-guide/client-agent
 
 | Chave | Tipo | Predefinição | Efeito |
 |---|---|---|---|
-| `ContextIndex:ClientAgents:StorageDirectory` | texto | `<data directory>/client-sync` | Pasta do armazenamento de conteúdo: uma área por utilizador (com o nome de um hash com chave do id do utilizador, nunca o nome de utilizador) com os ficheiros sincronizados (por hash do conteúdo, comprimidos com Brotli), os manifestos e os envios por terminar. Coloque-a num volume encriptado e faça a cópia de segurança com o diretório de dados. |
+| `ContextIndex:ClientAgents:StorageDirectory` | texto | (nenhum) | Pasta do armazenamento de conteúdo: uma área por utilizador (com o nome de um hash com chave do id do utilizador, nunca o nome de utilizador) com os ficheiros sincronizados (por hash do conteúdo, comprimidos com Brotli), os manifestos e os envios por terminar. Coloque-a num volume encriptado e faça a cópia de segurança com o diretório de dados. Não definido: `<data directory>/client-sync`. |
 | `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | inteiro | 1024 | Espaço livre que o armazenamento mantém no seu volume: abaixo dele, as novas sessões de sincronização são recusadas com `503` (Retry-After) e os envios que ficariam abaixo dele com `507`. `0`: sem reserva. |
 | `ContextIndex:ClientAgents:MaxConcurrentUploads` | inteiro | 32 | Envios (pacotes, partes, manifestos) que o servidor recebe ao mesmo tempo de todos os dispositivos; os restantes recebem `429` com Retry-After. |
 
