@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 214 | 113 | 18 | 10 |
-| Now | 214 | 200 | 204 | 199 |
+| Before | 222 | 113 | 18 | 10 |
+| Now | 222 | 208 | 212 | 207 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicable. CLI commands: 422 (16 local only, 311 remote only, 95 both).
+Status now: 206 complete, 8 browser only by design, 2 open gaps, 6 not applicable. CLI commands: 430 (16 local only, 319 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -70,7 +70,15 @@ Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicabl
 | ClientAgentPage, ClientAgentsPage (administration) | Revoke a device (own; administrators any) | W | AgentDeviceService.RevokeDeviceAsync | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` | `agents devices revoke` | signed-in user (own data); any device: administrator | `agent.device-revoked` | ✅ | none |
 | ClientAgentsPage (administration, policy tab) | Show the client agent policy | R | ClientAgentPolicyService.GetAsync | `GET /api/v1/admin/client-agents/policy` | `agents policy show` | administrator | – | ✅ | none |
 | ClientAgentsPage (administration, policy tab) | Change the client agent policy (on/off, who may use it, limits, lifetimes, personal indexing) | W | IClientAgentDashboard.SavePolicyAsync (ClientAgentPolicyService.SaveAsync) | `PUT /api/v1/admin/client-agents/policy` | `agents policy set` | administrator | `agent.policy-changed` | ✅ | none |
-| ClientAgentsPage (administration) | Overview and personal areas (counts and bytes only) | R | IClientAgentDashboard.GetAdminAsync, PersonalAreaService.ListAsync | – | – | administrator | – | ⚠️ gap: Read-only metadata of the administration page; the areas endpoints and agents areas commands come with P2-06 (suspend, resume, delete). | none |
+| ClientAgentsPage (administration, areas tab) | List the personal areas (metadata only: counts, bytes, quota, status) | R | PersonalAreaService.ListAsync | `GET /api/v1/admin/client-agents/areas` | `agents areas list` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, areas tab) | Show one user's personal area (metadata only) | R | PersonalAreaService.GetAsync | `GET /api/v1/admin/client-agents/areas/{user}` | `agents areas show` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, areas tab) | Suspend a personal area | W | PersonalAreaAdministration.SuspendAsync | `POST /api/v1/admin/client-agents/areas/{user}/suspend` | `agents areas suspend` | administrator | `agent.area-suspended` | ✅ | none |
+| ClientAgentsPage (administration, areas tab) | Resume a personal area | W | PersonalAreaAdministration.ResumeAsync | `POST /api/v1/admin/client-agents/areas/{user}/resume` | `agents areas resume` | administrator | `agent.area-resumed` | ✅ | none |
+| ClientAgentsPage (administration, areas tab) | Delete a personal area now | W | PersonalAreaAdministration.DeleteAsync | `DELETE /api/v1/admin/client-agents/areas/{user}` | `agents areas delete` | administrator | `agent.area-deleted` | ✅ | none |
+| ClientAgentsPage (administration, areas tab) | Set a user's own storage quota (or the policy's again) | W | PersonalAreaAdministration.SetQuotaAsync | `PUT /api/v1/admin/client-agents/areas/{user}/quota` | `agents areas quota` | administrator | `agent.area-quota-changed` | ✅ | none |
+| ClientAgentsPage (administration, devices tab) | Diagnostics of a device (metadata only) | R | ClientAgentDiagnosticsService.ForDeviceAsync | `GET /api/v1/admin/client-agents/diagnostics/devices/{id}` | `agents diagnostics device` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, areas tab) | Diagnostics of a user's personal area and devices (metadata only) | R | ClientAgentDiagnosticsService.ForUserAsync | `GET /api/v1/admin/client-agents/diagnostics/users/{user}` | `agents diagnostics user` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, overview) | Overview (counts and bytes only) | R | IClientAgentDashboard.GetAdminAsync | – | – | administrator | – | n/a: A summary of the page; the same numbers come from agents devices list and agents areas list. | none |
 | ClientAgentsPage (administration) | Dismiss the notice that explains the switched-off client agent | W | IClientAgentDashboard.DismissNoticeAsync | – | – | administrator | `agent.notice-dismissed` | n/a: A per-administrator display state of the page (the notification of the bell is acknowledged with alerts ack). | none |
 | ClientAgentPage | My synced folders and personal projects with their sync and index state | R | IClientAgentDashboard.GetAccountAsync | – | – | signed-in user (own data) | – | ⚠️ gap: The sources endpoints (GET /api/v1/account/agent/sources) and the agent's status command come with the sync protocol (P1-05, P1-06). | none |
 
@@ -396,6 +404,7 @@ Status now: 198 complete, 8 browser only by design, 3 open gaps, 5 not applicabl
 - `usage-statistics.registration-failed`: Written by the scheduled report.
 - `usage-statistics.pruned`: Written by the statistics cleanup.
 - `model.download-completed`: Written when a download finishes in the background.
+- `agent.area-deletion-scheduled`: Written when an administrator deletes a user who has a personal area (with user.deleted): the area is suspended and its deletion scheduled after the offboarding retention.
 - `agent.notice-raised`: Written once at the start of a Central-mode web host while the client agent policy is off (actor system).
 - `agent.enrollment-failed`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent cannot enroll.
 - `agent.device-enrolled`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.
