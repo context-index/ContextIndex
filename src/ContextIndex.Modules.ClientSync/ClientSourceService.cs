@@ -89,11 +89,14 @@ public sealed class ClientSourceService(
         var newProject = false;
         if (!string.IsNullOrWhiteSpace(request.ExistingProjectId))
         {
-            projectId = request.ExistingProjectId.Trim().ToLowerInvariant();
-            // Only a personal project of the caller's own account (404 for anything else: no existence oracle).
-            if (!await db.PersonalProjects.AnyAsync(p => p.ProjectId == projectId && p.OwnerUserId == caller.OwnerUserId, cancellationToken)
-                || await projects.IsBeingDeletedAsync(projectId, cancellationToken))
+            var requested = request.ExistingProjectId.Trim().ToLowerInvariant();
+            // Only a personal project of the caller's own account (404 for anything else: no existence oracle). From here on the project is named
+            // by its stored id, never by the request's text (which reaches the audit trail, the logs and the deletion journal).
+            var stored = await db.PersonalProjects.AsNoTracking().Where(p => p.ProjectId == requested && p.OwnerUserId == caller.OwnerUserId)
+                .Select(p => p.ProjectId).FirstOrDefaultAsync(cancellationToken);
+            if (stored is null || await projects.IsBeingDeletedAsync(stored, cancellationToken))
                 throw new ClientSyncException(404, ClientSyncErrorCodes.NotFound, ClientSyncMessages.ProjectNotFound);
+            projectId = stored;
         }
         else
         {
