@@ -24,6 +24,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `agent`, the index run trigger `client-sync` and the Git mode `ClientSync` (plugin API 1.9) are new. Nothing changes for existing
   projects; the agent itself and its settings page follow.
 
+### Changed
+
+- **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
+  (`SourceTreeWalker`) and the secret patterns (`SecretPatterns`) moved into `ContextIndex.Core`, next to the agent's protocol types and
+  path rules (`ClientPath`), so the coming client agent selects exactly the files the server indexes. Indexing behaves as before (parity
+  tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens of the client agent.
+
 ## [0.9.0-beta.2] - 2026-12-10
 
 ### Highlights
