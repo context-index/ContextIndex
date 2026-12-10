@@ -68,6 +68,7 @@ const all: Items = [
         'user-guide/api-access',
         'user-guide/my-usage',
         'user-guide/my-notifications',
+        'user-guide/client-agent',
         'user-guide/local-ai-models',
         'user-guide/models-and-embeddings',
         'user-guide/model-performance',

@@ -137,7 +137,7 @@
                 {
                     <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="agent-policy-form" data-ui-id="admin.client-agents.policy">
                         <ErrorSummary Id="settings-errors" Issues="Issues" Attempt="ValidationAttempt" />
-                        <Section Title="@L["AgentPolicyAccess"]" Description="@L["AgentPolicyAccessHint"]" ErrorCount="@ErrorCountFor("AllowedRoles", "AllowedGroups", "AllowedUsers")">
+                        <Section data-ui-id="admin.client-agents.policy.access" Title="@L["AgentPolicyAccess"]" Description="@L["AgentPolicyAccessHint"]" ErrorCount="@ErrorCountFor("AllowedRoles", "AllowedGroups", "AllowedUsers")">
                             <Checkbox Switch="true" @bind-Value="form.Enabled" Label="@L["AgentPolicyEnabled"]" Description="@L["AgentPolicyEnabledHint"]" Id="agent-policy-enabled"
                                       data-testid="agent-policy-enabled" data-ui-id="admin.client-agents.policy.enabled" />
                             <fieldset class="ci-fieldset @(HasError("AllowedRoles") ? "ci-fieldset-invalid" : null)" id="agent-policy-roles" data-ui-id="admin.client-agents.policy.allowed-roles">
@@ -160,7 +160,7 @@
                                            Id="agent-policy-users" Error="@ErrorFor("AllowedUsers")" data-ui-id="admin.client-agents.policy.allowed-users" />
                             </div>
                         </Section>
-                        <Section Title="@L["AgentPolicyLimits"]" Description="@L["AgentPolicyLimitsHint"]"
+                        <Section data-ui-id="admin.client-agents.policy.limits" Title="@L["AgentPolicyLimits"]" Description="@L["AgentPolicyLimitsHint"]"
                                  ErrorCount="@ErrorCountFor("QuotaBytesPerUser", "MaxFileBytes", "MaxFilesPerSource", "MaxSourcesPerUser", "MaxDevicesPerUser")">
                             <div class="ci-form-grid" style="--ci-min:220px">
                                 <NumberField TValue="long" @bind-Value="form.QuotaMb" Label="@L["AgentPolicyQuota"]" Suffix="MB" Min="1" Immediate="true" Id="agent-policy-quota"
@@ -175,7 +175,7 @@
                                              Error="@ErrorFor("MaxDevicesPerUser")" data-ui-id="admin.client-agents.policy.max-devices" />
                             </div>
                         </Section>
-                        <Section Title="@L["AgentPolicyFiles"]" Description="@L["AgentPolicyFilesHint"]" ErrorCount="@ErrorCountFor("ExtraExcludePatterns", "SecretScan")">
+                        <Section data-ui-id="admin.client-agents.policy.files" Title="@L["AgentPolicyFiles"]" Description="@L["AgentPolicyFilesHint"]" ErrorCount="@ErrorCountFor("ExtraExcludePatterns", "SecretScan")">
                             <TextField @bind-Value="form.ExtraExcludePatterns" Label="@L["AgentPolicyExclusions"]" Lines="4" Mono="true" Immediate="true" HelperText="@L["AgentPolicyExclusionsHint"]"
                                        Id="agent-policy-exclusions" Error="@ErrorFor("ExtraExcludePatterns")" data-ui-id="admin.client-agents.policy.exclusions" />
                             <Select TValue="string" @bind-Value="form.SecretScan" Label="@L["AgentPolicySecretScan"]" Id="agent-policy-secret-scan" Error="@ErrorFor("SecretScan")"
@@ -186,7 +186,7 @@
                                 }
                             </Select>
                         </Section>
-                        <Section Title="@L["AgentPolicyLifetimes"]" Description="@L["AgentPolicyLifetimesHint"]"
+                        <Section data-ui-id="admin.client-agents.policy.lifetimes" Title="@L["AgentPolicyLifetimes"]" Description="@L["AgentPolicyLifetimesHint"]"
                                  ErrorCount="@ErrorCountFor("EnrollmentCodeMinutes", "InstallerCodeDays", "TokenRotationDays", "DeviceInactiveDays", "OffboardingRetentionDays")">
                             <div class="ci-form-grid" style="--ci-min:220px">
                                 <NumberField TValue="int" @bind-Value="form.EnrollmentCodeMinutes" Label="@L["AgentPolicyCodeMinutes"]" Immediate="true" Id="agent-policy-code-minutes"
@@ -205,7 +205,7 @@
                                              Min="0" Error="@ErrorFor("OffboardingRetentionDays")" data-ui-id="admin.client-agents.policy.offboarding-retention" />
                             </div>
                         </Section>
-                        <Section Title="@L["AgentPolicyIndexing"]" Description="@L["AgentPolicyIndexingHint"]"
+                        <Section data-ui-id="admin.client-agents.policy.personal-indexing" Title="@L["AgentPolicyIndexing"]" Description="@L["AgentPolicyIndexingHint"]"
                                  ErrorCount="@ErrorCountFor("MaxConcurrentRuns", "CpuLimitPercent", "DebounceSeconds", "StorageProvider")">
                             <div class="ci-form-grid" style="--ci-min:220px">
                                 <NumberField TValue="int" @bind-Value="form.MaxConcurrentRuns" Label="@L["AgentPolicyConcurrentRuns"]" Immediate="true" Id="agent-policy-runs"
@@ -226,7 +226,7 @@
                                 </Select>
                             </div>
                         </Section>
-                        <Section Title="@L["AgentPolicyUpdates"]" ErrorCount="@ErrorCountFor("AutoUpdate", "MinimumAgentVersion")">
+                        <Section data-ui-id="admin.client-agents.policy.updates" Title="@L["AgentPolicyUpdates"]" ErrorCount="@ErrorCountFor("AutoUpdate", "MinimumAgentVersion")">
                             <div class="ci-form-grid" style="--ci-min:220px">
                                 <Select TValue="string" @bind-Value="form.AutoUpdate" Label="@L["AgentPolicyAutoUpdate"]" Id="agent-policy-auto-update" Error="@ErrorFor("AutoUpdate")"
                                         data-ui-id="admin.client-agents.policy.auto-update">

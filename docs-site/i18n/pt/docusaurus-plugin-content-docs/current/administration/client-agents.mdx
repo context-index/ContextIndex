@@ -7,10 +7,90 @@ description: "Os agentes cliente no modo Central: códigos de registo de utiliza
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
+import Screenshot from '@site/src/components/Screenshot';
+
 O **agente cliente** é um pequeno programa no computador de um colaborador que sincroniza as pastas escolhidas com o projeto pessoal
 do utilizador num servidor ContextIndex no modo **Central**. Está **desligado por predefinição**: um administrador liga-o na política
 do agente cliente, que também define quem o pode usar. Esta página descreve como os agentes são ligados às contas e como os seus
 dispositivos são geridos.
+
+Os utilizadores ligam os seus computadores na sua própria página ([Agente cliente](../user-guide/client-agent)).
+
+## A página de administração {#the-administration-page}
+
+Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Tem três separadores: a vista geral com
+as áreas pessoais, todos os dispositivos e a política.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="A página de administração do agente cliente com a funcionalidade desligada: o aviso, os separadores e a vista geral"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **O aviso.** Enquanto o agente cliente é disponibilizado (modo Central) e está desligado, a página explica a funcionalidade e inclui
+   ligações para a política e para esta documentação. Cada administrador fecha-o para si próprio com <span class="ci-ui" data-key="AgentNoticeDismiss">Ignorar</span> (auditado
+   como `agent.notice-dismissed`); deixa de ser apresentado quando a funcionalidade está ligada. Todos os administradores recebem também
+   uma notificação única quando a funcionalidade fica disponível.
+2. **Os separadores**: vista geral, dispositivos e política.
+3. **A vista geral**: dispositivos ativos, dispositivos ativos nas últimas 24 horas, utilizadores, pastas sincronizadas, armazenamento e
+   pastas com problemas (quota excedida, sincronização completa necessária, suspensas) e, por utilizador, as contagens e o armazenamento
+   da área pessoal, nunca nomes, caminhos ou conteúdo.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Os dispositivos do agente cliente de todos os utilizadores com proprietário, plataforma, versão do agente, última atividade e o botão de revogação"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+O separador **dispositivos** lista os dispositivos de todos os utilizadores (apenas metadados) com um filtro por utilizador ou
+dispositivo. **Revogar** para de imediato a sincronização de um dispositivo; o proprietário é informado por uma notificação.
+
+## A política {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="A política do agente cliente: desligada por predefinição, funções permitidas, limites e a deteção de segredos"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+O separador **política** é um formulário de definições com guardar, descartar e erros por campo. Ligue a funcionalidade com
+<span class="ci-ui" data-key="AgentPolicyEnabled">Agente cliente ativado</span>.
+
+| Definição | Predefinição | Significado |
+|---|---|---|
+| Agente cliente ligado | desligado | Os utilizadores podem criar códigos de registo e os agentes ligados podem sincronizar. Desligá-lo para todos os agentes no pedido seguinte de cada um. |
+| Funções, grupos e utilizadores permitidos | nenhum | Vazio: todos os utilizadores ativos. Caso contrário, um utilizador precisa de ter uma das funções, pertencer a um dos grupos do fornecedor de identidade ou constar da lista de utilizadores. |
+| Quota de armazenamento por utilizador | 5120 MB | O conjunto dos projetos pessoais de um utilizador. |
+| Tamanho máximo de ficheiro | 50 MB | Os ficheiros maiores ficam no computador. |
+| Ficheiros por pasta, pastas sincronizadas por utilizador, dispositivos por utilizador | 200000, 10, 5 | Contagens por utilizador. |
+| Exclusões adicionais | nenhuma | Padrões `.gitignore` para além das exclusões globais do servidor. |
+| Ficheiros que parecem conter um segredo | ignorar e comunicar | Ignorar (nada sai do computador), carregar e avisar, ou sem análise. |
+| Validade do código de registo, validade do código de instalação | 15 minutos, 7 dias | Durante quanto tempo um código pode ser utilizado (uma vez). |
+| Rodar os tokens de dispositivo, revogar dispositivos inativos, manter a área de um utilizador eliminado | 7, 90, 30 dias | Tempos de vida dos tokens, dos dispositivos e das áreas. |
+| Indexação pessoal | 1 execução, 50 % CPU, 60 s, SQLite | Os projetos pessoais são indexados numa fila própria, para que os projetos da empresa nunca fiquem sem recursos. |
+| Atualizações do agente, versão mínima do agente | notificar, nenhuma | Os agentes mais antigos do que a versão mínima são recusados. |
+
+Cada alteração é auditada como `agent.policy-changed` com os valores antigos e novos. Na linha de comandos:
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` altera apenas as opções indicadas; `--file policy.json` substitui toda a política pelo JSON impresso por
+`agents policy show --json`. Por HTTP: `GET` e `PUT /api/v1/admin/client-agents/policy`.
 
 ## Dispositivos e registo
 

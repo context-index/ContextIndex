@@ -1,0 +1,86 @@
+---
+title: "Client-Agent"
+description: "Verbinde deinen Computer mit dem Client-Agent: Lade ihn herunter, erstelle einen einmaligen Registrierungscode, sieh und widerrufe deine Geräte und verfolge die Synchronisierung deiner Ordner in deine persönlichen Projekte."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Der **Client-Agent** ist ein kleines Programm für deinen Computer. Er lädt Ordner, die du auswählst, in **persönliche Projekte** auf dem
+ContextIndex-Server hoch, sodass du sie durchsuchen und im Chat sowie mit MCP-Clients verwenden kannst. Nur du kannst deine persönlichen
+Projekte sehen und durchsuchen; Administratoren sehen Anzahlen und Speicherbelegung, nie Namen, Pfade oder Inhalte.
+
+Der Client-Agent ist nur auf einem Team-Server (Modus Central) verfügbar und erst, nachdem ein Administrator ihn eingeschaltet hat
+([Client-Agents](../administration/client-agents)). Öffne ihn in der Seitenleiste mit <span class="ci-ui" data-key="NavClientAgent">Client-Agent</span> (Adresse `/account/agent`); der
+Eintrag wird nur angezeigt, solange du ihn verwenden darfst.
+
+## Die Seite {#the-page}
+
+<Screenshot
+  name="client-agents/account-page"
+  alt="Die Seite des Client-Agents: Download, Computer verbinden, meine Geräte und synchronisierte Ordner"
+  marks={[
+    {n: 1, region: 'download'},
+    {n: 2, region: 'connect'},
+    {n: 3, region: 'devices'},
+    {n: 4, region: 'folders'},
+  ]}
+/>
+
+1. [Download](#download): der Client-Agent für dein Betriebssystem.
+2. [Computer verbinden](#connect-a-computer): ein einmaliger Registrierungscode.
+3. [Meine Geräte](#my-devices): die mit deinem Konto verbundenen Computer.
+4. [Synchronisierte Ordner](#synced-folders), deine persönlichen Projekte und der Speicher, den du belegst.
+
+Wenn der Client-Agent ausgeschaltet ist oder dein Konto nicht zugelassen ist, steht das oben auf der Seite; deine Geräte und Ordner bleiben
+aufgelistet, sodass du ein Gerät weiterhin widerrufen kannst.
+
+## Download {#download}
+
+Die Seite bietet zuerst das Archiv für das Betriebssystem deines Browsers an; die anderen Plattformen (Windows, macOS und Linux, jeweils für
+x64 und ARM64) findest du unter **Andere Plattformen**. Die Archive sind die Assets des ContextIndex-Releases auf GitHub, daneben liegt eine
+Prüfsummendatei (`SHA256SUMS`). Entpacke das Archiv und führe `contextindex-agent` in einem Terminal aus.
+
+## Computer verbinden {#connect-a-computer}
+
+<Screenshot
+  name="client-agents/account-code"
+  alt="Ein neuer Registrierungscode mit seiner Kopierschaltfläche, dem auszuführenden Befehl und seinem Ablaufzeitpunkt"
+  marks={[
+    {n: 1, region: 'code'},
+    {n: 2, region: 'command'},
+    {n: 3, region: 'expires'},
+  ]}
+/>
+
+1. Wähle <span class="ci-ui" data-key="AgentCreateCode">Registrierungscode erstellen</span>. Der Code wird **nur jetzt** angezeigt; kopiere ihn mit der Kopierschaltfläche.
+2. Führe den angezeigten Befehl auf deinem Computer aus, zum Beispiel
+   `contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX`.
+3. Der Code ist so viele Minuten gültig, wie die Seite anzeigt (standardmässig 15; die Zeit wird in deiner Zeitzone angezeigt), und
+   funktioniert **einmal**.
+
+Wähle <span class="ci-ui" data-key="AgentCodeDone">Fertig</span>, wenn der Computer verbunden ist, oder <span class="ci-ui" data-key="AgentWithdrawCode">Code zur&#252;ckziehen</span>, wenn du den Code nicht mehr brauchst. Der Server
+speichert nur einen Hash des Codes und kann ihn daher nicht erneut anzeigen. Du kannst so viele Geräte verbinden, wie die Richtlinie
+erlaubt (standardmässig 5); die Seite zeigt an, wenn du diese Grenze erreicht hast.
+
+## Meine Geräte {#my-devices}
+
+Jeder verbundene Computer wird mit seinem Namen, seiner Plattform, der Agent-Version und dem Zeitpunkt, zu dem er zuletzt gesehen wurde,
+aufgelistet. **Umbenennen** gibt ihm einen aussagekräftigeren Namen; **Widerrufen** trennt ihn sofort: Sein Client-Agent beendet die
+Synchronisierung mit seiner nächsten Anfrage, und um ihn erneut zu verbinden, brauchst du einen neuen Registrierungscode.
+<span class="ci-ui" data-key="AgentShowRevoked">Widerrufene anzeigen</span> listet auch die widerrufenen Geräte auf. Du erhältst eine Benachrichtigung, sobald ein neues Gerät mit deinem Konto
+verbunden wird ([Meine Benachrichtigungen](./my-notifications)).
+
+## Synchronisierte Ordner {#synced-folders}
+
+Jeder Ordner, den der Client-Agent synchronisiert, wird mit seinem persönlichen Projekt, dem Gerät, von dem er stammt, seinem
+Synchronisierungsstatus (aktiv, pausiert, Kontingent überschritten, vollständige Synchronisierung nötig oder ausgesetzt), der Anzahl der
+Dateien, der letzten Synchronisierung und dem Status des letzten Indexlaufs aufgelistet. Füge auf deinem Computer Ordner mit
+`contextindex-agent add <folder>` hinzu. Persönliche Projekte ohne synchronisierten Ordner werden unter der Tabelle aufgelistet; der
+Speicherbalken zeigt, wie viel deines Kontingents du belegst.
+
+Über die Befehlszeile: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` und
+`contextindex agents devices revoke <id>` ([CLI-Referenz](../cli/reference)).

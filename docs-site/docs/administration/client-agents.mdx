@@ -7,9 +7,88 @@ description: "Client agents in Central mode: one-time enrollment codes, devices,
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
+import Screenshot from '@site/src/components/Screenshot';
+
 The **client agent** is a small program on an employee's computer that syncs chosen folders into the user's personal project on a
 ContextIndex server in **Central** mode. It is **off by default**: an administrator switches it on in the client agent policy, which
 also says who may use it. This page describes how agents are connected to accounts and how their devices are managed.
+
+Users connect their computers on their own page ([Client agent](../user-guide/client-agent)).
+
+## The administration page {#the-administration-page}
+
+Open <span class="ci-ui" data-key="NavClientAgents">Client agents</span> in the sidebar under Administration (address `/admin/client-agents`). It has three tabs: the overview with
+the personal areas, all devices, and the policy.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="The client agent administration page while the feature is switched off: the notice, the tabs and the overview"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **The notice.** While the client agent is offered (Central mode) and switched off, the page explains the feature and links to the
+   policy and to this documentation. Each administrator dismisses it for themselves with <span class="ci-ui" data-key="AgentNoticeDismiss">Dismiss</span> (audited as
+   `agent.notice-dismissed`); it is not shown once the feature is on. All administrators also get a one-time notification when the
+   feature becomes available.
+2. **The tabs**: overview, devices and policy.
+3. **The overview**: active devices, devices active in the last 24 hours, users, synced folders, storage and folders with problems
+   (quota exceeded, full sync needed, suspended), and per user the counts and storage of the personal area, never names, paths or
+   content.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Every user's client agent devices with owner, platform, agent version, last seen and the revoke button"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+The **devices** tab lists every user's devices (metadata only) with a filter by user or device. **Revoke** stops a device's sync at
+once; the owner is told by a notification.
+
+## The policy {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="The client agent policy: switched off by default, allowed roles, limits and the secret scan"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+The **policy** tab is a settings form with save, discard and field errors. Switch the feature on with <span class="ci-ui" data-key="AgentPolicyEnabled">Client agent on</span>.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Client agent on | off | Users may create enrollment codes and connected agents may sync. Switching it off stops every agent with its next request. |
+| Allowed roles, groups, users | none | Empty: every active user. Otherwise a user needs one of the roles, identity-provider groups or listed users. |
+| Storage quota per user | 5120 MB | The personal projects of one user together. |
+| Largest file | 50 MB | Larger files stay on the computer. |
+| Files per folder, synced folders per user, devices per user | 200000, 10, 5 | Counts per user. |
+| Additional exclusions | none | `.gitignore` patterns in addition to the server's global exclusions. |
+| Files that look like they contain a secret | skip and report | Skip (nothing leaves the computer), upload and warn, or no scan. |
+| Enrollment code validity, installer code validity | 15 minutes, 7 days | How long a code can be used (once). |
+| Rotate device tokens, revoke inactive devices, keep a deleted user's area | 7, 90, 30 days | Lifetimes of tokens, devices and areas. |
+| Personal indexing | 1 run, 50 % CPU, 60 s, SQLite | Personal projects are indexed in their own lane so company projects are never starved. |
+| Agent updates, minimum agent version | notify, none | Older agents than the minimum are refused. |
+
+Every change is audited as `agent.policy-changed` with the old and new values. From the command line:
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` changes only the options you give; `--file policy.json` replaces the whole policy with the JSON printed by
+`agents policy show --json`. Over HTTP: `GET` and `PUT /api/v1/admin/client-agents/policy`.
 
 ## Devices and enrollment
 

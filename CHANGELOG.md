@@ -16,6 +16,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
+- **Client agent pages (off by default, Central mode):** *Client agent* (`/account/agent`) offers the agent archive for the browser's
+  operating system (the GitHub release assets of the server's version, with `SHA256SUMS`), creates a one-time enrollment code shown once
+  with its copy button, enroll command and expiry in the browser's time zone, lists the user's devices (rename, revoke, show revoked), the
+  synced folders with their personal project, sync and index state, and the storage used. *Administration → Client agents*
+  (`/admin/client-agents`) shows a dismissible notice while the feature is off (audited as `agent.notice-dismissed`), the overview with the
+  personal areas (metadata only), every device with revoke, and the policy form with save, discard and field errors. The policy is also
+  available as `GET`/`PUT /api/v1/admin/client-agents/policy` and `contextindex agents policy show|set`. Both pages are in the side
+  navigation and the quick search only while they apply; usage statistics count the pages, copied enroll commands and downloads. The folder
+  sync endpoints follow (P1-05/P1-06).
 - **Client agent groundwork (off by default):** the database tables for client agent devices, enrollment codes, personal projects,
   client sources, sync sessions and storage use (SQLite and PostgreSQL migrations), and the client agent policy (settings key
   `client-agents`: who may use it, quotas, limits, code and token lifetimes, personal indexing, updates). Changing the policy is audited as
