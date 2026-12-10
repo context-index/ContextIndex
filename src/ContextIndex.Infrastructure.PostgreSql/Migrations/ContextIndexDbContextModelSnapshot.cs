@@ -21,7 +21,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210115203_ClientAgents";
+    public override string LastMigrationId => "20261210211105_ClientAgentAreas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2184,6 +2184,16 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("BlobCount")
                     .HasColumnType("bigint");
 
+                b.Property<DateTimeOffset?>("DeletionDueAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Groups")
+                    .HasMaxLength(8000)
+                    .HasColumnType("character varying(8000)");
+
+                b.Property<DateTimeOffset?>("GroupsUpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<long?>("QuotaOverrideBytes")
                     .HasColumnType("bigint");
 
@@ -2196,10 +2206,23 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("StoredBytes")
                     .HasColumnType("bigint");
 
+                b.Property<DateTimeOffset?>("SuspendedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("SuspendedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("SuspensionReason")
+                    .HasMaxLength(24)
+                    .HasColumnType("character varying(24)");
+
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("OwnerUserId");
+
+                b.HasIndex("DeletionDueAt");
 
                 b.ToTable("ci_client_storage");
             });

@@ -196,6 +196,13 @@ public static class NotificationCatalog
         new(NotificationEventTypes.ClientAgentAvailable, NotificationGroups.System, NotificationSeverity.Info, true, InApp, ScopeSystem),
         // Client agent: a new device of the user (its owner)
         new(NotificationEventTypes.ClientAgentDeviceEnrolled, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),
+        // Client agent: owner notifications and diagnostics (the owner, and the administrators unless the event names a personal project)
+        new(NotificationEventTypes.ClientAgentDeviceStale, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeUser),
+        new(NotificationEventTypes.ClientAgentQuotaWarning, NotificationGroups.Usage, NotificationSeverity.Warning, false, InApp, ScopeUser),
+        new(NotificationEventTypes.ClientAgentQuotaExceeded, NotificationGroups.Usage, NotificationSeverity.Warning, false, InAppEmail, ScopeUser),
+        new(NotificationEventTypes.ClientAgentSyncFailed, NotificationGroups.System, NotificationSeverity.Warning, false, InApp, ScopeUser),
+        new(NotificationEventTypes.ClientAgentRevokedDeviceCalling, NotificationGroups.Security, NotificationSeverity.Warning, false, InApp, ScopeUser),
+        new(NotificationEventTypes.ClientAgentTokenReuse, NotificationGroups.Security, NotificationSeverity.Critical, true, InAppEmail, ScopeUser),
     ];
 
     private static readonly Dictionary<string, NotificationTypeDefinition> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);

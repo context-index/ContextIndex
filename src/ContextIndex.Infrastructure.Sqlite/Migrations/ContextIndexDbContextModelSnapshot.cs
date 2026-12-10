@@ -20,7 +20,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210115228_ClientAgents";
+    public override string LastMigrationId => "20261210211100_ClientAgentAreas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2157,6 +2157,16 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("BlobCount")
                     .HasColumnType("INTEGER");
 
+                b.Property<long?>("DeletionDueAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Groups")
+                    .HasMaxLength(8000)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("GroupsUpdatedAt")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long?>("QuotaOverrideBytes")
                     .HasColumnType("INTEGER");
 
@@ -2169,10 +2179,23 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("StoredBytes")
                     .HasColumnType("INTEGER");
 
+                b.Property<long?>("SuspendedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("SuspendedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SuspensionReason")
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT");
+
                 b.Property<long>("UpdatedAt")
                     .HasColumnType("INTEGER");
 
                 b.HasKey("OwnerUserId");
+
+                b.HasIndex("DeletionDueAt");
 
                 b.ToTable("ci_client_storage");
             });

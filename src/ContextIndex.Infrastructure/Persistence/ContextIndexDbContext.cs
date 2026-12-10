@@ -834,6 +834,10 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.ToTable("ci_client_storage");
             e.HasKey(s => s.OwnerUserId);
             e.Property(s => s.OwnerUserId).HasMaxLength(ClientSyncLimits.UserIdLength);
+            e.Property(s => s.SuspendedBy).HasMaxLength(ClientSyncLimits.ActorLength);
+            e.Property(s => s.SuspensionReason).HasMaxLength(ClientSyncLimits.StateLength);
+            e.Property(s => s.Groups).HasMaxLength(ClientSyncLimits.GroupsLength);
+            e.HasIndex(s => s.DeletionDueAt);
         });
     }
 }
