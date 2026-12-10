@@ -14,6 +14,16 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **Client agent `contextindex-agent` (preview, not shipped yet):** a command-line program that syncs folders of a computer to personal
+  projects on a ContextIndex server: `enroll` with a one-time code, `add`/`remove` folders, `sync` once or `run` in the foreground
+  (watching, debounced, periodic rescan, heartbeat), `status`, `list`, `pause`/`resume`, `logout` and `configure`. It uploads only the
+  files the server would index, skips and reports files with secret-like values, never uploads unchanged content twice, resumes large
+  uploads, keeps only hashes locally (no file content), stores its device token with DPAPI on Windows and in an owner-only file
+  elsewhere, and publishes as a trimmed self-contained single file. The server endpoints and the downloads follow in later releases;
+  reference: [Client agent reference](docs-site/docs/cli/agent.mdx).
+
 ### Changed
 
 - **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
