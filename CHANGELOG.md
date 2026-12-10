@@ -36,6 +36,14 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   `agent.token-reuse-detected`), counted (`agent.code.*`, `agent.enroll.*`, `agent.device.revoked.*`, `agent.platform.*`) and
   the owner is notified of a new device (`agent.device_enrolled`). Documentation: Administration > Client agents.
 
+- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
+  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
+  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
+  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
+  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
+  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
+  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
+
 ### Changed
 
 - **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk

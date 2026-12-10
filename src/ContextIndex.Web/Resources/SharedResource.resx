@@ -7914,4 +7914,7 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>New client agent device</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>New device {0} connected</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>A client agent was connected to your account. If this was not you, revoke the device.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Project ids that start with 'u-' are reserved for personal projects.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Project '{0}' is a personal project: its folders and links are managed by the client agent only.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Folders synced by the client agent are added by the client agent only.</value></data>
 </root>

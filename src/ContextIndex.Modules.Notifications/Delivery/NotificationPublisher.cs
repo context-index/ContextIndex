@@ -103,13 +103,16 @@ public sealed class NotificationPublisher(
         {
             var isAdministrator = administrators.Contains(candidate.Id);
             IReadOnlySet<string>? readable = null;
-            if (!isAdministrator && notification.ProjectId is not null)
+            IReadOnlySet<string>? hidden = null;
+            if (notification.ProjectId is not null)
             {
+                // Also for administrators: another user's personal project is hidden from them (privacy boundary of personal projects).
                 var userScope = await resolver.ResolveUserAsync(candidate.Id, cancellationToken);
                 if (userScope is null) continue;
                 readable = userScope.ReadableProjects;
+                hidden = userScope.HiddenProjects;
             }
-            var recipient = new NotificationRecipient(candidate.Id, isAdministrator, isAdministrator ? null : readable ?? new HashSet<string>());
+            var recipient = new NotificationRecipient(candidate.Id, isAdministrator, isAdministrator ? null : readable ?? new HashSet<string>(), hidden);
             var channels = SubscriptionResolver.ChannelsFor(settings, policy, recipient, notification, preferences.GetValueOrDefault(candidate.Id) ?? empty);
             if (channels.Count == 0) continue;
             userSettings.TryGetValue(candidate.Id, out var personal);
@@ -124,7 +127,7 @@ public sealed class NotificationPublisher(
                     case NotificationChannels.InApp:
                         // The bell already shows the source alert to those who can see it.
                         var bellVisible = notification.ProjectId is null || type.Id == NotificationEventTypes.LargeSqliteProject
-                            ? isAdministrator : recipient.CanRead(notification.ProjectId);
+                            ? isAdministrator && !recipient.IsHidden(notification.ProjectId) : recipient.CanRead(notification.ProjectId);
                         target = notification.ShownInBell && bellVisible ? null : "in-app";
                         break;
                     case NotificationChannels.Email:
@@ -149,7 +152,11 @@ public sealed class NotificationPublisher(
         }
 
         // System webhooks receive the selected types whatever their audience (they are configured by administrators).
-        var systemWebhooks = await db.NotificationWebhooks.AsNoTracking().Where(w => w.OwnerUserId == null && w.Enabled).ToListAsync(cancellationToken);
+        // Never events about a personal project (client agent): it is readable by its owner only, and their text can name it.
+        var personalEvent = notification.ProjectId is { } eventProject
+            && (await scope.ServiceProvider.GetRequiredService<Core.Security.IPersonalProjectDirectory>().GetAsync(cancellationToken)).IsPersonal(eventProject);
+        var systemWebhooks = personalEvent ? []
+            : await db.NotificationWebhooks.AsNoTracking().Where(w => w.OwnerUserId == null && w.Enabled).ToListAsync(cancellationToken);
         foreach (var webhook in systemWebhooks)
         {
             var types = ParseTypes(webhook.EventTypesJson);
