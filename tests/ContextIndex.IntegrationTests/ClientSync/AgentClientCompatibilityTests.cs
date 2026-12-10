@@ -35,7 +35,10 @@ public sealed class AgentClientCompatibilityTests
         laptop.Token = enrolled.Token;
         var hello = await laptop.HelloAsync(new AgentHelloRequest(AgentVersion.Current, "win-x64", null, "Laptop"));
         Assert.Equal(enrolled.DeviceId, hello.DeviceId);
-        var (_, source) = await host.AddSourceAsync(alice, enrolled.DeviceId);
+        // The folder is registered by the agent's own client (POST /sources with its device token), as `contextindex-agent add` does.
+        var created = await laptop.CreateSourceAsync(new CreateClientSourceRequest(Guid.NewGuid(), "app"));
+        Assert.StartsWith(PersonalProjectIds.Prefix, created.ProjectId, StringComparison.Ordinal);
+        var source = created.SourceId;
 
         // A full sync: a small file in a pack, a large one in parts.
         var small = Encoding.UTF8.GetBytes("public sealed class Alpha { }\n");

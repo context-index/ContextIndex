@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 8136 |
-| outdated | 270 |
+| valid | 8118 |
+| outdated | 288 |
 | missing | 180 |
 | failed | 0 |
 
@@ -81,7 +81,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 18/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 0/18 | user-guide/api-docs.mdx |
 
 ### audit
 
@@ -1237,6 +1237,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
+| `api-docs/page` | all | outdated | changed: code |
 | `client-agents/account-code` | all | missing | not generated yet |
 | `client-agents/account-page` | all | missing | not generated yet |
 | `client-agents/admin-devices` | all | missing | not generated yet |

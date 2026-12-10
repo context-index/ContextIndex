@@ -47,6 +47,12 @@ purpose interactive (predefinito) è valido per i minuti del criterio dell'agent
 |---|---|
 | `application/json` | [`CreateEnrollmentCodeRequest`](#schema-createenrollmentcoderequest), ammette null |
 
+Esempio (Un codice da digitare o incollare sul computer (valido per minuti)):
+
+```json
+{}
+```
+
 **Risposte**
 
 | Stato | Significato | Corpo |
@@ -65,7 +71,7 @@ curl -X POST \
   -b "$CONTEXTINDEX_COOKIE" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{}' \
   "http://127.0.0.1:5184/api/v1/account/agent/codes"
 ```
 
@@ -84,7 +90,7 @@ Ritirare un codice di registrazione non usato prima della scadenza.
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | stringa (uuid) | sì |  |  |
+| `id` | percorso | stringa (uuid) | sì |  | Id del codice di registrazione (id nella risposta che ha creato il codice; non il codice). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
@@ -104,7 +110,7 @@ Ritirare un codice di registrazione non usato prima della scadenza.
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/codes/%3Cid%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/codes/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
 ## `GET /api/v1/account/agent/devices` {#get-account-agent-devices}
@@ -121,7 +127,7 @@ I tuoi dispositivi dell'agente client: nome, piattaforma, versione dell'agente, 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `includeRevoked` | query | booleano | no |  |  |
+| `includeRevoked` | query | booleano | no | `false` | Elenca anche i dispositivi revocati. |
 
 **Risposte**
 
@@ -156,7 +162,7 @@ Rinominare uno dei tuoi dispositivi dell'agente client (registrato nel log vecch
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | stringa (uuid) | sì |  |  |
+| `id` | percorso | stringa (uuid) | sì |  | Id del dispositivo dell'agente client (id nell'elenco dei dispositivi). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Corpo della richiesta** (obbligatorio)
@@ -164,6 +170,14 @@ Rinominare uno dei tuoi dispositivi dell'agente client (registrato nel log vecch
 | Tipo di contenuto | Schema |
 |---|---|
 | `application/json` | [`RenameAgentDeviceRequest`](#schema-renameagentdevicerequest) |
+
+Esempio (Un nuovo nome del dispositivo):
+
+```json
+{
+  "name": "Office laptop"
+}
+```
 
 **Risposte**
 
@@ -183,8 +197,8 @@ curl -X PATCH \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
-  "http://127.0.0.1:5184/api/v1/account/agent/devices/%3Cid%3E"
+  -d '{"name":"Office laptop"}' \
+  "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
 ## `DELETE /api/v1/account/agent/devices/{id}` {#delete-account-agent-devices-id}
@@ -202,7 +216,7 @@ Revocare uno dei tuoi dispositivi dell'agente client: il suo token di dispositiv
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | stringa (uuid) | sì |  |  |
+| `id` | percorso | stringa (uuid) | sì |  | Id del dispositivo dell'agente client (id nell'elenco dei dispositivi). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
@@ -222,7 +236,7 @@ Revocare uno dei tuoi dispositivi dell'agente client: il suo token di dispositiv
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/account/agent/devices/%3Cid%3E"
+  "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
 ## `GET /api/v1/admin/client-agents/devices` {#get-admin-client-agents-devices}
@@ -239,8 +253,8 @@ I dispositivi dell'agente client di tutti gli utenti (solo metadati: proprietari
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `user` | query | stringa | no |  |  |
-| `includeRevoked` | query | booleano | no |  |  |
+| `user` | query | stringa | no |  | Solo i dispositivi di questo utente: id o nome utente. |
+| `includeRevoked` | query | booleano | no | `false` | Elenca anche i dispositivi revocati. |
 
 **Risposte**
 
@@ -275,7 +289,7 @@ Revocare il dispositivo dell'agente client di qualsiasi utente: il suo token di 
 
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
-| `id` | percorso | stringa (uuid) | sì |  |  |
+| `id` | percorso | stringa (uuid) | sì |  | Id del dispositivo dell'agente client (id nell'elenco dei dispositivi). |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**
@@ -295,7 +309,7 @@ Revocare il dispositivo dell'agente client di qualsiasi utente: il suo token di 
 curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
-  "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/%3Cid%3E"
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
@@ -349,6 +363,39 @@ Sostituisce il criterio dell'agente client (convalidato; gli errori di campo ind
 |---|---|
 | `application/json` | [`ClientAgentPolicy`](#schema-clientagentpolicy) |
 
+Esempio (Attivo per i membri di un gruppo):
+
+```json
+{
+  "enabled": true,
+  "allowedRoles": [],
+  "allowedGroups": [
+    "engineering"
+  ],
+  "allowedUsers": [],
+  "quotaBytesPerUser": 5368709120,
+  "maxFileBytes": 52428800,
+  "maxFilesPerSource": 200000,
+  "maxSourcesPerUser": 10,
+  "maxDevicesPerUser": 5,
+  "extraExcludePatterns": [],
+  "secretScan": "skip",
+  "enrollmentCodeMinutes": 15,
+  "installerCodeDays": 7,
+  "tokenRotationDays": 7,
+  "deviceInactiveDays": 90,
+  "offboardingRetentionDays": 30,
+  "adminContentAccess": false,
+  "personalIndexing": {
+    "maxConcurrentRuns": 1,
+    "cpuLimitPercent": 50,
+    "debounceSeconds": 60,
+    "storageProvider": "sqlite"
+  },
+  "autoUpdate": "notify"
+}
+```
+
 **Risposte**
 
 | Stato | Significato | Corpo |
@@ -367,7 +414,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  --data-binary "@file.bin" \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
