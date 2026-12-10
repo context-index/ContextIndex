@@ -86,6 +86,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens.
 - **Plugin API 1.9:** the index run trigger `ClientSync` and the Git mode `ClientSync` are new (set by the server only; the CLI and
   the project forms do not offer the Git mode).
+- **Updates:** the update check is on by default on new installations (one request per day to the GitHub Releases API, without
+  project, user or installation data; stable channel). Installations upgraded from an earlier version keep the check off unless an
+  administrator turned it on; a saved setting is never changed. The update notification offers *Turn off update notifications*
+  directly (audited), and the e-mail, Telegram and webhook messages say how to turn them off and on again (Administration → Updates).
 
 ## [0.9.0-beta.3] - 2026-12-10
 
