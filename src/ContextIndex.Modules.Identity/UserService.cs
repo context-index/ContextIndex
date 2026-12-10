@@ -42,7 +42,8 @@ public sealed class UserService(
     IAuditLog audit,
     AccessScopeResolver resolver,
     RecoveryCodeGate gate,
-    AccountThrottles throttles)
+    AccountThrottles throttles,
+    IEnumerable<IUserDeletionParticipant>? deletionParticipants = null)
 {
     public async Task<IReadOnlyList<UserSummary>> ListAsync(AccessScope scope, CancellationToken cancellationToken)
     {
@@ -226,10 +227,14 @@ public sealed class UserService(
         db.RecoveryCodes.RemoveRange(db.RecoveryCodes.Where(c => c.UserId == userId));
         db.SignInMethods.RemoveRange(db.SignInMethods.Where(m => m.UserId == userId));
         await db.SaveChangesAsync(cancellationToken);
+        // Other modules release what they hold for the user first (the client agent revokes the user's devices).
+        var released = new List<string>();
+        foreach (var participant in deletionParticipants ?? [])
+            if (await participant.UserDeletingAsync(userId, scope, cancellationToken) is { Length: > 0 } summary) released.Add(summary);
         await users.DeleteAsync(user);
         resolver.Invalidate(userId);
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "user.deleted", Target = user.UserName,
-            Details = $"{keys.Count} API key(s) revoked" }, cancellationToken);
+            Details = string.Join("; ", released.Prepend($"{keys.Count} API key(s) revoked")) }, cancellationToken);
     }
 
     public async Task<IReadOnlyList<PermissionSummary>> ListPermissionsAsync(AccessScope scope, string? projectId, CancellationToken cancellationToken)
@@ -278,6 +283,8 @@ public sealed class UserService(
         RequireAdmin(scope);
         if (level == AccessLevel.None) throw ValidationException.For("level", ServiceMessages.PermissionUseRevoke);
         projectId = projectId.Trim().ToLowerInvariant();
+        // Personal projects (client agent) are read by their owner only: no grant can add a reader.
+        if (PersonalProjectIds.IsReserved(projectId)) throw ValidationException.For("projectId", ServiceMessages.PersonalProjectIdReserved);
         principalId = principalId.Trim();
         if (principalId.Length is 0 or > 256) throw ValidationException.For("principalId", ServiceMessages.PermissionPrincipalRequired);
         if (principalType == PrincipalType.User && !await db.Users.AnyAsync(u => u.Id == principalId, cancellationToken))

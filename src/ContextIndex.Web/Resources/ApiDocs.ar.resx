@@ -1553,4 +1553,24 @@ string? PluginNetworkPermission.Endpoint.</value></data>
   <data name="One_entry_per_device_bd382ad0" xml:space="preserve"><value>إدخال واحد لكل جهاز وحزمة تخدمه ما دامت الحزمة غير مثبّتة أو غير مفعّلة (لا شيء ما دامت المكوّنات الإضافية متوقفة). القيمة 'action' هي install (فتح الحزمة في متجر المكوّنات الإضافية) أو activate (الحزمة مثبّتة لكنها غير مفعّلة) أو docs (تثبيت المكوّنات الإضافية متوقف). والقيمة 'dismissal' هي none أو not-now (حتى 'dismissedUntil') أو for-good. أما 'key' فهو ما يطلبه استدعاء الإخفاء.</value></data>
   <data name="Show_every_dismissed_acceleration_5986e080" xml:space="preserve"><value>إظهار كل اقتراح مخفي لحزمة تسريع لهذا المستخدم من جديد.</value></data>
   <data name="The_acceleration_packs_suggested_70969d9a" xml:space="preserve"><value>حزم التسريع المقترحة لوحدات GPU وNPU في هذا الجهاز، مع حالة الإخفاء الخاصة بالمستخدم المستدعي.</value></data>
+  <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>وكيل العميل</value></data>
+  <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>إنشاء رمز تسجيل لمرة واحدة لوكيل العميل (في جلسات المتصفح فقط؛ ويُعاد الرمز مرة واحدة فقط).</value></data>
+  <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>إعادة تسمية أحد أجهزتك لوكيل العميل (يُسجَّل في التدقيق القديم → الجديد).</value></data>
+  <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>إبطال جهاز وكيل العميل لأي مستخدم: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>إبطال أحد أجهزتك لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي.</value></data>
+  <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>سحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته.</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>أجهزتك لوكيل العميل: الاسم والمنصة ورقم إصدار الوكيل وآخر ظهور وطريقة تسجيلها (والمُبطلة منها مع includeRevoked=true).</value></data>
+  <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>الغرض interactive (الافتراضي) صالح طوال الدقائق المحددة في سياسة وكيل العميل، والغرض installer طوال أيامها. ويعمل الرمز مرة واحدة، للمستدعي وحده، وما دامت سياسة وكيل العميل مفعّلة وتسمح للمستدعي.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات.</value></data>
+  <data name="A_code_for_an_31b2520c" xml:space="preserve"><value>رمز لبرنامج تثبيت (صالح لعدة أيام)</value></data>
+  <data name="A_code_to_type_ecd98842" xml:space="preserve"><value>رمز تكتبه أو تلصقه على حاسوبك (صالح لبضع دقائق)</value></data>
+  <data name="A_new_device_name_7e3dc468" xml:space="preserve"><value>اسم جديد للجهاز</value></data>
+  <data name="Also_list_revoked_devices_ab7dd3c7" xml:space="preserve"><value>إدراج الأجهزة الملغاة أيضًا.</value></data>
+  <data name="Client_agent_device_id_de3b2dae" xml:space="preserve"><value>معرّف جهاز وكيل العميل (قيمة id في قائمة الأجهزة).</value></data>
+  <data name="Defaults_off_a47ab522" xml:space="preserve"><value>القيم الافتراضية (متوقف)</value></data>
+  <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>معرّف رمز التسجيل (قيمة id في الاستجابة التي أنشأت الرمز؛ وليس الرمز نفسه).</value></data>
+  <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>مفعّل لأعضاء مجموعة واحدة</value></data>
+  <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>أجهزة هذا المستخدم فقط: المعرّف أو اسم المستخدم.</value></data>
 </root>

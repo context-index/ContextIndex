@@ -270,6 +270,20 @@ Bir düzeyi düşürmek için aynı proje için aynı sorumluya diğer düzeyde 
 Aynı kural, web arayüzünün, HTTP API ve MCP'nin ortak kullandığı erişim denetimi tarafından uygulanır. API anahtarları ve OAuth token'ları hiçbir şeyi
 yönetemez; proje erişimleri, sahiplerinin kullanıcı ve rol izinlerinden oluşur (grup izinleri yalnızca etkileşimli oturum için geçerlidir).
 
+### Kişisel projeler hiçbir zaman `*` izinlerinin kapsamına girmez {#personal-projects}
+
+Bir **kişisel projeyi** istemci aracı, bir çalışanın bilgisayarındaki bir klasörden doldurur. Onu yalnızca bu çalışan, yani sahibi,
+okur; her yoldan: arama, belgeler, gezgin ve grafik, yapay zekâ sohbeti, HTTP API, MCP ve CLI. Bu, yukarıdaki kuralların bir
+istisnasıdır:
+
+- Tüm projelere verilen izinler (`*`) ve Yönetici rolü onu kapsamaz. Hiçbir izin onu adlandıramaz da: `u-` ile başlayan proje
+  kimlikleri kişisel projelere ayrılmıştır; bunlara izin verilemez ve bir şirket projesi için kullanılamaz.
+- Kimliği rastgeledir (`u-` ve on karakter), adını yalnızca sahibi görür.
+- Yöneticiler yalnızca meta verileri görür: kişisel projelerin kime ait olduğu, dosya ve bayt sayısı, durumları ve dizinleme
+  çalıştırmalarının durumu. Bir kişisel projeyle ilgili denetim kayıtları, sunucu günlüğü kayıtları, bildirimler ve tanılamalar meta
+  verilerini korur, ancak projenin adını veya dosya adlarını içermez.
+- Sahibi onu okur, ancak bir şirket projesi gibi yönetmez: ona sunucu klasörü, bağlantı veya depolama değişikliği eklenemez.
+
 ### Rol, her iznin üst sınırıdır {#the-role-caps-every-grant}
 
 Bir kullanıcının **rolü**, kullanıcıya, rollerinden birine veya kimlik sağlayıcısı gruplarından birine verilmiş olmasına bakılmaksızın,

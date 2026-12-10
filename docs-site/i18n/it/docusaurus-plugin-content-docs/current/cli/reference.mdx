@@ -11,7 +11,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 
 **Locale**: in questo processo, sulla directory dei dati (nessun server, nessuna chiave API). **Remota**: l'API HTTP di un server in esecuzione (`--server` o `CONTEXTINDEX_SERVER` e una chiave API). Ogni comando accetta anche `--json` (output JSON), `--help` e, in modalità locale, `--data`; i comandi remoti accettano `--server` e `--api-key-file`; i comandi che modificano qualcosa accettano `--yes` (conferma senza chiedere).
 
-407 comandi in 51 gruppi.
+414 comandi in 52 gruppi.
 
 | Comando | Modalità | Riepilogo |
 |---|---|---|
@@ -132,6 +132,13 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`oauth-clients create`](#oauth-clients-create) | Remota | Registra un client OAuth pubblico (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Remota | Modifica il nome o gli URI di reindirizzamento di un client OAuth. |
 | [`oauth-clients delete`](#oauth-clients-delete) | Remota | Elimina un client OAuth (i suoi token smettono di funzionare). |
+| [`agents codes create`](#agents-codes-create) | Locale | Creare un codice di registrazione monouso per l'agente client di un utente (sul server; stampa il codice una sola volta). |
+| [`agents codes revoke`](#agents-codes-revoke) | Remota | Ritirare un codice di registrazione non usato prima della scadenza. |
+| [`agents devices list`](#agents-devices-list) | Remota | Elencare i dispositivi dell'agente client (i tuoi; con --all quelli di tutti gli utenti, per gli amministratori). |
+| [`agents devices rename`](#agents-devices-rename) | Remota | Rinominare un dispositivo dell'agente client. |
+| [`agents devices revoke`](#agents-devices-revoke) | Remota | Revocare un dispositivo dell'agente client: il suo token smette subito di funzionare (amministratori: il dispositivo di qualsiasi utente). |
+| [`agents policy show`](#agents-policy-show) | Remota | Mostrare il criterio dell'agente client (amministratori). |
+| [`agents policy set`](#agents-policy-set) | Remota | Modificare il criterio dell'agente client (amministratori; le opzioni omesse mantengono il loro valore). |
 | [`models list`](#models-list) | Locale o remota | Modelli di embedding (catalogo integrato e Hugging Face) e se sono installati. |
 | [`models download`](#models-download) | Locale o remota | Scarica un modello di embedding integrato (predefinito: multilingual-e5-small); i termini di licenza richiedono --accept-license. |
 | [`models verify`](#models-verify) | Locale o remota | Verifica i file di un modello di embedding installato rispetto ai loro hash (uscita 1 se non corrispondono). |
@@ -2641,6 +2648,137 @@ contextindex oauth-clients delete <client>
 | API HTTP | `DELETE /api/v1/admin/oauth-clients/{clientId}` |
 | Audit | `oauth.client-deleted` |
 
+## `agents` {#agents}
+
+### `contextindex agents codes create` {#agents-codes-create}
+
+Creare un codice di registrazione monouso per l'agente client di un utente (sul server; stampa il codice una sola volta).
+
+Viene eseguito sul server (modalità locale), entro il perimetro di fiducia della directory dei dati: l'help desk crea un codice per un utente specifico e glielo consegna. Gli utenti creano i propri codici nel loro account. Il criterio dell'agente client deve essere attivo e consentire l'utente. Il codice funziona una volta.
+
+```text
+contextindex agents codes create [--user <user>] [--purpose <purpose>]
+```
+
+| | |
+|---|---|
+| Modalità | Locale |
+| API HTTP | `POST /api/v1/account/agent/codes` |
+| Audit | `agent.code-created` |
+
+| Opzione | Descrizione |
+|---|---|
+| `--user <user>` | L'utente per cui l'agente caricherà i file (id o nome utente). |
+| `--purpose <purpose>` | interactive (predefinito: valido per alcuni minuti) o installer (valido per alcuni giorni). |
+
+### `contextindex agents codes revoke` {#agents-codes-revoke}
+
+Ritirare un codice di registrazione non usato prima della scadenza.
+
+```text
+contextindex agents codes revoke <id>
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `DELETE /api/v1/account/agent/codes/{id}` |
+| Audit | `agent.code-revoked` |
+
+### `contextindex agents devices list` {#agents-devices-list}
+
+Elencare i dispositivi dell'agente client (i tuoi; con --all quelli di tutti gli utenti, per gli amministratori).
+
+```text
+contextindex agents devices list [--all] [--user <user>] [--revoked]
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` |
+| Audit | Nessuno |
+
+| Opzione | Descrizione |
+|---|---|
+| `--all` | I dispositivi di tutti gli utenti (amministratori). |
+| `--user <user>` | Con --all: solo i dispositivi di questo utente (id o nome utente). |
+| `--revoked` | Includere anche i dispositivi revocati. |
+
+### `contextindex agents devices rename` {#agents-devices-rename}
+
+Rinominare un dispositivo dell'agente client.
+
+```text
+contextindex agents devices rename <id> [--name <text>]
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `PATCH /api/v1/account/agent/devices/{id}` |
+| Audit | `agent.device-renamed` |
+
+| Opzione | Descrizione |
+|---|---|
+| `--name <text>` | Il nuovo nome (da 1 a 64 caratteri). |
+
+### `contextindex agents devices revoke` {#agents-devices-revoke}
+
+Revocare un dispositivo dell'agente client: il suo token smette subito di funzionare (amministratori: il dispositivo di qualsiasi utente).
+
+```text
+contextindex agents devices revoke <id>
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
+| Audit | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+Mostrare il criterio dell'agente client (amministratori).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `GET /api/v1/admin/client-agents/policy` |
+| Audit | Nessuno |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+Modificare il criterio dell'agente client (amministratori; le opzioni omesse mantengono il loro valore).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| Modalità | Remota |
+| API HTTP | `PUT /api/v1/admin/client-agents/policy` |
+| Audit | `agent.policy-changed` |
+
+| Opzione | Descrizione |
+|---|---|
+| `--enabled <true\|false>` | Attivare o disattivare l'agente client. |
+| `--allowed-roles <list>` | Ruoli che possono usarlo, separati da virgole (vuoto: nessuna restrizione per ruolo). |
+| `--allowed-groups <list>` | Gruppi del provider di identità che possono usarlo, separati da virgole. |
+| `--allowed-users <list>` | ID o nomi utente che possono usarlo, separati da virgole. |
+| `--quota-mb <number>` | Quota di archiviazione per utente in MB. |
+| `--max-file-mb <number>` | File più grande che l'agente carica, in MB. |
+| `--max-devices <number>` | Dispositivi per utente. |
+| `--max-folders <number>` | Cartelle sincronizzate per utente. |
+| `--code-minutes <number>` | Per quanto tempo un codice di registrazione è valido, in minuti. |
+| `--secret-scan <skip\|warn\|off>` | Cosa fa l'agente con un file che sembra contenere un segreto. |
+| `--file <path>` | Un file JSON con l'intero criterio (come lo stampa agents policy show --json); le altre opzioni lo modificano ulteriormente. |
+
 ## `models` {#models}
 
 ### `contextindex models list` {#models-list}
@@ -4658,7 +4796,7 @@ contextindex logs query [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Un ID di richiesta. |
 | `--user <id>` | Un ID utente. |
 | `--project <id>` | Un progetto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--cursor <cursor>` | Il cursore della pagina successiva. |
 | `--limit <n>` | Voci per pagina. |
 
@@ -4688,7 +4826,7 @@ contextindex logs tail [--stream <stream>] [--text <text>] [--level <level>] [--
 | `--request <id>` | Un ID di richiesta. |
 | `--user <id>` | Un ID utente. |
 | `--project <id>` | Un progetto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 
 ### `contextindex logs status` {#logs-status}
 
@@ -4744,7 +4882,7 @@ contextindex logs export [--stream <stream>] [--text <text>] [--level <level>] [
 | `--request <id>` | Un ID di richiesta. |
 | `--user <id>` | Un ID utente. |
 | `--project <id>` | Un progetto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--format <format>` | jsonl (predefinito) o csv. |
 | `--output <file>` | Dove salvare il file (un file o una cartella; predefinito: il nome di file del server nella cartella corrente). |
 
@@ -4795,7 +4933,7 @@ contextindex logs email [--stream <stream>] [--text <text>] [--level <level>] [-
 | `--request <id>` | Un ID di richiesta. |
 | `--user <id>` | Un ID utente. |
 | `--project <id>` | Un progetto. |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--files-from <date>` | Invia i file a partire da questo giorno. |
 | `--files-to <date>` | Invia i file fino a questo giorno. |
 
@@ -4944,7 +5082,7 @@ contextindex audit query [--actor <text>] [--action <action>] [--area <area>] [-
 | `--actor <text>` | Parte dell'attore (o un ID utente). |
 | `--action <action>` | Un'azione del catalogo, o parte di un nome. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--target <text>` | Parte della destinazione. |
 | `--from <time>` | Da (UTC, ISO 8601). |
 | `--to <time>` | A (UTC, escluso). |
@@ -4971,7 +5109,7 @@ contextindex audit export [--actor <text>] [--action <action>] [--area <area>] [
 | `--actor <text>` | Parte dell'attore (o un ID utente). |
 | `--action <action>` | Un'azione del catalogo, o parte di un nome. |
 | `--area <area>` | user, project, chat, ... |
-| `--channel <channel>` | ui, api, mcp, cli o system. |
+| `--channel <channel>` | ui, api, mcp, cli, system o agent. |
 | `--target <text>` | Parte della destinazione. |
 | `--from <time>` | Da (UTC, ISO 8601). |
 | `--to <time>` | A (UTC, escluso). |

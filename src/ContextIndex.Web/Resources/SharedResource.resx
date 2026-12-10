@@ -7888,6 +7888,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>In the third-party totals</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>WSL 2 reaches the NVIDIA GPU through the Windows driver. Vulkan lists only a software renderer there, so local chat on Vulkan and WebGPU embeddings cannot use the GPU, and installing a Linux driver does not change that. The state of an acceleration pack (the NVIDIA CUDA pack) shows whether it supports WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>found through the NVIDIA driver (NVML), not by Vulkan: only an acceleration pack can use it</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>Client agent</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>Employees can sync folders from their computers into private personal projects. The client agent stays off until an administrator switches it on in the client agent policy.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>The client agent is available and switched off</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>Client agent available</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' is not a valid entry (1-256 characters without control characters or surrounding spaces), or it is listed twice.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' is not one of the allowed values: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>The storage quota per user must be at least the maximum file size.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' is not a role (Administrator, Maintainer or Reader), or it is listed twice.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>At most {0} entries are allowed.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' is not a version number (for example 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>Client agent sync</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>Setup steps</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>Usage statistics</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>More help</value></data>
@@ -7904,4 +7915,157 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>Enter host.docker.internal as the host. On Linux, also start the container with --add-host=host.docker.internal:host-gateway (in Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex installed directly on the machine</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>Installed with the msi, pkg, deb or rpm package or from the archive: localhost is fine when PostgreSQL runs on the same machine.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Project ids that start with 'u-' are reserved for personal projects.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Project '{0}' is a personal project: its folders and links are managed by the client agent only.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Folders synced by the client agent are added by the client agent only.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>The client agent is available only on a server in Central mode.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>The client agent is switched off on this server. Ask an administrator to switch it on.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>The client agent policy does not allow this user to use the client agent.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>The enrollment code is invalid, has expired or was already used. Create a new code in your account.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Enrollment code not found.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Only administrators can create enrollment codes for other users.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>This account already has {0} connected devices, the maximum. Remove a device in your account first.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Device not found.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>The device name must have 1-64 characters without control characters.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} is required and may have at most {1} characters.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Confirm the rotation with the new device token.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>This agent ({0}) is older than the oldest version the server accepts ({1}). Update the agent.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>New client agent device</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>New device {0} connected</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>A client agent was connected to your account. If this was not you, revoke the device.</value></data>
+  <data name="NavClientAgent" xml:space="preserve"><value>Client agent</value></data>
+  <data name="NavClientAgents" xml:space="preserve"><value>Client agents</value></data>
+  <data name="GsActionConnectComputer" xml:space="preserve"><value>Connect a computer</value></data>
+  <data name="AgentPageSubtitle" xml:space="preserve"><value>The client agent uploads folders from your computer into personal projects that only you can search.</value></data>
+  <data name="AgentOpenGuide" xml:space="preserve"><value>Guide</value></data>
+  <data name="AgentUnavailableTitle" xml:space="preserve"><value>The client agent is not available</value></data>
+  <data name="AgentNotOffered" xml:space="preserve"><value>This server does not offer the client agent: it is available only on a team server (Central mode).</value></data>
+  <data name="AgentDisabledForUser" xml:space="preserve"><value>An administrator has not switched the client agent on yet. Your devices and folders stay listed below.</value></data>
+  <data name="AgentNotAllowed" xml:space="preserve"><value>The client agent policy does not include your account. Ask an administrator for access.</value></data>
+  <data name="AgentDownloadTitle" xml:space="preserve"><value>Download</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server's version. Unpack the archive and run contextindex-agent from a terminal.</value></data>
+  <data name="AgentDownloadFor" xml:space="preserve"><value>Download for {0} ({1})</value></data>
+  <data name="AgentDownloadOther" xml:space="preserve"><value>Other platforms</value></data>
+  <data name="AgentDownloadVerify" xml:space="preserve"><value>Check the download against the release's checksum file:</value></data>
+  <data name="AgentConnectTitle" xml:space="preserve"><value>Connect a computer</value></data>
+  <data name="AgentConnectHint" xml:space="preserve"><value>Create a one-time enrollment code and enter it in the client agent. The code is valid for {0} minutes and works once.</value></data>
+  <data name="AgentCreateCode" xml:space="preserve"><value>Create enrollment code</value></data>
+  <data name="AgentDeviceLimitReached" xml:space="preserve"><value>You have reached the maximum of {0} devices. Revoke a device to connect another computer.</value></data>
+  <data name="AgentCodeOnce" xml:space="preserve"><value>The code is shown only now. Use it before it expires.</value></data>
+  <data name="AgentEnrollmentCode" xml:space="preserve"><value>Enrollment code</value></data>
+  <data name="AgentCopyCode" xml:space="preserve"><value>Copy code</value></data>
+  <data name="AgentCodeValidUntil" xml:space="preserve"><value>Valid until {0}.</value></data>
+  <data name="AgentEnrollCommand" xml:space="preserve"><value>Run on your computer</value></data>
+  <data name="AgentShowQrCode" xml:space="preserve"><value>Show as QR code</value></data>
+  <data name="AgentWithdrawCode" xml:space="preserve"><value>Withdraw code</value></data>
+  <data name="AgentCodeDone" xml:space="preserve"><value>Done</value></data>
+  <data name="AgentCodeWithdrawn" xml:space="preserve"><value>The enrollment code was withdrawn.</value></data>
+  <data name="AgentDevicesTitle" xml:space="preserve"><value>My devices</value></data>
+  <data name="AgentDevicesHint" xml:space="preserve"><value>Computers connected with the client agent. Revoking a device stops its sync at once.</value></data>
+  <data name="AgentShowRevoked" xml:space="preserve"><value>Show revoked</value></data>
+  <data name="AgentPlatform" xml:space="preserve"><value>Platform</value></data>
+  <data name="AgentVersion" xml:space="preserve"><value>Agent version</value></data>
+  <data name="AgentLastSeen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="AgentRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="AgentRenameNamed" xml:space="preserve"><value>Rename device {0}</value></data>
+  <data name="AgentRevokeNamed" xml:space="preserve"><value>Revoke device {0}</value></data>
+  <data name="AgentNoDevices" xml:space="preserve"><value>No devices yet</value></data>
+  <data name="AgentNoDevicesHint" xml:space="preserve"><value>Create an enrollment code and connect your first computer.</value></data>
+  <data name="AgentFoldersTitle" xml:space="preserve"><value>Synced folders</value></data>
+  <data name="AgentFoldersHint" xml:space="preserve"><value>Folders the client agent syncs into your personal projects. Only you can see and search them.</value></data>
+  <data name="AgentFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="AgentDevice" xml:space="preserve"><value>Device</value></data>
+  <data name="AgentLastSync" xml:space="preserve"><value>Last sync</value></data>
+  <data name="AgentSyncState" xml:space="preserve"><value>Sync</value></data>
+  <data name="AgentIndexState" xml:space="preserve"><value>Index</value></data>
+  <data name="AgentNeverSynced" xml:space="preserve"><value>Not synced yet</value></data>
+  <data name="AgentNoFolders" xml:space="preserve"><value>No synced folders</value></data>
+  <data name="AgentNoFoldersHint" xml:space="preserve"><value>Add a folder on your computer with contextindex-agent add &lt;folder&gt;.</value></data>
+  <data name="AgentProjectsWithoutFolders" xml:space="preserve"><value>Personal projects without a synced folder:</value></data>
+  <data name="AgentStorageTitle" xml:space="preserve"><value>Storage</value></data>
+  <data name="AgentStorageUsed" xml:space="preserve"><value>Storage used</value></data>
+  <data name="AgentStorageOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="AgentStorageFiles" xml:space="preserve"><value>Synced files: {0}</value></data>
+  <data name="AgentRenameDevice" xml:space="preserve"><value>Rename device</value></data>
+  <data name="AgentDeviceRenamed" xml:space="preserve"><value>The device was renamed to {0}.</value></data>
+  <data name="AgentRevokeConfirm" xml:space="preserve"><value>Revoke the device {0}? Its client agent stops syncing at once; to use it again, connect it with a new enrollment code.</value></data>
+  <data name="AgentDeviceRevokedToast" xml:space="preserve"><value>The device {0} was revoked.</value></data>
+  <data name="AgentState_active" xml:space="preserve"><value>Active</value></data>
+  <data name="AgentState_paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="AgentState_suspended" xml:space="preserve"><value>Suspended</value></data>
+  <data name="AgentState_quota-exceeded" xml:space="preserve"><value>Quota exceeded</value></data>
+  <data name="AgentState_resync-required" xml:space="preserve"><value>Full sync needed</value></data>
+  <data name="AgentAdminSubtitle" xml:space="preserve"><value>Employees sync folders from their computers into private personal projects. You see devices and usage, never their content.</value></data>
+  <data name="AgentAdminNotOffered" xml:space="preserve"><value>The client agent is available only on a team server (Central mode). This server runs in Local mode.</value></data>
+  <data name="AgentNoticeTitle" xml:space="preserve"><value>New: the client agent (switched off)</value></data>
+  <data name="AgentNoticeBody" xml:space="preserve"><value>With the client agent, employees sync folders from their computers into personal projects that only they can search. It stays off until you switch it on in the policy and choose who may use it.</value></data>
+  <data name="AgentNoticeOpenPolicy" xml:space="preserve"><value>Open the policy</value></data>
+  <data name="AgentNoticeDocs" xml:space="preserve"><value>Documentation</value></data>
+  <data name="AgentNoticeDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="AgentTabOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="AgentTabDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="AgentTabPolicy" xml:space="preserve"><value>Policy</value></data>
+  <data name="AgentStatDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="AgentStatActive24h" xml:space="preserve"><value>Active in 24 hours</value></data>
+  <data name="AgentStatUsers" xml:space="preserve"><value>Users</value></data>
+  <data name="AgentStatFolders" xml:space="preserve"><value>Synced folders</value></data>
+  <data name="AgentStatStorage" xml:space="preserve"><value>Storage</value></data>
+  <data name="AgentStatProblems" xml:space="preserve"><value>Folders with problems</value></data>
+  <data name="AgentAreasTitle" xml:space="preserve"><value>Personal areas</value></data>
+  <data name="AgentAreasHint" xml:space="preserve"><value>Per user: counts and storage only. Names, paths and content of personal projects stay private.</value></data>
+  <data name="AgentPersonalProjects" xml:space="preserve"><value>Personal projects</value></data>
+  <data name="AgentNoAreas" xml:space="preserve"><value>No personal areas yet</value></data>
+  <data name="AgentAllDevices" xml:space="preserve"><value>All devices</value></data>
+  <data name="AgentAllDevicesHint" xml:space="preserve"><value>Every user's client agent devices (metadata only). Revoking a device stops its sync at once.</value></data>
+  <data name="AgentFilterByUser" xml:space="preserve"><value>Filter by user or device</value></data>
+  <data name="AgentNoDevicesAdmin" xml:space="preserve"><value>No client agent devices</value></data>
+  <data name="AgentAdminRevokeConfirm" xml:space="preserve"><value>Revoke the device {0} of {1}? Its client agent stops syncing at once.</value></data>
+  <data name="AgentPolicyAccess" xml:space="preserve"><value>Access</value></data>
+  <data name="AgentPolicyAccessHint" xml:space="preserve"><value>Off by default. While it is on, every active user may connect computers unless you restrict it by role, group or user.</value></data>
+  <data name="AgentPolicyEnabled" xml:space="preserve"><value>Client agent on</value></data>
+  <data name="AgentPolicyEnabledHint" xml:space="preserve"><value>Users may create enrollment codes and connected agents may sync.</value></data>
+  <data name="AgentPolicyAllowedRoles" xml:space="preserve"><value>Allowed roles</value></data>
+  <data name="AgentPolicyAllowedRolesHint" xml:space="preserve"><value>none selected: no restriction by role</value></data>
+  <data name="AgentPolicyAllowedGroups" xml:space="preserve"><value>Allowed groups</value></data>
+  <data name="AgentPolicyAllowedUsers" xml:space="preserve"><value>Allowed users</value></data>
+  <data name="AgentPolicyOnePerLine" xml:space="preserve"><value>One identity-provider group per line.</value></data>
+  <data name="AgentPolicyAllowedUsersHint" xml:space="preserve"><value>One user name or user id per line.</value></data>
+  <data name="AgentPolicyLimits" xml:space="preserve"><value>Limits</value></data>
+  <data name="AgentPolicyLimitsHint" xml:space="preserve"><value>Storage and counts per user.</value></data>
+  <data name="AgentPolicyQuota" xml:space="preserve"><value>Storage quota per user</value></data>
+  <data name="AgentPolicyMaxFileSize" xml:space="preserve"><value>Largest file</value></data>
+  <data name="AgentPolicyMaxFiles" xml:space="preserve"><value>Files per folder</value></data>
+  <data name="AgentPolicyMaxFolders" xml:space="preserve"><value>Synced folders per user</value></data>
+  <data name="AgentPolicyMaxDevices" xml:space="preserve"><value>Devices per user</value></data>
+  <data name="AgentPolicyFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="AgentPolicyFilesHint" xml:space="preserve"><value>What the client agent leaves on the computer.</value></data>
+  <data name="AgentPolicyExclusions" xml:space="preserve"><value>Additional exclusions</value></data>
+  <data name="AgentPolicyExclusionsHint" xml:space="preserve"><value>One pattern per line, .gitignore syntax; in addition to the server's global exclusions.</value></data>
+  <data name="AgentPolicySecretScan" xml:space="preserve"><value>Files that look like they contain a secret</value></data>
+  <data name="AgentSecretScan_skip" xml:space="preserve"><value>Skip and report (nothing leaves the computer)</value></data>
+  <data name="AgentSecretScan_warn" xml:space="preserve"><value>Upload and warn</value></data>
+  <data name="AgentSecretScan_off" xml:space="preserve"><value>No secret scan</value></data>
+  <data name="AgentPolicyLifetimes" xml:space="preserve"><value>Codes and devices</value></data>
+  <data name="AgentPolicyLifetimesHint" xml:space="preserve"><value>How long codes and device tokens are valid.</value></data>
+  <data name="AgentPolicyCodeMinutes" xml:space="preserve"><value>Enrollment code validity (minutes)</value></data>
+  <data name="AgentPolicyInstallerDays" xml:space="preserve"><value>Installer code validity (days)</value></data>
+  <data name="AgentPolicyTokenRotation" xml:space="preserve"><value>Rotate device tokens after (days)</value></data>
+  <data name="AgentPolicyInactiveDays" xml:space="preserve"><value>Revoke inactive devices after (days)</value></data>
+  <data name="AgentPolicyOffboarding" xml:space="preserve"><value>Keep a deleted user's area (days)</value></data>
+  <data name="AgentPolicyIndexing" xml:space="preserve"><value>Personal indexing</value></data>
+  <data name="AgentPolicyIndexingHint" xml:space="preserve"><value>Personal projects are indexed in their own lane, so company projects are never starved.</value></data>
+  <data name="AgentPolicyConcurrentRuns" xml:space="preserve"><value>Personal runs at the same time</value></data>
+  <data name="AgentPolicyCpu" xml:space="preserve"><value>CPU share</value></data>
+  <data name="AgentPolicyDebounce" xml:space="preserve"><value>Wait after a sync</value></data>
+  <data name="AgentPolicyStorage" xml:space="preserve"><value>Database of a personal project</value></data>
+  <data name="AgentStorage_sqlite" xml:space="preserve"><value>A dedicated SQLite database</value></data>
+  <data name="AgentStorage_default" xml:space="preserve"><value>The installation's default</value></data>
+  <data name="AgentPolicyUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="AgentPolicyAutoUpdate" xml:space="preserve"><value>Agent updates</value></data>
+  <data name="AgentAutoUpdate_off" xml:space="preserve"><value>Off</value></data>
+  <data name="AgentAutoUpdate_notify" xml:space="preserve"><value>Notify</value></data>
+  <data name="AgentAutoUpdate_auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Minimum agent version</value></data>
+  <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Older agents are refused. Empty: any version.</value></data>
+  <data name="AgentPolicySaved" xml:space="preserve"><value>The client agent policy was saved.</value></data>
 </root>

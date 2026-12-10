@@ -57,6 +57,9 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
   ([OAuth clients](./oauth-clients)).
 - Ask users to give API keys an expiry and a project restriction, and to keep them read only unless a script must change something
   ([API Access](../user-guide/api-access)).
+- Switch the [client agent](./client-agents) on only for the users who need it (allowed roles, groups or users of its policy). Its device
+  tokens work only on the agent protocol, are checked against the database on every request, rotate every 7 days and revoke the device
+  when a superseded token is reused. Revoke the devices of a lost computer at once; deleting a user revokes all of the user's devices.
 
 ### Sources {#sources}
 
@@ -67,6 +70,7 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
 - Run ContextIndex as the owner of the repositories rather than setting `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Keep the worktree policy at *Automatic*: it blocks projects that mix worktrees of one repository in Central mode
   ([Settings](./settings#indexing-defaults)).
+- Client agent: put the content store (`ContextIndex:ClientAgents:StorageDirectory`) on an encrypted volume and back it up with the data directory; it holds the synced source code of every employee. Each user has an area of their own, named by a keyed hash of the user id, and no request reveals what another user stores ([Client agent sync protocol](../developer-guide/client-agent-protocol#isolation)).
 
 ### Databases {#databases}
 

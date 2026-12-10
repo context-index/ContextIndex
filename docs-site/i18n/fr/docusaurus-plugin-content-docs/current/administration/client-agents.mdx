@@ -1,0 +1,182 @@
+---
+title: "Agents client"
+description: "Les agents client en mode Central : codes d'inscription à usage unique, appareils, jetons d'appareil avec renouvellement et révocation, les limites, et ce qui est journalisé et compté."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+L'**agent client** est un petit programme installé sur l'ordinateur d'un employé qui synchronise les dossiers choisis dans le projet
+personnel de l'utilisateur sur un serveur ContextIndex en mode **Central**. Il est **désactivé par défaut** : un administrateur
+l'active dans la stratégie de l'agent client, qui indique aussi qui peut l'utiliser. Cette page décrit comment les agents sont reliés
+aux comptes et comment leurs appareils sont gérés.
+
+Les utilisateurs connectent leurs ordinateurs depuis leur propre page ([Agent client](../user-guide/client-agent)).
+
+## La page d'administration {#the-administration-page}
+
+Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Elle comporte trois onglets : la
+vue d'ensemble avec les espaces personnels, tous les appareils et la stratégie.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="La page d'administration de l'agent client lorsque la fonctionnalité est désactivée : l'avis, les onglets et la vue d'ensemble"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **L'avis.** Tant que l'agent client est proposé (mode Central) et désactivé, la page explique la fonctionnalité et renvoie vers la
+   stratégie et vers cette documentation. Chaque administrateur le masque pour lui-même avec <span class="ci-ui" data-key="AgentNoticeDismiss">Masquer</span> (journalisé comme
+   `agent.notice-dismissed`) ; il n'est plus affiché une fois la fonctionnalité activée. Tous les administrateurs reçoivent aussi une
+   notification unique lorsque la fonctionnalité devient disponible.
+2. **Les onglets** : vue d'ensemble, appareils et stratégie.
+3. **La vue d'ensemble** : appareils actifs, appareils actifs au cours des dernières 24 heures, utilisateurs, dossiers synchronisés,
+   stockage et dossiers présentant des problèmes (quota dépassé, synchronisation complète nécessaire, suspendu), ainsi que, par
+   utilisateur, les nombres et le stockage de l'espace personnel, jamais de noms, de chemins ni de contenu.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Les appareils de l'agent client de tous les utilisateurs avec propriétaire, plateforme, version de l'agent, dernière activité et le bouton de révocation"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+L'onglet **Appareils** liste les appareils de tous les utilisateurs (métadonnées uniquement) avec un filtre par utilisateur ou par
+appareil. **Révoquer** arrête immédiatement la synchronisation d'un appareil ; le propriétaire en est informé par une notification.
+
+## La stratégie {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="La stratégie de l'agent client : désactivée par défaut, rôles autorisés, limites et analyse des secrets"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+L'onglet **Stratégie** est un formulaire de paramètres avec enregistrement, abandon des modifications et erreurs de champ. Activez la
+fonctionnalité avec <span class="ci-ui" data-key="AgentPolicyEnabled">Agent client activ&#233;</span>.
+
+| Paramètre | Par défaut | Signification |
+|---|---|---|
+| Agent client activé | désactivé | Les utilisateurs peuvent créer des codes d'inscription et les agents connectés peuvent synchroniser. La désactivation arrête chaque agent dès sa requête suivante. |
+| Rôles, groupes, utilisateurs autorisés | aucun | Vide : tous les utilisateurs actifs. Sinon, un utilisateur doit avoir l'un des rôles, appartenir à l'un des groupes du fournisseur d'identité ou figurer parmi les utilisateurs listés. |
+| Quota de stockage par utilisateur | 5120 MB | L'ensemble des projets personnels d'un utilisateur. |
+| Fichier le plus volumineux | 50 MB | Les fichiers plus volumineux restent sur l'ordinateur. |
+| Fichiers par dossier, dossiers synchronisés par utilisateur, appareils par utilisateur | 200000, 10, 5 | Nombres par utilisateur. |
+| Exclusions supplémentaires | aucune | Modèles `.gitignore` en plus des exclusions globales du serveur. |
+| Fichiers qui semblent contenir un secret | ignorer et signaler | Ignorer (rien ne quitte l'ordinateur), téléverser et avertir, ou aucune analyse. |
+| Validité du code d'inscription, validité du code d'installation | 15 minutes, 7 jours | Durée pendant laquelle un code peut être utilisé (une seule fois). |
+| Renouveler les jetons d'appareil, révoquer les appareils inactifs, conserver l'espace d'un utilisateur supprimé | 7, 90, 30 jours | Durées de vie des jetons, des appareils et des espaces. |
+| Indexation personnelle | 1 exécution, 50 % CPU, 60 s, SQLite | Les projets personnels sont indexés dans leur propre file, afin que les projets de l'entreprise ne soient jamais privés de ressources. |
+| Mises à jour de l'agent, version minimale de l'agent | notifier, aucune | Les agents plus anciens que la version minimale sont refusés. |
+
+Chaque modification est journalisée comme `agent.policy-changed` avec les anciennes et les nouvelles valeurs. En ligne de commande :
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` ne modifie que les options indiquées ; `--file policy.json` remplace l'ensemble de la stratégie par le JSON affiché par
+`agents policy show --json`. Via HTTP : `GET` et `PUT /api/v1/admin/client-agents/policy`.
+
+## Déployer l'agent client {#roll-out}
+
+1. **Activez-le** dans la stratégie et choisissez qui peut l'utiliser (tous les utilisateurs actifs, ou seulement certains rôles, groupes
+   ou utilisateurs) ainsi que les quotas. Commencez par un petit groupe : chaque première synchronisation téléverse un dossier entier.
+2. **Indiquez aux utilisateurs par où commencer.** <span class="ci-ui" data-key="NavClientAgent">Agent client</span> apparaît dans leur barre latérale (`/account/agent`). La page renvoie
+   vers les archives de l'agent correspondant à la version du serveur dans la version publiée sur GitHub (`contextindex-agent-<version>-<rid>`
+   pour `win-x64`, `osx-arm64`, `linux-x64` et `linux-arm64`) et vers son `SHA256SUMS.txt`. L'installation, la connexion et l'ajout de
+   dossiers sont décrits dans [Installer l'agent client](../installation/client-agent).
+3. **Distribuez-le vous-même** si les utilisateurs n'ont pas le droit de télécharger des programmes : prenez les archives de la version
+   publiée, vérifiez-les ([Vérifier un téléchargement](../installation/verify-download)) et distribuez l'exécutable avec votre outil de
+   distribution de logiciels. Un seul exécutable par plateforme, aucune installation de .NET ni aucun droit d'administrateur n'est
+   nécessaire. Une configuration machine (`agent.json` avec `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}` ; ajoutez
+   `"locked": true` pour que les utilisateurs ne puissent pas la remplacer) prédéfinit l'adresse du serveur, le proxy et un certificat
+   racine de l'entreprise.
+4. **Support.** Pour un utilisateur qui ne peut pas se connecter au tableau de bord sur cet ordinateur, créez un code sur le serveur :
+   `contextindex agents codes create --user <name>` (la configuration de la CLI doit contenir `ContextIndex:DeploymentMode=Central`).
+
+Lorsqu'un agent ne fonctionne pas, vérifiez les points suivants :
+
+| Symptôme | Où regarder |
+|---|---|
+| Un utilisateur ne voit pas <span class="ci-ui" data-key="NavClientAgent">Agent client</span> | La stratégie est désactivée ou n'autorise pas l'utilisateur (rôles, groupes, utilisateurs). Mode Central uniquement. |
+| L'inscription échoue | Le journal d'audit (`agent.enrollment-failed` avec la raison : code invalide, expiré ou déjà utilisé, limite d'appareils, stratégie). De nombreux échecs depuis une même adresse sont limités en débit. |
+| Un agent s'arrête avec le code de sortie 4 | L'appareil a été révoqué (par son propriétaire, par un administrateur, après 90 jours sans contact, après la détection d'une réutilisation du jeton) ou le propriétaire a été désactivé ; voir l'onglet des appareils et `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Les téléversements sont refusés | Le quota de l'utilisateur ou l'espace libre du serveur (l'agent signale un *quota dépassé* ou un *stockage insuffisant*) ; le stockage par utilisateur figure sur la page d'administration. |
+| Les synchronisations réussissent mais les résultats apparaissent tardivement | Les projets personnels sont indexés dans leur propre file, une exécution à la fois par défaut ; voir l'indexation personnelle de la stratégie et les exécutions d'indexation. |
+
+## Appareils et inscription
+
+- **Code d'inscription.** Un utilisateur connecté crée un code à usage unique dans le navigateur (`POST /api/v1/account/agent/codes` ;
+  seule une session de navigateur le peut, pas une clé API) et le saisit dans l'agent : `contextindex-agent enroll https://server
+  --code XXXX-XXXX-XXXX`. Un code fonctionne **une seule fois**, uniquement pour l'utilisateur pour lequel il a été créé, et expire
+  après les minutes de la stratégie (15 par défaut) ; un code d'installation expire après les jours de la stratégie (7 par défaut).
+  Seul son hachage est enregistré. Sur le serveur, le support crée un code pour un utilisateur nommé : `contextindex agents codes
+  create --user <name>`.
+- **Jeton d'appareil.** L'inscription remet à l'agent un jeton d'appareil (`cid_…`), une seule fois. Le serveur n'en enregistre que le
+  préfixe et le hachage, le vérifie dans la base de données à **chaque** requête et ne l'accepte que dans le protocole de l'agent
+  (`/api/agent/v1`) : un jeton d'appareil ne lit jamais de connaissances, n'utilise jamais MCP et n'appelle jamais l'API HTTP.
+- **Renouvellement.** Le jeton est renouvelé tous les 7 jours (stratégie : jours avant renouvellement du jeton). Le jeton précédent
+  reste valable 24 heures, jusqu'à ce que l'agent confirme le nouveau ; s'il est utilisé ensuite, l'appareil est révoqué et l'événement
+  est journalisé comme `agent.token-reuse-detected`, car une copie du jeton est soupçonnée.
+- **Limites.** Au plus 5 appareils actifs par utilisateur (stratégie : nombre maximal d'appareils par utilisateur), une inscription par
+  appareil et par utilisateur du système d'exploitation. Un appareil inactif depuis 90 jours est révoqué (stratégie : jours
+  d'inactivité d'un appareil).
+- **La révocation est immédiate.** Les utilisateurs révoquent leurs propres appareils, les administrateurs n'importe quel appareil. La
+  suppression d'un utilisateur révoque tous ses appareils ; les appareils d'un utilisateur désactivé ou verrouillé sont refusés dès
+  leur requête suivante. Désactiver la stratégie, ou en retirer un utilisateur, arrête aussi ses agents immédiatement.
+
+| Tâche | API HTTP | CLI |
+|---|---|---|
+| Créer un code | `POST /api/v1/account/agent/codes` | `contextindex agents codes create --user <name>` (sur le serveur) |
+| Retirer un code | `DELETE /api/v1/account/agent/codes/{id}` | `contextindex agents codes revoke <id>` |
+| Lister les appareils | `GET /api/v1/account/agent/devices` ; administrateurs : `GET /api/v1/admin/client-agents/devices` | `contextindex agents devices list [--all] [--user <name>] [--revoked]` |
+| Renommer un appareil | `PATCH /api/v1/account/agent/devices/{id}` | `contextindex agents devices rename <id> --name <name>` |
+| Révoquer un appareil | `DELETE /api/v1/account/agent/devices/{id}` ; administrateurs : `DELETE /api/v1/admin/client-agents/devices/{id}` | `contextindex agents devices revoke <id>` |
+
+Les administrateurs ne voient **que des métadonnées** : propriétaire, nom, plateforme, version de l'agent, inscription, dernière
+activité et révocation, jamais un jeton ni un fichier. Le propriétaire reçoit une notification dans l'application lorsqu'un nouvel
+appareil est connecté ([Mes notifications](../user-guide/my-notifications)). Détails des points de terminaison : [API HTTP : agent
+client](../http-api/reference/client-agent).
+
+## Dossiers synchronisés et projets personnels {#synced-folders}
+
+Chaque dossier qu'un utilisateur ajoute dans l'agent devient un dossier d'un [projet personnel](./users-and-access#personal-projects) : un nouveau
+projet avec un identifiant `u-` aléatoire et sa propre base de connaissances (SQLite par défaut, même lorsque le serveur utilise PostgreSQL), ou un
+projet personnel existant du même utilisateur. Chaque synchronisation est indexée dans une **voie distincte** : par défaut une exécution personnelle à
+la fois, 50 % du CPU au maximum, avec un démarrage 60 secondes après la dernière validation, de sorte qu'une rafale d'enregistrements ne produit qu'une
+exécution (stratégie : indexation personnelle). Les projets de l'entreprise n'attendent jamais ces exécutions. Seuls les fichiers modifiés, renommés et
+supprimés sont réindexés. Seul le propriétaire trouve les résultats dans la recherche, le chat IA et MCP ; les administrateurs ne voient que les
+métadonnées.
+
+Lorsque l'utilisateur retire un dossier de l'agent, sa **copie sur le serveur est conservée** et reste accessible par la recherche jusqu'à ce que
+l'utilisateur demande aussi sa suppression ; son index et le contenu qu'il était seul à utiliser sont alors supprimés (avec le projet personnel s'il
+s'agissait de son dernier dossier). Le protocole est décrit dans [Protocole de synchronisation de l'agent
+client](../developer-guide/client-agent-protocol#folders).
+
+## Audit et statistiques d'utilisation
+
+Chaque étape est journalisée : `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` et
+`agent.source-removed` ([Sécurité et
+audit](./security-and-audit)). Les requêtes d'un agent sont enregistrées avec le canal `agent` et l'identifiant `device:<id>` ; les
+jetons et les codes ne sont jamais journalisés.
+
+L'inscription est limitée par adresse cliente (dimensionnée pour de nombreux employés derrière une même adresse d'entreprise) et par
+code ; les requêtes d'un appareil sont limitées par appareil. Les [statistiques d'utilisation](./usage-statistics) anonymes comptent
+les codes, inscriptions, refus et révocations par type ainsi que la famille de système d'exploitation des appareils inscrits, jamais
+un utilisateur, un appareil ou un chemin.

@@ -1,0 +1,181 @@
+---
+title: "Agentes cliente"
+description: "Los agentes cliente en modo Central: códigos de registro de un solo uso, dispositivos, tokens de dispositivo con rotación y revocación, los límites, y lo que se audita y se cuenta."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+El **agente cliente** es un pequeño programa en el ordenador de un empleado que sincroniza las carpetas elegidas con el proyecto
+personal del usuario en un servidor ContextIndex en modo **Central**. Está **desactivado de forma predeterminada**: un administrador
+lo activa en la directiva del agente cliente, que también indica quién puede usarlo. Esta página describe cómo se vinculan los agentes
+a las cuentas y cómo se gestionan sus dispositivos.
+
+Los usuarios conectan sus ordenadores en su propia página ([Agente cliente](../user-guide/client-agent)).
+
+## La página de administración {#the-administration-page}
+
+Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> en la barra lateral, en Administración (dirección `/admin/client-agents`). Tiene tres pestañas: la vista
+general con las áreas personales, todos los dispositivos y la directiva.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="La página de administración del agente cliente mientras la función está desactivada: el aviso, las pestañas y la vista general"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **El aviso.** Mientras el agente cliente se ofrece (modo Central) y está desactivado, la página explica la función y enlaza a la
+   directiva y a esta documentación. Cada administrador lo descarta para sí mismo con <span class="ci-ui" data-key="AgentNoticeDismiss">Descartar</span> (se audita como
+   `agent.notice-dismissed`); deja de mostrarse en cuanto la función está activada. Todos los administradores reciben además una
+   notificación única cuando la función pasa a estar disponible.
+2. **Las pestañas**: vista general, dispositivos y directiva.
+3. **La vista general**: dispositivos activos, dispositivos activos en las últimas 24 horas, usuarios, carpetas sincronizadas,
+   almacenamiento y carpetas con problemas (cuota superada, sincronización completa necesaria, suspendida) y, por usuario, los recuentos
+   y el almacenamiento del área personal, nunca nombres, rutas ni contenido.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Los dispositivos del agente cliente de todos los usuarios con propietario, plataforma, versión del agente, última actividad y el botón de revocar"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+La pestaña **dispositivos** muestra los dispositivos de todos los usuarios (solo metadatos) con un filtro por usuario o dispositivo.
+**Revocar** detiene de inmediato la sincronización de un dispositivo; el propietario recibe una notificación.
+
+## La directiva {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="La directiva del agente cliente: desactivada de forma predeterminada, roles permitidos, límites y el análisis de secretos"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+La pestaña **directiva** es un formulario de configuración con guardar, descartar y errores por campo. Active la función con
+<span class="ci-ui" data-key="AgentPolicyEnabled">Agente cliente activado</span>.
+
+| Configuración | Valor predeterminado | Significado |
+|---|---|---|
+| Agente cliente activado | desactivado | Los usuarios pueden crear códigos de registro y los agentes conectados pueden sincronizar. Desactivarlo detiene cada agente en su siguiente solicitud. |
+| Roles, grupos y usuarios permitidos | ninguno | Vacío: todos los usuarios activos. En caso contrario, un usuario necesita uno de los roles, uno de los grupos del proveedor de identidad o figurar entre los usuarios indicados. |
+| Cuota de almacenamiento por usuario | 5120 MB | Los proyectos personales de un usuario en conjunto. |
+| Archivo más grande | 50 MB | Los archivos de mayor tamaño permanecen en el ordenador. |
+| Archivos por carpeta, carpetas sincronizadas por usuario, dispositivos por usuario | 200000, 10, 5 | Recuentos por usuario. |
+| Exclusiones adicionales | ninguna | Patrones `.gitignore` además de las exclusiones globales del servidor. |
+| Archivos que parecen contener un secreto | omitir e informar | Omitir (nada sale del ordenador), subir y advertir, o sin análisis. |
+| Validez del código de registro, validez del código de instalación | 15 minutos, 7 días | Cuánto tiempo se puede usar un código (una sola vez). |
+| Rotar los tokens de dispositivo, revocar los dispositivos inactivos, conservar el área de un usuario eliminado | 7, 90, 30 días | Duración de tokens, dispositivos y áreas. |
+| Indexación personal | 1 ejecución, 50 % de CPU, 60 s, SQLite | Los proyectos personales se indexan en su propio carril, de modo que los proyectos de la empresa nunca se quedan sin recursos. |
+| Actualizaciones del agente, versión mínima del agente | notificar, ninguna | Se rechazan los agentes anteriores a la versión mínima. |
+
+Cada cambio se audita como `agent.policy-changed` con los valores anterior y nuevo. Desde la línea de comandos:
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` solo cambia las opciones que indique; `--file policy.json` sustituye toda la directiva por el JSON que imprime
+`agents policy show --json`. Por HTTP: `GET` y `PUT /api/v1/admin/client-agents/policy`.
+
+## Implantar el agente cliente {#roll-out}
+
+1. **Actívelo** en la directiva y elija quién puede usarlo (todos los usuarios activos, o solo algunos roles, grupos o usuarios) y las
+   cuotas. Empiece con un grupo reducido: cada primera sincronización sube una carpeta entera.
+2. **Indique a los usuarios por dónde empezar.** <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> aparece en su barra lateral (`/account/agent`). La página enlaza a
+   los archivos comprimidos del agente de la misma versión que el servidor, publicados en GitHub (`contextindex-agent-<version>-<rid>` para
+   `win-x64`, `osx-arm64`, `linux-x64` y `linux-arm64`) y a su `SHA256SUMS.txt`. La instalación, la conexión y la adición de carpetas se
+   describen en [Instalar el agente cliente](../installation/client-agent).
+3. **Distribúyalo usted mismo** si los usuarios no pueden descargar programas: tome los archivos comprimidos de la versión, compruébelos
+   ([Verificar una descarga](../installation/verify-download)) y reparta el ejecutable con su sistema de distribución de software. Basta
+   un ejecutable por plataforma, sin instalar .NET y sin derechos de administrador. Una configuración del equipo (`agent.json` con
+   `"server"`, `"proxy"` o `"tls": {"extraRootCertificate": …}`; añada `"locked": true` para que los usuarios no puedan sobrescribirla)
+   preestablece la dirección del servidor, el proxy y un certificado raíz de la empresa.
+4. **Servicio de asistencia.** Para un usuario que no puede iniciar sesión en el panel desde ese ordenador, cree un código en el
+   servidor: `contextindex agents codes create --user <name>` (requiere `ContextIndex:DeploymentMode=Central` en la configuración de la
+   CLI).
+
+Cuando un agente no funciona, revise lo siguiente:
+
+| Síntoma | Dónde mirar |
+|---|---|
+| Un usuario no ve <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> | La directiva está desactivada o no permite al usuario (roles, grupos, usuarios). Solo en modo Central. |
+| El registro falla | El registro de auditoría (`agent.enrollment-failed` con el motivo: código no válido, caducado o ya usado, límite de dispositivos, directiva). Muchos fallos desde una misma dirección se limitan. |
+| Un agente se detiene con el código de salida 4 | El dispositivo se revocó (por su propietario, por un administrador, tras 90 días sin contacto o tras detectarse la reutilización de un token) o el propietario se desactivó; consulte la pestaña de dispositivos y `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Se rechazan las subidas | La cuota del usuario o el espacio libre del servidor (el agente informa de *cuota superada* o *almacenamiento insuficiente*); el almacenamiento por usuario figura en la página de administración. |
+| Las sincronizaciones se completan, pero los resultados aparecen tarde | Los proyectos personales se indexan en su propio carril, de forma predeterminada una ejecución a la vez; consulte la indexación personal de la directiva y las ejecuciones de indexación. |
+
+## Dispositivos y registro
+
+- **Código de registro.** Un usuario con sesión iniciada crea un código de un solo uso en el navegador
+  (`POST /api/v1/account/agent/codes`; solo puede hacerlo una sesión del navegador, no una clave de API) y lo introduce en el agente:
+  `contextindex-agent enroll https://server --code XXXX-XXXX-XXXX`. Un código funciona **una sola vez**, solo para el usuario para el
+  que se creó, y caduca tras los minutos de la directiva (15 de forma predeterminada); un código de instalación caduca tras los días de
+  la directiva (7 de forma predeterminada). Solo se guarda su hash. En el servidor, el servicio de asistencia crea un código para un
+  usuario concreto: `contextindex agents codes create --user <name>`.
+- **Token de dispositivo.** El registro entrega al agente un token de dispositivo (`cid_…`) una sola vez. El servidor guarda solo su
+  prefijo y su hash, lo comprueba en la base de datos en **cada** solicitud y solo lo acepta en el protocolo del agente
+  (`/api/agent/v1`): un token de dispositivo nunca lee conocimiento, nunca usa MCP y nunca llama a la API HTTP.
+- **Rotación.** El token rota cada 7 días (directiva: días hasta la rotación del token). El token anterior sigue funcionando 24 horas,
+  hasta que el agente confirma el nuevo; si se usa después, el dispositivo se revoca y se audita como `agent.token-reuse-detected`,
+  porque se sospecha de una copia del token.
+- **Límites.** Como máximo 5 dispositivos activos por usuario (directiva: máximo de dispositivos por usuario) y un registro por
+  dispositivo y usuario del sistema operativo. Un dispositivo que no se ha visto en 90 días se revoca (directiva: días de inactividad
+  de un dispositivo).
+- **La revocación es inmediata.** Los usuarios revocan sus propios dispositivos y los administradores cualquier dispositivo. Eliminar
+  un usuario revoca todos sus dispositivos; los dispositivos de un usuario desactivado o bloqueado se rechazan en su siguiente
+  solicitud. Desactivar la directiva, o quitar de ella a un usuario, también detiene sus agentes de inmediato.
+
+| Tarea | API HTTP | CLI |
+|---|---|---|
+| Crear un código | `POST /api/v1/account/agent/codes` | `contextindex agents codes create --user <name>` (en el servidor) |
+| Retirar un código | `DELETE /api/v1/account/agent/codes/{id}` | `contextindex agents codes revoke <id>` |
+| Listar dispositivos | `GET /api/v1/account/agent/devices`; administradores: `GET /api/v1/admin/client-agents/devices` | `contextindex agents devices list [--all] [--user <name>] [--revoked]` |
+| Cambiar el nombre de un dispositivo | `PATCH /api/v1/account/agent/devices/{id}` | `contextindex agents devices rename <id> --name <name>` |
+| Revocar un dispositivo | `DELETE /api/v1/account/agent/devices/{id}`; administradores: `DELETE /api/v1/admin/client-agents/devices/{id}` | `contextindex agents devices revoke <id>` |
+
+Los administradores ven **solo metadatos**: propietario, nombre, plataforma, versión del agente, registro, última actividad y
+revocación, nunca un token ni un archivo. El propietario recibe una notificación en la aplicación cuando se conecta un dispositivo
+nuevo ([Mis notificaciones](../user-guide/my-notifications)). Detalles de los endpoints: [API HTTP: agente
+cliente](../http-api/reference/client-agent).
+
+## Carpetas sincronizadas y proyectos personales {#synced-folders}
+
+Cada carpeta que un usuario añade en el agente se convierte en una carpeta de un [proyecto personal](./users-and-access#personal-projects):
+uno nuevo, con un id `u-` aleatorio y su propia base de conocimiento (SQLite de forma predeterminada, también cuando el servidor usa
+PostgreSQL), o un proyecto personal existente del mismo usuario. Cada sincronización se indexa en un **carril aparte**: de forma
+predeterminada, una ejecución personal a la vez, como máximo un 50 % de CPU y a partir de 60 segundos después de la última confirmación, de
+modo que una ráfaga de guardados produce una sola ejecución (directiva: indexación personal). Los proyectos de la empresa nunca esperan a las
+ejecuciones personales. Solo se vuelven a indexar los archivos modificados, renombrados y eliminados. Solo el propietario encuentra los
+resultados en la búsqueda, el chat de IA y MCP; los administradores solo ven los metadatos.
+
+Cuando el usuario quita una carpeta del agente, su **copia en el servidor se conserva** y se puede seguir buscando en ella hasta que el
+usuario pida eliminarla también; entonces se eliminan su índice y el contenido que solo ella usaba (con el proyecto personal si era su
+última carpeta). El protocolo se describe en [Protocolo de sincronización del agente
+cliente](../developer-guide/client-agent-protocol#folders).
+
+## Auditoría y estadísticas de uso
+
+Cada paso se audita: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` y
+`agent.source-removed` ([Seguridad y auditoría](./security-and-audit)). Las solicitudes de un agente se registran con el canal `agent` y la credencial `device:<id>`; los
+tokens y los códigos nunca se registran.
+
+El registro está limitado por dirección del cliente (dimensionado para muchos empleados tras una misma dirección corporativa) y por
+código; las solicitudes de un dispositivo se limitan por dispositivo. Las [estadísticas de uso](./usage-statistics) anónimas cuentan
+códigos, registros, rechazos y revocaciones por tipo, y la familia de sistema operativo de los dispositivos registrados, nunca un
+usuario, un dispositivo ni una ruta.

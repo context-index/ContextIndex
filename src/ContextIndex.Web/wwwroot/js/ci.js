@@ -992,7 +992,12 @@ const shell = {
 };
 if (window.matchMedia) window.matchMedia(DRAWER_QUERY).addEventListener("change", () => shell.apply());
 
-window.ci = { shell, pageTabs, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media };
+// The browser's operating system for the download of the client agent (the platform only, never the full user agent).
+function clientPlatform() {
+    return (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+}
+
+window.ci = { shell, pageTabs, pluginFeatures, theme, copyText, dialog, focus: focusElement, scrollToId, reveal, goToFragment, downloadText, downloadUrl, printElement, measure, visibility, chat, form, palette, media, localTimes, clientPlatform };
 
 // Popups of the page (menus such as the user menu, Components/UI/Menu; listboxes such as the chat's model picker; the language picker):
 // one shared way to close them. A component registers its open popup with ci.popup.bind(root, owner, trigger); a press (mouse, pen or

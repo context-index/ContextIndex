@@ -163,6 +163,8 @@ public sealed class CliTests : IDisposable
     [InlineData("docs=/tmp;colour=red", "unknown part 'colour='")]
     [InlineData("docs=/tmp;code", "'code' must look like key=value")]
     [InlineData("docs=/tmp;git=7", "'7' is not a valid git= value. Use one of: Auto, WorkingTree, Ref, RemoteMirror, None.")]
+    // ClientSync is internal (client agent personal projects): a user can neither choose it nor see it listed.
+    [InlineData("docs=/tmp;git=ClientSync", "'ClientSync' is not a valid git= value. Use one of: Auto, WorkingTree, Ref, RemoteMirror, None.")]
     [InlineData("docs=/tmp;kind=code;kind=mixed", "'kind=' is given twice.")]
     [InlineData(";kind=code", "must start with name=path")]
     public async Task Invalid_folder_parts_are_errors(string spec, string message)

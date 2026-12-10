@@ -5,7 +5,7 @@
 namespace ContextIndex.Core.Auditing;
 
 /// <summary>Who performs the actions of the current flow, and how they arrived.</summary>
-/// <param name="Channel">ui, api, mcp, cli or system (<see cref="AuditChannels"/>).</param>
+/// <param name="Channel">ui, api, mcp, cli, system or agent (<see cref="AuditChannels"/>).</param>
 /// <param name="Actor">The user's display name (as in <c>AccessScope.DisplayName</c>), "system" or "cli:&lt;operating-system user&gt;".</param>
 /// <param name="ActorId">The user id, when a user acts.</param>
 /// <param name="Credential">"apikey:&lt;id&gt;" or "oauth:&lt;client id&gt;" when the caller did not use a sign-in session.</param>

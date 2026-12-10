@@ -73,7 +73,9 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
   local name
   for name in "contextindex-$2-win-x64.zip" "contextindex-$2-linux-x64.tar.gz" "contextindex-$2-linux-arm64.tar.gz" \
       "contextindex-$2-osx-arm64.tar.gz" "ContextIndex.Cli.$2.nupkg" "ContextIndex.Cli.win-x64.$2.nupkg" \
-      "ContextIndex.Cli.linux-x64.$2.nupkg" "ContextIndex.Cli.linux-arm64.$2.nupkg" "ContextIndex.Cli.osx-arm64.$2.nupkg"; do
+      "ContextIndex.Cli.linux-x64.$2.nupkg" "ContextIndex.Cli.linux-arm64.$2.nupkg" "ContextIndex.Cli.osx-arm64.$2.nupkg" \
+      "contextindex-agent-$2-win-x64.zip" "contextindex-agent-$2-linux-x64.tar.gz" "contextindex-agent-$2-linux-arm64.tar.gz" \
+      "contextindex-agent-$2-osx-arm64.tar.gz"; do
     printf '%s' "$name" > "$1/$name"; printf '{"spdxVersion": "SPDX-2.3", "name": "%s"}' "$name" > "$1/$name.spdx.json"
   done
   for name in win-x64.msi osx-arm64.pkg linux-x64.deb linux-arm64.deb linux-x64.rpm linux-arm64.rpm; do
@@ -83,7 +85,7 @@ release_folder() { # <directory> <version>: the complete asset set of a release 
 }
 V=1.2.3-beta.1; REL="$TMP/release"
 release_folder "$REL" "$V"
-[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 24 ] || fail "checksums: 9 assets, 9 SBOMs and 6 installer packages listed"
+[ "$(wc -l < "$REL/SHA256SUMS.txt")" -eq 32 ] || fail "checksums: 13 assets (with the 4 client agent archives), 13 SBOMs and 6 installer packages listed"
 checksums "$REL" --version "$V" >/dev/null || fail "checksums: a complete release folder is rejected"
 must_fail_checksums "a missing signature bundle" "$REL" --signed
 must_fail_checksums "another version" "$REL" --version 1.2.3
@@ -102,6 +104,11 @@ checksums "$REL" >/dev/null || fail "checksums: a consistent but incomplete fold
 must_fail_checksums "a release without the osx-arm64 archive" "$REL" --version "$V"
 release_folder "$REL" "$V"; rm "$REL/contextindex-$V-linux-arm64.rpm"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "a release without the linux-arm64 RPM package" "$REL" --version "$V"
+release_folder "$REL" "$V"; rm "$REL/contextindex-agent-$V-osx-arm64.tar.gz" "$REL/contextindex-agent-$V-osx-arm64.tar.gz.spdx.json"
+scripts/release/checksums.sh "$REL" >/dev/null
+must_fail_checksums "a release without the osx-arm64 client agent archive" "$REL" --version "$V"
+release_folder "$REL" "$V"; printf 'x' > "$REL/contextindex-agent-$V-win-arm64.zip"; scripts/release/checksums.sh "$REL" >/dev/null
+must_fail_checksums "a client agent archive of a platform the release does not build" "$REL" --version "$V"
 release_folder "$REL" "$V"; printf 'x' > "$REL/ContextIndex.Other.$V.nupkg"; scripts/release/checksums.sh "$REL" >/dev/null
 must_fail_checksums "an asset that is not part of the release" "$REL" --version "$V"
 sums_variant() { # a well-formed release folder whose SHA256SUMS.txt has one defect

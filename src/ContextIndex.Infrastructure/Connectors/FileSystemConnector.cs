@@ -2,9 +2,9 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.Core.ClientAgents;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
-using ContextIndex.Core.Text;
 using ContextIndex.Modules.Projects;
 
 namespace ContextIndex.Infrastructure.Connectors;
@@ -25,66 +25,18 @@ public sealed class FileSystemConnector : ISourceConnector
 
     public Task<SourceSnapshot> ScanAsync(SourceFolder folder, SourceScanOptions options, CancellationToken cancellationToken)
     {
-        var root = Path.GetFullPath(folder.Path);
-        var entries = new List<SourceEntry>();
-        var skipped = new List<SkippedSourceEntry>();
-        var warnings = new List<string>();
         ScanLimits.Remember(folder, options);
-        var ignore = new IgnoreMatcher(ignoreCase: OperatingSystem.IsWindows());
-        var pending = new Stack<string>();
-        pending.Push(root);
-        var enumeration = new EnumerationOptions { IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint, RecurseSubdirectories = false };
-        while (pending.Count > 0)
+        // The walk is shared with the client agent (SourceTreeWalker), so an agent lists exactly the files this connector lists.
+        var walk = SourceTreeWalker.Walk(folder.Path, new SourceTreeWalkOptions
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var directory = pending.Pop();
-            var relativeDirectory = Relative(root, directory);
-            if (folder.RespectGitIgnore)
-            {
-                var gitignore = Path.Combine(directory, ".gitignore");
-                if (File.Exists(gitignore))
-                {
-                    try { ignore.Add(File.ReadAllLines(gitignore), relativeDirectory); }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { warnings.Add($"Cannot read {Relative(root, gitignore)}: {ex.Message}"); }
-                }
-            }
-            string[] subdirectories;
-            string[] files;
-            try
-            {
-                subdirectories = Directory.GetDirectories(directory, "*", enumeration);
-                files = Directory.GetFiles(directory, "*", enumeration);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                warnings.Add($"Cannot read directory '{relativeDirectory}': {ex.Message}");
-                continue;
-            }
-            foreach (var sub in subdirectories.OrderBy(s => s, StringComparer.Ordinal))
-            {
-                var rel = Relative(root, sub);
-                var name = Path.GetFileName(sub);
-                if (name is ".git" || options.IsDirectoryExcluded(rel) || ignore.IsIgnored(rel, isDirectory: true)) continue;
-                pending.Push(sub);
-            }
-            foreach (var file in files)
-            {
-                var rel = Relative(root, file);
-                if (!options.IsIncluded(rel) || ignore.IsIgnored(rel)) continue;
-                FileInfo info;
-                try { info = new FileInfo(file); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { warnings.Add($"Cannot stat '{rel}': {ex.Message}"); continue; }
-                if (info.Length > options.MaxFileSizeBytes)
-                {
-                    skipped.Add(new SkippedSourceEntry(rel, info.Length, SkippedSourceEntry.TooLarge));
-                    continue;
-                }
-                entries.Add(new SourceEntry(rel, info.Length, new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero), null, false));
-            }
-        }
+            IsIncluded = options.IsIncluded,
+            IsDirectoryExcluded = options.IsDirectoryExcluded,
+            RespectGitIgnore = folder.RespectGitIgnore,
+            MaxFileSizeBytes = options.MaxFileSizeBytes,
+        }, cancellationToken);
         // Oversized files are an intentional exclusion (not an incomplete scan): they are reported as skipped (the run records each), not as
         // warnings. Invalid .gitignore lines are skipped (reported as notices) instead of failing the scan on every run.
-        return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, entries, warnings) { Notices = ignore.Errors.ToList(), Skipped = skipped });
+        return Task.FromResult(new SourceSnapshot(Git.GitRepositoryProbe.NotRepository, walk.Entries, walk.Warnings) { Notices = walk.Notices, Skipped = walk.Skipped });
     }
 
     public Task<byte[]> ReadAsync(SourceFolder folder, SourceEntry entry, CancellationToken cancellationToken) =>
@@ -177,11 +129,7 @@ public sealed class FileSystemConnector : ISourceConnector
         return false;
     }
 
-    internal static string Relative(string root, string path)
-    {
-        var relative = Path.GetRelativePath(root, path).Replace('\\', '/');
-        return relative == "." ? "" : relative;
-    }
+    internal static string Relative(string root, string path) => SourceTreeWalker.Relative(root, path);
 
     /// <summary>Combines a root and a relative path and rejects paths that escape the root.</summary>
     internal static string SafeCombine(string root, string relativePath)

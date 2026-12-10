@@ -262,6 +262,21 @@ Per ridurre il livello, concedi di nuovo lo stesso progetto allo stesso soggetto
 La stessa regola viene applicata dal controllo degli accessi usato dall'interfaccia web, dall'API HTTP e da MCP. Le chiavi API e i token OAuth non
 consentono mai la gestione; il loro accesso ai progetti deriva dalle concessioni assegnate al proprietario e al suo ruolo (le concessioni dei gruppi si applicano solo alla sessione interattiva).
 
+### I progetti personali non sono mai coperti dalle concessioni `*` {#personal-projects}
+
+Un **progetto personale** viene alimentato dall'agente client a partire da una cartella del computer di un dipendente. Solo quel
+dipendente, il suo proprietario, lo legge, per ogni via: ricerca, documenti, esploratore e grafo, chat IA, API HTTP, MCP e CLI. È
+un'eccezione alle regole precedenti:
+
+- Le concessioni a tutti i progetti (`*`) e il ruolo Amministratore non lo includono. Nessuna concessione può nominarlo: gli id di
+  progetto che iniziano con `u-` sono riservati ai progetti personali e non possono essere concessi né usati per un progetto aziendale.
+- Il suo id è casuale (`u-` e dieci caratteri) e il suo nome è visibile solo al proprietario.
+- Gli amministratori vedono solo metadati: a chi appartengono i progetti personali, il numero di file e di byte, il loro stato e lo stato
+  delle loro esecuzioni di indicizzazione. Le voci di audit, le voci del log del server, le notifiche e le diagnostiche su un progetto
+  personale conservano i metadati, ma non il suo nome né i nomi dei suoi file.
+- Il proprietario lo legge ma non lo gestisce come un progetto aziendale: non gli si può aggiungere nessuna cartella del server,
+  nessun collegamento e nessuna modifica dell'archiviazione.
+
 ### Il ruolo limita ogni concessione {#the-role-caps-every-grant}
 
 Il **ruolo di un utente è il limite massimo** di ogni concessione che gli si applica, sia essa assegnata direttamente all'utente, a uno dei suoi ruoli o a uno dei suoi

@@ -20,12 +20,12 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128005753_TokenAnalytics";
+    public override string LastMigrationId => "20261210115228_ClientAgents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
-        modelBuilder.HasAnnotation("ProductVersion", "11.0.0");
+        modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
 
         modelBuilder.Entity("ContextIndex.Core.Auditing.AuditEvent", b =>
             {
@@ -1943,6 +1943,340 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ci_chat_model_events");
             });
 
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.AgentDevice", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("AgentVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("EnrolledVia")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("LastSeenAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("LastSeenIp")
+                    .HasMaxLength(45)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("OsDescription")
+                    .HasMaxLength(128)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Platform")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PreviousTokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("PreviousTokenValidUntil")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("PublicKey")
+                    .HasMaxLength(1024)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("RevokedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("RevokedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RevokedReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("TokenIssuedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("TokenPrefix")
+                    .IsRequired()
+                    .HasMaxLength(12)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OwnerUserId");
+
+                b.HasIndex("TokenPrefix");
+
+                b.ToTable("ci_agent_devices");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.AgentEnrollmentCode", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("CodeHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("CreatedBy")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("ExpiresAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Purpose")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("UsedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid?>("UsedByDeviceId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CodeHash")
+                    .IsUnique();
+
+                b.HasIndex("OwnerUserId");
+
+                b.ToTable("ci_agent_enrollment_codes");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSource", b =>
+            {
+                b.Property<Guid>("FolderId")
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("DeviceId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("FileCount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("Generation")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("GitRemote")
+                    .HasMaxLength(500)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("LastCommitAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ManifestHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ProjectId")
+                    .IsRequired()
+                    .HasMaxLength(63)
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid>("RootId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("TotalBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("UpdatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("FolderId");
+
+                b.HasIndex("OwnerUserId");
+
+                b.HasIndex("ProjectId");
+
+                b.HasIndex("DeviceId", "RootId")
+                    .IsUnique();
+
+                b.ToTable("ci_client_sources");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientStorageUsage", b =>
+            {
+                b.Property<string>("OwnerUserId")
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("BlobCount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("QuotaOverrideBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("RawBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("ReservedBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("StoredBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("UpdatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("OwnerUserId");
+
+                b.ToTable("ci_client_storage");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSyncSession", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Added")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("BaseGeneration")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Changed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("CommittedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Deleted")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("DeviceId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("ExpiresAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("MissingBytes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("MissingCount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Mode")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Renamed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("SourceId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(24)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("UploadedBytes")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SourceId", "State");
+
+                b.ToTable("ci_client_sync_sessions");
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.PersonalProject", b =>
+            {
+                b.Property<string>("ProjectId")
+                    .HasMaxLength(63)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("CreatedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid?>("CreatedByDeviceId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("OwnerUserId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("RetainUntil")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("SuspendedAt")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("SuspendedBy")
+                    .HasMaxLength(256)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("ProjectId");
+
+                b.HasIndex("OwnerUserId");
+
+                b.ToTable("ci_personal_projects");
+            });
+
         modelBuilder.Entity("ContextIndex.Modules.Identity.ApiKey", b =>
             {
                 b.Property<Guid>("Id")
@@ -3265,6 +3599,33 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("ContextIndex.Modules.Chat.Conversations.ChatConversation", null)
                     .WithMany("Messages")
                     .HasForeignKey("ConversationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSource", b =>
+            {
+                b.HasOne("ContextIndex.Core.Projects.SourceFolder", null)
+                    .WithMany()
+                    .HasForeignKey("FolderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.ClientSyncSession", b =>
+            {
+                b.HasOne("ContextIndex.Modules.ClientSync.ClientSource", null)
+                    .WithMany()
+                    .HasForeignKey("SourceId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ContextIndex.Modules.ClientSync.PersonalProject", b =>
+            {
+                b.HasOne("ContextIndex.Core.Projects.Project", null)
+                    .WithMany()
+                    .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
