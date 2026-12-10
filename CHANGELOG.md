@@ -74,6 +74,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Setup errors out of sight:** on the long setup page the result of a failed database test was out of view, so a setup in Docker
   seemed to fail without a reason. The result and every error now show in the current step, which scrolls to them and moves the focus
   there for screen readers.
+- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
+  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
+  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
+  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
+  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
+  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
+  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
 
 ## [0.9.0-beta.2] - 2026-12-10
 

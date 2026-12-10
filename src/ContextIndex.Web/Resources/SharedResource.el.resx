@@ -7902,4 +7902,7 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>Εισαγάγετε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκινήστε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex εγκατεστημένο απευθείας στον υπολογιστή</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>Εγκατάσταση με πακέτο msi, pkg, deb ή rpm ή από το αρχείο: το localhost είναι σωστό όταν το PostgreSQL εκτελείται στον ίδιο υπολογιστή.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Τα id έργων που αρχίζουν με 'u-' προορίζονται για τα προσωπικά έργα.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Το έργο '{0}' είναι προσωπικό έργο: τους φακέλους και τις συνδέσεις του τους διαχειρίζεται μόνο ο πράκτορας πελάτη.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Τους φακέλους που συγχρονίζει ο πράκτορας πελάτη τους προσθέτει μόνο ο πράκτορας πελάτη.</value></data>
 </root>

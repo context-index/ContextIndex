@@ -275,6 +275,22 @@ Para reducir un nivel, vuelva a conceder el mismo proyecto a la misma entidad de
 La misma regla se aplica en la comprobación de acceso que utilizan la interfaz web, la API HTTP y MCP. Las claves de API y los tokens OAuth nunca
 administran nada; su acceso a los proyectos procede de las concesiones al usuario propietario y a su rol (las concesiones a grupos solo se aplican a la sesión interactiva).
 
+### Los proyectos personales nunca están cubiertos por concesiones `*` {#personal-projects}
+
+El agente cliente llena un **proyecto personal** a partir de una carpeta del equipo de un empleado. Solo ese empleado, su propietario,
+lo lee, por cualquier vía: búsqueda, documentos, explorador y grafo, chat de IA, API HTTP, MCP y CLI. Es una excepción a las reglas
+anteriores:
+
+- Las concesiones a todos los proyectos (`*`) y el rol Administrador no lo incluyen. Ninguna concesión puede nombrarlo: los id de
+  proyecto que empiezan por `u-` están reservados para los proyectos personales y no se pueden conceder ni usar para un proyecto de la
+  empresa.
+- Su id es aleatorio (`u-` y diez caracteres) y su nombre solo lo ve su propietario.
+- Los administradores solo ven metadatos: a quién pertenecen los proyectos personales, el número de archivos y bytes, su estado y el
+  estado de sus ejecuciones de indexación. Las entradas de auditoría, las entradas del registro del servidor, las notificaciones y los
+  diagnósticos sobre un proyecto personal conservan sus metadatos, pero no su nombre ni los nombres de sus archivos.
+- Su propietario lo lee, pero no lo gestiona como un proyecto de la empresa: no se le puede añadir ninguna carpeta del servidor, ningún
+  vínculo ni ningún cambio de almacenamiento.
+
 ### El rol limita cada concesión {#the-role-caps-every-grant}
 
 El **rol del usuario es el límite máximo** de cada concesión que le corresponda, ya sea directamente al usuario, a uno de sus roles o a uno de sus

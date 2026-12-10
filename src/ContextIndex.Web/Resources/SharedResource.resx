@@ -7915,4 +7915,7 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>Enter host.docker.internal as the host. On Linux, also start the container with --add-host=host.docker.internal:host-gateway (in Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex installed directly on the machine</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>Installed with the msi, pkg, deb or rpm package or from the archive: localhost is fine when PostgreSQL runs on the same machine.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Project ids that start with 'u-' are reserved for personal projects.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Project '{0}' is a personal project: its folders and links are managed by the client agent only.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Folders synced by the client agent are added by the client agent only.</value></data>
 </root>
