@@ -4,6 +4,7 @@
   "keys": {
     "page": [
       "/",
+      "/account/agent",
       "/account/api-keys",
       "/account/consent",
       "/account/denied",
@@ -25,6 +26,7 @@
       "/admin/ai-models",
       "/admin/ai-models/events",
       "/admin/audit",
+      "/admin/client-agents",
       "/admin/database",
       "/admin/database-connections",
       "/admin/diagnostics",
@@ -412,6 +414,8 @@
       "agent.policy.disabled",
       "agent.policy.enabled",
       "agent.code.created",
+      "agent.code.copied-command",
+      "agent.download.archive",
       "agent.device.revoked.admin",
       "agent.device.revoked.offboarding",
       "agent.device.revoked.self",
@@ -1687,6 +1691,8 @@
       "agents.devices.list.remote",
       "agents.devices.rename.remote",
       "agents.devices.revoke.remote",
+      "agents.policy.set.remote",
+      "agents.policy.show.remote",
       "alerts.ack.remote",
       "alerts.list.remote",
       "api-keys.create.local",

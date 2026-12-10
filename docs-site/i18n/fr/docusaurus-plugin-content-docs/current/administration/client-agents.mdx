@@ -7,10 +7,90 @@ description: "Les agents client en mode Central : codes d'inscription à usage u
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
+import Screenshot from '@site/src/components/Screenshot';
+
 L'**agent client** est un petit programme installé sur l'ordinateur d'un employé qui synchronise les dossiers choisis dans le projet
 personnel de l'utilisateur sur un serveur ContextIndex en mode **Central**. Il est **désactivé par défaut** : un administrateur
 l'active dans la stratégie de l'agent client, qui indique aussi qui peut l'utiliser. Cette page décrit comment les agents sont reliés
 aux comptes et comment leurs appareils sont gérés.
+
+Les utilisateurs connectent leurs ordinateurs depuis leur propre page ([Agent client](../user-guide/client-agent)).
+
+## La page d'administration {#the-administration-page}
+
+Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Elle comporte trois onglets : la
+vue d'ensemble avec les espaces personnels, tous les appareils et la stratégie.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="La page d'administration de l'agent client lorsque la fonctionnalité est désactivée : l'avis, les onglets et la vue d'ensemble"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **L'avis.** Tant que l'agent client est proposé (mode Central) et désactivé, la page explique la fonctionnalité et renvoie vers la
+   stratégie et vers cette documentation. Chaque administrateur le masque pour lui-même avec <span class="ci-ui" data-key="AgentNoticeDismiss">Masquer</span> (journalisé comme
+   `agent.notice-dismissed`) ; il n'est plus affiché une fois la fonctionnalité activée. Tous les administrateurs reçoivent aussi une
+   notification unique lorsque la fonctionnalité devient disponible.
+2. **Les onglets** : vue d'ensemble, appareils et stratégie.
+3. **La vue d'ensemble** : appareils actifs, appareils actifs au cours des dernières 24 heures, utilisateurs, dossiers synchronisés,
+   stockage et dossiers présentant des problèmes (quota dépassé, synchronisation complète nécessaire, suspendu), ainsi que, par
+   utilisateur, les nombres et le stockage de l'espace personnel, jamais de noms, de chemins ni de contenu.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Les appareils de l'agent client de tous les utilisateurs avec propriétaire, plateforme, version de l'agent, dernière activité et le bouton de révocation"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+L'onglet **Appareils** liste les appareils de tous les utilisateurs (métadonnées uniquement) avec un filtre par utilisateur ou par
+appareil. **Révoquer** arrête immédiatement la synchronisation d'un appareil ; le propriétaire en est informé par une notification.
+
+## La stratégie {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="La stratégie de l'agent client : désactivée par défaut, rôles autorisés, limites et analyse des secrets"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+L'onglet **Stratégie** est un formulaire de paramètres avec enregistrement, abandon des modifications et erreurs de champ. Activez la
+fonctionnalité avec <span class="ci-ui" data-key="AgentPolicyEnabled">Agent client activ&#233;</span>.
+
+| Paramètre | Par défaut | Signification |
+|---|---|---|
+| Agent client activé | désactivé | Les utilisateurs peuvent créer des codes d'inscription et les agents connectés peuvent synchroniser. La désactivation arrête chaque agent dès sa requête suivante. |
+| Rôles, groupes, utilisateurs autorisés | aucun | Vide : tous les utilisateurs actifs. Sinon, un utilisateur doit avoir l'un des rôles, appartenir à l'un des groupes du fournisseur d'identité ou figurer parmi les utilisateurs listés. |
+| Quota de stockage par utilisateur | 5120 MB | L'ensemble des projets personnels d'un utilisateur. |
+| Fichier le plus volumineux | 50 MB | Les fichiers plus volumineux restent sur l'ordinateur. |
+| Fichiers par dossier, dossiers synchronisés par utilisateur, appareils par utilisateur | 200000, 10, 5 | Nombres par utilisateur. |
+| Exclusions supplémentaires | aucune | Modèles `.gitignore` en plus des exclusions globales du serveur. |
+| Fichiers qui semblent contenir un secret | ignorer et signaler | Ignorer (rien ne quitte l'ordinateur), téléverser et avertir, ou aucune analyse. |
+| Validité du code d'inscription, validité du code d'installation | 15 minutes, 7 jours | Durée pendant laquelle un code peut être utilisé (une seule fois). |
+| Renouveler les jetons d'appareil, révoquer les appareils inactifs, conserver l'espace d'un utilisateur supprimé | 7, 90, 30 jours | Durées de vie des jetons, des appareils et des espaces. |
+| Indexation personnelle | 1 exécution, 50 % CPU, 60 s, SQLite | Les projets personnels sont indexés dans leur propre file, afin que les projets de l'entreprise ne soient jamais privés de ressources. |
+| Mises à jour de l'agent, version minimale de l'agent | notifier, aucune | Les agents plus anciens que la version minimale sont refusés. |
+
+Chaque modification est journalisée comme `agent.policy-changed` avec les anciennes et les nouvelles valeurs. En ligne de commande :
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` ne modifie que les options indiquées ; `--file policy.json` remplace l'ensemble de la stratégie par le JSON affiché par
+`agents policy show --json`. Via HTTP : `GET` et `PUT /api/v1/admin/client-agents/policy`.
 
 ## Appareils et inscription
 

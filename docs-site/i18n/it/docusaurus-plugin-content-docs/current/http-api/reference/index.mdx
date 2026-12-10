@@ -108,12 +108,12 @@ e altri strumenti possono leggerle:
 | [Amministrazione delle notifiche](./reference/notification-administration) | 14 | Amministratore |
 | [Connettori di database](./reference/database-connectors) | 7 | Amministratore |
 | [Database di gestione](./reference/management-database) | 3 | Amministratore |
-| [Agente client](./reference/client-agent) | 7 | Sessione, Amministratore |
+| [Agente client](./reference/client-agent) | 9 | Sessione, Amministratore |
 | [Log](./reference/logs) | 9 | Amministratore |
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-403 endpoint in 24 gruppi.
+405 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -503,6 +503,8 @@ e altri strumenti possono leggerle:
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revocare uno dei tuoi dispositivi dell'agente client: il suo token di dispositivo smette di funzionare dalla richiesta successiva. | Agente client | Sessione |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | I dispositivi dell'agente client di tutti gli utenti (solo metadati: proprietario, nome, piattaforma, versione dell'agente, registrazione, ultimo accesso, revoca). | Agente client | Amministratore |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revocare il dispositivo dell'agente client di qualsiasi utente: il suo token di dispositivo smette di funzionare dalla richiesta successiva. | Agente client | Amministratore |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | Il criterio dell'agente client: attivo o no, chi può usarlo, quote e limiti, esclusioni, scansione dei segreti, durata di codici e token, indicizzazione personale, aggiornamenti. | Agente client | Amministratore |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Sostituisce il criterio dell'agente client (convalidato; gli errori di campo indicano la proprietà da modificare; registrato nell'audit vecchio → nuovo). | Agente client | Amministratore |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Cercare nelle voci di log memorizzate, dalla più recente (next: il cursore della pagina successiva). | Log | Amministratore |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Monitoraggio in tempo reale: voci successive al cursore 'after' (dalla più recente) e cursore della voce più recente. | Log | Amministratore |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Cartella, dimensioni, file, giorno più vecchio, spazio libero e avvisi dell'archivio dei log. | Log | Amministratore |

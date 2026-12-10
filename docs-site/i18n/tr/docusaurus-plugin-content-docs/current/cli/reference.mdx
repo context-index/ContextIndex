@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 412 komut.
+52 grupta 414 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -137,6 +137,8 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`agents devices list`](#agents-devices-list) | Uzak | İstemci aracı cihazlarını listeler (sizinkileri; --all ile yöneticiler için tüm kullanıcılarınkini). |
 | [`agents devices rename`](#agents-devices-rename) | Uzak | Bir istemci aracı cihazının adını değiştirir. |
 | [`agents devices revoke`](#agents-devices-revoke) | Uzak | Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı). |
+| [`agents policy show`](#agents-policy-show) | Uzak | İstemci aracı ilkesini gösterir (yöneticiler). |
+| [`agents policy set`](#agents-policy-set) | Uzak | İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur). |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
 | [`models download`](#models-download) | Yerel veya uzak | Yerleşik bir embedding modelini indirir (varsayılan: multilingual-e5-small); lisans koşulları --accept-license gerektirir. |
 | [`models verify`](#models-verify) | Yerel veya uzak | Kurulu bir embedding modelinin dosyalarını özetlerine göre doğrular (eşleşmezlerse çıkış kodu 1). |
@@ -2734,6 +2736,48 @@ contextindex agents devices revoke <id>
 | Mod | Uzak |
 | HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
 | Denetim kaydı | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+İstemci aracı ilkesini gösterir (yöneticiler).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/admin/client-agents/policy` |
+| Denetim kaydı | Yok |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `PUT /api/v1/admin/client-agents/policy` |
+| Denetim kaydı | `agent.policy-changed` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--enabled <true\|false>` | İstemci aracını açar veya kapatır. |
+| `--allowed-roles <list>` | Kullanabilecek roller, virgülle ayrılmış (boş: role göre kısıtlama yok). |
+| `--allowed-groups <list>` | Kullanabilecek kimlik sağlayıcı grupları, virgülle ayrılmış. |
+| `--allowed-users <list>` | Kullanabilecek kullanıcı kimlikleri veya kullanıcı adları, virgülle ayrılmış. |
+| `--quota-mb <number>` | Kullanıcı başına depolama kotası (MB). |
+| `--max-file-mb <number>` | Aracın yüklediği en büyük dosya (MB). |
+| `--max-devices <number>` | Kullanıcı başına cihaz sayısı. |
+| `--max-folders <number>` | Kullanıcı başına eşitlenen klasör sayısı. |
+| `--code-minutes <number>` | Bir kayıt kodunun geçerlilik süresi (dakika). |
+| `--secret-scan <skip\|warn\|off>` | Aracın gizli bilgi içerdiği görünen bir dosyayla ne yapacağı. |
+| `--file <path>` | İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir. |
 
 ## `models` {#models}
 

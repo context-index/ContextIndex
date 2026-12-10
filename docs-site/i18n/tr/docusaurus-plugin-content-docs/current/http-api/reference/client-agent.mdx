@@ -19,6 +19,8 @@ cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıc�
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Oturum |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal). | Yönetici |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Yönetici |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | Yönetici |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | Yönetici |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -296,6 +298,79 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/%3Cid%3E"
 ```
 
+## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
+
+İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
+
+İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
 ## Şemalar {#schemas}
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
@@ -317,6 +392,42 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `tokenIssuedAt` | dize (date-time) | evet |  |
 | `revokedAt` | dize (date-time), null olabilir | evet |  |
 | `revokedReason` | dize, null olabilir | evet |  |
+
+### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `maxConcurrentRuns` | tam sayı (int32) | hayır |  |
+| `cpuLimitPercent` | tam sayı (int32) | hayır |  |
+| `debounceSeconds` | tam sayı (int32) | hayır |  |
+| `storageProvider` | dize | hayır |  |
+
+### `ClientAgentPolicy` {#schema-clientagentpolicy}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | hayır |  |
+| `allowedRoles` | dize dizisi | hayır |  |
+| `allowedGroups` | dize dizisi | hayır |  |
+| `allowedUsers` | dize dizisi | hayır |  |
+| `quotaBytesPerUser` | tam sayı (int64) | hayır |  |
+| `maxFileBytes` | tam sayı (int64) | hayır |  |
+| `maxFilesPerSource` | tam sayı (int32) | hayır |  |
+| `maxSourcesPerUser` | tam sayı (int32) | hayır |  |
+| `maxDevicesPerUser` | tam sayı (int32) | hayır |  |
+| `extraExcludePatterns` | dize dizisi | hayır |  |
+| `secretScan` | dize | hayır |  |
+| `enrollmentCodeMinutes` | tam sayı (int32) | hayır |  |
+| `installerCodeDays` | tam sayı (int32) | hayır |  |
+| `tokenRotationDays` | tam sayı (int32) | hayır |  |
+| `deviceInactiveDays` | tam sayı (int32) | hayır |  |
+| `offboardingRetentionDays` | tam sayı (int32) | hayır |  |
+| `adminContentAccess` | mantıksal | hayır |  |
+| `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | hayır |  |
+| `autoUpdate` | dize | hayır |  |
+| `minimumAgentVersion` | dize, null olabilir | hayır |  |
+| `changedAt` | dize (date-time), null olabilir | hayır |  |
+| `changedBy` | dize, null olabilir | hayır |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 

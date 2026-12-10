@@ -242,6 +242,32 @@ public sealed class ClientAgentEndpointTests
     }
 
     [Fact]
+    public async Task Administrators_read_and_replace_the_policy_over_http_with_field_errors()
+    {
+        await using var factory = new Factory();
+        await factory.EnsureAdminAsync();
+        await factory.CreateUserAsync("alice", Roles.Reader);
+        var admin = await factory.LoginAsync("admin", WebTestFactory.AdminPassword);
+        var alice = await factory.LoginAsync("alice", WebTestFactory.UserPassword);
+
+        var policy = (await admin.GetFromJsonAsync<ClientAgentPolicy>("/api/v1/admin/client-agents/policy"))!;
+        Assert.False(policy.Enabled);
+        Assert.Equal(5 * ClientAgentPolicy.GiB, policy.QuotaBytesPerUser);
+        Assert.Equal(HttpStatusCode.Forbidden, (await alice.GetAsync("/api/v1/admin/client-agents/policy")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await alice.PutAsJsonAsync("/api/v1/admin/client-agents/policy", policy with { Enabled = true })).StatusCode);
+
+        var invalid = await admin.PutAsJsonAsync("/api/v1/admin/client-agents/policy", policy with { MaxDevicesPerUser = 0 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Contains("MaxDevicesPerUser", await invalid.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+
+        var saved = await admin.PutAsJsonAsync("/api/v1/admin/client-agents/policy", policy with { Enabled = true, AllowedGroups = ["developers"] });
+        Assert.True(saved.IsSuccessStatusCode, await saved.Content.ReadAsStringAsync());
+        var current = (await admin.GetFromJsonAsync<ClientAgentPolicy>("/api/v1/admin/client-agents/policy"))!;
+        Assert.True(current.Enabled);
+        Assert.Equal(["developers"], current.AllowedGroups);
+    }
+
+    [Fact]
     public void Guessing_around_one_code_is_limited_per_code_prefix()
     {
         using var throttle = new AgentEnrollThrottle(2, TimeSpan.FromMinutes(5));

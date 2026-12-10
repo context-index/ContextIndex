@@ -7,10 +7,90 @@ description: "Client-Agents im Modus Central: einmalige Registrierungscodes, Ger
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
+import Screenshot from '@site/src/components/Screenshot';
+
 Der **Client-Agent** ist ein kleines Programm auf dem Computer eines Mitarbeiters, das ausgewählte Ordner in das persönliche Projekt
 des Benutzers auf einem ContextIndex-Server im Modus **Central** synchronisiert. Er ist **standardmässig ausgeschaltet**: Ein
 Administrator schaltet ihn in der Richtlinie des Client-Agents ein, die auch festlegt, wer ihn verwenden darf. Diese Seite beschreibt,
 wie Agents mit Konten verbunden und wie ihre Geräte verwaltet werden.
+
+Benutzer verbinden ihre Computer auf ihrer eigenen Seite ([Client-Agent](../user-guide/client-agent)).
+
+## Die Administrationsseite {#the-administration-page}
+
+Öffne <span class="ci-ui" data-key="NavClientAgents">Client-Agents</span> in der Seitenleiste unter Administration (Adresse `/admin/client-agents`). Die Seite hat drei Registerkarten: die
+Übersicht mit den persönlichen Bereichen, alle Geräte und die Richtlinie.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="Die Administrationsseite des Client-Agents, solange die Funktion ausgeschaltet ist: der Hinweis, die Registerkarten und die Übersicht"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **Der Hinweis.** Solange der Client-Agent angeboten wird (Modus Central) und ausgeschaltet ist, erklärt die Seite die Funktion und
+   verlinkt auf die Richtlinie und auf diese Dokumentation. Jeder Administrator blendet ihn mit <span class="ci-ui" data-key="AgentNoticeDismiss">Ausblenden</span> für sich aus
+   (protokolliert als `agent.notice-dismissed`); sobald die Funktion eingeschaltet ist, wird er nicht mehr angezeigt. Alle Administratoren
+   erhalten ausserdem eine einmalige Benachrichtigung, wenn die Funktion verfügbar wird.
+2. **Die Registerkarten**: Übersicht, Geräte und Richtlinie.
+3. **Die Übersicht**: aktive Geräte, in den letzten 24 Stunden aktive Geräte, Benutzer, synchronisierte Ordner, Speicher und Ordner mit
+   Problemen (Kontingent überschritten, vollständige Synchronisierung nötig, ausgesetzt) sowie pro Benutzer die Anzahlen und der Speicher
+   des persönlichen Bereichs, nie Namen, Pfade oder Inhalte.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Die Client-Agent-Geräte aller Benutzer mit Besitzer, Plattform, Agent-Version, zuletzt gesehen und der Schaltfläche zum Widerrufen"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+Die Registerkarte **Geräte** listet die Geräte aller Benutzer auf (nur Metadaten), mit einem Filter nach Benutzer oder Gerät.
+**Widerrufen** stoppt die Synchronisierung eines Geräts sofort; der Besitzer wird per Benachrichtigung informiert.
+
+## Die Richtlinie {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="Die Richtlinie des Client-Agents: standardmässig ausgeschaltet, zugelassene Rollen, Grenzen und die Geheimnisprüfung"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+Die Registerkarte **Richtlinie** ist ein Einstellungsformular mit Speichern, Verwerfen und Feldfehlern. Schalte die Funktion mit
+<span class="ci-ui" data-key="AgentPolicyEnabled">Client-Agent eingeschaltet</span> ein.
+
+| Einstellung | Standard | Bedeutung |
+|---|---|---|
+| Client-Agent eingeschaltet | aus | Benutzer dürfen Registrierungscodes erstellen, und verbundene Agents dürfen synchronisieren. Das Ausschalten stoppt jeden Agent mit seiner nächsten Anfrage. |
+| Zugelassene Rollen, Gruppen, Benutzer | keine | Leer: jeder aktive Benutzer. Andernfalls braucht ein Benutzer eine der Rollen oder eine der Gruppen des Identitätsanbieters oder muss in der Liste der Benutzer stehen. |
+| Speicherkontingent pro Benutzer | 5120 MB | Die persönlichen Projekte eines Benutzers zusammen. |
+| Grösste Datei | 50 MB | Grössere Dateien bleiben auf dem Computer. |
+| Dateien pro Ordner, synchronisierte Ordner pro Benutzer, Geräte pro Benutzer | 200000, 10, 5 | Anzahlen pro Benutzer. |
+| Zusätzliche Ausschlüsse | keine | `.gitignore`-Muster zusätzlich zu den globalen Ausschlüssen des Servers. |
+| Dateien, die ein Geheimnis zu enthalten scheinen | überspringen und melden | Überspringen (nichts verlässt den Computer), hochladen und warnen oder keine Prüfung. |
+| Gültigkeit des Registrierungscodes, Gültigkeit des Installer-Codes | 15 Minuten, 7 Tage | Wie lange ein Code (einmal) verwendet werden kann. |
+| Geräte-Tokens rotieren, inaktive Geräte widerrufen, Bereich eines gelöschten Benutzers aufbewahren | 7, 90, 30 Tage | Lebensdauer von Tokens, Geräten und Bereichen. |
+| Persönliche Indizierung | 1 Lauf, 50 % CPU, 60 s, SQLite | Persönliche Projekte werden in einer eigenen Spur indiziert, sodass Firmenprojekte nie ausgebremst werden. |
+| Agent-Updates, minimale Agent-Version | benachrichtigen, keine | Agents, die älter als die Mindestversion sind, werden abgewiesen. |
+
+Jede Änderung wird als `agent.policy-changed` mit den alten und neuen Werten protokolliert. Über die Befehlszeile:
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` ändert nur die angegebenen Optionen; `--file policy.json` ersetzt die gesamte Richtlinie durch das JSON, das
+`agents policy show --json` ausgibt. Über HTTP: `GET` und `PUT /api/v1/admin/client-agents/policy`.
 
 ## Geräte und Registrierung
 

@@ -7,10 +7,89 @@ description: "Central modunda istemci araçları: tek kullanımlık kayıt kodla
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
+import Screenshot from '@site/src/components/Screenshot';
+
 **İstemci aracı**, bir çalışanın bilgisayarında çalışan ve seçilen klasörleri **Central** modundaki bir ContextIndex sunucusunda
 kullanıcının kişisel projesine eşitleyen küçük bir programdır. **Varsayılan olarak kapalıdır**: bir yönetici onu istemci aracı
 ilkesinde açar; ilke, aracı kimlerin kullanabileceğini de belirler. Bu sayfa, araçların hesaplara nasıl bağlandığını ve cihazlarının
 nasıl yönetildiğini açıklar.
+
+Kullanıcılar bilgisayarlarını kendi sayfalarında bağlar ([İstemci aracı](../user-guide/client-agent)).
+
+## Yönetim sayfası {#the-administration-page}
+
+Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sayfanın üç sekmesi vardır:
+kişisel alanlarla birlikte genel bakış, tüm cihazlar ve ilke.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="Özellik kapalıyken istemci aracı yönetim sayfası: bilgilendirme notu, sekmeler ve genel bakış"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **Bilgilendirme notu.** İstemci aracı sunulduğu (Central modu) ve kapalı olduğu sürece sayfa özelliği açıklar ve ilkeye ve bu
+   belgelere bağlantı verir. Her yönetici notu kendisi için <span class="ci-ui" data-key="AgentNoticeDismiss">Kapat</span> ile kapatır (`agent.notice-dismissed` olarak
+   denetlenir); özellik açıldıktan sonra not gösterilmez. Ayrıca özellik kullanılabilir hale geldiğinde tüm yöneticiler tek seferlik
+   bir bildirim alır.
+2. **Sekmeler**: genel bakış, cihazlar ve ilke.
+3. **Genel bakış**: etkin cihazlar, son 24 saatte etkin olan cihazlar, kullanıcılar, eşitlenen klasörler, depolama alanı ve sorunlu
+   klasörler (kota aşıldı, tam eşitleme gerekli, askıya alındı); ayrıca kullanıcı başına kişisel alanın sayıları ve depolama alanı,
+   asla adlar, yollar veya içerik değil.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="Tüm kullanıcıların istemci aracı cihazları: sahip, platform, araç sürümü, son görülme ve iptal düğmesi"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+**Cihazlar** sekmesi, tüm kullanıcıların cihazlarını (yalnızca meta veriler) kullanıcıya veya cihaza göre bir filtreyle listeler.
+**İptal et**, bir cihazın eşitlemesini hemen durdurur; cihazın sahibi bir bildirimle haberdar edilir.
+
+## İlke {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="İstemci aracı ilkesi: varsayılan olarak kapalı, izin verilen roller, sınırlar ve gizli bilgi taraması"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+**İlke** sekmesi; kaydetme, vazgeçme ve alan hataları içeren bir ayarlar formudur. Özelliği <span class="ci-ui" data-key="AgentPolicyEnabled">İstemci aracı a&#231;ık</span> ile açın.
+
+| Ayar | Varsayılan | Anlamı |
+|---|---|---|
+| İstemci aracı açık | kapalı | Kullanıcılar kayıt kodları oluşturabilir ve bağlı araçlar eşitleme yapabilir. Kapatıldığında her araç bir sonraki isteğinde durur. |
+| İzin verilen roller, gruplar, kullanıcılar | yok | Boşsa: her etkin kullanıcı. Aksi halde kullanıcının rollerden birine sahip olması, kimlik sağlayıcı gruplarından birinde bulunması veya listelenen kullanıcılar arasında yer alması gerekir. |
+| Kullanıcı başına depolama kotası | 5120 MB | Bir kullanıcının kişisel projelerinin toplamı. |
+| En büyük dosya | 50 MB | Daha büyük dosyalar bilgisayarda kalır. |
+| Klasör başına dosya, kullanıcı başına eşitlenen klasör, kullanıcı başına cihaz | 200000, 10, 5 | Kullanıcı başına sayılar. |
+| Ek hariç tutmalar | yok | Sunucunun genel hariç tutmalarına ek olarak `.gitignore` kalıpları. |
+| Gizli bilgi içeriyor gibi görünen dosyalar | atla ve bildir | Atla (bilgisayardan hiçbir şey çıkmaz), yükle ve uyar veya tarama yapma. |
+| Kayıt kodu geçerliliği, yükleyici kodu geçerliliği | 15 dakika, 7 gün | Bir kodun ne kadar süre kullanılabileceği (bir kez). |
+| Cihaz belirteçlerini yenileme, etkin olmayan cihazları iptal etme, silinen bir kullanıcının alanını saklama | 7, 90, 30 gün | Belirteçlerin, cihazların ve alanların ömürleri. |
+| Kişisel dizinleme | 1 çalıştırma, 50 % CPU, 60 s, SQLite | Kişisel projeler kendi kulvarlarında dizinlenir; böylece şirket projeleri asla kaynaksız kalmaz. |
+| Araç güncellemeleri, en düşük araç sürümü | bildir, yok | En düşük sürümden eski araçlar reddedilir. |
+
+Her değişiklik, eski ve yeni değerlerle birlikte `agent.policy-changed` olarak denetlenir. Komut satırından:
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` yalnızca verdiğiniz seçenekleri değiştirir; `--file policy.json` ilkenin tamamını
+`agents policy show --json` komutunun yazdırdığı JSON ile değiştirir. HTTP üzerinden: `GET` ve `PUT /api/v1/admin/client-agents/policy`.
 
 ## Cihazlar ve kayıt
 

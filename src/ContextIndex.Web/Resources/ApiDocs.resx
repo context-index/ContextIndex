@@ -1563,4 +1563,6 @@ declarations are an approval and policy layer, not a sandbox.</value></data>
   <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Withdraw an unused enrollment code before it expires.</value></data>
   <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Your client agent devices: name, platform, agent version, last seen, how they were enrolled (revoked ones with includeRevoked=true).</value></data>
   <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (default) is valid for the minutes of the client agent policy, installer for its days. The code works once, only for the caller, and only while the client agent policy is on and allows the caller.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>Replace the client agent policy (validated; field errors name the property to change; audited old → new).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates.</value></data>
 </root>

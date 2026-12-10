@@ -14,7 +14,7 @@
 @inject ContextIndex.Web.Chat.ChatActivityState ChatActivity
 
 <SideNav data-ui-id="layout.sidebar" Collapsed="Collapsed" IsAdministrator="IsAdministrator" InstanceLabel="@InstanceLabel" Badges="badges"
-         Hidden="@(Options.Support.Enabled ? null : SupportHidden)">
+         Hidden="@(hidden ?? (Options.Support.Enabled ? null : SupportHidden))">
     <Switcher><ProjectSwitcher /></Switcher>
     <Extra><PluginNavSection Collapsed="Collapsed" /></Extra>
     <Footer>

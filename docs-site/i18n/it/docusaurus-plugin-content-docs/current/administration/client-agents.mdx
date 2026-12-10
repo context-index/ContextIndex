@@ -7,10 +7,90 @@ description: "Gli agenti client in modalità Central: codici di registrazione mo
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
+import Screenshot from '@site/src/components/Screenshot';
+
 L'**agente client** è un piccolo programma sul computer di un dipendente che sincronizza le cartelle scelte nel progetto personale
 dell'utente su un server ContextIndex in modalità **Central**. È **disattivato per impostazione predefinita**: un amministratore lo
 attiva nel criterio dell'agente client, che stabilisce anche chi può usarlo. Questa pagina descrive come gli agenti vengono collegati
 agli account e come vengono gestiti i loro dispositivi.
+
+Gli utenti collegano i propri computer dalla loro pagina ([Agente client](../user-guide/client-agent)).
+
+## La pagina di amministrazione {#the-administration-page}
+
+Apri <span class="ci-ui" data-key="NavClientAgents">Agenti client</span> nella barra laterale, sotto Amministrazione (indirizzo `/admin/client-agents`). Ha tre schede: la panoramica
+con le aree personali, tutti i dispositivi e il criterio.
+
+<Screenshot
+  name="client-agents/admin-notice"
+  alt="La pagina di amministrazione dell'agente client mentre la funzionalità è disattivata: l'avviso, le schede e la panoramica"
+  marks={[
+    {n: 1, region: 'notice'},
+    {n: 2, region: 'tabs'},
+    {n: 3, region: 'overview'},
+  ]}
+/>
+
+1. **L'avviso.** Finché l'agente client è offerto (modalità Central) e disattivato, la pagina spiega la funzionalità e rimanda al
+   criterio e a questa documentazione. Ogni amministratore lo chiude per sé con <span class="ci-ui" data-key="AgentNoticeDismiss">Ignora</span> (registrato nell'audit come
+   `agent.notice-dismissed`); non viene più mostrato una volta attivata la funzionalità. Tutti gli amministratori ricevono inoltre una
+   notifica una tantum quando la funzionalità diventa disponibile.
+2. **Le schede**: panoramica, dispositivi e criterio.
+3. **La panoramica**: dispositivi attivi, dispositivi attivi nelle ultime 24 ore, utenti, cartelle sincronizzate, spazio di archiviazione
+   e cartelle con problemi (quota superata, sincronizzazione completa necessaria, sospese) e, per ogni utente, i conteggi e lo spazio di
+   archiviazione dell'area personale, mai nomi, percorsi o contenuti.
+
+<Screenshot
+  name="client-agents/admin-devices"
+  alt="I dispositivi dell'agente client di tutti gli utenti con proprietario, piattaforma, versione dell'agente, ultimo accesso e il pulsante di revoca"
+  marks={[
+    {n: 1, region: 'filter'},
+    {n: 2, region: 'devices'},
+  ]}
+/>
+
+La scheda **dispositivi** elenca i dispositivi di tutti gli utenti (solo metadati) con un filtro per utente o dispositivo. **Revoca**
+interrompe subito la sincronizzazione di un dispositivo; il proprietario viene informato con una notifica.
+
+## Il criterio {#the-policy}
+
+<Screenshot
+  name="client-agents/admin-policy"
+  alt="Il criterio dell'agente client: disattivato per impostazione predefinita, ruoli consentiti, limiti e la scansione dei segreti"
+  marks={[
+    {n: 1, region: 'enabled'},
+    {n: 2, region: 'roles'},
+    {n: 3, region: 'quota'},
+    {n: 4, region: 'secret-scan'},
+  ]}
+/>
+
+La scheda **criterio** è un modulo di impostazioni con salvataggio, annullamento delle modifiche ed errori dei campi. Attiva la
+funzionalità con <span class="ci-ui" data-key="AgentPolicyEnabled">Agente client attivo</span>.
+
+| Impostazione | Predefinito | Significato |
+|---|---|---|
+| Agente client attivo | disattivato | Gli utenti possono creare codici di registrazione e gli agenti collegati possono sincronizzare. Disattivandolo, ogni agente si ferma alla richiesta successiva. |
+| Ruoli, gruppi, utenti consentiti | nessuno | Vuoto: tutti gli utenti attivi. Altrimenti un utente deve avere uno dei ruoli, appartenere a uno dei gruppi del provider di identità o essere tra gli utenti elencati. |
+| Quota di archiviazione per utente | 5120 MB | I progetti personali di un utente nel loro insieme. |
+| File più grande | 50 MB | I file più grandi restano sul computer. |
+| File per cartella, cartelle sincronizzate per utente, dispositivi per utente | 200000, 10, 5 | Conteggi per utente. |
+| Esclusioni aggiuntive | nessuna | Pattern `.gitignore` in aggiunta alle esclusioni globali del server. |
+| File che sembrano contenere un segreto | salta e segnala | Salta (nulla lascia il computer), carica e avvisa, oppure nessuna scansione. |
+| Validità del codice di registrazione, validità del codice di installazione | 15 minuti, 7 giorni | Per quanto tempo un codice può essere usato (una sola volta). |
+| Rotazione dei token di dispositivo, revoca dei dispositivi inattivi, conservazione dell'area di un utente eliminato | 7, 90, 30 giorni | Durata di token, dispositivi e aree. |
+| Indicizzazione personale | 1 esecuzione, 50 % CPU, 60 s, SQLite | I progetti personali vengono indicizzati in una corsia separata, così i progetti aziendali non restano mai senza risorse. |
+| Aggiornamenti dell'agente, versione minima dell'agente | notifica, nessuna | Gli agenti con una versione precedente a quella minima vengono rifiutati. |
+
+Ogni modifica viene registrata nell'audit come `agent.policy-changed` con i valori precedenti e quelli nuovi. Dalla riga di comando:
+
+```bash
+contextindex agents policy show
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+```
+
+`agents policy set` modifica solo le opzioni che specifichi; `--file policy.json` sostituisce l'intero criterio con il JSON stampato da
+`agents policy show --json`. Via HTTP: `GET` e `PUT /api/v1/admin/client-agents/policy`.
 
 ## Dispositivi e registrazione
 

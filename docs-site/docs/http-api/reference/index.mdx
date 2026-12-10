@@ -109,12 +109,12 @@ and other tools can read them too:
 | [Notification administration](./reference/notification-administration) | 14 | Administrator |
 | [Database connectors](./reference/database-connectors) | 7 | Administrator |
 | [Management database](./reference/management-database) | 3 | Administrator |
-| [Client agent](./reference/client-agent) | 7 | Session, Administrator |
+| [Client agent](./reference/client-agent) | 9 | Session, Administrator |
 | [Logs](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-403 endpoints in 24 groups.
+405 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -504,6 +504,8 @@ and other tools can read them too:
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revoke one of your client agent devices: its device token stops working with its next request. | Client agent | Session |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Every user's client agent devices (metadata only: owner, name, platform, agent version, enrolled, last seen, revoked). | Client agent | Administrator |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revoke any user's client agent device: its device token stops working with its next request. | Client agent | Administrator |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates. | Client agent | Administrator |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Replace the client agent policy (validated; field errors name the property to change; audited old → new). | Client agent | Administrator |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Search the stored log entries, newest first (next: the cursor of the following page). | Logs | Administrator |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Live tail: entries after the cursor 'after' (newest first) and the cursor of the newest entry. | Logs | Administrator |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Folder, sizes, files, oldest day, free space and warnings of the log store. | Logs | Administrator |

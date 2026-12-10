@@ -19,6 +19,8 @@ toc_max_heading_level: 2
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | إبطال أحد أجهزتك لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | جلسة |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال). | مسؤول |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | إبطال جهاز وكيل العميل لأي مستخدم: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | مسؤول |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات. | مسؤول |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة). | مسؤول |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -296,6 +298,79 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/%3Cid%3E"
 ```
 
+## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
+
+سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
+
+يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
 ## المخططات {#schemas}
 
 كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
@@ -317,6 +392,42 @@ curl -X DELETE \
 | `tokenIssuedAt` | سلسلة نصية (date-time) | نعم |  |
 | `revokedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 | `revokedReason` | سلسلة نصية، يقبل null | نعم |  |
+
+### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `maxConcurrentRuns` | عدد صحيح (int32) | لا |  |
+| `cpuLimitPercent` | عدد صحيح (int32) | لا |  |
+| `debounceSeconds` | عدد صحيح (int32) | لا |  |
+| `storageProvider` | سلسلة نصية | لا |  |
+
+### `ClientAgentPolicy` {#schema-clientagentpolicy}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | قيمة منطقية | لا |  |
+| `allowedRoles` | مصفوفة من السلاسل النصية | لا |  |
+| `allowedGroups` | مصفوفة من السلاسل النصية | لا |  |
+| `allowedUsers` | مصفوفة من السلاسل النصية | لا |  |
+| `quotaBytesPerUser` | عدد صحيح (int64) | لا |  |
+| `maxFileBytes` | عدد صحيح (int64) | لا |  |
+| `maxFilesPerSource` | عدد صحيح (int32) | لا |  |
+| `maxSourcesPerUser` | عدد صحيح (int32) | لا |  |
+| `maxDevicesPerUser` | عدد صحيح (int32) | لا |  |
+| `extraExcludePatterns` | مصفوفة من السلاسل النصية | لا |  |
+| `secretScan` | سلسلة نصية | لا |  |
+| `enrollmentCodeMinutes` | عدد صحيح (int32) | لا |  |
+| `installerCodeDays` | عدد صحيح (int32) | لا |  |
+| `tokenRotationDays` | عدد صحيح (int32) | لا |  |
+| `deviceInactiveDays` | عدد صحيح (int32) | لا |  |
+| `offboardingRetentionDays` | عدد صحيح (int32) | لا |  |
+| `adminContentAccess` | قيمة منطقية | لا |  |
+| `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | لا |  |
+| `autoUpdate` | سلسلة نصية | لا |  |
+| `minimumAgentVersion` | سلسلة نصية، يقبل null | لا |  |
+| `changedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `changedBy` | سلسلة نصية، يقبل null | لا |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 

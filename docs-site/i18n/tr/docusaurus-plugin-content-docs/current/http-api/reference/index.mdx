@@ -108,12 +108,12 @@ ve diğer araçlar da bunları okuyabilir:
 | [Bildirim yönetimi](./reference/notification-administration) | 14 | Yönetici |
 | [Veritabanı bağlayıcıları](./reference/database-connectors) | 7 | Yönetici |
 | [Yönetim veritabanı](./reference/management-database) | 3 | Yönetici |
-| [İstemci aracı](./reference/client-agent) | 7 | Oturum, Yönetici |
+| [İstemci aracı](./reference/client-agent) | 9 | Oturum, Yönetici |
 | [Günlükler](./reference/logs) | 9 | Yönetici |
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 403 uç nokta.
+24 grupta 405 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -503,6 +503,8 @@ ve diğer araçlar da bunları okuyabilir:
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | İstemci aracı | Oturum |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal). | İstemci aracı | Yönetici |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | İstemci aracı | Yönetici |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | İstemci aracı | Yönetici |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | İstemci aracı | Yönetici |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Saklanan günlük kayıtlarında ara, en yenisi önce (next: sonraki sayfanın imleci). | Günlükler | Yönetici |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Canlı izleme: 'after' imlecinden sonraki kayıtlar (en yenisi önce) ve en yeni kaydın imleci. | Günlükler | Yönetici |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Günlük deposunun klasörü, boyutları, dosyaları, en eski günü, boş alanı ve uyarıları. | Günlükler | Yönetici |
