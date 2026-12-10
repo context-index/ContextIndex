@@ -7905,4 +7905,19 @@
   <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Gli id di progetto che iniziano con «u-» sono riservati ai progetti personali.</value></data>
   <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Il progetto «{0}» è un progetto personale: solo l'agente client ne gestisce le cartelle e i collegamenti.</value></data>
   <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Le cartelle sincronizzate dall'agente client vengono aggiunte solo dall'agente client.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>L'agente client è disponibile solo su un server in modalità centralizzata.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>L'agente client è disattivato su questo server. Chiedi a un amministratore di attivarlo.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>Il criterio dell'agente client non consente a questo utente di usare l'agente client.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>Il codice di registrazione non è valido, è scaduto o è già stato usato. Crea un nuovo codice nel tuo account.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Codice di registrazione non trovato.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Solo gli amministratori possono creare codici di registrazione per altri utenti.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Questo account ha già {0} dispositivi connessi, il massimo. Rimuovi prima un dispositivo nel tuo account.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Dispositivo non trovato.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>Il nome del dispositivo deve avere da 1 a 64 caratteri senza caratteri di controllo.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} è obbligatorio e può avere al massimo {1} caratteri.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Conferma la rotazione con il nuovo token del dispositivo.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Questo agente ({0}) è precedente alla versione più vecchia accettata dal server ({1}). Aggiorna l'agente.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Nuovo dispositivo dell'agente client</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Nuovo dispositivo {0} connesso</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Un agente client è stato connesso al tuo account. Se non sei stato tu, revoca il dispositivo.</value></data>
 </root>

@@ -7905,4 +7905,19 @@
   <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>معرّفات المشاريع التي تبدأ بـ 'u-' محجوزة للمشاريع الشخصية.</value></data>
   <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>المشروع '{0}' مشروع شخصي: لا يدير مجلداته وروابطه إلا وكيل العميل.</value></data>
   <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>لا يضيف المجلدات التي يزامنها وكيل العميل إلا وكيل العميل نفسه.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>لا يتوفر وكيل العميل إلا على خادم يعمل في الوضع المركزي.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>وكيل العميل معطَّل على هذا الخادم. اطلب من أحد المسؤولين تشغيله.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>لا تسمح سياسة وكيل العميل لهذا المستخدم باستخدام وكيل العميل.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>رمز التسجيل غير صالح أو انتهت صلاحيته أو سبق استخدامه. أنشئ رمزًا جديدًا في حسابك.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>لم يُعثر على رمز التسجيل.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين إنشاء رموز تسجيل لمستخدمين آخرين.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>لدى هذا الحساب بالفعل {0} من الأجهزة المتصلة، وهو الحد الأقصى. أزل جهازًا من حسابك أولًا.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>لم يُعثر على الجهاز.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>يجب أن يتكون اسم الجهاز من 1 إلى 64 حرفًا دون أحرف تحكم.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>الحقل {0} مطلوب، ولا يجوز أن يتجاوز {1} حرفًا.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>أكِّد التدوير باستخدام الرمز المميز الجديد للجهاز.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>هذا الوكيل ({0}) أقدم من أقدم إصدار يقبله الخادم ({1}). حدِّث الوكيل.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>جهاز جديد لوكيل العميل</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>اتصال جهاز جديد {0}</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>تم ربط وكيل عميل بحسابك. إذا لم تكن أنت من فعل ذلك، فأبطل الجهاز.</value></data>
 </root>

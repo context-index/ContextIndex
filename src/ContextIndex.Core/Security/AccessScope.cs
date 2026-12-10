@@ -44,6 +44,8 @@ public static class ContextIndexClaims
     public const string ExternalAuthenticatedAt = "contextindex:external_auth_at";
     /// <summary>When the session signed in (Unix seconds): changes of sign-in methods shortly after a sign-in need no new confirmation.</summary>
     public const string AuthenticatedAt = "contextindex:auth_at";
+    /// <summary>The client agent device of a request with a device token (auth method <c>device</c>; only on <c>/api/agent/v1</c>).</summary>
+    public const string DeviceId = "contextindex:device_id";
 }
 
 public enum AccessLevel { None = 0, Read = 1, Manage = 2 }

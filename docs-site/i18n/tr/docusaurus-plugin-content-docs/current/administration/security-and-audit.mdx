@@ -766,6 +766,14 @@ okuma işlemleridir (dışa aktarma ve indirme).
 |---|---|
 | `agent.policy-changed` | İstemci aracı ilkesi değiştirildi (etkinlik, izin verilen roller, gruplar ve kullanıcılar, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler: eski → yeni). |
 | `agent.notice-raised` | Yöneticilere istemci aracının kullanılabilir ve kapalı olduğu bir kez bildirildi (Central modu, ilke kapalı). |
+| `agent.code-created` | İstemci aracı için tek kullanımlık bir kayıt kodu oluşturuldu (sahibi, amaç interactive veya installer, son geçerlilik; yalnızca karması saklanır). |
+| `agent.code-revoked` | Kullanılmamış bir kayıt kodu süresi dolmadan geri çekildi. |
+| `agent.enrollment-failed` | Bir istemci aracı kaydolamadı (geçersiz, süresi dolmuş veya daha önce kullanılmış kod, sahibi devre dışı veya izinli değil, cihaz sınırı, ilke kapalı). |
+| `agent.device-enrolled` | Bir istemci aracı sahibinin cihazı olarak kaydoldu (ad, platform, araç sürümü; cihaz belirteci araca yalnızca bir kez gösterilir). |
+| `agent.device-renamed` | Bir istemci aracı cihazının adı değiştirildi (eski → yeni ad). |
+| `agent.device-revoked` | Bir istemci aracı cihazı iptal edildi: cihaz belirteci hemen çalışmayı bırakır (sahibi, aracın oturumu kapatması, bir yönetici, kullanıcının ayrılması veya etkinsizlik nedeniyle). |
+| `agent.token-rotated` | Bir istemci aracı yenilenen cihaz belirtecini onayladı; önceki belirteç artık çalışmıyor. |
+| `agent.token-reuse-detected` | Yerine yenisi verilmiş bir cihaz belirteci yenilemeden sonra kullanıldı: cihaz iptal edildi (belirtecin kopyalandığından şüpheleniliyor). |
 
 Yeniden adlandırılan eylemler (eski kayıtlar eski adı korur; filtreler her ikisini de bulur): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

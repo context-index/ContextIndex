@@ -108,11 +108,12 @@ e outras ferramentas também as possam ler:
 | [Administração das notificações](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de base de dados](./reference/database-connectors) | 7 | Administrador |
 | [Base de dados de gestão](./reference/management-database) | 3 | Administrador |
+| [Agente cliente](./reference/client-agent) | 7 | Sessão, Administrador |
 | [Registos](./reference/logs) | 9 | Administrador |
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-396 endpoints em 23 grupos.
+403 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -495,6 +496,13 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | A base de dados de gestão em uso e uma seleção guardada à espera de um reinício (nunca uma cadeia de ligação). | Base de dados de gestão | Administrador |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Testar uma base de dados de gestão: acessível, suportada, pgvector e, no PostgreSQL, se a função pode criar bases de dados (CREATEDB). | Base de dados de gestão | Administrador |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Selecionar a base de dados de gestão (aplica-se após um reinício; a nova base de dados começa vazia e nada é migrado). | Base de dados de gestão | Administrador |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Criar um código de registo de utilização única para o agente cliente (só em sessões do navegador; o código é devolvido uma única vez). | Agente cliente | Sessão |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Retirar um código de registo não utilizado antes de expirar. | Agente cliente | Sessão |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Os seus dispositivos do agente cliente: nome, plataforma, versão do agente, última atividade, como foram registados (os revogados com includeRevoked=true). | Agente cliente | Sessão |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Mudar o nome de um dos seus dispositivos do agente cliente (auditado antigo → novo). | Agente cliente | Sessão |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revogar um dos seus dispositivos do agente cliente: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Sessão |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Os dispositivos do agente cliente de todos os utilizadores (só metadados: proprietário, nome, plataforma, versão do agente, registo, última atividade, revogação). | Agente cliente | Administrador |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cursor da página seguinte). | Registos | Administrador |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recentes primeiro) e o cursor da entrada mais recente. | Registos | Administrador |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Pasta, tamanhos, ficheiros, dia mais antigo, espaço livre e avisos do armazenamento de registos. | Registos | Administrador |

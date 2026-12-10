@@ -7905,4 +7905,19 @@
   <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Os id de projeto que começam por «u-» estão reservados aos projetos pessoais.</value></data>
   <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>O projeto «{0}» é um projeto pessoal: só o agente cliente gere as suas pastas e ligações.</value></data>
   <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Só o agente cliente adiciona as pastas que sincroniza.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>O agente cliente só está disponível num servidor em modo central.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>O agente cliente está desativado neste servidor. Peça a um administrador que o ative.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>A política do agente cliente não permite que este utilizador use o agente cliente.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>O código de registo é inválido, expirou ou já foi usado. Crie um novo código na sua conta.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Código de registo não encontrado.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Só os administradores podem criar códigos de registo para outros utilizadores.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Esta conta já tem {0} dispositivos ligados, o máximo. Remova primeiro um dispositivo na sua conta.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Dispositivo não encontrado.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>O nome do dispositivo tem de ter 1 a 64 caracteres sem caracteres de controlo.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>{0} é obrigatório e pode ter no máximo {1} caracteres.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Confirme a rotação com o novo token do dispositivo.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Este agente ({0}) é anterior à versão mais antiga que o servidor aceita ({1}). Atualize o agente.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Novo dispositivo do agente cliente</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Novo dispositivo {0} ligado</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Foi ligado um agente cliente à sua conta. Se não reconhecer esta ação, revogue o dispositivo.</value></data>
 </root>

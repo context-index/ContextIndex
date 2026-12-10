@@ -57,6 +57,9 @@ few deliberate decisions. This page is the checklist; the linked pages explain e
   ([OAuth clients](./oauth-clients)).
 - Ask users to give API keys an expiry and a project restriction, and to keep them read only unless a script must change something
   ([API Access](../user-guide/api-access)).
+- Switch the [client agent](./client-agents) on only for the users who need it (allowed roles, groups or users of its policy). Its device
+  tokens work only on the agent protocol, are checked against the database on every request, rotate every 7 days and revoke the device
+  when a superseded token is reused. Revoke the devices of a lost computer at once; deleting a user revokes all of the user's devices.
 
 ### Sources {#sources}
 

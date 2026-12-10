@@ -860,5 +860,17 @@
   "Keys: contextindex extensions acceleration-suggestions. Dismissals are your own; acceleration-suggestions-reset brings them back.": "المفاتيح: contextindex extensions acceleration-suggestions. الإخفاء خاص بك وحدك؛ ويعيد الأمر acceleration-suggestions-reset الاقتراحات.",
   "Show every dismissed acceleration pack suggestion again.": "إظهار كل اقتراح مخفي لحزمة تسريع من جديد.",
   "Request the free licence of an installed free plugin now (commercial use included, no confirmation) and activate its seat online.": "طلب الترخيص المجاني لمكوّن إضافي مجاني مثبّت الآن (يشمل الاستخدام التجاري، دون تأكيد) وتفعيل مقعده عبر الإنترنت.",
-  "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days.": "يطلب ContextIndex هذا الترخيص تلقائيًا عند تثبيت مكوّن إضافي مجاني، ويجدّده ما دام الخادم متصلًا بالإنترنت. يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يظل غير نشط؛ وبعد التفعيل يعمل الترخيص أيضًا دون اتصال حتى انتهاء صلاحيته مضافًا إليها أيام فترة السماح."
+  "ContextIndex requests this licence automatically when a free plugin is installed and renews it while the server is online. A free plugin without a valid licence is loaded but inactive; once activated, the licence also works offline until it expires plus the grace days.": "يطلب ContextIndex هذا الترخيص تلقائيًا عند تثبيت مكوّن إضافي مجاني، ويجدّده ما دام الخادم متصلًا بالإنترنت. يُحمَّل المكوّن الإضافي المجاني الذي لا يملك ترخيصًا صالحًا لكنه يظل غير نشط؛ وبعد التفعيل يعمل الترخيص أيضًا دون اتصال حتى انتهاء صلاحيته مضافًا إليها أيام فترة السماح.",
+  "Create a one-time enrollment code for a user's client agent (on the server; prints the code once).": "إنشاء رمز تسجيل لمرة واحدة لوكيل العميل الخاص بمستخدم (على الخادم؛ ويطبع الرمز مرة واحدة).",
+  "Runs on the server (local mode), within the trust boundary of the data directory: the help desk creates a code for a named user and hands it over. Users create their own codes in their account. The client agent policy must be on and allow the user. The code works once.": "يعمل على الخادم (الوضع المحلي)، ضمن حدود الثقة لدليل البيانات: ينشئ مكتب الدعم رمزًا لمستخدم محدد ويسلّمه إياه. وينشئ المستخدمون رموزهم بأنفسهم في حساباتهم. ويجب أن تكون سياسة وكيل العميل مفعّلة وأن تسمح للمستخدم. ويعمل الرمز مرة واحدة.",
+  "The user the agent will upload for (id or user name).": "المستخدم الذي سيرفع الوكيل الملفات لحسابه (المعرّف أو اسم المستخدم).",
+  "interactive (default: valid for minutes) or installer (valid for days).": "interactive (الافتراضي: صالح لبضع دقائق) أو installer (صالح لبضعة أيام).",
+  "Withdraw an unused enrollment code before it expires.": "سحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته.",
+  "List client agent devices (yours; --all every user's for administrators).": "عرض أجهزة وكيل العميل (أجهزتك؛ ومع --all أجهزة جميع المستخدمين، للمسؤولين).",
+  "Every user's devices (administrators).": "أجهزة جميع المستخدمين (المسؤولون).",
+  "With --all: only this user's devices (id or user name).": "مع --all: أجهزة هذا المستخدم فقط (المعرّف أو اسم المستخدم).",
+  "Also revoked devices.": "الأجهزة المُبطلة أيضًا.",
+  "Rename a client agent device.": "إعادة تسمية جهاز لوكيل العميل.",
+  "The new name (1-64 characters).": "الاسم الجديد (من 1 إلى 64 حرفًا).",
+  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "إبطال جهاز لوكيل العميل: يتوقف رمزه المميز عن العمل فورًا (المسؤولون: جهاز أي مستخدم)."
 }

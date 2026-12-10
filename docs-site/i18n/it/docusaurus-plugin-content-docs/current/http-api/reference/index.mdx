@@ -108,11 +108,12 @@ e altri strumenti possono leggerle:
 | [Amministrazione delle notifiche](./reference/notification-administration) | 14 | Amministratore |
 | [Connettori di database](./reference/database-connectors) | 7 | Amministratore |
 | [Database di gestione](./reference/management-database) | 3 | Amministratore |
+| [Agente client](./reference/client-agent) | 7 | Sessione, Amministratore |
 | [Log](./reference/logs) | 9 | Amministratore |
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-396 endpoint in 23 gruppi.
+403 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -495,6 +496,13 @@ e altri strumenti possono leggerle:
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | Il database di gestione in uso e una selezione salvata in attesa di un riavvio (mai una stringa di connessione). | Database di gestione | Amministratore |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Verificare un database di gestione: raggiungibile, supportato, pgvector e, per PostgreSQL, se il ruolo può creare database (CREATEDB). | Database di gestione | Amministratore |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Selezionare il database di gestione (ha effetto dopo un riavvio; il nuovo database parte vuoto, non viene migrato nulla). | Database di gestione | Amministratore |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Creare un codice di registrazione monouso per l'agente client (solo sessioni del browser; il codice viene restituito una sola volta). | Agente client | Sessione |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Ritirare un codice di registrazione non usato prima della scadenza. | Agente client | Sessione |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | I tuoi dispositivi dell'agente client: nome, piattaforma, versione dell'agente, ultimo accesso, come sono stati registrati (quelli revocati con includeRevoked=true). | Agente client | Sessione |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Rinominare uno dei tuoi dispositivi dell'agente client (registrato nel log vecchio → nuovo). | Agente client | Sessione |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revocare uno dei tuoi dispositivi dell'agente client: il suo token di dispositivo smette di funzionare dalla richiesta successiva. | Agente client | Sessione |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | I dispositivi dell'agente client di tutti gli utenti (solo metadati: proprietario, nome, piattaforma, versione dell'agente, registrazione, ultimo accesso, revoca). | Agente client | Amministratore |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revocare il dispositivo dell'agente client di qualsiasi utente: il suo token di dispositivo smette di funzionare dalla richiesta successiva. | Agente client | Amministratore |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Cercare nelle voci di log memorizzate, dalla più recente (next: il cursore della pagina successiva). | Log | Amministratore |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Monitoraggio in tempo reale: voci successive al cursore 'after' (dalla più recente) e cursore della voce più recente. | Log | Amministratore |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Cartella, dimensioni, file, giorno più vecchio, spazio libero e avvisi dell'archivio dei log. | Log | Amministratore |

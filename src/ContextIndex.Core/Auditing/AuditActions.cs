@@ -440,6 +440,14 @@ public static partial class AuditActions
         // Client agent (employees sync folders from their computers into personal projects; area and channel "agent")
         new("agent.policy-changed", "The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new)."),
         new("agent.notice-raised", "The administrators were told once that the client agent is available and switched off (Central mode, policy off)."),
+        new("agent.code-created", "A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored)."),
+        new("agent.code-revoked", "An unused enrollment code was withdrawn before it expired."),
+        new("agent.enrollment-failed", "A client agent could not enroll (invalid, expired or used code, owner disabled or not allowed, device limit, policy off)."),
+        new("agent.device-enrolled", "A client agent enrolled as a device of its owner (name, platform, agent version; the device token is shown to the agent once)."),
+        new("agent.device-renamed", "A client agent device was renamed (old → new name)."),
+        new("agent.device-revoked", "A client agent device was revoked: its device token stops working at once (by its owner, the agent's logout, an administrator, offboarding or inactivity)."),
+        new("agent.token-rotated", "A client agent confirmed its rotated device token; the previous token no longer works."),
+        new("agent.token-reuse-detected", "A superseded device token was used after its rotation: the device was revoked (a copied token is suspected)."),
     ];
 
     /// <summary>Actions renamed to the past tense: old name → current name (stored entries keep their old name; filters include it).</summary>

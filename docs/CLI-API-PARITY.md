@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 204 | 113 | 18 | 10 |
-| Now | 204 | 193 | 197 | 192 |
+| Before | 209 | 113 | 18 | 10 |
+| Now | 209 | 198 | 202 | 197 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicable. CLI commands: 415 (15 local only, 305 remote only, 95 both).
+Status now: 196 complete, 8 browser only by design, 1 open gaps, 4 not applicable. CLI commands: 420 (16 local only, 309 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -58,6 +58,16 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 | MyUsagePage | Own MCP usage | R | RequestAnalyticsService.GetMcpAsync (own user) | `GET /api/v1/account/usage/mcp` | `account mcp-usage` | signed-in user (own data) | – | ✅ | none |
 | MyUsagePage | Own token usage (Tokens tab: tokens returned, the estimate without the index, tokens saved) | R | TokenAnalyticsService.SummaryAsync (own user) | `GET /api/v1/account/usage/tokens` | `account token-usage` | signed-in user (own data) | – | ✅: Also the read-only MCP tool get_token_usage_summary (own usage; administrators the whole installation). | none |
 | NotificationBell | Notifications of the bell and acknowledging them | W | NotificationService.ListAsync / AcknowledgeAsync | `GET /api/v1/monitoring/notifications`<br/>`POST /api/v1/monitoring/notifications/{id}/acknowledge` | `alerts list`<br/>`alerts ack` | signed-in user (own data) | `notifications.acknowledged` | ✅ | api |
+
+## Client agent
+
+| UI | Action | | Service | HTTP API | CLI | Permission | Audit | Status | Before |
+|---|---|---|---|---|---|---|---|---|---|
+| AgentPage (account; page follows with the client agent dashboard) | Create a one-time enrollment code | W | AgentDeviceService.CreateCodeAsync | `POST /api/v1/account/agent/codes` | `agents codes create` | signed-in user (own data); other users (CLI on the server): administrator | `agent.code-created` | ✅: The endpoint accepts browser sessions only (like the account's own credentials); the help desk creates codes for named users with the CLI on the server. | none |
+| AgentPage | Withdraw an unused enrollment code | W | AgentDeviceService.RevokeCodeAsync | `DELETE /api/v1/account/agent/codes/{id}` | `agents codes revoke` | signed-in user (own data) | `agent.code-revoked` | ✅ | none |
+| AgentPage, ClientAgentsPage (administration) | List devices (own; administrators every user's, metadata only) | R | AgentDeviceService.ListDevicesAsync | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` | `agents devices list` | signed-in user (own data); all: administrator | – | ✅ | none |
+| AgentPage | Rename a device | W | AgentDeviceService.RenameDeviceAsync | `PATCH /api/v1/account/agent/devices/{id}` | `agents devices rename` | signed-in user (own data) | `agent.device-renamed` | ✅ | none |
+| AgentPage, ClientAgentsPage (administration) | Revoke a device (own; administrators any) | W | AgentDeviceService.RevokeDeviceAsync | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` | `agents devices revoke` | signed-in user (own data); any device: administrator | `agent.device-revoked` | ✅ | none |
 
 ## Users and access
 
@@ -300,6 +310,10 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 ## Endpoints without a CLI command
 
 - `POST /api/v1/chat/conversations/{id}/viewed`: An unread marker of the interface.
+- `POST /api/agent/v1/enroll`: The client agent protocol (contextindex-agent enroll), not an action of the dashboard.
+- `POST /api/agent/v1/hello`: The client agent protocol (the agent's handshake with its device token).
+- `POST /api/agent/v1/token/confirm`: The client agent protocol (the agent confirms its rotated device token).
+- `POST /api/agent/v1/logout`: The client agent protocol (contextindex-agent logout).
 
 ## Audited actions written by the server itself
 
@@ -367,3 +381,7 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `model.download-completed`: Written when a download finishes in the background.
 - `agent.policy-changed`: Written by the client agent policy service when the policy is saved; its settings page, API and CLI operations come with the client agent administration.
 - `agent.notice-raised`: Written once at the start of a Central-mode web host while the client agent policy is off (actor system).
+- `agent.enrollment-failed`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent cannot enroll.
+- `agent.device-enrolled`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.
+- `agent.token-rotated`: Written by the client agent protocol (POST /api/agent/v1/token/confirm) when an agent confirms its rotated device token.
+- `agent.token-reuse-detected`: Written when a superseded device token is presented after its rotation (the device is revoked).

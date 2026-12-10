@@ -23,6 +23,9 @@ public static class ClientSyncModule
         services.TryAddSingleton<ClientAgentPolicyService>();
         services.AddSingleton<IDomainEventHandler<SettingsChanged>>(sp => sp.GetRequiredService<ClientAgentPolicyService>());
         services.TryAddSingleton<ClientAgentNotice>();
+        // Devices, enrollment codes and device tokens; deleting a user revokes the user's devices. Hosts provide IAgentUserDirectory.
+        services.TryAddScoped<AgentDeviceService>();
+        services.AddScoped<Core.Security.IUserDeletionParticipant>(sp => sp.GetRequiredService<AgentDeviceService>());
         // The privacy boundary of personal projects (every host: the access-scope resolver requires it, so a host without it fails to start).
         services.TryAddSingleton<PersonalProjectDirectory>();
         services.TryAddSingleton<IPersonalProjectDirectory>(sp => sp.GetRequiredService<PersonalProjectDirectory>());
