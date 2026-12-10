@@ -18,9 +18,9 @@ protocolo próprio do agente em `/api/agent/v1` (registo, handshake, rotação d
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | Mudar o nome de um dos seus dispositivos do agente cliente (auditado antigo → novo). | Sessão |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Revogar um dos seus dispositivos do agente cliente: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Sessão |
 | [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | O pedido de ligação pendente de um agente cliente com este código de utilizador: nome do dispositivo, plataforma, versão do agente e endereço (apenas sessões do navegador). | Sessão |
-| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Aprovar o pedido de ligação de um agente cliente: o agente passa a ser o teu dispositivo e recebe o seu token de dispositivo uma única vez (apenas sessões do navegador). | Sessão |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Aprovar o pedido de ligação de um agente cliente: o agente passa a ser o seu dispositivo e recebe o respetivo token de dispositivo uma única vez (apenas sessões do navegador). | Sessão |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Recusar o pedido de ligação de um agente cliente: o agente deixa de esperar e não recebe nenhum token de dispositivo (apenas sessões do navegador). | Sessão |
-| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | As transferências do agente cliente para o teu computador: os pacotes deste servidor (com o seu SHA-256), caso contrário as ligações para a publicação. | Sessão |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | As transferências do agente cliente para o seu computador: os pacotes deste servidor (com o respetivo SHA-256), caso contrário as ligações para a publicação. | Sessão |
 | [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Transferir um pacote do agente cliente (ou SHA256SUMS.txt) do espelho deste servidor; o pacote é o ficheiro da versão publicada, nunca alterado. | Sessão |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Os dispositivos do agente cliente de todos os utilizadores (só metadados: proprietário, nome, plataforma, versão do agente, registo, última atividade, revogação). | Administrador |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Administrador |
@@ -28,7 +28,7 @@ protocolo próprio do agente em `/api/agent/v1` (registo, handshake, rotação d
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Substitui a política do agente cliente (validada; os erros de campo indicam a propriedade a alterar; auditada antigo → novo). | Administrador |
 | [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Os pacotes do agente cliente neste servidor: versão, origem (obtidos ou importados), assinatura do proprietário verificada, ficheiros com SHA-256, progresso da obtenção. | Administrador |
 | [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | Remover os pacotes do agente cliente deste servidor: os utilizadores voltam a receber as ligações para a publicação. | Administrador |
-| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Obter em segundo plano os pacotes do agente cliente da versão deste servidor a partir da sua publicação (verificados com SHA256SUMS.txt e, quando publicada, com a assinatura do proprietário; acompanha o progresso com GET .../packages). | Administrador |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Obter em segundo plano os pacotes do agente cliente da versão deste servidor a partir da sua publicação (verificados com SHA256SUMS.txt e, quando publicada, com a assinatura do proprietário; acompanhe o progresso com GET .../packages). | Administrador |
 | [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | Importar pacotes do agente cliente (locais sem ligação): multipart/form-data com o SHA256SUMS.txt da publicação, opcionalmente SHA256SUMS.txt.sig, e os ficheiros contextindex-agent-&lt;version>-&lt;platform>.&lt;type> da versão deste servidor. Todos os ficheiros são verificados antes de algum ser disponibilizado. | Administrador |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
@@ -284,9 +284,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
 
-Aprovar o pedido de ligação de um agente cliente: o agente passa a ser o teu dispositivo e recebe o seu token de dispositivo uma única vez (apenas sessões do navegador).
+Aprovar o pedido de ligação de um agente cliente: o agente passa a ser o seu dispositivo e recebe o respetivo token de dispositivo uma única vez (apenas sessões do navegador).
 
-Recusado quando o agente cliente está desligado ou não te permite, quando tens o número máximo de dispositivos, ou quando o código é desconhecido, expirou ou já foi decidido.
+Recusado quando o agente cliente está desligado ou não lhe é permitido, quando já tem o número máximo de dispositivos, ou quando o código é desconhecido, expirou ou já foi decidido.
 
 | | |
 |---|---|
@@ -362,7 +362,7 @@ curl -X POST \
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
 
-As transferências do agente cliente para o teu computador: os pacotes deste servidor (com o seu SHA-256), caso contrário as ligações para a publicação.
+As transferências do agente cliente para o seu computador: os pacotes deste servidor (com o respetivo SHA-256), caso contrário as ligações para a publicação.
 
 | | |
 |---|---|
@@ -668,7 +668,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
 
-Obter em segundo plano os pacotes do agente cliente da versão deste servidor a partir da sua publicação (verificados com SHA256SUMS.txt e, quando publicada, com a assinatura do proprietário; acompanha o progresso com GET .../packages).
+Obter em segundo plano os pacotes do agente cliente da versão deste servidor a partir da sua publicação (verificados com SHA256SUMS.txt e, quando publicada, com a assinatura do proprietário; acompanhe o progresso com GET .../packages).
 
 | | |
 |---|---|

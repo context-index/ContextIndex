@@ -139,10 +139,10 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`agents devices revoke`](#agents-devices-revoke) | Remoto | Revocar un dispositivo del agente cliente: su token deja de funcionar de inmediato (administradores: el dispositivo de cualquier usuario). |
 | [`agents policy show`](#agents-policy-show) | Remoto | Mostrar la directiva del agente cliente (administradores). |
 | [`agents policy set`](#agents-policy-set) | Remoto | Cambiar la directiva del agente cliente (administradores; las opciones omitidas conservan su valor). |
-| [`agents packages list`](#agents-packages-list) | Remoto | Mostrar los paquetes del agente cliente que este servidor ofrece a sus usuarios (administradores). |
-| [`agents packages fetch`](#agents-packages-fetch) | Remoto | Obtener los paquetes del agente cliente de la versión del servidor desde su publicación (administradores). |
-| [`agents packages import`](#agents-packages-import) | Remoto | Importar paquetes del agente cliente en este servidor (sitios sin conexión; administradores). |
-| [`agents packages remove`](#agents-packages-remove) | Remoto | Quitar los paquetes del agente cliente de este servidor (los usuarios vuelven a recibir los enlaces a la publicación). |
+| [`agents packages list`](#agents-packages-list) | Remoto | Muestra los paquetes del agente cliente que este servidor ofrece a sus usuarios (administradores). |
+| [`agents packages fetch`](#agents-packages-fetch) | Remoto | Obtiene los paquetes del agente cliente de la versión del servidor desde su publicación (administradores). |
+| [`agents packages import`](#agents-packages-import) | Remoto | Importa paquetes del agente cliente en este servidor (sitios sin conexión; administradores). |
+| [`agents packages remove`](#agents-packages-remove) | Remoto | Quita los paquetes del agente cliente de este servidor (los usuarios vuelven a recibir los enlaces a la publicación). |
 | [`models list`](#models-list) | Local o remoto | Modelos de embeddings (catálogo integrado y Hugging Face) y si están instalados. |
 | [`models download`](#models-download) | Local o remoto | Descarga un modelo de embeddings integrado (predeterminado: multilingual-e5-small); las condiciones de licencia requieren --accept-license. |
 | [`models verify`](#models-verify) | Local o remoto | Verifica los archivos de un modelo de embeddings instalado con sus hashes (salida 1 si no coinciden). |
@@ -2785,7 +2785,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 
 ### `contextindex agents packages list` {#agents-packages-list}
 
-Mostrar los paquetes del agente cliente que este servidor ofrece a sus usuarios (administradores).
+Muestra los paquetes del agente cliente que este servidor ofrece a sus usuarios (administradores).
 
 ```text
 contextindex agents packages list
@@ -2799,9 +2799,9 @@ contextindex agents packages list
 
 ### `contextindex agents packages fetch` {#agents-packages-fetch}
 
-Obtener los paquetes del agente cliente de la versión del servidor desde su publicación (administradores).
+Obtiene los paquetes del agente cliente de la versión del servidor desde su publicación (administradores).
 
-Cada paquete se verifica con el SHA256SUMS.txt de la publicación y, si la publicación la incluye, con la firma del propietario SHA256SUMS.txt.sig. El servidor necesita acceso HTTPS al host de la publicación; sin él, usa agents packages import.
+Cada paquete se verifica con el SHA256SUMS.txt de la publicación y, si la publicación la incluye, con la firma del propietario SHA256SUMS.txt.sig. El servidor necesita acceso HTTPS al host de la publicación; sin él, use agents packages import.
 
 ```text
 contextindex agents packages fetch [--no-wait]
@@ -2815,13 +2815,13 @@ contextindex agents packages fetch [--no-wait]
 
 | Opción | Descripción |
 |---|---|
-| `--no-wait` | Iniciar la obtención y volver; síguela con agents packages list. |
+| `--no-wait` | Inicia la obtención y vuelve; siga su avance con agents packages list. |
 
 ### `contextindex agents packages import` {#agents-packages-import}
 
-Importar paquetes del agente cliente en este servidor (sitios sin conexión; administradores).
+Importa paquetes del agente cliente en este servidor (sitios sin conexión; administradores).
 
-Indica el SHA256SUMS.txt de la publicación, SHA256SUMS.txt.sig si está publicada, y los paquetes contextindex-agent de la versión del servidor (o una carpeta que los contenga). Todos los archivos se verifican antes de ofrecer ninguno.
+Indique el SHA256SUMS.txt de la publicación, SHA256SUMS.txt.sig si está publicada, y los paquetes contextindex-agent de la versión del servidor (o una carpeta que los contenga). Todos los archivos se verifican antes de ofrecer ninguno.
 
 ```text
 contextindex agents packages import <file...>
@@ -2835,7 +2835,7 @@ contextindex agents packages import <file...>
 
 ### `contextindex agents packages remove` {#agents-packages-remove}
 
-Quitar los paquetes del agente cliente de este servidor (los usuarios vuelven a recibir los enlaces a la publicación).
+Quita los paquetes del agente cliente de este servidor (los usuarios vuelven a recibir los enlaces a la publicación).
 
 ```text
 contextindex agents packages remove

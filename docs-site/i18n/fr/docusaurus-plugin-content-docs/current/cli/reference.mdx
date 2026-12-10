@@ -2801,7 +2801,7 @@ contextindex agents packages list
 
 Récupérer les paquets de l'agent client de la version du serveur depuis sa publication (administrateurs).
 
-Chaque paquet est vérifié avec le SHA256SUMS.txt de la publication et, si la publication la fournit, avec la signature du propriétaire SHA256SUMS.txt.sig. Le serveur a besoin d'un accès HTTPS à l'hôte de la publication ; sinon, utilise agents packages import.
+Chaque paquet est vérifié avec le SHA256SUMS.txt de la publication et, si la publication la fournit, avec la signature du propriétaire SHA256SUMS.txt.sig. Le serveur a besoin d'un accès HTTPS à l'hôte de la publication ; sinon, utilisez agents packages import.
 
 ```text
 contextindex agents packages fetch [--no-wait]
@@ -2815,13 +2815,13 @@ contextindex agents packages fetch [--no-wait]
 
 | Option | Description |
 |---|---|
-| `--no-wait` | Lancer la récupération et rendre la main ; suis-la avec agents packages list. |
+| `--no-wait` | Lancer la récupération et rendre la main ; suivez-la avec agents packages list. |
 
 ### `contextindex agents packages import` {#agents-packages-import}
 
 Importer des paquets de l'agent client dans ce serveur (sites hors ligne ; administrateurs).
 
-Indique le SHA256SUMS.txt de la publication, SHA256SUMS.txt.sig s'il est publié, et les paquets contextindex-agent de la version du serveur (ou un dossier qui les contient). Tous les fichiers sont vérifiés avant qu'un seul soit proposé.
+Indiquez le SHA256SUMS.txt de la publication, SHA256SUMS.txt.sig s'il est publié, et les paquets contextindex-agent de la version du serveur (ou un dossier qui les contient). Tous les fichiers sont vérifiés avant qu'un seul soit proposé.
 
 ```text
 contextindex agents packages import <file...>
