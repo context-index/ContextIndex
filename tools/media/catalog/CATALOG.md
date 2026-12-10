@@ -2684,7 +2684,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Diagnostics pages `indexing.diagnostics.pagination` (element): 0 / 0 / 0 — **changed**
     - Project `indexing.diagnostics.project` (element): 2 / 0 / 0 — **changed**
     - Run {0} `indexing.diagnostics.run-filter` (element): 4 / 0 / 0 — **changed**
-  - Indexing engine `indexing.engine` (section): 0 / 0 / 0 — **changed**
+  - Indexing engine `indexing.engine` (section): 0 / 0 / 0
     - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0
     - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0
     - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0
@@ -2695,7 +2695,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
     - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
-    - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0 — **changed**
+    - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0
     - Scheduler `indexing.engine.scheduler` (behavior): 0 / 0 / 0 — **changed**
     - Source policy at index time `indexing.engine.source-policy` (behavior): 0 / 0 / 0 — **changed**
     - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0
@@ -2762,9 +2762,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Show the vector space `indexing.runs.run-id.embedding-paused.vector-space` (action): 5 / 0 / 0 — **changed**
       - Run error `indexing.runs.run-id.error` (element): 0 / 0 / 0 — **changed**
       - Skipped and limited files `indexing.runs.run-id.file-limits` (section): 1 / 0 / 0 — **changed**
-        - Files `indexing.runs.run-id.file-limits.files` (element): 0 / 0 / 0 — **changed**
-        - Index now `indexing.runs.run-id.file-limits.index-now` (action): 0 / 0 / 0 — **changed**
-        - Raise to {size} `indexing.runs.run-id.file-limits.raise` (action): 0 / 0 / 0 — **changed**
+        - Files `indexing.runs.run-id.file-limits.files` (element): 0 / 0 / 0
+        - Index now `indexing.runs.run-id.file-limits.index-now` (action): 0 / 0 / 0
+        - Raise to {size} `indexing.runs.run-id.file-limits.raise` (action): 0 / 0 / 0
       - Indexing run · {0} `indexing.runs.run-id.header` (section): 2 / 0 / 0 — **changed**
         - Cancel run `indexing.runs.run-id.header.cancel` (action): 5 / 0 / 0 — **changed**
         - Pause run `indexing.runs.run-id.header.pause` (action): 5 / 0 / 0 — **changed**
@@ -3410,10 +3410,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Knowledge quality `projects.id.statistics.quality` (section): 1 / 0 / 0 — **changed**
         - Broken document references `projects.id.statistics.quality.broken-references` (element): 2 / 0 / 0 — **changed**
         - Duplicate entity names `projects.id.statistics.quality.duplicate-names` (element): 2 / 0 / 0 — **changed**
-        - Skipped and limited files `projects.id.statistics.quality.file-limits` (section): 3 / 0 / 0 — **changed**
+        - Skipped and limited files `projects.id.statistics.quality.file-limits` (section): 3 / 0 / 0
           - Files `projects.id.statistics.quality.file-limits.files` (element): 2 / 0 / 0 — **changed**
           - Index now `projects.id.statistics.quality.file-limits.index-now` (action): 0 / 0 / 0 — **changed**
-          - Raise to {size} `projects.id.statistics.quality.file-limits.raise` (action): 0 / 0 / 0 — **changed**
+          - Raise to {size} `projects.id.statistics.quality.file-limits.raise` (action): 0 / 0 / 0
         - Hierarchy issues and duplicates `projects.id.statistics.quality.hierarchy-duplicates` (element): 2 / 0 / 0 — **changed**
         - Hierarchy issues `projects.id.statistics.quality.hierarchy-issues` (element): 2 / 0 / 0 — **changed**
         - Quality score `projects.id.statistics.quality.score` (element): 2 / 0 / 0 — **changed**
