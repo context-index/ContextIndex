@@ -14,6 +14,7 @@ archivo es exactamente el que generó el flujo de publicación del proyecto:
 |---|---|
 | `SHA256SUMS.txt` | La suma de comprobación SHA-256 de cada archivo de la versión (archivos comprimidos, paquetes de instalación `.msi`, `.pkg`, `.deb` y `.rpm`, paquetes `.nupkg`, SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | Una firma sin clave de [Sigstore](https://www.sigstore.dev/) de `SHA256SUMS.txt`, creada por el flujo de publicación de `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | La firma propia del propietario sobre `SHA256SUMS.txt` con la clave de firma de versiones del proyecto, añadida sin conexión después de publicar la versión. El pipeline de publicación nunca tiene esta clave. |
 | Procedencia de la compilación (`gh attestation verify`) | Qué repositorio, flujo de trabajo y commit generaron cada archivo. |
 | Firma de la imagen de contenedor (`cosign verify`) | Que la imagen `ghcr.io/context-index/contextindex` se subió y firmó mediante el mismo flujo de publicación, identificada por su digest. |
 
@@ -105,6 +106,53 @@ Opcionalmente, con la [CLI de GitHub](https://cli.github.com/): la procedencia d
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Comprobar la firma del propietario {#owner-signature}
+
+El paso 3 demuestra qué pipeline creó la versión. Además, el propietario del proyecto firma sin conexión el `SHA256SUMS.txt` de cada
+versión oficial con la clave de firma de versiones propia del proyecto, después de publicarla. El pipeline de publicación nunca tiene
+esta clave, así que esta firma sigue siendo válida aunque se abusara del pipeline o de una cuenta de GitHub. Descarga
+`SHA256SUMS.txt.sig` de la página de la versión en la misma carpeta. Si una versión aún no tiene `SHA256SUMS.txt.sig`, el propietario
+todavía no la ha firmado: vuelve a comprobarlo más tarde y, mientras tanto, confía en los pasos 2 y 3.
+
+La clave pública (ECDSA P-256) también está en el repositorio como [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Guárdala como
+`release-signing.pem`:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+Su huella (SHA-256 de la clave) debe ser `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Compárala con una segunda fuente (esta página y el repositorio) antes de confiar en la clave.
+
+**Linux y macOS** (OpenSSL o LibreSSL), en la carpeta de descarga:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), en la carpeta de descarga:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+En un clon del repositorio, `scripts/release/verify-owner-signature.sh` (Linux, macOS) y `scripts/release/verify-owner-signature.ps1`
+(Windows PowerShell 5.1 y 7) hacen ambas comprobaciones con la clave del repositorio, por ejemplo `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+`Verification failure` (o `False`) significa: no uses los archivos listados en `SHA256SUMS.txt` e
+[infórmalo](../developer-guide/contributing#reporting-vulnerabilities). El formato, para otras herramientas: ECDSA P-256 sobre el SHA-256
+de `SHA256SUMS.txt`, codificada en DER.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 Cuando inicie `web\ContextIndex.Web.exe` o `cli\contextindex.exe` desde el archivo comprimido para Windows por primera vez, Windows puede mostrar:
@@ -177,6 +225,27 @@ Después de ejecutar `docker compose … pull`, compruebe que la etiqueta que ej
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Despliegue en organizaciones {#enterprise}
+
+Sin certificado de firma de código no hay editor que permitir, así que los dispositivos administrados permiten ContextIndex por hash o por
+origen:
+
+- **Comprobar una vez, de forma central.** Un administrador ejecuta los pasos 2 a 4 en un equipo de preproducción y coloca los archivos
+  comprobados en un recurso compartido interno o en un repositorio de artefactos. Los dispositivos instalan solo desde allí; la mayoría de
+  las herramientas de distribución de software pueden exigir el SHA-256 de `SHA256SUMS.txt`.
+- **Windows.** Permite los archivos comprobados por hash, no por editor: un indicador de hash de archivo (Permitir) en Microsoft Defender
+  for Endpoint, o una regla de hash en App Control for Business (WDAC) o AppLocker. Cada versión tiene hashes nuevos, así que actualiza
+  las reglas con cada versión. Los archivos copiados desde un recurso compartido interno o instalados desde el `.msi` con Intune o
+  Configuration Manager no llevan la marca «descargado de Internet», por lo que SmartScreen no pregunta. Smart App Control no tiene
+  excepciones por programa; los dispositivos administrados suelen usar App Control for Business en su lugar.
+- **macOS.** Los archivos que copia o instala tu herramienta de administración de dispositivos no quedan en cuarentena, por lo que
+  Gatekeeper no pregunta. Cuando los usuarios descargan el archivo comprimido ellos mismos, quitan la marca de cuarentena después de las
+  comprobaciones ([arriba](#macos-gatekeeper)).
+- **Docker y Kubernetes.** Ejecuta la imagen por su digest comprobado (`image@sha256:…`), no por su etiqueta. Una política de admisión
+  (por ejemplo el Sigstore policy-controller o Kyverno) puede exigir la firma sin clave con la identidad del [paso 3](#signature).
+- **Redes sin acceso a Internet.** Copia `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` y la clave pública junto con los archivos: los pasos 2 y
+  4 funcionan sin conexión.
 
 ## Qué no le indican las comprobaciones {#limits}
 

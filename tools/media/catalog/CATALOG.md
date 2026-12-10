@@ -166,7 +166,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0
       - User name `account.recover.form.user-name` (setting): 0 / 0 / 0
     - Recovery hints `account.recover.hints` (element): 0 / 0 / 0
-  - Recovery codes `account.recovery-codes` (page): 2 / 0 / 0 — **changed**
+  - Recovery codes `account.recovery-codes` (page): 2 / 0 / 0
     - Codes already saved `account.recovery-codes.already-saved` (element): 0 / 0 / 0
     - Continue `account.recovery-codes.continue` (action): 2 / 0 / 0 — **changed**
     - Confirmation required `account.recovery-codes.error` (element): 0 / 0 / 0 — **changed**
@@ -221,7 +221,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Use SQLite (default) `account.setup.database.use-sqlite` (action): 30 / 0 / 0 — **changed**
     - E-mail (optional) `account.setup.email` (page): 1 / 0 / 0
       - E-mail (optional) `account.setup.email.form` (section): 1 / 0 / 0
-        - Save and send a test message `account.setup.email.form.test` (action): 1 / 0 / 0 — **changed**
+        - Save and send a test message `account.setup.email.form.test` (action): 1 / 0 / 0
       - Skip for now `account.setup.email.skip` (action): 1 / 0 / 0
     - Error summary `account.setup.error` (element): 30 / 0 / 0 — **changed**
     - Setup only while no administrator exists `account.setup.only-once` (behavior): 1 / 0 / 0
@@ -1982,7 +1982,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Collect and send anonymous usage statistics `admin.usage-statistics.settings.enabled` (setting): 2 / 0 / 0 — **changed**
       - Receiver does not accept feature usage `admin.usage-statistics.settings.feature-refused` (element): 0 / 0 / 0 — **changed**
       - Include feature usage `admin.usage-statistics.settings.feature-usage` (setting): 2 / 0 / 0 — **changed**
-    - Share anonymous usage statistics (first-run setup) `admin.usage-statistics.setup-option` (element): 1 / 0 / 0 — **changed**
+    - Share anonymous usage statistics (first-run setup) `admin.usage-statistics.setup-option` (element): 1 / 0 / 0
     - Status `admin.usage-statistics.status` (element): 3 / 0 / 0 — **changed**
       - Delete local statistics `admin.usage-statistics.status.delete` (action): 3 / 0 / 0 — **changed**
       - Result `admin.usage-statistics.status.result` (element): 0 / 0 / 0 — **changed**
@@ -2032,7 +2032,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0
     - Read-only project tools `chat.answer-pipeline.project-tools` (behavior): 0 / 0 / 0 — **changed**
     - Queue and limits `chat.answer-pipeline.queue` (behavior): 0 / 0 / 0 — **changed**
-    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0 — **changed**
+    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0
     - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0
     - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0
     - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0
@@ -2324,7 +2324,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
       - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
       - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0
-  - Configuration: setup `config.setup` (section): 0 / 0 / 0 — **changed**
+  - Configuration: setup `config.setup` (section): 0 / 0 / 0
     - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0
   - Configuration: storage `config.storage` (section): 0 / 0 / 0 — **changed**
     - AllowSharedStorage `config.storage.allow-shared-storage` (setting): 1 / 0 / 0 — **changed**
@@ -3526,21 +3526,21 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - New project `projects.new-project` (action): 1 / 0 / 0
   - Refresh `projects.refresh` (action): 1 / 0 / 0 — **changed**
 - Release notes `release-notes` (page, /release-notes): 2 / 0 / 0 — **changed**
-  - No release notes `release-notes.empty` (element): 0 / 0 / 0 — **changed**
-  - The release notes are written in English. `release-notes.english-note` (element): 2 / 0 / 0 — **changed**
-  - Filter by section `release-notes.filter` (setting): 2 / 0 / 0 — **changed**
-  - You are on {0} `release-notes.installed` (element): 2 / 0 / 0 — **changed**
+  - No release notes `release-notes.empty` (element): 0 / 0 / 0
+  - The release notes are written in English. `release-notes.english-note` (element): 2 / 0 / 0
+  - Filter by section `release-notes.filter` (setting): 2 / 0 / 0
+  - You are on {0} `release-notes.installed` (element): 2 / 0 / 0
     - GitHub `release-notes.installed.github` (action): 7 / 0 / 0
   - Release notes `release-notes.mark-seen` (behavior): 2 / 0 / 0
-  - New since your last visit `release-notes.new-since` (element): 1 / 0 / 0 — **changed**
+  - New since your last visit `release-notes.new-since` (element): 1 / 0 / 0
   - Newer release available: v{0}. Its release notes and the upgrade steps are on the Updates page. `release-notes.newer-available` (element): 0 / 0 / 0
-  - No matching entries `release-notes.no-match` (element): 0 / 0 / 0 — **changed**
-  - Release notes `release-notes.release` (section): 2 / 0 / 0 — **changed**
-    - All changes ({0}) `release-notes.release.all-changes` (action): 2 / 0 / 0 — **changed**
-    - Highlights `release-notes.release.highlights` (element): 2 / 0 / 0 — **changed**
-    - Added `release-notes.release.sections` (element): 2 / 0 / 0 — **changed**
-  - Matching entries: {0} (versions: {1}) `release-notes.result` (element): 0 / 0 / 0 — **changed**
-  - Search the release notes `release-notes.search` (setting): 2 / 0 / 0 — **changed**
+  - No matching entries `release-notes.no-match` (element): 0 / 0 / 0
+  - Release notes `release-notes.release` (section): 2 / 0 / 0
+    - All changes ({0}) `release-notes.release.all-changes` (action): 2 / 0 / 0
+    - Highlights `release-notes.release.highlights` (element): 2 / 0 / 0
+    - Added `release-notes.release.sections` (element): 2 / 0 / 0
+  - Matching entries: {0} (versions: {1}) `release-notes.result` (element): 0 / 0 / 0
+  - Search the release notes `release-notes.search` (setting): 2 / 0 / 0
   - No release information `release-notes.update-check-timeline` (element): 2 / 0 / 0
 - Reports `reports` (page, /reports): 11 / 0 / 0 — **changed**
   - Breakdowns `reports.breakdowns` (element): 3 / 0 / 0 — **changed**
