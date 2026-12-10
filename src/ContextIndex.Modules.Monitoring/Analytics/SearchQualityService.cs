@@ -120,9 +120,12 @@ public sealed class SearchQualityService(IMonitoringDb db, SearchService search,
         IReadOnlyList<NamedCount> topZero = [];
         if (scope.IsAdministrator)
         {
-            // Read from the events (the rollups hold no query text) through the partial index of the events that have one.
+            // Read from the events (the rollups hold no query text) through the partial index of the events that have one. Searches in
+            // another user's personal project are left out (their text is about that project).
+            var hidden = scope.HiddenProjects.ToList();
             topZero = (await SearchQualityRollups.Searches(db)
                     .Where(u => u.Timestamp >= from && u.Timestamp < to && u.Success && u.ResultCount == 0 && u.Detail != null)
+                    .Where(u => u.ProjectId == null || !hidden.Contains(u.ProjectId))
                     .GroupBy(u => u.Detail!.Trim().ToLower())
                     .Select(g => new { Query = g.Key, Count = g.LongCount() })
                     .OrderByDescending(g => g.Count).ThenBy(g => g.Query).Take(20).ToListAsync(cancellationToken))

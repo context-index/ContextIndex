@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Core\ContextIndex.Core.csproj" />
     <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
+    <ProjectReference Include="..\ContextIndex.Modules.Indexing\ContextIndex.Modules.Indexing.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" />

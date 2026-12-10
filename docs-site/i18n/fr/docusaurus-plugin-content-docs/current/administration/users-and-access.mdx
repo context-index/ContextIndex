@@ -275,6 +275,22 @@ Pour abaisser un niveau, accordez à nouveau le même projet au même principal 
 La même règle est appliquée par le contrôle d'accès commun à l'interface web, à l'API HTTP et à MCP. Les clés d'API et les jetons OAuth ne
 permettent jamais de gérer quoi que ce soit ; leur accès aux projets repose sur les attributions propres à leur propriétaire et à son rôle (les attributions de groupe s'appliquent uniquement à la session interactive).
 
+### Les projets personnels ne sont jamais couverts par les attributions `*` {#personal-projects}
+
+Un **projet personnel** est alimenté par l'agent client à partir d'un dossier de l'ordinateur d'un employé. Seul cet employé, son
+propriétaire, le lit, par toutes les voies : recherche, documents, explorateur et graphe, chat IA, API HTTP, MCP et CLI. C'est une
+exception aux règles ci-dessus :
+
+- Les attributions à tous les projets (`*`) et le rôle Administrateur ne l'incluent pas. Aucune attribution ne peut non plus le nommer :
+  les identifiants de projet qui commencent par `u-` sont réservés aux projets personnels et ne peuvent être ni attribués ni utilisés
+  pour un projet de l'entreprise.
+- Son identifiant est aléatoire (`u-` et dix caractères), et son nom n'est affiché qu'à son propriétaire.
+- Les administrateurs ne voient que des métadonnées : à qui appartiennent les projets personnels, le nombre de fichiers et d'octets, leur
+  état et le statut de leurs exécutions d'indexation. Les entrées d'audit, les entrées du journal du serveur, les notifications et les
+  diagnostics relatifs à un projet personnel gardent leurs métadonnées, mais pas son nom ni ses noms de fichiers.
+- Son propriétaire le lit, mais ne le gère pas comme un projet de l'entreprise : aucun dossier du serveur, lien ou changement de
+  stockage ne peut y être ajouté.
+
 ### Le rôle plafonne chaque attribution {#the-role-caps-every-grant}
 
 Le **rôle d'un utilisateur constitue le plafond** de chaque attribution dont il bénéficie, qu'elle désigne l'utilisateur, l'un de ses rôles ou l'un de ses

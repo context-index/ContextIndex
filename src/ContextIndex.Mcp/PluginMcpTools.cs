@@ -185,8 +185,13 @@ public static class PluginMcpTools
             scopes.AddRange(user.FindAll(ApiKeyScopeClaim).Select(c => c.Value));
             scopes.AddRange(user.FindAll(OAuthScopeClaim).SelectMany(c => c.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)));
         }
+        // Plugins check the sets themselves (null = every project): with personal projects present the sets are explicit, so a plugin never
+        // reads another user's personal project through an "all projects" grant or the administrator role.
+        IReadOnlyList<string> all = scope.HasPersonalBoundary
+            ? await services.GetRequiredService<Modules.Projects.ProjectService>().GetAllIdsAsync(cancellationToken)
+            : [];
         return new McpCaller(scope.UserId, scope.DisplayName, transport, scope.ApiKeyId, user?.FindFirstValue(McpTelemetry.OAuthClientIdClaim),
-            scopes.Distinct(StringComparer.Ordinal).ToList(), scope.IsAdministrator, scope.ReadableProjects, scope.CanManageAll ? null : scope.ManageableProjects);
+            scopes.Distinct(StringComparer.Ordinal).ToList(), scope.IsAdministrator, scope.ExplicitReadable(all), scope.ExplicitManageable(all));
     }
 
     private static Tool ToProtocol(McpToolDefinition definition) => new()

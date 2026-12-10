@@ -716,6 +716,10 @@ public static class ServiceMessages
     public const string AgentFieldInvalid = "{0} is required and may have at most {1} characters.";
     public const string AgentTokenNotCurrent = "Confirm the rotation with the new device token.";
     public const string AgentTooOld ="This agent ({0}) is older than the oldest version the server accepts ({1}). Update the agent.";
+    // ------------------------------------------------------------------ personal projects (client agent)
+    public const string PersonalProjectIdReserved = "Project ids that start with 'u-' are reserved for personal projects.";
+    public const string PersonalProjectFoldersFixed = "Project '{0}' is a personal project: its folders and links are managed by the client agent only.";
+    public const string ClientSyncFolderNotAllowed = "Folders synced by the client agent are added by the client agent only.";
 
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
