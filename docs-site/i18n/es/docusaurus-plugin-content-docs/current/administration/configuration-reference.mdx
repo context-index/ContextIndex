@@ -243,6 +243,16 @@ Entradas del catálogo mantenidas por el operador, por ejemplo, modelos replicad
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | booleano | `false` | Marcado como primera opción recomendada. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | texto | (ninguno) | Observaciones adicionales que se muestran en el catálogo. |
 
+## Agente cliente {#client-agents}
+
+El almacén de contenido del [agente cliente](../developer-guide/client-agent-protocol): las carpetas que los empleados sincronizan desde sus equipos.
+
+| Clave | Tipo | Predeterminado | Efecto |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | texto | `<data directory>/client-sync` | Carpeta del almacén de contenido: un área por usuario (con el nombre de un hash con clave del id del usuario, nunca su nombre) con los archivos sincronizados (por hash de contenido, comprimidos con Brotli), los manifiestos y las subidas sin terminar. Colócala en un volumen cifrado y haz su copia de seguridad con el directorio de datos. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | entero | 1024 | Espacio libre que el almacén reserva en su volumen: por debajo, las nuevas sesiones de sincronización se rechazan con `503` (Retry-After), y las subidas que bajarían de él con `507`. `0`: sin reserva. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | entero | 32 | Subidas (paquetes, partes, manifiestos) que el servidor recibe a la vez de todos los dispositivos; las demás reciben `429` con Retry-After. |
+
 ## Supervisión {#monitoring}
 
 El supervisor de recursos, el análisis de solicitudes, las alertas y los límites de recursos del trabajo en segundo plano. Todo se conserva en la base de datos; solo un endpoint de OpenTelemetry configurado ([Observabilidad](#observability)) recibe telemetría. Los umbrales y la retención se establecen en la interfaz ([Configuración de supervisión](./monitoring)).
