@@ -22,9 +22,9 @@ gehören nicht zum öffentlichen OpenAPI-Dokument.
 | Schritt | Anfrage | Was der Server tut |
 |---|---|---|
 | 1. Sitzung öffnen | `POST /sources/{sourceId}/sessions` mit der Basisgeneration und dem Modus (`full` oder `delta`) | Prüft die Richtlinie, das Gerät und den Ordner; lehnt eine zweite offene Sitzung desselben Ordners (`409 session-open`) und eine veraltete Basisgeneration (`409 generation-conflict`) ab. Eine Sitzung gilt 24 Stunden und wird durch jede Anfrage verlängert. |
-| 2. Manifest senden | `PUT /sessions/{id}/manifest` (vollständig) oder `PUT /sessions/{id}/changes` (Änderungen): Brotli-komprimiertes NDJSON | Prüft jeden Eintrag (Pfadregeln, Hash, Größenlimit, Ausschlüsse wie Geheimnisse, Duplikate, Konflikte bei Groß- und Kleinschreibung oder Unicode, Dateilimit) und antwortet mit den abgelehnten Einträgen und den Hashes, die im Bereich des Besitzers fehlen. |
+| 2. Manifest senden | `PUT /sessions/{id}/manifest` (vollständig) oder `PUT /sessions/{id}/changes` (Änderungen): Brotli-komprimiertes NDJSON | Prüft jeden Eintrag (Pfadregeln, Hash, Grössenlimit, Ausschlüsse wie Geheimnisse, Duplikate, Konflikte bei Gross- und Kleinschreibung oder Unicode, Dateilimit) und antwortet mit den abgelehnten Einträgen und den Hashes, die im Bereich des Besitzers fehlen. |
 | 3. Fehlende Inhalte seitenweise abrufen | `GET /sessions/{id}/missing?page=<cursor>` | 10.000 Hashes pro Seite; auf der letzten Seite ist `nextPage` null. |
-| 4. Hochladen | `POST /blobs/packs` (kleine Dateien) oder ein fortsetzbarer Upload (große Dateien) | Prüft jeden Hash gegen den Inhalt, bevor er ihn speichert; Inhalte, die nicht passen, werden als `invalid` gemeldet und nie gespeichert. |
+| 4. Hochladen | `POST /blobs/packs` (kleine Dateien) oder ein fortsetzbarer Upload (grosse Dateien) | Prüft jeden Hash gegen den Inhalt, bevor er ihn speichert; Inhalte, die nicht passen, werden als `invalid` gemeldet und nie gespeichert. |
 | 5. Commit | `POST /sessions/{id}/commit` | Lehnt ab, solange Inhalte fehlen (`409 missing-blobs` mit der Liste), schreibt die neue Generation und löst `ClientSourceCommitted` aus, das die Indizierung startet. |
 
 Ein Änderungsmanifest enthält Zeilen vom Typ `upsert`, `delete` und `rename` relativ zur Basisgeneration; ein vollständiges Manifest ersetzt
@@ -35,7 +35,7 @@ sie. Geprüft werden nur Hashes, auf die die Basisgeneration nicht verweist, dah
 
 Ein Pack ist ein Brotli-komprimierter Strom von Frames: 32 Bytes Hash, eine 8 Byte lange Längenangabe im Big-Endian-Format und der Inhalt.
 Nach der Dekomprimierung ist ein Pack auf 32 MB begrenzt, eine Dekompressionsbombe endet also mit `413 too-large`. Dateien ab 8 MB verwenden
-einen fortsetzbaren Upload: `POST /blobs/uploads` mit Hash und Größe startet ihn (derselbe Hash findet denselben Upload wieder),
+einen fortsetzbaren Upload: `POST /blobs/uploads` mit Hash und Grösse startet ihn (derselbe Hash findet denselben Upload wieder),
 `PUT /blobs/uploads/{id}/parts/{n}` sendet Teil `n` (8 MB, ab 0 nummeriert, der letzte Teil kürzer), `GET /blobs/uploads/{id}` listet die
 bereits empfangenen Teile auf, und `POST /blobs/uploads/{id}/complete` setzt die Datei zusammen und prüft sie. Nach einer Unterbrechung fragt
 der Agent ab, welche Teile vorhanden sind, und sendet den Rest.
@@ -43,7 +43,7 @@ der Agent ab, welche Teile vorhanden sind, und sendet den Rest.
 ## Isolation {#isolation}
 
 Jeder Benutzer hat einen eigenen Bereich, benannt nach einem HMAC der Benutzer-ID mit einem Geheimnis des Speichers (`v1/owner-key`), sodass
-weder der Benutzername noch die ID auf der Festplatte erscheinen. Alle Abfragen gehen ausschließlich in den Bereich des Aufrufers: Ob ein
+weder der Benutzername noch die ID auf der Festplatte erscheinen. Alle Abfragen gehen ausschliesslich in den Bereich des Aufrufers: Ob ein
 anderer Benutzer bestimmte Inhalte besitzt, wird nie preisgegeben (kein Hash-Orakel), daher wird dieselbe Datei zweier Benutzer zweimal
 hochgeladen und zweimal gespeichert. Eine Sitzung, ein Upload oder ein Ordner eines anderen Benutzers liefert `404`. Leg den Speicher auf ein
 verschlüsseltes Volume; er enthält denselben Quellcode wie die Indizes.
@@ -58,7 +58,7 @@ das bisherige Gerät erhält von da an `409 source-taken-over`. Die Übernahme w
 
 | Anfrage | Was der Server tut |
 |---|---|
-| `POST /sources` mit `rootId` (der stabilen ID, die der Agent dem lokalen Ordner gibt), `displayName` und optional `gitRemote`, `projectName` und `existingProjectId` | Erstellt ein persönliches Projekt (zufällige `u-`-ID, eigene Wissensdatenbank: standardmäßig SQLite, auch unter PostgreSQL) mit dem Ordner oder fügt den Ordner zu `existingProjectId` hinzu, das ein persönliches Projekt desselben Besitzers sein muss (sonst `404`). Antwortet mit `201` und dem Ordner oder mit `200`, wenn das Gerät diese `rootId` bereits registriert hat (ein gestoppter Ordner wird fortgesetzt). Mehr Ordner, als die Richtlinie erlaubt, ergeben `409 limit`. |
+| `POST /sources` mit `rootId` (der stabilen ID, die der Agent dem lokalen Ordner gibt), `displayName` und optional `gitRemote`, `projectName` und `existingProjectId` | Erstellt ein persönliches Projekt (zufällige `u-`-ID, eigene Wissensdatenbank: standardmässig SQLite, auch unter PostgreSQL) mit dem Ordner oder fügt den Ordner zu `existingProjectId` hinzu, das ein persönliches Projekt desselben Besitzers sein muss (sonst `404`). Antwortet mit `201` und dem Ordner oder mit `200`, wenn das Gerät diese `rootId` bereits registriert hat (ein gestoppter Ordner wird fortgesetzt). Mehr Ordner, als die Richtlinie erlaubt, ergeben `409 limit`. |
 | `GET /sources` | Die synchronisierten Ordner des Besitzers mit ihrem Projekt, ihrem Zustand, ihrer aktuellen Generation und ihrer Art (Code, Dokumente oder gemischt, erkannt beim ersten Commit). |
 | `DELETE /sources/{sourceId}` | Das Gerät beendet die Synchronisierung des Ordners; das darf nur das Gerät, das ihn synchronisiert (sonst `409 source-taken-over`). Die Serverkopie **bleibt erhalten** und ist für ihren Besitzer weiterhin durchsuchbar. Mit `?deleteProject=true` werden der Index des Ordners, seine Manifeste und die Inhalte, die nur er genutzt hat, gelöscht, und das ganze persönliche Projekt, wenn dies sein letzter Ordner war. |
 | `GET /sources/{sourceId}/status` | Der Sync-Zustand des Ordners und sein letzter Indizierungslauf: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` und `diagnosticCount`. |
@@ -69,10 +69,10 @@ Verknüpfung oder eine Speicheränderung hinzufügen.
 
 ## Indizierung {#indexing}
 
-Ein Commit löst `ClientSourceCommitted` aus. Nach einer Wartezeit (die Sekunden der Richtlinie, standardmäßig 60; weitere Commits innerhalb
+Ein Commit löst `ClientSourceCommitted` aus. Nach einer Wartezeit (die Sekunden der Richtlinie, standardmässig 60; weitere Commits innerhalb
 dieser Zeit starten einen einzigen Lauf) wird das Projekt mit dem Auslöser `ClientSync` in eine eigene **persönliche Spur** des
 Indizierungskoordinators eingereiht: Persönliche Läufe nehmen Firmenprojekten nie den Platz weg, gleichzeitig laufen höchstens so viele, wie
-die Richtlinie festlegt (standardmäßig 1), und jeder ist auf den CPU-Anteil der Richtlinie begrenzt (standardmäßig 50 Prozent). Der
+die Richtlinie festlegt (standardmässig 1), und jeder ist auf den CPU-Anteil der Richtlinie begrenzt (standardmässig 50 Prozent). Der
 Konnektor `client-sync` liest die festgeschriebene Generation aus dem Inhaltsspeicher, nie von der Festplatte des Agents; die Generation
 bleibt bis zum Ende des Laufs fixiert, sodass die nächtliche Bereinigung sie nicht entfernt.
 
@@ -86,11 +86,11 @@ Projekte](../administration/users-and-access#personal-projects)).
 
 | Antwort | Wann |
 |---|---|
-| `507 quota-exceeded` | Die fehlenden Inhalte einer Sitzung (oder eines Uploads) würden das Kontingent des Besitzers überschreiten (unkomprimierte Bytes; das Kontingent der Richtlinie, standardmäßig 5 GB, oder ein benutzerspezifischer Wert). Die Sitzung wird abgebrochen und der Ordner als `quota-exceeded` markiert, bis wieder eine Synchronisierung hineinpasst. |
+| `507 quota-exceeded` | Die fehlenden Inhalte einer Sitzung (oder eines Uploads) würden das Kontingent des Besitzers überschreiten (unkomprimierte Bytes; das Kontingent der Richtlinie, standardmässig 5 GB, oder ein benutzerspezifischer Wert). Die Sitzung wird abgebrochen und der Ordner als `quota-exceeded` markiert, bis wieder eine Synchronisierung hineinpasst. |
 | `507 insufficient-storage` | Das Speichern der Inhalte würde weniger als `ContextIndex:ClientAgents:MinimumFreeSpaceMb` freien Platz auf dem Volume des Speichers übrig lassen. |
 | `503 server-busy` | Eine neue Sitzung, während das Volume diese Reserve bereits unterschritten hat (mit `Retry-After`). |
 | `429 server-busy` | Mehr als `ContextIndex:ClientAgents:MaxConcurrentUploads` gleichzeitige Uploads (mit `Retry-After`). |
-| `413 too-large` | Eine Anfrage oder eine Datei über ihrem Limit (die maximale Dateigröße der Richtlinie, standardmäßig 50 MB). |
+| `413 too-large` | Eine Anfrage oder eine Datei über ihrem Limit (die maximale Dateigrösse der Richtlinie, standardmässig 50 MB). |
 
 Jede Ablehnung ist eine Problem-Details-Antwort mit einem `code` (`ClientAgentErrorCodes`) und, wo es hilft, `missing` und `Retry-After`.
 
