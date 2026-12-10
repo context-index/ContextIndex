@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 name: Installer (MSI)
 
-# Builds the win-x64 release archive and the Windows Installer package from it (scripts/release/package-msi.ps1), then tests the
+# Builds the win-x64 or win-arm64 release archive (each on its own runner: windows-latest, windows-11-arm) and the Windows Installer
+# package from it (scripts/release/package-msi.ps1), then tests the
 # package on the runner: silent install, service running and healthy, CLI on PATH in a new shell, upgrade to a second package (same
 # archive, a higher version), uninstall (service and program folder gone, data directory and PATH entry handled). Nothing is published;
 # the package is an unsigned build artifact.
@@ -34,8 +35,16 @@ env:
 
 jobs:
   msi:
-    name: "MSI: build, install, upgrade, uninstall"
-    runs-on: windows-latest
+    name: "MSI ${{ matrix.rid }}: build, install, upgrade, uninstall"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: win-arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    env:
+      RID: ${{ matrix.rid }}
     timeout-minutes: 60
     defaults:
       run:
@@ -59,12 +68,12 @@ jobs:
             try { scripts/release/package-msi.ps1 -Version $bad -MapVersionOnly | Out-Null; throw "no error for $bad" } catch { if ($_ -like 'no error*') { throw } }
           }
 
-      - name: Build the self-contained win-x64 archive
+      - name: Build the self-contained ${{ matrix.rid }} archive
         shell: bash
         env:
           CONTEXTINDEX_DIRECTML: auto
           ContextIndexOfficialPluginPublisherKey: ${{ vars.CONTEXTINDEX_PLUGIN_PUBLISHER_PUBLIC_KEY }}
-        run: scripts/release/build-artifact.sh "$VERSION" win-x64 dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+        run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
 
       - name: Build the MSI packages (the release version and, for the upgrade test, the same archive as the next patch version)
         id: package
@@ -72,8 +81,8 @@ jobs:
           if ($env:VERSION -notmatch '^(\d+)\.(\d+)\.(\d+)') { throw "bad version $env:VERSION" }
           $env:UPGRADE_VERSION = "$($Matches[1]).$($Matches[2]).$([int]$Matches[3] + 1)"
           "UPGRADE_VERSION=$env:UPGRADE_VERSION" >> $env:GITHUB_ENV
-          scripts/release/package-msi.ps1 -Version $env:VERSION -Archive "dist/contextindex-$env:VERSION-win-x64.zip" -OutputDir msi
-          scripts/release/package-msi.ps1 -Version $env:UPGRADE_VERSION -Archive "dist/contextindex-$env:VERSION-win-x64.zip" -OutputDir upgrade -SkipVersionCheck
+          scripts/release/package-msi.ps1 -Version $env:VERSION -Rid $env:RID -Archive "dist/contextindex-$env:VERSION-$env:RID.zip" -OutputDir msi
+          scripts/release/package-msi.ps1 -Version $env:UPGRADE_VERSION -Rid $env:RID -Archive "dist/contextindex-$env:VERSION-$env:RID.zip" -OutputDir upgrade -SkipVersionCheck
           Get-ChildItem msi, upgrade | Format-Table Name, Length
 
       - name: A ContextIndex service the package did not install blocks the installation with a clear message
@@ -81,7 +90,7 @@ jobs:
           . scripts/ci/msi-test.ps1
           sc.exe create ContextIndex binPath= "$env:SystemRoot\System32\cmd.exe" start= demand | Out-Host
           try {
-            $log = Invoke-Msi '/i' "msi/contextindex-$env:VERSION-win-x64.msi" foreign-service -ExpectedExitCode 1603
+            $log = Invoke-Msi '/i' "msi/contextindex-$env:VERSION-$env:RID.msi" foreign-service -ExpectedExitCode 1603
             if (-not (Select-String -Path $log -SimpleMatch 'A ContextIndex service already exists' -Quiet)) { throw 'the message is not in the installer log' }
             if (Test-Path $InstallRoot) { throw "$InstallRoot was created" }
           }
@@ -90,7 +99,7 @@ jobs:
       - name: Install silently; service running, web host healthy, CLI on PATH in a new shell
         run: |
           . scripts/ci/msi-test.ps1
-          Invoke-Msi '/i' "msi/contextindex-$env:VERSION-win-x64.msi" install | Out-Null
+          Invoke-Msi '/i' "msi/contextindex-$env:VERSION-$env:RID.msi" install | Out-Null
           Assert-Installed -ExpectedCliVersion $env:VERSION
           # Data written by the running installation must survive the upgrade and the uninstall.
           Set-Content -Path "$env:ProgramData\ContextIndex\msi-test-sentinel.txt" -Value 'kept'
@@ -98,7 +107,7 @@ jobs:
       - name: Upgrade to a higher version (MajorUpgrade); service running the new installation
         run: |
           . scripts/ci/msi-test.ps1
-          Invoke-Msi '/i' "upgrade/contextindex-$env:UPGRADE_VERSION-win-x64.msi" upgrade | Out-Null
+          Invoke-Msi '/i' "upgrade/contextindex-$env:UPGRADE_VERSION-$env:RID.msi" upgrade | Out-Null
           Assert-Installed -ExpectedCliVersion $env:VERSION # same archive, packaged with a higher MSI version
           $entries = @(Get-ArpEntries)
           if ($entries.Count -ne 1) { throw "expected one ContextIndex entry in Installed apps, found $($entries.Count)" }
@@ -109,7 +118,7 @@ jobs:
       - name: Uninstall silently; service and program folder gone, PATH entry removed, data directory kept
         run: |
           . scripts/ci/msi-test.ps1
-          Invoke-Msi '/x' "upgrade/contextindex-$env:UPGRADE_VERSION-win-x64.msi" uninstall | Out-Null
+          Invoke-Msi '/x' "upgrade/contextindex-$env:UPGRADE_VERSION-$env:RID.msi" uninstall | Out-Null
           if (Get-Service ContextIndex -ErrorAction SilentlyContinue) { throw 'the service ContextIndex still exists' }
           if (Test-Path "$env:ProgramFiles\ContextIndex") {
             Get-ChildItem -Recurse "$env:ProgramFiles\ContextIndex" | Select-Object -First 20 | Format-Table FullName
@@ -123,7 +132,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.package.outcome == 'success' # also when a test failed: the package is what to look at
         with:
-          name: installer-msi
+          name: installer-msi-${{ matrix.rid }}
           path: msi/*.msi
           if-no-files-found: error
           retention-days: 14
@@ -138,7 +147,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: installer-msi-logs
+          name: installer-msi-logs-${{ matrix.rid }}
           path: msi-logs/
           if-no-files-found: ignore
           retention-days: 14

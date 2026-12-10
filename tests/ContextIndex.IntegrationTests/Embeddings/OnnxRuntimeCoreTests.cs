@@ -94,8 +94,9 @@ public sealed class OnnxRuntimeCoreTests
     }
 
     /// <summary>
-    /// macOS on Intel: ONNX Runtime 1.24 dropped the osx-x64 build, so a build for osx-x64 (and only that one) takes the last release with it,
-    /// through the central package version, so that the managed binding of every project in the build matches the native library.
+    /// macOS on Intel: ONNX Runtime 1.24 dropped the osx-x64 build, so a build for osx-x64 (and a development build on an Intel Mac, and only
+    /// those) takes the last release with it, through the central package version, so that the managed binding of every project in the build
+    /// matches the native library.
     /// </summary>
     [Theory]
     [InlineData("osx-x64", true)]
@@ -123,6 +124,8 @@ public sealed class OnnxRuntimeCoreTests
         Assert.NotEqual(current, osxX64);
         var versions = json.RootElement.GetProperty("Items").GetProperty("PackageVersion").EnumerateArray()
             .Where(p => p.GetProperty("Identity").GetString() == Cpu).Select(p => p.GetProperty("Version").GetString()).ToArray();
+        // A build without a runtime identifier follows the machine: only an Intel Mac takes the older release.
+        if (runtimeIdentifier.Length == 0) legacy = OperatingSystem.IsMacOS() && RuntimeInformation.OSArchitecture == Architecture.X64;
         Assert.Equal([legacy ? osxX64 : current], versions);
     }
 

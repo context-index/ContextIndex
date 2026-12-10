@@ -2,7 +2,7 @@
 # Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-# macOS installer package: builds the osx-arm64 release archive (scripts/release/build-artifact.sh), packages it
+# macOS installer package: builds the osx-arm64 or osx-x64 release archive (scripts/release/build-artifact.sh), packages it
 # (scripts/release/package-pkg.sh) and tests the package on the runner: install, files identical to the archive and still validly
 # signed, the CLI on the PATH, the launchd service and its web host, an upgrade (old files removed, data kept, service restarted with
 # the new version) and the uninstall script (files, link and receipt gone, data kept).
@@ -28,11 +28,19 @@ defaults:
 
 jobs:
   pkg:
-    name: Build and test the macOS package (osx-arm64)
-    runs-on: macos-latest
+    name: Build and test the macOS package (${{ matrix.rid }})
+    # Apple Silicon and Intel: each package is built and tested natively (macos-15-intel is GitHub's last Intel macOS image).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
       VERSION: 0.9.0-pkgtest.${{ github.run_number }}
+      RID: ${{ matrix.rid }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,21 +48,21 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: "11.0.x"
-      - name: Build the osx-arm64 release archive
+      - name: Build the ${{ matrix.rid }} release archive
         env:
           CONTEXTINDEX_DIRECTML: auto
-        run: scripts/release/build-artifact.sh "$VERSION" osx-arm64 dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
+        run: scripts/release/build-artifact.sh "$VERSION" "$RID" dist "$GITHUB_SHA" "" "$GITHUB_REPOSITORY"
       - name: Extract the archive (the reference for the installed files)
         run: |
           mkdir -p "$RUNNER_TEMP/archive"
-          tar -xzf "dist/contextindex-$VERSION-osx-arm64.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
+          tar -xzf "dist/contextindex-$VERSION-$RID.tar.gz" -C "$RUNNER_TEMP/archive" --strip-components 1
       - name: Build the packages (the release version and an upgrade)
         run: |
-          scripts/release/package-pkg.sh "$VERSION" "dist/contextindex-$VERSION-osx-arm64.tar.gz" dist
-          scripts/release/package-pkg.sh "$VERSION.1" "dist/contextindex-$VERSION-osx-arm64.tar.gz" "$RUNNER_TEMP/upgrade"
-          pkgutil --check-signature "dist/contextindex-$VERSION-osx-arm64.pkg" || true # unsigned until a Developer ID Installer certificate exists
+          scripts/release/package-pkg.sh "$VERSION" "dist/contextindex-$VERSION-$RID.tar.gz" dist
+          scripts/release/package-pkg.sh "$VERSION.1" "dist/contextindex-$VERSION-$RID.tar.gz" "$RUNNER_TEMP/upgrade"
+          pkgutil --check-signature "dist/contextindex-$VERSION-$RID.pkg" || true # unsigned until a Developer ID Installer certificate exists
       - name: Install
-        run: sudo installer -pkg "dist/contextindex-$VERSION-osx-arm64.pkg" -target /
+        run: sudo installer -pkg "dist/contextindex-$VERSION-$RID.pkg" -target /
       - name: Files, signatures, CLI on the PATH, receipt
         run: |
           # The archive's contents unchanged; only the marker and the uninstall script are added.
@@ -62,8 +70,10 @@ jobs:
           printf 'Only in %s: install-source\nOnly in %s: uninstall.sh\n' "$PREFIX" "$PREFIX" | diff - "$RUNNER_TEMP/diff.txt"
           [ "$(cat "$PREFIX/install-source")" = pkg ]
           [ "$(stat -f %Su:%Sg "$PREFIX/cli/contextindex")" = root:wheel ]
-          # Every Mach-O file keeps a valid code signature (Apple Silicon runs no unsigned code); the apphosts are ad-hoc signed.
+          # Every Mach-O file keeps a valid code signature (Apple Silicon runs no unsigned code); the apphosts are ad-hoc signed. Intel Macs
+          # run unsigned code: there, native libraries of NuGet packages may be unsigned, but a signature that is present must be valid.
           find "$PREFIX" -type f -exec file {} + | awk -F: '/Mach-O/ { print $1 }' | while read -r binary; do
+            if [ "$RID" = osx-x64 ] && codesign -dv "$binary" 2>&1 | grep -q "not signed at all"; then continue; fi
             codesign --verify --strict "$binary" || { echo "::error::invalid code signature: $binary"; exit 1; }
           done
           codesign -dv "$PREFIX/web/ContextIndex.Web" 2>&1 | grep -q "Signature=adhoc"
@@ -83,7 +93,7 @@ jobs:
           echo "DATA=$DATA" >> "$GITHUB_ENV"
           sudo touch "$DATA/pkg-upgrade-test"
           OLD_PID=$(pgrep -f "$PREFIX/web/ContextIndex.Web")
-          sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-$VERSION.1-osx-arm64.pkg" -target /
+          sudo installer -pkg "$RUNNER_TEMP/upgrade/contextindex-$VERSION.1-$RID.pkg" -target /
           [ ! -e "$PREFIX/web/left-by-the-old-version" ]
           pkgutil --pkg-info "$PKG_ID" | grep -qx "version: $VERSION.1"
           sudo test -f "$DATA/pkg-upgrade-test"
@@ -109,7 +119,7 @@ jobs:
           sudo sh -c 'tail -n 100 /Library/Logs/ContextIndex/*' || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pkg-osx-arm64
+          name: pkg-${{ matrix.rid }}
           path: dist/*.pkg
           if-no-files-found: error
           retention-days: 14

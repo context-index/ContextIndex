@@ -23,12 +23,16 @@ Before you start:
 ## Download {#download}
 
 Every ContextIndex release on [GitHub](https://github.com/context-index/ContextIndex/releases) has one archive of the agent per
-platform. The dashboard page links to the archives of your server's version and offers the one for your operating system first.
+platform. The dashboard page links to the archives of your server's version and offers the usual one for your operating system first
+(`win-x64`, `osx-arm64`, `linux-x64`); on Windows on ARM or an Intel Mac, pick yours from the list. The agent has every feature on all
+six platforms.
 
 | Platform | Archive |
 |---|---|
-| Windows (x64; also runs on Windows on ARM through emulation) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows on ARM (ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
@@ -64,7 +68,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 Open a new terminal afterwards. `Unblock-File` removes the "downloaded from the internet" mark, so
 [SmartScreen](./verify-download#windows-smartscreen) does not ask on the first start.
 
-**macOS**:
+**macOS** (on an Intel Mac, `osx-x64` instead of `osx-arm64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -83,6 +87,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 ```
 
 Check the installation with `contextindex-agent --version`.
+
+### As a .NET tool {#net-tool}
+
+Where the .NET 11 SDK is installed (developer machines), the agent can also be installed as a .NET tool, like the
+[CLI](../cli/index.md#net-tool). Each release carries `ContextIndex.Agent.<version>.nupkg` (the package you name) and one package per
+platform, `ContextIndex.Agent.<rid>.<version>.nupkg` for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`.
+Download the first one and the one of your platform into one folder, check them against `SHA256SUMS.txt`, then:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+It is the same program as the archives, but framework-dependent: it runs on the .NET 11 runtime of the SDK, and
+`dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>` updates it. The enrollment, the folders and the
+settings are the same as with the archive.
 
 ## Connect the computer {#enroll}
 
