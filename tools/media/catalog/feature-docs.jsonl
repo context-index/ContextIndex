@@ -1,5 +1,5 @@
 {"feature": "account", "page": "about/accessibility", "rules": ["child account.auth-layout"]}
-{"feature": "account", "page": "administration/client-agents", "rules": ["child account.agent","child account.agent.availability","child account.agent.connect"]}
+{"feature": "account", "page": "administration/client-agents", "rules": ["child account.agent","child account.agent.approve.back","child account.agent.availability"]}
 {"feature": "account", "page": "administration/configuration-reference", "rules": ["child account.login.external","child account.login.session"]}
 {"feature": "account", "page": "administration/database", "rules": ["child account.setup.database.postgres-form.database-name","child account.setup.database.postgres-form.help","child account.setup.database.postgres-form.test"]}
 {"feature": "account", "page": "administration/database-connections", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
@@ -20,7 +20,7 @@
 {"feature": "account", "page": "getting-started/first-run-setup", "rules": ["child account.auth-layout.theme-toggle","child account.profile.password","child account.profile.password.confirm-password"]}
 {"feature": "account", "page": "getting-started/quick-start", "rules": ["child account.auth-layout.theme-toggle","child account.setup","child account.setup.administrator"]}
 {"feature": "account", "page": "http-api/authentication", "rules": ["child account.login.session"]}
-{"feature": "account", "page": "installation/client-agent", "rules": ["child account.agent","child account.agent.connect.create-code","child account.agent.devices"]}
+{"feature": "account", "page": "installation/client-agent", "rules": ["child account.agent","child account.agent.approve.back","child account.agent.connect.create-code"]}
 {"feature": "account", "page": "installation/docker", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "installation/postgresql", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
@@ -34,7 +34,7 @@
 {"feature": "account", "page": "user-guide/ai-chat", "rules": ["child account.consent.mcp-write","child account.usage.chat","child account.usage.tabs"]}
 {"feature": "account", "page": "user-guide/api-access", "rules": ["child account.api-keys","child account.api-keys.create","child account.api-keys.create.access"]}
 {"feature": "account", "page": "user-guide/api-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
-{"feature": "account", "page": "user-guide/client-agent", "rules": ["child account.agent","child account.agent.availability","child account.agent.connect"]}
+{"feature": "account", "page": "user-guide/client-agent", "rules": ["child account.agent","child account.agent.approve.back","child account.agent.availability"]}
 {"feature": "account", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
 {"feature": "account", "page": "user-guide/interface", "rules": ["child account.auth-layout","child account.auth-layout.theme-toggle","child account.notifications"]}
 {"feature": "account", "page": "user-guide/mcp-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
@@ -46,11 +46,21 @@
 {"feature": "account.agent", "page": "administration/client-agents", "rules": ["quote NavClientAgent","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent", "page": "installation/client-agent", "rules": ["quote NavClientAgent"]}
 {"feature": "account.agent", "page": "user-guide/client-agent", "rules": ["quote NavClientAgent","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.approve", "page": "administration/client-agents", "rules": ["child account.agent.approve.back"]}
+{"feature": "account.agent.approve", "page": "installation/client-agent", "rules": ["child account.agent.approve.back"]}
+{"feature": "account.agent.approve", "page": "user-guide/client-agent", "rules": ["child account.agent.approve.back"]}
+{"feature": "account.agent.approve.back", "page": "administration/client-agents", "rules": ["quote NavClientAgent"]}
+{"feature": "account.agent.approve.back", "page": "installation/client-agent", "rules": ["quote NavClientAgent"]}
+{"feature": "account.agent.approve.back", "page": "user-guide/client-agent", "rules": ["quote NavClientAgent"]}
 {"feature": "account.agent.availability", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent.availability", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.connect", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent.connect", "page": "installation/client-agent", "rules": ["child account.agent.connect.create-code"]}
 {"feature": "account.agent.connect", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.approve-link", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.approve-link", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.browser", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.browser", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.connect.code", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent.connect.code", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.connect.command", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
@@ -83,6 +93,14 @@
 {"feature": "account.agent.download.other", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.download.primary", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent.download.primary", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.settings-file", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.settings-file", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.settings-file.download", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.settings-file.download", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.settings-file.include-code", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.settings-file.include-code", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.signature", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.signature", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.folders", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent.folders", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.storage", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
@@ -2157,6 +2175,11 @@
 {"feature": "admin.client-agents.devices.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke"]}
 {"feature": "admin.client-agents.devices.show-revoked", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.devices.show-revoked", "page": "user-guide/client-agent", "rules": ["quote AgentShowRevoked"]}
+{"feature": "admin.client-agents.downloads", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.downloads.fetch", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.downloads.import", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.downloads.import-dialog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.downloads.remove", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.not-offered", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.notice", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.notice.dismiss", "page": "administration/client-agents", "rules": ["quote AgentNoticeDismiss","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
@@ -2199,6 +2222,7 @@
 {"feature": "admin.client-agents.policy.token-rotation", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.policy.updates", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.tab.devices", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.tab.downloads", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.tab.overview", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.client-agents.tab.policy", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.database", "page": "administration/configuration-reference", "rules": ["child admin.database.schema-upgrades"]}
