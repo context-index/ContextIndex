@@ -256,7 +256,14 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         await using var factory = new WebTestFactory();
         await factory.InitializeDatabaseAsync();
         var client = factory.CreateClientFrom("127.0.0.1");
-        var page = await (await client.GetAsync("/account/setup", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        // The setup page's own step for the usage statistics opens once the setup token was accepted (the token step).
+        var setupToken = factory.IssueSetupToken();
+        var verify = await client.PostAsync("/account/setup/token/verify", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup"), ["setupToken"] = setupToken,
+        }), TestContext.Current.CancellationToken);
+        Assert.Equal("/account/setup?step=database", verify.Headers.Location?.ToString());
+        var page = await (await client.GetAsync("/account/setup?step=usage", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         // Pre-selected, explained, with the link to the real preview.
         Assert.Contains("name=\"usageStatistics\"", page, StringComparison.Ordinal);
         Assert.Matches("data-testid=\"setup-usage-statistics-option\"[^>]*checked|checked[^>]*data-testid=\"setup-usage-statistics-option\"", page);
@@ -268,11 +275,11 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         Assert.Contains("&quot;features&quot;", previewText, StringComparison.Ordinal);
         Assert.Matches("data-testid=\"setup-usage-feature-usage-option\"[^>]*checked|checked[^>]*data-testid=\"setup-usage-feature-usage-option\"", page);
 
-        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup");
+        var token = await WebTestFactory.AntiforgeryTokenAsync(client, "/account/setup?step=token");
         var form = new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = token, ["userName"] = "owner", ["displayName"] = "Owner",
-            ["password"] = WebTestFactory.AdminPassword, ["confirmPassword"] = WebTestFactory.AdminPassword, ["setupToken"] = factory.IssueSetupToken(),
+            ["password"] = WebTestFactory.AdminPassword, ["confirmPassword"] = WebTestFactory.AdminPassword, ["setupToken"] = setupToken,
         };
         if (share) form["usageStatistics"] = "true";
         if (features) form["usageFeatureUsage"] = "true";

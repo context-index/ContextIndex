@@ -95,17 +95,27 @@ Open **http://127.0.0.1:5184** in your browser. Every page opens the first-run s
 
 <Screenshot
   name="setup/page"
-  alt="The first-run setup page: the database step with SQLite and the administrator step"
+  alt="The first-run setup page: the step indicator, the setup token step with its field and Continue"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Database**: keep SQLite. Nothing to enter.
-2. **Administrator**: keep the user name `admin`, enter a password of at least 12 characters (with at least 4 different
-   characters) twice, copy the <span class="ci-ui" data-key="SetupToken">Setup token</span> from the terminal, and select
+The page shows one step at a time (1):
+
+1. **<span class="ci-ui" data-key="SetupToken">Setup token</span>** (2): copy it from the terminal and select
+   <span class="ci-ui" data-key="Continue">Continue</span> (3).
+2. **<span class="ci-ui" data-key="SetupDatabaseTitle">Database</span>**: keep SQLite. Nothing to enter; select
+   <span class="ci-ui" data-key="Continue">Continue</span>.
+3. **<span class="ci-ui" data-key="SetupStepUsage">Usage statistics</span>**: keep or change the choice and select
+   <span class="ci-ui" data-key="Continue">Continue</span>.
+4. **<span class="ci-ui" data-key="SetupAdministratorTitle">Administrator</span>**: keep the user name `admin`, enter a password of at
+   least 12 characters (with at least 4 different characters) twice, and select
    <span class="ci-ui" data-key="CreateAdministrator">Create administrator</span>.
+
+Your entries are kept if a step reports a problem, also after a reload of the page.
 
 Then save the 10 **recovery codes** of the administrator (download, copy or print them: they are the way back in when the password is
 forgotten), and set up e-mail or skip that step. You are signed in and see the Overview.

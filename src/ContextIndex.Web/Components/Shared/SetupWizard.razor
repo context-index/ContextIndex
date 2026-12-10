@@ -1,0 +1,467 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@inherits CultureAwareComponentBase
+@using ContextIndex.Infrastructure.Storage
+@inject IStringLocalizer<SharedResource> L
+@* The first-run setup page (static, docs/SECURITY.md "First-run setup"): one step at a time with the step indicator, one sentence of
+   guidance, the fields, and the longer explanations under "More help". Every form posts with Blazor's enhanced form handling
+   (data-enhance: no full page reload) to its endpoint, which keeps the entered values in the browser's draft (SetupDrafts) and
+   redirects back here: the problems of the post appear in the summary at the top of the step (focused by js/ci.js) and next to
+   their fields; a reload of the address shows them again. Passwords are never rendered back. *@
+<div class="ci-stack" data-ui-id="account.setup" data-testid="setup-wizard" data-step="@State.Step">
+    <Stepper Label="@L["SetupSteps"]" Steps="StepLabels" Keys="SetupSteps.All" Current="State.StepIndex" MaxReachable="@(State.TokenProven ? SetupSteps.All.Count - 1 : 0)"
+             StepHref="StepHref" Compact="true" data-ui-id="account.setup.steps" data-testid="setup-steps" />
+
+    @switch (State.Step)
+    {
+        case SetupSteps.Database:
+            @DatabaseStep
+            break;
+        case SetupSteps.Usage:
+            @UsageStep
+            break;
+        case SetupSteps.Administrator:
+            @AdministratorStep
+            break;
+        default:
+            @TokenStep
+            break;
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SetupWizardState State { get; set; } = new();
+
+    /// <summary>Id of the step's error summary (also the target of the old error links).</summary>
+    public const string SummaryId = "setup-error";
+    public const string TestResultId = "setup-test-result";
+
+    private IReadOnlyList<string> StepLabels => [L["SetupToken"], L["SetupDatabaseTitle"], L["SetupStepUsage"], L["SetupAdministratorTitle"]];
+
+    private static string StepHref(int index) => "/account/setup?step=" + SetupSteps.All[index];
+
+    private SetupDraft Draft => State.Draft;
+
+    /// <summary>Text of a step problem: a resource key or a service message (English, translated by the message catalog).</summary>
+    private string Text(SetupIssue issue) => issue.IsResourceKey ? L[issue.Text] : L.Localize(issue.Text);
+
+    /// <summary>Group of a summary entry that is a hint shown next to its field already (not repeated as the field's error).</summary>
+    private const string HintGroup = "hint";
+
+    private string? FieldError(IReadOnlyList<ValidationIssue> issues, string targetId) =>
+        issues.FirstOrDefault(i => i.TargetId == targetId && i.Group != HintGroup)?.Message;
+
+    private static List<ConnectorCheck> FailedChecks(ConnectorTestReport report) =>
+        report.Checks.Where(c => c.Status is CheckStatus.Failed or CheckStatus.NotPermitted).ToList();
+
+    /// <summary>
+    /// The full check list opens by itself when the server answered and a requirement is missing (CREATEDB, pgvector: their fixes are in
+    /// the list); a host that cannot be reached or a wrong password needs only the reason shown above it.
+    /// </summary>
+    private static bool ChecksOpen(ConnectorTestReport report) =>
+        !report.CanProvision && report.Checks.Any(c => c.Id == ConnectorCheckIds.Authentication && c.Status == CheckStatus.Verified);
+
+    private MarkupString ValidUntil(DateTimeOffset expires)
+    {
+        // "The current token is valid until {0}." with {0} as a <time> that js/ci.js shows in the browser's time zone; the fallback (no
+        // script) is the server's time with its zone spelled out (a server in a container usually runs on UTC).
+        const string Marker = "__CI_TIME__";
+        var sentence = System.Net.WebUtility.HtmlEncode(L["SetupTokenValidUntil", Marker].Value);
+        var fallback = System.Net.WebUtility.HtmlEncode(ContextIndex.Infrastructure.Setup.SetupTokenBanner.ServerTime(expires, "HH:mm"));
+        var at = expires.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+        return new MarkupString(sentence.Replace(Marker, $"<time datetime=\"{at}\" data-ci-local-time>{fallback}</time>", StringComparison.Ordinal));
+    }
+
+    private string? Docs(string anchor) => State.DocsUrl is { } url ? url + "#" + anchor : null;
+
+    private RenderFragment StepHeading(string text) => @<h2 id="setup-step-title" tabindex="-1" data-ci-focus-after-navigation>@text</h2>;
+
+    private RenderFragment DocsLink(string anchor) => __builder =>
+    {
+        if (Docs(anchor) is { } href)
+        {
+            <p class="ci-help"><a href="@href" target="_blank" rel="noopener" data-testid="setup-docs-link">@L["SetupDocsLink"]<span class="visually-hidden"> @L["ChatOpensInNewTab"]</span></a></p>
+        }
+    };
+
+    // ------------------------------------------------------------------ 1. setup token
+
+    private IReadOnlyList<ValidationIssue> TokenIssues => State.Error switch
+    {
+        null => [],
+        "token" => [new ValidationIssue(L["SetupTokenInvalid"], L["SetupToken"], "setupToken")],
+        "token-expired" => [new ValidationIssue(L["SetupTokenExpired"], L["SetupToken"], "setupToken")],
+        _ => [new ValidationIssue(L["UnexpectedError"])],
+    };
+
+    /// <summary>The token expired or none is active: "Request a new token" and the places are shown open.</summary>
+    private bool TokenNeedsAttention => State.Token is not { Exists: true, Expired: false } || State.TokenRequest is not null || State.Error is "token" or "token-expired";
+
+    private RenderFragment TokenStep => __builder =>
+    {
+        var issues = TokenIssues;
+        <section class="ci-stack" data-testid="setup-token" data-ui-id="account.setup.token" aria-labelledby="setup-step-title">
+            @StepHeading(L["SetupToken"])
+            <p class="ci-text-2">@L["SetupTokenStepIntro"]</p>
+            <ErrorSummary Issues="issues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
+            <div data-ui-id="account.setup.token.state">
+                @if (State.Token is { Exists: true, Expired: false, ExpiresAt: { } expires })
+                {
+                    <p class="ci-help" data-testid="setup-token-valid-until">@ValidUntil(expires)</p>
+                }
+                else if (State.Token is { Exists: true, Expired: true })
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-token-expired">@L["SetupTokenExpiredNotice"]</Callout>
+                }
+                else
+                {
+                    <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-token-missing">@L["SetupTokenMissingNotice"]</Callout>
+                }
+                @if (State.TokenRequest == "issued")
+                {
+                    <Callout Tone="Tone.Success" Dense="true" Live="true" data-testid="setup-token-issued" data-ci-focus-on-load tabindex="-1">@L["SetupTokenIssued"]</Callout>
+                }
+                else if (State.TokenRequest == "wait")
+                {
+                    <Callout Tone="Tone.Info" Dense="true" Live="true" data-testid="setup-token-wait" data-ci-focus-on-load tabindex="-1">@L["SetupTokenWait"]</Callout>
+                }
+            </div>
+            <form method="post" action="/account/setup/token/verify" class="ci-stack" data-enhance data-testid="setup-token-form">
+                <AntiforgeryToken />
+                <TextField Id="setupToken" Label="@L["SetupToken"]" Required="@(!State.TokenProven)" Mono="true" AutoComplete="off" MaxLength="64"
+                           Placeholder="XXXXX-XXXXX-XXXXX-XXXXX" Error="@FieldError(issues, "setupToken")"
+                           HelperText="@(State.TokenProven ? L["SetupTokenAccepted"].Value : null)" name="setupToken" dir="ltr"
+                           data-ui-id="account.setup.token.field" />
+                <div class="ci-cluster">
+                    <Button Type="submit" Variant="ButtonVariant.Primary" data-testid="setup-token-continue"
+                            data-ui-id="account.setup.token.continue">@L["Continue"]</Button>
+                </div>
+            </form>
+            <Disclosure Summary="@L["SetupMoreHelp"]" Open="TokenNeedsAttention" TestId="setup-token-help" data-ui-id="account.setup.token.help">
+                <div class="ci-stack ci-stack-sm">
+                    <p class="ci-text-2 ci-small">@L["SetupTokenWhere"]</p>
+                    <ul class="ci-setup-token-places" data-testid="setup-token-places">
+                        <li>@L["SetupTokenConsole"]</li>
+                        <li>@L["SetupTokenLog"] <code class="ci-mono">@JournalCommand</code> · @L["SetupTokenEventViewer"] · <code class="ci-mono">@DockerCommand</code></li>
+                        <li>@L["SetupTokenCli"] <code class="ci-mono">@CliCommand</code></li>
+                    </ul>
+                    <form method="post" action="/account/setup/token" data-enhance>
+                        <AntiforgeryToken />
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Refresh" data-testid="setup-token-request"
+                                data-ui-id="account.setup.token.request">@L["SetupTokenRequest"]</Button>
+                    </form>
+                    @DocsLink("the-setup-token")
+                </div>
+            </Disclosure>
+        </section>
+    };
+
+    private const string JournalCommand = "journalctl -u contextindex";
+    private const string DockerCommand = "docker logs <container>";
+    private const string CliCommand = "contextindex setup-token --new";
+
+    // ------------------------------------------------------------------ 2. database
+
+    private static readonly IReadOnlyDictionary<string, string> DatabaseFields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["host"] = "pgHost", ["port"] = "pgPort", ["username"] = "pgUser", ["password"] = "pgPassword", ["databaseName"] = "pgDatabase", ["sslMode"] = "pgSsl",
+    };
+
+    private string FieldLabel(string targetId) => targetId switch
+    {
+        "pgHost" => L["HostOrIp"],
+        "pgPort" => L["Port"],
+        "pgUser" => L["ProvisioningUser"],
+        "pgPassword" or "password" => L["Password"],
+        "pgDatabase" => L["DbManagementDatabaseName"],
+        "pgSsl" => L["TlsMode"],
+        "userName" => L["UserName"],
+        "displayName" => L["DisplayName"],
+        "confirmPassword" => L["ConfirmPassword"],
+        _ => "",
+    };
+
+    /// <summary>The host is localhost or a loopback address while ContextIndex runs in a container.</summary>
+    private bool ContainerLoopback => State.InContainer && SetupDrafts.IsLoopbackHost(Draft.Database.Host);
+
+    private ConnectorTestReport? Report => State.ShowResult ? Draft.Database.Report : null;
+
+    private IReadOnlyList<ValidationIssue> DatabaseIssues
+    {
+        get
+        {
+            if (State.Error is not null) return TokenIssues;
+            if (!State.ShowResult) return [];
+            var issues = new List<ValidationIssue>();
+            var failed = Report is { CanProvision: false } || Draft.Database.Refused || Draft.Database.Issues.Count > 0;
+            // The container hint is shown below the host field already (not again as its error).
+            if (failed && ContainerLoopback) issues.Add(new ValidationIssue(L["SetupDockerLoopback"], L["HostOrIp"], "pgHost", HintGroup));
+            foreach (var issue in Draft.Database.Issues)
+            {
+                var target = issue.Field is { } key && DatabaseFields.TryGetValue(key, out var id) ? id : null;
+                issues.Add(new ValidationIssue(Text(issue), target is null ? null : FieldLabel(target), target));
+            }
+            if (Draft.Database.Refused) issues.Add(new ValidationIssue(L["SetupPostgresRefused"], null, TestResultId));
+            if (Report is { CanProvision: false } report)
+            {
+                var checks = FailedChecks(report);
+                foreach (var check in checks) issues.Add(new ValidationIssue(L.Localize(check.Message), ConnectorChecks.CheckName(L, check.Id), TestResultId));
+                if (checks.Count == 0) issues.Add(new ValidationIssue(L["ConnectorNotReady"], null, TestResultId));
+            }
+            return issues;
+        }
+    }
+
+    private RenderFragment DatabaseStep => __builder =>
+    {
+        <section class="ci-stack" data-testid="setup-database" data-ui-id="account.setup.database" aria-labelledby="setup-step-title">
+            @StepHeading(L["SetupDatabaseTitle"])
+            @if (State.DatabaseLocked)
+            {
+                <Callout Tone="Tone.Info" Dense="true" data-testid="setup-database-configured">@L["SetupDatabaseConfigured", State.ProviderName]</Callout>
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Primary" Href="@StepHref(2)" data-testid="setup-database-continue"
+                            data-ui-id="account.setup.database.continue">@L["Continue"]</Button>
+                </div>
+            }
+            else if (State.ShowPostgres)
+            {
+                @PostgresForm
+            }
+            else
+            {
+                <p class="ci-text-2" data-testid="setup-database-current">@L["SetupDatabaseCurrent", State.ProviderName]</p>
+                <ErrorSummary Issues="TokenIssues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
+                <div class="ci-cluster">
+                    <Button Variant="ButtonVariant.Primary" Href="@StepHref(2)" data-testid="setup-database-continue"
+                            data-ui-id="account.setup.database.continue">@L["Continue"]</Button>
+                    @if (State.CurrentIsSqlite && State.PostgresAvailable)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Server" Href="/account/setup?database=postgresql" data-testid="setup-use-postgres"
+                                data-ui-id="account.setup.database.use-postgres">@L["SetupUsePostgres"]</Button>
+                    }
+                </div>
+                @if (!State.CurrentIsSqlite)
+                {
+                    <form method="post" action="/account/setup/database" data-enhance>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="intent" value="@SetupDatabaseStep.IntentSqlite" />
+                        <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Database" data-testid="setup-use-sqlite"
+                                data-ui-id="account.setup.database.use-sqlite">@L["SetupUseSqlite"]</Button>
+                    </form>
+                }
+                <Disclosure Summary="@L["SetupMoreHelp"]" TestId="setup-database-help" data-ui-id="account.setup.database.help">
+                    <div class="ci-stack ci-stack-sm">
+                        <p class="ci-text-2 ci-small">@L["SetupDatabaseNote"]</p>
+                        @DocsLink("sqlite-or-postgresql")
+                    </div>
+                </Disclosure>
+            }
+        </section>
+    };
+
+    private RenderFragment PostgresForm => __builder =>
+    {
+        var issues = DatabaseIssues;
+        var entry = Draft.Database;
+        var keptPassword = !string.IsNullOrEmpty(entry.ProtectedPassword);
+        <div class="ci-stack" data-testid="setup-postgres" data-ui-id="account.setup.database.postgres-form">
+            <p class="ci-text-2">@L["SetupPostgresIntro"]</p>
+            <ErrorSummary Issues="issues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
+            <form method="post" action="/account/setup/database" class="ci-stack" id="setup-postgres-form" data-testid="setup-postgres-form" data-enhance>
+                <AntiforgeryToken />
+                <div class="ci-form-grid" style="--ci-min:180px">
+                    <div class="ci-stack ci-stack-sm">
+                        <TextField Id="pgHost" Label="@L["HostOrIp"]" Required="true" Mono="true" MaxLength="253" AutoComplete="off" Value="@entry.Host"
+                                   Error="@FieldError(issues, "pgHost")" name="host" dir="ltr" data-ui-id="account.setup.database.postgres-form.host"
+                                   data-ci-loopback-hint="@(State.InContainer ? "setup-docker-hint" : null)" />
+                        @if (State.InContainer)
+                        {
+                            @* Before the test (js/ci.js shows it while localhost is typed) and after it (rendered for a loopback host). *@
+                            <div id="setup-docker-hint" hidden="@(!ContainerLoopback)" data-ui-id="account.setup.database.postgres-form.docker-hint">
+                                <Callout Tone="Tone.Warning" Dense="true" data-testid="setup-docker-hint">@L["SetupDockerLoopback"]</Callout>
+                            </div>
+                        }
+                    </div>
+                    <TextField Id="pgPort" Label="@L["Port"]" Type="number" Required="true" Value="@(entry.Port is > 0 and var port ? port.ToString(System.Globalization.CultureInfo.InvariantCulture) : "5432")"
+                               Error="@FieldError(issues, "pgPort")" name="port" min="1" max="65535" data-ui-id="account.setup.database.postgres-form.port" />
+                    <TextField Id="pgUser" Label="@L["ProvisioningUser"]" Required="true" Mono="true" MaxLength="63" AutoComplete="off" Value="@entry.Username"
+                               HelperText="@L["ProvisioningUserHint"]" Error="@FieldError(issues, "pgUser")" name="username" dir="ltr"
+                               data-ui-id="account.setup.database.postgres-form.user" />
+                    @* The password is never sent back; a password entered before is kept (encrypted) on the server and used when this stays empty. *@
+                    <TextField Id="pgPassword" Label="@L["Password"]" Type="password" Required="@(!keptPassword)" MaxLength="1024" AutoComplete="new-password"
+                               HelperText="@(keptPassword ? L["SetupPasswordKept"].Value : null)" Error="@FieldError(issues, "pgPassword")" name="password"
+                               data-ui-id="account.setup.database.postgres-form.password" />
+                    <TextField Id="pgDatabase" Label="@L["DbManagementDatabaseName"]" Required="true" Mono="true" MaxLength="63" AutoComplete="off"
+                               Value="@entry.DatabaseName" Error="@FieldError(issues, "pgDatabase")" name="databaseName" dir="ltr"
+                               data-ui-id="account.setup.database.postgres-form.database-name" />
+                    <div class="ci-field" data-ui-id="account.setup.database.postgres-form.tls">
+                        <label for="pgSsl" class="ci-label">@L["TlsMode"]</label>
+                        <div class="ci-control">
+                            <select id="pgSsl" name="sslMode" class="ci-input">
+                                <option value="@ConnectorSslModes.Prefer" selected="@(entry.SslMode == ConnectorSslModes.Prefer)">@L["TlsPrefer"]</option>
+                                <option value="@ConnectorSslModes.Require" selected="@(entry.SslMode == ConnectorSslModes.Require)">@L["TlsRequire"]</option>
+                                <option value="@ConnectorSslModes.Disable" selected="@(entry.SslMode == ConnectorSslModes.Disable)">@L["TlsDisable"]</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                @* The usual host mistakes, closed; in a container with localhost as the host (from the server, or js/ci.js while it is typed)
+                   the two Docker notes open. *@
+                <div class="ci-stack ci-stack-xs" data-testid="setup-host-notes" data-ui-id="account.setup.database.postgres-form.host-notes">
+                    <Disclosure Summary="@L["SetupHostNoteComposeTitle"]" Open="ContainerLoopback" TestId="setup-host-note-compose"
+                                data-ui-id="account.setup.database.postgres-form.host-notes.compose" data-ci-loopback-open="@(State.InContainer ? "" : null)">
+                        <p class="ci-text-2 ci-small">@L["SetupHostNoteCompose"]</p>
+                    </Disclosure>
+                    <Disclosure Summary="@L["SetupHostNoteHostTitle"]" Open="ContainerLoopback" TestId="setup-host-note-host"
+                                data-ui-id="account.setup.database.postgres-form.host-notes.host-machine" data-ci-loopback-open="@(State.InContainer ? "" : null)">
+                        <p class="ci-text-2 ci-small">@L["SetupHostNoteHost"]</p>
+                    </Disclosure>
+                    <Disclosure Summary="@L["SetupHostNoteDirectTitle"]" TestId="setup-host-note-direct"
+                                data-ui-id="account.setup.database.postgres-form.host-notes.direct">
+                        <p class="ci-text-2 ci-small">@L["SetupHostNoteDirect"]</p>
+                    </Disclosure>
+                </div>
+                <div class="ci-cluster">
+                    <Button Type="submit" Variant="ButtonVariant.Secondary" Icon="@Icons.Pulse" name="intent" value="@SetupDatabaseStep.IntentTest"
+                            data-testid="setup-postgres-test" data-ui-id="account.setup.database.postgres-form.test">@L["TestConnection"]</Button>
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.Database" name="intent" value="@SetupDatabaseStep.IntentPostgres"
+                            data-testid="setup-postgres-use" data-ui-id="account.setup.database.postgres-form.use">@L["SetupUsePostgresSubmit"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Href="@StepHref(1)" data-testid="setup-postgres-back"
+                            data-ui-id="account.setup.database.postgres-form.back">@L["SetupBackToSqlite"]</Button>
+                </div>
+            </form>
+            @* The result of the test, right below its button: success, or the refusal and the failed checks with their exact reason. *@
+            @if (State.ShowResult && (Report is not null || entry.Refused))
+            {
+                <div id="@TestResultId" class="ci-stack ci-stack-sm" tabindex="-1" data-testid="setup-test-result" data-ui-id="account.setup.database.postgres-form.result"
+                     data-ci-focus-on-load="@(issues.Count == 0 ? "" : null)">
+                    @if (Report is { CanProvision: true } passed)
+                    {
+                        <Callout Tone="Tone.Success" Live="true" data-testid="setup-test-passed">@L["ConnectorReady", passed.ElapsedMs]</Callout>
+                    }
+                    else
+                    {
+                        @* The exact reason: the checks that failed, with their messages (the fix of CREATEDB is in its message). *@
+                        <Callout Tone="Tone.Error" Title="@(entry.Refused ? L["SetupPostgresRefused"] : L["ConnectorNotReady"])" data-testid="@(entry.Refused ? "setup-postgres-refused" : "setup-test-failed")">
+                            @if (Report is { } failedReport)
+                            {
+                                <ul class="ci-stack ci-stack-xs" role="list" data-testid="setup-test-reasons">
+                                    @foreach (var check in FailedChecks(failedReport))
+                                    {
+                                        <li><strong>@(ConnectorChecks.CheckName(L, check.Id) + ": ")</strong>@L.Localize(check.Message)</li>
+                                    }
+                                </ul>
+                            }
+                        </Callout>
+                    }
+                    @if (Report is { } report)
+                    {
+                        <Disclosure Summary="@L["SetupShowChecks"]" Open="ChecksOpen(report)" TestId="setup-test-checks">
+                            <div data-ui-id="account.setup.connector-checks">
+                                <ConnectorChecks Report="report" Static="true" RetestForm="setup-postgres-form" RetestName="intent" RetestValue="@SetupDatabaseStep.IntentTest" />
+                            </div>
+                        </Disclosure>
+                    }
+                </div>
+            }
+            <Disclosure Summary="@L["SetupMoreHelp"]" TestId="setup-postgres-help" data-ui-id="account.setup.database.postgres-form.help">
+                <div class="ci-stack ci-stack-sm">
+                    <p class="ci-text-2 ci-small">@L["SetupPostgresHint"]</p>
+                    <p class="ci-text-2 ci-small">@L["DbManagementDatabaseNameHint"]</p>
+                    @DocsLink("postgresql")
+                </div>
+            </Disclosure>
+        </div>
+    };
+
+    // ------------------------------------------------------------------ 3. usage statistics
+
+    private RenderFragment UsageStep => __builder =>
+    {
+        <section class="ci-stack" data-testid="setup-usage" data-ui-id="account.setup.usage" aria-labelledby="setup-step-title">
+            @StepHeading(L["SetupStepUsage"])
+            <p class="ci-text-2">@L["SetupUsageIntro"]</p>
+            <ErrorSummary Issues="TokenIssues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
+            <form method="post" action="/account/setup/usage" class="ci-stack" data-enhance data-testid="setup-usage-form">
+                <AntiforgeryToken />
+                <UsageStatisticsSetupOption Checked="Draft.UsageStatistics" FeatureUsageChecked="Draft.FeatureUsage" Compact="true"
+                                            UiId="account.setup.usage.choice" HelpUiId="account.setup.usage.help" PreviewUiId="account.setup.usage.preview" />
+                <div class="ci-cluster">
+                    <Button Type="submit" Variant="ButtonVariant.Primary" data-testid="setup-usage-continue"
+                            data-ui-id="account.setup.usage.continue">@L["Continue"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Href="@StepHref(1)" data-testid="setup-usage-back" data-ui-id="account.setup.usage.back">@L["Back"]</Button>
+                </div>
+            </form>
+        </section>
+    };
+
+    // ------------------------------------------------------------------ 4. administrator
+
+    private IReadOnlyList<ValidationIssue> AdministratorIssues
+    {
+        get
+        {
+            if (State.Error is null or "token" or "token-expired") return TokenIssues;
+            if (State.ShowResult && Draft.Administrator.Issues.Count > 0)
+                return Draft.Administrator.Issues.Select(issue => issue.Field is { } key && FieldLabel(key) is { Length: > 0 } label
+                    ? new ValidationIssue(Text(issue), label, key)
+                    : new ValidationIssue(Text(issue))).ToList();
+            return State.Error switch
+            {
+                "mismatch" => [new ValidationIssue(L["PasswordMismatch"], L["ConfirmPassword"], "confirmPassword")],
+                "username" => [new ValidationIssue(L["UserNameInvalid"], L["UserName"], "userName")],
+                _ => [new ValidationIssue(L["UnexpectedError"])],
+            };
+        }
+    }
+
+    private RenderFragment AdministratorStep => __builder =>
+    {
+        var issues = AdministratorIssues;
+        var refused = issues.Count > 0;
+        <section class="ci-stack" data-testid="setup-administrator" data-ui-id="account.setup.administrator" aria-labelledby="setup-step-title">
+            @StepHeading(L["SetupAdministratorTitle"])
+            <p class="ci-text-2">@L["SetupIntro"]</p>
+            <ErrorSummary Issues="issues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
+            <form method="post" action="/account/setup" class="ci-stack" data-enhance data-testid="setup-administrator-form">
+                <AntiforgeryToken />
+                <div class="ci-form-grid" style="--ci-min:180px">
+                    <TextField Id="userName" Label="@L["UserName"]" Required="true" MaxLength="64" AutoComplete="username" Value="@Draft.Administrator.UserName"
+                               Error="@FieldError(issues, "userName")" name="userName" data-ui-id="account.setup.administrator.user-name" />
+                    <TextField Id="displayName" Label="@L["DisplayName"]" MaxLength="120" Value="@Draft.Administrator.DisplayName"
+                               Error="@FieldError(issues, "displayName")" name="displayName" data-ui-id="account.setup.administrator.display-name" />
+                    <TextField Id="password" Label="@L["Password"]" Type="password" Required="true" MaxLength="256" AutoComplete="new-password"
+                               HelperText="@(refused ? L["SetupPasswordAgain"].Value : L["PasswordRules"].Value)" Error="@FieldError(issues, "password")"
+                               name="password" minlength="12" data-ui-id="account.setup.administrator.password" />
+                    <TextField Id="confirmPassword" Label="@L["ConfirmPassword"]" Type="password" Required="true" MaxLength="256" AutoComplete="new-password"
+                               Error="@FieldError(issues, "confirmPassword")" name="confirmPassword" minlength="12"
+                               data-ui-id="account.setup.administrator.confirm-password" />
+                </div>
+                @* The choice of the usage statistics step (kept in the draft), posted with the account. *@
+                @if (Draft.UsageStatistics)
+                {
+                    <input type="hidden" name="usageStatistics" value="true" />
+                }
+                @if (Draft.FeatureUsage)
+                {
+                    <input type="hidden" name="usageFeatureUsage" value="true" />
+                }
+                <div class="ci-cluster">
+                    <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" data-testid="setup-administrator-create"
+                            data-ui-id="account.setup.administrator.create">@L["CreateAdministrator"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Href="@StepHref(2)" data-testid="setup-administrator-back"
+                            data-ui-id="account.setup.administrator.back">@L["Back"]</Button>
+                </div>
+            </form>
+            <Disclosure Summary="@L["SetupMoreHelp"]" TestId="setup-administrator-help" data-ui-id="account.setup.administrator.help">
+                <div class="ci-stack ci-stack-sm">
+                    <p class="ci-text-2 ci-small">@L["PasswordRules"] @L["SetupNextSteps"]</p>
+                    @DocsLink("step-1--administrator")
+                </div>
+            </Disclosure>
+        </section>
+    };
+}

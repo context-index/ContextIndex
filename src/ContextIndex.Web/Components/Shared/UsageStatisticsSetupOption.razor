@@ -4,10 +4,11 @@
 @* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
 @inherits CultureAwareComponentBase
 @inject IStringLocalizer<SharedResource> L
-@* The usage statistics choice of the first-run setup (a plain form field of the static setup form; pre-selected). *@
+@* The usage statistics choice of the first-run setup (a plain form field of the static setup form; pre-selected). Compact (the setup's
+   own step, whose heading names it): the legend only for screen readers, the explanation and the preview link under "More help". *@
 
-<fieldset class="ci-fieldset" data-testid="setup-usage-statistics">
-    <legend>@L["UsageStatsTitle"]</legend>
+<fieldset class="ci-fieldset" data-testid="setup-usage-statistics" data-ui-id="@UiId">
+    <legend class="@(Compact ? "visually-hidden" : null)">@L["UsageStatsTitle"]</legend>
     <label class="ci-check" for="usageStatistics">
         <input id="usageStatistics" name="usageStatistics" type="checkbox" value="true" checked="@Checked" aria-describedby="usageStatistics-desc"
                data-testid="setup-usage-statistics-option" />
@@ -24,13 +25,33 @@
             <span id="usageFeatureUsage-desc" class="ci-check-desc">@L["UsageStatsFeatureUsageSetupHint"]</span>
         </span>
     </label>
-    <UsageStatisticsExplanation />
-    <p class="ci-help">
-        <a href="@PreviewUrl" target="_blank" rel="noopener" data-testid="setup-usage-preview-link">@L["UsageStatsPreviewLink"]</a>
-    </p>
+    @if (Compact)
+    {
+        <Disclosure Summary="@L["SetupMoreHelp"]" TestId="setup-usage-help" data-ui-id="@HelpUiId">
+            <div class="ci-stack ci-stack-sm">
+                <UsageStatisticsExplanation />
+                <p class="ci-help">
+                    <a href="@PreviewUrl" target="_blank" rel="noopener" data-testid="setup-usage-preview-link" data-ui-id="@PreviewUiId">@L["UsageStatsPreviewLink"]</a>
+                </p>
+            </div>
+        </Disclosure>
+    }
+    else
+    {
+        <UsageStatisticsExplanation />
+        <p class="ci-help">
+            <a href="@PreviewUrl" target="_blank" rel="noopener" data-testid="setup-usage-preview-link">@L["UsageStatsPreviewLink"]</a>
+        </p>
+    }
 </fieldset>
 
 @code {
+    /// <summary>The setup's usage statistics step: the legend hidden (the step's heading says it), the explanation under "More help".</summary>
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>Catalog ids (<c>data-ui-id</c>) of the choice, its help and the preview link (the setup page sets them).</summary>
+    [Parameter] public string? UiId { get; set; }
+    [Parameter] public string? HelpUiId { get; set; }
+    [Parameter] public string? PreviewUiId { get; set; }
     /// <summary>Pre-selected: usage statistics are on by default.</summary>
     [Parameter] public bool Checked { get; set; } = true;
     /// <summary>Pre-selected: feature usage is included by default (it only matters while usage statistics are shared).</summary>

@@ -31,20 +31,24 @@ public sealed class FirstRunSetupTests(FirstRunServerFixture fixture, Playwright
         await Expect(Page).ToHaveURLAsync(new Regex("/account/setup$"));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Welcome to ContextIndex" })).ToBeVisibleAsync();
 
+        // Without the right setup token (shown only in the console and the log): refused in the first step, also on this machine.
+        await Page.Locator("#setupToken").FillAsync("AAAAA-BBBBB-CCCCC-DDDDD");
+        await Page.GetByTestId("setup-token-continue").ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Alert)).ToContainTextAsync("The setup token is invalid.");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
+        await ContinueToAdministratorAsync();
+
         // Weak password (long enough for the browser, but fewer than 4 distinct characters): rejected by ASP.NET Identity.
-        await FillSetupAsync("admin", "aaaaaaaaaaaa", "aaaaaaaaaaaa");
+        await SubmitAdministratorAsync("admin", "aaaaaaaaaaaa");
         await Expect(Page.GetByRole(AriaRole.Alert)).ToContainTextAsync("different characters");
 
-        // Mismatching confirmation.
-        await FillSetupAsync("admin", Password, Password + "x");
-        await Expect(Page.GetByRole(AriaRole.Alert)).ToHaveTextAsync("The passwords do not match.");
-
-        // Without the setup token (shown only in the console and the log): refused, also on this machine.
-        await FillSetupAsync("admin", Password, Password, "AAAAA-BBBBB-CCCCC-DDDDD");
-        await Expect(Page.GetByRole(AriaRole.Alert)).ToHaveTextAsync("The setup token is invalid.");
+        // Mismatching confirmation: the user name stays.
+        await SubmitAdministratorAsync("admin", Password, Password + "x");
+        await Expect(Page.GetByRole(AriaRole.Alert)).ToContainTextAsync("The passwords do not match.");
+        await Expect(Page.GetByLabel("User name")).ToHaveValueAsync("admin");
 
         // Success: signed in, recovery codes saved, e-mail skipped, on the dashboard.
-        await FillSetupAsync("admin", Password, Password);
+        await SubmitAdministratorAsync("admin", Password);
         var codes = await CompleteSetupAfterAdministratorAsync();
         Assert.Equal(10, codes.Count);
         await WaitForInteractiveAsync();
@@ -73,16 +77,6 @@ public sealed class FirstRunSetupTests(FirstRunServerFixture fixture, Playwright
         await WaitForInteractiveAsync();
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Indexing", Level = 1 })).ToBeVisibleAsync();
         await AssertHealthyAsync();
-    }
-
-    private async Task FillSetupAsync(string user, string password, string confirmation, string? token = null)
-    {
-        await Page.Locator("#setupToken").FillAsync(token ?? Server.IssueSetupToken());
-        await Page.GetByLabel("User name").FillAsync(user);
-        await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(password);
-        await Page.GetByLabel("Confirm password").FillAsync(confirmation);
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
-        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
     }
 }
 
