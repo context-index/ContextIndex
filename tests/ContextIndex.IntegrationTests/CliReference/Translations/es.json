@@ -927,5 +927,18 @@
   "A gitignore-style pattern excluded in addition to the server's rules.": "Un patrón al estilo de gitignore que se excluye además de las reglas del servidor.",
   "Remove a setting from the file.": "Quita un ajuste del archivo.",
   "Take the settings of a JSON file in the agent.json format (installers, MDM).": "Toma la configuración de un archivo JSON en el formato de agent.json (instaladores, MDM).",
-  "The file to change (default: machine when run as administrator or root, else user).": "El archivo que se cambia (predeterminado: machine si se ejecuta como administrador o root; si no, user)."
+  "The file to change (default: machine when run as administrator or root, else user).": "El archivo que se cambia (predeterminado: machine si se ejecuta como administrador o root; si no, user).",
+  "Show the client agent policy (administrators).": "Mostrar la directiva del agente cliente (administradores).",
+  "Change the client agent policy (administrators; options left out keep their value).": "Cambiar la directiva del agente cliente (administradores; las opciones omitidas conservan su valor).",
+  "Switch the client agent on or off.": "Activar o desactivar el agente cliente.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Roles que pueden usarlo, separados por comas (vacío: sin restricción por rol).",
+  "Identity-provider groups that may use it, comma-separated.": "Grupos del proveedor de identidad que pueden usarlo, separados por comas.",
+  "User ids or user names that may use it, comma-separated.": "Identificadores o nombres de usuario que pueden usarlo, separados por comas.",
+  "Storage quota per user in MB.": "Cuota de almacenamiento por usuario en MB.",
+  "Largest file the agent uploads, in MB.": "Archivo más grande que sube el agente, en MB.",
+  "Devices per user.": "Dispositivos por usuario.",
+  "Synced folders per user.": "Carpetas sincronizadas por usuario.",
+  "How long an enrollment code is valid, in minutes.": "Cuánto tiempo es válido un código de registro, en minutos.",
+  "What the agent does with a file that looks like it contains a secret.": "Qué hace el agente con un archivo que parece contener un secreto.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Un archivo JSON con la directiva completa (tal como la imprime agents policy show --json); las demás opciones la modifican además."
 }

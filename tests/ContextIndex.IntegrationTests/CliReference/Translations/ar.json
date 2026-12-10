@@ -927,5 +927,18 @@
   "A gitignore-style pattern excluded in addition to the server's rules.": "نمط على طريقة gitignore يُستثنى إضافةً إلى قواعد الخادم.",
   "Remove a setting from the file.": "إزالة إعداد من الملف.",
   "Take the settings of a JSON file in the agent.json format (installers, MDM).": "اعتماد إعدادات ملف JSON بتنسيق agent.json (برامج التثبيت، MDM).",
-  "The file to change (default: machine when run as administrator or root, else user).": "الملف المراد تغييره (الافتراضي: machine عند التشغيل بصلاحيات المسؤول أو root، وإلا user)."
+  "The file to change (default: machine when run as administrator or root, else user).": "الملف المراد تغييره (الافتراضي: machine عند التشغيل بصلاحيات المسؤول أو root، وإلا user).",
+  "Show the client agent policy (administrators).": "عرض سياسة وكيل العميل (للمسؤولين).",
+  "Change the client agent policy (administrators; options left out keep their value).": "تغيير سياسة وكيل العميل (للمسؤولين؛ تحتفظ الخيارات غير المحددة بقيمها).",
+  "Switch the client agent on or off.": "تشغيل وكيل العميل أو إيقافه.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "الأدوار التي يحق لها استخدامه، مفصولة بفواصل (فارغ: بلا تقييد حسب الدور).",
+  "Identity-provider groups that may use it, comma-separated.": "مجموعات موفر الهوية التي يحق لها استخدامه، مفصولة بفواصل.",
+  "User ids or user names that may use it, comma-separated.": "معرّفات المستخدمين أو أسماؤهم الذين يحق لهم استخدامه، مفصولة بفواصل.",
+  "Storage quota per user in MB.": "حصة التخزين لكل مستخدم بالميغابايت.",
+  "Largest file the agent uploads, in MB.": "أكبر ملف يرفعه الوكيل، بالميغابايت.",
+  "Devices per user.": "عدد الأجهزة لكل مستخدم.",
+  "Synced folders per user.": "عدد المجلدات المتزامنة لكل مستخدم.",
+  "How long an enrollment code is valid, in minutes.": "مدة صلاحية رمز التسجيل، بالدقائق.",
+  "What the agent does with a file that looks like it contains a secret.": "ما يفعله الوكيل بملف يبدو أنه يحتوي على سر.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "ملف JSON يحتوي على السياسة كاملة (كما يطبعها الأمر agents policy show --json)؛ وتعدّلها الخيارات الأخرى بعد ذلك."
 }

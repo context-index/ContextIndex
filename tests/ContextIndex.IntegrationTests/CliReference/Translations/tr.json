@@ -927,5 +927,18 @@
   "A gitignore-style pattern excluded in addition to the server's rules.": "Sunucunun kurallarına ek olarak dışlanan gitignore tarzı bir desen.",
   "Remove a setting from the file.": "Bir ayarı dosyadan kaldırır.",
   "Take the settings of a JSON file in the agent.json format (installers, MDM).": "agent.json biçimindeki bir JSON dosyasının ayarlarını alır (yükleyiciler, MDM).",
-  "The file to change (default: machine when run as administrator or root, else user).": "Değiştirilecek dosya (varsayılan: yönetici veya root olarak çalıştırıldığında machine, aksi halde user)."
+  "The file to change (default: machine when run as administrator or root, else user).": "Değiştirilecek dosya (varsayılan: yönetici veya root olarak çalıştırıldığında machine, aksi halde user).",
+  "Show the client agent policy (administrators).": "İstemci aracı ilkesini gösterir (yöneticiler).",
+  "Change the client agent policy (administrators; options left out keep their value).": "İstemci aracı ilkesini değiştirir (yöneticiler; belirtilmeyen seçenekler değerlerini korur).",
+  "Switch the client agent on or off.": "İstemci aracını açar veya kapatır.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Kullanabilecek roller, virgülle ayrılmış (boş: role göre kısıtlama yok).",
+  "Identity-provider groups that may use it, comma-separated.": "Kullanabilecek kimlik sağlayıcı grupları, virgülle ayrılmış.",
+  "User ids or user names that may use it, comma-separated.": "Kullanabilecek kullanıcı kimlikleri veya kullanıcı adları, virgülle ayrılmış.",
+  "Storage quota per user in MB.": "Kullanıcı başına depolama kotası (MB).",
+  "Largest file the agent uploads, in MB.": "Aracın yüklediği en büyük dosya (MB).",
+  "Devices per user.": "Kullanıcı başına cihaz sayısı.",
+  "Synced folders per user.": "Kullanıcı başına eşitlenen klasör sayısı.",
+  "How long an enrollment code is valid, in minutes.": "Bir kayıt kodunun geçerlilik süresi (dakika).",
+  "What the agent does with a file that looks like it contains a secret.": "Aracın gizli bilgi içerdiği görünen bir dosyayla ne yapacağı.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "İlkenin tamamını içeren bir JSON dosyası (agents policy show --json komutunun yazdırdığı biçimde); diğer seçenekler onu ayrıca değiştirir."
 }

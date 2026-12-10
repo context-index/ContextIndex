@@ -108,12 +108,12 @@ et les autres outils puissent également les lire :
 | [Administration des notifications](./reference/notification-administration) | 14 | Administrateur |
 | [Connecteurs de bases de données](./reference/database-connectors) | 7 | Administrateur |
 | [Base de données de gestion](./reference/management-database) | 3 | Administrateur |
-| [Agent client](./reference/client-agent) | 7 | Session, Administrateur |
+| [Agent client](./reference/client-agent) | 9 | Session, Administrateur |
 | [Journaux](./reference/logs) | 9 | Administrateur |
 | [Observabilité](./reference/observability) | 4 | Administrateur |
 | [Plugins](./reference/plugins) | 6 | Lecture, Session |
 
-403 points de terminaison dans 24 groupes.
+405 points de terminaison dans 24 groupes.
 
 ## Tous les points de terminaison {#all-endpoints}
 
@@ -503,6 +503,8 @@ et les autres outils puissent également les lire :
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Révoquer l'un de vos appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Agent client | Session |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Les appareils de l'agent client de tous les utilisateurs (métadonnées uniquement : propriétaire, nom, plateforme, version de l'agent, inscription, dernière activité, révocation). | Agent client | Administrateur |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Révoquer l'appareil de l'agent client de n'importe quel utilisateur : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Agent client | Administrateur |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | La stratégie de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour. | Agent client | Administrateur |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Remplace la stratégie de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau). | Agent client | Administrateur |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Rechercher dans les entrées de journal stockées, les plus récentes en premier (next : le curseur de la page suivante). | Journaux | Administrateur |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes en premier) et curseur de l'entrée la plus récente. | Journaux | Administrateur |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Dossier, tailles, fichiers, jour le plus ancien, espace libre et avertissements du stockage des journaux. | Journaux | Administrateur |

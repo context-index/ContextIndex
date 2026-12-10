@@ -33,6 +33,12 @@ public sealed class ClientAgentPolicyService(IServiceScopeFactory scopes, TimePr
     private ClientAgentPolicy? cached;
     private DateTimeOffset cachedAt;
 
+    /// <summary>
+    /// Raised after the policy changed (saved here, or changed elsewhere and announced with <see cref="SettingsChanged"/>): the navigation shows or
+    /// hides the client agent pages.
+    /// </summary>
+    public event Action? Changed;
+
     /// <summary>Forgets the cached policy: the next read comes from the database.</summary>
     public void Invalidate() => cached = null;
 
@@ -88,6 +94,7 @@ public sealed class ClientAgentPolicyService(IServiceScopeFactory scopes, TimePr
                     stored.Enabled ? ClientAgentUsage.PolicyEnabled : ClientAgentUsage.PolicyDisabled);
             if (scope.ServiceProvider.GetService<IDomainEventPublisher>() is { } publisher)
                 await publisher.PublishAsync(new SettingsChanged(SettingsKey), cancellationToken);
+            Changed?.Invoke();
             return stored;
         }
         finally
@@ -99,7 +106,9 @@ public sealed class ClientAgentPolicyService(IServiceScopeFactory scopes, TimePr
     /// <summary>Another process (or another path in this one) changed the policy: read it again.</summary>
     public Task HandleAsync(SettingsChanged domainEvent, CancellationToken cancellationToken)
     {
-        if (domainEvent.Section == SettingsKey) Invalidate();
+        if (domainEvent.Section != SettingsKey) return Task.CompletedTask;
+        Invalidate();
+        Changed?.Invoke();
         return Task.CompletedTask;
     }
 

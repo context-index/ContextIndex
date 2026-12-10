@@ -927,5 +927,18 @@
   "A gitignore-style pattern excluded in addition to the server's rules.": "Un motif de style gitignore exclu en plus des règles du serveur.",
   "Remove a setting from the file.": "Retirer un paramètre du fichier.",
   "Take the settings of a JSON file in the agent.json format (installers, MDM).": "Reprendre les paramètres d'un fichier JSON au format agent.json (programmes d'installation, MDM).",
-  "The file to change (default: machine when run as administrator or root, else user).": "Le fichier à modifier (par défaut : machine lorsque la commande s'exécute en tant qu'administrateur ou root, sinon user)."
+  "The file to change (default: machine when run as administrator or root, else user).": "Le fichier à modifier (par défaut : machine lorsque la commande s'exécute en tant qu'administrateur ou root, sinon user).",
+  "Show the client agent policy (administrators).": "Afficher la stratégie de l'agent client (administrateurs).",
+  "Change the client agent policy (administrators; options left out keep their value).": "Modifier la stratégie de l'agent client (administrateurs ; les options omises gardent leur valeur).",
+  "Switch the client agent on or off.": "Activer ou désactiver l'agent client.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Rôles autorisés à l'utiliser, séparés par des virgules (vide : aucune restriction par rôle).",
+  "Identity-provider groups that may use it, comma-separated.": "Groupes du fournisseur d'identité autorisés à l'utiliser, séparés par des virgules.",
+  "User ids or user names that may use it, comma-separated.": "Identifiants ou noms d'utilisateur autorisés à l'utiliser, séparés par des virgules.",
+  "Storage quota per user in MB.": "Quota de stockage par utilisateur en Mo.",
+  "Largest file the agent uploads, in MB.": "Plus gros fichier que l'agent envoie, en Mo.",
+  "Devices per user.": "Appareils par utilisateur.",
+  "Synced folders per user.": "Dossiers synchronisés par utilisateur.",
+  "How long an enrollment code is valid, in minutes.": "Durée de validité d'un code d'inscription, en minutes.",
+  "What the agent does with a file that looks like it contains a secret.": "Ce que fait l'agent d'un fichier qui semble contenir un secret.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Un fichier JSON contenant toute la stratégie (telle qu'affichée par agents policy show --json) ; les autres options la modifient en plus."
 }

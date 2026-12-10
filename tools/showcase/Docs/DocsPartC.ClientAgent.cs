@@ -1,0 +1,137 @@
+// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+using ContextIndex.Core.ClientAgents;
+using ContextIndex.Core.Security;
+using ContextIndex.Modules.ClientSync;
+using ContextIndex.Modules.Identity;
+using ContextIndex.Tests.Shared;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ContextIndex.Showcase.Docs;
+
+/// <summary>
+/// The client agent pages on a host of their own (fresh data directory <c>data-client-agent</c>, Central mode, the only mode that offers the
+/// client agent): /admin/client-agents while the feature is off (the notice, the policy form), then switched on with two enrolled devices of
+/// the administrator and one of another user: /account/agent (download, connect, devices, folders), a new enrollment code and the device list
+/// of the administration page. <c>CONTEXTINDEX_DOCS_AREAS=client-agent</c> runs only this host.
+/// </summary>
+public sealed partial class DocsPartC
+{
+    public async Task CaptureClientAgentAsync(IBrowser browser)
+    {
+        var data = Path.Combine(options.WorkDirectory, "data-client-agent");
+        if (Directory.Exists(data)) DemoSeeder.DeleteDirectory(data);
+        log("Client agent (fresh data directory data-client-agent, Central mode)");
+        await using var target = await DemoHost.StartAsync(Path.Combine(options.RepositoryRoot, "src", "ContextIndex.Web"), data, DocsResourceProbe.Register,
+            new Dictionary<string, string>
+            {
+                ["ContextIndex:DeploymentMode"] = "Central",
+                ["ContextIndex:AllowInsecureHttp"] = "true",
+                ["ContextIndex:Database:Provider"] = "Sqlite",
+                ["ContextIndex:PublicBaseUrl"] = "https://contextindex.example.org",
+                ["ContextIndex:Monitoring:InstanceName"] = InstanceName,
+                ["ContextIndex:RateLimiting:AuthPermitLimit"] = "1000",
+            });
+        var admin = await target.EnsureAdministratorAsync(DocsScenario.AdminUserName, DocsScenario.AdminDisplayName, "admin@example.org");
+        var state = await AdminCentralSignInAsync(browser, target);
+
+        // Off (the default): the notice and the policy form.
+        foreach (var variant in DocsVariant.All)
+        {
+            await SignInTryAsync("Client agent (off)", variant, async () =>
+            {
+                await using var context = await AdminCentralContextAsync(browser, target, variant, state);
+                var page = await context.NewPageAsync();
+                await GotoAsync(page, "/admin/client-agents");
+                await page.Locator("[data-testid=agent-admin-notice]").WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/admin-notice", "/admin/client-agents", new Regions
+                {
+                    { "notice", "[data-ui-id='admin.client-agents.notice']" },
+                    { "tabs", ".ci-tabset > [role=tablist]" },
+                    { "overview", "[data-ui-id='admin.client-agents.overview']" },
+                });
+                await GotoAsync(page, "/admin/client-agents?tab=policy");
+                await page.Locator("[data-testid=agent-policy-form]").WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/admin-policy", "/admin/client-agents?tab=policy", new Regions
+                {
+                    { "enabled", "[data-ui-id='admin.client-agents.policy.enabled']" },
+                    { "roles", "[data-ui-id='admin.client-agents.policy.allowed-roles']" },
+                    { "quota", "[data-ui-id='admin.client-agents.policy.quota']" },
+                    { "secret-scan", "[data-ui-id='admin.client-agents.policy.secret-scan']" },
+                });
+            });
+            shots.Save();
+        }
+
+        // On, with devices: the administrator's laptop and Mac, and a colleague's laptop.
+        await target.Services.GetRequiredService<ClientAgentPolicyService>().SaveAsync(new ClientAgentPolicy { Enabled = true }, admin.UserName!, admin.Id, CancellationToken.None);
+        var colleague = await target.WithScopeAsync(async sp =>
+        {
+            await sp.GetRequiredService<SetupService>().EnsureRolesAsync();
+            var users = sp.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = new ApplicationUser { UserName = "sam.lee", DisplayName = "Sam Lee", Email = "sam.lee@example.org" };
+            await users.CreateAsync(user, DemoHost.AdminPassword);
+            await users.AddToRoleAsync(user, Roles.Reader);
+            return user;
+        });
+        foreach (var (owner, name, platform, os) in new[]
+                 {
+                     (admin, "Work laptop", "win-x64", "Windows 11 Pro"), (admin, "Mac mini", "osx-arm64", "macOS 15"), (colleague, "sam-thinkpad", "linux-x64", "Ubuntu 24.04"),
+                 })
+        {
+            await target.WithScopeAsync(async sp =>
+            {
+                var devices = sp.GetRequiredService<AgentDeviceService>();
+                var caller = new AccessScope { IsAuthenticated = true, UserId = owner.Id, DisplayName = owner.DisplayName ?? owner.UserName! };
+                var code = await devices.CreateCodeAsync(caller, null, null, [], CancellationToken.None);
+                await devices.EnrollAsync(new AgentEnrollRequest(code.Code, name, platform, "1.0.0") { OsDescription = os }, "10.0.0.5", CancellationToken.None);
+            });
+        }
+
+        foreach (var variant in DocsVariant.All)
+        {
+            await SignInTryAsync("Client agent (on)", variant, async () =>
+            {
+                await using var context = await AdminCentralContextAsync(browser, target, variant, state);
+                var page = await context.NewPageAsync();
+                await GotoAsync(page, "/account/agent");
+                await page.Locator("[data-testid=agent-device-active]").First.WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/account-page", "/account/agent", new Regions
+                {
+                    { "download", "[data-ui-id='account.agent.download']" },
+                    { "connect", "[data-ui-id='account.agent.connect']" },
+                    { "devices", "[data-ui-id='account.agent.devices']" },
+                    { "folders", "[data-ui-id='account.agent.folders']" },
+                });
+                await page.Locator("[data-testid=agent-create-code]").ClickAsync();
+                await page.Locator("[data-testid=agent-code-value]").WaitForAsync();
+                await SettleAsync(page);
+                await DetailAsync(page, variant, "client-agents/account-code", "[data-ui-id='account.agent.connect']", new Regions
+                {
+                    { "code", "[data-ui-id='account.agent.connect.code']" },
+                    { "command", "[data-ui-id='account.agent.connect.command']" },
+                    { "expires", "[data-testid=agent-code-expires]" },
+                });
+                // Withdraw it again: every variant creates its own.
+                await page.Locator("[data-testid=agent-withdraw-code]").ClickAsync();
+                await page.Locator("[data-testid=agent-code-value]").WaitForAsync(new() { State = WaitForSelectorState.Detached });
+
+                await GotoAsync(page, "/admin/client-agents?tab=devices");
+                await page.Locator("[data-testid=agent-admin-revoke]").First.WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/admin-devices", "/admin/client-agents?tab=devices", new Regions
+                {
+                    { "filter", "[data-ui-id='admin.client-agents.devices.filter']" },
+                    { "devices", "[data-testid=agent-admin-devices]" },
+                });
+            });
+            shots.Save();
+        }
+    }
+}

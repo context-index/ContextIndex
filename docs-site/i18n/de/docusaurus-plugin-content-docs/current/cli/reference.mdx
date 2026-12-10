@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-412 Befehle in 52 Gruppen.
+414 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -137,6 +137,8 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`agents devices list`](#agents-devices-list) | Remote | Geräte des Client-Agents auflisten (deine; mit --all die aller Benutzer, für Administratoren). |
 | [`agents devices rename`](#agents-devices-rename) | Remote | Ein Gerät des Client-Agents umbenennen. |
 | [`agents devices revoke`](#agents-devices-revoke) | Remote | Ein Gerät des Client-Agents widerrufen: Sein Token funktioniert sofort nicht mehr (Administratoren: das Gerät eines beliebigen Benutzers). |
+| [`agents policy show`](#agents-policy-show) | Remote | Die Richtlinie des Client-Agents anzeigen (Administratoren). |
+| [`agents policy set`](#agents-policy-set) | Remote | Die Richtlinie des Client-Agents ändern (Administratoren; weggelassene Optionen behalten ihren Wert). |
 | [`models list`](#models-list) | Lokal oder remote | Embedding-Modelle (integrierter Katalog und Hugging Face) und ob sie installiert sind. |
 | [`models download`](#models-download) | Lokal oder remote | Ein integriertes Embedding-Modell herunterladen (Standard: multilingual-e5-small); Lizenzbedingungen erfordern --accept-license. |
 | [`models verify`](#models-verify) | Lokal oder remote | Die Dateien eines installierten Embedding-Modells anhand ihrer Hashes verifizieren (Exitcode 1, wenn sie nicht übereinstimmen). |
@@ -2734,6 +2736,48 @@ contextindex agents devices revoke <id>
 | Modus | Remote |
 | HTTP-API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
 | Auditiert | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+Die Richtlinie des Client-Agents anzeigen (Administratoren).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `GET /api/v1/admin/client-agents/policy` |
+| Auditiert | Keine |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+Die Richtlinie des Client-Agents ändern (Administratoren; weggelassene Optionen behalten ihren Wert).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| Modus | Remote |
+| HTTP-API | `PUT /api/v1/admin/client-agents/policy` |
+| Auditiert | `agent.policy-changed` |
+
+| Option | Beschreibung |
+|---|---|
+| `--enabled <true\|false>` | Den Client-Agent ein- oder ausschalten. |
+| `--allowed-roles <list>` | Rollen, die ihn nutzen dürfen, durch Kommas getrennt (leer: keine Einschränkung nach Rolle). |
+| `--allowed-groups <list>` | Gruppen des Identitätsanbieters, die ihn nutzen dürfen, durch Kommas getrennt. |
+| `--allowed-users <list>` | Benutzer-IDs oder Benutzernamen, die ihn nutzen dürfen, durch Kommas getrennt. |
+| `--quota-mb <number>` | Speicherkontingent pro Benutzer in MB. |
+| `--max-file-mb <number>` | Grösste Datei, die der Agent hochlädt, in MB. |
+| `--max-devices <number>` | Geräte pro Benutzer. |
+| `--max-folders <number>` | Synchronisierte Ordner pro Benutzer. |
+| `--code-minutes <number>` | Wie lange ein Registrierungscode gültig ist, in Minuten. |
+| `--secret-scan <skip\|warn\|off>` | Was der Agent mit einer Datei tut, die ein Geheimnis zu enthalten scheint. |
+| `--file <path>` | Eine JSON-Datei mit der ganzen Richtlinie (wie sie agents policy show --json ausgibt); die anderen Optionen ändern sie zusätzlich. |
 
 ## `models` {#models}
 
