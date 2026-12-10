@@ -266,6 +266,37 @@ must_fail "an invalid digest" scripts/release/release-body.sh body "$TMP/notes.m
 must_fail "a body without digest" bash -c "echo 'no image here' | scripts/release/release-body.sh digest $IMG"
 must_fail "two different digests" bash -c "printf '%s\n' '$IMG@$D1' '$IMG@$D2' | scripts/release/release-body.sh digest $IMG"
 must_fail "another image's digest" bash -c "echo 'ghcr.io/other/contextindex-x@$D1' | scripts/release/release-body.sh digest $IMG"
+OWNER_FP=$(sed -n 's/^PINNED=//p' scripts/release/verify-owner-signature.sh)
+grep -qF "openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt" <<<"$BODY" || fail "the body shows the owner signature check"
+grep -qF "https://raw.githubusercontent.com/owner/repo/v0.9.0-beta.1/keys/release-signing.pem" <<<"$BODY" || fail "the body links the owner key of the tag"
+grep -qF "$OWNER_FP" <<<"$BODY" || fail "the body names the pinned owner key fingerprint"
+
+# ---- Owner signature of SHA256SUMS.txt (keys/release-signing.pem, verify-owner-signature.sh/.ps1); a throwaway key, never the real one ----
+[ "$(openssl pkey -pubin -in keys/release-signing.pem -outform DER | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)" = "$OWNER_FP" ]   || fail "keys/release-signing.pem does not match the pinned fingerprint"
+OS="$TMP/owner"; mkdir -p "$OS"
+openssl ecparam -name prime256v1 -genkey -noout -out "$OS/throwaway.pem" 2>/dev/null
+openssl pkey -in "$OS/throwaway.pem" -pubout -out "$OS/throwaway.pub.pem"
+TFP=$(openssl pkey -pubin -in "$OS/throwaway.pub.pem" -outform DER | { sha256sum 2>/dev/null || shasum -a 256; } | cut -d' ' -f1)
+printf '%064d  contextindex-1.0.0-linux-x64.tar.gz\n' 7 >"$OS/SHA256SUMS.txt"
+openssl dgst -sha256 -sign "$OS/throwaway.pem" -out "$OS/SHA256SUMS.txt.sig" "$OS/SHA256SUMS.txt"
+VOS=scripts/release/verify-owner-signature.sh
+"$VOS" "$OS/SHA256SUMS.txt" --key "$OS/throwaway.pub.pem" --fingerprint "$TFP" >/dev/null || fail "owner signature: a valid signature is rejected"
+must_fail "owner signature: a key that is not the pinned one" "$VOS" "$OS/SHA256SUMS.txt" --key "$OS/throwaway.pub.pem"
+must_fail "owner signature: the real key for a throwaway signature" "$VOS" "$OS/SHA256SUMS.txt"
+cp "$OS/SHA256SUMS.txt" "$OS/tampered.txt"; printf '%064d  extra.zip\n' 8 >>"$OS/tampered.txt"
+must_fail "owner signature: a changed SHA256SUMS.txt" "$VOS" "$OS/tampered.txt" --sig "$OS/SHA256SUMS.txt.sig" --key "$OS/throwaway.pub.pem" --fingerprint "$TFP"
+printf 'not a signature' > "$OS/garbage.sig"
+must_fail "owner signature: a garbage signature" "$VOS" "$OS/SHA256SUMS.txt" --sig "$OS/garbage.sig" --key "$OS/throwaway.pub.pem" --fingerprint "$TFP"
+must_fail "owner signature: a missing signature" "$VOS" "$OS/SHA256SUMS.txt" --sig "$OS/none.sig" --key "$OS/throwaway.pub.pem" --fingerprint "$TFP"
+if command -v pwsh >/dev/null; then # the PowerShell twin (.NET only), same cases
+  VPS() { pwsh -NoProfile -File scripts/release/verify-owner-signature.ps1 "$@"; }
+  VPS -Sums "$OS/SHA256SUMS.txt" -Key "$OS/throwaway.pub.pem" -Fingerprint "$TFP" >/dev/null || fail "owner signature (PowerShell): a valid signature is rejected"
+  must_fail "owner signature (PowerShell): a key that is not the pinned one" VPS -Sums "$OS/SHA256SUMS.txt" -Key "$OS/throwaway.pub.pem"
+  must_fail "owner signature (PowerShell): a changed SHA256SUMS.txt" VPS -Sums "$OS/tampered.txt" -Signature "$OS/SHA256SUMS.txt.sig" -Key "$OS/throwaway.pub.pem" -Fingerprint "$TFP"
+  must_fail "owner signature (PowerShell): a garbage signature" VPS -Sums "$OS/SHA256SUMS.txt" -Signature "$OS/garbage.sig" -Key "$OS/throwaway.pub.pem" -Fingerprint "$TFP"
+else
+  echo "note: pwsh not found, PowerShell verifier not tested" >&2
+fi
 
 # ---- ONNX Runtime of the release archives (onnx-flavor.sh, check-onnx-runtime.sh): DirectML for win-*, the CUDA-capable core for linux-x64, the CPU build elsewhere, never DirectML.dll
 flavor() { env -u CONTEXTINDEX_DIRECTML -u CONTEXTINDEX_ONNX_GPU_CORE ${1:+CONTEXTINDEX_DIRECTML=$1} ${3:+CONTEXTINDEX_ONNX_GPU_CORE=$3} scripts/release/onnx-flavor.sh "$2"; }

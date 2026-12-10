@@ -30,6 +30,7 @@ artifacts/
 appsettings.*.local.json
 *.pfx
 *.pem
+!keys/release-signing.pem
 !samples/**/*.pem
 
 # Editors / OS

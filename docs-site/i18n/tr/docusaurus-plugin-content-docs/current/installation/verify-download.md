@@ -14,6 +14,7 @@ işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol etmek içi
 |---|---|
 | `SHA256SUMS.txt` | Sürümdeki her dosyanın SHA-256 sağlama toplamı (arşivler, `.msi`, `.pkg`, `.deb` ve `.rpm` kurulum paketleri, `.nupkg` paketleri, SBOM'lar). |
 | `SHA256SUMS.txt.sigstore.json` | `context-index/ContextIndex` deposunun sürüm yayımlama işlem hattı tarafından oluşturulan, `SHA256SUMS.txt` dosyasının anahtarsız [Sigstore](https://www.sigstore.dev/) imzası. |
+| `SHA256SUMS.txt.sig` | Sahibin, projenin sürüm imzalama anahtarıyla `SHA256SUMS.txt` için attığı kendi imzası; sürüm yayımlandıktan sonra çevrimdışı eklenir. Sürüm hattı bu anahtara hiçbir zaman sahip olmaz. |
 | Derleme kökeni (`gh attestation verify`) | Her dosyanın hangi depo, iş akışı ve commit ile derlendiği. |
 | Kapsayıcı görüntüsü imzası (`cosign verify`) | `ghcr.io/context-index/contextindex` görüntüsünün aynı işlem hattı tarafından gönderildiği ve özet değeri üzerinden imzalandığı. |
 
@@ -105,6 +106,53 @@ uygulayın: doğru biçimde imzalanmış bir `SHA256SUMS.txt` dosyasıyla eşle�
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Sahibin imzasını doğrulayın {#owner-signature}
+
+3. adım, sürümü hangi hattın oluşturduğunu kanıtlar. Buna ek olarak proje sahibi, her resmi sürümün `SHA256SUMS.txt` dosyasını sürüm
+yayımlandıktan sonra projenin kendi sürüm imzalama anahtarıyla çevrimdışı imzalar. Sürüm hattı bu anahtara hiçbir zaman sahip olmaz; bu
+nedenle hat ya da bir GitHub hesabı kötüye kullanılsa bile bu imza geçerliliğini korur. `SHA256SUMS.txt.sig` dosyasını sürüm sayfasından
+aynı klasöre indirin. Bir sürümde henüz `SHA256SUMS.txt.sig` yoksa sahibi onu henüz imzalamamıştır: daha sonra tekrar kontrol edin ve o
+zamana kadar 2. ve 3. adımlara güvenin.
+
+Genel anahtar (ECDSA P-256) depoda da [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem) olarak bulunur. Onu `release-signing.pem`
+adıyla kaydedin:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+Parmak izi (anahtarın SHA-256 değeri) `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40` olmalıdır. Anahtara güvenmeden önce onu ikinci bir kaynakla (bu sayfa ve depo) karşılaştırın.
+
+**Linux ve macOS** (OpenSSL veya LibreSSL), indirme klasöründe:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), indirme klasöründe:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+Deponun bir klonunda `scripts/release/verify-owner-signature.sh` (Linux, macOS) ve `scripts/release/verify-owner-signature.ps1`
+(Windows PowerShell 5.1 ve 7) her iki denetimi deponun anahtarıyla yapar, örneğin `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+`Verification failure` (veya `False`) şu anlama gelir: `SHA256SUMS.txt` içinde listelenen dosyaları kullanmayın ve
+[bildirin](../developer-guide/contributing#reporting-vulnerabilities). Diğer araçlar için biçim: `SHA256SUMS.txt` dosyasının SHA-256
+değeri üzerinde ECDSA P-256, DER ile kodlanmış.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 Windows arşivindeki `web\ContextIndex.Web.exe` veya `cli\contextindex.exe` programını ilk kez başlattığınızda Windows şunu gösterebilir:
@@ -178,6 +226,26 @@ gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo cont
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Kuruluşlarda dağıtım {#enterprise}
+
+Kod imzalama sertifikası olmadığından izin verilecek bir yayımcı yoktur; bu nedenle yönetilen cihazlar ContextIndex'e karma değeri veya
+kaynak üzerinden izin verir:
+
+- **Bir kez, merkezi olarak doğrulayın.** Bir yönetici 2. ile 4. adımları bir hazırlık makinesinde çalıştırır ve doğrulanan dosyaları
+  dahili bir paylaşıma veya yapıt deposuna koyar. Cihazlar yalnızca oradan kurulum yapar; çoğu yazılım dağıtım aracı `SHA256SUMS.txt`
+  içindeki SHA-256 değerini zorunlu kılabilir.
+- **Windows.** Doğrulanan dosyalara yayımcıya göre değil, karma değerine göre izin verin: Microsoft Defender for Endpoint'te bir dosya
+  karması göstergesi (İzin ver) ya da App Control for Business (WDAC) veya AppLocker'da bir karma kuralı. Her sürümün karmaları yenidir;
+  bu yüzden kuralları her sürümde güncelleyin. Dahili bir paylaşımdan kopyalanan ya da Intune veya Configuration Manager ile `.msi`
+  üzerinden kurulan dosyalar "internetten indirildi" işaretini taşımaz, bu nedenle SmartScreen soru sormaz. Smart App Control program
+  başına istisna tanımaz; yönetilen cihazlar genellikle bunun yerine App Control for Business kullanır.
+- **macOS.** Cihaz yönetimi aracınızın kopyaladığı veya kurduğu dosyalar karantinaya alınmaz, bu nedenle Gatekeeper soru sormaz.
+  Kullanıcılar arşivi kendileri indirdiğinde, denetimlerden sonra karantina işaretini kaldırırlar ([yukarıda](#macos-gatekeeper)).
+- **Docker ve Kubernetes.** İmajı etiketiyle değil, doğrulanmış özetiyle (`image@sha256:…`) çalıştırın. Bir kabul ilkesi (örneğin
+  Sigstore policy-controller veya Kyverno), [3. adımdaki](#signature) kimlikle anahtarsız imzayı zorunlu kılabilir.
+- **İnternet erişimi olmayan ağlar.** `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` ve genel anahtarı dosyalarla birlikte kopyalayın: 2. ve 4.
+  adımlar çevrimdışı çalışır.
 
 ## Kontrollerin size söylemediği şeyler {#limits}
 

@@ -14,6 +14,7 @@ file is exactly the one the project's release pipeline built:
 |---|---|
 | `SHA256SUMS.txt` | The SHA-256 checksum of every file of the release (archives, installer packages `.msi`, `.pkg`, `.deb` and `.rpm`, `.nupkg` packages, SBOMs). |
 | `SHA256SUMS.txt.sigstore.json` | A keyless [Sigstore](https://www.sigstore.dev/) signature of `SHA256SUMS.txt`, made by the release pipeline of `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | The owner's own signature of `SHA256SUMS.txt` with the project's release signing key, added offline after the release is published. The release pipeline never has this key. |
 | Build provenance (`gh attestation verify`) | Which repository, workflow and commit built each file. |
 | Container image signature (`cosign verify`) | The image `ghcr.io/context-index/contextindex` was pushed and signed by the same pipeline, by digest. |
 
@@ -105,6 +106,53 @@ Optional, with the [GitHub CLI](https://cli.github.com/): the build provenance n
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Check the owner's signature {#owner-signature}
+
+Step 3 proves which pipeline built the release. In addition, the project owner signs `SHA256SUMS.txt` of every official release
+offline with the project's own release signing key, after the release is published. The release pipeline never has this key, so this
+signature still holds if the pipeline or a GitHub account were misused. Download `SHA256SUMS.txt.sig` from the release page into the
+same folder. If a release has no `SHA256SUMS.txt.sig` yet, the owner has not signed it yet: check again later and rely on steps 2 and 3
+meanwhile.
+
+The public key (ECDSA P-256) is also in the repository as [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Save it as
+`release-signing.pem`:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+Its fingerprint (SHA-256 of the key) must be `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Compare it with a second source (this page and the repository) before you trust the key.
+
+**Linux and macOS** (OpenSSL or LibreSSL), in the download folder:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), in the download folder:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+In a clone of the repository, `scripts/release/verify-owner-signature.sh` (Linux, macOS) and `scripts/release/verify-owner-signature.ps1`
+(Windows PowerShell 5.1 and 7) do both checks with the key of the repository, for example `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+`Verification failure` (or `False`) means: do not use the files listed in `SHA256SUMS.txt`, and
+[report it](../developer-guide/contributing#reporting-vulnerabilities). The format, for other tools: ECDSA P-256 over the SHA-256 of
+`SHA256SUMS.txt`, DER encoded.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 When you start `web\ContextIndex.Web.exe` or `cli\contextindex.exe` from the Windows archive for the first time, Windows may show:
@@ -177,6 +225,24 @@ After `docker compose … pull`, check that the tag you run resolves to the veri
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Rollout in organizations {#enterprise}
+
+Without a code-signing certificate there is no publisher to allow, so managed devices allow ContextIndex by hash or by source:
+
+- **Verify once, centrally.** An administrator runs steps 2 to 4 on a staging machine and puts the verified files on an internal share or
+  artifact repository. Devices install only from there; most software distribution tools can require the SHA-256 from `SHA256SUMS.txt`.
+- **Windows.** Allow the verified files by hash, not by publisher: a file hash indicator (Allow) in Microsoft Defender for Endpoint, or
+  a hash rule in App Control for Business (WDAC) or AppLocker. Every version has new hashes, so update the rules with each release.
+  Files copied from an internal share or installed from the `.msi` by Intune or Configuration Manager carry no "downloaded from the
+  internet" mark, so SmartScreen does not ask. Smart App Control has no exceptions per program; managed devices usually use App Control
+  for Business instead.
+- **macOS.** Files that your device management copies or installs are not quarantined, so Gatekeeper does not ask. When users download
+  the archive themselves, they remove the quarantine mark after the checks ([above](#macos-gatekeeper)).
+- **Docker and Kubernetes.** Run the image by its verified digest (`image@sha256:…`), not by tag. An admission policy (for example the
+  Sigstore policy-controller or Kyverno) can require the keyless signature with the identity of [step 3](#signature).
+- **Networks without internet access.** Copy `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` and the public key with the files: steps 2 and 4 work
+  offline.
 
 ## What the checks do not tell you {#limits}
 

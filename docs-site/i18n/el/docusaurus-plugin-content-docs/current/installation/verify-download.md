@@ -14,6 +14,7 @@ description: "Ελέγξτε ότι ένα αρχείο λήψης του Contex
 |---|---|
 | `SHA256SUMS.txt` | Το άθροισμα ελέγχου SHA-256 κάθε αρχείου της έκδοσης (αρχεία αρχειοθέτησης, πακέτα εγκατάστασης `.msi`, `.pkg`, `.deb` και `.rpm`, πακέτα `.nupkg`, SBOM). |
 | `SHA256SUMS.txt.sigstore.json` | Μια υπογραφή [Sigstore](https://www.sigstore.dev/) χωρίς κλειδί για το `SHA256SUMS.txt`, η οποία δημιουργήθηκε από τη διαδικασία έκδοσης του `context-index/ContextIndex`. |
+| `SHA256SUMS.txt.sig` | Η προσωπική υπογραφή του κατόχου για το `SHA256SUMS.txt` με το κλειδί υπογραφής εκδόσεων του έργου, που προστίθεται εκτός σύνδεσης μετά τη δημοσίευση της έκδοσης. Η διαδικασία έκδοσης δεν έχει ποτέ αυτό το κλειδί. |
 | Προέλευση του build (`gh attestation verify`) | Ποιο αποθετήριο, ποια ροή εργασίας και ποιο commit δημιούργησαν κάθε αρχείο. |
 | Υπογραφή εικόνας κοντέινερ (`cosign verify`) | Η εικόνα `ghcr.io/context-index/contextindex` μεταφορτώθηκε και υπογράφηκε από την ίδια διαδικασία, βάσει της σύνοψης κατακερματισμού της. |
 
@@ -105,6 +106,54 @@ cosign verify-blob SHA256SUMS.txt --bundle SHA256SUMS.txt.sigstore.json `
 gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/ContextIndex
 ```
 
+## 4. Έλεγχος της υπογραφής του κατόχου {#owner-signature}
+
+Το βήμα 3 αποδεικνύει ποια διαδικασία έκδοσης δημιούργησε την έκδοση. Επιπλέον, ο κάτοχος του έργου υπογράφει εκτός σύνδεσης το
+`SHA256SUMS.txt` κάθε επίσημης έκδοσης με το δικό του κλειδί υπογραφής εκδόσεων του έργου, αφού δημοσιευτεί η έκδοση. Η διαδικασία
+έκδοσης δεν έχει ποτέ αυτό το κλειδί, οπότε η υπογραφή αυτή παραμένει έγκυρη ακόμη κι αν γινόταν κατάχρηση της διαδικασίας ή ενός
+λογαριασμού GitHub. Κατεβάστε το `SHA256SUMS.txt.sig` από τη σελίδα της έκδοσης στον ίδιο φάκελο. Αν μια έκδοση δεν έχει ακόμη
+`SHA256SUMS.txt.sig`, ο κάτοχος δεν την έχει υπογράψει ακόμη: ελέγξτε ξανά αργότερα και μέχρι τότε βασιστείτε στα βήματα 2 και 3.
+
+Το δημόσιο κλειδί (ECDSA P-256) υπάρχει επίσης στο αποθετήριο ως [`keys/release-signing.pem`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pem). Αποθηκεύστε το
+ως `release-signing.pem`:
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjfqGYChp+AyFZyQQQSelBZzZnffs
+ftAYlAurTDpGVdFdrriDUV+aCvSPig/zlZK6/Yi8QhPnziqjeRIPn8/1Dw==
+-----END PUBLIC KEY-----
+```
+
+Το αποτύπωμά του (SHA-256 του κλειδιού) πρέπει να είναι `8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40`. Συγκρίνετέ το με μια δεύτερη πηγή (αυτή τη σελίδα και το αποθετήριο) προτού εμπιστευτείτε το κλειδί.
+
+**Linux και macOS** (OpenSSL ή LibreSSL), στον φάκελο λήψης:
+
+```bash
+openssl pkey -pubin -in release-signing.pem -outform DER | shasum -a 256
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40  -
+openssl dgst -sha256 -verify release-signing.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt
+# Verified OK
+```
+
+**Windows** (PowerShell 7), στον φάκελο λήψης:
+
+```powershell
+$key = [Security.Cryptography.ECDsa]::Create()
+$key.ImportFromPem((Get-Content .\release-signing.pem -Raw))
+-join ([Security.Cryptography.SHA256]::HashData($key.ExportSubjectPublicKeyInfo()) | ForEach-Object { $_.ToString('x2') })
+# 8d20eaba3e3dfd5a0814807dea82da22029b531167e268cd9c00168f35f4ed40
+$key.VerifyData([IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt"), [IO.File]::ReadAllBytes("$PWD\SHA256SUMS.txt.sig"), 'SHA256', 'Rfc3279DerSequence')
+# True
+```
+
+Σε έναν κλώνο του αποθετηρίου, τα `scripts/release/verify-owner-signature.sh` (Linux, macOS) και
+`scripts/release/verify-owner-signature.ps1` (Windows PowerShell 5.1 και 7) κάνουν και τους δύο ελέγχους με το κλειδί του αποθετηρίου,
+για παράδειγμα `scripts/release/verify-owner-signature.sh ~/Downloads/SHA256SUMS.txt`.
+
+Το `Verification failure` (ή `False`) σημαίνει: μη χρησιμοποιήσετε τα αρχεία που αναφέρονται στο `SHA256SUMS.txt` και
+[αναφέρετέ το](../developer-guide/contributing#reporting-vulnerabilities). Η μορφή, για άλλα εργαλεία: ECDSA P-256 πάνω στο SHA-256 του
+`SHA256SUMS.txt`, με κωδικοποίηση DER.
+
 ## Windows SmartScreen {#windows-smartscreen}
 
 Όταν εκκινείτε για πρώτη φορά το `web\ContextIndex.Web.exe` ή το `cli\contextindex.exe` από το αρχείο αρχειοθέτησης για Windows, τα Windows ενδέχεται να εμφανίσουν:
@@ -177,6 +226,28 @@ gh attestation verify oci://ghcr.io/context-index/contextindex:0.9.0 --repo cont
 ```bash
 docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/context-index/contextindex:0.9.0
 ```
+
+## Ανάπτυξη σε οργανισμούς {#enterprise}
+
+Χωρίς πιστοποιητικό υπογραφής κώδικα δεν υπάρχει εκδότης που να μπορεί να επιτραπεί, οπότε οι διαχειριζόμενες συσκευές επιτρέπουν το
+ContextIndex με βάση το hash ή την πηγή:
+
+- **Έλεγχος μία φορά, κεντρικά.** Ένας διαχειριστής εκτελεί τα βήματα 2 έως 4 σε έναν υπολογιστή δοκιμών και τοποθετεί τα ελεγμένα αρχεία
+  σε έναν εσωτερικό κοινόχρηστο φάκελο ή σε ένα αποθετήριο αντικειμένων. Οι συσκευές εγκαθιστούν μόνο από εκεί· τα περισσότερα εργαλεία
+  διανομής λογισμικού μπορούν να απαιτούν το SHA-256 από το `SHA256SUMS.txt`.
+- **Windows.** Επιτρέψτε τα ελεγμένα αρχεία με βάση το hash, όχι τον εκδότη: με έναν δείκτη hash αρχείου (Allow) στο Microsoft Defender
+  for Endpoint ή με έναν κανόνα hash στο App Control for Business (WDAC) ή στο AppLocker. Κάθε έκδοση έχει νέα hash, οπότε ενημερώνετε
+  τους κανόνες σε κάθε έκδοση. Τα αρχεία που αντιγράφονται από εσωτερικό κοινόχρηστο φάκελο ή εγκαθίστανται από το `.msi` μέσω Intune ή
+  Configuration Manager δεν φέρουν τη σήμανση «λήψη από το Διαδίκτυο», οπότε το SmartScreen δεν ρωτά. Το Smart App Control δεν έχει
+  εξαιρέσεις ανά πρόγραμμα· οι διαχειριζόμενες συσκευές συνήθως χρησιμοποιούν αντί γι' αυτό το App Control for Business.
+- **macOS.** Τα αρχεία που αντιγράφει ή εγκαθιστά το εργαλείο διαχείρισης συσκευών σας δεν μπαίνουν σε καραντίνα, οπότε το Gatekeeper
+  δεν ρωτά. Όταν οι χρήστες κατεβάζουν οι ίδιοι το αρχείο, αφαιρούν τη σήμανση καραντίνας μετά τους ελέγχους
+  ([παραπάνω](#macos-gatekeeper)).
+- **Docker και Kubernetes.** Εκτελέστε την εικόνα με το ελεγμένο digest της (`image@sha256:…`), όχι με την ετικέτα. Μια πολιτική
+  εισαγωγής (για παράδειγμα το Sigstore policy-controller ή το Kyverno) μπορεί να απαιτεί την υπογραφή χωρίς κλειδί με την ταυτότητα του
+  [βήματος 3](#signature).
+- **Δίκτυα χωρίς πρόσβαση στο Διαδίκτυο.** Αντιγράψτε τα `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` και το δημόσιο κλειδί μαζί με τα αρχεία:
+  τα βήματα 2 και 4 λειτουργούν εκτός σύνδεσης.
 
 ## Τι δεν σας αποκαλύπτουν οι έλεγχοι {#limits}
 
