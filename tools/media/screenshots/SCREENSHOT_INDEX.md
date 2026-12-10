@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-480 screenshots, 8586 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `42ee16d2`.
+483 screenshots, 8640 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `fc480ba3`.
 
 | Status | Variants |
 |---|---|
-| valid | 8352 |
-| outdated | 144 |
-| missing | 90 |
+| valid | 7794 |
+| outdated | 702 |
+| missing | 144 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -129,11 +129,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 124 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 469 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 87 | 539 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 87 | 539 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 87 | 539 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 126 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 471 | admin | 0/18 | user-guide/client-agent.mdx |
+| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 87 | 596 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 87 | 596 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 48 | 258 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 87 | 596 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 87 | 596 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 48 | 258 | admin | 0/18 |  |
 
 ### dark-mode
 
@@ -197,8 +200,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 368 | 6312 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 368 | 6312 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -211,7 +214,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 368 | 6312 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 114 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -221,7 +224,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 114 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 114 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 368 | 6256 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 368 | 6312 | admin | 0/18 |  |
 
 ### explorer
 
@@ -444,7 +447,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 5 | admin | 18/18 | user-guide/my-notifications.mdx |
 | `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 6 | 12 | admin | 18/18 | administration/notifications.mdx |
 | `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 70 | 156 | admin | 18/18 | administration/plugin-ui.mdx |
-| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 51 | 14 | admin | 18/18 | administration/plugin-ui.mdx |
+| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 51 | 14 | admin | 0/18 | administration/plugin-ui.mdx |
 | `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 64 | 2 | admin | 18/18 | administration/plugin-ui.mdx |
 | `plugin-ui/top-bar` | detail | `/` | TopBar | 64 | 13 | admin | 18/18 | administration/plugin-ui.mdx |
 
@@ -518,12 +521,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `profile/account` | detail | `/account/profile` | ProfilePage | 51 | 17 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/account` | detail | `/account/profile` | ProfilePage | 51 | 17 | admin | 0/18 | user-guide/signing-in.mdx |
 | `profile/citation-links` | detail | `/account/profile` | CitationLinkSettings | 14 | 2 | admin | 18/18 | mcp/clickable-citations.md |
-| `profile/password-fields` | detail | `/account/profile` | ProfilePage | 51 | 11 | admin | 18/18 |  |
-| `profile/recovery-codes` | detail | `/account/profile` | ProfilePage | 51 | 16 | admin | 18/18 | user-guide/signing-in.mdx |
-| `profile/rename-method` | detail | `/account/profile` | SignInMethodsSection | 35 | 8 | admin | 18/18 | user-guide/signing-in.mdx |
-| `profile/security` | detail | `/account/profile` | SignInMethodsSection | 35 | 35 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/password-fields` | detail | `/account/profile` | ProfilePage | 51 | 11 | admin | 0/18 |  |
+| `profile/recovery-codes` | detail | `/account/profile` | ProfilePage | 51 | 16 | admin | 0/18 | user-guide/signing-in.mdx |
+| `profile/rename-method` | detail | `/account/profile` | SignInMethodsSection | 35 | 8 | admin | 0/18 | user-guide/signing-in.mdx |
+| `profile/security` | detail | `/account/profile` | SignInMethodsSection | 35 | 35 | admin | 0/18 | user-guide/signing-in.mdx |
 
 ### projects
 
@@ -590,7 +593,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 83 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 83 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 368 | 6256 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 368 | 6312 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -629,38 +632,38 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 39 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 29 | 212 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/central-database` | detail | `/account/setup` | SetupWizard | 27 | 10 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 39 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 29 | 212 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/central-database` | detail | `/account/setup` | SetupWizard | 27 | 10 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 18/18 | troubleshooting/pgvector-not-available.mdx |
-| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 27 | 9 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/email` | page | `/account/setup/email` | SetupEmail | 34 | 45 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/page` | page | `/account/setup` | Setup | 33 | 65 | setup | 18/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
-| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 194 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 1 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 98 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 194 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 35 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/token` | detail | `/account/setup` | SetupWizard | 27 | 15 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/token-error` | detail | `/account/setup` | SetupWizard | 27 | 194 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 27 | 194 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 27 | 9 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/email` | page | `/account/setup/email` | SetupEmail | 34 | 45 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/page` | page | `/account/setup` | Setup | 33 | 65 | setup | 0/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
+| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 194 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 1 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 98 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 27 | 194 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 35 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/token` | detail | `/account/setup` | SetupWizard | 27 | 15 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/token-error` | detail | `/account/setup` | SetupWizard | 27 | 194 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 27 | 194 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 18/18 | getting-started/first-run-setup.mdx |
 
 ### sign-in
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 83 | 22 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/page` | page | `/account/login` | Login | 34 | 29 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 85 | 30 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 35 | 33 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 84 | 22 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 83 | 15 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 83 | 22 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/page` | page | `/account/login` | Login | 34 | 29 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 85 | 30 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 35 | 33 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 84 | 22 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 83 | 15 | admin | 0/18 | user-guide/signing-in.mdx |
 | `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 69 | 15 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 82 | 37 | admin | 18/18 | user-guide/signing-in.mdx |
-| `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 36 | 47 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 82 | 37 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 36 | 47 | admin | 0/18 | user-guide/signing-in.mdx |
 
 ### sign-in-methods
 
@@ -674,7 +677,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sso/login` | page | `/account/login` | Login | 34 | 24 | admin | 18/18 | administration/single-sign-on.mdx |
+| `sso/login` | page | `/account/login` | Login | 34 | 24 | admin | 0/18 | administration/single-sign-on.mdx |
 
 ### support
 
@@ -720,7 +723,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 65 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 18/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 19 | troubleshooting | 18/18 | troubleshooting/gpu-not-used.mdx |
-| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 84 | 28 | troubleshooting | 18/18 | troubleshooting/sign-in-problems.mdx |
+| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 84 | 28 | troubleshooting | 0/18 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
 
@@ -782,7 +785,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ChatUsageView | `chat-analytics/by-model`, `chat-analytics/totals` |
 | CitationLinkSettings | `profile/citation-links` |
 | ClientAgentPage | `client-agents/account-code`, `client-agents/account-page` |
-| ClientAgentsPage | `client-agents/admin-devices`, `client-agents/admin-notice`, `client-agents/admin-policy` |
+| ClientAgentsPage | `client-agents/admin-areas`, `client-agents/admin-devices`, `client-agents/admin-diagnostics`, `client-agents/admin-notice`, `client-agents/admin-policy`, `client-agents/admin-policy-notifications` |
 | CodeExtensionRegistries | `plugins/analyzers`, `plugins/languages`, `settings/code-extensions` |
 | ConnectorChecks | `database-connections/checks`, `setup/checks-no-createdb`, `setup/checks-no-pgvector`, `troubleshooting/checks-auth-failed`, `troubleshooting/checks-ready`, `troubleshooting/checks-refused` |
 | CpuPanel | `system-monitor/cpu` |
@@ -925,98 +928,98 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 480 |
-| Routes | 480 |
-| Icon | 477 |
-| Button | 464 |
-| FrameSweep | 464 |
-| Callout | 453 |
-| Badge | 428 |
-| Dialog | 406 |
-| PluginTeaser | 389 |
-| Section | 376 |
-| TextField | 361 |
-| ErrorState | 349 |
-| BrandWordmark | 347 |
-| LogoProgress | 343 |
-| Skeleton | 341 |
-| Checkbox | 340 |
-| BrandedPageTitle | 338 |
-| Orbit | 336 |
-| StatusChip | 336 |
-| PageHeader | 306 |
-| EmptyState | 292 |
-| CopyButton | 290 |
-| Pagination | 284 |
-| Card | 280 |
-| Select | 273 |
-| SelectOption | 273 |
-| DataTable | 269 |
-| SortHeader | 269 |
-| CodeBlock | 258 |
-| IndexScan | 232 |
-| TabBar | 226 |
-| TabPanel | 226 |
-| Tabs | 226 |
-| Menu | 206 |
-| MenuItem | 206 |
-| Kbd | 182 |
-| RadioCards | 181 |
-| NumberField | 178 |
-| PageTabs | 155 |
-| ErrorSummary | 154 |
-| BrandMark | 149 |
-| Drawer | 149 |
-| PluginSettingField | 149 |
-| SettingsSaveBar | 138 |
-| LanguageSwitch | 136 |
-| Avatar | 135 |
-| TopBarSettingsDialog | 135 |
-| MadeInSwitzerland | 133 |
-| PluginLifecycleSteps | 133 |
+| App | 483 |
+| Routes | 483 |
+| Icon | 480 |
+| Button | 467 |
+| FrameSweep | 467 |
+| Callout | 456 |
+| Badge | 431 |
+| Dialog | 409 |
+| PluginTeaser | 392 |
+| Section | 379 |
+| TextField | 364 |
+| ErrorState | 352 |
+| BrandWordmark | 350 |
+| LogoProgress | 346 |
+| Skeleton | 344 |
+| Checkbox | 343 |
+| BrandedPageTitle | 341 |
+| Orbit | 339 |
+| StatusChip | 339 |
+| PageHeader | 309 |
+| EmptyState | 295 |
+| CopyButton | 293 |
+| Pagination | 287 |
+| Card | 283 |
+| Select | 276 |
+| SelectOption | 276 |
+| DataTable | 272 |
+| SortHeader | 272 |
+| CodeBlock | 261 |
+| IndexScan | 235 |
+| TabBar | 229 |
+| TabPanel | 229 |
+| Tabs | 229 |
+| Menu | 209 |
+| MenuItem | 209 |
+| Kbd | 183 |
+| RadioCards | 182 |
+| NumberField | 181 |
+| PageTabs | 158 |
+| ErrorSummary | 157 |
+| BrandMark | 150 |
+| Drawer | 150 |
+| PluginSettingField | 150 |
+| SettingsSaveBar | 141 |
+| LanguageSwitch | 137 |
+| Avatar | 136 |
+| TopBarSettingsDialog | 136 |
+| MadeInSwitzerland | 134 |
+| PluginLifecycleSteps | 134 |
 | SegmentedControl | 131 |
-| DarkModePluginDialog | 128 |
-| PluginOfferDialog | 128 |
-| UserMenu | 126 |
-| UserMenuCloudItem | 126 |
-| SideNav | 125 |
-| AppShell | 124 |
-| ConfirmHost | 124 |
-| InstanceCard | 124 |
-| NotificationBell | 124 |
-| ProjectSwitcher | 124 |
-| ThemeNotice | 124 |
-| Breadcrumbs | 123 |
-| FeatureUsageTracker | 123 |
-| GlobalSearch | 123 |
-| HelpLink | 123 |
-| Highlight | 123 |
-| MainLayout | 123 |
-| PluginNavSection | 123 |
-| PluginTopBarItems | 123 |
-| ReconnectModal | 123 |
-| RedirectToLogin | 123 |
-| ShellBreadcrumbs | 123 |
-| ShellSidebar | 123 |
-| ShellTopBar | 123 |
-| SystemIndicator | 123 |
-| ThemeToggle | 123 |
-| ToastHost | 123 |
-| TopBar | 123 |
-| WhatsNewNotice | 123 |
-| ProgressBar | 120 |
+| DarkModePluginDialog | 129 |
+| PluginOfferDialog | 129 |
+| UserMenu | 127 |
+| UserMenuCloudItem | 127 |
+| SideNav | 126 |
+| AppShell | 125 |
+| ConfirmHost | 125 |
+| InstanceCard | 125 |
+| NotificationBell | 125 |
+| ProjectSwitcher | 125 |
+| ThemeNotice | 125 |
+| Breadcrumbs | 124 |
+| FeatureUsageTracker | 124 |
+| GlobalSearch | 124 |
+| HelpLink | 124 |
+| Highlight | 124 |
+| MainLayout | 124 |
+| PluginNavSection | 124 |
+| PluginTopBarItems | 124 |
+| ReconnectModal | 124 |
+| RedirectToLogin | 124 |
+| ShellBreadcrumbs | 124 |
+| ShellSidebar | 124 |
+| ShellTopBar | 124 |
+| SystemIndicator | 124 |
+| ThemeToggle | 124 |
+| ToastHost | 124 |
+| TopBar | 124 |
+| WhatsNewNotice | 124 |
+| ProgressBar | 123 |
 | FilterChip | 111 |
-| Disclosure | 107 |
+| Disclosure | 110 |
 | Breathe | 104 |
-| StatTile | 98 |
+| StatTile | 101 |
 | SearchField | 92 |
-| RowAction | 82 |
-| RowActions | 82 |
+| RowAction | 85 |
+| RowActions | 85 |
 | Truncated | 69 |
 | LineChart | 62 |
 | NpuPluginDialog | 58 |
+| RunStatusChip | 56 |
 | LiveDeviceMark | 53 |
-| RunStatusChip | 53 |
 | PluginContent | 52 |
 | PluginContribution | 52 |
 | PgvectorSetupGuide | 51 |
@@ -1124,6 +1127,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | NotificationTypeMatrix | 21 |
 | PathInput | 21 |
 | ProjectEmbeddingsPanel | 21 |
+| QrCode | 21 |
 | RunsTable | 21 |
 | ChatConversationState | 20 |
 | ChatMemoryEditor | 20 |
@@ -1163,7 +1167,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | EdgeTable | 18 |
 | PluginCatalogSection | 18 |
 | PluginUiContributionsSection | 18 |
-| QrCode | 18 |
 | SourcePolicyPanel | 18 |
 | ProjectDatabasePanel | 17 |
 | ExplorerEvidencePanel | 16 |
@@ -1188,6 +1191,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | UpdatesPage | 15 |
 | FileLimitsPanel | 14 |
 | ChatUsageView | 13 |
+| ClientAgentPage | 13 |
 | CompletenessAlert | 13 |
 | ImpactReportView | 13 |
 | McpAnalyticsPage | 13 |
@@ -1203,6 +1207,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginLicensesSection | 12 |
 | SourceFolderRow | 12 |
 | UsageStatisticsPanel | 12 |
+| ClientAgentsPage | 11 |
 | DatabaseConnectionsPage | 11 |
 | EntityPage | 11 |
 | GrantLevel | 11 |
@@ -1223,7 +1228,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | TraceOptions | 11 |
 | UsersPage | 11 |
 | CitationLinkSettings | 10 |
-| ClientAgentPage | 10 |
 | FinishedRunList | 10 |
 | IndexRunResources | 10 |
 | IndexingPage | 10 |
@@ -1240,13 +1244,47 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-docs/page` | all | outdated | changed: code |
 | `client-agents/account-code` | all | missing | not generated yet |
 | `client-agents/account-page` | all | missing | not generated yet |
+| `client-agents/admin-areas` | all | missing | not generated yet |
 | `client-agents/admin-devices` | all | missing | not generated yet |
+| `client-agents/admin-diagnostics` | all | missing | not generated yet |
 | `client-agents/admin-notice` | all | missing | not generated yet |
 | `client-agents/admin-policy` | all | missing | not generated yet |
-| `embeddings/accelerators` | all | outdated | changed: code |
-| `embeddings/calibration` | all | outdated | changed: code |
-| `embeddings/nvidia-vulkan` | all | outdated | changed: code |
-| `embeddings/vulkan-driver` | all | outdated | changed: code |
+| `client-agents/admin-policy-notifications` | all | missing | not generated yet |
+| `embeddings/accelerators` | all | outdated | changed: code, text |
+| `embeddings/calibration` | all | outdated | changed: code, text |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
+| `plugin-ui/settings` | all | outdated | changed: code |
+| `profile/account` | all | outdated | changed: code |
+| `profile/password-fields` | all | outdated | changed: code |
+| `profile/recovery-codes` | all | outdated | changed: code |
+| `profile/rename-method` | all | outdated | changed: code |
+| `profile/security` | all | outdated | changed: code |
 | `release-notes/new-for-you` | all | outdated | changed: code |
 | `release-notes/page` | all | outdated | changed: code |
-| `search/reranked` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, text |
+| `setup/administrator` | all | outdated | changed: code |
+| `setup/administrator-error` | all | outdated | changed: code |
+| `setup/central-database` | all | outdated | changed: code |
+| `setup/database-sqlite` | all | outdated | changed: code |
+| `setup/email` | all | outdated | changed: code |
+| `setup/page` | all | outdated | changed: code |
+| `setup/postgres-docker-hint` | all | outdated | changed: code |
+| `setup/postgres-form` | all | outdated | changed: code |
+| `setup/postgres-invalid-name` | all | outdated | changed: code |
+| `setup/postgres-refused` | all | outdated | changed: code |
+| `setup/postgres-test-failed` | all | outdated | changed: code |
+| `setup/recovery-codes` | all | outdated | changed: code |
+| `setup/token` | all | outdated | changed: code |
+| `setup/token-error` | all | outdated | changed: code |
+| `setup/usage` | all | outdated | changed: code |
+| `sign-in/forgot-password` | all | outdated | changed: code |
+| `sign-in/page` | all | outdated | changed: code |
+| `sign-in/recover` | all | outdated | changed: code |
+| `sign-in/recovery-codes` | all | outdated | changed: code |
+| `sign-in/reset-password` | all | outdated | changed: code |
+| `sign-in/sign-in-link` | all | outdated | changed: code |
+| `sign-in/two-factor` | all | outdated | changed: code |
+| `sign-in/two-factor-setup` | all | outdated | changed: code |
+| `sso/login` | all | outdated | changed: code |
+| `troubleshooting/sign-in-locked` | all | outdated | changed: code |

@@ -779,6 +779,11 @@ import Screenshot from '@site/src/components/Screenshot';
 | `agent.device-revoked` | أُبطل جهاز لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل فورًا (بواسطة مالكه، أو تسجيل خروج الوكيل، أو مسؤول، أو إنهاء حساب المستخدم، أو عدم النشاط). |
 | `agent.token-rotated` | أكّد وكيل العميل الرمز المميز الجديد للجهاز بعد تدويره؛ ولم يعد الرمز المميز السابق يعمل. |
 | `agent.token-reuse-detected` | استُخدم رمز مميز مستبدَل للجهاز بعد تدويره: أُبطل الجهاز (يُشتبه في نسخ الرمز المميز). |
+| `agent.area-suspended` | عُلّقت المساحة الشخصية لمستخدم: لا مزامنة ولا مجلد متزامن جديد (بواسطة مسؤول، أو إنهاء حساب المستخدم عند تعطيل المالك أو حذفه). |
+| `agent.area-resumed` | استُؤنفت مساحة شخصية معلّقة (بواسطة مسؤول، أو إنهاء حساب المستخدم عند إعادة تفعيل المالك). |
+| `agent.area-deleted` | حُذفت المساحة الشخصية لمستخدم مع مشاريعه الشخصية ومجلداته المتزامنة والمحتوى المرفوع (بواسطة مسؤول، أو عند انتهاء مدة الاحتفاظ بمساحة المالك المحذوف). |
+| `agent.area-quota-changed` | حدّد مسؤول حصة تخزين خاصة بمستخدم لوكيل العميل، أو أعاد المستخدم إلى حصة السياسة (القديمة → الجديدة). |
+| `agent.area-deletion-scheduled` | حُذف مستخدم لديه مساحة شخصية: عُلّقت المساحة وجُدول حذفها بعد انتهاء مدة الاحتفاظ (تاريخ الاستحقاق). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 
