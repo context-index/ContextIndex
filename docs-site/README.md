@@ -25,7 +25,7 @@ them.
 cd docs-site
 npm ci
 npm run fetch-screenshots        # the screenshots (branch docs-screenshots) into docs-site/screenshots; again after they change
-npm run start                    # English, http://127.0.0.1:3000/ContextIndex/, reloads on every change
+npm run start                    # English, http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar     # one other language (de, fr, es, it, pt, tr, el, ar); Arabic is right-to-left
 ```
 
@@ -33,7 +33,7 @@ The development server shows one language at a time. To preview the finished sit
 
 ```bash
 npm run build                    # all nine languages into docs-site/build; fails on broken links
-npm run serve                    # http://127.0.0.1:3000/ContextIndex/ (German at /ContextIndex/de/, Arabic at /ContextIndex/ar/, ...)
+npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabic at /ar/, ...)
 ```
 
 `npm run build -- --locale en` builds a single language, which is faster while writing.
@@ -70,7 +70,7 @@ website, the performance report and the account pages keep the choice in the coo
 - Opened with `?ci-theme=light|dark|system`, it applies and keeps the choice and removes the parameter from the address before the
   first paint (a script in the page's head).
 - Its links to the other sites carry `?ci-theme=<choice>` once the reader has chosen (or a choice arrived), so the choice also travels
-  from a host that cannot read the cookie (GitHub Pages). Without a choice the links carry nothing and the other site keeps its own.
+  from a host that cannot read the cookie (a mirror, or the former GitHub Pages address). Without a choice the links carry nothing and the other site keeps its own.
 
 ## Writing pages
 
@@ -148,8 +148,9 @@ main; **push `docs-screenshots` first**, then main, so main never lists images t
 The production build copies verified images to `build/img/docs`, shared by all languages.
 The GitHub Pages workflow builds every locale on docs changes to main and on manual dispatch.
 To publish, select **Settings → Pages → Build and deployment → Source → GitHub Actions** and run **Docs site** on main.
-The workflow checks the publishing source before uploading or deploying. The public site uses
-`https://context-index.github.io/ContextIndex/`.
+The workflow checks the publishing source before uploading or deploying. The public site is `https://docs.contextindex.ch/`,
+the custom domain of the repository's Pages (DNS: CNAME `docs` to `context-index.github.io`); the former addresses under
+`https://context-index.github.io/ContextIndex/` redirect there.
 
 Three image types, all on the same calm backdrop (the theme's flat page colour with a faint regular grid; one hairline and one soft
 shadow around the window or the component, 40 px on every side; WebP in full colour):

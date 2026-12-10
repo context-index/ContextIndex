@@ -155,7 +155,7 @@ public sealed class AccelerationPackSuggestionUiTests : IAsyncDisposable
         var cut = Render();
         Assert.Empty(cut.FindAll("[data-ui-id='admin.models.hardware-tab.accelerators.install']"));
         var docs = cut.Find("[data-ui-id='admin.models.hardware-tab.accelerators.docs']");
-        Assert.Equal("https://context-index.github.io/ContextIndex/docs/plugins/nvidia-acceleration", docs.GetAttribute("href"));
+        Assert.Equal("https://docs.contextindex.ch/docs/plugins/nvidia-acceleration", docs.GetAttribute("href"));
         Assert.Equal("_blank", docs.GetAttribute("target"));
         await docs.ClickAsync(new());
         Assert.Equal(1, counters.Drain()["feature:accelerators.pack-suggestion.docs-clicked"]);
