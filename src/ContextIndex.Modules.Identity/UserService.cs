@@ -283,6 +283,8 @@ public sealed class UserService(
         RequireAdmin(scope);
         if (level == AccessLevel.None) throw ValidationException.For("level", ServiceMessages.PermissionUseRevoke);
         projectId = projectId.Trim().ToLowerInvariant();
+        // Personal projects (client agent) are read by their owner only: no grant can add a reader.
+        if (PersonalProjectIds.IsReserved(projectId)) throw ValidationException.For("projectId", ServiceMessages.PersonalProjectIdReserved);
         principalId = principalId.Trim();
         if (principalId.Length is 0 or > 256) throw ValidationException.For("principalId", ServiceMessages.PermissionPrincipalRequired);
         if (principalType == PrincipalType.User && !await db.Users.AnyAsync(u => u.Id == principalId, cancellationToken))

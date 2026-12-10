@@ -7006,6 +7006,7 @@
 {"key": "Svc_ChatWebTestFailed", "placeholders": ["{0}"]}
 {"key": "Svc_ChatWebTestOk", "placeholders": ["{0}"]}
 {"key": "Svc_ChatWebTestUnreachable", "placeholders": ["{0}","{1}"]}
+{"key": "Svc_ClientSyncFolderNotAllowed", "terms": ["client-agent"]}
 {"key": "Svc_CloudBillingPeriodUnavailable", "placeholders": ["{0}","{1}"], "features": ["admin.plugins.cloud.purchase.period"]}
 {"key": "Svc_CloudCatalogInvalid", "placeholders": ["{0}"]}
 {"key": "Svc_CloudCatalogNoKeys", "features": ["admin.plugins.cloud.store.refresh"], "terms": ["license"]}
@@ -7212,6 +7213,8 @@
 {"key": "Svc_PasswordChangeThrottled", "docs": ["troubleshooting/sign-in-problems"]}
 {"key": "Svc_PermissionPrincipalRequired", "docs": ["administration/users-and-access"]}
 {"key": "Svc_PermissionUnknownUser", "docs": ["administration/users-and-access"]}
+{"key": "Svc_PersonalProjectFoldersFixed", "placeholders": ["{0}"], "terms": ["client-agent","personal-project","project"]}
+{"key": "Svc_PersonalProjectIdReserved", "terms": ["personal-project","project"]}
 {"key": "Svc_PgAccepted", "placeholders": ["{0}"], "screenshots": ["database-connections/checks","database-connections/form","database-connections/page","setup/checks-no-createdb","setup/checks-no-pgvector","setup/postgres-refused","troubleshooting/checks-ready"]}
 {"key": "Svc_PgAuthFailed", "placeholders": ["{0}"], "screenshots": ["troubleshooting/checks-auth-failed"]}
 {"key": "Svc_PgCannotConnect", "placeholders": ["{0}"]}

@@ -7901,4 +7901,7 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Neues Client-Agent-Gerät</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Neues Gerät {0} verbunden</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Ein Client-Agent wurde mit deinem Konto verbunden. Wenn du das nicht warst, widerrufe das Gerät.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Projekt-IDs, die mit 'u-' beginnen, sind für persönliche Projekte reserviert.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Das Projekt '{0}' ist ein persönliches Projekt: Seine Ordner und Verknüpfungen verwaltet nur der Client-Agent.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Ordner, die der Client-Agent synchronisiert, fügt nur der Client-Agent hinzu.</value></data>
 </root>

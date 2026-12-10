@@ -70,7 +70,8 @@ public sealed partial class ProjectCompositionService(ExtensionStateStore state,
         var db = services.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         var projects = await db.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
         if (projects.Contains(id, StringComparer.Ordinal)) errors["id"] = ["A project has this id; a composition needs an id of its own."];
-        var unknown = members.Where(m => !projects.Contains(m, StringComparer.Ordinal)).ToList();
+        // Another user's personal project is unknown here (same message, so no id can be probed).
+        var unknown = members.Where(m => !projects.Contains(m, StringComparer.Ordinal) || scope.IsHidden(m)).ToList();
         if (unknown.Count > 0) errors["members"] = ["Unknown projects: " + string.Join(", ", unknown.Take(10)) + "."];
         if (errors.Count > 0) throw new ContextIndex.Modules.Projects.ValidationException(errors);
         ProjectCompositionInfo? before = null;
@@ -115,7 +116,8 @@ public sealed partial class ProjectCompositionService(ExtensionStateStore state,
         using var services = scopes.CreateScope();
         var db = services.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
         projectId = projectId.Trim().ToLowerInvariant();
-        if (!await db.Projects.AnyAsync(p => p.Id == projectId, cancellationToken)) throw new NotFoundException($"Project '{projectId}' was not found.");
+        if (scope.IsHidden(projectId) || !await db.Projects.AnyAsync(p => p.Id == projectId, cancellationToken))
+            throw new NotFoundException($"Project '{projectId}' was not found.");
         var folders = await db.SourceFolders.AsNoTracking().Where(f => f.ProjectId == projectId).ToListAsync(cancellationToken);
         var request = new ProjectPartitionRequest(projectId, folders.GroupBy(f => f.Name).ToDictionary(g => g.Key, g => g.First().Path, StringComparer.Ordinal));
         try

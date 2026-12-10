@@ -45,6 +45,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   removes its content. Audited per session (`agent.sync-started`, `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`,
   `agent.source-taken-over`, `agent.blobs-collected`) and counted (`agent.sync.*`, `agent.source.taken-over`). See the new
   [client agent sync protocol](docs-site/docs/developer-guide/client-agent-protocol.md) page.
+- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
+  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
+  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
+  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
+  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
+  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
+  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
 
 ### Changed
 

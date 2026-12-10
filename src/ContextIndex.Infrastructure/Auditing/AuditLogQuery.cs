@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Security;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Monitoring.Analytics;
 using Microsoft.EntityFrameworkCore;
@@ -27,9 +28,16 @@ public sealed record AuditFilter
     public bool FailuresOnly { get; init; }
 }
 
-/// <summary>Reads the audit log for the audit page, the HTTP API and the CSV/JSON export.</summary>
-public sealed class AuditLogQuery(IIdentityDb db)
+/// <summary>
+/// Reads the audit log for the audit page, the HTTP API and the CSV/JSON export. Entries about a personal project (client agent) keep their
+/// metadata (time, actor, action, outcome, project id) but lose what could describe the project's content: the part of the target after the
+/// project id (a file path) and the details (names). Administrators read metadata only (owner decision Q8).
+/// </summary>
+public sealed class AuditLogQuery(IIdentityDb db, IPersonalProjectDirectory personalProjects)
 {
+    /// <summary>The details shown instead of those of an entry about a personal project.</summary>
+    public const string PersonalDetails = "(personal project: details are visible to its owner only)";
+
     /// <summary>The most entries one export contains (newest first).</summary>
     public const int MaxExportRows = 100_000;
 
@@ -43,12 +51,35 @@ public sealed class AuditLogQuery(IIdentityDb db)
         var query = Apply(db.AuditEvents.AsNoTracking(), filter);
         var total = await query.CountAsync(cancellationToken);
         var items = await query.OrderByDescending(e => e.Id).Skip(Math.Max(0, skip)).Take(Math.Clamp(take, 1, 2000)).ToListAsync(cancellationToken);
-        return (total, items);
+        return (total, Redact(items, await personalProjects.GetAsync(cancellationToken)));
+    }
+
+    /// <summary>The entries with the content of personal projects removed (see the class summary).</summary>
+    public static IReadOnlyList<AuditEvent> Redact(IReadOnlyList<AuditEvent> events, PersonalProjectMap personal)
+    {
+        if (personal.Count == 0) return events;
+        foreach (var e in events)
+        {
+            if (PersonalProjectOf(e.Target, personal) is not { } projectId) continue;
+            e.Target = projectId;
+            e.Details = PersonalDetails;
+        }
+        return events;
+    }
+
+    /// <summary>The personal project an audit target names ("u-xxxxxxxxxx" or "u-xxxxxxxxxx/..."), or null.</summary>
+    public static string? PersonalProjectOf(string? target, PersonalProjectMap personal)
+    {
+        if (string.IsNullOrEmpty(target) || !PersonalProjectIds.IsReserved(target)) return null;
+        var slash = target.IndexOfAny(['/', ':', ' ']);
+        var id = slash < 0 ? target : target[..slash];
+        return personal.IsPersonal(id) ? id : null;
     }
 
     /// <summary>The matching entries, newest first (at most <see cref="MaxExportRows"/>).</summary>
     public async Task<IReadOnlyList<AuditEvent>> ExportAsync(AuditFilter filter, CancellationToken cancellationToken) =>
-        await Apply(db.AuditEvents.AsNoTracking(), filter).OrderByDescending(e => e.Id).Take(MaxExportRows).ToListAsync(cancellationToken);
+        Redact(await Apply(db.AuditEvents.AsNoTracking(), filter).OrderByDescending(e => e.Id).Take(MaxExportRows).ToListAsync(cancellationToken),
+            await personalProjects.GetAsync(cancellationToken));
 
     public static IQueryable<AuditEvent> Apply(IQueryable<AuditEvent> query, AuditFilter filter)
     {
@@ -70,7 +101,14 @@ public sealed class AuditLogQuery(IIdentityDb db)
             query = query.Where(e => e.Action.StartsWith(prefix) || legacy.Contains(e.Action));
         }
         if (Text(filter.Channel) is { } channel) query = query.Where(e => e.Channel == channel);
-        if (Text(filter.Target) is { } target) query = query.Where(e => e.Target != null && e.Target.ToLower().Contains(target));
+        if (Text(filter.Target) is { } target)
+        {
+            // In the personal namespace only the project id is searchable: a file path after it must not be found by guessing.
+            var prefix = PersonalProjectIds.Prefix;
+            var idLength = PersonalProjectIds.Prefix.Length + PersonalProjectIds.RandomLength;
+            query = query.Where(e => e.Target != null && e.Target.ToLower().Contains(target)
+                                     && (!e.Target.StartsWith(prefix) || e.Target.Length <= idLength || e.Target.ToLower().Substring(0, idLength).Contains(target)));
+        }
         if (filter.From is { } from) query = query.Where(e => e.Timestamp >= from);
         if (filter.To is { } to) query = query.Where(e => e.Timestamp < to);
         if (filter.FailuresOnly) query = query.Where(e => !e.Success);

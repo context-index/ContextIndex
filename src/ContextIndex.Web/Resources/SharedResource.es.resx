@@ -7901,4 +7901,7 @@
   <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Nuevo dispositivo del agente cliente</value></data>
   <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Nuevo dispositivo {0} conectado</value></data>
   <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Se ha conectado un agente cliente a su cuenta. Si no ha sido usted, revoque el dispositivo.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Los id de proyecto que empiezan por «u-» están reservados para los proyectos personales.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>El proyecto «{0}» es un proyecto personal: solo el agente cliente gestiona sus carpetas y vínculos.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Solo el agente cliente añade las carpetas que sincroniza.</value></data>
 </root>
