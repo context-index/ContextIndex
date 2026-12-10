@@ -34033,7 +34033,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/signing-in` (2): account.setup.administrator.help: sources, strings; account.setup.database.postgres-form.password: sources, strings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (103)
+### Pages with changed source files only (99)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 14 feature(s)
@@ -34088,13 +34088,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
 - `installation/index`: 1 feature(s)
-- `installation/linux`: 3 feature(s)
-- `installation/macos`: 1 feature(s)
 - `installation/postgresql`: 19 feature(s)
 - `installation/sqlite`: 16 feature(s)
 - `installation/uninstall`: 1 feature(s)
-- `installation/upgrading`: 3 feature(s)
-- `installation/windows`: 1 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 12 feature(s)
 - `mcp/remote-mcp`: 10 feature(s)

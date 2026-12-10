@@ -29,17 +29,17 @@ description: "ثبّت ContextIndex من أرشيف الإصدار على جها
 لجهاز Mac يقدّم ContextIndex بصورة دائمة. تصف الخطوات من 1 إلى 4 أدناه الأرشيف، وهو يبقى الخيار للاستخدام بحسابك
 الخاص.
 
-1. نزّل `contextindex-0.9.0-beta.1-osx-arm64.pkg` و`SHA256SUMS.txt` من صفحة GitHub Releases الخاصة بالمشروع، وتحقق من الملف
+1. نزّل `contextindex-0.9.0-beta.3-osx-arm64.pkg` و`SHA256SUMS.txt` من صفحة GitHub Releases الخاصة بالمشروع، وتحقق من الملف
    ([التحقق من التنزيل](./verify-download)):
 
    ```bash
-   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   grep '  contextindex-0.9.0-beta.3-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
    ```
 
 2. ثبّتها في Terminal (أو افتح الملف في Finder واتبع برنامج التثبيت):
 
    ```bash
-   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
    ```
 
 3. افتح **http://127.0.0.1:5184** وأكمل [الإعداد عند التشغيل الأول](../getting-started/first-run-setup). يطلب الإعداد رمز إعداد يُستخدم مرة واحدة،
@@ -54,7 +54,7 @@ description: "ثبّت ContextIndex من أرشيف الإصدار على جها
 `SHA256SUMS.txt`، اسمح بها من *إعدادات النظام ← الخصوصية والأمان ← فتح على أي حال*، أو أزل علامة الحجر أولًا:
 
 ```bash
-xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.3-osx-arm64.pkg
 ```
 
 الملفات المنزّلة بالأمر `curl` أو `gh release download` لا تحمل علامة الحجر. للمزيد: [التحقق من التنزيل](./verify-download#macos-gatekeeper).

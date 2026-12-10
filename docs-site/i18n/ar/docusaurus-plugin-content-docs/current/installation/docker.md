@@ -26,7 +26,7 @@ description: "شغّل ContextIndex في حاوية: الصورة وملفات C
 لتجربة ContextIndex يكفي أمر `docker run` واحد. نزّل صورة الإصدار الحالي (`linux/amd64` و`linux/arm64`):
 
 ```bash
-docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 شغّلها مع وحدة تخزين مسمّاة للبيانات وأحد مجلداتك للقراءة فقط ضمن `/sources`:
@@ -36,7 +36,7 @@ docker run -d --name contextindex --restart unless-stopped \
   -p 127.0.0.1:5184:8080 \
   -v contextindex-data:/data \
   -v /home/me/src/shop:/sources/shop:ro \
-  ghcr.io/context-index/contextindex:0.9.0-beta.1
+  ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 في PowerShell، أنهِ الأسطر بعلامة الاقتباس المائلة (`` ` ``) بدلًا من `\`، واكتب مجلد المضيف بالصيغة `C:\src\shop`.
@@ -55,7 +55,7 @@ docker logs contextindex     # ContextIndex has no users yet. First-run setup to
 
 | الخاصية | القيمة |
 |---|---|
-| الاسم | `ghcr.io/context-index/contextindex`، بالوسوم `X.Y.Z` (و`X.Y` و`latest` لأحدث إصدار مستقر؛ لا تستخدم ملفات Compose الوسم `latest` أبدًا)، و`X.Y.Z-beta.N` للإصدار التجريبي، مثل `0.9.0-beta.1` |
+| الاسم | `ghcr.io/context-index/contextindex`، بالوسوم `X.Y.Z` (و`X.Y` و`latest` لأحدث إصدار مستقر؛ لا تستخدم ملفات Compose الوسم `latest` أبدًا)، و`X.Y.Z-beta.N` للإصدار التجريبي، مثل `0.9.0-beta.3` |
 | المنصات | `linux/amd64`، `linux/arm64` |
 | الأساس | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04)، مثبّت ببصمة المحتوى |
 | المستخدم | المستخدم `app` الذي لا يملك صلاحيات root (UID 1654) |

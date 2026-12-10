@@ -26,7 +26,7 @@ clone of the repository at the release tag).
 To try ContextIndex, one `docker run` is enough. Pull the image of the current release (`linux/amd64` and `linux/arm64`):
 
 ```bash
-docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 Start it with a named volume for the data and one of your folders, read-only, under `/sources`:
@@ -36,7 +36,7 @@ docker run -d --name contextindex --restart unless-stopped \
   -p 127.0.0.1:5184:8080 \
   -v contextindex-data:/data \
   -v /home/me/src/shop:/sources/shop:ro \
-  ghcr.io/context-index/contextindex:0.9.0-beta.1
+  ghcr.io/context-index/contextindex:0.9.0-beta.3
 ```
 
 In PowerShell, end the lines with a backtick (`` ` ``) instead of `\` and give the host folder as `C:\src\shop`.
@@ -59,7 +59,7 @@ starts a new installation; remove the quick-start container first (`docker rm -f
 
 | Property | Value |
 |---|---|
-| Name | `ghcr.io/context-index/contextindex`, tags `X.Y.Z` (and `X.Y` and `latest` for the newest stable release; the Compose files never use `latest`), `X.Y.Z-beta.N` for a prerelease, for example `0.9.0-beta.1` |
+| Name | `ghcr.io/context-index/contextindex`, tags `X.Y.Z` (and `X.Y` and `latest` for the newest stable release; the Compose files never use `latest`), `X.Y.Z-beta.N` for a prerelease, for example `0.9.0-beta.3` |
 | Platforms | `linux/amd64`, `linux/arm64` |
 | Base | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), pinned by digest |
 | User | the non-root user `app` (UID 1654) |
