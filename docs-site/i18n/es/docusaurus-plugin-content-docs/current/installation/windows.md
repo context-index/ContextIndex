@@ -7,12 +7,13 @@ description: "Instale ContextIndex desde el archivo de versión en Windows x64: 
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
 
-Esta página explica cómo instalar el archivo de versión en **Windows 10 u 11 (x64)** para uso personal. Para un servidor de equipo, léala junto con
+Esta página explica cómo instalar el archivo de versión en **Windows 10 u 11 (x64 o ARM64)** para uso personal. Para un servidor de equipo, léala junto con
 [Modos de implementación](../administration/deployment-modes).
 
 ## Requisitos {#requirements}
 
-- Windows x64. No hay ningún archivo de versión para Windows en ARM.
+- Windows x64, o Windows en ARM (ARM64). En Windows en ARM, utilice los archivos `win-arm64` en lugar de `win-x64` (archivo comprimido y MSI); todos
+  los pasos son iguales. Allí, el chat de IA local se ejecuta en la CPU ([Windows ARM64 y Mac con Intel](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - No es necesario instalar .NET: el archivo comprimido contiene el entorno de ejecución.
 - Opcional: [Git for Windows](https://git-scm.com/download/win) en el `PATH`, para la indexación con reconocimiento de Git (ramas, commits, cambios
   sin confirmar, referencias de Git, réplicas remotas).

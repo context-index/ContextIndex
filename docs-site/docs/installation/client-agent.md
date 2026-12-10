@@ -25,7 +25,8 @@ Before you start:
 Every ContextIndex release on [GitHub](https://github.com/context-index/ContextIndex/releases) has one archive of the agent per
 platform. The dashboard page links to the archives of your server's version and offers the usual one for your operating system first
 (`win-x64`, `osx-arm64`, `linux-x64`); on Windows on ARM or an Intel Mac, pick yours from the list. The agent has every feature on all
-six platforms.
+six platforms. On an Intel Mac, the agent is the only part of ContextIndex: the server runs on another computer
+([System requirements](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | Platform | Archive |
 |---|---|

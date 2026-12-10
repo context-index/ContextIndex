@@ -207,8 +207,12 @@ public sealed class ClientAgentDashboardServiceTests
         string Read(string relative) => File.ReadAllText(Path.Combine(root.FullName, relative));
 
         var checksums = Read("scripts/release/check-checksums.py");
+        // The agent's platforms: the server's (RIDS) plus those of AGENT_RIDS = RIDS + [...] (Intel Macs get only the agent).
         var rids = System.Text.RegularExpressions.Regex.Match(checksums, @"^RIDS = \[(?<list>[^\]]*)\]", System.Text.RegularExpressions.RegexOptions.Multiline)
             .Groups["list"].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(r => r.Trim('"')).ToList();
+        rids.AddRange(System.Text.RegularExpressions.Regex.Match(checksums, @"^AGENT_RIDS = RIDS \+ \[(?<list>[^\]]*)\]", System.Text.RegularExpressions.RegexOptions.Multiline)
+            .Groups["list"].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(r => r.Trim('"')));
+        Assert.Contains("osx-x64", rids);
         Assert.Equal(rids.Order(StringComparer.Ordinal), ClientAgentDownloads.Platforms.Select(p => p.Rid).Order(StringComparer.Ordinal));
         Assert.Contains("contextindex-agent-{version}-{rid}", checksums, StringComparison.Ordinal);
 

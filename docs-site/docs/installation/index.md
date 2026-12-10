@@ -17,13 +17,14 @@ everything it stores is in its **data directory**.
 |---|---|---|---|
 | Your own Windows PC | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Local |
 | Your own Linux workstation | [Linux](./installation/linux) | SQLite | Local |
-| A Mac (Apple Silicon or Intel) | [macOS](./installation/macos) | SQLite | Local |
+| A Mac with Apple Silicon | [macOS](./installation/macos) | SQLite | Local |
 | A quick test, or containers are your standard | [Docker](./installation/docker) | SQLite | Local |
 | A server for a team | [Linux](./installation/linux) with a systemd service, or [Docker](./installation/docker) with the PostgreSQL overlay | [PostgreSQL with pgvector](./installation/postgresql) | [Central](./administration/deployment-modes) |
 
 All installations have the same features. The GPU acceleration of the local AI chat is available only in the release archives for
-Windows x64 and Linux x64 (see [System requirements](./getting-started/system-requirements#gpu-optional)). On Windows ARM64 and Intel
-Macs some AI work runs on the CPU only ([Windows ARM64 and Intel Macs](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
+Windows x64 and Linux x64 (see [System requirements](./getting-started/system-requirements#gpu-optional)); on Windows ARM64 it runs on
+the CPU. Intel Macs get only the [client agent](./installation/client-agent), not the server
+([Windows ARM64 and Intel Macs](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 ## What is installed where {#what-is-installed-where}
 
@@ -55,7 +56,7 @@ packages next to the archives:
 | File | For | Installs into |
 |---|---|---|
 | `contextindex-<version>-win-x64.msi`, `contextindex-<version>-win-arm64.msi` | Windows x64, Windows ARM64 | `C:\Program Files\ContextIndex` |
-| `contextindex-<version>-osx-arm64.pkg`, `contextindex-<version>-osx-x64.pkg` | macOS on Apple Silicon, macOS on Intel | `/usr/local/contextindex` |
+| `contextindex-<version>-osx-arm64.pkg` | macOS on Apple Silicon | `/usr/local/contextindex` |
 | `contextindex-<version>-linux-x64.deb`, `contextindex-<version>-linux-arm64.deb` | Debian and Ubuntu | `/opt/contextindex` |
 | `contextindex-<version>-linux-x64.rpm`, `contextindex-<version>-linux-arm64.rpm` | Fedora, RHEL and compatible | `/opt/contextindex` |
 
@@ -77,11 +78,10 @@ Each release has these files:
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS on Apple Silicon |
-| `contextindex-<version>-osx-x64.tar.gz` | macOS on Intel |
 | `SHA256SUMS.txt` | The SHA-256 checksum of every file of the release |
 | `SHA256SUMS.txt.sigstore.json` | The keyless Sigstore signature of `SHA256SUMS.txt` |
 | `*.spdx.json` | Software bills of materials (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | The CLI as a .NET tool: a pointer package plus one package per platform (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`). Optional, for machines with the .NET 11 SDK; see [CLI reference](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | The CLI as a .NET tool: a pointer package plus one package per platform (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Optional, for machines with the .NET 11 SDK; see [CLI reference](../cli/index.md#net-tool) |
 
 An archive contains one folder:
 

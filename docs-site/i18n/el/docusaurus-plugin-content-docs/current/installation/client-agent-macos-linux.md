@@ -15,7 +15,7 @@ description: "Εγκαταστήστε τον πράκτορα πελάτη με
 
 | Πλατφόρμα | Πακέτο | Εγκαθιστά |
 |---|---|---|
-| macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`, την εντολή `/usr/local/bin/contextindex-agent`, το LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
+| macOS (Apple silicon· Intel: `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`, `…-osx-x64.pkg` | `/usr/local/contextindex-agent/`, την εντολή `/usr/local/bin/contextindex-agent`, το LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
 | Debian, Ubuntu (x64, ARM64) | `contextindex-agent-<version>-linux-x64.deb`, `…-linux-arm64.deb` | `/usr/bin/contextindex-agent`, τη μονάδα χρήστη systemd `contextindex-agent.service`, `/etc/contextindex-agent/agent.json` |
 | Fedora, RHEL, AlmaLinux, Rocky Linux (x64, ARM64) | `contextindex-agent-<version>-linux-x64.rpm`, `…-linux-arm64.rpm` | τα ίδια με το πακέτο Debian |
 
@@ -23,6 +23,8 @@ description: "Εγκαταστήστε τον πράκτορα πελάτη με
 δικαιώματα διαχειριστή· ο ίδιος ο πράκτορας εκτελείται πάντα ως ο συνδεδεμένος χρήστης, ποτέ ως root.
 
 ## macOS {#macos}
+
+Σε Mac με Intel, χρησιμοποιήστε το `contextindex-agent-<version>-osx-x64.pkg`· όλα τα υπόλοιπα είναι ίδια.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /

@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 """Checks the .NET tool packages of the CLI or the client agent (no dependencies; docs/DEPLOYMENT.md, "CLI as a .NET tool").
 
-`dotnet pack src/ContextIndex.Cli` (and `src/ContextIndex.Agent`) writes RID-specific tool packages; osx-x64 is packed by its own
-`dotnet pack -r osx-x64` (another ONNX Runtime version, Directory.Build.props):
+`dotnet pack src/ContextIndex.Cli` (and `src/ContextIndex.Agent`) writes RID-specific tool packages (the CLI for the server's platforms, the
+agent also for Intel Macs, osx-x64; Directory.Build.props):
 - ContextIndex.Cli.<version>.nupkg: the pointer package (package type DotnetTool) without implementation; its DotnetToolSettings.xml
   maps every supported RID to its package;
 - ContextIndex.Cli.<rid>.<version>.nupkg per RID (package type DotnetToolRidPackage): the framework-dependent CLI started with
@@ -40,16 +40,15 @@ CLI_NATIVE = {
     "win-arm64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + tree_sitter("", ".dll"),
     "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + tree_sitter("lib", ".so"),
     "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + tree_sitter("lib", ".so"),
-    # ONNX Runtime 1.23.2, the last release with macOS x86_64 files (Directory.Packages.props, OnnxRuntimeOsxX64Version).
-    "osx-x64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + tree_sitter("lib", ".dylib"),
     "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + tree_sitter("lib", ".dylib"),
 }
 # The tools: package id, command, the shared framework the runtime configuration must reference, the native libraries per platform.
 TOOLS = {
     "cli": {"id": "ContextIndex.Cli", "command": "contextindex", "framework": "Microsoft.AspNetCore.App", "native": CLI_NATIVE},
     "agent": {"id": "ContextIndex.Agent", "command": "contextindex-agent", "framework": "Microsoft.NETCore.App",
+              # The server's platforms plus Intel Macs (osx-x64; the server is not built there: no ONNX Runtime for it after 1.23.2).
               "native": {rid: [("" if rid.startswith("win") else "lib") + "e_sqlite3" + {"win": ".dll", "linux": ".so", "osx": ".dylib"}[rid.split("-")[0]]]
-                         for rid in CLI_NATIVE}},
+                         for rid in list(CLI_NATIVE) + ["osx-x64"]}},
 }
 PACKAGE_ID = TOOLS["cli"]["id"]
 COMMAND = TOOLS["cli"]["command"]

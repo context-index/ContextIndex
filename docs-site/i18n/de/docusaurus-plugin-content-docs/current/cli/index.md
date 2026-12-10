@@ -51,7 +51,7 @@ Befehle haben die Form `contextindex <noun> <verb> [arguments] [options]`. Die G
 | Installation | Die CLI | Aufruf |
 |---|---|---|
 | Release-Archiv (Windows, Linux, macOS) | Der Ordner `cli/` im Archiv, neben `web/`. Eigenständig: keine .NET-Installation erforderlich. | `cli/contextindex` (Windows: `cli\contextindex.exe`) |
-| .NET-Tool (`win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Die Pakete `ContextIndex.Cli*.nupkg` des Releases, installiert mit `dotnet tool install` ([unten](#net-tool)). Frameworkabhängig: benötigt das .NET 11 SDK. | `contextindex` (nach einer globalen Installation im `PATH`) |
+| .NET-Tool (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Die Pakete `ContextIndex.Cli*.nupkg` des Releases, installiert mit `dotnet tool install` ([unten](#net-tool)). Frameworkabhängig: benötigt das .NET 11 SDK. | `contextindex` (nach einer globalen Installation im `PATH`) |
 | Docker-Image | In `/app/cli` enthalten, mit einem `contextindex`-Wrapper im `PATH` des Containers | `docker compose exec contextindex contextindex <command>` |
 | Aus dem Quellcode | Das Projekt `src/ContextIndex.Cli` (Assemblyname `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
 | Eigener Build | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (frameworkabhängig: benötigt die ASP.NET-Core-11-Laufzeit) | `<dir>/contextindex` |
@@ -62,9 +62,9 @@ Wo das .NET 11 SDK installiert ist (Entwicklungsrechner), lässt sich die CLI al
 dasselbe Programm wie in `cli/` der Archive, aber frameworkabhängig: Es läuft mit den Laufzeiten von .NET 11 und ASP.NET Core 11 aus dem SDK, und
 `dotnet tool update` ersetzt es.
 
-Jedes Release enthält fünf Pakete: `ContextIndex.Cli.<version>.nupkg` (das Paket, das du bei der Installation angibst) und ein Paket pro
-Plattform, `ContextIndex.Cli.<rid>.<version>.nupkg` für `win-x64`, `linux-x64`, `linux-arm64` und `osx-arm64`, mit ausschliesslich den
-nativen Bibliotheken dieser Plattform (ONNX Runtime, SQLite). `dotnet tool install` wählt das passende aus. Lade daher alle fünf (oder zumindest das
+Jedes Release enthält sechs Pakete: `ContextIndex.Cli.<version>.nupkg` (das Paket, das du bei der Installation angibst) und ein Paket pro
+Plattform, `ContextIndex.Cli.<rid>.<version>.nupkg` für `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` und `osx-arm64`, mit ausschliesslich den
+nativen Bibliotheken dieser Plattform (ONNX Runtime, SQLite). `dotnet tool install` wählt das passende aus. Lade daher alle sechs (oder zumindest das
 erste und das deiner Plattform) in einen Ordner herunter und verifiziere sie (`sha256sum -c SHA256SUMS.txt --ignore-missing` und die Signatur von `SHA256SUMS.txt`,
 [Download verifizieren](../installation/verify-download.md#net-tool)).
 
@@ -82,7 +82,7 @@ die Pakete nicht veröffentlicht. `--tool-path <dir>` statt `-g` installiert in 
 Das Tool verwendet dasselbe Datenverzeichnis wie der Webhost und die CLI aus dem Archiv (`--data`, `ContextIndex__DataDirectory` oder den
 Plattformstandard). Halte das Tool und den Webhost auf **derselben Version**: Reguläre Befehle und der stdio-MCP-Server aktualisieren niemals ein
 bestehendes Datenbankschema und lehnen ein neueres ab ([Schemaregeln](#schema-rules), [Upgrade](../installation/upgrading.md)). Für andere
-Plattformen (zum Beispiel `win-arm64` oder Alpine/musl) gibt es kein Tool-Paket; verwende die Archive oder erstelle einen Build aus dem Quellcode.
+Plattformen (zum Beispiel `osx-x64` oder Alpine/musl) gibt es kein Tool-Paket; verwende die Archive oder erstelle einen Build aus dem Quellcode.
 
 :::tip[Zum PATH hinzufügen]
 

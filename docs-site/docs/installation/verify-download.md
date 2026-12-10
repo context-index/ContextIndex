@@ -127,8 +127,7 @@ not recommended just for ContextIndex.
 
 ## macOS Gatekeeper {#macos-gatekeeper}
 
-The programs of the `osx-arm64` archive are signed ad hoc (as Apple Silicon requires), those of the `osx-x64` archive (Intel Macs)
-are not signed; neither is notarized by Apple. When a browser
+The programs of the `osx-arm64` archive are signed ad hoc (as Apple Silicon requires) but not notarized by Apple. When a browser
 downloaded the archive, macOS marks it as quarantined, and starting `web/ContextIndex.Web` or `cli/contextindex` shows a message like:
 
 > **"contextindex" Not Opened** - Apple could not verify "contextindex" is free of malware that may harm your Mac or compromise your

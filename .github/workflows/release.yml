@@ -268,8 +268,9 @@ jobs:
           - { rid: linux-arm64, os: ubuntu-24.04-arm }
           # Built on macOS so the apphost is code-signed (ad hoc) as Apple Silicon requires.
           - { rid: osx-arm64, os: macos-latest }
-          # Intel Macs: built on GitHub's last Intel macOS image; ONNX Runtime 1.23.2 (Directory.Packages.props, OnnxRuntimeOsxX64Version).
-          - { rid: osx-x64, os: macos-15-intel }
+          # Intel Macs: the client agent only (owner decision for 0.9.0-beta.5: ONNX Runtime has no osx-x64 build after 1.23.2, so no server
+          # or server CLI; the agent only uploads files and needs no ONNX Runtime). Built on GitHub's last Intel macOS image, so it is checked.
+          - { rid: osx-x64, os: macos-15-intel, agent-only: true }
     runs-on: ${{ matrix.os }}
     environment:
       name: ${{ needs.plan.outputs.publish != 'true' && 'test' || (needs.plan.outputs.action == 'promote' && 'release' || 'prerelease') }}
@@ -284,6 +285,7 @@ jobs:
         with:
           dotnet-version: "11.0.x"
       - name: Build the self-contained archive (checks that the binaries report the release version and the ONNX Runtime build)
+        if: ${{ !matrix.agent-only }}
         env:
           VERSION: ${{ needs.plan.outputs.version }}
           RID: ${{ matrix.rid }}
@@ -324,8 +326,9 @@ jobs:
           # WiX 3.14 builds the arm64 package on an x64 runner (-arch arm64); installer-msi.yml installs it on windows-11-arm.
           - { kind: msi, rid: win-arm64, os: windows-latest }
           - { kind: pkg, rid: osx-arm64, os: macos-latest }
-          # pkgbuild packages any architecture; installer-pkg.yml installs it on macos-15-intel.
-          - { kind: pkg, rid: osx-x64, os: macos-latest }
+          # Intel Macs: the client agent's package only (no server archive for osx-x64). pkgbuild packages any architecture;
+          # installer-agent-pkg.yml installs it on macos-15-intel.
+          - { kind: pkg, rid: osx-x64, os: macos-latest, agent-only: true }
           - { kind: deb, rid: linux-x64, os: ubuntu-latest }
           - { kind: deb, rid: linux-arm64, os: ubuntu-24.04-arm }
           - { kind: rpm, rid: linux-x64, os: ubuntu-latest }
@@ -347,9 +350,10 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
           RID: ${{ matrix.rid }}
           KIND: ${{ matrix.kind }}
+          AGENT_ONLY: ${{ matrix.agent-only && 'true' || 'false' }}
         run: |
           archive="dist/contextindex-$VERSION-$RID.$(case "$RID" in win-*) echo zip ;; *) echo tar.gz ;; esac)"
-          case "$KIND" in
+          [ "$AGENT_ONLY" = true ] || case "$KIND" in
             msi) pwsh -NoProfile -File scripts/release/package-msi.ps1 -Version "$VERSION" -Rid "$RID" -Archive "$archive" -OutputDir packages ;;
             pkg) scripts/release/package-pkg.sh "$VERSION" "$archive" packages ;;
             deb) scripts/release/package-deb.sh "$VERSION" "$RID" "$archive" packages ;;
@@ -363,7 +367,7 @@ jobs:
             rpm) scripts/release/package-agent-rpm.sh "$VERSION" "$RID" "$agent" packages ;;
           esac
           ls -la packages
-          test -f "packages/contextindex-$VERSION-$RID.$KIND"
+          [ "$AGENT_ONLY" = true ] || test -f "packages/contextindex-$VERSION-$RID.$KIND"
           [ "$KIND" = msi ] || test -f "packages/contextindex-agent-$VERSION-$RID.$KIND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -391,12 +395,10 @@ jobs:
           COMMIT: ${{ needs.plan.outputs.commit }}
           TIMESTAMP: ${{ needs.plan.outputs.timestamp }}
         run: |
-          # osx-x64 is packed by its own restore: it takes another ONNX Runtime version (Directory.Build.props,
-          # ContextIndexToolRuntimeIdentifiersPackedSeparately); the pointer package lists it all the same.
+          # The CLI for the server platforms, the agent also for Intel Macs (Directory.Build.props, ContextIndexToolRuntimeIdentifiers and
+          # ContextIndexAgentRuntimeIdentifiers).
           for project in ContextIndex.Cli ContextIndex.Agent; do
-            for rid in "" osx-x64; do
-              dotnet pack "src/$project" -c Release -o dist ${rid:+-r "$rid"}                 -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"                 -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$GITHUB_REPOSITORY" -p:ContinuousIntegrationBuild=true
-            done
+            dotnet pack "src/$project" -c Release -o dist -m:2               -p:ContextIndexReleaseVersion="$VERSION" -p:SourceRevisionId="$COMMIT"               -p:ContextIndexBuildTimestamp="$TIMESTAMP" -p:ContextIndexRepository="$GITHUB_REPOSITORY" -p:ContinuousIntegrationBuild=true
           done
       - name: Package set, versions, tool settings and native libraries of each platform
         env:

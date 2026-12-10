@@ -23,12 +23,17 @@ ContextIndex. لا يبحث في المشروع الشخصي أحد سوى ما�
 ## التنزيل {#download}
 
 يتضمن كل إصدار من ContextIndex على [GitHub](https://github.com/context-index/ContextIndex/releases) أرشيفًا واحدًا للوكيل لكل
-منصة. وتوفر صفحة لوحة المعلومات روابط إلى أرشيفات رقم إصدار الخادم، وتعرض أولًا الأرشيف المناسب لنظام التشغيل لديك.
+منصة. وتوفر صفحة لوحة المعلومات روابط إلى أرشيفات رقم إصدار الخادم، وتعرض أولًا الأرشيف المعتاد لنظام التشغيل لديك
+(`win-x64` و`osx-arm64` و`linux-x64`)؛ أما على Windows لمعالجات ARM أو على جهاز Mac بمعالج Intel، فاختر الأرشيف المناسب من القائمة. ويوفر الوكيل
+جميع الميزات على المنصات الست كلها. وعلى جهاز Mac بمعالج Intel، يكون الوكيل هو الجزء الوحيد من ContextIndex، إذ يعمل الخادم على حاسوب آخر
+([متطلبات النظام](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | المنصة | الأرشيف |
 |---|---|
-| Windows (x64؛ ويعمل أيضًا على Windows لمعالجات ARM عبر المحاكاة) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows لمعالجات ARM ‏(ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
@@ -63,7 +68,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 افتح نافذة أوامر جديدة بعد ذلك. يزيل `Unblock-File` علامة «تم تنزيله من الإنترنت»، فلا يطلب
 [SmartScreen](./verify-download#windows-smartscreen) التأكيد عند التشغيل الأول.
 
-**macOS**:
+**macOS** (على جهاز Mac بمعالج Intel، استخدم `osx-x64` بدلًا من `osx-arm64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -82,6 +87,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 ```
 
 تحقّق من التثبيت باستخدام `contextindex-agent --version`.
+
+### في صورة أداة .NET {#net-tool}
+
+حيثما كان .NET 11 SDK مثبَّتًا (على أجهزة المطورين)، يمكن أيضًا تثبيت الوكيل بوصفه أداة .NET، كما هو الحال مع
+[CLI](../cli/index.md#net-tool). يتضمن كل إصدار الحزمة `ContextIndex.Agent.<version>.nupkg` (الحزمة التي تحدد اسمها) وحزمة لكل
+منصة باسم `ContextIndex.Agent.<rid>.<version>.nupkg` لكل من `win-x64` و`win-arm64` و`linux-x64` و`linux-arm64` و`osx-x64` و`osx-arm64`.
+نزّل الحزمة الأولى وحزمة منصتك في مجلد واحد، وتحقّق منهما باستخدام `SHA256SUMS.txt`، ثم نفّذ:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+وهو البرنامج نفسه الموجود في الأرشيفات، لكنه يعتمد على إطار العمل: يعمل على بيئة تشغيل .NET 11 المضمَّنة في SDK، ويحدّثه الأمر
+`dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>`. ويبقى التسجيل والمجلدات
+والإعدادات كما هي مع الأرشيف.
 
 ## ربط الحاسوب {#enroll}
 

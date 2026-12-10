@@ -26,12 +26,17 @@ description: "Εγκαταστήστε τον πράκτορα πελάτη σε
 
 Κάθε έκδοση του ContextIndex στο [GitHub](https://github.com/context-index/ContextIndex/releases) περιλαμβάνει ένα συμπιεσμένο αρχείο
 του πράκτορα ανά πλατφόρμα. Η σελίδα του πίνακα ελέγχου παρέχει συνδέσμους προς τα συμπιεσμένα αρχεία της έκδοσης του διακομιστή σας
-και προσφέρει πρώτα εκείνο για το λειτουργικό σας σύστημα.
+και προσφέρει πρώτα το συνηθισμένο για το λειτουργικό σας σύστημα (`win-x64`, `osx-arm64`, `linux-x64`)· σε Windows σε ARM ή σε Mac με Intel,
+επιλέξτε το δικό σας από τη λίστα. Ο πράκτορας διαθέτει όλες τις λειτουργίες και στις έξι πλατφόρμες. Σε Mac με Intel, ο πράκτορας είναι το
+μόνο μέρος του ContextIndex: ο διακομιστής εκτελείται σε άλλον υπολογιστή
+([Απαιτήσεις συστήματος](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | Πλατφόρμα | Συμπιεσμένο αρχείο |
 |---|---|
-| Windows (x64· εκτελείται επίσης σε Windows on ARM μέσω προσομοίωσης) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows σε ARM (ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
@@ -67,7 +72,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 Στη συνέχεια ανοίξτε ένα νέο τερματικό. Το `Unblock-File` αφαιρεί τη σήμανση «λήψη από το διαδίκτυο», ώστε το
 [SmartScreen](./verify-download#windows-smartscreen) να μη ζητά επιβεβαίωση κατά την πρώτη εκκίνηση.
 
-**macOS**:
+**macOS** (σε Mac με Intel, `osx-x64` αντί για `osx-arm64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -87,6 +92,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 ```
 
 Ελέγξτε την εγκατάσταση με `contextindex-agent --version`.
+
+### Ως εργαλείο .NET {#net-tool}
+
+Όπου είναι εγκατεστημένο το .NET 11 SDK (συστήματα προγραμματιστών), ο πράκτορας μπορεί επίσης να εγκατασταθεί ως εργαλείο .NET, όπως το
+[CLI](../cli/index.md#net-tool). Κάθε έκδοση περιλαμβάνει το `ContextIndex.Agent.<version>.nupkg` (το πακέτο που καθορίζετε) και ένα πακέτο ανά
+πλατφόρμα, το `ContextIndex.Agent.<rid>.<version>.nupkg` για `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` και `osx-arm64`.
+Κατεβάστε το πρώτο και εκείνο της πλατφόρμας σας σε έναν φάκελο, ελέγξτε τα με το `SHA256SUMS.txt` και στη συνέχεια:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+Είναι το ίδιο πρόγραμμα με εκείνο των συμπιεσμένων αρχείων, αλλά εξαρτάται από το framework: εκτελείται στο περιβάλλον εκτέλεσης .NET 11 του SDK, και
+το `dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>` το ενημερώνει. Η εγγραφή, οι φάκελοι και οι
+ρυθμίσεις είναι τα ίδια όπως με το συμπιεσμένο αρχείο.
 
 ## Σύνδεση του υπολογιστή {#enroll}
 

@@ -56,7 +56,6 @@ public sealed class OnnxRuntimeCoreTests
     [InlineData("RuntimeIdentifier=linux-arm64", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=linux-arm64;ContextIndexOnnxGpuCore=false", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=osx-arm64", "false", "false", Cpu)]
-    [InlineData("RuntimeIdentifier=osx-x64", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=win-arm64", "false", "true", DirectMl)]
     [InlineData("RuntimeIdentifier=win-arm64;ContextIndexDirectML=false", "false", "false", Cpu)]
     [InlineData("RuntimeIdentifier=win-x64", "false", "true", DirectMl)]
@@ -91,42 +90,6 @@ public sealed class OnnxRuntimeCoreTests
         Assert.Equal("$(OnnxRuntimeVersion)", cpu);
         Assert.Equal(cpu, VersionOf(GpuLinux));
         Assert.Matches(@"<OnnxRuntimeVersion>\d+\.\d+\.\d+</OnnxRuntimeVersion>", props);
-    }
-
-    /// <summary>
-    /// macOS on Intel: ONNX Runtime 1.24 dropped the osx-x64 build, so a build for osx-x64 (and a development build on an Intel Mac, and only
-    /// those) takes the last release with it, through the central package version, so that the managed binding of every project in the build
-    /// matches the native library.
-    /// </summary>
-    [Theory]
-    [InlineData("osx-x64", true)]
-    [InlineData("osx-arm64", false)]
-    [InlineData("win-arm64", false)]
-    [InlineData("linux-arm64", false)]
-    [InlineData("", false)]
-    public void Only_a_build_for_Intel_Macs_takes_the_last_ONNX_Runtime_with_osx_x64_files(string runtimeIdentifier, bool legacy)
-    {
-        var project = Path.Combine(Root, "src", "ContextIndex.Infrastructure", "ContextIndex.Infrastructure.csproj");
-        var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (var argument in new[] { "msbuild", project, "-nologo", "-getProperty:OnnxRuntimeVersion,OnnxRuntimeOsxX64Version", "-getItem:PackageVersion",
-                     "-p:RuntimeIdentifier=" + runtimeIdentifier, "-p:ContextIndexDirectML=false", "-p:ContextIndexOnnxGpuCore=false" })
-            start.ArgumentList.Add(argument);
-        using var process = Process.Start(start)!;
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        Assert.True(process.WaitForExit(120_000), "dotnet msbuild did not finish.");
-        Assert.True(process.ExitCode == 0, "dotnet msbuild failed: " + error.Result + output.Result);
-        using var json = JsonDocument.Parse(output.Result);
-        var props = json.RootElement.GetProperty("Properties");
-        var current = props.GetProperty("OnnxRuntimeVersion").GetString();
-        var osxX64 = props.GetProperty("OnnxRuntimeOsxX64Version").GetString();
-        Assert.Equal("1.23.2", osxX64);
-        Assert.NotEqual(current, osxX64);
-        var versions = json.RootElement.GetProperty("Items").GetProperty("PackageVersion").EnumerateArray()
-            .Where(p => p.GetProperty("Identity").GetString() == Cpu).Select(p => p.GetProperty("Version").GetString()).ToArray();
-        // A build without a runtime identifier follows the machine: only an Intel Mac takes the older release.
-        if (runtimeIdentifier.Length == 0) legacy = OperatingSystem.IsMacOS() && RuntimeInformation.OSArchitecture == Architecture.X64;
-        Assert.Equal([legacy ? osxX64 : current], versions);
     }
 
     /// <summary>Whether this build restored the GPU-core package (its name is in the dependency file of the test host).</summary>

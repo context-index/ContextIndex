@@ -13,7 +13,7 @@ description: "أنظمة التشغيل والمعالج والذاكرة وال
 
 | | الحد الأدنى | موصى به |
 |---|---|---|
-| نظام التشغيل | Windows x64 أو Linux x64 أو ARM64 أو macOS على Apple Silicon (انظر [أدناه](#operating-systems)) | Windows 10/11 x64 أو توزيعة Linux x64 حديثة |
+| نظام التشغيل | Windows x64 أو ARM64، أو Linux x64 أو ARM64، أو macOS على Apple Silicon (انظر [أدناه](#operating-systems)) | Windows 10/11 x64 أو توزيعة Linux x64 حديثة |
 | المعالج | أي معالج x64 أو ARM64 | 8 أنوية أو أكثر للمستودعات الكبيرة ومحادثة الذكاء الاصطناعي المحلية |
 | الذاكرة (RAM) | 4 GB للفهرسة والبحث | 16 GB مع محادثة الذكاء الاصطناعي المحلية (نماذج 4B) |
 | القرص | نحو 1 GB للبرنامج ونموذج التضمين الافتراضي والمشاريع الصغيرة | عدة GB لكل مستودع كبير، إضافة إلى نماذج المحادثة (من 0.5 إلى 5 GB لكل نموذج) |
@@ -29,11 +29,26 @@ description: "أنظمة التشغيل والمعالج والذاكرة وال
 | Linux x64 (glibc) | `linux-x64` (`.tar.gz`) | متحقَّق منه على Ubuntu 26.04 |
 | Linux ARM64 | `linux-arm64` (`.tar.gz`) | يُبنى ويُختبر ضمن التكامل المستمر |
 | macOS على Apple Silicon | `osx-arm64` (`.tar.gz`) | يُبنى ويُختبر ضمن التكامل المستمر |
+| Windows ARM64 | `win-arm64` (`.zip`) | يُبنى ويُثبَّت ويُشغَّل ضمن التكامل المستمر (Windows 11 على ARM)؛ [القيود](#windows-arm64-and-intel-macs) |
+| macOS على Intel | لا يوجد: [وكيل العميل](../installation/client-agent.md) فقط (`osx-x64`) | لا يعمل الخادم على أجهزة Mac بمعالجات Intel؛ [السبب](#windows-arm64-and-intel-macs) |
 | Docker | صورة لكل من `linux/amd64` و`linux/arm64` | تُبنى وتُختبر ضمن التكامل المستمر |
 
-لا تتوفر أرشيفات إصدار للتركيبات الأخرى (Windows ARM64 وأجهزة Mac بمعالجات Intel وLinux الذي يستخدم musl مثل Alpine). ويمكن بناء البرنامج لها من المصدر باستخدام `dotnet publish -r <runtime>` و.NET 11 SDK، لكنها غير مختبرة.
+لا يتوفر أرشيف إصدار لنظام Linux الذي يستخدم musl (مثل Alpine). ويمكن بناء البرنامج له من المصدر باستخدام `dotnet publish -r <runtime>` و.NET 11 SDK، لكنه غير مختبر.
 
-أرشيفات الإصدار **مكتفية ذاتيًا**، فهي تحتوي على بيئة تشغيل .NET 11. أما البناء من المصدر الذي لا يكون مكتفيًا ذاتيًا فيحتاج إلى بيئة تشغيل ASP.NET Core 11 على الجهاز. كذلك فإن [CLI الاختيارية بوصفها أداة .NET](../cli/index.md#net-tool) تعتمد على إطار العمل: فهي تحتاج إلى .NET 11 SDK (الذي يتضمن بيئتَي تشغيل .NET 11 وASP.NET Core 11 اللتين تعمل عليهما)، وتتوفر لكل من `win-x64` و`linux-x64` و`linux-arm64` و`osx-arm64`.
+### Windows ARM64 وأجهزة Mac بمعالجات Intel {#windows-arm64-and-intel-macs}
+
+| | Windows ARM64 (`win-arm64`) | macOS على Intel (`osx-x64`) |
+|---|---|---|
+| الخادم وCLI | نعم: الأرشيف وحزمة MSI وCLI بوصفها أداة .NET | لا |
+| التضمينات (ONNX) | GPU عبر DirectML كما في Windows x64، أو CPU | - |
+| محادثة الذكاء الاصطناعي المحلية (llama.cpp) | CPU فقط: لا تتوفر نسخة Vulkan من llama.cpp لمعمارية ARM64 | - |
+| وكيل العميل | الأرشيف وأداة .NET | الأرشيف وحزمة pkg وأداة .NET |
+
+يوفر **Windows ARM64** جميع الميزات: الفهرسة والبحث وأدوات MCP والتضمينات ومحادثة الذكاء الاصطناعي المحلية. والفرق الوحيد أن محادثة الذكاء الاصطناعي المحلية تعمل على CPU، وتوضّح لوحة المعلومات ذلك: ففي **الذكاء الاصطناعي ← نماذج الذكاء الاصطناعي المحلية** تبيّن حالة GPU أن تسريع GPU غير متاح على هذا النظام وأن النماذج تعمل على CPU. ويشغّل Windows على ARM أيضًا أرشيف `win-x64` عبر المحاكاة، لكن أرشيف `win-arm64` الأصلي أسرع ويستهلك ذاكرة أقل.
+
+لا يتوفر لـ**أجهزة Mac بمعالجات Intel** إلا وكيل العميل. فبيئة ONNX Runtime، التي تحسب التضمينات، لا تتوفر لها نسخة لأجهزة Mac بمعالجات Intel بعد رقم الإصدار 1.23.2، ولا يوزّع ContextIndex نسخة قديمة من ONNX Runtime لا تتلقى تحديثات أمنية. أما الوكيل فلا يحتاج إلى ONNX Runtime: فهو يكتفي برفع الملفات، ويتولى الخادم فهرستها. شغّل الخادم على حاسوب آخر (Windows أو Linux أو جهاز Mac بمعالج Apple Silicon أو Docker)، ثم اربط جهاز Mac ذا معالج Intel به عبر [وكيل العميل](../installation/client-agent.md).
+
+أرشيفات الإصدار **مكتفية ذاتيًا**، فهي تحتوي على بيئة تشغيل .NET 11. أما البناء من المصدر الذي لا يكون مكتفيًا ذاتيًا فيحتاج إلى بيئة تشغيل ASP.NET Core 11 على الجهاز. كذلك فإن [CLI الاختيارية بوصفها أداة .NET](../cli/index.md#net-tool) تعتمد على إطار العمل: فهي تحتاج إلى .NET 11 SDK (الذي يتضمن بيئتَي تشغيل .NET 11 وASP.NET Core 11 اللتين تعمل عليهما)، وتتوفر لكل من `win-x64` و`win-arm64` و`linux-x64` و`linux-arm64` و`osx-arm64`.
 
 تُستخدم بعض مكتبات النظام على Linux:
 
@@ -102,7 +117,7 @@ Git اختياري أيضًا على Windows وmacOS. ومن دونه تُقرأ
 | الجزء | دعم GPU | من دون GPU |
 |---|---|---|
 | **محادثة الذكاء الاصطناعي المحلية** (llama.cpp) | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) | CPU |
-| **التضمينات** (ONNX) | Windows · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) | CPU |
+| **التضمينات** (ONNX) | Windows (x64 وARM64) · DirectML / macOS (Apple Silicon) · CoreML / Linux (glibc) · WebGPU (Vulkan). [دعم الرسوميات حسب نظام التشغيل](../plugins/gpu-support.mdx) | CPU |
 
 قياسات باستخدام حاسوب محمول مرجعي (AMD Ryzen AI 9 HX 370، و32 GB، ووحدة NVIDIA GeForce RTX 5080 Laptop GPU بذاكرة 16 GB):
 
