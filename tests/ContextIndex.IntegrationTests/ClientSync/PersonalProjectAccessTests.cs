@@ -438,8 +438,7 @@ public sealed class PostgresPersonalProjectFixture : PersonalProjectFixture
     {
         if (!Available) return;
         var server = PostgresTestDatabase.ServerConnectionString!;
-        database = "ci_personal_" + Guid.NewGuid().ToString("N")[..10];
-        await PostgresTestServer.CreateDatabaseAsync(server, database);
+        database = await PostgresTestServer.CreateDatabaseAsync(server, "personal");
         connectionString = new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = database }.ToString();
         await base.InitializeAsync();
     }
