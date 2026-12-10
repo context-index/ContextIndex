@@ -2394,7 +2394,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
       - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
       - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0
-  - Configuration: setup `config.setup` (section): 0 / 0 / 0 — **changed**
+  - Configuration: setup `config.setup` (section): 0 / 0 / 0
     - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0
   - Configuration: storage `config.storage` (section): 0 / 0 / 0 — **changed**
     - AllowSharedStorage `config.storage.allow-shared-storage` (setting): 1 / 0 / 0 — **changed**
@@ -34901,6 +34901,7 @@ None: every English page has a page in every language.
 | `plugins/index` | 5 | 0 |
 | `plugins/intel-acceleration` | 2 | 0 |
 | `plugins/nvidia-acceleration` | 2 | 0 |
+| `release-notes` | 46 | 0 |
 | `troubleshooting/gpu-not-used` | 32 | 7 |
 | `troubleshooting/index` | 0 | 0 |
 | `troubleshooting/indexing-problems` | 79 | 0 |

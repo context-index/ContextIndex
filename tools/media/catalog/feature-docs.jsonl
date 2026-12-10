@@ -27,6 +27,7 @@
 {"feature": "account", "page": "mcp/clickable-citations", "rules": ["child account.profile","child account.profile.citation-links","child account.profile.citation-links.save-bar"]}
 {"feature": "account", "page": "mcp/connect-a-client", "rules": ["child account.api-keys","child account.api-keys.create","child account.api-keys.create.access"]}
 {"feature": "account", "page": "mcp/remote-mcp", "rules": ["child account.consent","child account.consent.approve","child account.consent.deny"]}
+{"feature": "account", "page": "release-notes", "rules": ["child account.login.session"]}
 {"feature": "account", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
 {"feature": "account", "page": "troubleshooting/pgvector-not-available", "rules": ["child account.setup","child account.setup.connector-checks"]}
 {"feature": "account", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form.result","child account.setup.database.postgres-form.tls"]}
@@ -184,6 +185,7 @@
 {"feature": "account.login", "page": "administration/users-and-access", "rules": ["child account.login.forgot-password-link","child account.login.form.password","child account.login.form.user-name"]}
 {"feature": "account.login", "page": "developer-guide/visual-studio", "rules": ["child account.login.external"]}
 {"feature": "account.login", "page": "http-api/authentication", "rules": ["child account.login.session"]}
+{"feature": "account.login", "page": "release-notes", "rules": ["child account.login.session"]}
 {"feature": "account.login", "page": "troubleshooting/sign-in-problems", "rules": ["quote SignIn","screenshot troubleshooting/sign-in-locked"]}
 {"feature": "account.login", "page": "user-guide/signing-in", "rules": ["quote SignIn","quote SignInIntro","screenshot sign-in/page"]}
 {"feature": "account.login.error", "page": "administration/single-sign-on", "rules": ["quote LoginExternalFailed"]}
@@ -225,6 +227,7 @@
 {"feature": "account.login.session", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime","setting ContextIndex:Security:SessionRevalidationInterval"]}
 {"feature": "account.login.session", "page": "administration/single-sign-on", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime","setting ContextIndex:Security:SessionRevalidationInterval"]}
 {"feature": "account.login.session", "page": "http-api/authentication", "rules": ["setting ContextIndex:Security:SessionRevalidationInterval"]}
+{"feature": "account.login.session", "page": "release-notes", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
 {"feature": "account.login.session", "page": "troubleshooting/sign-in-problems", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
 {"feature": "account.login.sign-in-link-offer", "page": "troubleshooting/sign-in-problems", "rules": ["quote SignInLinkOffer"]}
 {"feature": "account.login.sign-in-link-offer", "page": "user-guide/signing-in", "rules": ["quote SignInLinkOffer","screenshot sign-in/page"]}
@@ -917,6 +920,7 @@
 {"feature": "admin", "page": "plugins/index", "rules": ["child admin.plugins.catalog.install","child admin.plugins.features","child admin.plugins.features-link"]}
 {"feature": "admin", "page": "plugins/intel-acceleration", "rules": ["child admin.plugins.catalog.install","child admin.plugins.store.card.next-action"]}
 {"feature": "admin", "page": "plugins/nvidia-acceleration", "rules": ["child admin.plugins.catalog.install","child admin.plugins.store.card.next-action"]}
+{"feature": "admin", "page": "release-notes", "rules": ["child admin.database.schema-upgrades","child admin.usage-statistics.schedule"]}
 {"feature": "admin", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.ai-models","child admin.ai-models.catalog.device","child admin.ai-models.device-select.automatic"]}
 {"feature": "admin", "page": "troubleshooting/indexing-problems", "rules": ["child admin.ai-models.hardware.acceleration.pack","child admin.database-connections.storage-cleanup.deletions","child admin.diagnostics.source-policy.violations"]}
 {"feature": "admin", "page": "troubleshooting/pgvector-not-available", "rules": ["child admin.ai-models.hardware.acceleration.pack","child admin.database-connections.connector-checks","child admin.database-connections.connector-checks.checks"]}
@@ -2218,6 +2222,7 @@
 {"feature": "admin.database", "page": "installation/postgresql", "rules": ["child admin.database.change-database.save-bar","child admin.database.change-database.test"]}
 {"feature": "admin.database", "page": "installation/uninstall", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "installation/upgrading", "rules": ["child admin.database.schema-upgrades"]}
+{"feature": "admin.database", "page": "release-notes", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "troubleshooting/startup-problems", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "user-guide/projects", "rules": ["quote ChangeDatabase","quote CurrentDatabase"]}
 {"feature": "admin.database", "page": "user-guide/system-monitor", "rules": ["child admin.database.change-database","child admin.database.current-database"]}
@@ -2462,6 +2467,7 @@
 {"feature": "admin.database.schema-upgrades", "page": "installation/backup-and-restore", "rules": ["setting ContextIndex:Database:Migrations:BackupDirectory"]}
 {"feature": "admin.database.schema-upgrades", "page": "installation/uninstall", "rules": ["setting ContextIndex:Database:Migrations:BackupDirectory"]}
 {"feature": "admin.database.schema-upgrades", "page": "installation/upgrading", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
+{"feature": "admin.database.schema-upgrades", "page": "release-notes", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "admin.database.schema-upgrades", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "admin.diagnostics", "page": "administration/database", "rules": ["child admin.diagnostics.storage"]}
 {"feature": "admin.diagnostics", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-brand","screenshot deployment/central-policy","screenshot deployment/central-system"]}
@@ -4984,6 +4990,7 @@
 {"feature": "admin.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["child admin.usage-statistics.preview","child admin.usage-statistics.settings.feature-usage","child admin.usage-statistics.setup-option"]}
 {"feature": "admin.usage-statistics", "page": "getting-started/quick-start", "rules": ["child admin.usage-statistics.setup-option"]}
 {"feature": "admin.usage-statistics", "page": "http-api/errors", "rules": ["child admin.usage-statistics.schedule"]}
+{"feature": "admin.usage-statistics", "page": "release-notes", "rules": ["child admin.usage-statistics.schedule"]}
 {"feature": "admin.usage-statistics", "page": "user-guide/api-access", "rules": ["child admin.usage-statistics.setup-option"]}
 {"feature": "admin.usage-statistics.cli", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/feature-usage","screenshot usage-statistics/last-sent","screenshot usage-statistics/status"]}
 {"feature": "admin.usage-statistics.explanation", "page": "administration/usage-statistics", "rules": ["quote UsageStatsHonesty","quote UsageStatsHow","quote UsageStatsNever","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page","screenshot usage-statistics/settings"]}
@@ -5005,6 +5012,7 @@
 {"feature": "admin.usage-statistics.schedule", "page": "administration/security-hardening", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "admin.usage-statistics.schedule", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/feature-usage","screenshot usage-statistics/last-sent","screenshot usage-statistics/status","setting ContextIndex:UsageStatistics:Endpoint","setting ContextIndex:UsageStatistics:RetentionDays","setting ContextIndex:UsageStatistics:UnsentRetentionDays"]}
 {"feature": "admin.usage-statistics.schedule", "page": "http-api/errors", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
+{"feature": "admin.usage-statistics.schedule", "page": "release-notes", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "admin.usage-statistics.settings", "page": "administration/usage-statistics", "rules": ["screenshot usage-statistics/feature-usage","screenshot usage-statistics/last-sent","screenshot usage-statistics/status"]}
 {"feature": "admin.usage-statistics.settings", "page": "getting-started/first-run-setup", "rules": ["child admin.usage-statistics.settings.feature-usage"]}
 {"feature": "admin.usage-statistics.settings.enabled", "page": "administration/usage-statistics", "rules": ["quote UsageStatsDisabledNote","quote UsageStatsEnable","quote UsageStatsEnableHint","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page"]}
@@ -5536,6 +5544,7 @@
 {"feature": "config", "page": "mcp/clickable-citations", "rules": ["child config.general","child config.general.findings","child config.general.public-base-url"]}
 {"feature": "config", "page": "mcp/connect-a-client", "rules": ["child config.database","child config.database.connection-string","child config.database.provider"]}
 {"feature": "config", "page": "mcp/remote-mcp", "rules": ["child config.general","child config.general.allow-insecure-http","child config.general.findings"]}
+{"feature": "config", "page": "release-notes", "rules": ["child config.database","child config.database.automatic-upgrade","child config.documentation"]}
 {"feature": "config", "page": "troubleshooting/gpu-not-used", "rules": ["child config.embeddings","child config.embeddings.acceleration","child config.embeddings.device-id"]}
 {"feature": "config", "page": "troubleshooting/indexing-problems", "rules": ["child config.general","child config.general.data-directory","child config.general.findings"]}
 {"feature": "config", "page": "troubleshooting/mcp-connection", "rules": ["child config.database","child config.database.connection-string","child config.database.provider"]}
@@ -5619,6 +5628,7 @@
 {"feature": "config.database", "page": "installation/uninstall", "rules": ["setting ContextIndex:Database:Migrations:BackupDirectory"]}
 {"feature": "config.database", "page": "installation/upgrading", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:Database:ConnectionString","setting ContextIndex:Database:Provider"]}
+{"feature": "config.database", "page": "release-notes", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:Database:ConnectionString","setting ContextIndex:Database:Provider"]}
 {"feature": "config.database", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database.automatic-upgrade", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
@@ -5628,6 +5638,7 @@
 {"feature": "config.database.automatic-upgrade", "page": "cli/migrate", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database.automatic-upgrade", "page": "developer-guide/database-migrations", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database.automatic-upgrade", "page": "installation/upgrading", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
+{"feature": "config.database.automatic-upgrade", "page": "release-notes", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database.automatic-upgrade", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "config.database.backup-directory", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Database:Migrations:BackupDirectory"]}
 {"feature": "config.database.backup-directory", "page": "administration/data-directory", "rules": ["setting ContextIndex:Database:Migrations:BackupDirectory"]}
@@ -5658,13 +5669,16 @@
 {"feature": "config.database.provider", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:Database:Provider"]}
 {"feature": "config.database.provider", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:Database:Provider"]}
 {"feature": "config.documentation", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
+{"feature": "config.documentation", "page": "release-notes", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation", "page": "user-guide/interface", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
+{"feature": "config.documentation.base-url", "page": "release-notes", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "user-guide/interface", "rules": ["screenshot interface/user-menu","setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.embeddings", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Embeddings:Acceleration","setting ContextIndex:Embeddings:DeviceId","setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings", "page": "developer-guide/contributing", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed","setting ContextIndex:Embeddings:IdleUnloadMinutes"]}
 {"feature": "config.embeddings", "page": "installation/windows", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
+{"feature": "config.embeddings", "page": "release-notes", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed","setting ContextIndex:Embeddings:IdleUnloadMinutes","setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.embeddings", "page": "troubleshooting/gpu-not-used", "rules": ["setting ContextIndex:Embeddings:Acceleration","setting ContextIndex:Embeddings:DeviceId","setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.embeddings", "page": "user-guide/model-performance", "rules": ["setting ContextIndex:Embeddings:Acceleration"]}
 {"feature": "config.embeddings", "page": "user-guide/models-and-embeddings", "rules": ["setting ContextIndex:Embeddings:Acceleration","setting ContextIndex:Embeddings:DeviceId","setting ContextIndex:Embeddings:DirectMlFeed"]}
@@ -5679,11 +5693,14 @@
 {"feature": "config.embeddings.directml-feed", "page": "developer-guide/contributing", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings.directml-feed", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings.directml-feed", "page": "installation/windows", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
+{"feature": "config.embeddings.directml-feed", "page": "release-notes", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings.directml-feed", "page": "user-guide/models-and-embeddings", "rules": ["setting ContextIndex:Embeddings:DirectMlFeed"]}
 {"feature": "config.embeddings.idle-unload-minutes", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Embeddings:IdleUnloadMinutes"]}
 {"feature": "config.embeddings.idle-unload-minutes", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Embeddings:IdleUnloadMinutes"]}
+{"feature": "config.embeddings.idle-unload-minutes", "page": "release-notes", "rules": ["setting ContextIndex:Embeddings:IdleUnloadMinutes"]}
 {"feature": "config.embeddings.idle-unload-minutes", "page": "user-guide/models-and-embeddings", "rules": ["setting ContextIndex:Embeddings:IdleUnloadMinutes"]}
 {"feature": "config.embeddings.share-gpu-with-chat", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
+{"feature": "config.embeddings.share-gpu-with-chat", "page": "release-notes", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.embeddings.share-gpu-with-chat", "page": "troubleshooting/gpu-not-used", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.embeddings.share-gpu-with-chat", "page": "user-guide/models-and-embeddings", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.general", "page": "administration/client-agents", "rules": ["setting ContextIndex:DeploymentMode"]}
@@ -5720,6 +5737,7 @@
 {"feature": "config.general", "page": "mcp/clickable-citations", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:DataDirectory","setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general", "page": "mcp/remote-mcp", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:PublicBaseUrl"]}
+{"feature": "config.general", "page": "release-notes", "rules": ["setting ContextIndex:DataDirectory","setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general", "page": "troubleshooting/indexing-problems", "rules": ["setting ContextIndex:AllowedSourceRoots","setting ContextIndex:DataDirectory"]}
 {"feature": "config.general", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:DataDirectory","setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general", "page": "troubleshooting/sign-in-problems", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:DataDirectory"]}
@@ -5761,6 +5779,7 @@
 {"feature": "config.general.data-directory", "page": "installation/upgrading", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general.data-directory", "page": "installation/windows", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general.data-directory", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:DataDirectory"]}
+{"feature": "config.general.data-directory", "page": "release-notes", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general.data-directory", "page": "troubleshooting/indexing-problems", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general.data-directory", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general.data-directory", "page": "troubleshooting/sign-in-problems", "rules": ["setting ContextIndex:DataDirectory"]}
@@ -5789,6 +5808,7 @@
 {"feature": "config.general.findings", "page": "mcp/clickable-citations", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.findings", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.findings", "page": "mcp/remote-mcp", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:PublicBaseUrl"]}
+{"feature": "config.general.findings", "page": "release-notes", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.findings", "page": "troubleshooting/indexing-problems", "rules": ["setting ContextIndex:AllowedSourceRoots"]}
 {"feature": "config.general.findings", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.findings", "page": "troubleshooting/sign-in-problems", "rules": ["setting ContextIndex:AllowInsecureHttp"]}
@@ -5812,6 +5832,7 @@
 {"feature": "config.general.public-base-url", "page": "mcp/clickable-citations", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.public-base-url", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.public-base-url", "page": "mcp/remote-mcp", "rules": ["setting ContextIndex:PublicBaseUrl"]}
+{"feature": "config.general.public-base-url", "page": "release-notes", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.public-base-url", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.public-base-url", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.general.public-base-url", "page": "user-guide/attachments", "rules": ["setting ContextIndex:PublicBaseUrl"]}
@@ -5845,12 +5866,14 @@
 {"feature": "config.monitoring", "page": "administration/observability", "rules": ["child config.monitoring.otlp-env"]}
 {"feature": "config.monitoring", "page": "administration/settings", "rules": ["child config.monitoring.budget-indexing-cpu"]}
 {"feature": "config.monitoring", "page": "developer-guide/architecture", "rules": ["child config.monitoring.budget-concurrent-runs"]}
+{"feature": "config.monitoring", "page": "release-notes", "rules": ["child config.monitoring.adapter-interval","child config.monitoring.otlp-env"]}
 {"feature": "config.monitoring", "page": "troubleshooting/indexing-problems", "rules": ["child config.monitoring.budget-concurrent-runs"]}
 {"feature": "config.monitoring", "page": "user-guide/api-analytics", "rules": ["setting ContextIndex:Monitoring:Enabled","setting ContextIndex:Monitoring:MaxSeriesPerMinute"]}
 {"feature": "config.monitoring", "page": "user-guide/indexing-jobs", "rules": ["child config.monitoring.budget-concurrent-runs"]}
 {"feature": "config.monitoring", "page": "user-guide/local-ai-models", "rules": ["setting ContextIndex:Monitoring:Enabled"]}
 {"feature": "config.monitoring", "page": "user-guide/system-monitor", "rules": ["setting ContextIndex:Monitoring:Enabled","setting ContextIndex:Monitoring:InstanceName"]}
 {"feature": "config.monitoring.adapter-interval", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds"]}
+{"feature": "config.monitoring.adapter-interval", "page": "release-notes", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds"]}
 {"feature": "config.monitoring.adapter-interval", "page": "user-guide/system-monitor", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds"]}
 {"feature": "config.monitoring.budget-concurrent-runs", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns"]}
 {"feature": "config.monitoring.budget-concurrent-runs", "page": "administration/monitoring", "rules": ["setting ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns"]}
@@ -5886,6 +5909,7 @@
 {"feature": "config.monitoring.nvidia-interval", "page": "user-guide/system-monitor", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds"]}
 {"feature": "config.monitoring.otlp-env", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Observability"]}
 {"feature": "config.monitoring.otlp-env", "page": "administration/observability", "rules": ["setting ContextIndex:Observability"]}
+{"feature": "config.monitoring.otlp-env", "page": "release-notes", "rules": ["setting ContextIndex:Observability"]}
 {"feature": "config.monitoring.virtual-nics", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces"]}
 {"feature": "config.monitoring.virtual-nics", "page": "user-guide/system-monitor", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces"]}
 {"feature": "config.notifications", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Notifications:DispatchIntervalSeconds","setting ContextIndex:Notifications:Enabled","setting ContextIndex:Notifications:TelegramApiBaseUrl"]}
@@ -5912,6 +5936,7 @@
 {"feature": "config.oauth", "page": "mcp/clickable-citations", "rules": ["child config.oauth.enabled"]}
 {"feature": "config.oauth", "page": "mcp/connect-a-client", "rules": ["child config.oauth.enabled"]}
 {"feature": "config.oauth", "page": "mcp/remote-mcp", "rules": ["child config.oauth.certificates","child config.oauth.enabled","child config.oauth.token-lifetimes"]}
+{"feature": "config.oauth", "page": "release-notes", "rules": ["child config.oauth.enabled"]}
 {"feature": "config.oauth", "page": "troubleshooting/mcp-connection", "rules": ["child config.oauth.enabled"]}
 {"feature": "config.oauth", "page": "troubleshooting/sign-in-problems", "rules": ["child config.oauth.enabled"]}
 {"feature": "config.oauth", "page": "troubleshooting/startup-problems", "rules": ["child config.oauth.enabled"]}
@@ -5937,6 +5962,7 @@
 {"feature": "config.oauth.enabled", "page": "mcp/clickable-citations", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.oauth.enabled", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.oauth.enabled", "page": "mcp/remote-mcp", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:OAuth:Enabled","setting ContextIndex:PublicBaseUrl"]}
+{"feature": "config.oauth.enabled", "page": "release-notes", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.oauth.enabled", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.oauth.enabled", "page": "troubleshooting/sign-in-problems", "rules": ["setting ContextIndex:AllowInsecureHttp"]}
 {"feature": "config.oauth.enabled", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:PublicBaseUrl"]}
@@ -5951,6 +5977,7 @@
 {"feature": "config.oidc", "page": "administration/single-sign-on", "rules": ["child config.oidc.authority","child config.oidc.auto-provision","child config.oidc.client"]}
 {"feature": "config.oidc", "page": "administration/users-and-access", "rules": ["child config.oidc.groups"]}
 {"feature": "config.oidc", "page": "developer-guide/visual-studio", "rules": ["child config.oidc.enabled"]}
+{"feature": "config.oidc", "page": "release-notes", "rules": ["child config.oidc.groups","child config.oidc.max-session"]}
 {"feature": "config.oidc", "page": "troubleshooting/sign-in-problems", "rules": ["child config.oidc.display-name","child config.oidc.max-session"]}
 {"feature": "config.oidc.authority", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Oidc:Authority"]}
 {"feature": "config.oidc.authority", "page": "administration/single-sign-on", "rules": ["setting ContextIndex:Oidc:Authority"]}
@@ -5967,9 +5994,11 @@
 {"feature": "config.oidc.groups", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Oidc:AdministratorGroups","setting ContextIndex:Oidc:GroupsClaim","setting ContextIndex:Oidc:MaintainerGroups"]}
 {"feature": "config.oidc.groups", "page": "administration/single-sign-on", "rules": ["setting ContextIndex:Oidc:AdministratorGroups","setting ContextIndex:Oidc:GroupsClaim","setting ContextIndex:Oidc:MaintainerGroups"]}
 {"feature": "config.oidc.groups", "page": "administration/users-and-access", "rules": ["setting ContextIndex:Oidc:MaintainerGroups"]}
+{"feature": "config.oidc.groups", "page": "release-notes", "rules": ["setting ContextIndex:Oidc:MaintainerGroups"]}
 {"feature": "config.oidc.max-session", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
 {"feature": "config.oidc.max-session", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
 {"feature": "config.oidc.max-session", "page": "administration/single-sign-on", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
+{"feature": "config.oidc.max-session", "page": "release-notes", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
 {"feature": "config.oidc.max-session", "page": "troubleshooting/sign-in-problems", "rules": ["setting ContextIndex:Oidc:MaxSessionLifetime"]}
 {"feature": "config.oidc.scopes", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Oidc:Scopes"]}
 {"feature": "config.oidc.scopes", "page": "administration/single-sign-on", "rules": ["setting ContextIndex:Oidc:Scopes"]}
@@ -5988,6 +6017,7 @@
 {"feature": "config.passkeys", "page": "mcp/clickable-citations", "rules": ["child config.passkeys.server-domain"]}
 {"feature": "config.passkeys", "page": "mcp/connect-a-client", "rules": ["child config.passkeys.server-domain"]}
 {"feature": "config.passkeys", "page": "mcp/remote-mcp", "rules": ["child config.passkeys.server-domain"]}
+{"feature": "config.passkeys", "page": "release-notes", "rules": ["child config.passkeys.server-domain"]}
 {"feature": "config.passkeys", "page": "troubleshooting/mcp-connection", "rules": ["child config.passkeys.server-domain"]}
 {"feature": "config.passkeys", "page": "troubleshooting/sign-in-problems", "rules": ["child config.passkeys.environment"]}
 {"feature": "config.passkeys", "page": "troubleshooting/startup-problems", "rules": ["child config.passkeys.server-domain"]}
@@ -6013,6 +6043,7 @@
 {"feature": "config.passkeys.server-domain", "page": "mcp/clickable-citations", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.passkeys.server-domain", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.passkeys.server-domain", "page": "mcp/remote-mcp", "rules": ["setting ContextIndex:PublicBaseUrl"]}
+{"feature": "config.passkeys.server-domain", "page": "release-notes", "rules": ["setting ContextIndex:Passkeys:ServerDomain","setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.passkeys.server-domain", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.passkeys.server-domain", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:PublicBaseUrl"]}
 {"feature": "config.passkeys.server-domain", "page": "user-guide/attachments", "rules": ["setting ContextIndex:PublicBaseUrl"]}
@@ -6030,6 +6061,7 @@
 {"feature": "config.plugins", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Plugins:ApprovedSha256","setting ContextIndex:Plugins:Licensing:AllowOfflineActivation","setting ContextIndex:Plugins:PackageInstallAvailable"]}
 {"feature": "config.plugins", "page": "http-api/versioning", "rules": ["setting ContextIndex:Plugins:MaxPackageSizeMegabytes"]}
 {"feature": "config.plugins", "page": "installation/uninstall", "rules": ["setting ContextIndex:Plugins:Directory"]}
+{"feature": "config.plugins", "page": "release-notes", "rules": ["setting ContextIndex:Plugins:Enabled","setting ContextIndex:Plugins:Licensing:AllowOfflineActivation","setting ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds"]}
 {"feature": "config.plugins.approved-sha256", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:ApprovedSha256"]}
 {"feature": "config.plugins.approved-sha256", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:ApprovedSha256"]}
 {"feature": "config.plugins.approved-sha256", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Plugins:ApprovedSha256"]}
@@ -6044,17 +6076,20 @@
 {"feature": "config.plugins.enabled", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Plugins:Enabled"]}
 {"feature": "config.plugins.enabled", "page": "cli/index", "rules": ["setting ContextIndex:Plugins:Enabled"]}
 {"feature": "config.plugins.enabled", "page": "cli/plugins", "rules": ["setting ContextIndex:Plugins:Enabled"]}
+{"feature": "config.plugins.enabled", "page": "release-notes", "rules": ["setting ContextIndex:Plugins:Enabled"]}
 {"feature": "config.plugins.licensing.allow-offline-activation", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Licensing:AllowOfflineActivation"]}
 {"feature": "config.plugins.licensing.allow-offline-activation", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:Licensing:AllowOfflineActivation"]}
 {"feature": "config.plugins.licensing.allow-offline-activation", "page": "cli/plugins", "rules": ["setting ContextIndex:Plugins:Licensing:AllowOfflineActivation"]}
 {"feature": "config.plugins.licensing.allow-offline-activation", "page": "cli/reference", "rules": ["setting ContextIndex:Plugins:Licensing:AllowOfflineActivation"]}
 {"feature": "config.plugins.licensing.allow-offline-activation", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Plugins:Licensing:AllowOfflineActivation"]}
+{"feature": "config.plugins.licensing.allow-offline-activation", "page": "release-notes", "rules": ["setting ContextIndex:Plugins:Licensing:AllowOfflineActivation"]}
 {"feature": "config.plugins.licensing.service-attempts", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceAttempts"]}
 {"feature": "config.plugins.licensing.service-attempts", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceAttempts"]}
 {"feature": "config.plugins.licensing.service-retry-delay", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds"]}
 {"feature": "config.plugins.licensing.service-retry-delay", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceRetryDelayMilliseconds"]}
 {"feature": "config.plugins.licensing.service-timeout", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds"]}
 {"feature": "config.plugins.licensing.service-timeout", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds"]}
+{"feature": "config.plugins.licensing.service-timeout", "page": "release-notes", "rules": ["setting ContextIndex:Plugins:Licensing:ServiceTimeoutSeconds"]}
 {"feature": "config.plugins.max-package-size", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:MaxPackageSizeMegabytes"]}
 {"feature": "config.plugins.max-package-size", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:MaxPackageSizeMegabytes"]}
 {"feature": "config.plugins.max-package-size", "page": "cli/plugins", "rules": ["setting ContextIndex:Plugins:MaxPackageSizeMegabytes"]}
@@ -6064,11 +6099,13 @@
 {"feature": "config.plugins.package-install-available", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:PackageInstallAvailable"]}
 {"feature": "config.plugins.package-install-available", "page": "http-api/errors", "rules": ["setting ContextIndex:Plugins:PackageInstallAvailable"]}
 {"feature": "config.plugins.package-install-available", "page": "http-api/reference/administration", "rules": ["setting ContextIndex:Plugins:PackageInstallAvailable"]}
+{"feature": "config.plugins.package-install-available", "page": "release-notes", "rules": ["setting ContextIndex:Plugins:PackageInstallAvailable"]}
 {"feature": "config.plugins.registration-timeout", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:RegistrationTimeoutSeconds"]}
 {"feature": "config.plugins.registration-timeout", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:RegistrationTimeoutSeconds"]}
 {"feature": "config.plugins.require-trusted-signature", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Signing:RequireTrustedSignature"]}
 {"feature": "config.plugins.require-trusted-signature", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:Signing:RequireTrustedSignature"]}
 {"feature": "config.plugins.require-trusted-signature", "page": "administration/security-hardening", "rules": ["setting ContextIndex:Plugins:Signing:RequireTrustedSignature"]}
+{"feature": "config.plugins.require-trusted-signature", "page": "release-notes", "rules": ["setting ContextIndex:Plugins:Signing:RequireTrustedSignature"]}
 {"feature": "config.plugins.trusted-publisher-keys", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Plugins:Signing:TrustedPublisherKeys"]}
 {"feature": "config.plugins.trusted-publisher-keys", "page": "administration/plugins", "rules": ["setting ContextIndex:Plugins:Signing:TrustedPublisherKeys"]}
 {"feature": "config.remote-mcp", "page": "administration/configuration-reference", "rules": ["child config.remote-mcp.dynamic-registration","child config.remote-mcp.enabled","child config.remote-mcp.requests-per-minute"]}
@@ -6104,22 +6141,30 @@
 {"feature": "config.remote-mcp.requests-per-minute", "page": "user-guide/mcp-analytics", "rules": ["setting ContextIndex:RateLimiting:ApiRequestsPerMinute","setting ContextIndex:RemoteMcp:RequestsPerMinute"]}
 {"feature": "config.search", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp"]}
+{"feature": "config.search", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp"]}
+{"feature": "config.search.warm-up", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up.auto", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up.auto", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp"]}
+{"feature": "config.search.warm-up.auto", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up.budget", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp","setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
 {"feature": "config.search.warm-up.budget", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp","setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
+{"feature": "config.search.warm-up.budget", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp","setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
 {"feature": "config.search.warm-up.keyword", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up.keyword", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp"]}
+{"feature": "config.search.warm-up.keyword", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up.off", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.search.warm-up.off", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp"]}
+{"feature": "config.search.warm-up.off", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "config.setup", "page": "administration/configuration-reference", "rules": ["child config.setup.token-lifetime"]}
 {"feature": "config.setup", "page": "administration/password-recovery", "rules": ["child config.setup.token-lifetime"]}
 {"feature": "config.setup", "page": "getting-started/first-run-setup", "rules": ["child config.setup.token-lifetime"]}
+{"feature": "config.setup", "page": "release-notes", "rules": ["child config.setup.token-lifetime"]}
 {"feature": "config.setup.token-lifetime", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Setup:TokenLifetime"]}
 {"feature": "config.setup.token-lifetime", "page": "administration/password-recovery", "rules": ["setting ContextIndex:Setup:TokenLifetime"]}
 {"feature": "config.setup.token-lifetime", "page": "getting-started/first-run-setup", "rules": ["setting ContextIndex:Setup:TokenLifetime"]}
+{"feature": "config.setup.token-lifetime", "page": "release-notes", "rules": ["setting ContextIndex:Setup:TokenLifetime"]}
 {"feature": "config.storage", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:AllowSharedStorage","setting ContextIndex:Storage:CatalogRefreshSeconds","setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}
 {"feature": "config.storage", "page": "administration/data-directory", "rules": ["setting ContextIndex:Storage:SqliteDirectory"]}
 {"feature": "config.storage", "page": "administration/database-connections", "rules": ["setting ContextIndex:Storage:AllowSharedStorage","setting ContextIndex:Storage:ConnectorCheckIntervalMinutes","setting ContextIndex:Storage:LargeSqliteProjectChunks"]}
@@ -6127,6 +6172,7 @@
 {"feature": "config.storage", "page": "installation/postgresql", "rules": ["setting ContextIndex:Storage:PostgresMaxOpenDatabases","setting ContextIndex:Storage:PostgresMaxPoolSizePerDatabase"]}
 {"feature": "config.storage", "page": "installation/sqlite", "rules": ["setting ContextIndex:Storage:LargeSqliteProjectChunks","setting ContextIndex:Storage:SqliteDirectory","setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
 {"feature": "config.storage", "page": "installation/uninstall", "rules": ["setting ContextIndex:Storage:SqliteDirectory"]}
+{"feature": "config.storage", "page": "release-notes", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes","setting ContextIndex:Storage:LargeSqliteProjectChunks","setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
 {"feature": "config.storage", "page": "troubleshooting/indexing-problems", "rules": ["setting ContextIndex:Storage:PostgresMaxOpenDatabases"]}
 {"feature": "config.storage", "page": "troubleshooting/postgresql-connection", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes","setting ContextIndex:Storage:PostgresMaxPoolSizePerDatabase"]}
 {"feature": "config.storage", "page": "user-guide/projects", "rules": ["setting ContextIndex:Storage:AllowSharedStorage"]}
@@ -6137,6 +6183,7 @@
 {"feature": "config.storage.catalog-refresh-seconds", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:CatalogRefreshSeconds"]}
 {"feature": "config.storage.connector-check-interval", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}
 {"feature": "config.storage.connector-check-interval", "page": "administration/database-connections", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}
+{"feature": "config.storage.connector-check-interval", "page": "release-notes", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}
 {"feature": "config.storage.connector-check-interval", "page": "troubleshooting/postgresql-connection", "rules": ["setting ContextIndex:Storage:ConnectorCheckIntervalMinutes"]}
 {"feature": "config.storage.federated-query-concurrency", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:FederatedQueryConcurrency"]}
 {"feature": "config.storage.idle-close-minutes", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:IdleCloseMinutes"]}
@@ -6144,6 +6191,7 @@
 {"feature": "config.storage.large-sqlite-project-chunks", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:LargeSqliteProjectChunks"]}
 {"feature": "config.storage.large-sqlite-project-chunks", "page": "administration/database-connections", "rules": ["setting ContextIndex:Storage:LargeSqliteProjectChunks"]}
 {"feature": "config.storage.large-sqlite-project-chunks", "page": "installation/sqlite", "rules": ["setting ContextIndex:Storage:LargeSqliteProjectChunks"]}
+{"feature": "config.storage.large-sqlite-project-chunks", "page": "release-notes", "rules": ["setting ContextIndex:Storage:LargeSqliteProjectChunks"]}
 {"feature": "config.storage.large-sqlite-project-size-mb", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:LargeSqliteProjectSizeMb"]}
 {"feature": "config.storage.max-open-databases", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:MaxOpenDatabases"]}
 {"feature": "config.storage.max-open-databases", "page": "developer-guide/architecture", "rules": ["setting ContextIndex:Storage:MaxOpenDatabases"]}
@@ -6162,17 +6210,21 @@
 {"feature": "config.storage.sqlite-directory", "page": "installation/uninstall", "rules": ["setting ContextIndex:Storage:SqliteDirectory"]}
 {"feature": "config.storage.vector-cache-idle-minutes", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
 {"feature": "config.storage.vector-cache-idle-minutes", "page": "installation/sqlite", "rules": ["setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
+{"feature": "config.storage.vector-cache-idle-minutes", "page": "release-notes", "rules": ["setting ContextIndex:Storage:VectorCacheIdleMinutes"]}
 {"feature": "config.support", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Support:BuyMeACoffee","setting ContextIndex:Support:Enabled","setting ContextIndex:Support:GitHubSponsors"]}
 {"feature": "config.support", "page": "administration/oauth-clients", "rules": ["child config.support.enabled"]}
 {"feature": "config.support", "page": "administration/plugins", "rules": ["setting ContextIndex:Support:Enabled"]}
+{"feature": "config.support", "page": "release-notes", "rules": ["setting ContextIndex:Support:BuyMeACoffee","setting ContextIndex:Support:Enabled"]}
 {"feature": "config.support", "page": "troubleshooting/sign-in-problems", "rules": ["child config.support.enabled"]}
 {"feature": "config.support", "page": "user-guide/interface", "rules": ["setting ContextIndex:Support:Enabled"]}
 {"feature": "config.support", "page": "user-guide/signing-in", "rules": ["child config.support.enabled"]}
 {"feature": "config.support", "page": "user-guide/support", "rules": ["setting ContextIndex:Support:Enabled"]}
 {"feature": "config.support.buy-me-a-coffee", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Support:BuyMeACoffee"]}
+{"feature": "config.support.buy-me-a-coffee", "page": "release-notes", "rules": ["setting ContextIndex:Support:BuyMeACoffee"]}
 {"feature": "config.support.enabled", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Support:Enabled"]}
 {"feature": "config.support.enabled", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "config.support.enabled", "page": "administration/plugins", "rules": ["setting ContextIndex:Support:Enabled"]}
+{"feature": "config.support.enabled", "page": "release-notes", "rules": ["setting ContextIndex:Support:Enabled"]}
 {"feature": "config.support.enabled", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "config.support.enabled", "page": "user-guide/interface", "rules": ["setting ContextIndex:Support:Enabled"]}
 {"feature": "config.support.enabled", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
@@ -6183,6 +6235,7 @@
 {"feature": "config.support.sponsors", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Support:Sponsors"]}
 {"feature": "config.support.stripe", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Support:Stripe"]}
 {"feature": "config.support.validation", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Support:BuyMeACoffee","setting ContextIndex:Support:GitHubSponsors","setting ContextIndex:Support:PayPal"]}
+{"feature": "config.support.validation", "page": "release-notes", "rules": ["setting ContextIndex:Support:BuyMeACoffee"]}
 {"feature": "config.updates", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Updates:Allowed","setting ContextIndex:Updates:AllowedDownloadHosts","setting ContextIndex:Updates:ApiBaseUrl"]}
 {"feature": "config.updates", "page": "administration/data-directory", "rules": ["setting ContextIndex:Updates:DownloadDirectory"]}
 {"feature": "config.updates", "page": "administration/index", "rules": ["setting ContextIndex:Updates:Allowed"]}
@@ -6209,10 +6262,12 @@
 {"feature": "config.usage-statistics", "page": "administration/security-hardening", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "config.usage-statistics", "page": "administration/usage-statistics", "rules": ["setting ContextIndex:UsageStatistics:Endpoint","setting ContextIndex:UsageStatistics:RetentionDays","setting ContextIndex:UsageStatistics:UnsentRetentionDays"]}
 {"feature": "config.usage-statistics", "page": "http-api/errors", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
+{"feature": "config.usage-statistics", "page": "release-notes", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "config.usage-statistics.endpoint", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "config.usage-statistics.endpoint", "page": "administration/security-hardening", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "config.usage-statistics.endpoint", "page": "administration/usage-statistics", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "config.usage-statistics.endpoint", "page": "http-api/errors", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
+{"feature": "config.usage-statistics.endpoint", "page": "release-notes", "rules": ["setting ContextIndex:UsageStatistics:Endpoint"]}
 {"feature": "config.usage-statistics.max-batches", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:UsageStatistics:MaxBatchesPerSend"]}
 {"feature": "config.usage-statistics.max-batches", "page": "administration/usage-statistics", "rules": ["setting ContextIndex:UsageStatistics:MaxBatchesPerSend"]}
 {"feature": "config.usage-statistics.max-buckets", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:UsageStatistics:MaxBucketsPerBatch"]}
@@ -8401,6 +8456,7 @@
 {"feature": "monitoring", "page": "administration/usage-statistics", "rules": ["child monitoring.system.network","child monitoring.system.network.chart","child monitoring.system.network.interfaces"]}
 {"feature": "monitoring", "page": "administration/users-and-access", "rules": ["child monitoring.api.filters.group-by"]}
 {"feature": "monitoring", "page": "mcp/connect-a-client", "rules": ["quote Monitoring"]}
+{"feature": "monitoring", "page": "release-notes", "rules": ["child monitoring.system.gpu.sources"]}
 {"feature": "monitoring", "page": "user-guide/ai-chat", "rules": ["child monitoring.chat.usage.kpis"]}
 {"feature": "monitoring", "page": "user-guide/api-analytics", "rules": ["child monitoring.access","child monitoring.api","child monitoring.api.filters.api-key"]}
 {"feature": "monitoring", "page": "user-guide/chat-analytics", "rules": ["child monitoring.api.filters.group-by","child monitoring.api.filters.range","child monitoring.api.filters.user"]}
@@ -8843,6 +8899,7 @@
 {"feature": "monitoring.system", "page": "administration/notifications", "rules": ["child monitoring.system.cores.search","child monitoring.system.disks","child monitoring.system.disks.search"]}
 {"feature": "monitoring.system", "page": "administration/observability", "rules": ["child monitoring.system.network","child monitoring.system.network.chart","child monitoring.system.network.interfaces"]}
 {"feature": "monitoring.system", "page": "administration/usage-statistics", "rules": ["child monitoring.system.network","child monitoring.system.network.chart","child monitoring.system.network.interfaces"]}
+{"feature": "monitoring.system", "page": "release-notes", "rules": ["child monitoring.system.gpu.sources"]}
 {"feature": "monitoring.system", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
 {"feature": "monitoring.system", "page": "user-guide/indexing-jobs", "rules": ["quote MonPause","quote NavSystemMonitor"]}
 {"feature": "monitoring.system", "page": "user-guide/knowledge-explorer", "rules": ["quote MonSections"]}
@@ -8904,6 +8961,7 @@
 {"feature": "monitoring.system.disks.volumes-table", "page": "user-guide/system-monitor", "rules": ["quote Capacity","quote DiskFree","quote MonFileSystem","screenshot system-monitor/disks"]}
 {"feature": "monitoring.system.gpu", "page": "administration/configuration-reference", "rules": ["child monitoring.system.gpu.sources"]}
 {"feature": "monitoring.system.gpu", "page": "administration/notifications", "rules": ["quote Search"]}
+{"feature": "monitoring.system.gpu", "page": "release-notes", "rules": ["child monitoring.system.gpu.sources"]}
 {"feature": "monitoring.system.gpu", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
 {"feature": "monitoring.system.gpu", "page": "user-guide/local-ai-models", "rules": ["child monitoring.system.gpu.sources"]}
 {"feature": "monitoring.system.gpu", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/filters"]}
@@ -8970,6 +9028,7 @@
 {"feature": "monitoring.system.gpu.sort", "page": "user-guide/projects", "rules": ["screenshot projects/range-custom"]}
 {"feature": "monitoring.system.gpu.sort", "page": "user-guide/system-monitor", "rules": ["quote MonGpuSort","quote MonGpuSortBusiest","screenshot system-monitor/gpu"]}
 {"feature": "monitoring.system.gpu.sources", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds","setting ContextIndex:Monitoring:SystemMonitor:CollectGpu","setting ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds"]}
+{"feature": "monitoring.system.gpu.sources", "page": "release-notes", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds"]}
 {"feature": "monitoring.system.gpu.sources", "page": "user-guide/local-ai-models", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:CollectGpu"]}
 {"feature": "monitoring.system.gpu.sources", "page": "user-guide/system-monitor", "rules": ["setting ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds","setting ContextIndex:Monitoring:SystemMonitor:CollectGpu","setting ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds"]}
 {"feature": "monitoring.system.gpu.unavailable", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
@@ -10229,6 +10288,7 @@
 {"feature": "search", "page": "getting-started/concepts", "rules": ["child search.results.card.approved","child search.results.type-tabs"]}
 {"feature": "search", "page": "getting-started/how-indexing-works", "rules": ["child search.behavior.defaults","child search.query-panel.mode","child search.query-panel.mode.hybrid"]}
 {"feature": "search", "page": "installation/sqlite", "rules": ["child search.behavior.warm-up"]}
+{"feature": "search", "page": "release-notes", "rules": ["child search.behavior.warm-up"]}
 {"feature": "search", "page": "user-guide/ai-chat", "rules": ["child search.query-panel.mode","child search.query-panel.mode.hybrid","child search.query-panel.mode.keyword"]}
 {"feature": "search", "page": "user-guide/attachments", "rules": ["child search.results.card.attachment.download","child search.results.card.attachment.open","child search.results.card.references"]}
 {"feature": "search", "page": "user-guide/interface", "rules": ["child search.query-panel.projects","child search.related-entities.impact","child search.results.type-tabs"]}
@@ -10240,6 +10300,7 @@
 {"feature": "search.behavior", "page": "administration/settings", "rules": ["child search.behavior.defaults","child search.behavior.query-privacy"]}
 {"feature": "search.behavior", "page": "getting-started/how-indexing-works", "rules": ["child search.behavior.defaults"]}
 {"feature": "search.behavior", "page": "installation/sqlite", "rules": ["child search.behavior.warm-up"]}
+{"feature": "search.behavior", "page": "release-notes", "rules": ["child search.behavior.warm-up"]}
 {"feature": "search.behavior", "page": "user-guide/search-quality", "rules": ["child search.behavior.query-privacy"]}
 {"feature": "search.behavior.defaults", "page": "administration/settings", "rules": ["quote DefaultPageSize","quote DefaultSearchMode","quote MaxPageSize"]}
 {"feature": "search.behavior.defaults", "page": "getting-started/how-indexing-works", "rules": ["quote SearchDefaults"]}
@@ -10247,6 +10308,7 @@
 {"feature": "search.behavior.query-privacy", "page": "user-guide/search-quality", "rules": ["quote RecordQueryText","quote RecordQueryTextHint"]}
 {"feature": "search.behavior.warm-up", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "search.behavior.warm-up", "page": "installation/sqlite", "rules": ["setting ContextIndex:Search:WarmUp"]}
+{"feature": "search.behavior.warm-up", "page": "release-notes", "rules": ["setting ContextIndex:Search:WarmUp"]}
 {"feature": "search.empty", "page": "user-guide/search", "rules": ["quote SearchEmptyHint","quote SearchEmptyTitle","quote SlashFocusesSearch","screenshot search/empty"]}
 {"feature": "search.failed", "page": "user-guide/search", "rules": ["quote SearchFailed","quote SearchFailedHint"]}
 {"feature": "search.filters", "page": "user-guide/knowledge-explorer", "rules": ["child search.filters.approved-only","child search.filters.committed-only","child search.filters.document-kinds"]}
