@@ -531,6 +531,7 @@ MB και εγκατάσταση των CUDA/cuDNN από τον χρήστη) �
 | `codeql.yml` | push και pull request στον `main`, εβδομαδιαία | CodeQL C#· τα αποτελέσματα αποστέλλονται στη σάρωση κώδικα μόνο όταν το `CODE_SCANNING_ENABLED` είναι `true`, διαφορετικά διατηρούνται ως το τεχνούργημα `codeql-csharp-sarif`. |
 | `release.yml` | *Run workflow*, push ετικέτας προέκδοσης | Η διοχέτευση εκδόσεων. |
 | `cla.yml` | pull request, σχόλια | Ο [έλεγχος CCA](#the-cca-check). |
+| `rerun-capacity.yml` | κάθε 15 λεπτά (στον `main`), χειροκίνητα | Επανεκτελεί τις εργασίες CI και έκδοσης που ακύρωσε το GitHub επειδή δεν τις ανέλαβε κανένας φιλοξενούμενος runner (*The job was not acquired by Runner…*): μόνο εκτελέσεις από push, ετικέτα ή χειροκίνητη εκκίνηση αυτού του αποθετηρίου, μόνο όταν κάθε αποτυχημένη εργασία είναι τέτοια ακύρωση, το πολύ τρεις φορές ανά εκτέλεση· έχει μόνο `actions: write` και κανένα μυστικό. |
 | Dependabot | εβδομαδιαία | NuGet, GitHub Actions, digest Dockerfile και Compose (μόνο pull request). |
 
 Δεν υπάρχει ροή εργασίας για νυχτερινό ή άλλο προγραμματισμένο build, ούτε σχεδιάζεται κάποια.

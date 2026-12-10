@@ -51,6 +51,8 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
     /// <summary>Passage calls after which the provider waits for <see cref="Release"/> (or for the call's cancellation, e.g. a pause).</summary>
     public int? HoldAfterCalls { get; set; }
     public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// <summary>Completed when the first passage call starts (after <see cref="Probe"/> was evaluated).</summary>
+    public TaskCompletionSource FirstCall { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     /// <summary>Query calls (the device probe before the stage).</summary>
     public int QueryCalls => Volatile.Read(ref queryCalls);
     private int queryCalls;
@@ -94,6 +96,7 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
             var call = Interlocked.Increment(ref owner.calls);
             if (call > owner.PauseAfterCalls) throw new EmbeddingPausedException("Embedding paused: the GPU of the vector space is not available (test).");
             if (call == 1 && owner.Probe is { } probe) owner.ProbeAtFirstCall = probe();
+            if (call == 1) owner.FirstCall.TrySetResult();
             if (call > owner.HoldAfterCalls) await owner.Release.Task.WaitAsync(cancellationToken);
             await Task.Delay(owner.Delay, cancellationToken);
             owner.BatchSizes.Enqueue(inputs.Count);
@@ -113,15 +116,24 @@ public sealed class CountingEmbeddingProviderFactory : IEmbeddingProviderFactory
 public sealed class SlowMarkdownAnalyzer(TimeSpan delay) : IContentAnalyzer
 {
     private int files;
+    private int started;
     public string Id => "test-slow";
     public string DisplayName => "Slow test analyzer";
     public string Version => "1";
     public int Priority => -100;
     public int Files => Volatile.Read(ref files);
+    /// <summary>Files after which the analyzer waits for <see cref="HoldUntil"/> (at most a minute, then it goes on).</summary>
+    public int? HoldAfterFiles { get; set; }
+    public Task? HoldUntil { get; set; }
     public bool CanAnalyze(SourceFileDescriptor file) => file.Extension == ".md";
 
     public async Task<DocumentAnalysis> AnalyzeAsync(AnalysisContext context, SourceFile file, CancellationToken cancellationToken)
     {
+        if (Interlocked.Increment(ref started) > HoldAfterFiles && HoldUntil is { } hold)
+        {
+            try { await hold.WaitAsync(TimeSpan.FromMinutes(1), cancellationToken); }
+            catch (TimeoutException) { /* the test's assertion reports it */ }
+        }
         await Task.Delay(delay, cancellationToken);
         Interlocked.Increment(ref files);
         return new DocumentAnalysis();
@@ -302,10 +314,16 @@ public sealed class ParallelPipelineTests
         {
             s.EmbeddingOverlap = EmbeddingOverlapMode.Overlap;
             s.IndexingParseWorkers = 4;
+            // Small write transactions: the files before the hold below are stored (and can be embedded) while the file stage waits.
+            s.IndexingWriteBatchSize = 4;
             s.EmbeddingSessionsPerDevice = 2;
         });
         await ProjectAsync(env, "ov", await DocsAsync(env, "ov", files: 60));
         embeddings.Probe = () => slow.Files;
+        // The file stage waits after half of the files until the embedding stage has started: on a busy runner the whole file stage (60 files
+        // of 25 ms on 4 workers) could otherwise end before the embedding stage got going, and the overlap was not observable.
+        slow.HoldAfterFiles = 30;
+        slow.HoldUntil = embeddings.FirstCall.Task;
         var snapshots = new ConcurrentQueue<IndexProgress>();
         var tracker = env.Services.GetRequiredService<IIndexProgressTracker>();
         tracker.Changed += snapshots.Enqueue;
@@ -574,8 +592,10 @@ public sealed class ParallelPipelineTests
             s.EmbeddingSessionsPerDevice = 1;
         });
         await ProjectAsync(env, "pz", await DocsAsync(env, "pz", files: 40));
+        // The environment's logger (warnings and errors reach the test log): a failing worker is named there instead of leaving a run "Running".
         using var coordinator = new IndexingCoordinator(env.Services.GetRequiredService<IServiceScopeFactory>(), env.Services.GetRequiredService<IIndexProgressTracker>(),
-            new IndexingOptions { EnableBackgroundScheduling = false, MaxConcurrentRuns = 1 }, NullLogger<IndexingCoordinator>.Instance);
+            new IndexingOptions { EnableBackgroundScheduling = false, MaxConcurrentRuns = 1 },
+            env.Services.GetRequiredService<Microsoft.Extensions.Logging.ILogger<IndexingCoordinator>>());
         await coordinator.StartAsync(Ct);
         try
         {
@@ -748,7 +768,14 @@ public sealed class ParallelPipelineTests
 
     private static Task<IndexRun> WaitForRunAsync(TestEnvironment env, Func<IndexRun, bool> predicate, string what) =>
         WaitForAsync(async () => (await RunsAsync(env)).FirstOrDefault(predicate), what, async () => string.Join("; ",
-            (await RunsAsync(env)).Select(r => $"{r.Id}: {r.Status} phase {r.Phase} files {r.FilesProcessed} embedded {r.ChunksEmbedded} ({r.Summary})")));
+            (await RunsAsync(env)).Select(r => $"{r.Id}: {r.Status} phase {r.Phase} files {r.FilesProcessed} embedded {r.ChunksEmbedded} ({r.Summary})"
+                                               + LiveStages(env, r.ProjectId))));
+
+    /// <summary>The live progress of a project's run (every stage's state and count): where a run that does not end is waiting.</summary>
+    private static string LiveStages(TestEnvironment env, string projectId) =>
+        env.Services.GetRequiredService<IIndexProgressTracker>().Get(projectId) is { } live
+            ? $" live: {live.Phase}, " + string.Join(", ", live.Stages.Select(s => $"{s.Stage} {s.State} {s.Done}/{s.Total}"))
+            : " live: -";
 
     private static async Task<T> WaitForAsync<T>(Func<Task<T?>> probe, string what, Func<Task<string>>? describe = null) where T : class
     {
