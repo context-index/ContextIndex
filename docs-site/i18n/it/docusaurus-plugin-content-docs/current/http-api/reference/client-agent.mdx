@@ -19,8 +19,8 @@ protocollo proprio dell'agente sotto `/api/agent/v1` (registrazione, handshake, 
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Revocare uno dei tuoi dispositivi dell'agente client: il suo token di dispositivo smette di funzionare dalla richiesta successiva. | Sessione |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | I dispositivi dell'agente client di tutti gli utenti (solo metadati: proprietario, nome, piattaforma, versione dell'agente, registrazione, ultimo accesso, revoca). | Amministratore |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Revocare il dispositivo dell'agente client di qualsiasi utente: il suo token di dispositivo smette di funzionare dalla richiesta successiva. | Amministratore |
-| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | La policy dell'agente client: attivo o no, chi può usarlo, quote e limiti, esclusioni, scansione dei segreti, durata di codici e token, indicizzazione personale, aggiornamenti. | Amministratore |
-| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Sostituisce la policy dell'agente client (convalidata; gli errori di campo indicano la proprietà da modificare; registrata nell'audit vecchio → nuovo). | Amministratore |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | Il criterio dell'agente client: attivo o no, chi può usarlo, quote e limiti, esclusioni, scansione dei segreti, durata di codici e token, indicizzazione personale, aggiornamenti. | Amministratore |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Sostituisce il criterio dell'agente client (convalidato; gli errori di campo indicano la proprietà da modificare; registrato nell'audit vecchio → nuovo). | Amministratore |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -300,7 +300,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
 
-La policy dell'agente client: attivo o no, chi può usarlo, quote e limiti, esclusioni, scansione dei segreti, durata di codici e token, indicizzazione personale, aggiornamenti.
+Il criterio dell'agente client: attivo o no, chi può usarlo, quote e limiti, esclusioni, scansione dei segreti, durata di codici e token, indicizzazione personale, aggiornamenti.
 
 | | |
 |---|---|
@@ -328,7 +328,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
 
-Sostituisce la policy dell'agente client (convalidata; gli errori di campo indicano la proprietà da modificare; registrata nell'audit vecchio → nuovo).
+Sostituisce il criterio dell'agente client (convalidato; gli errori di campo indicano la proprietà da modificare; registrato nell'audit vecchio → nuovo).
 
 | | |
 |---|---|

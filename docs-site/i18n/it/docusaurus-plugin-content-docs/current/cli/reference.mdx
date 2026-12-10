@@ -137,8 +137,8 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`agents devices list`](#agents-devices-list) | Remota | Elencare i dispositivi dell'agente client (i tuoi; con --all quelli di tutti gli utenti, per gli amministratori). |
 | [`agents devices rename`](#agents-devices-rename) | Remota | Rinominare un dispositivo dell'agente client. |
 | [`agents devices revoke`](#agents-devices-revoke) | Remota | Revocare un dispositivo dell'agente client: il suo token smette subito di funzionare (amministratori: il dispositivo di qualsiasi utente). |
-| [`agents policy show`](#agents-policy-show) | Remota | Mostrare la policy dell'agente client (amministratori). |
-| [`agents policy set`](#agents-policy-set) | Remota | Modificare la policy dell'agente client (amministratori; le opzioni omesse mantengono il loro valore). |
+| [`agents policy show`](#agents-policy-show) | Remota | Mostrare il criterio dell'agente client (amministratori). |
+| [`agents policy set`](#agents-policy-set) | Remota | Modificare il criterio dell'agente client (amministratori; le opzioni omesse mantengono il loro valore). |
 | [`models list`](#models-list) | Locale o remota | Modelli di embedding (catalogo integrato e Hugging Face) e se sono installati. |
 | [`models download`](#models-download) | Locale o remota | Scarica un modello di embedding integrato (predefinito: multilingual-e5-small); i termini di licenza richiedono --accept-license. |
 | [`models verify`](#models-verify) | Locale o remota | Verifica i file di un modello di embedding installato rispetto ai loro hash (uscita 1 se non corrispondono). |
@@ -2739,7 +2739,7 @@ contextindex agents devices revoke <id>
 
 ### `contextindex agents policy show` {#agents-policy-show}
 
-Mostrare la policy dell'agente client (amministratori).
+Mostrare il criterio dell'agente client (amministratori).
 
 ```text
 contextindex agents policy show
@@ -2753,7 +2753,7 @@ contextindex agents policy show
 
 ### `contextindex agents policy set` {#agents-policy-set}
 
-Modificare la policy dell'agente client (amministratori; le opzioni omesse mantengono il loro valore).
+Modificare il criterio dell'agente client (amministratori; le opzioni omesse mantengono il loro valore).
 
 ```text
 contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
@@ -2777,7 +2777,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--max-folders <number>` | Cartelle sincronizzate per utente. |
 | `--code-minutes <number>` | Per quanto tempo un codice di registrazione è valido, in minuti. |
 | `--secret-scan <skip\|warn\|off>` | Cosa fa l'agente con un file che sembra contenere un segreto. |
-| `--file <path>` | Un file JSON con l'intera policy (come la stampa agents policy show --json); le altre opzioni la modificano ulteriormente. |
+| `--file <path>` | Un file JSON con l'intero criterio (come lo stampa agents policy show --json); le altre opzioni lo modificano ulteriormente. |
 
 ## `models` {#models}
 

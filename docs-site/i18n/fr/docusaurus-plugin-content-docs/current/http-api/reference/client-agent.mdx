@@ -19,8 +19,8 @@ protocole propre de l'agent sous `/api/agent/v1` (inscription, établissement de
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Révoquer l'un de vos appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Session |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Les appareils de l'agent client de tous les utilisateurs (métadonnées uniquement : propriétaire, nom, plateforme, version de l'agent, inscription, dernière activité, révocation). | Administrateur |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Révoquer l'appareil de l'agent client de n'importe quel utilisateur : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Administrateur |
-| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | La politique de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour. | Administrateur |
-| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Remplace la politique de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau). | Administrateur |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | La stratégie de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour. | Administrateur |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Remplace la stratégie de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau). | Administrateur |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -300,7 +300,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
 
-La politique de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour.
+La stratégie de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour.
 
 | | |
 |---|---|
@@ -328,7 +328,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
 
-Remplace la politique de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau).
+Remplace la stratégie de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau).
 
 | | |
 |---|---|

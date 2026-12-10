@@ -19,8 +19,8 @@ protocolo propio del agente en `/api/agent/v1` (registro, saludo inicial, rotaci
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Revocar uno de sus dispositivos del agente cliente: su token de dispositivo deja de funcionar con su siguiente solicitud. | Sesión |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Los dispositivos del agente cliente de todos los usuarios (solo metadatos: propietario, nombre, plataforma, versión del agente, registro, última actividad, revocación). | Administrador |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Revocar el dispositivo del agente cliente de cualquier usuario: su token de dispositivo deja de funcionar con su siguiente solicitud. | Administrador |
-| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | La política del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones. | Administrador |
-| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Reemplaza la política del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después). | Administrador |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | La directiva del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones. | Administrador |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Reemplaza la directiva del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después). | Administrador |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -300,7 +300,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
 
-La política del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones.
+La directiva del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones.
 
 | | |
 |---|---|
@@ -328,7 +328,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
 
-Reemplaza la política del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después).
+Reemplaza la directiva del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después).
 
 | | |
 |---|---|
