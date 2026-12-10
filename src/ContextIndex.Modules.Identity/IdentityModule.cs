@@ -24,6 +24,8 @@ public static class Policies
     public const string Manage = "manage";
     /// <summary>Administrators in a browser session, or API keys with the admin scope (re-checked against the database per request).</summary>
     public const string Administrator = "administrator";
+    /// <summary>Client agent devices with their device token (<c>cid_</c>): the agent protocol under <c>/api/agent/v1</c> only, nothing else.</summary>
+    public const string AgentDevice = "agent-device";
 }
 
 public static class IdentityModule

@@ -57,6 +57,9 @@ algumas decisões ponderadas. Esta página é a lista de verificação; as pági
   ([Clientes OAuth](./oauth-clients)).
 - Peça aos utilizadores que atribuam às chaves de API uma data de expiração e uma restrição de projeto, e que as mantenham apenas de leitura, a menos que um script tenha de alterar algo
   ([Acesso à API](../user-guide/api-access)).
+- Ligue o [agente cliente](./client-agents) só para os utilizadores que precisam dele (funções, grupos ou utilizadores permitidos da sua política). Os seus
+  tokens de dispositivo só funcionam no protocolo do agente, são verificados na base de dados em cada pedido, rodam a cada 7 dias e revogam o
+  dispositivo se um token substituído for reutilizado. Revogue de imediato os dispositivos de um computador perdido; eliminar um utilizador revoga todos os seus dispositivos.
 
 ### Origens {#sources}
 

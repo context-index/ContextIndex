@@ -23,6 +23,18 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   notice that the client agent is available and switched off (`agent.available`, audited as `agent.notice-raised`). The audit channel
   `agent`, the index run trigger `client-sync` and the Git mode `ClientSync` (plugin API 1.9) are new. Nothing changes for existing
   projects; the agent itself and its settings page follow.
+- **Client agent devices (off by default, Central mode):** a signed-in user creates a one-time enrollment code in the browser
+  (`POST /api/v1/account/agent/codes`; hashed, single use, bound to the user, 15 minutes, installer codes 7 days) and the agent exchanges it
+  for a `cid_` device token (`/api/agent/v1/enroll`, `hello`, `token/confirm`, `logout`). Device tokens are stored as prefix and
+  SHA-256, checked against the database on every request (a revocation or a disabled owner works with the next request), accepted only on
+  the agent protocol, rotated every 7 days with a 24-hour grace period, and a reused superseded token revokes the device. At most 5 devices
+  per user; devices not seen for 90 days are revoked; deleting a user revokes the user's devices. Users list, rename and revoke their
+  devices, administrators every user's (`/api/v1/admin/client-agents/devices`, metadata only). CLI: `contextindex agents codes create
+  --user` (on the server, for the help desk), `agents codes revoke`, `agents devices list|rename|revoke`. Rate limits `agent-enroll`
+  (per address and per code) and `agent` (per device). Audited (`agent.code-created`, `agent.code-revoked`,
+  `agent.enrollment-failed`, `agent.device-enrolled`, `agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`,
+  `agent.token-reuse-detected`), counted (`agent.code.*`, `agent.enroll.*`, `agent.device.revoked.*`, `agent.platform.*`) and
+  the owner is notified of a new device (`agent.device_enrolled`). Documentation: Administration > Client agents.
 
 ### Changed
 

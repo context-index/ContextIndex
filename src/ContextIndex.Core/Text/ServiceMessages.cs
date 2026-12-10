@@ -703,6 +703,20 @@ public static class ServiceMessages
     public const string AgentPolicyQuotaBelowFileSize = "The storage quota per user must be at least the maximum file size.";
     public const string AgentPolicyVersionInvalid = "'{0}' is not a version number (for example 1.2.0).";
 
+    // ------------------------------------------------------------------ client agent devices and enrollment
+    public const string AgentNotAvailable = "The client agent is available only on a server in Central mode.";
+    public const string AgentPolicyDisabled = "The client agent is switched off on this server. Ask an administrator to switch it on.";
+    public const string AgentUserNotAllowed = "The client agent policy does not allow this user to use the client agent.";
+    public const string AgentCodeInvalid = "The enrollment code is invalid, has expired or was already used. Create a new code in your account.";
+    public const string AgentCodeNotFound = "Enrollment code not found.";
+    public const string AgentCodeOtherUsersAdminOnly = "Only administrators can create enrollment codes for other users.";
+    public const string AgentDeviceLimit = "This account already has {0} connected devices, the maximum. Remove a device in your account first.";
+    public const string AgentDeviceNotFound = "Device not found.";
+    public const string AgentDeviceNameInvalid = "The device name must have 1-64 characters without control characters.";
+    public const string AgentFieldInvalid = "{0} is required and may have at most {1} characters.";
+    public const string AgentTokenNotCurrent = "Confirm the rotation with the new device token.";
+    public const string AgentTooOld ="This agent ({0}) is older than the oldest version the server accepts ({1}). Update the agent.";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 

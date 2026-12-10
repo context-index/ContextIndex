@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-51 grupta 407 komut.
+52 grupta 412 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -132,6 +132,11 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`oauth-clients create`](#oauth-clients-create) | Uzak | Genel bir OAuth istemcisi kaydeder (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Uzak | Bir OAuth istemcisinin adını veya yönlendirme URI'lerini değiştirir. |
 | [`oauth-clients delete`](#oauth-clients-delete) | Uzak | Bir OAuth istemcisini siler (token'ları çalışmayı durdurur). |
+| [`agents codes create`](#agents-codes-create) | Yerel | Bir kullanıcının istemci aracı için tek kullanımlık bir kayıt kodu oluşturur (sunucuda; kodu bir kez yazdırır). |
+| [`agents codes revoke`](#agents-codes-revoke) | Uzak | Kullanılmamış bir kayıt kodunu süresi dolmadan geri çeker. |
+| [`agents devices list`](#agents-devices-list) | Uzak | İstemci aracı cihazlarını listeler (sizinkileri; --all ile yöneticiler için tüm kullanıcılarınkini). |
+| [`agents devices rename`](#agents-devices-rename) | Uzak | Bir istemci aracı cihazının adını değiştirir. |
+| [`agents devices revoke`](#agents-devices-revoke) | Uzak | Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı). |
 | [`models list`](#models-list) | Yerel veya uzak | Embedding modelleri (yerleşik katalog ve Hugging Face) ve kurulu olup olmadıkları. |
 | [`models download`](#models-download) | Yerel veya uzak | Yerleşik bir embedding modelini indirir (varsayılan: multilingual-e5-small); lisans koşulları --accept-license gerektirir. |
 | [`models verify`](#models-verify) | Yerel veya uzak | Kurulu bir embedding modelinin dosyalarını özetlerine göre doğrular (eşleşmezlerse çıkış kodu 1). |
@@ -2640,6 +2645,95 @@ contextindex oauth-clients delete <client>
 | Mod | Uzak |
 | HTTP API | `DELETE /api/v1/admin/oauth-clients/{clientId}` |
 | Denetim kaydı | `oauth.client-deleted` |
+
+## `agents` {#agents}
+
+### `contextindex agents codes create` {#agents-codes-create}
+
+Bir kullanıcının istemci aracı için tek kullanımlık bir kayıt kodu oluşturur (sunucuda; kodu bir kez yazdırır).
+
+Sunucuda (yerel modda), veri dizininin güven sınırı içinde çalışır: yardım masası belirli bir kullanıcı için kod oluşturur ve ona verir. Kullanıcılar kendi kodlarını hesaplarında oluşturur. İstemci aracı ilkesi açık olmalı ve kullanıcıya izin vermelidir. Kod bir kez çalışır.
+
+```text
+contextindex agents codes create [--user <user>] [--purpose <purpose>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | `POST /api/v1/account/agent/codes` |
+| Denetim kaydı | `agent.code-created` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--user <user>` | Aracın dosya yükleyeceği kullanıcı (kimlik veya kullanıcı adı). |
+| `--purpose <purpose>` | interactive (varsayılan: birkaç dakika geçerli) veya installer (birkaç gün geçerli). |
+
+### `contextindex agents codes revoke` {#agents-codes-revoke}
+
+Kullanılmamış bir kayıt kodunu süresi dolmadan geri çeker.
+
+```text
+contextindex agents codes revoke <id>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/account/agent/codes/{id}` |
+| Denetim kaydı | `agent.code-revoked` |
+
+### `contextindex agents devices list` {#agents-devices-list}
+
+İstemci aracı cihazlarını listeler (sizinkileri; --all ile yöneticiler için tüm kullanıcılarınkini).
+
+```text
+contextindex agents devices list [--all] [--user <user>] [--revoked]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--all` | Tüm kullanıcıların cihazları (yöneticiler). |
+| `--user <user>` | --all ile: yalnızca bu kullanıcının cihazları (kimlik veya kullanıcı adı). |
+| `--revoked` | İptal edilmiş cihazlar da. |
+
+### `contextindex agents devices rename` {#agents-devices-rename}
+
+Bir istemci aracı cihazının adını değiştirir.
+
+```text
+contextindex agents devices rename <id> [--name <text>]
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `PATCH /api/v1/account/agent/devices/{id}` |
+| Denetim kaydı | `agent.device-renamed` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--name <text>` | Yeni ad (1-64 karakter). |
+
+### `contextindex agents devices revoke` {#agents-devices-revoke}
+
+Bir istemci aracı cihazını iptal eder: belirteci hemen çalışmayı bırakır (yöneticiler: herhangi bir kullanıcının cihazı).
+
+```text
+contextindex agents devices revoke <id>
+```
+
+| | |
+|---|---|
+| Mod | Uzak |
+| HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
+| Denetim kaydı | `agent.device-revoked` |
 
 ## `models` {#models}
 

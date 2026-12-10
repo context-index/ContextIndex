@@ -11,7 +11,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 
 **Τοπική**: σε αυτή τη διεργασία, στον κατάλογο δεδομένων (χωρίς διακομιστή, χωρίς κλειδί API). **Απομακρυσμένη**: το HTTP API ενός διακομιστή που εκτελείται (`--server` ή `CONTEXTINDEX_SERVER` και ένα κλειδί API). Κάθε εντολή δέχεται επίσης `--json` (έξοδος JSON), `--help` και, στην τοπική λειτουργία, `--data`· οι απομακρυσμένες εντολές δέχονται `--server` και `--api-key-file`· οι εντολές που αλλάζουν κάτι δέχονται `--yes` (επιβεβαίωση χωρίς ερώτηση).
 
-407 εντολές σε 51 ομάδες.
+412 εντολές σε 52 ομάδες.
 
 | Εντολή | Λειτουργία | Σύνοψη |
 |---|---|---|
@@ -132,6 +132,11 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`oauth-clients create`](#oauth-clients-create) | Απομακρυσμένη | Καταχώριση ενός δημόσιου πελάτη OAuth (PKCE). |
 | [`oauth-clients update`](#oauth-clients-update) | Απομακρυσμένη | Αλλαγή του ονόματος ή των URI ανακατεύθυνσης ενός πελάτη OAuth. |
 | [`oauth-clients delete`](#oauth-clients-delete) | Απομακρυσμένη | Διαγραφή ενός πελάτη OAuth (τα tokens του παύουν να λειτουργούν). |
+| [`agents codes create`](#agents-codes-create) | Τοπική | Δημιουργία κωδικού εγγραφής μίας χρήσης για τον πράκτορα πελάτη ενός χρήστη (στον διακομιστή· εμφανίζει τον κωδικό μία φορά). |
+| [`agents codes revoke`](#agents-codes-revoke) | Απομακρυσμένη | Ανάκληση ενός αχρησιμοποίητου κωδικού εγγραφής πριν λήξει. |
+| [`agents devices list`](#agents-devices-list) | Απομακρυσμένη | Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σας· με --all όλων των χρηστών, για διαχειριστές). |
+| [`agents devices rename`](#agents-devices-rename) | Απομακρυσμένη | Μετονομασία μιας συσκευής του πράκτορα πελάτη. |
+| [`agents devices revoke`](#agents-devices-revoke) | Απομακρυσμένη | Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη). |
 | [`models list`](#models-list) | Τοπική ή απομακρυσμένη | Μοντέλα ενσωματώσεων (ενσωματωμένος κατάλογος και Hugging Face) και αν είναι εγκατεστημένα. |
 | [`models download`](#models-download) | Τοπική ή απομακρυσμένη | Λήψη ενός ενσωματωμένου μοντέλου ενσωματώσεων (προεπιλογή: multilingual-e5-small)· οι όροι άδειας απαιτούν --accept-license. |
 | [`models verify`](#models-verify) | Τοπική ή απομακρυσμένη | Επαλήθευση των αρχείων ενός εγκατεστημένου μοντέλου ενσωματώσεων έναντι των hashes τους (έξοδος 1 όταν δεν ταιριάζουν). |
@@ -2640,6 +2645,95 @@ contextindex oauth-clients delete <client>
 | Λειτουργία | Απομακρυσμένη |
 | HTTP API | `DELETE /api/v1/admin/oauth-clients/{clientId}` |
 | Καταγραφή ελέγχου | `oauth.client-deleted` |
+
+## `agents` {#agents}
+
+### `contextindex agents codes create` {#agents-codes-create}
+
+Δημιουργία κωδικού εγγραφής μίας χρήσης για τον πράκτορα πελάτη ενός χρήστη (στον διακομιστή· εμφανίζει τον κωδικό μία φορά).
+
+Εκτελείται στον διακομιστή (τοπική λειτουργία), εντός του ορίου εμπιστοσύνης του καταλόγου δεδομένων: η υποστήριξη δημιουργεί έναν κωδικό για συγκεκριμένο χρήστη και τον παραδίδει. Οι χρήστες δημιουργούν τους δικούς τους κωδικούς στον λογαριασμό τους. Η πολιτική του πράκτορα πελάτη πρέπει να είναι ενεργή και να επιτρέπει τον χρήστη. Ο κωδικός λειτουργεί μία φορά.
+
+```text
+contextindex agents codes create [--user <user>] [--purpose <purpose>]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Τοπική |
+| HTTP API | `POST /api/v1/account/agent/codes` |
+| Καταγραφή ελέγχου | `agent.code-created` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--user <user>` | Ο χρήστης για τον οποίο θα ανεβάζει αρχεία ο πράκτορας (αναγνωριστικό ή όνομα χρήστη). |
+| `--purpose <purpose>` | interactive (προεπιλογή: ισχύει για λίγα λεπτά) ή installer (ισχύει για λίγες ημέρες). |
+
+### `contextindex agents codes revoke` {#agents-codes-revoke}
+
+Ανάκληση ενός αχρησιμοποίητου κωδικού εγγραφής πριν λήξει.
+
+```text
+contextindex agents codes revoke <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/account/agent/codes/{id}` |
+| Καταγραφή ελέγχου | `agent.code-revoked` |
+
+### `contextindex agents devices list` {#agents-devices-list}
+
+Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σας· με --all όλων των χρηστών, για διαχειριστές).
+
+```text
+contextindex agents devices list [--all] [--user <user>] [--revoked]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` |
+| Καταγραφή ελέγχου | Κανένα |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--all` | Οι συσκευές όλων των χρηστών (διαχειριστές). |
+| `--user <user>` | Με --all: μόνο οι συσκευές αυτού του χρήστη (αναγνωριστικό ή όνομα χρήστη). |
+| `--revoked` | Και οι ανακληθείσες συσκευές. |
+
+### `contextindex agents devices rename` {#agents-devices-rename}
+
+Μετονομασία μιας συσκευής του πράκτορα πελάτη.
+
+```text
+contextindex agents devices rename <id> [--name <text>]
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `PATCH /api/v1/account/agent/devices/{id}` |
+| Καταγραφή ελέγχου | `agent.device-renamed` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--name <text>` | Το νέο όνομα (1-64 χαρακτήρες). |
+
+### `contextindex agents devices revoke` {#agents-devices-revoke}
+
+Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη).
+
+```text
+contextindex agents devices revoke <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Απομακρυσμένη |
+| HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
+| Καταγραφή ελέγχου | `agent.device-revoked` |
 
 ## `models` {#models}
 

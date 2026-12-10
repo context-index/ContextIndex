@@ -1,0 +1,59 @@
+---
+title: "Agents client"
+description: "Les agents client en mode Central : codes d'inscription à usage unique, appareils, jetons d'appareil avec renouvellement et révocation, les limites, et ce qui est journalisé et compté."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+L'**agent client** est un petit programme installé sur l'ordinateur d'un employé qui synchronise les dossiers choisis dans le projet
+personnel de l'utilisateur sur un serveur ContextIndex en mode **Central**. Il est **désactivé par défaut** : un administrateur
+l'active dans la stratégie de l'agent client, qui indique aussi qui peut l'utiliser. Cette page décrit comment les agents sont reliés
+aux comptes et comment leurs appareils sont gérés.
+
+## Appareils et inscription
+
+- **Code d'inscription.** Un utilisateur connecté crée un code à usage unique dans le navigateur (`POST /api/v1/account/agent/codes` ;
+  seule une session de navigateur le peut, pas une clé API) et le saisit dans l'agent : `contextindex-agent enroll https://server
+  --code XXXX-XXXX-XXXX`. Un code fonctionne **une seule fois**, uniquement pour l'utilisateur pour lequel il a été créé, et expire
+  après les minutes de la stratégie (15 par défaut) ; un code d'installation expire après les jours de la stratégie (7 par défaut).
+  Seul son hachage est enregistré. Sur le serveur, le support crée un code pour un utilisateur nommé : `contextindex agents codes
+  create --user <name>`.
+- **Jeton d'appareil.** L'inscription remet à l'agent un jeton d'appareil (`cid_…`), une seule fois. Le serveur n'en enregistre que le
+  préfixe et le hachage, le vérifie dans la base de données à **chaque** requête et ne l'accepte que dans le protocole de l'agent
+  (`/api/agent/v1`) : un jeton d'appareil ne lit jamais de connaissances, n'utilise jamais MCP et n'appelle jamais l'API HTTP.
+- **Renouvellement.** Le jeton est renouvelé tous les 7 jours (stratégie : jours avant renouvellement du jeton). Le jeton précédent
+  reste valable 24 heures, jusqu'à ce que l'agent confirme le nouveau ; s'il est utilisé ensuite, l'appareil est révoqué et l'événement
+  est journalisé comme `agent.token-reuse-detected`, car une copie du jeton est soupçonnée.
+- **Limites.** Au plus 5 appareils actifs par utilisateur (stratégie : nombre maximal d'appareils par utilisateur), une inscription par
+  appareil et par utilisateur du système d'exploitation. Un appareil inactif depuis 90 jours est révoqué (stratégie : jours
+  d'inactivité d'un appareil).
+- **La révocation est immédiate.** Les utilisateurs révoquent leurs propres appareils, les administrateurs n'importe quel appareil. La
+  suppression d'un utilisateur révoque tous ses appareils ; les appareils d'un utilisateur désactivé ou verrouillé sont refusés dès
+  leur requête suivante. Désactiver la stratégie, ou en retirer un utilisateur, arrête aussi ses agents immédiatement.
+
+| Tâche | API HTTP | CLI |
+|---|---|---|
+| Créer un code | `POST /api/v1/account/agent/codes` | `contextindex agents codes create --user <name>` (sur le serveur) |
+| Retirer un code | `DELETE /api/v1/account/agent/codes/{id}` | `contextindex agents codes revoke <id>` |
+| Lister les appareils | `GET /api/v1/account/agent/devices` ; administrateurs : `GET /api/v1/admin/client-agents/devices` | `contextindex agents devices list [--all] [--user <name>] [--revoked]` |
+| Renommer un appareil | `PATCH /api/v1/account/agent/devices/{id}` | `contextindex agents devices rename <id> --name <name>` |
+| Révoquer un appareil | `DELETE /api/v1/account/agent/devices/{id}` ; administrateurs : `DELETE /api/v1/admin/client-agents/devices/{id}` | `contextindex agents devices revoke <id>` |
+
+Les administrateurs ne voient **que des métadonnées** : propriétaire, nom, plateforme, version de l'agent, inscription, dernière
+activité et révocation, jamais un jeton ni un fichier. Le propriétaire reçoit une notification dans l'application lorsqu'un nouvel
+appareil est connecté ([Mes notifications](../user-guide/my-notifications)). Détails des points de terminaison : [API HTTP : agent
+client](../http-api/reference/client-agent).
+
+## Audit et statistiques d'utilisation
+
+Chaque étape est journalisée : `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` et `agent.token-reuse-detected` ([Sécurité et
+audit](./security-and-audit)). Les requêtes d'un agent sont enregistrées avec le canal `agent` et l'identifiant `device:<id>` ; les
+jetons et les codes ne sont jamais journalisés.
+
+L'inscription est limitée par adresse cliente (dimensionnée pour de nombreux employés derrière une même adresse d'entreprise) et par
+code ; les requêtes d'un appareil sont limitées par appareil. Les [statistiques d'utilisation](./usage-statistics) anonymes comptent
+les codes, inscriptions, refus et révocations par type ainsi que la famille de système d'exploitation des appareils inscrits, jamais
+un utilisateur, un appareil ou un chemin.

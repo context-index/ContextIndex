@@ -124,6 +124,21 @@ public static class ParityCatalog
         R("Sign-in and account", "NotificationBell", "Notifications of the bell and acknowledging them", true, "NotificationService.ListAsync / AcknowledgeAsync",
             "GET /api/v1/monitoring/notifications, POST /api/v1/monitoring/notifications/{id}/acknowledge", "alerts list, alerts ack", User, "notifications.acknowledged", "api"),
 
+        // ------------------------------------------------------------------------------------------------ Client agent
+        R("Client agent", "AgentPage (account; page follows with the client agent dashboard)", "Create a one-time enrollment code", true, "AgentDeviceService.CreateCodeAsync",
+            "POST /api/v1/account/agent/codes", "agents codes create", User + "; other users (CLI on the server): administrator", "agent.code-created", "none",
+            Note: "The endpoint accepts browser sessions only (like the account's own credentials); the help desk creates codes for named users with the CLI on the server."),
+        R("Client agent", "AgentPage", "Withdraw an unused enrollment code", true, "AgentDeviceService.RevokeCodeAsync", "DELETE /api/v1/account/agent/codes/{id}",
+            "agents codes revoke", User, "agent.code-revoked", "none"),
+        R("Client agent", "AgentPage, ClientAgentsPage (administration)", "List devices (own; administrators every user's, metadata only)", false,
+            "AgentDeviceService.ListDevicesAsync", "GET /api/v1/account/agent/devices, GET /api/v1/admin/client-agents/devices", "agents devices list", User + "; all: " + Admin, "",
+            "none"),
+        R("Client agent", "AgentPage", "Rename a device", true, "AgentDeviceService.RenameDeviceAsync", "PATCH /api/v1/account/agent/devices/{id}", "agents devices rename", User,
+            "agent.device-renamed", "none"),
+        R("Client agent", "AgentPage, ClientAgentsPage (administration)", "Revoke a device (own; administrators any)", true, "AgentDeviceService.RevokeDeviceAsync",
+            "DELETE /api/v1/account/agent/devices/{id}, DELETE /api/v1/admin/client-agents/devices/{id}", "agents devices revoke", User + "; any device: " + Admin,
+            "agent.device-revoked", "none"),
+
         // ------------------------------------------------------------------------------------------------ Users and access
         R("Users and access", "UsersPage", "List users (roles, state, recovery codes)", false, "UserService.ListAsync", "GET /api/v1/admin/users", "users list", Admin, "", "api"),
         R("Users and access", "UsersPage", "A user's details and sign-in method counts", false, "UserService.ListAsync, SignInMethodService.CountsAsync / ListForUserAsync",
@@ -776,5 +791,9 @@ public static class ParityCatalog
         ["model.download-completed"] = "Written when a download finishes in the background.",
         ["agent.policy-changed"] = "Written by the client agent policy service when the policy is saved; its settings page, API and CLI operations come with the client agent administration.",
         ["agent.notice-raised"] = "Written once at the start of a Central-mode web host while the client agent policy is off (actor system).",
+        ["agent.enrollment-failed"] = "Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent cannot enroll.",
+        ["agent.device-enrolled"] = "Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.",
+        ["agent.token-rotated"] = "Written by the client agent protocol (POST /api/agent/v1/token/confirm) when an agent confirms its rotated device token.",
+        ["agent.token-reuse-detected"] = "Written when a superseded device token is presented after its rotation (the device is revoked).",
     };
 }

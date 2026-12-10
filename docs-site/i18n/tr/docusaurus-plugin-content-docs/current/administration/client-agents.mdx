@@ -1,0 +1,57 @@
+---
+title: "İstemci araçları"
+description: "Central modunda istemci araçları: tek kullanımlık kayıt kodları, cihazlar, yenileme ve iptal ile cihaz belirteçleri, sınırlar ve neyin denetlendiği ve sayıldığı."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+**İstemci aracı**, bir çalışanın bilgisayarında çalışan ve seçilen klasörleri **Central** modundaki bir ContextIndex sunucusunda
+kullanıcının kişisel projesine eşitleyen küçük bir programdır. **Varsayılan olarak kapalıdır**: bir yönetici onu istemci aracı
+ilkesinde açar; ilke, aracı kimlerin kullanabileceğini de belirler. Bu sayfa, araçların hesaplara nasıl bağlandığını ve cihazlarının
+nasıl yönetildiğini açıklar.
+
+## Cihazlar ve kayıt
+
+- **Kayıt kodu.** Oturum açmış bir kullanıcı tarayıcıda tek kullanımlık bir kod oluşturur (`POST /api/v1/account/agent/codes`;
+  bunu yalnızca bir tarayıcı oturumu yapabilir, API anahtarı yapamaz) ve kodu araca girer: `contextindex-agent enroll
+  https://server --code XXXX-XXXX-XXXX`. Bir kod **yalnızca bir kez**, yalnızca oluşturulduğu kullanıcı için çalışır ve ilkedeki
+  dakikalar sonunda (varsayılan 15) geçerliliğini yitirir; bir yükleyici kodu ilkedeki günler sonunda (varsayılan 7) geçerliliğini
+  yitirir. Yalnızca karması saklanır. Sunucuda yardım masası belirli bir kullanıcı için kod oluşturur: `contextindex agents codes
+  create --user <name>`.
+- **Cihaz belirteci.** Kayıt, araca bir kez bir cihaz belirteci (`cid_…`) verir. Sunucu yalnızca önekini ve karmasını saklar, onu
+  **her** istekte veritabanına karşı denetler ve yalnızca araç protokolünde (`/api/agent/v1`) kabul eder: bir cihaz belirteci asla
+  bilgi okumaz, asla MCP kullanmaz ve asla HTTP API'yi çağırmaz.
+- **Yenileme.** Belirteç her 7 günde bir yenilenir (ilke: belirteç yenileme günleri). Önceki belirteç, araç yenisini onaylayana kadar
+  24 saat çalışmaya devam eder; bundan sonra kullanılırsa cihaz iptal edilir ve olay `agent.token-reuse-detected` olarak denetlenir,
+  çünkü belirtecin kopyalandığından şüphelenilir.
+- **Sınırlar.** Kullanıcı başına en fazla 5 etkin cihaz (ilke: kullanıcı başına en fazla cihaz), cihaz ve işletim sistemi kullanıcısı
+  başına bir kayıt. 90 gündür görülmeyen bir cihaz iptal edilir (ilke: cihaz etkinsizlik günleri).
+- **İptal hemen geçerlidir.** Kullanıcılar kendi cihazlarını, yöneticiler her cihazı iptal eder. Bir kullanıcının silinmesi tüm
+  cihazlarını iptal eder; devre dışı bırakılmış veya kilitlenmiş bir kullanıcının cihazları sonraki isteklerinde reddedilir. İlkeyi
+  kapatmak veya bir kullanıcıyı ilkeden çıkarmak da araçlarını hemen durdurur.
+
+| Görev | HTTP API | CLI |
+|---|---|---|
+| Kod oluşturma | `POST /api/v1/account/agent/codes` | `contextindex agents codes create --user <name>` (sunucuda) |
+| Kodu geri çekme | `DELETE /api/v1/account/agent/codes/{id}` | `contextindex agents codes revoke <id>` |
+| Cihazları listeleme | `GET /api/v1/account/agent/devices`; yöneticiler: `GET /api/v1/admin/client-agents/devices` | `contextindex agents devices list [--all] [--user <name>] [--revoked]` |
+| Cihazı yeniden adlandırma | `PATCH /api/v1/account/agent/devices/{id}` | `contextindex agents devices rename <id> --name <name>` |
+| Cihazı iptal etme | `DELETE /api/v1/account/agent/devices/{id}`; yöneticiler: `DELETE /api/v1/admin/client-agents/devices/{id}` | `contextindex agents devices revoke <id>` |
+
+Yöneticiler **yalnızca meta verileri** görür: sahip, ad, platform, araç sürümü, kayıt, son görülme ve iptal; asla bir belirteç veya
+dosya görmez. Yeni bir cihaz bağlandığında sahibi uygulama içi bir bildirim alır ([Bildirimlerim](../user-guide/my-notifications)).
+Uç nokta ayrıntıları: [HTTP API: istemci aracı](../http-api/reference/client-agent).
+
+## Denetim ve kullanım istatistikleri
+
+Her adım denetlenir: `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` ve `agent.token-reuse-detected` ([Güvenlik ve
+denetim](./security-and-audit)). Bir aracın istekleri `agent` kanalı ve `device:<id>` kimlik bilgisiyle kaydedilir; belirteçler ve
+kodlar asla günlüğe yazılmaz.
+
+Kayıt, istemci adresi başına (tek bir kurumsal adresin arkasındaki çok sayıda çalışana göre boyutlandırılmış) ve kod başına
+sınırlandırılır; bir cihazın istekleri cihaz başına sınırlandırılır. Anonim [kullanım istatistikleri](./usage-statistics) kodları,
+kayıtları, retleri ve iptalleri türe göre ve kayıtlı cihazların işletim sistemi ailesini sayar; asla bir kullanıcıyı, cihazı veya
+yolu saymaz.

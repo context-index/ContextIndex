@@ -80,6 +80,15 @@ public sealed class AccessScopeResolver(IIdentityDb db, IMemoryCache cache) : IA
                 Channel = channel, ApiKeyId = keyId, ApiKeyScopes = [ApiKeyScopes.Read],
             };
         }
+        if (authMethod == "device")
+        {
+            // A client agent device uploads into its owner's area through the agent protocol only: it reads and manages nothing (defense in
+            // depth; the device token is not accepted outside /api/agent/v1).
+            return userScope with
+            {
+                IsAdministrator = false, CanManageAll = false, ReadableProjects = new HashSet<string>(), ManageableProjects = new HashSet<string>(), Channel = "agent",
+            };
+        }
         if (authMethod == "oauth")
         {
             // Delegated OAuth tokens (remote MCP) are read-only, except that a token with the mcp:write scope lets plugin MCP tools that change
