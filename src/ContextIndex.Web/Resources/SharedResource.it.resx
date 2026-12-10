@@ -2332,11 +2332,14 @@
   <data name="UpdSettings" xml:space="preserve"><value>Impostazioni di verifica degli aggiornamenti</value></data>
   <data name="UpdSettingsHint" xml:space="preserve"><value>Solo gli amministratori vedono e modificano queste impostazioni. Le modifiche vengono registrate nell'audit.</value></data>
   <data name="UpdEnable" xml:space="preserve"><value>Verifica periodicamente</value></data>
-  <data name="UpdEnableHint" xml:space="preserve"><value>Disattivata per impostazione predefinita. Se attivata, il server controlla GitHub Releases all'intervallo scelto.</value></data>
+  <data name="UpdEnableHint" xml:space="preserve"><value>Attivata per impostazione predefinita. Il server controlla GitHub Releases all'intervallo scelto; se disattivata, ContextIndex non effettua alcuna connessione per gli aggiornamenti.</value></data>
   <data name="UpdNotify" xml:space="preserve"><value>Notifica gli amministratori</value></data>
-  <data name="UpdNotifyHint" xml:space="preserve"><value>Mostra una notifica nell'app e un indicatore nella navigazione quando è disponibile una versione più recente.</value></data>
+  <data name="UpdNotifyHint" xml:space="preserve"><value>Quando è disponibile una versione più recente: una notifica nell'app e un indicatore nella navigazione, oltre ai messaggi e-mail, Telegram e webhook delle impostazioni di notifica. La notifica stessa consente di disattivarle.</value></data>
+  <data name="UpdNotificationsTurnedOff" xml:space="preserve"><value>Le notifiche degli aggiornamenti sono disattivate. È possibile riattivarle in Amministrazione → Aggiornamenti.</value></data>
+  <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>È possibile riattivarle in Amministrazione → Aggiornamenti.</value></data>
+  <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Disattiva le notifiche degli aggiornamenti</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canale</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Pre-release propone anche release candidate e beta.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stabile (predefinito) propone solo le versioni finali. Pre-release propone anche release candidate e beta: per provare presto le nuove versioni, ad esempio su un server di staging.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervallo di verifica</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Impostazioni di aggiornamento salvate.</value></data>
@@ -4329,7 +4332,7 @@
   <data name="NtfBody_ai_model_download_failed" xml:space="preserve"><value>Motivo: {1}</value></data>
   <data name="NtfType_update_available" xml:space="preserve"><value>Nuova versione disponibile</value></data>
   <data name="NtfTitle_update_available" xml:space="preserve"><value>ContextIndex {0} è disponibile</value></data>
-  <data name="NtfBody_update_available" xml:space="preserve"><value>Installata: {1}. Aprire Aggiornamenti per le note di rilascio e i passaggi di aggiornamento.</value></data>
+  <data name="NtfBody_update_available" xml:space="preserve"><value>Installata: {1}. Aprire Aggiornamenti per le note di rilascio e i passaggi di aggiornamento. Per non ricevere più questi messaggi, disattivare le notifiche degli aggiornamenti dalla campanella delle notifiche o in Amministrazione → Aggiornamenti, dove è possibile riattivarle.</value></data>
   <data name="NtfType_security_lockout" xml:space="preserve"><value>Blocco dell'accesso</value></data>
   <data name="NtfTitle_security_lockout" xml:space="preserve"><value>Account {0} bloccato dopo accessi non riusciti</value></data>
   <data name="NtfBody_security_lockout" xml:space="preserve"><value>Gli ulteriori tentativi di accesso vengono rifiutati fino al termine del blocco.</value></data>

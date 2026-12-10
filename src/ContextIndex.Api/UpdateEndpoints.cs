@@ -40,7 +40,7 @@ public static class UpdateEndpoints
                 var scope = await http.GetAccessScopeAsync();
                 return Results.Ok(await service.SaveSettingsAsync(settings, scope.DisplayName, scope.UserId, http.RequestAborted));
             })
-            .Audited("updates.settings-changed", "updates").WithSummary("Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited).")
+            .Audited("updates.settings-changed", "updates").WithSummary("Enable or disable the periodic check (on by default on new installations), choose the channel (stable/prerelease), interval and notifications (audited).")
             .Produces<UpdateStatus>();
 
         updates.MapPost("/check", async (HttpContext http, UpdateService service) =>

@@ -149,7 +149,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Bir eklentinin verilerini (tamamını veya projectId ile bir projeninkini) JSON Lines olarak dışa aktarın, lisansı sona erdikten sonra da (denetlenir). | Yönetici |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Bir eklentinin veri deposu kotasını belirleyin (maxMegabytes 1-1048576, maxEntries 1-100000000); ikisi de null: varsayılanlara dönülür. | Yönetici |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Kurulu sürüm, güncelleme ayarları ve son denetimin sonucu (dışarıya istek gönderilmez). | Yönetici |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Periyodik denetimi etkinleştir veya devre dışı bırak (varsayılan olarak kapalı); kanalı (stable/prerelease), aralığı ve bildirimleri seç (denetim kaydına alınır). | Yönetici |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Periyodik denetimi etkinleştir veya devre dışı bırak (yeni kurulumlarda varsayılan olarak açık); kanalı (stable/prerelease), aralığı ve bildirimleri seç (denetim kaydına alınır). | Yönetici |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Yapılandırılmış GitHub deposunda yeni sürümleri şimdi denetle (dışarıya tek bir HTTPS isteği, kurulum verisi gönderilmez; denetim kaydına alınır). | Yönetici |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | Arşiv indirmesinin durumu. | Yönetici |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Denetlenmiş bir sürümün bu platforma ait arşivini indir ve doğrula (SHA256SUMS, boyut, izin verilen HTTPS sunucuları). Arşivi asla kurmaz. | Yönetici |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Periyodik denetimi etkinleştir veya devre dışı bırak (varsayılan olarak kapalı); kanalı (stable/prerelease), aralığı ve bildirimleri seç (denetim kaydına alınır).
+Periyodik denetimi etkinleştir veya devre dışı bırak (yeni kurulumlarda varsayılan olarak açık); kanalı (stable/prerelease), aralığı ve bildirimleri seç (denetim kaydına alınır).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ Periyodik denetimi etkinleştir veya devre dışı bırak (varsayılan olarak ka
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 

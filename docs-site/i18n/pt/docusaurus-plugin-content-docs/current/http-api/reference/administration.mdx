@@ -149,7 +149,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Exportar os dados de um plugin (todos, ou os de um projeto com projectId) como JSON Lines, também depois de terminar a sua licença (auditado). | Administrador |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Definir a quota do armazenamento de dados de um plugin (maxMegabytes 1-1048576, maxEntries 1-100000000); ambos null: regresso aos valores predefinidos. | Administrador |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Versão instalada, definições de atualização e resultado da última verificação (sem pedido de saída). | Administrador |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Ativar ou desativar a verificação periódica (desativada por predefinição), escolher o canal (stable/prerelease), o intervalo e as notificações (auditado). | Administrador |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Ativar ou desativar a verificação periódica (ativada por predefinição nas novas instalações), escolher o canal (stable/prerelease), o intervalo e as notificações (auditado). | Administrador |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Procurar agora versões no repositório GitHub configurado (um pedido HTTPS de saída, sem dados da instalação; auditado). | Administrador |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | Estado da transferência do arquivo. | Administrador |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Transferir e verificar (SHA256SUMS, tamanho, anfitriões HTTPS permitidos) o arquivo desta plataforma de uma versão verificada. Nunca o instala. | Administrador |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Ativar ou desativar a verificação periódica (desativada por predefinição), escolher o canal (stable/prerelease), o intervalo e as notificações (auditado).
+Ativar ou desativar a verificação periódica (ativada por predefinição nas novas instalações), escolher o canal (stable/prerelease), o intervalo e as notificações (auditado).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ Exemplo (Predefinições):
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 

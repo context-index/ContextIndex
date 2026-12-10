@@ -1,6 +1,6 @@
 ---
 title: "Güncellemeler"
-description: "Yüklü sürüm, GitHub Releases üzerinden isteğe bağlı güncelleme denetimi (varsayılan olarak kapalıdır, neler gönderir), ayarları, uygulamadan güncelleme kurma (yeniden başlatma ve otomatik geri alma ile), kapsayıcı yükseltmesi, sürüm notları ve tüm mesajlar."
+description: "Yüklü sürüm, GitHub Releases üzerinden güncelleme denetimi (yeni kurulumlarda varsayılan olarak açıktır, neler gönderir, denetim ve bildirimleri nasıl kapatılır), ayarları, uygulamadan güncelleme kurma (yeniden başlatma ve otomatik geri alma ile), kapsayıcı yükseltmesi, sürüm notları ve tüm mesajlar."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -11,10 +11,17 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Geçerli sürüm** yüklü derlemeyi ve güncelleme tercihlerini gösterir. Kullanılabilir güncellemeler sekmesinde son denetimi ve daha yeni bir sürümü indirme veya yükleme seçeneklerini görebilirsiniz. Geçmiş sekmesinde sürüm notları yer alır.
 
-**Güncellemeler**, ContextIndex'in hangi sürümünün yüklü olduğunu ve yalnızca siz isterseniz daha yeni bir sürümün bulunup bulunmadığını, neler getirdiğini
-ve nasıl yükseltileceğini gösterir. ContextIndex **hiçbir zaman kendiliğinden güncellenmez**: her kurulumu bir yönetici başlatır
-([Güncelleme kurma](#installing-an-update)) ve ContextIndex, bir yönetici denetimi etkinleştirene veya
-<span class="ci-ui" data-key="UpdCheckNow">Şimdi denetle</span> düğmesine basana kadar **güncellemeler için internete bağlantı kurmaz**.
+**Güncellemeler**, ContextIndex'in hangi sürümünün yüklü olduğunu, daha yeni bir sürümün bulunup bulunmadığını, neler getirdiğini ve nasıl
+yükseltileceğini gösterir. ContextIndex **hiçbir zaman kendiliğinden güncellenmez**: her kurulumu bir yönetici başlatır ([Güncelleme kurma](#installing-an-update)).
+
+Yeni bir kurulumda **güncelleme denetimi varsayılan olarak açıktır**: sunucu her denetim aralığında (24 saat) bir kez, hangi sürümlerin bulunduğunu
+GitHub'a sorar; bunu proje, kullanıcı veya kurulum verisi içermeyen tek bir istekle yapar ([neler gönderir](#update-check)). Daha yeni bir sürüm
+bulunduğunda yöneticiler bilgilendirilir ve bildirimin kendisi bu bildirimleri kapatmayı önerir
+([Güncelleme bildirimlerini kapatma](#turning-off-update-notifications)). **Güncellemeler için internete hiç bağlantı kurulmaması** için
+[Ayarlar](#settings) altında <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> seçeneğini kapatın veya denetimi tüm dağıtım için
+`ContextIndex:Updates:Allowed=false` ile yasaklayın ([Yapılandırma](#configuration)). Denetimin varsayılan olarak kapalı olduğu bir sürümden
+yükseltilen bir kurulumda denetim, bir yönetici açana kadar kapalı kalır; bir yöneticinin kaydettiği bir ayar yükseltmeyle hiçbir zaman
+değiştirilmez.
 
 Kenar çubuğunda **Yönetim → Güncellemeler** altında açın (adres: `/admin/updates`). Yalnızca yöneticiler görebilir. Denetim daha yeni bir
 sürüm bulduğunda ve bildirimler açık olduğunda, bu öğede <span class="ci-ui" data-key="RnBadgeNew">Yeni</span> işareti görünür.
@@ -45,8 +52,8 @@ Alt başlıkta <span class="ci-ui" data-key="UpdSubtitle">Yüklü sürüm, iste�
 
 | Mesaj | Ne zaman |
 |---|---|
-| <span class="ci-ui" data-key="UpdOffByDefault">Güncelleme denetimi kapalı: siz aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</span> | Varsayılan durum: hiç denetlenmemiş, düzenli denetim kapalı. |
-| <span class="ci-ui" data-key="UpdNeverChecked">Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</span> | Etkinleştirilmiş, ancak ilk denetim henüz çalışmamış. |
+| <span class="ci-ui" data-key="UpdOffByDefault">Güncelleme denetimi kapalı: siz aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</span> | Düzenli denetim kapalı ve henüz hiç denetim çalışmamış: bir yönetici denetimi kapatmış veya kurulum, denetimin varsayılan olarak kapalı olduğu bir sürümden yükseltilmiş. |
+| <span class="ci-ui" data-key="UpdNeverChecked">Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</span> | Etkinleştirilmiş (yeni bir kurulumun varsayılanı), ancak ilk denetim henüz çalışmamış; başlatmadan kısa süre sonra çalışır. |
 | <span class="ci-ui">ContextIndex … güncel.</span> | Son denetim daha yeni bir sürüm bulamadı. |
 | <span class="ci-ui">ContextIndex … kullanılabilir. Yüklü: ….</span> | Daha yeni bir sürüm var; [yükseltme bölümü](#upgrading) görünür. |
 | <span class="ci-ui">ContextIndex … kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: …. Güncellemeyi yakında planlayın.</span> | Daha yeni bir sürüm (en son sürüm veya aradaki bir sürüm) bir [güvenlik sürümüdür](#security-releases); uyarı olarak gösterilir. |
@@ -76,6 +83,41 @@ daha belirgin biçimde işaretlenir:
 
 Bunun için başka hiçbir şey gönderilmez veya alınmaz: işaret, denetimin zaten elinde bulunan notlardan okunur. Bakım sorumluları `### Security`
 bölümünü yalnızca gerçek güvenlik düzeltmeleri için kullanır; böylece uyarı anlamını korur.
+
+## Güncelleme bildirimlerini kapatma {#turning-off-update-notifications}
+
+Bildirim zilindeki güncelleme bildirimi doğrudan <span class="ci-ui" data-key="UpdTurnOffNotifications">Güncelleme bildirimlerini kapat</span> düğmesini
+ve <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Bunları Yönetim → Güncellemeler altından yeniden açabilirsiniz.</span> satırını sunar.
+Düğmeyi yalnızca yöneticiler görür.
+
+<Screenshot
+  name="updates/notification-turn-off"
+  alt="Bildirim zilindeki güncelleme bildirimi; Güncelleme bildirimlerini kapat düğmesi ve bildirimlerin nasıl yeniden açılacağı"
+  marks={[
+    {n: 1, region: 'turn-off'},
+    {n: 2, region: 'hint'},
+  ]}
+  pending
+/>
+
+1. <span class="ci-ui" data-key="UpdTurnOffNotifications">Güncelleme bildirimlerini kapat</span>: güncelleme bildirimlerini onay istemeden
+   hemen kapatır.
+2. <span class="ci-ui" data-key="UpdTurnOffNotificationsHint">Bunları Yönetim → Güncellemeler altından yeniden açabilirsiniz.</span>
+
+Düğmeye basmak <span class="ci-ui" data-key="UpdNotify">Yöneticileri bilgilendir</span> seçeneğini kapatır (bkz. [Ayarlar](#settings)) ve
+<span class="ci-ui" data-key="UpdNotificationsTurnedOff">Güncelleme bildirimleri kapatıldı. Bunları Yönetim → Güncellemeler altından yeniden açın.</span> mesajını gösterir. Bundan sonra:
+
+- güncelleme bildirimi zilden kaybolur (tüm yöneticiler için) ve yeni sürümlerle ilgili e-posta, Telegram ve webhook iletileri
+  gönderilmez;
+- güncelleme denetiminin kendisi çalışmaya devam eder: bu sayfa yeni sürümleri ve notlarını göstermeyi sürdürür. Denetimi de durdurmak için
+  <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> seçeneğini kapatın.
+
+Değişiklik [denetim günlüğüne](./security-and-audit) `updates.settings-changed` olarak, `Notify: true → false` ve düğmeye basan
+yöneticiyle birlikte kaydedilir. Bildirimleri geri almak için **Yönetim → Güncellemeler** altında <span class="ci-ui" data-key="UpdNotify">Yöneticileri bilgilendir</span>
+seçeneğini yeniden açıp kaydedin. E-posta, Telegram ve webhook iletileri aynı açıklamayla biter:
+<span class="ci-msg" data-key="NtfBody_update_available" data-quote="partial">Bu iletileri durdurmak için güncelleme bildirimlerini bildirim zilinden veya Yönetim → Güncellemeler altından kapatın; oradan yeniden açabilirsiniz.</span>
+HTTP API ve CLI üzerinden aynı işlem `"notify": false` ile `PUT /api/v1/admin/updates/settings` veya
+`contextindex updates settings --set notify=false` komutudur.
 
 <Screenshot
   name="updates/security-release"
@@ -122,8 +164,13 @@ gömülü olan notlar, herhangi bir ağ bağlantısı olmadan gösterilir.
 
 <span class="ci-ui" data-key="UpdPrivacyHint">Denetim, bu deponun GitHub Releases API'sine tek bir HTTPS isteği gönderir. İstek proje, kullanıcı veya kurulum verisi içermez.</span>
 Daha açık olarak: genel bir kullanıcı aracısı (`ContextIndex-UpdateCheck/1`) ve koşullu bir `If-None-Match` üst bilgisiyle, kimlik bilgileri olmadan
-tek bir `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` isteği gönderilir. Sonuç yönetim veritabanında
+tek bir `GET https://api.github.com/repos/<owner>/<repo>/releases?per_page=30` isteği gönderilir. İstek ne yüklü sürümü ne de bu
+kurulumun bir tanımlayıcısını içerir; GitHub, her HTTPS isteğinde olduğu gibi sunucunun genel IP adresini görür. Sonuç yönetim veritabanında
 saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından yeni bir istek gönderilmeden çalışır.
+
+**Ne zaman gönderilir:** <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> açıkken (yeni bir kurulumun varsayılanı), başlatmadan
+kısa süre sonra ve ardından her denetim aralığında bir kez; ayrıca bir yönetici <span class="ci-ui" data-key="UpdCheckNow">Şimdi denetle</span> düğmesine her bastığında.
+Seçenek kapalıyken yalnızca *Şimdi denetle* gönderir; `ContextIndex:Updates:Allowed=false` ile hiçbir zaman gönderilmez.
 
 ## Ayarlar {#settings}
 
@@ -143,9 +190,9 @@ saklanır; böylece sayfa ve *Yeni* işareti, yeniden başlatmanın ardından ye
 
 | # | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> | kapalı | | <span class="ci-ui" data-key="UpdEnableHint">Varsayılan olarak kapalı. Açık olduğunda sunucu, seçilen aralıkta GitHub Releases'i denetler.</span> Yapılandırma denetimleri yasakladığında devre dışıdır. |
-| 2 | <span class="ci-ui" data-key="UpdNotify">Yöneticileri bilgilendir</span> | açık | | <span class="ci-ui" data-key="UpdNotifyHint">Daha yeni bir sürüm mevcut olduğunda uygulama içi bir bildirim ve gezinmede bir işaret gösterir.</span> Yalnızca yöneticiler için, saklanan sonuçtan (ağ bağlantısı olmadan). |
-| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> | <span class="ci-ui" data-key="UpdChannelHint">Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar.</span> |
+| 1 | <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> | açık (yeni kurulumlar) | | <span class="ci-ui" data-key="UpdEnableHint">Varsayılan olarak açık. Sunucu, seçilen aralıkta GitHub Releases'i denetler; kapatırsanız ContextIndex güncellemeler için hiçbir bağlantı kurmaz.</span> Denetimin varsayılan olarak kapalı olduğu bir sürümden yükseltilen bir kurulumda denetim kapalı kalır. Yapılandırma denetimleri yasakladığında devre dışıdır. |
+| 2 | <span class="ci-ui" data-key="UpdNotify">Yöneticileri bilgilendir</span> | açık | | <span class="ci-ui" data-key="UpdNotifyHint">Daha yeni bir sürüm mevcut olduğunda: uygulama içi bir bildirim ve gezinmede bir işaret, ayrıca bildirim ayarlarındaki e-posta, Telegram ve webhook iletileri. Bildirimin kendisi bunları kapatmayı önerir.</span> Yalnızca yöneticiler için, saklanan sonuçtan (ağ bağlantısı olmadan). Bkz. [Güncelleme bildirimlerini kapatma](#turning-off-update-notifications). |
+| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> | <span class="ci-ui" data-key="UpdChannelHint">Kararlı (varsayılan) yalnızca nihai sürümleri sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Denetim aralığı</span> | 24 saat | 6–168 saat | Düzenli denetimin ne sıklıkla çalıştığı. |
 | 5 | <span class="ci-ui" data-key="Save">Kaydet</span> | | | Bir değişiklikten sonra beliren kaydetme çubuğunda, <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> düğmesinin yanında. Dört ayarın tümünü kaydeder: <span class="ci-ui" data-key="UpdSettingsSaved">Güncelleme ayarları kaydedildi.</span> |
 
@@ -375,8 +422,11 @@ Denetimlerin mümkün olup olmadığını dağıtım belirler (`ContextIndex:Upd
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Çevrimdışı bir kurulum.** Denetimi kapalı bırakın; emin olmak için `ContextIndex:Updates:Allowed` ayarını `false` olarak ayarlayın.
-- **Bir sürümün yayımlandığından haberdar olun.** *Düzenli olarak denetle* ve *Yöneticileri bilgilendir* seçeneklerini açın; *Yeni* işareti ve bir bildirim görünür.
+- **Çevrimdışı bir kurulum.** *Düzenli olarak denetle* seçeneğini kapatın; emin olmak için `ContextIndex:Updates:Allowed` ayarını `false` olarak ayarlayın.
+- **Bir sürümün yayımlandığından haberdar olun.** Varsayılanları koruyun (*Düzenli olarak denetle* ve *Yöneticileri bilgilendir* açık); *Yeni* işareti ve
+  bir bildirim görünür.
+- **Bildirim almadan sürümlerden haberdar olun.** Bildirimdeki *Güncelleme bildirimlerini kapat* düğmesine basın (veya *Yöneticileri
+  bilgilendir* seçeneğini kapatın); denetim çalışmaya devam eder ve bu sayfa yeni sürümleri gösterir.
 - **Sürüm adaylarını bir hazırlık sunucusunda test edin.** Orada *Ön sürüm*, üretimde ise *Kararlı* kanalını seçin.
 - **Bir Windows veya Linux hizmetini terminal olmadan güncelleyin.** Hizmet hesabına program klasörünü bir kez verin (bkz.
   [yukarıdaki bölüm](#when-a-server-cannot-install-by-itself)), ardından *Güncellemeyi kur* ve *Yeniden başlat ve kur*.
