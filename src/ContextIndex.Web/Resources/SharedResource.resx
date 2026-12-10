@@ -7927,10 +7927,10 @@
   <data name="AgentDisabledForUser" xml:space="preserve"><value>An administrator has not switched the client agent on yet. Your devices and folders stay listed below.</value></data>
   <data name="AgentNotAllowed" xml:space="preserve"><value>The client agent policy does not include your account. Ask an administrator for access.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>Download</value></data>
-  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server&apos;s version. Unpack the archive and run contextindex-agent from a terminal.</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>The client agent for this server's version. Unpack the archive and run contextindex-agent from a terminal.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>Download for {0} ({1})</value></data>
   <data name="AgentDownloadOther" xml:space="preserve"><value>Other platforms</value></data>
-  <data name="AgentDownloadVerify" xml:space="preserve"><value>Check the download against the release&apos;s checksum file:</value></data>
+  <data name="AgentDownloadVerify" xml:space="preserve"><value>Check the download against the release's checksum file:</value></data>
   <data name="AgentConnectTitle" xml:space="preserve"><value>Connect a computer</value></data>
   <data name="AgentConnectHint" xml:space="preserve"><value>Create a one-time enrollment code and enter it in the client agent. The code is valid for {0} minutes and works once.</value></data>
   <data name="AgentCreateCode" xml:space="preserve"><value>Create enrollment code</value></data>
@@ -8000,7 +8000,7 @@
   <data name="AgentPersonalProjects" xml:space="preserve"><value>Personal projects</value></data>
   <data name="AgentNoAreas" xml:space="preserve"><value>No personal areas yet</value></data>
   <data name="AgentAllDevices" xml:space="preserve"><value>All devices</value></data>
-  <data name="AgentAllDevicesHint" xml:space="preserve"><value>Every user&apos;s client agent devices (metadata only). Revoking a device stops its sync at once.</value></data>
+  <data name="AgentAllDevicesHint" xml:space="preserve"><value>Every user's client agent devices (metadata only). Revoking a device stops its sync at once.</value></data>
   <data name="AgentFilterByUser" xml:space="preserve"><value>Filter by user or device</value></data>
   <data name="AgentNoDevicesAdmin" xml:space="preserve"><value>No client agent devices</value></data>
   <data name="AgentAdminRevokeConfirm" xml:space="preserve"><value>Revoke the device {0} of {1}? Its client agent stops syncing at once.</value></data>
@@ -8024,7 +8024,7 @@
   <data name="AgentPolicyFiles" xml:space="preserve"><value>Files</value></data>
   <data name="AgentPolicyFilesHint" xml:space="preserve"><value>What the client agent leaves on the computer.</value></data>
   <data name="AgentPolicyExclusions" xml:space="preserve"><value>Additional exclusions</value></data>
-  <data name="AgentPolicyExclusionsHint" xml:space="preserve"><value>One pattern per line, .gitignore syntax; in addition to the server&apos;s global exclusions.</value></data>
+  <data name="AgentPolicyExclusionsHint" xml:space="preserve"><value>One pattern per line, .gitignore syntax; in addition to the server's global exclusions.</value></data>
   <data name="AgentPolicySecretScan" xml:space="preserve"><value>Files that look like they contain a secret</value></data>
   <data name="AgentSecretScan_skip" xml:space="preserve"><value>Skip and report (nothing leaves the computer)</value></data>
   <data name="AgentSecretScan_warn" xml:space="preserve"><value>Upload and warn</value></data>
@@ -8035,7 +8035,7 @@
   <data name="AgentPolicyInstallerDays" xml:space="preserve"><value>Installer code validity (days)</value></data>
   <data name="AgentPolicyTokenRotation" xml:space="preserve"><value>Rotate device tokens after (days)</value></data>
   <data name="AgentPolicyInactiveDays" xml:space="preserve"><value>Revoke inactive devices after (days)</value></data>
-  <data name="AgentPolicyOffboarding" xml:space="preserve"><value>Keep a deleted user&apos;s area (days)</value></data>
+  <data name="AgentPolicyOffboarding" xml:space="preserve"><value>Keep a deleted user's area (days)</value></data>
   <data name="AgentPolicyIndexing" xml:space="preserve"><value>Personal indexing</value></data>
   <data name="AgentPolicyIndexingHint" xml:space="preserve"><value>Personal projects are indexed in their own lane, so company projects are never starved.</value></data>
   <data name="AgentPolicyConcurrentRuns" xml:space="preserve"><value>Personal runs at the same time</value></data>
@@ -8043,7 +8043,7 @@
   <data name="AgentPolicyDebounce" xml:space="preserve"><value>Wait after a sync</value></data>
   <data name="AgentPolicyStorage" xml:space="preserve"><value>Database of a personal project</value></data>
   <data name="AgentStorage_sqlite" xml:space="preserve"><value>A dedicated SQLite database</value></data>
-  <data name="AgentStorage_default" xml:space="preserve"><value>The installation&apos;s default</value></data>
+  <data name="AgentStorage_default" xml:space="preserve"><value>The installation's default</value></data>
   <data name="AgentPolicyUpdates" xml:space="preserve"><value>Updates</value></data>
   <data name="AgentPolicyAutoUpdate" xml:space="preserve"><value>Agent updates</value></data>
   <data name="AgentAutoUpdate_off" xml:space="preserve"><value>Off</value></data>

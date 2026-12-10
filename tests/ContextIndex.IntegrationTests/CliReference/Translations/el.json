@@ -872,5 +872,18 @@
   "Also revoked devices.": "Και οι ανακληθείσες συσκευές.",
   "Rename a client agent device.": "Μετονομασία μιας συσκευής του πράκτορα πελάτη.",
   "The new name (1-64 characters).": "Το νέο όνομα (1-64 χαρακτήρες).",
-  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη)."
+  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη).",
+  "Show the client agent policy (administrators).": "Εμφάνιση της πολιτικής του πράκτορα πελάτη (διαχειριστές).",
+  "Change the client agent policy (administrators; options left out keep their value).": "Αλλαγή της πολιτικής του πράκτορα πελάτη (διαχειριστές· οι επιλογές που παραλείπονται διατηρούν την τιμή τους).",
+  "Switch the client agent on or off.": "Ενεργοποίηση ή απενεργοποίηση του πράκτορα πελάτη.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Ρόλοι που μπορούν να τον χρησιμοποιούν, χωρισμένοι με κόμμα (κενό: χωρίς περιορισμό ανά ρόλο).",
+  "Identity-provider groups that may use it, comma-separated.": "Ομάδες του παρόχου ταυτότητας που μπορούν να τον χρησιμοποιούν, χωρισμένες με κόμμα.",
+  "User ids or user names that may use it, comma-separated.": "Αναγνωριστικά ή ονόματα χρηστών που μπορούν να τον χρησιμοποιούν, χωρισμένα με κόμμα.",
+  "Storage quota per user in MB.": "Όριο αποθηκευτικού χώρου ανά χρήστη σε MB.",
+  "Largest file the agent uploads, in MB.": "Το μεγαλύτερο αρχείο που αποστέλλει ο πράκτορας, σε MB.",
+  "Devices per user.": "Συσκευές ανά χρήστη.",
+  "Synced folders per user.": "Συγχρονισμένοι φάκελοι ανά χρήστη.",
+  "How long an enrollment code is valid, in minutes.": "Πόσο διαρκεί η ισχύς ενός κωδικού εγγραφής, σε λεπτά.",
+  "What the agent does with a file that looks like it contains a secret.": "Τι κάνει ο πράκτορας με ένα αρχείο που φαίνεται να περιέχει μυστικό.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Ένα αρχείο JSON με ολόκληρη την πολιτική (όπως την εμφανίζει το agents policy show --json)· οι άλλες επιλογές την αλλάζουν επιπλέον."
 }

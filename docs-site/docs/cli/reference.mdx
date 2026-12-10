@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-412 commands in 52 groups.
+414 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -137,6 +137,8 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`agents devices list`](#agents-devices-list) | Remote | List client agent devices (yours; --all every user's for administrators). |
 | [`agents devices rename`](#agents-devices-rename) | Remote | Rename a client agent device. |
 | [`agents devices revoke`](#agents-devices-revoke) | Remote | Revoke a client agent device: its token stops working at once (administrators: any user's device). |
+| [`agents policy show`](#agents-policy-show) | Remote | Show the client agent policy (administrators). |
+| [`agents policy set`](#agents-policy-set) | Remote | Change the client agent policy (administrators; options left out keep their value). |
 | [`models list`](#models-list) | Local or remote | Embedding models (built-in catalog and Hugging Face) and whether they are installed. |
 | [`models download`](#models-download) | Local or remote | Download a built-in embedding model (default: multilingual-e5-small); license terms need --accept-license. |
 | [`models verify`](#models-verify) | Local or remote | Verify the files of an installed embedding model against their hashes (exit 1 when they do not match). |
@@ -2734,6 +2736,48 @@ contextindex agents devices revoke <id>
 | Mode | Remote |
 | HTTP API | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
 | Audited | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+Show the client agent policy (administrators).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `GET /api/v1/admin/client-agents/policy` |
+| Audited | None |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+Change the client agent policy (administrators; options left out keep their value).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| Mode | Remote |
+| HTTP API | `PUT /api/v1/admin/client-agents/policy` |
+| Audited | `agent.policy-changed` |
+
+| Option | Description |
+|---|---|
+| `--enabled <true\|false>` | Switch the client agent on or off. |
+| `--allowed-roles <list>` | Roles that may use it, comma-separated (empty: no restriction by role). |
+| `--allowed-groups <list>` | Identity-provider groups that may use it, comma-separated. |
+| `--allowed-users <list>` | User ids or user names that may use it, comma-separated. |
+| `--quota-mb <number>` | Storage quota per user in MB. |
+| `--max-file-mb <number>` | Largest file the agent uploads, in MB. |
+| `--max-devices <number>` | Devices per user. |
+| `--max-folders <number>` | Synced folders per user. |
+| `--code-minutes <number>` | How long an enrollment code is valid, in minutes. |
+| `--secret-scan <skip\|warn\|off>` | What the agent does with a file that looks like it contains a secret. |
+| `--file <path>` | A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further. |
 
 ## `models` {#models}
 

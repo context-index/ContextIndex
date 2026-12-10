@@ -872,5 +872,18 @@
   "Also revoked devices.": "Incluir também os dispositivos revogados.",
   "Rename a client agent device.": "Mudar o nome de um dispositivo do agente cliente.",
   "The new name (1-64 characters).": "O novo nome (1 a 64 caracteres).",
-  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Revogar um dispositivo do agente cliente: o seu token deixa de funcionar de imediato (administradores: o dispositivo de qualquer utilizador)."
+  "Revoke a client agent device: its token stops working at once (administrators: any user's device).": "Revogar um dispositivo do agente cliente: o seu token deixa de funcionar de imediato (administradores: o dispositivo de qualquer utilizador).",
+  "Show the client agent policy (administrators).": "Mostrar a política do agente cliente (administradores).",
+  "Change the client agent policy (administrators; options left out keep their value).": "Alterar a política do agente cliente (administradores; as opções omitidas mantêm o seu valor).",
+  "Switch the client agent on or off.": "Ativar ou desativar o agente cliente.",
+  "Roles that may use it, comma-separated (empty: no restriction by role).": "Funções que o podem usar, separadas por vírgulas (vazio: sem restrição por função).",
+  "Identity-provider groups that may use it, comma-separated.": "Grupos do fornecedor de identidade que o podem usar, separados por vírgulas.",
+  "User ids or user names that may use it, comma-separated.": "Identificadores ou nomes de utilizador que o podem usar, separados por vírgulas.",
+  "Storage quota per user in MB.": "Quota de armazenamento por utilizador em MB.",
+  "Largest file the agent uploads, in MB.": "Maior ficheiro que o agente envia, em MB.",
+  "Devices per user.": "Dispositivos por utilizador.",
+  "Synced folders per user.": "Pastas sincronizadas por utilizador.",
+  "How long an enrollment code is valid, in minutes.": "Durante quanto tempo um código de registo é válido, em minutos.",
+  "What the agent does with a file that looks like it contains a secret.": "O que o agente faz com um ficheiro que parece conter um segredo.",
+  "A JSON file with the whole policy (as printed by agents policy show --json); the other options change it further.": "Um ficheiro JSON com a política completa (tal como a mostra agents policy show --json); as outras opções alteram-na ainda."
 }

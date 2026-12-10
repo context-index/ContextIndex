@@ -19,6 +19,8 @@ agent's own protocol under `/api/agent/v1` (enrollment, handshake, token rotatio
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Revoke one of your client agent devices: its device token stops working with its next request. | Session |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Every user's client agent devices (metadata only: owner, name, platform, agent version, enrolled, last seen, revoked). | Administrator |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Revoke any user's client agent device: its device token stops working with its next request. | Administrator |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates. | Administrator |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Replace the client agent policy (validated; field errors name the property to change; audited old → new). | Administrator |
 
 ## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
 
@@ -296,6 +298,79 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/%3Cid%3E"
 ```
 
+## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
+
+The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates.
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
+
+Replace the client agent policy (validated; field errors name the property to change; audited old → new).
+
+| | |
+|---|---|
+| Access | Administrator: the administrator role (browser session, or an API key of an administrator with the `admin` scope). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `admin`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `application/json` | [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
 ## Schemas {#schemas}
 
 The JSON objects of the requests and responses on this page. Property names are `camelCase`; properties whose value is `null` are left out of responses.
@@ -317,6 +392,42 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `tokenIssuedAt` | string (date-time) | yes |  |
 | `revokedAt` | string (date-time), nullable | yes |  |
 | `revokedReason` | string, nullable | yes |  |
+
+### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `maxConcurrentRuns` | integer (int32) | no |  |
+| `cpuLimitPercent` | integer (int32) | no |  |
+| `debounceSeconds` | integer (int32) | no |  |
+| `storageProvider` | string | no |  |
+
+### `ClientAgentPolicy` {#schema-clientagentpolicy}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | no |  |
+| `allowedRoles` | array of string | no |  |
+| `allowedGroups` | array of string | no |  |
+| `allowedUsers` | array of string | no |  |
+| `quotaBytesPerUser` | integer (int64) | no |  |
+| `maxFileBytes` | integer (int64) | no |  |
+| `maxFilesPerSource` | integer (int32) | no |  |
+| `maxSourcesPerUser` | integer (int32) | no |  |
+| `maxDevicesPerUser` | integer (int32) | no |  |
+| `extraExcludePatterns` | array of string | no |  |
+| `secretScan` | string | no |  |
+| `enrollmentCodeMinutes` | integer (int32) | no |  |
+| `installerCodeDays` | integer (int32) | no |  |
+| `tokenRotationDays` | integer (int32) | no |  |
+| `deviceInactiveDays` | integer (int32) | no |  |
+| `offboardingRetentionDays` | integer (int32) | no |  |
+| `adminContentAccess` | boolean | no |  |
+| `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | no |  |
+| `autoUpdate` | string | no |  |
+| `minimumAgentVersion` | string, nullable | no |  |
+| `changedAt` | string (date-time), nullable | no |  |
+| `changedBy` | string, nullable | no |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 

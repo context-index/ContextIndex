@@ -11,7 +11,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 
 **Local**: en este proceso, sobre el directorio de datos (sin servidor ni clave de API). **Remoto**: la API HTTP de un servidor en ejecución (`--server` o `CONTEXTINDEX_SERVER` y una clave de API). Todos los comandos aceptan además `--json` (salida JSON), `--help` y, en modo local, `--data`; los comandos remotos aceptan `--server` y `--api-key-file`; los comandos que modifican algo aceptan `--yes` (confirmar sin preguntar).
 
-412 comandos en 52 grupos.
+414 comandos en 52 grupos.
 
 | Comando | Modo | Resumen |
 |---|---|---|
@@ -137,6 +137,8 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`agents devices list`](#agents-devices-list) | Remoto | Listar los dispositivos del agente cliente (los suyos; con --all los de todos los usuarios, para administradores). |
 | [`agents devices rename`](#agents-devices-rename) | Remoto | Cambiar el nombre de un dispositivo del agente cliente. |
 | [`agents devices revoke`](#agents-devices-revoke) | Remoto | Revocar un dispositivo del agente cliente: su token deja de funcionar de inmediato (administradores: el dispositivo de cualquier usuario). |
+| [`agents policy show`](#agents-policy-show) | Remoto | Mostrar la política del agente cliente (administradores). |
+| [`agents policy set`](#agents-policy-set) | Remoto | Cambiar la política del agente cliente (administradores; las opciones omitidas conservan su valor). |
 | [`models list`](#models-list) | Local o remoto | Modelos de embeddings (catálogo integrado y Hugging Face) y si están instalados. |
 | [`models download`](#models-download) | Local o remoto | Descarga un modelo de embeddings integrado (predeterminado: multilingual-e5-small); las condiciones de licencia requieren --accept-license. |
 | [`models verify`](#models-verify) | Local o remoto | Verifica los archivos de un modelo de embeddings instalado con sus hashes (salida 1 si no coinciden). |
@@ -2734,6 +2736,48 @@ contextindex agents devices revoke <id>
 | Modo | Remoto |
 | API HTTP | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` |
 | Auditado | `agent.device-revoked` |
+
+### `contextindex agents policy show` {#agents-policy-show}
+
+Mostrar la política del agente cliente (administradores).
+
+```text
+contextindex agents policy show
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| API HTTP | `GET /api/v1/admin/client-agents/policy` |
+| Auditado | Ninguno |
+
+### `contextindex agents policy set` {#agents-policy-set}
+
+Cambiar la política del agente cliente (administradores; las opciones omitidas conservan su valor).
+
+```text
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--file <path>]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| API HTTP | `PUT /api/v1/admin/client-agents/policy` |
+| Auditado | `agent.policy-changed` |
+
+| Opción | Descripción |
+|---|---|
+| `--enabled <true\|false>` | Activar o desactivar el agente cliente. |
+| `--allowed-roles <list>` | Roles que pueden usarlo, separados por comas (vacío: sin restricción por rol). |
+| `--allowed-groups <list>` | Grupos del proveedor de identidad que pueden usarlo, separados por comas. |
+| `--allowed-users <list>` | Identificadores o nombres de usuario que pueden usarlo, separados por comas. |
+| `--quota-mb <number>` | Cuota de almacenamiento por usuario en MB. |
+| `--max-file-mb <number>` | Archivo más grande que sube el agente, en MB. |
+| `--max-devices <number>` | Dispositivos por usuario. |
+| `--max-folders <number>` | Carpetas sincronizadas por usuario. |
+| `--code-minutes <number>` | Cuánto tiempo es válido un código de registro, en minutos. |
+| `--secret-scan <skip\|warn\|off>` | Qué hace el agente con un archivo que parece contener un secreto. |
+| `--file <path>` | Un archivo JSON con la política completa (tal como la imprime agents policy show --json); las demás opciones la modifican además. |
 
 ## `models` {#models}
 

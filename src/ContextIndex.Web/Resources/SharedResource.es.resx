@@ -7912,7 +7912,7 @@
   <data name="AgentUnavailableTitle" xml:space="preserve"><value>El agente cliente no está disponible</value></data>
   <data name="AgentNotOffered" xml:space="preserve"><value>Este servidor no ofrece el agente cliente: solo está disponible en un servidor de equipo (modo Central).</value></data>
   <data name="AgentDisabledForUser" xml:space="preserve"><value>Ningún administrador ha activado todavía el agente cliente. Sus dispositivos y carpetas siguen listados abajo.</value></data>
-  <data name="AgentNotAllowed" xml:space="preserve"><value>La política del agente cliente no incluye su cuenta. Pida acceso a un administrador.</value></data>
+  <data name="AgentNotAllowed" xml:space="preserve"><value>La directiva del agente cliente no incluye su cuenta. Pida acceso a un administrador.</value></data>
   <data name="AgentDownloadTitle" xml:space="preserve"><value>Descarga</value></data>
   <data name="AgentDownloadHint" xml:space="preserve"><value>El agente cliente para la versión de este servidor. Descomprima el archivo y ejecute contextindex-agent desde un terminal.</value></data>
   <data name="AgentDownloadFor" xml:space="preserve"><value>Descargar para {0} ({1})</value></data>
@@ -7969,13 +7969,13 @@
   <data name="AgentAdminSubtitle" xml:space="preserve"><value>Los empleados sincronizan carpetas de sus ordenadores en proyectos personales privados. Usted ve los dispositivos y el uso, nunca su contenido.</value></data>
   <data name="AgentAdminNotOffered" xml:space="preserve"><value>El agente cliente solo está disponible en un servidor de equipo (modo Central). Este servidor funciona en modo Local.</value></data>
   <data name="AgentNoticeTitle" xml:space="preserve"><value>Novedad: el agente cliente (desactivado)</value></data>
-  <data name="AgentNoticeBody" xml:space="preserve"><value>Con el agente cliente, los empleados sincronizan carpetas de sus ordenadores en proyectos personales en los que solo ellos pueden buscar. Permanece desactivado hasta que usted lo active en la política y elija quién puede usarlo.</value></data>
-  <data name="AgentNoticeOpenPolicy" xml:space="preserve"><value>Abrir la política</value></data>
+  <data name="AgentNoticeBody" xml:space="preserve"><value>Con el agente cliente, los empleados sincronizan carpetas de sus ordenadores en proyectos personales en los que solo ellos pueden buscar. Permanece desactivado hasta que usted lo active en la directiva y elija quién puede usarlo.</value></data>
+  <data name="AgentNoticeOpenPolicy" xml:space="preserve"><value>Abrir la directiva</value></data>
   <data name="AgentNoticeDocs" xml:space="preserve"><value>Documentación</value></data>
   <data name="AgentNoticeDismiss" xml:space="preserve"><value>Descartar</value></data>
   <data name="AgentTabOverview" xml:space="preserve"><value>Resumen</value></data>
   <data name="AgentTabDevices" xml:space="preserve"><value>Dispositivos</value></data>
-  <data name="AgentTabPolicy" xml:space="preserve"><value>Política</value></data>
+  <data name="AgentTabPolicy" xml:space="preserve"><value>Directiva</value></data>
   <data name="AgentStatDevices" xml:space="preserve"><value>Dispositivos</value></data>
   <data name="AgentStatActive24h" xml:space="preserve"><value>Activos en 24 horas</value></data>
   <data name="AgentStatUsers" xml:space="preserve"><value>Usuarios</value></data>
@@ -8038,5 +8038,5 @@
   <data name="AgentAutoUpdate_auto" xml:space="preserve"><value>Automáticas</value></data>
   <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Versión mínima del agente</value></data>
   <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Los agentes más antiguos se rechazan. Vacío: cualquier versión.</value></data>
-  <data name="AgentPolicySaved" xml:space="preserve"><value>Se ha guardado la política del agente cliente.</value></data>
+  <data name="AgentPolicySaved" xml:space="preserve"><value>Se ha guardado la directiva del agente cliente.</value></data>
 </root>
