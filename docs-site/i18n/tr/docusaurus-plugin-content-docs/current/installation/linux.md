@@ -34,8 +34,8 @@ ContextIndex'i sürekli sunan bir makine için doğru seçimdir. Aşağıdaki 1 
 
 | Paket | Dağıtımlar | Mimariler |
 |---|---|---|
-| `contextindex-0.9.0-beta.1-linux-x64.deb`, `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 ve Ubuntu (test edildi) ile uyumlu olanlar | x86-64, ARM64 |
-| `contextindex-0.9.0-beta.1-linux-x64.rpm`, `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora ve AlmaLinux 9 (test edildi), RHEL 9 ve uyumlu olanlar | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.3-linux-x64.deb`, `contextindex-0.9.0-beta.3-linux-arm64.deb` | Debian 12 ve Ubuntu (test edildi) ile uyumlu olanlar | x86-64, ARM64 |
+| `contextindex-0.9.0-beta.3-linux-x64.rpm`, `contextindex-0.9.0-beta.3-linux-arm64.rpm` | Fedora ve AlmaLinux 9 (test edildi), RHEL 9 ve uyumlu olanlar | x86-64, ARM64 |
 
 Paketler systemd gerektirir ve kitaplıklarını bağımlılık olarak bildirir (paket yöneticisi bunları kurar); GPU kitaplıkları yalnızca
 önerilir. **Sınırlama:** `linux-arm64` üzerinde yerel yapay zekâ sohbeti glibc 2.38 gerektirir (llama.cpp kitaplıkları); Debian 12 veya RHEL 9 ve türevleri gibi
@@ -51,13 +51,13 @@ daha eski bir glibc'de yalnızca yerel sohbet modelleri yüklenemez, geri kalan 
 2. Paket yöneticisiyle kurun. Debian ve Ubuntu:
 
    ```bash
-   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb      # linux-arm64.deb on ARM64
    ```
 
    Fedora, RHEL ve uyumlu dağıtımlar:
 
    ```bash
-   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm      # linux-arm64.rpm on ARM64
    ```
 
 3. Hizmeti denetleyin ve yeni bir kurulumun tek kullanımlık kurulum belirtecini günlükten (journal) okuyun:

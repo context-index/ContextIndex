@@ -28,17 +28,17 @@ hata durumunda CPU'ya geri dönülür.
 **pkg**, ContextIndex'i tüm kullanıcılar için kurar ve bilgisayarla birlikte başlayan bir launchd arka plan hizmeti olarak çalıştırır. ContextIndex'i sürekli sunan
 bir Mac için doğru seçimdir. Aşağıdaki 1 ile 4 arasındaki adımlar, kendi hesabınızla kullanım için geçerli olmaya devam eden arşivi anlatır.
 
-1. Projenin GitHub Releases sayfasından `contextindex-0.9.0-beta.1-osx-arm64.pkg` ve `SHA256SUMS.txt` dosyalarını indirin ve dosyayı denetleyin
+1. Projenin GitHub Releases sayfasından `contextindex-0.9.0-beta.3-osx-arm64.pkg` ve `SHA256SUMS.txt` dosyalarını indirin ve dosyayı denetleyin
    ([İndirmeyi doğrulama](./verify-download)):
 
    ```bash
-   grep '  contextindex-0.9.0-beta.1-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
+   grep '  contextindex-0.9.0-beta.3-osx-arm64.pkg$' SHA256SUMS.txt | shasum -a 256 -c
    ```
 
 2. Terminal'de kurun (veya dosyayı Finder'da açıp kurulum programını izleyin):
 
    ```bash
-   sudo installer -pkg contextindex-0.9.0-beta.1-osx-arm64.pkg -target /
+   sudo installer -pkg contextindex-0.9.0-beta.3-osx-arm64.pkg -target /
    ```
 
 3. **http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın. Bu adım, hizmetin günlük dosyasına yazdığı tek kullanımlık
@@ -53,7 +53,7 @@ paketi *"contextindex-… .pkg" açılmadı* gibi bir iletiyle engeller. İndirm
 *Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç* bölümünden izin verin veya önce karantina işaretini kaldırın:
 
 ```bash
-xattr -d com.apple.quarantine contextindex-0.9.0-beta.1-osx-arm64.pkg
+xattr -d com.apple.quarantine contextindex-0.9.0-beta.3-osx-arm64.pkg
 ```
 
 `curl` veya `gh release download` ile indirilen dosyalarda karantina işareti olmaz. Ayrıntılar: [İndirmeyi doğrulama](./verify-download#macos-gatekeeper).
