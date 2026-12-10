@@ -50,6 +50,32 @@ Una cartella viene sincronizzata da un solo dispositivo alla volta. Un altro dis
 `POST /sources/{sourceId}/takeover`: da quel momento sincronizza lui la cartella, la sessione aperta del dispositivo precedente viene annullata e il dispositivo precedente
 riceve `409 source-taken-over`. Il subentro (la cartella rilevata da un altro dispositivo) viene registrato nell'audit come `agent.source-taken-over`.
 
+## Cartelle {#folders}
+
+| Richiesta | Cosa fa il server |
+|---|---|
+| `POST /sources` con `rootId` (l'id stabile che l'agente assegna alla cartella locale), `displayName` e facoltativamente `gitRemote`, `projectName` e `existingProjectId` | Crea un progetto personale (id `u-` casuale, un proprio database della conoscenza: SQLite per impostazione predefinita, anche con PostgreSQL) con la cartella, oppure aggiunge la cartella a `existingProjectId`, che deve essere un progetto personale dello stesso proprietario (altrimenti `404`). Risponde `201` con la cartella, o `200` se il dispositivo ha già registrato questo `rootId` (una cartella fermata riprende la sincronizzazione). Se le cartelle superano il numero consentito dal criterio, la risposta è `409 limit`. |
+| `GET /sources` | Le cartelle sincronizzate del proprietario, con il relativo progetto, lo stato, la generazione corrente e il tipo (codice, documenti o misto, rilevato alla prima conferma). |
+| `DELETE /sources/{sourceId}` | Il dispositivo smette di sincronizzare la cartella; può farlo solo il dispositivo che la sincronizza (altrimenti `409 source-taken-over`). La copia sul server viene **conservata** e il proprietario può ancora cercarvi. Con `?deleteProject=true` vengono eliminati l'indice della cartella, i suoi manifesti e i contenuti usati solo da essa, e l'intero progetto personale se era la sua ultima cartella. |
+| `GET /sources/{sourceId}/status` | Lo stato di sincronizzazione della cartella e la sua ultima esecuzione dell'indicizzazione: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` e `diagnosticCount`. |
+
+L'agente invia solo il nome visualizzato della cartella e un indirizzo Git remoto ripulito, mai un percorso locale. La cartella viene salvata come cartella
+sorgente con la modalità Git `ClientSync` e senza percorso sul server; né la dashboard né l'API possono aggiungerle un percorso sul server, un link o una
+modifica dell'archiviazione.
+
+## Indicizzazione {#indexing}
+
+Una conferma genera `ClientSourceCommitted`. Dopo un debounce (i secondi del criterio, 60 per impostazione predefinita; più conferme in questo intervallo avviano una sola
+esecuzione), il progetto viene messo in coda con il trigger `ClientSync` nella propria **corsia personale** del coordinatore dell'indicizzazione: le esecuzioni personali
+non prendono mai il posto dei progetti aziendali, al massimo il numero di esecuzioni stabilito dal criterio viene eseguito contemporaneamente (1 per impostazione
+predefinita) e ognuna è limitata alla percentuale di CPU del criterio (50 per impostazione predefinita). Il connettore `client-sync` legge la generazione confermata
+dall'archivio dei contenuti, mai dal disco dell'agente; la generazione resta bloccata fino al termine dell'esecuzione, quindi la pulizia notturna non la rimuove.
+
+L'indicizzazione è incrementale: l'hash del contenuto fa da token di modifica, quindi un file invariato viene saltato, un file modificato viene reindicizzato da solo, un
+file rinominato mantiene i suoi chunk e un file rimosso dal manifesto esce dall'indice. Un manifesto mancante fa fallire l'esecuzione e mantiene l'indice
+precedente. Ricerca, documenti, chat IA e MCP restituiscono un progetto personale solo al suo proprietario ([Progetti
+personali](../administration/users-and-access#personal-projects)).
+
 ## Quote e contropressione {#quotas-and-backpressure}
 
 | Risposta | Quando |
@@ -65,9 +91,10 @@ Ogni rifiuto è una risposta problem details con un `code` (`ClientAgentErrorCod
 ## Audit e utilizzo {#audit-and-usage}
 
 Ogni sessione viene registrata nell'audit con i totali, mai con i percorsi: `agent.sync-started`, `agent.sync-committed` (generazione, file, byte, file aggiunti,
-modificati, eliminati e rinominati, byte caricati), `agent.sync-rejected` e `agent.sync-aborted`. Il trasferimento dei contenuti all'interno di una sessione
+modificati, eliminati e rinominati, byte caricati), `agent.sync-rejected` e `agent.sync-aborted`. L'aggiunta e la rimozione di una cartella vengono
+registrate nell'audit come `agent.source-added` e `agent.source-removed`, solo con gli id. Il trasferimento dei contenuti all'interno di una sessione
 (manifesti, pacchetti, parti) non viene registrato nell'audit singolarmente. L'utilizzo viene conteggiato come `agent.sync.full`, `agent.sync.delta`, `agent.sync.conflict`,
-`agent.sync.rejected.quota`, `agent.sync.rejected.policy` e `agent.source.taken-over`.
+`agent.sync.rejected.quota`, `agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` e `agent.source.removed`.
 
 ## Pulizia {#cleanup}
 

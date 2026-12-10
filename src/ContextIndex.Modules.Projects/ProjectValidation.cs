@@ -21,6 +21,9 @@ public static partial class ProjectValidation
     [GeneratedRegex("^[a-z0-9][a-z0-9_-]{0,62}$", RegexOptions.CultureInvariant)]
     private static partial Regex SlugRegex();
 
+    /// <summary>The most source folders a project has.</summary>
+    public const int MaxFolders = 64;
+
     public static bool IsValidSlug(string? value) => value is not null && SlugRegex().IsMatch(value);
 
     /// <summary>
@@ -76,7 +79,7 @@ public static partial class ProjectValidation
         Percent(project.CpuLimitPercent, nameof(Project.CpuLimitPercent));
         if (project.MaxFileSizeKb is { } maxFileSize && !Core.Indexing.FileSizeLimits.IsValidKb(maxFileSize))
             Add(nameof(Project.MaxFileSizeKb), ServiceMessages.MaxFileSizeRange);
-        if (project.Folders.Count > 64) Add(nameof(Project.Folders), ServiceMessages.ProjectTooManyFolders);
+        if (project.Folders.Count > MaxFolders) Add(nameof(Project.Folders), ServiceMessages.ProjectTooManyFolders);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var folder in project.Folders)
         {
@@ -84,7 +87,8 @@ public static partial class ProjectValidation
             foreach (var (key, messages) in ValidateFolderErrors(folder))
                 foreach (var m in messages) Add($"Folders[{folder.Name}].{key}", m);
         }
-        var paths = project.Folders.Where(f => f.GitMode != GitMode.RemoteMirror)
+        // Mirrors have no path, and folders synced by the client agent no server path (their files come from the owner's content store).
+        var paths = project.Folders.Where(f => f.GitMode is not (GitMode.RemoteMirror or GitMode.ClientSync))
             .GroupBy(f => (NormalizePath(f.Path), f.GitMode, f.GitRef ?? ""), StringPairComparer.Instance)
             .Where(g => g.Count() > 1);
         foreach (var dup in paths) Add("Folders", ServiceMessages.Format(ServiceMessages.FolderConfiguredTwice, dup.Key.Item1));
@@ -111,6 +115,11 @@ public static partial class ProjectValidation
             if (string.IsNullOrWhiteSpace(folder.RemoteUrl) || !IsSupportedRemote(folder.RemoteUrl))
                 errors[nameof(SourceFolder.RemoteUrl)] = ["A remote repository URL (https://host/path, ssh://host/path or git@host:path) without embedded credentials is required."];
             if (string.IsNullOrWhiteSpace(folder.GitRef)) errors[nameof(SourceFolder.GitRef)] = [ServiceMessages.RemoteRefRequired];
+        }
+        else if (folder.GitMode == GitMode.ClientSync)
+        {
+            // A folder synced by the client agent never names a server path (its files come from the owner's content store).
+            if (!string.IsNullOrEmpty(folder.Path)) errors[nameof(SourceFolder.Path)] = [ServiceMessages.ClientSyncFolderNotAllowed];
         }
         else
         {

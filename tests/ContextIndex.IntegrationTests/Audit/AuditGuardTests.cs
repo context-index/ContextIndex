@@ -99,6 +99,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "notifications.email.last-test", "notifications.email.capture-test", "sign-in.sms.last-test", "plugin.license.transfers", "token-analytics.state",
         // Feature usage keys counted next to audited code (not audit actions).
         "oauth.consent.mcp-write", "diagnostics.build-state.viewed",
+        // Usage counts of the client agent's synced folders (feature usage keys; the audit actions are agent.source-added and agent.source-removed).
+        "agent.source.added", "agent.source.removed",
         // Usage counts of plugin notification types and the token analytics reader (feature usage keys, plugin API 1.6).
         "notifications.plugin-type.available", "notifications.plugin-type.raised", "notifications.plugin-type.registered", "token-analytics.reader.names-resolved",
         // Usage counts of the NPU support (feature usage keys, not audit actions).

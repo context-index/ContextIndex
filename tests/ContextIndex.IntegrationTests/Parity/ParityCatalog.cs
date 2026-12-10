@@ -801,5 +801,7 @@ public static class ParityCatalog
         ["agent.sync-aborted"] = "Written when an agent aborts a sync session (DELETE /api/agent/v1/sessions/{sessionId}) or the maintenance expires it (actor system).",
         ["agent.blobs-collected"] = "Written by the nightly maintenance and the deletion of a personal project (actor system).",
         ["agent.source-taken-over"] = "Written by the client agent protocol (POST /api/agent/v1/sources/{sourceId}/takeover) when another device of the owner takes a folder over.",
+        ["agent.source-added"] = "Written by the client agent protocol (POST /api/agent/v1/sources) when an agent adds a synced folder to a personal project.",
+        ["agent.source-removed"] = "Written by the client agent protocol (DELETE /api/agent/v1/sources/{sourceId}) when an agent stops syncing a folder (server copy kept or deleted).",
     };
 }

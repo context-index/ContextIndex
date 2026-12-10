@@ -54,6 +54,34 @@ Ein Ordner wird jeweils von genau einem Gerät synchronisiert. Ein anderes Gerä
 `POST /sources/{sourceId}/takeover` aufruft: Dann synchronisiert es den Ordner, die offene Sitzung des bisherigen Geräts wird abgebrochen, und
 das bisherige Gerät erhält von da an `409 source-taken-over`. Die Übernahme wird als `agent.source-taken-over` auditiert.
 
+## Ordner {#folders}
+
+| Anfrage | Was der Server tut |
+|---|---|
+| `POST /sources` mit `rootId` (der stabilen ID, die der Agent dem lokalen Ordner gibt), `displayName` und optional `gitRemote`, `projectName` und `existingProjectId` | Erstellt ein persönliches Projekt (zufällige `u-`-ID, eigene Wissensdatenbank: standardmäßig SQLite, auch unter PostgreSQL) mit dem Ordner oder fügt den Ordner zu `existingProjectId` hinzu, das ein persönliches Projekt desselben Besitzers sein muss (sonst `404`). Antwortet mit `201` und dem Ordner oder mit `200`, wenn das Gerät diese `rootId` bereits registriert hat (ein gestoppter Ordner wird fortgesetzt). Mehr Ordner, als die Richtlinie erlaubt, ergeben `409 limit`. |
+| `GET /sources` | Die synchronisierten Ordner des Besitzers mit ihrem Projekt, ihrem Zustand, ihrer aktuellen Generation und ihrer Art (Code, Dokumente oder gemischt, erkannt beim ersten Commit). |
+| `DELETE /sources/{sourceId}` | Das Gerät beendet die Synchronisierung des Ordners; das darf nur das Gerät, das ihn synchronisiert (sonst `409 source-taken-over`). Die Serverkopie **bleibt erhalten** und ist für ihren Besitzer weiterhin durchsuchbar. Mit `?deleteProject=true` werden der Index des Ordners, seine Manifeste und die Inhalte, die nur er genutzt hat, gelöscht, und das ganze persönliche Projekt, wenn dies sein letzter Ordner war. |
+| `GET /sources/{sourceId}/status` | Der Sync-Zustand des Ordners und sein letzter Indizierungslauf: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` und `diagnosticCount`. |
+
+Der Agent sendet nur den Anzeigenamen des Ordners und ein bereinigtes Git-Remote, nie einen lokalen Pfad. Der Ordner wird als Quellordner
+mit dem Git-Modus `ClientSync` und ohne Serverpfad gespeichert; weder das Dashboard noch die API können ihm einen Serverpfad, eine
+Verknüpfung oder eine Speicheränderung hinzufügen.
+
+## Indizierung {#indexing}
+
+Ein Commit löst `ClientSourceCommitted` aus. Nach einer Wartezeit (die Sekunden der Richtlinie, standardmäßig 60; weitere Commits innerhalb
+dieser Zeit starten einen einzigen Lauf) wird das Projekt mit dem Auslöser `ClientSync` in eine eigene **persönliche Spur** des
+Indizierungskoordinators eingereiht: Persönliche Läufe nehmen Firmenprojekten nie den Platz weg, gleichzeitig laufen höchstens so viele, wie
+die Richtlinie festlegt (standardmäßig 1), und jeder ist auf den CPU-Anteil der Richtlinie begrenzt (standardmäßig 50 Prozent). Der
+Konnektor `client-sync` liest die festgeschriebene Generation aus dem Inhaltsspeicher, nie von der Festplatte des Agents; die Generation
+bleibt bis zum Ende des Laufs fixiert, sodass die nächtliche Bereinigung sie nicht entfernt.
+
+Die Indizierung ist inkrementell: Der Inhalts-Hash dient als Änderungsmerkmal, daher wird eine unveränderte Datei übersprungen, eine
+geänderte Datei allein neu indiziert, eine umbenannte Datei behält ihre Chunks, und eine aus dem Manifest entfernte Datei verschwindet aus
+dem Index. Ein fehlendes Manifest lässt den Lauf fehlschlagen, und der bisherige Index bleibt erhalten. Suche, Dokumente, KI-Chat und MCP
+liefern ein persönliches Projekt nur an seinen Besitzer ([Persönliche
+Projekte](../administration/users-and-access#personal-projects)).
+
 ## Kontingente und Lastdrosselung {#quotas-and-backpressure}
 
 | Antwort | Wann |
@@ -69,9 +97,11 @@ Jede Ablehnung ist eine Problem-Details-Antwort mit einem `code` (`ClientAgentEr
 ## Audit und Nutzung {#audit-and-usage}
 
 Jede Sitzung wird mit Summen auditiert, nie mit Pfaden: `agent.sync-started`, `agent.sync-committed` (Generation, Dateien, Bytes, hinzugefügte,
-geänderte, gelöschte und umbenannte Dateien, hochgeladene Bytes), `agent.sync-rejected` und `agent.sync-aborted`. Die Übertragung der Inhalte
+geänderte, gelöschte und umbenannte Dateien, hochgeladene Bytes), `agent.sync-rejected` und `agent.sync-aborted`. Das Hinzufügen und
+Entfernen eines Ordners wird als `agent.source-added` und `agent.source-removed` auditiert, nur mit IDs. Die Übertragung der Inhalte
 innerhalb einer Sitzung (Manifeste, Packs, Teile) wird nicht einzeln auditiert. Die Nutzung wird unter `agent.sync.full`, `agent.sync.delta`,
-`agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy` und `agent.source.taken-over` gezählt.
+`agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` und
+`agent.source.removed` gezählt.
 
 ## Bereinigung {#cleanup}
 

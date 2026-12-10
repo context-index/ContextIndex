@@ -46,10 +46,26 @@ activité et révocation, jamais un jeton ni un fichier. Le propriétaire reçoi
 appareil est connecté ([Mes notifications](../user-guide/my-notifications)). Détails des points de terminaison : [API HTTP : agent
 client](../http-api/reference/client-agent).
 
+## Dossiers synchronisés et projets personnels {#synced-folders}
+
+Chaque dossier qu'un utilisateur ajoute dans l'agent devient un dossier d'un [projet personnel](./users-and-access#personal-projects) : un nouveau
+projet avec un identifiant `u-` aléatoire et sa propre base de connaissances (SQLite par défaut, même lorsque le serveur utilise PostgreSQL), ou un
+projet personnel existant du même utilisateur. Chaque synchronisation est indexée dans une **voie distincte** : par défaut une exécution personnelle à
+la fois, 50 % du CPU au maximum, avec un démarrage 60 secondes après la dernière validation, de sorte qu'une rafale d'enregistrements ne produit qu'une
+exécution (stratégie : indexation personnelle). Les projets de l'entreprise n'attendent jamais ces exécutions. Seuls les fichiers modifiés, renommés et
+supprimés sont réindexés. Seul le propriétaire trouve les résultats dans la recherche, le chat IA et MCP ; les administrateurs ne voient que les
+métadonnées.
+
+Lorsque l'utilisateur retire un dossier de l'agent, sa **copie sur le serveur est conservée** et reste accessible par la recherche jusqu'à ce que
+l'utilisateur demande aussi sa suppression ; son index et le contenu qu'il était seul à utiliser sont alors supprimés (avec le projet personnel s'il
+s'agissait de son dernier dossier). Le protocole est décrit dans [Protocole de synchronisation de l'agent
+client](../developer-guide/client-agent-protocol#folders).
+
 ## Audit et statistiques d'utilisation
 
 Chaque étape est journalisée : `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
-`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated` et `agent.token-reuse-detected` ([Sécurité et
+`agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.source-added` et
+`agent.source-removed` ([Sécurité et
 audit](./security-and-audit)). Les requêtes d'un agent sont enregistrées avec le canal `agent` et l'identifiant `device:<id>` ; les
 jetons et les codes ne sont jamais journalisés.
 

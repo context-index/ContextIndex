@@ -103,6 +103,20 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   removes its content. Audited per session (`agent.sync-started`, `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`,
   `agent.source-taken-over`, `agent.blobs-collected`) and counted (`agent.sync.*`, `agent.source.taken-over`). See the new
   [client agent sync protocol](docs-site/docs/developer-guide/client-agent-protocol.md) page.
+- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
+  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
+  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
+  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
+  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
+  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
+  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
+- **Personal projects are indexed from the synced folders (client agent).** The agent adds a folder with `POST /api/agent/v1/sources`
+  (a new personal project with its own SQLite knowledge database, also on PostgreSQL, or an existing one of the owner), lists them with
+  `GET` and stops syncing with `DELETE` (the server copy is kept unless `deleteProject=true` deletes its index and content). A commit
+  queues an index run with the trigger `ClientSync` in a separate personal lane of the indexing coordinator (one run at a time, 50 % CPU,
+  60 seconds debounce by default); the new `client-sync` connector reads the committed manifest generation, so only changed, renamed
+  and deleted files are reindexed. Results reach the owner only, in search, the AI chat and MCP. The folder status reports the last
+  run. Audited as `agent.source-added` and `agent.source-removed`. Free in every edition.
 
 ### Changed
 

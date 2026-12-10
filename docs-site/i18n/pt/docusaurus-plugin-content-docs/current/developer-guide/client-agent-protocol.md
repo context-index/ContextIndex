@@ -52,6 +52,33 @@ Uma pasta é sincronizada por um único dispositivo de cada vez. Outro dispositi
 `POST /sources/{sourceId}/takeover`: a partir daí passa a ser ele a sincronizar a pasta, a sessão aberta do dispositivo anterior é cancelada e o
 dispositivo anterior passa a receber `409 source-taken-over`. A assunção da pasta é auditada como `agent.source-taken-over`.
 
+## Pastas {#folders}
+
+| Pedido | O que o servidor faz |
+|---|---|
+| `POST /sources` com `rootId` (o id estável que o agente atribui à pasta local), `displayName` e, opcionalmente, `gitRemote`, `projectName` e `existingProjectId` | Cria um projeto pessoal (id `u-` aleatório, a sua própria base de dados de conhecimento: SQLite por predefinição, também em PostgreSQL) com a pasta, ou adiciona a pasta a `existingProjectId`, que tem de ser um projeto pessoal do mesmo proprietário (caso contrário, `404`). Responde `201` com a pasta, ou `200` quando o dispositivo já registou este `rootId` (uma pasta parada é retomada). Mais pastas do que a política permite respondem com `409 limit`. |
+| `GET /sources` | As pastas sincronizadas do proprietário, com o respetivo projeto, estado, geração atual e tipo (código, documentos ou misto, detetado na primeira confirmação). |
+| `DELETE /sources/{sourceId}` | O dispositivo deixa de sincronizar a pasta; só o pode fazer o dispositivo que a sincroniza (caso contrário, `409 source-taken-over`). A cópia no servidor é **mantida** e o proprietário continua a poder pesquisá-la. Com `?deleteProject=true`, são eliminados o índice da pasta, os manifestos e o conteúdo que só ela usava, e todo o projeto pessoal quando era a sua última pasta. |
+| `GET /sources/{sourceId}/status` | O estado de sincronização da pasta e a sua última execução de indexação: `runState` (`queued`, `running`, `succeeded`, `failed`, …), `runFinishedAt`, `filesIndexed` e `diagnosticCount`. |
+
+O agente envia apenas o nome a apresentar da pasta e um remoto Git sanitizado, nunca um caminho local. A pasta é guardada como pasta de
+origem com o modo Git `ClientSync` e sem caminho no servidor; nem o painel nem a API lhe podem adicionar um caminho do servidor, uma
+ligação ou uma alteração de armazenamento.
+
+## Indexação {#indexing}
+
+Uma confirmação emite `ClientSourceCommitted`. Após um período de espera (os segundos da política, 60 por predefinição; várias confirmações
+nesse período iniciam uma única execução), o projeto é colocado na fila com o acionador `ClientSync` na sua própria **faixa pessoal** do
+coordenador de indexação: as execuções pessoais nunca ocupam o lugar dos projetos da empresa, no máximo o número definido na política é
+executado em simultâneo (1 por predefinição) e cada uma está limitada à percentagem de CPU da política (50 por predefinição). O conector
+`client-sync` lê a geração confirmada a partir do armazenamento de conteúdo, nunca do disco do agente; a geração fica fixada até ao fim da
+execução, pelo que a limpeza noturna não a remove.
+
+A indexação é incremental: o hash do conteúdo é o token de alteração, pelo que um ficheiro inalterado é ignorado, um ficheiro alterado é
+reindexado sozinho, um ficheiro renomeado mantém os seus fragmentos e um ficheiro removido do manifesto sai do índice. Um manifesto em
+falta faz falhar a execução e mantém o índice anterior. A pesquisa, os documentos, o chat de IA e o MCP só devolvem um projeto pessoal ao
+seu proprietário ([Projetos pessoais](../administration/users-and-access#personal-projects)).
+
 ## Quotas e contrapressão {#quotas-and-backpressure}
 
 | Resposta | Quando |
@@ -67,9 +94,11 @@ Cada recusa é uma resposta no formato de detalhes de problemas com um `code` (`
 ## Auditoria e utilização {#audit-and-usage}
 
 Cada sessão é auditada com totais, nunca com caminhos: `agent.sync-started`, `agent.sync-committed` (geração, ficheiros, bytes, ficheiros
-adicionados, alterados, eliminados e renomeados, bytes enviados), `agent.sync-rejected` e `agent.sync-aborted`. A transferência de conteúdo
-dentro de uma sessão (manifestos, pacotes, partes) não é auditada individualmente. A utilização é contabilizada como `agent.sync.full`,
-`agent.sync.delta`, `agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy` e `agent.source.taken-over`.
+adicionados, alterados, eliminados e renomeados, bytes enviados), `agent.sync-rejected` e `agent.sync-aborted`. Adicionar e remover uma
+pasta é auditado como `agent.source-added` e `agent.source-removed`, apenas com ids. A transferência de conteúdo dentro de uma sessão
+(manifestos, pacotes, partes) não é auditada individualmente. A utilização é contabilizada como `agent.sync.full`, `agent.sync.delta`,
+`agent.sync.conflict`, `agent.sync.rejected.quota`, `agent.sync.rejected.policy`, `agent.source.taken-over`, `agent.source.added` e
+`agent.source.removed`.
 
 ## Limpeza {#cleanup}
 
