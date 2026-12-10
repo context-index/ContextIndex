@@ -722,7 +722,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Send questions to a web search provider? `admin.ai-models.web-consent` (dialog): 6 / 0 / 0
       - AiWebConsentCheck `admin.ai-models.web-consent.acknowledge` (setting): 6 / 0 / 0
   - Audit log `admin.audit` (page): 2 / 0 / 0 — **changed**
-    - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0 — **changed**
+    - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0
     - Export CSV `admin.audit.export` (action): 2 / 0 / 0 — **changed**
     - Filters `admin.audit.filters` (section): 2 / 0 / 0
       - Action `admin.audit.filters.action` (setting): 2 / 0 / 0 — **changed**
@@ -733,7 +733,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Failures only `admin.audit.filters.failures-only` (setting): 2 / 0 / 0 — **changed**
       - Target `admin.audit.filters.target` (setting): 2 / 0 / 0 — **changed**
     - Refresh `admin.audit.refresh` (action): 2 / 0 / 0 — **changed**
-    - Retention `admin.audit.retention` (behavior): 0 / 0 / 0 — **changed**
+    - Retention `admin.audit.retention` (behavior): 0 / 0 / 0
     - Audit events `admin.audit.table` (section): 2 / 0 / 0 — **changed**
       - Details `admin.audit.table.details` (element): 2 / 0 / 0 — **changed**
       - No audit events match the filters. `admin.audit.table.empty` (element): 0 / 0 / 0 — **changed**
@@ -2129,7 +2129,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0
     - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0
     - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0
-  - Audit events `chat.audit` (behavior): 0 / 0 / 0 — **changed**
+  - Audit events `chat.audit` (behavior): 0 / 0 / 0
   - Answers continue in the background `chat.background-answers` (behavior): 3 / 0 / 0 — **changed**
   - Composer `chat.composer` (section): 19 / 0 / 0 — **changed**
     - Composer footer `chat.composer.footer` (element): 2 / 0 / 0 — **changed**
@@ -2178,7 +2178,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 0 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 0 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 4 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
   - The chat could not be loaded. `chat.load-error` (element): 0 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 0 / 0 / 0 — **changed**
@@ -2193,7 +2193,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 0 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
@@ -2209,8 +2209,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
       - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0
       - Allow for this conversation `chat.log.consent.allow` (action): 0 / 0 / 0 — **changed**
@@ -2243,7 +2243,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 0 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 0 / 0 / 0 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
     - All my conversations `chat.memory-drawer.user` (section): 0 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0
@@ -2254,7 +2254,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0
     - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0
     - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0
-    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0 — **changed**
+    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0
   - Options `chat.options-drawer` (dialog): 0 / 0 / 0
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 0 / 0 / 0 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 0 / 0 / 0 — **changed**
@@ -2412,7 +2412,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
   - Configuration: search `config.search` (section): 0 / 0 / 0
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
       - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
       - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
@@ -2778,7 +2778,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Project `indexing.diagnostics.project` (element): 2 / 0 / 0 — **changed**
     - Run {0} `indexing.diagnostics.run-filter` (element): 4 / 0 / 0 — **changed**
   - Indexing engine `indexing.engine` (section): 0 / 0 / 0
-    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0 — **changed**
+    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0
     - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0
     - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0
     - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
@@ -34775,7 +34775,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/support` (4): config.support: sources, settings; config.support.enabled: sources, settings; support: settings; support.disabled: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (102)
+### Pages with changed source files only (108)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 18 feature(s)
@@ -34818,6 +34818,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/service`: 2 feature(s)
 - `cli/users`: 7 feature(s)
 - `developer-guide/architecture`: 5 feature(s)
+- `developer-guide/contributing`: 2 feature(s)
 - `developer-guide/database-migrations`: 3 feature(s)
 - `developer-guide/testing`: 2 feature(s)
 - `developer-guide/visual-studio`: 4 feature(s)
@@ -34832,10 +34833,15 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/reference/administration`: 7 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
+- `installation/docker`: 5 feature(s)
 - `installation/index`: 2 feature(s)
+- `installation/linux`: 8 feature(s)
+- `installation/macos`: 3 feature(s)
 - `installation/postgresql`: 19 feature(s)
 - `installation/sqlite`: 16 feature(s)
 - `installation/uninstall`: 13 feature(s)
+- `installation/upgrading`: 5 feature(s)
+- `installation/windows`: 4 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 24 feature(s)
 - `mcp/remote-mcp`: 14 feature(s)

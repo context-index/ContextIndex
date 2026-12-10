@@ -148,6 +148,53 @@ Yöneticiler **yalnızca meta verileri** görür: sahip, ad, platform, araç sü
 dosya görmez. Yeni bir cihaz bağlandığında sahibi uygulama içi bir bildirim alır ([Bildirimlerim](../user-guide/my-notifications)).
 Uç nokta ayrıntıları: [HTTP API: istemci aracı](../http-api/reference/client-agent).
 
+## Tarayıcıda onay {#browser-approval}
+
+Kullanıcılar bir bilgisayarı kod olmadan bağlayabilir: `contextindex-agent enroll <server>` bir istek başlatır ve kısa bir kod
+gösterir; kullanıcı isteği oturum açılmış bir tarayıcı oturumunda `/account/agent/connect` üzerinde onaylar (tek oturum açma, geçiş
+anahtarları ve iki adımlı doğrulama her oturum açmada olduğu gibi geçerlidir). Araç, istek onaylanana, reddedilene veya süresi dolana
+kadar yoklama yapar; cihaz belirteci bir kez, onaydan sonraki ilk yoklamaya teslim edilir ve yalnızca karması saklanır. İstekler
+ilkedeki kayıt kodu dakikaları sonunda geçerliliğini yitirir; istek başlatma, kayıtta olduğu gibi adres başına hız sınırlamasına
+tabidir ve çok sık yoklama yapan bir araca yavaşlaması bildirilir. Cihaz, isteği onaylayan kullanıcıya aittir; ilke, kullanıcının
+izni ve cihaz sınırı onay sırasında ve teslim sırasında yeniden kontrol edilir. `agent.connect-approved` ve `agent.connect-denied`
+olarak, teslim ise `agent.device-enrolled` (`browser` üzerinden) olarak denetlenir.
+
+## Bu sunucudaki araç indirmeleri {#agent-downloads}
+
+<span class="ci-ui" data-key="AgentTabDownloads">İndirmeler</span> sekmesi, sunucunun sürümüne ait araç paketlerini sunucuda depolar; böylece
+kullanıcılar bunları GitHub yerine panodan indirir (GitHub engellendiğinde ve internet erişimi olmayan ortamlar için kullanışlıdır).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="İndirmeler sekmesi: depolanan paketlerin sürümü, kaynağı ve sahip imzası, SHA-256 değerleriyle dosyalar, yayından alma ve içe aktarma"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Paketler**: sürüm, kaynak (yayından alındı veya içe aktarıldı), bunları kimin depoladığı, sahibin imzasının doğrulanıp
+   doğrulanmadığı ve boyutu ile SHA-256 değeriyle birlikte her dosya.
+2. **Yayından al**, sunucunun sürümüne ait yükleyicileri ve arşivleri o sürümün GitHub yayınından arka planda indirir (güncelleme
+   denetimlerine izin verilmesini ve GitHub'a HTTPS erişimini gerektirir; güncelleme denetimiyle aynı giden bağlantı kuralları geçerlidir).
+3. **İçe aktar**, dosyaları bilgisayarınızdan alır (internet erişimi olmayan ortamlar): yayının `SHA256SUMS.txt` dosyası, yayımlanmışsa
+   `SHA256SUMS.txt.sig` ve `contextindex-agent-<version>-<rid>` paketleri.
+
+Herhangi bir dosya sunulmadan önce her dosya `SHA256SUMS.txt` ile karşılaştırılarak kontrol edilir; yayın `SHA256SUMS.txt.sig` dosyasını
+yayımlıyorsa sunucu, sahibin imzasını sunucuya yerleşik yayın genel anahtarıyla doğrular ve doğrulayamadığı bir listeyi reddeder.
+Başka bir sürüme ait paketler reddedilir. Paketler kaldırıldığında sayfa yeniden yayına bağlantı verir.
+
+| Görev | HTTP API | CLI |
+|---|---|---|
+| Paketleri gösterme | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Yayından alma | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| İçe aktarma | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Kaldırma | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+`agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` ve her kullanıcı
+indirmesi için `agent.package-downloaded` olarak denetlenir.
+
 ## Eşitlenen klasörler ve kişisel projeler {#synced-folders}
 
 Bir kullanıcının araçta eklediği her klasör, bir [kişisel projenin](./users-and-access#personal-projects) klasörü olur: rastgele bir

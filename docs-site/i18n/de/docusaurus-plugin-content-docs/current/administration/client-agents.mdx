@@ -150,6 +150,54 @@ Administratoren sehen **nur Metadaten**: Besitzer, Name, Plattform, Agent-Versio
 ein Token oder eine Datei. Der Besitzer erhält eine In-App-Benachrichtigung, wenn ein neues Gerät verbunden wird ([Meine
 Benachrichtigungen](../user-guide/my-notifications)). Details der Endpunkte: [HTTP-API: Client-Agent](../http-api/reference/client-agent).
 
+## Bestätigung im Browser {#browser-approval}
+
+Benutzer können einen Computer ohne Code verbinden: `contextindex-agent enroll <server>` startet eine Anfrage und zeigt einen kurzen Code;
+der Benutzer bestätigt ihn auf `/account/agent/connect` in einer angemeldeten Browsersitzung (Single Sign-on, Passkeys und zweistufige
+Verifizierung gelten wie bei jeder Anmeldung). Der Agent fragt ab, bis die Anfrage bestätigt, abgelehnt oder abgelaufen ist; das
+Geräte-Token wird einmal ausgeliefert, an die erste Abfrage nach der Bestätigung, und gespeichert wird nur sein Hash. Anfragen laufen nach
+den Minuten des Registrierungscodes aus der Richtlinie ab, ihr Start ist wie die Registrierung pro Adresse begrenzt, und ein Agent, der zu
+oft abfragt, wird angewiesen, langsamer abzufragen. Das Gerät gehört dem Benutzer, der bestätigt; die Richtlinie, die Berechtigung des
+Benutzers und die Gerätegrenze werden bei der Bestätigung und erneut bei der Auslieferung geprüft. Protokolliert als
+`agent.connect-approved` und `agent.connect-denied`; die Auslieferung als `agent.device-enrolled` (über `browser`).
+
+## Agent-Downloads auf diesem Server {#agent-downloads}
+
+Die Registerkarte <span class="ci-ui" data-key="AgentTabDownloads">Downloads</span> legt die Agent-Pakete der Serverversion auf dem Server ab, sodass
+Benutzer sie im Dashboard statt von GitHub herunterladen (nützlich, wenn GitHub gesperrt ist, und für Standorte ohne Internetzugang).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="Die Registerkarte Downloads: Version, Quelle und Signatur des Inhabers der abgelegten Pakete, die Dateien mit ihrem SHA-256, Holen und Importieren"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Die Pakete**: Version, Quelle (geholt oder importiert), wer sie abgelegt hat, ob die Signatur des Inhabers geprüft wurde, und jede
+   Datei mit ihrer Grösse und ihrem SHA-256.
+2. **Aus dem Release holen** lädt die Installer und Archive der Serverversion im Hintergrund aus ihrem GitHub-Release herunter
+   (dafür müssen Update-Prüfungen erlaubt sein und HTTPS-Zugriff auf GitHub bestehen; es gelten dieselben Regeln für ausgehende
+   Verbindungen wie bei der Update-Prüfung).
+3. **Importieren** übernimmt die Dateien von deinem Computer (Standorte ohne Internetzugang): die `SHA256SUMS.txt` des Releases,
+   `SHA256SUMS.txt.sig`, wenn sie veröffentlicht ist, und die Pakete `contextindex-agent-<version>-<rid>`.
+
+Jede Datei wird gegen `SHA256SUMS.txt` geprüft, bevor eine davon angeboten wird; veröffentlicht das Release `SHA256SUMS.txt.sig`, prüft der
+Server die Signatur des Inhabers mit dem öffentlichen Release-Schlüssel, der in den Server eingebaut ist, und weist eine Liste ab, die er
+nicht prüfen kann. Pakete einer anderen Version werden abgewiesen. Nach dem Entfernen der Pakete verlinkt die Seite wieder auf das Release.
+
+| Aufgabe | HTTP-API | CLI |
+|---|---|---|
+| Pakete anzeigen | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Aus dem Release holen | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importieren | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Entfernen | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Protokolliert als `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` und, für
+jeden Download eines Benutzers, `agent.package-downloaded`.
+
 ## Synchronisierte Ordner und persönliche Projekte {#synced-folders}
 
 Jeder Ordner, den ein Benutzer im Agent hinzufügt, wird zu einem Ordner eines [persönlichen Projekts](./users-and-access#personal-projects):
