@@ -5,9 +5,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Net.Http.Headers;
-using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
@@ -15,49 +13,12 @@ using ContextIndex.Core.ClientAgents;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.ClientSync;
-using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
-using ContextIndex.Web;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace ContextIndex.IntegrationTests.ClientSync;
-
-/// <summary>
-/// Authenticates test device tokens (<c>Bearer cid_test.&lt;device id&gt;</c>) as the device's owner with the device principal's claims (auth
-/// method <c>device</c>, the device id), like the device token handler does for real tokens. A revoked device is still authenticated here,
-/// so the protocol's own device check is exercised.
-/// </summary>
-public sealed class TestDeviceAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-{
-    public const string SchemeName = "TestDevice";
-    public const string TokenPrefix = "cid_test.";
-
-    public static string Token(Guid deviceId) => TokenPrefix + deviceId.ToString("D");
-
-    public static bool IsTestToken(string authorization) => authorization.StartsWith("Bearer " + TokenPrefix, StringComparison.Ordinal);
-
-    protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
-    {
-        var authorization = Request.Headers.Authorization.ToString();
-        if (!IsTestToken(authorization)) return AuthenticateResult.NoResult();
-        if (!Guid.TryParse(authorization[("Bearer " + TokenPrefix).Length..], out var id)) return AuthenticateResult.Fail("malformed test token");
-        var db = Context.RequestServices.GetRequiredService<IClientSyncDb>();
-        var device = await db.AgentDevices.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
-        if (device is null) return AuthenticateResult.Fail("unknown device");
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.NameIdentifier, device.OwnerUserId), new Claim(ContextIndexClaims.AuthMethod, Api.ClientSyncEndpoints.DeviceAuthMethod),
-            new Claim(Api.ClientSyncEndpoints.DeviceIdClaim, device.Id.ToString("D")),
-        ], SchemeName);
-        return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
-    }
-}
 
 /// <summary>A pinned generation of the test (an index run scanning it).</summary>
 public sealed class TestPins : IClientSyncPins
@@ -69,7 +30,7 @@ public sealed class TestPins : IClientSyncPins
 }
 
 /// <summary>
-/// A Central-mode server with the client agent switched on, test device tokens, and helpers that speak the sync protocol on the wire
+/// A Central-mode server with the client agent switched on, enrolled devices with real device tokens, and helpers that speak the sync protocol on the wire
 /// (Brotli NDJSON manifests, Brotli packs, raw parts) the way the agent does. <paramref name="postgres"/>: the connection string of a fresh
 /// PostgreSQL database (null: SQLite).
 /// </summary>
@@ -101,15 +62,8 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
 
     protected override void ConfigureTestServices(IServiceCollection services)
     {
-        services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, TestDeviceAuthenticationHandler>(TestDeviceAuthenticationHandler.SchemeName, null);
-        services.PostConfigure<PolicySchemeOptions>(ContextIndexWebHost.SmartScheme, o =>
-        {
-            var inner = o.ForwardDefaultSelector;
-            o.ForwardDefaultSelector = c => TestDeviceAuthenticationHandler.IsTestToken(c.Request.Headers.Authorization.ToString())
-                ? TestDeviceAuthenticationHandler.SchemeName
-                : inner?.Invoke(c);
-        });
         services.AddSingleton<IClientSyncPins>(Pins);
+
     }
 
     /// <summary>Creates the admin, switches the client agent on with <paramref name="policy"/> (default: the defaults, enabled).</summary>
@@ -125,21 +79,22 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
         await scope.ServiceProvider.GetRequiredService<ClientAgentPolicyService>().SaveAsync(policy, "admin", null, CancellationToken.None);
     }
 
-    /// <summary>An enrolled device of <paramref name="ownerUserId"/>.</summary>
+    private readonly Dictionary<Guid, string> tokens = [];
+
+    /// <summary>
+    /// A device of <paramref name="ownerUserId"/> enrolled the real way (an enrollment code of the user, exchanged for a device token), so every
+    /// request below goes through the device token handler.
+    /// </summary>
     public async Task<Guid> AddDeviceAsync(string ownerUserId, string name = "Laptop")
     {
         using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<IClientSyncDb>();
-        var device = new AgentDevice
-        {
-            OwnerUserId = ownerUserId, Name = name, Platform = "win-x64", AgentVersion = "1.0.0", TokenPrefix = "cid_" + Guid.NewGuid().ToString("N")[..8],
-            TokenHash = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32)),
-        };
-        db.AgentDevices.Add(device);
-        await db.SaveChangesAsync();
-        return device.Id;
+        var devices = scope.ServiceProvider.GetRequiredService<AgentDeviceService>();
+        var caller = new AccessScope { IsAuthenticated = true, UserId = ownerUserId, DisplayName = ownerUserId };
+        var code = await devices.CreateCodeAsync(caller, null, null, null, CancellationToken.None);
+        var enrolled = await devices.EnrollAsync(new AgentEnrollRequest(code.Code, name, "win-x64", "1.0.0"), null, CancellationToken.None);
+        tokens[enrolled.DeviceId] = enrolled.Token;
+        return enrolled.DeviceId;
     }
-
     /// <summary>A personal project of <paramref name="ownerUserId"/> with one synced folder that <paramref name="deviceId"/> syncs; returns the folder id.</summary>
     public async Task<(string ProjectId, Guid SourceId)> AddSourceAsync(string ownerUserId, Guid deviceId)
     {
@@ -176,11 +131,11 @@ public sealed class ClientSyncTestHost(string? postgres = null) : WebTestFactory
 
     public ClientBlobStore Store => Services.GetRequiredService<ClientBlobStore>();
 
-    /// <summary>A client of the device (its test token, the server's public address).</summary>
+    /// <summary>A client of the device (its device token, the server's public address).</summary>
     public HttpClient Device(Guid deviceId)
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri(ServerAddress) });
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TestDeviceAuthenticationHandler.Token(deviceId));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens[deviceId]);
         return client;
     }
 

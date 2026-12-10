@@ -70,7 +70,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 - Ejecute ContextIndex como propietario de los repositorios en lugar de establecer `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES`.
 - Mantenga la directiva de worktrees en *Automático*: bloquea los proyectos que mezclan worktrees de un mismo repositorio en modo central
   ([Configuración](./settings#indexing-defaults)).
-- Agente cliente: coloca el almacén de contenido (`ContextIndex:ClientAgents:StorageDirectory`) en un volumen cifrado y haz su copia de seguridad con el directorio de datos; contiene el código fuente sincronizado de todos los empleados. Cada usuario tiene un área propia, con el nombre de un hash con clave de su id, y ninguna solicitud revela lo que almacena otro usuario ([Protocolo de sincronización del agente cliente](../developer-guide/client-agent-protocol#isolation)).
+- Agente cliente: coloque el almacén de contenido (`ContextIndex:ClientAgents:StorageDirectory`) en un volumen cifrado y haga su copia de seguridad con el directorio de datos; contiene el código fuente sincronizado de todos los empleados. Cada usuario tiene un área propia, con el nombre de un hash con clave de su id, y ninguna solicitud revela lo que almacena otro usuario ([Protocolo de sincronización del agente cliente](../developer-guide/client-agent-protocol#isolation)).
 
 ### Bases de datos {#databases}
 
