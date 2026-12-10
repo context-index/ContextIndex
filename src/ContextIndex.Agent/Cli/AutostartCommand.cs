@@ -10,8 +10,17 @@ namespace ContextIndex.Agent.Cli;
 /// <summary><c>contextindex-agent autostart install|uninstall|status [--all-users] [--start]</c> (ticket P2-01).</summary>
 internal static class AutostartCommand
 {
-    /// <summary>Builds the autostart of a run (tests: a fake host and process runner); default: this process and the real programs.</summary>
-    internal static Func<AgentContext, AgentAutostart>? Factory { get; set; }
+    private static readonly AsyncLocal<Func<AgentContext, AgentAutostart>?> factory = new();
+
+    /// <summary>
+    /// Builds the autostart of a run (tests: a fake host and process runner); default: this process and the real programs. Set per async
+    /// flow, so tests running in parallel never see another test's fake.
+    /// </summary>
+    internal static Func<AgentContext, AgentAutostart>? Factory
+    {
+        get => factory.Value;
+        set => factory.Value = value;
+    }
 
     public static Task<int> RunAsync(AgentContext context)
     {

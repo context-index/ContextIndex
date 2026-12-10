@@ -88,10 +88,9 @@ public sealed class AgentAutostartTests : IDisposable
         Assert.Equal([0xFF, 0xFE], bytes[..2]);
         Assert.Equal(xml, Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2));
 
-        var action = AgentServiceDefinition.TaskAction(xml);
-        Assert.NotNull(action);
-        Assert.Equal(Conhost, action.Value.Command);
-        Assert.Equal(WindowsExe, AgentServiceDefinition.TaskExecutable(action.Value.Arguments));
+        var action = Assert.NotNull(AgentServiceDefinition.TaskAction(xml));
+        Assert.Equal(Conhost, action.Command);
+        Assert.Equal(WindowsExe, AgentServiceDefinition.TaskExecutable(action.Arguments));
         Assert.Null(AgentServiceDefinition.TaskAction("not xml"));
     }
 
@@ -439,7 +438,11 @@ public sealed class AgentAutostartTests : IDisposable
         Assert.True(enroll.Exit == 0, enroll.Error);
         Assert.True((bool)JsonNode.Parse(enroll.Output)!["pending"]!);
         Assert.True(File.Exists(host.Paths.PendingEnrollmentFile));
-        Assert.DoesNotContain(FakeAgentServer.ValidCode, File.ReadAllText(host.Paths.PendingEnrollmentFile), StringComparison.Ordinal);
+        // Protected like the device token: DPAPI on Windows, a file only the owner can read elsewhere.
+        if (OperatingSystem.IsWindows())
+            Assert.DoesNotContain(FakeAgentServer.ValidCode, File.ReadAllText(host.Paths.PendingEnrollmentFile), StringComparison.Ordinal);
+        else
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(host.Paths.PendingEnrollmentFile));
         Assert.Equal(FakeAgentServer.ValidCode, PendingEnrollmentStore.ForCurrentUser(host.Paths).Read()?.Code);
 
         host.Server.Offline = false;

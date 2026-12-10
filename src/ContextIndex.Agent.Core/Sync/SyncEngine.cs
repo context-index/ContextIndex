@@ -153,6 +153,9 @@ public sealed class SyncEngine
         var hello = Hello ?? await HelloAsync(cancellationToken);
         try
         {
+            // A folder added after the last handshake (add in another terminal while run is running) is not in it yet: ask again
+            // before reporting it as removed on the server.
+            if (hello.Sources.All(s => s.SourceId != root.SourceId)) hello = await HelloAsync(cancellationToken);
             return await SyncCoreAsync(root, hello, full, cancellationToken);
         }
         catch (AgentException ex) when (ex is not AgentApiException { ExitCode: AgentExitCodes.Forbidden })
