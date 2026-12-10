@@ -7886,4 +7886,7 @@
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Höchstens {0} Einträge sind erlaubt.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' ist keine Versionsnummer (zum Beispiel 1.2.0).</value></data>
   <data name="Trigger_ClientSync" xml:space="preserve"><value>Synchronisierung durch den Client-Agent</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Projekt-IDs, die mit 'u-' beginnen, sind für persönliche Projekte reserviert.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Das Projekt '{0}' ist ein persönliches Projekt: Seine Ordner und Verknüpfungen verwaltet nur der Client-Agent.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Ordner, die der Client-Agent synchronisiert, fügt nur der Client-Agent hinzu.</value></data>
 </root>

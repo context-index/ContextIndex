@@ -703,6 +703,11 @@ public static class ServiceMessages
     public const string AgentPolicyQuotaBelowFileSize = "The storage quota per user must be at least the maximum file size.";
     public const string AgentPolicyVersionInvalid = "'{0}' is not a version number (for example 1.2.0).";
 
+    // ------------------------------------------------------------------ personal projects (client agent)
+    public const string PersonalProjectIdReserved = "Project ids that start with 'u-' are reserved for personal projects.";
+    public const string PersonalProjectFoldersFixed = "Project '{0}' is a personal project: its folders and links are managed by the client agent only.";
+    public const string ClientSyncFolderNotAllowed = "Folders synced by the client agent are added by the client agent only.";
+
     /// <summary>Formats a template with invariant culture (the English text that services throw).</summary>
     public static string Format(string template, params object?[] arguments) => string.Format(CultureInfo.InvariantCulture, template, arguments);
 
