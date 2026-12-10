@@ -9,10 +9,12 @@ import {readFileSync} from 'node:fs';
 import {
   PRODUCTION_PERFORMANCE,
   PRODUCTION_WEBSITE,
+  REPOSITORY_URL,
   performancePage,
   siteOrigin,
   uiLanguages,
   websitePage,
+  websitePages,
 } from '../src/components/siteLinks.ts';
 
 test('the website has no language prefix in English and one in every other language', () => {
@@ -44,4 +46,14 @@ test('the language menu lists the nine languages of the site in the website\'s o
   const locales = JSON.parse(config.match(/const LOCALES = (\[[^\]]+\])/)[1].replaceAll("'", '"'));
   assert.deepEqual([...locales].sort(), uiLanguages.map(language => language.code).sort());
   for (const {flag} of uiLanguages) readFileSync(new URL(`../static/img/flags/${flag}.svg`, import.meta.url));
+});
+
+test('the top bar links the download page of the website in the language of the page and the public repository', () => {
+  assert.equal(websitePage(PRODUCTION_WEBSITE, 'en', websitePages.download), 'https://contextindex.ch/download');
+  assert.equal(websitePage(PRODUCTION_WEBSITE, 'ar', websitePages.download), 'https://contextindex.ch/ar/download');
+  assert.equal(REPOSITORY_URL, 'https://github.com/context-index/ContextIndex');
+  for (const code of ['ar', 'de', 'el', 'es', 'fr', 'it', 'pt', 'tr']) {
+    const messages = JSON.parse(readFileSync(new URL(`../i18n/${code}/code.json`, import.meta.url), 'utf8'));
+    for (const id of ['ci.site.download', 'ci.site.github']) assert.ok(messages[id]?.message, `${code}: ${id}`);
+  }
 });

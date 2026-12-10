@@ -47,6 +47,55 @@ case "${1:-}" in
     echo "$IMAGE@$DIGEST"
     echo '```'
     echo
+    # Collapsed how-tos (owner 2026-12-10): pulling and running on every operating system and Docker version.
+    echo "<details><summary>Pull the image (Linux, macOS, Windows; Docker and Podman)</summary>"
+    echo
+    echo "The image is multi-architecture (\`linux/amd64\`, \`linux/arm64\`): Docker picks the right one by itself, also on Apple Silicon."
+    echo "Any Docker that handles multi-architecture images works: Docker Engine 20.10 or newer on Linux, Docker Desktop 4 or newer on"
+    echo "Windows (Linux containers, WSL 2 backend) and macOS, or Podman 4 or newer."
+    echo
+    echo '```bash'
+    echo "docker pull $IMAGE:$IMAGE_TAG"
+    echo "# the exact build, independent of the tag:"
+    echo "docker pull $IMAGE@$DIGEST"
+    echo "# Podman:"
+    echo "podman pull $IMAGE:$IMAGE_TAG"
+    echo "# force an architecture (e.g. amd64 emulation on an arm64 machine):"
+    echo "docker pull --platform linux/amd64 $IMAGE:$IMAGE_TAG"
+    echo '```'
+    echo
+    echo "</details>"
+    echo
+    echo "<details><summary>Run it (one command; Linux/macOS shell and Windows PowerShell)</summary>"
+    echo
+    echo "Linux and macOS (bash/zsh):"
+    echo
+    echo '```bash'
+    echo "docker run -d --name contextindex --restart unless-stopped \\"
+    echo "  -p 127.0.0.1:5184:8080 \\"
+    echo "  -v contextindex-data:/data \\"
+    echo "  -v \"\$HOME/src/shop:/sources/shop:ro\" \\"
+    echo "  $IMAGE:$IMAGE_TAG"
+    echo "docker logs contextindex   # the one-time setup token for http://127.0.0.1:5184"
+    echo '```'
+    echo
+    echo "Windows (PowerShell, Docker Desktop):"
+    echo
+    echo '```powershell'
+    echo "docker run -d --name contextindex --restart unless-stopped \`"
+    echo "  -p 127.0.0.1:5184:8080 \`"
+    echo "  -v contextindex-data:/data \`"
+    echo "  -v \"C:\\src\\shop:/sources/shop:ro\" \`"
+    echo "  $IMAGE:$IMAGE_TAG"
+    echo "docker logs contextindex"
+    echo '```'
+    echo
+    echo "For daily use, the Compose files of the release (\`compose.release.yaml\`, with PostgreSQL: \`compose.release.postgres.yaml\`) keep the"
+    echo "version in \`.env\` and harden the container (the commands use \`docker compose\`, Compose v2)."
+    echo "Step by step: [Docker and Docker Compose](https://docs.contextindex.ch/docs/installation/docker)."
+    echo
+    echo "</details>"
+    echo
     echo "## Verify the download"
     echo
     echo "\`SHA256SUMS.txt\` lists the SHA-256 of every file of this release; \`SHA256SUMS.txt.sigstore.json\` is its keyless Sigstore"

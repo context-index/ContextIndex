@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+name: Rerun jobs without a runner
+
+# Hosted macOS arm64 runners are sometimes not available: GitHub cancels the job with "The job was not acquired by Runner of type hosted
+# even after multiple attempts" and the whole CI or release run fails without a single test having run. This workflow reruns exactly
+# those jobs (scripts/ci/rerun-capacity.py): only runs of ci.yml and release.yml started by a push, a tag or a manual run of this
+# repository (never a pull request), only when EVERY unsuccessful job of the run is such a cancellation (a real failure is never retried),
+# at most 3 times per run, and for CI only the newest run of a branch.
+#
+# Security: it runs only the default branch's code (schedule and manual runs always do), never code of a pull request or of the run it
+# reruns, uses no stored secrets, and its token may only manage workflow runs (actions: write; contents: read for the checkout of
+# scripts/ci). It deliberately does not use workflow_run (the policy forbids it: it would run with privileges after untrusted runs).
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print the decisions, rerun nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rerun-capacity
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    name: Rerun jobs no runner picked up
+    if: github.repository == 'context-index/ContextIndex' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - name: Rerun capacity-cancelled jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: python3 scripts/ci/rerun-capacity.py $DRY_RUN

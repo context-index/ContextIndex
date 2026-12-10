@@ -12,6 +12,7 @@ using ContextIndex.Modules.Monitoring;
 using ContextIndex.Modules.Monitoring.Notifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ContextIndex.TestSupport;
 using Npgsql;
 using static ContextIndex.IntegrationTests.Storage.StorageTestSupport;
 
@@ -104,7 +105,7 @@ public sealed class PostgresPrivilegeTests(PostgresConnectorServer server) : ICl
     {
         PostgresConnectorServer.SkipUnlessConfigured();
         await using var env = await TestEnvironment.CreateAsync();
-        var database = "ci_t_mgmt_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
+        var database = TestPostgresDatabases.NewName("mgmt");
         var service = (IServiceProvider sp) => sp.GetRequiredService<ManagementDatabaseService>();
         var noCreate = new ManagementDatabaseRequest
         {
@@ -240,7 +241,7 @@ public sealed class PostgresPrivilegeTests(PostgresConnectorServer server) : ICl
         Assert.Equal(HttpStatusCode.Conflict, noProfile.StatusCode);
 
         // The management database: the test reports the privilege, the selection is refused.
-        var database = "ci_t_mgmt_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(4));
+        var database = TestPostgresDatabases.NewName("mgmt");
         var selection = new { provider = "postgresql", connectionString = ManagementConnectionString(server.NoCreate, server.NoCreatePassword, database) };
         var test = await admin.PostAsJsonAsync("/api/v1/admin/database/test", selection);
         Assert.Equal(HttpStatusCode.OK, test.StatusCode);

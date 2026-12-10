@@ -47,14 +47,21 @@ public sealed class PostgresTestDatabase : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         if (ServerConnectionString is not { } server) return;
-        databaseName = "ci_test_" + Guid.NewGuid().ToString("N")[..12];
-        await PostgresTestServer.CreateDatabaseAsync(server, databaseName, TestContext.Current.CancellationToken);
+        databaseName = await PostgresTestServer.CreateDatabaseAsync(server, "test", TestContext.Current.CancellationToken);
         ConnectionString = new NpgsqlConnectionStringBuilder(server) { Database = databaseName }.ToString();
-
-        await using var db = CreateDbContext();
-        PendingBeforeMigration = (await db.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken)).ToList();
-        await db.Database.MigrateAsync(cancellationToken: TestContext.Current.CancellationToken);
-        AppliedMigrations = (await db.Database.GetAppliedMigrationsAsync(TestContext.Current.CancellationToken)).ToList();
+        try
+        {
+            await using var db = CreateDbContext();
+            PendingBeforeMigration = (await db.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken)).ToList();
+            await db.Database.MigrateAsync(cancellationToken: TestContext.Current.CancellationToken);
+            AppliedMigrations = (await db.Database.GetAppliedMigrationsAsync(TestContext.Current.CancellationToken)).ToList();
+        }
+        catch
+        {
+            // A fixture that fails (or is cancelled) while it migrates is not disposed by every runner: the database goes with it.
+            await DisposeAsync();
+            throw;
+        }
     }
 
     public ContextIndexDbContext CreateDbContext()
@@ -76,7 +83,9 @@ public sealed class PostgresTestDatabase : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         if (databaseName is null || ServerConnectionString is not { } server) return;
-        await PostgresTestServer.DropDatabaseAsync(server, databaseName, ConnectionString);
+        var name = databaseName;
+        databaseName = null;
+        await PostgresTestServer.DropDatabaseAsync(server, name, ConnectionString);
     }
 }
 

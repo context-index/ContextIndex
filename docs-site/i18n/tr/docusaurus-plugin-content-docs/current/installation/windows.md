@@ -23,17 +23,17 @@ Bu sayfada, kişisel kullanımınız için **Windows 10 veya 11 (x64)** üzerind
 **MSI**, ContextIndex'i tüm bilgisayar için kurar ve bir Windows hizmeti olarak çalıştırır. ContextIndex'i sürekli sunan bir PC için doğru seçimdir.
 Aşağıdaki 1 ile 5 arasındaki adımlar, kendi hesabınızla kullanım için geçerli olmaya devam eden arşivi anlatır.
 
-1. Projenin GitHub Releases sayfasından `contextindex-0.9.0-beta.1-win-x64.msi` ve `SHA256SUMS.txt` dosyalarını indirin ve sağlama
+1. Projenin GitHub Releases sayfasından `contextindex-0.9.0-beta.3-win-x64.msi` ve `SHA256SUMS.txt` dosyalarını indirin ve sağlama
    toplamını `SHA256SUMS.txt` içindeki satırıyla karşılaştırın ([İndirmeyi doğrulama](./verify-download)):
 
    ```powershell
-   (Get-FileHash .\contextindex-0.9.0-beta.1-win-x64.msi -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\contextindex-0.9.0-beta.3-win-x64.msi -Algorithm SHA256).Hash.ToLower()
    ```
 
 2. **Yönetici olarak açılmış** bir PowerShell'de kurun (veya dosyaya çift tıklayıp yönetici istemini onaylayın):
 
    ```powershell
-   msiexec /i contextindex-0.9.0-beta.1-win-x64.msi
+   msiexec /i contextindex-0.9.0-beta.3-win-x64.msi
    ```
 
    Paket Authenticode ile imzalı değildir; bu yüzden SmartScreen açarken uyarı gösterebilir ([SmartScreen](#smartscreen)).
@@ -66,7 +66,7 @@ yalnızca komutu gösterir ([Güncellemeler](../administration/updates)).
 **Kaldırma:** *Ayarlar → Uygulamalar → Yüklü uygulamalar → ContextIndex → Kaldır* veya yönetici olarak açılmış bir terminalde:
 
 ```powershell
-msiexec /x contextindex-0.9.0-beta.1-win-x64.msi
+msiexec /x contextindex-0.9.0-beta.3-win-x64.msi
 ```
 
 Bu işlem programı, hizmeti ve `PATH` girdisini kaldırır. `C:\ProgramData\ContextIndex` veri dizini korunur; artık gerekmiyorsa
