@@ -418,7 +418,7 @@ html[lang] {
   color: var(--ci-text-2);
 }
 
-/* The theme toggle has its place in the top bar; the menu does not repeat it. */
+/* The theme menu has its place in the top bar; the menu on narrow screens does not repeat Docusaurus' toggle. */
 .ci-mobile-nav .navbar-sidebar__brand [class*='colorModeToggle'] {
   display: none;
 }
@@ -440,7 +440,7 @@ html[lang] {
 /* ------------------------------------------------------------------ documentation layout: the website's page column */
 
 /* Docs pages keep the width of the top bar (1240 px with 16 px gutters): the sidebar starts under the logo, the table of contents
-   ends under the theme toggle. */
+   ends under the theme menu. */
 html.docs-wrapper .main-wrapper {
   max-width: 1240px;
   margin-inline: auto;
