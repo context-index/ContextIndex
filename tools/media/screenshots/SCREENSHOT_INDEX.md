@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 8460 |
-| outdated | 0 |
+| valid | 8388 |
+| outdated | 72 |
 | missing | 0 |
 | failed | 0 |
 
@@ -555,8 +555,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 70 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 70 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -628,12 +628,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 18/18 | troubleshooting/pgvector-not-available.mdx |
 | `setup/database-sqlite` | detail | `/account/setup` | Setup | 22 | 9 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/email` | page | `/account/setup/email` | SetupEmail | 29 | 45 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/page` | page | `/account/setup` | Setup | 28 | 65 | setup | 18/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
+| `setup/page` | page | `/account/setup` | Setup | 28 | 65 | setup | 0/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
 | `setup/postgres-form` | detail | `/account/setup?database=postgresql` | Setup | 22 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | Setup | 22 | 1 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | Setup | 22 | 98 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 30 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/token` | detail | `/account/setup` | Setup | 22 | 15 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/token` | detail | `/account/setup` | Setup | 22 | 15 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 18/18 | getting-started/first-run-setup.mdx |
 
 ### sign-in
@@ -1213,3 +1213,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | MonitoringSettingsPage | 10 |
 | PluginDetailPage | 10 |
 | PluginStoreBrowse | 10 |
+
+## Not valid
+
+| Screenshot | Variants | Status | Reason |
+|---|---|---|---|
+| `release-notes/new-for-you` | all | outdated | changed: code |
+| `release-notes/page` | all | outdated | changed: code |
+| `setup/page` | all | outdated | changed: code |
+| `setup/token` | all | outdated | changed: code |
