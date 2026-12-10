@@ -13,7 +13,7 @@ Options:
   --signed             the Sigstore bundle must be present (and look like a Sigstore bundle; cosign verifies it cryptographically)
   --version <version>  the folder must hold exactly the assets of that release: the archives of every platform,
                        the client agent archives (contextindex-agent-<version>-<rid>), the CLI tool packages, the installer
-                       packages and one SPDX SBOM per archive and package
+                       packages (server and client agent) and one SPDX SBOM per archive and CLI tool package
 Usage: python3 scripts/release/check-checksums.py <directory> [--signed] [--version <version>]"""
 import argparse
 import hashlib
@@ -29,6 +29,8 @@ LINE = re.compile(r"([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._+-]*)")
 RIDS = ["win-x64", "linux-x64", "linux-arm64", "osx-arm64"]
 # The installer packages (the installers job): built from the archive of their platform, so its SBOM covers them.
 PACKAGES = [("win-x64", "msi"), ("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
+# The client agent's packages (the installers job, scripts/release/package-agent-<kind>.sh), built from the agent archive of their platform.
+AGENT_PACKAGES = [("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
 
 
 def expected_assets(version):
@@ -39,6 +41,7 @@ def expected_assets(version):
     built += [f"ContextIndex.Cli.{version}.nupkg"]
     built += [f"ContextIndex.Cli.{rid}.{version}.nupkg" for rid in RIDS]
     packages = {f"contextindex-{version}-{rid}.{kind}" for rid, kind in PACKAGES}
+    packages |= {f"contextindex-agent-{version}-{rid}.{kind}" for rid, kind in AGENT_PACKAGES}
     return set(built) | {name + ".spdx.json" for name in built} | packages
 
 

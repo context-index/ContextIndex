@@ -33,6 +33,10 @@ sistema operativo.
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
+Para macOS y Linux también hay paquetes de instalación (`.pkg`, `.deb`, `.rpm`) que configuran el agente para todos los usuarios del
+ordenador, lo ejecutan en segundo plano y reciben una configuración del equipo del departamento de TI o de un MDM:
+[Paquetes del agente cliente para macOS y Linux](./client-agent-macos-linux).
+
 Cada archivo comprimido contiene un único ejecutable autocontenido (`contextindex-agent`, en Windows `contextindex-agent.exe`; no requiere
 instalar .NET), un breve `README.md`, los archivos de licencia y `VERSION`. El `SHA256SUMS.txt` de la versión enumera la suma de
 comprobación de cada archivo comprimido; compruébela antes de ejecutar el agente ([Verificar una descarga](./verify-download)):

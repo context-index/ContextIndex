@@ -34311,6 +34311,7 @@ None: every English page has a page in every language.
 | `http-api/versioning` | 7 | 0 |
 | `installation/backup-and-restore` | 6 | 0 |
 | `installation/client-agent` | 3 | 0 |
+| `installation/client-agent-macos-linux` | 1 | 0 |
 | `installation/docker` | 25 | 0 |
 | `installation/index` | 2 | 0 |
 | `installation/linux` | 9 | 0 |
