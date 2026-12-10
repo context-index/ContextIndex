@@ -2,7 +2,7 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-482 screenshots, 8622 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `1c4d668b`.
+482 screenshots, 8622 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `e674ce4d`.
 
 | Status | Variants |
 |---|---|
@@ -129,11 +129,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `client-agents/account-approve` | page |  | Home | 78 | 527 | admin | 0/18 |  |
+| `client-agents/account-approve` | page |  | Home | 78 | 527 | admin | 0/18 | user-guide/client-agent.mdx |
 | `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 37 | 137 | admin | 0/18 | user-guide/client-agent.mdx |
 | `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 76 | 482 | admin | 0/18 | user-guide/client-agent.mdx |
 | `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 88 | 575 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 88 | 575 | admin | 0/18 |  |
+| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 88 | 575 | admin | 0/18 | administration/client-agents.mdx |
 | `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 88 | 575 | admin | 0/18 | administration/client-agents.mdx |
 | `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 88 | 575 | admin | 0/18 | administration/client-agents.mdx |
 

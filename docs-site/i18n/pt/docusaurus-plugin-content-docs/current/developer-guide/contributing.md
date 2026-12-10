@@ -531,6 +531,7 @@ MB e CUDA/cuDNN instalados pelo utilizador) e Windows ML (exige Windows 11 24H2 
 | `codeql.yml` | push e pull requests para `main`, semanalmente | CodeQL C#; os resultados só são enviados para a análise de código quando `CODE_SCANNING_ENABLED` é `true`; caso contrário, são guardados como o artefacto `codeql-csharp-sarif`. |
 | `release.yml` | *Run workflow*, push de uma tag de pré-lançamento | O pipeline de publicação. |
 | `cla.yml` | pull requests, comentários | A [verificação do CCA](#the-cca-check). |
+| `rerun-capacity.yml` | a cada 15 minutos (em `main`), manual | Volta a executar os jobs de CI e de lançamento que o GitHub cancelou porque nenhum runner alojado os assumiu (*The job was not acquired by Runner…*): apenas execuções de push, de tag e manuais deste repositório, apenas quando cada job falhado é um desses cancelamentos, no máximo três vezes por execução; tem apenas `actions: write` e nenhum segredo. |
 | Dependabot | semanalmente | NuGet, GitHub Actions, digests de Dockerfile e Compose (apenas pull requests). |
 
 Não existe nenhum workflow de compilação noturna ou com outro agendamento, nem está previsto.
