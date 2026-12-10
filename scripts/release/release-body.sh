@@ -14,6 +14,8 @@
 #       The promotion verifies the provenance of the beta's image by this digest instead of trusting a tag that could have moved.
 set -euo pipefail
 die() { echo "error: $*" >&2; exit 1; }
+# The release notes page of the documentation site: every version, newest first (English: no language segment).
+RELEASE_NOTES_URL=https://docs.contextindex.ch/docs/release-notes
 case "${1:-}" in
   body)
     NOTES=${2:?notes file}; IMAGE=${3:?image}; IMAGE_TAG=${4:?image tag}; DIGEST=${5:?digest}; REPOSITORY=${6:?repository}
@@ -32,6 +34,11 @@ case "${1:-}" in
       ' "$NOTES"
       printf '\n[CHANGELOG.md](https://github.com/%s/blob/v%s/CHANGELOG.md)\n' "$REPOSITORY" "$IMAGE_TAG"
     fi
+    echo
+    # Every version on one page of the documentation site (docs-site/scripts/release-notes.cjs, generated from CHANGELOG.md), at the
+    # anchor of this version ("0.9.0-beta.3" -> "#0-9-0-beta-3").
+    ANCHOR=$(printf '%s' "$IMAGE_TAG" | tr 'A-Z' 'a-z' | sed -e 's/[^a-z0-9][^a-z0-9]*/-/g' -e 's/^-//' -e 's/-$//')
+    echo "All release notes: <$RELEASE_NOTES_URL#$ANCHOR>"
     echo
     if [ -n "$FROM" ]; then
       echo "## Build"

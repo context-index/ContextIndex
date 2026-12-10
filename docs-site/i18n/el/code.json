@@ -528,5 +528,65 @@
   "ci.site.docs": {
     "message": "Τεκμηρίωση",
     "description": "Top bar: this documentation site (the active item)"
+  },
+  "ci.site.whatsNew": {
+    "message": "Τι νέο υπάρχει",
+    "description": "Footer: the release notes page of the documentation"
+  },
+  "releaseNotes.title": {
+    "message": "Σημειώσεις έκδοσης",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.description": {
+    "message": "Κάθε έκδοση του ContextIndex με τα σημαντικότερα και όλες τις αλλαγές, με τη νεότερη πρώτα.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.intro": {
+    "message": "Κάθε έκδοση του ContextIndex με τα σημαντικότερα και όλες τις αλλαγές, με τη νεότερη πρώτα. Κάθε έκδοση παραπέμπει στη δημοσίευσή της στο GitHub με τα αρχεία λήψης· η εφαρμογή δείχνει τις σημειώσεις της εγκατεστημένης έκδοσης στις *Σημειώσεις έκδοσης*.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.englishOnly": {
+    "message": "Οι σημειώσεις έκδοσης είναι γραμμένες στα αγγλικά.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.githubRelease": {
+    "message": "Δημοσίευση στο GitHub",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.empty": {
+    "message": "Δεν έχει κυκλοφορήσει ακόμη καμία έκδοση.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.section.Highlights": {
+    "message": "Τα σημαντικότερα",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Added": {
+    "message": "Προστέθηκαν",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Changed": {
+    "message": "Άλλαξαν",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Deprecated": {
+    "message": "Παρωχημένα",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Removed": {
+    "message": "Αφαιρέθηκαν",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Fixed": {
+    "message": "Διορθώθηκαν",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Security": {
+    "message": "Ασφάλεια",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Unreleased": {
+    "message": "Δεν έχει κυκλοφορήσει ακόμη",
+    "description": "Release notes page: a section heading of the changelog"
   }
 }
