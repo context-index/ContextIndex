@@ -44,6 +44,13 @@ sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 25
 Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # compare with its line in SHA256SUMS.txt
 ```
 
+### From your server {#download-from-server}
+
+When your administrator has stored the agent on the server, the dashboard page offers its installers (`.msi`, `.pkg`, `.deb`, `.rpm`)
+and archives from the server, with the same `SHA256SUMS.txt`. Next to them, **Settings file for the installer** downloads
+`contextindex-agent.json` with the server address (and, if you ask for it, a one-time enrollment code); put it next to the installer
+before you run it.
+
 ## Install {#install}
 
 The agent runs for the signed-in operating-system user; it needs no administrator rights.
@@ -96,6 +103,18 @@ Check the installation with `contextindex-agent --version`.
 The agent stores its **device token** in the protected store of your operating-system user (DPAPI on Windows, a file only you can
 read on macOS and Linux) and never stores the code. You get a notification in the dashboard when a device is connected to your
 account; your devices are listed under <span class="ci-ui" data-key="AgentDevicesTitle">My devices</span>, where you can rename or revoke them.
+
+### Connect in the browser {#enroll-browser}
+
+Without a code, the agent connects through your browser:
+
+```bash
+contextindex-agent enroll https://contextindex.example.org
+```
+
+It shows a short code and opens the dashboard page **Approve a computer**; sign in, check the code and approve. The agent then
+receives its device token and continues. `--browser` asks for this explicitly (for example in a script with redirected input),
+`--no-open` only prints the address and the code (for a remote shell).
 
 ## Add folders {#add-folders}
 

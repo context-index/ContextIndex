@@ -147,6 +147,52 @@ Administrators see **metadata only**: owner, name, platform, agent version, enro
 file. The owner gets an in-app notification when a new device is connected ([My notifications](../user-guide/my-notifications)).
 Endpoint details: [HTTP API: Client agent](../http-api/reference/client-agent).
 
+## Browser approval {#browser-approval}
+
+Users can connect a computer without a code: `contextindex-agent enroll <server>` starts a request and shows a short code; the user
+approves it on `/account/agent/connect` in a signed-in browser session (single sign-on, passkeys and two-step verification apply as for
+every sign-in). The agent polls until the request is approved, denied or expired; the device token is delivered once, to the first poll
+after the approval, and only its hash is stored. Requests expire after the policy's enrollment code minutes, starting them is rate
+limited per address like enrollment, and an agent that polls too often is told to slow down. The device belongs to the user who
+approves; the policy, the user's permission and the device limit are checked at the approval and again at the delivery. Audited as
+`agent.connect-approved` and `agent.connect-denied`; the delivery as `agent.device-enrolled` (via `browser`).
+
+## Agent downloads on this server {#agent-downloads}
+
+The tab <span class="ci-ui" data-key="AgentTabDownloads">Downloads</span> stores the agent packages of the server's version on the server, so
+users download them from the dashboard instead of GitHub (useful when GitHub is blocked, and for offline sites).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="The downloads tab: version, source and owner signature of the stored packages, the files with their SHA-256, fetch and import"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **The packages**: version, source (fetched or imported), who stored them, whether the owner's signature was verified, and every
+   file with its size and SHA-256.
+2. **Fetch from the release** downloads the installers and archives of the server's version from its GitHub release in the background
+   (needs update checks to be allowed and HTTPS access to GitHub; the same outbound rules as the update check apply).
+3. **Import** takes the files from your computer (offline sites): the release's `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` when it is
+   published, and the `contextindex-agent-<version>-<rid>` packages.
+
+Every file is checked against `SHA256SUMS.txt` before any is offered; when the release publishes `SHA256SUMS.txt.sig`, the server
+verifies the owner's signature with the release public key built into the server and refuses a list it cannot verify. Packages of
+another version are refused. Removing the packages makes the page link to the release again.
+
+| Task | HTTP API | CLI |
+|---|---|---|
+| Show the packages | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Fetch from the release | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Import | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Remove | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Audited as `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` and, for every
+user download, `agent.package-downloaded`.
+
 ## Synced folders and personal projects {#synced-folders}
 
 Each folder a user adds in the agent becomes a folder of a [personal project](./users-and-access#personal-projects): a new one with a

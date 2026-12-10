@@ -45,6 +45,13 @@ sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 25
 Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # compárela con su línea en SHA256SUMS.txt
 ```
 
+### Desde su servidor {#download-from-server}
+
+Cuando su administrador ha guardado el agente en el servidor, la página del panel ofrece sus instaladores (`.msi`, `.pkg`, `.deb`, `.rpm`)
+y archivos comprimidos desde el servidor, con el mismo `SHA256SUMS.txt`. Junto a ellos, **Archivo de configuración para el instalador** descarga
+`contextindex-agent.json` con la dirección del servidor (y, si lo solicita, un código de registro de un solo uso); colóquelo junto al instalador
+antes de ejecutarlo.
+
 ## Instalación {#install}
 
 El agente se ejecuta para el usuario del sistema operativo que ha iniciado sesión; no necesita derechos de administrador.
@@ -98,6 +105,18 @@ Compruebe la instalación con `contextindex-agent --version`.
 El agente guarda su **token de dispositivo** en el almacén protegido de su usuario del sistema operativo (DPAPI en Windows; en macOS y
 Linux, un archivo que solo usted puede leer) y nunca guarda el código. Recibe una notificación en el panel cuando se conecta un
 dispositivo a su cuenta; sus dispositivos aparecen en <span class="ci-ui" data-key="AgentDevicesTitle">Mis dispositivos</span>, donde puede cambiarles el nombre o revocarlos.
+
+### Conectar en el navegador {#enroll-browser}
+
+Sin código, el agente se conecta a través de su navegador:
+
+```bash
+contextindex-agent enroll https://contextindex.example.org
+```
+
+Muestra un código corto y abre la página del panel **Aprobar un ordenador**; inicie sesión, compruebe el código y apruébelo. Después, el agente
+recibe su token de dispositivo y continúa. `--browser` lo solicita de forma explícita (por ejemplo, en un script con la entrada redirigida),
+`--no-open` solo imprime la dirección y el código (para un shell remoto).
 
 ## Añadir carpetas {#add-folders}
 

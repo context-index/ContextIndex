@@ -19,8 +19,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Client agent for employees (free, off by default):** employees sync folders of their own computers into **personal projects** on a
   team server and find them in search, the AI chat and through MCP. Only the owner can read a personal project; administrators see
   counts and storage, never names, paths or content. An administrator switches it on and decides who may use it
-  (*Administration → Client agents*); employees download `contextindex-agent` for Windows, macOS or Linux from *Client agent*, connect
-  it with a one-time code and add folders.
+  (*Administration → Client agents*); employees download `contextindex-agent` for Windows, macOS or Linux from *Client agent* (from the
+  server itself when the administrator stored the packages there), connect it by approving it in the browser or with a one-time code,
+  and add folders.
 
 ### Added
 
@@ -77,6 +78,23 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   and requires it in the release (`check-checksums.py`); a new CI job runs the released agent executable against a real server on
   Windows, Linux (x64 and ARM64) and macOS: enroll, add a folder, sync, search, change sync, watch mode and revocation (exit code 4),
   plus a locked file and a long path on Windows, case variants on Linux and a Unicode NFD file name.
+- **Connect the client agent in the browser:** `contextindex-agent enroll <server>` without a code (the default at a terminal; `--browser`
+  explicitly, `--no-open` only prints the address) shows a short code and opens the new page *Approve a computer*
+  (`/account/agent/connect`): the user signs in as usual (single sign-on, passkeys, two-step verification), compares the code and
+  approves or denies; the agent's next poll receives its device token once. Modelled on the OAuth device authorization grant: codes are
+  stored as hashes, expire with the policy's code lifetime, can be decided once, polling too early answers `slow-down`, starting is rate
+  limited per address, and the policy, the user's permission and the device limit are checked at the approval and the delivery
+  (`POST /api/agent/v1/connect`, `/connect/poll`; `GET`/`POST /api/v1/account/agent/connect/{userCode}[/approve|/deny]`). Audited as
+  `agent.connect-approved` and `agent.connect-denied`; counted as `agent.enroll.browser`, `agent.connect.approved`, `agent.connect.denied`.
+- **Client agent downloads from the server:** administrators fetch the agent installers and archives of the server's version from the
+  release or import them (offline sites) in the new tab *Administration → Client agents → Downloads* or with
+  `contextindex agents packages list|fetch|import|remove`. Every file is checked against `SHA256SUMS.txt` and, when the release publishes
+  `SHA256SUMS.txt.sig`, against the owner's signature with the release public key built into the server (pinned fingerprint); a list
+  that does not verify, a mismatching file or another version is refused. *Client agent* then offers the packages from the server
+  (installer first, SHA-256 with copy button, signature state) and a settings file `contextindex-agent.json` with the server address
+  and, only on request, an installer code. Audited as `agent.packages-fetch-started`, `agent.packages-fetched`,
+  `agent.packages-imported`, `agent.packages-removed` and `agent.package-downloaded` (read); counted per package type, settings file,
+  fetch and import.
 
 ### Changed
 

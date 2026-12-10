@@ -153,6 +153,52 @@ revocación, nunca un token ni un archivo. El propietario recibe una notificaci�
 nuevo ([Mis notificaciones](../user-guide/my-notifications)). Detalles de los endpoints: [API HTTP: agente
 cliente](../http-api/reference/client-agent).
 
+## Aprobación en el navegador {#browser-approval}
+
+Los usuarios pueden conectar un ordenador sin código: `contextindex-agent enroll <server>` inicia una solicitud y muestra un código corto; el usuario
+la aprueba en `/account/agent/connect` en una sesión del navegador con sesión iniciada (el inicio de sesión único, las claves de acceso y la verificación en dos pasos se aplican como en
+cualquier inicio de sesión). El agente consulta periódicamente hasta que la solicitud se aprueba, se rechaza o caduca; el token de dispositivo se entrega una sola vez, a la primera consulta
+posterior a la aprobación, y solo se guarda su hash. Las solicitudes caducan tras los minutos del código de registro de la directiva, iniciarlas está limitado
+por dirección igual que el registro, y a un agente que consulta con demasiada frecuencia se le indica que reduzca el ritmo. El dispositivo pertenece al usuario que
+lo aprueba; la directiva, el permiso del usuario y el límite de dispositivos se comprueban en la aprobación y de nuevo en la entrega. Se audita como
+`agent.connect-approved` y `agent.connect-denied`; la entrega, como `agent.device-enrolled` (vía `browser`).
+
+## Descargas del agente en este servidor {#agent-downloads}
+
+La pestaña <span class="ci-ui" data-key="AgentTabDownloads">Descargas</span> guarda en el servidor los paquetes del agente de la versión del servidor, de modo que
+los usuarios los descargan desde el panel en lugar de GitHub (útil cuando GitHub está bloqueado y para sitios sin conexión).
+
+<Screenshot
+  name="client-agents/admin-downloads"
+  alt="La pestaña de descargas: versión, origen y firma del propietario de los paquetes guardados, los archivos con su SHA-256, obtener e importar"
+  marks={[
+    {n: 1, region: 'packages'},
+    {n: 2, region: 'fetch'},
+    {n: 3, region: 'import'},
+  ]}
+/>
+
+1. **Los paquetes**: versión, origen (obtenidos o importados), quién los guardó, si se verificó la firma del propietario y cada
+   archivo con su tamaño y su SHA-256.
+2. **Obtener de la publicación** descarga en segundo plano los instaladores y archivos comprimidos de la versión del servidor desde su publicación en GitHub
+   (requiere que se permita la comprobación de actualizaciones y acceso HTTPS a GitHub; se aplican las mismas reglas de salida que a la comprobación de actualizaciones).
+3. **Importar** toma los archivos de su ordenador (sitios sin conexión): el `SHA256SUMS.txt` de la publicación, `SHA256SUMS.txt.sig` cuando está
+   publicado, y los paquetes `contextindex-agent-<version>-<rid>`.
+
+Cada archivo se comprueba con `SHA256SUMS.txt` antes de ofrecer ninguno; cuando la publicación incluye `SHA256SUMS.txt.sig`, el servidor
+verifica la firma del propietario con la clave pública de publicación integrada en el servidor y rechaza una lista que no puede verificar. Se rechazan los paquetes de
+otra versión. Al quitar los paquetes, la página vuelve a enlazar a la publicación.
+
+| Tarea | API HTTP | CLI |
+|---|---|---|
+| Mostrar los paquetes | `GET /api/v1/admin/client-agents/packages` | `contextindex agents packages list` |
+| Obtener de la publicación | `POST /api/v1/admin/client-agents/packages/fetch` | `contextindex agents packages fetch [--no-wait]` |
+| Importar | `POST /api/v1/admin/client-agents/packages/import` (multipart) | `contextindex agents packages import <file or folder...>` |
+| Quitar | `DELETE /api/v1/admin/client-agents/packages` | `contextindex agents packages remove` |
+
+Se audita como `agent.packages-fetch-started`, `agent.packages-fetched`, `agent.packages-imported`, `agent.packages-removed` y, para cada
+descarga de un usuario, `agent.package-downloaded`.
+
 ## Carpetas sincronizadas y proyectos personales {#synced-folders}
 
 Cada carpeta que un usuario añade en el agente se convierte en una carpeta de un [proyecto personal](./users-and-access#personal-projects):
