@@ -86,6 +86,9 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
             var collected = await clientSync.RunAsync(cancellationToken);
             removed.Add($"client agent blobs: {collected.BlobsRemoved}");
         }
+        // Browser connect requests of the client agent a day after they expired (decided or not).
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.ClientSync.AgentConnectService>() is { } connect)
+            removed.Add($"client agent connect requests: {await connect.CleanupAsync(cancellationToken)}");
         if (audit is not null)
             await audit.WriteAsync(new AuditEvent
             {

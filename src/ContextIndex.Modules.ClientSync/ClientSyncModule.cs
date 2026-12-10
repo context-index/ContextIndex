@@ -26,6 +26,8 @@ public static class ClientSyncModule
         // Devices, enrollment codes and device tokens; deleting a user revokes the user's devices. Hosts provide IAgentUserDirectory.
         services.TryAddScoped<AgentDeviceService>();
         services.AddScoped<Core.Security.IUserDeletionParticipant>(sp => sp.GetRequiredService<AgentDeviceService>());
+        // The browser connect (an agent without a code shows a user code; a signed-in user approves it).
+        services.TryAddScoped<AgentConnectService>();
         // The privacy boundary of personal projects (every host: the access-scope resolver requires it, so a host without it fails to start).
         services.TryAddSingleton<PersonalProjectDirectory>();
         services.TryAddSingleton<IPersonalProjectDirectory>(sp => sp.GetRequiredService<PersonalProjectDirectory>());
