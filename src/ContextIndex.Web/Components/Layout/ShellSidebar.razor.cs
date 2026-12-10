@@ -37,13 +37,18 @@ public partial class ShellSidebar
     /// <summary>The entries switched off for this user (<see cref="NavGates"/>); until they are known the gated entries are hidden.</summary>
     private IReadOnlySet<string>? hidden;
 
+    /// <summary>The policy service whose <c>Changed</c> event this component subscribed to (null when the client agent module is absent).</summary>
+    private ContextIndex.Modules.ClientSync.ClientAgentPolicyService? policies;
+
     private Dictionary<string, string> badges = [];
 
     protected override async Task OnInitializedAsync()
     {
         hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { NavGates.ClientAgent, NavGates.ClientAgentAdministration };
         if (!this.Options.Support.Enabled) ((HashSet<string>)hidden).Add(NavGates.Support);
-        if (Services.GetService<ContextIndex.Modules.ClientSync.ClientAgentPolicyService>() is { } policies) policies.Changed += OnGatesChanged;
+        // Kept for Dispose: the renderer of a prerendered page is disposed with the request's services, so Dispose must not resolve anything.
+        policies = Services.GetService<ContextIndex.Modules.ClientSync.ClientAgentPolicyService>();
+        if (policies is not null) policies.Changed += OnGatesChanged;
         await RefreshGatesAsync();
     }
 
@@ -130,7 +135,8 @@ public partial class ShellSidebar
         this.Updates.Changed -= OnUpdatesChanged;
         this.WhatsNew.Changed -= OnWhatsNewChanged;
         this.ChatActivity.Changed -= OnBadgesChanged;
-        if (Services.GetService<ContextIndex.Modules.ClientSync.ClientAgentPolicyService>() is { } policies) policies.Changed -= OnGatesChanged;
+        if (policies is not null) policies.Changed -= OnGatesChanged;
+        policies = null;
     }
 
 }
