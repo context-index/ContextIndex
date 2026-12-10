@@ -57,7 +57,17 @@ docker run -d --name "$NAME" --privileged --cgroupns=host -v /sys/fs/cgroup:/sys
 for _ in $(seq 60); do state=$(x systemctl is-system-running 2>/dev/null || true); case "$state" in running|degraded) break ;; esac; sleep 1; done
 x grep PRETTY_NAME /etc/os-release
 # alice is "signed in": lingering starts her systemd user manager, as a desktop or SSH session would.
-x loginctl enable-linger alice
+# Some base images (AlmaLinux) ship systemd-logind masked or not started in a container.
+x systemctl unmask systemd-logind.service >/dev/null 2>&1 || true
+x systemctl start systemd-logind.service || true
+LOGIND=1
+if ! x loginctl enable-linger alice; then
+  LOGIND=0
+  x journalctl -u systemd-logind --no-pager -n 30 || true
+  # Without logind the user manager is started directly; the package scripts then find no signed-in user (they only enable the unit).
+  echo "::notice::$IMAGE: systemd-logind is not available in this container; alice's user manager is started without it"
+  x sh -c 'mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/alice && systemctl start user@1100.service'
+fi
 for _ in $(seq 30); do x systemctl is-active -q user@1100.service && break; sleep 1; done
 x systemctl is-active user@1100.service
 
@@ -85,7 +95,7 @@ grep -A1 '"server"' "$PKGS/configure.json" | head -3
 # Every user's data: the user configuration and the state directory.
 alice contextindex-agent configure --scope user --device-name alice-laptop >/dev/null
 alice sh -c 'mkdir -p ~/.local/state/contextindex-agent && echo kept > ~/.local/state/contextindex-agent/ci-sentinel'
-if x sh -c '/usr/bin/contextindex-agent run --help 2>&1 | grep -q -- --background'; then
+if [ "$LOGIND" = 1 ] && x sh -c '/usr/bin/contextindex-agent run --help 2>&1 | grep -q -- --background'; then
   step "the user unit runs for the signed-in user"
   for _ in $(seq 30); do x systemctl --user -M alice@ is-active -q $UNIT && break; sleep 1; done
   x systemctl --user -M alice@ is-active $UNIT
