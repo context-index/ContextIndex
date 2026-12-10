@@ -83,7 +83,8 @@ jobs:
     needs: build
     if: github.repository == 'context-index/ContextIndex' && github.event.repository.private == false && github.ref == 'refs/heads/main' && needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Pages processes the whole site (all 9 languages with the screenshots, about 1.4 GB and 12k files): more than 10 minutes.
+    timeout-minutes: 45
     permissions:
       pages: write
       id-token: write
@@ -93,3 +94,5 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 2400000 # ms; the action's default of 10 minutes was too short for this site
