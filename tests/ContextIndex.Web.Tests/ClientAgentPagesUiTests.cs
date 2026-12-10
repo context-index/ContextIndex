@@ -213,7 +213,8 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         var time = cut.Find("[data-testid='agent-code-expires'] time");
         Assert.Equal("2026-12-10T14:15:00Z", time.GetAttribute("datetime"));
         Assert.True(time.HasAttribute("data-ci-local-time"));
-        Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.localTimes");
+        // OnAfterRenderAsync makes the call after the render, so wait for it (under load it lags the markup).
+        cut.WaitForAssertion(() => Assert.Contains(context.JSInterop.Invocations, i => i.Identifier == "ci.localTimes"));
         Assert.Equal(["create-code"], dashboard.Calls);
         HasUiIds(cut, "account.agent.connect.code", "account.agent.connect.command", "account.agent.connect.withdraw", "account.agent.connect.done");
 
