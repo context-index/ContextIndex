@@ -14,6 +14,28 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.2] - 2026-12-10
+
+### Highlights
+
+- **First-run setup works again in every time zone:** the setup page showed when the setup token expires in the time zone of the
+  server, so with a server in a container (UTC) the time looked an hour or more off and a valid token seemed expired. The page now shows
+  the time in your own time zone, and the console says how many minutes the token is valid.
+- **Security update:** .NET 11.0.1 with its security fixes, in the downloads and in the container image. Please update.
+
+### Fixed
+
+- **Setup token expiry in the reader's time zone:** the setup page renders the expiry as a time the browser shows in its own time zone
+  (without JavaScript: the server's time with the zone spelled out, e.g. `09:30 UTC+00:00`). The console banner says
+  `Valid for: 30 minutes (until … UTC+hh:mm)` and `contextindex setup-token` says how many minutes are left, with the zone. Checking
+  the token always compared UTC instants and is unchanged.
+
+### Security
+
+- **.NET 11.0.1:** the container image is built on the 11.0.1 SDK and ASP.NET Core runtime images (the runtime security release of
+  2026-12-08), and the application packages move to 11.0.1: `Microsoft.AspNetCore.Identity.EntityFrameworkCore` and
+  `Microsoft.Extensions.Identity.Core` (GHSA-47j5-f64q-w7xc) and the transitive `Microsoft.Bcl.Cryptography` (GHSA-jhxf-6qff-p2jg).
+
 ### Added
 
 - **`contextindex service install|uninstall|status` on macOS:** as root (`sudo`) the web host becomes a launchd daemon
