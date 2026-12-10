@@ -287,6 +287,14 @@ public static class ClientAgentEndpoints
             })
             .Audited("agent.device-revoked")
             .WithSummary("Revoke any user's client agent device: its device token stops working with its next request.").Produces(StatusCodes.Status204NoContent);
+        admin.MapGet("/policy", async (HttpContext http, ClientAgentPolicyService policies) => Results.Ok(await policies.GetAsync(http.RequestAborted)))
+            .WithSummary("The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates.")
+            .Produces<ClientAgentPolicy>();
+        admin.MapPut("/policy", async (HttpContext http, IClientAgentDashboard dashboard, ClientAgentPolicy policy) =>
+                Results.Ok(await dashboard.SavePolicyAsync(await http.GetAccessScopeAsync(), policy, http.RequestAborted)))
+            .Audited("agent.policy-changed")
+            .WithSummary("Replace the client agent policy (validated; field errors name the property to change; audited old → new).")
+            .Produces<ClientAgentPolicy>();
     }
 
     /// <summary>The server address an agent enrolls against: the public base URL, else the address of the request.</summary>

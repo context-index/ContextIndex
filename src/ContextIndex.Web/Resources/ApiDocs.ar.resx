@@ -1562,4 +1562,6 @@ string? PluginNetworkPermission.Endpoint.</value></data>
   <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>سحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته.</value></data>
   <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>أجهزتك لوكيل العميل: الاسم والمنصة ورقم إصدار الوكيل وآخر ظهور وطريقة تسجيلها (والمُبطلة منها مع includeRevoked=true).</value></data>
   <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>الغرض interactive (الافتراضي) صالح طوال الدقائق المحددة في سياسة وكيل العميل، والغرض installer طوال أيامها. ويعمل الرمز مرة واحدة، للمستدعي وحده، وما دامت سياسة وكيل العميل مفعّلة وتسمح للمستدعي.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات.</value></data>
 </root>

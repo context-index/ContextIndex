@@ -439,6 +439,7 @@ public static partial class AuditActions
         // Client agent (employees sync folders from their computers into personal projects; area and channel "agent")
         new("agent.policy-changed", "The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new)."),
         new("agent.notice-raised", "The administrators were told once that the client agent is available and switched off (Central mode, policy off)."),
+        new("agent.notice-dismissed", "An administrator dismissed the client agent notice on the client agent administration page (shown while the feature is switched off)."),
         new("agent.code-created", "A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored)."),
         new("agent.code-revoked", "An unused enrollment code was withdrawn before it expired."),
         new("agent.enrollment-failed", "A client agent could not enroll (invalid, expired or used code, owner disabled or not allowed, device limit, policy off)."),

@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using ContextIndex.Core.Indexing;
 
 namespace ContextIndex.Web.Components.Layout;
@@ -17,7 +19,59 @@ public partial class ShellSidebar
 
     private static readonly IReadOnlySet<string> SupportHidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "/support" };
 
+    [Inject]
+    private IServiceScopeFactory Scopes { get; set; } = default!;
+
+    [Inject]
+    private IServiceProvider Services { get; set; } = default!;
+
+    [Inject]
+    private ContextIndex.Web.Security.UiSession Session { get; set; } = default!;
+
+    [CascadingParameter]
+    private Task<Microsoft.AspNetCore.Components.Authorization.AuthenticationState>? AuthenticationState { get; set; }
+
+    [Inject]
+    private ILogger<ShellSidebar> Logger { get; set; } = default!;
+
+    /// <summary>The entries switched off for this user (<see cref="NavGates"/>); until they are known the gated entries are hidden.</summary>
+    private IReadOnlySet<string>? hidden;
+
     private Dictionary<string, string> badges = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { NavGates.ClientAgent, NavGates.ClientAgentAdministration };
+        if (!this.Options.Support.Enabled) ((HashSet<string>)hidden).Add(NavGates.Support);
+        if (Services.GetService<ContextIndex.Modules.ClientSync.ClientAgentPolicyService>() is { } policies) policies.Changed += OnGatesChanged;
+        await RefreshGatesAsync();
+    }
+
+    private async Task RefreshGatesAsync()
+    {
+        try
+        {
+            var scope = await Session.GetScopeAsync();
+            if (!scope.IsAuthenticated) return;
+            if (AuthenticationState is null) return;
+            var user = (await AuthenticationState).User;
+            var groups = user.FindAll("groups").Concat(user.FindAll("group")).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
+            await using var services = Scopes.CreateAsyncScope();
+            hidden = await NavGates.HiddenAsync(services.ServiceProvider, this.Options, scope, groups, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            // The navigation must never fail: the gated entries stay hidden (the pages check access themselves).
+            Logger.LogDebug(ex, "The navigation gates could not be evaluated");
+        }
+    }
+
+    private void OnGatesChanged() => InvokeAsync(async () =>
+    {
+        Session.Invalidate();
+        await RefreshGatesAsync();
+        StateHasChanged();
+    });
 
     private string InstanceLabel => this.Options.DeploymentMode == ContextIndex.Core.Settings.DeploymentMode.Central ? this.L["InstanceCentral"] : this.L["InstanceLocal"];
 
@@ -76,6 +130,7 @@ public partial class ShellSidebar
         this.Updates.Changed -= OnUpdatesChanged;
         this.WhatsNew.Changed -= OnWhatsNewChanged;
         this.ChatActivity.Changed -= OnBadgesChanged;
+        if (Services.GetService<ContextIndex.Modules.ClientSync.ClientAgentPolicyService>() is { } policies) policies.Changed -= OnGatesChanged;
     }
 
 }

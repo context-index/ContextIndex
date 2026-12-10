@@ -146,7 +146,8 @@ public sealed class QuickSearchService(IServiceProvider services, IStringLocaliz
     private async Task<(IReadOnlyList<QuickSearchItem>?, bool)> CatalogAsync(AccessScope scope, string group, string query, int limit,
         CancellationToken cancellationToken)
     {
-        var catalog = services.GetRequiredService<QuickSearchCatalog>().Search(scope, query, limit).First(g => g.Group == group);
+        var hidden = await Components.Layout.NavGates.HiddenAsync(services, services.GetRequiredService<Infrastructure.Configuration.ContextIndexOptions>(), scope, null, cancellationToken);
+        var catalog = services.GetRequiredService<QuickSearchCatalog>().Search(scope, query, limit, hidden).First(g => g.Group == group);
         if (group != QuickSearchGroups.Actions) return (catalog.Items, catalog.HasMore);
         var index = await IndexActionsAsync(scope, query, limit, cancellationToken);
         var (items, more) = Top(catalog.Items.Concat(index), limit);

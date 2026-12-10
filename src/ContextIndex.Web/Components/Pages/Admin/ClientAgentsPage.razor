@@ -1,0 +1,250 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
+@page "/admin/client-agents"
+@attribute [Authorize(Policy = Policies.Administrator)]
+@inherits AppComponentBase
+@using ContextIndex.Modules.ClientSync
+@using ContextIndex.Web.Components.Pages.Account
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* Administration of the client agent (plan section 5): the notice while the feature is off (owner decision Q2: dismissible, audited as
+   agent.notice-dismissed), the overview, every user's devices and areas as metadata only (Q8), revoke, and the policy (audited as
+   agent.policy-changed). Administrators never see names, paths or content of personal projects here. *@
+
+<BrandedPageTitle>@L["NavClientAgents"]</BrandedPageTitle>
+
+<div class="ci-page" data-ui-id="admin.client-agents">
+    <PageHeader Title="@L["NavClientAgents"]" Subtitle="@L["AgentAdminSubtitle"]" />
+
+    @if (view is null)
+    {
+        <Card><IndexScan Block="true" Size="40" /></Card>
+    }
+    else
+    {
+        @if (!view.Offered)
+        {
+            <Callout Tone="Tone.Info" Icon="@Icons.Info" data-testid="agent-admin-not-offered" data-ui-id="admin.client-agents.not-offered">@L["AgentAdminNotOffered"]</Callout>
+        }
+        @if (view.ShowNotice)
+        {
+            <Callout Tone="Tone.Info" Icon="@Icons.Megaphone" Title="@L["AgentNoticeTitle"]" data-testid="agent-admin-notice" data-ui-id="admin.client-agents.notice">
+                <ChildContent>@L["AgentNoticeBody"]</ChildContent>
+                <Actions>
+                    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Small" Href="/admin/client-agents?tab=policy" data-testid="agent-notice-policy"
+                            data-ui-id="admin.client-agents.notice.policy">@L["AgentNoticeOpenPolicy"]</Button>
+                    @if (DocsUrl is { } docs)
+                    {
+                        <Button Variant="ButtonVariant.Secondary" Size="ControlSize.Small" Icon="@Icons.Book" Href="@docs" Target="_blank"
+                                data-ui-id="admin.client-agents.notice.docs">@L["AgentNoticeDocs"]</Button>
+                    }
+                    <Button Variant="ButtonVariant.Ghost" Size="ControlSize.Small" OnClick="DismissNoticeAsync" Loading="dismissing" data-testid="agent-notice-dismiss"
+                            data-ui-id="admin.client-agents.notice.dismiss">@L["AgentNoticeDismiss"]</Button>
+                </Actions>
+            </Callout>
+        }
+
+        <div class="ci-tabset">
+            <PageTabs PageId="admin.client-agents" Label="@L["NavClientAgents"]" Items="Views" KeepMounted="true" Context="panel">
+                @if (panel == "overview")
+                {
+                    <div class="ci-grid ci-kpis" style="--ci-min:180px;--ci-gap:12px" data-testid="agent-admin-overview" data-ui-id="admin.client-agents.overview">
+                        <StatTile Label="@L["AgentStatDevices"]" Value="@N(view.Overview.Devices)" Icon="@Icons.Server" data-ui-id="admin.client-agents.overview.devices" />
+                        <StatTile Label="@L["AgentStatActive24h"]" Value="@N(view.Overview.ActiveLast24Hours)" Icon="@Icons.Activity" />
+                        <StatTile Label="@L["AgentStatUsers"]" Value="@N(view.Overview.Users)" Icon="@Icons.Users" />
+                        <StatTile Label="@L["AgentStatFolders"]" Value="@N(view.Overview.Folders)" Icon="@Icons.Folder" />
+                        <StatTile Label="@L["AgentStatStorage"]" Value="@Ui.Bytes(view.Overview.StoredBytes)" Icon="@Icons.Database" />
+                        <StatTile Label="@L["AgentStatProblems"]" Value="@N(view.Overview.FoldersWithProblems)" Icon="@Icons.Warning" />
+                    </div>
+                    <Section Title="@L["AgentAreasTitle"]" Description="@L["AgentAreasHint"]" Flush="true" data-testid="agent-admin-areas" data-ui-id="admin.client-agents.areas">
+                        <DataTable Items="view.Areas" Caption="@L["AgentAreasTitle"]" MinWidth="320px" Key="a => a.OwnerUserId">
+                            <HeaderContent>
+                                <th scope="col">@L["Owner"]</th>
+                                <th scope="col" class="ci-col-md">@L["AgentPersonalProjects"]</th>
+                                <th scope="col" class="ci-col-md">@L["AgentFoldersTitle"]</th>
+                                <th scope="col" class="ci-col-lg">@L["Files"]</th>
+                                <th scope="col" class="ci-col-lg">@L["AgentStatStorage"]</th>
+                                <th scope="col" class="ci-col-md">@L["AgentLastSync"]</th>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <td data-ui-key="@context.OwnerUserId">@OwnerName(context.OwnerUserId)</td>
+                                <td class="ci-col-md">@N(context.ProjectCount)</td>
+                                <td class="ci-col-md">@N(context.SourceCount)</td>
+                                <td class="ci-col-lg">@N(context.FileCount)</td>
+                                <td class="ci-col-lg ci-nowrap">@Ui.Bytes(context.StoredBytes)</td>
+                                <td class="ci-col-md ci-nowrap">@(context.LastCommitAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
+                            </RowTemplate>
+                            <EmptyContent><EmptyState Compact="true" Icon="@Icons.Users" Title="@L["AgentNoAreas"]" /></EmptyContent>
+                        </DataTable>
+                    </Section>
+                }
+                else if (panel == "devices")
+                {
+                    <Section Title="@L["AgentAllDevices"]" Description="@L["AgentAllDevicesHint"]" Flush="true" data-testid="agent-admin-devices" data-ui-id="admin.client-agents.devices">
+                        <Actions>
+                            <TextField @bind-Value="deviceFilter" Label="@L["AgentFilterByUser"]" HideLabel="true" Placeholder="@L["AgentFilterByUser"]" Immediate="true" Icon="@Icons.Search"
+                                       data-ui-id="admin.client-agents.devices.filter" />
+                            <Checkbox Switch="true" Value="showRevoked" ValueChanged="ShowRevokedChangedAsync" Label="@L["AgentShowRevoked"]"
+                                      data-ui-id="admin.client-agents.devices.show-revoked" />
+                        </Actions>
+                        <ChildContent>
+                            <DataTable Items="FilteredDevices" Caption="@L["AgentAllDevices"]" MinWidth="320px" Key="d => d.Id.ToString()">
+                                <HeaderContent>
+                                    <SortHeader Title="@L["Name"]" SortBy="d => d.Name" />
+                                    <SortHeader Title="@L["Owner"]" SortBy="d => d.OwnerName ?? d.OwnerUserId" Class="ci-col-md" />
+                                    <th scope="col" class="ci-col-lg">@L["AgentPlatform"]</th>
+                                    <th scope="col" class="ci-col-lg">@L["AgentVersion"]</th>
+                                    <SortHeader Title="@L["AgentLastSeen"]" SortBy="d => d.LastSeenAt" Class="ci-col-md" />
+                                    <th scope="col">@L["Status"]</th>
+                                    <th scope="col"><span class="visually-hidden">@L["Actions"]</span></th>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <td data-ui-key="@context.Id">
+                                        <span class="ci-cell-title ci-break">@context.Name</span>
+                                        <div class="ci-cell-sub ci-merge-md">@(context.OwnerName ?? context.OwnerUserId)</div>
+                                    </td>
+                                    <td class="ci-col-md">@(context.OwnerName ?? context.OwnerUserId)</td>
+                                    <td class="ci-col-lg">@ClientAgentPage.PlatformLabel(context)</td>
+                                    <td class="ci-col-lg ci-mono">@(context.AgentVersion ?? "–")</td>
+                                    <td class="ci-col-md ci-nowrap" title="@Ui.Date(context.LastSeenAt)">@Ui.Relative(L, context.LastSeenAt)</td>
+                                    <td>
+                                        @if (context.RevokedAt is not null)
+                                        {
+                                            <StatusChip Kind="StatusKind.Failed" Label="@L["Revoked"]" Title="@(Ui.Date(context.RevokedAt) + (context.RevokedReason is { } r ? " · " + r : ""))" />
+                                        }
+                                        else
+                                        {
+                                            <StatusChip Kind="StatusKind.Success" Label="@L["Active"]" />
+                                        }
+                                    </td>
+                                    <td class="ci-actions">
+                                        @if (context.RevokedAt is null)
+                                        {
+                                            <RowActions LabelsFrom="lg">
+                                                <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
+                                                           AriaLabel="@L["AgentRevokeNamed", context.Name]" data-testid="agent-admin-revoke" data-ui-id="admin.client-agents.devices.revoke" />
+                                            </RowActions>
+                                        }
+                                    </td>
+                                </RowTemplate>
+                                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Server" Title="@L["AgentNoDevicesAdmin"]" data-testid="agent-admin-no-devices" /></EmptyContent>
+                            </DataTable>
+                        </ChildContent>
+                    </Section>
+                }
+                else if (panel == "policy" && form is not null)
+                {
+                    <form class="ci-stack" novalidate @onsubmit="SaveAsync" @onsubmit:preventDefault data-testid="agent-policy-form" data-ui-id="admin.client-agents.policy">
+                        <ErrorSummary Id="settings-errors" Issues="Issues" Attempt="ValidationAttempt" />
+                        <Section Title="@L["AgentPolicyAccess"]" Description="@L["AgentPolicyAccessHint"]" ErrorCount="@ErrorCountFor("AllowedRoles", "AllowedGroups", "AllowedUsers")">
+                            <Checkbox Switch="true" @bind-Value="form.Enabled" Label="@L["AgentPolicyEnabled"]" Description="@L["AgentPolicyEnabledHint"]" Id="agent-policy-enabled"
+                                      data-testid="agent-policy-enabled" data-ui-id="admin.client-agents.policy.enabled" />
+                            <fieldset class="ci-fieldset @(HasError("AllowedRoles") ? "ci-fieldset-invalid" : null)" id="agent-policy-roles" data-ui-id="admin.client-agents.policy.allowed-roles">
+                                <legend>@L["AgentPolicyAllowedRoles"] <span class="ci-muted">· @L["AgentPolicyAllowedRolesHint"]</span></legend>
+                                <div class="ci-cluster">
+                                    @foreach (var role in Roles.All)
+                                    {
+                                        <Checkbox Label="@L["Role_" + role]" Value="@form.AllowedRoles.Contains(role)" ValueChanged="v => ToggleRole(role, v)" />
+                                    }
+                                </div>
+                                @if (ErrorFor("AllowedRoles") is { } rolesError)
+                                {
+                                    <div class="ci-field-error"><Icon Path="@Icons.ErrorCircle" Size="14" />@rolesError</div>
+                                }
+                            </fieldset>
+                            <div class="ci-form-grid" style="--ci-min:260px">
+                                <TextField @bind-Value="form.AllowedGroups" Label="@L["AgentPolicyAllowedGroups"]" Lines="3" Immediate="true" HelperText="@L["AgentPolicyOnePerLine"]"
+                                           Id="agent-policy-groups" Error="@ErrorFor("AllowedGroups")" data-ui-id="admin.client-agents.policy.allowed-groups" />
+                                <TextField @bind-Value="form.AllowedUsers" Label="@L["AgentPolicyAllowedUsers"]" Lines="3" Immediate="true" HelperText="@L["AgentPolicyAllowedUsersHint"]"
+                                           Id="agent-policy-users" Error="@ErrorFor("AllowedUsers")" data-ui-id="admin.client-agents.policy.allowed-users" />
+                            </div>
+                        </Section>
+                        <Section Title="@L["AgentPolicyLimits"]" Description="@L["AgentPolicyLimitsHint"]"
+                                 ErrorCount="@ErrorCountFor("QuotaBytesPerUser", "MaxFileBytes", "MaxFilesPerSource", "MaxSourcesPerUser", "MaxDevicesPerUser")">
+                            <div class="ci-form-grid" style="--ci-min:220px">
+                                <NumberField TValue="long" @bind-Value="form.QuotaMb" Label="@L["AgentPolicyQuota"]" Suffix="MB" Min="1" Immediate="true" Id="agent-policy-quota"
+                                             Error="@ErrorFor("QuotaBytesPerUser")" data-ui-id="admin.client-agents.policy.quota" />
+                                <NumberField TValue="long" @bind-Value="form.MaxFileMb" Label="@L["AgentPolicyMaxFileSize"]" Suffix="MB" Min="1" Immediate="true" Id="agent-policy-max-file"
+                                             Error="@ErrorFor("MaxFileBytes")" data-ui-id="admin.client-agents.policy.max-file-size" />
+                                <NumberField TValue="int" @bind-Value="form.MaxFilesPerSource" Label="@L["AgentPolicyMaxFiles"]" Min="1" Immediate="true" Id="agent-policy-max-files"
+                                             Error="@ErrorFor("MaxFilesPerSource")" data-ui-id="admin.client-agents.policy.max-files" />
+                                <NumberField TValue="int" @bind-Value="form.MaxSourcesPerUser" Label="@L["AgentPolicyMaxFolders"]" Min="1" Immediate="true" Id="agent-policy-max-folders"
+                                             Error="@ErrorFor("MaxSourcesPerUser")" data-ui-id="admin.client-agents.policy.max-sources" />
+                                <NumberField TValue="int" @bind-Value="form.MaxDevicesPerUser" Label="@L["AgentPolicyMaxDevices"]" Min="1" Immediate="true" Id="agent-policy-max-devices"
+                                             Error="@ErrorFor("MaxDevicesPerUser")" data-ui-id="admin.client-agents.policy.max-devices" />
+                            </div>
+                        </Section>
+                        <Section Title="@L["AgentPolicyFiles"]" Description="@L["AgentPolicyFilesHint"]" ErrorCount="@ErrorCountFor("ExtraExcludePatterns", "SecretScan")">
+                            <TextField @bind-Value="form.ExtraExcludePatterns" Label="@L["AgentPolicyExclusions"]" Lines="4" Mono="true" Immediate="true" HelperText="@L["AgentPolicyExclusionsHint"]"
+                                       Id="agent-policy-exclusions" Error="@ErrorFor("ExtraExcludePatterns")" data-ui-id="admin.client-agents.policy.exclusions" />
+                            <Select TValue="string" @bind-Value="form.SecretScan" Label="@L["AgentPolicySecretScan"]" Id="agent-policy-secret-scan" Error="@ErrorFor("SecretScan")"
+                                    data-ui-id="admin.client-agents.policy.secret-scan">
+                                @foreach (var mode in ClientAgentSecretScanModes.All)
+                                {
+                                    <SelectOption Value="@mode">@L["AgentSecretScan_" + mode]</SelectOption>
+                                }
+                            </Select>
+                        </Section>
+                        <Section Title="@L["AgentPolicyLifetimes"]" Description="@L["AgentPolicyLifetimesHint"]"
+                                 ErrorCount="@ErrorCountFor("EnrollmentCodeMinutes", "InstallerCodeDays", "TokenRotationDays", "DeviceInactiveDays", "OffboardingRetentionDays")">
+                            <div class="ci-form-grid" style="--ci-min:220px">
+                                <NumberField TValue="int" @bind-Value="form.EnrollmentCodeMinutes" Label="@L["AgentPolicyCodeMinutes"]" Immediate="true" Id="agent-policy-code-minutes"
+                                             Min="@ClientAgentPolicyLimits.MinEnrollmentCodeMinutes.ToString()" Max="@ClientAgentPolicyLimits.MaxEnrollmentCodeMinutes.ToString()"
+                                             Error="@ErrorFor("EnrollmentCodeMinutes")" data-ui-id="admin.client-agents.policy.code-lifetime" />
+                                <NumberField TValue="int" @bind-Value="form.InstallerCodeDays" Label="@L["AgentPolicyInstallerDays"]" Immediate="true" Id="agent-policy-installer-days"
+                                             Min="1" Max="@ClientAgentPolicyLimits.MaxInstallerCodeDays.ToString()" Error="@ErrorFor("InstallerCodeDays")"
+                                             data-ui-id="admin.client-agents.policy.installer-code-lifetime" />
+                                <NumberField TValue="int" @bind-Value="form.TokenRotationDays" Label="@L["AgentPolicyTokenRotation"]" Immediate="true" Id="agent-policy-rotation"
+                                             Min="1" Max="@ClientAgentPolicyLimits.MaxTokenRotationDays.ToString()" Error="@ErrorFor("TokenRotationDays")"
+                                             data-ui-id="admin.client-agents.policy.token-rotation" />
+                                <NumberField TValue="int" @bind-Value="form.DeviceInactiveDays" Label="@L["AgentPolicyInactiveDays"]" Immediate="true" Id="agent-policy-inactive"
+                                             Min="@ClientAgentPolicyLimits.MinDeviceInactiveDays.ToString()" Error="@ErrorFor("DeviceInactiveDays")"
+                                             data-ui-id="admin.client-agents.policy.inactive-days" />
+                                <NumberField TValue="int" @bind-Value="form.OffboardingRetentionDays" Label="@L["AgentPolicyOffboarding"]" Immediate="true" Id="agent-policy-offboarding"
+                                             Min="0" Error="@ErrorFor("OffboardingRetentionDays")" data-ui-id="admin.client-agents.policy.offboarding-retention" />
+                            </div>
+                        </Section>
+                        <Section Title="@L["AgentPolicyIndexing"]" Description="@L["AgentPolicyIndexingHint"]"
+                                 ErrorCount="@ErrorCountFor("MaxConcurrentRuns", "CpuLimitPercent", "DebounceSeconds", "StorageProvider")">
+                            <div class="ci-form-grid" style="--ci-min:220px">
+                                <NumberField TValue="int" @bind-Value="form.MaxConcurrentRuns" Label="@L["AgentPolicyConcurrentRuns"]" Immediate="true" Id="agent-policy-runs"
+                                             Min="1" Max="@ClientAgentPolicyLimits.MaxConcurrentRuns.ToString()" Error="@ErrorFor("MaxConcurrentRuns")"
+                                             data-ui-id="admin.client-agents.policy.personal-indexing.runs" />
+                                <NumberField TValue="int" @bind-Value="form.CpuLimitPercent" Label="@L["AgentPolicyCpu"]" Suffix="%" Immediate="true" Id="agent-policy-cpu"
+                                             Min="@ClientAgentPolicyLimits.MinCpuPercent.ToString()" Max="100" Error="@ErrorFor("CpuLimitPercent")"
+                                             data-ui-id="admin.client-agents.policy.personal-indexing.cpu" />
+                                <NumberField TValue="int" @bind-Value="form.DebounceSeconds" Label="@L["AgentPolicyDebounce"]" Suffix="s" Immediate="true" Id="agent-policy-debounce"
+                                             Min="0" Max="@ClientAgentPolicyLimits.MaxDebounceSeconds.ToString()" Error="@ErrorFor("DebounceSeconds")"
+                                             data-ui-id="admin.client-agents.policy.personal-indexing.debounce" />
+                                <Select TValue="string" @bind-Value="form.StorageProvider" Label="@L["AgentPolicyStorage"]" Id="agent-policy-storage" Error="@ErrorFor("StorageProvider")"
+                                        data-ui-id="admin.client-agents.policy.personal-indexing.storage">
+                                    @foreach (var provider in ClientAgentStorageProviders.All)
+                                    {
+                                        <SelectOption Value="@provider">@L["AgentStorage_" + provider]</SelectOption>
+                                    }
+                                </Select>
+                            </div>
+                        </Section>
+                        <Section Title="@L["AgentPolicyUpdates"]" ErrorCount="@ErrorCountFor("AutoUpdate", "MinimumAgentVersion")">
+                            <div class="ci-form-grid" style="--ci-min:220px">
+                                <Select TValue="string" @bind-Value="form.AutoUpdate" Label="@L["AgentPolicyAutoUpdate"]" Id="agent-policy-auto-update" Error="@ErrorFor("AutoUpdate")"
+                                        data-ui-id="admin.client-agents.policy.auto-update">
+                                    @foreach (var mode in ClientAgentAutoUpdateModes.All)
+                                    {
+                                        <SelectOption Value="@mode">@L["AgentAutoUpdate_" + mode]</SelectOption>
+                                    }
+                                </Select>
+                                <TextField @bind-Value="form.MinimumAgentVersion" Label="@L["AgentPolicyMinimumVersion"]" Mono="true" MaxLength="32" Immediate="true" Placeholder="1.0.0"
+                                           HelperText="@L["AgentPolicyMinimumVersionHint"]" Id="agent-policy-minimum-version" Error="@ErrorFor("MinimumAgentVersion")"
+                                           data-ui-id="admin.client-agents.policy.minimum-version" />
+                            </div>
+                        </Section>
+                        <SettingsSaveBar Submit="true" UiId="admin.client-agents.policy.save-bar" Dirty="IsDirty" Busy="saving" Save="SaveAsync" Discard="DiscardAsync"
+                                         ErrorCount="@Issues.Count" SaveId="admin.client-agents.policy.save" DiscardId="admin.client-agents.policy.discard" SaveTestId="agent-policy-save" />
+                    </form>
+                }
+            </PageTabs>
+        </div>
+    }
+</div>
