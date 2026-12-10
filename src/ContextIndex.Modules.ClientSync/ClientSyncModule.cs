@@ -31,6 +31,8 @@ public static class ClientSyncModule
         services.TryAddSingleton<IPersonalProjectDirectory>(sp => sp.GetRequiredService<PersonalProjectDirectory>());
         services.TryAddScoped<PersonalProjectService>();
         services.TryAddScoped<PersonalAreaService>();
+        // The dashboard pages (/account/agent, /admin/client-agents).
+        services.TryAddScoped<IClientAgentDashboard, ClientAgentDashboardService>();
         if (backgroundServices) services.AddHostedService<ClientAgentNoticeService>();
         return services;
     }

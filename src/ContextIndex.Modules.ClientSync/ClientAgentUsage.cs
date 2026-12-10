@@ -34,11 +34,15 @@ public static class ClientAgentUsage
     public const string PlatformWindows = "agent.platform.windows";
     public const string PlatformMacOs = "agent.platform.macos";
     public const string PlatformLinux = "agent.platform.linux";
+    /// <summary>The enroll command of a new code was copied on /account/agent.</summary>
+    public const string CodeCopiedCommand = "agent.code.copied-command";
+    /// <summary>An agent archive was opened from /account/agent (the GitHub release asset in phase 1).</summary>
+    public const string DownloadArchive = "agent.download.archive";
 
     public static readonly IReadOnlyList<string> All =
     [
         PolicyEnabled, PolicyDisabled, CodeCreated, EnrollCode, EnrollInstaller, EnrollFailed, RevokedSelf, RevokedAdmin, RevokedOffboarding,
-        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux,
+        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive,
     ];
 
     /// <summary>The platform meter of a .NET runtime identifier (win-x64 → windows, osx-arm64 → macos, linux-x64 → linux), or null.</summary>
