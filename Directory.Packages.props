@@ -8,12 +8,12 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <MicrosoftExtensionsVersion>11.0.0</MicrosoftExtensionsVersion>
+    <MicrosoftExtensionsVersion>11.0.1</MicrosoftExtensionsVersion>
     <!-- One version for the CPU package and the Linux x64 GPU-core package: the core and the provider-bridge library of a build must come from the
          same release, and the NVIDIA pack downloads the CUDA provider of exactly this version (a test pins the equality). -->
     <OnnxRuntimeVersion>1.32.0</OnnxRuntimeVersion>
-    <AspNetCoreVersion>11.0.0</AspNetCoreVersion>
-    <EfCoreVersion>11.0.0</EfCoreVersion>
+    <AspNetCoreVersion>11.0.1</AspNetCoreVersion>
+    <EfCoreVersion>11.0.1</EfCoreVersion>
     <OpenIddictVersion>7.10.1</OpenIddictVersion>
     <AspireVersion>17.0.1</AspireVersion>
     <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
@@ -83,6 +83,8 @@
     <PackageVersion Include="LLamaSharp.Backend.Vulkan.Linux" Version="0.30.0" />
     <!-- Security pins for transitive dependencies -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- GHSA-jhxf-6qff-p2jg (high): 10.0.2 arrives transitively; 11.0.1 is the fixed servicing release. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Reports -->
     <!-- 6.2.x is the last MIT-licensed release line; 6.5+ is AGPL-3.0 (or commercial) and refuses to render without a license. -->
     <PackageVersion Include="PDFsharp-MigraDoc" Version="6.2.4" />
