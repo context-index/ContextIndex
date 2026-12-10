@@ -7,7 +7,8 @@
 #
 #   scripts/release/release-body.sh body <notes-file> <image> <image-tag> <digest> <repository> [promoted-from-tag]
 #       Prints the release notes (CHANGELOG section, highlights first), then - for a promotion - which beta's commit it was built
-#       from, then the container image (tag and digest) and how to verify the assets and the image
+#       from, then the downloads per platform (archives, installer packages, client agent; with the limits of Windows ARM64 and Intel
+#       Macs), then the container image (tag and digest) and how to verify the assets and the image
 #       (checksums, the cosign signatures with the exact signing identity, build provenance).
 #   scripts/release/release-body.sh digest <image> < body
 #       Prints the digest of <image> recorded in a release body ("<image>@sha256:<64 hex>"); fails unless there is exactly one.
@@ -40,6 +41,24 @@ case "${1:-}" in
       echo "version $IMAGE_TAG: the build is reproducible except for the version."
       echo
     fi
+    # The platforms of the archives (scripts/release/check-checksums.py, RIDS) and what runs on the CPU only (onnx-flavor.sh, docs:
+    # getting-started/system-requirements#windows-arm64-and-intel-macs).
+    echo "## Downloads"
+    echo
+    echo "| Platform | Server and CLI | Client agent |"
+    echo "|---|---|---|"
+    echo "| Windows x64 | \`contextindex-$IMAGE_TAG-win-x64.msi\`, \`.zip\` | \`contextindex-agent-$IMAGE_TAG-win-x64.msi\`, \`.zip\` |"
+    echo "| Windows ARM64 ¹ | \`contextindex-$IMAGE_TAG-win-arm64.msi\`, \`.zip\` | \`contextindex-agent-$IMAGE_TAG-win-arm64.msi\`, \`.zip\` |"
+    echo "| macOS, Apple Silicon | \`contextindex-$IMAGE_TAG-osx-arm64.pkg\`, \`.tar.gz\` | \`contextindex-agent-$IMAGE_TAG-osx-arm64.pkg\`, \`.tar.gz\` |"
+    echo "| macOS, Intel ² | \`contextindex-$IMAGE_TAG-osx-x64.pkg\`, \`.tar.gz\` | \`contextindex-agent-$IMAGE_TAG-osx-x64.pkg\`, \`.tar.gz\` |"
+    echo "| Linux x64 | \`contextindex-$IMAGE_TAG-linux-x64.deb\`, \`.rpm\`, \`.tar.gz\` | \`contextindex-agent-$IMAGE_TAG-linux-x64.deb\`, \`.rpm\`, \`.tar.gz\` |"
+    echo "| Linux ARM64 | \`contextindex-$IMAGE_TAG-linux-arm64.deb\`, \`.rpm\`, \`.tar.gz\` | \`contextindex-agent-$IMAGE_TAG-linux-arm64.deb\`, \`.rpm\`, \`.tar.gz\` |"
+    echo "| .NET tools (.NET 11 SDK) | \`ContextIndex.Cli.$IMAGE_TAG.nupkg\` and one package per platform | \`ContextIndex.Agent.$IMAGE_TAG.nupkg\` and one package per platform |"
+    echo
+    echo "¹ The local AI chat runs on the CPU (no Vulkan build for ARM64); embeddings use DirectML as on Windows x64."
+    echo "² Embeddings and the local AI chat run on the CPU (ONNX Runtime 1.23.2, its last release for Intel Macs; no Metal)."
+    echo "[System requirements](https://docs.contextindex.ch/docs/getting-started/system-requirements#windows-arm64-and-intel-macs)."
+    echo
     echo "## Container image"
     echo
     echo '```'

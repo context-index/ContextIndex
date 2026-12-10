@@ -68,7 +68,12 @@
   -->
   <PropertyGroup>
     <ContextIndexVersionPrefix>0.9.0</ContextIndexVersionPrefix>
-    <ContextIndexToolRuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-arm64</ContextIndexToolRuntimeIdentifiers>
+    <!-- The platforms of the release archives and of the .NET tool packages (ContextIndex.Cli, ContextIndex.Agent). osx-x64 is packed separately
+         (dotnet pack -r osx-x64): it restores another ONNX Runtime (Directory.Packages.props, OnnxRuntimeOsxX64Version), which one multi-RID
+         restore cannot hold; ContextIndexToolRuntimeIdentifiersPackedSeparately keeps it out of the multi-RID pack (Directory.Build.targets),
+         while the pointer package still lists it. -->
+    <ContextIndexToolRuntimeIdentifiers>win-x64;win-arm64;linux-x64;linux-arm64;osx-x64;osx-arm64</ContextIndexToolRuntimeIdentifiers>
+    <ContextIndexToolRuntimeIdentifiersPackedSeparately>osx-x64</ContextIndexToolRuntimeIdentifiersPackedSeparately>
     <!-- Major version of the plugin API; also the binding identity (AssemblyVersion) of the contract assemblies. -->
     <ContextIndexPluginApiVersion>1</ContextIndexPluginApiVersion>
     <ContextIndexChannel Condition="'$(ContextIndexReleaseVersion)' == ''">dev</ContextIndexChannel>

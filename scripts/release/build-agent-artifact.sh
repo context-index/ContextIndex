@@ -15,7 +15,7 @@ VERSION=${1:?version}; RID=${2:?rid}; OUT=${3:?output directory}
 COMMIT=${4:-$(git rev-parse HEAD 2>/dev/null || true)}
 TIMESTAMP=${5:-}
 REPOSITORY=${6:-}
-case "$RID" in win-x64|linux-x64|linux-arm64|osx-arm64) ;; *) echo "error: unsupported RID $RID (the agent is released for win-x64, linux-x64, linux-arm64 and osx-arm64)" >&2; exit 1 ;; esac
+case "$RID" in win-x64|win-arm64|linux-x64|linux-arm64|osx-x64|osx-arm64) ;; *) echo "error: unsupported RID $RID (the agent is released for win-x64, win-arm64, linux-x64, linux-arm64, osx-x64 and osx-arm64: the platforms of the server archives)" >&2; exit 1 ;; esac
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 RELEASE_VERSION=$VERSION; [ "$VERSION" = "dev" ] && RELEASE_VERSION=""

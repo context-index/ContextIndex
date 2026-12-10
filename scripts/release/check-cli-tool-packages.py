@@ -2,19 +2,22 @@
 # Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-"""Checks the .NET tool packages of the CLI (no dependencies; docs/DEPLOYMENT.md, "CLI as a .NET tool").
+"""Checks the .NET tool packages of the CLI or the client agent (no dependencies; docs/DEPLOYMENT.md, "CLI as a .NET tool").
 
-`dotnet pack src/ContextIndex.Cli` writes RID-specific tool packages:
+`dotnet pack src/ContextIndex.Cli` (and `src/ContextIndex.Agent`) writes RID-specific tool packages; osx-x64 is packed by its own
+`dotnet pack -r osx-x64` (another ONNX Runtime version, Directory.Build.props):
 - ContextIndex.Cli.<version>.nupkg: the pointer package (package type DotnetTool) without implementation; its DotnetToolSettings.xml
   maps every supported RID to its package;
 - ContextIndex.Cli.<rid>.<version>.nupkg per RID (package type DotnetToolRidPackage): the framework-dependent CLI started with
   `dotnet contextindex.dll` (no apphost), with only that platform's native libraries (ONNX Runtime, SQLite) next to it.
+--tool agent checks ContextIndex.Agent the same way: command contextindex-agent, the .NET runtime only (no ASP.NET Core), SQLite as the
+only native library.
 
 Checked: the set of packages, ids and versions, package types, the tool settings (command `contextindex`, runner, entry point, RID map),
 the runtime configuration (net11.0, ASP.NET Core shared framework), the native libraries of the package's own platform (ONNX Runtime, SQLite,
 the Tree-sitter runtime and the analyzer's grammars, no other grammar) and none of other platforms, no apphost, license and third-party
 notices, and the nuget.org package size limit.
-Usage: python3 scripts/release/check-cli-tool-packages.py <directory> <version>"""
+Usage: python3 scripts/release/check-cli-tool-packages.py <directory> <version> [--tool cli|agent]"""
 import json
 import pathlib
 import re
@@ -22,8 +25,6 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
-PACKAGE_ID = "ContextIndex.Cli"
-COMMAND = "contextindex"
 FRAMEWORK = "net11.0"
 # The Tree-sitter runtime and the grammars the analyzer loads (TreeSitterLanguages.Grammars, Directory.Build.targets); no other grammar ships.
 TREE_SITTER = ["tree-sitter"] + [f"tree-sitter-{g}" for g in ("typescript", "tsx", "javascript", "python", "java", "go", "rust", "php", "ruby", "c", "cpp", "scala", "bash", "haskell", "julia")]
@@ -34,12 +35,33 @@ def tree_sitter(prefix, suffix):
 
 
 # The platforms of the release archives (docs/RELEASING.md) and the native libraries each package must carry.
-NATIVE = {
+CLI_NATIVE = {
     "win-x64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + tree_sitter("", ".dll"),
+    "win-arm64": ["onnxruntime.dll", "onnxruntime_providers_shared.dll", "e_sqlite3.dll"] + tree_sitter("", ".dll"),
     "linux-x64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + tree_sitter("lib", ".so"),
     "linux-arm64": ["libonnxruntime.so", "libonnxruntime_providers_shared.so", "libe_sqlite3.so"] + tree_sitter("lib", ".so"),
+    # ONNX Runtime 1.23.2, the last release with macOS x86_64 files (Directory.Packages.props, OnnxRuntimeOsxX64Version).
+    "osx-x64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + tree_sitter("lib", ".dylib"),
     "osx-arm64": ["libonnxruntime.dylib", "libe_sqlite3.dylib"] + tree_sitter("lib", ".dylib"),
 }
+# The tools: package id, command, the shared framework the runtime configuration must reference, the native libraries per platform.
+TOOLS = {
+    "cli": {"id": "ContextIndex.Cli", "command": "contextindex", "framework": "Microsoft.AspNetCore.App", "native": CLI_NATIVE},
+    "agent": {"id": "ContextIndex.Agent", "command": "contextindex-agent", "framework": "Microsoft.NETCore.App",
+              "native": {rid: [("" if rid.startswith("win") else "lib") + "e_sqlite3" + {"win": ".dll", "linux": ".so", "osx": ".dylib"}[rid.split("-")[0]]]
+                         for rid in CLI_NATIVE}},
+}
+PACKAGE_ID = TOOLS["cli"]["id"]
+COMMAND = TOOLS["cli"]["command"]
+SHARED_FRAMEWORK = TOOLS["cli"]["framework"]
+NATIVE = TOOLS["cli"]["native"]
+
+
+def select(tool):
+    """Switches the module-level settings to the given tool (cli or agent)."""
+    global PACKAGE_ID, COMMAND, SHARED_FRAMEWORK, NATIVE
+    settings = TOOLS[tool]
+    PACKAGE_ID, COMMAND, SHARED_FRAMEWORK, NATIVE = settings["id"], settings["command"], settings["framework"], settings["native"]
 TREE_SITTER_FILE = re.compile(r"^(?:lib)?tree-sitter(?:-[a-z-]+)?\.(?:dll|so|dylib)$")
 NATIVE_SUFFIX = re.compile(r"\.(dll|so|dylib)$")
 MAX_PACKAGE_BYTES = 250 * 1024 * 1024  # nuget.org limit, should the packages ever be published there
@@ -115,21 +137,21 @@ def check_rid(path, rid, version, errors):
         settings = tool_settings(archive, prefix + "DotnetToolSettings.xml", errors, name)
         if settings is not None:
             commands = [(c.get("Name"), c.get("EntryPoint"), c.get("Runner")) for c in settings.iter() if local(c.tag) == "Command"]
-            if commands != [(COMMAND, "contextindex.dll", "dotnet")]:
-                errors.append(f"{name}: commands {commands}, expected [('contextindex', 'contextindex.dll', 'dotnet')]")
-        for required in ("contextindex.dll", "contextindex.deps.json", "contextindex.runtimeconfig.json"):
+            if commands != [(COMMAND, f"{COMMAND}.dll", "dotnet")]:
+                errors.append(f"{name}: commands {commands}, expected [({COMMAND!r}, '{COMMAND}.dll', 'dotnet')]")
+        for required in (f"{COMMAND}.dll", f"{COMMAND}.deps.json", f"{COMMAND}.runtimeconfig.json"):
             if prefix + required not in names:
                 errors.append(f"{name}: {prefix}{required} missing")
-        for apphost in ("contextindex", "contextindex.exe"):
+        for apphost in (COMMAND, f"{COMMAND}.exe"):
             if prefix + apphost in names:
-                errors.append(f"{name}: contains the apphost {apphost} (the tool runs with `dotnet contextindex.dll`)")
-        if prefix + "contextindex.runtimeconfig.json" in names:
-            options = json.loads(archive.read(prefix + "contextindex.runtimeconfig.json").decode("utf-8-sig"))["runtimeOptions"]
+                errors.append(f"{name}: contains the apphost {apphost} (the tool runs with `dotnet {COMMAND}.dll`)")
+        if prefix + f"{COMMAND}.runtimeconfig.json" in names:
+            options = json.loads(archive.read(prefix + f"{COMMAND}.runtimeconfig.json").decode("utf-8-sig"))["runtimeOptions"]
             if options.get("tfm") != FRAMEWORK:
                 errors.append(f"{name}: runtimeconfig tfm {options.get('tfm')!r}, expected {FRAMEWORK!r}")
             frameworks = {f.get("name") for f in options.get("frameworks", [options.get("framework", {})])}
-            if "Microsoft.AspNetCore.App" not in frameworks:
-                errors.append(f"{name}: runtimeconfig does not reference Microsoft.AspNetCore.App ({sorted(frameworks)})")
+            if SHARED_FRAMEWORK not in frameworks:
+                errors.append(f"{name}: runtimeconfig does not reference {SHARED_FRAMEWORK} ({sorted(frameworks)})")
         natives = sorted(n[len(prefix):] for n in tools if n.startswith(prefix) and NATIVE_SUFFIX.search(n) and "/" not in n[len(prefix):]
                          and not (n.endswith(".dll") and is_managed(archive, n)))
         for required in NATIVE[rid]:
@@ -164,7 +186,9 @@ def is_managed(archive, entry):
 
 
 def main(argv):
-    if len(argv) != 3:
+    if len(argv) == 5 and argv[3] == "--tool" and argv[4] in TOOLS:
+        select(argv[4])
+    elif len(argv) != 3:
         print(__doc__.rsplit("Usage: ", 1)[-1], file=sys.stderr)
         return 2
     directory, version = pathlib.Path(argv[1]), argv[2]
