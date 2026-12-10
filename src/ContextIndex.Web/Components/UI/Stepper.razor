@@ -4,43 +4,33 @@
 @* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 *@
 @inject IStringLocalizer<SharedResource> L
 @* Wizard steps (ordered list). Completed steps can be revisited; the current step has aria-current="step"; steps with
-   validation problems show an error marker and "Needs attention". *@
-<nav class="ci-stepper @Class" aria-label="@Label">
+   validation problems show an error marker and "Needs attention". Static pages (StepHref, e.g. the first-run setup) render the
+   steps that can be visited as links instead of buttons. Compact keeps all steps on one row: only the current step shows its
+   label, the others their number (the label stays for screen readers and as the tooltip). *@
+<nav class="ci-stepper @(Compact ? "ci-stepper-compact" : null) @Class" aria-label="@Label" @attributes="AdditionalAttributes">
     <ol role="list">
         @for (var i = 0; i < Steps.Count; i++)
         {
             var index = i;
             var state = index < Current ? "done" : index == Current ? "current" : "todo";
             var invalid = Invalid?.Contains(index) == true;
-            <li class="ci-step ci-step-@state @(invalid ? "ci-step-invalid" : null)" data-invalid="@(invalid ? "true" : null)">
-                <button type="button" class="ci-step-btn" aria-current="@(index == Current ? "step" : null)" disabled="@(!CanVisit(index))"
-                        @onclick="() => Visit(index)">
-                    <span class="ci-step-num" aria-hidden="true">
-                        @if (invalid)
-                        {
-                            <Icon Path="@Icons.Exclamation" Size="13" StrokeWidth="2.6" />
-                        }
-                        else if (index < Current)
-                        {
-                            <Icon Path="@Icons.Check" Size="13" StrokeWidth="2.6" />
-                        }
-                        else
-                        {
-                            @(index + 1)
-                        }
-                    </span>
-                    <span class="ci-step-text">
-                        <span class="ci-step-label">@Steps[index]</span>
-                        @if (invalid)
-                        {
-                            <span class="ci-step-problem">@L["StepHasProblems"]</span>
-                        }
-                    </span>
-                    @if (!invalid && index < Current)
-                    {
-                        <span class="visually-hidden">(@L["StepCompleted"])</span>
-                    }
-                </button>
+            <li class="ci-step ci-step-@state @(invalid ? "ci-step-invalid" : null)" data-invalid="@(invalid ? "true" : null)" data-ui-key="@Keys?.ElementAtOrDefault(index)">
+                @if (StepHref is null)
+                {
+                    <button type="button" class="ci-step-btn" aria-current="@(index == Current ? "step" : null)" disabled="@(!CanVisit(index))"
+                            @onclick="() => Visit(index)">
+                        @StepContent(index, invalid)
+                    </button>
+                }
+                else if (CanVisit(index))
+                {
+                    <a class="ci-step-btn" href="@StepHref(index)" title="@(Compact ? Steps[index] : null)">@StepContent(index, invalid)</a>
+                }
+                else
+                {
+                    <span class="ci-step-btn" aria-current="@(index == Current ? "step" : null)" aria-disabled="@(index == Current ? null : "true")"
+                          title="@(Compact && index != Current ? Steps[index] : null)">@StepContent(index, invalid)</span>
+                }
             </li>
         }
     </ol>
@@ -56,7 +46,14 @@
     [Parameter] public int MaxReachable { get; set; }
     /// <summary>Steps with validation problems (error marker, icon and text).</summary>
     [Parameter] public IReadOnlySet<int>? Invalid { get; set; }
+    /// <summary>Static pages: the address of a step (the steps that can be visited become links).</summary>
+    [Parameter] public Func<int, string>? StepHref { get; set; }
+    /// <summary>One row: the label of the current step only (narrow cards such as the setup page).</summary>
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>Stable keys of the steps (<c>data-ui-key</c>), in the order of <see cref="Steps"/>.</summary>
+    [Parameter] public IReadOnlyList<string>? Keys { get; set; }
     [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private bool CanVisit(int index) => index != Current && index <= Math.Max(MaxReachable, Current);
 
@@ -66,4 +63,33 @@
         Current = index;
         await CurrentChanged.InvokeAsync(index);
     }
+
+    private RenderFragment StepContent(int index, bool invalid) => __builder =>
+    {
+        <span class="ci-step-num" aria-hidden="true">
+            @if (invalid)
+            {
+                <Icon Path="@Icons.Exclamation" Size="13" StrokeWidth="2.6" />
+            }
+            else if (index < Current)
+            {
+                <Icon Path="@Icons.Check" Size="13" StrokeWidth="2.6" />
+            }
+            else
+            {
+                @(index + 1)
+            }
+        </span>
+        <span class="ci-step-text @(Compact && index != Current ? "visually-hidden" : null)">
+            <span class="ci-step-label">@Steps[index]</span>
+            @if (invalid)
+            {
+                <span class="ci-step-problem">@L["StepHasProblems"]</span>
+            }
+        </span>
+        @if (!invalid && index < Current)
+        {
+            <span class="visually-hidden">(@L["StepCompleted"])</span>
+        }
+    };
 }

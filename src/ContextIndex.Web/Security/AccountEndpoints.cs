@@ -70,7 +70,7 @@ public static class AccountEndpoints
         }).Audited("login.signed-out");
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, ISetupTokenStore tokens, SignInManager<ApplicationUser> signIn, SetupState state,
-            PasswordRecoveryService recovery, SetupDatabaseResults results, IAuditLog audit, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
+            PasswordRecoveryService recovery, SetupDrafts drafts, IAuditLog audit, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
             [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken,
             [FromForm] string? usageStatistics, [FromForm] string? usageFeatureUsage) =>
         {
@@ -80,8 +80,19 @@ public static class AccountEndpoints
             if (await RejectSetupTokenAsync(tokens.Verify(candidate), audit, "administrator form") is { } tokenError)
                 return Results.Redirect("/account/setup?error=" + tokenError);
             SetupTokenProof.Remember(http, candidate!);
-            if (string.IsNullOrWhiteSpace(userName) || userName.Length > 64) return Results.Redirect("/account/setup?error=username");
-            if (password != confirmPassword) return Results.Redirect("/account/setup?error=mismatch");
+            // A refused form keeps the user name and the display name (never the passwords) in the browser's draft; the page shows the
+            // problems of this post (result=n) next to the fields. Only known error codes travel in the address.
+            IResult Refuse(string code, IReadOnlyList<SetupIssue> issues)
+            {
+                var draft = drafts.Update(http, d => d with
+                {
+                    Administrator = new SetupAdministratorDraft { UserName = userName?.Trim() ?? "", DisplayName = displayName?.Trim() ?? "", Issues = issues },
+                    Result = d.Result + 1,
+                });
+                return Results.Redirect($"/account/setup?step={SetupSteps.Administrator}&error={code}&result={draft.Result.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+            }
+            if (string.IsNullOrWhiteSpace(userName) || userName.Length > 64) return Refuse("username", [new SetupIssue("userName", "UserNameInvalid", true)]);
+            if (password != confirmPassword) return Refuse("mismatch", [new SetupIssue("confirmPassword", "PasswordMismatch", true)]);
             try
             {
                 var user = await setup.CreateAdministratorAsync(userName, displayName ?? userName, password, null);
@@ -101,6 +112,7 @@ public static class AccountEndpoints
                 // Next steps of the wizard: save the recovery codes (required), then optionally set up e-mail.
                 await recovery.RequireNewCodesAsync(user, CancellationToken.None, "first-run setup: the administrator saves the codes in the next step; channel=ui");
                 SetupTokenProof.Forget(http);
+                drafts.Remove(http);
                 await signIn.SignInWithClaimsAsync(user, isPersistent: false,
                     [new Claim(ContextIndexClaims.AuthenticatedAt, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture))]);
                 return Results.LocalRedirect(RecoveryCodeGateMiddleware.PagePath + "?setup=1");
@@ -108,8 +120,7 @@ public static class AccountEndpoints
             catch (ValidationException ex)
             {
                 // The page shows known error codes only; the messages themselves stay on the server (no text from the URL is echoed).
-                var details = results.Add(new SetupDatabaseEntry { Errors = ex.Errors.SelectMany(e => e.Value).Distinct().ToList() });
-                return Results.Redirect("/account/setup?error=validation&details=" + details);
+                return Refuse("validation", ex.Errors.SelectMany(e => e.Value.Select(message => new SetupIssue(e.Key, message))).Distinct().ToList());
             }
             catch (SetupCompletedException)
             {
@@ -118,6 +129,7 @@ public static class AccountEndpoints
             }
         }).Audited("setup.administrator-created").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapSetupDatabaseEndpoints();
+        account.MapSetupStepEndpoints();
         account.MapPost("/setup/token", async (HttpContext http, SetupService setup, SetupTokenAnnouncer announcer, IAntiforgery antiforgery) =>
         {
             if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();

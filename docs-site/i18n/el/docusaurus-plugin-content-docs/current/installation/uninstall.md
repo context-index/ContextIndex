@@ -49,7 +49,7 @@ description: "Αφαιρέστε το ContextIndex: διακόψτε τη λει
 (`sudo userdel contextindex`) σε διακομιστή.
 
 Το ContextIndex δεν γράφει καταχωρίσεις στο μητρώο, δεν εγκαθιστά προγράμματα οδήγησης και δεν προσθέτει υπηρεσίες συστήματος από μόνο του. Docker: αφαιρέστε την εικόνα με
-`docker image rm ghcr.io/<owner>/contextindex:<version>`.
+`docker image rm ghcr.io/context-index/contextindex:<version>`.
 
 ## 3. Αφαιρέστε τα δεδομένα (προαιρετικό) {#3-remove-the-data-optional}
 

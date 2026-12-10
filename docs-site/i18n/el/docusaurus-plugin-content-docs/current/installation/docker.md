@@ -21,19 +21,49 @@ description: "Εκτελέστε το ContextIndex σε κοντέινερ: η �
 δίπλα στα αρχεία Compose. Ο απλούστερος τρόπος για να τοποθετήσετε όλα τα αρχεία στη σωστή θέση είναι το αρχείο πηγαίου κώδικα της έκδοσης (ή ένα
 κλωνοποιημένο αντίγραφο του αποθετηρίου στην ετικέτα της έκδοσης).
 
+## Γρήγορη εκκίνηση {#quick-start}
+
+Για να δοκιμάσετε το ContextIndex, αρκεί ένα μόνο `docker run`. Κατεβάστε την εικόνα της τρέχουσας έκδοσης (`linux/amd64` και `linux/arm64`):
+
+```bash
+docker pull ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+Εκκινήστε την με έναν επώνυμο τόμο για τα δεδομένα και έναν από τους φακέλους σας, μόνο για ανάγνωση, κάτω από το `/sources`:
+
+```bash
+docker run -d --name contextindex --restart unless-stopped \
+  -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data \
+  -v /home/me/src/shop:/sources/shop:ro \
+  ghcr.io/context-index/contextindex:0.9.0-beta.1
+```
+
+Στο PowerShell, τερματίστε τις γραμμές με ανάποδο τόνο (`` ` ``) αντί για `\` και δώστε τον φάκελο του κεντρικού υπολογιστή (host) ως `C:\src\shop`.
+
+Διαβάστε το token ρύθμισης μίας χρήσης από το αρχείο καταγραφής, ανοίξτε το **http://127.0.0.1:5184** και εισαγάγετέ το στη ρύθμιση πρώτης εκτέλεσης:
+
+```bash
+docker logs contextindex     # ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)
+```
+
+Το token ισχύει για 30 λεπτά· το `docker exec contextindex contextindex setup-token --new` εκδίδει νέο (δείτε [Το token ρύθμισης](../getting-started/first-run-setup#the-setup-token)). Στο ContextIndex καταχωρίστε τον φάκελο με τη διαδρομή του στο κοντέινερ (`/sources/shop`). Το `docker ps` εμφανίζει το κοντέινερ ως `healthy` μόλις αρχίσει να απαντά.
+
+Για καθημερινή χρήση, χρησιμοποιήστε το [`compose.release.yaml`](#sqlite-composereleaseyaml): διατηρεί την έκδοση στο `.env`, αποθηκεύει τα μοντέλα σε δικό τους τόμο και ενισχύει την ασφάλεια του κοντέινερ (ριζικό σύστημα αρχείων μόνο για ανάγνωση, χωρίς δυνατότητες Linux). Το Compose δημιουργεί δικούς του τόμους, επομένως ξεκινά μια νέα εγκατάσταση· αφαιρέστε πρώτα το κοντέινερ της γρήγορης εκκίνησης (`docker rm -f contextindex`), επειδή και τα δύο χρησιμοποιούν τη θύρα 5184.
+
 ## Η εικόνα {#the-image}
 
 | Ιδιότητα | Τιμή |
 |---|---|
-| Όνομα | `ghcr.io/<owner>/contextindex`, ετικέτες `X.Y.Z` (και `X.Y` και `latest` για την πιο πρόσφατη σταθερή έκδοση· τα αρχεία Compose δεν χρησιμοποιούν ποτέ το `latest`) |
+| Όνομα | `ghcr.io/context-index/contextindex`, ετικέτες `X.Y.Z` (και `X.Y` και `latest` για την πιο πρόσφατη σταθερή έκδοση· τα αρχεία Compose δεν χρησιμοποιούν ποτέ το `latest`), `X.Y.Z-beta.N` για μια προέκδοση, για παράδειγμα `0.9.0-beta.1` |
 | Πλατφόρμες | `linux/amd64`, `linux/arm64` |
 | Βάση | `mcr.microsoft.com/dotnet/aspnet:11.0` (Ubuntu 26.04), σταθερά καθορισμένη μέσω digest |
 | Χρήστης | ο χρήστης `app` χωρίς δικαιώματα root (UID 1654) |
 | Θύρα | `8080` στο κοντέινερ (`ASPNETCORE_URLS=http://+:8080`) |
 | Δεδομένα | ο τόμος `/data` (`ContextIndex__DataDirectory=/data`) |
 | Λειτουργία | `ContextIndex__DeploymentMode=Local` |
-| Πακέτα | `git`, `curl` (έλεγχος υγείας), `libgomp1` (τοπική συνομιλία AI) |
-| Έλεγχος υγείας | `curl -fsS http://localhost:8080/health` κάθε 30 s |
+| Πακέτα | `git`, `curl` (έλεγχος υγείας), `libgomp1` (τοπική συνομιλία AI), `libvulkan1` και `mesa-vulkan-drivers` (Vulkan για GPU) |
+| Έλεγχος υγείας | `curl -fsS http://localhost:8080/api/v1/health` κάθε 30 s (τα αρχεία Compose ελέγχουν το `/health`) |
 | CLI | `contextindex` (`/usr/local/bin/contextindex`), με τον ίδιο κατάλογο δεδομένων |
 
 Στο προεπιλεγμένο κοντέινερ οι ενσωματώσεις και η τοπική συνομιλία εκτελούνται στη CPU. Για φυσική GPU AMD ή Intel επίλεξε το προφίλ `gpu-vulkan`. Για NVIDIA χρησιμοποίησε το `gpu-nvidia` με το NVIDIA Container Toolkit και ένα Vulkan ICD.
@@ -43,9 +73,9 @@ description: "Εκτελέστε το ContextIndex σε κοντέινερ: η �
 Επαληθεύστε μια δημοσιευμένη εικόνα πριν τη χρησιμοποιήσετε (προαιρετικά):
 
 ```bash
-gh attestation verify oci://ghcr.io/<owner>/contextindex:<version> --repo <owner>/<repository>
-cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
-  --certificate-identity-regexp '^https://github.com/<owner>/<repository>/' \
+gh attestation verify oci://ghcr.io/context-index/contextindex:<version> --repo context-index/ContextIndex
+cosign verify ghcr.io/context-index/contextindex@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/context-index/ContextIndex/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -56,7 +86,7 @@ cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
 Δημιουργήστε το `.env` δίπλα στα αρχεία Compose. Μην το συμπεριλάβετε ποτέ σε commit.
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
@@ -133,7 +163,7 @@ Compose, και τοποθετήστε μπροστά έναν αντίστρο�
 ### Το αρχείο `.env` {#the-env-file}
 
 ```bash title=".env"
-CONTEXTINDEX_IMAGE=ghcr.io/<owner>/contextindex
+CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
 CONTEXTINDEX_VERSION=<version>
 CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
@@ -144,7 +174,7 @@ CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser
 
 | Μεταβλητή | Προεπιλογή | Σημασία |
 |---|---|---|
-| `CONTEXTINDEX_IMAGE` | – (απαιτείται) | Όνομα εικόνας, για παράδειγμα `ghcr.io/<owner>/contextindex` |
+| `CONTEXTINDEX_IMAGE` | – (απαιτείται) | Όνομα εικόνας, για παράδειγμα `ghcr.io/context-index/contextindex` |
 | `CONTEXTINDEX_VERSION` | – (απαιτείται) | Μια συγκεκριμένη έκδοση, ποτέ `latest` |
 | `CONTEXTINDEX_PORT` | `5184` | Η θύρα στη διεπαφή loopback του συστήματος |
 | `CONTEXTINDEX_DB_PASSWORD` | – (απαιτείται) | Κωδικός πρόσβασης του **ρόλου εφαρμογής** με τον οποίο συνδέεται το ContextIndex |
@@ -274,6 +304,7 @@ docker compose logs contextindex                                          # the 
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` ή `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | Η μεταβλητή λείπει από το `.env`. | Προσθέστε τη· το αρχείο πρέπει να βρίσκεται δίπλα στα αρχεία Compose (ή χρησιμοποιήστε το `--env-file`). |
 | <span class="ci-msg" data-key="SetupTokenInvalid">Το token ρύθμισης δεν είναι έγκυρο.</span> | Το token αντικαταστάθηκε από νεότερο ή πληκτρολογήθηκε λανθασμένα. | Αντιγράψτε το νεότερο token από το αρχείο καταγραφής ή εκδώστε ένα: `docker compose $F exec contextindex contextindex setup-token --new`. |
 | <span class="ci-msg" data-key="SetupTokenExpired">Το token ρύθμισης έληξε. Ζητήστε νέο και εισαγάγετέ το.</span> | Έχουν περάσει περισσότερα από 30 λεπτά από την έκδοση του token. | Επιλέξτε <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span> στη σελίδα ρύθμισης και αντιγράψτε το από το αρχείο καταγραφής. |
+| Η δοκιμή σύνδεσης της ρύθμισης αποτυγχάνει με `localhost` ή `127.0.0.1` ως host | Μέσα στο κοντέινερ, το `localhost` είναι το ίδιο το κοντέινερ του ContextIndex, όχι το PostgreSQL. | PostgreSQL στο ίδιο έργο Compose: εισαγάγετε το όνομα υπηρεσίας του, `postgres`. PostgreSQL στον κεντρικό υπολογιστή: εισαγάγετε `host.docker.internal`· σε Linux προσθέστε επίσης `extra_hosts: ["host.docker.internal:host-gateway"]` στην υπηρεσία `contextindex` (`docker run`: `--add-host=host.docker.internal:host-gateway`). ContextIndex εγκατεστημένο απευθείας στον υπολογιστή (msi, pkg, deb, rpm, συμπιεσμένο αρχείο): το `localhost` είναι σωστό. Δείτε [Ρύθμιση πρώτης εκτέλεσης → Ποιος host;](../getting-started/first-run-setup#which-host-docker-and-localhost). |
 | `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` στο αρχείο καταγραφής του `postgres` | Οι δύο κωδικοί πρόσβασης είναι ίδιοι. | Επιλέξτε δύο διαφορετικούς κωδικούς πρόσβασης, αφαιρέστε τον τόμο (`docker volume rm <project>_contextindex-postgres`, μόνο αν είναι νέος και κενός) και ξεκινήστε ξανά. |
 | Το ContextIndex περιμένει επ’ αόριστον το `postgres` | Το script αρχικοποίησης απέτυχε, οπότε ο έλεγχος υγείας δεν ολοκληρώνεται ποτέ επιτυχώς. | `docker compose $F logs postgres`· διορθώστε τις μεταβλητές· μια αποτυχημένη αρχικοποίηση αφήνει έναν ημιτελή τόμο, αφαιρέστε τον. |
 | Η αλλαγή του `CONTEXTINDEX_DB_PASSWORD` αποκλείει την πρόσβαση του ContextIndex | Ο κωδικός πρόσβασης του ρόλου ορίστηκε μία φορά κατά την αρχικοποίηση. | Αλλάξτε τον και στο PostgreSQL: `ALTER ROLE contextindex PASSWORD '…'` (ως `postgres`) και, στη συνέχεια, κάντε επανεκκίνηση. |

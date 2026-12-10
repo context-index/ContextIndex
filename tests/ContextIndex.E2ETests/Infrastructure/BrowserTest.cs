@@ -309,6 +309,36 @@ public abstract partial class BrowserTest<TFixture> : IAsyncLifetime where TFixt
         (scope ?? Page.Locator("body")).GetByRole(AriaRole.Combobox, new() { Name = label, Exact = true }).Locator("option:checked");
 
     /// <summary>
+    /// The first step of the setup page: enters the setup token and continues (enhanced form handling, no page load) to the database step.
+    /// Opens the token step first when the page shows another one.
+    /// </summary>
+    protected async Task AcceptSetupTokenAsync(string token)
+    {
+        if (await Page.Locator("#setupToken").CountAsync() == 0) await Page.GotoAsync("/account/setup?step=token");
+        await Page.Locator("#setupToken").FillAsync(token);
+        await Page.GetByTestId("setup-token-continue").ClickAsync();
+        await Expect(Page.GetByTestId("setup-database")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+    }
+
+    /// <summary>From the database step: keeps the database and the usage statistics choice and opens the administrator step.</summary>
+    protected async Task ContinueToAdministratorAsync()
+    {
+        await Page.GetByTestId("setup-database-continue").ClickAsync();
+        await Expect(Page.GetByTestId("setup-usage")).ToBeVisibleAsync();
+        await Page.GetByTestId("setup-usage-continue").ClickAsync();
+        await Expect(Page.GetByTestId("setup-administrator")).ToBeVisibleAsync();
+    }
+
+    /// <summary>The administrator step: fills the form and selects Create administrator.</summary>
+    protected async Task SubmitAdministratorAsync(string user, string password, string? confirmation = null)
+    {
+        await Page.GetByLabel("User name").FillAsync(user);
+        await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(password);
+        await Page.GetByLabel("Confirm password").FillAsync(confirmation ?? password);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
+    }
+
+    /// <summary>
     /// The steps of the first-run setup after the administrator form: save the recovery codes (tick the confirmation, continue), then skip
     /// the optional e-mail step. Ends on the dashboard. Returns the codes that were shown.
     /// </summary>

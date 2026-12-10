@@ -49,7 +49,7 @@ Ardından program için eklediklerinizi kaldırın: `cli` klasörünün `PATH` g
 (`sudo userdel contextindex`).
 
 ContextIndex kendiliğinden kayıt defteri girdileri yazmaz, sürücü kurmaz ve sistem hizmetleri eklemez. Docker: görüntüyü
-`docker image rm ghcr.io/<owner>/contextindex:<version>` komutuyla kaldırın.
+`docker image rm ghcr.io/context-index/contextindex:<version>` komutuyla kaldırın.
 
 ## 3. Verileri kaldırın (isteğe bağlı) {#3-remove-the-data-optional}
 

@@ -4844,8 +4844,8 @@
   <data name="NtfType_storage_connector_check_failed" xml:space="preserve"><value>Falló la comprobación de la conexión PostgreSQL</value></data>
   <data name="NtfTitle_storage_connector_check_failed" xml:space="preserve"><value>Falló la comprobación de la conexión PostgreSQL ({0})</value></data>
   <data name="NtfBody_storage_connector_check_failed" xml:space="preserve"><value>{1} No se pueden crear nuevas bases de datos de proyectos en PostgreSQL hasta que se corrija (Administración → Conexiones de base de datos).</value></data>
-  <data name="SetupDatabaseTitle" xml:space="preserve"><value>1 · Base de datos</value></data>
-  <data name="SetupAdministratorTitle" xml:space="preserve"><value>2 · Administrador</value></data>
+  <data name="SetupDatabaseTitle" xml:space="preserve"><value>Base de datos</value></data>
+  <data name="SetupAdministratorTitle" xml:space="preserve"><value>Administrador</value></data>
   <data name="SetupDatabaseCurrent" xml:space="preserve"><value>Los usuarios, la configuración y los proyectos se guardan en {0}.</value></data>
   <data name="SetupDatabaseNote" xml:space="preserve"><value>SQLite es la opción predeterminada y recomendada para un solo equipo; no requiere datos. Elija ahora: cambiar la base de datos de gestión más adelante empieza con una base vacía.</value></data>
   <data name="SetupDatabaseConfigured" xml:space="preserve"><value>La base de datos está fijada por la configuración (appsettings o variables de entorno): {0}.</value></data>
@@ -4857,7 +4857,7 @@
   <data name="SetupUsePostgresSubmit" xml:space="preserve"><value>Probar y usar PostgreSQL</value></data>
   <data name="SetupPostgresRefused" xml:space="preserve"><value>No se seleccionó PostgreSQL: primero deben superarse todas las comprobaciones de abajo (corrija los elementos fallidos o no permitidos).</value></data>
   <data name="SetupRestartingTitle" xml:space="preserve"><value>Reiniciando con la nueva base de datos</value></data>
-  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex se reinicia y crea la base de datos de gestión. Esta página continúa con la cuenta de administrador en cuanto esté lista.</value></data>
+  <data name="SetupRestarting" xml:space="preserve"><value>ContextIndex se reinicia y crea la base de datos de gestión. Esta página continúa con el siguiente paso en cuanto esté lista.</value></data>
   <data name="SetupRestartingContinue" xml:space="preserve"><value>Continuar</value></data>
   <data name="Svc_PgCreateDbRequired" xml:space="preserve"><value>«{0}» no puede crear bases de datos. Cada proyecto puede tener su propia base de datos PostgreSQL, así que este rol necesita CREATEDB. Concédalo con: ALTER ROLE {1} CREATEDB;</value></data>
   <data name="Svc_PgCreateDbConfirmed" xml:space="preserve"><value>«{0}» puede crear bases de datos (CREATEDB), como requieren las bases de datos de proyectos.</value></data>
@@ -7886,4 +7886,20 @@
   <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Se permiten como máximo {0} entradas.</value></data>
   <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' no es un número de versión (por ejemplo, 1.2.0).</value></data>
   <data name="Trigger_ClientSync" xml:space="preserve"><value>Sincronización del agente cliente</value></data>
+  <data name="SetupSteps" xml:space="preserve"><value>Pasos de la configuración</value></data>
+  <data name="SetupStepUsage" xml:space="preserve"><value>Estadísticas de uso</value></data>
+  <data name="SetupMoreHelp" xml:space="preserve"><value>Más ayuda</value></data>
+  <data name="SetupTokenStepIntro" xml:space="preserve"><value>Introduzca el token de configuración de un solo uso que ContextIndex mostró en su consola o en su registro.</value></data>
+  <data name="SetupPostgresIntro" xml:space="preserve"><value>Indique un servidor PostgreSQL con pgvector. Todas las comprobaciones deben superarse antes de usarlo.</value></data>
+  <data name="SetupUsageIntro" xml:space="preserve"><value>Elija si esta instalación comparte estadísticas de uso anónimas.</value></data>
+  <data name="SetupDockerLoopback" xml:space="preserve"><value>Dentro de un contenedor, localhost es el propio contenedor, no su servidor de base de datos. Introduzca el nombre del servicio de Compose (por ejemplo postgres) o host.docker.internal.</value></data>
+  <data name="SetupPasswordKept" xml:space="preserve"><value>Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deje el campo vacío para usarla.</value></data>
+  <data name="SetupShowChecks" xml:space="preserve"><value>Mostrar todas las comprobaciones</value></data>
+  <data name="SetupDocsLink" xml:space="preserve"><value>Configuración inicial en la documentación</value></data>
+  <data name="SetupHostNoteComposeTitle" xml:space="preserve"><value>ContextIndex en Docker, PostgreSQL en el mismo proyecto de Compose</value></data>
+  <data name="SetupHostNoteCompose" xml:space="preserve"><value>Introduzca como host el nombre del servicio de la base de datos (por ejemplo postgres), no localhost: dentro de un contenedor, localhost es el propio contenedor.</value></data>
+  <data name="SetupHostNoteHostTitle" xml:space="preserve"><value>ContextIndex en Docker, PostgreSQL en el equipo anfitrión</value></data>
+  <data name="SetupHostNoteHost" xml:space="preserve"><value>Introduzca host.docker.internal como host. En Linux, inicie además el contenedor con --add-host=host.docker.internal:host-gateway (en Compose: extra_hosts).</value></data>
+  <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex instalado directamente en el equipo</value></data>
+  <data name="SetupHostNoteDirect" xml:space="preserve"><value>Instalado con el paquete msi, pkg, deb o rpm o desde el archivo comprimido: localhost es correcto si PostgreSQL se ejecuta en el mismo equipo.</value></data>
 </root>

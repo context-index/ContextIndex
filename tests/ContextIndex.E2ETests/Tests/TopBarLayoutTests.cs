@@ -134,7 +134,7 @@ public sealed class TopBarLayoutTests(SeededServerFixture fixture, PlaywrightFix
         await AssertHealthyAsync();
     }
 
-    private const string Docs = "https://context-index.github.io/ContextIndex/";
+    private const string Docs = "https://docs.contextindex.ch/";
 
     private static string? Screenshots => Environment.GetEnvironmentVariable("CONTEXTINDEX_E2E_SCREENSHOTS") is { Length: > 0 } directory ? directory : null;
 

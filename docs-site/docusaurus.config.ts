@@ -2,9 +2,10 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
-import {copyFile, mkdir} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
+import {copyFile, mkdir, writeFile} from 'node:fs/promises';
+import {existsSync, readFileSync} from 'node:fs';
 import {readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
+import {themeInlineScript} from './src/components/themeChoice';
 import path from 'node:path';
 import type {Config, LoadContext, Plugin} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
@@ -18,11 +19,12 @@ import type * as Preset from '@docusaurus/preset-classic';
 const LICENSE_URL = 'https://github.com/context-index/ContextIndex/blob/main/LICENSE.md';
 
 /**
- * Public URL and base path of the site: GitHub Pages of the repository, https://context-index.github.io/ContextIndex/ (no custom
- * domain yet). Override them for another deployment (DOCS_URL, DOCS_BASE_URL; the base path starts and ends with a slash).
+ * Public URL and base path of the site: GitHub Pages of the repository with the custom domain https://docs.contextindex.ch/ at the
+ * root path (the former https://context-index.github.io/ContextIndex/ addresses redirect there). Override them for another deployment
+ * (DOCS_URL, DOCS_BASE_URL; the base path starts and ends with a slash), for example the staging copy https://docs-staging.contextindex.ch.
  */
-const SITE_URL = process.env.DOCS_URL ?? 'https://context-index.github.io';
-const BASE_URL = process.env.DOCS_BASE_URL ?? '/ContextIndex/';
+const SITE_URL = process.env.DOCS_URL ?? 'https://docs.contextindex.ch';
+const BASE_URL = process.env.DOCS_BASE_URL ?? '/';
 
 /** The nine UI languages of the product. English is the source of the documentation. */
 const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
@@ -89,6 +91,68 @@ function screenshotsPlugin(context: LoadContext): Plugin {
   };
 }
 
+/*
+ * The theme choice shared with the other contextindex.ch sites (src/components/themeChoice.ts): the script that applies ?ci-theme and the
+ * shared cookie runs in <head>, before Docusaurus' own color mode script at the start of <body>, so the first paint has the right theme.
+ * src/clientModules/themeSync.ts adds the choice to the links to the other sites.
+ */
+function themeSyncPlugin(context: LoadContext): Plugin {
+  const {namespace, type} = context.siteStorage;
+  return {
+    name: 'ci-theme-sync',
+    getClientModules: () => [path.join(__dirname, 'src/clientModules/themeSync.ts')],
+    injectHtmlTags: () => ({headTags: [{tagName: 'script', innerHTML: themeInlineScript(`theme${namespace}`, type)}]}),
+  };
+}
+
+/** The label of the "Get started" section tab in the build's language (i18n/<locale>/docusaurus-theme-classic/navbar.json). */
+function getStartedLabel(context: LoadContext): string {
+  const {currentLocale, defaultLocale} = context.i18n;
+  const fallback = 'Get started';
+  if (currentLocale === defaultLocale) return fallback;
+  try {
+    const navbar = JSON.parse(readFileSync(path.join(context.siteDir, 'i18n', currentLocale, 'docusaurus-theme-classic', 'navbar.json'), 'utf8'));
+    return typeof navbar['item.label.Get started']?.message === 'string' ? navbar['item.label.Get started'].message : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]!);
+
+/*
+ * "/docs/" (every document lives below it) lands on the getting-started page. "/docs" is a page of the site (src/pages/docs.tsx), but a
+ * static host serves "/docs/" from docs/index.html, which no route produces: GitHub Pages answered 404. This writes that file in each
+ * language: a redirect that keeps the query (?ci-theme) and the fragment, with a refresh and a plain link when scripts do not run.
+ */
+function docsIndexPlugin(context: LoadContext): Plugin {
+  return {
+    name: 'ci-docs-index',
+    async postBuild({outDir}) {
+      const target = `${context.baseUrl}docs/getting-started`;
+      const label = escapeHtml(getStartedLabel(context));
+      const {currentLocale, localeConfigs} = context.i18n;
+      const lang = escapeHtml(localeConfigs[currentLocale]?.htmlLang ?? currentLocale);
+      const dir = localeConfigs[currentLocale]?.direction === 'rtl' ? 'rtl' : 'ltr';
+      const html = `<!DOCTYPE html>
+<html lang="${lang}" dir="${dir}">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>${label} | ContextIndex</title>
+<link rel="canonical" href="${escapeHtml(context.siteConfig.url + target)}">
+<script>window.location.replace(${JSON.stringify(target)} + window.location.search + window.location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=${escapeHtml(target)}"></noscript>
+</head>
+<body><a href="${escapeHtml(target)}">${label}</a></body>
+</html>
+`;
+      await mkdir(path.join(outDir, 'docs'), {recursive: true});
+      await writeFile(path.join(outDir, 'docs', 'index.html'), html, 'utf8');
+    },
+  };
+}
+
 const config: Config = {
   title: 'ContextIndex',
   tagline: 'Project knowledge, ready for your AI agents.',
@@ -101,7 +165,7 @@ const config: Config = {
     performanceOrigin: PERFORMANCE_ORIGIN,
     licenseUrl: LICENSE_URL,
   },
-  plugins: [screenshotsPlugin],
+  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin],
   url: SITE_URL,
   baseUrl: BASE_URL,
   trailingSlash: false,

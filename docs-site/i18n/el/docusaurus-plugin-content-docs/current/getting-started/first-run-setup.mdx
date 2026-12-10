@@ -1,6 +1,6 @@
 ---
 title: Ρύθμιση πρώτης εκτέλεσης
-description: Το token ρύθμισης, η βάση δεδομένων και ο πρώτος διαχειριστής, οι κωδικοί ανάκτησης και το προαιρετικό βήμα email. Κάθε πεδίο, κάθε έλεγχος και κάθε μήνυμα της ρύθμισης πρώτης εκτέλεσης.
+description: Το token ρύθμισης, η βάση δεδομένων, τα στατιστικά χρήσης και ο πρώτος διαχειριστής, βήμα προς βήμα· έπειτα οι κωδικοί ανάκτησης και το προαιρετικό βήμα email. Κάθε πεδίο, κάθε έλεγχος και κάθε μήνυμα της ρύθμισης πρώτης εκτέλεσης.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
@@ -10,10 +10,11 @@ description: Το token ρύθμισης, η βάση δεδομένων και 
 import Screenshot from '@site/src/components/Screenshot';
 
 Την πρώτη φορά που ξεκινά το ContextIndex, δεν έχει χρήστες. Μέχρι να δημιουργηθεί ο πρώτος διαχειριστής, κάθε σελίδα της διεπαφής ιστού ανοίγει
-τη **σελίδα ρύθμισης** (`/account/setup`). Η ρύθμιση έχει τρία βήματα:
+τη **σελίδα ρύθμισης** (`/account/setup`). Η ρύθμιση πρώτης εκτέλεσης έχει τρία βήματα:
 
-1. Στη σελίδα ρύθμισης: το **token ρύθμισης** μίας χρήσης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή, η **βάση δεδομένων** που αποθηκεύει χρήστες, ρυθμίσεις και
-   έργα, και ο **λογαριασμός διαχειριστή** (<span class="ci-ui" data-key="SetupStep">Πρώτη εκκίνηση · βήμα 1 από 3</span>).
+1. Η **σελίδα ρύθμισης** (<span class="ci-ui" data-key="SetupTitle">Καλώς ορίσατε στο ContextIndex</span>), ένα τμήμα κάθε φορά: το **token ρύθμισης**
+   μίας χρήσης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή, η **βάση δεδομένων** που αποθηκεύει χρήστες, ρυθμίσεις και έργα, η επιλογή για
+   τα **στατιστικά χρήσης** και ο **λογαριασμός διαχειριστή**.
 2. Οι **κωδικοί ανάκτησης** του διαχειριστή (<span class="ci-ui" data-key="SetupStepCodes">Πρώτη εκκίνηση · βήμα 2 από 3</span>).
 3. Προαιρετικά, **email (SMTP)** με δοκιμαστικό μήνυμα (<span class="ci-ui" data-key="SetupStepEmail">Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</span>).
 
@@ -21,27 +22,46 @@ import Screenshot from '@site/src/components/Screenshot';
 
 <Screenshot
   name="setup/page"
-  alt="Η σελίδα ρύθμισης πρώτης εκτέλεσης: το βήμα βάσης δεδομένων με SQLite και το βήμα διαχειριστή"
+  alt="Η σελίδα ρύθμισης πρώτης εκτέλεσης: η ένδειξη βημάτων, το τμήμα του token ρύθμισης με το πεδίο του και η Συνέχεια"
   marks={[
-    {n: 1, region: 'database'},
-    {n: 2, region: 'administrator'},
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-1. **Βάση δεδομένων**: όπου αποθηκεύονται οι χρήστες, οι ρυθμίσεις και τα έργα. SQLite, εκτός αν επιλέξετε PostgreSQL.
-2. **Διαχειριστής**: ο πρώτος λογαριασμός. Λαμβάνει τον ρόλο Διαχειριστής και συνδέεται αμέσως.
-
-Πάνω από τις δύο ενότητες, η ενότητα <span class="ci-ui" data-key="SetupToken">Token ρύθμισης</span> αναφέρει πού θα βρείτε το token ([παρακάτω](#the-setup-token)).
+1. Η ένδειξη βημάτων (<span class="ci-ui" data-key="SetupSteps">Βήματα ρύθμισης</span>): το τρέχον τμήμα με το όνομά του, τα υπόλοιπα με τον
+   αριθμό τους. Τα ολοκληρωμένα τμήματα εμφανίζουν ένα σημάδι ελέγχου και ανοίγουν ξανά με ένα κλικ· τα επόμενα τμήματα ανοίγουν μόλις γίνει δεκτό
+   το token.
+2. Το τρέχον τμήμα: μία πρόταση καθοδήγησης και τα πεδία του.
+3. Η <span class="ci-ui" data-key="Continue">Συνέχεια</span> αποθηκεύει το τμήμα και ανοίγει το επόμενο.
 
 :::info[Πότε εμφανίζεται η σελίδα ρύθμισης]
 
 - Μόνο όσο δεν υπάρχει κανένας χρήστης. Μόλις δημιουργηθεί ο διαχειριστής, το `/account/setup` σας μεταφέρει στη σελίδα σύνδεσης.
 - Κάθε σελίδα της διεπαφής ανακατευθύνει εδώ μέχρι τότε. Το HTTP API (`/api`), το τελικό σημείο MCP (`/mcp`), το `/health` και τα στατικά
   αρχεία δεν ανακατευθύνονται, επομένως οι έλεγχοι υγείας συνεχίζουν να λειτουργούν κατά τη ρύθμιση.
-- Η κεφαλίδα της σελίδας αναγράφει <span class="ci-ui" data-key="SetupStep">Πρώτη εκκίνηση · βήμα 1 από 3</span> και <span class="ci-ui" data-key="SetupTitle">Καλώς ορίσατε στο ContextIndex</span>:
-  <span class="ci-ui" data-key="SetupIntro">Δημιουργήστε τον πρώτο λογαριασμό διαχειριστή. Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 12 χαρακτήρες.</span>
+- Η κεφαλίδα της σελίδας αναγράφει <span class="ci-ui" data-key="SetupTitle">Καλώς ορίσατε στο ContextIndex</span>.
 
 :::
+
+## Πώς λειτουργεί η σελίδα ρύθμισης {#how-the-setup-page-works}
+
+- **Ένα τμήμα κάθε φορά.** Κάθε τμήμα έχει μία πρόταση καθοδήγησης· οι μεγαλύτερες εξηγήσεις βρίσκονται στην ενότητα
+  <span class="ci-ui" data-key="SetupMoreHelp">Περισσότερη βοήθεια</span>, η οποία μένει κλειστή μέχρι να την ανοίξετε και περιέχει σύνδεσμο προς αυτή
+  τη σελίδα.
+- **Τίποτα από όσα εισαγάγατε δεν χάνεται.** Η σελίδα στέλνει κάθε τμήμα χωρίς να επαναφορτώνεται. Ο διακομιστής διατηρεί τις τιμές αυτού του
+  προγράμματος περιήγησης για τη ρύθμιση: μετά από αποτυχημένη δοκιμή σύνδεσης, απορριφθείσα φόρμα ή επαναφόρτωση της σελίδας, τα πεδία εμφανίζουν
+  ό,τι εισαγάγατε.
+- **Οι κωδικοί πρόσβασης δεν αποστέλλονται ποτέ πίσω.** Ο κωδικός πρόσβασης του PostgreSQL διατηρείται στον διακομιστή, κρυπτογραφημένος με τα
+  κλειδιά της εγκατάστασης, μόνο όσο διαρκεί η ρύθμιση, ώστε να μπορείτε να δοκιμάσετε τον διακομιστή και στη συνέχεια να τον χρησιμοποιήσετε χωρίς
+  να πληκτρολογήσετε ξανά τον κωδικό: το πεδίο μένει κενό και αναγράφει
+  <span class="ci-ui" data-key="SetupPasswordKept">Για αυτή τη ρύθμιση διατηρείται ένας κωδικός πρόσβασης (κρυπτογραφημένος, δεν επιστρέφεται ποτέ): αφήστε το πεδίο κενό για να τον χρησιμοποιήσετε.</span>
+  Ο κωδικός πρόσβασης του διαχειριστή δεν διατηρείται ποτέ: μετά από απορριφθείσα φόρμα, τον εισαγάγετε ξανά.
+- **Τα σφάλματα εμφανίζονται εκεί που κοιτάτε.** Μια απορριφθείσα φόρμα εμφανίζει μια λίστα με τα προβλήματα στην αρχή του τμήματος
+  (<span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span>) και κάθε πεδίο εμφανίζει το δικό του μήνυμα.
+  Η λίστα λαμβάνει την εστίαση (οι αναγνώστες οθόνης την εκφωνούν)· κάθε καταχώριση μεταφέρει στο πεδίο της. Το αποτέλεσμα μιας δοκιμής σύνδεσης
+  εμφανίζεται ακριβώς κάτω από το κουμπί της δοκιμής.
 
 ## Πριν ξεκινήσετε {#before-you-start}
 
@@ -49,6 +69,7 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|
 | Ποια βάση δεδομένων; | **SQLite** για ένα σύστημα: δεν χρειάζεται εγκατάσταση ούτε εισαγωγή στοιχείων. **PostgreSQL με pgvector** για διακομιστή ομάδας ή πολλά μεγάλα έργα. Δείτε [τη σύγκριση](#sqlite-or-postgresql) παρακάτω. |
 | Χρειάζομαι το token ρύθμισης; | Ναι, πάντα, ακόμη και σε πρόγραμμα περιήγησης στο ίδιο σύστημα. Βρίσκεται στην κονσόλα ή στο αρχείο καταγραφής του διακομιστή: δείτε [Το token ρύθμισης](#the-setup-token). |
+| Το ContextIndex εκτελείται σε Docker και το PostgreSQL επίσης; | Ο host της βάσης δεδομένων **δεν** είναι `localhost`: δείτε [Ποιος host; Docker και localhost](#which-host-docker-and-localhost). |
 | Ποιος κωδικός πρόσβασης; | Τουλάχιστον 12 χαρακτήρες με τουλάχιστον 4 διαφορετικούς χαρακτήρες. |
 | Χρειάζομαι email; | Όχι. Με έναν διακομιστή SMTP, το ContextIndex στέλνει ειδοποιήσεις και οι χρήστες μπορούν να επαναφέρουν έναν ξεχασμένο κωδικό πρόσβασης μέσω email· χωρίς αυτόν, οι [κωδικοί ανάκτησης](#step-2--recovery-codes) εξακολουθούν να λειτουργούν. Μπορείτε να το ρυθμίσετε αργότερα. |
 
@@ -68,41 +89,89 @@ import Screenshot from '@site/src/components/Screenshot';
 
 :::
 
-## Βήμα 1 · Βάση δεδομένων {#step-1--database}
+## Βήμα 1 · Η σελίδα ρύθμισης {#step-1--the-setup-page}
 
-### SQLite (η προεπιλογή) {#sqlite-the-default}
+### 1. Token ρύθμισης {#setup-token-step}
+
+<span class="ci-ui" data-key="SetupTokenStepIntro">Εισαγάγετε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</span>
 
 <Screenshot
-  name="setup/database-sqlite"
-  alt="Το βήμα βάσης δεδομένων με SQLite: η τρέχουσα βάση δεδομένων και το κουμπί Χρήση PostgreSQL αντί αυτού"
+  name="setup/token"
+  alt="Το τμήμα του token ρύθμισης: η διάρκεια ισχύος, το πεδίο του token, η Συνέχεια και η Περισσότερη βοήθεια με τα σημεία όπου βρίσκεται το token και την Αίτηση νέου token"
   marks={[
-    {n: 1, region: 'current'},
-    {n: 2, region: 'use-postgres'},
+    {n: 1, region: 'validity'},
+    {n: 2, region: 'field'},
+    {n: 3, region: 'help'},
+    {n: 4, region: 'request'},
   ]}
 />
 
-1. <span class="ci-ui">Οι χρήστες, οι ρυθμίσεις και τα έργα αποθηκεύονται στο SQLite (τοπικό αρχείο).</span> Η βάση δεδομένων που χρησιμοποιείται. Κάτω από αυτήν:
-   <span class="ci-ui" data-key="SetupDatabaseNote">Το SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</span>
-2. Η επιλογή <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span> ανοίγει τη φόρμα PostgreSQL. Εμφανίζεται μόνο όταν αυτό το build περιλαμβάνει τον
+1. <span class="ci-ui">Το τρέχον token ισχύει έως τις ….</span> (στη ζώνη ώρας του προγράμματος περιήγησής σας). Διαφορετικά,
+   <span class="ci-ui" data-key="SetupTokenExpiredNotice">Το token ρύθμισης έληξε. Ζητήστε νέο: εμφανίζεται στην κονσόλα και στο αρχείο καταγραφής.</span> ή
+   <span class="ci-ui" data-key="SetupTokenMissingNotice">Δεν υπάρχει ενεργό token ρύθμισης. Ζητήστε ένα: εμφανίζεται στην κονσόλα και στο αρχείο καταγραφής.</span>
+2. <span class="ci-ui" data-key="SetupToken">Token ρύθμισης</span>: μορφή `XXXXX-XXXXX-XXXXX-XXXXX`. Η <span class="ci-ui" data-key="Continue">Συνέχεια</span>
+   το ελέγχει. Αυτό το πρόγραμμα περιήγησης διατηρεί μια κρυπτογραφημένη απόδειξή του για την υπόλοιπη ρύθμιση: στη συνέχεια το πεδίο μπορεί να
+   μείνει κενό (<span class="ci-ui" data-key="SetupTokenAccepted">Το token ρύθμισης έγινε δεκτό σε αυτό το πρόγραμμα περιήγησης: μπορείτε να αφήσετε το πεδίο κενό.</span>).
+3. <span class="ci-ui" data-key="SetupMoreHelp">Περισσότερη βοήθεια</span>: <span class="ci-ui" data-key="SetupTokenWhere">Κάθε αρχική ρύθμιση χρειάζεται το token ρύθμισης μίας χρήσης. Δεν εμφανίζεται ποτέ σε αυτή τη σελίδα. Θα το βρείτε:</span>
+   στο παράθυρο κονσόλας ή στο τερματικό από το οποίο ξεκίνησε το ContextIndex, στο αρχείο καταγραφής της υπηρεσίας (`journalctl -u contextindex`,
+   <span class="ci-ui" data-key="SetupTokenEventViewer">Πρόγραμμα προβολής συμβάντων των Windows → Εφαρμογή → ContextIndex</span>, `docker logs <container>`) ή εκδώστε ένα
+   νέο στον διακομιστή με την εντολή `contextindex setup-token --new`. Η ενότητα ανοίγει αυτόματα όταν το token έχει λήξει ή δεν υπάρχει ενεργό token.
+4. <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span>: <span class="ci-ui" data-key="SetupTokenIssued">Εκδόθηκε νέο token ρύθμισης. Δείτε την κονσόλα ή το αρχείο καταγραφής του διακομιστή· το προηγούμενο δεν ισχύει πλέον.</span>
+   Το πολύ μία φορά το λεπτό.
+
+Ένα λανθασμένο token απορρίπτεται στην αρχή του τμήματος και δίπλα στο πεδίο:
+
+<Screenshot
+  name="setup/token-error"
+  alt="Ένα λανθασμένο token ρύθμισης: η λίστα προβλημάτων στο πάνω μέρος και το μήνυμα κάτω από το πεδίο"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. Η λίστα προβλημάτων: <span class="ci-msg" data-key="SetupTokenInvalid">Το token ρύθμισης δεν είναι έγκυρο.</span> Λαμβάνει την εστίαση.
+2. Το ίδιο μήνυμα κάτω από το πεδίο. Αντιγράψτε το πιο πρόσφατο token από την κονσόλα ή το αρχείο καταγραφής ή ζητήστε ένα νέο.
+
+Περισσότερα για το token, πού θα το διαβάσετε και πώς προστατεύεται: [Το token ρύθμισης](#the-setup-token).
+
+### 2. Βάση δεδομένων {#step-1--database}
+
+#### SQLite (η προεπιλογή) {#sqlite-the-default}
+
+<Screenshot
+  name="setup/database-sqlite"
+  alt="Το τμήμα της βάσης δεδομένων με SQLite: η βάση δεδομένων που χρησιμοποιείται, η Συνέχεια και η Χρήση PostgreSQL αντί αυτού"
+  marks={[
+    {n: 1, region: 'current'},
+    {n: 2, region: 'continue'},
+    {n: 3, region: 'use-postgres'},
+  ]}
+/>
+
+1. <span class="ci-ui">Οι χρήστες, οι ρυθμίσεις και τα έργα αποθηκεύονται σε SQLite (τοπικό αρχείο).</span> Η βάση δεδομένων που χρησιμοποιείται.
+2. <span class="ci-ui" data-key="Continue">Συνέχεια</span>: διατηρεί το SQLite και ανοίγει [τα στατιστικά χρήσης](#usage-statistics-step).
+3. Η επιλογή <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span> ανοίγει τη φόρμα PostgreSQL. Εμφανίζεται μόνο όταν αυτό το build περιλαμβάνει τον
    πάροχο PostgreSQL.
 
-Με το SQLite δεν χρειάζεται καμία ενέργεια για τη βάση δεδομένων: συνεχίστε με [τον διαχειριστή](#step-1--administrator).
+Η <span class="ci-ui" data-key="SetupMoreHelp">Περισσότερη βοήθεια</span> επαναλαμβάνει τη συμβουλή: <span class="ci-ui" data-key="SetupDatabaseNote">Το SQLite είναι η προεπιλογή και συνιστάται για έναν υπολογιστή· δεν χρειάζεται στοιχεία. Επιλέξτε τώρα: η μεταγενέστερη αλλαγή της βάσης διαχείρισης ξεκινά με κενή βάση.</span>
 
 :::note[Χρήση SQLite (προεπιλογή)]
 
-Αν είχε επιλεγεί προηγουμένως το PostgreSQL και έγινε επανεκκίνηση του web host πριν δημιουργηθεί ο διαχειριστής, το βήμα εμφανίζει την τρέχουσα βάση δεδομένων
-(PostgreSQL) και ένα κουμπί <span class="ci-ui" data-key="SetupUseSqlite">Χρήση SQLite (προεπιλογή)</span> αντί γι' αυτό. Αποθηκεύει το SQLite ως επιλογή και επανεκκινεί
+Αν είχε επιλεγεί προηγουμένως το PostgreSQL και έγινε επανεκκίνηση του web host πριν δημιουργηθεί ο διαχειριστής, το τμήμα εμφανίζει την τρέχουσα βάση δεδομένων
+(PostgreSQL) και επιπλέον ένα κουμπί <span class="ci-ui" data-key="SetupUseSqlite">Χρήση SQLite (προεπιλογή)</span>. Αποθηκεύει το SQLite ως επιλογή και επανεκκινεί
 το ContextIndex, όπως και η [επιλογή του PostgreSQL](#after-choosing-postgresql-the-automatic-restart).
 
 :::
 
-### PostgreSQL {#postgresql}
+#### PostgreSQL {#postgresql}
 
-Η επιλογή <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span> εμφανίζει τη φόρμα PostgreSQL με αυτή την υπόδειξη: <span class="ci-ui" data-key="SetupPostgresHint">PostgreSQL με pgvector σε διακομιστή. Ο χρήστης χρειάζεται CREATEDB, επειδή κάθε έργο μπορεί να έχει τη δική του βάση. Μπορείτε να συνεχίσετε μόνο αν περάσουν όλοι οι έλεγχοι· η σύνδεση αποθηκεύεται και στις Συνδέσεις βάσεων δεδομένων.</span>
+Η επιλογή <span class="ci-ui" data-key="SetupUsePostgres">Χρήση PostgreSQL αντί αυτού</span> εμφανίζει τη φόρμα PostgreSQL:
+<span class="ci-ui" data-key="SetupPostgresIntro">Εισαγάγετε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</span>
 
 <Screenshot
   name="setup/postgres-form"
-  alt="Η φόρμα PostgreSQL της ρύθμισης: όνομα host, θύρα, χρήστης παροχής, κωδικός πρόσβασης, όνομα βάσης δεδομένων διαχείρισης, λειτουργία TLS και τα κουμπιά"
+  alt="Η φόρμα PostgreSQL της ρύθμισης: όνομα host, θύρα, χρήστης παροχής, κωδικός πρόσβασης, όνομα βάσης δεδομένων διαχείρισης, λειτουργία TLS, οι σημειώσεις για τον host και τα κουμπιά"
   marks={[
     {n: 1, region: 'host'},
     {n: 2, region: 'port'},
@@ -110,38 +179,55 @@ import Screenshot from '@site/src/components/Screenshot';
     {n: 4, region: 'password'},
     {n: 5, region: 'database'},
     {n: 6, region: 'tls'},
-    {n: 7, region: 'test'},
-    {n: 8, region: 'use'},
-    {n: 9, region: 'back'},
+    {n: 7, region: 'notes'},
+    {n: 8, region: 'test'},
+    {n: 9, region: 'use'},
+    {n: 10, region: 'back'},
   ]}
 />
 
 | # | Πεδίο ή κουμπί | Υποχρεωτικό | Προεπιλογή | Κανόνες και μηνύματα |
 |---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | ναι | – | Έως 253 χαρακτήρες. Μη έγκυρο ή κενό: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισαγάγετε όνομα host ή διεύθυνση IP.</span> |
+| 1 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | ναι | – | Έως 253 χαρακτήρες. Μη έγκυρο ή κενό: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισαγάγετε όνομα host ή διεύθυνση IP.</span> Σε κοντέινερ, όχι `localhost`: δείτε [Ποιος host;](#which-host-docker-and-localhost) |
 | 2 | <span class="ci-ui" data-key="Port">Θύρα</span> | ναι | 5432 | 1 έως 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</span> |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | ναι | – | Ένας ρόλος PostgreSQL, έως 63 χαρακτήρες. Κείμενο βοήθειας: <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισαγάγετε έγκυρο όνομα ρόλου PostgreSQL.</span> |
-| 4 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι | – | Έως 1024 χαρακτήρες. Κενό: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> Υπερβολικά μεγάλο: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Ο κωδικός πρόσβασης είναι πολύ μεγάλος.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι, την πρώτη φορά | – | Έως 1024 χαρακτήρες. Κενό χωρίς διατηρημένο κωδικό πρόσβασης: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> Υπερβολικά μεγάλο: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">Ο κωδικός πρόσβασης είναι πολύ μεγάλος.</span> |
 | 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Όνομα βάσης δεδομένων διαχείρισης</span> | ναι | `contextindex` | 1 έως 63 χαρακτήρες: γράμματα, ψηφία, `_` και `-`. Δημιουργείται από τις μετεγκαταστάσεις αν δεν υπάρχει. Μη έγκυρο: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισαγάγετε έγκυρο όνομα βάσης δεδομένων.</span> |
 | 6 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | όχι | Προτίμηση | Δείτε [Λειτουργίες TLS](#tls-modes). |
-| 7 | <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span> | | | Εκτελεί [τους ελέγχους](#what-test-connection-checks). Δεν αποθηκεύει τίποτα και δεν αλλάζει τίποτα στον διακομιστή. |
-| 8 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span> | | | Εκτελεί ξανά τους ελέγχους. Όταν ολοκληρωθούν με επιτυχία όλοι οι απαιτούμενοι έλεγχοι, αποθηκεύει το PostgreSQL και [επανεκκινεί το ContextIndex](#after-choosing-postgresql-the-automatic-restart)· διαφορετικά, η ενέργεια [απορρίπτεται](#test-and-use-postgresql-was-refused). |
-| 9 | <span class="ci-ui" data-key="SetupBackToSqlite">Επιστροφή στο SQLite</span> | | | Επιστρέφει στην προβολή του SQLite. Δεν αποθηκεύεται τίποτα. |
-
-Η φόρμα έχει ένα ακόμη πεδίο, <span class="ci-ui" data-key="SetupToken">Token ρύθμισης</span> (δείτε [Το token ρύθμισης](#the-setup-token)). Μόλις το token γίνει
-αποδεκτό σε αυτό το πρόγραμμα περιήγησης, το πεδίο μπορεί να παραμείνει κενό: <span class="ci-ui" data-key="SetupTokenAccepted">Το token ρύθμισης έγινε δεκτό σε αυτό το πρόγραμμα περιήγησης: μπορείτε να αφήσετε το πεδίο κενό.</span>
+| 7 | Οι σημειώσεις για τον host | | | Τρεις κλειστές σημειώσεις για τα συνήθη λάθη με τον host: δείτε [Ποιος host;](#which-host-docker-and-localhost) |
+| 8 | <span class="ci-ui" data-key="TestConnection">Δοκιμή σύνδεσης</span> | | | Εκτελεί [τους ελέγχους](#what-test-connection-checks). Δεν αποθηκεύει τίποτα και δεν αλλάζει τίποτα στον διακομιστή. |
+| 9 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span> | | | Εκτελεί ξανά τους ελέγχους. Όταν ολοκληρωθούν με επιτυχία όλοι οι απαιτούμενοι έλεγχοι, αποθηκεύει το PostgreSQL και [επανεκκινεί το ContextIndex](#after-choosing-postgresql-the-automatic-restart)· διαφορετικά, η ενέργεια [απορρίπτεται](#test-and-use-postgresql-was-refused). |
+| 10 | <span class="ci-ui" data-key="SetupBackToSqlite">Επιστροφή στο SQLite</span> | | | Επιστρέφει στην προβολή του SQLite. Δεν αποθηκεύεται τίποτα. |
 
 :::tip[Ο κωδικός πρόσβασης δεν αποστέλλεται ποτέ πίσω]
 
-Μετά από μια δοκιμή, η σελίδα εμφανίζει ξανά τις τιμές σας, εκτός από τον κωδικό πρόσβασης: <span class="ci-ui" data-key="SetupPasswordAgain">Εισαγάγετε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</span> Εισαγάγετέ τον πριν από κάθε επόμενη δοκιμή.
+Μετά από μια δοκιμή, η σελίδα εμφανίζει ξανά τις τιμές σας. Το πεδίο κωδικού πρόσβασης μένει κενό: ο κωδικός που εισαγάγατε διατηρείται στον
+διακομιστή, κρυπτογραφημένος, μόνο για αυτή τη ρύθμιση, και χρησιμοποιείται όταν το πεδίο μένει κενό
+(<span class="ci-ui" data-key="SetupPasswordKept">Για αυτή τη ρύθμιση διατηρείται ένας κωδικός πρόσβασης (κρυπτογραφημένος, δεν επιστρέφεται ποτέ): αφήστε το πεδίο κενό για να τον χρησιμοποιήσετε.</span>).
+Πληκτρολογήστε έναν νέο για να τον αντικαταστήσετε. Διαγράφεται όταν αποθηκευτεί το PostgreSQL, όταν επιστρέψετε στο SQLite, όταν ολοκληρωθεί η
+ρύθμιση, μετά από 30 λεπτά χωρίς χρήση ή όταν γίνει επανεκκίνηση του ContextIndex.
 
 :::
 
-Μια λανθασμένη τιμή αναφέρεται πάνω από τους ελέγχους, πριν εκτελεστεί οποιαδήποτε δοκιμή. Παράδειγμα: ένα όνομα βάσης δεδομένων με κενό διάστημα.
+Η <span class="ci-ui" data-key="SetupMoreHelp">Περισσότερη βοήθεια</span> κάτω από τη φόρμα εξηγεί τον διακομιστή και το όνομα της βάσης δεδομένων:
+<span class="ci-ui" data-key="SetupPostgresHint">PostgreSQL με pgvector σε διακομιστή. Ο χρήστης χρειάζεται CREATEDB, επειδή κάθε έργο μπορεί να έχει τη δική του βάση. Μπορείτε να συνεχίσετε μόνο αν περάσουν όλοι οι έλεγχοι· η σύνδεση αποθηκεύεται και στις Συνδέσεις βάσεων δεδομένων.</span>
 
-<Screenshot name="setup/postgres-invalid-name" alt="Μήνυμα επικύρωσης: Εισαγάγετε έγκυρο όνομα βάσης δεδομένων." width={520} />
+Μια λανθασμένη τιμή απορρίπτεται πριν εκτελεστεί οποιαδήποτε δοκιμή, στην αρχή της φόρμας και δίπλα στο πεδίο. Παράδειγμα: ένα όνομα βάσης
+δεδομένων με κενό διάστημα.
 
-#### Λειτουργίες TLS {#tls-modes}
+<Screenshot
+  name="setup/postgres-invalid-name"
+  alt="Μήνυμα επικύρωσης: Εισαγάγετε έγκυρο όνομα βάσης δεδομένων, στη λίστα στο πάνω μέρος και κάτω από το πεδίο"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. Η λίστα προβλημάτων, με την εστίαση. Κάθε καταχώριση μεταφέρει στο πεδίο της.
+2. <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισαγάγετε έγκυρο όνομα βάσης δεδομένων.</span> κάτω από το πεδίο· οι υπόλοιπες τιμές παραμένουν όπως τις εισαγάγατε.
+
+##### Λειτουργίες TLS {#tls-modes}
 
 | Επιλογή | Σημασία |
 |---|---|
@@ -149,7 +235,63 @@ import Screenshot from '@site/src/components/Screenshot';
 | <span class="ci-ui" data-key="TlsRequire">Απαίτηση</span> | Κρυπτογραφημένη σύνδεση, με επικύρωση του πιστοποιητικού και του ονόματος host. Η σύνδεση αποτυγχάνει αν ο διακομιστής δεν διαθέτει έγκυρο πιστοποιητικό για αυτό το όνομα host. |
 | <span class="ci-ui" data-key="TlsDisable">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span> | Χωρίς TLS. Χρησιμοποιήστε το μόνο για διακομιστή στο ίδιο σύστημα ή σε έμπιστο δίκτυο. |
 
-### Τι ελέγχει η Δοκιμή σύνδεσης {#what-test-connection-checks}
+#### Ποιος host; Docker και localhost {#which-host-docker-and-localhost}
+
+Η πιο συνηθισμένη αιτία αποτυχημένης δοκιμής είναι ο host. Κάτω από τα πεδία, τρεις κλειστές σημειώσεις το εξηγούν:
+
+| Σημείωση | Host προς εισαγωγή |
+|---|---|
+| <span class="ci-ui" data-key="SetupHostNoteComposeTitle">ContextIndex σε Docker, PostgreSQL στο ίδιο έργο Compose</span> | <span class="ci-ui" data-key="SetupHostNoteCompose">Εισαγάγετε ως κεντρικό υπολογιστή το όνομα υπηρεσίας της βάσης δεδομένων (για παράδειγμα postgres), όχι localhost: μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ.</span> |
+| <span class="ci-ui" data-key="SetupHostNoteHostTitle">ContextIndex σε Docker, PostgreSQL στον κεντρικό υπολογιστή</span> | <span class="ci-ui" data-key="SetupHostNoteHost">Εισαγάγετε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκινήστε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</span> |
+| <span class="ci-ui" data-key="SetupHostNoteDirectTitle">ContextIndex εγκατεστημένο απευθείας στον υπολογιστή</span> | <span class="ci-ui" data-key="SetupHostNoteDirect">Εγκατάσταση με πακέτο msi, pkg, deb ή rpm ή από το αρχείο: το localhost είναι σωστό όταν το PostgreSQL εκτελείται στον ίδιο υπολογιστή.</span> |
+
+Όταν το ContextIndex εκτελείται σε κοντέινερ (η επίσημη εικόνα ορίζει `DOTNET_RUNNING_IN_CONTAINER=true`) και ο host είναι `localhost`,
+`127.0.0.1` ή `::1`, η σελίδα εμφανίζει προειδοποίηση καθώς πληκτρολογείτε και ξανά μετά από μια δοκιμή, και ανοίγει τις δύο σημειώσεις για το Docker:
+
+<Screenshot
+  name="setup/postgres-docker-hint"
+  alt="Το ContextIndex σε κοντέινερ με localhost ως host: η προειδοποίηση κάτω από το πεδίο και οι δύο σημειώσεις για το Docker ανοιχτές"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'notes'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SetupDockerLoopback">Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σας. Εισαγάγετε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</span>
+2. Οι σημειώσεις για το PostgreSQL στο ίδιο έργο Compose και στον κεντρικό υπολογιστή, ανοιχτές.
+
+Στο Compose, το `extra_hosts` της υπηρεσίας του ContextIndex:
+
+```yaml
+services:
+  contextindex:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+Με `docker run`: `--add-host=host.docker.internal:host-gateway`. Το Docker Desktop (Windows, macOS) αναγνωρίζει το `host.docker.internal`
+χωρίς αυτή την επιλογή. Το PostgreSQL στον κεντρικό υπολογιστή πρέπει επίσης να ακούει σε μια διεύθυνση στην οποία φτάνει το κοντέινερ
+(`listen_addresses` στο `postgresql.conf`) και να επιτρέπει το δίκτυο του κοντέινερ στο `pg_hba.conf`.
+
+Μια αποτυχημένη δοκιμή εμφανίζει την ακριβή αιτία της ακριβώς κάτω από τα κουμπιά, και την ίδια αιτία στη λίστα στο πάνω μέρος:
+
+<Screenshot
+  name="setup/postgres-test-failed"
+  alt="Μια αποτυχημένη δοκιμή σύνδεσης: η λίστα προβλημάτων στο πάνω μέρος, οι τιμές που διατηρήθηκαν και η αιτία κάτω από τα κουμπιά"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'values'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. Η λίστα προβλημάτων: κάθε έλεγχος που απέτυχε με το μήνυμά του (εδώ <span class="ci-ui" data-key="CheckConnectivity">Συνδεσιμότητα διακομιστή</span>).
+2. Οι τιμές σας παραμένουν στα πεδία· ο κωδικός πρόσβασης διατηρείται στον διακομιστή.
+3. Το αποτέλεσμα: <span class="ci-ui" data-key="ConnectorNotReady">Δεν είναι ακόμη δυνατή η παροχή νέων βάσεων δεδομένων έργων με αυτές τις ρυθμίσεις. Ελέγξτε τα παρακάτω στοιχεία.</span>
+   με τους ελέγχους που απέτυχαν. Η <span class="ci-ui" data-key="SetupShowChecks">Εμφάνιση όλων των ελέγχων</span> ανοίγει την πλήρη λίστα· ανοίγει
+   αυτόματα όταν ο διακομιστής απάντησε και λείπει μια προϋπόθεση (CREATEDB, pgvector), επειδή εκεί βρίσκονται οι λύσεις.
+
+#### Τι ελέγχει η Δοκιμή σύνδεσης {#what-test-connection-checks}
 
 Η δοκιμή συνδέεται στη βάση δεδομένων `postgres` του διακομιστή με τον χρήστη παροχής (χρονικό όριο 15 δευτερολέπτων) και ελέγχει τα παρακάτω.
 Κάθε γραμμή εμφανίζει μια κατάσταση: <span class="ci-ui" data-key="CheckVerified">Επαληθεύτηκε</span>, <span class="ci-ui" data-key="CheckNotPermitted">Δεν επιτρέπεται</span>,
@@ -201,10 +343,10 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
 
 :::
 
-### Η επιλογή Έλεγχος και χρήση PostgreSQL απορρίφθηκε {#test-and-use-postgresql-was-refused}
+#### Η επιλογή Έλεγχος και χρήση PostgreSQL απορρίφθηκε {#test-and-use-postgresql-was-refused}
 
 Η επιλογή <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span> αποθηκεύει την επιλογή μόνο όταν ολοκληρωθούν επιτυχώς όλοι οι απαιτούμενοι έλεγχοι. Διαφορετικά δεν
-αποθηκεύεται τίποτα και η σελίδα εμφανίζει την αιτία πάνω από τους ελέγχους:
+αποθηκεύεται τίποτα και η σελίδα εμφανίζει την αιτία στην αρχή της φόρμας και κάτω από τα κουμπιά:
 
 <Screenshot
   name="setup/postgres-refused"
@@ -216,15 +358,15 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
   ]}
 />
 
-1. Το πεδίο κωδικού πρόσβασης είναι ξανά κενό: εισαγάγετέ τον για την επόμενη προσπάθεια.
+1. Το πεδίο κωδικού πρόσβασης είναι κενό: ο κωδικός που εισαγάγατε διατηρείται για την επόμενη προσπάθεια (αφήστε το πεδίο κενό).
 2. <span class="ci-msg" data-key="SetupPostgresRefused">Το PostgreSQL δεν επιλέχθηκε: πρώτα πρέπει να περάσουν όλοι οι παρακάτω έλεγχοι (διορθώστε όσα σημειώνονται ως αποτυχημένα ή μη επιτρεπτά).</span> Όταν λείπει το CREATEDB, ένα δεύτερο μήνυμα εξηγεί γιατί χρειάζεται: <span class="ci-msg" data-key="ConnectorCreateDbRequired">Το PostgreSQL δεν μπορεί ακόμη να χρησιμοποιηθεί για νέα έργα: κάθε έργο μπορεί να έχει τη δική του βάση, άρα ο χρήστης παροχής χρειάζεται CREATEDB. Παραχωρήστε το (δείτε τον έλεγχο CREATEDB) και δοκιμάστε ξανά.</span>
-3. Ο έλεγχος που πρέπει να διορθωθεί, με την εντολή που τον διορθώνει.
+3. Ο έλεγχος που πρέπει να διορθωθεί, με την εντολή που τον διορθώνει. Εδώ η πλήρης λίστα ελέγχων ανοίγει αυτόματα, επειδή ο διακομιστής απάντησε.
 
 Αν το πρόβλημα είναι το **pgvector**, ο έλεγχος <span class="ci-ui" data-key="CheckPgvectorAvailable">Το pgvector είναι διαθέσιμο</span> εμφανίζει
 <span class="ci-msg" data-key="Svc_PgVectorMissing">Η επέκταση pgvector δεν είναι εγκατεστημένη στον διακομιστή. Εγκαταστήστε το πακέτο pgvector για αυτήν την έκδοση του PostgreSQL.</span> Η σελίδα [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available) εξηγεί την εγκατάσταση σε κάθε
 πλατφόρμα.
 
-### Μετά την επιλογή του PostgreSQL: η αυτόματη επανεκκίνηση {#after-choosing-postgresql-the-automatic-restart}
+#### Μετά την επιλογή του PostgreSQL: η αυτόματη επανεκκίνηση {#after-choosing-postgresql-the-automatic-restart}
 
 Όταν ολοκληρωθούν επιτυχώς όλοι οι έλεγχοι, η επιλογή <span class="ci-ui" data-key="SetupUsePostgresSubmit">Έλεγχος και χρήση PostgreSQL</span>:
 
@@ -232,11 +374,12 @@ CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
    κλειδιά της εγκατάστασης. Ο χρήστης παροχής είναι κάτοχος της βάσης δεδομένων διαχείρισης, επειδή οι μεταβάσεις πρέπει να δημιουργήσουν τους πίνακές της·
 2. διατηρεί ένα κρυπτογραφημένο αντίγραφο της σύνδεσης για την επανεκκίνηση και γράφει μια καταχώριση στο αρχείο ελέγχου (`database.selection-saved`)·
 3. **επανεκκινεί το ContextIndex** μέσα στην ίδια διεργασία. Η σελίδα εμφανίζει <span class="ci-ui" data-key="SetupRestartingTitle">Επανεκκίνηση με τη νέα βάση δεδομένων</span> και
-   <span class="ci-ui" data-key="SetupRestarting">Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με τον λογαριασμό διαχειριστή μόλις είναι έτοιμη.</span> Ελέγχει κάθε δευτερόλεπτο και συνεχίζει αυτόματα·
+   <span class="ci-ui" data-key="SetupRestarting">Το ContextIndex επανεκκινείται και δημιουργεί τη βάση διαχείρισης. Η σελίδα συνεχίζει με το επόμενο βήμα μόλις είναι έτοιμη.</span> Ελέγχει κάθε δευτερόλεπτο και συνεχίζει αυτόματα·
 4. μετά την επανεκκίνηση, οι μεταβάσεις δημιουργούν τη βάση δεδομένων διαχείρισης (με το όνομα που ορίζεται στο πεδίο 5) και τους πίνακές της, και η σύνδεση αποθηκεύεται
    στην ενότητα **Διαχείριση → Συνδέσεις βάσεων δεδομένων**, ώστε να μπορούν να δημιουργηθούν βάσεις δεδομένων έργων χωρίς να εισαγάγετε ξανά τον διακομιστή.
 
-Στη συνέχεια, η σελίδα ρύθμισης ανοίγει ξανά με το PostgreSQL ως τρέχουσα βάση δεδομένων: συνεχίστε με [τον διαχειριστή](#step-1--administrator).
+Στη συνέχεια, η ρύθμιση συνεχίζει με [τα στατιστικά χρήσης](#usage-statistics-step)· το τμήμα της βάσης δεδομένων εμφανίζει πλέον το PostgreSQL ως τη
+βάση δεδομένων που χρησιμοποιείται.
 
 :::note[Αν η σελίδα δεν συνεχίζει]
 
@@ -247,83 +390,52 @@ connection could not be saved under Database connections; enter it there`), η �
 
 :::
 
-### Όταν η βάση δεδομένων ορίζεται από τη διαμόρφωση {#when-the-database-is-set-by-configuration}
+#### Όταν η βάση δεδομένων ορίζεται από τη διαμόρφωση {#when-the-database-is-set-by-configuration}
 
 Αν το `ContextIndex:Database:Provider` (μεταβλητή περιβάλλοντος `ContextIndex__Database__Provider`) ή μια συμβολοσειρά σύνδεσης
 (`ContextIndex__Database__ConnectionString`) έχει οριστεί στο `appsettings.json` ή στο περιβάλλον, η διαμόρφωση καθορίζει την επιλογή. Το
-βήμα τότε είναι μόνο για ανάγνωση:
+τμήμα τότε είναι μόνο για ανάγνωση:
 
 <Screenshot
   name="setup/central-database"
-  alt="Το βήμα της βάσης δεδομένων όταν η βάση δεδομένων ορίζεται από τη διαμόρφωση"
-  marks={[{n: 1, region: 'configured'}]}
+  alt="Το τμήμα της βάσης δεδομένων όταν η βάση δεδομένων ορίζεται από τη διαμόρφωση"
+  marks={[
+    {n: 1, region: 'configured'},
+    {n: 2, region: 'continue'},
+  ]}
 />
 
 1. <span class="ci-msg">Η βάση δεδομένων ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος): SQLite (τοπικό αρχείο).</span>
+2. Η <span class="ci-ui" data-key="Continue">Συνέχεια</span> ανοίγει τα στατιστικά χρήσης.
 
 Για να χρησιμοποιήσετε άλλη βάση δεδομένων, αλλάξτε τη διαμόρφωση και επανεκκινήστε το ContextIndex. Αυτή είναι η συνήθης ρύθμιση για το Docker Compose και για
 διαχειριζόμενες αναπτύξεις, όπου η βάση δεδομένων αποτελεί μέρος της ανάπτυξης.
 
-## Βήμα 1 · Διαχειριστής {#step-1--administrator}
+### 3. Στατιστικά χρήσης {#usage-statistics-step}
+
+<span class="ci-ui" data-key="SetupUsageIntro">Επιλέξτε αν αυτή η εγκατάσταση θα μοιράζεται ανώνυμα στατιστικά χρήσης.</span>
 
 <Screenshot
-  name="setup/administrator"
-  alt="Το βήμα του διαχειριστή: όνομα χρήστη, εμφανιζόμενο όνομα, κωδικός πρόσβασης, επιβεβαίωση και Δημιουργία διαχειριστή"
+  name="setup/usage"
+  alt="Το τμήμα των στατιστικών χρήσης: οι δύο επιλογές, η Περισσότερη βοήθεια και η Συνέχεια"
   marks={[
-    {n: 1, region: 'user-name'},
-    {n: 2, region: 'display-name'},
-    {n: 3, region: 'password'},
-    {n: 4, region: 'confirm'},
-    {n: 5, region: 'create'},
+    {n: 1, region: 'choice'},
+    {n: 2, region: 'help'},
+    {n: 3, region: 'continue'},
   ]}
 />
 
-| # | Πεδίο ή κουμπί | Υποχρεωτικό | Προεπιλογή | Κανόνες |
-|---|---|---|---|---|
-| 1 | <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span> | ναι | `admin` | Έως 64 χαρακτήρες: γράμματα, ψηφία και `- . _ @ +`. Χρησιμοποιείται για τη σύνδεση. |
-| 2 | <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span> | όχι | `Administrator` | Έως 120 χαρακτήρες. Εμφανίζεται στη διεπαφή και στο αρχείο ελέγχου. Αν είναι κενό: χρησιμοποιείται το όνομα χρήστη. |
-| 3 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι | – | <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> Έως 256 χαρακτήρες. |
-| 4 | <span class="ci-ui" data-key="ConfirmPassword">Επιβεβαίωση κωδικού πρόσβασης</span> | ναι | – | Ο ίδιος κωδικός πρόσβασης ξανά. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">Δημιουργία διαχειριστή</span> | | | Δημιουργεί τον λογαριασμό με τον ρόλο Διαχειριστής, σας συνδέει και ανοίγει [τους κωδικούς ανάκτησης](#step-2--recovery-codes). |
+1. <span class="ci-ui" data-key="UsageStatsSetupOption">Κοινοποίηση ανώνυμων στατιστικών χρήσης</span> και
+   <span class="ci-ui" data-key="UsageStatsFeatureUsage">Συμπερίληψη χρήσης λειτουργιών</span>, και τα δύο προεπιλεγμένα
+   (<span class="ci-ui">Συνιστάται. Μπορείτε να το αλλάξετε οποτεδήποτε στο Διαχείριση → Στατιστικά χρήσης.</span> και
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Συνιστάται. Μετρά ποιες σελίδες και λειτουργίες χρησιμοποιούνται· χωρίς κλικ και χωρίς περιεχόμενο. Ισχύει μόνο όταν τα
+   στατιστικά χρήσης κοινοποιούνται.</span>).
+2. <span class="ci-ui" data-key="SetupMoreHelp">Περισσότερη βοήθεια</span>: τι αποστέλλεται και τι δεν αποστέλλεται ποτέ, και η επιλογή
+   <span class="ci-ui" data-key="UsageStatsPreviewLink">Προεπισκόπηση της επόμενης αναφοράς</span>, η οποία ανοίγει την πραγματική αναφορά που θα αποστελλόταν
+   (<span class="ci-ui" data-key="UsageStatsPreviewTitle">Επόμενη αναφορά (προεπισκόπηση)</span>, `/account/setup/usage-statistics`) σε νέα καρτέλα.
+3. <span class="ci-ui" data-key="Continue">Συνέχεια</span>: η επιλογή διατηρείται για τη ρύθμιση και εφαρμόζεται όταν δημιουργηθεί ο διαχειριστής.
 
-Δύο ακόμη τμήματα της φόρμας δεν έχουν σήμανση στην παραπάνω εικόνα:
-
-- <span class="ci-ui" data-key="SetupToken">Token ρύθμισης</span> (υποχρεωτικό): <span class="ci-ui" data-key="SetupTokenHint">Το token ρύθμισης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή (δείτε
-  «Token ρύθμισης» παραπάνω).</span> Μορφή `XXXXX-XXXXX-XXXXX-XXXXX`.
-- <span class="ci-ui" data-key="UsageStatsTitle">Ανώνυμα στατιστικά χρήσης</span>: <span class="ci-ui" data-key="UsageStatsSetupOption">Κοινοποίηση ανώνυμων στατιστικών χρήσης</span> και
-  <span class="ci-ui" data-key="UsageStatsFeatureUsage">Συμπερίληψη χρήσης λειτουργιών</span>, και τα δύο προεπιλεγμένα (<span class="ci-ui">Συνιστάται. Μπορείτε να το αλλάξετε οποτεδήποτε στο Διαχείριση → Στατιστικά χρήσης.</span>
-  και <span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Συνιστάται. Μετρά ποιες σελίδες και λειτουργίες χρησιμοποιούνται· χωρίς κλικ και χωρίς περιεχόμενο. Ισχύει μόνο όταν τα
-  στατιστικά χρήσης κοινοποιούνται.</span>), με επεξήγηση και την επιλογή
-  <span class="ci-ui" data-key="UsageStatsPreviewLink">Προεπισκόπηση της επόμενης αναφοράς</span>, η οποία ανοίγει την πραγματική αναφορά που θα αποστελλόταν (<span class="ci-ui" data-key="UsageStatsPreviewTitle">Επόμενη αναφορά
-  (προεπισκόπηση)</span>, `/account/setup/usage-statistics`) σε νέα καρτέλα. Και τα δύο μπορούν να αλλάξουν αργότερα στην ενότητα Διαχείριση → Στατιστικά χρήσης
-  ([Ανώνυμα στατιστικά χρήσης](../administration/usage-statistics)).
-
-<Screenshot
-  name="setup/administrator-token"
-  alt="Το βήμα του διαχειριστή κάτω από τον κωδικό πρόσβασης: το πεδίο Token ρύθμισης και οι δύο επιλογές των ανώνυμων στατιστικών χρήσης"
-  marks={[
-    {n: 1, region: 'token'},
-    {n: 2, region: 'usage'},
-  ]}
-/>
-
-1. <span class="ci-ui" data-key="SetupToken">Token ρύθμισης</span>.
-2. <span class="ci-ui" data-key="UsageStatsSetupOption">Κοινοποίηση ανώνυμων στατιστικών χρήσης</span> και <span class="ci-ui" data-key="UsageStatsFeatureUsage">Συμπερίληψη χρήσης λειτουργιών</span>.
-
-Κάτω από τις επιλογές, η επεξήγηση (τι αποστέλλεται, τι δεν αποστέλλεται ποτέ), και στη συνέχεια:
-
-<Screenshot
-  name="setup/administrator-create"
-  alt="Το τέλος του βήματος του διαχειριστή: Προεπισκόπηση της επόμενης αναφοράς και Δημιουργία διαχειριστή"
-  marks={[
-    {n: 1, region: 'preview'},
-    {n: 2, region: 'create'},
-  ]}
-/>
-
-1. <span class="ci-ui" data-key="UsageStatsPreviewLink">Προεπισκόπηση της επόμενης αναφοράς</span>.
-2. <span class="ci-ui" data-key="CreateAdministrator">Δημιουργία διαχειριστή</span>.
-
+Και τα δύο μπορούν να αλλάξουν αργότερα στην ενότητα Διαχείριση → Στατιστικά χρήσης ([Ανώνυμα στατιστικά χρήσης](../administration/usage-statistics)).
 Η προεπισκόπηση είναι το πραγματικό JSON της επόμενης αναφοράς αυτής της εγκατάστασης, πριν σταλεί οτιδήποτε:
 
 <Screenshot
@@ -341,7 +453,46 @@ connection could not be saved under Database connections; enter it there`), η �
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Επιστροφή στη ρύθμιση</span>. Η προεπισκόπηση υπάρχει μόνο όσο απαιτείται η ρύθμιση·
    μετά την εμφανίζει η σελίδα Διαχείριση → Στατιστικά χρήσης.
 
-Κάτω από το κουμπί: <span class="ci-ui" data-key="SetupNextSteps">Στη συνέχεια: αποθηκεύστε τους κωδικούς ανάκτησης του λογαριασμού, ρυθμίστε προαιρετικά το email και, έπειτα, προσθέστε ένα έργο με τους φακέλους κώδικα και τεκμηρίωσής του και συνδέστε τον πράκτορα προγραμματισμού σας.</span>
+### 4. Διαχειριστής {#step-1--administrator}
+
+<span class="ci-ui" data-key="SetupIntro">Δημιουργήστε τον πρώτο λογαριασμό διαχειριστή. Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 12 χαρακτήρες.</span>
+
+<Screenshot
+  name="setup/administrator"
+  alt="Το τμήμα του διαχειριστή: όνομα χρήστη, εμφανιζόμενο όνομα, κωδικός πρόσβασης, επιβεβαίωση και Δημιουργία διαχειριστή"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'create'},
+  ]}
+/>
+
+| # | Πεδίο ή κουμπί | Υποχρεωτικό | Προεπιλογή | Κανόνες |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="UserName">Όνομα χρήστη</span> | ναι | `admin` | Έως 64 χαρακτήρες: γράμματα, ψηφία και `- . _ @ +`. Χρησιμοποιείται για τη σύνδεση. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Εμφανιζόμενο όνομα</span> | όχι | `Administrator` | Έως 120 χαρακτήρες. Εμφανίζεται στη διεπαφή και στο αρχείο ελέγχου. Αν είναι κενό: χρησιμοποιείται το όνομα χρήστη. |
+| 3 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | ναι | – | <span class="ci-ui" data-key="PasswordRules">Τουλάχιστον 12 χαρακτήρες, με τουλάχιστον 4 διαφορετικούς χαρακτήρες.</span> Έως 256 χαρακτήρες. |
+| 4 | <span class="ci-ui" data-key="ConfirmPassword">Επιβεβαίωση κωδικού πρόσβασης</span> | ναι | – | Ο ίδιος κωδικός πρόσβασης ξανά. |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Δημιουργία διαχειριστή</span> | | | Δημιουργεί τον λογαριασμό με τον ρόλο Διαχειριστής και την επιλογή για τα στατιστικά χρήσης, σας συνδέει και ανοίγει [τους κωδικούς ανάκτησης](#step-2--recovery-codes). |
+
+Μια απορριφθείσα φόρμα διατηρεί το όνομα χρήστη και το εμφανιζόμενο όνομα· και τα δύο πεδία κωδικού πρόσβασης είναι κενά
+(<span class="ci-ui" data-key="SetupPasswordAgain">Εισαγάγετε ξανά τον κωδικό: δεν επιστρέφεται ποτέ στο πρόγραμμα περιήγησης.</span>):
+
+<Screenshot
+  name="setup/administrator-error"
+  alt="Το τμήμα του διαχειριστή μετά από απορριφθείσα φόρμα: η λίστα προβλημάτων στο πάνω μέρος και το μήνυμα κάτω από την Επιβεβαίωση κωδικού πρόσβασης"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'confirm'},
+  ]}
+/>
+
+1. Η λίστα προβλημάτων, με την εστίαση: εδώ <span class="ci-msg" data-key="PasswordMismatch">Οι κωδικοί πρόσβασης δεν ταιριάζουν.</span>
+2. Το ίδιο μήνυμα κάτω από το πεδίο.
+
+Η <span class="ci-ui" data-key="SetupMoreHelp">Περισσότερη βοήθεια</span> αναφέρει τα επόμενα βήματα: <span class="ci-ui" data-key="SetupNextSteps">Στη συνέχεια: αποθηκεύστε τους κωδικούς ανάκτησης του λογαριασμού, ρυθμίστε προαιρετικά το email και, έπειτα, προσθέστε ένα έργο με τους φακέλους κώδικα και τεκμηρίωσής του και συνδέστε τον πράκτορα προγραμματισμού σας.</span>
 
 :::tip[Χρησιμοποιήστε έναν διαχειριστή κωδικών πρόσβασης]
 
@@ -421,37 +572,10 @@ Email</span>. Η παράλειψη καταγράφεται στο αρχείο
 διαχειριστή. **Κάθε ρύθμιση το απαιτεί**, τόσο στην τοπική όσο και στην κεντρική λειτουργία, ακόμη και σε πρόγραμμα περιήγησης στο ίδιο σύστημα. Δεν εμφανίζεται ποτέ σε ιστοσελίδα·
 η σελίδα ρύθμισης αναφέρει μόνο πού θα το βρείτε.
 
-<Screenshot
-  name="setup/token"
-  alt="Η ενότητα Token ρύθμισης της σελίδας ρύθμισης: πού θα βρείτε το token, μέχρι πότε ισχύει και Αίτηση νέου token"
-  marks={[
-    {n: 1, region: 'places'},
-    {n: 2, region: 'validity'},
-    {n: 3, region: 'request'},
-  ]}
-/>
-
-1. <span class="ci-ui" data-key="SetupTokenWhere">Κάθε αρχική ρύθμιση χρειάζεται το token ρύθμισης μίας χρήσης. Δεν εμφανίζεται ποτέ σε αυτή τη σελίδα. Θα το βρείτε:</span> στο
-   παράθυρο κονσόλας ή στο τερματικό από το οποίο ξεκίνησε το ContextIndex (σε ένα πλαίσιο)· στο αρχείο καταγραφής της υπηρεσίας (`journalctl -u contextindex`,
-   <span class="ci-ui" data-key="SetupTokenEventViewer">Πρόγραμμα προβολής συμβάντων των Windows → Εφαρμογή → ContextIndex</span>, `docker logs <container>`)· ή εκδώστε ένα νέο στον
-   διακομιστή με την εντολή `contextindex setup-token --new`.
-2. <span class="ci-ui">Το τρέχον token ισχύει έως τις ….</span> Διαφορετικά, <span class="ci-ui" data-key="SetupTokenExpiredNotice">Το token ρύθμισης έληξε. Ζητήστε νέο:
-   εμφανίζεται στην κονσόλα και στο αρχείο καταγραφής.</span> ή <span class="ci-ui" data-key="SetupTokenMissingNotice">Δεν υπάρχει ενεργό token ρύθμισης. Ζητήστε ένα: εμφανίζεται στην
-   κονσόλα και στο αρχείο καταγραφής.</span>
-3. <span class="ci-ui" data-key="SetupTokenRequest">Αίτηση νέου token</span>: <span class="ci-ui" data-key="SetupTokenIssued">Εκδόθηκε νέο token ρύθμισης. Δείτε την κονσόλα ή το αρχείο καταγραφής του διακομιστή· το προηγούμενο δεν ισχύει πλέον.</span> Το πολύ μία φορά το λεπτό.
-
-Το πεδίο token στις φόρμες:
-
-<Screenshot
-  name="setup/central-administrator"
-  alt="Το βήμα διαχειριστή με το πεδίο Token ρύθμισης"
-  marks={[{n: 1, region: 'token'}]}
-/>
-
-1. <span class="ci-ui" data-key="SetupToken">Token ρύθμισης</span>: <span class="ci-ui" data-key="SetupTokenHint">Το token ρύθμισης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή (δείτε «Token ρύθμισης» παραπάνω).</span>
-
-Κάθε φόρμα της σελίδας το ζητά: το βήμα διαχειριστή, κάθε δοκιμή του PostgreSQL και η <span class="ci-ui" data-key="SetupUseSqlite">Χρήση SQLite (προεπιλογή)</span>.
-Αφού γίνει αποδεκτό μία φορά, μπορείτε να αφήσετε το πεδίο κενό σε αυτό το πρόγραμμα περιήγησης για την υπόλοιπη ρύθμιση.
+Η σελίδα ρύθμισης το ζητά μία φορά, στο [πρώτο της τμήμα](#setup-token-step). Αφού γίνει δεκτό, αυτό το πρόγραμμα περιήγησης διατηρεί μια
+κρυπτογραφημένη απόδειξή του (ένα cookie HttpOnly για τις σελίδες ρύθμισης, που ελέγχεται σε σχέση με το τρέχον token σε κάθε αίτημα) και τα υπόλοιπα
+τμήματα δεν το ζητούν ξανά. Η αποδοχή του καταγράφεται στο αρχείο ελέγχου (`setup.token-accepted`), όπως και ένα token που απορρίφθηκε
+(`setup.token-rejected`)· το ίδιο το token δεν καταγράφεται ποτέ.
 
 **Πού θα το βρείτε.** Κατά την εκκίνηση, το ContextIndex εμφανίζει ένα μήνυμα σε πλαίσιο στην κονσόλα του:
 
@@ -504,6 +628,8 @@ contextindex setup-token --new      # a new token (the previous one stops workin
 | <span class="ci-msg" data-key="UnexpectedError">Παρουσιάστηκε μη αναμενόμενο σφάλμα.</span> | Ένα σφάλμα που η σελίδα δεν μπορεί να εξηγήσει (λεπτομέρειες στο αρχείο καταγραφής του διακομιστή). | Ελέγξτε το αρχείο καταγραφής του διακομιστή· επαναφορτώστε τη σελίδα και δοκιμάστε ξανά. |
 | Σελίδα σφάλματος μετά από πολλές προσπάθειες (HTTP 429 Too Many Requests) | Οι φόρμες ρύθμισης χρησιμοποιούν το ίδιο όριο με τη σύνδεση: 10 προσπάθειες ανά 5 λεπτά και ανά διεύθυνση πελάτη. | Περιμένετε έως 5 λεπτά. Οι διαχειριστές μπορούν να αλλάξουν το όριο με τα `ContextIndex:RateLimiting:AuthPermitLimit` και `AuthWindow`. |
 | Ανοίγει η σελίδα σύνδεσης αντί για τη ρύθμιση | Υπάρχει ήδη διαχειριστής (ίσως δημιουργήθηκε σε άλλη καρτέλα του προγράμματος περιήγησης ή με το CLI). | Συνδεθείτε. Αν κανείς δεν γνωρίζει τον κωδικό πρόσβασης, χρησιμοποιήστε την εντολή `contextindex reset-password <user>` στον διακομιστή. |
+| <span class="ci-ui" data-key="SetupDockerLoopback">Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σας. Εισαγάγετε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</span> | Το ContextIndex εκτελείται σε Docker και ο host είναι `localhost`, `127.0.0.1` ή `::1`. | Εισαγάγετε το όνομα υπηρεσίας του Compose (`postgres`) ή το `host.docker.internal`: [Ποιος host;](#which-host-docker-and-localhost) |
+| <span class="ci-msg">Η σύνδεση με τον localhost:5432 απορρίφθηκε: κανένας διακομιστής PostgreSQL δεν ακούει σε αυτήν τη θύρα.</span> | Τίποτα δεν ακούει σε αυτόν τον host και αυτή τη θύρα, συχνά επειδή το `localhost` μέσα σε κοντέινερ είναι το ίδιο το κοντέινερ. | Ελέγξτε τον host και τη θύρα: [Ποιος host;](#which-host-docker-and-localhost) |
 | Οι έλεγχοι του PostgreSQL αποτυγχάνουν | Δείτε το μήνυμα του ελέγχου. | [Τι ελέγχει η Δοκιμή σύνδεσης](#what-test-connection-checks), [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available), [Οι έλεγχοι σύνδεσης PostgreSQL αποτυγχάνουν](../troubleshooting/postgresql-connection). |
 | <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">Η βάση διαχείρισης ορίζεται από τη διαμόρφωση (appsettings ή μεταβλητές περιβάλλοντος) και δεν μπορεί να αλλάξει εδώ.</span> | Η διαμόρφωση ορίζει τη βάση δεδομένων. | [Αλλάξτε τη διαμόρφωση](#when-the-database-is-set-by-configuration) και επανεκκινήστε. |
 
@@ -513,6 +639,9 @@ contextindex setup-token --new      # a new token (the previous one stops workin
   το email. Μπορείτε να συνδέσετε αμέσως πράκτορες προγραμματισμού.
 - **Διακομιστής ομάδας.** Εκτελέστε το ContextIndex σε κεντρική λειτουργία πίσω από HTTPS, επιλέξτε το PostgreSQL με έναν αποκλειστικό ρόλο που διαθέτει CREATEDB, έχετε πρόχειρο το token ρύθμισης
   από το αρχείο καταγραφής του διακομιστή και ρυθμίστε το email στο βήμα 3, ώστε οι χρήστες να μπορούν να επαναφέρουν ξεχασμένους κωδικούς πρόσβασης.
+- **Docker Compose με PostgreSQL.** Το αρχείο επικάλυψης `compose.release.postgres.yaml` ορίζει τη βάση δεδομένων μέσω της διαμόρφωσης: το τμήμα της
+  βάσης δεδομένων είναι μόνο για ανάγνωση. Χωρίς το αρχείο επικάλυψης, εισαγάγετε ως host το όνομα υπηρεσίας `postgres`, ποτέ το `localhost`
+  ([Docker](../installation/docker#troubleshooting)).
 - **Αυτοματοποιημένη εγκατάσταση.** Δημιουργήστε τον διαχειριστή χωρίς πρόγραμμα περιήγησης, με το CLI στον διακομιστή:
   `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. Εμφανίζει τους κωδικούς ανάκτησης του διαχειριστή
   μία φορά. Η εντολή αρνείται να εκτελεστεί όταν υπάρχει ήδη διαχειριστής.

@@ -55,14 +55,11 @@ public sealed class SetupTokenAndCodesTests(SetupTokenFirstRunFixture fixture, P
         public override DateTimeOffset GetUtcNow() => DateTimeOffset.UtcNow - ago;
     }
 
-    private async Task FillAdministratorAsync(string? token)
+    /// <summary>The token step: enters the token and continues (a refused token stays on the step with its error).</summary>
+    private async Task SubmitTokenAsync(string token)
     {
-        if (token is not null) await Page.Locator("#setupToken").FillAsync(token);
-        await Page.GetByLabel("User name").FillAsync("owner");
-        await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(AppServer.AdminPassword);
-        await Page.GetByLabel("Confirm password").FillAsync(AppServer.AdminPassword);
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
-        await Page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        await Page.Locator("#setupToken").FillAsync(token);
+        await Page.GetByTestId("setup-token-continue").ClickAsync();
     }
 
     [Fact]
@@ -70,6 +67,8 @@ public sealed class SetupTokenAndCodesTests(SetupTokenFirstRunFixture fixture, P
     {
         await Page.GotoAsync("/account/setup");
         var section = Page.GetByTestId("setup-token");
+        // Where to find the token is under "More help" (closed while the token is valid).
+        await Page.GetByTestId("setup-token-help-summary").ClickAsync();
         await Expect(section).ToContainTextAsync("It is never shown on this page");
         await Expect(Page.GetByTestId("setup-token-places")).ToContainTextAsync("journalctl -u contextindex");
         await Expect(Page.GetByTestId("setup-token-places")).ToContainTextAsync("Windows Event Viewer → Application → ContextIndex");
@@ -79,11 +78,11 @@ public sealed class SetupTokenAndCodesTests(SetupTokenFirstRunFixture fixture, P
         await Expect(Page.GetByTestId("setup-token-valid-until")).ToBeVisibleAsync();
         await RecoveryScreenshots.ShootAsync(Page, "setup-token");
 
-        // An expired token: its own message, and the page says so.
+        // An expired token: its own message, and the page says so ("More help" opens with "Request a new token").
         var expired = new ContextIndex.Infrastructure.Setup.SetupTokenFile(Server.DataDirectory, TimeSpan.FromMinutes(30), new PastClock(TimeSpan.FromMinutes(31))).Issue();
         await Page.GotoAsync("/account/setup");
         await Expect(Page.GetByTestId("setup-token-expired")).ToBeVisibleAsync();
-        await FillAdministratorAsync(expired.Value);
+        await SubmitTokenAsync(expired.Value);
         await Expect(Page.GetByRole(AriaRole.Alert).First).ToContainTextAsync("The setup token has expired.");
         await RecoveryScreenshots.ShootAsync(Page, "setup-token-expired");
 
@@ -95,10 +94,12 @@ public sealed class SetupTokenAndCodesTests(SetupTokenFirstRunFixture fixture, P
         await Page.GetByTestId("setup-token-request").ClickAsync();
         await Expect(Page.GetByTestId("setup-token-wait")).ToBeVisibleAsync();
 
-        // A wrong token, then the right one (what `contextindex setup-token --new` prints).
-        await FillAdministratorAsync("AAAAA-BBBBB-CCCCC-DDDDD");
-        await Expect(Page.GetByRole(AriaRole.Alert).First).ToHaveTextAsync("The setup token is invalid.");
-        await FillAdministratorAsync(Server.IssueSetupToken());
+        // A wrong token, then the right one (what `contextindex setup-token --new` prints); then the administrator.
+        await SubmitTokenAsync("AAAAA-BBBBB-CCCCC-DDDDD");
+        await Expect(Page.GetByRole(AriaRole.Alert).First).ToContainTextAsync("The setup token is invalid.");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
+        await ContinueToAdministratorAsync();
+        await SubmitAdministratorAsync("owner", AppServer.AdminPassword);
 
         // Step 2: the recovery codes with the explanation; Continue needs the confirmation.
         await Expect(Page).ToHaveURLAsync(new Regex(@"/account/recovery-codes\?setup=1$"));

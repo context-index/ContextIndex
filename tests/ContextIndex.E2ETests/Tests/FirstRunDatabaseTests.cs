@@ -67,18 +67,16 @@ public sealed class FirstRunSqliteDatabaseTests(FirstRunDatabaseServerFixture fi
     public async Task Sqlite_needs_no_input_and_the_administrator_is_created_in_it()
     {
         await Page.GotoAsync("/account/setup");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
         var step = Page.GetByTestId("setup-database");
-        await Expect(step).ToContainTextAsync("1 · Database");
+        await Expect(step.GetByRole(AriaRole.Heading, new() { Name = "Database" })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("setup-database-current")).ToHaveTextAsync("Users, settings and projects are stored in SQLite (local file).");
-        await Expect(step).ToContainTextAsync("changing the management database later starts with an empty database");
+        // The advice is under "More help".
+        await Expect(Page.GetByTestId("setup-database-help")).ToContainTextAsync("changing the management database later starts with an empty database");
         await Expect(step.GetByRole(AriaRole.Link, new() { Name = "Use PostgreSQL instead" })).ToHaveAttributeAsync("href", "/account/setup?database=postgresql");
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "2 · Administrator" })).ToBeVisibleAsync();
 
-        await Page.Locator("#setupToken").FillAsync(Server.IssueSetupToken());
-        await Page.GetByLabel("User name").FillAsync("admin");
-        await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(AppServer.AdminPassword);
-        await Page.GetByLabel("Confirm password").FillAsync(AppServer.AdminPassword);
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
+        await ContinueToAdministratorAsync();
+        await SubmitAdministratorAsync("admin", AppServer.AdminPassword);
         await CompleteSetupAfterAdministratorAsync();
         Assert.Equal(DatabaseProvider.Sqlite, Server.Services.GetRequiredService<EffectiveDatabase>().Provider);
         Assert.False(File.Exists(Path.Combine(Server.DataDirectory, "database.json")));
@@ -96,12 +94,14 @@ public sealed class FirstRunConfiguredDatabaseTests(FirstRunConfiguredDatabaseSe
     [Fact]
     public async Task A_configured_database_is_shown_read_only()
     {
+        await Page.GotoAsync("/account/setup");
+        await AcceptSetupTokenAsync(Server.IssueSetupToken());
         await Page.GotoAsync("/account/setup?database=postgresql");
         await Expect(Page.GetByTestId("setup-database-configured"))
             .ToHaveTextAsync("The database is set by configuration (appsettings or environment variables): SQLite (local file).");
         await Expect(Page.GetByTestId("setup-postgres-form")).ToHaveCountAsync(0);
         await Expect(Page.GetByTestId("setup-use-postgres")).ToHaveCountAsync(0);
-        await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" })).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("setup-database-continue")).ToHaveAttributeAsync("href", "/account/setup?step=usage");
         await AssertHealthyAsync();
     }
 }
@@ -139,18 +139,17 @@ public sealed class FirstRunPostgresDatabaseTests(FirstRunDatabaseServerFixture 
         var restarted = false;
         try
         {
-            var setupToken = Server.IssueSetupToken();
             await Page.GotoAsync("/account/setup");
+            await AcceptSetupTokenAsync(Server.IssueSetupToken());
             await Page.GetByTestId("setup-use-postgres").ClickAsync();
             await Expect(Page).ToHaveURLAsync(new Regex("/account/setup\\?database=postgresql$"));
             await Expect(Page.GetByTestId("setup-database")).ToContainTextAsync("The user needs CREATEDB");
             // The administrator form follows once the database is chosen.
             await Expect(Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" })).ToHaveCountAsync(0);
 
-            // A role without CREATEDB: refused with the fix, nothing saved, the password is not sent back. The setup token is entered once
-            // (this browser does not need it again).
+            // A role without CREATEDB: refused with the fix, nothing saved, the password is not sent back (it is kept on the server). The
+            // setup token was entered once in the first step (this browser does not need it again).
             await FillAsync(role, rolePassword, database);
-            await Page.Locator("#pgSetupToken").FillAsync(setupToken);
             await Page.GetByRole(AriaRole.Button, new() { Name = "Test and use PostgreSQL" }).ClickAsync();
             await Expect(Page.GetByTestId("setup-postgres-refused")).ToBeVisibleAsync(new() { Timeout = 30_000 });
             await Expect(Check("create-database")).ToContainTextAsync("Not permitted");
@@ -192,12 +191,12 @@ public sealed class FirstRunPostgresDatabaseTests(FirstRunDatabaseServerFixture 
             Assert.Equal(admin.Username, profile!.Username);
             Assert.False(File.Exists(Path.Combine(Server.DataDirectory, "setup-connector.json")));
 
-            await Page.GotoAsync(Server.BaseUrl + "/account/setup");
+            // After the restart the setup continues (the test restarts the host itself, so it enters a current token again).
+            await Page.GotoAsync(Server.BaseUrl + "/account/setup?step=token");
+            await AcceptSetupTokenAsync(Server.IssueSetupToken());
             await Expect(Page.GetByTestId("setup-database-current")).ToHaveTextAsync("Users, settings and projects are stored in PostgreSQL + pgvector.");
-            await Page.GetByLabel("User name").FillAsync("admin");
-            await Page.GetByLabel("Password", new() { Exact = true }).FillAsync(AppServer.AdminPassword);
-            await Page.GetByLabel("Confirm password").FillAsync(AppServer.AdminPassword);
-            await Page.GetByRole(AriaRole.Button, new() { Name = "Create administrator" }).ClickAsync();
+            await ContinueToAdministratorAsync();
+            await SubmitAdministratorAsync("admin", AppServer.AdminPassword);
             await CompleteSetupAfterAdministratorAsync();
             Assert.True(await Server.WithScopeAsync(async sp => !await sp.GetRequiredService<ContextIndex.Modules.Identity.SetupService>().IsSetupRequiredAsync()));
             await AssertHealthyAsync();

@@ -1,34 +1,34 @@
 {"feature": "account", "page": "about/accessibility", "rules": ["child account.auth-layout"]}
 {"feature": "account", "page": "administration/configuration-reference", "rules": ["child account.login.external","child account.login.session"]}
-{"feature": "account", "page": "administration/database", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.setup.administrator"]}
+{"feature": "account", "page": "administration/database", "rules": ["child account.setup.database.postgres-form.database-name","child account.setup.database.postgres-form.help","child account.setup.database.postgres-form.test"]}
+{"feature": "account", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.setup.administrator.password"]}
 {"feature": "account", "page": "administration/notifications", "rules": ["child account.forgot-password","child account.login.forgot-password-link","child account.notifications"]}
 {"feature": "account", "page": "administration/oauth-clients", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle","child account.consent"]}
 {"feature": "account", "page": "administration/observability", "rules": ["child account.notifications.admin-link","child account.notifications.quiet-hours.save-bar.discard","child account.usage.chat"]}
-{"feature": "account", "page": "administration/password-recovery", "rules": ["child account.recovery-codes.saved-check","child account.setup.token.request","child account.two-factor.other-ways"]}
+{"feature": "account", "page": "administration/password-recovery", "rules": ["child account.recovery-codes.saved-check","child account.setup.token.request","child account.setup.token.state"]}
 {"feature": "account", "page": "administration/plugin-ui", "rules": ["child account.profile","child account.profile.plugin-settings"]}
 {"feature": "account", "page": "administration/plugins", "rules": ["child account.api-keys.list","child account.api-keys.list.revoke","child account.api-keys.list.status"]}
 {"feature": "account", "page": "administration/running-as-a-service", "rules": ["child account.setup.token.request"]}
-{"feature": "account", "page": "administration/security-hardening", "rules": ["child account.login.session","child account.setup.database.postgres-form"]}
+{"feature": "account", "page": "administration/security-hardening", "rules": ["child account.login.session","child account.setup.database.postgres-form.tls"]}
 {"feature": "account", "page": "administration/settings", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account", "page": "administration/sign-in-methods", "rules": ["child account.profile.security.methods","child account.two-factor.setup","child account.two-factor.setup.authenticator"]}
 {"feature": "account", "page": "administration/single-sign-on", "rules": ["child account.auth-layout.theme-toggle","child account.login","child account.login.error"]}
-{"feature": "account", "page": "administration/usage-statistics", "rules": ["child account.setup.usage-statistics","child account.setup.usage-statistics.preview"]}
+{"feature": "account", "page": "administration/usage-statistics", "rules": ["child account.setup.usage-statistics","child account.setup.usage-statistics.preview","child account.setup.usage.choice"]}
 {"feature": "account", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access","child account.api-keys.list","child account.api-keys.list.access"]}
 {"feature": "account", "page": "developer-guide/visual-studio", "rules": ["child account.login.external"]}
 {"feature": "account", "page": "getting-started/concepts", "rules": ["child account.profile.account.role"]}
 {"feature": "account", "page": "getting-started/first-run-setup", "rules": ["child account.auth-layout.theme-toggle","child account.profile.password","child account.profile.password.confirm-password"]}
 {"feature": "account", "page": "getting-started/quick-start", "rules": ["child account.auth-layout.theme-toggle","child account.setup","child account.setup.administrator"]}
 {"feature": "account", "page": "http-api/authentication", "rules": ["child account.login.session"]}
-{"feature": "account", "page": "installation/docker", "rules": ["child account.setup.administrator","child account.setup.database.postgres-form","child account.setup.error"]}
-{"feature": "account", "page": "installation/postgresql", "rules": ["child account.setup.administrator","child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form"]}
+{"feature": "account", "page": "installation/docker", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
+{"feature": "account", "page": "installation/postgresql", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
+{"feature": "account", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
 {"feature": "account", "page": "mcp/clickable-citations", "rules": ["child account.profile","child account.profile.citation-links","child account.profile.citation-links.save-bar"]}
 {"feature": "account", "page": "mcp/connect-a-client", "rules": ["child account.api-keys","child account.api-keys.create","child account.api-keys.create.access"]}
 {"feature": "account", "page": "mcp/remote-mcp", "rules": ["child account.consent","child account.consent.approve","child account.consent.deny"]}
 {"feature": "account", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
 {"feature": "account", "page": "troubleshooting/pgvector-not-available", "rules": ["child account.setup","child account.setup.connector-checks"]}
-{"feature": "account", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form","child account.setup.database.postgres-form.use"]}
+{"feature": "account", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form.result","child account.setup.database.postgres-form.tls"]}
 {"feature": "account", "page": "troubleshooting/sign-in-problems", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.auth-layout.busy-mark"]}
 {"feature": "account", "page": "user-guide/ai-chat", "rules": ["child account.consent.mcp-write","child account.usage.chat","child account.usage.tabs"]}
 {"feature": "account", "page": "user-guide/api-access", "rules": ["child account.api-keys","child account.api-keys.create","child account.api-keys.create.access"]}
@@ -36,11 +36,10 @@
 {"feature": "account", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
 {"feature": "account", "page": "user-guide/interface", "rules": ["child account.auth-layout","child account.auth-layout.theme-toggle","child account.notifications"]}
 {"feature": "account", "page": "user-guide/mcp-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
-{"feature": "account", "page": "user-guide/models-and-embeddings", "rules": ["child account.recovery-codes.continue","child account.two-factor.setup.done"]}
 {"feature": "account", "page": "user-guide/my-notifications", "rules": ["child account.notifications","child account.notifications.admin-link","child account.notifications.announcer"]}
 {"feature": "account", "page": "user-guide/my-usage", "rules": ["child account.usage","child account.usage.chat","child account.usage.header"]}
 {"feature": "account", "page": "user-guide/overview", "rules": ["child account.profile.account","child account.profile.account.project-access"]}
-{"feature": "account", "page": "user-guide/projects", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.recovery-codes.continue"]}
+{"feature": "account", "page": "user-guide/projects", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account", "page": "user-guide/signing-in", "rules": ["screenshot profile/account"]}
 {"feature": "account", "page": "user-guide/token-analytics", "rules": ["child account.usage.chat","child account.usage.header.refresh","child account.usage.range"]}
 {"feature": "account.api-keys", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
@@ -379,12 +378,8 @@
 {"feature": "account.recovery-codes", "page": "administration/password-recovery", "rules": ["child account.recovery-codes.saved-check"]}
 {"feature": "account.recovery-codes", "page": "getting-started/first-run-setup", "rules": ["quote RecoveryCodesTitle","screenshot setup/recovery-codes"]}
 {"feature": "account.recovery-codes", "page": "troubleshooting/sign-in-problems", "rules": ["quote RecoveryCodesTitle"]}
-{"feature": "account.recovery-codes", "page": "user-guide/models-and-embeddings", "rules": ["child account.recovery-codes.continue"]}
-{"feature": "account.recovery-codes", "page": "user-guide/projects", "rules": ["child account.recovery-codes.continue"]}
 {"feature": "account.recovery-codes", "page": "user-guide/signing-in", "rules": ["quote RecoveryCodesIntro","screenshot sign-in/recovery-codes"]}
 {"feature": "account.recovery-codes.continue", "page": "getting-started/first-run-setup", "rules": ["quote Continue","screenshot setup/recovery-codes"]}
-{"feature": "account.recovery-codes.continue", "page": "user-guide/models-and-embeddings", "rules": ["quote Continue"]}
-{"feature": "account.recovery-codes.continue", "page": "user-guide/projects", "rules": ["quote Continue"]}
 {"feature": "account.recovery-codes.continue", "page": "user-guide/signing-in", "rules": ["quote Continue","screenshot sign-in/recovery-codes"]}
 {"feature": "account.recovery-codes.error", "page": "user-guide/signing-in", "rules": ["quote RecoveryCodesConfirmRequired","quote RecoveryCodesOutdated"]}
 {"feature": "account.recovery-codes.explanation", "page": "getting-started/first-run-setup", "rules": ["quote RecoveryCodesExplanation","screenshot setup/recovery-codes"]}
@@ -425,101 +420,318 @@
 {"feature": "account.reset-password.form.submit", "page": "user-guide/signing-in", "rules": ["quote SetNewPassword"]}
 {"feature": "account.reset-password.invalid", "page": "troubleshooting/sign-in-problems", "rules": ["quote ResetLinkInvalid","quote UseRecoveryCode"]}
 {"feature": "account.reset-password.invalid", "page": "user-guide/signing-in", "rules": ["quote RequestNewLink","quote ResetLinkInvalid"]}
-{"feature": "account.setup", "page": "administration/database", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account.setup", "page": "administration/database-connections", "rules": ["child account.setup.administrator","child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
+{"feature": "account.setup", "page": "administration/database", "rules": ["child account.setup.database.postgres-form.database-name","child account.setup.database.postgres-form.help","child account.setup.database.postgres-form.test"]}
+{"feature": "account.setup", "page": "administration/database-connections", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account.setup", "page": "administration/notifications", "rules": ["child account.setup.email.form"]}
-{"feature": "account.setup", "page": "administration/password-recovery", "rules": ["child account.setup.token.request"]}
+{"feature": "account.setup", "page": "administration/password-recovery", "rules": ["child account.setup.token.request","child account.setup.token.state"]}
 {"feature": "account.setup", "page": "administration/running-as-a-service", "rules": ["child account.setup.token.request"]}
-{"feature": "account.setup", "page": "administration/security-hardening", "rules": ["child account.setup.database.postgres-form"]}
-{"feature": "account.setup", "page": "administration/usage-statistics", "rules": ["child account.setup.usage-statistics","child account.setup.usage-statistics.preview"]}
-{"feature": "account.setup", "page": "getting-started/first-run-setup", "rules": ["quote SetupIntro","quote SetupTitle","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
+{"feature": "account.setup", "page": "administration/security-hardening", "rules": ["child account.setup.database.postgres-form.tls"]}
+{"feature": "account.setup", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup", "page": "administration/usage-statistics", "rules": ["child account.setup.usage-statistics","child account.setup.usage-statistics.preview","child account.setup.usage.choice"]}
+{"feature": "account.setup", "page": "getting-started/first-run-setup", "rules": ["quote SetupTitle","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
-{"feature": "account.setup", "page": "installation/docker", "rules": ["child account.setup.administrator","child account.setup.database.postgres-form","child account.setup.error"]}
-{"feature": "account.setup", "page": "installation/postgresql", "rules": ["child account.setup.administrator","child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account.setup", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form"]}
+{"feature": "account.setup", "page": "installation/docker", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
+{"feature": "account.setup", "page": "installation/postgresql", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
+{"feature": "account.setup", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
 {"feature": "account.setup", "page": "troubleshooting/pgvector-not-available", "rules": ["screenshot setup/checks-no-pgvector"]}
-{"feature": "account.setup", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form","child account.setup.database.postgres-form.use"]}
-{"feature": "account.setup", "page": "troubleshooting/sign-in-problems", "rules": ["child account.setup.administrator","child account.setup.administrator.create","child account.setup.database.postgres-form"]}
-{"feature": "account.setup.administrator", "page": "administration/database-connections", "rules": ["quote Password"]}
-{"feature": "account.setup.administrator", "page": "getting-started/first-run-setup", "rules": ["quote ConfirmPassword","quote DisplayName","quote Password","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
-{"feature": "account.setup.administrator", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
-{"feature": "account.setup.administrator", "page": "installation/docker", "rules": ["quote Password"]}
-{"feature": "account.setup.administrator", "page": "installation/postgresql", "rules": ["quote Password"]}
-{"feature": "account.setup.administrator", "page": "troubleshooting/sign-in-problems", "rules": ["quote ConfirmPassword","quote Password","quote UserName"]}
-{"feature": "account.setup.administrator.create", "page": "getting-started/first-run-setup", "rules": ["quote CreateAdministrator","quote PasswordMismatch","quote UserNameInvalid","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
+{"feature": "account.setup", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form.result","child account.setup.database.postgres-form.tls"]}
+{"feature": "account.setup", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator", "page": "administration/database-connections", "rules": ["child account.setup.administrator.password"]}
+{"feature": "account.setup.administrator", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.administrator", "page": "getting-started/first-run-setup", "rules": ["quote SetupIntro","quote SetupPasswordAgain","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator", "page": "getting-started/quick-start", "rules": ["quote SetupAdministratorTitle","screenshot setup/page"]}
+{"feature": "account.setup.administrator", "page": "installation/docker", "rules": ["child account.setup.administrator.password"]}
+{"feature": "account.setup.administrator", "page": "installation/postgresql", "rules": ["child account.setup.administrator.password"]}
+{"feature": "account.setup.administrator", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.back", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.administrator.back", "page": "getting-started/first-run-setup", "rules": ["screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator.back", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.administrator.back", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.back", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.confirm-password", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.administrator.confirm-password", "page": "getting-started/first-run-setup", "rules": ["quote ConfirmPassword","quote PasswordMismatch","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator.confirm-password", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.administrator.confirm-password", "page": "troubleshooting/sign-in-problems", "rules": ["quote ConfirmPassword","quote PasswordMismatch","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.confirm-password", "page": "user-guide/signing-in", "rules": ["quote ConfirmPassword","quote PasswordMismatch","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.create", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.administrator.create", "page": "getting-started/first-run-setup", "rules": ["quote CreateAdministrator","quote PasswordMismatch","quote UserNameInvalid","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup.administrator.create", "page": "getting-started/quick-start", "rules": ["quote CreateAdministrator","screenshot setup/page"]}
-{"feature": "account.setup.administrator.create", "page": "troubleshooting/sign-in-problems", "rules": ["quote PasswordMismatch"]}
-{"feature": "account.setup.administrator.token", "page": "getting-started/first-run-setup", "rules": ["quote SetupToken","quote SetupTokenAccepted","quote SetupTokenHint","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
-{"feature": "account.setup.administrator.token", "page": "getting-started/quick-start", "rules": ["quote SetupToken","screenshot setup/page"]}
-{"feature": "account.setup.administrator.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
-{"feature": "account.setup.connector-checks", "page": "getting-started/first-run-setup", "rules": ["quote ConnectorNotReady","screenshot setup/checks-no-createdb","screenshot setup/postgres-refused"]}
+{"feature": "account.setup.administrator.create", "page": "troubleshooting/sign-in-problems", "rules": ["quote PasswordMismatch","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.create", "page": "user-guide/signing-in", "rules": ["quote PasswordMismatch","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.display-name", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.administrator.display-name", "page": "getting-started/first-run-setup", "rules": ["quote DisplayName","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator.display-name", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.administrator.display-name", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.display-name", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.help", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.administrator.help", "page": "getting-started/first-run-setup", "rules": ["quote PasswordRules","quote SetupMoreHelp","quote SetupNextSteps","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator.help", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.administrator.help", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.help", "page": "user-guide/signing-in", "rules": ["quote PasswordRules","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.password", "page": "administration/database-connections", "rules": ["quote Password"]}
+{"feature": "account.setup.administrator.password", "page": "administration/single-sign-on", "rules": ["quote Password","screenshot sso/login"]}
+{"feature": "account.setup.administrator.password", "page": "getting-started/first-run-setup", "rules": ["quote Password","quote PasswordRules","quote SetupPasswordAgain","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator.password", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.administrator.password", "page": "installation/docker", "rules": ["quote Password"]}
+{"feature": "account.setup.administrator.password", "page": "installation/postgresql", "rules": ["quote Password"]}
+{"feature": "account.setup.administrator.password", "page": "troubleshooting/sign-in-problems", "rules": ["quote Password","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.password", "page": "user-guide/signing-in", "rules": ["quote Password","quote PasswordRules","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.administrator.user-name", "page": "administration/single-sign-on", "rules": ["quote UserName","screenshot sso/login"]}
+{"feature": "account.setup.administrator.user-name", "page": "getting-started/first-run-setup", "rules": ["quote UserName","quote UserNameInvalid","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.administrator.user-name", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.administrator.user-name", "page": "troubleshooting/sign-in-problems", "rules": ["quote UserName","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.administrator.user-name", "page": "user-guide/signing-in", "rules": ["quote UserName","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.connector-checks", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.connector-checks", "page": "getting-started/first-run-setup", "rules": ["quote ConnectorNotReady","quote SetupShowChecks","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.connector-checks", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "account.setup.connector-checks", "page": "troubleshooting/pgvector-not-available", "rules": ["screenshot setup/checks-no-pgvector"]}
 {"feature": "account.setup.connector-checks", "page": "troubleshooting/postgresql-connection", "rules": ["quote ConnectorNotReady"]}
-{"feature": "account.setup.database", "page": "administration/database", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account.setup.database", "page": "administration/database-connections", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.test"]}
-{"feature": "account.setup.database", "page": "administration/security-hardening", "rules": ["child account.setup.database.postgres-form"]}
-{"feature": "account.setup.database", "page": "getting-started/first-run-setup", "rules": ["quote SetupDatabaseNote","screenshot setup/central-database","screenshot setup/database-sqlite","screenshot setup/page"]}
-{"feature": "account.setup.database", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
-{"feature": "account.setup.database", "page": "installation/docker", "rules": ["child account.setup.database.postgres-form"]}
-{"feature": "account.setup.database", "page": "installation/postgresql", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.test","child account.setup.database.postgres-form.use"]}
-{"feature": "account.setup.database", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form"]}
-{"feature": "account.setup.database", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.database.postgres-form","child account.setup.database.postgres-form.use"]}
-{"feature": "account.setup.database", "page": "troubleshooting/sign-in-problems", "rules": ["child account.setup.database.postgres-form"]}
-{"feature": "account.setup.database.postgres-form", "page": "administration/database", "rules": ["quote DbManagementDatabaseName","quote DbManagementDatabaseNameHint"]}
-{"feature": "account.setup.database.postgres-form", "page": "administration/database-connections", "rules": ["quote HostOrIp","quote Password","quote Port"]}
-{"feature": "account.setup.database.postgres-form", "page": "administration/security-hardening", "rules": ["quote TlsMode"]}
-{"feature": "account.setup.database.postgres-form", "page": "getting-started/first-run-setup", "rules": ["quote DbManagementDatabaseName","quote HostOrIp","quote Password","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
+{"feature": "account.setup.connector-checks", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.connector-checks", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database", "page": "administration/database", "rules": ["child account.setup.database.postgres-form.database-name","child account.setup.database.postgres-form.help","child account.setup.database.postgres-form.test"]}
+{"feature": "account.setup.database", "page": "administration/database-connections", "rules": ["child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password","child account.setup.database.postgres-form.port"]}
+{"feature": "account.setup.database", "page": "administration/security-hardening", "rules": ["child account.setup.database.postgres-form.tls"]}
+{"feature": "account.setup.database", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database", "page": "getting-started/first-run-setup", "rules": ["screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database", "page": "getting-started/quick-start", "rules": ["quote SetupDatabaseTitle","screenshot setup/page"]}
+{"feature": "account.setup.database", "page": "installation/docker", "rules": ["child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password","child account.setup.database.postgres-form.port"]}
+{"feature": "account.setup.database", "page": "installation/postgresql", "rules": ["child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password","child account.setup.database.postgres-form.port"]}
+{"feature": "account.setup.database", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
+{"feature": "account.setup.database", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.database.postgres-form.result","child account.setup.database.postgres-form.tls","child account.setup.database.postgres-form.use"]}
+{"feature": "account.setup.database", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.continue", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.continue", "page": "getting-started/first-run-setup", "rules": ["quote Continue","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.continue", "page": "getting-started/quick-start", "rules": ["quote Continue","screenshot setup/page"]}
+{"feature": "account.setup.database.continue", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.continue", "page": "user-guide/signing-in", "rules": ["quote Continue","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.help", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.help", "page": "getting-started/first-run-setup", "rules": ["quote SetupDatabaseNote","quote SetupMoreHelp","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.help", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.help", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.help", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form", "page": "administration/database", "rules": ["child account.setup.database.postgres-form.database-name","child account.setup.database.postgres-form.help","child account.setup.database.postgres-form.test"]}
+{"feature": "account.setup.database.postgres-form", "page": "administration/database-connections", "rules": ["child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password","child account.setup.database.postgres-form.port"]}
+{"feature": "account.setup.database.postgres-form", "page": "administration/security-hardening", "rules": ["child account.setup.database.postgres-form.tls"]}
+{"feature": "account.setup.database.postgres-form", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form", "page": "getting-started/first-run-setup", "rules": ["quote SetupPostgresIntro","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup.database.postgres-form", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
-{"feature": "account.setup.database.postgres-form", "page": "installation/docker", "rules": ["quote HostOrIp","quote Password","quote Port"]}
-{"feature": "account.setup.database.postgres-form", "page": "installation/postgresql", "rules": ["quote HostOrIp","quote Password","quote Port"]}
-{"feature": "account.setup.database.postgres-form", "page": "installation/upgrading", "rules": ["quote ProvisioningUser"]}
-{"feature": "account.setup.database.postgres-form", "page": "troubleshooting/postgresql-connection", "rules": ["quote TlsDisable","quote TlsPrefer","quote TlsRequire"]}
-{"feature": "account.setup.database.postgres-form", "page": "troubleshooting/sign-in-problems", "rules": ["quote Password"]}
-{"feature": "account.setup.database.postgres-form.back", "page": "getting-started/first-run-setup", "rules": ["quote SetupBackToSqlite","screenshot setup/postgres-form","screenshot setup/postgres-refused"]}
+{"feature": "account.setup.database.postgres-form", "page": "installation/docker", "rules": ["child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password","child account.setup.database.postgres-form.port"]}
+{"feature": "account.setup.database.postgres-form", "page": "installation/postgresql", "rules": ["child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password","child account.setup.database.postgres-form.port"]}
+{"feature": "account.setup.database.postgres-form", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
+{"feature": "account.setup.database.postgres-form", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.database.postgres-form.result","child account.setup.database.postgres-form.tls","child account.setup.database.postgres-form.use"]}
+{"feature": "account.setup.database.postgres-form", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.back", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.back", "page": "getting-started/first-run-setup", "rules": ["quote SetupBackToSqlite","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.back", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.back", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.back", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.database-name", "page": "administration/database", "rules": ["quote DbManagementDatabaseName"]}
+{"feature": "account.setup.database.postgres-form.database-name", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.database-name", "page": "getting-started/first-run-setup", "rules": ["quote DbManagementDatabaseName","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.database-name", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.database-name", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.database-name", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.docker-hint", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.docker-hint", "page": "getting-started/first-run-setup", "rules": ["quote SetupDockerLoopback","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.docker-hint", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.docker-hint", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.docker-hint", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.help", "page": "administration/database", "rules": ["quote DbManagementDatabaseNameHint"]}
+{"feature": "account.setup.database.postgres-form.help", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.help", "page": "getting-started/first-run-setup", "rules": ["quote SetupMoreHelp","quote SetupPostgresHint","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.help", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.help", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.help", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "administration/database-connections", "rules": ["quote HostOrIp"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "getting-started/first-run-setup", "rules": ["quote HostOrIp","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "installation/docker", "rules": ["quote HostOrIp"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "installation/postgresql", "rules": ["quote HostOrIp"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.host", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.host-notes", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.host-notes", "page": "getting-started/first-run-setup", "rules": ["quote SetupHostNoteComposeTitle","quote SetupHostNoteDirectTitle","quote SetupHostNoteHostTitle","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.host-notes", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.host-notes", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.host-notes", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.host-notes.compose", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.host-notes.compose", "page": "getting-started/first-run-setup", "rules": ["quote SetupHostNoteCompose","quote SetupHostNoteComposeTitle","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.host-notes.compose", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.host-notes.compose", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.host-notes.compose", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.host-notes.direct", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.host-notes.direct", "page": "getting-started/first-run-setup", "rules": ["quote SetupHostNoteDirect","quote SetupHostNoteDirectTitle","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.host-notes.direct", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.host-notes.direct", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.host-notes.direct", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.host-notes.host-machine", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.host-notes.host-machine", "page": "getting-started/first-run-setup", "rules": ["quote SetupHostNoteHost","quote SetupHostNoteHostTitle","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.host-notes.host-machine", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.host-notes.host-machine", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.host-notes.host-machine", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "administration/database-connections", "rules": ["quote Password"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "administration/single-sign-on", "rules": ["quote Password","screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "getting-started/first-run-setup", "rules": ["quote Password","quote SetupPasswordKept","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "installation/docker", "rules": ["quote Password"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "installation/postgresql", "rules": ["quote Password"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "troubleshooting/sign-in-problems", "rules": ["quote Password","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.password", "page": "user-guide/signing-in", "rules": ["quote Password","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "administration/database-connections", "rules": ["quote Port"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "getting-started/first-run-setup", "rules": ["quote Port","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "installation/docker", "rules": ["quote Port"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "installation/postgresql", "rules": ["quote Port"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.port", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.result", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.result", "page": "getting-started/first-run-setup", "rules": ["quote ConnectorNotReady","quote SetupPostgresRefused","quote SetupShowChecks","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.result", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.result", "page": "troubleshooting/postgresql-connection", "rules": ["quote ConnectorNotReady"]}
+{"feature": "account.setup.database.postgres-form.result", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.result", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
 {"feature": "account.setup.database.postgres-form.test", "page": "administration/database", "rules": ["quote TestConnection"]}
 {"feature": "account.setup.database.postgres-form.test", "page": "administration/database-connections", "rules": ["quote TestConnection"]}
-{"feature": "account.setup.database.postgres-form.test", "page": "getting-started/first-run-setup", "rules": ["quote TestConnection","screenshot setup/postgres-form","screenshot setup/postgres-refused"]}
+{"feature": "account.setup.database.postgres-form.test", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.test", "page": "getting-started/first-run-setup", "rules": ["quote TestConnection","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.test", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "account.setup.database.postgres-form.test", "page": "installation/postgresql", "rules": ["quote TestConnection"]}
-{"feature": "account.setup.database.postgres-form.use", "page": "getting-started/first-run-setup", "rules": ["quote SetupPostgresRefused","quote SetupUsePostgresSubmit","screenshot setup/postgres-form","screenshot setup/postgres-refused"]}
+{"feature": "account.setup.database.postgres-form.test", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.test", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "administration/database-connections", "rules": ["quote TlsDisable","quote TlsMode","quote TlsPrefer"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "administration/security-hardening", "rules": ["quote TlsMode"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "getting-started/first-run-setup", "rules": ["quote TlsDisable","quote TlsMode","quote TlsPrefer","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "installation/docker", "rules": ["quote TlsDisable","quote TlsMode"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "installation/postgresql", "rules": ["quote TlsDisable","quote TlsMode","quote TlsPrefer"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "troubleshooting/postgresql-connection", "rules": ["quote TlsDisable","quote TlsPrefer","quote TlsRequire"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.tls", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.use", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.use", "page": "getting-started/first-run-setup", "rules": ["quote SetupPostgresRefused","quote SetupUsePostgresSubmit","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.use", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "account.setup.database.postgres-form.use", "page": "installation/postgresql", "rules": ["quote SetupUsePostgresSubmit"]}
 {"feature": "account.setup.database.postgres-form.use", "page": "troubleshooting/postgresql-connection", "rules": ["quote SetupUsePostgresSubmit"]}
-{"feature": "account.setup.database.restarting", "page": "getting-started/first-run-setup", "rules": ["quote SetupRestarting","quote SetupRestartingTitle"]}
-{"feature": "account.setup.database.use-postgres", "page": "getting-started/first-run-setup", "rules": ["quote SetupUsePostgres","screenshot setup/database-sqlite","screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.use", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.use", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "administration/database-connections", "rules": ["quote ProvisioningUser","quote ProvisioningUserHint"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "getting-started/first-run-setup", "rules": ["quote ProvisioningUser","quote ProvisioningUserHint","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "installation/docker", "rules": ["quote ProvisioningUser"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "installation/postgresql", "rules": ["quote ProvisioningUser","quote ProvisioningUserHint"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "installation/upgrading", "rules": ["quote ProvisioningUser"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.postgres-form.user", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.restarting", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.restarting", "page": "getting-started/first-run-setup", "rules": ["quote SetupRestarting","quote SetupRestartingTitle","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.restarting", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.restarting", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.restarting", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.use-postgres", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.use-postgres", "page": "getting-started/first-run-setup", "rules": ["quote SetupUsePostgres","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup.database.use-postgres", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "account.setup.database.use-postgres", "page": "installation/postgresql", "rules": ["quote SetupUsePostgres"]}
-{"feature": "account.setup.database.use-sqlite", "page": "getting-started/first-run-setup", "rules": ["quote SetupUseSqlite"]}
+{"feature": "account.setup.database.use-postgres", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.use-postgres", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.database.use-sqlite", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.database.use-sqlite", "page": "getting-started/first-run-setup", "rules": ["quote SetupUseSqlite","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.database.use-sqlite", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.database.use-sqlite", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.database.use-sqlite", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
 {"feature": "account.setup.email", "page": "administration/notifications", "rules": ["child account.setup.email.form"]}
 {"feature": "account.setup.email", "page": "getting-started/first-run-setup", "rules": ["quote SetupEmailIntro","quote SetupEmailTitle","screenshot setup/email"]}
 {"feature": "account.setup.email.form", "page": "administration/notifications", "rules": ["quote NtfSmtpFrom","quote NtfSmtpFromName","quote NtfSmtpHost"]}
 {"feature": "account.setup.email.form", "page": "getting-started/first-run-setup", "rules": ["quote NtfSmtpFrom","quote NtfSmtpFromName","quote NtfSmtpHost","screenshot setup/email"]}
 {"feature": "account.setup.email.form.test", "page": "getting-started/first-run-setup", "rules": ["quote SetupEmailContinue","quote SetupEmailTest","screenshot setup/email"]}
 {"feature": "account.setup.email.skip", "page": "getting-started/first-run-setup", "rules": ["quote SetupEmailLater","quote SetupEmailLaterLink","quote SetupEmailSkip","screenshot setup/email"]}
-{"feature": "account.setup.error", "page": "getting-started/first-run-setup", "rules": ["quote PasswordMismatch","quote SetupTokenExpired","quote SetupTokenInvalid"]}
+{"feature": "account.setup.error", "page": "administration/database-connections", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
+{"feature": "account.setup.error", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.error", "page": "getting-started/first-run-setup", "rules": ["quote PasswordMismatch","quote SetupTokenExpired","quote SetupTokenInvalid","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.error", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "account.setup.error", "page": "installation/docker", "rules": ["quote SetupTokenExpired","quote SetupTokenInvalid"]}
-{"feature": "account.setup.error", "page": "troubleshooting/sign-in-problems", "rules": ["quote PasswordMismatch","quote SetupTokenExpired","quote SetupTokenInvalid"]}
-{"feature": "account.setup.only-once", "page": "getting-started/first-run-setup", "rules": ["quote SetupIntro","quote SetupStep","quote SetupTitle","screenshot setup/page"]}
+{"feature": "account.setup.error", "page": "troubleshooting/sign-in-problems", "rules": ["quote PasswordMismatch","quote SetupTokenExpired","quote SetupTokenInvalid","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.error", "page": "user-guide/signing-in", "rules": ["quote PasswordMismatch","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.only-once", "page": "getting-started/first-run-setup", "rules": ["quote SetupTitle","screenshot setup/page"]}
 {"feature": "account.setup.only-once", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
-{"feature": "account.setup.token", "page": "administration/password-recovery", "rules": ["child account.setup.token.request"]}
+{"feature": "account.setup.steps", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.steps", "page": "getting-started/first-run-setup", "rules": ["quote SetupSteps","quote SetupToken","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.steps", "page": "getting-started/quick-start", "rules": ["quote SetupAdministratorTitle","quote SetupDatabaseTitle","quote SetupStepUsage","screenshot setup/page"]}
+{"feature": "account.setup.steps", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.steps", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.token", "page": "administration/password-recovery", "rules": ["child account.setup.token.request","child account.setup.token.state"]}
 {"feature": "account.setup.token", "page": "administration/running-as-a-service", "rules": ["child account.setup.token.request"]}
-{"feature": "account.setup.token", "page": "getting-started/first-run-setup", "rules": ["quote SetupToken","quote SetupTokenEventViewer","quote SetupTokenWhere","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
+{"feature": "account.setup.token", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.token", "page": "getting-started/first-run-setup", "rules": ["quote SetupToken","quote SetupTokenStepIntro","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup.token", "page": "getting-started/quick-start", "rules": ["quote SetupToken","screenshot setup/page"]}
-{"feature": "account.setup.token", "page": "installation/docker", "rules": ["child account.setup.token.remembered","child account.setup.token.request"]}
-{"feature": "account.setup.token", "page": "troubleshooting/sign-in-problems", "rules": ["child account.setup.token.remembered","child account.setup.token.request"]}
-{"feature": "account.setup.token.remembered", "page": "getting-started/first-run-setup", "rules": ["quote SetupTokenAccepted","quote SetupTokenExpired","quote SetupTokenInvalid","screenshot setup/postgres-refused"]}
+{"feature": "account.setup.token", "page": "installation/docker", "rules": ["child account.setup.token.continue","child account.setup.token.remembered","child account.setup.token.request"]}
+{"feature": "account.setup.token", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.token", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.token.continue", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.token.continue", "page": "getting-started/first-run-setup", "rules": ["quote Continue","quote SetupTokenExpired","quote SetupTokenInvalid","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.token.continue", "page": "getting-started/quick-start", "rules": ["quote Continue","screenshot setup/page"]}
+{"feature": "account.setup.token.continue", "page": "installation/docker", "rules": ["quote SetupTokenExpired","quote SetupTokenInvalid"]}
+{"feature": "account.setup.token.continue", "page": "troubleshooting/sign-in-problems", "rules": ["quote SetupTokenExpired","quote SetupTokenInvalid","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.token.continue", "page": "user-guide/signing-in", "rules": ["quote Continue","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.token.field", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.token.field", "page": "getting-started/first-run-setup", "rules": ["quote SetupToken","quote SetupTokenAccepted","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.token.field", "page": "getting-started/quick-start", "rules": ["quote SetupToken","screenshot setup/page"]}
+{"feature": "account.setup.token.field", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.token.field", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.token.help", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.token.help", "page": "getting-started/first-run-setup", "rules": ["quote SetupMoreHelp","quote SetupTokenEventViewer","quote SetupTokenWhere","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.token.help", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.token.help", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.token.help", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.token.remembered", "page": "getting-started/first-run-setup", "rules": ["quote SetupTokenAccepted","quote SetupTokenExpired","quote SetupTokenInvalid"]}
 {"feature": "account.setup.token.remembered", "page": "installation/docker", "rules": ["quote SetupTokenExpired","quote SetupTokenInvalid"]}
 {"feature": "account.setup.token.remembered", "page": "troubleshooting/sign-in-problems", "rules": ["quote SetupTokenExpired","quote SetupTokenInvalid"]}
 {"feature": "account.setup.token.request", "page": "administration/password-recovery", "rules": ["quote SetupTokenRequest","quote SetupTokenWait"]}
 {"feature": "account.setup.token.request", "page": "administration/running-as-a-service", "rules": ["quote SetupTokenRequest"]}
-{"feature": "account.setup.token.request", "page": "getting-started/first-run-setup", "rules": ["quote SetupTokenIssued","quote SetupTokenRequest","quote SetupTokenWait","screenshot setup/page","screenshot setup/token"]}
+{"feature": "account.setup.token.request", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.token.request", "page": "getting-started/first-run-setup", "rules": ["quote SetupTokenIssued","quote SetupTokenRequest","quote SetupTokenWait","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup.token.request", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "account.setup.token.request", "page": "installation/docker", "rules": ["quote SetupTokenRequest"]}
-{"feature": "account.setup.token.request", "page": "troubleshooting/sign-in-problems", "rules": ["quote SetupTokenRequest"]}
-{"feature": "account.setup.token.state", "page": "getting-started/first-run-setup", "rules": ["quote SetupTokenExpiredNotice","quote SetupTokenMissingNotice","screenshot setup/page","screenshot setup/token"]}
+{"feature": "account.setup.token.request", "page": "troubleshooting/sign-in-problems", "rules": ["quote SetupTokenRequest","screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.token.request", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.token.state", "page": "administration/password-recovery", "rules": ["quote SetupTokenWait"]}
+{"feature": "account.setup.token.state", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.token.state", "page": "getting-started/first-run-setup", "rules": ["quote SetupTokenExpiredNotice","quote SetupTokenIssued","quote SetupTokenMissingNotice","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
 {"feature": "account.setup.token.state", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.token.state", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.token.state", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.usage", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.usage", "page": "administration/usage-statistics", "rules": ["child account.setup.usage.choice","child account.setup.usage.preview"]}
+{"feature": "account.setup.usage", "page": "getting-started/first-run-setup", "rules": ["quote SetupUsageIntro","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.usage", "page": "getting-started/quick-start", "rules": ["quote SetupStepUsage","screenshot setup/page"]}
+{"feature": "account.setup.usage", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.usage", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
 {"feature": "account.setup.usage-statistics", "page": "administration/usage-statistics", "rules": ["quote UsageStatsPreviewTitle"]}
 {"feature": "account.setup.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsPreviewTitle","screenshot setup/usage-statistics-preview"]}
 {"feature": "account.setup.usage-statistics.preview", "page": "administration/usage-statistics", "rules": ["quote UsageStatsPreviewHint","quote UsageStatsPreviewTitle"]}
 {"feature": "account.setup.usage-statistics.preview", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsBackToSetup","quote UsageStatsPreviewHint","quote UsageStatsPreviewTitle","screenshot setup/usage-statistics-preview"]}
+{"feature": "account.setup.usage.back", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.usage.back", "page": "getting-started/first-run-setup", "rules": ["screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.usage.back", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
+{"feature": "account.setup.usage.back", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.usage.back", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.usage.choice", "page": "administration/usage-statistics", "rules": ["quote UsageStatsFeatureUsage","quote UsageStatsFeatureUsageSetupHint","quote UsageStatsSetupOption"]}
+{"feature": "account.setup.usage.choice", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsFeatureUsage","quote UsageStatsFeatureUsageSetupHint","quote UsageStatsSetupOption","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/postgres-docker-hint"]}
+{"feature": "account.setup.usage.continue", "page": "administration/single-sign-on", "rules": ["screenshot sso/login"]}
+{"feature": "account.setup.usage.continue", "page": "getting-started/first-run-setup", "rules": ["quote Continue","screenshot setup/administrator","screenshot setup/administrator-error","screenshot setup/central-database"]}
+{"feature": "account.setup.usage.continue", "page": "getting-started/quick-start", "rules": ["quote Continue","screenshot setup/page"]}
+{"feature": "account.setup.usage.continue", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "account.setup.usage.continue", "page": "user-guide/signing-in", "rules": ["quote Continue","screenshot sign-in/forgot-password","screenshot sign-in/page","screenshot sign-in/recover"]}
+{"feature": "account.setup.usage.help", "page": "getting-started/first-run-setup", "rules": ["quote SetupMoreHelp"]}
+{"feature": "account.setup.usage.preview", "page": "administration/usage-statistics", "rules": ["quote UsageStatsPreviewLink"]}
+{"feature": "account.setup.usage.preview", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsPreviewLink"]}
 {"feature": "account.sign-in-link", "page": "troubleshooting/sign-in-problems", "rules": ["child account.sign-in-link.confirm.invalid"]}
 {"feature": "account.sign-in-link", "page": "user-guide/signing-in", "rules": ["quote SignInLinkTitle","screenshot sign-in/sign-in-link"]}
 {"feature": "account.sign-in-link.confirm", "page": "troubleshooting/sign-in-problems", "rules": ["child account.sign-in-link.confirm.invalid"]}
@@ -533,10 +745,7 @@
 {"feature": "account.sign-in-link.sent", "page": "user-guide/signing-in", "rules": ["quote SignInLinkSent"]}
 {"feature": "account.two-factor", "page": "administration/password-recovery", "rules": ["child account.two-factor.other-ways"]}
 {"feature": "account.two-factor", "page": "administration/sign-in-methods", "rules": ["child account.two-factor.setup","child account.two-factor.setup.authenticator","child account.two-factor.setup.email"]}
-{"feature": "account.two-factor", "page": "getting-started/first-run-setup", "rules": ["child account.two-factor.setup.done","child account.two-factor.setup.sign-out"]}
 {"feature": "account.two-factor", "page": "troubleshooting/sign-in-problems", "rules": ["child account.two-factor.error","child account.two-factor.other-ways","child account.two-factor.passkey.unavailable"]}
-{"feature": "account.two-factor", "page": "user-guide/models-and-embeddings", "rules": ["child account.two-factor.setup.done"]}
-{"feature": "account.two-factor", "page": "user-guide/projects", "rules": ["child account.two-factor.setup.done"]}
 {"feature": "account.two-factor", "page": "user-guide/signing-in", "rules": ["quote TwoFactorTitle"]}
 {"feature": "account.two-factor.cancel", "page": "user-guide/signing-in", "rules": ["quote TwoFactorCancel"]}
 {"feature": "account.two-factor.code-form", "page": "user-guide/signing-in", "rules": ["quote RecoveryCode","quote TwoFactorAuthenticatorCode","quote TwoFactorAuthenticatorHelp","screenshot sign-in/two-factor"]}
@@ -553,26 +762,19 @@
 {"feature": "account.two-factor.passkey.unavailable", "page": "user-guide/signing-in", "rules": ["quote PasskeyNeedsHttps"]}
 {"feature": "account.two-factor.send", "page": "troubleshooting/sign-in-problems", "rules": ["quote TwoFactorResend"]}
 {"feature": "account.two-factor.setup", "page": "administration/sign-in-methods", "rules": ["quote TwoFactorSetupTitle"]}
-{"feature": "account.two-factor.setup", "page": "getting-started/first-run-setup", "rules": ["child account.two-factor.setup.done","child account.two-factor.setup.sign-out"]}
 {"feature": "account.two-factor.setup", "page": "troubleshooting/sign-in-problems", "rules": ["quote TwoFactorSetupTitle"]}
-{"feature": "account.two-factor.setup", "page": "user-guide/models-and-embeddings", "rules": ["child account.two-factor.setup.done"]}
-{"feature": "account.two-factor.setup", "page": "user-guide/projects", "rules": ["child account.two-factor.setup.done"]}
 {"feature": "account.two-factor.setup", "page": "user-guide/signing-in", "rules": ["quote TwoFactorSetupIntro","quote TwoFactorSetupTitle","screenshot sign-in/two-factor-setup"]}
 {"feature": "account.two-factor.setup.authenticator", "page": "administration/sign-in-methods", "rules": ["quote SignInKindAuthenticator"]}
 {"feature": "account.two-factor.setup.authenticator", "page": "user-guide/signing-in", "rules": ["quote AuthenticatorConfirm","quote SignInKindAuthenticator","screenshot sign-in/two-factor-setup"]}
 {"feature": "account.two-factor.setup.authenticator.view", "page": "user-guide/signing-in", "rules": ["quote AuthenticatorManualDetails","quote AuthenticatorManualKey"]}
 {"feature": "account.two-factor.setup.confirm-identity", "page": "troubleshooting/sign-in-problems", "rules": ["quote CurrentPassword"]}
 {"feature": "account.two-factor.setup.confirm-identity", "page": "user-guide/signing-in", "rules": ["quote CurrentPassword"]}
-{"feature": "account.two-factor.setup.done", "page": "getting-started/first-run-setup", "rules": ["quote Continue"]}
-{"feature": "account.two-factor.setup.done", "page": "user-guide/models-and-embeddings", "rules": ["quote Continue"]}
-{"feature": "account.two-factor.setup.done", "page": "user-guide/projects", "rules": ["quote Continue"]}
 {"feature": "account.two-factor.setup.done", "page": "user-guide/signing-in", "rules": ["quote Continue","quote TwoFactorSetupAdded"]}
 {"feature": "account.two-factor.setup.email", "page": "administration/sign-in-methods", "rules": ["quote SignInKindEmail"]}
 {"feature": "account.two-factor.setup.email", "page": "user-guide/signing-in", "rules": ["quote EmailCodeSend","quote SignInKindEmail","screenshot sign-in/two-factor-setup"]}
 {"feature": "account.two-factor.setup.gate", "page": "user-guide/signing-in", "rules": ["quote TwoFactorSetupIntro","screenshot sign-in/two-factor-setup"]}
 {"feature": "account.two-factor.setup.passkey", "page": "administration/sign-in-methods", "rules": ["quote SignInKindPasskey"]}
 {"feature": "account.two-factor.setup.passkey", "page": "user-guide/signing-in", "rules": ["quote PasskeyAdd","quote PasskeyExplanation","quote SignInKindPasskey","screenshot sign-in/two-factor-setup"]}
-{"feature": "account.two-factor.setup.sign-out", "page": "getting-started/first-run-setup", "rules": ["quote SignOut"]}
 {"feature": "account.two-factor.setup.sign-out", "page": "user-guide/signing-in", "rules": ["quote SignOut","screenshot sign-in/two-factor-setup"]}
 {"feature": "account.two-factor.ticket", "page": "troubleshooting/sign-in-problems", "rules": ["quote LoginSecondStepExpired"]}
 {"feature": "account.two-factor.ticket", "page": "user-guide/signing-in", "rules": ["quote LoginSecondStepExpired","quote TwoFactorTitle"]}
@@ -664,7 +866,7 @@
 {"feature": "admin", "page": "developer-guide/database-migrations", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin", "page": "developer-guide/documentation", "rules": ["child admin.ai-models","child admin.ai-models.catalog.device","child admin.ai-models.deep-links"]}
 {"feature": "admin", "page": "getting-started/concepts", "rules": ["child admin.ai-models.hardware.acceleration.pack","child admin.database-connections.storage-cleanup.deletions","child admin.observability"]}
-{"feature": "admin", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.hardware.acceleration.pack","child admin.database-connections.connector-checks","child admin.database-connections.connector-checks.checks"]}
+{"feature": "admin", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.hardware.acceleration.pack","child admin.ai-models.settings.save-bar.errors","child admin.database-connections.connector-checks"]}
 {"feature": "admin", "page": "getting-started/how-indexing-works", "rules": ["child admin.observability.metrics.groups","child admin.settings","child admin.settings.search-defaults"]}
 {"feature": "admin", "page": "getting-started/quick-start", "rules": ["child admin.diagnostics.source-policy.violations","child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.auto-index"]}
 {"feature": "admin", "page": "getting-started/system-requirements", "rules": ["child admin.ai-models.catalog.compatibility","child admin.ai-models.settings.runtime.memory-budget","child admin.diagnostics.storage"]}
@@ -712,7 +914,7 @@
 {"feature": "admin", "page": "user-guide/reports", "rules": ["child admin.audit.filters.channel","child admin.logs.filters.time","child admin.monitoring.budgets"]}
 {"feature": "admin", "page": "user-guide/search", "rules": ["child admin.ai-models","child admin.ai-models.download-row.failed","child admin.ai-models.hugging-face.find-model.details.error"]}
 {"feature": "admin", "page": "user-guide/search-quality", "rules": ["child admin.ai-models","child admin.ai-models.download-row.failed","child admin.ai-models.hardware.device-pool.refresh"]}
-{"feature": "admin", "page": "user-guide/signing-in", "rules": ["child admin.models.models-tab.profile-dialog.save","child admin.models.projects-tab.change-dialog.continue","child admin.plugins.cloud.purchase-completed"]}
+{"feature": "admin", "page": "user-guide/signing-in", "rules": ["child admin.plugins.cloud.purchase-completed","child admin.plugins.cloud.save-settings","child admin.sign-in.methods.authenticator"]}
 {"feature": "admin", "page": "user-guide/system-monitor", "rules": ["child admin.ai-models","child admin.ai-models.catalog.query","child admin.ai-models.device-select.automatic"]}
 {"feature": "admin", "page": "user-guide/token-analytics", "rules": ["child admin.ai-models","child admin.ai-models.catalog.delete","child admin.ai-models.catalog.delete.confirm"]}
 {"feature": "admin.ai-models", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.disabled-by-config","child admin.ai-models.download-row.limits","child admin.ai-models.hugging-face.mirror-only"]}
@@ -734,7 +936,7 @@
 {"feature": "admin.ai-models", "page": "administration/users-and-access", "rules": ["quote AiStatus","quote Delete"]}
 {"feature": "admin.ai-models", "page": "developer-guide/documentation", "rules": ["screenshot ai-models/card-pinned"]}
 {"feature": "admin.ai-models", "page": "getting-started/concepts", "rules": ["child admin.ai-models.hardware.acceleration.pack"]}
-{"feature": "admin.ai-models", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.hardware.acceleration.pack"]}
+{"feature": "admin.ai-models", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.hardware.acceleration.pack","child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models", "page": "getting-started/system-requirements", "rules": ["child admin.ai-models.catalog.compatibility","child admin.ai-models.settings.runtime.memory-budget"]}
 {"feature": "admin.ai-models", "page": "installation/docker", "rules": ["child admin.ai-models.disabled-by-config"]}
 {"feature": "admin.ai-models", "page": "mcp/connect-a-client", "rules": ["quote AiVerify"]}
@@ -1480,6 +1682,7 @@
 {"feature": "admin.ai-models.settings", "page": "administration/sign-in-methods", "rules": ["child admin.ai-models.settings.save-bar","child admin.ai-models.settings.save-bar.changed","child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings", "page": "administration/updates", "rules": ["child admin.ai-models.settings.event-retention","child admin.ai-models.settings.runtime.per-model.editor","child admin.ai-models.settings.runtime.per-model.editor.auto-load"]}
 {"feature": "admin.ai-models.settings", "page": "administration/users-and-access", "rules": ["child admin.ai-models.settings.runtime.per-model.edit"]}
+{"feature": "admin.ai-models.settings", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings", "page": "getting-started/system-requirements", "rules": ["child admin.ai-models.settings.runtime.memory-budget"]}
 {"feature": "admin.ai-models.settings", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.ai-models.settings.gpu.default-device","child admin.ai-models.settings.gpu.layers","child admin.ai-models.settings.gpu.mode"]}
 {"feature": "admin.ai-models.settings", "page": "troubleshooting/postgresql-connection", "rules": ["child admin.ai-models.settings.save-bar"]}
@@ -1699,6 +1902,7 @@
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/plugins", "rules": ["child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "administration/sign-in-methods", "rules": ["quote SaveChanges","quote UnsavedChanges"]}
+{"feature": "admin.ai-models.settings.save-bar", "page": "getting-started/first-run-setup", "rules": ["child admin.ai-models.settings.save-bar.errors"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "troubleshooting/postgresql-connection", "rules": ["quote SaveChanges"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/device-pool-save-bar"]}
 {"feature": "admin.ai-models.settings.save-bar", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
@@ -1710,6 +1914,7 @@
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/notifications", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.save-bar.errors", "page": "administration/sign-in-methods", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
+{"feature": "admin.ai-models.settings.save-bar.errors", "page": "getting-started/first-run-setup", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.ai-models.settings.temperature", "page": "user-guide/ai-chat", "rules": ["quote ChatTemperature"]}
 {"feature": "admin.ai-models.settings.temperature", "page": "user-guide/system-monitor", "rules": ["quote ChatTemperature"]}
 {"feature": "admin.ai-models.settings.threads", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/status"]}
@@ -2054,11 +2259,13 @@
 {"feature": "admin.database-connections.postgres-connection.save", "page": "troubleshooting/postgresql-connection", "rules": ["quote SaveChanges"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar", "page": "administration/database", "rules": ["child admin.database-connections.postgres-connection.save-bar.discard"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar", "page": "administration/database-connections", "rules": ["child admin.database-connections.postgres-connection.save-bar.errors"]}
+{"feature": "admin.database-connections.postgres-connection.save-bar", "page": "getting-started/first-run-setup", "rules": ["child admin.database-connections.postgres-connection.save-bar.errors"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar.changed", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar.discard", "page": "administration/database", "rules": ["quote DiscardChanges"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar.discard", "page": "user-guide/projects", "rules": ["quote DiscardChanges"]}
 {"feature": "admin.database-connections.postgres-connection.save-bar.errors", "page": "administration/database-connections", "rules": ["quote ValidationProblemsOne"]}
+{"feature": "admin.database-connections.postgres-connection.save-bar.errors", "page": "getting-started/first-run-setup", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.database-connections.postgres-connection.status-badge", "page": "administration/database-connections", "rules": ["quote ConnectionNotTested","quote NotConfigured","screenshot database-connections/form","screenshot database-connections/page"]}
 {"feature": "admin.database-connections.postgres-connection.test", "page": "administration/database", "rules": ["quote TestConnection"]}
 {"feature": "admin.database-connections.postgres-connection.test", "page": "administration/database-connections", "rules": ["quote TestConnection","screenshot database-connections/form","screenshot database-connections/page"]}
@@ -2340,7 +2547,6 @@
 {"feature": "admin.models", "page": "administration/resource-limits", "rules": ["child admin.models.hardware-tab.npu","child admin.models.hardware-tab.npu.plugin.open","child admin.models.hardware-tab.profiles.hardware-limits"]}
 {"feature": "admin.models", "page": "administration/settings", "rules": ["child admin.models.models-tab.catalog.auto-index","child admin.models.projects-tab.table","child admin.models.projects-tab.table.project"]}
 {"feature": "admin.models", "page": "administration/updates", "rules": ["child admin.models.hardware-tab.directml.license-dialog","child admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel","child admin.models.hardware-tab.profiles.vector-space.details"]}
-{"feature": "admin.models", "page": "getting-started/first-run-setup", "rules": ["child admin.models.models-tab.profile-dialog.display-name","child admin.models.projects-tab.change-dialog.continue"]}
 {"feature": "admin.models", "page": "getting-started/quick-start", "rules": ["child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.auto-index","child admin.models.models-tab.catalog.card.details"]}
 {"feature": "admin.models", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.models.hardware-tab.default","child admin.models.hardware-tab.gpus","child admin.models.hardware-tab.gpus.gpu"]}
 {"feature": "admin.models", "page": "troubleshooting/indexing-problems", "rules": ["child admin.models.models-tab.catalog.card.live-status.activity"]}
@@ -2352,7 +2558,6 @@
 {"feature": "admin.models", "page": "user-guide/models-and-embeddings", "rules": ["quote EmbeddingModels","quote ExtensionPointBuiltIn","quote ModelChangeHint","screenshot embeddings/catalog-compatibility","screenshot embeddings/change-model","screenshot embeddings/downloading"]}
 {"feature": "admin.models", "page": "user-guide/projects", "rules": ["quote Search"]}
 {"feature": "admin.models", "page": "user-guide/search", "rules": ["child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.card.details","child admin.models.models-tab.huggingface.search-dialog.filters"]}
-{"feature": "admin.models", "page": "user-guide/signing-in", "rules": ["child admin.models.models-tab.profile-dialog.save","child admin.models.projects-tab.change-dialog.continue"]}
 {"feature": "admin.models", "page": "user-guide/system-monitor", "rules": ["quote Search"]}
 {"feature": "admin.models.access", "page": "user-guide/models-and-embeddings", "rules": ["quote EmbeddingModels","screenshot embeddings/hardware","screenshot embeddings/page"]}
 {"feature": "admin.models.hardware-tab", "page": "administration/configuration-reference", "rules": ["child admin.models.hardware-tab.accelerators.docs"]}
@@ -2519,7 +2724,6 @@
 {"feature": "admin.models.models-tab", "page": "administration/notifications", "rules": ["child admin.models.models-tab.huggingface.search-dialog.details.checks","child admin.models.models-tab.huggingface.search-dialog.search","child admin.models.models-tab.profile-dialog.enabled"]}
 {"feature": "admin.models.models-tab", "page": "administration/settings", "rules": ["child admin.models.models-tab.catalog.auto-index"]}
 {"feature": "admin.models.models-tab", "page": "administration/updates", "rules": ["child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.card.download-progress","child admin.models.models-tab.huggingface"]}
-{"feature": "admin.models.models-tab", "page": "getting-started/first-run-setup", "rules": ["child admin.models.models-tab.profile-dialog.display-name"]}
 {"feature": "admin.models.models-tab", "page": "getting-started/quick-start", "rules": ["child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.auto-index","child admin.models.models-tab.catalog.card.details"]}
 {"feature": "admin.models.models-tab", "page": "troubleshooting/gpu-not-used", "rules": ["child admin.models.models-tab.catalog.card.live-status.note"]}
 {"feature": "admin.models.models-tab", "page": "troubleshooting/indexing-problems", "rules": ["child admin.models.models-tab.catalog.card.live-status.activity"]}
@@ -2531,7 +2735,6 @@
 {"feature": "admin.models.models-tab", "page": "user-guide/models-and-embeddings", "rules": ["child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.alternatives","child admin.models.models-tab.catalog.auto-index"]}
 {"feature": "admin.models.models-tab", "page": "user-guide/projects", "rules": ["child admin.models.models-tab.huggingface","child admin.models.models-tab.huggingface.download.cancel","child admin.models.models-tab.huggingface.search-dialog.details"]}
 {"feature": "admin.models.models-tab", "page": "user-guide/search", "rules": ["child admin.models.models-tab.catalog","child admin.models.models-tab.catalog.card.details","child admin.models.models-tab.huggingface.search-dialog.filters"]}
-{"feature": "admin.models.models-tab", "page": "user-guide/signing-in", "rules": ["child admin.models.models-tab.profile-dialog.save"]}
 {"feature": "admin.models.models-tab", "page": "user-guide/system-monitor", "rules": ["child admin.models.models-tab.catalog.card.live-status.activity","child admin.models.models-tab.huggingface","child admin.models.models-tab.huggingface.download.resume"]}
 {"feature": "admin.models.models-tab.catalog", "page": "administration/indexing-performance", "rules": ["child admin.models.models-tab.catalog.card.live-status.activity"]}
 {"feature": "admin.models.models-tab.catalog", "page": "administration/settings", "rules": ["child admin.models.models-tab.catalog.auto-index"]}
@@ -2724,19 +2927,16 @@
 {"feature": "admin.models.models-tab.profile-dialog", "page": "administration/indexing-performance", "rules": ["child admin.models.models-tab.profile-dialog.save"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "administration/notifications", "rules": ["child admin.models.models-tab.profile-dialog.enabled","child admin.models.models-tab.profile-dialog.save"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "administration/updates", "rules": ["child admin.models.models-tab.profile-dialog.save"]}
-{"feature": "admin.models.models-tab.profile-dialog", "page": "getting-started/first-run-setup", "rules": ["child admin.models.models-tab.profile-dialog.display-name"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "user-guide/ai-chat", "rules": ["child admin.models.models-tab.profile-dialog.save"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "user-guide/local-ai-models", "rules": ["child admin.models.models-tab.profile-dialog.save"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "user-guide/model-performance", "rules": ["child admin.models.models-tab.profile-dialog.dimensions"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "user-guide/models-and-embeddings", "rules": ["quote EditProfile","quote NewProfile","screenshot embeddings/page","screenshot embeddings/profile-editor"]}
 {"feature": "admin.models.models-tab.profile-dialog", "page": "user-guide/projects", "rules": ["child admin.models.models-tab.profile-dialog.enabled","child admin.models.models-tab.profile-dialog.save"]}
-{"feature": "admin.models.models-tab.profile-dialog", "page": "user-guide/signing-in", "rules": ["child admin.models.models-tab.profile-dialog.save"]}
 {"feature": "admin.models.models-tab.profile-dialog.allow-remote", "page": "user-guide/models-and-embeddings", "rules": ["quote AllowRemoteEndpoint","quote AllowRemoteEndpointWarning"]}
 {"feature": "admin.models.models-tab.profile-dialog.batch-size", "page": "user-guide/models-and-embeddings", "rules": ["quote BatchSize","screenshot embeddings/profile-editor"]}
 {"feature": "admin.models.models-tab.profile-dialog.default", "page": "user-guide/models-and-embeddings", "rules": ["quote DefaultProfile","screenshot embeddings/profile-editor"]}
 {"feature": "admin.models.models-tab.profile-dialog.dimensions", "page": "user-guide/model-performance", "rules": ["quote Dimensions"]}
 {"feature": "admin.models.models-tab.profile-dialog.dimensions", "page": "user-guide/models-and-embeddings", "rules": ["quote Dimensions","quote DimensionsHint","screenshot embeddings/profile-editor"]}
-{"feature": "admin.models.models-tab.profile-dialog.display-name", "page": "getting-started/first-run-setup", "rules": ["quote DisplayName"]}
 {"feature": "admin.models.models-tab.profile-dialog.display-name", "page": "user-guide/models-and-embeddings", "rules": ["quote DisplayName","screenshot embeddings/profile-editor"]}
 {"feature": "admin.models.models-tab.profile-dialog.enabled", "page": "administration/notifications", "rules": ["quote Enabled"]}
 {"feature": "admin.models.models-tab.profile-dialog.enabled", "page": "user-guide/models-and-embeddings", "rules": ["quote Enabled","screenshot embeddings/page","screenshot embeddings/profile-editor","screenshot embeddings/profiles"]}
@@ -2755,7 +2955,6 @@
 {"feature": "admin.models.models-tab.profile-dialog.save", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
 {"feature": "admin.models.models-tab.profile-dialog.save", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel","quote ProfileSaved","screenshot embeddings/license","screenshot embeddings/profile-editor","screenshot embeddings/use-model"]}
 {"feature": "admin.models.models-tab.profile-dialog.save", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.models.models-tab.profile-dialog.save", "page": "user-guide/signing-in", "rules": ["quote Save"]}
 {"feature": "admin.models.models-tab.profiles", "page": "administration/logs", "rules": ["quote Delete"]}
 {"feature": "admin.models.models-tab.profiles", "page": "administration/notifications", "rules": ["quote Delete","quote Disabled","quote Edit"]}
 {"feature": "admin.models.models-tab.profiles", "page": "user-guide/interface", "rules": ["quote Actions","quote Disabled"]}
@@ -2814,7 +3013,7 @@
 {"feature": "admin.models.projects-tab", "page": "administration/notifications", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice","child admin.models.projects-tab.table.model","child admin.models.projects-tab.table.project"]}
 {"feature": "admin.models.projects-tab", "page": "administration/settings", "rules": ["child admin.models.projects-tab.table","child admin.models.projects-tab.table.project"]}
 {"feature": "admin.models.projects-tab", "page": "administration/updates", "rules": ["child admin.models.projects-tab.change-dialog.apply"]}
-{"feature": "admin.models.projects-tab", "page": "getting-started/first-run-setup", "rules": ["child admin.models.projects-tab.change-dialog.continue"]}
+{"feature": "admin.models.projects-tab", "page": "getting-started/quick-start", "rules": ["child admin.models.projects-tab.change-dialog.continue"]}
 {"feature": "admin.models.projects-tab", "page": "user-guide/ai-chat", "rules": ["child admin.models.projects-tab.change-dialog.apply"]}
 {"feature": "admin.models.projects-tab", "page": "user-guide/indexing-jobs", "rules": ["child admin.models.projects-tab.table.last-indexing"]}
 {"feature": "admin.models.projects-tab", "page": "user-guide/interface", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice","child admin.models.projects-tab.table.model","child admin.models.projects-tab.table.project"]}
@@ -2822,29 +3021,26 @@
 {"feature": "admin.models.projects-tab", "page": "user-guide/model-performance", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice","child admin.models.projects-tab.table","child admin.models.projects-tab.table.dimensions"]}
 {"feature": "admin.models.projects-tab", "page": "user-guide/models-and-embeddings", "rules": ["quote ProjectEmbeddingsHint","screenshot embeddings/hardware","screenshot embeddings/page","screenshot embeddings/projects"]}
 {"feature": "admin.models.projects-tab", "page": "user-guide/projects", "rules": ["child admin.models.projects-tab.change-dialog.apply","child admin.models.projects-tab.change-dialog.continue","child admin.models.projects-tab.change-dialog.picker.choice"]}
-{"feature": "admin.models.projects-tab", "page": "user-guide/signing-in", "rules": ["child admin.models.projects-tab.change-dialog.continue"]}
 {"feature": "admin.models.projects-tab.change-all", "page": "user-guide/models-and-embeddings", "rules": ["quote ProjectEmbeddingsChangeAll","screenshot embeddings/projects"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "administration/indexing-performance", "rules": ["child admin.models.projects-tab.change-dialog.apply"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "administration/notifications", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "administration/updates", "rules": ["child admin.models.projects-tab.change-dialog.apply"]}
-{"feature": "admin.models.projects-tab.change-dialog", "page": "getting-started/first-run-setup", "rules": ["child admin.models.projects-tab.change-dialog.continue"]}
+{"feature": "admin.models.projects-tab.change-dialog", "page": "getting-started/quick-start", "rules": ["child admin.models.projects-tab.change-dialog.continue"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/ai-chat", "rules": ["child admin.models.projects-tab.change-dialog.apply"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/interface", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/local-ai-models", "rules": ["child admin.models.projects-tab.change-dialog.apply"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/model-performance", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/models-and-embeddings", "rules": ["quote ProjectEmbeddingsTarget","screenshot embeddings/change-model"]}
 {"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/projects", "rules": ["child admin.models.projects-tab.change-dialog.apply","child admin.models.projects-tab.change-dialog.continue","child admin.models.projects-tab.change-dialog.picker.choice"]}
-{"feature": "admin.models.projects-tab.change-dialog", "page": "user-guide/signing-in", "rules": ["child admin.models.projects-tab.change-dialog.continue"]}
 {"feature": "admin.models.projects-tab.change-dialog.apply", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
 {"feature": "admin.models.projects-tab.change-dialog.apply", "page": "administration/updates", "rules": ["quote Cancel"]}
 {"feature": "admin.models.projects-tab.change-dialog.apply", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "admin.models.projects-tab.change-dialog.apply", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
 {"feature": "admin.models.projects-tab.change-dialog.apply", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel","quote ProjectEmbeddingsApply","screenshot embeddings/change-model","screenshot embeddings/license","screenshot embeddings/profile-editor"]}
 {"feature": "admin.models.projects-tab.change-dialog.apply", "page": "user-guide/projects", "rules": ["quote Cancel"]}
-{"feature": "admin.models.projects-tab.change-dialog.continue", "page": "getting-started/first-run-setup", "rules": ["quote Continue"]}
+{"feature": "admin.models.projects-tab.change-dialog.continue", "page": "getting-started/quick-start", "rules": ["quote Continue"]}
 {"feature": "admin.models.projects-tab.change-dialog.continue", "page": "user-guide/models-and-embeddings", "rules": ["quote Continue"]}
 {"feature": "admin.models.projects-tab.change-dialog.continue", "page": "user-guide/projects", "rules": ["quote Continue"]}
-{"feature": "admin.models.projects-tab.change-dialog.continue", "page": "user-guide/signing-in", "rules": ["quote Continue"]}
 {"feature": "admin.models.projects-tab.change-dialog.picker", "page": "administration/notifications", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice"]}
 {"feature": "admin.models.projects-tab.change-dialog.picker", "page": "user-guide/interface", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice"]}
 {"feature": "admin.models.projects-tab.change-dialog.picker", "page": "user-guide/model-performance", "rules": ["child admin.models.projects-tab.change-dialog.picker.choice"]}
@@ -3102,12 +3298,14 @@
 {"feature": "admin.notifications.channels.save-bar", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.notifications.channels.save-bar", "page": "administration/observability", "rules": ["child admin.notifications.channels.save-bar.discard"]}
 {"feature": "admin.notifications.channels.save-bar", "page": "administration/updates", "rules": ["child admin.notifications.channels.save-bar.discard"]}
+{"feature": "admin.notifications.channels.save-bar", "page": "getting-started/first-run-setup", "rules": ["child admin.notifications.channels.save-bar.errors"]}
 {"feature": "admin.notifications.channels.save-bar", "page": "user-guide/my-notifications", "rules": ["child admin.notifications.channels.save-bar.errors"]}
 {"feature": "admin.notifications.channels.save-bar.changed", "page": "administration/notifications", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.notifications.channels.save-bar.discard", "page": "administration/notifications", "rules": ["quote DiscardChanges"]}
 {"feature": "admin.notifications.channels.save-bar.discard", "page": "administration/observability", "rules": ["quote DiscardChanges"]}
 {"feature": "admin.notifications.channels.save-bar.discard", "page": "administration/updates", "rules": ["quote DiscardChanges"]}
 {"feature": "admin.notifications.channels.save-bar.errors", "page": "administration/notifications", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
+{"feature": "admin.notifications.channels.save-bar.errors", "page": "getting-started/first-run-setup", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.notifications.channels.save-bar.errors", "page": "user-guide/my-notifications", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.notifications.channels.telegram", "page": "administration/notifications", "rules": ["quote NtfTelegramHint","screenshot notifications/channel-rules","screenshot notifications/page","screenshot notifications/telegram"]}
 {"feature": "admin.notifications.channels.telegram", "page": "user-guide/my-notifications", "rules": ["child admin.notifications.channels.telegram.bot-token","child admin.notifications.channels.telegram.send-test","child admin.notifications.channels.telegram.test-result"]}
@@ -3463,7 +3661,7 @@
 {"feature": "admin.plugins", "page": "administration/usage-statistics", "rules": ["child admin.plugins.assemblies.card.usage-sharing","child admin.plugins.assemblies.card.usage-sharing.switch","child admin.plugins.detail.usage-sharing"]}
 {"feature": "admin.plugins", "page": "administration/users-and-access", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.assemblies.card.revoke"]}
 {"feature": "admin.plugins", "page": "getting-started/concepts", "rules": ["child admin.plugins.cloud.downloads.entry"]}
-{"feature": "admin.plugins", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.purchase-completed"]}
+{"feature": "admin.plugins", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.purchase-completed","child admin.plugins.cloud.save-bar.errors"]}
 {"feature": "admin.plugins", "page": "installation/uninstall", "rules": ["child admin.plugins.loader-safety"]}
 {"feature": "admin.plugins", "page": "plugins/amd-acceleration", "rules": ["child admin.plugins.catalog.install"]}
 {"feature": "admin.plugins", "page": "plugins/dark-mode", "rules": ["child admin.plugins.catalog.install","child admin.plugins.detail.where.undo","child admin.plugins.features.undo"]}
@@ -3693,7 +3891,7 @@
 {"feature": "admin.plugins.cloud", "page": "administration/settings", "rules": ["child admin.plugins.cloud.save-bar.discard"]}
 {"feature": "admin.plugins.cloud", "page": "administration/sign-in-methods", "rules": ["child admin.plugins.cloud.save-bar","child admin.plugins.cloud.save-bar.changed","child admin.plugins.cloud.save-bar.discard"]}
 {"feature": "admin.plugins.cloud", "page": "getting-started/concepts", "rules": ["child admin.plugins.cloud.downloads.entry"]}
-{"feature": "admin.plugins.cloud", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.purchase-completed"]}
+{"feature": "admin.plugins.cloud", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.purchase-completed","child admin.plugins.cloud.save-bar.errors"]}
 {"feature": "admin.plugins.cloud", "page": "troubleshooting/indexing-problems", "rules": ["child admin.plugins.cloud.downloads.entry"]}
 {"feature": "admin.plugins.cloud", "page": "user-guide/ai-chat", "rules": ["child admin.plugins.cloud.downloads.remove","child admin.plugins.cloud.free-license.cancel","child admin.plugins.cloud.pending.cancel"]}
 {"feature": "admin.plugins.cloud", "page": "user-guide/indexing-jobs", "rules": ["child admin.plugins.cloud.downloads","child admin.plugins.cloud.downloads.entry"]}
@@ -3878,6 +4076,7 @@
 {"feature": "admin.plugins.cloud.save-bar", "page": "administration/plugins", "rules": ["child admin.plugins.cloud.save-bar.errors"]}
 {"feature": "admin.plugins.cloud.save-bar", "page": "administration/settings", "rules": ["child admin.plugins.cloud.save-bar.discard"]}
 {"feature": "admin.plugins.cloud.save-bar", "page": "administration/sign-in-methods", "rules": ["quote SaveChanges","quote UnsavedChanges"]}
+{"feature": "admin.plugins.cloud.save-bar", "page": "getting-started/first-run-setup", "rules": ["child admin.plugins.cloud.save-bar.errors"]}
 {"feature": "admin.plugins.cloud.save-bar", "page": "user-guide/my-notifications", "rules": ["child admin.plugins.cloud.save-bar.errors"]}
 {"feature": "admin.plugins.cloud.save-bar", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.plugins.cloud.save-bar.changed", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
@@ -3893,6 +4092,7 @@
 {"feature": "admin.plugins.cloud.save-bar.errors", "page": "administration/monitoring", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.plugins.cloud.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.plugins.cloud.save-bar.errors", "page": "administration/sign-in-methods", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
+{"feature": "admin.plugins.cloud.save-bar.errors", "page": "getting-started/first-run-setup", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.plugins.cloud.save-bar.errors", "page": "user-guide/my-notifications", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
 {"feature": "admin.plugins.cloud.save-settings", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "admin.plugins.cloud.save-settings", "page": "administration/plugins", "rules": ["quote Save"]}
@@ -4313,10 +4513,8 @@
 {"feature": "admin.settings", "page": "administration/resource-limits", "rules": ["quote IndexingDefaults","screenshot settings/resource-limits"]}
 {"feature": "admin.settings", "page": "administration/security-and-audit", "rules": ["child admin.settings.privacy-retention","child admin.settings.privacy-retention.audit-retention"]}
 {"feature": "admin.settings", "page": "administration/settings", "rules": ["quote ChunkMaxCharacters","quote ChunkTargetCharacters","quote Chunking","screenshot plugins/analyzers","screenshot plugins/languages","screenshot settings/file-types"]}
-{"feature": "admin.settings", "page": "administration/usage-statistics", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
 {"feature": "admin.settings", "page": "administration/users-and-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings", "page": "getting-started/concepts", "rules": ["quote MaxFileSizeKb"]}
-{"feature": "admin.settings", "page": "getting-started/first-run-setup", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
 {"feature": "admin.settings", "page": "getting-started/how-indexing-works", "rules": ["quote ChunkMaxCharacters","quote ChunkTargetCharacters","quote SearchDefaults"]}
 {"feature": "admin.settings", "page": "getting-started/quick-start", "rules": ["child admin.settings.indexing-defaults.auto-index-after-model-download"]}
 {"feature": "admin.settings", "page": "getting-started/system-requirements", "rules": ["child admin.settings.indexing-defaults.cpu-limit"]}
@@ -4484,8 +4682,6 @@
 {"feature": "admin.settings.plugin-settings", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/security-and-audit", "rules": ["quote AuditRetentionDays"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/settings", "rules": ["quote AuditRetentionDays","quote DiagnosticsRetentionDays","quote PrivacyRetention","screenshot settings/page","screenshot settings/privacy"]}
-{"feature": "admin.settings.privacy-retention", "page": "administration/usage-statistics", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
-{"feature": "admin.settings.privacy-retention", "page": "getting-started/first-run-setup", "rules": ["child admin.settings.privacy-retention.usage-statistics"]}
 {"feature": "admin.settings.privacy-retention", "page": "user-guide/chat-analytics", "rules": ["quote UsageRetentionDays"]}
 {"feature": "admin.settings.privacy-retention", "page": "user-guide/my-usage", "rules": ["quote UsageRetentionDays"]}
 {"feature": "admin.settings.privacy-retention", "page": "user-guide/search-quality", "rules": ["quote UsageRetentionDays"]}
@@ -4508,8 +4704,6 @@
 {"feature": "admin.settings.privacy-retention.usage-retention", "page": "user-guide/my-usage", "rules": ["quote UsageRetentionDays"]}
 {"feature": "admin.settings.privacy-retention.usage-retention", "page": "user-guide/search-quality", "rules": ["quote UsageRetentionDays"]}
 {"feature": "admin.settings.privacy-retention.usage-statistics", "page": "administration/settings", "rules": ["quote UsageStatsSettingsHint","quote UsageStatsTitle","screenshot settings/page","screenshot settings/privacy"]}
-{"feature": "admin.settings.privacy-retention.usage-statistics", "page": "administration/usage-statistics", "rules": ["quote UsageStatsTitle"]}
-{"feature": "admin.settings.privacy-retention.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsTitle"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/indexing-performance", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/plugins", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/resource-limits", "rules": ["quote ResLimFeatures","screenshot settings/resource-limits"]}
@@ -4720,7 +4914,7 @@
 {"feature": "admin.usage-statistics", "page": "administration/settings", "rules": ["quote UsageStatsTitle"]}
 {"feature": "admin.usage-statistics", "page": "administration/usage-statistics", "rules": ["quote UsageStatsLoadFailed","quote UsageStatsSubtitle","quote UsageStatsTitle","screenshot usage-statistics/feature-usage","screenshot usage-statistics/last-sent","screenshot usage-statistics/page"]}
 {"feature": "admin.usage-statistics", "page": "administration/users-and-access", "rules": ["child admin.usage-statistics.setup-option","child admin.usage-statistics.status.delete"]}
-{"feature": "admin.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsTitle"]}
+{"feature": "admin.usage-statistics", "page": "getting-started/first-run-setup", "rules": ["child admin.usage-statistics.preview","child admin.usage-statistics.settings.feature-usage","child admin.usage-statistics.setup-option"]}
 {"feature": "admin.usage-statistics", "page": "getting-started/quick-start", "rules": ["child admin.usage-statistics.setup-option"]}
 {"feature": "admin.usage-statistics", "page": "http-api/errors", "rules": ["child admin.usage-statistics.schedule"]}
 {"feature": "admin.usage-statistics", "page": "user-guide/api-access", "rules": ["child admin.usage-statistics.setup-option"]}
@@ -4728,7 +4922,6 @@
 {"feature": "admin.usage-statistics.explanation", "page": "administration/usage-statistics", "rules": ["quote UsageStatsHonesty","quote UsageStatsHow","quote UsageStatsNever","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page","screenshot usage-statistics/settings"]}
 {"feature": "admin.usage-statistics.header", "page": "administration/settings", "rules": ["quote UsageStatsTitle"]}
 {"feature": "admin.usage-statistics.header", "page": "administration/usage-statistics", "rules": ["quote UsageStatsSubtitle","quote UsageStatsTitle","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page"]}
-{"feature": "admin.usage-statistics.header", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsTitle"]}
 {"feature": "admin.usage-statistics.last-sent", "page": "administration/usage-statistics", "rules": ["quote UsageStatsLastSentHint","quote UsageStatsLastSentTitle","screenshot usage-statistics/feature-usage","screenshot usage-statistics/last-sent","screenshot usage-statistics/page"]}
 {"feature": "admin.usage-statistics.last-sent.empty", "page": "administration/usage-statistics", "rules": ["quote UsageStatsLastSentNone","screenshot usage-statistics/settings","screenshot usage-statistics/status"]}
 {"feature": "admin.usage-statistics.last-sent.history", "page": "administration/usage-statistics", "rules": ["quote UsageStatsAnswer","screenshot usage-statistics/last-sent","screenshot usage-statistics/page","screenshot usage-statistics/settings"]}
@@ -4755,7 +4948,7 @@
 {"feature": "admin.usage-statistics.setup-option", "page": "administration/settings", "rules": ["quote NavUsageStatistics","quote UsageStatsTitle"]}
 {"feature": "admin.usage-statistics.setup-option", "page": "administration/usage-statistics", "rules": ["quote NavUsageStatistics","quote UsageStatsFeatureUsage","quote UsageStatsFeatureUsageSetupHint"]}
 {"feature": "admin.usage-statistics.setup-option", "page": "administration/users-and-access", "rules": ["quote Administration"]}
-{"feature": "admin.usage-statistics.setup-option", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsFeatureUsage","quote UsageStatsFeatureUsageSetupHint","quote UsageStatsPreviewLink","screenshot setup/administrator","screenshot setup/administrator-create","screenshot setup/administrator-token"]}
+{"feature": "admin.usage-statistics.setup-option", "page": "getting-started/first-run-setup", "rules": ["quote UsageStatsFeatureUsage","quote UsageStatsFeatureUsageSetupHint","quote UsageStatsPreviewLink","screenshot setup/page"]}
 {"feature": "admin.usage-statistics.setup-option", "page": "getting-started/quick-start", "rules": ["screenshot setup/page"]}
 {"feature": "admin.usage-statistics.setup-option", "page": "user-guide/api-access", "rules": ["quote Administration"]}
 {"feature": "admin.usage-statistics.status", "page": "administration/usage-statistics", "rules": ["quote UsageStatsChain","quote UsageStatsChainOk","quote UsageStatsCollectingSince","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page","screenshot usage-statistics/status"]}
@@ -9134,8 +9327,7 @@
 {"feature": "projects", "page": "administration/updates", "rules": ["child projects.id.compositions.editor.save","child projects.id.database.confirm-name-dialog","child projects.id.folders.folder-editor.worktrees"]}
 {"feature": "projects", "page": "administration/usage-statistics", "rules": ["child projects.new.folder-row.path-state"]}
 {"feature": "projects", "page": "getting-started/concepts", "rules": ["child projects.id","child projects.id.database.migration-status","child projects.id.folders.folder-editor.exclude-patterns"]}
-{"feature": "projects", "page": "getting-started/first-run-setup", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
-{"feature": "projects", "page": "getting-started/quick-start", "rules": ["child projects.id","child projects.id.folders.add-folder","child projects.id.folders.folder-editor.folder-name"]}
+{"feature": "projects", "page": "getting-started/quick-start", "rules": ["child projects.id","child projects.id.database.change-dialog.first-confirmation","child projects.id.folders.add-folder"]}
 {"feature": "projects", "page": "http-api/errors", "rules": ["child projects.id.indexing-now.pause","child projects.list.table.index-now"]}
 {"feature": "projects", "page": "installation/linux", "rules": ["child projects.id.folders.folder-editor.git-mode"]}
 {"feature": "projects", "page": "installation/postgresql", "rules": ["child projects.id","child projects.id.database","child projects.id.save-bar"]}
@@ -9152,7 +9344,6 @@
 {"feature": "projects", "page": "user-guide/projects", "rules": ["quote NewProject","quote Refresh","screenshot projects/list"]}
 {"feature": "projects", "page": "user-guide/reports", "rules": ["child projects.id.statistics.indexing.content-by-kind","child projects.id.statistics.kpis.entities","child projects.id.statistics.kpis.files-indexed"]}
 {"feature": "projects", "page": "user-guide/search", "rules": ["child projects.id","child projects.id.folders.folder-editor.scope","child projects.id.folders.folder-editor.worktrees"]}
-{"feature": "projects", "page": "user-guide/signing-in", "rules": ["child projects.id.compositions.editor.save","child projects.id.database.change-dialog.first-confirmation","child projects.id.database.confirm-name-dialog"]}
 {"feature": "projects", "page": "user-guide/system-monitor", "rules": ["child projects.id","child projects.id.database.facts","child projects.id.folder-search"]}
 {"feature": "projects.id", "page": "administration/database", "rules": ["child projects.id.database.change-dialog.check-target","child projects.id.database.change-dialog.target","child projects.id.save-bar.discard"]}
 {"feature": "projects.id", "page": "administration/database-connections", "rules": ["child projects.id.database.change-dialog.target","child projects.id.database.earlier-databases","child projects.id.database.facts"]}
@@ -9165,7 +9356,6 @@
 {"feature": "projects.id", "page": "administration/sign-in-methods", "rules": ["child projects.id.database.change-dialog.method","child projects.id.header.index-now","child projects.id.save-bar"]}
 {"feature": "projects.id", "page": "administration/updates", "rules": ["child projects.id.compositions.editor.save","child projects.id.database.confirm-name-dialog","child projects.id.folders.folder-editor.worktrees"]}
 {"feature": "projects.id", "page": "getting-started/concepts", "rules": ["quote FullRebuild"]}
-{"feature": "projects.id", "page": "getting-started/first-run-setup", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
 {"feature": "projects.id", "page": "getting-started/quick-start", "rules": ["quote AddFolder"]}
 {"feature": "projects.id", "page": "http-api/errors", "rules": ["child projects.id.indexing-now.pause"]}
 {"feature": "projects.id", "page": "installation/linux", "rules": ["child projects.id.folders.folder-editor.git-mode"]}
@@ -9183,7 +9373,6 @@
 {"feature": "projects.id", "page": "user-guide/projects", "rules": ["quote AddFolder","quote AddLink","quote CentralPathsText","screenshot projects/change-database","screenshot projects/database","screenshot projects/detail"]}
 {"feature": "projects.id", "page": "user-guide/reports", "rules": ["child projects.id.statistics.indexing.content-by-kind","child projects.id.statistics.kpis.entities","child projects.id.statistics.kpis.files-indexed"]}
 {"feature": "projects.id", "page": "user-guide/search", "rules": ["quote Hierarchy"]}
-{"feature": "projects.id", "page": "user-guide/signing-in", "rules": ["child projects.id.compositions.editor.save","child projects.id.database.change-dialog.first-confirmation","child projects.id.database.confirm-name-dialog"]}
 {"feature": "projects.id", "page": "user-guide/system-monitor", "rules": ["quote Search"]}
 {"feature": "projects.id.compositions", "page": "administration/notifications", "rules": ["child projects.id.compositions.composition.delete","child projects.id.compositions.composition.edit","child projects.id.compositions.editor.save"]}
 {"feature": "projects.id.compositions", "page": "administration/settings", "rules": ["child projects.id.compositions.proposal.project"]}
@@ -9191,7 +9380,6 @@
 {"feature": "projects.id.compositions", "page": "user-guide/local-ai-models", "rules": ["quote Name"]}
 {"feature": "projects.id.compositions", "page": "user-guide/models-and-embeddings", "rules": ["child projects.id.compositions.composition.delete","child projects.id.compositions.composition.edit"]}
 {"feature": "projects.id.compositions", "page": "user-guide/projects", "rules": ["quote CompositionMembers","quote CompositionsTitle"]}
-{"feature": "projects.id.compositions", "page": "user-guide/signing-in", "rules": ["child projects.id.compositions.editor.save"]}
 {"feature": "projects.id.compositions.composition", "page": "user-guide/projects", "rules": ["quote CompositionMembers"]}
 {"feature": "projects.id.compositions.composition.delete", "page": "administration/notifications", "rules": ["quote Delete"]}
 {"feature": "projects.id.compositions.composition.delete", "page": "user-guide/models-and-embeddings", "rules": ["quote Delete"]}
@@ -9204,14 +9392,12 @@
 {"feature": "projects.id.compositions.editor", "page": "administration/updates", "rules": ["child projects.id.compositions.editor.save"]}
 {"feature": "projects.id.compositions.editor", "page": "user-guide/local-ai-models", "rules": ["child projects.id.compositions.editor.name"]}
 {"feature": "projects.id.compositions.editor", "page": "user-guide/projects", "rules": ["quote CompositionNew"]}
-{"feature": "projects.id.compositions.editor", "page": "user-guide/signing-in", "rules": ["child projects.id.compositions.editor.save"]}
 {"feature": "projects.id.compositions.editor.id", "page": "user-guide/projects", "rules": ["quote CompositionId"]}
 {"feature": "projects.id.compositions.editor.members", "page": "user-guide/projects", "rules": ["quote CompositionMembers"]}
 {"feature": "projects.id.compositions.editor.name", "page": "user-guide/local-ai-models", "rules": ["quote Name"]}
 {"feature": "projects.id.compositions.editor.name", "page": "user-guide/projects", "rules": ["screenshot projects/detail"]}
 {"feature": "projects.id.compositions.editor.save", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "projects.id.compositions.editor.save", "page": "administration/updates", "rules": ["quote Save"]}
-{"feature": "projects.id.compositions.editor.save", "page": "user-guide/signing-in", "rules": ["quote Save"]}
 {"feature": "projects.id.compositions.new", "page": "user-guide/projects", "rules": ["quote CompositionNew"]}
 {"feature": "projects.id.compositions.proposal", "page": "administration/settings", "rules": ["child projects.id.compositions.proposal.project"]}
 {"feature": "projects.id.compositions.proposal", "page": "user-guide/local-ai-models", "rules": ["child projects.id.compositions.proposal.project"]}
@@ -9230,7 +9416,7 @@
 {"feature": "projects.id.database", "page": "administration/sign-in-methods", "rules": ["child projects.id.database.change-dialog.method"]}
 {"feature": "projects.id.database", "page": "administration/updates", "rules": ["child projects.id.database.confirm-name-dialog"]}
 {"feature": "projects.id.database", "page": "getting-started/concepts", "rules": ["child projects.id.database.migration-status"]}
-{"feature": "projects.id.database", "page": "getting-started/first-run-setup", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
+{"feature": "projects.id.database", "page": "getting-started/quick-start", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
 {"feature": "projects.id.database", "page": "installation/postgresql", "rules": ["quote KnowledgeDatabase"]}
 {"feature": "projects.id.database", "page": "installation/sqlite", "rules": ["quote KnowledgeDatabase"]}
 {"feature": "projects.id.database", "page": "troubleshooting/indexing-problems", "rules": ["child projects.id.database.migration-status"]}
@@ -9239,26 +9425,23 @@
 {"feature": "projects.id.database", "page": "user-guide/models-and-embeddings", "rules": ["child projects.id.database.change-dialog.first-confirmation","child projects.id.database.confirm-name-dialog"]}
 {"feature": "projects.id.database", "page": "user-guide/overview", "rules": ["child projects.id.database.facts"]}
 {"feature": "projects.id.database", "page": "user-guide/projects", "rules": ["quote KnowledgeDatabase","quote KnowledgeDatabaseHint","screenshot projects/database"]}
-{"feature": "projects.id.database", "page": "user-guide/signing-in", "rules": ["child projects.id.database.change-dialog.first-confirmation","child projects.id.database.confirm-name-dialog","child projects.id.database.remove-shared-copy"]}
 {"feature": "projects.id.database", "page": "user-guide/system-monitor", "rules": ["child projects.id.database.facts"]}
 {"feature": "projects.id.database.change-database", "page": "installation/sqlite", "rules": ["quote ChangeDatabase"]}
 {"feature": "projects.id.database.change-database", "page": "user-guide/projects", "rules": ["quote ChangeDatabase","screenshot projects/change-database","screenshot projects/database"]}
 {"feature": "projects.id.database.change-dialog", "page": "administration/database", "rules": ["child projects.id.database.change-dialog.check-target","child projects.id.database.change-dialog.target"]}
 {"feature": "projects.id.database.change-dialog", "page": "administration/database-connections", "rules": ["child projects.id.database.change-dialog.target"]}
 {"feature": "projects.id.database.change-dialog", "page": "administration/sign-in-methods", "rules": ["child projects.id.database.change-dialog.method"]}
-{"feature": "projects.id.database.change-dialog", "page": "getting-started/first-run-setup", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
+{"feature": "projects.id.database.change-dialog", "page": "getting-started/quick-start", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
 {"feature": "projects.id.database.change-dialog", "page": "installation/sqlite", "rules": ["quote ChangeDatabase","quote ChangeDatabaseHint"]}
 {"feature": "projects.id.database.change-dialog", "page": "user-guide/indexing-jobs", "rules": ["child projects.id.database.change-dialog.check-target"]}
 {"feature": "projects.id.database.change-dialog", "page": "user-guide/models-and-embeddings", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
 {"feature": "projects.id.database.change-dialog", "page": "user-guide/projects", "rules": ["quote ChangeDatabase","quote ChangeDatabaseHint","screenshot projects/change-database","screenshot projects/database"]}
-{"feature": "projects.id.database.change-dialog", "page": "user-guide/signing-in", "rules": ["child projects.id.database.change-dialog.first-confirmation"]}
 {"feature": "projects.id.database.change-dialog.check-target", "page": "administration/database", "rules": ["quote CurrentDatabase"]}
 {"feature": "projects.id.database.change-dialog.check-target", "page": "user-guide/indexing-jobs", "rules": ["quote Documents"]}
 {"feature": "projects.id.database.change-dialog.check-target", "page": "user-guide/projects", "rules": ["quote CheckTarget","quote Chunks","quote CurrentDatabase","screenshot projects/change-database"]}
-{"feature": "projects.id.database.change-dialog.first-confirmation", "page": "getting-started/first-run-setup", "rules": ["quote Continue"]}
+{"feature": "projects.id.database.change-dialog.first-confirmation", "page": "getting-started/quick-start", "rules": ["quote Continue"]}
 {"feature": "projects.id.database.change-dialog.first-confirmation", "page": "user-guide/models-and-embeddings", "rules": ["quote Continue"]}
 {"feature": "projects.id.database.change-dialog.first-confirmation", "page": "user-guide/projects", "rules": ["quote Continue","quote MigrationFirstConfirmation","screenshot projects/change-database"]}
-{"feature": "projects.id.database.change-dialog.first-confirmation", "page": "user-guide/signing-in", "rules": ["quote Continue"]}
 {"feature": "projects.id.database.change-dialog.method", "page": "administration/sign-in-methods", "rules": ["quote MigrationMethod"]}
 {"feature": "projects.id.database.change-dialog.method", "page": "installation/sqlite", "rules": ["quote MethodCopy","quote MethodReindex"]}
 {"feature": "projects.id.database.change-dialog.method", "page": "user-guide/projects", "rules": ["quote MethodCopy","quote MethodCopyHint","quote MethodReindex","screenshot projects/change-database"]}
@@ -9273,7 +9456,6 @@
 {"feature": "projects.id.database.confirm-name-dialog", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
 {"feature": "projects.id.database.confirm-name-dialog", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "projects.id.database.confirm-name-dialog", "page": "user-guide/projects", "rules": ["quote Cancel","screenshot projects/change-database"]}
-{"feature": "projects.id.database.confirm-name-dialog", "page": "user-guide/signing-in", "rules": ["quote Confirm"]}
 {"feature": "projects.id.database.earlier-databases", "page": "administration/database-connections", "rules": ["quote DatabaseRetired"]}
 {"feature": "projects.id.database.earlier-databases", "page": "user-guide/projects", "rules": ["quote DatabaseRetired","quote OtherDatabasesOfProject"]}
 {"feature": "projects.id.database.facts", "page": "administration/database-connections", "rules": ["quote DatabaseHealth","quote DatabaseHealthy","quote DatabaseLocation"]}
@@ -9292,7 +9474,6 @@
 {"feature": "projects.id.database.reactivate", "page": "user-guide/projects", "rules": ["quote ReactivateDatabase","quote ReactivateDatabaseHint"]}
 {"feature": "projects.id.database.remove-database", "page": "user-guide/projects", "rules": ["quote RemoveDatabase","quote RemoveDatabaseHint"]}
 {"feature": "projects.id.database.remove-shared-copy", "page": "user-guide/projects", "rules": ["quote RemoveSharedCopy"]}
-{"feature": "projects.id.database.remove-shared-copy", "page": "user-guide/signing-in", "rules": ["quote Confirm"]}
 {"feature": "projects.id.database.shared-copy", "page": "user-guide/projects", "rules": ["quote RemoveSharedCopy"]}
 {"feature": "projects.id.database.shared-storage", "page": "user-guide/projects", "rules": ["quote SharedStorageHint"]}
 {"feature": "projects.id.features", "page": "user-guide/projects", "rules": ["quote FeatureMapProvidedBy","quote FeatureMapTitle","quote FeatureMapUnavailable"]}
@@ -9526,7 +9707,6 @@
 {"feature": "projects.id.save-bar", "page": "administration/updates", "rules": ["child projects.id.save-bar.discard","child projects.id.save-bar.save"]}
 {"feature": "projects.id.save-bar", "page": "installation/postgresql", "rules": ["quote SaveChanges"]}
 {"feature": "projects.id.save-bar", "page": "user-guide/projects", "rules": ["quote NoUnsavedChanges","quote UnsavedChanges","screenshot projects/savebar-dirty"]}
-{"feature": "projects.id.save-bar", "page": "user-guide/signing-in", "rules": ["child projects.id.save-bar.save"]}
 {"feature": "projects.id.save-bar.discard", "page": "administration/database", "rules": ["quote DiscardChanges"]}
 {"feature": "projects.id.save-bar.discard", "page": "administration/notifications", "rules": ["quote DiscardChanges"]}
 {"feature": "projects.id.save-bar.discard", "page": "administration/settings", "rules": ["quote DiscardChanges"]}
@@ -9537,7 +9717,6 @@
 {"feature": "projects.id.save-bar.save", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "projects.id.save-bar.save", "page": "administration/updates", "rules": ["quote Save"]}
 {"feature": "projects.id.save-bar.save", "page": "user-guide/projects", "rules": ["quote ProjectSaved","screenshot projects/savebar-dirty"]}
-{"feature": "projects.id.save-bar.save", "page": "user-guide/signing-in", "rules": ["quote Save"]}
 {"feature": "projects.id.statistics", "page": "administration/indexing-performance", "rules": ["child projects.id.statistics.indexing-now","child projects.id.statistics.quality.file-limits.index-now"]}
 {"feature": "projects.id.statistics", "page": "troubleshooting/indexing-problems", "rules": ["child projects.id.statistics.indexing-now","child projects.id.statistics.indexing.recent-runs","child projects.id.statistics.quality.file-limits"]}
 {"feature": "projects.id.statistics", "page": "user-guide/indexing-jobs", "rules": ["quote ProjectStatistics"]}

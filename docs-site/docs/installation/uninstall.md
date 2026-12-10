@@ -49,7 +49,7 @@ symbolic link `~/.local/bin/contextindex`, the environment variables `ContextInd
 (`sudo userdel contextindex`) on a server.
 
 ContextIndex writes no registry entries, installs no drivers and adds no system services by itself. Docker: remove the image with
-`docker image rm ghcr.io/<owner>/contextindex:<version>`.
+`docker image rm ghcr.io/context-index/contextindex:<version>`.
 
 ## 3. Remove the data (optional) {#3-remove-the-data-optional}
 
