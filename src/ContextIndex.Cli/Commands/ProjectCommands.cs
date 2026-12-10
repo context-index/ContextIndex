@@ -511,7 +511,7 @@ public static class ProjectCommands
             if (c.Value("path") is { } path) folder.Path = path;
             if (c.Value("kind") is { } kind) folder.Kind = ParseEnum<SourceKind>("kind", kind);
             if (c.BoolValue("enabled") is { } enabled) folder.Enabled = enabled;
-            if (c.Value("git") is { } git) folder.GitMode = ParseEnum<GitMode>("git", git);
+            if (c.Value("git") is { } git) folder.GitMode = ParseEnum("git", git, ProjectValidation.UserSelectableGitModes);
             if (c.Value("ref") is { } gitRef) folder.GitRef = gitRef.Length == 0 ? null : gitRef;
             if (c.Value("remote") is { } remote) folder.RemoteUrl = remote.Length == 0 ? null : remote;
             if (c.Value("scope") is { } scope) folder.Scope = ParseEnum<KnowledgeScope>("scope", scope);
@@ -591,8 +591,12 @@ public static class ProjectCommands
         return 0;
     }
 
-    public static T ParseEnum<T>(string option, string value) where T : struct, Enum =>
-        !value.Any(char.IsAsciiDigit) && Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+    // allowed: the values a user may choose (default: every defined value); internal values are neither accepted nor listed.
+    public static T ParseEnum<T>(string option, string value, IReadOnlyList<T>? allowed = null) where T : struct, Enum
+    {
+        var choices = allowed ?? Enum.GetValues<T>();
+        return !value.Any(char.IsAsciiDigit) && Enum.TryParse<T>(value, ignoreCase: true, out var parsed) && choices.Contains(parsed)
             ? parsed
-            : throw new CliException($"--{option} must be one of {string.Join(", ", Enum.GetNames<T>())}, not '{value}'.");
+            : throw new CliException($"--{option} must be one of {string.Join(", ", choices)}, not '{value}'.");
+    }
 }
