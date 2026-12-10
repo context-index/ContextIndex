@@ -21,6 +21,7 @@
 {"feature": "account", "page": "getting-started/quick-start", "rules": ["child account.auth-layout.theme-toggle","child account.setup","child account.setup.administrator"]}
 {"feature": "account", "page": "http-api/authentication", "rules": ["child account.login.session"]}
 {"feature": "account", "page": "installation/client-agent", "rules": ["child account.agent","child account.agent.connect.create-code","child account.agent.devices"]}
+{"feature": "account", "page": "installation/client-agent-rollout", "rules": ["child account.agent"]}
 {"feature": "account", "page": "installation/docker", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "installation/postgresql", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
@@ -45,6 +46,7 @@
 {"feature": "account", "page": "user-guide/token-analytics", "rules": ["child account.usage.chat","child account.usage.header.refresh","child account.usage.range"]}
 {"feature": "account.agent", "page": "administration/client-agents", "rules": ["quote NavClientAgent","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent", "page": "installation/client-agent", "rules": ["quote NavClientAgent"]}
+{"feature": "account.agent", "page": "installation/client-agent-rollout", "rules": ["quote NavClientAgent"]}
 {"feature": "account.agent", "page": "user-guide/client-agent", "rules": ["quote NavClientAgent","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.agent.availability", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "account.agent.availability", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
