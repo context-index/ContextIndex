@@ -113,10 +113,16 @@ jobs:
           contextindex-agent configure
       - name: MDM managed preferences are enforced (com.contextindex.agent)
         run: |
+          # What macOS writes for an installed profile: a binary property list, root-owned and readable by everyone ("defaults write"
+          # cannot be used: cfprefsd does not write into the managed folder).
+          MANAGED="/Library/Managed Preferences/com.contextindex.agent.plist"
           sudo mkdir -p "/Library/Managed Preferences"
-          sudo defaults write "/Library/Managed Preferences/com.contextindex.agent" server "https://mdm.example.org"
-          sudo defaults write "/Library/Managed Preferences/com.contextindex.agent" extraExcludePatterns -array "*.log"
-          sudo chmod 0644 "/Library/Managed Preferences/com.contextindex.agent.plist"
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<plist version="1.0"><dict>' \
+            '<key>PayloadUUID</key><string>8F6B2C1E-4D3A-4E7B-9C21-5A0D7E3F1B64</string>' \
+            '<key>server</key><string>https://mdm.example.org</string>' \
+            '<key>extraExcludePatterns</key><array><string>*.log</string></array>' '</dict></plist>' | sudo tee "$MANAGED" >/dev/null
+          sudo plutil -convert binary1 "$MANAGED"
+          sudo chmod 0644 "$MANAGED"
           contextindex-agent configure --json | tee "$RUNNER_TEMP/configure.json"
           python3 - "$RUNNER_TEMP/configure.json" <<'EOF'
           import json, sys
