@@ -33575,7 +33575,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/projects` (1): admin.diagnostics.system: settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: settings
 
-### Pages with changed source files only (98)
+### Pages with changed source files only (96)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/configuration-reference`: 131 feature(s)
@@ -33629,10 +33629,8 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/reference/index`: 2 feature(s)
 - `http-api/versioning`: 6 feature(s)
 - `installation/backup-and-restore`: 6 feature(s)
-- `installation/docker`: 5 feature(s)
 - `installation/postgresql`: 9 feature(s)
 - `installation/sqlite`: 16 feature(s)
-- `installation/uninstall`: 2 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 12 feature(s)
 - `mcp/remote-mcp`: 10 feature(s)
