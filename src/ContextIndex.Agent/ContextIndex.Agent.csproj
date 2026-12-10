@@ -1,0 +1,37 @@
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ContextIndex.Agent</RootNamespace>
+    <AssemblyName>contextindex-agent</AssemblyName>
+    <Description>ContextIndex client agent: syncs folders of an employee's computer to the personal area on a ContextIndex server.</Description>
+    <IsPackable>false</IsPackable>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <!--
+    Release archives (P1-09: scripts/release/build-agent-artifact.sh): `dotnet publish src/ContextIndex.Agent -c Release -r <rid>` for win-x64,
+    win-arm64, osx-arm64, osx-x64, linux-x64 and linux-arm64 gives one self-contained, trimmed, single-file executable (no .NET runtime
+    needed on the employee's computer); the SQLite library of the state database is bundled into it and extracted on first start.
+  -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <DebuggerSupport>false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ContextIndex.Agent.Core\ContextIndex.Agent.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.UnitTests" />
+  </ItemGroup>
+</Project>
