@@ -1136,6 +1136,8 @@ html.search-page-wrapper main {
 }
 
 /* Left-to-right content: code, keyboard keys and paths keep their direction inside Arabic text. */
+/* rtlcss (the build of every right-to-left locale) would flip direction: ltr and text-align: left, so the rules are ignored. */
+/*rtl:begin:ignore*/
 [dir='rtl'] :is(code, kbd, samp, pre) {
   direction: ltr;
   unicode-bidi: isolate;
@@ -1144,6 +1146,7 @@ html.search-page-wrapper main {
 [dir='rtl'] pre {
   text-align: left;
 }
+/*rtl:end:ignore*/
 
 /* UI labels, messages and English words inside Arabic text keep their own direction (otherwise "/admin/settings" shows as
    "admin/settings/" and English sentences end with ".use"). */
