@@ -30,6 +30,7 @@ administradores encontrarán los temas que les corresponden en la [guía del usu
 | [Analizadores y lenguajes](./analyzers.md) | trabaje en un analizador o necesite saber qué extrae ContextIndex de un lenguaje. |
 | [Pruebas](./testing.md) | ejecute, escriba o depure pruebas, o configure PostgreSQL, los modelos o la GPU para las conjuntos de pruebas opcionales. |
 | [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
+| [Protocolo de sincronización del agente cliente](./client-agent-protocol.md) | trabaje en el agente cliente o en su lado del servidor: sesiones, manifiestos, paquetes, subidas reanudables, traspaso, cuotas, limpieza. |
 | [Localización](./localization.md) | añada o modifique un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
 | [Sistema de diseño](./design-system.md) | cree o modifique componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
 | [Documentación y capturas de pantalla](./documentation.md) | escriba páginas de este sitio o regenere sus capturas de pantalla y las imágenes del README. |

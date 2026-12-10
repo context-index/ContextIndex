@@ -34,6 +34,7 @@ description: "Ο αρθρωτός μονόλιθος: τα έργα και οι 
 | `ContextIndex.Modules.Monitoring` | Δομική μονάδα | Παρακολούθηση πόρων, αναλυτικά στοιχεία αιτημάτων και MCP, αρχεία καταγραφής ευρετηρίασης, ποιότητα αναζήτησης, ειδοποιήσεις, συγκεντρωτικά στοιχεία. |
 | `ContextIndex.Modules.Chat` | Δομική μονάδα | Συνομιλία AI: συνομιλίες, η ροή RAG, εργαλεία έργων, αναζήτηση στον ιστό, το κοινόχρηστο περιβάλλον εκτέλεσης μοντέλων, ο κατάλογος μοντέλων. |
 | `ContextIndex.Modules.Notifications` | Δομική μονάδα | Κατάλογος συμβάντων, συνδρομές και δικαιώματα, ο αποστολέας εξερχομένων, κανάλια email, Telegram, webhook και εντός εφαρμογής. |
+| `ContextIndex.Modules.ClientSync` | Δομική μονάδα | Πράκτορας πελάτη: συσκευές, κωδικοί εγγραφής, προσωπικά έργα, πηγές πελάτη και συνεδρίες συγχρονισμού (σχήμα), η πολιτική του πράκτορα πελάτη και η ειδοποίηση των διαχειριστών. |
 | `ContextIndex.Infrastructure` | Υποδομή | Το context του EF Core και η βάση δεδομένων διαχείρισης, ρυθμίσεις, ο εκδότης συμβάντων, Git, συνδέσεις, πάροχοι ενσωματώσεων, το περιβάλλον εκτέλεσης προσθέτων, δρομολόγηση αποθήκευσης, οι μηχανισμοί υποστήριξης τελικών σημείων συνομιλίας, ενημερώσεις, στατιστικά χρήσης. |
 | `ContextIndex.Infrastructure.Sqlite` | Υποδομή | SQLite: ο χώρος αποθήκευσης γνώσης (FTS5, διανυσματική αναζήτηση SIMD εντός της διεργασίας) και οι μετεγκαταστάσεις EF Core του παρόχου SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | Υποδομή | PostgreSQL: ο χώρος αποθήκευσης γνώσης (`tsvector`, pgvector HNSW), η σύνδεση διακομιστή και οι μετεγκαταστάσεις EF Core του παρόχου PostgreSQL. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

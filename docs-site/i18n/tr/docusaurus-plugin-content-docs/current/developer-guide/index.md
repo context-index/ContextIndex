@@ -29,6 +29,7 @@ yöneticiler, kendileriyle ilgili konuları [kullanıcı kılavuzunda](../user-g
 | [Analizciler ve diller](./analyzers.md) | bir analizci üzerinde çalışırken veya ContextIndex'in bir dilden neleri çıkardığını öğrenmeniz gerektiğinde. |
 | [Testler](./testing.md) | testleri çalıştırırken, yazarken veya testlerde hata ayıklarken ya da isteğe bağlı test paketleri için PostgreSQL'i, modelleri veya GPU'yu yapılandırırken. |
 | [Veritabanı geçişleri](./database-migrations.md) | yönetim şemasını (EF Core, her iki sağlayıcı) veya bilgi şemasını değiştirirken. |
+| [İstemci aracı eşitleme protokolü](./client-agent-protocol.md) | istemci aracı veya sunucu tarafı üzerinde çalışırken: oturumlar, bildirimler, paketler, sürdürülebilir yüklemeler, devralma, kotalar, temizlik. |
 | [Yerelleştirme](./localization.md) | bir arayüz metnini, dili veya sağdan sola davranışını eklerken ya da değiştirirken. |
 | [Tasarım sistemi](./design-system.md) | arayüz bileşenleri oluştururken veya değiştirirken: token'lar, bileşenler, temalar, Content Security Policy. |
 | [Belgeler ve ekran görüntüleri](./documentation.md) | bu sitenin sayfalarını yazarken veya ekran görüntülerini ve README görsellerini yeniden oluştururken. |

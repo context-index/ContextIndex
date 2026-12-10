@@ -16,7 +16,7 @@ public interface IIndexingSchedulePolicy : IPluginExtension
 }
 
 /// <summary>A queued or running run as a schedule policy sees it.</summary>
-/// <param name="Trigger">manual, schedule, watch, startup, api, cli, configuration-change or storage-migration.</param>
+/// <param name="Trigger">manual, schedule, watch, startup, api, cli, configuration-change, storage-migration or client-sync (plugin API 1.9).</param>
 public sealed record ScheduledRun(Guid RunId, string ProjectId, string Trigger, bool FullRebuild, DateTimeOffset QueuedAt, DateTimeOffset? StartedAt);
 
 /// <summary>The input of <see cref="IIndexingSchedulePolicy.Admit"/>.</summary>

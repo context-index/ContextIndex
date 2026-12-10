@@ -54,6 +54,17 @@ public static class ApiRequestExamples
             new("role", "Make the user a maintainer", new UpdateUserRequest(null, null, null, "Maintainer")),
             new("disable", "Disable the account", new UpdateUserRequest(null, null, false, null)),
         ],
+        [typeof(CreateEnrollmentCodeRequest)] =
+        [
+            new("interactive", "A code to type or paste on your computer (valid for minutes)", new CreateEnrollmentCodeRequest()),
+            new("installer", "A code for an installer (valid for days)", new CreateEnrollmentCodeRequest("installer")),
+        ],
+        [typeof(RenameAgentDeviceRequest)] = [new("rename", "A new device name", new RenameAgentDeviceRequest("Office laptop"))],
+        [typeof(Modules.ClientSync.ClientAgentPolicy)] =
+        [
+            new("on", "On for the members of one group", new Modules.ClientSync.ClientAgentPolicy { Enabled = true, AllowedGroups = ["engineering"] }),
+            new("defaults", "Defaults (off)", new Modules.ClientSync.ClientAgentPolicy()),
+        ],
         [typeof(ResetUserPasswordRequest)] = [new("password", "A new password", new ResetUserPasswordRequest("Choose-A-Long-Password-2"))],
         [typeof(GrantPermissionRequest)] =
         [

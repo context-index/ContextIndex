@@ -40,6 +40,9 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         ["POST /connect/revoke"] = "Placeholder answering 400; revocation is handled by the OAuth server and audited as oauth.token-revoked.",
         ["POST /connect/register"] = "Dynamic client registration: the service audits oauth.client-registered.",
         ["POST /mcp/"] = "MCP transport (JSON-RPC over POST): every tool is read-only (Mcp_tools_are_read_only).",
+        ["POST /api/agent/v1/hello"] =
+            "The client agent's handshake (heartbeat): records the last-seen time and agent version; a token rotation it starts is audited as agent.token-rotated " +
+            "when the agent confirms it, a reused superseded token as agent.token-reuse-detected.",
         ["DELETE /mcp/"] = "Closes an ephemeral SDK transport session. No application data changes.",
         ["POST /account/passkeys/sign-in/options"] =
             "Starts a passkey ceremony: a challenge in memory for 5 minutes, nothing stored; the response endpoint audits login.succeeded or login.failed.",
@@ -53,7 +56,18 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
             "administrator applies the choice and audits it (usage-statistics.*, channel setup). A missing or wrong setup token is audited as setup.token-rejected.",
         ["POST /account/passkeys/reauthenticate/options"] =
             "Starts confirming the identity with a passkey (a challenge in memory, nothing stored); the response endpoint audits the outcome.",
+        // Client agent: content transfer inside a sync session, audited once per session with totals (agent.sync-started, agent.sync-committed,
+        // agent.sync-rejected, agent.sync-aborted; owner decision Q17), never per file or blob.
+        ["PUT /api/agent/v1/sessions/{sessionId}/manifest"] = ClientAgentTransfer,
+        ["PUT /api/agent/v1/sessions/{sessionId}/changes"] = ClientAgentTransfer,
+        ["POST /api/agent/v1/blobs/packs"] = ClientAgentTransfer,
+        ["POST /api/agent/v1/blobs/uploads"] = ClientAgentTransfer,
+        ["PUT /api/agent/v1/blobs/uploads/{uploadId}/parts/{partNumber}"] = ClientAgentTransfer,
+        ["POST /api/agent/v1/blobs/uploads/{uploadId}/complete"] = ClientAgentTransfer,
     };
+
+    private const string ClientAgentTransfer =
+        "Content transfer inside an audited sync session: the session is audited with its totals (a refusal for quota as agent.sync-rejected).";
 
     /// <summary>Security-relevant reads that are audited (exports and downloads of data).</summary>
     public static readonly IReadOnlyList<string> AuditedReads =
@@ -85,6 +99,8 @@ public sealed class AuditGuardTests(AuditGuardTests.Fixture fixture) : IClassFix
         "notifications.email.last-test", "notifications.email.capture-test", "sign-in.sms.last-test", "plugin.license.transfers", "token-analytics.state",
         // Feature usage keys counted next to audited code (not audit actions).
         "oauth.consent.mcp-write", "diagnostics.build-state.viewed",
+        // Usage counts of the client agent's synced folders (feature usage keys; the audit actions are agent.source-added and agent.source-removed).
+        "agent.source.added", "agent.source.removed",
         // Usage counts of plugin notification types and the token analytics reader (feature usage keys, plugin API 1.6).
         "notifications.plugin-type.available", "notifications.plugin-type.raised", "notifications.plugin-type.registered", "token-analytics.reader.names-resolved",
         // Usage counts of the NPU support (feature usage keys, not audit actions).

@@ -1553,4 +1553,24 @@ bildirimler bir onay ve politika katmanıdır, bir korumalı alan (sandbox) değ
   <data name="One_entry_per_device_bd382ad0" xml:space="preserve"><value>Paket kurulu ya da etkin olmadığı sürece, aygıt ve onu destekleyen paket başına bir kayıt (eklentiler kapalıyken hiçbir şey). 'action' değeri install (paketi eklenti mağazasında aç), activate (paket kurulu ama etkin değil) veya docs (eklenti kurulumu kapalı) olur. 'dismissal' değeri none, not-now ('dismissedUntil' tarihine kadar) veya for-good olur. 'key', gizleme çağrısının aldığı değerdir.</value></data>
   <data name="Show_every_dismissed_acceleration_5986e080" xml:space="preserve"><value>Bu kullanıcının gizlediği her hızlandırma paketi önerisini yeniden gösterir.</value></data>
   <data name="The_acceleration_packs_suggested_70969d9a" xml:space="preserve"><value>Bu makinenin GPU ve NPU'ları için önerilen hızlandırma paketleri, çağıran kullanıcının gizleme durumuyla birlikte.</value></data>
+  <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>İstemci aracı</value></data>
+  <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>İstemci aracı için tek kullanımlık bir kayıt kodu oluşturur (yalnızca tarayıcı oturumlarında; kod yalnızca bir kez döndürülür).</value></data>
+  <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>İstemci aracı cihazlarınızdan birinin adını değiştirir (eski → yeni olarak denetlenir).</value></data>
+  <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz.</value></data>
+  <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Kullanılmamış bir kayıt kodunu süresi dolmadan geri çeker.</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>İstemci aracı cihazlarınız: ad, platform, araç sürümü, son görülme, nasıl kaydedildikleri (iptal edilenler includeRevoked=true ile).</value></data>
+  <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (varsayılan) istemci aracı ilkesinin dakikaları boyunca, installer ise günleri boyunca geçerlidir. Kod bir kez, yalnızca çağıran için ve yalnızca istemci aracı ilkesi açık olduğu ve çağırana izin verdiği sürece çalışır.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler.</value></data>
+  <data name="A_code_for_an_31b2520c" xml:space="preserve"><value>Bir kurulum programı için kod (günlerce geçerli)</value></data>
+  <data name="A_code_to_type_ecd98842" xml:space="preserve"><value>Bilgisayarınıza yazılacak veya yapıştırılacak bir kod (dakikalarca geçerli)</value></data>
+  <data name="A_new_device_name_7e3dc468" xml:space="preserve"><value>Yeni bir cihaz adı</value></data>
+  <data name="Also_list_revoked_devices_ab7dd3c7" xml:space="preserve"><value>İptal edilen cihazları da listele.</value></data>
+  <data name="Client_agent_device_id_de3b2dae" xml:space="preserve"><value>İstemci aracı cihaz kimliği (cihaz listesindeki id).</value></data>
+  <data name="Defaults_off_a47ab522" xml:space="preserve"><value>Varsayılanlar (kapalı)</value></data>
+  <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Kayıt kodu kimliği (kodu oluşturan yanıttaki id; kodun kendisi değil).</value></data>
+  <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Bir grubun üyeleri için açık</value></data>
+  <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Yalnızca bu kullanıcının cihazları: kimlik veya kullanıcı adı.</value></data>
 </root>

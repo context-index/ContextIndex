@@ -92,11 +92,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [إدارة الإشعارات](./reference/notification-administration) | 14 | مسؤول |
 | [موصلات قواعد البيانات](./reference/database-connectors) | 7 | مسؤول |
 | [قاعدة بيانات الإدارة](./reference/management-database) | 3 | مسؤول |
+| [وكيل العميل](./reference/client-agent) | 9 | جلسة، مسؤول |
 | [السجلات](./reference/logs) | 9 | مسؤول |
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-396 نقطة نهاية في 23 مجموعة.
+405 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -479,6 +480,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | قاعدة بيانات الإدارة المستخدمة حاليًا واختيار محفوظ ينتظر إعادة التشغيل (وليس سلسلة اتصال أبدًا). | قاعدة بيانات الإدارة | مسؤول |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | اختبار قاعدة بيانات إدارة: إمكانية الوصول، والدعم، وpgvector، ومع PostgreSQL ما إذا كان الدور قادرًا على إنشاء قواعد البيانات (CREATEDB). | قاعدة بيانات الإدارة | مسؤول |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | اختيار قاعدة بيانات الإدارة (يسري بعد إعادة التشغيل؛ تبدأ قاعدة البيانات الجديدة فارغة ولا يُرحَّل أي شيء). | قاعدة بيانات الإدارة | مسؤول |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | إنشاء رمز تسجيل لمرة واحدة لوكيل العميل (في جلسات المتصفح فقط؛ ويُعاد الرمز مرة واحدة فقط). | وكيل العميل | جلسة |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | سحب رمز تسجيل غير مستخدم قبل انتهاء صلاحيته. | وكيل العميل | جلسة |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | أجهزتك لوكيل العميل: الاسم والمنصة ورقم إصدار الوكيل وآخر ظهور وطريقة تسجيلها (والمُبطلة منها مع includeRevoked=true). | وكيل العميل | جلسة |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | إعادة تسمية أحد أجهزتك لوكيل العميل (يُسجَّل في التدقيق القديم → الجديد). | وكيل العميل | جلسة |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | إبطال أحد أجهزتك لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | وكيل العميل | جلسة |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال). | وكيل العميل | مسؤول |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | إبطال جهاز وكيل العميل لأي مستخدم: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | وكيل العميل | مسؤول |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات. | وكيل العميل | مسؤول |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة). | وكيل العميل | مسؤول |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | البحث في إدخالات السجلات المخزَّنة، الأحدث أولًا (next: مؤشر الصفحة التالية). | السجلات | مسؤول |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | المتابعة المباشرة: الإدخالات اللاحقة للمؤشر 'after' (الأحدث أولًا) ومؤشر أحدث إدخال. | السجلات | مسؤول |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | المجلد والأحجام والملفات وأقدم يوم والمساحة الحرة وتحذيرات مخزن السجلات. | السجلات | مسؤول |

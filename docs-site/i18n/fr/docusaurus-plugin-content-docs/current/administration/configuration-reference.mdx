@@ -243,6 +243,16 @@ Entrées du catalogue gérées par l'opérateur, par exemple des modèles dispon
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | booléen | `false` | Indiqué comme premier choix recommandé. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | texte | (aucune) | Remarques supplémentaires affichées dans le catalogue. |
 
+## Agent client {#client-agents}
+
+Le stockage de contenu de l'[agent client](../developer-guide/client-agent-protocol) : les dossiers que les employés synchronisent depuis leurs ordinateurs.
+
+| Clé | Type | Valeur par défaut | Effet |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | texte | (aucune) | Dossier du stockage de contenu : une zone par utilisateur (nommée d'après un hachage à clé de l'identifiant de l'utilisateur, jamais son nom) avec les fichiers synchronisés (par hachage du contenu, compressés en Brotli), les manifestes et les envois inachevés. Placez-le sur un volume chiffré et sauvegardez-le avec le répertoire de données. Non défini : `<data directory>/client-sync`. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | entier | 1024 | Espace libre que le stockage garde sur son volume : en dessous, les nouvelles sessions de synchronisation sont refusées avec `503` (Retry-After), et les envois qui passeraient en dessous avec `507`. `0` : aucune réserve. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | entier | 32 | Envois (paquets, parties, manifestes) que le serveur reçoit en même temps de tous les appareils ; les suivants reçoivent `429` avec Retry-After. |
+
 ## Supervision {#monitoring}
 
 Le moniteur de ressources, l'analyse des requêtes, les alertes et les budgets de ressources des travaux en arrière-plan. Tout reste dans la base de données ; seul un point de terminaison OpenTelemetry configuré ([Observabilité](#observability)) reçoit la télémétrie. Les seuils et la rétention sont définis dans l'interface ([Paramètres de supervision](./monitoring)).

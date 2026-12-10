@@ -1,0 +1,194 @@
+---
+title: "Client agent"
+description: "Install the client agent on Windows, macOS or Linux, connect it with a one-time enrollment code, add folders, keep them in sync, and fix the usual problems."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+The **client agent** (`contextindex-agent`) runs on an employee's computer and syncs chosen folders into **personal projects** on a
+ContextIndex server. Only the owner can search a personal project; administrators see counts and storage, never names, paths or
+content. This page installs the agent, connects it and adds folders. What the dashboard shows is described in
+[Client agent](../user-guide/client-agent), every command in [Client agent reference](../cli/agent).
+
+Before you start:
+
+- The server runs in **Central** mode and an administrator has **switched the client agent on** and allows you to use it
+  ([Client agents](../administration/client-agents)). It is off by default. When it is on, <span class="ci-ui" data-key="NavClientAgent">Client agent</span> appears in the
+  sidebar of the dashboard (address `/account/agent`).
+- The server is reachable with **HTTPS** from your computer. Plain HTTP is accepted only for a server on the same computer (loopback
+  address), for tests.
+
+## Download {#download}
+
+Every ContextIndex release on [GitHub](https://github.com/context-index/ContextIndex/releases) has one archive of the agent per
+platform. The dashboard page links to the archives of your server's version and offers the one for your operating system first.
+
+| Platform | Archive |
+|---|---|
+| Windows (x64; also runs on Windows on ARM through emulation) | `contextindex-agent-<version>-win-x64.zip` |
+| macOS (Apple silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
+| Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+
+Each archive holds one self-contained executable (`contextindex-agent`, on Windows `contextindex-agent.exe`; no .NET installation
+needed), a short `README.md`, the licence files and `VERSION`. The release's `SHA256SUMS.txt` lists the checksum of every archive;
+check it before you run the agent ([Verify a download](./verify-download)):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+```
+
+```powershell
+Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # compare with its line in SHA256SUMS.txt
+```
+
+## Install {#install}
+
+The agent runs for the signed-in operating-system user; it needs no administrator rights.
+
+**Windows** (PowerShell):
+
+```powershell
+Unblock-File .\contextindex-agent-<version>-win-x64.zip
+Expand-Archive .\contextindex-agent-<version>-win-x64.zip "$env:LOCALAPPDATA\Programs"
+$dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+```
+
+Open a new terminal afterwards. `Unblock-File` removes the "downloaded from the internet" mark, so
+[SmartScreen](./verify-download#windows-smartscreen) does not ask on the first start.
+
+**macOS**:
+
+```bash
+tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
+mkdir -p ~/.local/bin && cp contextindex-agent-<version>-osx-arm64/contextindex-agent ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/contextindex-agent 2>/dev/null || true
+```
+
+The executable is signed ad hoc but not notarized; the `xattr` command removes the quarantine mark a browser download sets
+([macOS Gatekeeper](./verify-download#macos-gatekeeper)). Add `~/.local/bin` to your `PATH` if it is not there yet.
+
+**Linux**:
+
+```bash
+tar -xzf contextindex-agent-<version>-linux-x64.tar.gz
+install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.local/bin/contextindex-agent
+```
+
+Check the installation with `contextindex-agent --version`.
+
+## Connect the computer {#enroll}
+
+1. In the dashboard, open <span class="ci-ui" data-key="NavClientAgent">Client agent</span> and select <span class="ci-ui" data-key="AgentCreateCode">Create enrollment code</span>. The code is shown only
+   once, works once and expires after a few minutes (15 by default).
+2. Run the command the page shows, with your server's address:
+
+   ```bash
+   contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX
+   ```
+
+   `--name` sets the device name shown in the dashboard (default: the computer name). Without `--code` the agent asks for the code,
+   so it does not end up in the shell history.
+
+The agent stores its **device token** in the protected store of your operating-system user (DPAPI on Windows, a file only you can
+read on macOS and Linux) and never stores the code. You get a notification in the dashboard when a device is connected to your
+account; your devices are listed under <span class="ci-ui" data-key="AgentDevicesTitle">My devices</span>, where you can rename or revoke them.
+
+## Add folders {#add-folders}
+
+```bash
+contextindex-agent add ~/src/my-app                      # a new personal project named after the folder
+contextindex-agent add ~/notes --project "Team notes"    # a new personal project with this name
+contextindex-agent add ~/src/api --project u-abcd2345ef  # another folder of one of your personal projects
+```
+
+Only the folder's name, a random id and the Git remote without credentials go to the server, never the local path. The server
+decides which files are indexed (`.gitignore`, its exclusions, extensions and size limit) and sends these rules to the agent, so files
+the server would not index are never uploaded.
+
+## Sync {#sync}
+
+```bash
+contextindex-agent sync     # uploads the changes of every folder once and exits
+contextindex-agent run      # keeps running: watches the folders, syncs a few seconds after changes settle, stop with Ctrl+C
+```
+
+The first sync uploads every selected file; later syncs send only what changed, renamed or deleted. Content the server already has
+is never uploaded twice, and an interrupted upload resumes. After a sync, the server indexes the folder in its own lane for personal
+projects (by default about a minute after the last sync), then you find it in search, the AI chat and through MCP.
+
+`contextindex-agent status` shows the server, your account, the device, every folder with its pending changes, skipped files and
+index state, and your storage. `contextindex-agent pause` and `resume` stop and restart syncing of a folder.
+
+What the agent never uploads, and reports instead:
+
+- **Files that look like they contain secrets** (keys, tokens, passwords in configuration files). Move the secret out of the
+  folder or exclude the file; nothing of it leaves the computer.
+- **Cloud placeholders** (on Windows, OneDrive and Dropbox files that are only online), so a sync does not download them.
+- **Locked files** (open exclusively in another program); they are picked up with the next sync.
+- **Files over the size limit** and files with names the server cannot store (for example two names that differ only in their
+  Unicode normalization).
+
+## Remove a folder or the computer {#remove}
+
+```bash
+contextindex-agent remove ~/src/my-app                        # stops syncing; the server copy is kept and stays searchable
+contextindex-agent remove ~/src/my-app --delete-server-copy   # also deletes the server copy and its personal project
+contextindex-agent logout                                     # revokes this device and deletes the token and the local state
+```
+
+Revoking the device in the dashboard has the same effect as `logout` on the server: the agent stops with its next request.
+
+## Settings, proxies and certificates {#settings}
+
+`contextindex-agent configure` shows the effective settings and where each comes from. The agent uses the system proxy (on Windows the
+WinHTTP and PAC settings, elsewhere `HTTPS_PROXY` and `NO_PROXY`) with the signed-in user's credentials. For a proxy that inspects
+TLS, or a server with a certificate of a private certificate authority, add that root certificate:
+
+```bash
+contextindex-agent configure --proxy http://proxy.example.org:8080
+contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
+```
+
+Settings come from, highest first: a locked machine configuration, command-line options, `CONTEXTINDEX_AGENT_*` environment
+variables, your user configuration and the machine configuration. Where the files are:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Machine configuration | `%ProgramData%\ContextIndex Agent\agent.json` | `/Library/Application Support/ContextIndex Agent/agent.json` | `/etc/contextindex-agent/agent.json` |
+| User configuration | `%APPDATA%\ContextIndex Agent\agent.json` | `~/Library/Application Support/ContextIndex Agent/agent.json` | `~/.config/contextindex-agent/agent.json` |
+| State and device token | `%LOCALAPPDATA%\ContextIndex Agent` | `~/Library/Application Support/ContextIndex Agent` | `~/.local/state/contextindex-agent` |
+| Logs | `%LOCALAPPDATA%\ContextIndex Agent\logs` | `~/Library/Logs/ContextIndex Agent` | `~/.local/state/contextindex-agent/logs` |
+
+The state holds paths, sizes, times and hashes of the synced files, never their content.
+
+## Update and uninstall {#update}
+
+To update, replace the executable with the one of a newer archive; the enrollment and the folders stay. When the server needs a
+newer agent, the agent says so and stops syncing until it is updated. To uninstall, run `contextindex-agent logout`, then delete the executable and the folders
+of the table above.
+
+## Troubleshooting {#troubleshooting}
+
+Every command ends with an exit code: `0` done, `1` done with a negative outcome (for example a folder could not be synced
+completely), `2` wrong usage or refused, `3` the server could not be reached, `4` the server refused the device.
+
+| Message or symptom | What to do |
+|---|---|
+| *The agent connects with HTTPS only* | Use the `https://` address of the server. Plain HTTP works only for a server on the same computer. |
+| *The enrollment code is invalid, expired or already used* | Create a new code in the dashboard; a code works once and only for your account. |
+| *already has 5 connected devices* | Revoke a device you no longer use under <span class="ci-ui" data-key="AgentDevicesTitle">My devices</span>, then enroll again. |
+| *The client agent is switched off* or exit code `4` right away | The administrator has switched the client agent off or does not allow your account. Ask your administrator. |
+| Exit code `4` from `run` or `sync` later | The device was revoked (in the dashboard, by an administrator or because a copied token was detected), or your account was disabled. Enroll again with a new code. |
+| Exit code `3`, *could not be reached* | Check the address, the network and the proxy settings (above). `run` keeps your changes and retries on its own. |
+| TLS or certificate errors | A proxy inspects TLS or the server uses a private certificate authority: add its root certificate with `configure --extra-root-certificate`. |
+| *quota exceeded* in `status` | Your storage on the server is full. Remove folders you no longer need with `--delete-server-copy`, or ask for a larger quota. |
+| A file is not found in search | Run `contextindex-agent status`: it lists skipped files with the reason (secret, placeholder, locked, too large, excluded) and the state of the last index run. |
+| macOS: *Apple could not verify "contextindex-agent"* | Remove the quarantine mark (see [Install](#install)). Folders in Documents, Desktop or Downloads may need your permission for the terminal in **System Settings → Privacy & Security**. |
+| Linux: `run` picks up changes only every few minutes | The file watcher limit is reached (`fs.inotify.max_user_watches`) and the agent falls back to rescans; raise the limit or run `sync` after changes. |
+
+The agent writes one log file per day (`agent-YYYYMMDD.log`, kept for 7 days, folder in the table above). It never contains file
+content or the device token.

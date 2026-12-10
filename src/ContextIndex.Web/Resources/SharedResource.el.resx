@@ -7875,6 +7875,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>Στα σύνολα των προσθέτων τρίτων</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>Το WSL 2 φτάνει στην GPU της NVIDIA μέσω του προγράμματος οδήγησης των Windows. Το Vulkan εκεί εμφανίζει μόνο έναν renderer λογισμικού, επομένως η τοπική συνομιλία μέσω Vulkan και οι ενσωματώσεις WebGPU δεν μπορούν να χρησιμοποιήσουν την GPU, και η εγκατάσταση οδηγού Linux δεν το αλλάζει. Η κατάσταση ενός πακέτου επιτάχυνσης (του πακέτου NVIDIA CUDA) δείχνει αν υποστηρίζει το WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>βρέθηκε μέσω του προγράμματος οδήγησης NVIDIA (NVML), όχι από το Vulkan: μόνο ένα πακέτο επιτάχυνσης μπορεί να τη χρησιμοποιήσει</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>Πράκτορας πελάτη</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>Οι υπάλληλοι μπορούν να συγχρονίζουν φακέλους από τους υπολογιστές τους σε ιδιωτικά προσωπικά έργα. Ο πράκτορας πελάτη παραμένει απενεργοποιημένος μέχρι να τον ενεργοποιήσει ένας διαχειριστής στην πολιτική του πράκτορα πελάτη.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι διαθέσιμος και απενεργοποιημένος</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>Διαθέσιμος πράκτορας πελάτη</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι έγκυρη καταχώριση (1-256 χαρακτήρες χωρίς χαρακτήρες ελέγχου ή κενά στην αρχή και στο τέλος) ή αναφέρεται δύο φορές.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι μία από τις επιτρεπόμενες τιμές: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>Το όριο αποθήκευσης ανά χρήστη πρέπει να είναι τουλάχιστον όσο το μέγιστο μέγεθος αρχείου.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι ρόλος (Administrator, Maintainer ή Reader) ή αναφέρεται δύο φορές.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>Επιτρέπονται έως {0} καταχωρίσεις.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>Το '{0}' δεν είναι αριθμός έκδοσης (για παράδειγμα 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>Συγχρονισμός πράκτορα πελάτη</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>Βήματα ρύθμισης</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>Στατιστικά χρήσης</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>Περισσότερη βοήθεια</value></data>
@@ -7891,4 +7902,157 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>Εισαγάγετε ως κεντρικό υπολογιστή το host.docker.internal. Σε Linux, ξεκινήστε επίσης το κοντέινερ με --add-host=host.docker.internal:host-gateway (στο Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex εγκατεστημένο απευθείας στον υπολογιστή</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>Εγκατάσταση με πακέτο msi, pkg, deb ή rpm ή από το αρχείο: το localhost είναι σωστό όταν το PostgreSQL εκτελείται στον ίδιο υπολογιστή.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>Τα id έργων που αρχίζουν με 'u-' προορίζονται για τα προσωπικά έργα.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>Το έργο '{0}' είναι προσωπικό έργο: τους φακέλους και τις συνδέσεις του τους διαχειρίζεται μόνο ο πράκτορας πελάτη.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>Τους φακέλους που συγχρονίζει ο πράκτορας πελάτη τους προσθέτει μόνο ο πράκτορας πελάτη.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι διαθέσιμος μόνο σε διακομιστή σε κεντρική λειτουργία.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι απενεργοποιημένος σε αυτόν τον διακομιστή. Ζητήστε από έναν διαχειριστή να τον ενεργοποιήσει.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη δεν επιτρέπει σε αυτόν τον χρήστη να χρησιμοποιεί τον πράκτορα πελάτη.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>Ο κωδικός εγγραφής δεν είναι έγκυρος, έχει λήξει ή έχει ήδη χρησιμοποιηθεί. Δημιουργήστε νέο κωδικό στον λογαριασμό σας.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>Ο κωδικός εγγραφής δεν βρέθηκε.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>Μόνο οι διαχειριστές μπορούν να δημιουργούν κωδικούς εγγραφής για άλλους χρήστες.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>Αυτός ο λογαριασμός έχει ήδη {0} συνδεδεμένες συσκευές, το μέγιστο. Αφαιρέστε πρώτα μια συσκευή στον λογαριασμό σας.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>Η συσκευή δεν βρέθηκε.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>Το όνομα της συσκευής πρέπει να έχει 1-64 χαρακτήρες χωρίς χαρακτήρες ελέγχου.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>Το {0} είναι υποχρεωτικό και μπορεί να έχει έως {1} χαρακτήρες.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>Επιβεβαιώστε την εναλλαγή με το νέο διακριτικό της συσκευής.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>Αυτός ο πράκτορας ({0}) είναι παλαιότερος από την παλαιότερη έκδοση που δέχεται ο διακομιστής ({1}). Ενημερώστε τον πράκτορα.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>Νέα συσκευή πράκτορα πελάτη</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>Συνδέθηκε νέα συσκευή {0}</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>Ένας πράκτορας πελάτη συνδέθηκε στον λογαριασμό σας. Αν δεν ήσασταν εσείς, ανακαλέστε τη συσκευή.</value></data>
+  <data name="NavClientAgent" xml:space="preserve"><value>Πράκτορας πελάτη</value></data>
+  <data name="NavClientAgents" xml:space="preserve"><value>Πράκτορες πελάτη</value></data>
+  <data name="GsActionConnectComputer" xml:space="preserve"><value>Σύνδεση υπολογιστή</value></data>
+  <data name="AgentPageSubtitle" xml:space="preserve"><value>Ο πράκτορας πελάτη ανεβάζει φακέλους από τον υπολογιστή σας σε προσωπικά έργα στα οποία μόνο εσείς μπορείτε να κάνετε αναζήτηση.</value></data>
+  <data name="AgentOpenGuide" xml:space="preserve"><value>Οδηγός</value></data>
+  <data name="AgentUnavailableTitle" xml:space="preserve"><value>Ο πράκτορας πελάτη δεν είναι διαθέσιμος</value></data>
+  <data name="AgentNotOffered" xml:space="preserve"><value>Αυτός ο διακομιστής δεν προσφέρει τον πράκτορα πελάτη: είναι διαθέσιμος μόνο σε διακομιστή ομάδας (λειτουργία Central).</value></data>
+  <data name="AgentDisabledForUser" xml:space="preserve"><value>Κανένας διαχειριστής δεν έχει ενεργοποιήσει ακόμη τον πράκτορα πελάτη. Οι συσκευές και οι φάκελοί σας παραμένουν στη λίστα παρακάτω.</value></data>
+  <data name="AgentNotAllowed" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη δεν περιλαμβάνει τον λογαριασμό σας. Ζητήστε πρόσβαση από έναν διαχειριστή.</value></data>
+  <data name="AgentDownloadTitle" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>Ο πράκτορας πελάτη για την έκδοση αυτού του διακομιστή. Αποσυμπιέστε το αρχείο και εκτελέστε το contextindex-agent από ένα τερματικό.</value></data>
+  <data name="AgentDownloadFor" xml:space="preserve"><value>Λήψη για {0} ({1})</value></data>
+  <data name="AgentDownloadOther" xml:space="preserve"><value>Άλλες πλατφόρμες</value></data>
+  <data name="AgentDownloadVerify" xml:space="preserve"><value>Ελέγξτε τη λήψη με το αρχείο αθροισμάτων ελέγχου της έκδοσης:</value></data>
+  <data name="AgentConnectTitle" xml:space="preserve"><value>Σύνδεση υπολογιστή</value></data>
+  <data name="AgentConnectHint" xml:space="preserve"><value>Δημιουργήστε έναν κωδικό εγγραφής μίας χρήσης και εισαγάγετέ τον στον πράκτορα πελάτη. Ο κωδικός ισχύει για {0} λεπτά και λειτουργεί μία φορά.</value></data>
+  <data name="AgentCreateCode" xml:space="preserve"><value>Δημιουργία κωδικού εγγραφής</value></data>
+  <data name="AgentDeviceLimitReached" xml:space="preserve"><value>Φτάσατε το μέγιστο των {0} συσκευών. Ανακαλέστε μια συσκευή για να συνδέσετε άλλον υπολογιστή.</value></data>
+  <data name="AgentCodeOnce" xml:space="preserve"><value>Ο κωδικός εμφανίζεται μόνο τώρα. Χρησιμοποιήστε τον πριν λήξει.</value></data>
+  <data name="AgentEnrollmentCode" xml:space="preserve"><value>Κωδικός εγγραφής</value></data>
+  <data name="AgentCopyCode" xml:space="preserve"><value>Αντιγραφή κωδικού</value></data>
+  <data name="AgentCodeValidUntil" xml:space="preserve"><value>Ισχύει έως {0}.</value></data>
+  <data name="AgentEnrollCommand" xml:space="preserve"><value>Εκτελέστε στον υπολογιστή σας</value></data>
+  <data name="AgentShowQrCode" xml:space="preserve"><value>Εμφάνιση ως κωδικός QR</value></data>
+  <data name="AgentWithdrawCode" xml:space="preserve"><value>Ανάκληση κωδικού</value></data>
+  <data name="AgentCodeDone" xml:space="preserve"><value>Τέλος</value></data>
+  <data name="AgentCodeWithdrawn" xml:space="preserve"><value>Ο κωδικός εγγραφής ανακλήθηκε.</value></data>
+  <data name="AgentDevicesTitle" xml:space="preserve"><value>Οι συσκευές μου</value></data>
+  <data name="AgentDevicesHint" xml:space="preserve"><value>Υπολογιστές συνδεδεμένοι με τον πράκτορα πελάτη. Η ανάκληση μιας συσκευής σταματά αμέσως τον συγχρονισμό της.</value></data>
+  <data name="AgentShowRevoked" xml:space="preserve"><value>Εμφάνιση ανακληθέντων</value></data>
+  <data name="AgentPlatform" xml:space="preserve"><value>Πλατφόρμα</value></data>
+  <data name="AgentVersion" xml:space="preserve"><value>Έκδοση πράκτορα</value></data>
+  <data name="AgentLastSeen" xml:space="preserve"><value>Τελευταία εμφάνιση</value></data>
+  <data name="AgentRename" xml:space="preserve"><value>Μετονομασία</value></data>
+  <data name="AgentRenameNamed" xml:space="preserve"><value>Μετονομασία συσκευής {0}</value></data>
+  <data name="AgentRevokeNamed" xml:space="preserve"><value>Ανάκληση συσκευής {0}</value></data>
+  <data name="AgentNoDevices" xml:space="preserve"><value>Δεν υπάρχουν ακόμη συσκευές</value></data>
+  <data name="AgentNoDevicesHint" xml:space="preserve"><value>Δημιουργήστε έναν κωδικό εγγραφής και συνδέστε τον πρώτο σας υπολογιστή.</value></data>
+  <data name="AgentFoldersTitle" xml:space="preserve"><value>Συγχρονισμένοι φάκελοι</value></data>
+  <data name="AgentFoldersHint" xml:space="preserve"><value>Φάκελοι που ο πράκτορας πελάτη συγχρονίζει στα προσωπικά σας έργα. Μόνο εσείς μπορείτε να τους δείτε και να κάνετε αναζήτηση σε αυτούς.</value></data>
+  <data name="AgentFolder" xml:space="preserve"><value>Φάκελος</value></data>
+  <data name="AgentDevice" xml:space="preserve"><value>Συσκευή</value></data>
+  <data name="AgentLastSync" xml:space="preserve"><value>Τελευταίος συγχρονισμός</value></data>
+  <data name="AgentSyncState" xml:space="preserve"><value>Συγχρονισμός</value></data>
+  <data name="AgentIndexState" xml:space="preserve"><value>Ευρετήριο</value></data>
+  <data name="AgentNeverSynced" xml:space="preserve"><value>Δεν έχει συγχρονιστεί ακόμη</value></data>
+  <data name="AgentNoFolders" xml:space="preserve"><value>Δεν υπάρχουν συγχρονισμένοι φάκελοι</value></data>
+  <data name="AgentNoFoldersHint" xml:space="preserve"><value>Προσθέστε έναν φάκελο στον υπολογιστή σας με contextindex-agent add &lt;folder&gt;.</value></data>
+  <data name="AgentProjectsWithoutFolders" xml:space="preserve"><value>Προσωπικά έργα χωρίς συγχρονισμένο φάκελο:</value></data>
+  <data name="AgentStorageTitle" xml:space="preserve"><value>Αποθηκευτικός χώρος</value></data>
+  <data name="AgentStorageUsed" xml:space="preserve"><value>Χρησιμοποιούμενος χώρος</value></data>
+  <data name="AgentStorageOf" xml:space="preserve"><value>{0} από {1}</value></data>
+  <data name="AgentStorageFiles" xml:space="preserve"><value>Συγχρονισμένα αρχεία: {0}</value></data>
+  <data name="AgentRenameDevice" xml:space="preserve"><value>Μετονομασία συσκευής</value></data>
+  <data name="AgentDeviceRenamed" xml:space="preserve"><value>Η συσκευή μετονομάστηκε σε {0}.</value></data>
+  <data name="AgentRevokeConfirm" xml:space="preserve"><value>Ανάκληση της συσκευής {0}; Ο πράκτορας πελάτη της σταματά αμέσως τον συγχρονισμό· για να τον χρησιμοποιήσετε ξανά, συνδέστε τον με νέο κωδικό εγγραφής.</value></data>
+  <data name="AgentDeviceRevokedToast" xml:space="preserve"><value>Η συσκευή {0} ανακλήθηκε.</value></data>
+  <data name="AgentState_active" xml:space="preserve"><value>Ενεργός</value></data>
+  <data name="AgentState_paused" xml:space="preserve"><value>Σε παύση</value></data>
+  <data name="AgentState_suspended" xml:space="preserve"><value>Σε αναστολή</value></data>
+  <data name="AgentState_quota-exceeded" xml:space="preserve"><value>Υπέρβαση ορίου</value></data>
+  <data name="AgentState_resync-required" xml:space="preserve"><value>Απαιτείται πλήρης συγχρονισμός</value></data>
+  <data name="AgentAdminSubtitle" xml:space="preserve"><value>Οι εργαζόμενοι συγχρονίζουν φακέλους από τους υπολογιστές τους σε ιδιωτικά προσωπικά έργα. Βλέπετε συσκευές και χρήση, ποτέ το περιεχόμενό τους.</value></data>
+  <data name="AgentAdminNotOffered" xml:space="preserve"><value>Ο πράκτορας πελάτη είναι διαθέσιμος μόνο σε διακομιστή ομάδας (λειτουργία Central). Αυτός ο διακομιστής λειτουργεί σε λειτουργία Local.</value></data>
+  <data name="AgentNoticeTitle" xml:space="preserve"><value>Νέο: ο πράκτορας πελάτη (απενεργοποιημένος)</value></data>
+  <data name="AgentNoticeBody" xml:space="preserve"><value>Με τον πράκτορα πελάτη, οι εργαζόμενοι συγχρονίζουν φακέλους από τους υπολογιστές τους σε προσωπικά έργα στα οποία μόνο αυτοί μπορούν να κάνουν αναζήτηση. Παραμένει απενεργοποιημένος μέχρι να τον ενεργοποιήσετε στην πολιτική και να επιλέξετε ποιος μπορεί να τον χρησιμοποιεί.</value></data>
+  <data name="AgentNoticeOpenPolicy" xml:space="preserve"><value>Άνοιγμα πολιτικής</value></data>
+  <data name="AgentNoticeDocs" xml:space="preserve"><value>Τεκμηρίωση</value></data>
+  <data name="AgentNoticeDismiss" xml:space="preserve"><value>Απόκρυψη</value></data>
+  <data name="AgentTabOverview" xml:space="preserve"><value>Επισκόπηση</value></data>
+  <data name="AgentTabDevices" xml:space="preserve"><value>Συσκευές</value></data>
+  <data name="AgentTabPolicy" xml:space="preserve"><value>Πολιτική</value></data>
+  <data name="AgentStatDevices" xml:space="preserve"><value>Συσκευές</value></data>
+  <data name="AgentStatActive24h" xml:space="preserve"><value>Ενεργές σε 24 ώρες</value></data>
+  <data name="AgentStatUsers" xml:space="preserve"><value>Χρήστες</value></data>
+  <data name="AgentStatFolders" xml:space="preserve"><value>Συγχρονισμένοι φάκελοι</value></data>
+  <data name="AgentStatStorage" xml:space="preserve"><value>Αποθηκευτικός χώρος</value></data>
+  <data name="AgentStatProblems" xml:space="preserve"><value>Φάκελοι με προβλήματα</value></data>
+  <data name="AgentAreasTitle" xml:space="preserve"><value>Προσωπικοί χώροι</value></data>
+  <data name="AgentAreasHint" xml:space="preserve"><value>Ανά χρήστη: μόνο πλήθη και αποθηκευτικός χώρος. Ονόματα, διαδρομές και περιεχόμενο των προσωπικών έργων παραμένουν ιδιωτικά.</value></data>
+  <data name="AgentPersonalProjects" xml:space="preserve"><value>Προσωπικά έργα</value></data>
+  <data name="AgentNoAreas" xml:space="preserve"><value>Δεν υπάρχουν ακόμη προσωπικοί χώροι</value></data>
+  <data name="AgentAllDevices" xml:space="preserve"><value>Όλες οι συσκευές</value></data>
+  <data name="AgentAllDevicesHint" xml:space="preserve"><value>Οι συσκευές πράκτορα πελάτη όλων των χρηστών (μόνο μεταδεδομένα). Η ανάκληση μιας συσκευής σταματά αμέσως τον συγχρονισμό της.</value></data>
+  <data name="AgentFilterByUser" xml:space="preserve"><value>Φιλτράρισμα ανά χρήστη ή συσκευή</value></data>
+  <data name="AgentNoDevicesAdmin" xml:space="preserve"><value>Δεν υπάρχουν συσκευές πράκτορα πελάτη</value></data>
+  <data name="AgentAdminRevokeConfirm" xml:space="preserve"><value>Ανάκληση της συσκευής {0} του χρήστη {1}; Ο πράκτορας πελάτη της σταματά αμέσως τον συγχρονισμό.</value></data>
+  <data name="AgentPolicyAccess" xml:space="preserve"><value>Πρόσβαση</value></data>
+  <data name="AgentPolicyAccessHint" xml:space="preserve"><value>Απενεργοποιημένο από προεπιλογή. Όσο είναι ενεργό, κάθε ενεργός χρήστης μπορεί να συνδέει υπολογιστές, εκτός αν το περιορίσετε ανά ρόλο, ομάδα ή χρήστη.</value></data>
+  <data name="AgentPolicyEnabled" xml:space="preserve"><value>Ο πράκτορας πελάτη ενεργός</value></data>
+  <data name="AgentPolicyEnabledHint" xml:space="preserve"><value>Οι χρήστες μπορούν να δημιουργούν κωδικούς εγγραφής και οι συνδεδεμένοι πράκτορες να συγχρονίζουν.</value></data>
+  <data name="AgentPolicyAllowedRoles" xml:space="preserve"><value>Επιτρεπόμενοι ρόλοι</value></data>
+  <data name="AgentPolicyAllowedRolesHint" xml:space="preserve"><value>κανένας επιλεγμένος: χωρίς περιορισμό ανά ρόλο</value></data>
+  <data name="AgentPolicyAllowedGroups" xml:space="preserve"><value>Επιτρεπόμενες ομάδες</value></data>
+  <data name="AgentPolicyAllowedUsers" xml:space="preserve"><value>Επιτρεπόμενοι χρήστες</value></data>
+  <data name="AgentPolicyOnePerLine" xml:space="preserve"><value>Μία ομάδα του παρόχου ταυτότητας ανά γραμμή.</value></data>
+  <data name="AgentPolicyAllowedUsersHint" xml:space="preserve"><value>Ένα όνομα χρήστη ή αναγνωριστικό χρήστη ανά γραμμή.</value></data>
+  <data name="AgentPolicyLimits" xml:space="preserve"><value>Όρια</value></data>
+  <data name="AgentPolicyLimitsHint" xml:space="preserve"><value>Αποθηκευτικός χώρος και πλήθη ανά χρήστη.</value></data>
+  <data name="AgentPolicyQuota" xml:space="preserve"><value>Όριο αποθηκευτικού χώρου ανά χρήστη</value></data>
+  <data name="AgentPolicyMaxFileSize" xml:space="preserve"><value>Μέγιστο μέγεθος αρχείου</value></data>
+  <data name="AgentPolicyMaxFiles" xml:space="preserve"><value>Αρχεία ανά φάκελο</value></data>
+  <data name="AgentPolicyMaxFolders" xml:space="preserve"><value>Συγχρονισμένοι φάκελοι ανά χρήστη</value></data>
+  <data name="AgentPolicyMaxDevices" xml:space="preserve"><value>Συσκευές ανά χρήστη</value></data>
+  <data name="AgentPolicyFiles" xml:space="preserve"><value>Αρχεία</value></data>
+  <data name="AgentPolicyFilesHint" xml:space="preserve"><value>Τι αφήνει ο πράκτορας πελάτη στον υπολογιστή.</value></data>
+  <data name="AgentPolicyExclusions" xml:space="preserve"><value>Πρόσθετες εξαιρέσεις</value></data>
+  <data name="AgentPolicyExclusionsHint" xml:space="preserve"><value>Ένα μοτίβο ανά γραμμή, σύνταξη .gitignore· επιπλέον των γενικών εξαιρέσεων του διακομιστή.</value></data>
+  <data name="AgentPolicySecretScan" xml:space="preserve"><value>Αρχεία που φαίνεται να περιέχουν μυστικό</value></data>
+  <data name="AgentSecretScan_skip" xml:space="preserve"><value>Παράλειψη και αναφορά (τίποτα δεν φεύγει από τον υπολογιστή)</value></data>
+  <data name="AgentSecretScan_warn" xml:space="preserve"><value>Ανέβασμα και προειδοποίηση</value></data>
+  <data name="AgentSecretScan_off" xml:space="preserve"><value>Χωρίς έλεγχο μυστικών</value></data>
+  <data name="AgentPolicyLifetimes" xml:space="preserve"><value>Κωδικοί και συσκευές</value></data>
+  <data name="AgentPolicyLifetimesHint" xml:space="preserve"><value>Για πόσο ισχύουν οι κωδικοί και τα διακριτικά συσκευών.</value></data>
+  <data name="AgentPolicyCodeMinutes" xml:space="preserve"><value>Ισχύς κωδικού εγγραφής (λεπτά)</value></data>
+  <data name="AgentPolicyInstallerDays" xml:space="preserve"><value>Ισχύς κωδικού προγράμματος εγκατάστασης (ημέρες)</value></data>
+  <data name="AgentPolicyTokenRotation" xml:space="preserve"><value>Εναλλαγή διακριτικών συσκευών μετά από (ημέρες)</value></data>
+  <data name="AgentPolicyInactiveDays" xml:space="preserve"><value>Ανάκληση ανενεργών συσκευών μετά από (ημέρες)</value></data>
+  <data name="AgentPolicyOffboarding" xml:space="preserve"><value>Διατήρηση του χώρου διαγραμμένου χρήστη (ημέρες)</value></data>
+  <data name="AgentPolicyIndexing" xml:space="preserve"><value>Προσωπική ευρετηρίαση</value></data>
+  <data name="AgentPolicyIndexingHint" xml:space="preserve"><value>Τα προσωπικά έργα ευρετηριάζονται σε δική τους λωρίδα, ώστε τα έργα της εταιρείας να μην στερούνται ποτέ πόρους.</value></data>
+  <data name="AgentPolicyConcurrentRuns" xml:space="preserve"><value>Ταυτόχρονες προσωπικές εκτελέσεις</value></data>
+  <data name="AgentPolicyCpu" xml:space="preserve"><value>Μερίδιο CPU</value></data>
+  <data name="AgentPolicyDebounce" xml:space="preserve"><value>Αναμονή μετά από συγχρονισμό</value></data>
+  <data name="AgentPolicyStorage" xml:space="preserve"><value>Βάση δεδομένων προσωπικού έργου</value></data>
+  <data name="AgentStorage_sqlite" xml:space="preserve"><value>Αποκλειστική βάση δεδομένων SQLite</value></data>
+  <data name="AgentStorage_default" xml:space="preserve"><value>Η προεπιλογή της εγκατάστασης</value></data>
+  <data name="AgentPolicyUpdates" xml:space="preserve"><value>Ενημερώσεις</value></data>
+  <data name="AgentPolicyAutoUpdate" xml:space="preserve"><value>Ενημερώσεις πράκτορα</value></data>
+  <data name="AgentAutoUpdate_off" xml:space="preserve"><value>Ανενεργές</value></data>
+  <data name="AgentAutoUpdate_notify" xml:space="preserve"><value>Ειδοποίηση</value></data>
+  <data name="AgentAutoUpdate_auto" xml:space="preserve"><value>Αυτόματες</value></data>
+  <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>Ελάχιστη έκδοση πράκτορα</value></data>
+  <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>Οι παλαιότεροι πράκτορες απορρίπτονται. Κενό: οποιαδήποτε έκδοση.</value></data>
+  <data name="AgentPolicySaved" xml:space="preserve"><value>Η πολιτική του πράκτορα πελάτη αποθηκεύτηκε.</value></data>
 </root>

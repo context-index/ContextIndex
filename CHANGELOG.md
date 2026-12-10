@@ -14,6 +14,79 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Highlights
+
+- **Client agent for employees (free, off by default):** employees sync folders of their own computers into **personal projects** on a
+  team server and find them in search, the AI chat and through MCP. Only the owner can read a personal project; administrators see
+  counts and storage, never names, paths or content. An administrator switches it on and decides who may use it
+  (*Administration → Client agents*); employees download `contextindex-agent` for Windows, macOS or Linux from *Client agent*, connect
+  it with a one-time code and add folders.
+
+### Added
+
+- **Client agent `contextindex-agent`:** one self-contained, trimmed executable per platform (release assets
+  `contextindex-agent-<version>-<rid>.zip`/`.tar.gz` for win-x64, osx-arm64, linux-x64 and linux-arm64, listed in `SHA256SUMS.txt`
+  with an SBOM each). Commands: `enroll` with a one-time code, `add`/`remove` folders, `sync` once or `run` in the foreground
+  (watching, debounced, periodic rescan, heartbeat, offline queueing; exit code 4 when the device is revoked), `status`, `list`,
+  `pause`/`resume`, `logout` and `configure` (machine and user configuration, `CONTEXTINDEX_AGENT_*`, system proxy, extra root
+  certificate). It uploads only the files the server would index, skips and reports files with secret-like values, cloud placeholders
+  and locked files, never uploads unchanged content twice, resumes large uploads, keeps only hashes locally and stores its device token
+  with DPAPI on Windows and in an owner-only file elsewhere; HTTPS only (plain HTTP on loopback). Documentation:
+  [Install the client agent](docs-site/docs/installation/client-agent.md) and the [command reference](docs-site/docs/cli/agent.mdx).
+- **Enrollment codes and devices (Central mode):** a signed-in user creates a one-time enrollment code in the browser (hashed, single
+  use, bound to the user, 15 minutes; installer codes 7 days; the help desk creates one on the server with
+  `contextindex agents codes create --user`), and the agent exchanges it for a `cid_` device token. Device tokens are stored as prefix and
+  SHA-256, checked on every request (a revocation or a disabled owner takes effect with the next request), accepted only on the agent
+  protocol `/api/agent/v1` (never for search, MCP or the HTTP API), rotated every 7 days with a 24-hour grace period; a reused
+  superseded token revokes the device. At most 5 devices per user; devices not seen for 90 days are revoked; deleting a user revokes the
+  user's devices. Users list, rename and revoke their devices, administrators every user's (metadata only); CLI
+  `contextindex agents codes create|revoke` and `agents devices list|rename|revoke`. Rate limits `agent-enroll` (per address and per
+  code) and `agent` (per device). The owner is notified of a new device (`agent.device_enrolled`).
+- **Content store and sync protocol:** a per-user, content-addressed store (`ContextIndex:ClientAgents:StorageDirectory`,
+  Brotli-compressed, one area per user named by a keyed hash of the user id) and the sync protocol: sessions with full manifests or
+  deltas (renames and deletes included), the missing content in pages, packs, resumable uploads, commit into a new manifest generation,
+  one device per folder with an explicit takeover, quotas and limits (5 GB per user, 50 MB per file by default) with clear refusals,
+  backpressure (`429`/`503` with `Retry-After`, `507` below `MinimumFreeSpaceMb`) and no cross-user hash lookup. The nightly
+  maintenance expires idle sessions, removes old generations and unused content, and marks folders whose content went missing for a full
+  resync. See [Client agent sync protocol](docs-site/docs/developer-guide/client-agent-protocol.md).
+- **Personal projects:** each synced folder becomes a folder of a personal project (random id `u-` and ten characters, its own SQLite
+  knowledge database, also on PostgreSQL installations), or of an existing one of the same owner. A commit queues an index run with the
+  trigger `client-sync` in a separate personal lane (one run at a time, 50 % CPU, 60 seconds debounce by default), so company projects
+  never wait; the `client-sync` connector reindexes only changed, renamed and deleted files. Removing a folder in the agent keeps the
+  server copy unless the user deletes it too.
+- **Privacy boundary for personal projects:** a personal project is read only by its owner, on every path: dashboard, search, project
+  endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs, diagnostics, admin pages, audit details and statistics.
+  Grants to all projects (`*`) and the Administrator role do not include it; the check is made once, where the access scope is
+  resolved. Ids that start with `u-` are reserved. Administrators see metadata only (owner, counts, bytes, state, run status); audit
+  entries, log entries and deliveries about a personal project keep its id but not its name or file names. Its folders, links and storage
+  are managed by the client agent only.
+- **Client agent pages and policy:** *Client agent* (`/account/agent`) offers the agent archive for the browser's operating system,
+  creates the enrollment code (shown once, with the enroll command and its expiry in the browser's time zone), lists the user's devices,
+  synced folders and storage. *Administration → Client agents* (`/admin/client-agents`) shows the overview of the personal areas
+  (metadata only), every device with revoke, and the policy (who may use it, quotas, limits, code and token lifetimes, personal indexing,
+  updates) with save, discard and field errors; also `GET`/`PUT /api/v1/admin/client-agents/policy` and
+  `contextindex agents policy show|set`. While the feature is off, administrators get one in-app notice (`agent.available`) and a
+  dismissible callout on the page.
+- **Audit and usage statistics:** the new audit channel `agent` and the actions `agent.policy-changed`, `agent.notice-raised`,
+  `agent.notice-dismissed`, `agent.code-created`, `agent.code-revoked`, `agent.enrollment-failed`, `agent.device-enrolled`,
+  `agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`, `agent.token-reuse-detected`, `agent.sync-started`,
+  `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`, `agent.source-added`, `agent.source-removed`,
+  `agent.source-taken-over` and `agent.blobs-collected` (per sync session with totals, never paths). Usage statistics count the policy
+  state, codes, enrollments, refusals, revocations, syncs, folders, the pages and the operating-system family of enrolled devices.
+- **Release and CI:** the release pipeline builds and checks the agent archive of each platform (`scripts/release/build-agent-artifact.sh`)
+  and requires it in the release (`check-checksums.py`); a new CI job runs the released agent executable against a real server on
+  Windows, Linux (x64 and ARM64) and macOS: enroll, add a folder, sync, search, change sync, watch mode and revocation (exit code 4),
+  plus a locked file and a long path on Windows, case variants on Linux and a Unicode NFD file name.
+
+### Changed
+
+- **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
+  (`SourceTreeWalker`) and the secret patterns (`SecretPatterns`) moved into `ContextIndex.Core`, next to the agent's protocol types and
+  path rules (`ClientPath`), so the client agent selects exactly the files the server indexes. Indexing behaves as before (parity
+  tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens.
+- **Plugin API 1.9:** the index run trigger `ClientSync` and the Git mode `ClientSync` are new (set by the server only; the CLI and
+  the project forms do not offer the Git mode).
+
 ## [0.9.0-beta.3] - 2026-12-10
 
 ### Highlights
@@ -59,6 +132,57 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Setup errors out of sight:** on the long setup page the result of a failed database test was out of view, so a setup in Docker
   seemed to fail without a reason. The result and every error now show in the current step, which scrolls to them and moves the focus
   there for screen readers.
+- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
+  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
+  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
+  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
+  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
+  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
+  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
+- **Client agent devices (off by default, Central mode):** a signed-in user creates a one-time enrollment code in the browser
+  (`POST /api/v1/account/agent/codes`; hashed, single use, bound to the user, 15 minutes, installer codes 7 days) and the agent exchanges it
+  for a `cid_` device token (`/api/agent/v1/enroll`, `hello`, `token/confirm`, `logout`). Device tokens are stored as prefix and
+  SHA-256, checked against the database on every request (a revocation or a disabled owner works with the next request), accepted only on
+  the agent protocol, rotated every 7 days with a 24-hour grace period, and a reused superseded token revokes the device. At most 5 devices
+  per user; devices not seen for 90 days are revoked; deleting a user revokes the user's devices. Users list, rename and revoke their
+  devices, administrators every user's (`/api/v1/admin/client-agents/devices`, metadata only). CLI: `contextindex agents codes create
+  --user` (on the server, for the help desk), `agents codes revoke`, `agents devices list|rename|revoke`. Rate limits `agent-enroll`
+  (per address and per code) and `agent` (per device). Audited (`agent.code-created`, `agent.code-revoked`,
+  `agent.enrollment-failed`, `agent.device-enrolled`, `agent.device-renamed`, `agent.device-revoked`, `agent.token-rotated`,
+  `agent.token-reuse-detected`), counted (`agent.code.*`, `agent.enroll.*`, `agent.device.revoked.*`, `agent.platform.*`) and
+  the owner is notified of a new device (`agent.device_enrolled`). Documentation: Administration > Client agents.
+- **Client agent content store and sync protocol (free core, off by default):** a per-user, content-addressed store
+  (`ContextIndex:ClientAgents:StorageDirectory`, Brotli-compressed, one area per user named by a keyed hash of the user id) and the sync
+  protocol under `/api/agent/v1` for device tokens: sessions with full manifests or deltas (renames and deletes included), the missing
+  content in pages, packs, resumable uploads of large files, commit into a new manifest generation, one device per folder with an explicit
+  takeover, quotas and limits (5 GB per user, 50 MB per file by default) with clear refusals, backpressure (`429`/`503` with
+  `Retry-After`, `507` below `MinimumFreeSpaceMb`), and no cross-user hash lookup. The nightly maintenance expires idle sessions, removes
+  old generations and unused content, and marks folders whose content went missing for a full resync; deleting a personal project
+  removes its content. Audited per session (`agent.sync-started`, `agent.sync-committed`, `agent.sync-rejected`, `agent.sync-aborted`,
+  `agent.source-taken-over`, `agent.blobs-collected`) and counted (`agent.sync.*`, `agent.source.taken-over`). See the new
+  [client agent sync protocol](docs-site/docs/developer-guide/client-agent-protocol.md) page.
+
+- **Privacy boundary for personal projects:** a personal project (filled by the client agent from one employee's computer) is read only
+  by its owner, on every path: dashboard, search, project endpoints, MCP tools, the CLI, chat, exports, reports, notifications, logs,
+  diagnostics, admin pages, audit details and statistics. Grants to all projects (`*`) and the Administrator role do not include it,
+  and the check is made once, where the access scope is resolved. Personal projects get random ids (`u-` and ten characters); ids that
+  start with `u-` are reserved and cannot be granted or used for a company project. Administrators see metadata only (owner, counts,
+  bytes, state, run status); audit entries, log entries and deliveries about a personal project keep the id but not its name or file
+  names. Its folders, links and storage are managed by the client agent only. Free in every edition.
+- **Personal projects are indexed from the synced folders (client agent).** The agent adds a folder with `POST /api/agent/v1/sources`
+  (a new personal project with its own SQLite knowledge database, also on PostgreSQL, or an existing one of the owner), lists them with
+  `GET` and stops syncing with `DELETE` (the server copy is kept unless `deleteProject=true` deletes its index and content). A commit
+  queues an index run with the trigger `ClientSync` in a separate personal lane of the indexing coordinator (one run at a time, 50 % CPU,
+  60 seconds debounce by default); the new `client-sync` connector reads the committed manifest generation, so only changed, renamed
+  and deleted files are reindexed. Results reach the owner only, in search, the AI chat and MCP. The folder status reports the last
+  run. Audited as `agent.source-added` and `agent.source-removed`. Free in every edition.
+
+### Changed
+
+- **Shared foundations for the client agent (internal):** the file selection (`FileSelectionRules`), the folder walk
+  (`SourceTreeWalker`) and the secret patterns (`SecretPatterns`) moved into `ContextIndex.Core`, next to the agent's protocol types and
+  path rules (`ClientPath`), so the coming client agent selects exactly the files the server indexes. Indexing behaves as before (parity
+  tests). The chat's and the log's secret redaction also recognise the `cid_` device tokens of the client agent.
 
 ## [0.9.0-beta.2] - 2026-12-10
 

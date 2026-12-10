@@ -182,6 +182,14 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
             catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("compositions", ex); }
             shots.Save();
         }
+        // The client agent pages in Central mode (DocsPartC.ClientAgent.cs; CONTEXTINDEX_DOCS_AREAS=client-agent runs only this host).
+        if (Area("client-agent") && Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_VARIANTS") is var agentVariants
+            && (agentVariants is null || agentVariants.Contains("client-agent", StringComparison.Ordinal)))
+        {
+            try { await CaptureClientAgentAsync(browser); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { Fail("client-agent", ex); }
+            shots.Save();
+        }
         if (failures.Count > 0)
         {
             log($"  {failures.Count} capture(s) failed:");
@@ -225,6 +233,7 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
         ["plugin-permissions"] = ["CapturePluginPermissionsAsync", "CapturePluginFeaturesAsync"],
         ["cloud-commerce"] = ["CaptureCloudCommerceAsync"],
         ["compositions"] = ["CaptureCompositionsAsync"],
+        ["client-agent"] = ["CaptureClientAgentAsync"],
     };
 
     private HashSet<string>? selectedMethods;

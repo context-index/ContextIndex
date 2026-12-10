@@ -53,7 +53,7 @@ kullanıldığı veya reddedildiği kaydedilir.
 |---|---|
 | <span class="ci-ui" data-key="Time">Zaman</span> | Olayın gerçekleştiği zaman, sunucunun saat diliminde gösterilir; araç ipucu UTC zamanını gösterir. |
 | <span class="ci-ui" data-key="Actor">Gerçekleştiren</span> | Eylemi gerçekleştiren: kullanıcının görünen adı; bir oturum açma oturumu kullanılmadığında altında kimlik bilgisi (`apikey:…`, `oauth:…`); sunucu eylemleri için `system`; komut satırı için `cli:<user>`; başarısız oturum açmalarda girilen kullanıcı adı (bilinmiyorsa `?`). |
-| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Kullanıcı arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Komut satırı</span> veya <span class="ci-ui" data-key="AuditChannelSystem">Sistem</span>; kanallar kaydedilmeye başlamadan önce yazılan kayıtlar için `–`. |
+| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Kullanıcı arayüzü</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Komut satırı</span>, <span class="ci-ui" data-key="AuditChannelSystem">Sistem</span> veya <span class="ci-ui" data-key="AuditChannelAgent">İstemci aracı</span>; kanallar kaydedilmeye başlamadan önce yazılan kayıtlar için `–`. |
 | <span class="ci-ui" data-key="Action">Eylem</span> | `login.failed` veya `permission.granted` gibi sabit bir kimlik; araç ipucu neyi kaydettiğini açıklar ([tüm eylemler](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Hedef</span> | Eylemin uygulandığı öğe: bir kullanıcı adı, proje, güvenlik sorumlusu (`User:…`, `Role:…`, `Group:…`), API anahtarı, ayar veya `–`. |
 | <span class="ci-ui" data-key="Result">Sonuç</span> | <span class="ci-ui" data-key="Success">Başarılı</span> veya <span class="ci-ui" data-key="Failure">Başarısız</span>. |
@@ -759,6 +759,30 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `usage-statistics.registration-failed` | Kullanım istatistikleri alıcısına kaydolma başarısız oldu. |
 | `usage-statistics.send-failed` | Kullanım istatistikleri raporunun gönderilmesi başarısız oldu. |
 | `usage-statistics.pruned` | Saklama süresini aşan kullanım istatistikleri verileri silindi. |
+
+**agent**
+
+| Eylem | Kaydedilenler |
+|---|---|
+| `agent.sync-started` | Bir istemci aracı, eşitlenen bir klasör için eşitleme oturumu açtı (tam bildirim veya değişiklikler, temel nesil). |
+| `agent.sync-committed` | Bir eşitleme oturumu tamamlandı: klasörün yeni nesli; dosyalar, baytlar, eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyalar ve yüklenen baytlarla (yalnızca sayılar, asla yollar değil). |
+| `agent.sync-rejected` | Bir eşitleme oturumu reddedildi (ilke kapalı, klasör askıya alınmış, duraklatılmış veya başka bir cihaz tarafından devralınmış, başka bir oturum açık, nesil çakışması, kota aşıldı, sunucu meşgul). |
+| `agent.sync-aborted` | Bir eşitleme oturumu aracısı tarafından iptal edildi veya etkinlik olmadan bir günün ardından süresi doldu (ayrılan alanı serbest bırakılır). |
+| `agent.blobs-collected` | İstemci aracının içerik deposu temizliği; süresi dolmuş hazırlık verilerini ve yüklemeleri, eski bildirim nesillerini ve artık hiçbir eşitlenen klasörün kullanmadığı içeriği kaldırdı (sayılar ve baytlar). |
+| `agent.source-taken-over` | Sahibin başka bir cihazı eşitlenen bir klasörü devraldı; önceki cihaz onu eşitlemeyi bırakır (kaynak ve hedef cihaz). |
+| `agent.source-added` | Bir istemci aracısı eşitlenen bir klasör ekledi: yeni bir kişisel proje (rastgele kimlik, kendi bilgi veritabanı) ya da sahibin mevcut bir kişisel projesinin klasörü (yalnızca kimlikler, asla adlar veya yollar). |
+| `agent.source-removed` | Bir istemci aracısı bir klasörü eşitlemeyi bıraktı: sunucudaki kopyası korunur (sahibi hâlâ içinde arama yapabilir) ya da dizini ve içeriğiyle birlikte silinir (son klasörüyse kişisel projeyle birlikte). |
+| `agent.policy-changed` | İstemci aracı ilkesi değiştirildi (etkinlik, izin verilen roller, gruplar ve kullanıcılar, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler: eski → yeni). |
+| `agent.notice-raised` | Yöneticilere istemci aracının kullanılabilir ve kapalı olduğu bir kez bildirildi (Central modu, ilke kapalı). |
+| `agent.notice-dismissed` | Bir yönetici, istemci aracı yönetim sayfasındaki istemci aracı bildirimini kapattı (özellik kapalıyken gösterilir). |
+| `agent.code-created` | İstemci aracı için tek kullanımlık bir kayıt kodu oluşturuldu (sahibi, amaç interactive veya installer, son geçerlilik; yalnızca karması saklanır). |
+| `agent.code-revoked` | Kullanılmamış bir kayıt kodu süresi dolmadan geri çekildi. |
+| `agent.enrollment-failed` | Bir istemci aracı kaydolamadı (geçersiz, süresi dolmuş veya daha önce kullanılmış kod, sahibi devre dışı veya izinli değil, cihaz sınırı, ilke kapalı). |
+| `agent.device-enrolled` | Bir istemci aracı sahibinin cihazı olarak kaydoldu (ad, platform, araç sürümü; cihaz belirteci araca yalnızca bir kez gösterilir). |
+| `agent.device-renamed` | Bir istemci aracı cihazının adı değiştirildi (eski → yeni ad). |
+| `agent.device-revoked` | Bir istemci aracı cihazı iptal edildi: cihaz belirteci hemen çalışmayı bırakır (sahibi, aracın oturumu kapatması, bir yönetici, kullanıcının ayrılması veya etkinsizlik nedeniyle). |
+| `agent.token-rotated` | Bir istemci aracı yenilenen cihaz belirtecini onayladı; önceki belirteç artık çalışmıyor. |
+| `agent.token-reuse-detected` | Yerine yenisi verilmiş bir cihaz belirteci yenilemeden sonra kullanıldı: cihaz iptal edildi (belirtecin kopyalandığından şüpheleniliyor). |
 
 Yeniden adlandırılan eylemler (eski kayıtlar eski adı korur; filtreler her ikisini de bulur): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

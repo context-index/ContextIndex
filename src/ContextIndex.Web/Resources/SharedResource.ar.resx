@@ -7875,6 +7875,17 @@
   <data name="UsageStatsPluginSharingTotals" xml:space="preserve"><value>ضمن مجاميع المكوّنات الإضافية الخارجية</value></data>
   <data name="EmbHwNvidiaWsl2" xml:space="preserve"><value>يصل WSL 2 إلى بطاقة NVIDIA عبر مشغّل Windows. لا يعرض Vulkan هناك سوى مُصيِّر برمجي، لذلك لا تستطيع المحادثة المحلية عبر Vulkan ولا تضمينات WebGPU استخدام البطاقة، ولا يغيّر تثبيت مشغّل لينكس هذا الوضع. وتبيّن حالة حزمة التسريع (حزمة NVIDIA CUDA) ما إذا كانت تدعم WSL 2.</value></data>
   <data name="EmbHwGpuNvmlOnly" xml:space="preserve"><value>عُثر عليها عبر مشغّل NVIDIA (NVML) وليس عبر Vulkan: لا يستطيع استخدامها سوى حزمة تسريع</value></data>
+  <data name="AuditChannelAgent" xml:space="preserve"><value>وكيل العميل</value></data>
+  <data name="NtfBody_agent_available" xml:space="preserve"><value>يمكن للموظفين مزامنة المجلدات من حواسيبهم إلى مشاريع شخصية خاصة. ويظل وكيل العميل معطَّلًا إلى أن يشغّله أحد المسؤولين في سياسة وكيل العميل.</value></data>
+  <data name="NtfTitle_agent_available" xml:space="preserve"><value>وكيل العميل متاح وهو معطَّل حاليًا</value></data>
+  <data name="NtfType_agent_available" xml:space="preserve"><value>وكيل العميل متاح</value></data>
+  <data name="Svc_AgentPolicyEntryInvalid" xml:space="preserve"><value>'{0}' ليس إدخالًا صالحًا (من 1 إلى 256 حرفًا دون أحرف تحكم أو مسافات في البداية أو النهاية)، أو أنه مُدرَج مرتين.</value></data>
+  <data name="Svc_AgentPolicyOptionInvalid" xml:space="preserve"><value>'{0}' ليست من القيم المسموح بها: {1}.</value></data>
+  <data name="Svc_AgentPolicyQuotaBelowFileSize" xml:space="preserve"><value>يجب ألا تقل حصة التخزين لكل مستخدم عن الحد الأقصى لحجم الملف.</value></data>
+  <data name="Svc_AgentPolicyRoleInvalid" xml:space="preserve"><value>'{0}' ليس دورًا (Administrator أو Maintainer أو Reader)، أو أنه مُدرَج مرتين.</value></data>
+  <data name="Svc_AgentPolicyTooManyEntries" xml:space="preserve"><value>يُسمح بـ {0} إدخال كحد أقصى.</value></data>
+  <data name="Svc_AgentPolicyVersionInvalid" xml:space="preserve"><value>'{0}' ليس رقم إصدار (مثل 1.2.0).</value></data>
+  <data name="Trigger_ClientSync" xml:space="preserve"><value>مزامنة وكيل العميل</value></data>
   <data name="SetupSteps" xml:space="preserve"><value>خطوات الإعداد</value></data>
   <data name="SetupStepUsage" xml:space="preserve"><value>إحصاءات الاستخدام</value></data>
   <data name="SetupMoreHelp" xml:space="preserve"><value>مزيد من المساعدة</value></data>
@@ -7891,4 +7902,157 @@
   <data name="SetupHostNoteHost" xml:space="preserve"><value>أدخل host.docker.internal في حقل المضيف. وعلى Linux شغّل الحاوية أيضًا مع --add-host=host.docker.internal:host-gateway (في Compose: extra_hosts).</value></data>
   <data name="SetupHostNoteDirectTitle" xml:space="preserve"><value>ContextIndex مثبّت مباشرة على الجهاز</value></data>
   <data name="SetupHostNoteDirect" xml:space="preserve"><value>عند التثبيت بحزمة msi أو pkg أو deb أو rpm أو من الأرشيف: يصلح localhost إذا كان PostgreSQL يعمل على الجهاز نفسه.</value></data>
+  <data name="Svc_PersonalProjectIdReserved" xml:space="preserve"><value>معرّفات المشاريع التي تبدأ بـ 'u-' محجوزة للمشاريع الشخصية.</value></data>
+  <data name="Svc_PersonalProjectFoldersFixed" xml:space="preserve"><value>المشروع '{0}' مشروع شخصي: لا يدير مجلداته وروابطه إلا وكيل العميل.</value></data>
+  <data name="Svc_ClientSyncFolderNotAllowed" xml:space="preserve"><value>لا يضيف المجلدات التي يزامنها وكيل العميل إلا وكيل العميل نفسه.</value></data>
+  <data name="Svc_AgentNotAvailable" xml:space="preserve"><value>لا يتوفر وكيل العميل إلا على خادم يعمل في الوضع المركزي.</value></data>
+  <data name="Svc_AgentPolicyDisabled" xml:space="preserve"><value>وكيل العميل معطَّل على هذا الخادم. اطلب من أحد المسؤولين تشغيله.</value></data>
+  <data name="Svc_AgentUserNotAllowed" xml:space="preserve"><value>لا تسمح سياسة وكيل العميل لهذا المستخدم باستخدام وكيل العميل.</value></data>
+  <data name="Svc_AgentCodeInvalid" xml:space="preserve"><value>رمز التسجيل غير صالح أو انتهت صلاحيته أو سبق استخدامه. أنشئ رمزًا جديدًا في حسابك.</value></data>
+  <data name="Svc_AgentCodeNotFound" xml:space="preserve"><value>لم يُعثر على رمز التسجيل.</value></data>
+  <data name="Svc_AgentCodeOtherUsersAdminOnly" xml:space="preserve"><value>لا يمكن إلا للمسؤولين إنشاء رموز تسجيل لمستخدمين آخرين.</value></data>
+  <data name="Svc_AgentDeviceLimit" xml:space="preserve"><value>لدى هذا الحساب بالفعل {0} من الأجهزة المتصلة، وهو الحد الأقصى. أزل جهازًا من حسابك أولًا.</value></data>
+  <data name="Svc_AgentDeviceNotFound" xml:space="preserve"><value>لم يُعثر على الجهاز.</value></data>
+  <data name="Svc_AgentDeviceNameInvalid" xml:space="preserve"><value>يجب أن يتكون اسم الجهاز من 1 إلى 64 حرفًا دون أحرف تحكم.</value></data>
+  <data name="Svc_AgentFieldInvalid" xml:space="preserve"><value>الحقل {0} مطلوب، ولا يجوز أن يتجاوز {1} حرفًا.</value></data>
+  <data name="Svc_AgentTokenNotCurrent" xml:space="preserve"><value>أكِّد التدوير باستخدام الرمز المميز الجديد للجهاز.</value></data>
+  <data name="Svc_AgentTooOld" xml:space="preserve"><value>هذا الوكيل ({0}) أقدم من أقدم إصدار يقبله الخادم ({1}). حدِّث الوكيل.</value></data>
+  <data name="NtfType_agent_device_enrolled" xml:space="preserve"><value>جهاز جديد لوكيل العميل</value></data>
+  <data name="NtfTitle_agent_device_enrolled" xml:space="preserve"><value>اتصال جهاز جديد {0}</value></data>
+  <data name="NtfBody_agent_device_enrolled" xml:space="preserve"><value>تم ربط وكيل عميل بحسابك. إذا لم تكن أنت من فعل ذلك، فأبطل الجهاز.</value></data>
+  <data name="NavClientAgent" xml:space="preserve"><value>وكيل العميل</value></data>
+  <data name="NavClientAgents" xml:space="preserve"><value>وكلاء العملاء</value></data>
+  <data name="GsActionConnectComputer" xml:space="preserve"><value>ربط حاسوب</value></data>
+  <data name="AgentPageSubtitle" xml:space="preserve"><value>يرفع وكيل العميل مجلدات من حاسوبك إلى مشاريع شخصية لا يستطيع البحث فيها أحد سواك.</value></data>
+  <data name="AgentOpenGuide" xml:space="preserve"><value>الدليل</value></data>
+  <data name="AgentUnavailableTitle" xml:space="preserve"><value>وكيل العميل غير متاح</value></data>
+  <data name="AgentNotOffered" xml:space="preserve"><value>لا يقدّم هذا الخادم وكيل العميل، فهو متاح فقط على خادم الفريق (الوضع المركزي).</value></data>
+  <data name="AgentDisabledForUser" xml:space="preserve"><value>لم يفعّل أي مسؤول وكيل العميل بعد. تبقى أجهزتك ومجلداتك مدرجة أدناه.</value></data>
+  <data name="AgentNotAllowed" xml:space="preserve"><value>لا تشمل سياسة وكيل العميل حسابك. اطلب الوصول من أحد المسؤولين.</value></data>
+  <data name="AgentDownloadTitle" xml:space="preserve"><value>التنزيل</value></data>
+  <data name="AgentDownloadHint" xml:space="preserve"><value>وكيل العميل المطابق لرقم إصدار هذا الخادم. فك ضغط الأرشيف وشغّل contextindex-agent من الطرفية.</value></data>
+  <data name="AgentDownloadFor" xml:space="preserve"><value>تنزيل لنظام {0} ({1})</value></data>
+  <data name="AgentDownloadOther" xml:space="preserve"><value>منصات أخرى</value></data>
+  <data name="AgentDownloadVerify" xml:space="preserve"><value>تحقّق من الملف الذي نزّلته بمقارنته بملف المجاميع الاختبارية للإصدار:</value></data>
+  <data name="AgentConnectTitle" xml:space="preserve"><value>ربط حاسوب</value></data>
+  <data name="AgentConnectHint" xml:space="preserve"><value>أنشئ رمز تسجيل لمرة واحدة وأدخله في وكيل العميل. يبقى الرمز صالحًا مدة {0} دقيقة ويعمل مرة واحدة.</value></data>
+  <data name="AgentCreateCode" xml:space="preserve"><value>إنشاء رمز تسجيل</value></data>
+  <data name="AgentDeviceLimitReached" xml:space="preserve"><value>بلغت الحد الأقصى البالغ {0} من الأجهزة. أبطل جهازًا لربط حاسوب آخر.</value></data>
+  <data name="AgentCodeOnce" xml:space="preserve"><value>يظهر الرمز الآن فقط. استخدمه قبل انتهاء صلاحيته.</value></data>
+  <data name="AgentEnrollmentCode" xml:space="preserve"><value>رمز التسجيل</value></data>
+  <data name="AgentCopyCode" xml:space="preserve"><value>نسخ الرمز</value></data>
+  <data name="AgentCodeValidUntil" xml:space="preserve"><value>صالح حتى {0}.</value></data>
+  <data name="AgentEnrollCommand" xml:space="preserve"><value>شغّل على حاسوبك</value></data>
+  <data name="AgentShowQrCode" xml:space="preserve"><value>عرض كرمز QR</value></data>
+  <data name="AgentWithdrawCode" xml:space="preserve"><value>سحب الرمز</value></data>
+  <data name="AgentCodeDone" xml:space="preserve"><value>تم</value></data>
+  <data name="AgentCodeWithdrawn" xml:space="preserve"><value>سُحب رمز التسجيل.</value></data>
+  <data name="AgentDevicesTitle" xml:space="preserve"><value>أجهزتي</value></data>
+  <data name="AgentDevicesHint" xml:space="preserve"><value>الحواسيب المرتبطة بوكيل العميل. يؤدي إبطال جهاز إلى إيقاف مزامنته فورًا.</value></data>
+  <data name="AgentShowRevoked" xml:space="preserve"><value>عرض الأجهزة المُبطَلة</value></data>
+  <data name="AgentPlatform" xml:space="preserve"><value>المنصة</value></data>
+  <data name="AgentVersion" xml:space="preserve"><value>رقم إصدار الوكيل</value></data>
+  <data name="AgentLastSeen" xml:space="preserve"><value>آخر ظهور</value></data>
+  <data name="AgentRename" xml:space="preserve"><value>إعادة التسمية</value></data>
+  <data name="AgentRenameNamed" xml:space="preserve"><value>إعادة تسمية الجهاز {0}</value></data>
+  <data name="AgentRevokeNamed" xml:space="preserve"><value>إبطال الجهاز {0}</value></data>
+  <data name="AgentNoDevices" xml:space="preserve"><value>لا توجد أجهزة بعد</value></data>
+  <data name="AgentNoDevicesHint" xml:space="preserve"><value>أنشئ رمز تسجيل واربط حاسوبك الأول.</value></data>
+  <data name="AgentFoldersTitle" xml:space="preserve"><value>المجلدات المتزامنة</value></data>
+  <data name="AgentFoldersHint" xml:space="preserve"><value>المجلدات التي يزامنها وكيل العميل في مشاريعك الشخصية. لا يستطيع رؤيتها والبحث فيها أحد سواك.</value></data>
+  <data name="AgentFolder" xml:space="preserve"><value>المجلد</value></data>
+  <data name="AgentDevice" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="AgentLastSync" xml:space="preserve"><value>آخر مزامنة</value></data>
+  <data name="AgentSyncState" xml:space="preserve"><value>المزامنة</value></data>
+  <data name="AgentIndexState" xml:space="preserve"><value>الفهرس</value></data>
+  <data name="AgentNeverSynced" xml:space="preserve"><value>لم تتم المزامنة بعد</value></data>
+  <data name="AgentNoFolders" xml:space="preserve"><value>لا توجد مجلدات متزامنة</value></data>
+  <data name="AgentNoFoldersHint" xml:space="preserve"><value>أضف مجلدًا على حاسوبك باستخدام contextindex-agent add &lt;folder&gt;.</value></data>
+  <data name="AgentProjectsWithoutFolders" xml:space="preserve"><value>مشاريع شخصية بلا مجلد متزامن:</value></data>
+  <data name="AgentStorageTitle" xml:space="preserve"><value>التخزين</value></data>
+  <data name="AgentStorageUsed" xml:space="preserve"><value>التخزين المستخدم</value></data>
+  <data name="AgentStorageOf" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="AgentStorageFiles" xml:space="preserve"><value>الملفات المتزامنة: {0}</value></data>
+  <data name="AgentRenameDevice" xml:space="preserve"><value>إعادة تسمية الجهاز</value></data>
+  <data name="AgentDeviceRenamed" xml:space="preserve"><value>أُعيدت تسمية الجهاز إلى {0}.</value></data>
+  <data name="AgentRevokeConfirm" xml:space="preserve"><value>هل تريد إبطال الجهاز {0}؟ سيتوقف وكيل العميل فيه عن المزامنة فورًا، ولاستخدامه مجددًا اربطه برمز تسجيل جديد.</value></data>
+  <data name="AgentDeviceRevokedToast" xml:space="preserve"><value>أُبطل الجهاز {0}.</value></data>
+  <data name="AgentState_active" xml:space="preserve"><value>نشط</value></data>
+  <data name="AgentState_paused" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
+  <data name="AgentState_suspended" xml:space="preserve"><value>معلّق</value></data>
+  <data name="AgentState_quota-exceeded" xml:space="preserve"><value>تجاوز الحصة</value></data>
+  <data name="AgentState_resync-required" xml:space="preserve"><value>يلزم إجراء مزامنة كاملة</value></data>
+  <data name="AgentAdminSubtitle" xml:space="preserve"><value>يزامن الموظفون مجلدات من حواسيبهم إلى مشاريع شخصية خاصة. ترى الأجهزة والاستخدام، ولا ترى محتواها أبدًا.</value></data>
+  <data name="AgentAdminNotOffered" xml:space="preserve"><value>وكيل العميل متاح فقط على خادم الفريق (الوضع المركزي). يعمل هذا الخادم في الوضع المحلي.</value></data>
+  <data name="AgentNoticeTitle" xml:space="preserve"><value>جديد: وكيل العميل (معطَّل)</value></data>
+  <data name="AgentNoticeBody" xml:space="preserve"><value>يتيح وكيل العميل للموظفين مزامنة مجلدات من حواسيبهم إلى مشاريع شخصية لا يستطيع البحث فيها غيرهم. يبقى معطَّلًا إلى أن تفعّله في السياسة وتحدد من يحق له استخدامه.</value></data>
+  <data name="AgentNoticeOpenPolicy" xml:space="preserve"><value>فتح السياسة</value></data>
+  <data name="AgentNoticeDocs" xml:space="preserve"><value>التوثيق</value></data>
+  <data name="AgentNoticeDismiss" xml:space="preserve"><value>إخفاء</value></data>
+  <data name="AgentTabOverview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="AgentTabDevices" xml:space="preserve"><value>الأجهزة</value></data>
+  <data name="AgentTabPolicy" xml:space="preserve"><value>السياسة</value></data>
+  <data name="AgentStatDevices" xml:space="preserve"><value>الأجهزة</value></data>
+  <data name="AgentStatActive24h" xml:space="preserve"><value>نشطة خلال 24 ساعة</value></data>
+  <data name="AgentStatUsers" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="AgentStatFolders" xml:space="preserve"><value>المجلدات المتزامنة</value></data>
+  <data name="AgentStatStorage" xml:space="preserve"><value>التخزين</value></data>
+  <data name="AgentStatProblems" xml:space="preserve"><value>مجلدات بها مشكلات</value></data>
+  <data name="AgentAreasTitle" xml:space="preserve"><value>المساحات الشخصية</value></data>
+  <data name="AgentAreasHint" xml:space="preserve"><value>لكل مستخدم: الأعداد والتخزين فقط. تبقى أسماء المشاريع الشخصية ومساراتها ومحتواها خاصة.</value></data>
+  <data name="AgentPersonalProjects" xml:space="preserve"><value>المشاريع الشخصية</value></data>
+  <data name="AgentNoAreas" xml:space="preserve"><value>لا توجد مساحات شخصية بعد</value></data>
+  <data name="AgentAllDevices" xml:space="preserve"><value>جميع الأجهزة</value></data>
+  <data name="AgentAllDevicesHint" xml:space="preserve"><value>أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط). يؤدي إبطال جهاز إلى إيقاف مزامنته فورًا.</value></data>
+  <data name="AgentFilterByUser" xml:space="preserve"><value>تصفية حسب المستخدم أو الجهاز</value></data>
+  <data name="AgentNoDevicesAdmin" xml:space="preserve"><value>لا توجد أجهزة لوكيل العميل</value></data>
+  <data name="AgentAdminRevokeConfirm" xml:space="preserve"><value>هل تريد إبطال الجهاز {0} التابع لـ {1}؟ سيتوقف وكيل العميل فيه عن المزامنة فورًا.</value></data>
+  <data name="AgentPolicyAccess" xml:space="preserve"><value>الوصول</value></data>
+  <data name="AgentPolicyAccessHint" xml:space="preserve"><value>معطَّل افتراضيًا. عند تفعيله يحق لكل مستخدم نشط ربط حواسيب ما لم تقيّد ذلك حسب الدور أو المجموعة أو المستخدم.</value></data>
+  <data name="AgentPolicyEnabled" xml:space="preserve"><value>تفعيل وكيل العميل</value></data>
+  <data name="AgentPolicyEnabledHint" xml:space="preserve"><value>يمكن للمستخدمين إنشاء رموز تسجيل، ويمكن للوكلاء المرتبطين المزامنة.</value></data>
+  <data name="AgentPolicyAllowedRoles" xml:space="preserve"><value>الأدوار المسموح بها</value></data>
+  <data name="AgentPolicyAllowedRolesHint" xml:space="preserve"><value>عدم تحديد أي دور يعني عدم التقييد حسب الدور</value></data>
+  <data name="AgentPolicyAllowedGroups" xml:space="preserve"><value>المجموعات المسموح بها</value></data>
+  <data name="AgentPolicyAllowedUsers" xml:space="preserve"><value>المستخدمون المسموح لهم</value></data>
+  <data name="AgentPolicyOnePerLine" xml:space="preserve"><value>مجموعة واحدة من موفر الهوية في كل سطر.</value></data>
+  <data name="AgentPolicyAllowedUsersHint" xml:space="preserve"><value>اسم مستخدم أو معرّف مستخدم واحد في كل سطر.</value></data>
+  <data name="AgentPolicyLimits" xml:space="preserve"><value>الحدود</value></data>
+  <data name="AgentPolicyLimitsHint" xml:space="preserve"><value>التخزين والأعداد لكل مستخدم.</value></data>
+  <data name="AgentPolicyQuota" xml:space="preserve"><value>حصة التخزين لكل مستخدم</value></data>
+  <data name="AgentPolicyMaxFileSize" xml:space="preserve"><value>أكبر حجم للملف</value></data>
+  <data name="AgentPolicyMaxFiles" xml:space="preserve"><value>الملفات لكل مجلد</value></data>
+  <data name="AgentPolicyMaxFolders" xml:space="preserve"><value>المجلدات المتزامنة لكل مستخدم</value></data>
+  <data name="AgentPolicyMaxDevices" xml:space="preserve"><value>الأجهزة لكل مستخدم</value></data>
+  <data name="AgentPolicyFiles" xml:space="preserve"><value>الملفات</value></data>
+  <data name="AgentPolicyFilesHint" xml:space="preserve"><value>ما يتركه وكيل العميل على الحاسوب.</value></data>
+  <data name="AgentPolicyExclusions" xml:space="preserve"><value>استثناءات إضافية</value></data>
+  <data name="AgentPolicyExclusionsHint" xml:space="preserve"><value>نمط واحد في كل سطر بصيغة .gitignore، إضافةً إلى الاستثناءات العامة للخادم.</value></data>
+  <data name="AgentPolicySecretScan" xml:space="preserve"><value>الملفات التي يبدو أنها تحتوي على سر</value></data>
+  <data name="AgentSecretScan_skip" xml:space="preserve"><value>تخطٍّ وإبلاغ (لا يغادر شيء الحاسوب)</value></data>
+  <data name="AgentSecretScan_warn" xml:space="preserve"><value>رفع مع تحذير</value></data>
+  <data name="AgentSecretScan_off" xml:space="preserve"><value>دون فحص الأسرار</value></data>
+  <data name="AgentPolicyLifetimes" xml:space="preserve"><value>الرموز والأجهزة</value></data>
+  <data name="AgentPolicyLifetimesHint" xml:space="preserve"><value>مدة صلاحية الرموز ورموز الأجهزة المميزة.</value></data>
+  <data name="AgentPolicyCodeMinutes" xml:space="preserve"><value>مدة صلاحية رمز التسجيل (بالدقائق)</value></data>
+  <data name="AgentPolicyInstallerDays" xml:space="preserve"><value>مدة صلاحية رمز المثبّت (بالأيام)</value></data>
+  <data name="AgentPolicyTokenRotation" xml:space="preserve"><value>تدوير رموز الأجهزة المميزة بعد (أيام)</value></data>
+  <data name="AgentPolicyInactiveDays" xml:space="preserve"><value>إبطال الأجهزة غير النشطة بعد (أيام)</value></data>
+  <data name="AgentPolicyOffboarding" xml:space="preserve"><value>الاحتفاظ بمساحة المستخدم المحذوف (أيام)</value></data>
+  <data name="AgentPolicyIndexing" xml:space="preserve"><value>الفهرسة الشخصية</value></data>
+  <data name="AgentPolicyIndexingHint" xml:space="preserve"><value>تُفهرَس المشاريع الشخصية في مسار مستقل، فلا تُحرم مشاريع الشركة أبدًا من الموارد.</value></data>
+  <data name="AgentPolicyConcurrentRuns" xml:space="preserve"><value>التشغيلات الشخصية المتزامنة</value></data>
+  <data name="AgentPolicyCpu" xml:space="preserve"><value>حصة المعالج</value></data>
+  <data name="AgentPolicyDebounce" xml:space="preserve"><value>الانتظار بعد المزامنة</value></data>
+  <data name="AgentPolicyStorage" xml:space="preserve"><value>قاعدة بيانات المشروع الشخصي</value></data>
+  <data name="AgentStorage_sqlite" xml:space="preserve"><value>قاعدة بيانات SQLite مخصصة</value></data>
+  <data name="AgentStorage_default" xml:space="preserve"><value>الإعداد الافتراضي للتثبيت</value></data>
+  <data name="AgentPolicyUpdates" xml:space="preserve"><value>التحديثات</value></data>
+  <data name="AgentPolicyAutoUpdate" xml:space="preserve"><value>تحديثات الوكيل</value></data>
+  <data name="AgentAutoUpdate_off" xml:space="preserve"><value>معطَّل</value></data>
+  <data name="AgentAutoUpdate_notify" xml:space="preserve"><value>إشعار</value></data>
+  <data name="AgentAutoUpdate_auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="AgentPolicyMinimumVersion" xml:space="preserve"><value>أدنى رقم إصدار للوكيل</value></data>
+  <data name="AgentPolicyMinimumVersionHint" xml:space="preserve"><value>تُرفض الوكلاء الأقدم. فارغ: أي رقم إصدار.</value></data>
+  <data name="AgentPolicySaved" xml:space="preserve"><value>حُفظت سياسة وكيل العميل.</value></data>
 </root>

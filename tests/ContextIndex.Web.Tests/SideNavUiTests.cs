@@ -31,8 +31,8 @@ public sealed class SideNavUiTests : IAsyncDisposable
         ("Monitoring", ["/indexing", "/operations", "/monitoring/system", "/monitoring/mcp", "/monitoring/chat", "/monitoring/api", "/monitoring/tokens", "/monitoring/search",
             "/reports", "/account/usage", "/account/notifications"]),
         ("NavAi", ["/admin/models", "/admin/ai-models", "/monitoring/models"]),
-        ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/admin/oauth-clients"]),
-        ("Administration", ["/admin/plugins", "/admin/users", "/admin/sign-in", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/observability", "/admin/logs", "/admin/notifications", "/admin/database-connections",
+        ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/account/agent", "/admin/oauth-clients"]),
+        ("Administration", ["/admin/plugins", "/admin/users", "/admin/sign-in", "/admin/client-agents", "/admin/audit", "/admin/diagnostics", "/admin/monitoring", "/admin/observability", "/admin/logs", "/admin/notifications", "/admin/database-connections",
             "/admin/database", "/admin/settings", "/admin/usage-statistics", "/admin/updates"]),
     ];
 
@@ -40,7 +40,7 @@ public sealed class SideNavUiTests : IAsyncDisposable
     [
         ("NavWorkspace", ["/", "/projects", "/search", "/explore", "/impact", "/graph", "/chat", "/support", "/release-notes"]),
         ("Monitoring", ["/indexing", "/reports", "/account/usage", "/account/notifications"]),
-        ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys"]),
+        ("NavDevelopers", ["/developers", "/api/docs", "/account/api-keys", "/account/agent"]),
     ];
 
     public SideNavUiTests()

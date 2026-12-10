@@ -1553,4 +1553,24 @@ déclarations sont une couche d'approbation et de règles, pas un bac à sable.<
   <data name="One_entry_per_device_bd382ad0" xml:space="preserve"><value>Une entrée par appareil et par pack qui le prend en charge tant que le pack n'est pas installé ou pas actif (rien tant que les plugins sont désactivés). 'action' vaut install (ouvrir le pack dans la boutique de plugins), activate (le pack est installé mais pas actif) ou docs (l'installation de plugins est désactivée). 'dismissal' vaut none, not-now (jusqu'à 'dismissedUntil') ou for-good. 'key' est ce que prend l'appel de masquage.</value></data>
   <data name="Show_every_dismissed_acceleration_5986e080" xml:space="preserve"><value>Affiche de nouveau chaque suggestion de pack d'accélération masquée par cet utilisateur.</value></data>
   <data name="The_acceleration_packs_suggested_70969d9a" xml:space="preserve"><value>Les packs d'accélération suggérés pour les GPU et NPU de cette machine, avec l'état de masquage de l'utilisateur appelant.</value></data>
+  <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>Agent client</value></data>
+  <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>Créer un code d'inscription à usage unique pour l'agent client (sessions de navigateur uniquement ; le code n'est renvoyé qu'une fois).</value></data>
+  <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>Les appareils de l'agent client de tous les utilisateurs (métadonnées uniquement : propriétaire, nom, plateforme, version de l'agent, inscription, dernière activité, révocation).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>Renommer l'un de vos appareils de l'agent client (journalisé ancien → nouveau).</value></data>
+  <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>Révoquer l'appareil de l'agent client de n'importe quel utilisateur : son jeton d'appareil cesse de fonctionner dès sa prochaine requête.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>Révoquer l'un de vos appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête.</value></data>
+  <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Retirer un code d'inscription inutilisé avant son expiration.</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Vos appareils de l'agent client : nom, plateforme, version de l'agent, dernière activité, mode d'inscription (les appareils révoqués avec includeRevoked=true).</value></data>
+  <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (par défaut) est valable pendant les minutes de la stratégie de l'agent client, installer pendant ses jours. Le code fonctionne une seule fois, uniquement pour l'appelant, et seulement tant que la stratégie de l'agent client est activée et autorise l'appelant.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>Remplace la stratégie de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>La stratégie de l'agent client : activé ou non, qui peut l'utiliser, quotas et limites, exclusions, recherche de secrets, durée de validité des codes et des jetons, indexation personnelle, mises à jour.</value></data>
+  <data name="A_code_for_an_31b2520c" xml:space="preserve"><value>Un code pour un programme d&apos;installation (valable quelques jours)</value></data>
+  <data name="A_code_to_type_ecd98842" xml:space="preserve"><value>Un code à saisir ou à coller sur votre ordinateur (valable quelques minutes)</value></data>
+  <data name="A_new_device_name_7e3dc468" xml:space="preserve"><value>Un nouveau nom d&apos;appareil</value></data>
+  <data name="Also_list_revoked_devices_ab7dd3c7" xml:space="preserve"><value>Lister aussi les appareils révoqués.</value></data>
+  <data name="Client_agent_device_id_de3b2dae" xml:space="preserve"><value>Id de l&apos;appareil de l&apos;agent client (id dans la liste des appareils).</value></data>
+  <data name="Defaults_off_a47ab522" xml:space="preserve"><value>Valeurs par défaut (désactivé)</value></data>
+  <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>Id du code d&apos;inscription (id dans la réponse qui a créé le code ; pas le code lui-même).</value></data>
+  <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Activé pour les membres d&apos;un groupe</value></data>
+  <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Uniquement les appareils de cet utilisateur : id ou nom d&apos;utilisateur.</value></data>
 </root>

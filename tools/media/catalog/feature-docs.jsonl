@@ -1,7 +1,8 @@
 {"feature": "account", "page": "about/accessibility", "rules": ["child account.auth-layout"]}
+{"feature": "account", "page": "administration/client-agents", "rules": ["child account.agent","child account.agent.availability","child account.agent.connect"]}
 {"feature": "account", "page": "administration/configuration-reference", "rules": ["child account.login.external","child account.login.session"]}
 {"feature": "account", "page": "administration/database", "rules": ["child account.setup.database.postgres-form.database-name","child account.setup.database.postgres-form.help","child account.setup.database.postgres-form.test"]}
-{"feature": "account", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.setup.administrator.password"]}
+{"feature": "account", "page": "administration/database-connections", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "administration/notifications", "rules": ["child account.forgot-password","child account.login.forgot-password-link","child account.notifications"]}
 {"feature": "account", "page": "administration/oauth-clients", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle","child account.consent"]}
 {"feature": "account", "page": "administration/observability", "rules": ["child account.notifications.admin-link","child account.notifications.quiet-hours.save-bar.discard","child account.usage.chat"]}
@@ -10,7 +11,6 @@
 {"feature": "account", "page": "administration/plugins", "rules": ["child account.api-keys.list","child account.api-keys.list.revoke","child account.api-keys.list.status"]}
 {"feature": "account", "page": "administration/running-as-a-service", "rules": ["child account.setup.token.request"]}
 {"feature": "account", "page": "administration/security-hardening", "rules": ["child account.login.session","child account.setup.database.postgres-form.tls"]}
-{"feature": "account", "page": "administration/settings", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account", "page": "administration/sign-in-methods", "rules": ["child account.profile.security.methods","child account.two-factor.setup","child account.two-factor.setup.authenticator"]}
 {"feature": "account", "page": "administration/single-sign-on", "rules": ["child account.auth-layout.theme-toggle","child account.login","child account.login.error"]}
 {"feature": "account", "page": "administration/usage-statistics", "rules": ["child account.setup.usage-statistics","child account.setup.usage-statistics.preview","child account.setup.usage.choice"]}
@@ -20,6 +20,7 @@
 {"feature": "account", "page": "getting-started/first-run-setup", "rules": ["child account.auth-layout.theme-toggle","child account.profile.password","child account.profile.password.confirm-password"]}
 {"feature": "account", "page": "getting-started/quick-start", "rules": ["child account.auth-layout.theme-toggle","child account.setup","child account.setup.administrator"]}
 {"feature": "account", "page": "http-api/authentication", "rules": ["child account.login.session"]}
+{"feature": "account", "page": "installation/client-agent", "rules": ["child account.agent","child account.agent.connect.create-code","child account.agent.devices"]}
 {"feature": "account", "page": "installation/docker", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "installation/postgresql", "rules": ["child account.setup.administrator.password","child account.setup.database.postgres-form.host","child account.setup.database.postgres-form.password"]}
 {"feature": "account", "page": "installation/upgrading", "rules": ["child account.setup.database.postgres-form.user"]}
@@ -29,29 +30,69 @@
 {"feature": "account", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
 {"feature": "account", "page": "troubleshooting/pgvector-not-available", "rules": ["child account.setup","child account.setup.connector-checks"]}
 {"feature": "account", "page": "troubleshooting/postgresql-connection", "rules": ["child account.setup.connector-checks","child account.setup.database.postgres-form.result","child account.setup.database.postgres-form.tls"]}
-{"feature": "account", "page": "troubleshooting/sign-in-problems", "rules": ["child account.api-keys.list","child account.api-keys.list.status","child account.auth-layout.busy-mark"]}
+{"feature": "account", "page": "troubleshooting/sign-in-problems", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle","child account.denied"]}
 {"feature": "account", "page": "user-guide/ai-chat", "rules": ["child account.consent.mcp-write","child account.usage.chat","child account.usage.tabs"]}
 {"feature": "account", "page": "user-guide/api-access", "rules": ["child account.api-keys","child account.api-keys.create","child account.api-keys.create.access"]}
 {"feature": "account", "page": "user-guide/api-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
+{"feature": "account", "page": "user-guide/client-agent", "rules": ["child account.agent","child account.agent.availability","child account.agent.connect"]}
 {"feature": "account", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
 {"feature": "account", "page": "user-guide/interface", "rules": ["child account.auth-layout","child account.auth-layout.theme-toggle","child account.notifications"]}
 {"feature": "account", "page": "user-guide/mcp-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
 {"feature": "account", "page": "user-guide/my-notifications", "rules": ["child account.notifications","child account.notifications.admin-link","child account.notifications.announcer"]}
 {"feature": "account", "page": "user-guide/my-usage", "rules": ["child account.usage","child account.usage.chat","child account.usage.header"]}
 {"feature": "account", "page": "user-guide/overview", "rules": ["child account.profile.account","child account.profile.account.project-access"]}
-{"feature": "account", "page": "user-guide/projects", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account", "page": "user-guide/signing-in", "rules": ["screenshot profile/account"]}
 {"feature": "account", "page": "user-guide/token-analytics", "rules": ["child account.usage.chat","child account.usage.header.refresh","child account.usage.range"]}
-{"feature": "account.api-keys", "page": "administration/database-connections", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
+{"feature": "account.agent", "page": "administration/client-agents", "rules": ["quote NavClientAgent","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent", "page": "installation/client-agent", "rules": ["quote NavClientAgent"]}
+{"feature": "account.agent", "page": "user-guide/client-agent", "rules": ["quote NavClientAgent","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.availability", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.availability", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect", "page": "installation/client-agent", "rules": ["child account.agent.connect.create-code"]}
+{"feature": "account.agent.connect", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.code", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.code", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.command", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.command", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.create-code", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.create-code", "page": "installation/client-agent", "rules": ["quote AgentCreateCode"]}
+{"feature": "account.agent.connect.create-code", "page": "user-guide/client-agent", "rules": ["quote AgentCreateCode","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.done", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.done", "page": "user-guide/client-agent", "rules": ["quote AgentCodeDone","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.connect.withdraw", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.connect.withdraw", "page": "user-guide/client-agent", "rules": ["quote AgentWithdrawCode","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.devices", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.devices", "page": "installation/client-agent", "rules": ["quote AgentDevicesTitle"]}
+{"feature": "account.agent.devices", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.devices.rename", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.devices.rename", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.devices.rename-dialog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.devices.rename-dialog", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.devices.revoke", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.devices.revoke", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.devices.show-revoked", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.devices.show-revoked", "page": "user-guide/client-agent", "rules": ["quote AgentShowRevoked","screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.docs", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.docs", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.checksums", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.checksums", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.other", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.other", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.download.primary", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.download.primary", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.folders", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.folders", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
+{"feature": "account.agent.storage", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "account.agent.storage", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "account.api-keys", "page": "administration/plugins", "rules": ["child account.api-keys.list","child account.api-keys.list.revoke","child account.api-keys.list.status"]}
-{"feature": "account.api-keys", "page": "administration/settings", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account.api-keys", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access","child account.api-keys.list","child account.api-keys.list.access"]}
 {"feature": "account.api-keys", "page": "mcp/connect-a-client", "rules": ["quote NavIntegrations"]}
 {"feature": "account.api-keys", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
-{"feature": "account.api-keys", "page": "troubleshooting/sign-in-problems", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account.api-keys", "page": "user-guide/api-access", "rules": ["quote ApiKeys","quote ApiKeysSubtitle","quote NavIntegrations","screenshot api-access/create","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys", "page": "user-guide/integrations", "rules": ["child account.api-keys.create","child account.api-keys.create.submit","child account.api-keys.list"]}
-{"feature": "account.api-keys", "page": "user-guide/projects", "rules": ["child account.api-keys.list","child account.api-keys.list.status"]}
 {"feature": "account.api-keys.create", "page": "administration/users-and-access", "rules": ["child account.api-keys.create.access"]}
 {"feature": "account.api-keys.create", "page": "mcp/connect-a-client", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.create", "page": "troubleshooting/mcp-connection", "rules": ["child account.api-keys.create.mcp-write"]}
@@ -70,15 +111,11 @@
 {"feature": "account.api-keys.create.submit", "page": "user-guide/integrations", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.integrations-link", "page": "mcp/connect-a-client", "rules": ["quote NavIntegrations"]}
 {"feature": "account.api-keys.integrations-link", "page": "user-guide/api-access", "rules": ["quote NavIntegrations","screenshot api-access/page"]}
-{"feature": "account.api-keys.list", "page": "administration/database-connections", "rules": ["quote Active","quote Created"]}
 {"feature": "account.api-keys.list", "page": "administration/plugins", "rules": ["quote Active","quote Expired","quote Revoke"]}
-{"feature": "account.api-keys.list", "page": "administration/settings", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list", "page": "administration/users-and-access", "rules": ["quote Active","quote Created","quote Revoke"]}
 {"feature": "account.api-keys.list", "page": "mcp/connect-a-client", "rules": ["child account.api-keys.list.access"]}
-{"feature": "account.api-keys.list", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list", "page": "user-guide/api-access", "rules": ["quote Active","quote AllAccessibleProjects","quote ApiKeyAccess","screenshot api-access/create","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list", "page": "user-guide/integrations", "rules": ["quote NeverUsed"]}
-{"feature": "account.api-keys.list", "page": "user-guide/projects", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.access", "page": "administration/users-and-access", "rules": ["quote ApiKeyAccessWrite"]}
 {"feature": "account.api-keys.list.access", "page": "mcp/connect-a-client", "rules": ["quote ApiKeyAccessRead"]}
 {"feature": "account.api-keys.list.access", "page": "user-guide/api-access", "rules": ["quote ApiKeyAccess","quote ApiKeyAccessRead","quote ApiKeyAccessWrite","screenshot api-access/create","screenshot api-access/page","screenshot api-access/secret"]}
@@ -88,13 +125,9 @@
 {"feature": "account.api-keys.list.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list.show-all", "page": "user-guide/api-access", "rules": ["quote Owner","quote ShowAllUsersKeys","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list.show-revoked", "page": "user-guide/api-access", "rules": ["quote ShowRevokedKeys","screenshot api-access/list","screenshot api-access/page"]}
-{"feature": "account.api-keys.list.status", "page": "administration/database-connections", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.status", "page": "administration/plugins", "rules": ["quote Active","quote Expired"]}
-{"feature": "account.api-keys.list.status", "page": "administration/settings", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.status", "page": "administration/users-and-access", "rules": ["quote Active"]}
-{"feature": "account.api-keys.list.status", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active"]}
 {"feature": "account.api-keys.list.status", "page": "user-guide/api-access", "rules": ["quote Active","quote Expired","quote Revoked","screenshot api-access/list","screenshot api-access/page"]}
-{"feature": "account.api-keys.list.status", "page": "user-guide/projects", "rules": ["quote Active"]}
 {"feature": "account.api-keys.secret", "page": "user-guide/api-access", "rules": ["quote ApiKeyCreated","quote ApiKeySecretOnce","quote SecretStored","screenshot api-access/secret"]}
 {"feature": "account.auth-layout", "page": "about/accessibility", "rules": ["quote SkipToContent"]}
 {"feature": "account.auth-layout", "page": "administration/oauth-clients", "rules": ["child account.auth-layout.busy-mark","child account.auth-layout.theme-toggle"]}
@@ -832,6 +865,7 @@
 {"feature": "account.usage.tokens.summary.kpis", "page": "user-guide/my-usage", "rules": ["screenshot my-usage/tokens"]}
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsPerDay","screenshot my-usage/tokens"]}
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsPerDay"]}
+{"feature": "admin", "page": "administration/client-agents", "rules": ["child admin.client-agents","child admin.client-agents.areas","child admin.client-agents.devices"]}
 {"feature": "admin", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.disabled-by-config","child admin.ai-models.download-row.limits","child admin.ai-models.hugging-face.mirror-only"]}
 {"feature": "admin", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.license.free","child admin.plugins.assemblies.card.untested-flag"]}
 {"feature": "admin", "page": "administration/data-directory", "rules": ["child admin.database.schema-upgrades","child admin.plugins.loader-safety"]}
@@ -894,6 +928,7 @@
 {"feature": "admin", "page": "user-guide/api-analytics", "rules": ["child admin.ai-models","child admin.ai-models.download-row.cancel","child admin.ai-models.download-row.failed"]}
 {"feature": "admin", "page": "user-guide/attachments", "rules": ["child admin.settings.attachments","child admin.settings.attachments.enabled","child admin.settings.attachments.excel"]}
 {"feature": "admin", "page": "user-guide/chat-analytics", "rules": ["child admin.ai-models","child admin.ai-models.download-row.failed","child admin.ai-models.events.filters.model"]}
+{"feature": "admin", "page": "user-guide/client-agent", "rules": ["child admin.client-agents.devices.show-revoked"]}
 {"feature": "admin", "page": "user-guide/graph-explorer", "rules": ["child admin.ai-models","child admin.ai-models.download-row.cancel","child admin.ai-models.hardware-limits.npu.plugin.cancel"]}
 {"feature": "admin", "page": "user-guide/impact-analysis", "rules": ["child admin.ai-models.hardware.acceleration","child admin.ai-models.hardware.acceleration.pack","child admin.settings"]}
 {"feature": "admin", "page": "user-guide/indexing-jobs", "rules": ["child admin.ai-models","child admin.ai-models.download-row.paused","child admin.ai-models.hardware.acceleration.pack"]}
@@ -2109,6 +2144,63 @@
 {"feature": "admin.audit.table.result", "page": "administration/security-and-audit", "rules": ["quote Failure","quote Result","quote Success","screenshot audit/failures","screenshot audit/page"]}
 {"feature": "admin.audit.table.result", "page": "administration/updates", "rules": ["quote Result"]}
 {"feature": "admin.audit.table.result", "page": "administration/usage-statistics", "rules": ["quote Result"]}
+{"feature": "admin.client-agents", "page": "administration/client-agents", "rules": ["quote NavClientAgents","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents", "page": "user-guide/api-access", "rules": ["child admin.client-agents.areas","child admin.client-agents.devices","child admin.client-agents.devices.revoke"]}
+{"feature": "admin.client-agents", "page": "user-guide/client-agent", "rules": ["child admin.client-agents.devices.show-revoked"]}
+{"feature": "admin.client-agents.areas", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.areas", "page": "user-guide/api-access", "rules": ["quote Owner"]}
+{"feature": "admin.client-agents.devices", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.devices", "page": "user-guide/api-access", "rules": ["quote Active","quote Owner","quote Revoked"]}
+{"feature": "admin.client-agents.devices", "page": "user-guide/client-agent", "rules": ["child admin.client-agents.devices.show-revoked"]}
+{"feature": "admin.client-agents.devices.filter", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.devices.revoke", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.devices.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke"]}
+{"feature": "admin.client-agents.devices.show-revoked", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.devices.show-revoked", "page": "user-guide/client-agent", "rules": ["quote AgentShowRevoked"]}
+{"feature": "admin.client-agents.not-offered", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.notice", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.notice.dismiss", "page": "administration/client-agents", "rules": ["quote AgentNoticeDismiss","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.notice.docs", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.notice.policy", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.overview", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.overview.devices", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.access", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.allowed-groups", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.allowed-roles", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.allowed-users", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.auto-update", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.code-lifetime", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.discard", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.enabled", "page": "administration/client-agents", "rules": ["quote AgentPolicyEnabled","screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.exclusions", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.files", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.inactive-days", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.installer-code-lifetime", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.lifetimes", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.limits", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.max-devices", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.max-file-size", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.max-files", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.max-sources", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.minimum-version", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.offboarding-retention", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.personal-indexing", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.personal-indexing.cpu", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.personal-indexing.debounce", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.personal-indexing.runs", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.personal-indexing.storage", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.quota", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.save", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.save-bar", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.save-bar.changed", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.save-bar.errors", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.secret-scan", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.token-rotation", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.policy.updates", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.tab.devices", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.tab.overview", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
+{"feature": "admin.client-agents.tab.policy", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "admin.database", "page": "administration/configuration-reference", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "administration/data-directory", "rules": ["child admin.database.schema-upgrades"]}
 {"feature": "admin.database", "page": "administration/database", "rules": ["quote CurrentDatabase","quote DatabaseSubtitle","quote DatabaseSwitchIsMigration","screenshot database/page","screenshot database/postgres-selected"]}
@@ -4506,21 +4598,16 @@
 {"feature": "admin.plugins.unload-pending", "page": "administration/plugins", "rules": ["quote PluginUnloadPendingTitle","screenshot plugins/install"]}
 {"feature": "admin.plugins.upload-dialog", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}
 {"feature": "admin.plugins.warnings", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}
-{"feature": "admin.settings", "page": "administration/database-connections", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.code-extensions.analyzers.page-size","child admin.settings.save-bar"]}
 {"feature": "admin.settings", "page": "administration/indexing-performance", "rules": ["screenshot settings/embedding-scope"]}
 {"feature": "admin.settings", "page": "administration/plugin-ui", "rules": ["child admin.settings.plugin-settings"]}
-{"feature": "admin.settings", "page": "administration/plugins", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.plugin-settings","child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings", "page": "administration/resource-limits", "rules": ["quote IndexingDefaults","screenshot settings/resource-limits"]}
 {"feature": "admin.settings", "page": "administration/security-and-audit", "rules": ["child admin.settings.privacy-retention","child admin.settings.privacy-retention.audit-retention"]}
 {"feature": "admin.settings", "page": "administration/settings", "rules": ["quote ChunkMaxCharacters","quote ChunkTargetCharacters","quote Chunking","screenshot plugins/analyzers","screenshot plugins/languages","screenshot settings/file-types"]}
-{"feature": "admin.settings", "page": "administration/users-and-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings", "page": "getting-started/concepts", "rules": ["quote MaxFileSizeKb"]}
 {"feature": "admin.settings", "page": "getting-started/how-indexing-works", "rules": ["quote ChunkMaxCharacters","quote ChunkTargetCharacters","quote SearchDefaults"]}
 {"feature": "admin.settings", "page": "getting-started/quick-start", "rules": ["child admin.settings.indexing-defaults.auto-index-after-model-download"]}
 {"feature": "admin.settings", "page": "getting-started/system-requirements", "rules": ["child admin.settings.indexing-defaults.cpu-limit"]}
 {"feature": "admin.settings", "page": "troubleshooting/indexing-problems", "rules": ["quote CodeExtensions","quote DocumentationExtensions","quote GlobalExcludePatterns"]}
-{"feature": "admin.settings", "page": "troubleshooting/sign-in-problems", "rules": ["child admin.settings.code-extensions.analyzers"]}
-{"feature": "admin.settings", "page": "user-guide/api-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings", "page": "user-guide/attachments", "rules": ["child admin.settings.attachments","child admin.settings.attachments.enabled","child admin.settings.attachments.excel"]}
 {"feature": "admin.settings", "page": "user-guide/chat-analytics", "rules": ["child admin.settings.privacy-retention","child admin.settings.privacy-retention.usage-retention"]}
 {"feature": "admin.settings", "page": "user-guide/graph-explorer", "rules": ["quote GraphMaxDepth"]}
@@ -4565,27 +4652,16 @@
 {"feature": "admin.settings.attachments.word", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
 {"feature": "admin.settings.attachments.word.max", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "admin.settings.attachments.word.max", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
-{"feature": "admin.settings.code-extensions", "page": "administration/database-connections", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.code-extensions.analyzers.page-size"]}
-{"feature": "admin.settings.code-extensions", "page": "administration/plugins", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings.code-extensions", "page": "administration/settings", "rules": ["screenshot plugins/analyzers","screenshot plugins/languages"]}
-{"feature": "admin.settings.code-extensions", "page": "administration/users-and-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings.code-extensions", "page": "troubleshooting/indexing-problems", "rules": ["child admin.settings.code-extensions.analyzers"]}
-{"feature": "admin.settings.code-extensions", "page": "troubleshooting/sign-in-problems", "rules": ["child admin.settings.code-extensions.analyzers"]}
-{"feature": "admin.settings.code-extensions", "page": "user-guide/api-access", "rules": ["child admin.settings.code-extensions.analyzers"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/models-and-embeddings", "rules": ["child admin.settings.code-extensions.query-search"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/my-usage", "rules": ["child admin.settings.code-extensions.languages"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/projects", "rules": ["child admin.settings.code-extensions.analyzers","child admin.settings.code-extensions.query-search"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/system-monitor", "rules": ["child admin.settings.code-extensions.query-search"]}
 {"feature": "admin.settings.code-extensions", "page": "user-guide/token-analytics", "rules": ["child admin.settings.code-extensions.languages"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "administration/database-connections", "rules": ["quote Active"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "administration/plugins", "rules": ["quote Active"]}
 {"feature": "admin.settings.code-extensions.analyzers", "page": "administration/settings", "rules": ["quote Active","quote Analyzer","quote CircuitOpen","screenshot plugins/analyzers","screenshot plugins/languages"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "administration/users-and-access", "rules": ["quote Active"]}
 {"feature": "admin.settings.code-extensions.analyzers", "page": "troubleshooting/indexing-problems", "rules": ["quote CircuitOpen"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active"]}
-{"feature": "admin.settings.code-extensions.analyzers", "page": "user-guide/api-access", "rules": ["quote Active"]}
 {"feature": "admin.settings.code-extensions.analyzers", "page": "user-guide/projects", "rules": ["quote Active"]}
-{"feature": "admin.settings.code-extensions.analyzers.page-size", "page": "administration/database-connections", "rules": ["quote RowsPerPage"]}
 {"feature": "admin.settings.code-extensions.analyzers.page-size", "page": "administration/settings", "rules": ["screenshot plugins/analyzers"]}
 {"feature": "admin.settings.code-extensions.languages", "page": "administration/settings", "rules": ["quote AnalysisDepth","quote FileExtensionsAndNames","quote LanguageFeatureCalls","screenshot plugins/analyzers","screenshot plugins/languages","screenshot settings/page"]}
 {"feature": "admin.settings.code-extensions.languages", "page": "user-guide/my-usage", "rules": ["quote LanguageFeatureCalls"]}
@@ -4679,7 +4755,6 @@
 {"feature": "admin.settings.loading", "page": "administration/indexing-performance", "rules": ["screenshot settings/embedding-scope"]}
 {"feature": "admin.settings.loading", "page": "administration/settings", "rules": ["screenshot settings/file-types","screenshot settings/graph","screenshot settings/indexing"]}
 {"feature": "admin.settings.plugin-settings", "page": "administration/plugin-ui", "rules": ["quote PluginContributedBy","quote PluginContributionFailed","quote PluginSettingNumberRange"]}
-{"feature": "admin.settings.plugin-settings", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/security-and-audit", "rules": ["quote AuditRetentionDays"]}
 {"feature": "admin.settings.privacy-retention", "page": "administration/settings", "rules": ["quote AuditRetentionDays","quote DiagnosticsRetentionDays","quote PrivacyRetention","screenshot settings/page","screenshot settings/privacy"]}
 {"feature": "admin.settings.privacy-retention", "page": "user-guide/chat-analytics", "rules": ["quote UsageRetentionDays"]}
@@ -4705,7 +4780,6 @@
 {"feature": "admin.settings.privacy-retention.usage-retention", "page": "user-guide/search-quality", "rules": ["quote UsageRetentionDays"]}
 {"feature": "admin.settings.privacy-retention.usage-statistics", "page": "administration/settings", "rules": ["quote UsageStatsSettingsHint","quote UsageStatsTitle","screenshot settings/page","screenshot settings/privacy"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/indexing-performance", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
-{"feature": "admin.settings.resource-limits", "page": "administration/plugins", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits", "page": "administration/resource-limits", "rules": ["quote ResLimFeatures","screenshot settings/resource-limits"]}
 {"feature": "admin.settings.resource-limits", "page": "user-guide/graph-explorer", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits", "page": "user-guide/models-and-embeddings", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
@@ -4736,14 +4810,12 @@
 {"feature": "admin.settings.resource-limits.npu-note", "page": "administration/resource-limits", "rules": ["quote ResLimNpuNoNpu","screenshot settings/resource-limits"]}
 {"feature": "admin.settings.resource-limits.npu-note.plugin", "page": "administration/resource-limits", "rules": ["quote NpuPluginOpen","screenshot settings/resource-limits"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "administration/indexing-performance", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
-{"feature": "admin.settings.resource-limits.npu.plugin", "page": "administration/plugins", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "administration/resource-limits", "rules": ["child admin.settings.resource-limits.npu.plugin.open"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/graph-explorer", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/models-and-embeddings", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/my-usage", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin", "page": "user-guide/projects", "rules": ["child admin.settings.resource-limits.npu.plugin.cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "administration/indexing-performance", "rules": ["quote Cancel"]}
-{"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "user-guide/models-and-embeddings", "rules": ["quote Cancel"]}
 {"feature": "admin.settings.resource-limits.npu.plugin.cancel", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
@@ -4751,13 +4823,8 @@
 {"feature": "admin.settings.resource-limits.npu.plugin.open", "page": "administration/resource-limits", "rules": ["quote NpuPluginOpen"]}
 {"feature": "admin.settings.resource-limits.warning", "page": "administration/resource-limits", "rules": ["quote ResLimWarningText","quote ResLimWarningTitle"]}
 {"feature": "admin.settings.restore-defaults", "page": "administration/settings", "rules": ["quote RestoreDefaults","quote RestoreDefaultsConfirm","screenshot settings/page"]}
-{"feature": "admin.settings.save", "page": "administration/plugins", "rules": ["quote Save"]}
-{"feature": "admin.settings.save-bar", "page": "administration/database-connections", "rules": ["quote SaveChanges"]}
-{"feature": "admin.settings.save-bar", "page": "administration/plugins", "rules": ["child admin.settings.save-bar.errors"]}
 {"feature": "admin.settings.save-bar", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
 {"feature": "admin.settings.save-bar.changed", "page": "user-guide/projects", "rules": ["quote UnsavedChanges"]}
-{"feature": "admin.settings.save-bar.errors", "page": "administration/database-connections", "rules": ["quote ValidationProblemsMany","quote ValidationProblemsOne"]}
-{"feature": "admin.settings.save-bar.errors", "page": "administration/plugins", "rules": ["quote ValidationProblemsOne"]}
 {"feature": "admin.settings.search-defaults", "page": "administration/settings", "rules": ["quote SearchDefaults","screenshot settings/search","screenshot settings/validation"]}
 {"feature": "admin.settings.search-defaults", "page": "getting-started/how-indexing-works", "rules": ["quote SearchDefaults"]}
 {"feature": "admin.settings.search-defaults", "page": "user-guide/search", "rules": ["child admin.settings.search-defaults.default-search-mode","child admin.settings.search-defaults.test-file-penalty"]}
@@ -4956,47 +5023,35 @@
 {"feature": "admin.usage-statistics.status.delete", "page": "administration/users-and-access", "rules": ["quote Delete"]}
 {"feature": "admin.usage-statistics.status.result", "page": "administration/usage-statistics", "rules": ["quote UsageStatsResultChainBroken","quote UsageStatsResultNothing","quote UsageStatsResultRegistrationFailed"]}
 {"feature": "admin.usage-statistics.status.send-now", "page": "administration/usage-statistics", "rules": ["quote UsageStatsSendDone","quote UsageStatsSendNow","quote UsageStatsSendNowDisabled","screenshot usage-statistics/feature-usage","screenshot usage-statistics/page","screenshot usage-statistics/status"]}
-{"feature": "admin.users", "page": "administration/database-connections", "rules": ["child admin.users.accounts","child admin.users.accounts.status","child admin.users.permissions.table"]}
 {"feature": "admin.users", "page": "administration/notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "administration/password-recovery", "rules": ["child admin.users.accounts.regenerate-codes","child admin.users.accounts.reset-password","child admin.users.accounts.reset-sign-in-methods"]}
-{"feature": "admin.users", "page": "administration/plugins", "rules": ["child admin.users.accounts.status","child admin.users.permissions.table.revoke","child admin.users.user-dialog"]}
-{"feature": "admin.users", "page": "administration/settings", "rules": ["child admin.users.accounts.status","child admin.users.permissions.project","child admin.users.permissions.table"]}
 {"feature": "admin.users", "page": "administration/sign-in-methods", "rules": ["child admin.users.accounts.reset-sign-in-methods","child admin.users.accounts.sign-in-methods","child admin.users.email-reset-unavailable"]}
 {"feature": "admin.users", "page": "administration/single-sign-on", "rules": ["child admin.users.accounts","child admin.users.accounts.reset-password","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "administration/users-and-access", "rules": ["quote NavUsersAccess","quote UsersSubtitle","screenshot users/accounts","screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "admin.users", "page": "getting-started/concepts", "rules": ["child admin.users.accounts.role"]}
 {"feature": "admin.users", "page": "troubleshooting/sign-in-problems", "rules": ["child admin.users.accounts","child admin.users.accounts.reset-password","child admin.users.accounts.reset-sign-in-methods"]}
-{"feature": "admin.users", "page": "user-guide/api-access", "rules": ["child admin.users.accounts","child admin.users.accounts.status","child admin.users.permissions.table"]}
 {"feature": "admin.users", "page": "user-guide/interface", "rules": ["child admin.users.accounts.actions","child admin.users.accounts.role","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "user-guide/my-notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.user-dialog"]}
 {"feature": "admin.users", "page": "user-guide/overview", "rules": ["child admin.users.permissions.level","child admin.users.permissions.table.level"]}
-{"feature": "admin.users", "page": "user-guide/projects", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users", "page": "user-guide/signing-in", "rules": ["child admin.users.accounts","child admin.users.accounts.sign-in-methods","child admin.users.reset-dialog"]}
-{"feature": "admin.users.accounts", "page": "administration/database-connections", "rules": ["quote Created"]}
 {"feature": "admin.users.accounts", "page": "administration/notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "administration/password-recovery", "rules": ["child admin.users.accounts.regenerate-codes","child admin.users.accounts.reset-password","child admin.users.accounts.reset-sign-in-methods"]}
-{"feature": "admin.users.accounts", "page": "administration/plugins", "rules": ["child admin.users.accounts.status"]}
-{"feature": "admin.users.accounts", "page": "administration/settings", "rules": ["child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "administration/sign-in-methods", "rules": ["child admin.users.accounts.reset-sign-in-methods","child admin.users.accounts.sign-in-methods"]}
 {"feature": "admin.users.accounts", "page": "administration/single-sign-on", "rules": ["quote UserName"]}
 {"feature": "admin.users.accounts", "page": "administration/users-and-access", "rules": ["quote Created","quote DisplayName","quote LastLogin","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.accounts", "page": "getting-started/concepts", "rules": ["child admin.users.accounts.role"]}
 {"feature": "admin.users.accounts", "page": "troubleshooting/sign-in-problems", "rules": ["quote UserName"]}
-{"feature": "admin.users.accounts", "page": "user-guide/api-access", "rules": ["quote Created"]}
 {"feature": "admin.users.accounts", "page": "user-guide/interface", "rules": ["child admin.users.accounts.actions","child admin.users.accounts.role","child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "user-guide/my-notifications", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit"]}
-{"feature": "admin.users.accounts", "page": "user-guide/projects", "rules": ["child admin.users.accounts.delete","child admin.users.accounts.edit","child admin.users.accounts.status"]}
 {"feature": "admin.users.accounts", "page": "user-guide/signing-in", "rules": ["quote UserName"]}
 {"feature": "admin.users.accounts.actions", "page": "administration/users-and-access", "rules": ["screenshot users/page","screenshot users/permissions"]}
 {"feature": "admin.users.accounts.actions", "page": "user-guide/interface", "rules": ["quote Actions"]}
 {"feature": "admin.users.accounts.delete", "page": "administration/notifications", "rules": ["quote Delete"]}
 {"feature": "admin.users.accounts.delete", "page": "administration/users-and-access", "rules": ["quote Delete"]}
 {"feature": "admin.users.accounts.delete", "page": "user-guide/my-notifications", "rules": ["quote Delete"]}
-{"feature": "admin.users.accounts.delete", "page": "user-guide/projects", "rules": ["quote Delete"]}
 {"feature": "admin.users.accounts.edit", "page": "administration/notifications", "rules": ["quote Edit"]}
 {"feature": "admin.users.accounts.edit", "page": "administration/users-and-access", "rules": ["quote Edit","screenshot users/edit-user"]}
 {"feature": "admin.users.accounts.edit", "page": "user-guide/my-notifications", "rules": ["quote Edit"]}
-{"feature": "admin.users.accounts.edit", "page": "user-guide/projects", "rules": ["quote Edit"]}
 {"feature": "admin.users.accounts.regenerate-codes", "page": "administration/password-recovery", "rules": ["quote RegenerateRecoveryCodes"]}
 {"feature": "admin.users.accounts.regenerate-codes", "page": "administration/users-and-access", "rules": ["quote RegenerateRecoveryCodes"]}
 {"feature": "admin.users.accounts.reset-password", "page": "administration/password-recovery", "rules": ["quote ResetPassword"]}
@@ -5013,64 +5068,44 @@
 {"feature": "admin.users.accounts.sign-in-methods", "page": "administration/sign-in-methods", "rules": ["quote SignInKindAuthenticator","quote SignInKindEmail","quote SignInKindPasskey"]}
 {"feature": "admin.users.accounts.sign-in-methods", "page": "administration/users-and-access", "rules": ["quote SignInMethodsAtProvider","quote SignInMethodsPasswordOnly","screenshot users/page"]}
 {"feature": "admin.users.accounts.sign-in-methods", "page": "user-guide/signing-in", "rules": ["quote SignInKindAuthenticator","quote SignInKindEmail","quote SignInKindPasskey"]}
-{"feature": "admin.users.accounts.status", "page": "administration/database-connections", "rules": ["quote Active"]}
 {"feature": "admin.users.accounts.status", "page": "administration/notifications", "rules": ["quote Disabled"]}
-{"feature": "admin.users.accounts.status", "page": "administration/plugins", "rules": ["quote Active"]}
-{"feature": "admin.users.accounts.status", "page": "administration/settings", "rules": ["quote Active"]}
 {"feature": "admin.users.accounts.status", "page": "administration/single-sign-on", "rules": ["quote ExternalAccount"]}
 {"feature": "admin.users.accounts.status", "page": "administration/users-and-access", "rules": ["quote Active","quote Disabled","quote ExternalAccount","screenshot users/edit-user","screenshot users/page"]}
 {"feature": "admin.users.accounts.status", "page": "troubleshooting/sign-in-problems", "rules": ["quote Active","quote Disabled","quote LockedOut"]}
-{"feature": "admin.users.accounts.status", "page": "user-guide/api-access", "rules": ["quote Active"]}
 {"feature": "admin.users.accounts.status", "page": "user-guide/interface", "rules": ["quote Disabled"]}
-{"feature": "admin.users.accounts.status", "page": "user-guide/projects", "rules": ["quote Active","quote Disabled"]}
 {"feature": "admin.users.accounts.unlock", "page": "administration/password-recovery", "rules": ["quote UnlockUser"]}
 {"feature": "admin.users.accounts.unlock", "page": "administration/users-and-access", "rules": ["quote UnlockUser"]}
 {"feature": "admin.users.accounts.unlock", "page": "troubleshooting/sign-in-problems", "rules": ["quote UnlockUser"]}
 {"feature": "admin.users.email-reset-unavailable", "page": "administration/sign-in-methods", "rules": ["quote EmailResetSmtpSettings"]}
 {"feature": "admin.users.email-reset-unavailable", "page": "administration/users-and-access", "rules": ["quote EmailResetSmtpSettings","quote EmailResetUnavailableAdmin","screenshot users/page"]}
 {"feature": "admin.users.new-user", "page": "administration/users-and-access", "rules": ["quote NewUser","screenshot users/new-user","screenshot users/page"]}
-{"feature": "admin.users.permissions", "page": "administration/database-connections", "rules": ["child admin.users.permissions.table"]}
-{"feature": "admin.users.permissions", "page": "administration/plugins", "rules": ["child admin.users.permissions.table.revoke"]}
-{"feature": "admin.users.permissions", "page": "administration/settings", "rules": ["child admin.users.permissions.project","child admin.users.permissions.table"]}
 {"feature": "admin.users.permissions", "page": "administration/users-and-access", "rules": ["quote ProjectPermissions","quote ProjectPermissionsHint","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions", "page": "user-guide/api-access", "rules": ["child admin.users.permissions.table","child admin.users.permissions.table.revoke"]}
 {"feature": "admin.users.permissions", "page": "user-guide/overview", "rules": ["child admin.users.permissions.level","child admin.users.permissions.table.level"]}
 {"feature": "admin.users.permissions.grant", "page": "administration/users-and-access", "rules": ["quote Grant","quote PermissionGranted","screenshot users/page","screenshot users/permissions"]}
 {"feature": "admin.users.permissions.level", "page": "administration/users-and-access", "rules": ["quote AccessLevel","quote AccessManage","quote AccessRead","screenshot users/page","screenshot users/permissions"]}
 {"feature": "admin.users.permissions.level", "page": "user-guide/overview", "rules": ["quote AccessManage"]}
 {"feature": "admin.users.permissions.principal", "page": "administration/users-and-access", "rules": ["quote GroupHint","quote Principal","quote PrincipalRole","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.permissions.principal-type", "page": "administration/users-and-access", "rules": ["quote PrincipalRole","quote PrincipalType","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
-{"feature": "admin.users.permissions.project", "page": "administration/settings", "rules": ["quote Project"]}
 {"feature": "admin.users.permissions.project", "page": "administration/users-and-access", "rules": ["quote AllProjectsWildcard","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions.table", "page": "administration/database-connections", "rules": ["quote Created"]}
-{"feature": "admin.users.permissions.table", "page": "administration/settings", "rules": ["quote Project"]}
 {"feature": "admin.users.permissions.table", "page": "administration/users-and-access", "rules": ["quote AccessLevel","quote Created","quote NoPermissions","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions.table", "page": "user-guide/api-access", "rules": ["quote Created"]}
 {"feature": "admin.users.permissions.table.level", "page": "administration/users-and-access", "rules": ["quote AccessManage","quote AccessRead","quote GrantGroupManageByRole"]}
 {"feature": "admin.users.permissions.table.level", "page": "user-guide/overview", "rules": ["quote AccessManage"]}
-{"feature": "admin.users.permissions.table.revoke", "page": "administration/plugins", "rules": ["quote Revoke"]}
 {"feature": "admin.users.permissions.table.revoke", "page": "administration/users-and-access", "rules": ["quote PermissionRevoked","quote Revoke","screenshot users/page","screenshot users/permissions"]}
-{"feature": "admin.users.permissions.table.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke"]}
 {"feature": "admin.users.reset-dialog", "page": "administration/password-recovery", "rules": ["quote ResetPassword"]}
 {"feature": "admin.users.reset-dialog", "page": "administration/single-sign-on", "rules": ["quote ResetPassword"]}
 {"feature": "admin.users.reset-dialog", "page": "administration/users-and-access", "rules": ["quote ConfirmPassword","quote NewPassword","quote PasswordMismatch","screenshot users/new-user"]}
 {"feature": "admin.users.reset-dialog", "page": "troubleshooting/sign-in-problems", "rules": ["quote ConfirmPassword","quote NewPassword","quote PasswordMismatch"]}
 {"feature": "admin.users.reset-dialog", "page": "user-guide/signing-in", "rules": ["quote ConfirmPassword","quote NewPassword","quote PasswordMismatch"]}
-{"feature": "admin.users.user-dialog", "page": "administration/database-connections", "rules": ["quote Password"]}
 {"feature": "admin.users.user-dialog", "page": "administration/notifications", "rules": ["quote Email","quote Enabled","quote Save"]}
-{"feature": "admin.users.user-dialog", "page": "administration/plugins", "rules": ["quote Cancel","quote Save"]}
 {"feature": "admin.users.user-dialog", "page": "administration/single-sign-on", "rules": ["quote Password","quote UserName"]}
 {"feature": "admin.users.user-dialog", "page": "administration/users-and-access", "rules": ["quote DisplayName","quote Email","quote Enabled","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.user-dialog", "page": "troubleshooting/sign-in-problems", "rules": ["quote Password","quote UserName"]}
 {"feature": "admin.users.user-dialog", "page": "user-guide/my-notifications", "rules": ["quote Cancel","quote Email"]}
-{"feature": "admin.users.user-dialog", "page": "user-guide/projects", "rules": ["quote Cancel","quote Enabled"]}
 {"feature": "admin.users.user-dialog", "page": "user-guide/signing-in", "rules": ["quote Password","quote PasswordRules","quote Save"]}
 {"feature": "admin.users.user-dialog.enabled", "page": "administration/notifications", "rules": ["quote Enabled"]}
 {"feature": "admin.users.user-dialog.enabled", "page": "administration/users-and-access", "rules": ["quote Enabled","screenshot users/edit-user","screenshot users/page"]}
-{"feature": "admin.users.user-dialog.enabled", "page": "user-guide/projects", "rules": ["quote Enabled"]}
 {"feature": "admin.users.user-dialog.role", "page": "administration/users-and-access", "rules": ["quote RoleAdministratorHint","quote RoleMaintainerHint","quote RoleReaderHint","screenshot users/edit-user","screenshot users/new-user","screenshot users/page"]}
 {"feature": "admin.users.user-dialog.save", "page": "administration/notifications", "rules": ["quote Save"]}
-{"feature": "admin.users.user-dialog.save", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "admin.users.user-dialog.save", "page": "administration/users-and-access", "rules": ["screenshot users/edit-user","screenshot users/new-user"]}
 {"feature": "admin.users.user-dialog.save", "page": "user-guide/signing-in", "rules": ["quote Save"]}
 {"feature": "api", "page": "user-guide/api-docs", "rules": ["child api.docs","child api.docs.access"]}
@@ -5440,6 +5475,7 @@
 {"feature": "chat.welcome.suggestions", "page": "user-guide/ai-chat", "rules": ["quote ChatSuggestAsync","quote ChatSuggestErrors","screenshot chat/welcome"]}
 {"feature": "chat.welcome.web-setup-card", "page": "user-guide/ai-chat", "rules": ["quote ChatModeWeb","quote ChatWebSetup","quote ChatWebSetupHint","screenshot chat/page","screenshot chat/welcome"]}
 {"feature": "chat.welcome.web-setup-card", "page": "user-guide/projects", "rules": ["quote ChatModeWeb"]}
+{"feature": "config", "page": "administration/client-agents", "rules": ["child config.general","child config.general.findings"]}
 {"feature": "config", "page": "administration/configuration-reference", "rules": ["child config.chat","child config.chat.additional-catalog","child config.chat.allowed"]}
 {"feature": "config", "page": "administration/data-directory", "rules": ["child config.chat","child config.chat.models-directory","child config.data-protection.certificate"]}
 {"feature": "config", "page": "administration/database", "rules": ["child config.database","child config.database.automatic-upgrade","child config.database.connection-string"]}
@@ -5650,6 +5686,7 @@
 {"feature": "config.embeddings.share-gpu-with-chat", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.embeddings.share-gpu-with-chat", "page": "troubleshooting/gpu-not-used", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
 {"feature": "config.embeddings.share-gpu-with-chat", "page": "user-guide/models-and-embeddings", "rules": ["setting ContextIndex:Embeddings:ShareGpuWithChat"]}
+{"feature": "config.general", "page": "administration/client-agents", "rules": ["setting ContextIndex:DeploymentMode"]}
 {"feature": "config.general", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:AllowedSourceRoots","setting ContextIndex:DataDirectory"]}
 {"feature": "config.general", "page": "administration/data-directory", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general", "page": "administration/deployment-modes", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:AllowedSourceRoots","setting ContextIndex:DeploymentMode"]}
@@ -5731,6 +5768,7 @@
 {"feature": "config.general.data-directory", "page": "user-guide/integrations", "rules": ["setting ContextIndex:DataDirectory"]}
 {"feature": "config.general.deployment-mode", "page": "administration/deployment-modes", "rules": ["quote InstanceCentral","quote InstanceLocal"]}
 {"feature": "config.general.deployment-mode", "page": "user-guide/interface", "rules": ["quote InstanceCentral","quote InstanceLocal"]}
+{"feature": "config.general.findings", "page": "administration/client-agents", "rules": ["setting ContextIndex:DeploymentMode"]}
 {"feature": "config.general.findings", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:AllowedSourceRoots","setting ContextIndex:DeploymentMode"]}
 {"feature": "config.general.findings", "page": "administration/deployment-modes", "rules": ["setting ContextIndex:AllowInsecureHttp","setting ContextIndex:AllowedSourceRoots","setting ContextIndex:DeploymentMode"]}
 {"feature": "config.general.findings", "page": "administration/diagnostics", "rules": ["setting ContextIndex:AllowedSourceRoots","setting ContextIndex:PublicBaseUrl"]}
@@ -7282,6 +7320,7 @@
 {"feature": "indexing.triggers", "page": "user-guide/indexing-jobs", "rules": ["quote Trigger","quote Trigger_Api","quote Trigger_Cli","screenshot indexing/runs"]}
 {"feature": "indexing.visibility", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/all-running","screenshot indexing/diagnostics","screenshot indexing/run-filters"]}
 {"feature": "layout", "page": "about/accessibility", "rules": ["quote SkipToContent"]}
+{"feature": "layout", "page": "administration/client-agents", "rules": ["child layout.reconnect-dialog","child layout.sidebar","child layout.sidebar.badges"]}
 {"feature": "layout", "page": "administration/contextindex-cloud", "rules": ["child layout.confirm-dialog","child layout.confirm-dialog.destructive","child layout.confirm-dialog.result"]}
 {"feature": "layout", "page": "administration/database", "rules": ["child layout.sidebar","child layout.toasts","child layout.top-bar.notifications"]}
 {"feature": "layout", "page": "administration/database-connections", "rules": ["child layout.sidebar","child layout.toasts","child layout.top-bar.notifications"]}
@@ -7315,6 +7354,7 @@
 {"feature": "layout", "page": "user-guide/api-analytics", "rules": ["child layout.confirm-dialog","child layout.confirm-dialog.destructive","child layout.confirm-dialog.result"]}
 {"feature": "layout", "page": "user-guide/attachments", "rules": ["child layout.sidebar","child layout.toasts","child layout.top-bar.notifications"]}
 {"feature": "layout", "page": "user-guide/chat-analytics", "rules": ["child layout.sidebar","child layout.toasts","child layout.top-bar.notifications"]}
+{"feature": "layout", "page": "user-guide/client-agent", "rules": ["child layout.reconnect-dialog","child layout.sidebar","child layout.sidebar.badges"]}
 {"feature": "layout", "page": "user-guide/graph-explorer", "rules": ["child layout.confirm-dialog","child layout.confirm-dialog.destructive","child layout.confirm-dialog.result"]}
 {"feature": "layout", "page": "user-guide/impact-analysis", "rules": ["child layout.sidebar","child layout.sidebar.workspace.impact-analysis","child layout.toasts"]}
 {"feature": "layout", "page": "user-guide/indexing-jobs", "rules": ["child layout.sidebar","child layout.sidebar.administration.diagnostics","child layout.sidebar.badges"]}
@@ -7390,10 +7430,13 @@
 {"feature": "layout.not-found", "page": "user-guide/projects", "rules": ["quote PageNotFoundTitle"]}
 {"feature": "layout.phone-drawer", "page": "user-guide/interface", "rules": ["quote CloseNavigation","quote OpenNavigation"]}
 {"feature": "layout.print", "page": "user-guide/interface", "rules": ["quote NavWorkspace"]}
+{"feature": "layout.reconnect-dialog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.reconnect-dialog", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.reconnect-dialog", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.reconnect-dialog", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.reconnect-dialog", "page": "user-guide/interface", "rules": ["quote ReconnectReloadPage","quote ReconnectTitle","quote ReconnectUnavailableTitle"]}
 {"feature": "layout.reconnect-dialog", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.sidebar", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.sidebar", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.sidebar", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.sidebar", "page": "administration/deployment-modes", "rules": ["child layout.sidebar.badges","child layout.sidebar.brand","child layout.sidebar.instance-card"]}
@@ -7425,6 +7468,7 @@
 {"feature": "layout.sidebar", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/page"]}
 {"feature": "layout.sidebar", "page": "user-guide/attachments", "rules": ["screenshot search/attachment"]}
 {"feature": "layout.sidebar", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/page"]}
+{"feature": "layout.sidebar", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.sidebar", "page": "user-guide/graph-explorer", "rules": ["screenshot graph/architecture","screenshot graph/files","screenshot graph/knowledge"]}
 {"feature": "layout.sidebar", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/page"]}
 {"feature": "layout.sidebar", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/page","screenshot indexing/run"]}
@@ -7486,6 +7530,7 @@
 {"feature": "layout.sidebar.ai.model-performance", "page": "user-guide/interface", "rules": ["quote NavModelPerformance"]}
 {"feature": "layout.sidebar.ai.models", "page": "getting-started/how-indexing-works", "rules": ["quote NavModels"]}
 {"feature": "layout.sidebar.ai.models", "page": "user-guide/interface", "rules": ["quote NavModels"]}
+{"feature": "layout.sidebar.badges", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.sidebar.badges", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-brand"]}
 {"feature": "layout.sidebar.badges", "page": "administration/logs", "rules": ["screenshot logs/page"]}
 {"feature": "layout.sidebar.badges", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
@@ -7495,6 +7540,7 @@
 {"feature": "layout.sidebar.badges", "page": "administration/users-and-access", "rules": ["screenshot users/page"]}
 {"feature": "layout.sidebar.badges", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "layout.sidebar.badges", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.sidebar.badges", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.sidebar.badges", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/page","screenshot indexing/run"]}
 {"feature": "layout.sidebar.badges", "page": "user-guide/integrations", "rules": ["screenshot developers/page"]}
 {"feature": "layout.sidebar.badges", "page": "user-guide/interface", "rules": ["screenshot license/page"]}
@@ -7571,9 +7617,11 @@
 {"feature": "layout.sidebar.new-tab", "page": "mcp/connect-a-client", "rules": ["quote NavApiDocs"]}
 {"feature": "layout.sidebar.new-tab", "page": "user-guide/integrations", "rules": ["quote NavApiDocs"]}
 {"feature": "layout.sidebar.new-tab", "page": "user-guide/interface", "rules": ["quote NavApiDocs"]}
+{"feature": "layout.sidebar.plugin-pages", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.sidebar.plugin-pages", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.sidebar.plugin-pages", "page": "administration/plugin-ui", "rules": ["quote NavPluginPages","screenshot plugin-ui/page"]}
 {"feature": "layout.sidebar.plugin-pages", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.sidebar.plugin-pages", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.sidebar.plugin-pages", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.sidebar.project-switcher", "page": "user-guide/api-analytics", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher", "page": "user-guide/indexing-jobs", "rules": ["quote AllProjects"]}
@@ -7640,19 +7688,26 @@
 {"feature": "layout.signed-out-shell", "page": "user-guide/interface", "rules": ["quote MadeInSwitzerland","quote NavWorkspace"]}
 {"feature": "layout.skip-link", "page": "about/accessibility", "rules": ["quote SkipToContent"]}
 {"feature": "layout.skip-link", "page": "user-guide/interface", "rules": ["quote SkipToContent"]}
+{"feature": "layout.theme-notice", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.theme-notice", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.theme-notice", "page": "plugins/dark-mode", "rules": ["quote ThemeNoticeTitle"]}
 {"feature": "layout.theme-notice", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.theme-notice", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.theme-notice", "page": "user-guide/interface", "rules": ["quote Dismiss","quote ThemeNoticeTitle","screenshot interface/dark-mode-notice"]}
 {"feature": "layout.theme-notice", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.theme-notice.catalog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.theme-notice.catalog", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.theme-notice.catalog", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.theme-notice.catalog", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.theme-notice.catalog", "page": "user-guide/interface", "rules": ["screenshot interface/dark-mode-notice"]}
 {"feature": "layout.theme-notice.catalog", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.theme-notice.dismiss", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.theme-notice.dismiss", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.theme-notice.dismiss", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.theme-notice.dismiss", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.theme-notice.dismiss", "page": "user-guide/interface", "rules": ["quote Dismiss","screenshot interface/dark-mode-notice"]}
 {"feature": "layout.theme-notice.dismiss", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.toasts", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.toasts", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.toasts", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.toasts", "page": "administration/diagnostics", "rules": ["screenshot diagnostics/page"]}
@@ -7676,6 +7731,7 @@
 {"feature": "layout.toasts", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/page"]}
 {"feature": "layout.toasts", "page": "user-guide/attachments", "rules": ["screenshot search/attachment"]}
 {"feature": "layout.toasts", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/page"]}
+{"feature": "layout.toasts", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.toasts", "page": "user-guide/graph-explorer", "rules": ["screenshot graph/architecture","screenshot graph/files","screenshot graph/knowledge"]}
 {"feature": "layout.toasts", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/page"]}
 {"feature": "layout.toasts", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/page","screenshot indexing/run"]}
@@ -7700,9 +7756,12 @@
 {"feature": "layout.toasts", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.toasts", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
 {"feature": "layout.toasts.dismiss", "page": "user-guide/interface", "rules": ["quote Dismiss"]}
+{"feature": "layout.toasts.link", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.toasts.link", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.toasts.link", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.toasts.link", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.toasts.link", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar", "page": "administration/client-agents", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.plugin-items"]}
 {"feature": "layout.top-bar", "page": "administration/contextindex-cloud", "rules": ["child layout.top-bar.resource-indicator.contribution.settings","child layout.top-bar.resource-indicator.contribution.settings.cancel","child layout.top-bar.theme.switch.dark-mode-dialog"]}
 {"feature": "layout.top-bar", "page": "administration/database", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.search"]}
 {"feature": "layout.top-bar", "page": "administration/database-connections", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
@@ -7733,6 +7792,7 @@
 {"feature": "layout.top-bar", "page": "user-guide/api-analytics", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
 {"feature": "layout.top-bar", "page": "user-guide/attachments", "rules": ["child layout.top-bar.notifications","child layout.top-bar.search","child layout.top-bar.theme.switch"]}
 {"feature": "layout.top-bar", "page": "user-guide/chat-analytics", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.refresh"]}
+{"feature": "layout.top-bar", "page": "user-guide/client-agent", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.plugin-items"]}
 {"feature": "layout.top-bar", "page": "user-guide/graph-explorer", "rules": ["child layout.top-bar.notifications","child layout.top-bar.resource-indicator.contribution.settings","child layout.top-bar.resource-indicator.contribution.settings.cancel"]}
 {"feature": "layout.top-bar", "page": "user-guide/impact-analysis", "rules": ["child layout.top-bar.notifications","child layout.top-bar.search","child layout.top-bar.theme.switch"]}
 {"feature": "layout.top-bar", "page": "user-guide/indexing-jobs", "rules": ["child layout.top-bar.notifications","child layout.top-bar.notifications.count","child layout.top-bar.notifications.panel.link"]}
@@ -7766,6 +7826,7 @@
 {"feature": "layout.top-bar.language.languages", "page": "user-guide/signing-in", "rules": ["quote Language"]}
 {"feature": "layout.top-bar.language.persistence", "page": "user-guide/interface", "rules": ["screenshot interface/language"]}
 {"feature": "layout.top-bar.language.persistence", "page": "user-guide/signing-in", "rules": ["quote Language"]}
+{"feature": "layout.top-bar.notifications", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/database-connections", "rules": ["quote Refresh","screenshot database-connections/page"]}
 {"feature": "layout.top-bar.notifications", "page": "administration/diagnostics", "rules": ["quote Refresh","screenshot diagnostics/page"]}
@@ -7789,6 +7850,7 @@
 {"feature": "layout.top-bar.notifications", "page": "user-guide/api-analytics", "rules": ["quote Refresh","screenshot api-analytics/page"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/attachments", "rules": ["screenshot search/attachment"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/chat-analytics", "rules": ["quote Refresh","screenshot chat-analytics/page"]}
+{"feature": "layout.top-bar.notifications", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/graph-explorer", "rules": ["screenshot graph/architecture","screenshot graph/files","screenshot graph/knowledge"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/page"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/indexing-jobs", "rules": ["quote Refresh","screenshot indexing/page","screenshot indexing/run"]}
@@ -7812,6 +7874,7 @@
 {"feature": "layout.top-bar.notifications", "page": "user-guide/support", "rules": ["screenshot support/page"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.top-bar.notifications", "page": "user-guide/token-analytics", "rules": ["quote Refresh","screenshot token-analytics/page"]}
+{"feature": "layout.top-bar.notifications.count", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "administration/diagnostics", "rules": ["screenshot diagnostics/page"]}
@@ -7834,6 +7897,7 @@
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/api-access", "rules": ["screenshot api-access/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/page"]}
+{"feature": "layout.top-bar.notifications.count", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/page","screenshot indexing/run"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/integrations", "rules": ["screenshot developers/page"]}
 {"feature": "layout.top-bar.notifications.count", "page": "user-guide/interface", "rules": ["screenshot interface/notifications","screenshot license/page"]}
@@ -7905,14 +7969,19 @@
 {"feature": "layout.top-bar.notifications.panel.refresh", "page": "user-guide/token-analytics", "rules": ["quote Refresh"]}
 {"feature": "layout.top-bar.notifications.panel.show-resolved", "page": "user-guide/interface", "rules": ["quote Resolved","quote ShowResolved","screenshot interface/notifications"]}
 {"feature": "layout.top-bar.open-navigation", "page": "user-guide/interface", "rules": ["quote OpenNavigation"]}
+{"feature": "layout.top-bar.plugin-items", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.plugin-items", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.plugin-items", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.plugin-items", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.plugin-items", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar.resource-indicator", "page": "user-guide/indexing-jobs", "rules": ["quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.resource-indicator", "page": "user-guide/operations-dashboard", "rules": ["quote NavSystemMonitor"]}
+{"feature": "layout.top-bar.resource-indicator.contribution", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.resource-indicator.contribution", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.resource-indicator.contribution", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.resource-indicator.contribution", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.resource-indicator.contribution", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "administration/contextindex-cloud", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "administration/oauth-clients", "rules": ["quote Cancel","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
@@ -7921,6 +7990,7 @@
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/api-analytics", "rules": ["quote Cancel","screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/filters"]}
@@ -7929,6 +7999,7 @@
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/my-usage", "rules": ["quote Cancel","screenshot my-usage/range"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/projects", "rules": ["quote Cancel","screenshot projects/range-custom"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings", "page": "user-guide/signing-in", "rules": ["quote Save","screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
@@ -7936,6 +8007,7 @@
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/api-analytics", "rules": ["quote Cancel","screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/filters"]}
@@ -7944,19 +8016,23 @@
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/my-usage", "rules": ["quote Cancel","screenshot my-usage/range"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/projects", "rules": ["quote Cancel","screenshot projects/range-custom"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.cancel", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/filters"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "user-guide/my-usage", "rules": ["screenshot my-usage/range"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "user-guide/projects", "rules": ["screenshot projects/range-custom"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.field", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "administration/notifications", "rules": ["quote Save"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "administration/plugins", "rules": ["quote Save"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "administration/updates", "rules": ["quote Save"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters"]}
+{"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "user-guide/mcp-analytics", "rules": ["screenshot mcp-analytics/filters"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "user-guide/my-usage", "rules": ["screenshot my-usage/range"]}
 {"feature": "layout.top-bar.resource-indicator.contribution.settings.save", "page": "user-guide/projects", "rules": ["screenshot projects/range-custom"]}
@@ -7964,14 +8040,17 @@
 {"feature": "layout.top-bar.resource-indicator.metrics", "page": "user-guide/interface", "rules": ["quote NetShort","quote RamShort"]}
 {"feature": "layout.top-bar.resource-indicator.narrow", "page": "user-guide/indexing-jobs", "rules": ["quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.resource-indicator.narrow", "page": "user-guide/operations-dashboard", "rules": ["quote NavSystemMonitor"]}
+{"feature": "layout.top-bar.resource-indicator.npu", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.resource-indicator.npu", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.resource-indicator.npu", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.resource-indicator.npu", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.resource-indicator.npu", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar.resource-indicator.open", "page": "user-guide/indexing-jobs", "rules": ["quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.resource-indicator.open", "page": "user-guide/operations-dashboard", "rules": ["quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.resource-indicator.refresh", "page": "user-guide/indexing-jobs", "rules": ["quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.resource-indicator.refresh", "page": "user-guide/operations-dashboard", "rules": ["quote NavSystemMonitor"]}
 {"feature": "layout.top-bar.resource-indicator.warning", "page": "user-guide/interface", "rules": ["quote ResourceIndicatorWarning"]}
+{"feature": "layout.top-bar.search", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.search", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.top-bar.search", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.top-bar.search", "page": "administration/diagnostics", "rules": ["screenshot diagnostics/page"]}
@@ -7995,6 +8074,7 @@
 {"feature": "layout.top-bar.search", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/page"]}
 {"feature": "layout.top-bar.search", "page": "user-guide/attachments", "rules": ["screenshot search/attachment"]}
 {"feature": "layout.top-bar.search", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/page"]}
+{"feature": "layout.top-bar.search", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.search", "page": "user-guide/graph-explorer", "rules": ["screenshot graph/architecture","screenshot graph/files","screenshot graph/knowledge"]}
 {"feature": "layout.top-bar.search", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/page"]}
 {"feature": "layout.top-bar.search", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/page","screenshot indexing/run"]}
@@ -8085,16 +8165,20 @@
 {"feature": "layout.top-bar.search.groups.users", "page": "user-guide/operations-dashboard", "rules": ["quote Disabled"]}
 {"feature": "layout.top-bar.search.groups.users", "page": "user-guide/projects", "rules": ["quote Disabled"]}
 {"feature": "layout.top-bar.search.keyboard", "page": "user-guide/interface", "rules": ["quote GsClose","quote GsKeyClose","quote GsKeyGroup"]}
+{"feature": "layout.top-bar.search.no-results", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.search.no-results", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.search.no-results", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.search.no-results", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.search.no-results", "page": "user-guide/interface", "rules": ["quote GsNoResultsHint"]}
 {"feature": "layout.top-bar.search.no-results", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar.search.phone-sheet", "page": "user-guide/interface", "rules": ["quote GsClose"]}
 {"feature": "layout.top-bar.search.recent-items", "page": "user-guide/interface", "rules": ["quote GsRecentItems"]}
 {"feature": "layout.top-bar.search.recent-searches", "page": "user-guide/interface", "rules": ["quote GsRecentSearches"]}
 {"feature": "layout.top-bar.search.recent-storage", "page": "user-guide/interface", "rules": ["quote GsRecentItems","quote GsRecentSearches"]}
+{"feature": "layout.top-bar.search.searching", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.search.searching", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.search.searching", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.search.searching", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.search.searching", "page": "user-guide/interface", "rules": ["quote GsSearching"]}
 {"feature": "layout.top-bar.search.searching", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar.search.see-all", "page": "user-guide/interface", "rules": ["quote GsSeeAllResults"]}
@@ -8103,6 +8187,7 @@
 {"feature": "layout.top-bar.support-heart", "page": "user-guide/interface", "rules": ["quote TopBarSupport"]}
 {"feature": "layout.top-bar.theme", "page": "user-guide/interface", "rules": ["quote ThemeSwitchLabel"]}
 {"feature": "layout.top-bar.theme.static", "page": "user-guide/interface", "rules": ["quote ToggleTheme"]}
+{"feature": "layout.top-bar.theme.switch", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "administration/diagnostics", "rules": ["screenshot diagnostics/page"]}
@@ -8126,6 +8211,7 @@
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/attachments", "rules": ["screenshot search/attachment"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/page"]}
+{"feature": "layout.top-bar.theme.switch", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/graph-explorer", "rules": ["screenshot graph/architecture","screenshot graph/files","screenshot graph/knowledge"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/page","screenshot indexing/run"]}
@@ -8149,11 +8235,14 @@
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/support", "rules": ["screenshot support/page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.top-bar.theme.switch", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode", "page": "plugins/dark-mode", "rules": ["quote ThemeDark"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode", "page": "user-guide/interface", "rules": ["quote ThemeDark","quote ThemeDarkModeHint","screenshot interface/theme-switch"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "administration/contextindex-cloud", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "administration/oauth-clients", "rules": ["quote Cancel","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "administration/plugins", "rules": ["quote Cancel"]}
@@ -8162,6 +8251,7 @@
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/interface", "rules": ["quote DarkModeDialogText_none","quote DarkModeDialogTitle_none","screenshot interface/dark-mode-dialog"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
@@ -8170,9 +8260,12 @@
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/projects", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.approve", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.approve", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.approve", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.approve", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.approve", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "administration/contextindex-cloud", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "administration/oauth-clients", "rules": ["quote Cancel","screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "administration/plugins", "rules": ["quote Cancel"]}
@@ -8180,6 +8273,7 @@
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/ai-chat", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/graph-explorer", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/interface", "rules": ["screenshot interface/dark-mode-dialog"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/local-ai-models", "rules": ["quote Cancel"]}
@@ -8188,45 +8282,65 @@
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/projects", "rules": ["quote Cancel"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.cancel", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.copy-request", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.copy-request", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.copy-request", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.copy-request", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.copy-request", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.done", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.done", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.done", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.done", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.done", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogInstall"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "user-guide/interface", "rules": ["quote DarkModeDialogInstall","screenshot interface/dark-mode-dialog"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open-plugin", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open-plugin", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open-plugin", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open-plugin", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.open-plugin", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.request", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.request", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.request", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.request", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.request", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.show-again", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.show-again", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.show-again", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogShowAgain"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.show-again", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.show-again", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.show-again", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.steps", "page": "user-guide/interface", "rules": ["screenshot interface/dark-mode-dialog"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.switch-on", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.switch-on", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.switch-on", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogSwitchOn"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.switch-on", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.switch-on", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.switch-on", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogUndo"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "user-guide/interface", "rules": ["screenshot interface/dark-mode-dialog"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.undo", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.where", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.where", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.where", "page": "plugins/dark-mode", "rules": ["quote DarkModeDialogWhere"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.where", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.dark-mode-dialog.where", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.dark-mode-dialog.where", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "layout.top-bar.theme.switch.light", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "layout.top-bar.theme.switch.light", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.top-bar.theme.switch.light", "page": "administration/plugin-ui", "rules": ["quote ThemeLight","screenshot plugin-ui/theme-switch"]}
 {"feature": "layout.top-bar.theme.switch.light", "page": "plugins/dark-mode", "rules": ["quote ThemeLight","screenshot dark-mode/theme-switch"]}
 {"feature": "layout.top-bar.theme.switch.light", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "layout.top-bar.theme.switch.light", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "layout.top-bar.theme.switch.light", "page": "user-guide/interface", "rules": ["quote ThemeLight","screenshot interface/theme-switch"]}
 {"feature": "layout.top-bar.theme.switch.light", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.top-bar.user-menu", "page": "user-guide/interface", "rules": ["quote SignOut","screenshot interface/user-menu"]}
@@ -9135,6 +9249,7 @@
 {"feature": "plugins.plugin-id.page-id", "page": "administration/plugin-ui", "rules": ["quote NavPluginPages","quote PluginContributedBy","screenshot plugin-ui/page"]}
 {"feature": "plugins.plugin-id.page-id.download", "page": "administration/plugin-ui", "rules": ["quote PluginDownloadReady"]}
 {"feature": "plugins.plugin-id.page-id.unavailable", "page": "administration/plugin-ui", "rules": ["quote PluginPageUnavailable","screenshot plugin-ui/page"]}
+{"feature": "plugins.teaser", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "plugins.teaser", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "plugins.teaser", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
 {"feature": "plugins.teaser", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy"]}
@@ -9150,6 +9265,7 @@
 {"feature": "plugins.teaser", "page": "user-guide/api-access", "rules": ["screenshot api-access/secret"]}
 {"feature": "plugins.teaser", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters","screenshot api-analytics/groups"]}
 {"feature": "plugins.teaser", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/by-model","screenshot chat-analytics/by-user","screenshot chat-analytics/totals"]}
+{"feature": "plugins.teaser", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "plugins.teaser", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/report"]}
 {"feature": "plugins.teaser", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
@@ -9165,6 +9281,7 @@
 {"feature": "plugins.teaser", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dialog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy"]}
@@ -9180,6 +9297,7 @@
 {"feature": "plugins.teaser.dialog", "page": "user-guide/api-access", "rules": ["screenshot api-access/secret"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters","screenshot api-analytics/groups"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/by-model","screenshot chat-analytics/by-user","screenshot chat-analytics/totals"]}
+{"feature": "plugins.teaser.dialog", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/report"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
@@ -9195,6 +9313,7 @@
 {"feature": "plugins.teaser.dialog", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dialog.close", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy"]}
@@ -9210,6 +9329,7 @@
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/api-access", "rules": ["screenshot api-access/secret"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters","screenshot api-analytics/groups"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/by-model","screenshot chat-analytics/by-user","screenshot chat-analytics/totals"]}
+{"feature": "plugins.teaser.dialog.close", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/report"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
@@ -9225,6 +9345,7 @@
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dialog.store", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy"]}
@@ -9240,6 +9361,7 @@
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/api-access", "rules": ["screenshot api-access/secret"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters","screenshot api-analytics/groups"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/by-model","screenshot chat-analytics/by-user","screenshot chat-analytics/totals"]}
+{"feature": "plugins.teaser.dialog.store", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/report"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
@@ -9255,6 +9377,7 @@
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dismiss", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy"]}
@@ -9270,6 +9393,7 @@
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/api-access", "rules": ["screenshot api-access/secret"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters","screenshot api-analytics/groups"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/by-model","screenshot chat-analytics/by-user","screenshot chat-analytics/totals"]}
+{"feature": "plugins.teaser.dismiss", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/report"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
@@ -9285,6 +9409,7 @@
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.open", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "plugins.teaser.open", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms"]}
 {"feature": "plugins.teaser.open", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
 {"feature": "plugins.teaser.open", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy"]}
@@ -9300,6 +9425,7 @@
 {"feature": "plugins.teaser.open", "page": "user-guide/api-access", "rules": ["screenshot api-access/secret"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/api-analytics", "rules": ["screenshot api-analytics/custom-range","screenshot api-analytics/filters","screenshot api-analytics/groups"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/chat-analytics", "rules": ["screenshot chat-analytics/by-model","screenshot chat-analytics/by-user","screenshot chat-analytics/totals"]}
+{"feature": "plugins.teaser.open", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-code","screenshot client-agents/account-page"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/impact-analysis", "rules": ["screenshot impact/report"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/indexing-jobs", "rules": ["screenshot indexing/now","screenshot indexing/run-filters"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/integrations", "rules": ["screenshot developers/credentials","screenshot developers/http-api","screenshot developers/remote"]}
@@ -10254,22 +10380,30 @@
 {"feature": "ui-kit.stale-index-notice", "page": "user-guide/overview", "rules": ["quote OpenProjectAction"]}
 {"feature": "ui-kit.states", "page": "developer-guide/design-system", "rules": ["quote KitStates"]}
 {"feature": "ui-kit.status", "page": "developer-guide/design-system", "rules": ["quote KitStatus"]}
+{"feature": "user-menu.build-state", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "user-menu.build-state", "page": "administration/contextindex-cloud", "rules": ["screenshot interface/user-menu-cloud"]}
 {"feature": "user-menu.build-state", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "user-menu.build-state", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "user-menu.build-state", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "user-menu.build-state", "page": "user-guide/interface", "rules": ["screenshot interface/user-menu"]}
 {"feature": "user-menu.build-state", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "user-menu.cloud", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "user-menu.cloud", "page": "administration/contextindex-cloud", "rules": ["quote CloudTitle","screenshot interface/user-menu-cloud"]}
 {"feature": "user-menu.cloud", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "user-menu.cloud", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "user-menu.cloud", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "user-menu.cloud", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "user-menu.github", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "user-menu.github", "page": "administration/contextindex-cloud", "rules": ["screenshot interface/user-menu-cloud"]}
 {"feature": "user-menu.github", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "user-menu.github", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "user-menu.github", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "user-menu.github", "page": "user-guide/interface", "rules": ["quote UserMenuGitHub","screenshot interface/user-menu"]}
 {"feature": "user-menu.github", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
+{"feature": "user-menu.performance-report", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-devices","screenshot client-agents/admin-notice","screenshot client-agents/admin-policy"]}
 {"feature": "user-menu.performance-report", "page": "administration/contextindex-cloud", "rules": ["screenshot interface/user-menu-cloud"]}
 {"feature": "user-menu.performance-report", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "user-menu.performance-report", "page": "troubleshooting/sign-in-problems", "rules": ["screenshot troubleshooting/sign-in-locked"]}
+{"feature": "user-menu.performance-report", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-page"]}
 {"feature": "user-menu.performance-report", "page": "user-guide/interface", "rules": ["screenshot interface/user-menu"]}
 {"feature": "user-menu.performance-report", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}

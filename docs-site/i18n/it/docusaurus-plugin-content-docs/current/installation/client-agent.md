@@ -1,0 +1,200 @@
+---
+title: "Agente client"
+description: "Installa l'agente client su Windows, macOS o Linux, collegalo con un codice di registrazione monouso, aggiungi cartelle, mantienile sincronizzate e risolvi i problemi più comuni."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+
+L'**agente client** (`contextindex-agent`) viene eseguito sul computer di un dipendente e sincronizza le cartelle scelte in **progetti
+personali** su un server ContextIndex. Solo il proprietario può cercare in un progetto personale; gli amministratori vedono conteggi e
+spazio di archiviazione, mai nomi, percorsi o contenuti. Questa pagina spiega come installare l'agente, collegarlo e aggiungere cartelle.
+Ciò che mostra la dashboard è descritto in [Agente client](../user-guide/client-agent), ogni comando in
+[Riferimento dell'agente client](../cli/agent).
+
+Prima di iniziare:
+
+- Il server è in modalità **Central** e un amministratore ha **attivato l'agente client** e ti consente di usarlo
+  ([Agenti client](../administration/client-agents)). Per impostazione predefinita è disattivato. Quando è attivo, <span class="ci-ui" data-key="NavClientAgent">Agente client</span> compare nella
+  barra laterale della dashboard (indirizzo `/account/agent`).
+- Il server è raggiungibile in **HTTPS** dal tuo computer. HTTP in chiaro è accettato solo per un server sullo stesso computer
+  (indirizzo di loopback), a scopo di test.
+
+## Download {#download}
+
+Ogni release di ContextIndex su [GitHub](https://github.com/context-index/ContextIndex/releases) contiene un archivio dell'agente per
+piattaforma. La pagina della dashboard rimanda agli archivi della versione del tuo server e propone per primo quello per il tuo sistema
+operativo.
+
+| Piattaforma | Archivio |
+|---|---|
+| Windows (x64; funziona anche su Windows su ARM tramite emulazione) | `contextindex-agent-<version>-win-x64.zip` |
+| macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
+| Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
+
+Ogni archivio contiene un unico eseguibile autonomo (`contextindex-agent`, su Windows `contextindex-agent.exe`; non richiede
+l'installazione di .NET), un breve `README.md`, i file di licenza e `VERSION`. Il file `SHA256SUMS.txt` della release elenca il checksum
+di ogni archivio; verificalo prima di eseguire l'agente ([Verificare un download](./verify-download)):
+
+```bash
+sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+```
+
+```powershell
+Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # confrontalo con la sua riga in SHA256SUMS.txt
+```
+
+## Installazione {#install}
+
+L'agente viene eseguito per l'utente del sistema operativo che ha effettuato l'accesso; non richiede diritti di amministratore.
+
+**Windows** (PowerShell):
+
+```powershell
+Unblock-File .\contextindex-agent-<version>-win-x64.zip
+Expand-Archive .\contextindex-agent-<version>-win-x64.zip "$env:LOCALAPPDATA\Programs"
+$dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+```
+
+Apri poi un nuovo terminale. `Unblock-File` rimuove il contrassegno «scaricato da Internet», così
+[SmartScreen](./verify-download#windows-smartscreen) non chiede conferma al primo avvio.
+
+**macOS**:
+
+```bash
+tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
+mkdir -p ~/.local/bin && cp contextindex-agent-<version>-osx-arm64/contextindex-agent ~/.local/bin/
+xattr -d com.apple.quarantine ~/.local/bin/contextindex-agent 2>/dev/null || true
+```
+
+L'eseguibile ha una firma ad hoc ma non è autenticato da Apple; il comando `xattr` rimuove il contrassegno di quarantena impostato da un
+download tramite browser ([macOS Gatekeeper](./verify-download#macos-gatekeeper)). Aggiungi `~/.local/bin` al tuo `PATH` se non è
+ancora presente.
+
+**Linux**:
+
+```bash
+tar -xzf contextindex-agent-<version>-linux-x64.tar.gz
+install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.local/bin/contextindex-agent
+```
+
+Verifica l'installazione con `contextindex-agent --version`.
+
+## Collegare il computer {#enroll}
+
+1. Nella dashboard, apri <span class="ci-ui" data-key="NavClientAgent">Agente client</span> e seleziona <span class="ci-ui" data-key="AgentCreateCode">Crea codice di registrazione</span>. Il codice viene mostrato
+   una sola volta, funziona una sola volta e scade dopo pochi minuti (15 per impostazione predefinita).
+2. Esegui il comando mostrato nella pagina, con l'indirizzo del tuo server:
+
+   ```bash
+   contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX
+   ```
+
+   `--name` imposta il nome del dispositivo mostrato nella dashboard (predefinito: il nome del computer). Senza `--code` l'agente chiede
+   il codice, così non finisce nella cronologia della shell.
+
+L'agente memorizza il suo **token del dispositivo** nell'archivio protetto del tuo utente del sistema operativo (DPAPI su Windows, un file
+che solo tu puoi leggere su macOS e Linux) e non memorizza mai il codice. Ricevi una notifica nella dashboard quando un dispositivo viene
+collegato al tuo account; i tuoi dispositivi sono elencati in <span class="ci-ui" data-key="AgentDevicesTitle">I miei dispositivi</span>, dove puoi rinominarli o revocarli.
+
+## Aggiungere cartelle {#add-folders}
+
+```bash
+contextindex-agent add ~/src/my-app                      # un nuovo progetto personale con il nome della cartella
+contextindex-agent add ~/notes --project "Team notes"    # un nuovo progetto personale con questo nome
+contextindex-agent add ~/src/api --project u-abcd2345ef  # un'altra cartella di uno dei tuoi progetti personali
+```
+
+Al server arrivano solo il nome della cartella, un id casuale e il remote Git senza credenziali, mai il percorso locale. Il server
+decide quali file vengono indicizzati (`.gitignore`, le sue esclusioni, le estensioni e il limite di dimensione) e invia queste regole
+all'agente, così i file che il server non indicizzerebbe non vengono mai caricati.
+
+## Sincronizzazione {#sync}
+
+```bash
+contextindex-agent sync     # carica una volta le modifiche di ogni cartella e termina
+contextindex-agent run      # resta in esecuzione: sorveglia le cartelle, sincronizza pochi secondi dopo che le modifiche si sono stabilizzate, si interrompe con Ctrl+C
+```
+
+La prima sincronizzazione carica ogni file selezionato; le successive inviano solo ciò che è stato modificato, rinominato o eliminato. Il
+contenuto già presente sul server non viene mai caricato due volte e un caricamento interrotto riprende. Dopo una sincronizzazione, il
+server indicizza la cartella nella corsia separata dei progetti personali (per impostazione predefinita circa un minuto dopo l'ultima
+sincronizzazione); poi la trovi nella ricerca, nella chat IA e tramite MCP.
+
+`contextindex-agent status` mostra il server, il tuo account, il dispositivo, ogni cartella con le modifiche in sospeso, i file ignorati e
+lo stato dell'indice, e il tuo spazio di archiviazione. `contextindex-agent pause` e `resume` sospendono e riprendono la sincronizzazione
+di una cartella.
+
+Cosa l'agente non carica mai, segnalandolo invece:
+
+- **File che sembrano contenere segreti** (chiavi, token, password nei file di configurazione). Sposta il segreto fuori dalla
+  cartella o escludi il file; nulla di esso lascia il computer.
+- **Segnaposto cloud** (su Windows, i file di OneDrive e Dropbox disponibili solo online), così una sincronizzazione non li scarica.
+- **File bloccati** (aperti in modo esclusivo da un altro programma); vengono recepiti alla sincronizzazione successiva.
+- **File oltre il limite di dimensione** e file con nomi che il server non può memorizzare (ad esempio due nomi che differiscono solo per
+  la normalizzazione Unicode).
+
+## Rimuovere una cartella o il computer {#remove}
+
+```bash
+contextindex-agent remove ~/src/my-app                        # interrompe la sincronizzazione; la copia sul server viene conservata e resta ricercabile
+contextindex-agent remove ~/src/my-app --delete-server-copy   # elimina anche la copia sul server e il suo progetto personale
+contextindex-agent logout                                     # revoca questo dispositivo ed elimina il token e lo stato locale
+```
+
+Revocare il dispositivo nella dashboard ha sul server lo stesso effetto di `logout`: l'agente si ferma alla richiesta successiva.
+
+## Impostazioni, proxy e certificati {#settings}
+
+`contextindex-agent configure` mostra le impostazioni effettive e l'origine di ciascuna. L'agente usa il proxy di sistema (su Windows le
+impostazioni WinHTTP e PAC, altrove `HTTPS_PROXY` e `NO_PROXY`) con le credenziali dell'utente che ha effettuato l'accesso. Per un proxy
+che ispeziona TLS, o per un server con un certificato di un'autorità di certificazione privata, aggiungi quel certificato radice:
+
+```bash
+contextindex-agent configure --proxy http://proxy.example.org:8080
+contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
+```
+
+Le impostazioni provengono, dalla più prioritaria: da una configurazione della macchina bloccata, dalle opzioni della riga di comando,
+dalle variabili d'ambiente `CONTEXTINDEX_AGENT_*`, dalla tua configurazione utente e dalla configurazione della macchina. Dove si trovano
+i file:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Configurazione della macchina | `%ProgramData%\ContextIndex Agent\agent.json` | `/Library/Application Support/ContextIndex Agent/agent.json` | `/etc/contextindex-agent/agent.json` |
+| Configurazione dell'utente | `%APPDATA%\ContextIndex Agent\agent.json` | `~/Library/Application Support/ContextIndex Agent/agent.json` | `~/.config/contextindex-agent/agent.json` |
+| Stato e token del dispositivo | `%LOCALAPPDATA%\ContextIndex Agent` | `~/Library/Application Support/ContextIndex Agent` | `~/.local/state/contextindex-agent` |
+| Log | `%LOCALAPPDATA%\ContextIndex Agent\logs` | `~/Library/Logs/ContextIndex Agent` | `~/.local/state/contextindex-agent/logs` |
+
+Lo stato contiene percorsi, dimensioni, orari e hash dei file sincronizzati, mai il loro contenuto.
+
+## Aggiornamento e disinstallazione {#update}
+
+Per aggiornare, sostituisci l'eseguibile con quello di un archivio più recente; la registrazione e le cartelle restano. Quando il server
+richiede un agente più recente, l'agente lo segnala e sospende la sincronizzazione finché non viene aggiornato. Per disinstallare, esegui
+`contextindex-agent logout`, poi elimina l'eseguibile e le cartelle indicate nella tabella sopra.
+
+## Risoluzione dei problemi {#troubleshooting}
+
+Ogni comando termina con un codice di uscita: `0` completato, `1` completato con esito negativo (ad esempio una cartella non è stata
+sincronizzata completamente), `2` uso errato o rifiutato, `3` il server non era raggiungibile, `4` il server ha rifiutato il dispositivo.
+
+| Messaggio o sintomo | Cosa fare |
+|---|---|
+| *L'agente si collega solo in HTTPS* | Usa l'indirizzo `https://` del server. HTTP in chiaro funziona solo per un server sullo stesso computer. |
+| *Il codice di registrazione non è valido, è scaduto o è già stato usato* | Crea un nuovo codice nella dashboard; un codice funziona una sola volta e solo per il tuo account. |
+| *ha già 5 dispositivi collegati* | Revoca un dispositivo che non usi più in <span class="ci-ui" data-key="AgentDevicesTitle">I miei dispositivi</span>, poi esegui di nuovo la registrazione. |
+| *L'agente client è disattivato* o codice di uscita `4` subito | L'amministratore ha disattivato l'agente client oppure non consente l'accesso al tuo account. Rivolgiti all'amministratore. |
+| Codice di uscita `4` da `run` o `sync` in seguito | Il dispositivo è stato revocato (nella dashboard, da un amministratore o perché è stato rilevato un token copiato), oppure il tuo account è stato disattivato. Esegui di nuovo la registrazione con un nuovo codice. |
+| Codice di uscita `3`, *non raggiungibile* | Controlla l'indirizzo, la rete e le impostazioni del proxy (sopra). `run` conserva le tue modifiche e riprova da solo. |
+| Errori TLS o di certificato | Un proxy ispeziona TLS oppure il server usa un'autorità di certificazione privata: aggiungi il suo certificato radice con `configure --extra-root-certificate`. |
+| *quota superata* in `status` | Il tuo spazio di archiviazione sul server è pieno. Rimuovi le cartelle che non ti servono più con `--delete-server-copy`, oppure chiedi una quota più ampia. |
+| Un file non viene trovato nella ricerca | Esegui `contextindex-agent status`: elenca i file ignorati con il motivo (segreto, segnaposto, bloccato, troppo grande, escluso) e lo stato dell'ultima indicizzazione. |
+| macOS: *Apple non ha potuto verificare «contextindex-agent»* | Rimuovi il contrassegno di quarantena (vedi [Installazione](#install)). Le cartelle in Documenti, Scrivania o Download possono richiedere la tua autorizzazione per il terminale in **Impostazioni di Sistema → Privacy e sicurezza**. |
+| Linux: `run` recepisce le modifiche solo ogni pochi minuti | È stato raggiunto il limite degli osservatori di file (`fs.inotify.max_user_watches`) e l'agente ripiega su nuove scansioni periodiche; aumenta il limite oppure esegui `sync` dopo le modifiche. |
+
+L'agente scrive un file di log al giorno (`agent-YYYYMMDD.log`, conservato per 7 giorni, nella cartella indicata nella tabella sopra).
+Non contiene mai il contenuto dei file né il token del dispositivo.

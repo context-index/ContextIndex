@@ -54,7 +54,7 @@ zum Zurücksetzen des Passworts werden nie aufgezeichnet, sondern nur, dass sie 
 |---|---|
 | <span class="ci-ui" data-key="Time">Zeit</span> | Wann es geschah, angezeigt in der Zeitzone des Servers; der Tooltip zeigt die UTC-Zeit. |
 | <span class="ci-ui" data-key="Actor">Akteur</span> | Wer die Aktion ausgeführt hat: der Anzeigename des Benutzers, darunter die Zugangsdaten, wenn es sich nicht um eine Anmeldesitzung handelte (`apikey:…`, `oauth:…`); `system` für Aktionen des Servers; `cli:<user>` für die Kommandozeile; der eingegebene Benutzername bei fehlgeschlagenen Anmeldungen (`?`, wenn keiner bekannt ist). |
-| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Benutzeroberfläche</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Kommandozeile</span> oder <span class="ci-ui" data-key="AuditChannelSystem">System</span>; `–` für Einträge, die vor der Erfassung von Kanälen geschrieben wurden. |
+| <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="AuditChannelUi">Benutzeroberfläche</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP-API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Kommandozeile</span>, <span class="ci-ui" data-key="AuditChannelSystem">System</span> oder <span class="ci-ui" data-key="AuditChannelAgent">Client-Agent</span>; `–` für Einträge, die vor der Erfassung von Kanälen geschrieben wurden. |
 | <span class="ci-ui" data-key="Action">Aktion</span> | Eine stabile ID wie `login.failed` oder `permission.granted`; der Tooltip beschreibt, was sie erfasst ([jede Aktion](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Ziel</span> | Worauf die Aktion angewendet wurde: ein Benutzername, ein Projekt, ein Berechtigungsträger (`User:…`, `Role:…`, `Group:…`), ein API-Schlüssel, eine Einstellung oder `–`. |
 | <span class="ci-ui" data-key="Result">Ergebnis</span> | <span class="ci-ui" data-key="Success">Erfolg</span> oder <span class="ci-ui" data-key="Failure">Fehlschlag</span>. |
@@ -764,6 +764,30 @@ Lesezugriffe (Exporte und Downloads).
 | `usage-statistics.registration-failed` | Die Registrierung beim Empfänger der Nutzungsstatistik ist fehlgeschlagen. |
 | `usage-statistics.send-failed` | Das Senden des Nutzungsstatistikberichts ist fehlgeschlagen. |
 | `usage-statistics.pruned` | Nutzungsstatistikdaten, deren Aufbewahrungsdauer überschritten war, wurden gelöscht. |
+
+**Client-Agent**
+
+| Aktion | Aufzeichnung |
+|---|---|
+| `agent.sync-started` | Ein Client-Agent hat eine Sync-Sitzung eines synchronisierten Ordners geöffnet (vollständiges Manifest oder Änderungen, Basisgeneration). |
+| `agent.sync-committed` | Eine Sync-Sitzung wurde übernommen: die neue Generation des Ordners mit Dateien, Bytes, hinzugefügten, geänderten, gelöschten und umbenannten Dateien und den hochgeladenen Bytes (nur Zahlen, nie Pfade). |
+| `agent.sync-rejected` | Eine Sync-Sitzung wurde abgelehnt (Richtlinie aus, Ordner gesperrt, pausiert oder von einem anderen Gerät übernommen, andere Sitzung offen, Generationskonflikt, Kontingent überschritten, Server ausgelastet). |
+| `agent.sync-aborted` | Eine Sync-Sitzung wurde von ihrem Agent abgebrochen oder ist nach einem Tag ohne Aktivität abgelaufen (ihr reservierter Platz wird freigegeben). |
+| `agent.blobs-collected` | Die Bereinigung des Inhaltsspeichers des Client-Agents hat abgelaufene Staging-Daten und Uploads, alte Manifest-Generationen und Inhalte entfernt, die kein synchronisierter Ordner mehr nutzt (Zahlen und Bytes). |
+| `agent.source-taken-over` | Ein anderes Gerät des Besitzers hat einen synchronisierten Ordner übernommen; das bisherige Gerät synchronisiert ihn nicht mehr (von und zu Gerät). |
+| `agent.source-added` | Ein Client-Agent hat einen synchronisierten Ordner hinzugefügt: ein neues persönliches Projekt (zufällige ID, eigene Wissensdatenbank) oder einen Ordner eines bestehenden persönlichen Projekts des Besitzers (nur IDs, nie Namen oder Pfade). |
+| `agent.source-removed` | Ein Client-Agent synchronisiert einen Ordner nicht mehr: Seine Serverkopie bleibt erhalten (für seinen Besitzer weiterhin durchsuchbar) oder wird mit Index und Inhalt gelöscht (und mit dem persönlichen Projekt, wenn es sein letzter Ordner war). |
+| `agent.policy-changed` | Die Richtlinie des Client-Agents wurde geändert (aktiviert, zugelassene Rollen, Gruppen und Benutzer, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indizierung, Updates: alt → neu). |
+| `agent.notice-raised` | Die Administratoren wurden einmalig darauf hingewiesen, dass der Client-Agent verfügbar und ausgeschaltet ist (Modus Central, Richtlinie aus). |
+| `agent.notice-dismissed` | Ein Administrator hat den Hinweis zum Client-Agent auf der Verwaltungsseite des Client-Agents ausgeblendet (angezeigt, solange die Funktion ausgeschaltet ist). |
+| `agent.code-created` | Ein einmaliger Registrierungscode für den Client-Agent wurde erstellt (Besitzer, Zweck interactive oder installer, Ablauf; gespeichert wird nur sein Hash). |
+| `agent.code-revoked` | Ein unbenutzter Registrierungscode wurde vor seinem Ablauf zurückgezogen. |
+| `agent.enrollment-failed` | Ein Client-Agent konnte sich nicht registrieren (ungültiger, abgelaufener oder bereits benutzter Code, Besitzer deaktiviert oder nicht zugelassen, Gerätelimit, Richtlinie aus). |
+| `agent.device-enrolled` | Ein Client-Agent wurde als Gerät seines Besitzers registriert (Name, Plattform, Agent-Version; das Geräte-Token sieht nur der Agent, und nur einmal). |
+| `agent.device-renamed` | Ein Gerät des Client-Agents wurde umbenannt (alter → neuer Name). |
+| `agent.device-revoked` | Ein Gerät des Client-Agents wurde widerrufen: Sein Geräte-Token funktioniert sofort nicht mehr (durch seinen Besitzer, die Abmeldung des Agents, einen Administrator, das Offboarding oder Inaktivität). |
+| `agent.token-rotated` | Ein Client-Agent hat sein rotiertes Geräte-Token bestätigt; das vorherige Token funktioniert nicht mehr. |
+| `agent.token-reuse-detected` | Ein ersetztes Geräte-Token wurde nach seiner Rotation verwendet: Das Gerät wurde widerrufen (ein kopiertes Token wird vermutet). |
 
 Umbenannte Aktionen (ältere Einträge behalten den alten Namen; Filter finden beide): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 
