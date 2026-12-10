@@ -27,6 +27,8 @@
     <ProjectReference Include="..\..\samples\ContextIndex.Samples.ProtoAnalyzer\ContextIndex.Samples.ProtoAnalyzer.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <!-- The stdio MCP tests start the real command-line tool as a child process; the parity tests read its command catalog. -->
     <ProjectReference Include="..\..\src\ContextIndex.Cli\ContextIndex.Cli.csproj" />
+    <!-- The client agent: its command definitions generate docs-site/docs/cli/agent.mdx (CliReference/AgentReferencePagesTests). -->
+    <ProjectReference Include="..\..\src\ContextIndex.Agent\ContextIndex.Agent.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

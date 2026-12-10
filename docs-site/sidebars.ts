@@ -153,6 +153,7 @@ const all: Items = [
       items: [
         'cli/install',
         'cli/reference',
+        'cli/agent',
         'cli/remote-mode',
         'cli/mcp',
         'cli/index-command',
