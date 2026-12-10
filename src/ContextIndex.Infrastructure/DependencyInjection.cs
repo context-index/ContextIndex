@@ -455,6 +455,8 @@ public static class DependencyInjection
         services.AddScoped<IInAppNotificationSink, InAppNotificationSink>();
         services.AddSingleton<UpdateNotifications>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<ServiceLifecycleNotifier>();
+        // The client agent's content store and sync protocol (per-user content-addressed store; cleaned up by the daily maintenance).
+        services.AddClientSyncStore(options.ClientAgents);
         // Client agent (free core feature, off until an administrator enables its policy; offered in Central mode only). The web host tells the
         // administrators once that it exists.
         services.AddClientSyncModule(central: options.DeploymentMode == DeploymentMode.Central, backgroundServices: host == ContextIndexHostKind.Web);
