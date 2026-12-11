@@ -6427,6 +6427,7 @@
 {"feature": "error.not-found", "page": "user-guide/projects", "rules": ["quote PageNotFoundTitle"]}
 {"feature": "error.unexpected", "page": "getting-started/first-run-setup", "rules": ["quote UnexpectedError"]}
 {"feature": "error.unexpected", "page": "troubleshooting/sign-in-problems", "rules": ["quote UnexpectedError"]}
+{"feature": "explore", "page": "about/accessibility", "rules": ["child explore.entity.diagram.workbench.canvas"]}
 {"feature": "explore", "page": "administration/security-and-audit", "rules": ["child explore.entity.relationships.outgoing"]}
 {"feature": "explore", "page": "getting-started/concepts", "rules": ["child explore.table.documentation"]}
 {"feature": "explore", "page": "getting-started/how-indexing-works", "rules": ["quote Explore"]}
@@ -6440,6 +6441,7 @@
 {"feature": "explore", "page": "user-guide/projects", "rules": ["child explore.entity.diagram.workbench.list","child explore.entity.location-link","child explore.entity.tab.overview"]}
 {"feature": "explore", "page": "user-guide/reports", "rules": ["child explore.entity.certainty-badge","child explore.entity.diagram.workbench.canvas","child explore.entity.diagram.workbench.list"]}
 {"feature": "explore", "page": "user-guide/search", "rules": ["child explore.entity.evidence-filters.approved-only","child explore.entity.evidence-filters.committed-only","child explore.entity.header.impact"]}
+{"feature": "explore.entity", "page": "about/accessibility", "rules": ["child explore.entity.diagram.workbench.canvas"]}
 {"feature": "explore.entity", "page": "administration/security-and-audit", "rules": ["child explore.entity.relationships.outgoing"]}
 {"feature": "explore.entity", "page": "getting-started/how-indexing-works", "rules": ["child explore.entity.certainty-badge","child explore.entity.states.missing-key"]}
 {"feature": "explore.entity", "page": "user-guide/api-access", "rules": ["child explore.entity.header.copy-key"]}
@@ -6456,6 +6458,7 @@
 {"feature": "explore.entity.certainty-badge", "page": "user-guide/impact-analysis", "rules": ["quote CertaintyDocumented","quote CertaintyInferred","quote CertaintyVerified"]}
 {"feature": "explore.entity.certainty-badge", "page": "user-guide/knowledge-explorer", "rules": ["quote Certainty","quote CertaintyDocumented","quote CertaintyDocumentedHint"]}
 {"feature": "explore.entity.certainty-badge", "page": "user-guide/reports", "rules": ["quote CertaintyDocumented","quote CertaintyInferred","quote CertaintyUnknown"]}
+{"feature": "explore.entity.diagram", "page": "about/accessibility", "rules": ["child explore.entity.diagram.workbench.canvas"]}
 {"feature": "explore.entity.diagram", "page": "user-guide/graph-explorer", "rules": ["child explore.entity.diagram.workbench","child explore.entity.diagram.workbench.canvas","child explore.entity.diagram.workbench.evidence"]}
 {"feature": "explore.entity.diagram", "page": "user-guide/impact-analysis", "rules": ["child explore.entity.diagram.workbench","child explore.entity.diagram.workbench.evidence","child explore.entity.diagram.workbench.legend"]}
 {"feature": "explore.entity.diagram", "page": "user-guide/indexing-jobs", "rules": ["child explore.entity.diagram.workbench.canvas","child explore.entity.diagram.workbench.list"]}
@@ -6465,6 +6468,7 @@
 {"feature": "explore.entity.diagram", "page": "user-guide/reports", "rules": ["child explore.entity.diagram.workbench.canvas","child explore.entity.diagram.workbench.list"]}
 {"feature": "explore.entity.diagram.mermaid", "page": "user-guide/knowledge-explorer", "rules": ["quote MermaidSource"]}
 {"feature": "explore.entity.diagram.render", "page": "user-guide/knowledge-explorer", "rules": ["quote RenderDiagram"]}
+{"feature": "explore.entity.diagram.workbench", "page": "about/accessibility", "rules": ["child explore.entity.diagram.workbench.canvas"]}
 {"feature": "explore.entity.diagram.workbench", "page": "user-guide/graph-explorer", "rules": ["quote GraphTab"]}
 {"feature": "explore.entity.diagram.workbench", "page": "user-guide/impact-analysis", "rules": ["quote DependencyGraph","quote GraphTab","quote ListTab"]}
 {"feature": "explore.entity.diagram.workbench", "page": "user-guide/indexing-jobs", "rules": ["child explore.entity.diagram.workbench.canvas","child explore.entity.diagram.workbench.list"]}
@@ -6472,6 +6476,7 @@
 {"feature": "explore.entity.diagram.workbench", "page": "user-guide/overview", "rules": ["child explore.entity.diagram.workbench.list"]}
 {"feature": "explore.entity.diagram.workbench", "page": "user-guide/projects", "rules": ["child explore.entity.diagram.workbench.list"]}
 {"feature": "explore.entity.diagram.workbench", "page": "user-guide/reports", "rules": ["child explore.entity.diagram.workbench.canvas","child explore.entity.diagram.workbench.list"]}
+{"feature": "explore.entity.diagram.workbench.canvas", "page": "about/accessibility", "rules": ["quote FitToView"]}
 {"feature": "explore.entity.diagram.workbench.canvas", "page": "user-guide/graph-explorer", "rules": ["quote FitToView","quote Unresolved","quote ZoomIn"]}
 {"feature": "explore.entity.diagram.workbench.canvas", "page": "user-guide/indexing-jobs", "rules": ["quote Unresolved"]}
 {"feature": "explore.entity.diagram.workbench.canvas", "page": "user-guide/reports", "rules": ["quote Unresolved"]}
@@ -6669,6 +6674,7 @@
 {"feature": "explore.table.tab.relationships", "page": "user-guide/knowledge-explorer", "rules": ["screenshot explorer/table"]}
 {"feature": "explore.table.triggers", "page": "user-guide/knowledge-explorer", "rules": ["quote Triggers"]}
 {"feature": "explore.table.used-by", "page": "user-guide/knowledge-explorer", "rules": ["quote Consumer","quote UsedByHint"]}
+{"feature": "graph", "page": "about/accessibility", "rules": ["child graph.canvas.fit"]}
 {"feature": "graph", "page": "administration/diagnostics", "rules": ["child graph.evidence.node"]}
 {"feature": "graph", "page": "administration/settings", "rules": ["child graph.behavior.limits","child graph.parameters.project","child graph.table.nodes"]}
 {"feature": "graph", "page": "administration/users-and-access", "rules": ["child graph.table.nodes"]}
@@ -6691,8 +6697,10 @@
 {"feature": "graph.behavior.limits", "page": "user-guide/graph-explorer", "rules": ["quote GraphMaxDepth"]}
 {"feature": "graph.behavior.limits", "page": "user-guide/impact-analysis", "rules": ["quote GraphMaxDepth"]}
 {"feature": "graph.behavior.limits", "page": "user-guide/knowledge-explorer", "rules": ["quote GraphMaxDepth"]}
+{"feature": "graph.canvas", "page": "about/accessibility", "rules": ["child graph.canvas.fit"]}
 {"feature": "graph.canvas", "page": "user-guide/graph-explorer", "rules": ["screenshot graph/knowledge"]}
 {"feature": "graph.canvas.edge-labels", "page": "user-guide/graph-explorer", "rules": ["quote GxEdgeLabels"]}
+{"feature": "graph.canvas.fit", "page": "about/accessibility", "rules": ["quote FitToView"]}
 {"feature": "graph.canvas.fit", "page": "user-guide/graph-explorer", "rules": ["quote FitToView"]}
 {"feature": "graph.canvas.keyboard", "page": "user-guide/graph-explorer", "rules": ["quote GxKeyboardHint"]}
 {"feature": "graph.canvas.relayout", "page": "user-guide/graph-explorer", "rules": ["quote GxRelayout"]}
