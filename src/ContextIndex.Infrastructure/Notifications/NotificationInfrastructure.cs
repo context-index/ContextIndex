@@ -65,7 +65,7 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
         "usage-statistics.enabled", "usage-statistics.disabled", "usage-statistics.deleted",
         "observability.settings-updated", "observability.headers-stored", "observability.headers-removed", "observability.short-interval-confirmed",
         "logs.auto-delete-enabled", "logs.deleted", "logs.security-deleted",
-        "sign-in.policy-updated", "sign-in.secret-stored", "sign-in.secret-removed", "user.sign-in-methods-reset",
+        "sign-in.policy-updated", "sign-in.secret-stored", "sign-in.secret-removed", "user.sign-in-methods-reset", "agent.policy-changed",
     };
 
     public async Task WriteAsync(AuditEvent auditEvent, CancellationToken cancellationToken = default)
@@ -95,6 +95,15 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
                     Title = $"New API key {target}", Body = $"Created by {actor}. If this was not you, revoke the key.",
                     Arguments = [target, actor], Link = "/account/api-keys", UserId = audit.ActorId,
                     DedupKey = $"{NotificationEventTypes.ApiKeyCreated}|{audit.ActorId}|{target}",
+                };
+            case "agent.device-enrolled" when audit.Success && audit.ActorId is not null:
+                // The owner of the new device (the agent acts as its owner): a device the owner does not know is a copied enrollment code.
+                return new NotificationEvent
+                {
+                    Type = NotificationEventTypes.ClientAgentDeviceEnrolled, Severity = NotificationSeverity.Info,
+                    Title = $"New device {target} connected", Body = "A client agent was connected to your account. If this was not you, revoke the device.",
+                    Arguments = [target], Link = "/account/agent", UserId = audit.ActorId,
+                    DedupKey = $"{NotificationEventTypes.ClientAgentDeviceEnrolled}|{audit.ActorId}|{audit.Credential}",
                 };
             case "project.storage.change-failed":
                 return new NotificationEvent
@@ -182,15 +191,20 @@ public sealed class ServiceLifecycleNotifier(INotificationPublisher publisher, D
 /// <summary>The notification of the opt-in update check (once per new version).</summary>
 public sealed class UpdateNotifications(INotificationPublisher publisher)
 {
+    /// <summary>The English end of the message (the localized template <c>NtfBody_update_available</c> has the same sentence).</summary>
+    public const string TurnOffHint = "To stop these messages, turn off update notifications in the notification bell or under Administration → Updates; " +
+                                      "you can turn them on again there.";
+
     /// <param name="security">A newer release's notes have a Security section: a warning, and the title says so.</param>
     public Task PublishAsync(string version, string installed, bool security, CancellationToken cancellationToken) =>
         publisher.PublishAsync(new NotificationEvent
         {
             Type = NotificationEventTypes.UpdateAvailable, Severity = security ? NotificationSeverity.Warning : NotificationSeverity.Info,
             Title = security ? $"Security update: ContextIndex {version} is available" : $"ContextIndex {version} is available",
-            Body = security
+            // Every channel says how to stop these messages and how to get them back (the in-app notification has a button for it).
+            Body = (security
                 ? $"Installed: {installed}. The release notes have a Security section; open Updates for the notes and the upgrade steps."
-                : $"Installed: {installed}. Open Updates for the release notes and the upgrade steps.",
+                : $"Installed: {installed}. Open Updates for the release notes and the upgrade steps.") + " " + TurnOffHint,
             Arguments = [version, installed], Link = "/admin/updates",
             // Once per version (a repeated check of the same release is not announced again for 30 days).
             DedupKey = NotificationEventTypes.UpdateAvailable + "|" + version, DedupWindow = TimeSpan.FromDays(30),

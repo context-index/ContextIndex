@@ -245,6 +245,16 @@ Vom Betreiber gepflegte Katalogeinträge, zum Beispiel intern gespiegelte Modell
 | `ContextIndex:Chat:AdditionalCatalog:n:Recommended` | boolesch | `false` | Als empfohlene erste Wahl gekennzeichnet. |
 | `ContextIndex:Chat:AdditionalCatalog:n:Notes` | Text | (nicht gesetzt) | Weitere im Katalog angezeigte Hinweise. |
 
+## Client-Agent {#client-agents}
+
+Der Inhaltsspeicher des [Client-Agents](../developer-guide/client-agent-protocol): die Ordner, die Mitarbeitende von ihren Computern synchronisieren.
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:ClientAgents:StorageDirectory` | Text | (keiner) | Ordner des Inhaltsspeichers: ein Bereich pro Benutzer (benannt nach einem verschlüsselten Hash der Benutzer-ID, nie nach dem Benutzernamen) mit den synchronisierten Dateien (nach Inhalts-Hash, Brotli-komprimiert), Manifesten und unfertigen Uploads. Leg ihn auf ein verschlüsseltes Volume und sichere ihn mit dem Datenverzeichnis. Nicht gesetzt: `<data directory>/client-sync`. |
+| `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | Ganzzahl | 1024 | Freier Platz, den der Speicher auf seinem Volume freihält: darunter werden neue Sync-Sitzungen mit `503` (Retry-After) abgelehnt, und Uploads, die ihn unterschreiten würden, mit `507`. `0`: keine Reserve. |
+| `ContextIndex:ClientAgents:MaxConcurrentUploads` | Ganzzahl | 32 | Uploads (Packs, Teile, Manifeste), die der Server gleichzeitig von allen Geräten annimmt; weitere erhalten `429` mit Retry-After. |
+
 ## Überwachung {#monitoring}
 
 Der Ressourcenmonitor, die Anfrageanalyse, Warnungen und die Ressourcenbudgets für Hintergrundarbeiten. Alles bleibt in der Datenbank; nur ein konfigurierter OpenTelemetry-Endpunkt ([Observability](#observability)) empfängt Telemetrie. Schwellenwerte und Aufbewahrung werden in der Benutzeroberfläche festgelegt ([Überwachungseinstellungen](./monitoring)).
@@ -381,7 +391,7 @@ Die optionale Update-Prüfung über GitHub Releases ([Updates](./updates)).
 
 | Schlüssel | Typ | Standardwert | Wirkung |
 |---|---|---|---|
-| `ContextIndex:Updates:Allowed` | boolesch | `true` | `false`: Die Update-Prüfung und Downloads sind nicht verfügbar (vom Netz getrennte oder zentral verwaltete Installationen). Die Prüfung selbst ist deaktiviert, bis ein Administrator sie unter [Updates](./updates) aktiviert. |
+| `ContextIndex:Updates:Allowed` | boolesch | `true` | `false`: Die Update-Prüfung und Downloads sind nicht verfügbar (vom Netz getrennte oder zentral verwaltete Installationen). Die Prüfung selbst ist bei neuen Installationen standardmässig aktiviert; Administratoren schalten sie unter [Updates](./updates) aus. |
 | `ContextIndex:Updates:Repository` | Text | (nicht gesetzt) | GitHub-Repository (`owner/name`), dessen Releases geprüft werden. Nicht gesetzt: das Repository, aus dem das Release erstellt wurde. |
 | `ContextIndex:Updates:ApiBaseUrl` | Text | `https://api.github.com` | Basis-URL der GitHub-REST-API (HTTPS). GitHub Enterprise Server: `https://ghe.example.org/api/v3`. |
 | `ContextIndex:Updates:AllowedDownloadHosts` | Liste von Texten | `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Hosts, von denen Release-Dateien heruntergeladen werden dürfen (nach Weiterleitungen). Nur HTTPS. |

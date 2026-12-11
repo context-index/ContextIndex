@@ -1,0 +1,501 @@
+---
+title: İstemci aracı
+description: ContextIndex HTTP API'sinin İstemci aracı grubundaki uç noktalar; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.
+toc_max_heading_level: 2
+---
+
+[İstemci aracının](../../administration/client-agents) kayıt kodları ve cihazları: oturum açmış bir kullanıcı tarayıcıda tek kullanımlık kodlar oluşturur ve
+cihazlarını yeniden adlandırır veya iptal eder; yöneticiler tüm kullanıcıların cihazlarını listeler ve iptal eder (yalnızca meta veriler, asla belirteçler veya dosya içerikleri değil). Aracın
+`/api/agent/v1` altındaki kendi protokolü (kayıt, el sıkışma, belirteç yenileme) cihaz belirteçleri kullanır ve bu başvurunun parçası değildir.
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`POST /api/v1/account/agent/codes`](#post-account-agent-codes) | İstemci aracı için tek kullanımlık bir kayıt kodu oluşturur (yalnızca tarayıcı oturumlarında; kod yalnızca bir kez döndürülür). | Oturum |
+| [`DELETE /api/v1/account/agent/codes/{id}`](#delete-account-agent-codes-id) | Kullanılmamış bir kayıt kodunu süresi dolmadan geri çeker. | Oturum |
+| [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | İstemci aracı cihazlarınız: ad, platform, araç sürümü, son görülme, nasıl kaydedildikleri (iptal edilenler includeRevoked=true ile). | Oturum |
+| [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | İstemci aracı cihazlarınızdan birinin adını değiştirir (eski → yeni olarak denetlenir). | Oturum |
+| [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Oturum |
+| [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal). | Yönetici |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz. | Yönetici |
+| [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler. | Yönetici |
+| [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır). | Yönetici |
+
+## `POST /api/v1/account/agent/codes` {#post-account-agent-codes}
+
+İstemci aracı için tek kullanımlık bir kayıt kodu oluşturur (yalnızca tarayıcı oturumlarında; kod yalnızca bir kez döndürülür).
+
+purpose interactive (varsayılan) istemci aracı ilkesinin dakikaları boyunca, installer ise günleri boyunca geçerlidir. Kod bir kez, yalnızca çağıran için ve yalnızca istemci aracı ilkesi açık olduğu ve çağırana izin verdiği sürece çalışır.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | Yalnızca tarayıcı oturumu (`ContextIndex.Auth` çerezi): API anahtarları ve OAuth token'ları `403` yanıtı alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (isteğe bağlı)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`CreateEnrollmentCodeRequest`](#schema-createenrollmentcoderequest), null olabilir |
+
+Örnek (Bilgisayarınıza yazılacak veya yapıştırılacak bir kod (dakikalarca geçerli)):
+
+```json
+{}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`EnrollmentCodeResponse`](#schema-enrollmentcoderesponse) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -b "$CONTEXTINDEX_COOKIE" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{}' \
+  "http://127.0.0.1:5184/api/v1/account/agent/codes"
+```
+
+## `DELETE /api/v1/account/agent/codes/{id}` {#delete-account-agent-codes-id}
+
+Kullanılmamış bir kayıt kodunu süresi dolmadan geri çeker.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | Kayıt kodu kimliği (kodu oluşturan yanıttaki id; kodun kendisi değil). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/codes/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `GET /api/v1/account/agent/devices` {#get-account-agent-devices}
+
+İstemci aracı cihazlarınız: ad, platform, araç sürümü, son görülme, nasıl kaydedildikleri (iptal edilenler includeRevoked=true ile).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `includeRevoked` | sorgu | mantıksal | hayır | `false` | İptal edilen cihazları da listele. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentDeviceInfo`](#schema-agentdeviceinfo) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/devices"
+```
+
+## `PATCH /api/v1/account/agent/devices/{id}` {#patch-account-agent-devices-id}
+
+İstemci aracı cihazlarınızdan birinin adını değiştirir (eski → yeni olarak denetlenir).
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | İstemci aracı cihaz kimliği (cihaz listesindeki id). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`RenameAgentDeviceRequest`](#schema-renameagentdevicerequest) |
+
+Örnek (Yeni bir cihaz adı):
+
+```json
+{
+  "name": "Office laptop"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentDeviceInfo`](#schema-agentdeviceinfo) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PATCH \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Office laptop"}' \
+  "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `DELETE /api/v1/account/agent/devices/{id}` {#delete-account-agent-devices-id}
+
+İstemci aracı cihazlarınızdan birini iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz.
+
+| | |
+|---|---|
+| Erişim | Oturum: oturum açmış bir kullanıcı veya `write` kapsamına sahip bir API anahtarı. Bir projenin uç noktaları ayrıca o projedeki izni de denetler ([kim hangi uç noktayı çağırabilir](../authentication#who-may-call-what)). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `write` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | İstemci aracı cihaz kimliği (cihaz listesindeki id). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/devices` {#get-admin-client-agents-devices}
+
+Tüm kullanıcıların istemci aracı cihazları (yalnızca meta veriler: sahibi, ad, platform, araç sürümü, kayıt, son görülme, iptal).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `user` | sorgu | dize | hayır |  | Yalnızca bu kullanıcının cihazları: kimlik veya kullanıcı adı. |
+| `includeRevoked` | sorgu | mantıksal | hayır | `false` | İptal edilen cihazları da listele. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`AgentDeviceInfo`](#schema-agentdeviceinfo) dizisi |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/devices"
+```
+
+## `DELETE /api/v1/admin/client-agents/devices/{id}` {#delete-admin-client-agents-devices-id}
+
+Herhangi bir kullanıcının istemci aracı cihazını iptal eder: cihaz belirteci bir sonraki isteğinden itibaren çalışmaz.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize (uuid) | evet |  | İstemci aracı cihaz kimliği (cihaz listesindeki id). |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
+
+İstemci aracı ilkesi: açık veya kapalı, kimlerin kullanabileceği, kotalar ve sınırlar, hariç tutmalar, gizli bilgi taraması, kod ve belirteç geçerlilik süreleri, kişisel dizinleme, güncellemeler.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## `PUT /api/v1/admin/client-agents/policy` {#put-admin-client-agents-policy}
+
+İstemci aracı ilkesini değiştirir (doğrulanır; alan hataları değiştirilmesi gereken özelliği belirtir; eski → yeni olarak denetim kaydına yazılır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+
+Örnek (Bir grubun üyeleri için açık):
+
+```json
+{
+  "enabled": true,
+  "allowedRoles": [],
+  "allowedGroups": [
+    "engineering"
+  ],
+  "allowedUsers": [],
+  "quotaBytesPerUser": 5368709120,
+  "maxFileBytes": 52428800,
+  "maxFilesPerSource": 200000,
+  "maxSourcesPerUser": 10,
+  "maxDevicesPerUser": 5,
+  "extraExcludePatterns": [],
+  "secretScan": "skip",
+  "enrollmentCodeMinutes": 15,
+  "installerCodeDays": 7,
+  "tokenRotationDays": 7,
+  "deviceInactiveDays": 90,
+  "offboardingRetentionDays": 30,
+  "adminContentAccess": false,
+  "personalIndexing": {
+    "maxConcurrentRuns": 1,
+    "cpuLimitPercent": 50,
+    "debounceSeconds": 60,
+    "storageProvider": "sqlite"
+  },
+  "autoUpdate": "notify"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ClientAgentPolicy`](#schema-clientagentpolicy) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `AgentDeviceInfo` {#schema-agentdeviceinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize (uuid) | evet |  |
+| `ownerUserId` | dize | evet |  |
+| `ownerName` | dize, null olabilir | evet |  |
+| `name` | dize | evet |  |
+| `platform` | dize | evet |  |
+| `osDescription` | dize, null olabilir | evet |  |
+| `agentVersion` | dize, null olabilir | evet |  |
+| `enrolledVia` | dize | evet |  |
+| `createdAt` | dize (date-time) | evet |  |
+| `lastSeenAt` | dize (date-time) | evet |  |
+| `tokenIssuedAt` | dize (date-time) | evet |  |
+| `revokedAt` | dize (date-time), null olabilir | evet |  |
+| `revokedReason` | dize, null olabilir | evet |  |
+
+### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `maxConcurrentRuns` | tam sayı (int32) | hayır |  |
+| `cpuLimitPercent` | tam sayı (int32) | hayır |  |
+| `debounceSeconds` | tam sayı (int32) | hayır |  |
+| `storageProvider` | dize | hayır |  |
+
+### `ClientAgentPolicy` {#schema-clientagentpolicy}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `enabled` | mantıksal | hayır |  |
+| `allowedRoles` | dize dizisi | hayır |  |
+| `allowedGroups` | dize dizisi | hayır |  |
+| `allowedUsers` | dize dizisi | hayır |  |
+| `quotaBytesPerUser` | tam sayı (int64) | hayır |  |
+| `maxFileBytes` | tam sayı (int64) | hayır |  |
+| `maxFilesPerSource` | tam sayı (int32) | hayır |  |
+| `maxSourcesPerUser` | tam sayı (int32) | hayır |  |
+| `maxDevicesPerUser` | tam sayı (int32) | hayır |  |
+| `extraExcludePatterns` | dize dizisi | hayır |  |
+| `secretScan` | dize | hayır |  |
+| `enrollmentCodeMinutes` | tam sayı (int32) | hayır |  |
+| `installerCodeDays` | tam sayı (int32) | hayır |  |
+| `tokenRotationDays` | tam sayı (int32) | hayır |  |
+| `deviceInactiveDays` | tam sayı (int32) | hayır |  |
+| `offboardingRetentionDays` | tam sayı (int32) | hayır |  |
+| `adminContentAccess` | mantıksal | hayır |  |
+| `personalIndexing` | [`ClientAgentPersonalIndexing`](#schema-clientagentpersonalindexing) | hayır |  |
+| `autoUpdate` | dize | hayır |  |
+| `minimumAgentVersion` | dize, null olabilir | hayır |  |
+| `changedAt` | dize (date-time), null olabilir | hayır |  |
+| `changedBy` | dize, null olabilir | hayır |  |
+
+### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `purpose` | dize, null olabilir | hayır |  |
+
+### `EnrollmentCodeResponse` {#schema-enrollmentcoderesponse}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `id` | dize (uuid) | evet |  |
+| `code` | dize | evet |  |
+| `purpose` | dize | evet |  |
+| `expiresAt` | dize (date-time) | evet |  |
+| `enrollCommand` | dize | evet |  |
+
+### `RenameAgentDeviceRequest` {#schema-renameagentdevicerequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+
+{/* END GENERATED API REFERENCE */}

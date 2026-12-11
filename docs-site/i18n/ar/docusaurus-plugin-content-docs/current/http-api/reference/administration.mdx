@@ -149,7 +149,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | تصدير بيانات مكوّن إضافي (جميعها، أو بيانات مشروع واحد باستخدام projectId) بصيغة JSON Lines، حتى بعد انتهاء ترخيصه (يُسجَّل في التدقيق). | مسؤول |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | تعيين حصة مخزن بيانات مكوّن إضافي (maxMegabytes من 1 إلى 1048576، وmaxEntries من 1 إلى 100000000)؛ وإذا كانت القيمتان null: العودة إلى القيم الافتراضية. | مسؤول |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | الإصدار المثبَّت، وإعدادات التحديث، ونتيجة آخر فحص (دون طلب صادر). | مسؤول |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | تفعيل الفحص الدوري أو تعطيله (معطَّل افتراضيًا)، واختيار القناة (stable/prerelease) والفاصل الزمني والإشعارات (يُسجَّل في سجل التدقيق). | مسؤول |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | تفعيل الفحص الدوري أو تعطيله (مفعَّل افتراضيًا في عمليات التثبيت الجديدة)، واختيار القناة (stable/prerelease) والفاصل الزمني والإشعارات (يُسجَّل في سجل التدقيق). | مسؤول |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | التحقق الآن من وجود إصدارات في مستودع GitHub المُهيَّأ (طلب HTTPS صادر واحد، دون بيانات عن التثبيت؛ يُسجَّل في سجل التدقيق). | مسؤول |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | حالة تنزيل الأرشيف. | مسؤول |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | تنزيل أرشيف هذه المنصة من إصدار جرى فحصه والتحقق منه (SHA256SUMS، والحجم، ومضيفات HTTPS المسموح بها). لا يثبّته أبدًا. | مسؤول |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-تفعيل الفحص الدوري أو تعطيله (معطَّل افتراضيًا)، واختيار القناة (stable/prerelease) والفاصل الزمني والإشعارات (يُسجَّل في سجل التدقيق).
+تفعيل الفحص الدوري أو تعطيله (مفعَّل افتراضيًا في عمليات التثبيت الجديدة)، واختيار القناة (stable/prerelease) والفاصل الزمني والإشعارات (يُسجَّل في سجل التدقيق).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 
@@ -8878,7 +8878,7 @@ curl -X DELETE \
 
 طريقة قراءة المجلد.
 
-النوع: إحدى القيم `Auto`، `WorkingTree`، `Ref`، `RemoteMirror`، `None`.
+النوع: إحدى القيم `Auto`، `WorkingTree`، `Ref`، `RemoteMirror`، `None`، `ClientSync`.
 
 ### `GpuDevice` {#schema-gpudevice}
 

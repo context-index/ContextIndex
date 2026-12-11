@@ -53,7 +53,7 @@ used or refused.
 |---|---|
 | <span class="ci-ui" data-key="Time">Time</span> | When it happened, shown in the time zone of the server; the tooltip shows the UTC time. |
 | <span class="ci-ui" data-key="Actor">Actor</span> | Who did it: the display name of the user, with the credential below it when it was not a sign-in session (`apikey:…`, `oauth:…`); `system` for actions of the server; `cli:<user>` for the command line; the entered user name for failed sign-ins (`?` when none is known). |
-| <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelUi">User interface</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Command line</span> or <span class="ci-ui" data-key="AuditChannelSystem">System</span>; `–` for entries written before channels were recorded. |
+| <span class="ci-ui" data-key="Channel">Channel</span> | <span class="ci-ui" data-key="AuditChannelUi">User interface</span>, <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span>, <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>, <span class="ci-ui" data-key="AuditChannelCli">Command line</span>, <span class="ci-ui" data-key="AuditChannelSystem">System</span> or <span class="ci-ui" data-key="AuditChannelAgent">Client agent</span>; `–` for entries written before channels were recorded. |
 | <span class="ci-ui" data-key="Action">Action</span> | A stable id such as `login.failed` or `permission.granted`; the tooltip says what it records ([every action](#audited-actions)). |
 | <span class="ci-ui" data-key="Target">Target</span> | What it was done to: a user name, a project, a principal (`User:…`, `Role:…`, `Group:…`), an API key, a setting, or `–`. |
 | <span class="ci-ui" data-key="Result">Result</span> | <span class="ci-ui" data-key="Success">Success</span> or <span class="ci-ui" data-key="Failure">Failure</span>. |
@@ -759,6 +759,30 @@ reads (exports and downloads).
 | `usage-statistics.registration-failed` | Registering with the usage statistics receiver failed. |
 | `usage-statistics.send-failed` | Sending the usage statistics report failed. |
 | `usage-statistics.pruned` | Usage statistics data older than its retention was deleted. |
+
+**agent**
+
+| Action | Records |
+|---|---|
+| `agent.sync-started` | A client agent opened a sync session of a synced folder (full manifest or changes, base generation). |
+| `agent.sync-committed` | A sync session was committed: the folder's new generation with its files, bytes, added, changed, deleted and renamed files and the bytes uploaded (counts only, never paths). |
+| `agent.sync-rejected` | A sync session was refused (policy off, folder suspended, paused or taken over by another device, another session open, generation conflict, quota exceeded, server busy). |
+| `agent.sync-aborted` | A sync session was aborted by its agent, or expired after a day without activity (its reserved space is released). |
+| `agent.blobs-collected` | The cleanup of the client agent's content store removed expired staging, uploads, old manifest generations and content no synced folder uses anymore (counts and bytes). |
+| `agent.source-taken-over` | Another device of the owner took a synced folder over; the previous device stops syncing it (from and to device). |
+| `agent.source-added` | A client agent added a synced folder: a new personal project (random id, its own knowledge database) or a folder of an existing personal project of the owner (ids only, never names or paths). |
+| `agent.source-removed` | A client agent stopped syncing a folder: its server copy kept (still searchable by its owner) or deleted with its index and content (and the personal project when it was its last folder). |
+| `agent.policy-changed` | The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new). |
+| `agent.notice-raised` | The administrators were told once that the client agent is available and switched off (Central mode, policy off). |
+| `agent.notice-dismissed` | An administrator dismissed the client agent notice on the client agent administration page (shown while the feature is switched off). |
+| `agent.code-created` | A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored). |
+| `agent.code-revoked` | An unused enrollment code was withdrawn before it expired. |
+| `agent.enrollment-failed` | A client agent could not enroll (invalid, expired or used code, owner disabled or not allowed, device limit, policy off). |
+| `agent.device-enrolled` | A client agent enrolled as a device of its owner (name, platform, agent version; the device token is shown to the agent once). |
+| `agent.device-renamed` | A client agent device was renamed (old → new name). |
+| `agent.device-revoked` | A client agent device was revoked: its device token stops working at once (by its owner, the agent's logout, an administrator, offboarding or inactivity). |
+| `agent.token-rotated` | A client agent confirmed its rotated device token; the previous token no longer works. |
+| `agent.token-reuse-detected` | A superseded device token was used after its rotation: the device was revoked (a copied token is suspected). |
 
 Renamed actions (older entries keep the old name; filters find both): `logout` → `login.signed-out`, `chat.gpu-retry` → `chat.gpu-retried`, `chat.web-search-test` → `chat.web-search-tested`, `chat.remote-endpoints-consent` → `chat.remote-endpoints-consented`, `chat.web-search-consent` → `chat.web-search-consented`, `embedding-profile.reembed` → `embedding-profile.reembed-queued`, `monitoring.retention-run` → `monitoring.retention-completed`, `chat.model-placement-strategy` → `chat.model-placement-strategy-changed`, `chat.model-placement-fallback` → `chat.model-placement-fell-back`, `chat.model-device-pin-fallback` → `chat.model-device-pin-fell-back`, `user.recovery_code_used` → `user.recovery-code-used`.
 

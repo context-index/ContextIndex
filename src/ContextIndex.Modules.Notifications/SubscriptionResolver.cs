@@ -7,13 +7,20 @@ using ContextIndex.Core.Security;
 
 namespace ContextIndex.Modules.Notifications;
 
-/// <summary>A user who may receive notifications: role and readable projects (from the user's own access, not an API key).</summary>
-public sealed record NotificationRecipient(string UserId, bool IsAdministrator, IReadOnlySet<string>? ReadableProjects)
+/// <summary>
+/// A user who may receive notifications: role and readable projects (from the user's own access, not an API key). <paramref name="HiddenProjects"/>:
+/// other users' personal projects (client agent), never readable, also not for administrators.
+/// </summary>
+public sealed record NotificationRecipient(string UserId, bool IsAdministrator, IReadOnlySet<string>? ReadableProjects, IReadOnlySet<string>? HiddenProjects = null)
 {
-    public bool CanRead(string projectId) => IsAdministrator || ReadableProjects is null || ReadableProjects.Contains(projectId);
+    public bool CanRead(string projectId) =>
+        !IsHidden(projectId) && (IsAdministrator || ReadableProjects is null || ReadableProjects.Contains(projectId));
+
+    /// <summary>True when the event's project is another user's personal project.</summary>
+    public bool IsHidden(string? projectId) => projectId is not null && HiddenProjects?.Contains(projectId) == true;
 
     public static NotificationRecipient From(AccessScope scope) =>
-        new(scope.UserId ?? "", scope.IsAdministrator, scope.IsAdministrator ? null : scope.ReadableProjects ?? new HashSet<string>());
+        new(scope.UserId ?? "", scope.IsAdministrator, scope.IsAdministrator ? null : scope.ReadableProjects ?? new HashSet<string>(), scope.HiddenProjects);
 }
 
 /// <summary>Why a cell of the subscription matrix cannot be changed by the user.</summary>
@@ -45,6 +52,8 @@ public static class SubscriptionResolver
     /// <summary>True when the user may receive this event (type audience and the event's project/user scope).</summary>
     public static bool CanReceive(EffectiveTypePolicy type, NotificationRecipient recipient, NotificationEvent notification)
     {
+        // Events about another user's personal project reach nobody else, also no administrator (their text can name the project).
+        if (recipient.IsHidden(notification.ProjectId)) return false;
         if (recipient.IsAdministrator) return true;
         if (type.AdministratorsOnly) return false;
         if (notification.UserId is { } userId) return string.Equals(userId, recipient.UserId, StringComparison.Ordinal);

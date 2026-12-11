@@ -108,11 +108,12 @@ und andere Tools sie ebenfalls lesen können:
 | [Administration der Benachrichtigungen](./reference/notification-administration) | 14 | Administrator |
 | [Datenbank-Konnektoren](./reference/database-connectors) | 7 | Administrator |
 | [Verwaltungsdatenbank](./reference/management-database) | 3 | Administrator |
+| [Client-Agent](./reference/client-agent) | 9 | Sitzung, Administrator |
 | [Protokolle](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-396 Endpunkte in 23 Gruppen.
+405 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -362,7 +363,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](./reference/administration#get-admin-plugins-data-pluginid-export) | Die Daten eines Plugins (alle oder mit projectId die eines Projekts) als JSON Lines exportieren, auch nach dem Ende seiner Lizenz (protokolliert). | Administration | Administrator |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](./reference/administration#put-admin-plugins-data-pluginid-quota) | Das Kontingent des Datenspeichers eines Plugins festlegen (maxMegabytes 1-1048576, maxEntries 1-100000000); beide null: zurück zu den Standardwerten. | Administration | Administrator |
 | [`GET /api/v1/admin/updates`](./reference/administration#get-admin-updates) | Installierte Version, Update-Einstellungen und das Ergebnis der letzten Prüfung (keine ausgehende Anfrage). | Administration | Administrator |
-| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Die periodische Prüfung ein- oder ausschalten (standardmässig aus), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert). | Administration | Administrator |
+| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Die periodische Prüfung ein- oder ausschalten (bei neuen Installationen standardmässig an), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert). | Administration | Administrator |
 | [`POST /api/v1/admin/updates/check`](./reference/administration#post-admin-updates-check) | Das konfigurierte GitHub-Repository jetzt auf Releases prüfen (eine ausgehende HTTPS-Anfrage, keine Installationsdaten; auditiert). | Administration | Administrator |
 | [`GET /api/v1/admin/updates/download`](./reference/administration#get-admin-updates-download) | Status des Archiv-Downloads. | Administration | Administrator |
 | [`POST /api/v1/admin/updates/download`](./reference/administration#post-admin-updates-download) | Das Archiv eines geprüften Releases für diese Plattform herunterladen und prüfen (SHA256SUMS, Grösse, erlaubte HTTPS-Hosts). Installiert es nie. | Administration | Administrator |
@@ -495,6 +496,15 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | Die verwendete Verwaltungsdatenbank und eine gespeicherte Auswahl, die auf einen Neustart wartet (nie eine Verbindungszeichenfolge). | Verwaltungsdatenbank | Administrator |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Eine Verwaltungsdatenbank testen: erreichbar, unterstützt, pgvector und bei PostgreSQL, ob die Rolle Datenbanken anlegen darf (CREATEDB). | Verwaltungsdatenbank | Administrator |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Verwaltungsdatenbank auswählen (wirksam nach einem Neustart; die neue Datenbank beginnt leer, es wird nichts migriert). | Verwaltungsdatenbank | Administrator |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Einen einmaligen Registrierungscode für den Client-Agent erstellen (nur in Browsersitzungen; der Code wird nur einmal zurückgegeben). | Client-Agent | Sitzung |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Einen unbenutzten Registrierungscode vor seinem Ablauf zurückziehen. | Client-Agent | Sitzung |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Deine Geräte des Client-Agents: Name, Plattform, Agent-Version, zuletzt gesehen, wie sie registriert wurden (widerrufene mit includeRevoked=true). | Client-Agent | Sitzung |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Eines deiner Geräte des Client-Agents umbenennen (protokolliert alt → neu). | Client-Agent | Sitzung |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Eines deiner Geräte des Client-Agents widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Sitzung |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Die Geräte des Client-Agents aller Benutzer (nur Metadaten: Besitzer, Name, Plattform, Agent-Version, registriert, zuletzt gesehen, widerrufen). | Client-Agent | Administrator |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr. | Client-Agent | Administrator |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | Die Richtlinie des Client-Agents: ein oder aus, wer ihn nutzen darf, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indexierung, Updates. | Client-Agent | Administrator |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Ersetzt die Richtlinie des Client-Agents (geprüft; Feldfehler nennen die zu ändernde Eigenschaft; protokolliert alt → neu). | Client-Agent | Administrator |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Die gespeicherten Protokolleinträge durchsuchen, neueste zuerst (next: der Cursor der folgenden Seite). | Protokolle | Administrator |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Live-Verfolgung: Einträge nach dem Cursor 'after' (neueste zuerst) und der Cursor des neuesten Eintrags. | Protokolle | Administrator |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Ordner, Grössen, Dateien, ältester Tag, freier Speicherplatz und Warnungen des Protokollspeichers. | Protokolle | Administrator |
