@@ -149,7 +149,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Esporta i dati di un plugin (tutti, oppure quelli di un progetto con projectId) come JSON Lines, anche dopo la fine della sua licenza (registrato nell'audit). | Amministratore |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Imposta la quota dell'archivio dati di un plugin (maxMegabytes 1-1048576, maxEntries 1-100000000); entrambi null: ritorno ai valori predefiniti. | Amministratore |
 | [`GET /api/v1/admin/updates`](#get-admin-updates) | Versione installata, impostazioni di aggiornamento e risultato dell'ultimo controllo (nessuna richiesta in uscita). | Amministratore |
-| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Attivare o disattivare il controllo periodico (disattivato per impostazione predefinita), scegliere il canale (stable/prerelease), l'intervallo e le notifiche (registrato nell'audit). | Amministratore |
+| [`PUT /api/v1/admin/updates/settings`](#put-admin-updates-settings) | Attivare o disattivare il controllo periodico (attivato per impostazione predefinita nelle nuove installazioni), scegliere il canale (stable/prerelease), l'intervallo e le notifiche (registrato nell'audit). | Amministratore |
 | [`POST /api/v1/admin/updates/check`](#post-admin-updates-check) | Cercare ora nuove release nel repository GitHub configurato (una richiesta HTTPS in uscita, nessun dato sull'installazione; registrato nell'audit). | Amministratore |
 | [`GET /api/v1/admin/updates/download`](#get-admin-updates-download) | Stato del download dell'archivio. | Amministratore |
 | [`POST /api/v1/admin/updates/download`](#post-admin-updates-download) | Scaricare e verificare (SHA256SUMS, dimensioni, host HTTPS consentiti) l'archivio per questa piattaforma di una release verificata. Non lo installa mai. | Amministratore |
@@ -6044,7 +6044,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/updates/settings` {#put-admin-updates-settings}
 
-Attivare o disattivare il controllo periodico (disattivato per impostazione predefinita), scegliere il canale (stable/prerelease), l'intervallo e le notifiche (registrato nell'audit).
+Attivare o disattivare il controllo periodico (attivato per impostazione predefinita nelle nuove installazioni), scegliere il canale (stable/prerelease), l'intervallo e le notifiche (registrato nell'audit).
 
 | | |
 |---|---|
@@ -6069,7 +6069,7 @@ Esempio (Valori predefiniti):
 
 ```json
 {
-  "enabled": false,
+  "enabled": true,
   "channel": "stable",
   "intervalHours": 24,
   "notify": true
@@ -6094,7 +6094,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":false,"channel":"stable","intervalHours":24,"notify":true}' \
+  -d '{"enabled":true,"channel":"stable","intervalHours":24,"notify":true}' \
   "http://127.0.0.1:5184/api/v1/admin/updates/settings"
 ```
 
@@ -8878,7 +8878,7 @@ Un provider che il pacchetto può usare per un dispositivo.
 
 Come viene letta una cartella.
 
-Tipo: uno dei valori `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`.
+Tipo: uno dei valori `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, `ClientSync`.
 
 ### `GpuDevice` {#schema-gpudevice}
 

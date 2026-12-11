@@ -12,7 +12,8 @@ are SHA256SUMS.txt itself and its Sigstore bundle SHA256SUMS.txt.sigstore.json (
 Options:
   --signed             the Sigstore bundle must be present (and look like a Sigstore bundle; cosign verifies it cryptographically)
   --version <version>  the folder must hold exactly the assets of that release: the archives of every platform,
-                       the CLI tool packages and one SPDX SBOM per archive and package
+                       the client agent archives (contextindex-agent-<version>-<rid>), the CLI tool packages, the installer
+                       packages and one SPDX SBOM per archive and package
 Usage: python3 scripts/release/check-checksums.py <directory> [--signed] [--version <version>]"""
 import argparse
 import hashlib
@@ -33,6 +34,8 @@ PACKAGES = [("win-x64", "msi"), ("osx-arm64", "pkg"), ("linux-x64", "deb"), ("li
 def expected_assets(version):
     """The release assets of a version (docs/RELEASING.md, "Artifacts and verification"), without the checksum file and its bundle."""
     built = [f"contextindex-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
+    # The client agent (scripts/release/build-agent-artifact.sh, built by the archives job); /account/agent links to these names.
+    built += [f"contextindex-agent-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
     built += [f"ContextIndex.Cli.{version}.nupkg"]
     built += [f"ContextIndex.Cli.{rid}.{version}.nupkg" for rid in RIDS]
     packages = {f"contextindex-{version}-{rid}.{kind}" for rid, kind in PACKAGES}

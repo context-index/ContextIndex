@@ -262,6 +262,21 @@ Para reduzir um nível, conceda novamente o mesmo projeto ao mesmo titular com o
 A mesma regra é aplicada pela verificação de acesso que a interface web, a HTTP API e o MCP utilizam. As chaves de API e os tokens OAuth nunca
 permitem gerir; o seu acesso aos projetos corresponde às concessões do utilizador proprietário e da respetiva função (as concessões de grupos aplicam-se apenas à sessão interativa).
 
+### Os projetos pessoais nunca são abrangidos por concessões `*` {#personal-projects}
+
+O agente cliente preenche um **projeto pessoal** a partir de uma pasta do computador de um colaborador. Só esse colaborador, o seu
+proprietário, o lê, por qualquer via: pesquisa, documentos, explorador e grafo, chat de IA, API HTTP, MCP e CLI. É uma exceção às
+regras acima:
+
+- As concessões a todos os projetos (`*`) e a função Administrador não o incluem. Nenhuma concessão o pode nomear: os id de projeto que
+  começam por `u-` estão reservados aos projetos pessoais e não podem ser concedidos nem usados para um projeto da empresa.
+- O seu id é aleatório (`u-` e dez carateres) e o seu nome só é mostrado ao proprietário.
+- Os administradores só veem metadados: a quem pertencem os projetos pessoais, o número de ficheiros e de bytes, o seu estado e o estado
+  das suas execuções de indexação. As entradas de auditoria, as entradas do registo do servidor, as notificações e os diagnósticos sobre
+  um projeto pessoal mantêm os metadados, mas não o seu nome nem os nomes dos seus ficheiros.
+- O proprietário lê-o, mas não o gere como um projeto da empresa: não lhe pode ser adicionada nenhuma pasta do servidor, ligação ou
+  alteração de armazenamento.
+
 ### A função limita cada concessão {#the-role-caps-every-grant}
 
 A **função do utilizador é o limite** de cada concessão que lhe dá acesso, quer esta indique o utilizador, uma das suas funções ou um dos seus

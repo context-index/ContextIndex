@@ -34,6 +34,7 @@ continuino a compilarsi.
 | `ContextIndex.Modules.Monitoring` | Modulo | Monitoraggio delle risorse, analisi delle richieste e MCP, log di indicizzazione, qualità della ricerca, avvisi, aggregazioni. |
 | `ContextIndex.Modules.Chat` | Modulo | Chat IA: conversazioni, pipeline RAG, strumenti di progetto, ricerca sul web, runtime condiviso dei modelli, catalogo dei modelli. |
 | `ContextIndex.Modules.Notifications` | Modulo | Catalogo degli eventi, sottoscrizioni e permessi, dispatcher della coda di uscita, canali e-mail, Telegram, webhook e interni all'app. |
+| `ContextIndex.Modules.ClientSync` | Modulo | Agente client: dispositivi, codici di registrazione, progetti personali, origini client e sessioni di sincronizzazione (schema), il criterio dell'agente client e l'avviso agli amministratori. |
 | `ContextIndex.Infrastructure` | Infrastruttura | Contesto EF Core e database di gestione, impostazioni, pubblicazione degli eventi, Git, connettori, provider di embedding, runtime dei plugin, instradamento dello storage, backend degli endpoint di chat, aggiornamenti, statistiche di utilizzo. |
 | `ContextIndex.Infrastructure.Sqlite` | Infrastruttura | SQLite: archivio della conoscenza (FTS5, ricerca vettoriale SIMD all'interno del processo) e migrazioni EF Core del provider SQLite. |
 | `ContextIndex.Infrastructure.PostgreSql` | Infrastruttura | PostgreSQL: archivio della conoscenza (`tsvector`, pgvector HNSW), connettore al server e migrazioni EF Core del provider PostgreSQL. |
@@ -74,6 +75,7 @@ flowchart TD
     Infra --> Monitoring[Modules.Monitoring]
     Infra --> Chat[Modules.Chat]
     Infra --> Notifications[Modules.Notifications]
+    Infra --> ClientSync[Modules.ClientSync]
     Infra --> Licensing[Plugins.Licensing]
     Chat --> Knowledge
     Knowledge --> Indexing
@@ -83,6 +85,7 @@ flowchart TD
     Notifications --> Identity
     Indexing --> Projects
     Identity --> Projects
+    ClientSync --> Projects
     Projects --> Core[ContextIndex.Core]
     Analyzers --> Core
     Core --> Sdk[ContextIndex.Plugins.Sdk]

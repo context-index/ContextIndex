@@ -80,6 +80,12 @@ public sealed class MaintenanceService(IServiceScopeFactory scopeFactory, ILogge
             removed.Add($"indexing runs: {cleaned.IndexRuns}");
             removed.Add($"query texts cleared: {cleaned.QueryTexts}");
         }
+        // The client agent's content store: expired sessions, staging, unreferenced blobs (audited itself as agent.blobs-collected).
+        if (scope.ServiceProvider.GetService<ContextIndex.Modules.ClientSync.ClientSyncMaintenance>() is { } clientSync)
+        {
+            var collected = await clientSync.RunAsync(cancellationToken);
+            removed.Add($"client agent blobs: {collected.BlobsRemoved}");
+        }
         if (audit is not null)
             await audit.WriteAsync(new AuditEvent
             {

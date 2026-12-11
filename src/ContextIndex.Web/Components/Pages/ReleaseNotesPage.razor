@@ -7,6 +7,8 @@
 @implements IDisposable
 @using System.Globalization
 @using ContextIndex.Core.Versioning
+@using ContextIndex.Core.Usage
+@using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Web.QuickSearch
 @using ContextIndex.Web.ReleaseNotes
 @inject ILogger<ReleaseNotesPage> Logger
@@ -14,10 +16,13 @@
 @inject ReleaseNotesCatalog Catalog
 @inject WhatsNewState WhatsNew
 @inject INewerReleaseSource NewerReleases
+@inject ContextIndexOptions Options
+@inject FeatureUsageCounters Usage
 @* Release notes / What's new (docs/UPDATES.md): the CHANGELOG.md compiled into this build, versions up to the installed one, newest
    first. Highlights (plain language) first, the technical sections behind "All changes"; search with marked matches and a filter by
    section. The text is untrusted Markdown rendered by SafeMarkdown (no raw HTML, no images, http(s) links only) and stays English.
-   No network: administrators see a newer release only from the cached result of the optional update check. *@
+   No network: administrators see a newer release only from the cached result of the optional update check. "All release notes" opens
+   the release notes page of the documentation site (every version, generated from CHANGELOG.md) in the user's language. *@
 
 <BrandedPageTitle>@L["RnTitle"]</BrandedPageTitle>
 
@@ -32,6 +37,14 @@
                     <Badge Tone="Tone.Accent" Variant="BadgeVariant.Solid" Icon="@Icons.Check" data-testid="rn-installed-badge">@L["RnYouAreOn", "v" + Catalog.Installed.Version]</Badge>
                     <Badge Tone="@KindTone(InstalledKind)" Variant="BadgeVariant.Outline">@KindLabel(InstalledKind)</Badge>
                     <RepositoryLink UsageKey="release-notes.github.opened" data-ui-id="release-notes.installed.github" />
+                    @if (AllReleaseNotesUrl is { } allReleaseNotes)
+                    {
+                        <Button Href="@allReleaseNotes" Icon="@Icons.Book" Variant="ButtonVariant.Ghost" Size="ControlSize.Small" Target="_blank"
+                                Title="@($"{L["RnAllReleaseNotes"]} {L["ChatOpensInNewTab"]}")" OnClick="CountAllReleaseNotes"
+                                data-ui-id="release-notes.installed.all-release-notes" data-testid="rn-all-release-notes">
+                            @L["RnAllReleaseNotes"]<span class="ci-sr-only">@($" {L["ChatOpensInNewTab"]}")</span>
+                        </Button>
+                    }
                 </div>
                 <p class="ci-m0 ci-text-2 ci-small">@(Catalog.Installed.IsDevelopmentBuild ? L["RnInstalledHintDevelopment"] : L["RnInstalledHint"])</p>
             </div>
@@ -223,6 +236,17 @@
     {
         public int Count => Highlights.Count + Sections.Sum(s => s.Entries.Count);
     }
+
+    /// <summary>
+    /// The docs page "Release notes": every version, generated from CHANGELOG.md at every build of the documentation site by
+    /// <c>docs-site/scripts/release-notes.cjs</c> (so it is not a file of <c>docs-site/docs</c>; DocumentationLinksTests checks it).
+    /// </summary>
+    public const string DocsPage = "release-notes";
+
+    /// <summary>The release notes page of the documentation site in the user's language; null without a documentation address.</summary>
+    private string? AllReleaseNotesUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocsPage, CultureInfo.CurrentUICulture);
+
+    private void CountAllReleaseNotes() => Usage.Count(FeatureUsageKeys.Feature, "release-notes.docs.opened");
 
     private static bool IsEnglishUi => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
 

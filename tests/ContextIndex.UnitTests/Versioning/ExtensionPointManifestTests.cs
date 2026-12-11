@@ -28,18 +28,19 @@ public sealed class ExtensionPointManifestTests
         Assert.Equal(3, PluginApiRevisions.ExtensionPoints);
         // 1.4 stays reserved for repository connectors (no capability has it); 1.5 is attachments; 1.6 is one revision for the search reranker,
         // the data store, the declared permissions, the UI contributions and the token analytics; 1.7 adds relation target projects, the
-        // conditional data delete and the live project state of UI callbacks; 1.8, the current revision, adds the key lookup in linked projects
-        // and the project links for analyzers and UI callbacks (no new capability).
+        // conditional data delete and the live project state of UI callbacks; 1.8 adds the key lookup in linked projects and the project links
+        // for analyzers and UI callbacks; 1.9, the current revision, adds the Git mode ClientSync (no new capability).
         Assert.Equal(5, PluginApiRevisions.Attachments);
         Assert.Equal(6, PluginApiRevisions.SearchReranker);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.DataStore);
         Assert.Equal(PluginApiRevisions.SearchReranker, PluginApiRevisions.Permissions);
-        Assert.Equal(8, PluginApiRevisions.Current);
+        Assert.Equal(9, PluginApiRevisions.Current);
+        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.ClientSyncGitMode);
         Assert.Equal(7, PluginApiRevisions.ExplicitRelationTargetProject);
         Assert.Equal(7, PluginApiRevisions.ConditionalDataDelete);
         Assert.Equal(7, PluginApiRevisions.UiLiveProjectState);
-        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.LinkedProjectKeyLookup);
-        Assert.Equal(PluginApiRevisions.Current, PluginApiRevisions.ProjectLinks);
+        Assert.Equal(8, PluginApiRevisions.LinkedProjectKeyLookup);
+        Assert.Equal(8, PluginApiRevisions.ProjectLinks);
         Assert.True(PluginApiRevisions.SearchReranker < PluginApiRevisions.Current);
         Assert.DoesNotContain(PluginCapabilities.Known, c => PluginCapabilities.RevisionOf(c) == PluginApiRevisions.Current);
         Assert.True(PluginApiRevisions.Attachments < PluginApiRevisions.Permissions);

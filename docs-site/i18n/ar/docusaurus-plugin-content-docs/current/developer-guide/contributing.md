@@ -176,7 +176,7 @@ flowchart LR
 2. **ابدأ مسار الإصدار**: *Actions → Release pipeline → Run workflow*، مع اختيار `main` في *Use workflow from* (أو `release/X.Y` لإصلاح عاجل)،
    و`prerelease` في *action*، و`0.9.0-beta.2` في *version*، وترك *commit* فارغًا (لاستخدام أحدث إيداع في الفرع) أو تحديد إيداع أقدم من ذلك الفرع، مع إلغاء تحديد *Dry run*.
    يظهر التشغيل باسم «Prerelease 0.9.0-beta.2».
-3. **تعمل مرحلة test تلقائيًا**: الخطة؛ وجميع فحوص CI على ذلك الإيداع؛ والأرشيفات المستقلة للمنصات الأربع (يجب أن يعرض كل منها
+3. **تعمل مرحلة test تلقائيًا**: الخطة؛ وجميع فحوص CI على ذلك الإيداع؛ والأرشيفات المستقلة للمنصات الأربع، للخادم ولوكيل العميل (يجب أن يعرض كل منها
    رقم الإصدار)؛ وحزمة SDK للمكوّنات الإضافية؛ وحزم أدوات .NET الخاصة بـ CLI (المهمة *Test · CLI .NET tool packages*: تُنشأ الحزم وتُفحص باستخدام
    `scripts/release/check-cli-tool-packages.py`، ثم تُثبَّت من هذه الحزم وحدها وتُشغَّل)؛ وقوائم SBOM بتنسيق SPDX؛ وصورة الحاوية (تُبنى ويُتحقق من رقم إصدارها ومن تشغيلها بمستخدم غير جذر، ثم تفحصها
    Trivy؛ وتؤدي النتائج القابلة للإصلاح ذات الخطورة العالية أو الحرجة إلى فشل التشغيل). بعد ذلك، يُكتب `SHA256SUMS.txt` لكل أصل، ويُفحص للتأكد من أنه يسرد
@@ -245,7 +245,7 @@ flowchart LR
 | لا يكون قسم سجل التغييرات فارغًا، ويبدأ بـ `### Highlights` عندما يتضمن أبرز التغييرات | `scripts/release/changelog-notes.sh` |
 | لا يُغيَّر إصدار GitHub منشور أبدًا؛ وتُستبدل مسودة التشغيل الفاشل | `scripts/release/github-release.sh` |
 | لا يُرقّى إلا إصدار بيتا منشور تحمل أصوله وصورته المجاميع الاختبارية والتوقيعات وشهادات منشأ البناء الخاصة بهذا المستودع | *Test · verify the beta* |
-| يسرد `SHA256SUMS.txt` كل أصل مع قيمة SHA-256 الخاصة به، دون نقص أو زيادة، ويكون الإصدار كاملًا (4 أرشيفات، وحزمة SDK، وحزم أدوات CLI، وقائمة SBOM لكل منها) | `scripts/release/check-checksums.py`: في مرحلة الاختبار، ثم مجددًا في مهمة النشر، وعلى أصول المسودة المرفقة قبل النشر (`github-release.sh`)، وعلى إصدار بيتا قبل ترقيته |
+| يسرد `SHA256SUMS.txt` كل أصل مع قيمة SHA-256 الخاصة به، دون نقص أو زيادة، ويكون الإصدار كاملًا (4 أرشيفات، و4 أرشيفات لوكيل العميل، وحزمة SDK، وحزم أدوات CLI، وقائمة SBOM لكل منها) | `scripts/release/check-checksums.py`: في مرحلة الاختبار، ثم مجددًا في مهمة النشر، وعلى أصول المسودة المرفقة قبل النشر (`github-release.sh`)، وعلى إصدار بيتا قبل ترقيته |
 | يُوقَّع `SHA256SUMS.txt` والصورة (بحسب بصمتها) دون مفتاح، ويُتحقق منهما في التشغيل نفسه باستخدام الهوية التي يتحقق منها المستخدمون؛ ويؤدي التوقيع غير السليم إلى فشل التشغيل قبل نشر أي شيء | `scripts/release/sigstore.sh`، و*Test · SHA256SUMS.txt and its keyless signature*، ومهام النشر |
 | يعرض كل برنامج وحزمة وصورة تُبنى رقم الإصدار | `build-artifact.sh`، ومهام SDK والصورة |
 | عملية نشر واحدة لكل وسم في الوقت نفسه | `concurrency` على مستوى سير العمل والمهمة |
@@ -309,6 +309,7 @@ docker buildx build -f docker/Dockerfile --platform linux/amd64 --build-arg CONT
 | الأصل | المحتويات |
 |---|---|
 | `contextindex-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | `web/` (مضيف الويب)، و`cli/` (CLI وMCP عبر stdio)، و`LICENSE.md`، و`THIRD-PARTY-NOTICES.md`، و`README.md`، و`CHANGELOG.md`، و`VERSION`. مستقل (لا يحتاج إلى تثبيت .NET)، وليس ملفًا واحدًا. |
+| `contextindex-agent-<version>-<rid>.zip` / `.tar.gz` (win-x64, linux-x64, linux-arm64, osx-arm64) | [وكيل العميل](../installation/client-agent): `contextindex-agent` (`.exe` على Windows)، وهو ملف تنفيذي واحد مستقل ومقلَّص، ومعه `README.md` و`LICENSE.md` و`THIRD-PARTY-NOTICES.md` و`VERSION` (`scripts/release/build-agent-artifact.sh`، تبنيه مهمة الأرشيفات التي تتحقق من رقم الإصدار الذي يعرضه). تشير روابط `/account/agent` إلى هذه الأسماء. |
 | `ContextIndex.Cli.<version>.nupkg` + `ContextIndex.Cli.<rid>.<version>.nupkg` | CLI في صورة أداة .NET (الأمر `contextindex`): حزمة إحالة وحزمة واحدة تعتمد على إطار العمل لكل RID (`win-x64`، و`linux-x64`، و`linux-arm64`، و`osx-arm64`)، تتضمن المكتبات الأصلية لتلك المنصة فقط (نحو 32 MB لكل منها؛ أما الحزمة الواحدة المحايدة للمنصة فستحمل المكتبات الأصلية لكل المنصات، بحجم يقارب 230 MB). دون apphost: تعمل باستخدام `dotnet contextindex.dll`. تُثبَّت باستخدام `dotnet tool install -g ContextIndex.Cli --version <version> --source <folder>` ([مرجع CLI](../cli/index.md#net-tool))؛ وليست على nuget.org. |
 | `*.spdx.json` | قائمة SBOM بتنسيق SPDX 2.3 لكل أرشيف وحزمة. |
 | `SHA256SUMS.txt` | قيمة SHA-256 لكل أصل (بتنسيق `sha256sum`، ومرتبة)؛ ويتحقق `scripts/release/check-checksums.py` من أنه يسرد الملفات المرفقة دون زيادة أو نقصان. |
@@ -337,7 +338,7 @@ cosign verify ghcr.io/<owner>/contextindex@sha256:<digest> \
 
 ### المجاميع الاختبارية والتوقيعات {#checksums-and-signatures}
 
-- **ملف واحد للمجاميع الاختبارية، وتوقيع واحد.** تكتب مرحلة الاختبار `SHA256SUMS.txt` (`scripts/release/checksums.sh`) لجميع الأصول: الأرشيفات الأربعة، وحزم أدوات CLI، وقوائم SBOM الخاصة بها. يتطلب `scripts/release/check-checksums.py --version <version>`
+- **ملف واحد للمجاميع الاختبارية، وتوقيع واحد.** تكتب مرحلة الاختبار `SHA256SUMS.txt` (`scripts/release/checksums.sh`) لجميع الأصول: الأرشيفات الأربعة، وأرشيفات وكيل العميل الأربعة، وحزم أدوات CLI، وقوائم SBOM الخاصة بها. يتطلب `scripts/release/check-checksums.py --version <version>`
   هذه المجموعة بالضبط: كل ملف مدرج بقيمة SHA-256 مطابقة، ولا ملف بلا سطر، ولا سطر بلا ملف، ولا شيء خارج الإصدار. يوقّع cosign ملف المجاميع الاختبارية (`cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json`)؛ ويغطي توقيع واحد كل ملف مدرج.
 - **بلا مفاتيح.** يحصل cosign على شهادة قصيرة الأجل من Fulcio التابع لـ Sigstore مقابل رمز GitHub OIDC الخاص بالمهمة؛ فلا يوجد مفتاح لتخزينه أو تدويره أو تسريبه، ويُسجَّل التوقيع في سجل Rekor العام. تحدد الشهادة سير العمل عند المرجع الذي بدأ منه التشغيل. تبدأ الإصدارات من `main`، أو فرع `release/X.Y` (*Run workflow*)، أو وسم إصدار أولي دُفع إلى المستودع؛ لذا فإن الهوية التي يتحقق منها المستخدمون هي التعبير النمطي الذي يعرضه `scripts/release/sigstore.sh identity` (لهذا المستودع:
   `^https://github\.com/context-index/ContextIndex/\.github/workflows/release\.yml@refs/(heads/main|heads/release/[0-9]+\.[0-9]+|tags/v[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+)$`)
@@ -462,6 +463,7 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
 | `codeql.yml` | الدفع وطلبات السحب إلى `main`، وأسبوعيًا | CodeQL لـ C#؛ لا تُرسل النتائج إلى فحص الكود البرمجي (code scanning) إلا عندما تكون قيمة `CODE_SCANNING_ENABLED` هي `true`، وإلا فيُحتفَظ بها في الناتج `codeql-csharp-sarif`. |
 | `release.yml` | *Run workflow*، ودفع وسم إصدار أولي | مسار تنفيذ الإصدار. |
 | `cla.yml` | طلبات السحب، والتعليقات | [فحص CCA](#the-cca-check). |
+| `rerun-capacity.yml` | كل 15 دقيقة (على `main`)، ويدويًا | يعيد تشغيل مهام CI والإصدار التي ألغاها GitHub لأنه لم يتسلّمها أي مشغّل مستضاف (*The job was not acquired by Runner…*): فقط عمليات التشغيل الناتجة عن الدفع أو الوسوم أو التشغيل اليدوي في هذا المستودع، وفقط عندما تكون كل مهمة فاشلة إلغاءً من هذا النوع، وبحد أقصى ثلاث مرات لكل عملية تشغيل؛ ولا يملك سوى الصلاحية `actions: write` ولا يستخدم أي أسرار. |
 | Dependabot | أسبوعيًا | NuGet وGitHub Actions وبصمات Dockerfile وCompose (طلبات السحب فقط). |
 
 لا يوجد سير عمل للبناء ليلًا أو وفق أي جدول زمني آخر، ولا يُخطَّط لإضافة أي منها.

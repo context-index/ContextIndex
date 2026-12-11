@@ -109,11 +109,12 @@ and other tools can read them too:
 | [Notification administration](./reference/notification-administration) | 14 | Administrator |
 | [Database connectors](./reference/database-connectors) | 7 | Administrator |
 | [Management database](./reference/management-database) | 3 | Administrator |
+| [Client agent](./reference/client-agent) | 9 | Session, Administrator |
 | [Logs](./reference/logs) | 9 | Administrator |
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-396 endpoints in 23 groups.
+405 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -363,7 +364,7 @@ and other tools can read them too:
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](./reference/administration#get-admin-plugins-data-pluginid-export) | Export a plugin's data (all of it, or one project's with projectId) as JSON Lines, also after its licence ended (audited). | Administration | Administrator |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](./reference/administration#put-admin-plugins-data-pluginid-quota) | Set the quota of a plugin's data store (maxMegabytes 1-1048576, maxEntries 1-100000000); both null: back to the defaults. | Administration | Administrator |
 | [`GET /api/v1/admin/updates`](./reference/administration#get-admin-updates) | Installed version, update settings and the result of the last check (no outbound request). | Administration | Administrator |
-| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Enable or disable the periodic check (off by default), choose the channel (stable/prerelease), interval and notifications (audited). | Administration | Administrator |
+| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Enable or disable the periodic check (on by default on new installations), choose the channel (stable/prerelease), interval and notifications (audited). | Administration | Administrator |
 | [`POST /api/v1/admin/updates/check`](./reference/administration#post-admin-updates-check) | Check the configured GitHub repository for releases now (one outbound HTTPS request, no installation data; audited). | Administration | Administrator |
 | [`GET /api/v1/admin/updates/download`](./reference/administration#get-admin-updates-download) | State of the archive download. | Administration | Administrator |
 | [`POST /api/v1/admin/updates/download`](./reference/administration#post-admin-updates-download) | Download and verify (SHA256SUMS, size, allowed HTTPS hosts) this platform's archive of a checked release. Never installs it. | Administration | Administrator |
@@ -496,6 +497,15 @@ and other tools can read them too:
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | The management database in use and a saved selection waiting for a restart (never a connection string). | Management database | Administrator |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Test a management database: reachable, supported, pgvector and, for PostgreSQL, whether the role can create databases (CREATEDB). | Management database | Administrator |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Select the management database (takes effect after a restart; the new database starts empty, nothing is migrated). | Management database | Administrator |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Create a one-time enrollment code for the client agent (browser sessions only; the code is returned once). | Client agent | Session |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Withdraw an unused enrollment code before it expires. | Client agent | Session |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Your client agent devices: name, platform, agent version, last seen, how they were enrolled (revoked ones with includeRevoked=true). | Client agent | Session |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Rename one of your client agent devices (audited old → new). | Client agent | Session |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revoke one of your client agent devices: its device token stops working with its next request. | Client agent | Session |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Every user's client agent devices (metadata only: owner, name, platform, agent version, enrolled, last seen, revoked). | Client agent | Administrator |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revoke any user's client agent device: its device token stops working with its next request. | Client agent | Administrator |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates. | Client agent | Administrator |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Replace the client agent policy (validated; field errors name the property to change; audited old → new). | Client agent | Administrator |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Search the stored log entries, newest first (next: the cursor of the following page). | Logs | Administrator |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Live tail: entries after the cursor 'after' (newest first) and the cursor of the newest entry. | Logs | Administrator |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Folder, sizes, files, oldest day, free space and warnings of the log store. | Logs | Administrator |

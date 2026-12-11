@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 204 | 113 | 18 | 10 |
-| Now | 204 | 193 | 197 | 192 |
+| Before | 215 | 114 | 18 | 10 |
+| Now | 215 | 201 | 205 | 200 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicable. CLI commands: 415 (15 local only, 305 remote only, 95 both).
+Status now: 199 complete, 8 browser only by design, 3 open gaps, 5 not applicable. CLI commands: 422 (16 local only, 311 remote only, 95 both).
 
 ## Sign-in and account
 
@@ -58,6 +58,21 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 | MyUsagePage | Own MCP usage | R | RequestAnalyticsService.GetMcpAsync (own user) | `GET /api/v1/account/usage/mcp` | `account mcp-usage` | signed-in user (own data) | – | ✅ | none |
 | MyUsagePage | Own token usage (Tokens tab: tokens returned, the estimate without the index, tokens saved) | R | TokenAnalyticsService.SummaryAsync (own user) | `GET /api/v1/account/usage/tokens` | `account token-usage` | signed-in user (own data) | – | ✅: Also the read-only MCP tool get_token_usage_summary (own usage; administrators the whole installation). | none |
 | NotificationBell | Notifications of the bell and acknowledging them | W | NotificationService.ListAsync / AcknowledgeAsync | `GET /api/v1/monitoring/notifications`<br/>`POST /api/v1/monitoring/notifications/{id}/acknowledge` | `alerts list`<br/>`alerts ack` | signed-in user (own data) | `notifications.acknowledged` | ✅ | api |
+
+## Client agent
+
+| UI | Action | | Service | HTTP API | CLI | Permission | Audit | Status | Before |
+|---|---|---|---|---|---|---|---|---|---|
+| ClientAgentPage (account) | Create a one-time enrollment code | W | AgentDeviceService.CreateCodeAsync | `POST /api/v1/account/agent/codes` | `agents codes create` | signed-in user (own data); other users (CLI on the server): administrator | `agent.code-created` | ✅: The endpoint accepts browser sessions only (like the account's own credentials); the help desk creates codes for named users with the CLI on the server. | none |
+| ClientAgentPage | Withdraw an unused enrollment code | W | AgentDeviceService.RevokeCodeAsync | `DELETE /api/v1/account/agent/codes/{id}` | `agents codes revoke` | signed-in user (own data) | `agent.code-revoked` | ✅ | none |
+| ClientAgentPage, ClientAgentsPage (administration) | List devices (own; administrators every user's, metadata only) | R | AgentDeviceService.ListDevicesAsync | `GET /api/v1/account/agent/devices`<br/>`GET /api/v1/admin/client-agents/devices` | `agents devices list` | signed-in user (own data); all: administrator | – | ✅ | none |
+| ClientAgentPage | Rename a device | W | AgentDeviceService.RenameDeviceAsync | `PATCH /api/v1/account/agent/devices/{id}` | `agents devices rename` | signed-in user (own data) | `agent.device-renamed` | ✅ | none |
+| ClientAgentPage, ClientAgentsPage (administration) | Revoke a device (own; administrators any) | W | AgentDeviceService.RevokeDeviceAsync | `DELETE /api/v1/account/agent/devices/{id}`<br/>`DELETE /api/v1/admin/client-agents/devices/{id}` | `agents devices revoke` | signed-in user (own data); any device: administrator | `agent.device-revoked` | ✅ | none |
+| ClientAgentsPage (administration, policy tab) | Show the client agent policy | R | ClientAgentPolicyService.GetAsync | `GET /api/v1/admin/client-agents/policy` | `agents policy show` | administrator | – | ✅ | none |
+| ClientAgentsPage (administration, policy tab) | Change the client agent policy (on/off, who may use it, limits, lifetimes, personal indexing) | W | IClientAgentDashboard.SavePolicyAsync (ClientAgentPolicyService.SaveAsync) | `PUT /api/v1/admin/client-agents/policy` | `agents policy set` | administrator | `agent.policy-changed` | ✅ | none |
+| ClientAgentsPage (administration) | Overview and personal areas (counts and bytes only) | R | IClientAgentDashboard.GetAdminAsync, PersonalAreaService.ListAsync | – | – | administrator | – | ⚠️ gap: Read-only metadata of the administration page; the areas endpoints and agents areas commands come with P2-06 (suspend, resume, delete). | none |
+| ClientAgentsPage (administration) | Dismiss the notice that explains the switched-off client agent | W | IClientAgentDashboard.DismissNoticeAsync | – | – | administrator | `agent.notice-dismissed` | n/a: A per-administrator display state of the page (the notification of the bell is acknowledged with alerts ack). | none |
+| ClientAgentPage | My synced folders and personal projects with their sync and index state | R | IClientAgentDashboard.GetAccountAsync | – | – | signed-in user (own data) | – | ⚠️ gap: The sources endpoints (GET /api/v1/account/agent/sources) and the agent's status command come with the sync protocol (P1-05, P1-06). | none |
 
 ## Users and access
 
@@ -115,6 +130,7 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 | NotificationsPage | System webhooks: list, add, edit, delete, test | W | NotificationAdminService.*Webhook* | `GET /api/v1/admin/notifications/webhooks`<br/>`GET /api/v1/admin/notifications/webhooks/{id}`<br/>`POST /api/v1/admin/notifications/webhooks`<br/>`PUT /api/v1/admin/notifications/webhooks/{id}`<br/>`DELETE /api/v1/admin/notifications/webhooks/{id}`<br/>`POST /api/v1/admin/notifications/webhooks/{id}/test` | `notifications webhooks`<br/>`notifications webhook-add`<br/>`notifications webhook-update`<br/>`notifications webhook-delete`<br/>`notifications webhook-test` | administrator | `notifications.webhook-created`<br/>`notifications.webhook-updated`<br/>`notifications.webhook-deleted`<br/>`notifications.test-sent` | ✅ | api |
 | NotificationsPage | Delivery log and retry; users' Telegram chats | W | NotificationAdminService.ListDeliveriesAsync / RetryDeliveryAsync / SetUserTelegramAsync | `GET /api/v1/admin/notifications/deliveries`<br/>`POST /api/v1/admin/notifications/deliveries/{id}/retry`<br/>`GET /api/v1/admin/notifications/telegram`<br/>`PUT /api/v1/admin/notifications/users/{userId}/telegram` | `notifications deliveries`<br/>`notifications retry`<br/>`notifications telegram`<br/>`notifications telegram-set` | administrator | `notifications.delivery-retried`<br/>`notifications.telegram-set`<br/>`notifications.telegram-removed` | ✅ | api |
 | UpdatesPage | Update status, check now, settings, download, cancel | W | UpdateService, UpdateDownloadService | `GET /api/v1/admin/updates`<br/>`POST /api/v1/admin/updates/check`<br/>`PUT /api/v1/admin/updates/settings`<br/>`POST /api/v1/admin/updates/download`<br/>`GET /api/v1/admin/updates/download`<br/>`DELETE /api/v1/admin/updates/download` | `updates status`<br/>`updates check`<br/>`updates settings`<br/>`updates download`<br/>`updates download-status`<br/>`updates download-cancel` | administrator | `updates.checked`<br/>`updates.settings-changed`<br/>`updates.download-started`<br/>`updates.download-verified`<br/>`updates.download-failed`<br/>`updates.download-cancelled`<br/>`updates.download-cancel-requested` | ✅ | api |
+| NotificationBell | Turn off update notifications from the update notification | W | UpdateService.TurnOffNotificationsAsync | `PUT /api/v1/admin/updates/settings` | `updates settings` | administrator | `updates.settings-changed` | ✅: The API and the CLI save the settings with notify=false (contextindex updates settings --set notify=false). | api |
 | UpdatesPage, UpdateInstallPanel | Install an update from the application: readiness, prepare, restart into it, discard | W | InAppUpdateService | `GET /api/v1/admin/updates/install`<br/>`POST /api/v1/admin/updates/install`<br/>`POST /api/v1/admin/updates/install/restart`<br/>`DELETE /api/v1/admin/updates/install` | `updates install-status`<br/>`updates install`<br/>`updates install-restart`<br/>`updates install-cancel` | administrator | `updates.install-started`<br/>`updates.install-prepared`<br/>`updates.install-cancelled`<br/>`updates.restart-requested`<br/>`updates.installed`<br/>`updates.install-failed`<br/>`updates.rolled-back` | ✅: updates.installed and updates.rolled-back are written by the version that runs after the restart, with the administrator who requested it. | none |
 | UsageStatisticsPage, SetupUsagePreview | Usage statistics: status, preview, on/off, feature usage, send, delete | W | UsageStatisticsService | `GET /api/v1/admin/usage-statistics`<br/>`GET /api/v1/admin/usage-statistics/preview`<br/>`PUT /api/v1/admin/usage-statistics/enabled`<br/>`PUT /api/v1/admin/usage-statistics/feature-usage`<br/>`POST /api/v1/admin/usage-statistics/send`<br/>`DELETE /api/v1/admin/usage-statistics/data` | `usage-statistics show`<br/>`usage-statistics preview`<br/>`usage-statistics enable`<br/>`usage-statistics disable`<br/>`usage-statistics feature-usage`<br/>`usage-statistics send`<br/>`usage-statistics delete-data` | administrator | `usage-statistics.enabled`<br/>`usage-statistics.disabled`<br/>`usage-statistics.feature-usage-enabled`<br/>`usage-statistics.feature-usage-disabled`<br/>`usage-statistics.sent`<br/>`usage-statistics.send-failed`<br/>`usage-statistics.deleted` | ✅ | api |
 | PluginUsageSharingSwitch, PluginInstalledList, PluginDetailPage, UsageStatisticsPanel | Share this plugin's usage statistics: read and set per plugin | W | PluginUsageSharingService | `GET /api/v1/admin/usage-statistics/plugins`<br/>`PUT /api/v1/admin/usage-statistics/plugins/{pluginId}` | `usage-statistics plugins`<br/>`usage-statistics plugin` | administrator | `usage-statistics.plugin-usage-enabled`<br/>`usage-statistics.plugin-usage-disabled` | ✅ | api |
@@ -300,6 +316,22 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 ## Endpoints without a CLI command
 
 - `POST /api/v1/chat/conversations/{id}/viewed`: An unread marker of the interface.
+- `POST /api/agent/v1/enroll`: The client agent protocol (contextindex-agent enroll), not an action of the dashboard.
+- `POST /api/agent/v1/hello`: The client agent protocol (the agent's handshake with its device token).
+- `POST /api/agent/v1/token/confirm`: The client agent protocol (the agent confirms its rotated device token).
+- `POST /api/agent/v1/logout`: The client agent protocol (contextindex-agent logout).
+- `POST /api/agent/v1/sources/{sourceId}/sessions`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `PUT /api/agent/v1/sessions/{sessionId}/manifest`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `PUT /api/agent/v1/sessions/{sessionId}/changes`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/sessions/{sessionId}/commit`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `DELETE /api/agent/v1/sessions/{sessionId}`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/blobs/packs`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/blobs/uploads`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `PUT /api/agent/v1/blobs/uploads/{uploadId}/parts/{partNumber}`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/blobs/uploads/{uploadId}/complete`: The client agent sync protocol (the agent's sync of a folder), not an action of the dashboard.
+- `POST /api/agent/v1/sources/{sourceId}/takeover`: The client agent protocol (the agent takes a synced folder over for its device).
+- `POST /api/agent/v1/sources`: The client agent protocol (the agent registers a local folder of its device as a synced folder of a personal project).
+- `DELETE /api/agent/v1/sources/{sourceId}`: The client agent protocol (the agent stops syncing a folder of its device, keeping or deleting its server copy).
 
 ## Audited actions written by the server itself
 
@@ -365,3 +397,16 @@ Status now: 191 complete, 8 browser only by design, 1 open gaps, 4 not applicabl
 - `usage-statistics.registration-failed`: Written by the scheduled report.
 - `usage-statistics.pruned`: Written by the statistics cleanup.
 - `model.download-completed`: Written when a download finishes in the background.
+- `agent.notice-raised`: Written once at the start of a Central-mode web host while the client agent policy is off (actor system).
+- `agent.enrollment-failed`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent cannot enroll.
+- `agent.device-enrolled`: Written by the client agent protocol (POST /api/agent/v1/enroll) when an agent enrolls with a code.
+- `agent.token-rotated`: Written by the client agent protocol (POST /api/agent/v1/token/confirm) when an agent confirms its rotated device token.
+- `agent.token-reuse-detected`: Written when a superseded device token is presented after its rotation (the device is revoked).
+- `agent.sync-started`: Written by the client agent sync protocol (POST /api/agent/v1/sources/{sourceId}/sessions) when an agent opens a sync session.
+- `agent.sync-committed`: Written by the client agent sync protocol (POST /api/agent/v1/sessions/{sessionId}/commit) with the session's totals.
+- `agent.sync-rejected`: Written by the client agent sync protocol when a session is refused (quota, conflict, policy).
+- `agent.sync-aborted`: Written when an agent aborts a sync session (DELETE /api/agent/v1/sessions/{sessionId}) or the maintenance expires it (actor system).
+- `agent.blobs-collected`: Written by the nightly maintenance and the deletion of a personal project (actor system).
+- `agent.source-taken-over`: Written by the client agent protocol (POST /api/agent/v1/sources/{sourceId}/takeover) when another device of the owner takes a folder over.
+- `agent.source-added`: Written by the client agent protocol (POST /api/agent/v1/sources) when an agent adds a synced folder to a personal project.
+- `agent.source-removed`: Written by the client agent protocol (DELETE /api/agent/v1/sources/{sourceId}) when an agent stops syncing a folder (server copy kept or deleted).

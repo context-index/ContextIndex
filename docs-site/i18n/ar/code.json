@@ -481,6 +481,14 @@
     "message": "الأداء",
     "description": "Top bar: the performance site"
   },
+  "ci.site.download": {
+    "message": "التنزيل",
+    "description": "Top bar: the website's download page"
+  },
+  "ci.site.github": {
+    "message": "GitHub",
+    "description": "Top bar: the button to the public repository on GitHub"
+  },
   "ci.site.navigation": {
     "message": "التنقل الرئيسي",
     "description": "Label of the top bar's navigation"
@@ -540,5 +548,65 @@
   "ci.site.docs": {
     "message": "التوثيق",
     "description": "Top bar: this documentation site (the active item)"
+  },
+  "ci.site.whatsNew": {
+    "message": "ما الجديد",
+    "description": "Footer: the release notes page of the documentation"
+  },
+  "releaseNotes.title": {
+    "message": "ملاحظات الإصدار",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.description": {
+    "message": "كل إصدار من ContextIndex مع أبرز الجديد وجميع التغييرات، بدءًا بالأحدث.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.intro": {
+    "message": "كل إصدار من ContextIndex مع أبرز الجديد وجميع التغييرات، بدءًا بالأحدث. يرتبط كل إصدار بصفحة نشره على GitHub التي تضم ملفات التنزيل، ويعرض التطبيق ملاحظات الإصدار المثبّت ضمن *ملاحظات الإصدار*.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.englishOnly": {
+    "message": "ملاحظات الإصدار مكتوبة باللغة الإنجليزية.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.githubRelease": {
+    "message": "صفحة الإصدار على GitHub",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.empty": {
+    "message": "لم يُنشر أي إصدار بعد.",
+    "description": "Release notes page (generated from CHANGELOG.md by scripts/release-notes.cjs)"
+  },
+  "releaseNotes.section.Highlights": {
+    "message": "أبرز الجديد",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Added": {
+    "message": "إضافات",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Changed": {
+    "message": "تغييرات",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Deprecated": {
+    "message": "عناصر مُهمَلة",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Removed": {
+    "message": "عناصر مُزالة",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Fixed": {
+    "message": "إصلاحات",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Security": {
+    "message": "الأمان",
+    "description": "Release notes page: a section heading of the changelog"
+  },
+  "releaseNotes.section.Unreleased": {
+    "message": "لم يُصدَر بعد",
+    "description": "Release notes page: a section heading of the changelog"
   }
 }

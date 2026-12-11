@@ -108,11 +108,12 @@ y otras herramientas también puedan leerlas:
 | [Administración de notificaciones](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de bases de datos](./reference/database-connectors) | 7 | Administrador |
 | [Base de datos de gestión](./reference/management-database) | 3 | Administrador |
+| [Agente cliente](./reference/client-agent) | 9 | Sesión, Administrador |
 | [Registros](./reference/logs) | 9 | Administrador |
 | [Observabilidad](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Lectura, Sesión |
 
-396 endpoints en 23 grupos.
+405 endpoints en 24 grupos.
 
 ## Todos los endpoints {#all-endpoints}
 
@@ -362,7 +363,7 @@ y otras herramientas también puedan leerlas:
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](./reference/administration#get-admin-plugins-data-pluginid-export) | Exportar los datos de un plugin (todos, o los de un proyecto con projectId) como JSON Lines, también después de que termine su licencia (auditado). | Administración | Administrador |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](./reference/administration#put-admin-plugins-data-pluginid-quota) | Definir la cuota del almacén de datos de un plugin (maxMegabytes 1-1048576, maxEntries 1-100000000); ambos null: volver a los valores predeterminados. | Administración | Administrador |
 | [`GET /api/v1/admin/updates`](./reference/administration#get-admin-updates) | Versión instalada, configuración de actualizaciones y resultado de la última comprobación (sin solicitud saliente). | Administración | Administrador |
-| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Habilitar o deshabilitar la comprobación periódica (desactivada de forma predeterminada) y elegir el canal (stable/prerelease), el intervalo y las notificaciones (auditado). | Administración | Administrador |
+| [`PUT /api/v1/admin/updates/settings`](./reference/administration#put-admin-updates-settings) | Habilitar o deshabilitar la comprobación periódica (activada de forma predeterminada en las instalaciones nuevas) y elegir el canal (stable/prerelease), el intervalo y las notificaciones (auditado). | Administración | Administrador |
 | [`POST /api/v1/admin/updates/check`](./reference/administration#post-admin-updates-check) | Buscar ahora nuevas versiones en el repositorio de GitHub configurado (una solicitud HTTPS saliente, sin datos de la instalación; auditado). | Administración | Administrador |
 | [`GET /api/v1/admin/updates/download`](./reference/administration#get-admin-updates-download) | Estado de la descarga del archivo comprimido. | Administración | Administrador |
 | [`POST /api/v1/admin/updates/download`](./reference/administration#post-admin-updates-download) | Descargar y verificar (SHA256SUMS, tamaño, hosts HTTPS permitidos) el archivo comprimido de esta plataforma de una versión comprobada. Nunca lo instala. | Administración | Administrador |
@@ -495,6 +496,15 @@ y otras herramientas también puedan leerlas:
 | [`GET /api/v1/admin/database`](./reference/management-database#get-admin-database) | La base de datos de gestión en uso y una selección guardada pendiente de un reinicio (nunca una cadena de conexión). | Base de datos de gestión | Administrador |
 | [`POST /api/v1/admin/database/test`](./reference/management-database#post-admin-database-test) | Probar una base de datos de gestión: accesible, compatible, pgvector y, en PostgreSQL, si el rol puede crear bases de datos (CREATEDB). | Base de datos de gestión | Administrador |
 | [`PUT /api/v1/admin/database/selection`](./reference/management-database#put-admin-database-selection) | Seleccionar la base de datos de gestión (se aplica tras un reinicio; la nueva base de datos empieza vacía y no se migra nada). | Base de datos de gestión | Administrador |
+| [`POST /api/v1/account/agent/codes`](./reference/client-agent#post-account-agent-codes) | Crear un código de registro de un solo uso para el agente cliente (solo en sesiones del navegador; el código se devuelve una sola vez). | Agente cliente | Sesión |
+| [`DELETE /api/v1/account/agent/codes/{id}`](./reference/client-agent#delete-account-agent-codes-id) | Retirar un código de registro sin usar antes de que caduque. | Agente cliente | Sesión |
+| [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Sus dispositivos del agente cliente: nombre, plataforma, versión del agente, última actividad, cómo se registraron (los revocados con includeRevoked=true). | Agente cliente | Sesión |
+| [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Cambiar el nombre de uno de sus dispositivos del agente cliente (auditado anterior → nuevo). | Agente cliente | Sesión |
+| [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revocar uno de sus dispositivos del agente cliente: su token de dispositivo deja de funcionar con su siguiente solicitud. | Agente cliente | Sesión |
+| [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Los dispositivos del agente cliente de todos los usuarios (solo metadatos: propietario, nombre, plataforma, versión del agente, registro, última actividad, revocación). | Agente cliente | Administrador |
+| [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revocar el dispositivo del agente cliente de cualquier usuario: su token de dispositivo deja de funcionar con su siguiente solicitud. | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | La directiva del agente cliente: activada o desactivada, quién puede usarlo, cuotas y límites, exclusiones, análisis de secretos, vigencia de códigos y tokens, indexación personal, actualizaciones. | Agente cliente | Administrador |
+| [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Reemplaza la directiva del agente cliente (validada; los errores de campo indican la propiedad que debe cambiar; auditada antes → después). | Agente cliente | Administrador |
 | [`GET /api/v1/admin/logs`](./reference/logs#get-admin-logs) | Buscar en las entradas de registro almacenadas, primero las más recientes (next: el cursor de la página siguiente). | Registros | Administrador |
 | [`GET /api/v1/admin/logs/newer`](./reference/logs#get-admin-logs-newer) | Seguimiento en directo: entradas posteriores al cursor 'after' (primero las más recientes) y el cursor de la entrada más reciente. | Registros | Administrador |
 | [`GET /api/v1/admin/logs/status`](./reference/logs#get-admin-logs-status) | Carpeta, tamaños, archivos, día más antiguo, espacio libre y advertencias del almacén de registros. | Registros | Administrador |

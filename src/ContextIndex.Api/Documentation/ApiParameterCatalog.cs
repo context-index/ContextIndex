@@ -512,6 +512,23 @@ public static partial class ApiParameterCatalog
             Name = "id", In = "path", Routes = ["api/v1/account/api-keys/{id}"], Description = "API key id (id in the key list; not the secret).",
             Examples = [new("key", "An API key id", GuidExample)],
         },
+        // Client agent: enrollment codes and devices
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/account/agent/codes/{id}"], Description = "Enrollment code id (id in the response that created the code; not the code).",
+            Examples = [new("code", "An enrollment code id", GuidExample)],
+        },
+        new()
+        {
+            Name = "id", In = "path", Routes = ["api/v1/account/agent/devices/{id}", "api/v1/admin/client-agents/devices/{id}"],
+            Description = "Client agent device id (id in the device list).", Examples = [new("device", "A device id", GuidExample2)],
+        },
+        new()
+        {
+            Name = "user", In = "query", Routes = ["api/v1/admin/client-agents/devices"], Description = "Only the devices of this user: id or user name.",
+            Examples = [new("name", "A user name", "alice"), new("id", "A user id", GuidExample)],
+        },
+        Flag("includeRevoked", "Also list revoked devices."),
 
         // ------------------------------------------------------------------ administration
         // Extension points of plugin API 1.3

@@ -121,6 +121,7 @@ public static partial class FeatureUsageKeys
         IndexTrigger.Cli => "cli",
         IndexTrigger.ConfigurationChange => "configuration-change",
         IndexTrigger.StorageMigration => "storage-migration",
+        IndexTrigger.ClientSync => "client-sync",
         _ => "other",
     });
 

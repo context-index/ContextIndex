@@ -39,6 +39,8 @@ public sealed class CliReferencePagesTests
     public static IEnumerable<string> Texts() =>
         FixedTexts.Concat(CliCatalog.All.SelectMany(c => new[] { c.Summary, c.Details }.Concat(c.Options.Select(o => o.Help))))
             .Concat(CliGlobalOptions.All.Select(o => o.Help))
+            // The client agent's reference (AgentReferencePagesTests) shares the translation files.
+            .Concat(AgentReferencePagesTests.Texts())
             .Where(t => !string.IsNullOrEmpty(t)).Select(t => t!).Distinct(StringComparer.Ordinal);
 
     private static string TranslationFile(string root, string code) =>

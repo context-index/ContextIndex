@@ -73,7 +73,7 @@ internal static class RoleCeilingMatrix
         }
         await db.SaveChangesAsync(cancellationToken);
 
-        var resolver = new AccessScopeResolver(db, new MemoryCache(new MemoryCacheOptions()));
+        var resolver = new AccessScopeResolver(db, new MemoryCache(new MemoryCacheOptions()), new ContextIndex.Core.Security.StaticPersonalProjectDirectory());
         var groups = combinations.SelectMany(c => c.Groups.Select((_, i) => c.Group(i))).ToArray();
         foreach (var (role, userId) in users)
         {

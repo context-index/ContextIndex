@@ -436,6 +436,28 @@ public static partial class AuditActions
         new("usage-statistics.registration-failed", "Registering with the usage statistics receiver failed."),
         new("usage-statistics.send-failed", "Sending the usage statistics report failed."),
         new("usage-statistics.pruned", "Usage statistics data older than its retention was deleted."),
+
+        // Client agent (employees sync folders from their computers into personal projects; area and channel "agent")
+        // Sync sessions are audited per session with totals; the blob transfers inside a session are counted in agent.sync-committed.
+        new("agent.sync-started", "A client agent opened a sync session of a synced folder (full manifest or changes, base generation)."),
+        new("agent.sync-committed", "A sync session was committed: the folder's new generation with its files, bytes, added, changed, deleted and renamed files and the bytes uploaded (counts only, never paths)."),
+        new("agent.sync-rejected", "A sync session was refused (policy off, folder suspended, paused or taken over by another device, another session open, generation conflict, quota exceeded, server busy)."),
+        new("agent.sync-aborted", "A sync session was aborted by its agent, or expired after a day without activity (its reserved space is released)."),
+        new("agent.blobs-collected", "The cleanup of the client agent's content store removed expired staging, uploads, old manifest generations and content no synced folder uses anymore (counts and bytes)."),
+        new("agent.source-taken-over", "Another device of the owner took a synced folder over; the previous device stops syncing it (from and to device)."),
+        new("agent.source-added", "A client agent added a synced folder: a new personal project (random id, its own knowledge database) or a folder of an existing personal project of the owner (ids only, never names or paths)."),
+        new("agent.source-removed", "A client agent stopped syncing a folder: its server copy kept (still searchable by its owner) or deleted with its index and content (and the personal project when it was its last folder)."),
+        new("agent.policy-changed", "The client agent policy was changed (enabled, allowed roles, groups and users, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates: old → new)."),
+        new("agent.notice-raised", "The administrators were told once that the client agent is available and switched off (Central mode, policy off)."),
+        new("agent.notice-dismissed", "An administrator dismissed the client agent notice on the client agent administration page (shown while the feature is switched off)."),
+        new("agent.code-created", "A one-time enrollment code for the client agent was created (owner, purpose interactive or installer, expiry; only its hash is stored)."),
+        new("agent.code-revoked", "An unused enrollment code was withdrawn before it expired."),
+        new("agent.enrollment-failed", "A client agent could not enroll (invalid, expired or used code, owner disabled or not allowed, device limit, policy off)."),
+        new("agent.device-enrolled", "A client agent enrolled as a device of its owner (name, platform, agent version; the device token is shown to the agent once)."),
+        new("agent.device-renamed", "A client agent device was renamed (old → new name)."),
+        new("agent.device-revoked", "A client agent device was revoked: its device token stops working at once (by its owner, the agent's logout, an administrator, offboarding or inactivity)."),
+        new("agent.token-rotated", "A client agent confirmed its rotated device token; the previous token no longer works."),
+        new("agent.token-reuse-detected", "A superseded device token was used after its rotation: the device was revoked (a copied token is suspected)."),
     ];
 
     /// <summary>Actions renamed to the past tense: old name → current name (stored entries keep their old name; filters include it).</summary>

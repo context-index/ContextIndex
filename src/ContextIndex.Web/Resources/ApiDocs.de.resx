@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. -->
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
@@ -262,7 +262,7 @@
   <data name="Embedding_model_profiles_f297330a" xml:space="preserve"><value>Embedding-Modellprofile.</value></data>
   <data name="Embedding_profile_id_default_e8fc6782" xml:space="preserve"><value>ID des Embedding-Profils (Standard ist das Standardprofil des Systems).</value></data>
   <data name="Embedding_similarity_only_meaning_7d517df3" xml:space="preserve"><value>Nur Embedding-Ähnlichkeit (Bedeutung, Umschreibungen, andere Sprachen).</value></data>
-  <data name="Enable_or_disable_the_6b8863be" xml:space="preserve"><value>Die periodische Prüfung ein- oder ausschalten (standardmässig aus), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert).</value></data>
+  <data name="Enable_or_disable_the_09ce4b2e" xml:space="preserve"><value>Die periodische Prüfung ein- oder ausschalten (bei neuen Installationen standardmässig an), Kanal (stable/prerelease), Intervall und Benachrichtigungen wählen (auditiert).</value></data>
   <data name="Enable_the_chat_default_54698b38" xml:space="preserve"><value>Den Chat aktivieren; Standard-, aktivierte und projektspezifische Modelle; Standardwerte für die Generierung und Grenzen pro Unterhaltung, Kontext, CPU/GPU, Parallelität, Warteschlange, Timeout, Aufbewahrung, Gedächtnis, Websuche und Endpunkteinstellungen (auditiert). Remote-Endpunkte zu erlauben erfordert remoteEndpointsConsent=true; die Websuche zu aktivieren erfordert webSearchConsent=true.</value></data>
   <data name="Enabled_92c1cdfd" xml:space="preserve"><value>Aktiviert</value></data>
   <data name="End_of_the_time_8cc3fead" xml:space="preserve"><value>Ende des Zeitfensters (ISO 8601); Standard: jetzt.</value></data>
@@ -1553,4 +1553,24 @@ Deklarationen sind eine Freigabe- und Richtlinienebene, keine Sandbox.</value></
   <data name="One_entry_per_device_bd382ad0" xml:space="preserve"><value>Ein Eintrag pro Gerät und Paket, das es unterstützt, solange das Paket nicht installiert oder nicht aktiv ist (nichts, solange Plugins ausgeschaltet sind). 'action' ist install (das Paket im Plugin-Shop öffnen), activate (das Paket ist installiert, aber nicht aktiv) oder docs (das Installieren von Plugins ist ausgeschaltet). 'dismissal' ist none, not-now (bis 'dismissedUntil') oder for-good. 'key' ist das, was der Aufruf zum Ausblenden erwartet.</value></data>
   <data name="Show_every_dismissed_acceleration_5986e080" xml:space="preserve"><value>Jeden ausgeblendeten Vorschlag für ein Beschleunigungspaket dieses Benutzers wieder anzeigen.</value></data>
   <data name="The_acceleration_packs_suggested_70969d9a" xml:space="preserve"><value>Die für die GPUs und NPUs dieses Rechners vorgeschlagenen Beschleunigungspakete, mit dem Ausblendstatus des aufrufenden Benutzers.</value></data>
+  <data name="Client_agent_6aaa8f5c" xml:space="preserve"><value>Client-Agent</value></data>
+  <data name="Create_a_one_time_6c6b3059" xml:space="preserve"><value>Einen einmaligen Registrierungscode für den Client-Agent erstellen (nur in Browsersitzungen; der Code wird nur einmal zurückgegeben).</value></data>
+  <data name="Every_user_s_client_6d7809dc" xml:space="preserve"><value>Die Geräte des Client-Agents aller Benutzer (nur Metadaten: Besitzer, Name, Plattform, Agent-Version, registriert, zuletzt gesehen, widerrufen).</value></data>
+  <data name="Rename_one_of_your_0865c30a" xml:space="preserve"><value>Eines deiner Geräte des Client-Agents umbenennen (protokolliert alt → neu).</value></data>
+  <data name="Revoke_any_user_s_636da2e1" xml:space="preserve"><value>Das Gerät des Client-Agents eines beliebigen Benutzers widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr.</value></data>
+  <data name="Revoke_one_of_your_85416b50" xml:space="preserve"><value>Eines deiner Geräte des Client-Agents widerrufen: Sein Geräte-Token funktioniert ab seiner nächsten Anfrage nicht mehr.</value></data>
+  <data name="Withdraw_an_unused_enrollment_e5d5d5e3" xml:space="preserve"><value>Einen unbenutzten Registrierungscode vor seinem Ablauf zurückziehen.</value></data>
+  <data name="Your_client_agent_devices_8766117f" xml:space="preserve"><value>Deine Geräte des Client-Agents: Name, Plattform, Agent-Version, zuletzt gesehen, wie sie registriert wurden (widerrufene mit includeRevoked=true).</value></data>
+  <data name="purpose_interactive_default_is_d41c6e71" xml:space="preserve"><value>purpose interactive (Standard) gilt für die Minuten der Richtlinie des Client-Agents, installer für ihre Tage. Der Code funktioniert einmal, nur für den Aufrufer und nur, solange die Richtlinie des Client-Agents eingeschaltet ist und den Aufrufer zulässt.</value></data>
+  <data name="Replace_the_client_agent_9c8f9929" xml:space="preserve"><value>Ersetzt die Richtlinie des Client-Agents (geprüft; Feldfehler nennen die zu ändernde Eigenschaft; protokolliert alt → neu).</value></data>
+  <data name="The_client_agent_policy_5f22d0d6" xml:space="preserve"><value>Die Richtlinie des Client-Agents: ein oder aus, wer ihn nutzen darf, Kontingente und Grenzen, Ausschlüsse, Geheimnisprüfung, Gültigkeit von Codes und Tokens, persönliche Indexierung, Updates.</value></data>
+  <data name="A_code_for_an_31b2520c" xml:space="preserve"><value>Ein Code für ein Installationsprogramm (einige Tage gültig)</value></data>
+  <data name="A_code_to_type_ecd98842" xml:space="preserve"><value>Ein Code zum Eintippen oder Einfügen auf deinem Computer (einige Minuten gültig)</value></data>
+  <data name="A_new_device_name_7e3dc468" xml:space="preserve"><value>Ein neuer Gerätename</value></data>
+  <data name="Also_list_revoked_devices_ab7dd3c7" xml:space="preserve"><value>Auch widerrufene Geräte auflisten.</value></data>
+  <data name="Client_agent_device_id_de3b2dae" xml:space="preserve"><value>ID des Client-Agent-Geräts (id in der Geräteliste).</value></data>
+  <data name="Defaults_off_a47ab522" xml:space="preserve"><value>Standardwerte (aus)</value></data>
+  <data name="Enrollment_code_id_id_7f04c34a" xml:space="preserve"><value>ID des Registrierungscodes (id in der Antwort, die den Code erstellt hat; nicht der Code selbst).</value></data>
+  <data name="On_for_the_members_2db0c6f3" xml:space="preserve"><value>Eingeschaltet für die Mitglieder einer Gruppe</value></data>
+  <data name="Only_the_devices_of_1deca71a" xml:space="preserve"><value>Nur die Geräte dieses Benutzers: ID oder Benutzername.</value></data>
 </root>

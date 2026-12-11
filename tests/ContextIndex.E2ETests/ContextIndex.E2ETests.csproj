@@ -24,6 +24,8 @@
     <ProjectReference Include="..\..\src\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
     <ProjectReference Include="..\..\src\ContextIndex.Web\ContextIndex.Web.csproj" />
     <ProjectReference Include="..\..\samples\ContextIndex.Samples.ProtoAnalyzer\ContextIndex.Samples.ProtoAnalyzer.csproj" ReferenceOutputAssembly="false" />
+    <!-- AgentPlatformTests runs the real client agent executable (built, not referenced). -->
+    <ProjectReference Include="..\..\src\ContextIndex.Agent\ContextIndex.Agent.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
@@ -44,6 +46,7 @@
     <!-- Pending translations (AGENTS.md): missing translations are reported, CONTEXTINDEX_STRICT_TRANSLATIONS=1 makes them fail. -->
     <Compile Include="../Shared/PendingTranslations.cs" Link="Shared/PendingTranslations.cs" />
     <Compile Include="../Shared/TestKeyProtection.cs" Link="Shared/TestKeyProtection.cs" />
+    <Compile Include="../Shared/TestPostgresDatabases.cs" Link="Shared/TestPostgresDatabases.cs" />
     <Compile Include="../Shared/AttachmentFixtures.cs" Link="Shared/AttachmentFixtures.cs" />
     <Compile Include="../Shared/FakeCloud.cs" Link="Shared/FakeCloud.cs" />
     <!-- The accessibility audit of the dark theme and of plugin pages: the documentation stand-ins of the Dark Mode and an example plugin. -->

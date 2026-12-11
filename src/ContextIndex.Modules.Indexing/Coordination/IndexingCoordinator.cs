@@ -86,6 +86,7 @@ public sealed class IndexingCoordinator(
     // after a watcher stopped with an error), so a folder that is watched again no longer has a problem.
     private readonly ConcurrentDictionary<string, WatchProblem> watchProblems = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim enqueueGate = new(1, 1);
+    private readonly IndexingLaneSlots laneSlots = new();
     private volatile bool watchersDirty = true;
 
     public IReadOnlyCollection<Guid> RunningRuns => running.Keys.ToList();
@@ -306,6 +307,34 @@ public sealed class IndexingCoordinator(
         var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
         var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, stoppingToken);
         if (run is null || run.Status != IndexRunStatus.Queued) return;
+        // Built-in admission before the schedule plugins: a project with a lane of its own (personal projects of the client agent) waits while
+        // its lane is full, so those runs never take more than their share of the workers.
+        var lane = await IndexingLaneSlots.LaneOfAsync(scope.ServiceProvider, run.ProjectId, stoppingToken);
+        if (lane is not null && !laneSlots.TryEnter(lane, run.Id))
+        {
+            logger.LogDebug("Run {RunId} of {Project} waits for a slot of the {Lane} lane", run.Id, run.ProjectId, lane.Name);
+            _ = Task.Delay(LaneRetryDelay, stoppingToken).ContinueWith(_ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            return;
+        }
+        try
+        {
+            await ProcessAdmittedAsync(scope, db, run, stoppingToken);
+        }
+        finally
+        {
+            if (lane is not null) laneSlots.Exit(lane.Name, run.Id);
+        }
+    }
+
+    /// <summary>How long a run whose lane is full waits before it is looked at again.</summary>
+    internal static TimeSpan LaneRetryDelay { get; set; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>The runs holding a slot of a lane (tests and status).</summary>
+    internal IndexingLaneSlots Lanes => laneSlots;
+
+    private async Task ProcessAdmittedAsync(IServiceScope scope, IIndexingDb db, IndexRun run, CancellationToken stoppingToken)
+    {
+        var runId = run.Id;
         // The indexing schedule plugin (indexing-schedule extension point) may defer the run; without one it starts now.
         if (await IndexingAdmissionGate.DeferAsync(scope.ServiceProvider, run, db, running.Keys.ToList(), logger, stoppingToken) is { } retry)
         {

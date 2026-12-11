@@ -34,8 +34,8 @@ sudo apt install libgomp1 git
 
 | الحزمة | التوزيعات | البنى |
 |---|---|---|
-| `contextindex-0.9.0-beta.1-linux-x64.deb`، `contextindex-0.9.0-beta.1-linux-arm64.deb` | Debian 12 وUbuntu (مُختبَرتان) والتوزيعات المتوافقة | x86-64 وARM64 |
-| `contextindex-0.9.0-beta.1-linux-x64.rpm`، `contextindex-0.9.0-beta.1-linux-arm64.rpm` | Fedora وAlmaLinux 9 (مُختبَرتان) وRHEL 9 والتوزيعات المتوافقة | x86-64 وARM64 |
+| `contextindex-0.9.0-beta.3-linux-x64.deb`، `contextindex-0.9.0-beta.3-linux-arm64.deb` | Debian 12 وUbuntu (مُختبَرتان) والتوزيعات المتوافقة | x86-64 وARM64 |
+| `contextindex-0.9.0-beta.3-linux-x64.rpm`، `contextindex-0.9.0-beta.3-linux-arm64.rpm` | Fedora وAlmaLinux 9 (مُختبَرتان) وRHEL 9 والتوزيعات المتوافقة | x86-64 وARM64 |
 
 تحتاج الحزم إلى systemd وتعلن مكتباتها تبعيات (يثبّتها مدير الحزم)؛ أما مكتبات وحدة معالجة الرسومات فهي موصى بها
 فقط. **قيد:** على `linux-arm64` تحتاج دردشة الذكاء الاصطناعي المحلية إلى glibc 2.38 (مكتبات llama.cpp)؛ ومع glibc أقدم، كما في
@@ -51,13 +51,13 @@ Debian 12 أو RHEL 9 ومشتقاته، لا تُحمَّل نماذج الدر
 2. ثبّتها بمدير الحزم. على Debian وUbuntu:
 
    ```bash
-   sudo apt install ./contextindex-0.9.0-beta.1-linux-x64.deb      # linux-arm64.deb on ARM64
+   sudo apt install ./contextindex-0.9.0-beta.3-linux-x64.deb      # linux-arm64.deb on ARM64
    ```
 
    وعلى Fedora وRHEL والتوزيعات المتوافقة:
 
    ```bash
-   sudo dnf install ./contextindex-0.9.0-beta.1-linux-x64.rpm      # linux-arm64.rpm on ARM64
+   sudo dnf install ./contextindex-0.9.0-beta.3-linux-x64.rpm      # linux-arm64.rpm on ARM64
    ```
 
 3. تحقق من الخدمة واقرأ من السجل (journal) رمز الإعداد الذي يُستخدم مرة واحدة لتثبيت جديد:
