@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Opens (or comments on) the mirror alert issue of this repository. The issue is public once the repository is: it carries counts and
 # the run link only. Ref names and commit ids are in the private mirror (branch mirror-export, folder alerts/).
 #   alert.sh <state> <summary-file>       environment: GH_TOKEN, GITHUB_REPOSITORY, RUN_URL

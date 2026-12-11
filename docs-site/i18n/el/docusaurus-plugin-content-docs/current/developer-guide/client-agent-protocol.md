@@ -3,9 +3,9 @@ title: "Πρωτόκολλο συγχρονισμού του πράκτορα π
 description: "Πώς ο πράκτορας πελάτη συγχρονίζει φακέλους στον χώρο περιεχομένου κάθε χρήστη: συνεδρίες, μανιφέστα, περιεχόμενο που λείπει, πακέτα, αποστολές με δυνατότητα συνέχισης, οριστικοποίηση, ανάληψη, όρια χώρου και έλεγχος φόρτου, καθαρισμός."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο πράκτορας πελάτη συγχρονίζει φακέλους από τον υπολογιστή ενός εργαζομένου στο προσωπικό του έργο. Ο διακομιστής διατηρεί τα αρχεία σε έναν
 **χώρο περιεχομένου**: μία περιοχή ανά χρήστη, όπου κάθε αρχείο αποθηκεύεται μία μόνο φορά με βάση τον κατακερματισμό SHA-256 του, και κάθε

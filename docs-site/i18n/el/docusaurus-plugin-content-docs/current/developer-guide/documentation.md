@@ -3,9 +3,9 @@ title: "Τεκμηρίωση και στιγμιότυπα οθόνης"
 description: "Πώς δημιουργείται, γράφεται και μεταφράζεται αυτός ο ιστότοπος τεκμηρίωσης, πώς το στοιχείο Screenshot ελέγχει τους αριθμούς του και πώς η γεννήτρια στιγμιότυπων οθόνης δημιουργεί τις εικόνες του ιστοτόπου και του README από την πραγματική εφαρμογή."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Αυτός ο ιστότοπος αποτελεί μέρος του αποθετηρίου: οι σελίδες, τα στιγμιότυπα οθόνης και η γεννήτρια που τα δημιουργεί παρακολουθούνται μαζί με τον κώδικα στο σύστημα ελέγχου εκδόσεων, ώστε μια
 αλλαγή σε μια οθόνη και η αλλαγή στην τεκμηρίωσή της να μπορούν να περιλαμβάνονται σε ένα pull request. Αυτή η σελίδα εξηγεί πώς λειτουργούν τα επιμέρους μέρη. Η σύντομη
@@ -44,7 +44,7 @@ npm run typecheck                 # TypeScript check of the configuration and co
 
 | Ρύθμιση | Σημασία |
 |---|---|
-| `LICENSE_URL` | Ο προορισμός του συνδέσμου **Άδεια** στην κεφαλίδα και το υποσέλιδο: το δημοσιευμένο κείμενο της άδειας, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.0). |
+| `LICENSE_URL` | Ο προορισμός του συνδέσμου **Άδεια** στην κεφαλίδα και το υποσέλιδο: το δημοσιευμένο κείμενο της άδειας, `https://github.com/context-index/ContextIndex/blob/main/LICENSE.md` (CISAL 1.1). |
 | `SITE_URL` | Το δημόσιο URL του ιστοτόπου, `https://docs.contextindex.ch` (GitHub Pages)· μεταβλητή περιβάλλοντος `DOCS_URL` για άλλη ανάπτυξη. |
 | `BASE_URL` | Η βασική διαδρομή, `/` (ο ιστότοπος βρίσκεται στο `https://docs.contextindex.ch/`)· μεταβλητή περιβάλλοντος `DOCS_BASE_URL`. |
 | `LOCALES` | Οι γλώσσες· το `localeConfigs` ορίζει τις ετικέτες τους, τη γλώσσα HTML (`de-CH` για τα γερμανικά) και την κατεύθυνση (`rtl` για τα αραβικά). |

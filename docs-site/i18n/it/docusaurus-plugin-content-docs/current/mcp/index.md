@@ -3,9 +3,9 @@ title: MCP
 description: Come ContextIndex fornisce agli agenti di programmazione conoscenze sui progetti tramite il Model Context Protocol, in locale su stdio o da remoto su Streamable HTTP, sempre in sola lettura.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex è un **server MCP**. Un agente di programmazione (Claude Code, Codex CLI, GitHub Copilot in VS Code, Cursor e qualsiasi altro
 client MCP) si connette al server e ne chiama gli strumenti invece di leggere migliaia di file: ricerca ibrida con riferimenti alle righe,

@@ -3,9 +3,9 @@ title: "ContextIndex startet nicht"
 description: "Der Webhost beendet sich beim Start oder die Seite ist nicht erreichbar: Ports, Hostnamen, Datenbank-Upgrades, Konfigurationsfehler, das Datenverzeichnis und fehlende Systembibliotheken."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Wenn ContextIndex nicht startet, findest du den Grund im **Protokoll** des Webhosts: im Konsolenfenster (starte ContextIndex in einem Terminal, damit es sich
 nicht schliesst), im systemd-Journal (`journalctl -u contextindex`), in der Protokolldatei des Launch-Agents oder mit `docker compose logs contextindex`.

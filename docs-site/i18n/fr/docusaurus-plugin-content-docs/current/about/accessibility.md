@@ -3,9 +3,9 @@ title: Déclaration d'accessibilité
 description: Le niveau d'accessibilité de l'interface web de ContextIndex. La norme (WCAG 2.1 niveau AA, comme l'exige eCH-0059), la conformité atteinte, les lacunes connues et leurs corrections prévues, la méthode de l'audit et la façon de signaler un obstacle.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex doit fonctionner pour toutes les personnes qui l'administrent ou l'utilisent, y compris au clavier seul, avec un lecteur
 d'écran, une loupe ou dans une langue qui s'écrit de droite à gauche. Cette déclaration indique jusqu'où l'interface web y parvient

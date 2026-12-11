@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // Runs the capture's text-box script (DocsShots.TextBoxesScript) on a small page in Chromium and prints the boxes it finds.
 // Usage: node test-text-boxes.cjs tools/showcase/Docs/DocsShots.cs tools/showcase/bin/Release/net11.0/.playwright/package
 const fs = require("fs");

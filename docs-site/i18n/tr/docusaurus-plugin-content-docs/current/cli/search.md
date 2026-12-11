@@ -3,9 +3,9 @@ title: "contextindex search"
 description: "Komut satırından dizinde arama: modlar, proje filtresi, sonuç sayısı, çıktı biçimi ve uyarılar."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex search`, web uygulamasının arama sayfası ve `GET /api/v1/search` ile aynı aramayı doğrudan yerel dizinde çalıştırır.
 Oturum açmadan bir terminalde veya betikte dizini kontrol etmek için kullanışlıdır.

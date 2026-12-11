@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using static ContextIndex.Web.Tests.Dom;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -321,7 +321,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// The phrase "open source" in the nine UI languages (case-insensitive). ContextIndex is source-available (CISAL 1.0,
+    /// The phrase "open source" in the nine UI languages (case-insensitive). ContextIndex is source-available (CISAL 1.1,
     /// LICENSE.md); our own wording never uses the phrase, not even for third-party tools or model licenses.
     /// </summary>
     private static readonly string[] OpenSourceClaims =
@@ -337,7 +337,7 @@ public sealed partial class SupportPageTests : IAsyncDisposable
         "مفتوح المصدر", "مفتوحة المصدر", "المصدر المفتوح", "مصدر مفتوح",   // ar
     ];
 
-    /// <summary>ContextIndex is source-available (CISAL 1.0, LICENSE.md), not open source: no UI text in any language uses the phrase.</summary>
+    /// <summary>ContextIndex is source-available (CISAL 1.1, LICENSE.md), not open source: no UI text in any language uses the phrase.</summary>
     [Fact]
     public void No_language_calls_contextindex_open_source()
     {

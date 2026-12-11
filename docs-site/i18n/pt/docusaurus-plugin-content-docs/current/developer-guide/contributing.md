@@ -3,19 +3,19 @@ title: "Contribuições e versões"
 description: "A licença e o Acordo de Cessão de Direitos de Autor do Colaborador, a verificação do CCA, o fluxo de trabalho com branches e pull requests, as orientações de código, a gestão de versões, o pipeline Release com versões beta, promoção e correções urgentes, as notas de versão e a configuração inicial do repositório."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Esta página destina-se a todos os que alteram o ContextIndex e aos responsáveis pela manutenção que publicam as suas versões. Os textos vinculativos encontram-se no repositório:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) e
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) e
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Em caso de divergência entre esta
 página e esses ficheiros, prevalecem os ficheiros.
 
 ## Licença e acordo de colaboração {#license-and-contributor-agreement}
 
-O ContextIndex Core é distribuído ao abrigo da **ContextIndex Source Available License (CISAL) 1.0**. O seu código-fonte está disponível, mas a licença **não** é
+O ContextIndex Core é distribuído ao abrigo da **ContextIndex Source Available License (CISAL) 1.1**. O seu código-fonte está disponível, mas a licença **não** é
 aprovada pela OSI. Leia `LICENSE.md` antes de contribuir.
 
 :::warning[Nenhuma contribuição é incorporada sem um acordo aceite]

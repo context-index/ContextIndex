@@ -3,9 +3,9 @@ title: "contextindex plugins"
 description: "Plugin-Pakete über die Kommandozeile auflisten, installieren, aktualisieren und deinstallieren, mit derselben Validierung, Signaturrichtlinie und demselben Audit-Protokoll wie unter Administration → Plugins."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex plugins` führt die Paketoperationen von *Administration → Plugins* für Betreiber mit Zugriff auf den Server aus: mit
 derselben Validierung, derselben Signaturrichtlinie und demselben Audit-Protokoll. Das ist nützlich, wenn Pakete per Skript bereitgestellt

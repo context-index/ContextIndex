@@ -3,9 +3,9 @@ title: "contextindex migrate"
 description: "Schema-Migrationen der Verwaltungsdatenbank und der Projektdatenbanken anzeigen und anwenden: Status, Sicherung vor dem Upgrade, --confirm-backup für PostgreSQL und alle Meldungen."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex migrate` ist der explizite Upgrade-Befehl für Administratoren. Er bringt die **Verwaltungsdatenbank** und jede aktive
 **Projektdatenbank** auf das Schema dieser ContextIndex-Version. `contextindex migrate status` zeigt nur Informationen an und ändert nichts.

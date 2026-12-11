@@ -3,9 +3,9 @@ title: "Testler"
 description: "Dört test paketi, bunların nasıl çalıştırılıp filtreleneceği, isteğe bağlı testlere ait tüm ortam değişkenleri, kararsız test politikası, güvenilir test yazma kuralları ve güvenlik regresyon testlerinin konumu."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex'te, tümü **xUnit v3** ve **Microsoft.Testing.Platform** (`global.json`) kullanan dört test paketi vardır. Her değişiklik,
 `main` dalına ulaşmadan önce bu dört paketin tümünden geçer ([Katkıda bulunma](./contributing.md#workflow)). İlk adımlar (derleme, Chromium kurulumu,

@@ -3,9 +3,9 @@ title: "SQLite (Standarddatenbank)"
 description: "Die integrierte Datenbank: wo die Dateien liegen, wie gross sie werden, wie sie im laufenden Betrieb von ContextIndex gesichert werden und wann du ein Projekt oder die gesamte Installation auf PostgreSQL umstellen solltest."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite ist die Standarddatenbank von ContextIndex. Die Datenbank ist integriert: nichts zu installieren, nichts zu konfigurieren, kein Passwort. Jede Installation
 startet damit, sofern du bei der [Ersteinrichtung](../getting-started/first-run-setup) nicht PostgreSQL wählst.

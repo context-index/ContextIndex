@@ -3,9 +3,9 @@ title: HTTP üzerinden uzak MCP
 description: Web sunucusunun /mcp uç noktası – API anahtarları, keşif, PKCE, onay ve dinamik istemci kaydı sunan gömülü OAuth 2.1 yetkilendirme sunucusu, hız sınırları, analiz, yapılandırma ve tüm hatalar.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Çalışan bir ContextIndex web sunucusu, diğer makinelerdeki veya kapsayıcılardaki ajanlar ya da tüm bir ekip için `/mcp` adresinde
 **Streamable HTTP** üzerinden MCP sunar. Her istekte kimlik doğrulanır, istek hızına sınır uygulanır ve erişim, isteği yapan kullanıcının

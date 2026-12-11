@@ -3,9 +3,9 @@ title: "Başlangıç"
 description: "Buradan başlayın: ContextIndex'in ne yaptığı, makinenizin gereksinimleri ve indirmeden ilk aramaya ve ilk kodlama ajanının bağlanmasına kadar izlenecek yol."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu bölüm sizi sıfırdan çalışan bir kuruluma götürür: bir proje dizinlenmiş, siz bu projede arama yapmış olursunuz ve kodlama ajanınız
 dosyalarınızı tek tek okumak yerine ContextIndex'e sorar.

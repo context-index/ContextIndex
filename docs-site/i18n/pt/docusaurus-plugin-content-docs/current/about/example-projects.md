@@ -3,9 +3,9 @@ title: Projetos de exemplo
 description: Os projetos públicos que aparecem nas capturas de ecrã desta documentação, com as respetivas licenças e ligações.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 As capturas de ecrã desta documentação mostram o ContextIndex a trabalhar com código real. Para este efeito, são indexados seis projetos públicos tal como
 são publicados, numa versão fixa. São **apenas exemplos**: o ContextIndex não está associado a estes projetos ou aos seus autores, nem é apoiado ou patrocinado

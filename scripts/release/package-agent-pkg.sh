@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # Builds the client agent's macOS installer package contextindex-agent-<version>-<rid>.pkg from the agent's osx-arm64 or osx-x64 release
 # archive (scripts/release/build-agent-artifact.sh; the platform comes from the archive's top-level folder, the package's host architecture is arm64
 # or x86_64):

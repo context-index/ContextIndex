@@ -3,9 +3,9 @@ title: "contextindex index"
 description: "Ευρετηρίαση έργων από τη γραμμή εντολών: σταδιακές και πλήρεις εκτελέσεις, το κλείδωμα που χρησιμοποιείται από κοινού με την εφαρμογή ιστού, η γραμμή σύνοψης και οι κωδικοί εξόδου."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Η εντολή `contextindex index` ευρετηριάζει έργα **σε αυτή τη διεργασία**, με την ίδια ροή ευρετηρίασης όπως η εφαρμογή ιστού: διαβάζει τους φακέλους
 πηγών, αναλύει τα τροποποιημένα αρχεία, συνδέει τον γράφο γνώσης και δημιουργεί ενσωματώσεις για το νέο κείμενο όταν είναι εγκατεστημένο το μοντέλο ενσωματώσεων. Προορίζεται

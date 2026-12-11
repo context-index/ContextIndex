@@ -3,9 +3,9 @@ title: Δήλωση προσβασιμότητας
 description: Πόσο προσβάσιμη είναι η διαδικτυακή διεπαφή του ContextIndex. Το πρότυπο (WCAG 2.1 επίπεδο AA, όπως απαιτεί το eCH-0059), η συμμόρφωση που επιτυγχάνεται, τα γνωστά κενά και οι προγραμματισμένες διορθώσεις τους, πώς έγινε ο έλεγχος και πώς αναφέρετε ένα εμπόδιο.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Το ContextIndex πρέπει να λειτουργεί για όλους όσοι το διαχειρίζονται ή το χρησιμοποιούν, και μόνο με πληκτρολόγιο, με αναγνώστη
 οθόνης, με μεγεθυντή ή σε γλώσσα που γράφεται από τα δεξιά προς τα αριστερά. Αυτή η δήλωση λέει πόσο κοντά φτάνει σήμερα η

@@ -3,19 +3,19 @@ title: "Katkıda bulunma ve sürümler"
 description: "Lisans ve Katkıda Bulunan Telif Hakkı Devir Sözleşmesi, CCA denetimi, dal ve çekme isteği iş akışı, kod yönergeleri, sürümleme, betalar, kararlı sürüme yükseltme ve acil düzeltmelerle Release işlem hattı, sürüm notları ve tek seferlik depo kurulumu."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu sayfa, ContextIndex'te değişiklik yapan herkes ve sürümleri yayımlayan bakım sorumluları içindir. Bağlayıcı metinler depoda bulunur:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),
-[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.0) ve
+[`LICENSE.md`](https://github.com/context-index/ContextIndex/blob/main/LICENSE.md) (CISAL 1.1) ve
 [`CONTRIBUTOR_ASSIGNMENT.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTOR_ASSIGNMENT.md) (CCA 1.0). Bu sayfa ile bu
 dosyalar arasında farklılık olması durumunda dosyalar esas alınır.
 
 ## Lisans ve katkıda bulunan sözleşmesi {#license-and-contributor-agreement}
 
-ContextIndex Core, **ContextIndex Source Available License (CISAL) 1.0** kapsamında dağıtılır. Kaynak kodu erişilebilirdir; lisansı
+ContextIndex Core, **ContextIndex Source Available License (CISAL) 1.1** kapsamında dağıtılır. Kaynak kodu erişilebilirdir; lisansı
 OSI onaylı **değildir**. Katkıda bulunmadan önce `LICENSE.md` dosyasını okuyun.
 
 :::warning[Sözleşme kabul edilmeden hiçbir katkı dahil edilmez]

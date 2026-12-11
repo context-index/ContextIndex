@@ -1,8 +1,8 @@
 #!/bin/sh
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # postinst of the contextindex .deb (scripts/release/package-deb.sh): registers the web host as the systemd service contextindex.service.
 # First installation (no unit yet): "contextindex service install" creates the system user contextindex, the unit in /etc/systemd/system
 # and the data directory /var/lib/contextindex, enables and starts the service. Upgrade or reinstall (the unit exists): the service

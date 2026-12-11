@@ -3,9 +3,9 @@ title: Kimlik doğrulama
 description: HTTP API'nin çağrıyı yapanı nasıl tanıdığı (tarayıcı oturumu, API anahtarı, OAuth erişim token'ı), CSRF üst bilgisi, hangi uç noktaların hangi rolü gerektirdiği ve 401 ile 403 arasındaki fark.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `GET /api/v1/health` dışında `/api/v1` kapsamındaki her uç nokta, kimliği doğrulanmış bir çağıran gerektirir. ContextIndex üç tür kimlik bilgisi kabul eder.
 Çağıranın yapabilecekleri, kimlik bilgisinin türüne **ve** kullanıcının rolüne ve proje izinlerine bağlıdır.

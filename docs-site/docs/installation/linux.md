@@ -3,9 +3,9 @@ title: "Install on Linux"
 description: "Install ContextIndex from the release archive on Linux x64 or ARM64: packages, download and verification, a systemd service with its own user, a reverse proxy, GPU drivers and the data directory."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 This page installs the release archive on **Linux x64 or ARM64**: first for your own use, then as a **systemd service** for a server.
 The commands use Debian and Ubuntu package names; other distributions have the same packages under similar names.

@@ -3,9 +3,9 @@ title: "حزم وكيل العميل لنظامَي macOS وLinux"
 description: "ثبّت وكيل العميل باستخدام حزمة macOS أو حزم Debian وRPM، وشغّله في الخلفية لجميع المستخدمين، ووزّعه عبر نظام MDM (Jamf Pro أو Intune) أو عبر أداة لإدارة أجهزة المؤسسة (Ansible)."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 إلى جانب الأرشيفات الموضحة في صفحة [وكيل العميل](./client-agent)، يتضمن كل إصدار حزم تثبيت لوكيل العميل على macOS وLinux.
 تثبّت هذه الحزم الوكيل لجميع مستخدمي الحاسوب، وتشغّله في الخلفية ضمن جلسة كل مستخدم، وتقرأ **إعدادات الحاسوب** التي يضبطها فريق

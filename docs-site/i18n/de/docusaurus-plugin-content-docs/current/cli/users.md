@@ -3,9 +3,9 @@ title: "Benutzer: setup-admin, setup-token, reset-password, reset-sign-in-method
 description: "Erstelle den ersten Administrator ohne Browser, stelle ein neues Einrichtungs-Token aus, setze ein vergessenes Passwort oder verlorene Anmeldemethoden zurück und hebe eine Anmeldesperre über die Befehlszeile auf."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Diese Befehle verwalten lokale Konten mit direktem Zugriff auf das Datenverzeichnis: für Installationen ohne grafische Oberfläche, skriptgesteuerte Einrichtungen und
 den Fall, dass ein Administrator ausgesperrt ist. Die Befehle sind für **lokale Konten** (Benutzername und Passwort) gedacht; Benutzer, die sich mit

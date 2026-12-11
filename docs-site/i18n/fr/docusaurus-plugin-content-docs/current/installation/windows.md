@@ -3,9 +3,9 @@ title: "Installation sous Windows"
 description: "Installez ContextIndex à partir de l'archive de version sous Windows x64 : téléchargement, vérification, démarrage, ajout de la CLI au PATH, démarrage à la connexion, exécution en tant que service, pare-feu, configuration et pilotes GPU."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Cette page explique comment installer l'archive de version sous **Windows 10 ou 11 (x64 ou ARM64)** pour votre usage personnel. Pour un serveur d'équipe, consultez-la avec la page
 [Modes de déploiement](../administration/deployment-modes).

@@ -3,9 +3,9 @@ title: MCP remoto a través de HTTP
 description: El endpoint /mcp del host web – claves de API, el servidor de autorización OAuth 2.1 integrado con descubrimiento, PKCE, consentimiento y registro dinámico de clientes, límites de solicitudes, análisis, configuración y todos los errores.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Un host web de ContextIndex en ejecución ofrece MCP mediante **Streamable HTTP** en `/mcp`, para agentes en otros equipos, en contenedores o para
 todo un equipo. Cada solicitud se autentica, está sujeta a límites de solicitudes y se restringe a los proyectos del usuario que la realiza. Esta página explica cómo

@@ -3,9 +3,9 @@ title: "contextindex service"
 description: "Registar o anfitrião web como serviço do Windows, serviço systemd ou daemon launchd, removê-lo e mostrar o seu estado: opções, o que faz cada passo, a saída, as notas sobre o diretório de dados e os códigos de saída."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex service` regista o **anfitrião web** de um arquivo de uma versão como serviço do sistema operativo, remove-o e mostra o seu
 estado. Funciona com **serviços do Windows**, **systemd** (Linux) e **launchd** (macOS).

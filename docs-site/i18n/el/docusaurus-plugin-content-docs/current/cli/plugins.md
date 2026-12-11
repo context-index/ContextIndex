@@ -3,9 +3,9 @@ title: "contextindex plugins"
 description: "Παραθέστε, εγκαταστήστε, ενημερώστε και απεγκαταστήστε πακέτα προσθέτων από τη γραμμή εντολών, με την ίδια επικύρωση, πολιτική υπογραφών και αρχείο ελέγχου όπως στη Διαχείριση → Πρόσθετα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Η εντολή `contextindex plugins` εκτελεί τις λειτουργίες πακέτων της ενότητας *Διαχείριση → Πρόσθετα* για χειριστές με πρόσβαση στον διακομιστή: την
 ίδια επικύρωση, την ίδια πολιτική υπογραφών και το ίδιο αρχείο ελέγχου. Είναι χρήσιμη όταν η ανάπτυξη πακέτων γίνεται μέσω σεναρίων ή όταν

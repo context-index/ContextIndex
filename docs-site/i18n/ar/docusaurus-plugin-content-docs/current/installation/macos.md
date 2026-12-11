@@ -3,9 +3,9 @@ title: "التثبيت على macOS"
 description: "ثبّت ContextIndex من أرشيف الإصدار على جهاز Mac مزوّد بـ Apple Silicon: التنزيل، والتحقق، وGatekeeper والحجر، والتشغيل عند تسجيل الدخول باستخدام launchd، ودليل البيانات."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 توضّح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **جهاز Mac مزوّد بـ Apple Silicon** (M1 أو أحدث؛ ويطبع `uname -m` القيمة `arm64`). لا يتوفر خادم
 لـ**أجهزة Mac المزودة بمعالجات Intel** (يطبع `uname -m` القيمة `x86_64`)، إذ لا تتوفر نسخة من ONNX Runtime لأجهزة Mac بمعالجات Intel بعد 1.23.2. ويمكن لجهاز Mac بمعالج Intel استخدام

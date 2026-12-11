@@ -1,8 +1,8 @@
 #!/bin/sh
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # prerm of the contextindex-agent .deb (scripts/release/package-agent-deb.sh): on removal (apt remove/purge, not on upgrade) stops the
 # running instances of the user unit and disables it for every user. The users' data (enrollment, device token, state and logs in their
 # home folders) is never touched; the devices stay enrolled on the server until they are revoked in the dashboard or with

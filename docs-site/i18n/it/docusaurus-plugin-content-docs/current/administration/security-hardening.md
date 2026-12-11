@@ -3,9 +3,9 @@ title: Rafforzamento della sicurezza
 description: Una lista di controllo per eseguire ContextIndex come server per un team – TLS e proxy, accesso, sorgenti, ruoli del database con privilegi minimi, segreti e portachiavi, connessioni in uscita, plugin, monitoraggio e audit.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex è sicuro per impostazione predefinita su una singola macchina: in modalità locale ascolta solo su `127.0.0.1`, non stabilisce connessioni in uscita, tranne il controllo degli aggiornamenti
 (una richiesta al giorno all'API GitHub Releases senza dati dell'installazione, attivato per impostazione predefinita e facile da disattivare), a meno che

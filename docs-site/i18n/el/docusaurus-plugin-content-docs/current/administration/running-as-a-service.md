@@ -3,9 +3,9 @@ title: Εκτέλεση ως υπηρεσία
 description: "Εκτελέστε τον web host του ContextIndex ως υπηρεσία Windows, υπηρεσία systemd ή δαίμονα launchd: η λειτουργία του web host υπό έναν διαχειριστή υπηρεσιών, ο κατάλογος δεδομένων μιας υπηρεσίας, η μονάδα systemd με τις ρυθμίσεις θωράκισης και πρόσβασης στη GPU, οι ενημερώσεις και η χρήση του CLI μαζί με μια υπηρεσία."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Ο web host εκτελείται εγγενώς ως **υπηρεσία Windows**, ως **υπηρεσία systemd** και ως **δαίμονας launchd** (macOS). Ο διακομιστής εντοπίζει
 τις υπηρεσίες Windows και το systemd· όταν εκκινείται από κονσόλα, στο Docker, από το launchd ή από δοκιμές, διατηρεί τη συμπεριφορά κονσόλας, η οποία είναι επίσης

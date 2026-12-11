@@ -3,9 +3,9 @@ title: "contextindex backup"
 description: "Verifizierte Online-Backups der SQLite-Datenbanken, des Schlüsselbunds und von database.json, das Manifest und die Prüfung eines Backups mit backup verify."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex backup` erstellt eine **verifizierte, konsistente Kopie** aller Daten, die ContextIndex zur Wiederherstellung einer Installation benötigt: der SQLite-Verwaltungsdatenbank,
 der SQLite-Projektdatenbanken, des Data-Protection-Schlüsselbunds und von `database.json`. `contextindex backup verify`

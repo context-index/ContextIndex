@@ -3,9 +3,9 @@ title: "Requisiti di sistema"
 description: "Sistemi operativi, processore, memoria e disco per l'indicizzazione e i modelli IA locali, accelerazione GPU e database opzionali, con dati misurati."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex funziona su un normale computer da sviluppatore. Serve solo il programma: nessuna installazione di .NET (gli archivi di rilascio
 includono il runtime), nessun server di database, nessuna GPU, nessun Docker e nessun servizio cloud. Questa pagina elenca i requisiti di ogni componente, con

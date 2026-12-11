@@ -3,9 +3,9 @@ title: "Guida utente"
 description: "Ogni schermata di ContextIndex, componente per componente."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 La guida utente spiega ogni schermata di ContextIndex, una pagina per schermata, nell'ordine della navigazione. Ogni pagina mostra la
 schermata reale con contrassegni numerati e spiega ogni parte, i suoi stati e messaggi, e come appare la stessa azione nell'API HTTP e

@@ -3,9 +3,9 @@ title: "Client agent packages for macOS and Linux"
 description: "Install the client agent with the macOS package or the Debian and RPM packages, run it in the background for every user, and roll it out with an MDM (Jamf Pro, Intune) or a fleet tool (Ansible)."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Besides the archives described in [Client agent](./client-agent), every release has installer packages of the client agent for
 macOS and Linux. They install the agent for every user of the computer, start it in the background in each user's session, and read a

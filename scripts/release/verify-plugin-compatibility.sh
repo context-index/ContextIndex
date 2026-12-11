@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
 # The release job of the real compatibility of first-party plugins: runs the contract and smoke test of the previous first-party plugin
 # versions (put at least the packages of N-1 and N-2 into <packages-dir>) against the ContextIndex of this checkout, writes the verification
 # file, and - when a catalog index is given - adds this ContextIndex version to versions[].verifiedHosts of every version that passed and

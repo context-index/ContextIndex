@@ -3,9 +3,9 @@ title: MCP
 description: كيف يزوّد ContextIndex وكلاء البرمجة بمعرفة المشروع عبر Model Context Protocol، محليًا عبر stdio أو عن بُعد عبر Streamable HTTP، مع إتاحة القراءة فقط دائمًا.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex هو **خادم MCP**. يتصل به وكيل برمجة (Claude Code أو Codex CLI أو GitHub Copilot في VS Code أو Cursor أو أي عميل MCP آخر) ويستدعي أدواته بدلًا من قراءة آلاف الملفات: البحث الهجين مع الاستشهاد بأرقام الأسطر، والمستندات الكاملة، وجداول قواعد البيانات، وعلاقات الكيانات، وتتبّع التبعيات، وتحليل الأثر، والبنية، وهيكل المشروع.
 

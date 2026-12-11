@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Globalization;
 using System.Resources;
 using System.Text.RegularExpressions;
@@ -24,7 +24,7 @@ public sealed class LicenseServerFixture : ServerFixture
 
 /// <summary>
 /// The license in the app: "ContextIndex &lt;version&gt; · License" in the sidebar footer (expanded sidebar and phone drawer; hidden
-/// while collapsed), the License entry of the user menu and the license page (<c>/license</c>) with CISAL 1.0 and the third-party
+/// while collapsed), the License entry of the user menu and the license page (<c>/license</c>) with CISAL 1.1 and the third-party
 /// notices, in light and dark, right to left in Arabic with the English text left to right, and at phone width without horizontal
 /// scrolling. Screenshots are saved when <c>CONTEXTINDEX_E2E_SCREENSHOTS</c> names a folder.
 /// </summary>
@@ -51,7 +51,7 @@ public sealed class LicenseTests(LicenseServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = Text("LicTitle", code), Level = 1, Exact = true })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("lic-heading")).ToHaveTextAsync(Text("LicSummaryTitle", code));
         var text = Page.GetByTestId("lic-text");
-        await Expect(text.GetByRole(AriaRole.Heading, new() { Name = "ContextIndex Source Available License (CISAL) 1.0", Level = 3 })).ToBeVisibleAsync();
+        await Expect(text.GetByRole(AriaRole.Heading, new() { Name = "ContextIndex Source Available License (CISAL) 1.1", Level = 3 })).ToBeVisibleAsync();
         await Expect(text).ToContainTextAsync("22. License Identifier");
         await Expect(Page.GetByTestId("lic-notices")).ToContainTextAsync("Markdig");
     }
