@@ -4,7 +4,7 @@
 **Project:** ContextIndex  
 **Copyright notice:** Copyright © 2026 Husam Ebish. All rights reserved except as expressly licensed under CISAL 1.1.  
 **License steward:** Husam Ebish, Switzerland  
-**Metadata identifier:** `LicenseRef-ContextIndex-SAL-1.1` (see Section 22)
+**Metadata identifier:** `LicenseRef-CISAL-1.1` (see Section 22)
 
 > This is a custom **source-available** license. It is **not** an OSI-approved license. It
 > applies only to material expressly released under it and does not by itself grant rights in separately licensed Premium
@@ -356,7 +356,7 @@ Section 5, and Section 7 remains subject to Section 21.1.
 ## 22. License Identifier
 
 CISAL is not on the SPDX License List. Package and image metadata therefore identify this License with the custom identifier
-`LicenseRef-ContextIndex-SAL-1.1` together with this license file. The absence of a standard identifier does not affect the validity or
+`LicenseRef-CISAL-1.1` together with this license file. The absence of a standard identifier does not affect the validity or
 scope of this License.
 
 ---
