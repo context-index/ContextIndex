@@ -130,7 +130,7 @@ public sealed class AgentConnectServiceTests
         var device = Assert.Single(await f.DevicesAsync());
         Assert.Equal((approved.Enrollment.DeviceId, f.Alice.UserId, AgentEnrollmentMethods.Browser), (device.Id, device.OwnerUserId, device.EnrolledVia));
         row = Assert.Single(await f.RequestsAsync());
-        Assert.Equal((AgentConnectRequestStates.Completed, f.Alice.UserId, (Guid?)device.Id), (row.State, row.DecidedByUserId, row.DeviceId));
+        Assert.Equal((AgentConnectRequestStates.Completed, f.Alice.UserId, device.Id), (row.State, row.DecidedByUserId, row.DeviceId));
 
         // Single use: the next poll gets no second token.
         f.Clock.Advance(TimeSpan.FromSeconds(5));

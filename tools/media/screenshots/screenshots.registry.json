@@ -16,7 +16,7 @@
   "defaultThemes": ["light", "dark"],
   "storage": { "branch": "docs-screenshots", "pattern": "img/docs/{name}.{lang}.{theme}.webp", "metadata": "docs-site/src/data/screenshots.json", "policy": "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main." },
   "capture": { "browser": "Chromium of Microsoft.Playwright (version pinned in Directory.Packages.props), headless", "viewport": "1200 x 900 CSS px (a page view grows to its content, a wide table widens it up to 2000 px)", "deviceScaleFactor": 2, "timeZone": "Europe/Zurich; browser locale of the language (pt-PT for pt)", "motion": "reduced motion; animations disabled in the screenshot; readiness: interactive marker, document.fonts.ready, settle delay", "fonts": "the product's self-hosted fonts (src/ContextIndex.Web/wwwroot/fonts), no system fonts in the UI", "data": "fresh data directories, public example repositories at pinned commits, local chat models from the catalog", "format": "WebP quality 0.80, composed with frame and numbered marks (tools/showcase/templates/docs)" },
-  "scannedAt": "b9d8ccdedd70c81fb24d2926d962fade4b7b42ce",
+  "scannedAt": "bd653bd5a2d49eb28dc73936c40e28a68679ed62",
   "shots": [
     {
       "id": "ai-models/accelerators",
@@ -4655,7 +4655,7 @@
       "target": "",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 161, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 163, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["code", "request", "approve"],
       "components": {
@@ -4709,7 +4709,7 @@
       "target": "[data-ui-id='account.agent.connect']",
       "selectorKind": "ui-id",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 144, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 146, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["code", "command", "expires"],
       "components": {
@@ -4762,7 +4762,7 @@
       "target": "/account/agent",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 134, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 136, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["download", "connect", "devices", "folders"],
       "components": {
@@ -4816,7 +4816,7 @@
       "target": "/admin/client-agents?tab=areas",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 201, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 203, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["areas", "quota", "suspend", "delete"],
       "components": {
@@ -4870,7 +4870,7 @@
       "target": "/admin/client-agents?tab=devices",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 181, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 183, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["filter", "devices"],
       "components": {
@@ -4924,7 +4924,7 @@
       "target": "[data-ui-id='admin.client-agents.diagnostics']",
       "selectorKind": "ui-id",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 191, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 193, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["problems", "device", "sessions"],
       "components": {
@@ -4977,7 +4977,7 @@
       "target": "/admin/client-agents?tab=downloads",
       "selectorKind": "route",
       "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 171, "method": "CaptureClientAgentAsync", "dynamic": false },
+      "capture": { "file": "tools/showcase/Docs/DocsPartC.ClientAgent.cs", "line": 173, "method": "CaptureClientAgentAsync", "dynamic": false },
       "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
       "marks": ["packages", "fetch", "import"],
       "components": {

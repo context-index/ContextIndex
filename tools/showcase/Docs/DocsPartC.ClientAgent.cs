@@ -110,9 +110,11 @@ public sealed partial class DocsPartC
                 var name = $"contextindex-agent-{packages.Version}-{file}";
                 var bytes = System.Text.Encoding.UTF8.GetBytes("ContextIndex client agent " + name + new string('.', 4096));
                 sums.Append(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes))).Append("  ").Append(name).Append('\n');
-                await import.AddAsync(name, new MemoryStream(bytes), CancellationToken.None);
+                using var content = new MemoryStream(bytes);
+                await import.AddAsync(name, content, CancellationToken.None);
             }
-            await import.AddAsync(ClientAgentPackageService.ChecksumsFileName, new MemoryStream(System.Text.Encoding.UTF8.GetBytes(sums.ToString())), CancellationToken.None);
+            using (var checksums = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(sums.ToString())))
+                await import.AddAsync(ClientAgentPackageService.ChecksumsFileName, checksums, CancellationToken.None);
             await import.CompleteAsync(admin.UserName!, admin.Id, CancellationToken.None);
         }
         // The colleague's personal area with an own quota (the areas tab lists it with its metadata).
