@@ -356,7 +356,9 @@ jobs:
           KIND: ${{ matrix.kind }}
           AGENT_ONLY: ${{ matrix.agent-only && 'true' || 'false' }}
         run: |
-          archive="dist/contextindex-$VERSION-$RID.$(case "$RID" in win-*) echo zip ;; *) echo tar.gz ;; esac)"
+          # No "case" inside $(...): the macOS runners' /bin/bash 3.2 cannot parse its unbalanced ")" there.
+          ext=tar.gz; case "$RID" in win-*) ext=zip ;; esac
+          archive="dist/contextindex-$VERSION-$RID.$ext"
           [ "$AGENT_ONLY" = true ] || case "$KIND" in
             msi) pwsh -NoProfile -File scripts/release/package-msi.ps1 -Version "$VERSION" -Rid "$RID" -Archive "$archive" -OutputDir packages ;;
             agent-msi) pwsh -NoProfile -File scripts/release/package-agent-msi.ps1 -Version "$VERSION" -Rid "$RID" -Archive "dist/contextindex-agent-$VERSION-$RID.zip" -OutputDir packages ;;
