@@ -67,6 +67,7 @@ x grep PRETTY_NAME /etc/os-release
 x systemctl unmask systemd-logind.service >/dev/null 2>&1 || true
 x systemctl start systemd-logind.service || true
 LOGIND=1
+PAM_REFUSED=0 # 1: the package scripts cannot reach a user manager here (see "the user unit runs for the signed-in user")
 if ! x loginctl enable-linger alice; then
   LOGIND=0
   x journalctl -u systemd-logind --no-pager -n 30 || true
@@ -104,6 +105,15 @@ alice sh -c 'mkdir -p ~/.local/state/contextindex-agent && echo kept > ~/.local/
 if [ "$LOGIND" = 1 ] && x sh -c '/usr/bin/contextindex-agent run --help 2>&1 | grep -q -- --background'; then
   step "the user unit runs for the signed-in user"
   for _ in $(seq 30); do user_unit_active -q && break; sleep 1; done
+  # The package starts the unit for signed-in users with "systemctl --user -M <user>@", which needs a PAM session. Fedora's PAM stack
+  # refuses it in this container (journal: "Failed to set up PAM session"; Debian and Ubuntu allow it, and so does a real system).
+  # Then the unit is only enabled here: start it as alice to check that the unit and "run --background" work.
+  if ! user_unit_active -q && x sh -c 'journalctl --no-pager -q | grep -q "Failed to set up PAM session"'; then
+    PAM_REFUSED=1
+    echo "::notice::$IMAGE: the package could not reach alice's user manager (PAM refused in the container); starting the unit as alice"
+    alice systemctl --user start $UNIT
+    for _ in $(seq 30); do user_unit_active -q && break; sleep 1; done
+  fi
   user_unit_active
 else
   echo "::notice::$IMAGE: 'run --background' (P2-01 autostart) is not in this build; the unit is installed and enabled but not started here"
@@ -125,7 +135,12 @@ x sh -c "$remove"
 if x test -e /usr/bin/contextindex-agent; then fail "/usr/bin/contextindex-agent is still installed"; fi
 if x test -e /usr/lib/systemd/user/$UNIT; then fail "the user unit is still installed"; fi
 if x test -e /etc/systemd/user/default.target.wants/$UNIT; then fail "the unit is still enabled for every user"; fi
-if user_unit_active -q; then fail "the agent still runs for alice"; fi
+if user_unit_active -q; then
+  # The package stops the running instances with "systemctl --user -M <user>@" as well; checked on the images that allow it.
+  [ "$PAM_REFUSED" = 1 ] || fail "the agent still runs for alice"
+  echo "::notice::$IMAGE: the package could not stop alice's instance (PAM refused in the container); stopped as alice"
+  alice systemctl --user stop $UNIT
+fi
 alice test -f /home/alice/.config/contextindex-agent/agent.json
 [ "$(alice cat /home/alice/.local/state/contextindex-agent/ci-sentinel)" = kept ] || fail "the user's state was touched"
 case "$KIND" in
