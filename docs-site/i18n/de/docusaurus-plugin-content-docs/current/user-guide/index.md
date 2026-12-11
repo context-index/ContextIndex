@@ -3,9 +3,9 @@ title: "Benutzerhandbuch"
 description: "Jede Ansicht von ContextIndex, Komponente für Komponente."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Das Benutzerhandbuch erklärt jede Ansicht von ContextIndex, eine Seite pro Ansicht, in der Reihenfolge der Navigation. Jede Seite zeigt die
 echte Ansicht mit nummerierten Markierungen und erklärt jeden Teil, seine Zustände und Meldungen und wie dieselbe Aktion in der HTTP-API und

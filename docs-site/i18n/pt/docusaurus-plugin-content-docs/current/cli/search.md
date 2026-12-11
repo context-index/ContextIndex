@@ -3,9 +3,9 @@ title: "contextindex search"
 description: "Pesquisar no índice a partir da linha de comandos: modos, filtro de projeto, número de resultados, formato de saída e avisos."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex search` executa a mesma pesquisa que a página de pesquisa da aplicação web e `GET /api/v1/search`, diretamente no índice local. É
 útil para verificar um índice num terminal ou num script sem iniciar sessão.

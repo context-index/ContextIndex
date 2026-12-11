@@ -3,9 +3,9 @@ title: "التوثيق ولقطات الشاشة"
 description: "كيفية بناء موقع التوثيق هذا وكتابته وترجمته، وكيف يتحقق المكوّن Screenshot من أرقامه، وكيف يُنشئ مولّد لقطات الشاشة صور الموقع وREADME من التطبيق الفعلي."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 هذا الموقع جزء من المستودع: تُدار إصدارات الصفحات ولقطات الشاشة والمولّد الذي يُنشئها مع الكود البرمجي، لذا يمكن جمع تغيير شاشة وتحديث توثيقها في طلب سحب واحد. تشرح هذه الصفحة كيفية عمل هذه الأجزاء. وتجد الإرشادات الموجزة للكتّاب في `docs-site/README.md`.
 

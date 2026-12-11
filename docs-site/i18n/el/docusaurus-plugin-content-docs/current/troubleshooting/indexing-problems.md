@@ -3,9 +3,9 @@ title: "Προβλήματα ευρετηρίασης"
 description: "Εκτελέσεις ευρετηρίασης που αποτυγχάνουν, ολοκληρώνονται με σφάλματα, κολλούν, παραμένουν στην ουρά ή παραλείπουν αρχεία: πού μπορείτε να δείτε την αιτία, κάθε μήνυμα της πολιτικής πηγών, του Git, της ανάγνωσης αρχείων, των ενσωματώσεων και των βάσεων δεδομένων, και τι να κάνετε."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Μια εκτέλεση ευρετηρίασης διαβάζει τους φακέλους πηγών ενός έργου, αναλύει τα τροποποιημένα αρχεία, συνδέει τις σχέσεις και υπολογίζει τις ενσωματώσεις. Αυτή η
 σελίδα εξηγεί πώς μπορείτε να εντοπίσετε γιατί μια εκτέλεση δεν έκανε αυτό που περιμένατε και τι σημαίνει κάθε μήνυμα.

@@ -3,9 +3,9 @@ title: "Copia de seguridad y restauración"
 description: "Qué incluir en las copias de seguridad, contextindex backup y backup verify, volcados de PostgreSQL, volúmenes de Docker, copias de seguridad programadas y restauración en el mismo equipo o en otro."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 El conocimiento de ContextIndex siempre se puede reconstruir a partir de los orígenes mediante una nueva indexación. Lo que no se puede reconstruir son los **usuarios, permisos,
 claves de API, configuración, definiciones de proyectos, registro de auditoría** y las **claves** que cifran las contraseñas. Haga una copia de seguridad de estos datos.

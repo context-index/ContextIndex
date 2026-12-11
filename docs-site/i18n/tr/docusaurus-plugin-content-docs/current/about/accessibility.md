@@ -3,9 +3,9 @@ title: Erişilebilirlik beyanı
 description: ContextIndex web arayüzünün ne kadar erişilebilir olduğu. Standart (eCH-0059'un istediği gibi WCAG 2.1 AA düzeyi), ulaşılan uygunluk, bilinen eksikler ve planlanan düzeltmeleri, denetimin nasıl yapıldığı ve bir engelin nasıl bildirileceği.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex, onu yöneten ya da kullanan herkes için çalışmalıdır: yalnızca klavyeyle, ekran okuyucuyla, büyüteçle ya da sağdan sola
 yazılan bir dilde de. Bu beyan, web arayüzünün bugün bu hedefe ne kadar ulaştığını hiçbir şeyi güzelleştirmeden söyler.

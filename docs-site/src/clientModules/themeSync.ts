@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 // The theme choice shared with the other contextindex.ch sites, in the browser (src/components/themeChoice.ts explains the three ways).
 // The theme menu of the top bar (src/theme/Navbar) keeps the reader's choice with keepThemeChoice; this client module adds the choice
 // to the links to the other sites: all links after each page change and after a new choice, and a link again just before it is

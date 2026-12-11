@@ -3,9 +3,9 @@ title: "المحلّلات واللغات"
 description: "المحلّل الذي يتولى كل ملف، وعمق التحليل لكل لغة، ومفاتيح الكيانات والاستيرادات، وملفات تعريف البناء والمشاريع الفرعية، والمقاطع، وملفات الأسرار وإعادة التحليل."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 يتحوّل كل ملف مفهرس إلى مستند يحتوي على مقاطع (وحدات استرجاع ذات نطاقات أسطر دقيقة) وأقسام، وكذلك كيانات (أصناف، دوال، جداول، ...) وعلاقات (استيرادات، وراثة، استدعاءات، ...) بحسب اللغة. يتحدد المحلّل الذي يتولى الملف بحسب اسمه وامتداده؛ ويكون نوع المستند (مرشح `kind` في البحث وMCP وAPI) هو معرّف اللغة الوارد أدناه.
 

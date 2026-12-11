@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-// Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+// Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
-// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+// SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 namespace ContextIndex.Modules.Monitoring.SystemResources;
 
 /// <summary>What NVML answered: the NVIDIA GPUs in PCI bus order (index = position, the order of <c>CUDA_DEVICE_ORDER=PCI_BUS_ID</c>) and the driver version.</summary>

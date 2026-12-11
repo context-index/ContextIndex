@@ -3,9 +3,9 @@ title: "المستخدمون: setup-admin, setup-token, reset-password, reset-si
 description: "أنشئ المسؤول الأول دون متصفح، وأصدر رمز إعداد جديدًا، وأعد تعيين كلمة مرور منسية أو طرق تسجيل دخول مفقودة، وألغِ قفل تسجيل الدخول من سطر الأوامر."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 تدير هذه الأوامر الحسابات المحلية من خلال الوصول المباشر إلى دليل البيانات: للتثبيتات دون واجهة تفاعلية، والإعداد باستخدام البرامج النصية، والحالات التي يُقفل فيها حساب مسؤول. وهي مخصصة **للحسابات المحلية** (اسم المستخدم وكلمة المرور)؛ أما المستخدمون الذين يسجّلون الدخول عبر SSO في الشركة، فيديرهم موفّر الهوية.
 

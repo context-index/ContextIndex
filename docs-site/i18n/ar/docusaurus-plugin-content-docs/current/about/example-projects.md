@@ -3,9 +3,9 @@ title: مشاريع نموذجية
 description: المشاريع العامة التي تظهر في لقطات شاشة هذا التوثيق، مع تراخيصها وروابطها.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 تُظهر لقطات شاشة هذا التوثيق ContextIndex وهو يعمل على كود برمجي حقيقي. ولهذا الغرض تُفهرس ستة مشاريع عامة كما نُشرت، بإصدارات محددة. وهي **أمثلة فقط**، فلا تربط ContextIndex أي علاقة بهذه المشاريع أو مؤلفيها، ولا يحظى بتأييدهم أو رعايتهم. وتعود أسماء هذه المشاريع وكودها المصدري إلى أصحابها.
 

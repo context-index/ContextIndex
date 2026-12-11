@@ -3,9 +3,9 @@ title: "contextindex projects"
 description: "Δημιουργήστε, εμφανίστε, ενημερώστε και αφαιρέστε έργα από τη γραμμή εντολών: η προδιαγραφή φακέλου και η ανίχνευση του είδους του, φάκελοι, σύνδεσμοι, χρονοδιαγράμματα, μηνύματα επικύρωσης και παραδείγματα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Η εντολή `contextindex projects` διαχειρίζεται έργα χωρίς την εφαρμογή ιστού: για ρυθμίσεις μέσω σεναρίων, κοντέινερ και διακομιστές χωρίς πρόγραμμα περιήγησης. Διαθέτει
 κάθε ρύθμιση των σελίδων έργων: όνομα, περιγραφή, χρονοδιάγραμμα, ενεργοποίηση, φακέλους με τους κανόνες αρχείων τους, συνδέσμους, το μοντέλο

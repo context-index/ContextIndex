@@ -3,9 +3,9 @@ title: "Απεγκατάσταση"
 description: "Αφαιρέστε το ContextIndex: διακόψτε τη λειτουργία του, αφαιρέστε το πρόγραμμα και αποφασίστε τι θα γίνει με τον κατάλογο δεδομένων, τα μοντέλα, τα αντίγραφα ασφαλείας, τις βάσεις δεδομένων PostgreSQL και τους τόμους Docker."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Η απεγκατάσταση του ContextIndex αποτελείται από δύο ανεξάρτητα μέρη: την αφαίρεση του **προγράμματος** (ενός φακέλου ή ενός κοντέινερ) και, αν θέλετε, την αφαίρεση των
 **δεδομένων** (του καταλόγου δεδομένων, των βάσεων δεδομένων PostgreSQL, των τόμων Docker). Το πρόγραμμα μπορεί να αφαιρεθεί οποιαδήποτε στιγμή χωρίς απώλεια δεδομένων: μια

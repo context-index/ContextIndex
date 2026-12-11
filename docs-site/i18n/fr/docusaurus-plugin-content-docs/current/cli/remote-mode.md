@@ -3,9 +3,9 @@ title: "Mode distant et clés d'API"
 description: "Exécuter contextindex sur l'API HTTP d'un serveur en cours d'exécution avec une clé d'API : --server, CONTEXTINDEX_API_KEY, portées des clés, émission de clés sur le serveur et commandes qui nécessitent un serveur en cours d'exécution."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 En **mode distant**, une commande appelle l'API HTTP d'un serveur ContextIndex en cours d'exécution au lieu de travailler elle-même sur le répertoire de données. Utilisez-le
 depuis une autre machine, depuis des pipelines de CI et des scripts, et pour tout ce qu'un serveur en cours d'exécution conserve en mémoire : les appareils des modèles

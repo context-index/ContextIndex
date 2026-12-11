@@ -3,9 +3,9 @@ title: Σφάλματα
 description: Η μορφή λεπτομερειών προβλήματος (RFC 9457) κάθε σφάλματος του HTTP API, οι κωδικοί προβλημάτων, τα σφάλματα επικύρωσης, ο περιορισμός ρυθμού αιτημάτων, τα όρια μεγέθους και η αιτία και η λύση για καθένα από αυτά.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Κάθε σφάλμα του `/api/...` είναι ένα αντικείμενο **λεπτομερειών προβλήματος** (RFC 9457, παλαιότερα RFC 7807) με τύπο περιεχομένου
 `application/problem+json`, σε κάθε περιβάλλον, συμπεριλαμβανομένου του Development. Οι αποκρίσεις δεν περιέχουν ποτέ ίχνη στοίβας, SQL, εσωτερικές λεπτομέρειες

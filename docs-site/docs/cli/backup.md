@@ -3,9 +3,9 @@ title: "contextindex backup"
 description: "Verified online backups of the SQLite databases, the key ring and database.json, the manifest, and checking a backup with backup verify."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex backup` makes a **verified, consistent copy** of what ContextIndex needs to recover an installation: the SQLite
 management database, the SQLite project databases, the Data Protection key ring and `database.json`. `contextindex backup verify`

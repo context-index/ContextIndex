@@ -3,9 +3,9 @@ title: "contextindex migrate"
 description: "عرض ترحيلات مخطط قاعدة بيانات الإدارة وقواعد بيانات المشاريع وتطبيقها: الحالة، والنسخة الاحتياطية قبل الترقية، و--confirm-backup لـ PostgreSQL، وكل رسالة."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex migrate` هو أمر الترقية الصريح الذي يستخدمه المسؤول. يُحدّث **قاعدة بيانات الإدارة** وكل **قاعدة بيانات مشروع** نشطة إلى مخطط هذا الإصدار من ContextIndex. يكتفي `contextindex migrate status` بعرض الحالة، ولا يغيّر شيئًا.
 

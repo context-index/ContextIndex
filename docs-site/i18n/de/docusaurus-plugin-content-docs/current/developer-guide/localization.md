@@ -3,9 +3,9 @@ title: "Lokalisierung"
 description: "Die neun UI-Sprachen: Ressourcendateien, Sprachauswahl, Arabisch von rechts nach links, Formate, Schriftarten, neue Texte und Sprachen sowie die Tests, die sie absichern."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Die Weboberfläche ist in neun Sprachen verfügbar. Diese Seite erklärt, wo die Texte liegen, wie eine Anfrage ihre Sprache erhält, was
 ein Layout von rechts nach links für Markup und Stile bedeutet und wie du einen Text oder eine ganze Sprache hinzufügst, ohne dass Tests fehlschlagen.

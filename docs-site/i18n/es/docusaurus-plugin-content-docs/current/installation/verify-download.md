@@ -3,9 +3,9 @@ title: "Verificar una descarga"
 description: "Compruebe que una descarga de ContextIndex es exactamente el archivo que generó el flujo de publicación: la suma de comprobación SHA-256, la firma sin clave de SHA256SUMS.txt, la procedencia de la compilación, la firma de la imagen de Docker y las advertencias de SmartScreen y Gatekeeper."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Cada versión de ContextIndex publicada en [GitHub](https://github.com/context-index/ContextIndex/releases) incluye lo necesario para comprobar que un
 archivo es exactamente el que generó el flujo de publicación del proyecto:

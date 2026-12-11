@@ -3,9 +3,9 @@ title: "تثبيت CLI"
 description: "إضافة الأمر contextindex إلى PATH على Windows وLinux وmacOS، وتشغيله في حاوية Docker، وتثبيته من الكود المصدري بوصفه أداة .NET، وحل مشكلتي \"not recognized\" و\"command not found\"."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 يتضمن كل تثبيت لـ ContextIndex أداة سطر الأوامر `contextindex`، غير أن الطرفية لا تعثر على الأمر وحده إلا إذا كان مجلده ضمن
 **`PATH`**. ولا تغيّر أرشيفات الإصدار قيمة `PATH`: فإلى أن يُضاف CLI إليه، يفشل `contextindex --help` بإحدى الرسائل التالية:

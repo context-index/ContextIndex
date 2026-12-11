@@ -3,9 +3,9 @@ title: Ficheiros grandes
 description: "Como o ContextIndex indexa ficheiros de centenas de megabytes: o tamanho máximo do ficheiro (servidor, projeto, pasta), a leitura como fluxo e a divisão em fragmentos pela estrutura, o JSON Pointer, o limite de embedding por ficheiro e a forma como os ficheiros ignorados são indicados."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 import Screenshot from '@site/src/components/Screenshot';
 

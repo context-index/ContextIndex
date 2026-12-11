@@ -3,9 +3,9 @@ title: "ContextIndex non si avvia"
 description: "L'host web si chiude all'avvio o la pagina non è raggiungibile: porte, nomi host, aggiornamenti del database, errori di configurazione, directory dei dati e librerie di sistema mancanti."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Quando ContextIndex non si avvia, il motivo è nel **log** dell'host web: la finestra della console (avvialo da un terminale affinché la finestra
 non si chiuda), il journal di systemd (`journalctl -u contextindex`), il file di log dell'agente di avvio oppure `docker compose logs contextindex`.

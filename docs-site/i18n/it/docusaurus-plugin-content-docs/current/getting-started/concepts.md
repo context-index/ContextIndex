@@ -3,9 +3,9 @@ title: "Concetti e glossario"
 description: "Progetti, cartelle sorgente, esecuzioni di indicizzazione, chunk, embedding, entità, relazioni e il loro grado di certezza, database di gestione e della conoscenza, modalità locale e centralizzata, MCP: il significato di ogni termine in ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Questa pagina spiega i termini usati in ContextIndex e in questa documentazione. Leggi una volta la prima sezione; usa il
 [glossario](#glossary) per cercare un termine in seguito.

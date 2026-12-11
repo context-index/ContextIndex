@@ -3,9 +3,9 @@ title: "Client agent"
 description: "Install the client agent on Windows, macOS or Linux, connect it with a one-time enrollment code, add folders, keep them in sync, and fix the usual problems."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 The **client agent** (`contextindex-agent`) runs on an employee's computer and syncs chosen folders into **personal projects** on a
 ContextIndex server. Only the owner can search a personal project; administrators see counts and storage, never names, paths or

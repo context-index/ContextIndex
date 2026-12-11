@@ -3,9 +3,9 @@ title: "Plugins"
 description: "Os plugins do ContextIndex, uma página cada um: o que cada um acrescenta, se é gratuito, o que precisa, como o instalar a partir do catálogo de plugins, as suas definições e o que foi medido."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 O ContextIndex funciona sem qualquer plugin. Os **plugins do ContextIndex** acrescentam aceleração por hardware
 e o tema escuro. São publicados pelo ContextIndex, assinados com a sua chave de

@@ -3,9 +3,9 @@ title: Veri dizini
 description: ContextIndex'in veritabanlarını, modellerini, anahtarlarını, eklentilerini ve günlüklerini nerede tuttuğu, her dosya ve klasörün ne olduğu, nasıl taşınacağı, izinleri ve nelerin yedekleneceği.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 **Veri dizini**, ContextIndex'in diskte sakladığı her şeyi içerir: yönetim veritabanı (SQLite kullanıldığında), proje veritabanları,
 indirilen modeller, saklanan gizli bilgileri şifreleyen anahtar halkası, eklentiler, Git yansıları ve yedekler. Program klasörü yalnızca

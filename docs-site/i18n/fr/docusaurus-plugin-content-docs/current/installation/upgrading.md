@@ -3,9 +3,9 @@ title: "Mise à niveau"
 description: "Mettez ContextIndex à niveau vers une nouvelle version : depuis l'application ou manuellement, politique de migration, sauvegardes, procédure pour chaque type d'installation, transfert du rôle PostgreSQL dans Docker, retour à la version précédente, mises à niveau interrompues et tous les messages de refus."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Une mise à niveau remplace le **programme** et conserve les **données**. La nouvelle version met à niveau le schéma des bases de données si nécessaire,
 mais jamais sans sauvegarde : les bases de données SQLite sont sauvegardées et vérifiées automatiquement, tandis que vous devez d'abord sauvegarder

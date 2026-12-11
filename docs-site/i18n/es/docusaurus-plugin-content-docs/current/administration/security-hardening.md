@@ -3,9 +3,9 @@ title: Refuerzo de la seguridad
 description: Lista de comprobación para ejecutar ContextIndex como servidor de equipo – TLS y proxies, inicio de sesión, orígenes, roles de base de datos con privilegios mínimos, secretos y el anillo de claves, conexiones salientes, plugins, supervisión y auditoría.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex es seguro de forma predeterminada en un único equipo: en modo local solo escucha en `127.0.0.1`, no establece conexiones salientes, salvo la comprobación de actualizaciones
 (una solicitud al día a la API GitHub Releases sin datos de la instalación, activada de forma predeterminada y fácil de desactivar), a menos que

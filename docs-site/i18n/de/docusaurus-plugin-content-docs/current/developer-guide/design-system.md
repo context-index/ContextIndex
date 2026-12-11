@@ -3,9 +3,9 @@ title: "Designsystem"
 description: "Die Bausteine der Weboberfläche: Stylesheets, Themes, Tokens, Kontrast, die Komponentenbibliothek, globale Suche, Aktionen und Beschriftungen, Validierung, die Content-Security-Policy und die Regeln der Oberfläche."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Die Weboberfläche (`src/ContextIndex.Web`) ist eine Entwicklerkonsole aus reinem CSS und Razor-Komponenten, ohne UI-Framework.
 Diese Seite beschreibt ihre Bausteine und Regeln. Als Live-Referenz dient die nur für Administratoren zugängliche Seite **`/ui-kit`**,

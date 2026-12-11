@@ -3,9 +3,9 @@ title: "Protocollo di sincronizzazione dell'agente client"
 description: "Come l'agente client sincronizza le cartelle nell'archivio dei contenuti di ciascun utente: sessioni, manifesti, contenuti mancanti, pacchetti, caricamenti riprendibili, conferma, subentro di un altro dispositivo, quote e contropressione, pulizia."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 L'agente client sincronizza cartelle del computer di un dipendente nel suo progetto personale. Il server conserva i file in un **archivio dei contenuti**:
 un'area per utente, in cui ogni file viene salvato una sola volta in base al suo hash SHA-256 e ogni conferma di una cartella scrive una nuova **generazione** del suo

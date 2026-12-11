@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 # Self-test of the backup mirror scripts (run by CI; no network): the steps of .github/workflows/mirror.yml against a local source
 # and two local bare repositories as the GitHub and Azure DevOps mirrors, including a force-push, deletions and a restore.
 set -euo pipefail

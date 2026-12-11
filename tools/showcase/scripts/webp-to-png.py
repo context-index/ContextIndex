@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 # Converts every WebP under a folder into PNG files in another folder (flat names a_b.en.light.png), for viewers without WebP.
 # Usage: python webp-to-png.py <webp root> <png folder>   (needs Pillow). Never commit the output.
 import os

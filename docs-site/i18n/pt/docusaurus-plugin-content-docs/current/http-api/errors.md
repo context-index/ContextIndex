@@ -3,9 +3,9 @@ title: Erros
 description: O formato de detalhes do problema (RFC 9457) de cada erro da HTTP API, os códigos de problema, os erros de validação, a limitação de pedidos, os limites de tamanho e a causa e solução de cada um.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Cada erro de `/api/...` é um objeto de **detalhes do problema** (RFC 9457, anteriormente RFC 7807) com o tipo de conteúdo
 `application/problem+json`, em todos os ambientes, incluindo Development. As respostas nunca contêm rastreios de pilha, SQL, detalhes internos

@@ -3,9 +3,9 @@ title: API HTTP
 description: La API HTTP versionada bajo /api/v1, su referencia interactiva en /api/docs, el documento OpenAPI, los grupos de endpoints, las convenciones y ejemplos habituales.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex dispone de una API HTTP JSON bajo **`/api/v1`**. La interfaz web, los scripts, los trabajos de CI y otras herramientas utilizan la misma API: búsqueda,
 documentos, el grafo de conocimiento, análisis de impacto, información de los proyectos y estado de indexación para todos los usuarios con acceso de lectura; gestión

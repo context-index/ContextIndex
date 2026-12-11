@@ -3,9 +3,9 @@ title: "Docker وDocker Compose"
 description: "شغّل ContextIndex في حاوية: الصورة وملفات Compose لـ SQLite وPostgreSQL مع pgvector، وكل متغيرات .env، ودور PostgreSQL المخصص، والمنافذ ووحدات التخزين والمصادر والنماذج والنسخ الاحتياطية والمشكلات."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 تشغّل صورة الحاوية مضيف الويب (الواجهة وAPI وMCP عن بُعد والفهرسة في الخلفية)، وتتضمن CLI. يحتوي المستودع على أربعة
 ملفات Compose:

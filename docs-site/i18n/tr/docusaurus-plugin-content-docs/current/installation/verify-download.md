@@ -3,9 +3,9 @@ title: "İndirilen bir dosyayı doğrulama"
 description: "İndirilen bir ContextIndex dosyasının, sürüm yayımlama işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol edin: SHA-256 sağlama toplamı, SHA256SUMS.txt dosyasının anahtarsız imzası, derleme kökeni, Docker görüntüsü imzası ve SmartScreen ile Gatekeeper uyarıları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 [GitHub](https://github.com/context-index/ContextIndex/releases) üzerindeki her ContextIndex sürümü, bir dosyanın projenin sürüm yayımlama
 işlem hattının derlediği dosyayla birebir aynı olduğunu kontrol etmek için gerekenleri içerir:

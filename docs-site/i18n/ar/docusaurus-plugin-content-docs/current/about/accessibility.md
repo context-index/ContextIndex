@@ -3,9 +3,9 @@ title: بيان إمكانية الوصول
 description: مدى إمكانية الوصول إلى واجهة الويب في ContextIndex. المعيار المعتمد (WCAG 2.1 بالمستوى AA كما يشترط eCH-0059)، ومستوى المطابقة المتحقق، والثغرات المعروفة وخطط إصلاحها، وطريقة إجراء التدقيق، وكيفية الإبلاغ عن أي عائق.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ينبغي أن يتمكن كل من يدير ContextIndex أو يستخدمه من العمل به، سواء استخدم لوحة المفاتيح وحدها أو قارئ الشاشة أو المكبّر، أو
 عمل بلغة تُكتب من اليمين إلى اليسار. يوضح هذا البيان إلى أي حد تحقق واجهة الويب ذلك اليوم، دون تجميل.

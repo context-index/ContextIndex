@@ -3,9 +3,9 @@ title: "pgvector ile PostgreSQL"
 description: "Yönetim veritabanı ve proje veritabanları için PostgreSQL sunucusu kullanımı: sunucu gereksinimleri, CREATEDB yetkisine sahip hazırlık rolü, isteğe bağlı çalışma zamanı rolü, template1 içinde pgvector, TLS, bağlantı bütçesi ve ContextIndex bağlantısının kurulması."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex, verilerini SQLite dosyaları yerine bir PostgreSQL sunucusunda tutabilir. Bu yapılandırma ekip sunucuları, çok sayıda
 eşzamanlı kullanıcı ve çok büyük projeler için önerilir: vektörler belleğe yüklenmek yerine bir HNSW diziniyle (pgvector) veritabanında

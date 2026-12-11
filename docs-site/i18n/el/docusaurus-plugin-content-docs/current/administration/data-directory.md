@@ -3,9 +3,9 @@ title: Ο κατάλογος δεδομένων
 description: Πού αποθηκεύει το ContextIndex τις βάσεις δεδομένων, τα μοντέλα, τα κλειδιά, τα πρόσθετα και τα αρχεία καταγραφής του, τι είναι κάθε αρχείο και φάκελος, πώς να μετακινήσετε τον κατάλογο, τα δικαιώματά του και για ποια στοιχεία να δημιουργήσετε αντίγραφα ασφαλείας.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Ο **κατάλογος δεδομένων** περιέχει όλα όσα αποθηκεύει το ContextIndex στον δίσκο: τη βάση δεδομένων διαχείρισης (με SQLite), τις βάσεις δεδομένων των έργων,
 τα μοντέλα που έχουν ληφθεί, την κλειδοθήκη που κρυπτογραφεί τα αποθηκευμένα μυστικά, τα πρόσθετα, τους κατοπτρισμούς Git και τα αντίγραφα ασφαλείας. Ο φάκελος του προγράμματος περιέχει μόνο το

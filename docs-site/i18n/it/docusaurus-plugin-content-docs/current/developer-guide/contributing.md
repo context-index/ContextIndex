@@ -3,9 +3,9 @@ title: "Contributi e rilasci"
 description: "La licenza e l'Accordo di cessione dei diritti d'autore del collaboratore, il controllo CCA, il flusso di lavoro con branch e pull request, le linee guida per il codice, la gestione delle versioni, la pipeline Release con beta, promozione e hotfix, le note di rilascio e la configurazione iniziale del repository."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Questa pagina è rivolta a chiunque modifichi ContextIndex e ai manutentori che ne pubblicano i rilasci. I testi vincolanti si trovano nel repository:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

@@ -3,9 +3,9 @@ title: "Ο πράκτορας προγραμματισμού δεν μπορεί
 description: "Ο διακομιστής MCP δεν ξεκινά, ο πράκτορας δεν βλέπει εργαλεία ή έργα, βλέπει παλιά δεδομένα ή η σύνδεση στο απομακρυσμένο MCP απορρίπτεται: αιτίες και λύσεις για stdio και HTTP."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Οι πράκτορες προγραμματισμού αποκτούν πρόσβαση στο ContextIndex με δύο τρόπους: ξεκινούν οι ίδιοι τον **τοπικό διακομιστή MCP** (`contextindex mcp`, stdio) ή
 συνδέονται στο **απομακρυσμένο τελικό σημείο MCP** ενός συστήματος που εκτελεί τον web host (`http(s)://<host>/mcp`). Ανατρέξτε στη σελίδα [Σύνδεση πελάτη](../mcp/connect-a-client)

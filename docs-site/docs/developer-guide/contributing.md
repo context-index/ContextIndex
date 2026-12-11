@@ -3,9 +3,9 @@ title: "Contributing and releases"
 description: "The license and the Contributor Copyright Assignment Agreement, the CCA check, the branch and pull-request workflow, code guidelines, versioning, the Release pipeline with betas, promotion and hotfixes, release notes and the one-time repository setup."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 This page is for everyone who changes ContextIndex and for the maintainers who release it. The binding texts are in the repository:
 [`CONTRIBUTING.md`](https://github.com/context-index/ContextIndex/blob/main/CONTRIBUTING.md),

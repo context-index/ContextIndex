@@ -1,8 +1,8 @@
 #!/bin/sh
 # Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
-# Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 # SPDX-FileCopyrightText: 2026 Husam Ebish
-# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0
+# SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1
 # ContextIndex: the application's own PostgreSQL role, for compose.postgres.yaml and compose.release.postgres.yaml.
 #
 # The postgres image runs this file ONCE, as the superuser (POSTGRES_USER), when it initializes an EMPTY data volume

@@ -3,9 +3,9 @@ title: Remote MCP over HTTP
 description: The /mcp endpoint of the web host – API keys, the embedded OAuth 2.1 authorization server with discovery, PKCE, consent and dynamic client registration, rate limits, analytics, configuration and every error.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 A running ContextIndex web host serves MCP over **Streamable HTTP** at `/mcp`, for agents on other machines, in containers or for a
 whole team. Every request is authenticated, rate limited and limited to the projects of the user behind it. This page covers how

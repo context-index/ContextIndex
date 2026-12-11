@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
-/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
 /* SPDX-FileCopyrightText: 2026 Husam Ebish */
-/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */
+/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */
 /* A plugin's lifecycle as a compact row of steps that wraps on narrow screens; logical properties only (right to left mirrors itself). */
 .ci-lifecycle-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .ci-lifecycle-step { display: inline-flex; align-items: center; gap: 6px; color: var(--ci-text-2); font-size: var(--ci-text-sm); }

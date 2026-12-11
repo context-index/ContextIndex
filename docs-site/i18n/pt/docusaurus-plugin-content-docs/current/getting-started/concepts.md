@@ -3,9 +3,9 @@ title: "Conceitos e glossário"
 description: "Projetos, pastas de origem, execuções de indexação, fragmentos, embeddings, entidades, relações e a sua certeza, bases de dados de gestão e de conhecimento, modos Local e Central, MCP: o significado de cada termo no ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 Esta página explica os termos usados em todo o ContextIndex e nesta documentação. Leia a primeira secção uma vez; use o
 [glossário](#glossary) para consultar um termo mais tarde.

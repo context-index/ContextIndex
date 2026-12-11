@@ -3,9 +3,9 @@ title: "contextindex migrate"
 description: "Visualizza e applica le migrazioni dello schema del database di gestione e dei database di progetto: stato, backup prima dell'aggiornamento, --confirm-backup per PostgreSQL e tutti i messaggi."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 `contextindex migrate` è il comando con cui l'amministratore esegue esplicitamente l'aggiornamento. Porta il **database di gestione** e ogni
 **database di progetto** attivo allo schema di questa versione di ContextIndex. `contextindex migrate status` mostra solo lo stato, senza modificare nulla.

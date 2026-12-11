@@ -3,9 +3,9 @@ title: "Système de conception"
 description: "Les éléments constitutifs de l'interface web : feuilles de style, thèmes, tokens, contraste, bibliothèque de composants, recherche globale, actions et libellés, validation, Content-Security-Policy et règles de l'interface."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 L'interface web (`src/ContextIndex.Web`) est une console de développement construite avec du CSS standard et des composants Razor, sans framework
 d'interface utilisateur. Cette page décrit ses éléments constitutifs et ses règles. La référence interactive est la page **`/ui-kit`**, réservée aux administrateurs, qui

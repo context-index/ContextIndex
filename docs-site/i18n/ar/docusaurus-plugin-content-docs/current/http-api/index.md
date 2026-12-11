@@ -3,9 +3,9 @@ title: واجهة HTTP API
 description: واجهة HTTP API ذات الإصدارات ضمن /api/v1، ومرجعها التفاعلي على /api/docs، ومستند OpenAPI، ومجموعات نقاط النهاية، والاصطلاحات والأمثلة الشائعة.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 يوفّر ContextIndex واجهة HTTP API بتنسيق JSON ضمن **`/api/v1`**. تستخدم واجهة الويب والبرامج النصية ومهام CI والأدوات الأخرى واجهة API نفسها: البحث والمستندات والرسم البياني للمعرفة وتحليل الأثر ومعلومات المشاريع وحالة الفهرسة لكل من يملك صلاحية القراءة؛ وإدارة المشاريع والمحادثة والمراقبة والإشعارات والإدارة للمستخدمين الذين سجّلوا الدخول.
 

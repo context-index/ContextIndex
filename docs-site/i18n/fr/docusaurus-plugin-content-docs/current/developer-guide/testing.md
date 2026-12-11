@@ -3,9 +3,9 @@ title: "Tests"
 description: "Les quatre suites de tests, leur exécution et leur filtrage, toutes les variables d'environnement d'activation, la politique relative aux tests instables, les conventions pour des tests fiables et l'emplacement des tests de non-régression de sécurité."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 ContextIndex dispose de quatre suites de tests, toutes fondées sur **xUnit v3** avec **Microsoft.Testing.Platform** (`global.json`). Chaque modification est soumise aux quatre suites
 avant d'atteindre `main` ([Contribuer](./contributing.md#workflow)). Les premières étapes (compilation, installation de Chromium, variable

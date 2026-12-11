@@ -3,9 +3,9 @@ title: "Protocole de synchronisation de l'agent client"
 description: "Comment l'agent client synchronise des dossiers dans le stockage de contenu propre à chaque utilisateur : sessions, manifestes, contenu manquant, paquets, envois avec reprise, validation, reprise d'un dossier, quotas et contre-pression, nettoyage."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 L'agent client synchronise des dossiers de l'ordinateur d'un employé dans son projet personnel. Le serveur conserve les fichiers dans un **stockage de contenu** :
 une zone par utilisateur, où chaque fichier n'est stocké qu'une fois, sous son hachage SHA-256, et où chaque validation d'un dossier écrit une nouvelle **génération** de son

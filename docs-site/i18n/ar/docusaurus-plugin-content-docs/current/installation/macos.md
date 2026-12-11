@@ -3,9 +3,9 @@ title: "التثبيت على macOS"
 description: "ثبّت ContextIndex من أرشيف الإصدار على جهاز Mac مزوّد بـ Apple Silicon: التنزيل، والتحقق، وGatekeeper والحجر، والتشغيل عند تسجيل الدخول باستخدام launchd، ودليل البيانات."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
-{/* Licensed under the ContextIndex Source Available License (CISAL) 1.0. See LICENSE.md. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
-{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 */}
+{/* SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.1 */}
 
 توضّح هذه الصفحة كيفية تثبيت أرشيف الإصدار على **جهاز Mac مزوّد بـ Apple Silicon** (M1 أو أحدث). لا يتوفر أرشيف لأجهزة Mac المزودة بمعالجات Intel؛ ويمكنك
 البناء من المصدر عليها (`dotnet publish -r osx-x64`، لم يُختبر).
