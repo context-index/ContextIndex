@@ -31,6 +31,9 @@ cleanup() {
 trap cleanup EXIT
 x() { docker exec "$NAME" "$@"; }
 alice() { docker exec -u alice -e HOME=/home/alice -e XDG_RUNTIME_DIR=/run/user/1100 "$NAME" "$@"; }
+# alice's user manager, asked as alice over its own socket ($XDG_RUNTIME_DIR/systemd/private). Not "systemctl --user -M alice@":
+# that goes through systemd-run and a PAM session, which Fedora's PAM stack refuses in a container ("Transport endpoint is not connected").
+user_unit_active() { alice systemctl --user is-active "$@" $UNIT; }
 step() { echo "== $IMAGE: $*"; }
 fail() { echo "error ($IMAGE): $*" >&2; exit 1; }
 installed_version() {
@@ -100,8 +103,8 @@ alice contextindex-agent configure --scope user --device-name alice-laptop >/dev
 alice sh -c 'mkdir -p ~/.local/state/contextindex-agent && echo kept > ~/.local/state/contextindex-agent/ci-sentinel'
 if [ "$LOGIND" = 1 ] && x sh -c '/usr/bin/contextindex-agent run --help 2>&1 | grep -q -- --background'; then
   step "the user unit runs for the signed-in user"
-  for _ in $(seq 30); do x systemctl --user -M alice@ is-active -q $UNIT && break; sleep 1; done
-  x systemctl --user -M alice@ is-active $UNIT
+  for _ in $(seq 30); do user_unit_active -q && break; sleep 1; done
+  user_unit_active
 else
   echo "::notice::$IMAGE: 'run --background' (P2-01 autostart) is not in this build; the unit is installed and enabled but not started here"
 fi
@@ -122,7 +125,7 @@ x sh -c "$remove"
 if x test -e /usr/bin/contextindex-agent; then fail "/usr/bin/contextindex-agent is still installed"; fi
 if x test -e /usr/lib/systemd/user/$UNIT; then fail "the user unit is still installed"; fi
 if x test -e /etc/systemd/user/default.target.wants/$UNIT; then fail "the unit is still enabled for every user"; fi
-if x systemctl --user -M alice@ is-active -q $UNIT; then fail "the agent still runs for alice"; fi
+if user_unit_active -q; then fail "the agent still runs for alice"; fi
 alice test -f /home/alice/.config/contextindex-agent/agent.json
 [ "$(alice cat /home/alice/.local/state/contextindex-agent/ci-sentinel)" = kept ] || fail "the user's state was touched"
 case "$KIND" in
