@@ -14,7 +14,7 @@ mit seinem eigenen Konto; nichts, was ein Paket installiert, kann die Ordner ein
 
 | Plattform | Paket | Installiert |
 |---|---|---|
-| macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.pkg` | `/usr/local/contextindex-agent/`, den Befehl `/usr/local/bin/contextindex-agent`, den LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
+| macOS (Apple Silicon; Intel: `osx-x64`) | `contextindex-agent-<version>-osx-arm64.pkg`, `…-osx-x64.pkg` | `/usr/local/contextindex-agent/`, den Befehl `/usr/local/bin/contextindex-agent`, den LaunchAgent `/Library/LaunchAgents/local.contextindex.agent.plist` |
 | Debian, Ubuntu (x64, ARM64) | `contextindex-agent-<version>-linux-x64.deb`, `…-linux-arm64.deb` | `/usr/bin/contextindex-agent`, die systemd-Benutzereinheit `contextindex-agent.service`, `/etc/contextindex-agent/agent.json` |
 | Fedora, RHEL, AlmaLinux, Rocky Linux (x64, ARM64) | `contextindex-agent-<version>-linux-x64.rpm`, `…-linux-arm64.rpm` | dasselbe wie das Debian-Paket |
 
@@ -22,6 +22,8 @@ Prüfe den Download zuerst anhand der `SHA256SUMS.txt` des Releases ([Einen Down
 der Pakete brauchst du Administratorrechte; der Agent selbst läuft immer als der angemeldete Benutzer, nie als root.
 
 ## macOS {#macos}
+
+Auf einem Intel-Mac nimmst du `contextindex-agent-<version>-osx-x64.pkg`; alles Weitere ist gleich.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /

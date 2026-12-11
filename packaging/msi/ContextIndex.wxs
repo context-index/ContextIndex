@@ -4,7 +4,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-ContextIndex-SAL-1.0 -->
 <!--
-  Windows Installer package of ContextIndex (win-x64), built by scripts/release/package-msi.ps1 with WiX Toolset 3.14 (MS-RL; no WiX
+  Windows Installer package of ContextIndex (win-x64 and win-arm64: -dPlatform=x64|arm64, -dRid), built by scripts/release/package-msi.ps1 with WiX Toolset 3.14 (MS-RL; no WiX
   extension or custom action DLL, so the package contains no WiX code). Contents: the release archive unchanged in
   C:\Program Files\ContextIndex (harvested by heat.exe into the component group ArchiveFiles), the marker file install-source ("msi")
   next to VERSION, and the cli folder on the system PATH.
@@ -16,13 +16,14 @@
 
   Upgrades (MajorUpgrade, scheduled after InstallInitialize so that a failed upgrade rolls the old version back): the old version's
   uninstall stops and removes its service and files, the new version installs its files and registers and starts the service again.
-  The data directory is never touched by the package.
+  The data directory is never touched by the package. Both platforms share the UpgradeCode: an arm64 package upgrades an x64 installation
+  (emulated on Windows on ARM) and the other way round, and only one ContextIndex is ever installed.
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*" Name="ContextIndex" Language="1033" Version="$(var.ProductVersion)" Manufacturer="ContextIndex"
            UpgradeCode="AEC86B78-1A8B-4513-B327-B021F500D9AC">
-    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
-             Description="ContextIndex $(var.DisplayVersion)" Comments="ContextIndex $(var.DisplayVersion) (win-x64)" />
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="$(var.Platform)"
+             Description="ContextIndex $(var.DisplayVersion)" Comments="ContextIndex $(var.DisplayVersion) ($(var.Rid))" />
 
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of ContextIndex is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />

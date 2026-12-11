@@ -23,12 +23,17 @@ Başlamadan önce:
 ## İndirme {#download}
 
 [GitHub](https://github.com/context-index/ContextIndex/releases) üzerindeki her ContextIndex sürümü, her platform için aracın bir
-arşivini içerir. Panodaki sayfa, sunucunuzun sürümüne ait arşivlere bağlantı verir ve işletim sisteminize uygun olanı önce sunar.
+arşivini içerir. Panodaki sayfa, sunucunuzun sürümüne ait arşivlere bağlantı verir ve işletim sisteminiz için olağan olanı önce sunar
+(`win-x64`, `osx-arm64`, `linux-x64`); ARM üzerinde Windows'ta veya bir Intel Mac'te kendinizinkini listeden seçin. İstemci aracı altı
+platformun tümünde bütün özelliklere sahiptir. Bir Intel Mac'te istemci aracı, ContextIndex'in tek parçasıdır: sunucu başka bir
+bilgisayarda çalışır ([Sistem gereksinimleri](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | Platform | Arşiv |
 |---|---|
-| Windows (x64; ARM üzerinde Windows'ta da öykünmeyle çalışır) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| ARM üzerinde Windows (ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
@@ -64,7 +69,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 Ardından yeni bir terminal açın. `Unblock-File`, "internetten indirildi" işaretini kaldırır; böylece
 [SmartScreen](./verify-download#windows-smartscreen) ilk başlatmada sormaz.
 
-**macOS**:
+**macOS** (bir Intel Mac'te `osx-arm64` yerine `osx-x64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -84,6 +89,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 ```
 
 Kurulumu `contextindex-agent --version` komutuyla kontrol edin.
+
+### .NET aracı olarak {#net-tool}
+
+.NET 11 SDK'nın kurulu olduğu yerlerde (geliştirici makineleri), istemci aracı da [CLI](../cli/index.md#net-tool) gibi bir .NET aracı
+olarak yüklenebilir. Her sürüm `ContextIndex.Agent.<version>.nupkg` (adını belirttiğiniz paket) ve `win-x64`, `win-arm64`,
+`linux-x64`, `linux-arm64`, `osx-x64` ve `osx-arm64` için platform başına birer `ContextIndex.Agent.<rid>.<version>.nupkg` paketi içerir.
+İlk paketi ve platformunuza ait paketi tek bir klasöre indirin, `SHA256SUMS.txt` dosyasıyla kontrol edin, ardından:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+Arşivlerdeki ile aynı programdır, ancak çerçeveye bağımlıdır: SDK'nın .NET 11 çalışma zamanında çalışır ve
+`dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>` komutu onu günceller. Kayıt, klasörler ve
+ayarlar arşivdekiyle aynıdır.
 
 ## Bilgisayarı bağlama {#enroll}
 

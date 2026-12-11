@@ -24,12 +24,17 @@ Bevor du anfängst:
 ## Download {#download}
 
 Jedes ContextIndex-Release auf [GitHub](https://github.com/context-index/ContextIndex/releases) enthält pro Plattform ein Archiv des
-Agents. Die Seite im Dashboard verlinkt auf die Archive der Version deines Servers und bietet zuerst das für dein Betriebssystem an.
+Agents. Die Seite im Dashboard verlinkt auf die Archive der Version deines Servers und bietet zuerst das übliche Archiv für dein Betriebssystem an
+(`win-x64`, `osx-arm64`, `linux-x64`); unter Windows auf ARM oder auf einem Intel-Mac wählst du das passende aus der Liste. Der Agent bietet auf allen
+sechs Plattformen alle Funktionen. Auf einem Intel-Mac ist der Agent der einzige Teil von ContextIndex: Der Server läuft auf einem anderen Rechner
+([Systemanforderungen](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
 | Plattform | Archiv |
 |---|---|
-| Windows (x64; läuft per Emulation auch unter Windows auf ARM) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows (x64) | `contextindex-agent-<version>-win-x64.zip` |
+| Windows auf ARM (ARM64) | `contextindex-agent-<version>-win-arm64.zip` |
 | macOS (Apple Silicon) | `contextindex-agent-<version>-osx-arm64.tar.gz` |
+| macOS (Intel) | `contextindex-agent-<version>-osx-x64.tar.gz` |
 | Linux (x64) | `contextindex-agent-<version>-linux-x64.tar.gz` |
 | Linux (ARM64) | `contextindex-agent-<version>-linux-arm64.tar.gz` |
 
@@ -65,7 +70,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 Öffne danach ein neues Terminal. `Unblock-File` entfernt die Markierung „aus dem Internet heruntergeladen“, sodass
 [SmartScreen](./verify-download#windows-smartscreen) beim ersten Start nicht nachfragt.
 
-**macOS**:
+**macOS** (auf einem Intel-Mac `osx-x64` statt `osx-arm64`):
 
 ```bash
 tar -xzf contextindex-agent-<version>-osx-arm64.tar.gz
@@ -85,6 +90,22 @@ install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.
 ```
 
 Prüfe die Installation mit `contextindex-agent --version`.
+
+### Als .NET-Tool {#net-tool}
+
+Wo das .NET 11 SDK installiert ist (Entwicklungsrechner), lässt sich der Agent auch als .NET-Tool installieren, wie die
+[CLI](../cli/index.md#net-tool). Jedes Release enthält `ContextIndex.Agent.<version>.nupkg` (das Paket, das du angibst) und ein Paket pro
+Plattform, `ContextIndex.Agent.<rid>.<version>.nupkg` für `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` und `osx-arm64`.
+Lade das erste und das deiner Plattform in einen Ordner herunter, prüfe sie anhand der `SHA256SUMS.txt` und führe dann Folgendes aus:
+
+```bash
+dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
+contextindex-agent --version
+```
+
+Es ist dasselbe Programm wie in den Archiven, aber frameworkabhängig: Es läuft mit der .NET-11-Laufzeit aus dem SDK, und
+`dotnet tool update -g ContextIndex.Agent --source ./downloads --version <newer version>` aktualisiert es. Registrierung, Ordner und
+Einstellungen sind dieselben wie beim Archiv.
 
 ## Computer verbinden {#enroll}
 

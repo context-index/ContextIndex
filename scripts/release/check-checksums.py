@@ -12,8 +12,8 @@ are SHA256SUMS.txt itself and its Sigstore bundle SHA256SUMS.txt.sigstore.json (
 Options:
   --signed             the Sigstore bundle must be present (and look like a Sigstore bundle; cosign verifies it cryptographically)
   --version <version>  the folder must hold exactly the assets of that release: the archives of every platform,
-                       the client agent archives (contextindex-agent-<version>-<rid>), the CLI tool packages, the installer
-                       packages (server and client agent) and one SPDX SBOM per archive and CLI tool package
+                       the client agent archives (contextindex-agent-<version>-<rid>), the CLI and client agent tool packages,
+                       the installer packages (server and client agent) and one SPDX SBOM per archive and tool package
 Usage: python3 scripts/release/check-checksums.py <directory> [--signed] [--version <version>]"""
 import argparse
 import hashlib
@@ -25,21 +25,26 @@ import sys
 SUMS = "SHA256SUMS.txt"
 BUNDLE = SUMS + ".sigstore.json"
 LINE = re.compile(r"([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._+-]*)")
-# The platforms of the release archives (the matrix of the archives job in .github/workflows/release.yml; check-cli-tool-packages.py).
-RIDS = ["win-x64", "linux-x64", "linux-arm64", "osx-arm64"]
+# The platforms of the server's release archives and CLI tool packages (the matrix of the archives job in .github/workflows/release.yml;
+# check-cli-tool-packages.py).
+RIDS = ["win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-arm64"]
+# The client agent's platforms: the server's plus Intel Macs (osx-x64: the agent only, ONNX Runtime has no Intel Mac build after 1.23.2).
+AGENT_RIDS = RIDS + ["osx-x64"]
 # The installer packages (the installers job): built from the archive of their platform, so its SBOM covers them.
-PACKAGES = [("win-x64", "msi"), ("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
+PACKAGES = [("win-x64", "msi"), ("win-arm64", "msi"), ("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
 # The client agent's packages (the installers job, scripts/release/package-agent-<kind>.sh), built from the agent archive of their platform.
-AGENT_PACKAGES = [("osx-arm64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
+AGENT_PACKAGES = [("osx-arm64", "pkg"), ("osx-x64", "pkg"), ("linux-x64", "deb"), ("linux-arm64", "deb"), ("linux-x64", "rpm"), ("linux-arm64", "rpm")]
 
 
 def expected_assets(version):
     """The release assets of a version (docs/RELEASING.md, "Artifacts and verification"), without the checksum file and its bundle."""
     built = [f"contextindex-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
     # The client agent (scripts/release/build-agent-artifact.sh, built by the archives job); /account/agent links to these names.
-    built += [f"contextindex-agent-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in RIDS]
-    built += [f"ContextIndex.Cli.{version}.nupkg"]
-    built += [f"ContextIndex.Cli.{rid}.{version}.nupkg" for rid in RIDS]
+    built += [f"contextindex-agent-{version}-{rid}.{'zip' if rid.startswith('win') else 'tar.gz'}" for rid in AGENT_RIDS]
+    # The .NET tool packages of the CLI and of the client agent: a pointer package plus one package per platform.
+    for tool, rids in (("ContextIndex.Cli", RIDS), ("ContextIndex.Agent", AGENT_RIDS)):
+        built += [f"{tool}.{version}.nupkg"]
+        built += [f"{tool}.{rid}.{version}.nupkg" for rid in rids]
     packages = {f"contextindex-{version}-{rid}.{kind}" for rid, kind in PACKAGES}
     packages |= {f"contextindex-agent-{version}-{rid}.{kind}" for rid, kind in AGENT_PACKAGES}
     return set(built) | {name + ".spdx.json" for name in built} | packages
