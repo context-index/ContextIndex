@@ -46,7 +46,7 @@ Unter Linux werden einige Systembibliotheken verwendet:
 | Bibliothek | Benötigt für | Paket (Debian/Ubuntu) |
 |---|---|---|
 | ICU | .NET-Globalisierung (immer) | `libicu*` (auf fast jeder Distribution installiert) |
-| OpenMP-Laufzeit | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU-Unterstützung nach Betriebssystem](../plugins/gpu-support.mdx) | CPU |
+| OpenMP-Laufzeit | Lokaler KI-Chat (optional) | `libgomp1` |
 | Vulkan-Loader und ein GPU-Treiber | GPU-Beschleunigung des lokalen KI-Chats (optional) | `libvulkan1` und Mesa oder der NVIDIA-Treiber |
 | Git | Indizierung mit Git-Unterstützung: Branches, Commits, nicht committete Änderungen, Git-Referenzen und Remote-Spiegel (optional, empfohlen) | `git` |
 

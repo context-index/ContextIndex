@@ -46,7 +46,7 @@ On Linux, a few system libraries are used:
 | Library | Needed for | Package (Debian/Ubuntu) |
 |---|---|---|
 | ICU | .NET globalization (always) | `libicu*` (installed on almost every distribution) |
-| OpenMP runtime | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [GPU support by operating system](../plugins/gpu-support.mdx) | CPU |
+| OpenMP runtime | The local AI chat (optional) | `libgomp1` |
 | Vulkan loader and a GPU driver | GPU acceleration of the local AI chat (optional) | `libvulkan1` and Mesa or the NVIDIA driver |
 | Git | Git-aware indexing: branches, commits, uncommitted changes, Git refs and remote mirrors (optional, recommended) | `git` |
 

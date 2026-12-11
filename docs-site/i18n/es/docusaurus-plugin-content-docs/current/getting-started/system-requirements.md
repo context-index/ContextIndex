@@ -46,7 +46,7 @@ En Linux se utilizan algunas bibliotecas del sistema:
 | Biblioteca | Necesaria para | Paquete (Debian/Ubuntu) |
 |---|---|---|
 | ICU | Globalización de .NET (siempre) | `libicu*` (instalado en casi todas las distribuciones) |
-| Entorno de ejecución de OpenMP | Windows x64, Linux x64 · Vulkan / macOS (Apple Silicon) · Metal. [Compatibilidad con GPU por sistema operativo](../plugins/gpu-support.mdx) | CPU |
+| Entorno de ejecución de OpenMP | Chat de IA local (opcional) | `libgomp1` |
 | Cargador de Vulkan y un controlador de GPU | Aceleración por GPU del chat de IA local (opcional) | `libvulkan1` y Mesa o el controlador de NVIDIA |
 | Git | Indexación con reconocimiento de Git: ramas, commits, cambios sin confirmar, referencias de Git y réplicas remotas (opcional, recomendado) | `git` |
 
