@@ -37,8 +37,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Name `account.api-keys.create.name` (setting): 9 / 0 / 0 — **changed**
       - Projects `account.api-keys.create.projects` (setting): 3 / 0 / 0 — **changed**
       - Create API key `account.api-keys.create.submit` (action): 8 / 0 / 0 — **changed**
-    - Keys follow their owner `account.api-keys.disabled-owner` (behavior): 0 / 0 / 0
-    - Integrations & MCP `account.api-keys.integrations-link` (action): 1 / 0 / 0
+    - Keys follow their owner `account.api-keys.disabled-owner` (behavior): 0 / 0 / 0 — **changed**
+    - Integrations & MCP `account.api-keys.integrations-link` (action): 1 / 0 / 0 — **changed**
     - API keys `account.api-keys.list` (section): 9 / 0 / 0 — **changed**
       - Access `account.api-keys.list.access` (element): 8 / 0 / 0 — **changed**
       - No API keys yet. `account.api-keys.list.empty` (element): 0 / 0 / 0 — **changed**
@@ -47,36 +47,36 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Show revoked `account.api-keys.list.show-revoked` (setting): 2 / 0 / 0 — **changed**
       - Status `account.api-keys.list.status` (element): 2 / 0 / 0 — **changed**
     - API key created `account.api-keys.secret` (dialog): 1 / 0 / 0 — **changed**
-  - Sign-in page layout `account.auth-layout` (section): 0 / 0 / 0
+  - Sign-in page layout `account.auth-layout` (section): 0 / 0 / 0 — **changed**
     - Busy mark on submit `account.auth-layout.busy-mark` (behavior): 9 / 0 / 0 — **changed**
     - Language `account.auth-layout.language-switch` (action): 0 / 0 / 0 — **changed**
     - Theme toggle `account.auth-layout.theme-toggle` (action): 22 / 0 / 0 — **changed**
   - Authorize application `account.consent` (page): 2 / 0 / 0 — **changed**
-    - Allow read-only access `account.consent.approve` (action): 0 / 0 / 0
-    - Deny `account.consent.deny` (action): 0 / 0 / 0
-    - Self-registered application `account.consent.dynamic-warning` (element): 0 / 0 / 0
+    - Allow read-only access `account.consent.approve` (action): 0 / 0 / 0 — **changed**
+    - Deny `account.consent.deny` (action): 0 / 0 / 0 — **changed**
+    - Self-registered application `account.consent.dynamic-warning` (element): 0 / 0 / 0 — **changed**
     - Write access warning `account.consent.mcp-write` (element): 14 / 0 / 0 — **changed**
-    - Read-only access `account.consent.read-only` (element): 0 / 0 / 0
-    - Authorization request `account.consent.request` (element): 0 / 0 / 0
-    - Requested scopes `account.consent.scopes` (element): 0 / 0 / 0
-  - Access denied `account.denied` (page): 0 / 0 / 0
-    - Access denied `account.denied.message` (element): 0 / 0 / 0
+    - Read-only access `account.consent.read-only` (element): 0 / 0 / 0 — **changed**
+    - Authorization request `account.consent.request` (element): 0 / 0 / 0 — **changed**
+    - Requested scopes `account.consent.scopes` (element): 0 / 0 / 0 — **changed**
+  - Access denied `account.denied` (page): 0 / 0 / 0 — **changed**
+    - Access denied `account.denied.message` (element): 0 / 0 / 0 — **changed**
   - Forgot password? `account.forgot-password` (page): 1 / 0 / 0 — **changed**
     - Reset the password by e-mail `account.forgot-password.form` (section): 1 / 0 / 0 — **changed**
-      - User name or e-mail address `account.forgot-password.form.name-or-email` (setting): 0 / 0 / 0
-      - Send the link `account.forgot-password.form.send` (action): 0 / 0 / 0
-    - Back to sign-in `account.forgot-password.links` (element): 0 / 0 / 0
-    - Link sent `account.forgot-password.sent` (element): 0 / 0 / 0
-    - Reset by e-mail unavailable `account.forgot-password.unavailable` (element): 0 / 0 / 0
+      - User name or e-mail address `account.forgot-password.form.name-or-email` (setting): 0 / 0 / 0 — **changed**
+      - Send the link `account.forgot-password.form.send` (action): 0 / 0 / 0 — **changed**
+    - Back to sign-in `account.forgot-password.links` (element): 0 / 0 / 0 — **changed**
+    - Link sent `account.forgot-password.sent` (element): 0 / 0 / 0 — **changed**
+    - Reset by e-mail unavailable `account.forgot-password.unavailable` (element): 0 / 0 / 0 — **changed**
   - Sign in `account.login` (page): 3 / 0 / 0 — **changed**
     - Sign-in error `account.login.error` (element): 0 / 0 / 0 — **changed**
     - Company sign-in `account.login.external` (action): 0 / 0 / 0 — **changed**
-    - Forgot password? `account.login.forgot-password-link` (action): 1 / 0 / 0
+    - Forgot password? `account.login.forgot-password-link` (action): 1 / 0 / 0 — **changed**
     - Sign in `account.login.form` (section): 2 / 0 / 0 — **changed**
       - Password `account.login.form.password` (setting): 2 / 0 / 0 — **changed**
       - Sign in `account.login.form.submit` (action): 2 / 0 / 0 — **changed**
       - User name `account.login.form.user-name` (setting): 2 / 0 / 0 — **changed**
-    - Account lockout `account.login.lockout` (behavior): 0 / 0 / 0
+    - Account lockout `account.login.lockout` (behavior): 0 / 0 / 0 — **changed**
     - Sign in with a passkey `account.login.passkey` (action): 1 / 0 / 0 — **changed**
       - Passkey message `account.login.passkey.error` (element): 0 / 0 / 0 — **changed**
     - Password changed `account.login.password-changed` (element): 0 / 0 / 0 — **changed**
@@ -84,10 +84,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Remembered device `account.login.remembered-device` (behavior): 0 / 0 / 0 — **changed**
     - Session lifetime `account.login.session` (behavior): 0 / 0 / 0 — **changed**
     - Redirect to setup `account.login.setup-redirect` (behavior): 0 / 0 / 0 — **changed**
-    - E-mail me a sign-in link `account.login.sign-in-link-offer` (action): 1 / 0 / 0
-    - Sign out `account.login.sign-out` (action): 0 / 0 / 0
+    - E-mail me a sign-in link `account.login.sign-in-link-offer` (action): 1 / 0 / 0 — **changed**
+    - Sign out `account.login.sign-out` (action): 0 / 0 / 0 — **changed**
   - My notifications `account.notifications` (page): 7 / 0 / 0 — **changed**
-    - Notifications `account.notifications.admin-link` (action): 1 / 0 / 0
+    - Notifications `account.notifications.admin-link` (action): 1 / 0 / 0 — **changed**
     - Screen reader announcements `account.notifications.announcer` (behavior): 0 / 0 / 0 — **changed**
     - The notification settings could not be loaded. `account.notifications.load-error` (element): 0 / 0 / 0 — **changed**
     - Loading `account.notifications.loading` (element): 2 / 0 / 0 — **changed**
@@ -109,15 +109,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Column hints `account.notifications.subscriptions.matrix.column-hints` (element): 0 / 0 / 0 — **changed**
         - Not available to you `account.notifications.subscriptions.matrix.locked-not-available` (element): 1 / 0 / 0 — **changed**
         - Required `account.notifications.subscriptions.matrix.locked-required` (element): 0 / 0 / 0 — **changed**
-      - Notification type of a plugin `account.notifications.subscriptions.plugin-type` (element): 8 / 0 / 0
+      - Notification type of a plugin `account.notifications.subscriptions.plugin-type` (element): 8 / 0 / 0 — **changed**
         - Not available now (plugin) `account.notifications.subscriptions.plugin-type.unavailable` (element): 7 / 0 / 0 — **changed**
       - Reset to defaults `account.notifications.subscriptions.reset-defaults` (action): 1 / 0 / 0 — **changed**
       - Save `account.notifications.subscriptions.save` (action): 2 / 0 / 0 — **changed**
-      - {0, plural, one {# unsaved change} other {# unsaved changes}} `account.notifications.subscriptions.unsaved` (element): 0 / 0 / 0
+      - {0, plural, one {# unsaved change} other {# unsaved changes}} `account.notifications.subscriptions.unsaved` (element): 0 / 0 / 0 — **changed**
     - Where you receive notifications `account.notifications.targets` (section): 1 / 0 / 0 — **changed**
       - E-mail `account.notifications.targets.email` (section): 1 / 0 / 0 — **changed**
         - Send test `account.notifications.targets.email.send-test` (action): 1 / 0 / 0 — **changed**
-      - In-app `account.notifications.targets.in-app` (section): 1 / 0 / 0
+      - In-app `account.notifications.targets.in-app` (section): 1 / 0 / 0 — **changed**
         - Send test `account.notifications.targets.in-app.send-test` (action): 1 / 0 / 0 — **changed**
       - Personal webhook `account.notifications.targets.personal-webhook` (section): 0 / 0 / 0 — **changed**
         - Cancel `account.notifications.targets.personal-webhook.cancel` (action): 0 / 0 / 0 — **changed**
@@ -135,7 +135,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Disconnect `account.notifications.targets.telegram.disconnect` (action): 0 / 0 / 0 — **changed**
         - Send test `account.notifications.targets.telegram.send-test` (action): 1 / 0 / 0 — **changed**
         - Connection steps `account.notifications.targets.telegram.steps` (element): 0 / 0 / 0 — **changed**
-    - Send test button `account.notifications.test-button` (element): 0 / 0 / 0
+    - Send test button `account.notifications.test-button` (element): 0 / 0 / 0 — **changed**
   - Profile `account.profile` (page): 12 / 0 / 0 — **changed**
     - Account `account.profile.account` (section): 6 / 0 / 0 — **changed**
       - API keys `account.profile.account.api-keys` (action): 1 / 0 / 0 — **changed**
@@ -158,7 +158,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Recovery Codes Password Label `account.profile.recovery-codes.current-password` (setting): 6 / 0 / 0 — **changed**
       - Unused recovery codes `account.profile.recovery-codes.left` (element): 1 / 0 / 0 — **changed**
       - Create new recovery codes `account.profile.recovery-codes.regenerate` (action): 1 / 0 / 0 — **changed**
-    - Security `account.profile.security` (section): 1 / 0 / 0
+    - Security `account.profile.security` (section): 1 / 0 / 0 — **changed**
       - Add an authenticator app `account.profile.security.add-authenticator` (action): 1 / 0 / 0 — **changed**
       - Add codes by e-mail `account.profile.security.add-email` (action): 1 / 0 / 0 — **changed**
       - Add a passkey `account.profile.security.add-passkey` (action): 1 / 0 / 0 — **changed**
@@ -172,40 +172,40 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Current Password `account.profile.security.confirm-password` (setting): 6 / 0 / 0 — **changed**
       - Forget remembered devices `account.profile.security.forget-devices` (action): 1 / 0 / 0 — **changed**
       - Sign-in methods `account.profile.security.methods` (element): 1 / 0 / 0 — **changed**
-        - Remove `account.profile.security.methods.remove` (action): 0 / 0 / 0
+        - Remove `account.profile.security.methods.remove` (action): 0 / 0 / 0 — **changed**
         - Rename `account.profile.security.methods.rename` (dialog): 1 / 0 / 0 — **changed**
       - Sign In Method Name `account.profile.security.passkey-name` (setting): 6 / 0 / 0 — **changed**
       - Sign In Method Name `account.profile.security.rename-name` (setting): 6 / 0 / 0 — **changed**
       - Sign In Method Name `account.profile.security.sms-name` (setting): 6 / 0 / 0 — **changed**
       - Sms Phone Number `account.profile.security.sms-phone` (setting): 5 / 0 / 0 — **changed**
-  - Use a recovery code `account.recover` (page): 1 / 0 / 0
-    - Recovery error `account.recover.error` (element): 0 / 0 / 0
+  - Use a recovery code `account.recover` (page): 1 / 0 / 0 — **changed**
+    - Recovery error `account.recover.error` (element): 0 / 0 / 0 — **changed**
     - Reset the password with a recovery code `account.recover.form` (section): 1 / 0 / 0 — **changed**
-      - Recovery code `account.recover.form.code` (setting): 0 / 0 / 0
-      - New password `account.recover.form.new-password` (setting): 0 / 0 / 0
-      - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0
-      - User name `account.recover.form.user-name` (setting): 0 / 0 / 0
-    - Recovery hints `account.recover.hints` (element): 0 / 0 / 0
+      - Recovery code `account.recover.form.code` (setting): 0 / 0 / 0 — **changed**
+      - New password `account.recover.form.new-password` (setting): 0 / 0 / 0 — **changed**
+      - Set the new password `account.recover.form.submit` (action): 0 / 0 / 0 — **changed**
+      - User name `account.recover.form.user-name` (setting): 0 / 0 / 0 — **changed**
+    - Recovery hints `account.recover.hints` (element): 0 / 0 / 0 — **changed**
   - Recovery codes `account.recovery-codes` (page): 2 / 0 / 0 — **changed**
-    - Codes already saved `account.recovery-codes.already-saved` (element): 0 / 0 / 0
+    - Codes already saved `account.recovery-codes.already-saved` (element): 0 / 0 / 0 — **changed**
     - Continue `account.recovery-codes.continue` (action): 2 / 0 / 0 — **changed**
     - Confirmation required `account.recovery-codes.error` (element): 0 / 0 / 0 — **changed**
     - Recovery codes explanation `account.recovery-codes.explanation` (element): 2 / 0 / 0 — **changed**
     - Recovery codes must be saved `account.recovery-codes.gate` (behavior): 2 / 0 / 0 — **changed**
-    - Recovery codes `account.recovery-codes.list` (element): 2 / 0 / 0
-      - Copy `account.recovery-codes.list.copy` (action): 0 / 0 / 0
-      - Download (.txt) `account.recovery-codes.list.download` (action): 0 / 0 / 0
-      - Print `account.recovery-codes.list.print` (action): 0 / 0 / 0
+    - Recovery codes `account.recovery-codes.list` (element): 2 / 0 / 0 — **changed**
+      - Copy `account.recovery-codes.list.copy` (action): 0 / 0 / 0 — **changed**
+      - Download (.txt) `account.recovery-codes.list.download` (action): 0 / 0 / 0 — **changed**
+      - Print `account.recovery-codes.list.print` (action): 0 / 0 / 0 — **changed**
     - I have saved my recovery codes `account.recovery-codes.saved-check` (setting): 2 / 0 / 0 — **changed**
     - First run · step 2 of 3 `account.recovery-codes.setup-step` (element): 1 / 0 / 0 — **changed**
     - Sign out `account.recovery-codes.sign-out` (action): 2 / 0 / 0 — **changed**
-  - Choose a new password `account.reset-password` (page): 1 / 0 / 0
-    - Reset error `account.reset-password.error` (element): 0 / 0 / 0
+  - Choose a new password `account.reset-password` (page): 1 / 0 / 0 — **changed**
+    - Reset error `account.reset-password.error` (element): 0 / 0 / 0 — **changed**
     - Choose a new password `account.reset-password.form` (section): 1 / 0 / 0 — **changed**
-      - Confirm password `account.reset-password.form.confirm-password` (setting): 0 / 0 / 0
-      - New password `account.reset-password.form.new-password` (setting): 0 / 0 / 0
-      - Set the new password `account.reset-password.form.submit` (action): 0 / 0 / 0
-    - Link invalid `account.reset-password.invalid` (element): 0 / 0 / 0
+      - Confirm password `account.reset-password.form.confirm-password` (setting): 0 / 0 / 0 — **changed**
+      - New password `account.reset-password.form.new-password` (setting): 0 / 0 / 0 — **changed**
+      - Set the new password `account.reset-password.form.submit` (action): 0 / 0 / 0 — **changed**
+    - Link invalid `account.reset-password.invalid` (element): 0 / 0 / 0 — **changed**
   - Setup `account.setup` (page): 32 / 0 / 0 — **changed**
     - Administrator `account.setup.administrator` (section): 30 / 0 / 0 — **changed**
       - Back `account.setup.administrator.back` (action): 30 / 0 / 0 — **changed**
@@ -225,7 +225,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Container hint for localhost `account.setup.database.postgres-form.docker-hint` (element): 30 / 0 / 0 — **changed**
         - More help `account.setup.database.postgres-form.help` (element): 30 / 0 / 0 — **changed**
         - Host name or IP address `account.setup.database.postgres-form.host` (setting): 30 / 0 / 0 — **changed**
-        - Notes on the host `account.setup.database.postgres-form.host-notes` (element): 30 / 0 / 0
+        - Notes on the host `account.setup.database.postgres-form.host-notes` (element): 30 / 0 / 0 — **changed**
           - ContextIndex in Docker, PostgreSQL in the same Compose project `account.setup.database.postgres-form.host-notes.compose` (element): 30 / 0 / 0 — **changed**
           - ContextIndex installed directly on the machine `account.setup.database.postgres-form.host-notes.direct` (element): 30 / 0 / 0 — **changed**
           - ContextIndex in Docker, PostgreSQL on the host machine `account.setup.database.postgres-form.host-notes.host-machine` (element): 30 / 0 / 0 — **changed**
@@ -239,63 +239,63 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Restarting with the new database `account.setup.database.restarting` (element): 30 / 0 / 0 — **changed**
       - Use PostgreSQL instead `account.setup.database.use-postgres` (action): 30 / 0 / 0 — **changed**
       - Use SQLite (default) `account.setup.database.use-sqlite` (action): 30 / 0 / 0 — **changed**
-    - E-mail (optional) `account.setup.email` (page): 1 / 0 / 0
+    - E-mail (optional) `account.setup.email` (page): 1 / 0 / 0 — **changed**
       - E-mail (optional) `account.setup.email.form` (section): 1 / 0 / 0 — **changed**
         - Save and send a test message `account.setup.email.form.test` (action): 1 / 0 / 0 — **changed**
       - Skip for now `account.setup.email.skip` (action): 1 / 0 / 0 — **changed**
     - Error summary `account.setup.error` (element): 30 / 0 / 0 — **changed**
-    - Setup only while no administrator exists `account.setup.only-once` (behavior): 1 / 0 / 0
+    - Setup only while no administrator exists `account.setup.only-once` (behavior): 1 / 0 / 0 — **changed**
     - Setup steps `account.setup.steps` (element): 30 / 0 / 0 — **changed**
     - Setup token `account.setup.token` (section): 30 / 0 / 0 — **changed**
       - Continue `account.setup.token.continue` (action): 30 / 0 / 0 — **changed**
       - Setup token `account.setup.token.field` (setting): 30 / 0 / 0 — **changed**
       - More help `account.setup.token.help` (element): 30 / 0 / 0 — **changed**
-      - Token accepted in this browser `account.setup.token.remembered` (behavior): 0 / 0 / 0
+      - Token accepted in this browser `account.setup.token.remembered` (behavior): 0 / 0 / 0 — **changed**
       - Request a new token `account.setup.token.request` (action): 30 / 0 / 0 — **changed**
       - Token state `account.setup.token.state` (element): 30 / 0 / 0 — **changed**
     - Usage statistics `account.setup.usage` (section): 30 / 0 / 0 — **changed**
       - Back `account.setup.usage.back` (action): 30 / 0 / 0 — **changed**
-      - Anonymous usage statistics `account.setup.usage.choice` (setting): 6 / 0 / 0
+      - Anonymous usage statistics `account.setup.usage.choice` (setting): 6 / 0 / 0 — **changed**
       - Continue `account.setup.usage.continue` (action): 30 / 0 / 0 — **changed**
-      - More help `account.setup.usage.help` (element): 0 / 0 / 0
-      - Preview the next report `account.setup.usage.preview` (action): 0 / 0 / 0
+      - More help `account.setup.usage.help` (element): 0 / 0 / 0 — **changed**
+      - Preview the next report `account.setup.usage.preview` (action): 0 / 0 / 0 — **changed**
     - Next report (preview) `account.setup.usage-statistics` (page): 1 / 0 / 0 — **changed**
       - Next report (preview) `account.setup.usage-statistics.preview` (element): 1 / 0 / 0 — **changed**
-  - Sign in with a link `account.sign-in-link` (page): 1 / 0 / 0
+  - Sign in with a link `account.sign-in-link` (page): 1 / 0 / 0 — **changed**
     - Sign in with a link `account.sign-in-link.confirm` (page): 1 / 0 / 0 — **changed**
-      - Continue signing in `account.sign-in-link.confirm.continue` (action): 0 / 0 / 0
-      - Link not valid `account.sign-in-link.confirm.invalid` (element): 0 / 0 / 0
-    - Sign in with a link `account.sign-in-link.form` (section): 1 / 0 / 0
-      - User name or e-mail address `account.sign-in-link.form.name-or-email` (setting): 0 / 0 / 0
-      - Send the link `account.sign-in-link.form.send` (action): 0 / 0 / 0
-    - Link on its way `account.sign-in-link.sent` (element): 0 / 0 / 0
-    - Sign-in links unavailable `account.sign-in-link.unavailable` (element): 0 / 0 / 0
-  - Two-step verification `account.two-factor` (page): 0 / 0 / 0
-    - Sign in as someone else `account.two-factor.cancel` (action): 0 / 0 / 0
+      - Continue signing in `account.sign-in-link.confirm.continue` (action): 0 / 0 / 0 — **changed**
+      - Link not valid `account.sign-in-link.confirm.invalid` (element): 0 / 0 / 0 — **changed**
+    - Sign in with a link `account.sign-in-link.form` (section): 1 / 0 / 0 — **changed**
+      - User name or e-mail address `account.sign-in-link.form.name-or-email` (setting): 0 / 0 / 0 — **changed**
+      - Send the link `account.sign-in-link.form.send` (action): 0 / 0 / 0 — **changed**
+    - Link on its way `account.sign-in-link.sent` (element): 0 / 0 / 0 — **changed**
+    - Sign-in links unavailable `account.sign-in-link.unavailable` (element): 0 / 0 / 0 — **changed**
+  - Two-step verification `account.two-factor` (page): 0 / 0 / 0 — **changed**
+    - Sign in as someone else `account.two-factor.cancel` (action): 0 / 0 / 0 — **changed**
     - Code `account.two-factor.code-form` (section): 1 / 0 / 0 — **changed**
-      - Remember this device `account.two-factor.code-form.remember` (setting): 0 / 0 / 0
-      - Verify `account.two-factor.code-form.verify` (action): 0 / 0 / 0
-    - Verification error `account.two-factor.error` (element): 0 / 0 / 0
+      - Remember this device `account.two-factor.code-form.remember` (setting): 0 / 0 / 0 — **changed**
+      - Verify `account.two-factor.code-form.verify` (action): 0 / 0 / 0 — **changed**
+    - Verification error `account.two-factor.error` (element): 0 / 0 / 0 — **changed**
     - Which method is shown first `account.two-factor.order` (behavior): 0 / 0 / 0 — **changed**
-    - Other ways to confirm `account.two-factor.other-ways` (element): 0 / 0 / 0
-    - Use a passkey `account.two-factor.passkey` (action): 0 / 0 / 0
-      - Remember this device `account.two-factor.passkey.remember` (setting): 0 / 0 / 0
-      - Passkey not usable here `account.two-factor.passkey.unavailable` (element): 0 / 0 / 0
-    - Send a code `account.two-factor.send` (action): 0 / 0 / 0
-    - Code sent `account.two-factor.sent` (element): 0 / 0 / 0
+    - Other ways to confirm `account.two-factor.other-ways` (element): 0 / 0 / 0 — **changed**
+    - Use a passkey `account.two-factor.passkey` (action): 0 / 0 / 0 — **changed**
+      - Remember this device `account.two-factor.passkey.remember` (setting): 0 / 0 / 0 — **changed**
+      - Passkey not usable here `account.two-factor.passkey.unavailable` (element): 0 / 0 / 0 — **changed**
+    - Send a code `account.two-factor.send` (action): 0 / 0 / 0 — **changed**
+    - Code sent `account.two-factor.sent` (element): 0 / 0 / 0 — **changed**
     - Set up two-step verification `account.two-factor.setup` (page): 1 / 0 / 0 — **changed**
-      - Authenticator app `account.two-factor.setup.authenticator` (section): 1 / 0 / 0
-        - New key expires `account.two-factor.setup.authenticator.key-lifetime` (behavior): 0 / 0 / 0
-        - Authenticator setup steps `account.two-factor.setup.authenticator.view` (element): 0 / 0 / 0
-          - QR code of the new authenticator key `account.two-factor.setup.authenticator.view.qr-code` (element): 0 / 0 / 0
+      - Authenticator app `account.two-factor.setup.authenticator` (section): 1 / 0 / 0 — **changed**
+        - New key expires `account.two-factor.setup.authenticator.key-lifetime` (behavior): 0 / 0 / 0 — **changed**
+        - Authenticator setup steps `account.two-factor.setup.authenticator.view` (element): 0 / 0 / 0 — **changed**
+          - QR code of the new authenticator key `account.two-factor.setup.authenticator.view.qr-code` (element): 0 / 0 / 0 — **changed**
       - Confirmation of identity `account.two-factor.setup.confirm-identity` (behavior): 0 / 0 / 0 — **changed**
       - Second factor added `account.two-factor.setup.done` (element): 0 / 0 / 0 — **changed**
-      - Code by e-mail `account.two-factor.setup.email` (section): 1 / 0 / 0
-      - Setup error `account.two-factor.setup.error` (element): 0 / 0 / 0
+      - Code by e-mail `account.two-factor.setup.email` (section): 1 / 0 / 0 — **changed**
+      - Setup error `account.two-factor.setup.error` (element): 0 / 0 / 0 — **changed**
       - Second factor required `account.two-factor.setup.gate` (behavior): 1 / 0 / 0 — **changed**
-      - Passkey `account.two-factor.setup.passkey` (section): 1 / 0 / 0
+      - Passkey `account.two-factor.setup.passkey` (section): 1 / 0 / 0 — **changed**
       - Sign out `account.two-factor.setup.sign-out` (action): 1 / 0 / 0 — **changed**
-    - Pending sign-in ticket `account.two-factor.ticket` (behavior): 0 / 0 / 0
+    - Pending sign-in ticket `account.two-factor.ticket` (behavior): 0 / 0 / 0 — **changed**
   - My usage `account.usage` (page): 4 / 0 / 0 — **changed**
     - AI chat `account.usage.chat` (element): 3 / 0 / 0 — **changed**
     - My usage `account.usage.header` (section): 3 / 0 / 0 — **changed**
@@ -312,7 +312,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - By channel `account.usage.tokens.summary.by-channel` (element): 1 / 0 / 0 — **changed**
         - Key figures `account.usage.tokens.summary.kpis` (element): 1 / 0 / 0 — **changed**
         - Tokens per day `account.usage.tokens.summary.per-day` (element): 1 / 0 / 0 — **changed**
-- Administration `admin` (section): 0 / 0 / 0
+- Administration `admin` (section): 0 / 0 / 0 — **changed**
   - Local AI models `admin.ai-models` (page): 43 / 0 / 0 — **changed**
     - Access tokens `admin.ai-models.access-tokens` (section): 1 / 0 / 0 — **changed**
       - Hugging Face access token (gated repositories) `admin.ai-models.access-tokens.hf-token` (setting): 14 / 0 / 0 — **changed**
@@ -320,13 +320,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Screen reader announcements `admin.ai-models.announcements` (behavior): 19 / 0 / 0 — **changed**
     - Automatic loading `admin.ai-models.auto-load` (behavior): 0 / 0 / 0 — **changed**
     - Capabilities `admin.ai-models.capabilities` (element): 7 / 0 / 0 — **changed**
-      - Capability icons `admin.ai-models.capabilities.icons` (element): 0 / 0 / 0
+      - Capability icons `admin.ai-models.capabilities.icons` (element): 0 / 0 / 0 — **changed**
         - Reads images (icon) `admin.ai-models.capabilities.icons.vision` (element): 14 / 0 / 0 — **changed**
       - Reads images `admin.ai-models.capabilities.vision` (element): 8 / 0 / 0 — **changed**
     - Curated models `admin.ai-models.catalog` (section): 3 / 0 / 0 — **changed**
       - Activate for chat / Remove from chat `admin.ai-models.catalog.activate` (action): 3 / 0 / 0 — **changed**
       - Cancel loading `admin.ai-models.catalog.cancel-load` (action): 12 / 0 / 0 — **changed**
-      - Capabilities `admin.ai-models.catalog.capabilities` (element): 19 / 0 / 0
+      - Capabilities `admin.ai-models.catalog.capabilities` (element): 19 / 0 / 0 — **changed**
       - Fits this machine / Tight on memory / Too large for this machine `admin.ai-models.catalog.compatibility` (element): 5 / 0 / 0 — **changed**
       - Default / In chat `admin.ai-models.catalog.default-badge` (element): 7 / 0 / 0 — **changed**
       - Delete `admin.ai-models.catalog.delete` (action): 4 / 0 / 0 — **changed**
@@ -338,7 +338,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Eject `admin.ai-models.catalog.eject` (action): 7 / 0 / 0 — **changed**
       - Catalog entry `admin.ai-models.catalog.entry` (section): 19 / 0 / 0 — **changed**
       - Can think `admin.ai-models.catalog.filter-can-think` (action): 3 / 0 / 0 — **changed**
-      - Reads images `admin.ai-models.catalog.filter-reads-images` (action): 8 / 0 / 0
+      - Reads images `admin.ai-models.catalog.filter-reads-images` (action): 8 / 0 / 0 — **changed**
       - GPU: all layers / GPU: x of y layers / CPU `admin.ai-models.catalog.gpu-fit` (element): 5 / 0 / 0 — **changed**
       - Installed `admin.ai-models.catalog.installed` (element): 7 / 0 / 0 — **changed**
       - Installed revision `admin.ai-models.catalog.installed-version` (element): 4 / 0 / 0 — **changed**
@@ -351,53 +351,53 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Verify `admin.ai-models.catalog.verify` (action): 4 / 0 / 0 — **changed**
     - Links to a runtime setting `admin.ai-models.deep-links` (behavior): 24 / 0 / 0 — **changed**
     - Device `admin.ai-models.device-select` (setting): 6 / 0 / 0 — **changed**
-      - Applies after the current answers finish. `admin.ai-models.device-select.after-answers` (element): 0 / 0 / 0
-      - Automatic (follows the global setting: X) `admin.ai-models.device-select.automatic` (element): 0 / 0 / 0
-      - CPU only `admin.ai-models.device-select.cpu-only` (element): 0 / 0 / 0
-      - A detected GPU `admin.ai-models.device-select.gpu` (element): 0 / 0 / 0
-      - Pinned to X, running on Y `admin.ai-models.device-select.mismatch` (element): 0 / 0 / 0
-      - {gpu} (not detected) `admin.ai-models.device-select.missing` (element): 0 / 0 / 0
+      - Applies after the current answers finish. `admin.ai-models.device-select.after-answers` (element): 0 / 0 / 0 — **changed**
+      - Automatic (follows the global setting: X) `admin.ai-models.device-select.automatic` (element): 0 / 0 / 0 — **changed**
+      - CPU only `admin.ai-models.device-select.cpu-only` (element): 0 / 0 / 0 — **changed**
+      - A detected GPU `admin.ai-models.device-select.gpu` (element): 0 / 0 / 0 — **changed**
+      - Pinned to X, running on Y `admin.ai-models.device-select.mismatch` (element): 0 / 0 / 0 — **changed**
+      - {gpu} (not detected) `admin.ai-models.device-select.missing` (element): 0 / 0 / 0 — **changed**
       - Reload `admin.ai-models.device-select.reload-prompt` (action): 2 / 0 / 0 — **changed**
       - Device saved `admin.ai-models.device-select.saved` (behavior): 0 / 0 / 0 — **changed**
-      - not usable `admin.ai-models.device-select.unusable` (element): 0 / 0 / 0
+      - not usable `admin.ai-models.device-select.unusable` (element): 0 / 0 / 0 — **changed**
     - The AI chat is disabled by the server configuration `admin.ai-models.disabled-by-config` (element): 19 / 0 / 0 — **changed**
-    - Download progress row `admin.ai-models.download-row` (element): 0 / 0 / 0
+    - Download progress row `admin.ai-models.download-row` (element): 0 / 0 / 0 — **changed**
       - Cancel `admin.ai-models.download-row.cancel` (action): 4 / 0 / 0 — **changed**
       - Download completed `admin.ai-models.download-row.completed` (behavior): 0 / 0 / 0 — **changed**
       - Discard `admin.ai-models.download-row.discard` (action): 0 / 0 / 0 — **changed**
-      - Downloading {model} `admin.ai-models.download-row.downloading` (element): 0 / 0 / 0
+      - Downloading {model} `admin.ai-models.download-row.downloading` (element): 0 / 0 / 0 — **changed**
       - The download of {model} failed: {reason} `admin.ai-models.download-row.failed` (element): 0 / 0 / 0 — **changed**
-      - Download safety and limits `admin.ai-models.download-row.limits` (behavior): 0 / 0 / 0
-      - Paused `admin.ai-models.download-row.paused` (element): 0 / 0 / 0
+      - Download safety and limits `admin.ai-models.download-row.limits` (behavior): 0 / 0 / 0 — **changed**
+      - Paused `admin.ai-models.download-row.paused` (element): 0 / 0 / 0 — **changed**
       - Resume `admin.ai-models.download-row.resume` (action): 0 / 0 / 0 — **changed**
-      - Verifying {model} `admin.ai-models.download-row.verifying` (element): 0 / 0 / 0
+      - Verifying {model} `admin.ai-models.download-row.verifying` (element): 0 / 0 / 0 — **changed**
     - Energy saving (automatic idle unload) `admin.ai-models.energy-saving` (behavior): 0 / 0 / 0 — **changed**
-    - Model event log `admin.ai-models.event-log` (behavior): 0 / 0 / 0
+    - Model event log `admin.ai-models.event-log` (behavior): 0 / 0 / 0 — **changed**
     - Model events `admin.ai-models.events` (page): 4 / 0 / 0 — **changed**
       - Local AI models `admin.ai-models.events.back` (action): 4 / 0 / 0 — **changed**
       - Filter the events `admin.ai-models.events.filters` (section): 3 / 0 / 0 — **changed**
         - Event `admin.ai-models.events.filters.kind` (setting): 4 / 0 / 0 — **changed**
         - Model `admin.ai-models.events.filters.model` (setting): 4 / 0 / 0 — **changed**
         - Time range `admin.ai-models.events.filters.range` (setting): 3 / 0 / 0 — **changed**
-      - Event kinds `admin.ai-models.events.kinds` (section): 1 / 0 / 0
-        - Loaded automatically `admin.ai-models.events.kinds.auto-loaded` (element): 0 / 0 / 0
-        - Pinned device not used `admin.ai-models.events.kinds.device-pin-fallback` (element): 0 / 0 / 0
-        - Unload requested `admin.ai-models.events.kinds.eject-requested` (element): 0 / 0 / 0
-        - Unloaded by an administrator `admin.ai-models.events.kinds.ejected` (element): 0 / 0 / 0
-        - Unloaded, answers stopped `admin.ai-models.events.kinds.ejected-forced` (element): 0 / 0 / 0
-        - Embedding model freed the GPU `admin.ai-models.events.kinds.gpu-shared` (element): 0 / 0 / 0
-        - Loading cancelled `admin.ai-models.events.kinds.load-cancelled` (element): 0 / 0 / 0
-        - Loading failed `admin.ai-models.events.kinds.load-failed` (element): 0 / 0 / 0
-        - Loaded by an administrator `admin.ai-models.events.kinds.loaded` (element): 0 / 0 / 0
-        - Placement plugin not used `admin.ai-models.events.kinds.placement-fallback` (element): 0 / 0 / 0
-        - Question refused `admin.ai-models.events.kinds.refused` (element): 0 / 0 / 0
-        - Loaded again `admin.ai-models.events.kinds.reloaded` (element): 0 / 0 / 0
-        - Unloaded when idle `admin.ai-models.events.kinds.unloaded-idle` (element): 0 / 0 / 0
-        - Unloaded to make room `admin.ai-models.events.kinds.unloaded-room` (element): 0 / 0 / 0
-        - Unloaded by a schedule `admin.ai-models.events.kinds.unloaded-schedule` (element): 0 / 0 / 0
+      - Event kinds `admin.ai-models.events.kinds` (section): 1 / 0 / 0 — **changed**
+        - Loaded automatically `admin.ai-models.events.kinds.auto-loaded` (element): 0 / 0 / 0 — **changed**
+        - Pinned device not used `admin.ai-models.events.kinds.device-pin-fallback` (element): 0 / 0 / 0 — **changed**
+        - Unload requested `admin.ai-models.events.kinds.eject-requested` (element): 0 / 0 / 0 — **changed**
+        - Unloaded by an administrator `admin.ai-models.events.kinds.ejected` (element): 0 / 0 / 0 — **changed**
+        - Unloaded, answers stopped `admin.ai-models.events.kinds.ejected-forced` (element): 0 / 0 / 0 — **changed**
+        - Embedding model freed the GPU `admin.ai-models.events.kinds.gpu-shared` (element): 0 / 0 / 0 — **changed**
+        - Loading cancelled `admin.ai-models.events.kinds.load-cancelled` (element): 0 / 0 / 0 — **changed**
+        - Loading failed `admin.ai-models.events.kinds.load-failed` (element): 0 / 0 / 0 — **changed**
+        - Loaded by an administrator `admin.ai-models.events.kinds.loaded` (element): 0 / 0 / 0 — **changed**
+        - Placement plugin not used `admin.ai-models.events.kinds.placement-fallback` (element): 0 / 0 / 0 — **changed**
+        - Question refused `admin.ai-models.events.kinds.refused` (element): 0 / 0 / 0 — **changed**
+        - Loaded again `admin.ai-models.events.kinds.reloaded` (element): 0 / 0 / 0 — **changed**
+        - Unloaded when idle `admin.ai-models.events.kinds.unloaded-idle` (element): 0 / 0 / 0 — **changed**
+        - Unloaded to make room `admin.ai-models.events.kinds.unloaded-room` (element): 0 / 0 / 0 — **changed**
+        - Unloaded by a schedule `admin.ai-models.events.kinds.unloaded-schedule` (element): 0 / 0 / 0 — **changed**
       - Refresh `admin.ai-models.events.refresh` (action): 4 / 0 / 0 — **changed**
-      - Retention note `admin.ai-models.events.retention-note` (element): 4 / 0 / 0
-      - How events are stored `admin.ai-models.events.storage` (behavior): 0 / 0 / 0
+      - Retention note `admin.ai-models.events.retention-note` (element): 4 / 0 / 0 — **changed**
+      - How events are stored `admin.ai-models.events.storage` (behavior): 0 / 0 / 0 — **changed**
       - Model events `admin.ai-models.events.table` (section): 4 / 0 / 0 — **changed**
         - No events in this period. `admin.ai-models.events.table.empty` (element): 3 / 0 / 0 — **changed**
         - The events could not be loaded. `admin.ai-models.events.table.error` (element): 3 / 0 / 0 — **changed**
@@ -405,14 +405,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Pagination `admin.ai-models.events.table.pagination` (action): 3 / 0 / 0 — **changed**
         - Time `admin.ai-models.events.table.time` (element): 4 / 0 / 0 — **changed**
         - What happened `admin.ai-models.events.table.what` (element): 4 / 0 / 0 — **changed**
-    - Sharing the GPU with embedding models `admin.ai-models.gpu-sharing` (behavior): 0 / 0 / 0
+    - Sharing the GPU with embedding models `admin.ai-models.gpu-sharing` (behavior): 0 / 0 / 0 — **changed**
     - Hardware for models `admin.ai-models.hardware` (section): 24 / 0 / 0 — **changed**
       - GPU acceleration `admin.ai-models.hardware.acceleration` (section): 16 / 0 / 0 — **changed**
         - Execution provider of a GPU `admin.ai-models.hardware.acceleration.device.provider` (setting): 14 / 0 / 0 — **changed**
         - No acceleration pack `admin.ai-models.hardware.acceleration.none` (element): 14 / 0 / 0 — **changed**
-        - Acceleration pack `admin.ai-models.hardware.acceleration.pack` (element): 20 / 0 / 0
+        - Acceleration pack `admin.ai-models.hardware.acceleration.pack` (element): 20 / 0 / 0 — **changed**
           - Install a component `admin.ai-models.hardware.acceleration.component.install` (action): 12 / 0 / 0 — **changed**
-            - Install a component `admin.ai-models.hardware.acceleration.component.install.dialog` (dialog): 13 / 0 / 0
+            - Install a component `admin.ai-models.hardware.acceleration.component.install.dialog` (dialog): 13 / 0 / 0 — **changed**
               - Accept the licence terms `admin.ai-models.hardware.acceleration.component.install.accept` (setting): 12 / 0 / 0 — **changed**
               - Cancel `admin.ai-models.hardware.acceleration.component.install.cancel` (action): 16 / 0 / 0 — **changed**
               - Install `admin.ai-models.hardware.acceleration.component.install.confirm` (action): 12 / 0 / 0 — **changed**
@@ -425,28 +425,28 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Save `admin.ai-models.hardware.device-pool.save` (action): 4 / 0 / 0 — **changed**
         - Device pool status `admin.ai-models.hardware.device-pool.status` (element): 7 / 0 / 0 — **changed**
     - Hardware limits (chat model) `admin.ai-models.hardware-limits` (action): 14 / 0 / 0 — **changed**
-      - Hardware limits of a chat model `admin.ai-models.hardware-limits.dialog` (dialog): 12 / 0 / 0
+      - Hardware limits of a chat model `admin.ai-models.hardware-limits.dialog` (dialog): 12 / 0 / 0 — **changed**
         - Custom settings for this model `admin.ai-models.hardware-limits.custom` (setting): 0 / 0 / 0 — **changed**
-        - Limit per device (model) `admin.ai-models.hardware-limits.device-limit` (setting): 0 / 0 / 0
-        - Use the NPU for this model `admin.ai-models.hardware-limits.npu` (setting): 0 / 0 / 0
+        - Limit per device (model) `admin.ai-models.hardware-limits.device-limit` (setting): 0 / 0 / 0 — **changed**
+        - Use the NPU for this model `admin.ai-models.hardware-limits.npu` (setting): 0 / 0 / 0 — **changed**
           - NPU acceleration `admin.ai-models.hardware-limits.npu.plugin` (dialog): 0 / 0 / 0 — **changed**
-            - Cancel `admin.ai-models.hardware-limits.npu.plugin.cancel` (action): 0 / 0 / 0
-            - Open in the plugin store `admin.ai-models.hardware-limits.npu.plugin.open` (action): 0 / 0 / 0
-        - Save hardware limits `admin.ai-models.hardware-limits.save` (action): 0 / 0 / 0
+            - Cancel `admin.ai-models.hardware-limits.npu.plugin.cancel` (action): 0 / 0 / 0 — **changed**
+            - Open in the plugin store `admin.ai-models.hardware-limits.npu.plugin.open` (action): 0 / 0 / 0 — **changed**
+        - Save hardware limits `admin.ai-models.hardware-limits.save` (action): 0 / 0 / 0 — **changed**
     - Add from Hugging Face `admin.ai-models.hugging-face` (section): 1 / 0 / 0 — **changed**
       - Hugging Face downloads `admin.ai-models.hugging-face.downloads` (element): 19 / 0 / 0 — **changed**
       - Find a model on Hugging Face `admin.ai-models.hugging-face.find-model` (dialog): 3 / 0 / 0 — **changed**
         - Of n results, m match the filters `admin.ai-models.hugging-face.find-model.count` (element): 0 / 0 / 0 — **changed**
         - Details pane `admin.ai-models.hugging-face.find-model.details` (section): 19 / 0 / 0 — **changed**
           - Back to the results `admin.ai-models.hugging-face.find-model.details.back` (action): 0 / 0 / 0 — **changed**
-          - Select a result to see its files and details. `admin.ai-models.hugging-face.find-model.details.empty` (element): 0 / 0 / 0
+          - Select a result to see its files and details. `admin.ai-models.hugging-face.find-model.details.empty` (element): 0 / 0 / 0 — **changed**
           - The repository details could not be loaded `admin.ai-models.hugging-face.find-model.details.error` (element): 0 / 0 / 0 — **changed**
-          - Repository facts `admin.ai-models.hugging-face.find-model.details.facts` (element): 0 / 0 / 0
-          - Files `admin.ai-models.hugging-face.find-model.details.files` (element): 0 / 0 / 0
-          - Gated repository `admin.ai-models.hugging-face.find-model.details.gated` (element): 19 / 0 / 0
+          - Repository facts `admin.ai-models.hugging-face.find-model.details.facts` (element): 0 / 0 / 0 — **changed**
+          - Files `admin.ai-models.hugging-face.find-model.details.files` (element): 0 / 0 / 0 — **changed**
+          - Gated repository `admin.ai-models.hugging-face.find-model.details.gated` (element): 19 / 0 / 0 — **changed**
           - Review the license (step) `admin.ai-models.hugging-face.find-model.details.license-step` (dialog): 4 / 0 / 0 — **changed**
-          - Loading the repository… `admin.ai-models.hugging-face.find-model.details.loading` (element): 0 / 0 / 0
-          - Model card `admin.ai-models.hugging-face.find-model.details.model-card` (element): 0 / 0 / 0
+          - Loading the repository… `admin.ai-models.hugging-face.find-model.details.loading` (element): 0 / 0 / 0 — **changed**
+          - Model card `admin.ai-models.hugging-face.find-model.details.model-card` (element): 0 / 0 / 0 — **changed**
         - Filters `admin.ai-models.hugging-face.find-model.filters` (section): 3 / 0 / 0 — **changed**
           - Fits into the memory of this machine `admin.ai-models.hugging-face.find-model.filters.fits-memory` (setting): 6 / 0 / 0 — **changed**
           - Language `admin.ai-models.hugging-face.find-model.filters.language` (setting): 6 / 0 / 0 — **changed**
@@ -459,83 +459,83 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Sort by `admin.ai-models.hugging-face.find-model.filters.sort` (setting): 13 / 0 / 0 — **changed**
           - Task `admin.ai-models.hugging-face.find-model.filters.task` (setting): 6 / 0 / 0 — **changed**
         - Search result `admin.ai-models.hugging-face.find-model.hit` (section): 24 / 0 / 0 — **changed**
-          - Badges `admin.ai-models.hugging-face.find-model.hit.badges` (element): 7 / 0 / 0
-          - Files and details `admin.ai-models.hugging-face.find-model.hit.details` (action): 0 / 0 / 0
+          - Badges `admin.ai-models.hugging-face.find-model.hit.badges` (element): 7 / 0 / 0 — **changed**
+          - Files and details `admin.ai-models.hugging-face.find-model.hit.details` (action): 0 / 0 / 0 — **changed**
           - Download {quantization} · {size} `admin.ai-models.hugging-face.find-model.hit.download` (action): 2 / 0 / 0 — **changed**
           - On this machine (quantization) `admin.ai-models.hugging-face.find-model.hit.estimate` (element): 2 / 0 / 0 — **changed**
-          - No GGUF file — this repository can't run locally. `admin.ai-models.hugging-face.find-model.hit.no-gguf` (element): 0 / 0 / 0
-          - Open on Hugging Face `admin.ai-models.hugging-face.find-model.hit.open-hub` (action): 0 / 0 / 0
-          - Download progress `admin.ai-models.hugging-face.find-model.hit.progress` (element): 0 / 0 / 0
+          - No GGUF file — this repository can't run locally. `admin.ai-models.hugging-face.find-model.hit.no-gguf` (element): 0 / 0 / 0 — **changed**
+          - Open on Hugging Face `admin.ai-models.hugging-face.find-model.hit.open-hub` (action): 0 / 0 / 0 — **changed**
+          - Download progress `admin.ai-models.hugging-face.find-model.hit.progress` (element): 0 / 0 / 0 — **changed**
           - Select result `admin.ai-models.hugging-face.find-model.hit.select` (action): 19 / 0 / 0 — **changed**
-          - Specifications `admin.ai-models.hugging-face.find-model.hit.specs` (element): 0 / 0 / 0
-          - Quantizations `admin.ai-models.hugging-face.find-model.hit.variants` (element): 0 / 0 / 0
+          - Specifications `admin.ai-models.hugging-face.find-model.hit.specs` (element): 0 / 0 / 0 — **changed**
+          - Quantizations `admin.ai-models.hugging-face.find-model.hit.variants` (element): 0 / 0 / 0 — **changed**
         - Repository or file link `admin.ai-models.hugging-face.find-model.link` (setting): 7 / 0 / 0 — **changed**
         - Search Hugging Face `admin.ai-models.hugging-face.find-model.query` (setting): 13 / 0 / 0 — **changed**
         - Search Hugging Face for chat models `admin.ai-models.hugging-face.find-model.start` (element): 0 / 0 / 0 — **changed**
           - Suggested search `admin.ai-models.hugging-face.find-model.start.suggestion` (action): 19 / 0 / 0 — **changed**
       - Catalog only (mirror) `admin.ai-models.hugging-face.mirror-only` (element): 19 / 0 / 0 — **changed**
       - Find a model on Hugging Face `admin.ai-models.hugging-face.open-search` (action): 3 / 0 / 0 — **changed**
-    - Review the license `admin.ai-models.license-dialog` (dialog): 15 / 0 / 0
+    - Review the license `admin.ai-models.license-dialog` (dialog): 15 / 0 / 0 — **changed**
       - AiAcceptLicense `admin.ai-models.license-dialog.accept` (setting): 7 / 0 / 0 — **changed**
       - Special license terms `admin.ai-models.license-dialog.special-terms` (element): 0 / 0 / 0 — **changed**
       - Not a curated model `admin.ai-models.license-dialog.third-party` (element): 1 / 0 / 0 — **changed**
     - Live updates `admin.ai-models.live-refresh` (behavior): 24 / 0 / 0 — **changed**
     - The model administration could not be loaded. `admin.ai-models.load-failed` (element): 0 / 0 / 0 — **changed**
     - Model load progress `admin.ai-models.load-progress` (element): 1 / 0 / 0 — **changed**
-      - Load announcements `admin.ai-models.load-progress.announce` (behavior): 0 / 0 / 0
-      - estimated `admin.ai-models.load-progress.estimated` (element): 0 / 0 / 0
-      - Preparing the context `admin.ai-models.load-progress.phase-creating-context` (behavior): 0 / 0 / 0
-      - Loading the weights onto the GPU `admin.ai-models.load-progress.phase-offloading` (behavior): 0 / 0 / 0
-      - Waiting to load `admin.ai-models.load-progress.phase-queued` (behavior): 0 / 0 / 0
-      - Reading the model file `admin.ai-models.load-progress.phase-reading` (behavior): 0 / 0 / 0
-      - Ready `admin.ai-models.load-progress.phase-ready` (behavior): 0 / 0 / 0
-      - Testing the GPU (first load only) `admin.ai-models.load-progress.phase-self-test` (behavior): 0 / 0 / 0
-      - about N s left `admin.ai-models.load-progress.remaining` (element): 0 / 0 / 0
-      - Warm-up meter `admin.ai-models.load-progress.warmup-meter` (element): 0 / 0 / 0
+      - Load announcements `admin.ai-models.load-progress.announce` (behavior): 0 / 0 / 0 — **changed**
+      - estimated `admin.ai-models.load-progress.estimated` (element): 0 / 0 / 0 — **changed**
+      - Preparing the context `admin.ai-models.load-progress.phase-creating-context` (behavior): 0 / 0 / 0 — **changed**
+      - Loading the weights onto the GPU `admin.ai-models.load-progress.phase-offloading` (behavior): 0 / 0 / 0 — **changed**
+      - Waiting to load `admin.ai-models.load-progress.phase-queued` (behavior): 0 / 0 / 0 — **changed**
+      - Reading the model file `admin.ai-models.load-progress.phase-reading` (behavior): 0 / 0 / 0 — **changed**
+      - Ready `admin.ai-models.load-progress.phase-ready` (behavior): 0 / 0 / 0 — **changed**
+      - Testing the GPU (first load only) `admin.ai-models.load-progress.phase-self-test` (behavior): 0 / 0 / 0 — **changed**
+      - about N s left `admin.ai-models.load-progress.remaining` (element): 0 / 0 / 0 — **changed**
+      - Warm-up meter `admin.ai-models.load-progress.warmup-meter` (element): 0 / 0 / 0 — **changed**
     - Model card `admin.ai-models.loaded-card` (section): 11 / 0 / 0 — **changed**
       - Busy model `admin.ai-models.loaded-card.busy` (behavior): 24 / 0 / 0 — **changed**
-      - Cancel loading `admin.ai-models.loaded-card.cancel-load` (action): 16 / 0 / 0
+      - Cancel loading `admin.ai-models.loaded-card.cancel-load` (action): 16 / 0 / 0 — **changed**
       - Default `admin.ai-models.loaded-card.default-badge` (element): 3 / 0 / 0 — **changed**
-      - Device selector on the card `admin.ai-models.loaded-card.device-select` (element): 24 / 0 / 0
-      - Eject `admin.ai-models.loaded-card.eject` (action): 16 / 0 / 0
+      - Device selector on the card `admin.ai-models.loaded-card.device-select` (element): 24 / 0 / 0 — **changed**
+      - Eject `admin.ai-models.loaded-card.eject` (action): 16 / 0 / 0 — **changed**
       - Unloads after n running answers `admin.ai-models.loaded-card.eject-pending` (element): 0 / 0 / 0 — **changed**
       - Eject when done `admin.ai-models.loaded-card.eject-when-done` (action): 1 / 0 / 0 — **changed**
       - Last error `admin.ai-models.loaded-card.error` (element): 5 / 0 / 0 — **changed**
-      - Recent events `admin.ai-models.loaded-card.events` (element): 4 / 0 / 0
+      - Recent events `admin.ai-models.loaded-card.events` (element): 4 / 0 / 0 — **changed**
       - Instances `admin.ai-models.loaded-card.instances` (element): 4 / 0 / 0 — **changed**
       - Live usage `admin.ai-models.loaded-card.live-usage` (section): 4 / 0 / 0 — **changed**
-        - Device `admin.ai-models.loaded-card.live-usage.device-mark` (element): 0 / 0 / 0
-        - GPU load `admin.ai-models.loaded-card.live-usage.gpu-load` (element): 0 / 0 / 0
-        - Memory `admin.ai-models.loaded-card.live-usage.memory` (element): 0 / 0 / 0
-        - CPU (process) `admin.ai-models.loaded-card.live-usage.process-cpu` (element): 0 / 0 / 0
-        - Its hardware is not visible from here. `admin.ai-models.loaded-card.live-usage.remote` (element): 0 / 0 / 0
+        - Device `admin.ai-models.loaded-card.live-usage.device-mark` (element): 0 / 0 / 0 — **changed**
+        - GPU load `admin.ai-models.loaded-card.live-usage.gpu-load` (element): 0 / 0 / 0 — **changed**
+        - Memory `admin.ai-models.loaded-card.live-usage.memory` (element): 0 / 0 / 0 — **changed**
+        - CPU (process) `admin.ai-models.loaded-card.live-usage.process-cpu` (element): 0 / 0 / 0 — **changed**
+        - Its hardware is not visible from here. `admin.ai-models.loaded-card.live-usage.remote` (element): 0 / 0 / 0 — **changed**
       - There was no room for this model. `admin.ai-models.loaded-card.make-room-hint` (element): 0 / 0 / 0 — **changed**
-      - Card metrics `admin.ai-models.loaded-card.metrics` (section): 5 / 0 / 0
+      - Card metrics `admin.ai-models.loaded-card.metrics` (section): 5 / 0 / 0 — **changed**
         - Chats `admin.ai-models.loaded-card.metrics.chats` (element): 4 / 0 / 0 — **changed**
         - Device `admin.ai-models.loaded-card.metrics.device` (element): 4 / 0 / 0 — **changed**
-        - Energy saving for this model `admin.ai-models.loaded-card.metrics.energy-rule` (element): 4 / 0 / 0
-        - Memory `admin.ai-models.loaded-card.metrics.memory` (element): 4 / 0 / 0
-        - Per parallel chat `admin.ai-models.loaded-card.metrics.per-chat` (element): 4 / 0 / 0
-        - Placement plugin rows `admin.ai-models.loaded-card.metrics.plugin-rows` (element): 5 / 0 / 0
-        - Tokens per second `admin.ai-models.loaded-card.metrics.speed` (element): 4 / 0 / 0
+        - Energy saving for this model `admin.ai-models.loaded-card.metrics.energy-rule` (element): 4 / 0 / 0 — **changed**
+        - Memory `admin.ai-models.loaded-card.metrics.memory` (element): 4 / 0 / 0 — **changed**
+        - Per parallel chat `admin.ai-models.loaded-card.metrics.per-chat` (element): 4 / 0 / 0 — **changed**
+        - Placement plugin rows `admin.ai-models.loaded-card.metrics.plugin-rows` (element): 5 / 0 / 0 — **changed**
+        - Tokens per second `admin.ai-models.loaded-card.metrics.speed` (element): 4 / 0 / 0 — **changed**
         - Energy saving (when it unloads) `admin.ai-models.loaded-card.metrics.unload` (element): 5 / 0 / 0 — **changed**
-        - Loaded for `admin.ai-models.loaded-card.metrics.uptime` (element): 4 / 0 / 0
+        - Loaded for `admin.ai-models.loaded-card.metrics.uptime` (element): 4 / 0 / 0 — **changed**
       - Model name and reference `admin.ai-models.loaded-card.name` (element): 5 / 0 / 0 — **changed**
       - Only 1 chat at a time `admin.ai-models.loaded-card.one-slot-hint` (element): 1 / 0 / 0 — **changed**
-      - Pinned to X, running on Y `admin.ai-models.loaded-card.pin-fallback` (element): 1 / 0 / 0
-      - Pinned: CPU / Pinned: GPU `admin.ai-models.loaded-card.pinned-badge` (element): 1 / 0 / 0
-      - Plugin unavailable: using automatic placement `admin.ai-models.loaded-card.placement-fallback` (element): 0 / 0 / 0
+      - Pinned to X, running on Y `admin.ai-models.loaded-card.pin-fallback` (element): 1 / 0 / 0 — **changed**
+      - Pinned: CPU / Pinned: GPU `admin.ai-models.loaded-card.pinned-badge` (element): 1 / 0 / 0 — **changed**
+      - Plugin unavailable: using automatic placement `admin.ai-models.loaded-card.placement-fallback` (element): 0 / 0 / 0 — **changed**
       - Reload / Load `admin.ai-models.loaded-card.reload` (action): 6 / 0 / 0 — **changed**
       - Reload pending `admin.ai-models.loaded-card.reload-pending` (element): 0 / 0 / 0 — **changed**
       - Set as default `admin.ai-models.loaded-card.set-default` (action): 6 / 0 / 0 — **changed**
       - State chip `admin.ai-models.loaded-card.state` (element): 5 / 0 / 0 — **changed**
       - Stop and eject `admin.ai-models.loaded-card.stop-and-eject` (action): 1 / 0 / 0 — **changed**
-        - Stop the running answers? `admin.ai-models.loaded-card.stop-and-eject.confirm` (dialog): 0 / 0 / 0
-      - Placement: {strategy} `admin.ai-models.loaded-card.strategy-badge` (element): 0 / 0 / 0
-      - Activity row `admin.ai-models.loaded-card.warm-up` (element): 17 / 0 / 0
-    - Loaded models `admin.ai-models.loaded-models` (section): 3 / 0 / 0
+        - Stop the running answers? `admin.ai-models.loaded-card.stop-and-eject.confirm` (dialog): 0 / 0 / 0 — **changed**
+      - Placement: {strategy} `admin.ai-models.loaded-card.strategy-badge` (element): 0 / 0 / 0 — **changed**
+      - Activity row `admin.ai-models.loaded-card.warm-up` (element): 17 / 0 / 0 — **changed**
+    - Loaded models `admin.ai-models.loaded-models` (section): 3 / 0 / 0 — **changed**
       - No model is loaded. `admin.ai-models.loaded-models.empty` (element): 0 / 0 / 0 — **changed**
-      - Runtime totals `admin.ai-models.loaded-models.totals` (section): 5 / 0 / 0
+      - Runtime totals `admin.ai-models.loaded-models.totals` (section): 5 / 0 / 0 — **changed**
         - Energy saving `admin.ai-models.loaded-models.totals.energy` (element): 5 / 0 / 0 — **changed**
         - Generations (all models) `admin.ai-models.loaded-models.totals.generations` (element): 5 / 0 / 0 — **changed**
         - Loaded models `admin.ai-models.loaded-models.totals.loaded-count` (element): 5 / 0 / 0 — **changed**
@@ -544,20 +544,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Live · updated `admin.ai-models.loaded-models.updated` (element): 0 / 0 / 0 — **changed**
     - Loading `admin.ai-models.loading` (element): 19 / 0 / 0 — **changed**
     - Making room for another model `admin.ai-models.make-room` (behavior): 5 / 0 / 0 — **changed**
-    - Model state chip `admin.ai-models.model-state` (element): 0 / 0 / 0
-      - External endpoint `admin.ai-models.model-state.external` (element): 0 / 0 / 0
-      - Load failed `admin.ai-models.model-state.failed` (element): 0 / 0 / 0
-      - Generating `admin.ai-models.model-state.generating` (element): 0 / 0 / 0
-      - Loading `admin.ai-models.model-state.loading` (element): 0 / 0 / 0
-      - Not loaded `admin.ai-models.model-state.not-loaded` (element): 0 / 0 / 0
-      - Loaded `admin.ai-models.model-state.ready` (element): 0 / 0 / 0
-      - Unloading `admin.ai-models.model-state.unloading` (element): 0 / 0 / 0
+    - Model state chip `admin.ai-models.model-state` (element): 0 / 0 / 0 — **changed**
+      - External endpoint `admin.ai-models.model-state.external` (element): 0 / 0 / 0 — **changed**
+      - Load failed `admin.ai-models.model-state.failed` (element): 0 / 0 / 0 — **changed**
+      - Generating `admin.ai-models.model-state.generating` (element): 0 / 0 / 0 — **changed**
+      - Loading `admin.ai-models.model-state.loading` (element): 0 / 0 / 0 — **changed**
+      - Not loaded `admin.ai-models.model-state.not-loaded` (element): 0 / 0 / 0 — **changed**
+      - Loaded `admin.ai-models.model-state.ready` (element): 0 / 0 / 0 — **changed**
+      - Unloading `admin.ai-models.model-state.unloading` (element): 0 / 0 / 0 — **changed**
     - Model notifications `admin.ai-models.notifications` (behavior): 0 / 0 / 0 — **changed**
     - Offline installation `admin.ai-models.offline` (section): 7 / 0 / 0 — **changed**
     - Open chat `admin.ai-models.open-chat` (action): 5 / 0 / 0 — **changed**
     - Other installed models `admin.ai-models.other-models` (section): 1 / 0 / 0 — **changed**
-      - Row actions `admin.ai-models.other-models.actions` (action): 6 / 0 / 0
-      - Columns `admin.ai-models.other-models.columns` (element): 12 / 0 / 0
+      - Row actions `admin.ai-models.other-models.actions` (action): 6 / 0 / 0 — **changed**
+      - Columns `admin.ai-models.other-models.columns` (element): 12 / 0 / 0 — **changed**
       - No other models are installed. `admin.ai-models.other-models.empty` (element): 1 / 0 / 0 — **changed**
     - Administrators only `admin.ai-models.permission` (behavior): 19 / 0 / 0 — **changed**
     - Allow remote model endpoints? `admin.ai-models.remote-consent` (dialog): 4 / 0 / 0 — **changed**
@@ -571,27 +571,27 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Don't suggest again for this device `admin.ai-models.settings.accelerators.never` (action): 12 / 0 / 0 — **changed**
         - Not now `admin.ai-models.settings.accelerators.not-now` (action): 12 / 0 / 0 — **changed**
         - Show the hidden suggestions again `admin.ai-models.settings.accelerators.reset` (action): 12 / 0 / 0 — **changed**
-      - Models in the chat `admin.ai-models.settings.active-models` (setting): 11 / 0 / 0
+      - Models in the chat `admin.ai-models.settings.active-models` (setting): 11 / 0 / 0 — **changed**
       - Answer modes and limits for users `admin.ai-models.settings.chat-defaults` (section): 7 / 0 / 0 — **changed**
         - User limits `admin.ai-models.settings.chat-defaults.limits` (setting): 7 / 0 / 0 — **changed**
         - Project tools `admin.ai-models.settings.chat-defaults.project-tools` (setting): 7 / 0 / 0 — **changed**
         - Also read the source folders on disk `admin.ai-models.settings.chat-defaults.project-tools-disk` (setting): 7 / 0 / 0 — **changed**
         - Start new conversations in “My projects” mode `admin.ai-models.settings.chat-defaults.projects-mode` (setting): 7 / 0 / 0 — **changed**
         - Thinking budget (tokens) `admin.ai-models.settings.chat-defaults.reasoning-budget` (setting): 7 / 0 / 0 — **changed**
-        - Think in new conversations `admin.ai-models.settings.chat-defaults.think` (setting): 7 / 0 / 0
+        - Think in new conversations `admin.ai-models.settings.chat-defaults.think` (setting): 7 / 0 / 0 — **changed**
       - Context window (tokens) `admin.ai-models.settings.context-length` (setting): 11 / 0 / 0 — **changed**
       - Default model `admin.ai-models.settings.default-model` (setting): 8 / 0 / 0 — **changed**
-      - Optional model endpoints `admin.ai-models.settings.endpoints` (section): 7 / 0 / 0
+      - Optional model endpoints `admin.ai-models.settings.endpoints` (section): 7 / 0 / 0 — **changed**
         - Allow endpoints on other machines `admin.ai-models.settings.endpoints.allow-remote` (setting): 7 / 0 / 0 — **changed**
         - Ollama `admin.ai-models.settings.endpoints.ollama` (setting): 7 / 0 / 0 — **changed**
           - ollama AiEndpointModels `admin.ai-models.settings.endpoints.ollama.models` (setting): 7 / 0 / 0 — **changed**
           - ollama AiEndpointUrl `admin.ai-models.settings.endpoints.ollama.url` (setting): 7 / 0 / 0 — **changed**
-        - OpenAI-compatible endpoint `admin.ai-models.settings.endpoints.openai` (setting): 7 / 0 / 0
+        - OpenAI-compatible endpoint `admin.ai-models.settings.endpoints.openai` (setting): 7 / 0 / 0 — **changed**
           - openai AiEndpointModels `admin.ai-models.settings.endpoints.openai.models` (setting): 7 / 0 / 0 — **changed**
           - openai AiEndpointUrl `admin.ai-models.settings.endpoints.openai.url` (setting): 7 / 0 / 0 — **changed**
       - Energy saving `admin.ai-models.settings.energy` (section): 7 / 0 / 0 — **changed**
         - Unload idle models `admin.ai-models.settings.energy.enable` (setting): 0 / 0 / 0 — **changed**
-        - Unload after idle time `admin.ai-models.settings.energy.idle` (setting): 1 / 0 / 0
+        - Unload after idle time `admin.ai-models.settings.energy.idle` (setting): 1 / 0 / 0 — **changed**
         - Schedules `admin.ai-models.settings.energy.schedules` (section): 7 / 0 / 0 — **changed**
           - Active `admin.ai-models.settings.energy.schedules.active` (setting): 0 / 0 / 0 — **changed**
           - Add nightly 20:00–06:00 `admin.ai-models.settings.energy.schedules.add-nightly` (action): 0 / 0 / 0 — **changed**
@@ -602,7 +602,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Remove `admin.ai-models.settings.energy.schedules.remove` (action): 0 / 0 / 0 — **changed**
           - From / Until `admin.ai-models.settings.energy.schedules.times` (setting): 0 / 0 / 0 — **changed**
       - Delete model events older than `admin.ai-models.settings.event-retention` (setting): 6 / 0 / 0 — **changed**
-      - Evidence budget (tokens) `admin.ai-models.settings.evidence-budget` (setting): 6 / 0 / 0
+      - Evidence budget (tokens) `admin.ai-models.settings.evidence-budget` (setting): 6 / 0 / 0 — **changed**
       - Defaults for all models: GPU acceleration `admin.ai-models.settings.gpu` (section): 1 / 0 / 0 — **changed**
         - Default GPU for models set to Automatic `admin.ai-models.settings.gpu.default-device` (setting): 5 / 0 / 0 — **changed**
         - GPU layers `admin.ai-models.settings.gpu.layers` (setting): 5 / 0 / 0 — **changed**
@@ -620,7 +620,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Relationship expansion `admin.ai-models.settings.relationship-expansion` (setting): 6 / 0 / 0 — **changed**
       - Reset `admin.ai-models.settings.reset` (action): 1 / 0 / 0 — **changed**
       - Delete conversations after (days) `admin.ai-models.settings.retention-days` (setting): 6 / 0 / 0 — **changed**
-      - Model runtime `admin.ai-models.settings.runtime` (section): 1 / 0 / 0
+      - Model runtime `admin.ai-models.settings.runtime` (section): 1 / 0 / 0 — **changed**
         - Load models automatically when needed `admin.ai-models.settings.runtime.auto-load` (setting): 6 / 0 / 0 — **changed**
         - Unload idle models to make room `admin.ai-models.settings.runtime.make-room` (setting): 6 / 0 / 0 — **changed**
         - Answers per user at a time `admin.ai-models.settings.runtime.max-background` (setting): 6 / 0 / 0 — **changed**
@@ -632,15 +632,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Per model `admin.ai-models.settings.runtime.per-model` (section): 1 / 0 / 0 — **changed**
           - Edit `admin.ai-models.settings.runtime.per-model.edit` (action): 3 / 0 / 0 — **changed**
           - Settings for {model} `admin.ai-models.settings.runtime.per-model.editor` (dialog): 12 / 0 / 0 — **changed**
-            - Load automatically `admin.ai-models.settings.runtime.per-model.editor.auto-load` (setting): 0 / 0 / 0
-            - Memory cost `admin.ai-models.settings.runtime.per-model.editor.cost` (element): 0 / 0 / 0
-            - Device `admin.ai-models.settings.runtime.per-model.editor.device` (setting): 0 / 0 / 0
-            - Own idle time `admin.ai-models.settings.runtime.per-model.editor.idle` (setting): 0 / 0 / 0
-            - Not unloaded by schedules `admin.ai-models.settings.runtime.per-model.editor.ignore-schedules` (setting): 0 / 0 / 0
-            - Never unload `admin.ai-models.settings.runtime.per-model.editor.never-unload` (setting): 0 / 0 / 0
-            - Parallel chats `admin.ai-models.settings.runtime.per-model.editor.parallel` (setting): 0 / 0 / 0
-            - Plugin settings `admin.ai-models.settings.runtime.per-model.editor.plugin-fields` (setting): 0 / 0 / 0
-            - Placement `admin.ai-models.settings.runtime.per-model.editor.strategy` (setting): 0 / 0 / 0
+            - Load automatically `admin.ai-models.settings.runtime.per-model.editor.auto-load` (setting): 0 / 0 / 0 — **changed**
+            - Memory cost `admin.ai-models.settings.runtime.per-model.editor.cost` (element): 0 / 0 / 0 — **changed**
+            - Device `admin.ai-models.settings.runtime.per-model.editor.device` (setting): 0 / 0 / 0 — **changed**
+            - Own idle time `admin.ai-models.settings.runtime.per-model.editor.idle` (setting): 0 / 0 / 0 — **changed**
+            - Not unloaded by schedules `admin.ai-models.settings.runtime.per-model.editor.ignore-schedules` (setting): 0 / 0 / 0 — **changed**
+            - Never unload `admin.ai-models.settings.runtime.per-model.editor.never-unload` (setting): 0 / 0 / 0 — **changed**
+            - Parallel chats `admin.ai-models.settings.runtime.per-model.editor.parallel` (setting): 0 / 0 / 0 — **changed**
+            - Plugin settings `admin.ai-models.settings.runtime.per-model.editor.plugin-fields` (setting): 0 / 0 / 0 — **changed**
+            - Placement `admin.ai-models.settings.runtime.per-model.editor.strategy` (setting): 0 / 0 / 0 — **changed**
           - Show models `admin.ai-models.settings.runtime.per-model.filter` (action): 0 / 0 / 0 — **changed**
           - RowsPerPage `admin.ai-models.settings.runtime.per-model.page-size` (setting): 0 / 0 / 0 — **changed**
           - Model row `admin.ai-models.settings.runtime.per-model.row` (element): 0 / 0 / 0 — **changed**
@@ -653,7 +653,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Review validation errors `admin.ai-models.settings.save-bar.errors` (action): 0 / 0 / 0 — **changed**
       - Temperature `admin.ai-models.settings.temperature` (setting): 6 / 0 / 0 — **changed**
       - CPU threads `admin.ai-models.settings.threads` (setting): 8 / 0 / 0 — **changed**
-      - Validation `admin.ai-models.settings.validation` (behavior): 0 / 0 / 0
+      - Validation `admin.ai-models.settings.validation` (behavior): 0 / 0 / 0 — **changed**
       - Linux Vulkan driver installation `admin.ai-models.settings.vulkan-driver` (section): 12 / 0 / 0 — **changed**
         - NVIDIA Vulkan diagnostic `admin.ai-models.settings.vulkan-driver.nvidia` (section): 12 / 0 / 0 — **changed**
       - Web search `admin.ai-models.settings.web-search` (section): 7 / 0 / 0 — **changed**
@@ -671,12 +671,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Safe search `admin.ai-models.settings.web-search.safe-search` (setting): 7 / 0 / 0 — **changed**
         - Test SearXNG `admin.ai-models.settings.web-search.test` (action): 2 / 0 / 0 — **changed**
         - Time limit per page `admin.ai-models.settings.web-search.timeout` (setting): 7 / 0 / 0 — **changed**
-    - Settings apply at once `admin.ai-models.settings-apply` (behavior): 0 / 0 / 0
+    - Settings apply at once `admin.ai-models.settings-apply` (behavior): 0 / 0 / 0 — **changed**
     - Status `admin.ai-models.status` (section): 2 / 0 / 0 — **changed**
       - Backend error `admin.ai-models.status.backend-errors` (element): 19 / 0 / 0 — **changed**
       - Default model `admin.ai-models.status.default-model` (element): 3 / 0 / 0 — **changed**
       - Eject all `admin.ai-models.status.eject-all` (action): 2 / 0 / 0 — **changed**
-      - Enable the AI chat `admin.ai-models.status.enable-chat` (setting): 7 / 0 / 0
+      - Enable the AI chat `admin.ai-models.status.enable-chat` (setting): 7 / 0 / 0 — **changed**
       - GPU acceleration status `admin.ai-models.status.gpu` (section): 28 / 0 / 0 — **changed**
         - GPU (Vulkan, CUDA) / CPU `admin.ai-models.status.gpu.backend` (element): 9 / 0 / 0 — **changed**
         - Crashed GPU initialization guard `admin.ai-models.status.gpu.crash-guard` (behavior): 0 / 0 / 0 — **changed**
@@ -690,11 +690,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Why the GPU is not used `admin.ai-models.status.gpu.reason` (element): 6 / 0 / 0 — **changed**
         - Retry GPU `admin.ai-models.status.gpu.retry` (action): 5 / 0 / 0 — **changed**
         - Self-test `admin.ai-models.status.gpu.self-test` (element): 8 / 0 / 0 — **changed**
-        - GPU self-test on the first load `admin.ai-models.status.gpu.self-test-behavior` (behavior): 0 / 0 / 0
+        - GPU self-test on the first load `admin.ai-models.status.gpu.self-test-behavior` (behavior): 0 / 0 / 0 — **changed**
         - CPU threads `admin.ai-models.status.gpu.threads` (element): 9 / 0 / 0 — **changed**
         - Video memory `admin.ai-models.status.gpu.vram` (element): 8 / 0 / 0 — **changed**
       - Load default model `admin.ai-models.status.load-default` (action): 0 / 0 / 0 — **changed**
-      - Memory and CPU `admin.ai-models.status.memory-cpu` (element): 2 / 0 / 0
+      - Memory and CPU `admin.ai-models.status.memory-cpu` (element): 2 / 0 / 0 — **changed**
       - Native runtime `admin.ai-models.status.native-runtime` (element): 2 / 0 / 0 — **changed**
       - Refresh `admin.ai-models.status.refresh` (action): 2 / 0 / 0 — **changed**
     - Find tab `admin.ai-models.tab.find` (element): 5 / 0 / 0 — **changed**
@@ -702,12 +702,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Loaded tab `admin.ai-models.tab.loaded` (element): 7 / 0 / 0 — **changed**
     - Settings tab `admin.ai-models.tab.settings` (element): 10 / 0 / 0 — **changed**
       - Installed model licences `admin.ai-models.installed-licences` (element): 16 / 0 / 0 — **changed**
-    - Send questions to a web search provider? `admin.ai-models.web-consent` (dialog): 6 / 0 / 0
-      - AiWebConsentCheck `admin.ai-models.web-consent.acknowledge` (setting): 6 / 0 / 0
+    - Send questions to a web search provider? `admin.ai-models.web-consent` (dialog): 6 / 0 / 0 — **changed**
+      - AiWebConsentCheck `admin.ai-models.web-consent.acknowledge` (setting): 6 / 0 / 0 — **changed**
   - Audit log `admin.audit` (page): 2 / 0 / 0 — **changed**
-    - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0
+    - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0 — **changed**
     - Export CSV `admin.audit.export` (action): 2 / 0 / 0 — **changed**
-    - Filters `admin.audit.filters` (section): 2 / 0 / 0
+    - Filters `admin.audit.filters` (section): 2 / 0 / 0 — **changed**
       - Action `admin.audit.filters.action` (setting): 2 / 0 / 0 — **changed**
       - Actor `admin.audit.filters.actor` (setting): 2 / 0 / 0 — **changed**
       - Area `admin.audit.filters.area` (setting): 2 / 0 / 0 — **changed**
@@ -716,7 +716,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Failures only `admin.audit.filters.failures-only` (setting): 2 / 0 / 0 — **changed**
       - Target `admin.audit.filters.target` (setting): 2 / 0 / 0 — **changed**
     - Refresh `admin.audit.refresh` (action): 2 / 0 / 0 — **changed**
-    - Retention `admin.audit.retention` (behavior): 0 / 0 / 0
+    - Retention `admin.audit.retention` (behavior): 0 / 0 / 0 — **changed**
     - Audit events `admin.audit.table` (section): 2 / 0 / 0 — **changed**
       - Details `admin.audit.table.details` (element): 2 / 0 / 0 — **changed**
       - No audit events match the filters. `admin.audit.table.empty` (element): 0 / 0 / 0 — **changed**
@@ -774,13 +774,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Policy `admin.client-agents.tab.policy` (action): 3 / 0 / 0 — **changed**
   - Database `admin.database` (page): 8 / 0 / 0 — **changed**
     - Change database `admin.database.change-database` (section): 7 / 0 / 0 — **changed**
-      - Connection `admin.database.change-database.connection-source` (setting): 1 / 0 / 0
+      - Connection `admin.database.change-database.connection-source` (setting): 1 / 0 / 0 — **changed**
       - Connection string `admin.database.change-database.connection-string` (setting): 6 / 0 / 0 — **changed**
       - Management database name `admin.database.change-database.database-name` (setting): 6 / 0 / 0 — **changed**
       - The database is set by configuration (appsettings or environment variables) and cannot be changed here. `admin.database.change-database.locked` (element): 0 / 0 / 0 — **changed**
       - Migrate existing data from {0} to {1} `admin.database.change-database.migrate-data` (element): 6 / 0 / 0 — **changed**
       - A switch is a migration, not a hot swap `admin.database.change-database.migration-warning` (element): 2 / 0 / 0 — **changed**
-      - No saved PostgreSQL connection `admin.database.change-database.no-saved-connection` (element): 0 / 0 / 0
+      - No saved PostgreSQL connection `admin.database.change-database.no-saved-connection` (element): 0 / 0 / 0 — **changed**
       - Provider `admin.database.change-database.provider` (setting): 2 / 0 / 0 — **changed**
       - Save selection `admin.database.change-database.save` (action): 2 / 0 / 0 — **changed**
       - Unsaved changes `admin.database.change-database.save-bar` (section): 2 / 0 / 0 — **changed**
@@ -788,7 +788,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Discard changes `admin.database.change-database.save-bar.discard` (action): 2 / 0 / 0 — **changed**
       - Test connection `admin.database.change-database.test` (action): 7 / 0 / 0 — **changed**
       - Test result `admin.database.change-database.test-result` (element): 2 / 0 / 0 — **changed**
-    - Command line equivalents `admin.database.cli` (behavior): 0 / 0 / 0
+    - Command line equivalents `admin.database.cli` (behavior): 0 / 0 / 0 — **changed**
     - Current database `admin.database.current-database` (section): 7 / 0 / 0 — **changed**
       - {0} was selected on {1} by {2}; it takes effect after a restart. `admin.database.current-database.pending` (element): 0 / 0 / 0 — **changed**
     - How to fix `admin.database.pgvector-guide` (element): 0 / 0 / 0 — **changed**
@@ -801,7 +801,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - PostgreSQL server {0} `admin.database-connections.connection-usage.server` (section): 0 / 0 / 0 — **changed**
         - Server sessions `admin.database-connections.connection-usage.server.activity` (element): 0 / 0 / 0 — **changed**
           - Rows per page `admin.database-connections.connection-usage.server.activity.page-size` (setting): 0 / 0 / 0 — **changed**
-        - The server can run out of connections `admin.database-connections.connection-usage.server.budget-exceeded` (element): 0 / 0 / 0
+        - The server can run out of connections `admin.database-connections.connection-usage.server.budget-exceeded` (element): 0 / 0 / 0 — **changed**
         - Worst case {0} connections for {1} processes; the server accepts {2}. `admin.database-connections.connection-usage.server.budget-ok` (element): 0 / 0 / 0 — **changed**
         - {0} of {1} available connections of the server are in use right now. `admin.database-connections.connection-usage.server.near-limit` (element): 0 / 0 / 0 — **changed**
         - Connection pools `admin.database-connections.connection-usage.server.pools` (element): 0 / 0 / 0 — **changed**
@@ -812,7 +812,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Check list `admin.database-connections.connector-checks.checks` (element): 1 / 0 / 0 — **changed**
       - How to fix `admin.database-connections.connector-checks.pgvector-guide` (element): 0 / 0 / 0 — **changed**
     - Management database `admin.database-connections.management-database` (section): 7 / 0 / 0 — **changed**
-      - Management database settings `admin.database-connections.management-database.open` (action): 2 / 0 / 0
+      - Management database settings `admin.database-connections.management-database.open` (action): 2 / 0 / 0 — **changed**
     - New projects `admin.database-connections.new-project-defaults` (section): 7 / 0 / 0 — **changed**
       - Database of new projects `admin.database-connections.new-project-defaults.default-provider` (setting): 4 / 0 / 0 — **changed**
       - Save default `admin.database-connections.new-project-defaults.save` (action): 2 / 0 / 0 — **changed**
@@ -820,7 +820,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Changed badge `admin.database-connections.new-project-defaults.save-bar.changed` (element): 3 / 0 / 0 — **changed**
         - Discard changes `admin.database-connections.new-project-defaults.save-bar.discard` (action): 3 / 0 / 0 — **changed**
       - The shared database is available for new projects only in compatibility mode (ContextIndex:Storage:AllowSharedStorage). `admin.database-connections.new-project-defaults.shared-hint` (element): 2 / 0 / 0 — **changed**
-    - PostgreSQL connection `admin.database-connections.postgres-connection` (section): 8 / 0 / 0
+    - PostgreSQL connection `admin.database-connections.postgres-connection` (section): 8 / 0 / 0 — **changed**
       - Authorize a provisioning test `admin.database-connections.postgres-connection.allow-probe` (setting): 8 / 0 / 0 — **changed**
       - Certificate validation `admin.database-connections.postgres-connection.certificate-validation` (setting): 8 / 0 / 0 — **changed**
       - Connection timeout `admin.database-connections.postgres-connection.connect-timeout` (setting): 8 / 0 / 0 — **changed**
@@ -866,22 +866,22 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Look-alike files left untouched `admin.database-connections.storage-cleanup.unrecognized` (element): 7 / 0 / 0 — **changed**
   - Diagnostics `admin.diagnostics` (page): 4 / 0 / 0 — **changed**
     - Host build state `admin.diagnostics.build-state` (element): 8 / 0 / 0 — **changed**
-    - Counts `admin.diagnostics.counts` (section): 1 / 0 / 0
-    - Diagnostics `admin.diagnostics.header` (section): 1 / 0 / 0
+    - Counts `admin.diagnostics.counts` (section): 1 / 0 / 0 — **changed**
+    - Diagnostics `admin.diagnostics.header` (section): 1 / 0 / 0 — **changed**
       - Health endpoint `admin.diagnostics.header.health` (action): 1 / 0 / 0 — **changed**
       - Refresh `admin.diagnostics.header.refresh` (action): 1 / 0 / 0 — **changed**
-    - Recent indexing errors `admin.diagnostics.recent-errors` (element): 1 / 0 / 0
+    - Recent indexing errors `admin.diagnostics.recent-errors` (element): 1 / 0 / 0 — **changed**
     - Diagnostics report and package `admin.diagnostics.report` (behavior): 2 / 0 / 0 — **changed**
-    - Source folder policy `admin.diagnostics.source-policy` (section): 3 / 0 / 0
+    - Source folder policy `admin.diagnostics.source-policy` (section): 3 / 0 / 0 — **changed**
       - Configuration that allows the folders `admin.diagnostics.source-policy.fix-snippets` (element): 0 / 0 / 0 — **changed**
       - All registered folders comply with the source policy. `admin.diagnostics.source-policy.ok` (element): 0 / 0 / 0 — **changed**
-      - {0} registered folders violate the source policy and are not indexed `admin.diagnostics.source-policy.violations` (element): 0 / 0 / 0
-    - Storage & tools `admin.diagnostics.storage` (element): 2 / 0 / 0
+      - {0} registered folders violate the source policy and are not indexed `admin.diagnostics.source-policy.violations` (element): 0 / 0 / 0 — **changed**
+    - Storage & tools `admin.diagnostics.storage` (element): 2 / 0 / 0 — **changed**
     - System `admin.diagnostics.system` (element): 3 / 0 / 0 — **changed**
   - Logs `admin.logs` (page): 6 / 0 / 0 — **changed**
     - Delete logs `admin.logs.delete` (dialog): 3 / 0 / 0 — **changed**
-      - Delete `admin.logs.delete.confirm` (action): 3 / 0 / 0
-    - Send logs by e-mail `admin.logs.email` (dialog): 3 / 0 / 0
+      - Delete `admin.logs.delete.confirm` (action): 3 / 0 / 0 — **changed**
+    - Send logs by e-mail `admin.logs.email` (dialog): 3 / 0 / 0 — **changed**
     - Entries `admin.logs.entries` (element): 4 / 0 / 0 — **changed**
       - Entries shown `admin.logs.entries.footer` (element): 2 / 0 / 0 — **changed**
     - Log entry `admin.logs.entry` (dialog): 4 / 0 / 0 — **changed**
@@ -895,15 +895,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Reset filters `admin.logs.filters.reset` (action): 3 / 0 / 0 — **changed**
       - Search text `admin.logs.filters.text` (setting): 3 / 0 / 0 — **changed**
       - Time `admin.logs.filters.time` (setting): 5 / 0 / 0 — **changed**
-      - Trace id `admin.logs.filters.trace-id` (setting): 1 / 0 / 0
+      - Trace id `admin.logs.filters.trace-id` (setting): 1 / 0 / 0 — **changed**
       - User `admin.logs.filters.user` (setting): 1 / 0 / 0 — **changed**
       - Verify integrity `admin.logs.filters.verify` (action): 1 / 0 / 0 — **changed**
-    - Logs `admin.logs.header` (section): 2 / 0 / 0
+    - Logs `admin.logs.header` (section): 2 / 0 / 0 — **changed**
       - Export `admin.logs.header.export` (action): 2 / 0 / 0 — **changed**
       - Live tail `admin.logs.header.live-tail` (action): 2 / 0 / 0 — **changed**
-    - Logs are redacted `admin.logs.redaction` (behavior): 4 / 0 / 0
-    - Log store facts `admin.logs.store-facts` (element): 2 / 0 / 0
-    - Log streams `admin.logs.tabs` (section): 2 / 0 / 0
+    - Logs are redacted `admin.logs.redaction` (behavior): 4 / 0 / 0 — **changed**
+    - Log store facts `admin.logs.store-facts` (element): 2 / 0 / 0 — **changed**
+    - Log streams `admin.logs.tabs` (section): 2 / 0 / 0 — **changed**
   - Embedding models `admin.models` (page): 24 / 0 / 0 — **changed**
     - Embedding models `admin.models.access` (behavior): 6 / 0 / 0 — **changed**
     - Hardware `admin.models.hardware-tab` (section): 2 / 0 / 0 — **changed**
@@ -918,50 +918,50 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Automatic device throughput `admin.models.hardware-tab.calibration` (element): 12 / 0 / 0 — **changed**
       - Default for all models `admin.models.hardware-tab.default` (setting): 4 / 0 / 0 — **changed**
       - Default for all models `admin.models.hardware-tab.device-select` (behavior): 0 / 0 / 0 — **changed**
-      - DirectML `admin.models.hardware-tab.directml` (section): 0 / 0 / 0
-        - The redistributable cannot be installed here `admin.models.hardware-tab.directml.cannot-install` (element): 0 / 0 / 0
-        - Discard download `admin.models.hardware-tab.directml.discard` (action): 0 / 0 / 0
+      - DirectML `admin.models.hardware-tab.directml` (section): 0 / 0 / 0 — **changed**
+        - The redistributable cannot be installed here `admin.models.hardware-tab.directml.cannot-install` (element): 0 / 0 / 0 — **changed**
+        - Discard download `admin.models.hardware-tab.directml.discard` (action): 0 / 0 / 0 — **changed**
         - Download DirectML… `admin.models.hardware-tab.directml.download` (action): 0 / 0 / 0 — **changed**
-        - The DirectML redistributable {0} is installed `admin.models.hardware-tab.directml.installed` (element): 0 / 0 / 0
-        - License of the DirectML redistributable `admin.models.hardware-tab.directml.license-dialog` (dialog): 0 / 0 / 0
+        - The DirectML redistributable {0} is installed `admin.models.hardware-tab.directml.installed` (element): 0 / 0 / 0 — **changed**
+        - License of the DirectML redistributable `admin.models.hardware-tab.directml.license-dialog` (dialog): 0 / 0 / 0 — **changed**
           - Accept and install `admin.models.hardware-tab.directml.license-dialog.install` (action): 0 / 0 / 0 — **changed**
-        - This Windows provides DirectML {0}; GPU embeddings need {1} or newer. `admin.models.hardware-tab.directml.needed` (element): 0 / 0 / 0
+        - This Windows provides DirectML {0}; GPU embeddings need {1} or newer. `admin.models.hardware-tab.directml.needed` (element): 0 / 0 / 0 — **changed**
         - Remove DirectML `admin.models.hardware-tab.directml.remove` (action): 0 / 0 / 0 — **changed**
       - Try again `admin.models.hardware-tab.error` (element): 0 / 0 / 0 — **changed**
       - GPU sessions `admin.models.hardware-tab.gpu-sessions` (setting): 14 / 0 / 0 — **changed**
-      - GPU embeddings are not available `admin.models.hardware-tab.gpu-unavailable` (element): 0 / 0 / 0
+      - GPU embeddings are not available `admin.models.hardware-tab.gpu-unavailable` (element): 0 / 0 / 0 — **changed**
       - Detected GPUs `admin.models.hardware-tab.gpus` (section): 14 / 0 / 0 — **changed**
         - Detect again `admin.models.hardware-tab.gpus.detect-again` (action): 2 / 0 / 0 — **changed**
         - DirectML in use: {0} ({1}) `admin.models.hardware-tab.gpus.directml-in-use` (element): 0 / 0 / 0 — **changed**
-        - Detected GPUs `admin.models.hardware-tab.gpus.gpu` (element): 14 / 0 / 0
+        - Detected GPUs `admin.models.hardware-tab.gpus.gpu` (element): 14 / 0 / 0 — **changed**
         - No GPU detected. `admin.models.hardware-tab.gpus.none` (element): 0 / 0 / 0 — **changed**
         - Embeddings: {0} `admin.models.hardware-tab.gpus.unusable` (element): 0 / 0 / 0 — **changed**
       - How hardware choices work `admin.models.hardware-tab.how-it-works` (element): 0 / 0 / 0 — **changed**
       - Unload when idle `admin.models.hardware-tab.idle-unload` (setting): 5 / 0 / 0 — **changed**
-        - Unloaded after {0} min idle `admin.models.hardware-tab.idle-unload.automatic-unload` (behavior): 0 / 0 / 0
-        - Unloaded to free the GPU for {0} `admin.models.hardware-tab.idle-unload.gpu-sharing` (behavior): 0 / 0 / 0
-        - GPU sharing with the chat models is off `admin.models.hardware-tab.idle-unload.gpu-sharing-off` (element): 0 / 0 / 0
-      - Live usage `admin.models.hardware-tab.live-usage` (section): 2 / 0 / 0
-        - Live usage `admin.models.hardware-tab.live-usage.clock` (behavior): 0 / 0 / 0
-        - Live usage `admin.models.hardware-tab.live-usage.overall` (element): 0 / 0 / 0
+        - Unloaded after {0} min idle `admin.models.hardware-tab.idle-unload.automatic-unload` (behavior): 0 / 0 / 0 — **changed**
+        - Unloaded to free the GPU for {0} `admin.models.hardware-tab.idle-unload.gpu-sharing` (behavior): 0 / 0 / 0 — **changed**
+        - GPU sharing with the chat models is off `admin.models.hardware-tab.idle-unload.gpu-sharing-off` (element): 0 / 0 / 0 — **changed**
+      - Live usage `admin.models.hardware-tab.live-usage` (section): 2 / 0 / 0 — **changed**
+        - Live usage `admin.models.hardware-tab.live-usage.clock` (behavior): 0 / 0 / 0 — **changed**
+        - Live usage `admin.models.hardware-tab.live-usage.overall` (element): 0 / 0 / 0 — **changed**
         - Live usage `admin.models.hardware-tab.live-usage.profile-block` (section): 1 / 0 / 0 — **changed**
-          - Database writes `admin.models.hardware-tab.live-usage.profile-block.db-writes` (element): 0 / 0 / 0
-          - GPU load `admin.models.hardware-tab.live-usage.profile-block.gpu-load` (element): 0 / 0 / 0
-          - Memory `admin.models.hardware-tab.live-usage.profile-block.memory` (element): 0 / 0 / 0
-          - CPU (process) `admin.models.hardware-tab.live-usage.profile-block.process-cpu` (element): 0 / 0 / 0
-          - Projects indexing with it `admin.models.hardware-tab.live-usage.profile-block.projects` (element): 0 / 0 / 0
-          - Runs on `admin.models.hardware-tab.live-usage.profile-block.server` (element): 0 / 0 / 0
+          - Database writes `admin.models.hardware-tab.live-usage.profile-block.db-writes` (element): 0 / 0 / 0 — **changed**
+          - GPU load `admin.models.hardware-tab.live-usage.profile-block.gpu-load` (element): 0 / 0 / 0 — **changed**
+          - Memory `admin.models.hardware-tab.live-usage.profile-block.memory` (element): 0 / 0 / 0 — **changed**
+          - CPU (process) `admin.models.hardware-tab.live-usage.profile-block.process-cpu` (element): 0 / 0 / 0 — **changed**
+          - Projects indexing with it `admin.models.hardware-tab.live-usage.profile-block.projects` (element): 0 / 0 / 0 — **changed**
+          - Runs on `admin.models.hardware-tab.live-usage.profile-block.server` (element): 0 / 0 / 0 — **changed**
       - In progress `admin.models.hardware-tab.loading` (element): 0 / 0 / 0 — **changed**
       - NPU `admin.models.hardware-tab.npu` (section): 12 / 0 / 0 — **changed**
         - Detect NPUs `admin.models.hardware-tab.npu.detect` (action): 12 / 0 / 0 — **changed**
         - NPU `admin.models.hardware-tab.npu.device` (element): 12 / 0 / 0 — **changed**
-        - Models on the NPU `admin.models.hardware-tab.npu.models` (element): 12 / 0 / 0
+        - Models on the NPU `admin.models.hardware-tab.npu.models` (element): 12 / 0 / 0 — **changed**
           - Model `admin.models.hardware-tab.npu.model` (element): 12 / 0 / 0 — **changed**
             - Forget the preparation `admin.models.hardware-tab.npu.model.forget` (action): 12 / 0 / 0 — **changed**
             - Prepare for the NPU `admin.models.hardware-tab.npu.model.prepare` (action): 12 / 0 / 0 — **changed**
         - Your NPU can run this model. NPU acceleration is provided by a plugin. `admin.models.hardware-tab.npu.plugin` (element): 12 / 0 / 0 — **changed**
           - Open in the plugin store `admin.models.hardware-tab.npu.plugin.open` (action): 12 / 0 / 0 — **changed**
-        - NPU execution providers `admin.models.hardware-tab.npu.providers` (element): 12 / 0 / 0
+        - NPU execution providers `admin.models.hardware-tab.npu.providers` (element): 12 / 0 / 0 — **changed**
           - Execution provider `admin.models.hardware-tab.npu.provider` (element): 12 / 0 / 0 — **changed**
             - Install NPU support for {0} `admin.models.hardware-tab.npu.provider.install` (action): 12 / 0 / 0 — **changed**
         - Trial: {0} days left `admin.models.hardware-tab.npu.trial` (element): 12 / 0 / 0 — **changed**
@@ -970,17 +970,17 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Embedding profiles `admin.models.hardware-tab.profiles` (section): 14 / 0 / 0 — **changed**
         - Cancel loading `admin.models.hardware-tab.profiles.cancel-load` (action): 12 / 0 / 0 — **changed**
         - Check vectors now `admin.models.hardware-tab.profiles.check-vectors` (action): 12 / 0 / 0 — **changed**
-        - Loading on the GPU failed. `admin.models.hardware-tab.profiles.fallback` (behavior): 0 / 0 / 0
+        - Loading on the GPU failed. `admin.models.hardware-tab.profiles.fallback` (behavior): 0 / 0 / 0 — **changed**
         - Hardware of {0} `admin.models.hardware-tab.profiles.hardware` (setting): 3 / 0 / 0 — **changed**
         - Hardware limits (embedding model) `admin.models.hardware-tab.profiles.hardware-limits` (action): 13 / 0 / 0 — **changed**
-          - Hardware limits of a embedding model `admin.models.hardware-tab.profiles.hardware-limits.dialog` (dialog): 12 / 0 / 0
+          - Hardware limits of a embedding model `admin.models.hardware-tab.profiles.hardware-limits.dialog` (dialog): 12 / 0 / 0 — **changed**
             - Custom settings for this model `admin.models.hardware-tab.profiles.hardware-limits.custom` (setting): 0 / 0 / 0 — **changed**
-            - Limit per device (model) `admin.models.hardware-tab.profiles.hardware-limits.device-limit` (setting): 0 / 0 / 0
-            - Use the NPU for this model `admin.models.hardware-tab.profiles.hardware-limits.npu` (setting): 0 / 0 / 0
-              - NPU acceleration `admin.models.hardware-tab.profiles.hardware-limits.npu.plugin` (dialog): 0 / 0 / 0
-                - Cancel `admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel` (action): 0 / 0 / 0
-                - Open in the plugin store `admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.open` (action): 0 / 0 / 0
-            - Save hardware limits `admin.models.hardware-tab.profiles.hardware-limits.save` (action): 0 / 0 / 0
+            - Limit per device (model) `admin.models.hardware-tab.profiles.hardware-limits.device-limit` (setting): 0 / 0 / 0 — **changed**
+            - Use the NPU for this model `admin.models.hardware-tab.profiles.hardware-limits.npu` (setting): 0 / 0 / 0 — **changed**
+              - NPU acceleration `admin.models.hardware-tab.profiles.hardware-limits.npu.plugin` (dialog): 0 / 0 / 0 — **changed**
+                - Cancel `admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.cancel` (action): 0 / 0 / 0 — **changed**
+                - Open in the plugin store `admin.models.hardware-tab.profiles.hardware-limits.npu.plugin.open` (action): 0 / 0 / 0 — **changed**
+            - Save hardware limits `admin.models.hardware-tab.profiles.hardware-limits.save` (action): 0 / 0 / 0 — **changed**
         - Load now `admin.models.hardware-tab.profiles.load-now` (action): 0 / 0 / 0 — **changed**
         - Planned `admin.models.hardware-tab.profiles.planned` (element): 0 / 0 / 0 — **changed**
         - Re-embed on {0} `admin.models.hardware-tab.profiles.re-embed` (action): 12 / 0 / 0 — **changed**
@@ -1003,13 +1003,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - When are vectors embedded again? `admin.models.hardware-tab.vector-consistency.when-re-embedded` (element): 14 / 0 / 0 — **changed**
       - Linux Vulkan driver installation `admin.models.hardware-tab.vulkan-driver` (section): 12 / 0 / 0 — **changed**
         - NVIDIA Vulkan diagnostic `admin.models.hardware-tab.vulkan-driver.nvidia` (section): 12 / 0 / 0 — **changed**
-    - Models `admin.models.models-tab` (section): 0 / 0 / 0
+    - Models `admin.models.models-tab` (section): 0 / 0 / 0 — **changed**
       - Model catalog `admin.models.models-tab.catalog` (section): 14 / 0 / 0 — **changed**
         - Alternatives `admin.models.models-tab.catalog.alternatives` (element): 2 / 0 / 0 — **changed**
         - Index automatically after a model download `admin.models.models-tab.catalog.auto-index` (behavior): 0 / 0 / 0 — **changed**
         - Model catalog `admin.models.models-tab.catalog.card` (section): 2 / 0 / 0 — **changed**
           - On this machine `admin.models.models-tab.catalog.card.compatibility` (element): 6 / 0 / 0 — **changed**
-            - About {0} `admin.models.models-tab.catalog.card.compatibility.chip-hint` (element): 0 / 0 / 0
+            - About {0} `admin.models.models-tab.catalog.card.compatibility.chip-hint` (element): 0 / 0 / 0 — **changed**
           - Default model `admin.models.models-tab.catalog.card.default-badge` (element): 4 / 0 / 0 — **changed**
           - Delete files `admin.models.models-tab.catalog.card.delete` (action): 4 / 0 / 0 — **changed**
           - Model catalog `admin.models.models-tab.catalog.card.description` (element): 4 / 0 / 0 — **changed**
@@ -1026,24 +1026,24 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - In use `admin.models.models-tab.catalog.card.in-use-badge` (element): 2 / 0 / 0 — **changed**
           - License acceptance required `admin.models.models-tab.catalog.card.license-badge` (element): 2 / 0 / 0 — **changed**
           - Live usage `admin.models.models-tab.catalog.card.live-status` (element): 2 / 0 / 0 — **changed**
-            - Indexing `admin.models.models-tab.catalog.card.live-status.activity` (element): 0 / 0 / 0
-            - Runs on `admin.models.models-tab.catalog.card.live-status.device` (element): 0 / 0 / 0
-            - Details on the Hardware tab `admin.models.models-tab.catalog.card.live-status.hardware-link` (action): 0 / 0 / 0
-            - Unloaded after {0} min idle `admin.models.models-tab.catalog.card.live-status.note` (element): 0 / 0 / 0
+            - Indexing `admin.models.models-tab.catalog.card.live-status.activity` (element): 0 / 0 / 0 — **changed**
+            - Runs on `admin.models.models-tab.catalog.card.live-status.device` (element): 0 / 0 / 0 — **changed**
+            - Details on the Hardware tab `admin.models.models-tab.catalog.card.live-status.hardware-link` (action): 0 / 0 / 0 — **changed**
+            - Unloaded after {0} min idle `admin.models.models-tab.catalog.card.live-status.note` (element): 0 / 0 / 0 — **changed**
             - Profile `admin.models.models-tab.catalog.card.live-status.profile-name` (element): 3 / 0 / 0 — **changed**
-            - Unload `admin.models.models-tab.catalog.card.live-status.unload` (action): 0 / 0 / 0
+            - Unload `admin.models.models-tab.catalog.card.live-status.unload` (action): 0 / 0 / 0 — **changed**
           - Model catalog `admin.models.models-tab.catalog.card.name` (element): 2 / 0 / 0 — **changed**
           - Fastest `admin.models.models-tab.catalog.card.recommendation-badge` (element): 4 / 0 / 0 — **changed**
           - Fastest here: {0} `admin.models.models-tab.catalog.card.speed` (element): 4 / 0 / 0 — **changed**
-            - Show all devices `admin.models.models-tab.catalog.card.speed.all-devices` (element): 0 / 0 / 0
-            - Measured here `admin.models.models-tab.catalog.card.speed.confidence` (element): 0 / 0 / 0
-            - Measured here `admin.models.models-tab.catalog.card.speed.measurement` (behavior): 0 / 0 / 0
-            - Typical project `admin.models.models-tab.catalog.card.speed.typical-project` (behavior): 0 / 0 / 0
+            - Show all devices `admin.models.models-tab.catalog.card.speed.all-devices` (element): 0 / 0 / 0 — **changed**
+            - Measured here `admin.models.models-tab.catalog.card.speed.confidence` (element): 0 / 0 / 0 — **changed**
+            - Measured here `admin.models.models-tab.catalog.card.speed.measurement` (behavior): 0 / 0 / 0 — **changed**
+            - Typical project `admin.models.models-tab.catalog.card.speed.typical-project` (behavior): 0 / 0 / 0 — **changed**
           - Installed `admin.models.models-tab.catalog.card.status` (element): 4 / 0 / 0 — **changed**
           - Use this model `admin.models.models-tab.catalog.card.use` (action): 2 / 0 / 0 — **changed**
           - Verify `admin.models.models-tab.catalog.card.verify` (action): 4 / 0 / 0 — **changed**
           - Verify `admin.models.models-tab.catalog.card.verify-result` (element): 4 / 0 / 0 — **changed**
-        - Download `admin.models.models-tab.catalog.download-lifecycle` (behavior): 0 / 0 / 0
+        - Download `admin.models.models-tab.catalog.download-lifecycle` (behavior): 0 / 0 / 0 — **changed**
         - Model download finished. `admin.models.models-tab.catalog.download-polling` (behavior): 0 / 0 / 0 — **changed**
         - Model catalog `admin.models.models-tab.catalog.intro` (element): 2 / 0 / 0 — **changed**
       - Changing a profile's model or provider requires new embeddings. `admin.models.models-tab.change-hint` (element): 2 / 0 / 0 — **changed**
@@ -1055,20 +1055,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Download progress `admin.models.models-tab.huggingface.download.progress` (element): 0 / 0 / 0 — **changed**
           - Resume `admin.models.models-tab.huggingface.download.resume` (action): 0 / 0 / 0 — **changed**
           - Downloading `admin.models.models-tab.huggingface.download.state` (element): 0 / 0 / 0 — **changed**
-        - Installed from Hugging Face `admin.models.models-tab.huggingface.installed` (section): 1 / 0 / 0
+        - Installed from Hugging Face `admin.models.models-tab.huggingface.installed` (section): 1 / 0 / 0 — **changed**
           - License acceptance required `admin.models.models-tab.huggingface.installed.badges` (element): 0 / 0 / 0 — **changed**
-          - On this machine `admin.models.models-tab.huggingface.installed.compatibility` (element): 1 / 0 / 0
+          - On this machine `admin.models.models-tab.huggingface.installed.compatibility` (element): 1 / 0 / 0 — **changed**
           - Delete files `admin.models.models-tab.huggingface.installed.delete` (action): 1 / 0 / 0 — **changed**
           - Installed from Hugging Face `admin.models.models-tab.huggingface.installed.facts` (element): 1 / 0 / 0 — **changed**
-          - Expected indexing speed `admin.models.models-tab.huggingface.installed.speed` (element): 1 / 0 / 0
+          - Expected indexing speed `admin.models.models-tab.huggingface.installed.speed` (element): 1 / 0 / 0 — **changed**
           - Trial inference passed · {0} `admin.models.models-tab.huggingface.installed.trial` (element): 1 / 0 / 0 — **changed**
           - Use this model `admin.models.models-tab.huggingface.installed.use` (action): 3 / 0 / 0 — **changed**
           - Verify `admin.models.models-tab.huggingface.installed.verify` (action): 1 / 0 / 0 — **changed**
         - Embedding models from Hugging Face `admin.models.models-tab.huggingface.live-updates` (behavior): 0 / 0 / 0 — **changed**
-        - A download mirror is configured `admin.models.models-tab.huggingface.mirror-note` (element): 0 / 0 / 0
+        - A download mirror is configured `admin.models.models-tab.huggingface.mirror-note` (element): 0 / 0 / 0 — **changed**
         - No model from Hugging Face is installed yet. `admin.models.models-tab.huggingface.none` (element): 0 / 0 / 0 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.open-search` (action): 3 / 0 / 0 — **changed**
-        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 0
+        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 0 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.search-dialog` (dialog): 3 / 0 / 0 — **changed**
           - Of {1} results, {0} match the filters `admin.models.models-tab.huggingface.search-dialog.count` (element): 0 / 0 / 0 — **changed**
           - Compatibility on this server `admin.models.models-tab.huggingface.search-dialog.details` (section): 0 / 0 / 0 — **changed**
@@ -1079,7 +1079,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Download {0} · {1} `admin.models.models-tab.huggingface.search-dialog.details.download` (action): 0 / 0 / 0 — **changed**
             - Pinned commit `admin.models.models-tab.huggingface.search-dialog.details.facts` (element): 3 / 0 / 0 — **changed**
             - ONNX file `admin.models.models-tab.huggingface.search-dialog.details.file` (element): 0 / 0 / 0 — **changed**
-            - This repository is gated `admin.models.models-tab.huggingface.search-dialog.details.gated` (element): 0 / 0 / 0
+            - This repository is gated `admin.models.models-tab.huggingface.search-dialog.details.gated` (element): 0 / 0 / 0 — **changed**
             - I have read and accept the {0}. `admin.models.models-tab.huggingface.search-dialog.details.license` (element): 0 / 0 / 0 — **changed**
             - Expected indexing speed `admin.models.models-tab.huggingface.search-dialog.details.speed` (element): 1 / 0 / 0 — **changed**
             - Compatible: the built-in provider can run this file. `admin.models.models-tab.huggingface.search-dialog.details.verdict` (element): 1 / 0 / 0 — **changed**
@@ -1091,11 +1091,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Precision `admin.models.models-tab.huggingface.search-dialog.filters.precision` (element): 1 / 0 / 0 — **changed**
             - Sort by `admin.models.models-tab.huggingface.search-dialog.filters.sort` (element): 1 / 0 / 0 — **changed**
           - Search embedding models `admin.models.models-tab.huggingface.search-dialog.hit` (section): 14 / 0 / 0 — **changed**
-            - Permissive · {0} `admin.models.models-tab.huggingface.search-dialog.hit.badges` (element): 0 / 0 / 0
+            - Permissive · {0} `admin.models.models-tab.huggingface.search-dialog.hit.badges` (element): 0 / 0 / 0 — **changed**
             - Check compatibility `admin.models.models-tab.huggingface.search-dialog.hit.check` (action): 2 / 0 / 0 — **changed**
-            - Downloads · likes `admin.models.models-tab.huggingface.search-dialog.hit.specs` (element): 0 / 0 / 0
-            - Expected indexing speed `admin.models.models-tab.huggingface.search-dialog.hit.speed` (element): 0 / 0 / 0
-            - ONNX file `admin.models.models-tab.huggingface.search-dialog.hit.variants` (element): 0 / 0 / 0
+            - Downloads · likes `admin.models.models-tab.huggingface.search-dialog.hit.specs` (element): 0 / 0 / 0 — **changed**
+            - Expected indexing speed `admin.models.models-tab.huggingface.search-dialog.hit.speed` (element): 0 / 0 / 0 — **changed**
+            - ONNX file `admin.models.models-tab.huggingface.search-dialog.hit.variants` (element): 0 / 0 / 0 — **changed**
           - Search embedding models `admin.models.models-tab.huggingface.search-dialog.query` (element): 2 / 0 / 0 — **changed**
           - Search `admin.models.models-tab.huggingface.search-dialog.search` (action): 2 / 0 / 0 — **changed**
           - Show models ContextIndex cannot use `admin.models.models-tab.huggingface.search-dialog.show-unusable` (setting): 13 / 0 / 0 — **changed**
@@ -1104,7 +1104,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Suggested search `admin.models.models-tab.huggingface.search-dialog.start.suggestion` (action): 3 / 0 / 0 — **changed**
           - Unavailable embedding export `admin.models.models-tab.huggingface.search-dialog.unusable-reason` (element): 13 / 0 / 0 — **changed**
         - Request support for this model `admin.models.models-tab.huggingface.support-request` (action): 14 / 0 / 0 — **changed**
-      - License of {0} `admin.models.models-tab.license-dialog` (dialog): 1 / 0 / 0
+      - License of {0} `admin.models.models-tab.license-dialog` (dialog): 1 / 0 / 0 — **changed**
         - Accept and download `admin.models.models-tab.license-dialog.accept-and-download` (action): 3 / 0 / 0 — **changed**
       - Edit embedding profile `admin.models.models-tab.profile-dialog` (dialog): 4 / 0 / 0 — **changed**
         - Allow remote endpoint `admin.models.models-tab.profile-dialog.allow-remote` (setting): 0 / 0 / 0 — **changed**
@@ -1124,7 +1124,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Save `admin.models.models-tab.profile-dialog.save` (action): 3 / 0 / 0 — **changed**
       - Embedding profiles `admin.models.models-tab.profiles` (section): 19 / 0 / 0 — **changed**
         - Delete `admin.models.models-tab.profiles.delete` (action): 6 / 0 / 0 — **changed**
-        - Edit `admin.models.models-tab.profiles.edit` (action): 5 / 0 / 0
+        - Edit `admin.models.models-tab.profiles.edit` (action): 5 / 0 / 0 — **changed**
         - No embedding profiles. `admin.models.models-tab.profiles.empty` (element): 0 / 0 / 0 — **changed**
         - Endpoint `admin.models.models-tab.profiles.endpoint` (element): 4 / 0 / 0 — **changed**
         - Model `admin.models.models-tab.profiles.model` (element): 7 / 0 / 0 — **changed**
@@ -1138,40 +1138,40 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Status `admin.models.models-tab.profiles.status` (element): 6 / 0 / 0 — **changed**
         - Test `admin.models.models-tab.profiles.test` (action): 4 / 0 / 0 — **changed**
         - Vectors: {0} `admin.models.models-tab.profiles.vector-space` (element): 16 / 0 / 0 — **changed**
-      - Use {0} `admin.models.models-tab.use-dialog` (dialog): 3 / 0 / 0
+      - Use {0} `admin.models.models-tab.use-dialog` (dialog): 3 / 0 / 0 — **changed**
         - Apply `admin.models.models-tab.use-dialog.apply` (action): 3 / 0 / 0 — **changed**
         - Vector size `admin.models.models-tab.use-dialog.dimensions` (setting): 1 / 0 / 0 — **changed**
         - The model is not installed yet. `admin.models.models-tab.use-dialog.not-installed` (element): 1 / 0 / 0 — **changed**
         - {0} projects will use this model: {1} `admin.models.models-tab.use-dialog.preview` (element): 1 / 0 / 0 — **changed**
         - Re-embed now (queue indexing runs for the affected projects) `admin.models.models-tab.use-dialog.reembed` (setting): 1 / 0 / 0 — **changed**
         - Make it the system default (all projects without an own profile) `admin.models.models-tab.use-dialog.set-default` (setting): 1 / 0 / 0 — **changed**
-    - New profile `admin.models.new-profile` (action): 4 / 0 / 0
+    - New profile `admin.models.new-profile` (action): 4 / 0 / 0 — **changed**
     - Embedding models of the projects `admin.models.projects-tab` (section): 7 / 0 / 0 — **changed**
-      - Change all projects `admin.models.projects-tab.change-all` (action): 1 / 0 / 0
+      - Change all projects `admin.models.projects-tab.change-all` (action): 1 / 0 / 0 — **changed**
       - Change the embedding model of {0} `admin.models.projects-tab.change-dialog` (dialog): 1 / 0 / 0 — **changed**
         - Change model `admin.models.projects-tab.change-dialog.apply` (action): 6 / 0 / 0 — **changed**
-        - Continue `admin.models.projects-tab.change-dialog.continue` (action): 0 / 0 / 0
-        - New embedding model `admin.models.projects-tab.change-dialog.picker` (section): 1 / 0 / 0
-          - Current `admin.models.projects-tab.change-dialog.picker.choice` (element): 0 / 0 / 0
-          - Download `admin.models.projects-tab.change-dialog.picker.download-link` (action): 0 / 0 / 0
-          - Follow the system default `admin.models.projects-tab.change-dialog.picker.follow-default` (element): 0 / 0 / 0
-          - Pin {0} `admin.models.projects-tab.change-dialog.picker.pin-default` (element): 0 / 0 / 0
+        - Continue `admin.models.projects-tab.change-dialog.continue` (action): 0 / 0 / 0 — **changed**
+        - New embedding model `admin.models.projects-tab.change-dialog.picker` (section): 1 / 0 / 0 — **changed**
+          - Current `admin.models.projects-tab.change-dialog.picker.choice` (element): 0 / 0 / 0 — **changed**
+          - Download `admin.models.projects-tab.change-dialog.picker.download-link` (action): 0 / 0 / 0 — **changed**
+          - Follow the system default `admin.models.projects-tab.change-dialog.picker.follow-default` (element): 0 / 0 / 0 — **changed**
+          - Pin {0} `admin.models.projects-tab.change-dialog.picker.pin-default` (element): 0 / 0 / 0 — **changed**
         - Choose a model to see which projects change `admin.models.projects-tab.change-dialog.preview` (element): 1 / 0 / 0 — **changed**
-        - Re-embed now (queue indexing runs for the affected projects) `admin.models.projects-tab.change-dialog.reembed` (setting): 0 / 0 / 0
+        - Re-embed now (queue indexing runs for the affected projects) `admin.models.projects-tab.change-dialog.reembed` (setting): 0 / 0 / 0 — **changed**
         - Projects to change `admin.models.projects-tab.change-dialog.scope` (setting): 0 / 0 / 0 — **changed**
-      - Change selected ({0}) `admin.models.projects-tab.change-selected` (action): 1 / 0 / 0
+      - Change selected ({0}) `admin.models.projects-tab.change-selected` (action): 1 / 0 / 0 — **changed**
       - Confirm: change all projects `admin.models.projects-tab.confirm-dialog` (dialog): 0 / 0 / 0 — **changed**
         - Change all projects `admin.models.projects-tab.confirm-dialog.apply` (action): 1 / 0 / 0 — **changed**
         - Back `admin.models.projects-tab.confirm-dialog.back` (action): 0 / 0 / 0 — **changed**
       - {0} of {1} projects `admin.models.projects-tab.count` (element): 0 / 0 / 0 — **changed**
       - Model `admin.models.projects-tab.model-filter` (element): 7 / 0 / 0 — **changed**
       - Search projects `admin.models.projects-tab.search` (element): 2 / 0 / 0 — **changed**
-      - Embedding models of the projects `admin.models.projects-tab.table` (section): 1 / 0 / 0
-        - Change model `admin.models.projects-tab.table.change` (action): 2 / 0 / 0
+      - Embedding models of the projects `admin.models.projects-tab.table` (section): 1 / 0 / 0 — **changed**
+        - Change model `admin.models.projects-tab.table.change` (action): 2 / 0 / 0 — **changed**
         - Dimensions `admin.models.projects-tab.table.dimensions` (element): 0 / 0 / 0 — **changed**
         - No projects yet. `admin.models.projects-tab.table.empty` (element): 0 / 0 / 0 — **changed**
         - Try again `admin.models.projects-tab.table.error` (element): 0 / 0 / 0 — **changed**
-        - Last indexing `admin.models.projects-tab.table.last-indexing` (element): 0 / 0 / 0
+        - Last indexing `admin.models.projects-tab.table.last-indexing` (element): 0 / 0 / 0 — **changed**
         - Embedding models of the projects `admin.models.projects-tab.table.loading` (element): 2 / 0 / 0 — **changed**
         - Embedding model `admin.models.projects-tab.table.model` (element): 2 / 0 / 0 — **changed**
         - Embedding models of the projects `admin.models.projects-tab.table.narrow-layout` (behavior): 1 / 0 / 0 — **changed**
@@ -1182,9 +1182,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Models tab `admin.models.tab.models` (element): 6 / 0 / 0 — **changed**
     - Providers tab `admin.models.tab.providers` (element): 7 / 0 / 0 — **changed**
     - Vector-spaces tab `admin.models.tab.vector-spaces` (element): 6 / 0 / 0 — **changed**
-    - Embedding models `admin.models.tabs` (behavior): 6 / 0 / 0
+    - Embedding models `admin.models.tabs` (behavior): 6 / 0 / 0 — **changed**
   - Monitoring settings `admin.monitoring` (page): 10 / 0 / 0 — **changed**
-    - Alert thresholds `admin.monitoring.alerts` (section): 2 / 0 / 0
+    - Alert thresholds `admin.monitoring.alerts` (section): 2 / 0 / 0 — **changed**
       - HTTP API error rate (15 min) `admin.monitoring.alerts.api-error-rate` (setting): 7 / 0 / 0 — **changed**
       - Minimum requests for the error rate `admin.monitoring.alerts.api-minimum-requests` (setting): 7 / 0 / 0 — **changed**
       - Host CPU (5-minute average) `admin.monitoring.alerts.cpu` (setting): 7 / 0 / 0 — **changed**
@@ -1192,12 +1192,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Free disk space below `admin.monitoring.alerts.disk-free` (setting): 7 / 0 / 0 — **changed**
       - Check free space on all volumes `admin.monitoring.alerts.disk-free-all` (setting): 7 / 0 / 0 — **changed**
       - Raise alerts `admin.monitoring.alerts.enabled` (setting): 7 / 0 / 0 — **changed**
-      - GPU memory warning `admin.monitoring.alerts.gpu-memory` (setting): 7 / 0 / 0
+      - GPU memory warning `admin.monitoring.alerts.gpu-memory` (setting): 7 / 0 / 0 — **changed**
       - Rejected MCP requests (15 min) `admin.monitoring.alerts.mcp-auth-failures` (setting): 7 / 0 / 0 — **changed**
       - Host memory `admin.monitoring.alerts.memory` (setting): 7 / 0 / 0 — **changed**
       - Network error warning `admin.monitoring.alerts.network-errors` (setting): 7 / 0 / 0 — **changed**
       - Rate-limited requests (15 min) `admin.monitoring.alerts.rate-limited` (setting): 7 / 0 / 0 — **changed**
-      - Alert rules and notifications raised `admin.monitoring.alerts.rules` (behavior): 4 / 0 / 0
+      - Alert rules and notifications raised `admin.monitoring.alerts.rules` (behavior): 4 / 0 / 0 — **changed**
       - Slow request threshold (P95) `admin.monitoring.alerts.slow-request` (setting): 7 / 0 / 0 — **changed**
       - Index is stale after `admin.monitoring.alerts.stale-index` (setting): 7 / 0 / 0 — **changed**
       - Temperature warning `admin.monitoring.alerts.temperature` (setting): 7 / 0 / 0 — **changed**
@@ -1210,7 +1210,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Monitoring settings `admin.monitoring.header` (section): 1 / 0 / 0 — **changed**
       - Download diagnostics package `admin.monitoring.header.diagnostics-package` (action): 1 / 0 / 0 — **changed**
     - Loading `admin.monitoring.loading` (element): 0 / 0 / 0 — **changed**
-    - Maintenance `admin.monitoring.maintenance` (section): 2 / 0 / 0
+    - Maintenance `admin.monitoring.maintenance` (section): 2 / 0 / 0 — **changed**
       - Daily maintenance `admin.monitoring.maintenance.daily` (behavior): 4 / 0 / 0 — **changed**
       - Evaluate alerts now `admin.monitoring.maintenance.evaluate-alerts` (action): 2 / 0 / 0 — **changed**
       - Run retention now `admin.monitoring.maintenance.run-retention` (action): 2 / 0 / 0 — **changed**
@@ -1227,26 +1227,26 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Daily rollups `admin.monitoring.retention.resource.daily` (setting): 7 / 0 / 0 — **changed**
         - Hourly rollups `admin.monitoring.retention.resource.hourly` (setting): 7 / 0 / 0 — **changed**
         - Minute buckets `admin.monitoring.retention.resource.minute` (setting): 7 / 0 / 0 — **changed**
-      - Estimated storage `admin.monitoring.retention.storage-estimate` (element): 2 / 0 / 0
+      - Estimated storage `admin.monitoring.retention.storage-estimate` (element): 2 / 0 / 0 — **changed**
         - Storage estimate rows per page `admin.monitoring.retention.storage-estimate.page-size` (element): 3 / 0 / 0 — **changed**
     - Save changes `admin.monitoring.save-bar` (section): 1 / 0 / 0 — **changed**
       - Unsaved changes `admin.monitoring.save-bar.changed` (element): 1 / 0 / 0 — **changed**
       - Discard changes `admin.monitoring.save-bar.discard` (action): 1 / 0 / 0 — **changed**
       - Review validation errors `admin.monitoring.save-bar.errors` (action): 0 / 0 / 0 — **changed**
-      - Save `admin.monitoring.save-bar.save` (action): 1 / 0 / 0
+      - Save `admin.monitoring.save-bar.save` (action): 1 / 0 / 0 — **changed**
     - Validation of the settings form `admin.monitoring.validation` (behavior): 0 / 0 / 0 — **changed**
   - Notifications `admin.notifications` (page): 23 / 0 / 0 — **changed**
     - Screen reader announcements `admin.notifications.announcer` (behavior): 0 / 0 / 0 — **changed**
-    - Delivery behaviour `admin.notifications.behaviors` (section): 0 / 0 / 0
-      - Administrative changes notify administrators `admin.notifications.behaviors.admin-change` (behavior): 0 / 0 / 0
-      - No duplicates in the bell `admin.notifications.behaviors.in-app-dedup` (behavior): 0 / 0 / 0
-      - Durable outbox and dispatcher `admin.notifications.behaviors.outbox` (behavior): 0 / 0 / 0
+    - Delivery behaviour `admin.notifications.behaviors` (section): 0 / 0 / 0 — **changed**
+      - Administrative changes notify administrators `admin.notifications.behaviors.admin-change` (behavior): 0 / 0 / 0 — **changed**
+      - No duplicates in the bell `admin.notifications.behaviors.in-app-dedup` (behavior): 0 / 0 / 0 — **changed**
+      - Durable outbox and dispatcher `admin.notifications.behaviors.outbox` (behavior): 0 / 0 / 0 — **changed**
       - Administrator only `admin.notifications.behaviors.permission` (behavior): 9 / 0 / 0 — **changed**
-      - Quiet hours `admin.notifications.behaviors.quiet-hours` (behavior): 0 / 0 / 0
-      - Secrets are write-only `admin.notifications.behaviors.secrets` (behavior): 0 / 0 / 0
-      - Settings cache `admin.notifications.behaviors.settings-cache` (behavior): 0 / 0 / 0
+      - Quiet hours `admin.notifications.behaviors.quiet-hours` (behavior): 0 / 0 / 0 — **changed**
+      - Secrets are write-only `admin.notifications.behaviors.secrets` (behavior): 0 / 0 / 0 — **changed**
+      - Settings cache `admin.notifications.behaviors.settings-cache` (behavior): 0 / 0 / 0 — **changed**
       - Webhook SSRF protection `admin.notifications.behaviors.webhook-target-guard` (behavior): 0 / 0 / 0 — **changed**
-      - Who receives what `admin.notifications.behaviors.who-receives` (behavior): 0 / 0 / 0
+      - Who receives what `admin.notifications.behaviors.who-receives` (behavior): 0 / 0 / 0 — **changed**
     - Search `admin.notifications.channel-search` (setting): 11 / 0 / 0 — **changed**
     - Channels `admin.notifications.channels` (section): 5 / 0 / 0 — **changed**
       - Delivery `admin.notifications.channels.delivery` (section): 3 / 0 / 0 — **changed**
@@ -1263,7 +1263,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Password `admin.notifications.channels.email.password` (setting): 8 / 0 / 0 — **changed**
         - Password reset by e-mail `admin.notifications.channels.email.password-reset` (setting): 8 / 0 / 0 — **changed**
         - Port `admin.notifications.channels.email.port` (setting): 8 / 0 / 0 — **changed**
-        - Remove the stored secret `admin.notifications.channels.email.remove-secret` (setting): 8 / 0 / 0
+        - Remove the stored secret `admin.notifications.channels.email.remove-secret` (setting): 8 / 0 / 0 — **changed**
         - Connection security `admin.notifications.channels.email.security` (setting): 8 / 0 / 0 — **changed**
         - Send test e-mail `admin.notifications.channels.email.send-test` (action): 3 / 0 / 0 — **changed**
         - Test recipient `admin.notifications.channels.email.test-recipient` (element): 8 / 0 / 0 — **changed**
@@ -1294,7 +1294,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Allow http `admin.notifications.channels.webhooks.allow-http` (setting): 8 / 0 / 0 — **changed**
         - Allow internal webhook targets `admin.notifications.channels.webhooks.allow-internal` (setting): 8 / 0 / 0 — **changed**
         - Allow personal webhooks `admin.notifications.channels.webhooks.allow-personal` (setting): 8 / 0 / 0 — **changed**
-        - Internal targets warning `admin.notifications.channels.webhooks.internal-warning` (element): 0 / 0 / 0
+        - Internal targets warning `admin.notifications.channels.webhooks.internal-warning` (element): 0 / 0 / 0 — **changed**
         - System webhooks `admin.notifications.channels.webhooks.system-webhooks` (section): 3 / 0 / 0 — **changed**
           - Add webhook `admin.notifications.channels.webhooks.system-webhooks.add` (action): 3 / 0 / 0 — **changed**
           - Delete `admin.notifications.channels.webhooks.system-webhooks.delete` (action): 3 / 0 / 0 — **changed**
@@ -1305,7 +1305,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Webhook test result `admin.notifications.channels.webhooks.system-webhooks.test-result` (element): 1 / 0 / 0 — **changed**
         - Timeout `admin.notifications.channels.webhooks.timeout` (setting): 8 / 0 / 0 — **changed**
     - Open the delivery log directly `admin.notifications.deep-link-log` (behavior): 6 / 0 / 0 — **changed**
-    - Delivery log `admin.notifications.delivery-log` (section): 6 / 0 / 0
+    - Delivery log `admin.notifications.delivery-log` (section): 6 / 0 / 0 — **changed**
       - Channel filter `admin.notifications.delivery-log.filter-channel` (element): 9 / 0 / 0 — **changed**
       - Status filter `admin.notifications.delivery-log.filter-status` (element): 10 / 0 / 0 — **changed**
       - Event type filter `admin.notifications.delivery-log.filter-type` (element): 8 / 0 / 0 — **changed**
@@ -1316,7 +1316,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Send again `admin.notifications.delivery-log.table.retry` (action): 2 / 0 / 0 — **changed**
         - Delivery status `admin.notifications.delivery-log.table.status` (element): 2 / 0 / 0 — **changed**
     - Search `admin.notifications.delivery-search` (setting): 11 / 0 / 0 — **changed**
-    - Notifications are turned off `admin.notifications.disabled-banner` (element): 0 / 0 / 0
+    - Notifications are turned off `admin.notifications.disabled-banner` (element): 0 / 0 / 0 — **changed**
     - Event types `admin.notifications.event-types` (section): 4 / 0 / 0 — **changed**
       - Channel rules `admin.notifications.event-types.channel-policies` (section): 8 / 0 / 0 — **changed**
         - Users may use it `admin.notifications.event-types.channel-policies.allow-users` (setting): 7 / 0 / 0 — **changed**
@@ -1329,42 +1329,42 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Event types and defaults `admin.notifications.event-types.type-matrix` (section): 8 / 0 / 0 — **changed**
         - Administrators only `admin.notifications.event-types.type-matrix.administrators-only` (setting): 8 / 0 / 0 — **changed**
         - Model download failed `admin.notifications.event-types.type-matrix.ai-model-download-failed` (behavior): 0 / 0 / 0 — **changed**
-        - Model download finished `admin.notifications.event-types.type-matrix.ai-model-download-finished` (behavior): 0 / 0 / 0
-        - AI model unloaded to save energy `admin.notifications.event-types.type-matrix.ai-model-energy-save-unload` (behavior): 0 / 0 / 0
-        - AI model failed to load `admin.notifications.event-types.type-matrix.ai-model-load-failed` (behavior): 0 / 0 / 0
-        - AI model loaded `admin.notifications.event-types.type-matrix.ai-model-loaded` (behavior): 0 / 0 / 0
-        - AI model out of memory `admin.notifications.event-types.type-matrix.ai-model-out-of-memory` (behavior): 0 / 0 / 0
-        - AI model unloaded `admin.notifications.event-types.type-matrix.ai-model-unloaded` (behavior): 0 / 0 / 0
-        - HTTP API error spike `admin.notifications.event-types.type-matrix.api-error-spike` (behavior): 0 / 0 / 0
-        - Database unreachable `admin.notifications.event-types.type-matrix.database-unreachable` (behavior): 0 / 0 / 0
+        - Model download finished `admin.notifications.event-types.type-matrix.ai-model-download-finished` (behavior): 0 / 0 / 0 — **changed**
+        - AI model unloaded to save energy `admin.notifications.event-types.type-matrix.ai-model-energy-save-unload` (behavior): 0 / 0 / 0 — **changed**
+        - AI model failed to load `admin.notifications.event-types.type-matrix.ai-model-load-failed` (behavior): 0 / 0 / 0 — **changed**
+        - AI model loaded `admin.notifications.event-types.type-matrix.ai-model-loaded` (behavior): 0 / 0 / 0 — **changed**
+        - AI model out of memory `admin.notifications.event-types.type-matrix.ai-model-out-of-memory` (behavior): 0 / 0 / 0 — **changed**
+        - AI model unloaded `admin.notifications.event-types.type-matrix.ai-model-unloaded` (behavior): 0 / 0 / 0 — **changed**
+        - HTTP API error spike `admin.notifications.event-types.type-matrix.api-error-spike` (behavior): 0 / 0 / 0 — **changed**
+        - Database unreachable `admin.notifications.event-types.type-matrix.database-unreachable` (behavior): 0 / 0 / 0 — **changed**
         - Default channels `admin.notifications.event-types.type-matrix.default-channels` (setting): 8 / 0 / 0 — **changed**
-        - Embedding model unavailable `admin.notifications.event-types.type-matrix.embedding-unavailable` (behavior): 0 / 0 / 0
-        - Stale index `admin.notifications.event-types.type-matrix.index-stale` (behavior): 0 / 0 / 0
-        - Indexing failed `admin.notifications.event-types.type-matrix.indexing-failed` (behavior): 0 / 0 / 0
-        - Files failed to index `admin.notifications.event-types.type-matrix.indexing-file-errors` (behavior): 0 / 0 / 0
-        - Watching for changes failed `admin.notifications.event-types.type-matrix.indexing-watch-failed` (behavior): 0 / 0 / 0
+        - Embedding model unavailable `admin.notifications.event-types.type-matrix.embedding-unavailable` (behavior): 0 / 0 / 0 — **changed**
+        - Stale index `admin.notifications.event-types.type-matrix.index-stale` (behavior): 0 / 0 / 0 — **changed**
+        - Indexing failed `admin.notifications.event-types.type-matrix.indexing-failed` (behavior): 0 / 0 / 0 — **changed**
+        - Files failed to index `admin.notifications.event-types.type-matrix.indexing-file-errors` (behavior): 0 / 0 / 0 — **changed**
+        - Watching for changes failed `admin.notifications.event-types.type-matrix.indexing-watch-failed` (behavior): 0 / 0 / 0 — **changed**
         - Mandatory `admin.notifications.event-types.type-matrix.mandatory` (setting): 8 / 0 / 0 — **changed**
-        - Rejected MCP requests `admin.notifications.event-types.type-matrix.mcp-auth-failures` (behavior): 0 / 0 / 0
+        - Rejected MCP requests `admin.notifications.event-types.type-matrix.mcp-auth-failures` (behavior): 0 / 0 / 0 — **changed**
         - Notification type of a plugin (matrix) `admin.notifications.event-types.type-matrix.plugin-type` (element): 13 / 0 / 0 — **changed**
           - Not available now (plugin, matrix) `admin.notifications.event-types.type-matrix.plugin-type.unavailable` (element): 7 / 0 / 0 — **changed**
-        - High CPU use `admin.notifications.event-types.type-matrix.resource-cpu` (behavior): 0 / 0 / 0
-        - Low disk space `admin.notifications.event-types.type-matrix.resource-disk` (behavior): 0 / 0 / 0
-        - Disk busy `admin.notifications.event-types.type-matrix.resource-disk-active` (behavior): 0 / 0 / 0
-        - GPU memory almost full `admin.notifications.event-types.type-matrix.resource-gpu-memory` (behavior): 0 / 0 / 0
-        - High memory use `admin.notifications.event-types.type-matrix.resource-memory` (behavior): 0 / 0 / 0
-        - Network errors `admin.notifications.event-types.type-matrix.resource-network-errors` (behavior): 0 / 0 / 0
-        - High temperature `admin.notifications.event-types.type-matrix.resource-temperature` (behavior): 0 / 0 / 0
-        - Administrative change `admin.notifications.event-types.type-matrix.security-admin-change` (behavior): 0 / 0 / 0
-        - New API key created `admin.notifications.event-types.type-matrix.security-api-key-created` (behavior): 0 / 0 / 0
-        - Sign-in lockout `admin.notifications.event-types.type-matrix.security-lockout` (behavior): 0 / 0 / 0
-        - Project database change failed `admin.notifications.event-types.type-matrix.storage-change-failed` (behavior): 0 / 0 / 0
-        - PostgreSQL connection check failed `admin.notifications.event-types.type-matrix.storage-connector-check-failed` (behavior): 0 / 0 / 0
-        - Large SQLite project `admin.notifications.event-types.type-matrix.storage-large-sqlite` (behavior): 0 / 0 / 0
-        - Recovered after an unexpected stop `admin.notifications.event-types.type-matrix.system-crash-recovered` (behavior): 0 / 0 / 0
-        - Service started `admin.notifications.event-types.type-matrix.system-started` (behavior): 0 / 0 / 0
-        - Service stopping `admin.notifications.event-types.type-matrix.system-stopping` (behavior): 0 / 0 / 0
-        - New version available `admin.notifications.event-types.type-matrix.update-available` (behavior): 0 / 0 / 0
-        - Rate limits reached `admin.notifications.event-types.type-matrix.usage-rate-limited` (behavior): 0 / 0 / 0
+        - High CPU use `admin.notifications.event-types.type-matrix.resource-cpu` (behavior): 0 / 0 / 0 — **changed**
+        - Low disk space `admin.notifications.event-types.type-matrix.resource-disk` (behavior): 0 / 0 / 0 — **changed**
+        - Disk busy `admin.notifications.event-types.type-matrix.resource-disk-active` (behavior): 0 / 0 / 0 — **changed**
+        - GPU memory almost full `admin.notifications.event-types.type-matrix.resource-gpu-memory` (behavior): 0 / 0 / 0 — **changed**
+        - High memory use `admin.notifications.event-types.type-matrix.resource-memory` (behavior): 0 / 0 / 0 — **changed**
+        - Network errors `admin.notifications.event-types.type-matrix.resource-network-errors` (behavior): 0 / 0 / 0 — **changed**
+        - High temperature `admin.notifications.event-types.type-matrix.resource-temperature` (behavior): 0 / 0 / 0 — **changed**
+        - Administrative change `admin.notifications.event-types.type-matrix.security-admin-change` (behavior): 0 / 0 / 0 — **changed**
+        - New API key created `admin.notifications.event-types.type-matrix.security-api-key-created` (behavior): 0 / 0 / 0 — **changed**
+        - Sign-in lockout `admin.notifications.event-types.type-matrix.security-lockout` (behavior): 0 / 0 / 0 — **changed**
+        - Project database change failed `admin.notifications.event-types.type-matrix.storage-change-failed` (behavior): 0 / 0 / 0 — **changed**
+        - PostgreSQL connection check failed `admin.notifications.event-types.type-matrix.storage-connector-check-failed` (behavior): 0 / 0 / 0 — **changed**
+        - Large SQLite project `admin.notifications.event-types.type-matrix.storage-large-sqlite` (behavior): 0 / 0 / 0 — **changed**
+        - Recovered after an unexpected stop `admin.notifications.event-types.type-matrix.system-crash-recovered` (behavior): 0 / 0 / 0 — **changed**
+        - Service started `admin.notifications.event-types.type-matrix.system-started` (behavior): 0 / 0 / 0 — **changed**
+        - Service stopping `admin.notifications.event-types.type-matrix.system-stopping` (behavior): 0 / 0 / 0 — **changed**
+        - New version available `admin.notifications.event-types.type-matrix.update-available` (behavior): 0 / 0 / 0 — **changed**
+        - Rate limits reached `admin.notifications.event-types.type-matrix.usage-rate-limited` (behavior): 0 / 0 / 0 — **changed**
     - The notification settings could not be loaded. `admin.notifications.load-error` (element): 0 / 0 / 0 — **changed**
     - Loading `admin.notifications.loading` (element): 9 / 0 / 0 — **changed**
     - Development mail capture `admin.notifications.mail-capture` (section): 6 / 0 / 0 — **changed**
@@ -1376,7 +1376,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Templates `admin.notifications.tab.templates` (action): 5 / 0 / 0 — **changed**
     - Rules `admin.notifications.tab.types` (action): 5 / 0 / 0 — **changed**
     - Search `admin.notifications.template-search` (setting): 11 / 0 / 0 — **changed**
-    - Add webhook / Edit webhook `admin.notifications.webhook-dialog` (dialog): 4 / 0 / 0
+    - Add webhook / Edit webhook `admin.notifications.webhook-dialog` (dialog): 4 / 0 / 0 — **changed**
       - Cancel `admin.notifications.webhook-dialog.cancel` (action): 1 / 0 / 0 — **changed**
       - Enabled `admin.notifications.webhook-dialog.enabled` (setting): 6 / 0 / 0 — **changed**
       - Event types `admin.notifications.webhook-dialog.event-types` (setting): 4 / 0 / 0 — **changed**
@@ -1394,11 +1394,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Microsoft Teams hint `admin.notifications.webhook-dialog.teams-hint` (element): 1 / 0 / 0 — **changed**
       - Webhook URL `admin.notifications.webhook-dialog.url` (setting): 6 / 0 / 0 — **changed**
   - OAuth clients `admin.oauth-clients` (page): 4 / 0 / 0 — **changed**
-    - Connecting MCP clients `admin.oauth-clients.connection` (section): 2 / 0 / 0
+    - Connecting MCP clients `admin.oauth-clients.connection` (section): 2 / 0 / 0 — **changed**
     - OAuth is disabled `admin.oauth-clients.disabled` (element): 0 / 0 / 0 — **changed**
     - Register client `admin.oauth-clients.form` (section): 2 / 0 / 0 — **changed**
       - Client ID `admin.oauth-clients.form.client-id` (setting): 2 / 0 / 0 — **changed**
-      - Display name `admin.oauth-clients.form.display-name` (setting): 3 / 0 / 0
+      - Display name `admin.oauth-clients.form.display-name` (setting): 3 / 0 / 0 — **changed**
       - Redirect URIs `admin.oauth-clients.form.redirect-uris` (setting): 3 / 0 / 0 — **changed**
       - Save `admin.oauth-clients.form.save` (action): 2 / 0 / 0 — **changed**
     - Registered clients `admin.oauth-clients.list` (section): 3 / 0 / 0 — **changed**
@@ -1419,13 +1419,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export facts `admin.observability.export-status.facts` (element): 8 / 0 / 0 — **changed**
       - Last error `admin.observability.export-status.last-error` (element): 2 / 0 / 0 — **changed**
       - Export state `admin.observability.export-status.state` (element): 3 / 0 / 0 — **changed**
-    - What is exported `admin.observability.exported-signals` (section): 7 / 0 / 0
-      - Metric groups `admin.observability.exported-signals.groups` (section): 7 / 0 / 0
+    - What is exported `admin.observability.exported-signals` (section): 7 / 0 / 0 — **changed**
+      - Metric groups `admin.observability.exported-signals.groups` (section): 7 / 0 / 0 — **changed**
         - Metric group `admin.observability.exported-signals.group` (element): 7 / 0 / 0 — **changed**
           - Metrics of a group `admin.observability.exported-signals.group.metrics` (element): 7 / 0 / 0 — **changed**
       - Export is off `admin.observability.exported-signals.inactive` (element): 5 / 0 / 0 — **changed**
       - Never exported `admin.observability.exported-signals.never-exported` (element): 7 / 0 / 0 — **changed**
-      - What the signals that are on can contain `admin.observability.exported-signals.notes` (element): 7 / 0 / 0
+      - What the signals that are on can contain `admin.observability.exported-signals.notes` (element): 7 / 0 / 0 — **changed**
       - Observability Pro teaser slot `admin.observability.exported-signals.pro-slot` (element): 6 / 0 / 0 — **changed**
       - Search exported metrics `admin.observability.exported-signals.search` (element): 7 / 0 / 0 — **changed**
       - Signals `admin.observability.exported-signals.signals` (element): 7 / 0 / 0 — **changed**
@@ -1477,8 +1477,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Approve and activate `admin.plugins.approve-dialog.approve` (action): 11 / 0 / 0 — **changed**
       - Type the plugin id "{0}" to confirm `admin.plugins.approve-dialog.confirm-id` (setting): 11 / 0 / 0 — **changed**
       - Approval done `admin.plugins.approve-dialog.done` (section): 8 / 0 / 0 — **changed**
-        - Approval done.next-action `admin.plugins.approve-dialog.done.next-action` (action): 0 / 0 / 0
-        - Approval done.status `admin.plugins.approve-dialog.done.status` (element): 0 / 0 / 0
+        - Approval done.next-action `admin.plugins.approve-dialog.done.next-action` (action): 0 / 0 / 0 — **changed**
+        - Approval done.status `admin.plugins.approve-dialog.done.status` (element): 0 / 0 / 0 — **changed**
       - Note (optional, e.g. review reference) `admin.plugins.approve-dialog.note` (setting): 12 / 0 / 0 — **changed**
       - Permissions the plugin asks for `admin.plugins.approve-dialog.permissions` (section): 11 / 0 / 0 — **changed**
         - Address of a network endpoint (approval) `admin.plugins.approve-dialog.permissions.endpoint-address` (setting): 11 / 0 / 0 — **changed**
@@ -1514,7 +1514,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Import seat certificate `admin.plugins.assemblies.card.license.seats.import` (action): 6 / 0 / 0 — **changed**
             - Download receipt `admin.plugins.assemblies.card.license.seats.receipt` (action): 6 / 0 / 0 — **changed**
             - Activate a seat `admin.plugins.assemblies.card.license.seats.request` (action): 6 / 0 / 0 — **changed**
-            - Request a seat from the publisher `admin.plugins.assemblies.card.license.seats.request-dialog` (dialog): 6 / 0 / 0
+            - Request a seat from the publisher `admin.plugins.assemblies.card.license.seats.request-dialog` (dialog): 6 / 0 / 0 — **changed**
               - Activate online `admin.plugins.assemblies.card.license.seats.activate-online` (action): 6 / 0 / 0 — **changed**
               - Seats of the subscription `admin.plugins.assemblies.card.license.seats.chooser` (setting): 6 / 0 / 0 — **changed**
             - Transfer to this hardware `admin.plugins.assemblies.card.license.seats.transfer` (action): 6 / 0 / 0 — **changed**
@@ -1524,7 +1524,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Open in the plugin store `admin.plugins.assemblies.card.license.trial-ended.buy` (action): 6 / 0 / 0 — **changed**
           - Upload license file `admin.plugins.assemblies.card.license.upload` (action): 7 / 0 / 0 — **changed**
         - Open the details `admin.plugins.assemblies.card.open` (action): 10 / 0 / 0 — **changed**
-        - Permissions (plugin API 1.6) `admin.plugins.assemblies.card.permissions` (section): 7 / 0 / 0
+        - Permissions (plugin API 1.6) `admin.plugins.assemblies.card.permissions` (section): 7 / 0 / 0 — **changed**
           - Credential value `admin.plugins.assemblies.card.permissions.credential-dialog` (dialog): 6 / 0 / 0 — **changed**
           - Remove a credential value `admin.plugins.assemblies.card.permissions.credential-remove` (action): 6 / 0 / 0 — **changed**
           - Enter or replace a credential value `admin.plugins.assemblies.card.permissions.credential-set` (action): 7 / 0 / 0 — **changed**
@@ -1541,15 +1541,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Not tested with this ContextIndex version `admin.plugins.assemblies.card.untested-flag` (element): 6 / 0 / 0 — **changed**
           - Show the matching version `admin.plugins.assemblies.card.untested-flag.offer` (action): 6 / 0 / 0 — **changed**
         - Share this plugin's usage statistics `admin.plugins.assemblies.card.usage-sharing` (section): 3 / 0 / 0 — **changed**
-          - Share this plugin's usage statistics (switch) `admin.plugins.assemblies.card.usage-sharing.switch` (setting): 3 / 0 / 0
+          - Share this plugin's usage statistics (switch) `admin.plugins.assemblies.card.usage-sharing.switch` (setting): 3 / 0 / 0 — **changed**
         - Publisher verification `admin.plugins.assemblies.card.verification` (element): 9 / 0 / 0 — **changed**
       - No results `admin.plugins.assemblies.no-match` (element): 6 / 0 / 0 — **changed**
         - Clear filters `admin.plugins.assemblies.no-match.clear` (action): 6 / 0 / 0 — **changed**
-      - Search, sort and filter `admin.plugins.assemblies.toolbar` (section): 10 / 0 / 0
+      - Search, sort and filter `admin.plugins.assemblies.toolbar` (section): 10 / 0 / 0 — **changed**
         - Search the inventory `admin.plugins.assemblies.search` (element): 10 / 0 / 0 — **changed**
     - Plugins needing attention `admin.plugins.attention` (section): 9 / 0 / 0 — **changed**
       - Open the next decision `admin.plugins.attention.action` (action): 9 / 0 / 0 — **changed**
-    - Command line equivalents `admin.plugins.cli` (behavior): 0 / 0 / 0
+    - Command line equivalents `admin.plugins.cli` (behavior): 0 / 0 / 0 — **changed**
     - ContextIndex Cloud `admin.plugins.cloud` (section): 6 / 0 / 0 — **changed**
       - Check `admin.plugins.cloud.check` (action): 6 / 0 / 0 — **changed**
       - Connection `admin.plugins.cloud.connection` (section): 6 / 0 / 0 — **changed**
@@ -1566,7 +1566,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Cancel `admin.plugins.cloud.purchase-pending.cancel` (action): 7 / 0 / 0 — **changed**
           - Open checkout `admin.plugins.cloud.purchase-pending.checkout` (action): 6 / 0 / 0 — **changed**
         - Recover with a licence key `admin.plugins.cloud.recover` (action): 6 / 0 / 0 — **changed**
-          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 6 / 0 / 0
+          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.recover.cancel` (action): 7 / 0 / 0 — **changed**
             - Recover with a licence key `admin.plugins.cloud.recover.confirm` (action): 6 / 0 / 0 — **changed**
             - E-mail used at checkout `admin.plugins.cloud.recover.email` (setting): 6 / 0 / 0 — **changed**
@@ -1586,7 +1586,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Unsaved changes `admin.plugins.cloud.save-bar.changed` (element): 2 / 0 / 0 — **changed**
         - Discard changes `admin.plugins.cloud.save-bar.discard` (action): 2 / 0 / 0 — **changed**
         - Review validation errors `admin.plugins.cloud.save-bar.errors` (action): 1 / 0 / 0 — **changed**
-      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 7 / 0 / 0
+      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 7 / 0 / 0 — **changed**
         - Buy `admin.plugins.cloud.store.buy` (action): 6 / 0 / 0 — **changed**
           - Buy a plugin `admin.plugins.cloud.purchase.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.purchase.cancel` (action): 7 / 0 / 0 — **changed**
@@ -1601,20 +1601,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Tax note `admin.plugins.cloud.purchase.tax-note` (element): 6 / 0 / 0 — **changed**
             - Users `admin.plugins.cloud.purchase.user-seats` (setting): 6 / 0 / 0 — **changed**
         - Not compatible (store) `admin.plugins.cloud.store.compatibility` (element): 6 / 0 / 0 — **changed**
-        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0
+        - Downloads `admin.plugins.cloud.store.downloads` (action): 6 / 0 / 0 — **changed**
           - Downloads of a plugin `admin.plugins.cloud.artifacts.dialog` (dialog): 8 / 0 / 0 — **changed**
             - Close `admin.plugins.cloud.artifacts.close` (action): 7 / 0 / 0 — **changed**
-            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0
+            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 8 / 0 / 0 — **changed**
               - Download `admin.plugins.cloud.artifacts.download` (action): 8 / 0 / 0 — **changed**
               - Test badge `admin.plugins.cloud.artifacts.entry.test` (element): 7 / 0 / 0 — **changed**
-        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0
+        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 6 / 0 / 0 — **changed**
           - Free Personal licence `admin.plugins.cloud.free-license.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.free-license.cancel` (action): 7 / 0 / 0 — **changed**
             - Get the free licence `admin.plugins.cloud.free-license.confirm` (action): 6 / 0 / 0 — **changed**
             - I use the plugin for non-commercial purposes only `admin.plugins.cloud.free-license.non-commercial` (setting): 6 / 0 / 0 — **changed**
             - Licence terms `admin.plugins.cloud.free-license.terms` (action): 6 / 0 / 0 — **changed**
         - Download `admin.plugins.cloud.store.install` (action): 7 / 0 / 0 — **changed**
-          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 6 / 0 / 0
+          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 6 / 0 / 0 — **changed**
             - Accept the free-plugin terms `admin.plugins.cloud.store.install.accept-free-terms` (setting): 6 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.store.install.cancel` (action): 7 / 0 / 0 — **changed**
             - Download (confirm) `admin.plugins.cloud.store.install.confirm` (action): 7 / 0 / 0 — **changed**
@@ -1625,10 +1625,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Try `admin.plugins.cloud.trial.confirm` (action): 6 / 0 / 0 — **changed**
             - Your e-mail `admin.plugins.cloud.trial.email` (setting): 6 / 0 / 0 — **changed**
       - Check the catalog `admin.plugins.cloud.store.refresh` (action): 6 / 0 / 0 — **changed**
-      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 6 / 0 / 0
-        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 6 / 0 / 0
-          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 6 / 0 / 0
-            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 6 / 0 / 0
+      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 6 / 0 / 0 — **changed**
+        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 6 / 0 / 0 — **changed**
+          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 6 / 0 / 0 — **changed**
+            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 6 / 0 / 0 — **changed**
               - Cancel `admin.plugins.cloud.refund.cancel` (action): 7 / 0 / 0 — **changed**
               - Request a refund `admin.plugins.cloud.refund.confirm` (action): 6 / 0 / 0 — **changed**
               - Reason (optional) `admin.plugins.cloud.refund.reason` (setting): 6 / 0 / 0 — **changed**
@@ -1641,7 +1641,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Installed test package badge `admin.plugins.detail.test` (element): 7 / 0 / 0 — **changed**
       - Usage statistics of the plugin `admin.plugins.detail.usage` (section): 9 / 0 / 0 — **changed**
         - Share this plugin's usage statistics (plugin page) `admin.plugins.detail.usage-sharing` (element): 3 / 0 / 0 — **changed**
-          - Share this plugin's usage statistics (plugin page switch) `admin.plugins.detail.usage-sharing.switch` (setting): 3 / 0 / 0
+          - Share this plugin's usage statistics (plugin page switch) `admin.plugins.detail.usage-sharing.switch` (setting): 3 / 0 / 0 — **changed**
       - Where it shows up `admin.plugins.detail.where` (section): 10 / 0 / 0 — **changed**
         - Select contribution `admin.plugins.detail.where.selection` (setting): 9 / 0 / 0 — **changed**
         - Undo the last contribution selection `admin.plugins.detail.where.undo` (action): 6 / 0 / 0 — **changed**
@@ -1673,8 +1673,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Keep running untested `admin.plugins.host-version.acknowledge` (action): 7 / 0 / 0 — **changed**
       - First-party plugin and its version `admin.plugins.host-version.entry` (element): 7 / 0 / 0 — **changed**
         - State with this version `admin.plugins.host-version.entry.state` (element): 7 / 0 / 0 — **changed**
-      - Download matching versions `admin.plugins.host-version.update` (action): 7 / 0 / 0
-        - Download the matching plugin versions `admin.plugins.host-version.dialog` (dialog): 7 / 0 / 0
+      - Download matching versions `admin.plugins.host-version.update` (action): 7 / 0 / 0 — **changed**
+        - Download the matching plugin versions `admin.plugins.host-version.dialog` (dialog): 7 / 0 / 0 — **changed**
           - Accept the free-plugin terms `admin.plugins.host-version.accept-free-terms` (setting): 7 / 0 / 0 — **changed**
           - Cancel `admin.plugins.host-version.cancel` (action): 7 / 0 / 0 — **changed**
           - Download matching versions (confirm) `admin.plugins.host-version.confirm` (action): 7 / 0 / 0 — **changed**
@@ -1686,11 +1686,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Free-plugin terms of an upload `admin.plugins.install.free-terms` (element): 7 / 0 / 0 — **changed**
         - Accept the free-plugin terms `admin.plugins.install.free-terms.accept` (setting): 7 / 0 / 0 — **changed**
         - Install with the terms accepted `admin.plugins.install.free-terms.install` (action): 7 / 0 / 0 — **changed**
-        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0
-      - Installation id `admin.plugins.install.instance-id` (element): 0 / 0 / 0
+        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0 — **changed**
+      - Installation id `admin.plugins.install.instance-id` (element): 0 / 0 / 0 — **changed**
       - Internet required for activation (warning) `admin.plugins.install.internet-required` (element): 6 / 0 / 0 — **changed**
-      - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0
-        - Upload errors `admin.plugins.install.upload.errors` (element): 0 / 0 / 0
+      - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0 — **changed**
+        - Upload errors `admin.plugins.install.upload.errors` (element): 0 / 0 / 0 — **changed**
     - Installed `admin.plugins.installed` (section): 8 / 0 / 0 — **changed**
       - Open the plugin store `admin.plugins.installed.browse` (action): 7 / 0 / 0 — **changed**
       - Built-in component `admin.plugins.installed.built-in` (element): 9 / 0 / 0 — **changed**
@@ -1699,7 +1699,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Open the next action `admin.plugins.installed.next-action` (action): 5 / 0 / 0 — **changed**
       - Sort installed packages `admin.plugins.installed.sort` (setting): 12 / 0 / 0 — **changed**
       - Upload package `admin.plugins.installed.upload` (action): 8 / 0 / 0 — **changed**
-    - Hash-bound loading `admin.plugins.loader-safety` (behavior): 0 / 0 / 0
+    - Hash-bound loading `admin.plugins.loader-safety` (behavior): 0 / 0 / 0 — **changed**
     - Model-placement plugins `admin.plugins.open-core-gpu` (behavior): 0 / 0 / 0 — **changed**
     - Re-index all projects `admin.plugins.reindex-all` (action): 1 / 0 / 0 — **changed**
     - The analyzers changed. Re-index the projects so that existing files are analyzed with the current plugins. `admin.plugins.reindex-hint` (element): 1 / 0 / 0 — **changed**
@@ -1717,7 +1717,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Download and install `admin.plugins.catalog.install.confirm` (action): 5 / 0 / 0 — **changed**
             - Install error `admin.plugins.catalog.install.error` (element): 7 / 0 / 0 — **changed**
               - Refresh catalog `admin.plugins.catalog.install.error.refresh` (action): 7 / 0 / 0 — **changed**
-            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0
+            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0 — **changed**
             - Catalog loaded again `admin.plugins.catalog.install.refreshed` (element): 5 / 0 / 0 — **changed**
         - Catalog set by the configuration `admin.plugins.catalog.locked` (element): 6 / 0 / 0 — **changed**
         - Open the plugin store `admin.plugins.catalog.open-store` (action): 9 / 0 / 0 — **changed**
@@ -1738,7 +1738,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Delete data `admin.plugins.data.details.project.delete` (action): 8 / 0 / 0 — **changed**
             - Export `admin.plugins.data.details.project.export` (action): 8 / 0 / 0 — **changed**
         - Refresh `admin.plugins.data.refresh` (action): 8 / 0 / 0 — **changed**
-        - Plugin data table `admin.plugins.data.table` (element): 8 / 0 / 0
+        - Plugin data table `admin.plugins.data.table` (element): 8 / 0 / 0 — **changed**
           - Plugin `admin.plugins.data.plugin` (element): 10 / 0 / 0 — **changed**
             - Delete data `admin.plugins.data.plugin.delete` (action): 9 / 0 / 0 — **changed**
             - Export `admin.plugins.data.plugin.export` (action): 9 / 0 / 0 — **changed**
@@ -1757,7 +1757,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Unsaved changes `admin.plugins.licenses.settings.save-bar` (section): 2 / 0 / 0 — **changed**
             - Unsaved changes `admin.plugins.licenses.settings.save-bar.changed` (element): 2 / 0 / 0 — **changed**
             - Discard changes `admin.plugins.licenses.settings.save-bar.discard` (action): 2 / 0 / 0 — **changed**
-            - Review validation errors `admin.plugins.licenses.settings.save-bar.errors` (action): 0 / 0 / 0
+            - Review validation errors `admin.plugins.licenses.settings.save-bar.errors` (action): 0 / 0 / 0 — **changed**
           - Account `admin.plugins.licenses.settings.user` (setting): 6 / 0 / 0 — **changed**
           - Warn before expiry (days) `admin.plugins.licenses.settings.warning-days` (setting): 7 / 0 / 0 — **changed**
         - Licenses table `admin.plugins.licenses.table` (element): 6 / 0 / 0 — **changed**
@@ -1781,18 +1781,18 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Tested with this version `admin.plugins.store.card.tested` (element): 3 / 0 / 0 — **changed**
     - Categories `admin.plugins.store.categories` (element): 5 / 0 / 0 — **changed**
     - Category chip `admin.plugins.store.category` (action): 5 / 0 / 0 — **changed**
-    - ContextIndex Cloud `admin.plugins.store.cloud-link` (action): 6 / 0 / 0
+    - ContextIndex Cloud `admin.plugins.store.cloud-link` (action): 6 / 0 / 0 — **changed**
     - Compatible with this computer `admin.plugins.store.compatible` (action): 6 / 0 / 0 — **changed**
     - Plugin details `admin.plugins.store.detail` (dialog): 8 / 0 / 0 — **changed**
       - Actions `admin.plugins.store.detail.actions` (element): 7 / 0 / 0 — **changed**
       - Store detail.approve `admin.plugins.store.detail.approve` (section): 7 / 0 / 0 — **changed**
-      - Buy `admin.plugins.store.detail.buy` (action): 7 / 0 / 0
+      - Buy `admin.plugins.store.detail.buy` (action): 7 / 0 / 0 — **changed**
       - Close `admin.plugins.store.detail.close` (action): 7 / 0 / 0 — **changed**
       - Description `admin.plugins.store.detail.description` (element): 8 / 0 / 0 — **changed**
-      - Download `admin.plugins.store.detail.download` (action): 9 / 0 / 0
-      - Downloads `admin.plugins.store.detail.downloads` (action): 8 / 0 / 0
+      - Download `admin.plugins.store.detail.download` (action): 9 / 0 / 0 — **changed**
+      - Downloads `admin.plugins.store.detail.downloads` (action): 8 / 0 / 0 — **changed**
       - Facts `admin.plugins.store.detail.facts` (element): 8 / 0 / 0 — **changed**
-      - Get the free licence `admin.plugins.store.detail.free-license` (action): 8 / 0 / 0
+      - Get the free licence `admin.plugins.store.detail.free-license` (action): 8 / 0 / 0 — **changed**
       - Screenshots `admin.plugins.store.detail.gallery` (element): 6 / 0 / 0 — **changed**
         - Next screenshot `admin.plugins.store.detail.gallery.next` (action): 6 / 0 / 0 — **changed**
         - Previous screenshot `admin.plugins.store.detail.gallery.previous` (action): 6 / 0 / 0 — **changed**
@@ -1806,7 +1806,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Requirements and compatibility `admin.plugins.store.detail.requirements` (element): 8 / 0 / 0 — **changed**
       - Test badge `admin.plugins.store.detail.test` (element): 7 / 0 / 0 — **changed**
       - Tested with this version `admin.plugins.store.detail.tested` (element): 3 / 0 / 0 — **changed**
-      - Try `admin.plugins.store.detail.trial` (action): 8 / 0 / 0
+      - Try `admin.plugins.store.detail.trial` (action): 8 / 0 / 0 — **changed**
       - Not tested with this version `admin.plugins.store.detail.untested` (element): 6 / 0 / 0 — **changed**
       - Details `admin.plugins.store.detail.website` (action): 7 / 0 / 0 — **changed**
     - Nothing to show (empty state) `admin.plugins.store.empty` (element): 7 / 0 / 0 — **changed**
@@ -1856,7 +1856,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Analysis level `admin.settings.code-extensions.languages.analysis-level` (element): 12 / 0 / 0 — **changed**
         - Tree-sitter status `admin.settings.code-extensions.languages.tree-sitter-status` (element): 8 / 0 / 0 — **changed**
       - Search `admin.settings.code-extensions.query-search` (setting): 7 / 0 / 0 — **changed**
-    - Built-in defaults upgrades `admin.settings.defaults-upgrade` (behavior): 0 / 0 / 0
+    - Built-in defaults upgrades `admin.settings.defaults-upgrade` (behavior): 0 / 0 / 0 — **changed**
     - Discard changes `admin.settings.discard-changes` (action): 1 / 0 / 0 — **changed**
     - File types `admin.settings.file-types` (section): 2 / 0 / 0 — **changed**
       - Code file extensions `admin.settings.file-types.code-extensions` (setting): 7 / 0 / 0 — **changed**
@@ -1899,12 +1899,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Build the PostgreSQL vector index after the bulk load `admin.settings.indexing-performance.vector-index-deferred-build` (setting): 7 / 0 / 0 — **changed**
       - Documents per write transaction `admin.settings.indexing-performance.write-batch-size` (setting): 7 / 0 / 0 — **changed**
     - Loading `admin.settings.loading` (element): 9 / 0 / 0 — **changed**
-    - Plugin settings (Administration settings) `admin.settings.plugin-settings` (section): 0 / 0 / 0
+    - Plugin settings (Administration settings) `admin.settings.plugin-settings` (section): 0 / 0 / 0 — **changed**
     - Privacy & retention `admin.settings.privacy-retention` (section): 11 / 0 / 0 — **changed**
       - Delete audit entries after (days) `admin.settings.privacy-retention.audit-retention` (setting): 7 / 0 / 0 — **changed**
       - Diagnostics retention (days) `admin.settings.privacy-retention.diagnostics-retention` (setting): 7 / 0 / 0 — **changed**
       - Record search query text `admin.settings.privacy-retention.record-query-text` (setting): 7 / 0 / 0 — **changed**
-      - Records kept on this server `admin.settings.privacy-retention.scope` (section): 8 / 0 / 0
+      - Records kept on this server `admin.settings.privacy-retention.scope` (section): 8 / 0 / 0 — **changed**
         - Open chat retention `admin.settings.privacy-retention.scope.chat-retention` (action): 8 / 0 / 0 — **changed**
         - Open log retention `admin.settings.privacy-retention.scope.log-retention` (action): 8 / 0 / 0 — **changed**
         - Open usage statistics `admin.settings.privacy-retention.scope.usage-statistics` (action): 8 / 0 / 0 — **changed**
@@ -1917,7 +1917,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Chat CPU limit `admin.settings.resource-limits.chat-cpu` (setting): 7 / 0 / 0 — **changed**
       - Chat GPU limit `admin.settings.resource-limits.chat-gpu` (setting): 7 / 0 / 0 — **changed**
       - Processor (CPU) limit `admin.settings.resource-limits.cpu-limit` (setting): 7 / 0 / 0 — **changed**
-      - General hardware settings `admin.settings.resource-limits.devices` (element): 7 / 0 / 0
+      - General hardware settings `admin.settings.resource-limits.devices` (element): 7 / 0 / 0 — **changed**
         - Device `admin.settings.resource-limits.device` (element): 7 / 0 / 0 — **changed**
           - Device limit `admin.settings.resource-limits.device.limit` (setting): 7 / 0 / 0 — **changed**
           - What the device does now `admin.settings.resource-limits.device.now` (element): 7 / 0 / 0 — **changed**
@@ -1929,14 +1929,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - No GPU or NPU found `admin.settings.resource-limits.no-devices` (element): 5 / 0 / 0 — **changed**
       - Use the NPU `admin.settings.resource-limits.npu` (setting): 7 / 0 / 0 — **changed**
         - NPU acceleration `admin.settings.resource-limits.npu.plugin` (dialog): 0 / 0 / 0 — **changed**
-          - Cancel `admin.settings.resource-limits.npu.plugin.cancel` (action): 0 / 0 / 0
-          - Open in the plugin store `admin.settings.resource-limits.npu.plugin.open` (action): 0 / 0 / 0
+          - Cancel `admin.settings.resource-limits.npu.plugin.cancel` (action): 0 / 0 / 0 — **changed**
+          - Open in the plugin store `admin.settings.resource-limits.npu.plugin.open` (action): 0 / 0 / 0 — **changed**
       - NPU availability `admin.settings.resource-limits.npu-note` (element): 7 / 0 / 0 — **changed**
         - Open in the plugin store `admin.settings.resource-limits.npu-note.plugin` (action): 7 / 0 / 0 — **changed**
       - Trial: {0} days left `admin.settings.resource-limits.npu-trial` (element): 5 / 0 / 0 — **changed**
       - Above the recommended 80 % `admin.settings.resource-limits.warning` (element): 5 / 0 / 0 — **changed**
     - Restore defaults `admin.settings.restore-defaults` (action): 10 / 0 / 0 — **changed**
-    - Save `admin.settings.save` (action): 1 / 0 / 0
+    - Save `admin.settings.save` (action): 1 / 0 / 0 — **changed**
     - Unsaved changes `admin.settings.save-bar` (section): 1 / 0 / 0 — **changed**
       - Unsaved changes `admin.settings.save-bar.changed` (element): 1 / 0 / 0 — **changed**
       - Review validation errors `admin.settings.save-bar.errors` (action): 1 / 0 / 0 — **changed**
@@ -1965,13 +1965,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Sign-in methods `admin.sign-in` (page): 8 / 0 / 0 — **changed**
     - Discard changes `admin.sign-in.discard` (action): 1 / 0 / 0 — **changed**
     - Loading `admin.sign-in.loading` (element): 2 / 0 / 0 — **changed**
-    - Allowed methods `admin.sign-in.methods` (section): 1 / 0 / 0
+    - Allowed methods `admin.sign-in.methods` (section): 1 / 0 / 0 — **changed**
       - Authenticator app `admin.sign-in.methods.authenticator` (setting): 6 / 0 / 0 — **changed**
-      - Code by e-mail `admin.sign-in.methods.email-codes` (setting): 6 / 0 / 0
-      - Passkey `admin.sign-in.methods.passkeys` (setting): 6 / 0 / 0
+      - Code by e-mail `admin.sign-in.methods.email-codes` (setting): 6 / 0 / 0 — **changed**
+      - Passkey `admin.sign-in.methods.passkeys` (setting): 6 / 0 / 0 — **changed**
       - Sign-in links by e-mail `admin.sign-in.methods.sign-in-links` (setting): 6 / 0 / 0 — **changed**
       - Code by SMS `admin.sign-in.methods.sms` (setting): 6 / 0 / 0 — **changed**
-    - Who needs a second factor `admin.sign-in.requirement` (section): 1 / 0 / 0
+    - Who needs a second factor `admin.sign-in.requirement` (section): 1 / 0 / 0 — **changed**
       - Local accounts with a second factor `admin.sign-in.requirement.coverage` (element): 1 / 0 / 0 — **changed**
       - Who needs a second factor `admin.sign-in.requirement.option` (setting): 1 / 0 / 0 — **changed**
       - Remember devices (days) `admin.sign-in.requirement.remember-days` (setting): 6 / 0 / 0 — **changed**
@@ -1991,12 +1991,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Check errors `admin.updates.availability.errors` (element): 1 / 0 / 0 — **changed**
       - Update warnings `admin.updates.availability.warnings` (element): 3 / 0 / 0 — **changed**
     - Update check `admin.updates.check` (section): 3 / 0 / 0 — **changed**
-    - Check now `admin.updates.check-now` (action): 6 / 0 / 0
+    - Check now `admin.updates.check-now` (action): 6 / 0 / 0 — **changed**
     - Installed version `admin.updates.installed` (section): 4 / 0 / 0 — **changed**
       - Release notes of the installed version `admin.updates.installed.release-notes-link` (action): 3 / 0 / 0 — **changed**
     - Loading `admin.updates.loading` (element): 1 / 0 / 0 — **changed**
-    - Navigation 'New' mark `admin.updates.nav-badge` (behavior): 0 / 0 / 0
-    - Periodic check `admin.updates.periodic-check` (behavior): 0 / 0 / 0
+    - Navigation 'New' mark `admin.updates.nav-badge` (behavior): 0 / 0 / 0 — **changed**
+    - Periodic check `admin.updates.periodic-check` (behavior): 0 / 0 / 0 — **changed**
     - Release notes `admin.updates.release-notes` (section): 6 / 0 / 0 — **changed**
     - Search `admin.updates.release-search` (setting): 11 / 0 / 0 — **changed**
     - Update check settings `admin.updates.settings` (section): 4 / 0 / 0 — **changed**
@@ -2046,13 +2046,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Loading `admin.usage-statistics.loading` (element): 0 / 0 / 0 — **changed**
     - Next report (preview) `admin.usage-statistics.preview` (element): 9 / 0 / 0 — **changed**
       - Plugin meters in this report `admin.usage-statistics.preview.plugin-meters` (element): 9 / 0 / 0 — **changed**
-      - Usage statistics per plugin `admin.usage-statistics.preview.plugin-sharing` (element): 10 / 0 / 0
+      - Usage statistics per plugin `admin.usage-statistics.preview.plugin-sharing` (element): 10 / 0 / 0 — **changed**
     - Collection and sending schedule `admin.usage-statistics.schedule` (behavior): 5 / 0 / 0 — **changed**
     - Usage statistics switches `admin.usage-statistics.settings` (section): 5 / 0 / 0 — **changed**
       - Collect and send anonymous usage statistics `admin.usage-statistics.settings.enabled` (setting): 2 / 0 / 0 — **changed**
       - Receiver does not accept feature usage `admin.usage-statistics.settings.feature-refused` (element): 0 / 0 / 0 — **changed**
       - Include feature usage `admin.usage-statistics.settings.feature-usage` (setting): 2 / 0 / 0 — **changed**
-    - Share anonymous usage statistics (first-run setup) `admin.usage-statistics.setup-option` (element): 1 / 0 / 0
+    - Share anonymous usage statistics (first-run setup) `admin.usage-statistics.setup-option` (element): 1 / 0 / 0 — **changed**
     - Status `admin.usage-statistics.status` (element): 3 / 0 / 0 — **changed**
       - Delete local statistics `admin.usage-statistics.status.delete` (action): 3 / 0 / 0 — **changed**
       - Result `admin.usage-statistics.status.result` (element): 0 / 0 / 0 — **changed**
@@ -2060,53 +2060,53 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Users & Access `admin.users` (page): 6 / 0 / 0 — **changed**
     - User accounts `admin.users.accounts` (section): 4 / 0 / 0 — **changed**
       - Actions `admin.users.accounts.actions` (element): 2 / 0 / 0 — **changed**
-      - Delete `admin.users.accounts.delete` (action): 0 / 0 / 0
+      - Delete `admin.users.accounts.delete` (action): 0 / 0 / 0 — **changed**
       - Edit `admin.users.accounts.edit` (action): 1 / 0 / 0 — **changed**
-      - Regenerate recovery codes `admin.users.accounts.regenerate-codes` (action): 0 / 0 / 0
+      - Regenerate recovery codes `admin.users.accounts.regenerate-codes` (action): 0 / 0 / 0 — **changed**
       - Reset password `admin.users.accounts.reset-password` (action): 0 / 0 / 0 — **changed**
-      - Reset sign-in methods `admin.users.accounts.reset-sign-in-methods` (action): 0 / 0 / 0
+      - Reset sign-in methods `admin.users.accounts.reset-sign-in-methods` (action): 0 / 0 / 0 — **changed**
       - Role `admin.users.accounts.role` (element): 4 / 0 / 0 — **changed**
-      - Sign-in methods `admin.users.accounts.sign-in-methods` (element): 1 / 0 / 0
+      - Sign-in methods `admin.users.accounts.sign-in-methods` (element): 1 / 0 / 0 — **changed**
       - Status `admin.users.accounts.status` (element): 2 / 0 / 0 — **changed**
-      - Unlock `admin.users.accounts.unlock` (action): 0 / 0 / 0
+      - Unlock `admin.users.accounts.unlock` (action): 0 / 0 / 0 — **changed**
     - Account administration on the server `admin.users.cli` (behavior): 0 / 0 / 0 — **changed**
-    - E-mail reset unavailable `admin.users.email-reset-unavailable` (element): 1 / 0 / 0
+    - E-mail reset unavailable `admin.users.email-reset-unavailable` (element): 1 / 0 / 0 — **changed**
     - New user `admin.users.new-user` (action): 2 / 0 / 0 — **changed**
     - Project permissions `admin.users.permissions` (section): 2 / 0 / 0 — **changed**
       - Grant `admin.users.permissions.grant` (action): 2 / 0 / 0 — **changed**
       - Access level `admin.users.permissions.level` (setting): 2 / 0 / 0 — **changed**
-      - Principal `admin.users.permissions.principal` (setting): 4 / 0 / 0
+      - Principal `admin.users.permissions.principal` (setting): 4 / 0 / 0 — **changed**
       - Principal type `admin.users.permissions.principal-type` (setting): 4 / 0 / 0 — **changed**
       - Project `admin.users.permissions.project` (setting): 2 / 0 / 0 — **changed**
       - Project permissions `admin.users.permissions.table` (element): 2 / 0 / 0 — **changed**
-        - Access level `admin.users.permissions.table.level` (element): 0 / 0 / 0
-        - Revoke `admin.users.permissions.table.revoke` (action): 2 / 0 / 0
-    - Reset password of {user} `admin.users.reset-dialog` (dialog): 1 / 0 / 0
-    - New user `admin.users.user-dialog` (dialog): 4 / 0 / 0
-      - Enabled `admin.users.user-dialog.enabled` (setting): 2 / 0 / 0
-      - First sign-in of a new user `admin.users.user-dialog.new-user-flow` (behavior): 0 / 0 / 0
-      - Role `admin.users.user-dialog.role` (setting): 4 / 0 / 0
-      - Save `admin.users.user-dialog.save` (action): 2 / 0 / 0
-- API reference `api` (section): 0 / 0 / 0
+        - Access level `admin.users.permissions.table.level` (element): 0 / 0 / 0 — **changed**
+        - Revoke `admin.users.permissions.table.revoke` (action): 2 / 0 / 0 — **changed**
+    - Reset password of {user} `admin.users.reset-dialog` (dialog): 1 / 0 / 0 — **changed**
+    - New user `admin.users.user-dialog` (dialog): 4 / 0 / 0 — **changed**
+      - Enabled `admin.users.user-dialog.enabled` (setting): 2 / 0 / 0 — **changed**
+      - First sign-in of a new user `admin.users.user-dialog.new-user-flow` (behavior): 0 / 0 / 0 — **changed**
+      - Role `admin.users.user-dialog.role` (setting): 4 / 0 / 0 — **changed**
+      - Save `admin.users.user-dialog.save` (action): 2 / 0 / 0 — **changed**
+- API reference `api` (section): 0 / 0 / 0 — **changed**
   - API docs `api.docs` (page): 1 / 0 / 0 — **changed**
-    - API docs `api.docs.access` (behavior): 0 / 0 / 0
-    - Browser session `api.docs.auth` (element): 0 / 0 / 0
-    - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 0
-    - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 0
+    - API docs `api.docs.access` (behavior): 0 / 0 / 0 — **changed**
+    - Browser session `api.docs.auth` (element): 0 / 0 / 0 — **changed**
+    - CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). `api.docs.csrf` (element): 0 / 0 / 0 — **changed**
+    - Read-only knowledge retrieval (search, documents, hierarchy, entities, graph traces, impact analysis, tables, graph explorer) `api.docs.introduction` (element): 0 / 0 / 0 — **changed**
     - API docs `api.docs.language` (behavior): 0 / 0 / 0 — **changed**
-    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0
+    - Allowed values: `api.docs.parameters` (element): 0 / 0 / 0 — **changed**
 - AI chat `chat` (page, /chat): 6 / 0 / 0 — **changed**
   - How an answer is made `chat.answer-pipeline` (behavior): 0 / 0 / 0 — **changed**
     - Citation checking `chat.answer-pipeline.citation-validation` (behavior): 0 / 0 / 0 — **changed**
     - Fitting the context window `chat.answer-pipeline.context-fit` (behavior): 0 / 0 / 0 — **changed**
-    - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0
+    - Model selection and fallback `chat.answer-pipeline.model-fallback` (behavior): 0 / 0 / 0 — **changed**
     - Read-only project tools `chat.answer-pipeline.project-tools` (behavior): 0 / 0 / 0 — **changed**
     - Queue and limits `chat.answer-pipeline.queue` (behavior): 0 / 0 / 0 — **changed**
-    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0
-    - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0
-    - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0
-    - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0
-  - Audit events `chat.audit` (behavior): 0 / 0 / 0
+    - Release notes answers `chat.answer-pipeline.release-notes` (behavior): 0 / 0 / 0 — **changed**
+    - Reply language `chat.answer-pipeline.reply-language` (behavior): 0 / 0 / 0 — **changed**
+    - Secret redaction `chat.answer-pipeline.secret-redaction` (behavior): 0 / 0 / 0 — **changed**
+    - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0 — **changed**
+  - Audit events `chat.audit` (behavior): 0 / 0 / 0 — **changed**
   - Answers continue in the background `chat.background-answers` (behavior): 3 / 0 / 0 — **changed**
   - Composer `chat.composer` (section): 19 / 0 / 0 — **changed**
     - Composer footer `chat.composer.footer` (element): 2 / 0 / 0 — **changed**
@@ -2117,20 +2117,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Enter sends, Shift+Enter adds a line. `chat.composer.input.keyboard` (behavior): 2 / 0 / 0 — **changed**
     - General `chat.composer.mode-general` (setting): 2 / 0 / 0 — **changed**
     - My projects `chat.composer.mode-projects` (setting): 2 / 0 / 0 — **changed**
-    - Web `chat.composer.mode-web` (setting): 2 / 0 / 0
+    - Web `chat.composer.mode-web` (setting): 2 / 0 / 0 — **changed**
       - Web search is on: your question is sent to {0} ({1}). `chat.composer.mode-web.privacy-notice` (element): 0 / 0 / 0 — **changed**
-      - Set up web search `chat.composer.mode-web.setup` (action): 2 / 0 / 0
-    - Model `chat.composer.model-picker` (setting): 3 / 0 / 0
+      - Set up web search `chat.composer.mode-web.setup` (action): 2 / 0 / 0 — **changed**
+    - Model `chat.composer.model-picker` (setting): 3 / 0 / 0 — **changed**
       - Capability icons `chat.composer.model-picker.capabilities` (element): 0 / 0 / 0 — **changed**
       - Default `chat.composer.model-picker.default-row` (element): 1 / 0 / 0 — **changed**
-      - Reads images `chat.composer.model-picker.filter-reads-images` (action): 14 / 0 / 0
+      - Reads images `chat.composer.model-picker.filter-reads-images` (action): 14 / 0 / 0 — **changed**
       - Free now: {0} `chat.composer.model-picker.free-now` (action): 1 / 0 / 0 — **changed**
       - Keyboard `chat.composer.model-picker.keyboard` (behavior): 1 / 0 / 0 — **changed**
       - Choose a model `chat.composer.model-picker.list` (dialog): 1 / 0 / 0 — **changed**
-      - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0
-      - Bottom sheet on phones `chat.composer.model-picker.phone-sheet` (behavior): 0 / 0 / 0
-      - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0
-      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0
+      - Live model states `chat.composer.model-picker.live` (behavior): 3 / 0 / 0 — **changed**
+      - Bottom sheet on phones `chat.composer.model-picker.phone-sheet` (behavior): 0 / 0 / 0 — **changed**
+      - Chat slots `chat.composer.model-picker.slots` (element): 0 / 0 / 0 — **changed**
+      - Model state `chat.composer.model-picker.state-dot` (element): 1 / 0 / 0 — **changed**
       - Model button `chat.composer.model-picker.trigger` (element): 0 / 0 / 0 — **changed**
     - Search in `chat.composer.scope` (section): 0 / 0 / 0 — **changed**
       - {0} readable projects; access is checked for every question. `chat.composer.scope.all-hint` (element): 0 / 0 / 0 — **changed**
@@ -2139,302 +2139,302 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Scope mode `chat.composer.scope.mode` (setting): 1 / 0 / 0 — **changed**
       - Choose a project `chat.composer.scope.project` (setting): 0 / 0 / 0 — **changed**
       - Selected projects `chat.composer.scope.projects` (setting): 2 / 0 / 0 — **changed**
-    - Search in `chat.composer.scope-toggle` (action): 1 / 0 / 0
+    - Search in `chat.composer.scope-toggle` (action): 1 / 0 / 0 — **changed**
     - Send `chat.composer.send` (action): 2 / 0 / 0 — **changed**
     - Stop `chat.composer.stop` (action): 0 / 0 / 0 — **changed**
     - Think `chat.composer.think` (setting): 2 / 0 / 0 — **changed**
-      - This model doesn't think step by step `chat.composer.think.hint` (element): 2 / 0 / 0
-      - Thinks first – answers take longer `chat.composer.think.slower-note` (element): 0 / 0 / 0
+      - This model doesn't think step by step `chat.composer.think.hint` (element): 2 / 0 / 0 — **changed**
+      - Thinks first – answers take longer `chat.composer.think.slower-note` (element): 0 / 0 / 0 — **changed**
   - Find conversations in the quick search `chat.global-search` (behavior): 0 / 0 / 0 — **changed**
   - Conversation header `chat.header` (section): 0 / 0 / 0 — **changed**
     - Export chat as Markdown `chat.header.export` (action): 0 / 0 / 0 — **changed**
     - Memory `chat.header.memory` (action): 2 / 0 / 0 — **changed**
-    - Answering from: {0} `chat.header.mode-summary` (element): 2 / 0 / 0
+    - Answering from: {0} `chat.header.mode-summary` (element): 2 / 0 / 0 — **changed**
     - New chat `chat.header.new` (action): 4 / 0 / 0 — **changed**
     - Options `chat.header.options` (action): 0 / 0 / 0 — **changed**
     - Rename conversation `chat.header.rename` (action): 0 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 0 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 4 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
   - The chat could not be loaded. `chat.load-error` (element): 0 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 0 / 0 / 0 — **changed**
     - Answer `chat.log.answer` (section): 2 / 0 / 0 — **changed**
       - Attachments of the sources `chat.log.answer.attachments` (section): 13 / 0 / 0 — **changed**
-        - Attachment card `chat.log.answer.attachments.card` (element): 1 / 0 / 0
+        - Attachment card `chat.log.answer.attachments.card` (element): 1 / 0 / 0 — **changed**
           - Download `chat.log.answer.attachments.card.download` (action): 0 / 0 / 0 — **changed**
-          - Open `chat.log.answer.attachments.card.open` (action): 0 / 0 / 0
+          - Open `chat.log.answer.attachments.card.open` (action): 0 / 0 / 0 — **changed**
       - From: `chat.log.answer.attribution` (element): 0 / 0 / 0 — **changed**
-      - Answer text `chat.log.answer.body` (element): 1 / 0 / 0
+      - Answer text `chat.log.answer.body` (element): 1 / 0 / 0 — **changed**
         - Citation `chat.log.answer.body.citation` (action): 0 / 0 / 0 — **changed**
-        - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0
+        - Copy code `chat.log.answer.body.copy-code` (action): 0 / 0 / 0 — **changed**
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 0 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
-      - Unverified citations: {0}. `chat.log.answer.invalid-citations` (element): 0 / 0 / 0
+      - Unverified citations: {0}. `chat.log.answer.invalid-citations` (element): 0 / 0 / 0 — **changed**
       - Remember this? `chat.log.answer.memory-proposal` (element): 0 / 0 / 0 — **changed**
         - Add to memory `chat.log.answer.memory-proposal.accept` (action): 0 / 0 / 0 — **changed**
         - Dismiss `chat.log.answer.memory-proposal.dismiss` (action): 0 / 0 / 0 — **changed**
       - Answer metrics `chat.log.answer.metrics` (element): 1 / 0 / 0 — **changed**
       - Nothing relevant was found in the selected projects `chat.log.answer.no-project-evidence` (element): 0 / 0 / 0 — **changed**
-      - Thinking `chat.log.answer.reasoning` (element): 0 / 0 / 0
+      - Thinking `chat.log.answer.reasoning` (element): 0 / 0 / 0 — **changed**
       - Regenerate `chat.log.answer.regenerate` (action): 1 / 0 / 0 — **changed**
-      - Source cards `chat.log.answer.source-cards` (element): 0 / 0 / 0
+      - Source cards `chat.log.answer.source-cards` (element): 0 / 0 / 0 — **changed**
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
-      - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
-      - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
+      - Answer status `chat.log.answer.status` (element): 0 / 0 / 0 — **changed**
+      - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0 — **changed**
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
-    - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0
+    - Allow access to your projects? `chat.log.consent` (section): 0 / 0 / 0 — **changed**
       - Allow for this conversation `chat.log.consent.allow` (action): 0 / 0 / 0 — **changed**
       - Allow once `chat.log.consent.allow-once` (action): 0 / 0 / 0 — **changed**
       - Cancel `chat.log.consent.cancel` (action): 0 / 0 / 0 — **changed**
-      - Choose projects `chat.log.consent.choose` (action): 0 / 0 / 0
-      - You don't have access to any project yet `chat.log.consent.no-projects` (element): 0 / 0 / 0
+      - Choose projects `chat.log.consent.choose` (action): 0 / 0 / 0 — **changed**
+      - You don't have access to any project yet `chat.log.consent.no-projects` (element): 0 / 0 / 0 — **changed**
         - Answer without projects `chat.log.consent.no-projects.answer-without` (action): 0 / 0 / 0 — **changed**
-      - Decision `chat.log.consent.outcome` (element): 0 / 0 / 0
-      - All your projects ({0}) `chat.log.consent.projects` (element): 0 / 0 / 0
-      - Reason `chat.log.consent.reason` (element): 0 / 0 / 0
-      - Nothing is changed. Secret files are never read. `chat.log.consent.safe` (element): 0 / 0 / 0
-      - What I'll read `chat.log.consent.what` (element): 0 / 0 / 0
-    - Model cannot answer now `chat.log.model-issue` (element): 0 / 0 / 0
-      - There was no room for this model. `chat.log.model-issue.make-room` (element): 0 / 0 / 0
+      - Decision `chat.log.consent.outcome` (element): 0 / 0 / 0 — **changed**
+      - All your projects ({0}) `chat.log.consent.projects` (element): 0 / 0 / 0 — **changed**
+      - Reason `chat.log.consent.reason` (element): 0 / 0 / 0 — **changed**
+      - Nothing is changed. Secret files are never read. `chat.log.consent.safe` (element): 0 / 0 / 0 — **changed**
+      - What I'll read `chat.log.consent.what` (element): 0 / 0 / 0 — **changed**
+    - Model cannot answer now `chat.log.model-issue` (element): 0 / 0 / 0 — **changed**
+      - There was no room for this model. `chat.log.model-issue.make-room` (element): 0 / 0 / 0 — **changed**
       - Use {0} `chat.log.model-issue.use-model` (action): 0 / 0 / 0 — **changed**
     - You `chat.log.question` (element): 1 / 0 / 0 — **changed**
-    - Answer being written `chat.log.streaming` (section): 3 / 0 / 0
+    - Answer being written `chat.log.streaming` (section): 3 / 0 / 0 — **changed**
       - Answer animations `chat.log.streaming.animations` (behavior): 1 / 0 / 0 — **changed**
       - Answer ready in {0} `chat.log.streaming.announce` (behavior): 0 / 0 / 0 — **changed**
-      - Model load progress `chat.log.streaming.load-progress` (element): 3 / 0 / 0
-      - Answer phase `chat.log.streaming.phase` (element): 1 / 0 / 0
-      - This model answers one chat at a time. `chat.log.streaming.queue-hint` (element): 0 / 0 / 0
+      - Model load progress `chat.log.streaming.load-progress` (element): 3 / 0 / 0 — **changed**
+      - Answer phase `chat.log.streaming.phase` (element): 1 / 0 / 0 — **changed**
+      - This model answers one chat at a time. `chat.log.streaming.queue-hint` (element): 0 / 0 / 0 — **changed**
       - Sources fly in `chat.log.streaming.sources-fly-in` (element): 0 / 0 / 0 — **changed**
-  - Memory `chat.memory-drawer` (dialog): 1 / 0 / 0
-    - Memory budget `chat.memory-drawer.budget` (behavior): 0 / 0 / 0
+  - Memory `chat.memory-drawer` (dialog): 1 / 0 / 0 — **changed**
+    - Memory budget `chat.memory-drawer.budget` (behavior): 0 / 0 / 0 — **changed**
     - This conversation `chat.memory-drawer.conversation` (section): 0 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.conversation.clear` (action): 0 / 0 / 0 — **changed**
       - Use these notes in answers `chat.memory-drawer.conversation.enabled` (setting): 0 / 0 / 0 — **changed**
       - Export as .md `chat.memory-drawer.conversation.export` (action): 0 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 0 / 0 / 0 — **changed**
-      - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
+      - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0 — **changed**
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
     - All my conversations `chat.memory-drawer.user` (section): 0 / 0 / 0 — **changed**
-      - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0
-      - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0
+      - Clear memory `chat.memory-drawer.user.clear` (action): 0 / 0 / 0 — **changed**
+      - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 0 / 0 / 0 — **changed**
       - Export as .md `chat.memory-drawer.user.export` (action): 0 / 0 / 0 — **changed**
-      - Save `chat.memory-drawer.user.save` (action): 0 / 0 / 0
+      - Save `chat.memory-drawer.user.save` (action): 0 / 0 / 0 — **changed**
   - Several tabs and devices `chat.multi-tab` (behavior): 3 / 0 / 0 — **changed**
   - Chat notices `chat.notices` (section): 3 / 0 / 0 — **changed**
-    - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0
-    - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0
-    - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0
-    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0
-  - Options `chat.options-drawer` (dialog): 0 / 0 / 0
+    - The model {0} of this conversation is no longer available. `chat.notices.model-no-longer-available` (element): 0 / 0 / 0 — **changed**
+    - This model runs on another machine `chat.notices.remote-model` (element): 0 / 0 / 0 — **changed**
+    - Resource warning `chat.notices.resource-warning` (element): 3 / 0 / 0 — **changed**
+    - Chat status warning `chat.notices.status` (element): 0 / 0 / 0 — **changed**
+  - Options `chat.options-drawer` (dialog): 0 / 0 / 0 — **changed**
     - Evidence budget (tokens) `chat.options-drawer.context-budget` (setting): 0 / 0 / 0 — **changed**
     - Context window of the model: {0} tokens (prompt and answer). `chat.options-drawer.context-window` (element): 0 / 0 / 0 — **changed**
-    - Earlier turns in the prompt `chat.options-drawer.history` (setting): 0 / 0 / 0
+    - Earlier turns in the prompt `chat.options-drawer.history` (setting): 0 / 0 / 0 — **changed**
     - Evidence passages `chat.options-drawer.max-evidence` (setting): 0 / 0 / 0 — **changed**
     - Maximum answer length (tokens) `chat.options-drawer.max-output` (setting): 0 / 0 / 0 — **changed**
     - Reset all to defaults `chat.options-drawer.reset-all` (action): 0 / 0 / 0 — **changed**
-    - Option row `chat.options-drawer.row` (element): 0 / 0 / 0
+    - Option row `chat.options-drawer.row` (element): 0 / 0 / 0 — **changed**
     - Save `chat.options-drawer.save` (action): 0 / 0 / 0 — **changed**
     - Temperature `chat.options-drawer.temperature` (setting): 0 / 0 / 0 — **changed**
-    - Think `chat.options-drawer.think` (setting): 2 / 0 / 0
+    - Think `chat.options-drawer.think` (setting): 2 / 0 / 0 — **changed**
   - Phone layout `chat.phone-layout` (behavior): 3 / 0 / 0 — **changed**
-  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0
-  - Conversation retention `chat.retention` (behavior): 0 / 0 / 0
+  - Private conversations and permissions `chat.privacy` (behavior): 0 / 0 / 0 — **changed**
+  - Conversation retention `chat.retention` (behavior): 0 / 0 / 0 — **changed**
   - Conversations `chat.sidebar` (section): 16 / 0 / 0 — **changed**
     - Conversation `chat.sidebar.conversation` (element): 16 / 0 / 0 — **changed**
       - Delete conversation `chat.sidebar.conversation.delete` (action): 12 / 0 / 0 — **changed**
         - Delete this conversation? `chat.sidebar.conversation.delete.confirm` (dialog): 0 / 0 / 0 — **changed**
-      - Open conversation `chat.sidebar.conversation.open` (action): 3 / 0 / 0
-      - Rename conversation `chat.sidebar.conversation.rename` (action): 12 / 0 / 0
+      - Open conversation `chat.sidebar.conversation.open` (action): 3 / 0 / 0 — **changed**
+      - Rename conversation `chat.sidebar.conversation.rename` (action): 12 / 0 / 0 — **changed**
       - Conversation state `chat.sidebar.conversation.state` (element): 3 / 0 / 0 — **changed**
-        - Answering… `chat.sidebar.conversation.state.answering` (element): 0 / 0 / 0
-        - Answer failed `chat.sidebar.conversation.state.failed` (element): 0 / 0 / 0
-        - Answer interrupted `chat.sidebar.conversation.state.interrupted` (element): 0 / 0 / 0
-        - Waiting for a free slot (position {0}) `chat.sidebar.conversation.state.queued` (element): 0 / 0 / 0
-        - Stopped `chat.sidebar.conversation.state.stopped` (element): 0 / 0 / 0
-        - New answer `chat.sidebar.conversation.state.unseen` (element): 0 / 0 / 0
+        - Answering… `chat.sidebar.conversation.state.answering` (element): 0 / 0 / 0 — **changed**
+        - Answer failed `chat.sidebar.conversation.state.failed` (element): 0 / 0 / 0 — **changed**
+        - Answer interrupted `chat.sidebar.conversation.state.interrupted` (element): 0 / 0 / 0 — **changed**
+        - Waiting for a free slot (position {0}) `chat.sidebar.conversation.state.queued` (element): 0 / 0 / 0 — **changed**
+        - Stopped `chat.sidebar.conversation.state.stopped` (element): 0 / 0 / 0 — **changed**
+        - New answer `chat.sidebar.conversation.state.unseen` (element): 0 / 0 / 0 — **changed**
     - Delete all conversations `chat.sidebar.delete-all` (action): 16 / 0 / 0 — **changed**
       - Delete all conversations? `chat.sidebar.delete-all.confirm` (dialog): 4 / 0 / 0 — **changed**
     - Conversations `chat.sidebar.drawer` (dialog): 0 / 0 / 0 — **changed**
     - No conversations yet. Ask a question to start one. `chat.sidebar.empty` (element): 0 / 0 / 0 — **changed**
     - Today / Yesterday / Previous 7 days / Older `chat.sidebar.groups` (element): 16 / 0 / 0 — **changed**
-    - Live conversation states `chat.sidebar.live-states` (behavior): 3 / 0 / 0
-    - New chat `chat.sidebar.new` (action): 4 / 0 / 0
+    - Live conversation states `chat.sidebar.live-states` (behavior): 3 / 0 / 0 — **changed**
+    - New chat `chat.sidebar.new` (action): 4 / 0 / 0 — **changed**
     - Conversations without activity for {0} days are deleted automatically. `chat.sidebar.retention-note` (element): 16 / 0 / 0 — **changed**
     - Search chats `chat.sidebar.search` (element): 4 / 0 / 0 — **changed**
       - No chats match your search. `chat.sidebar.search.no-matches` (element): 0 / 0 / 0 — **changed**
-  - Sources `chat.sources-drawer` (dialog): 0 / 0 / 0
-    - The passages given to the model appear here `chat.sources-drawer.empty` (element): 0 / 0 / 0
-    - Memory `chat.sources-drawer.memory` (section): 0 / 0 / 0
-    - Project data ({0}) `chat.sources-drawer.project-data` (section): 0 / 0 / 0
-    - Projects ({0}) `chat.sources-drawer.projects` (section): 1 / 0 / 0
-      - Attachment of the source `chat.sources-drawer.projects.attachment` (element): 0 / 0 / 0
-        - Download `chat.sources-drawer.projects.attachment.download` (action): 0 / 0 / 0
-        - Open `chat.sources-drawer.projects.attachment.open` (action): 0 / 0 / 0
-      - Evidence in the prompt `chat.sources-drawer.projects.budget` (element): 0 / 0 / 0
-      - Copy citation `chat.sources-drawer.projects.copy-citation` (action): 0 / 0 / 0
-      - Open at line {0} `chat.sources-drawer.projects.open` (action): 0 / 0 / 0
-      - Images and files in this passage ({0}) `chat.sources-drawer.projects.references` (element): 0 / 0 / 0
-        - Referenced attachment `chat.sources-drawer.projects.references.card` (element): 0 / 0 / 0
-          - Download `chat.sources-drawer.projects.references.card.download` (action): 0 / 0 / 0
-          - Open `chat.sources-drawer.projects.references.card.open` (action): 0 / 0 / 0
-    - Show excerpt `chat.sources-drawer.show-excerpt` (action): 0 / 0 / 0
-    - Web ({0}) `chat.sources-drawer.web` (section): 0 / 0 / 0
-  - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0
+  - Sources `chat.sources-drawer` (dialog): 0 / 0 / 0 — **changed**
+    - The passages given to the model appear here `chat.sources-drawer.empty` (element): 0 / 0 / 0 — **changed**
+    - Memory `chat.sources-drawer.memory` (section): 0 / 0 / 0 — **changed**
+    - Project data ({0}) `chat.sources-drawer.project-data` (section): 0 / 0 / 0 — **changed**
+    - Projects ({0}) `chat.sources-drawer.projects` (section): 1 / 0 / 0 — **changed**
+      - Attachment of the source `chat.sources-drawer.projects.attachment` (element): 0 / 0 / 0 — **changed**
+        - Download `chat.sources-drawer.projects.attachment.download` (action): 0 / 0 / 0 — **changed**
+        - Open `chat.sources-drawer.projects.attachment.open` (action): 0 / 0 / 0 — **changed**
+      - Evidence in the prompt `chat.sources-drawer.projects.budget` (element): 0 / 0 / 0 — **changed**
+      - Copy citation `chat.sources-drawer.projects.copy-citation` (action): 0 / 0 / 0 — **changed**
+      - Open at line {0} `chat.sources-drawer.projects.open` (action): 0 / 0 / 0 — **changed**
+      - Images and files in this passage ({0}) `chat.sources-drawer.projects.references` (element): 0 / 0 / 0 — **changed**
+        - Referenced attachment `chat.sources-drawer.projects.references.card` (element): 0 / 0 / 0 — **changed**
+          - Download `chat.sources-drawer.projects.references.card.download` (action): 0 / 0 / 0 — **changed**
+          - Open `chat.sources-drawer.projects.references.card.open` (action): 0 / 0 / 0 — **changed**
+    - Show excerpt `chat.sources-drawer.show-excerpt` (action): 0 / 0 / 0 — **changed**
+    - Web ({0}) `chat.sources-drawer.web` (section): 0 / 0 / 0 — **changed**
+  - Automatic title `chat.title-auto` (behavior): 3 / 0 / 0 — **changed**
   - Unseen answers badge `chat.unseen-badge` (behavior): 0 / 0 / 0 — **changed**
-  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0
+  - Usage records per answer `chat.usage-records` (behavior): 0 / 0 / 0 — **changed**
   - What can I help with? `chat.welcome` (section): 1 / 0 / 0 — **changed**
     - Intro text `chat.welcome.intro` (element): 1 / 0 / 0 — **changed**
-    - Answer from `chat.welcome.mode-cards` (element): 2 / 0 / 0
+    - Answer from `chat.welcome.mode-cards` (element): 2 / 0 / 0 — **changed**
     - Suggestions `chat.welcome.suggestions` (action): 1 / 0 / 0 — **changed**
-    - Set up web search `chat.welcome.web-setup-card` (element): 2 / 0 / 0
-- Settings `config` (section): 0 / 0 / 0
+    - Set up web search `chat.welcome.web-setup-card` (element): 2 / 0 / 0 — **changed**
+- Settings `config` (section): 0 / 0 / 0 — **changed**
   - Configuration: chat `config.chat` (section): 0 / 0 / 0 — **changed**
-    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0
-    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0
-    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0
-    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0
-    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0
-    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0
-    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0
-  - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0
-    - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0
-    - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0
+    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0 — **changed**
+    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0 — **changed**
+    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
+    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0 — **changed**
+    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
+    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0 — **changed**
+    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0 — **changed**
+    - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0 — **changed**
+    - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0 — **changed**
   - Configuration: database `config.database` (section): 0 / 0 / 0 — **changed**
-    - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0
-    - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0
-    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0
-    - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0
-    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0
+    - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0 — **changed**
+    - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0 — **changed**
+    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0 — **changed**
+    - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0 — **changed**
+    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0 — **changed**
   - Configuration: documentation `config.documentation` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Documentation:BaseUrl `config.documentation.base-url` (setting): 2 / 0 / 0 — **changed**
   - Configuration: embeddings `config.embeddings` (section): 0 / 0 / 0 — **changed**
-    - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.hardware-store` (behavior): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 0
+    - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.hardware-store` (behavior): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 0 — **changed**
   - Configuration: general `config.general` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:AllowInsecureHttp `config.general.allow-insecure-http` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:AllowedSourceRoots `config.general.allowed-source-roots` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:DataDirectory `config.general.data-directory` (setting): 0 / 0 / 0
+    - ContextIndex:DataDirectory `config.general.data-directory` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:DeploymentMode `config.general.deployment-mode` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:DeploymentMode `config.general.findings` (behavior): 0 / 0 / 0
-    - ContextIndex:PublicBaseUrl `config.general.public-base-url` (setting): 0 / 0 / 0
+    - ContextIndex:DeploymentMode `config.general.findings` (behavior): 0 / 0 / 0 — **changed**
+    - ContextIndex:PublicBaseUrl `config.general.public-base-url` (setting): 0 / 0 / 0 — **changed**
   - Configuration: git `config.git` (section): 0 / 0 / 0 — **changed**
-    - AllowedRemoteHosts `config.git.allowed-remote-hosts` (setting): 0 / 0 / 0
-    - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0
+    - AllowedRemoteHosts `config.git.allowed-remote-hosts` (setting): 0 / 0 / 0 — **changed**
+    - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0 — **changed**
   - Configuration: models `config.models` (section): 0 / 0 / 0 — **changed**
-    - Configuration: models `config.models.cli` (behavior): 0 / 0 / 0
-    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0
+    - Configuration: models `config.models.cli` (behavior): 0 / 0 / 0 — **changed**
+    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0 — **changed**
   - Configuration: monitoring `config.monitoring` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds `config.monitoring.adapter-interval` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns `config.monitoring.budget-concurrent-runs` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent `config.monitoring.budget-indexing-cpu` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb `config.monitoring.budget-indexing-memory` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:Budgets:MaxThrottleDelayMs `config.monitoring.budget-throttle-delay` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:SystemMonitor:CollectGpu `config.monitoring.collect-gpu` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:SystemMonitor:CollectSensors `config.monitoring.collect-sensors` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:Enabled `config.monitoring.enabled` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces `config.monitoring.excluded-nics` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:InstanceName `config.monitoring.instance-name` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:MaxSeriesPerMinute `config.monitoring.max-series` (setting): 0 / 0 / 0
-    - ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds `config.monitoring.nvidia-interval` (setting): 0 / 0 / 0
-    - OpenTelemetry environment variables `config.monitoring.otlp-env` (behavior): 0 / 0 / 0
-    - Runtime monitoring settings `config.monitoring.runtime-settings` (behavior): 0 / 0 / 0
-    - ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces `config.monitoring.virtual-nics` (setting): 0 / 0 / 0
+    - ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns `config.monitoring.budget-concurrent-runs` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent `config.monitoring.budget-indexing-cpu` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:Budgets:IndexingMemoryLimitMb `config.monitoring.budget-indexing-memory` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:Budgets:MaxThrottleDelayMs `config.monitoring.budget-throttle-delay` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:SystemMonitor:CollectGpu `config.monitoring.collect-gpu` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:SystemMonitor:CollectSensors `config.monitoring.collect-sensors` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:Enabled `config.monitoring.enabled` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:SystemMonitor:ExcludedNetworkInterfaces `config.monitoring.excluded-nics` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:InstanceName `config.monitoring.instance-name` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:MaxSeriesPerMinute `config.monitoring.max-series` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:SystemMonitor:NvidiaQueryIntervalSeconds `config.monitoring.nvidia-interval` (setting): 0 / 0 / 0 — **changed**
+    - OpenTelemetry environment variables `config.monitoring.otlp-env` (behavior): 0 / 0 / 0 — **changed**
+    - Runtime monitoring settings `config.monitoring.runtime-settings` (behavior): 0 / 0 / 0 — **changed**
+    - ContextIndex:Monitoring:SystemMonitor:IncludeVirtualNetworkInterfaces `config.monitoring.virtual-nics` (setting): 0 / 0 / 0 — **changed**
   - Configuration: notifications `config.notifications` (section): 0 / 0 / 0 — **changed**
-    - Notifications: DispatchIntervalSeconds `config.notifications.dispatch-interval` (setting): 0 / 0 / 0
-    - Notifications: Enabled `config.notifications.enabled` (setting): 0 / 0 / 0
-    - Notifications: TelegramApiBaseUrl `config.notifications.telegram-api-base-url` (setting): 0 / 0 / 0
-  - Configuration: oauth `config.oauth` (section): 0 / 0 / 0
-    - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0
-    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0
-    - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0
+    - Notifications: DispatchIntervalSeconds `config.notifications.dispatch-interval` (setting): 0 / 0 / 0 — **changed**
+    - Notifications: Enabled `config.notifications.enabled` (setting): 0 / 0 / 0 — **changed**
+    - Notifications: TelegramApiBaseUrl `config.notifications.telegram-api-base-url` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: oauth `config.oauth` (section): 0 / 0 / 0 — **changed**
+    - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: oidc `config.oidc` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: passkeys `config.passkeys` (section): 0 / 0 / 0 — **changed**
-    - Where passkeys work `config.passkeys.environment` (behavior): 0 / 0 / 0
-    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0
-    - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 0
-  - Configuration: plugins `config.plugins` (section): 0 / 0 / 0
-    - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 0
-    - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 0
-    - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 0
+    - Where passkeys work `config.passkeys.environment` (behavior): 0 / 0 / 0 — **changed**
+    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: plugins `config.plugins` (section): 0 / 0 / 0 — **changed**
+    - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 0 — **changed**
     - Plugins: Licensing:AllowOfflineActivation `config.plugins.licensing.allow-offline-activation` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0
-    - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0
-    - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0
-    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0
-    - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0
-    - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0
-    - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0
-    - Plugins: Signing:TrustedPublisherKeys `config.plugins.trusted-publisher-keys` (setting): 0 / 0 / 0
+    - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Signing:TrustedPublisherKeys `config.plugins.trusted-publisher-keys` (setting): 0 / 0 / 0 — **changed**
   - Configuration: remote-mcp `config.remote-mcp` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:RemoteMcp:AllowDynamicClientRegistration `config.remote-mcp.dynamic-registration` (setting): 0 / 0 / 0
+    - ContextIndex:RemoteMcp:AllowDynamicClientRegistration `config.remote-mcp.dynamic-registration` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
-  - Configuration: search `config.search` (section): 0 / 0 / 0
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
-      - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
-      - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
-      - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
-      - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0
+    - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: search `config.search` (section): 0 / 0 / 0 — **changed**
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
+      - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0 — **changed**
+      - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0 — **changed**
+      - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0 — **changed**
+      - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0 — **changed**
   - Configuration: setup `config.setup` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0
+    - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0 — **changed**
   - Configuration: storage `config.storage` (section): 0 / 0 / 0 — **changed**
     - AllowSharedStorage `config.storage.allow-shared-storage` (setting): 1 / 0 / 0 — **changed**
-    - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0
+    - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0 — **changed**
     - ConnectorCheckIntervalMinutes `config.storage.connector-check-interval` (setting): 0 / 0 / 0 — **changed**
-    - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0
-    - IdleCloseMinutes `config.storage.idle-close-minutes` (setting): 0 / 0 / 0
-    - LargeSqliteProjectChunks `config.storage.large-sqlite-project-chunks` (setting): 0 / 0 / 0
-    - LargeSqliteProjectSizeMb `config.storage.large-sqlite-project-size-mb` (setting): 0 / 0 / 0
-    - MaxOpenDatabases `config.storage.max-open-databases` (setting): 0 / 0 / 0
-    - PostgresMaxOpenDatabases `config.storage.postgres-max-open-databases` (setting): 0 / 0 / 0
-    - PostgresMaxPoolSizePerDatabase `config.storage.postgres-max-pool-size` (setting): 0 / 0 / 0
-    - ProjectQueryTimeoutSeconds `config.storage.project-query-timeout` (setting): 0 / 0 / 0
-    - SqliteDirectory `config.storage.sqlite-directory` (setting): 0 / 0 / 0
-    - VectorCacheIdleMinutes `config.storage.vector-cache-idle-minutes` (setting): 0 / 0 / 0
+    - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0 — **changed**
+    - IdleCloseMinutes `config.storage.idle-close-minutes` (setting): 0 / 0 / 0 — **changed**
+    - LargeSqliteProjectChunks `config.storage.large-sqlite-project-chunks` (setting): 0 / 0 / 0 — **changed**
+    - LargeSqliteProjectSizeMb `config.storage.large-sqlite-project-size-mb` (setting): 0 / 0 / 0 — **changed**
+    - MaxOpenDatabases `config.storage.max-open-databases` (setting): 0 / 0 / 0 — **changed**
+    - PostgresMaxOpenDatabases `config.storage.postgres-max-open-databases` (setting): 0 / 0 / 0 — **changed**
+    - PostgresMaxPoolSizePerDatabase `config.storage.postgres-max-pool-size` (setting): 0 / 0 / 0 — **changed**
+    - ProjectQueryTimeoutSeconds `config.storage.project-query-timeout` (setting): 0 / 0 / 0 — **changed**
+    - SqliteDirectory `config.storage.sqlite-directory` (setting): 0 / 0 / 0 — **changed**
+    - VectorCacheIdleMinutes `config.storage.vector-cache-idle-minutes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: support `config.support` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:BuyMeACoffee `config.support.buy-me-a-coffee` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:Enabled `config.support.enabled` (setting): 9 / 0 / 0 — **changed**
     - ContextIndex:Support:GitHubSponsors `config.support.github-sponsors` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:PayPal `config.support.paypal` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:Support:PayPalQrCode `config.support.paypal-qr-code` (setting): 0 / 0 / 0
-    - ContextIndex:Support:Sponsors `config.support.sponsors` (setting): 0 / 0 / 0
-    - ContextIndex:Support:Stripe `config.support.stripe` (setting): 0 / 0 / 0
-    - ContextIndex:Support `config.support.validation` (behavior): 0 / 0 / 0
-  - Configuration: updates `config.updates` (section): 0 / 0 / 0
-    - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0
-    - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0
-    - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0
-    - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 0
-    - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 0
-    - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 0
-  - Configuration: usage-statistics `config.usage-statistics` (section): 0 / 0 / 0
-    - ContextIndex:UsageStatistics:Endpoint `config.usage-statistics.endpoint` (setting): 0 / 0 / 0
-    - ContextIndex:UsageStatistics:MaxBatchesPerSend `config.usage-statistics.max-batches` (setting): 0 / 0 / 0
-    - ContextIndex:UsageStatistics:MaxBucketsPerBatch `config.usage-statistics.max-buckets` (setting): 0 / 0 / 0
-    - ContextIndex:UsageStatistics:RetentionDays `config.usage-statistics.retention` (setting): 0 / 0 / 0
-    - Runtime switches `config.usage-statistics.runtime-switches` (behavior): 0 / 0 / 0
-    - ContextIndex:UsageStatistics:UnsentRetentionDays `config.usage-statistics.unsent-retention` (setting): 0 / 0 / 0
+    - ContextIndex:Support:PayPalQrCode `config.support.paypal-qr-code` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Support:Sponsors `config.support.sponsors` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Support:Stripe `config.support.stripe` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Support `config.support.validation` (behavior): 0 / 0 / 0 — **changed**
+  - Configuration: updates `config.updates` (section): 0 / 0 / 0 — **changed**
+    - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0 — **changed**
+    - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
+    - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0 — **changed**
+    - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 0 — **changed**
+    - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
+    - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: usage-statistics `config.usage-statistics` (section): 0 / 0 / 0 — **changed**
+    - ContextIndex:UsageStatistics:Endpoint `config.usage-statistics.endpoint` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:UsageStatistics:MaxBatchesPerSend `config.usage-statistics.max-batches` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:UsageStatistics:MaxBucketsPerBatch `config.usage-statistics.max-buckets` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:UsageStatistics:RetentionDays `config.usage-statistics.retention` (setting): 0 / 0 / 0 — **changed**
+    - Runtime switches `config.usage-statistics.runtime-switches` (behavior): 0 / 0 / 0 — **changed**
+    - ContextIndex:UsageStatistics:UnsentRetentionDays `config.usage-statistics.unsent-retention` (setting): 0 / 0 / 0 — **changed**
 - Integrations & MCP `developers` (page, /developers): 15 / 0 / 0 — **changed**
-  - Your credentials `developers.credentials` (section): 1 / 0 / 0
+  - Your credentials `developers.credentials` (section): 1 / 0 / 0 — **changed**
   - HTTP API examples `developers.examples` (section): 1 / 0 / 0 — **changed**
   - HTTP API `developers.http-api` (section): 3 / 0 / 0 — **changed**
   - Local · stdio `developers.local` (section): 6 / 0 / 0 — **changed**
@@ -2453,7 +2453,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - MCP tools `developers.tools` (section): 3 / 0 / 0 — **changed**
   - Search built-in and plugin MCP tools `developers.tools.search` (action): 3 / 0 / 0 — **changed**
   - MCP transport `developers.transport` (section): 0 / 0 / 0 — **changed**
-- Document `documents` (section): 1 / 0 / 0
+- Document `documents` (section): 1 / 0 / 0 — **changed**
   - Document `documents.id` (page): 4 / 0 / 0 — **changed**
     - Document access for agents `documents.id.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
     - Attachment `documents.id.attachment` (section): 8 / 0 / 0 — **changed**
@@ -2468,23 +2468,23 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Load more `documents.id.content.load-more` (action): 1 / 0 / 0 — **changed**
     - Line deep links `documents.id.deep-link` (behavior): 2 / 0 / 0 — **changed**
     - Details `documents.id.details` (section): 3 / 0 / 0 — **changed**
-      - Analysis status `documents.id.details.analysis-status` (element): 3 / 0 / 0
-      - Scope `documents.id.details.scope` (element): 3 / 0 / 0
+      - Analysis status `documents.id.details.analysis-status` (element): 3 / 0 / 0 — **changed**
+      - Scope `documents.id.details.scope` (element): 3 / 0 / 0 — **changed**
       - Working copy `documents.id.details.working-copy` (element): 3 / 0 / 0 — **changed**
     - Document header `documents.id.header` (section): 1 / 0 / 0 — **changed**
       - Copy citation `documents.id.header.copy-citation` (action): 3 / 0 / 0 — **changed**
       - Copy path `documents.id.header.copy-path` (action): 3 / 0 / 0 — **changed**
       - Hierarchy `documents.id.header.hierarchy` (action): 3 / 0 / 0 — **changed**
-      - Project `documents.id.header.project` (action): 3 / 0 / 0
+      - Project `documents.id.header.project` (action): 3 / 0 / 0 — **changed**
     - Loading document `documents.id.loading` (element): 2 / 0 / 0 — **changed**
     - The document was not found or you do not have access to it. `documents.id.not-found` (element): 1 / 0 / 0 — **changed**
     - Outline `documents.id.outline` (section): 2 / 0 / 0 — **changed**
     - Line toolbar `documents.id.toolbar` (section): 3 / 0 / 0 — **changed**
       - Highlighted line `documents.id.toolbar.line-badge` (element): 2 / 0 / 0 — **changed**
       - Load earlier lines `documents.id.toolbar.load-earlier` (action): 1 / 0 / 0 — **changed**
-- An unhandled error has occurred. `error` (page, /error): 0 / 0 / 0
-  - Not found `error.not-found` (element): 0 / 0 / 0
-  - Something went wrong `error.unexpected` (element): 0 / 0 / 0
+- An unhandled error has occurred. `error` (page, /error): 0 / 0 / 0 — **changed**
+  - Not found `error.not-found` (element): 0 / 0 / 0 — **changed**
+  - Something went wrong `error.unexpected` (element): 0 / 0 / 0 — **changed**
 - Knowledge explorer `explore` (page, /explore): 1 / 0 / 0 — **changed**
   - Entity `explore.entity` (page): 6 / 0 / 0 — **changed**
     - Entity data for agents `explore.entity.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
@@ -2493,11 +2493,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Mermaid source `explore.entity.diagram.mermaid` (element): 1 / 0 / 0 — **changed**
       - Render diagram `explore.entity.diagram.render` (action): 1 / 0 / 0 — **changed**
       - Dependency graph `explore.entity.diagram.workbench` (section): 1 / 0 / 0 — **changed**
-        - Dependency graph `explore.entity.diagram.workbench.canvas` (element): 0 / 0 / 0
+        - Dependency graph `explore.entity.diagram.workbench.canvas` (element): 0 / 0 / 0 — **changed**
         - Evidence `explore.entity.diagram.workbench.evidence` (element): 0 / 0 / 0 — **changed**
-        - Legend `explore.entity.diagram.workbench.legend` (element): 0 / 0 / 0
-        - List `explore.entity.diagram.workbench.list` (element): 0 / 0 / 0
-        - Narrow-screen fallback `explore.entity.diagram.workbench.narrow` (behavior): 0 / 0 / 0
+        - Legend `explore.entity.diagram.workbench.legend` (element): 0 / 0 / 0 — **changed**
+        - List `explore.entity.diagram.workbench.list` (element): 0 / 0 / 0 — **changed**
+        - Narrow-screen fallback `explore.entity.diagram.workbench.narrow` (behavior): 0 / 0 / 0 — **changed**
     - Evidence filters `explore.entity.evidence-filters` (section): 0 / 0 / 0 — **changed**
       - Approved knowledge only `explore.entity.evidence-filters.approved-only` (element): 1 / 0 / 0 — **changed**
       - Exclude uncommitted changes `explore.entity.evidence-filters.committed-only` (element): 1 / 0 / 0 — **changed**
@@ -2509,16 +2509,16 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Impact `explore.entity.impact` (section): 4 / 0 / 0 — **changed**
       - Analyze impact `explore.entity.impact.analyze` (action): 2 / 0 / 0 — **changed**
       - Open impact analysis `explore.entity.impact.open` (action): 1 / 0 / 0 — **changed**
-    - Evidence location `explore.entity.location-link` (element): 0 / 0 / 0
+    - Evidence location `explore.entity.location-link` (element): 0 / 0 / 0 — **changed**
     - Entity notes `explore.entity.notes` (element): 5 / 0 / 0 — **changed**
     - Relationships `explore.entity.relationships` (section): 2 / 0 / 0 — **changed**
-      - cross-project `explore.entity.relationships.cross-project` (element): 0 / 0 / 0
+      - cross-project `explore.entity.relationships.cross-project` (element): 0 / 0 / 0 — **changed**
       - Definitions `explore.entity.relationships.definitions` (element): 1 / 0 / 0 — **changed**
       - Incoming `explore.entity.relationships.incoming` (element): 3 / 0 / 0 — **changed**
       - Members `explore.entity.relationships.members` (element): 1 / 0 / 0 — **changed**
       - Outgoing `explore.entity.relationships.outgoing` (element): 4 / 0 / 0 — **changed**
-    - Resolution `explore.entity.resolution-badge` (element): 0 / 0 / 0
-    - Stale index notice `explore.entity.stale-index-notice` (element): 0 / 0 / 0
+    - Resolution `explore.entity.resolution-badge` (element): 0 / 0 / 0 — **changed**
+    - Stale index notice `explore.entity.stale-index-notice` (element): 0 / 0 / 0 — **changed**
     - Entity page states `explore.entity.states` (section): 5 / 0 / 0 — **changed**
       - Several entities match this name. `explore.entity.states.ambiguous` (element): 4 / 0 / 0 — **changed**
       - Loading `explore.entity.states.loading` (element): 5 / 0 / 0 — **changed**
@@ -2534,11 +2534,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Completeness `explore.entity.trace.completeness` (element): 0 / 0 / 0 — **changed**
       - Cycles `explore.entity.trace.cycles` (element): 0 / 0 / 0 — **changed**
       - Depth `explore.entity.trace.depth` (element): 3 / 0 / 0 — **changed**
-      - Direction `explore.entity.trace.direction` (element): 0 / 0 / 0
+      - Direction `explore.entity.trace.direction` (element): 0 / 0 / 0 — **changed**
       - Relationships `explore.entity.trace.edges` (element): 4 / 0 / 0 — **changed**
       - Entities `explore.entity.trace.entities` (element): 3 / 0 / 0 — **changed**
-      - Include unresolved `explore.entity.trace.include-unresolved` (element): 0 / 0 / 0
-      - Relation kinds `explore.entity.trace.relation-kinds` (element): 0 / 0 / 0
+      - Include unresolved `explore.entity.trace.include-unresolved` (element): 0 / 0 / 0 — **changed**
+      - Relation kinds `explore.entity.trace.relation-kinds` (element): 0 / 0 / 0 — **changed**
       - Trace `explore.entity.trace.run` (action): 2 / 0 / 0 — **changed**
       - Unresolved references `explore.entity.trace.unresolved` (element): 1 / 0 / 0 — **changed**
     - Entity URL `explore.entity.url` (behavior): 5 / 0 / 0 — **changed**
@@ -2548,33 +2548,33 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Exact name `explore.find-entities.exact` (element): 1 / 0 / 0 — **changed**
     - Entity kinds `explore.find-entities.kinds` (element): 1 / 0 / 0 — **changed**
     - Name or key `explore.find-entities.name` (element): 1 / 0 / 0 — **changed**
-    - Projects `explore.find-entities.projects` (element): 1 / 0 / 0
+    - Projects `explore.find-entities.projects` (element): 1 / 0 / 0 — **changed**
     - Search `explore.find-entities.search` (action): 1 / 0 / 0 — **changed**
   - Documentation hierarchy `explore.hierarchy` (page): 1 / 0 / 0 — **changed**
     - Hierarchy for agents `explore.hierarchy.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
     - Hierarchy issues `explore.hierarchy.issues` (section): 1 / 0 / 0 — **changed**
       - Issue type `explore.hierarchy.issues.type` (element): 1 / 0 / 0 — **changed**
-    - No projects yet. `explore.hierarchy.no-projects` (element): 0 / 0 / 0
+    - No projects yet. `explore.hierarchy.no-projects` (element): 0 / 0 / 0 — **changed**
     - Hierarchy options `explore.hierarchy.options` (section): 1 / 0 / 0 — **changed**
       - Include unnumbered headings `explore.hierarchy.options.include-unnumbered` (element): 1 / 0 / 0 — **changed**
       - Maximum depth `explore.hierarchy.options.max-depth` (element): 1 / 0 / 0 — **changed**
       - Numbering prefix `explore.hierarchy.options.numbering-prefix` (element): 1 / 0 / 0 — **changed**
-      - Project `explore.hierarchy.options.project` (element): 1 / 0 / 0
+      - Project `explore.hierarchy.options.project` (element): 1 / 0 / 0 — **changed**
       - Show hierarchy `explore.hierarchy.options.show` (action): 1 / 0 / 0 — **changed**
     - Sections `explore.hierarchy.sections` (section): 1 / 0 / 0 — **changed**
       - Collapse all `explore.hierarchy.sections.collapse-all` (action): 1 / 0 / 0 — **changed**
       - No numbered sections found. `explore.hierarchy.sections.empty` (element): 0 / 0 / 0 — **changed**
       - Expand all `explore.hierarchy.sections.expand-all` (action): 1 / 0 / 0 — **changed**
-      - Section `explore.hierarchy.sections.node` (element): 0 / 0 / 0
+      - Section `explore.hierarchy.sections.node` (element): 0 / 0 / 0 — **changed**
       - Not all sections are shown `explore.hierarchy.sections.truncated` (element): 1 / 0 / 0 — **changed**
-  - Documentation hierarchy `explore.hierarchy-entry` (section): 1 / 0 / 0
-  - Impact Analysis `explore.impact-entry` (section): 1 / 0 / 0
+  - Documentation hierarchy `explore.hierarchy-entry` (section): 1 / 0 / 0 — **changed**
+  - Impact Analysis `explore.impact-entry` (section): 1 / 0 / 0 — **changed**
   - Results `explore.results` (section): 1 / 0 / 0 — **changed**
-    - Certainty `explore.results.certainty` (element): 1 / 0 / 0
+    - Certainty `explore.results.certainty` (element): 1 / 0 / 0 — **changed**
     - Definitions `explore.results.definitions` (element): 1 / 0 / 0 — **changed**
     - No entities found. `explore.results.empty` (element): 0 / 0 / 0 — **changed**
-    - Location `explore.results.location` (element): 1 / 0 / 0
-    - Name `explore.results.name` (element): 1 / 0 / 0
+    - Location `explore.results.location` (element): 1 / 0 / 0 — **changed**
+    - Name `explore.results.name` (element): 1 / 0 / 0 — **changed**
   - Table details `explore.table` (page): 4 / 0 / 0 — **changed**
     - Table details for agents `explore.table.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
     - Several entities match this name. `explore.table.ambiguous` (element): 0 / 0 / 0 — **changed**
@@ -2597,82 +2597,82 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Keys & relationships `explore.table.tab.relationships` (action): 1 / 0 / 0 — **changed**
     - Triggers `explore.table.triggers` (element): 1 / 0 / 0 — **changed**
     - Used by `explore.table.used-by` (element): 1 / 0 / 0 — **changed**
-  - Table details `explore.table-entry` (section): 1 / 0 / 0
-  - Explorer URL `explore.url` (behavior): 0 / 0 / 0
+  - Table details `explore.table-entry` (section): 1 / 0 / 0 — **changed**
+  - Explorer URL `explore.url` (behavior): 0 / 0 / 0 — **changed**
 - Architecture & graph explorer `graph` (page, /graph): 1 / 0 / 0 — **changed**
-  - Ambiguous target `graph.ambiguous` (element): 0 / 0 / 0
+  - Ambiguous target `graph.ambiguous` (element): 0 / 0 / 0 — **changed**
   - Architecture map `graph.architecture` (section): 1 / 0 / 0 — **changed**
-  - Graph explorer behaviour `graph.behavior` (section): 0 / 0 / 0
-    - Graphs for agents and scripts `graph.behavior.agent-equivalents` (behavior): 0 / 0 / 0
-    - Graph limits `graph.behavior.limits` (behavior): 0 / 0 / 0
-    - Narrow screens `graph.behavior.responsive` (behavior): 0 / 0 / 0
-    - Shareable graph URL `graph.behavior.url` (behavior): 0 / 0 / 0
+  - Graph explorer behaviour `graph.behavior` (section): 0 / 0 / 0 — **changed**
+    - Graphs for agents and scripts `graph.behavior.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
+    - Graph limits `graph.behavior.limits` (behavior): 0 / 0 / 0 — **changed**
+    - Narrow screens `graph.behavior.responsive` (behavior): 0 / 0 / 0 — **changed**
+    - Shareable graph URL `graph.behavior.url` (behavior): 0 / 0 / 0 — **changed**
   - Graph canvas `graph.canvas` (section): 1 / 0 / 0 — **changed**
-    - Edge labels `graph.canvas.edge-labels` (element): 0 / 0 / 0
-    - Fit to view `graph.canvas.fit` (action): 0 / 0 / 0
-    - Keyboard `graph.canvas.keyboard` (behavior): 0 / 0 / 0
-    - Node and edge styles `graph.canvas.node-styles` (element): 0 / 0 / 0
-    - Mouse and touch `graph.canvas.pointer` (behavior): 0 / 0 / 0
-    - Re-layout `graph.canvas.relayout` (action): 0 / 0 / 0
-    - The graph canvas could not be started in this browser; use the table view. `graph.canvas.unavailable` (element): 0 / 0 / 0
-    - Zoom `graph.canvas.zoom` (action): 0 / 0 / 0
-  - Graph completeness `graph.completeness` (element): 0 / 0 / 0
-  - Cross-project map `graph.cross-project` (section): 1 / 0 / 0
+    - Edge labels `graph.canvas.edge-labels` (element): 0 / 0 / 0 — **changed**
+    - Fit to view `graph.canvas.fit` (action): 0 / 0 / 0 — **changed**
+    - Keyboard `graph.canvas.keyboard` (behavior): 0 / 0 / 0 — **changed**
+    - Node and edge styles `graph.canvas.node-styles` (element): 0 / 0 / 0 — **changed**
+    - Mouse and touch `graph.canvas.pointer` (behavior): 0 / 0 / 0 — **changed**
+    - Re-layout `graph.canvas.relayout` (action): 0 / 0 / 0 — **changed**
+    - The graph canvas could not be started in this browser; use the table view. `graph.canvas.unavailable` (element): 0 / 0 / 0 — **changed**
+    - Zoom `graph.canvas.zoom` (action): 0 / 0 / 0 — **changed**
+  - Graph completeness `graph.completeness` (element): 0 / 0 / 0 — **changed**
+  - Cross-project map `graph.cross-project` (section): 1 / 0 / 0 — **changed**
   - Graph error `graph.error` (element): 0 / 0 / 0 — **changed**
-  - Evidence `graph.evidence` (section): 0 / 0 / 0
-    - Collapse group `graph.evidence.collapse-group` (action): 0 / 0 / 0
-    - Selected relationship `graph.evidence.edge` (element): 0 / 0 / 0
-    - Expand outgoing / incoming `graph.evidence.expand` (action): 0 / 0 / 0
-    - Expand group `graph.evidence.expand-group` (action): 0 / 0 / 0
+  - Evidence `graph.evidence` (section): 0 / 0 / 0 — **changed**
+    - Collapse group `graph.evidence.collapse-group` (action): 0 / 0 / 0 — **changed**
+    - Selected relationship `graph.evidence.edge` (element): 0 / 0 / 0 — **changed**
+    - Expand outgoing / incoming `graph.evidence.expand` (action): 0 / 0 / 0 — **changed**
+    - Expand group `graph.evidence.expand-group` (action): 0 / 0 / 0 — **changed**
     - Focus here `graph.evidence.focus-here` (action): 0 / 0 / 0 — **changed**
     - Load contents `graph.evidence.load-contents` (action): 0 / 0 / 0 — **changed**
-    - Selected node `graph.evidence.node` (element): 0 / 0 / 0
-    - Open entity `graph.evidence.open-entity` (action): 0 / 0 / 0
-    - Open file `graph.evidence.open-file` (action): 0 / 0 / 0
-    - Knowledge graph `graph.evidence.open-knowledge` (action): 0 / 0 / 0
-    - Component role `graph.evidence.roles` (element): 0 / 0 / 0
+    - Selected node `graph.evidence.node` (element): 0 / 0 / 0 — **changed**
+    - Open entity `graph.evidence.open-entity` (action): 0 / 0 / 0 — **changed**
+    - Open file `graph.evidence.open-file` (action): 0 / 0 / 0 — **changed**
+    - Knowledge graph `graph.evidence.open-knowledge` (action): 0 / 0 / 0 — **changed**
+    - Component role `graph.evidence.roles` (element): 0 / 0 / 0 — **changed**
   - File graph `graph.files` (section): 1 / 0 / 0 — **changed**
   - Footnote `graph.footnote` (element): 0 / 0 / 0 — **changed**
-  - Knowledge graph `graph.knowledge` (section): 1 / 0 / 0
+  - Knowledge graph `graph.knowledge` (section): 1 / 0 / 0 — **changed**
   - Architecture & graph explorer `graph.landing` (section): 1 / 0 / 0 — **changed**
     - Evidence note `graph.landing.evidence-note` (element): 1 / 0 / 0 — **changed**
     - Open `graph.landing.open` (action): 1 / 0 / 0 — **changed**
-  - Graph parameters `graph.parameters` (section): 0 / 0 / 0
+  - Graph parameters `graph.parameters` (section): 0 / 0 / 0 — **changed**
     - Branch `graph.parameters.branch` (element): 0 / 0 / 0 — **changed**
-    - Cancel `graph.parameters.cancel` (action): 0 / 0 / 0
+    - Cancel `graph.parameters.cancel` (action): 0 / 0 / 0 — **changed**
     - Maximum depth `graph.parameters.depth` (element): 0 / 0 / 0 — **changed**
     - Relationships of project `graph.parameters.details-for` (element): 0 / 0 / 0 — **changed**
     - Graph direction `graph.parameters.direction` (element): 0 / 0 / 0 — **changed**
     - File `graph.parameters.file` (element): 0 / 0 / 0 — **changed**
     - Folder `graph.parameters.folder` (element): 0 / 0 / 0 — **changed**
     - Include structure `graph.parameters.include-structure` (element): 0 / 0 / 0 — **changed**
-    - Max. nodes `graph.parameters.max-nodes` (element): 0 / 0 / 0
-    - Minimum certainty `graph.parameters.minimum-certainty` (element): 0 / 0 / 0
+    - Max. nodes `graph.parameters.max-nodes` (element): 0 / 0 / 0 — **changed**
+    - Minimum certainty `graph.parameters.minimum-certainty` (element): 0 / 0 / 0 — **changed**
     - Project `graph.parameters.project` (element): 0 / 0 / 0 — **changed**
     - Reset expansions `graph.parameters.reset-expansions` (action): 0 / 0 / 0 — **changed**
     - Show graph `graph.parameters.show-graph` (action): 0 / 0 / 0 — **changed**
     - Target entity `graph.parameters.target-entity` (element): 0 / 0 / 0 — **changed**
-  - Project unavailable `graph.partial` (element): 0 / 0 / 0
+  - Project unavailable `graph.partial` (element): 0 / 0 / 0 — **changed**
   - Table `graph.table` (section): 1 / 0 / 0 — **changed**
-    - Relationships `graph.table.edges` (element): 0 / 0 / 0
-    - Nodes `graph.table.nodes` (element): 0 / 0 / 0
+    - Relationships `graph.table.edges` (element): 0 / 0 / 0 — **changed**
+    - Nodes `graph.table.nodes` (element): 0 / 0 / 0 — **changed**
   - This explorer view does not exist. `graph.unknown-view` (element): 1 / 0 / 0 — **changed**
   - Explorer views `graph.view-nav` (element): 1 / 0 / 0 — **changed**
-  - Explorer workbench `graph.workbench` (section): 0 / 0 / 0
-    - Collapse all `graph.workbench.collapse-all` (action): 0 / 0 / 0
+  - Explorer workbench `graph.workbench` (section): 0 / 0 / 0 — **changed**
+    - Collapse all `graph.workbench.collapse-all` (action): 0 / 0 / 0 — **changed**
     - No graph yet `graph.workbench.empty` (element): 0 / 0 / 0 — **changed**
-    - Expand all `graph.workbench.expand-all` (action): 0 / 0 / 0
-    - Find node `graph.workbench.find` (action): 0 / 0 / 0
-    - Group by `graph.workbench.group-by` (element): 0 / 0 / 0
-    - Kinds `graph.workbench.kind-filter` (element): 0 / 0 / 0
-    - Legend `graph.workbench.legend` (element): 0 / 0 / 0
+    - Expand all `graph.workbench.expand-all` (action): 0 / 0 / 0 — **changed**
+    - Find node `graph.workbench.find` (action): 0 / 0 / 0 — **changed**
+    - Group by `graph.workbench.group-by` (element): 0 / 0 / 0 — **changed**
+    - Kinds `graph.workbench.kind-filter` (element): 0 / 0 / 0 — **changed**
+    - Legend `graph.workbench.legend` (element): 0 / 0 / 0 — **changed**
     - Mermaid export `graph.workbench.mermaid-dialog` (dialog): 1 / 0 / 0 — **changed**
-    - Mermaid export `graph.workbench.mermaid-export` (action): 0 / 0 / 0
-    - Graph view `graph.workbench.mode` (element): 0 / 0 / 0
-    - Projects `graph.workbench.project-filter` (element): 0 / 0 / 0
-    - Show relationships `graph.workbench.show-relationships` (element): 0 / 0 / 0
+    - Mermaid export `graph.workbench.mermaid-export` (action): 0 / 0 / 0 — **changed**
+    - Graph view `graph.workbench.mode` (element): 0 / 0 / 0 — **changed**
+    - Projects `graph.workbench.project-filter` (element): 0 / 0 / 0 — **changed**
+    - Show relationships `graph.workbench.show-relationships` (element): 0 / 0 / 0 — **changed**
 - Overview `home` (page, /): 31 / 0 / 0 — **changed**
-  - Add your first project `home.first-run` (element): 7 / 0 / 0
+  - Add your first project `home.first-run` (element): 7 / 0 / 0 — **changed**
   - Overview `home.header` (section): 7 / 0 / 0 — **changed**
     - Add project `home.header.add-project` (action): 7 / 0 / 0 — **changed**
     - Operations dashboard `home.header.operations` (action): 7 / 0 / 0 — **changed**
@@ -2680,19 +2680,19 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Indexed projects, health and recent activity. `home.header.summary` (element): 7 / 0 / 0 — **changed**
   - System health `home.health` (section): 13 / 0 / 0 — **changed**
     - Embedding backlog `home.health.embedding-backlog` (element): 8 / 0 / 0 — **changed**
-    - Embedding coverage `home.health.embedding-coverage` (element): 8 / 0 / 0
-    - Git `home.health.git` (element): 8 / 0 / 0
+    - Embedding coverage `home.health.embedding-coverage` (element): 8 / 0 / 0 — **changed**
+    - Git `home.health.git` (element): 8 / 0 / 0 — **changed**
     - Indexing runs `home.health.indexing-runs` (element): 8 / 0 / 0 — **changed**
     - Open operations dashboard `home.health.links` (action): 8 / 0 / 0 — **changed**
     - MCP requests `home.health.mcp-requests` (element): 8 / 0 / 0 — **changed**
     - Vector store `home.health.vector-store` (element): 8 / 0 / 0 — **changed**
   - Ask about your systems. Get answers cited to file and line. `home.hero` (section): 7 / 0 / 0 — **changed**
-    - Connect a coding agent (MCP) `home.hero.connect-agent` (action): 7 / 0 / 0
+    - Connect a coding agent (MCP) `home.hero.connect-agent` (action): 7 / 0 / 0 — **changed**
     - Explore entities and relationships `home.hero.explore` (action): 7 / 0 / 0 — **changed**
     - Analyze the impact of a change `home.hero.impact` (action): 7 / 0 / 0 — **changed**
     - Search `home.hero.search` (action): 7 / 0 / 0 — **changed**
   - Projects `home.kpis` (section): 7 / 0 / 0 — **changed**
-    - Chunks · embeddings `home.kpis.chunks-embeddings` (element): 7 / 0 / 0
+    - Chunks · embeddings `home.kpis.chunks-embeddings` (element): 7 / 0 / 0 — **changed**
     - Entities `home.kpis.entities` (element): 7 / 0 / 0 — **changed**
     - Files indexed `home.kpis.files-indexed` (element): 7 / 0 / 0 — **changed**
     - Projects `home.kpis.projects` (element): 7 / 0 / 0 — **changed**
@@ -2701,14 +2701,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Overview `home.live-updates` (behavior): 7 / 0 / 0 — **changed**
   - The overview could not be loaded. `home.load-error` (element): 2 / 0 / 0 — **changed**
   - Overview `home.loading` (element): 7 / 0 / 0 — **changed**
-  - Needs attention `home.needs-attention` (section): 7 / 0 / 0
-    - {0} chunks are waiting for embeddings `home.needs-attention.embedding-backlog` (element): 2 / 0 / 0
+  - Needs attention `home.needs-attention` (section): 7 / 0 / 0 — **changed**
+    - {0} chunks are waiting for embeddings `home.needs-attention.embedding-backlog` (element): 2 / 0 / 0 — **changed**
     - Last indexing run failed – {0} `home.needs-attention.failed-run` (element): 2 / 0 / 0 — **changed**
     - {0} has not been indexed yet `home.needs-attention.never-indexed` (element): 2 / 0 / 0 — **changed**
-    - {0} registered folders violate the source policy and are not indexed `home.needs-attention.source-policy` (element): 7 / 0 / 0
+    - {0} registered folders violate the source policy and are not indexed `home.needs-attention.source-policy` (element): 7 / 0 / 0 — **changed**
   - Overview `home.permissions` (behavior): 7 / 0 / 0 — **changed**
   - Plugin cards (Overview) `home.plugin-cards` (section): 1 / 0 / 0 — **changed**
-  - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0
+  - Plugin sections (Overview) `home.plugin-sections` (section): 1 / 0 / 0 — **changed**
   - Projects `home.projects` (section): 7 / 0 / 0 — **changed**
     - Branch / worktree `home.projects.branch` (element): 7 / 0 / 0 — **changed**
     - Project `home.projects.project` (element): 7 / 0 / 0 — **changed**
@@ -2716,37 +2716,37 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Status `home.projects.status` (element): 7 / 0 / 0 — **changed**
     - Updated `home.projects.updated` (element): 7 / 0 / 0 — **changed**
   - Recent activity `home.recent-activity` (section): 7 / 0 / 0 — **changed**
-  - Source folder policy `home.source-policy` (section): 7 / 0 / 0
+  - Source folder policy `home.source-policy` (section): 7 / 0 / 0 — **changed**
   - Indexing throughput `home.throughput` (section): 7 / 0 / 0 — **changed**
 - Impact Analysis `impact` (page, /impact): 2 / 0 / 0 — **changed**
-  - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0
-  - Several entities match `impact.ambiguous` (element): 0 / 0 / 0
+  - Impact analysis for agents `impact.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
+  - Several entities match `impact.ambiguous` (element): 0 / 0 / 0 — **changed**
   - Disclaimer `impact.disclaimer` (element): 1 / 0 / 0 — **changed**
   - Choose a target entity `impact.empty` (element): 0 / 0 / 0 — **changed**
-  - Dependency graph `impact.graph` (section): 1 / 0 / 0
+  - Dependency graph `impact.graph` (section): 1 / 0 / 0 — **changed**
     - Graph direction `impact.graph.direction` (element): 1 / 0 / 0 — **changed**
-  - Impact header `impact.header` (section): 1 / 0 / 0
+  - Impact header `impact.header` (section): 1 / 0 / 0 — **changed**
     - Copy Mermaid `impact.header.copy-mermaid` (action): 1 / 0 / 0 — **changed**
     - Download Mermaid `impact.header.download-mermaid` (action): 1 / 0 / 0 — **changed**
-  - Incomplete project warning `impact.incomplete-project` (element): 0 / 0 / 0
-  - Analyzing `impact.loading` (element): 0 / 0 / 0
-  - Not found `impact.not-found` (element): 0 / 0 / 0
-  - Impact analysis parameters `impact.parameters` (section): 0 / 0 / 0
+  - Incomplete project warning `impact.incomplete-project` (element): 0 / 0 / 0 — **changed**
+  - Analyzing `impact.loading` (element): 0 / 0 / 0 — **changed**
+  - Not found `impact.not-found` (element): 0 / 0 / 0 — **changed**
+  - Impact analysis parameters `impact.parameters` (section): 0 / 0 / 0 — **changed**
     - Analyze `impact.parameters.analyze` (action): 1 / 0 / 0 — **changed**
     - Maximum depth `impact.parameters.depth` (element): 1 / 0 / 0 — **changed**
     - Minimum certainty `impact.parameters.minimum-certainty` (element): 1 / 0 / 0 — **changed**
     - Target entity `impact.parameters.target` (element): 1 / 0 / 0 — **changed**
   - Impact report `impact.report` (section): 1 / 0 / 0 — **changed**
-    - Completeness `impact.report.completeness` (element): 0 / 0 / 0
+    - Completeness `impact.report.completeness` (element): 0 / 0 / 0 — **changed**
     - Confirmed impact `impact.report.confirmed` (element): 1 / 0 / 0 — **changed**
     - Cycles `impact.report.cycles` (element): 0 / 0 / 0 — **changed**
     - Includes parts `impact.report.included-parts` (element): 0 / 0 / 0 — **changed**
     - Impact diagram (Mermaid) `impact.report.mermaid` (element): 1 / 0 / 0 — **changed**
     - No dependent entities were found within the selected depth. `impact.report.no-impact` (element): 0 / 0 / 0 — **changed**
     - Possible impact `impact.report.possible` (element): 1 / 0 / 0 — **changed**
-    - Affected entities `impact.report.summary` (element): 1 / 0 / 0
-    - Unresolved references `impact.report.unresolved` (element): 0 / 0 / 0
-  - Impact URL `impact.url` (behavior): 0 / 0 / 0
+    - Affected entities `impact.report.summary` (element): 1 / 0 / 0 — **changed**
+    - Unresolved references `impact.report.unresolved` (element): 0 / 0 / 0 — **changed**
+  - Impact URL `impact.url` (behavior): 0 / 0 / 0 — **changed**
 - Indexing Jobs `indexing` (page, /indexing): 5 / 0 / 0 — **changed**
   - Indexing diagnostics `indexing.diagnostics` (section): 9 / 0 / 0 — **changed**
     - No diagnostics match the filters. `indexing.diagnostics.empty` (element): 1 / 0 / 0 — **changed**
@@ -2754,33 +2754,33 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Diagnostics pages `indexing.diagnostics.pagination` (element): 0 / 0 / 0 — **changed**
     - Project `indexing.diagnostics.project` (element): 2 / 0 / 0 — **changed**
     - Run {0} `indexing.diagnostics.run-filter` (element): 4 / 0 / 0 — **changed**
-  - Indexing engine `indexing.engine` (section): 0 / 0 / 0
-    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0
-    - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0
-    - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0
-    - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
+  - Indexing engine `indexing.engine` (section): 0 / 0 / 0 — **changed**
+    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0 — **changed**
+    - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0 — **changed**
+    - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0 — **changed**
+    - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0 — **changed**
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
-    - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0
-    - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
-    - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
-    - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
+    - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
+    - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0 — **changed**
+    - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0 — **changed**
+    - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0 — **changed**
     - Scheduler `indexing.engine.scheduler` (behavior): 0 / 0 / 0 — **changed**
     - Source policy at index time `indexing.engine.source-policy` (behavior): 0 / 0 / 0 — **changed**
-    - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0
+    - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0 — **changed**
     - File watcher `indexing.engine.watcher` (behavior): 0 / 0 / 0 — **changed**
   - Indexing now `indexing.indexing-now` (section): 9 / 0 / 0 — **changed**
     - Cancel run `indexing.indexing-now.cancel` (action): 10 / 0 / 0 — **changed**
     - No indexing run is active. `indexing.indexing-now.empty` (element): 0 / 0 / 0 — **changed**
     - Recently finished `indexing.indexing-now.finished` (element): 9 / 0 / 0 — **changed**
-      - Finished run row `indexing.indexing-now.finished.run` (element): 7 / 0 / 0
-        - Show the stages `indexing.indexing-now.finished.run.expand` (action): 7 / 0 / 0
+      - Finished run row `indexing.indexing-now.finished.run` (element): 7 / 0 / 0 — **changed**
+        - Show the stages `indexing.indexing-now.finished.run.expand` (action): 7 / 0 / 0 — **changed**
         - Details `indexing.indexing-now.finished.run.open` (action): 7 / 0 / 0 — **changed**
         - Stages of a finished run `indexing.indexing-now.finished.run.stages` (element): 7 / 0 / 0 — **changed**
-      - Show more `indexing.indexing-now.finished.show-more` (action): 7 / 0 / 0
-      - Fold or unfold Recently finished `indexing.indexing-now.finished.toggle` (action): 9 / 0 / 0
-    - All running indexing `indexing.indexing-now.overall` (element): 17 / 0 / 0
+      - Show more `indexing.indexing-now.finished.show-more` (action): 7 / 0 / 0 — **changed**
+      - Fold or unfold Recently finished `indexing.indexing-now.finished.toggle` (action): 9 / 0 / 0 — **changed**
+    - All running indexing `indexing.indexing-now.overall` (element): 17 / 0 / 0 — **changed**
       - About All running indexing `indexing.indexing-now.overall.hint` (element): 17 / 0 / 0 — **changed**
       - Server use `indexing.indexing-now.overall.resources` (element): 16 / 0 / 0 — **changed**
         - System monitor link `indexing.indexing-now.overall.system-monitor` (element): 16 / 0 / 0 — **changed**
@@ -2790,7 +2790,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Run counters `indexing.indexing-now.progress.counts` (element): 15 / 0 / 0 — **changed**
       - Details `indexing.indexing-now.progress.details` (action): 13 / 0 / 0 — **changed**
       - Current stage `indexing.indexing-now.progress.phase` (element): 15 / 0 / 0 — **changed**
-      - Run device `indexing.indexing-now.progress.resources` (element): 9 / 0 / 0
+      - Run device `indexing.indexing-now.progress.resources` (element): 9 / 0 / 0 — **changed**
       - Stage progress `indexing.indexing-now.progress.stage` (element): 15 / 0 / 0 — **changed**
         - Stage detail `indexing.indexing-now.progress.stage.detail` (element): 15 / 0 / 0 — **changed**
         - Embedding devices `indexing.indexing-now.progress.stage.devices` (element): 8 / 0 / 0 — **changed**
@@ -2808,15 +2808,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Problems `indexing.project-status.problems` (action): 1 / 0 / 0 — **changed**
     - Status `indexing.project-status.status` (element): 2 / 0 / 0 — **changed**
   - Refresh `indexing.refresh` (action): 8 / 0 / 0 — **changed**
-  - Status `indexing.run-status` (element): 0 / 0 / 0
-    - Cancelled `indexing.run-status.cancelled` (element): 0 / 0 / 0
-    - Completed with errors `indexing.run-status.completed-with-errors` (element): 0 / 0 / 0
-    - Failed `indexing.run-status.failed` (element): 0 / 0 / 0
-    - Interrupted `indexing.run-status.interrupted` (element): 0 / 0 / 0
-    - Paused `indexing.run-status.paused` (element): 0 / 0 / 0
-    - Queued `indexing.run-status.queued` (element): 0 / 0 / 0
-    - Running `indexing.run-status.running` (element): 0 / 0 / 0
-    - Succeeded `indexing.run-status.succeeded` (element): 0 / 0 / 0
+  - Status `indexing.run-status` (element): 0 / 0 / 0 — **changed**
+    - Cancelled `indexing.run-status.cancelled` (element): 0 / 0 / 0 — **changed**
+    - Completed with errors `indexing.run-status.completed-with-errors` (element): 0 / 0 / 0 — **changed**
+    - Failed `indexing.run-status.failed` (element): 0 / 0 / 0 — **changed**
+    - Interrupted `indexing.run-status.interrupted` (element): 0 / 0 / 0 — **changed**
+    - Paused `indexing.run-status.paused` (element): 0 / 0 / 0 — **changed**
+    - Queued `indexing.run-status.queued` (element): 0 / 0 / 0 — **changed**
+    - Running `indexing.run-status.running` (element): 0 / 0 / 0 — **changed**
+    - Succeeded `indexing.run-status.succeeded` (element): 0 / 0 / 0 — **changed**
   - Queue and run history `indexing.runs` (section): 8 / 0 / 0 — **changed**
     - Run filters `indexing.runs.filters` (section): 0 / 0 / 0 — **changed**
       - Apply filters `indexing.runs.filters.apply` (action): 2 / 0 / 0 — **changed**
@@ -2828,29 +2828,29 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Trigger `indexing.runs.filters.trigger` (element): 2 / 0 / 0 — **changed**
     - Loading run history `indexing.runs.loading` (element): 7 / 0 / 0 — **changed**
     - Indexing run `indexing.runs.run-id` (page): 2 / 0 / 0 — **changed**
-      - Embedding paused to keep the vectors consistent `indexing.runs.run-id.embedding-paused` (element): 5 / 0 / 0
+      - Embedding paused to keep the vectors consistent `indexing.runs.run-id.embedding-paused` (element): 5 / 0 / 0 — **changed**
         - Show the vector space `indexing.runs.run-id.embedding-paused.vector-space` (action): 5 / 0 / 0 — **changed**
       - Run error `indexing.runs.run-id.error` (element): 0 / 0 / 0 — **changed**
       - Skipped and limited files `indexing.runs.run-id.file-limits` (section): 1 / 0 / 0 — **changed**
-        - Files `indexing.runs.run-id.file-limits.files` (element): 0 / 0 / 0
-        - Index now `indexing.runs.run-id.file-limits.index-now` (action): 0 / 0 / 0
-        - Raise to {size} `indexing.runs.run-id.file-limits.raise` (action): 0 / 0 / 0
+        - Files `indexing.runs.run-id.file-limits.files` (element): 0 / 0 / 0 — **changed**
+        - Index now `indexing.runs.run-id.file-limits.index-now` (action): 0 / 0 / 0 — **changed**
+        - Raise to {size} `indexing.runs.run-id.file-limits.raise` (action): 0 / 0 / 0 — **changed**
       - Indexing run · {0} `indexing.runs.run-id.header` (section): 2 / 0 / 0 — **changed**
         - Cancel run `indexing.runs.run-id.header.cancel` (action): 5 / 0 / 0 — **changed**
         - Pause run `indexing.runs.run-id.header.pause` (action): 5 / 0 / 0 — **changed**
-        - Resume run `indexing.runs.run-id.header.resume` (action): 5 / 0 / 0
+        - Resume run `indexing.runs.run-id.header.resume` (action): 5 / 0 / 0 — **changed**
         - Retry failed files `indexing.runs.run-id.header.retry-failed` (action): 0 / 0 / 0 — **changed**
-        - Statistics & quality `indexing.runs.run-id.header.statistics` (action): 1 / 0 / 0
+        - Statistics & quality `indexing.runs.run-id.header.statistics` (action): 1 / 0 / 0 — **changed**
       - Live updates `indexing.runs.run-id.live-updates` (behavior): 1 / 0 / 0 — **changed**
       - The run could not be loaded. `indexing.runs.run-id.load-error` (element): 0 / 0 / 0 — **changed**
-      - Run log `indexing.runs.run-id.log` (section): 7 / 0 / 0
+      - Run log `indexing.runs.run-id.log` (section): 7 / 0 / 0 — **changed**
         - Export CSV `indexing.runs.run-id.log.export-csv` (action): 2 / 0 / 0 — **changed**
         - Export JSON `indexing.runs.run-id.log.export-json` (action): 2 / 0 / 0 — **changed**
         - Log filters `indexing.runs.run-id.log.filters` (element): 2 / 0 / 0 — **changed**
         - Server paths are hidden because you cannot manage this project. `indexing.runs.run-id.log.paths-redacted` (element): 0 / 0 / 0 — **changed**
         - Run log `indexing.runs.run-id.log.table` (element): 2 / 0 / 0 — **changed**
       - Run metrics `indexing.runs.run-id.metrics` (section): 1 / 0 / 0 — **changed**
-        - CPU and memory `indexing.runs.run-id.metrics.cpu-memory` (element): 1 / 0 / 0
+        - CPU and memory `indexing.runs.run-id.metrics.cpu-memory` (element): 1 / 0 / 0 — **changed**
         - Duration `indexing.runs.run-id.metrics.duration` (element): 1 / 0 / 0 — **changed**
         - Embedded `indexing.runs.run-id.metrics.embedded` (element): 1 / 0 / 0 — **changed**
         - Failed `indexing.runs.run-id.metrics.failed` (element): 1 / 0 / 0 — **changed**
@@ -2863,104 +2863,104 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Retry queued `indexing.runs.run-id.retry-result` (element): 0 / 0 / 0 — **changed**
     - Recent runs `indexing.runs.table` (element): 5 / 0 / 0 — **changed**
       - Cancel run `indexing.runs.table.cancel` (action): 0 / 0 / 0 — **changed**
-      - Log `indexing.runs.table.run-log` (action): 1 / 0 / 0
+      - Log `indexing.runs.table.run-log` (action): 1 / 0 / 0 — **changed**
       - Diagnostics `indexing.runs.table.show-diagnostics` (action): 2 / 0 / 0 — **changed**
-  - Trigger `indexing.triggers` (element): 1 / 0 / 0
+  - Trigger `indexing.triggers` (element): 1 / 0 / 0 — **changed**
   - Visible runs `indexing.visibility` (behavior): 3 / 0 / 0 — **changed**
-- Workspace `layout` (section): 3 / 0 / 0
-  - Access denied `layout.access-denied` (element): 0 / 0 / 0
-  - Workspace `layout.auth-layout-busy` (behavior): 0 / 0 / 0
-  - Workspace `layout.authorizing` (element): 0 / 0 / 0
+- Workspace `layout` (section): 3 / 0 / 0 — **changed**
+  - Access denied `layout.access-denied` (element): 0 / 0 / 0 — **changed**
+  - Workspace `layout.auth-layout-busy` (behavior): 0 / 0 / 0 — **changed**
+  - Workspace `layout.authorizing` (element): 0 / 0 / 0 — **changed**
   - Confirm `layout.confirm-dialog` (dialog): 0 / 0 / 0 — **changed**
-    - Confirm `layout.confirm-dialog.destructive` (element): 0 / 0 / 0
-    - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0
-  - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0
+    - Confirm `layout.confirm-dialog.destructive` (element): 0 / 0 / 0 — **changed**
+    - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0 — **changed**
+  - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0 — **changed**
   - An unhandled error has occurred. `layout.error-banner` (element): 0 / 0 / 0 — **changed**
-  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0
-  - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0
+  - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0 — **changed**
+  - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0 — **changed**
   - Made with love in Switzerland `layout.made-in-switzerland` (element): 0 / 0 / 0 — **changed**
-  - Not found `layout.not-found` (element): 0 / 0 / 0
-  - Page titles `layout.page-title` (behavior): 0 / 0 / 0
+  - Not found `layout.not-found` (element): 0 / 0 / 0 — **changed**
+  - Page titles `layout.page-title` (behavior): 0 / 0 / 0 — **changed**
   - Open navigation `layout.phone-drawer` (behavior): 0 / 0 / 0 — **changed**
-  - Workspace `layout.print` (behavior): 0 / 0 / 0
-  - Connection to the server lost `layout.reconnect-dialog` (dialog): 18 / 0 / 0
+  - Workspace `layout.print` (behavior): 0 / 0 / 0 — **changed**
+  - Connection to the server lost `layout.reconnect-dialog` (dialog): 18 / 0 / 0 — **changed**
   - Workspace `layout.sidebar` (section): 117 / 0 / 0 — **changed**
     - Administration `layout.sidebar.administration` (section): 0 / 0 / 0 — **changed**
-      - Database `layout.sidebar.administration.database` (element): 0 / 0 / 0
-      - Database connections `layout.sidebar.administration.database-connections` (element): 0 / 0 / 0
-      - Diagnostics `layout.sidebar.administration.diagnostics` (element): 0 / 0 / 0
-      - Logs `layout.sidebar.administration.logs` (element): 0 / 0 / 0
+      - Database `layout.sidebar.administration.database` (element): 0 / 0 / 0 — **changed**
+      - Database connections `layout.sidebar.administration.database-connections` (element): 0 / 0 / 0 — **changed**
+      - Diagnostics `layout.sidebar.administration.diagnostics` (element): 0 / 0 / 0 — **changed**
+      - Logs `layout.sidebar.administration.logs` (element): 0 / 0 / 0 — **changed**
       - Monitoring settings `layout.sidebar.administration.monitoring-settings` (element): 0 / 0 / 0 — **changed**
-      - Notifications `layout.sidebar.administration.notifications` (element): 0 / 0 / 0
-      - Observability `layout.sidebar.administration.observability` (element): 0 / 0 / 0
-      - Security & Audit `layout.sidebar.administration.security-audit` (element): 0 / 0 / 0
-      - Settings `layout.sidebar.administration.settings` (element): 0 / 0 / 0
-      - Sign-in methods `layout.sidebar.administration.sign-in-methods` (element): 0 / 0 / 0
+      - Notifications `layout.sidebar.administration.notifications` (element): 0 / 0 / 0 — **changed**
+      - Observability `layout.sidebar.administration.observability` (element): 0 / 0 / 0 — **changed**
+      - Security & Audit `layout.sidebar.administration.security-audit` (element): 0 / 0 / 0 — **changed**
+      - Settings `layout.sidebar.administration.settings` (element): 0 / 0 / 0 — **changed**
+      - Sign-in methods `layout.sidebar.administration.sign-in-methods` (element): 0 / 0 / 0 — **changed**
       - Updates `layout.sidebar.administration.updates` (element): 0 / 0 / 0 — **changed**
-      - Usage statistics `layout.sidebar.administration.usage-statistics` (element): 0 / 0 / 0
+      - Usage statistics `layout.sidebar.administration.usage-statistics` (element): 0 / 0 / 0 — **changed**
       - Users & Access `layout.sidebar.administration.users-access` (element): 0 / 0 / 0 — **changed**
     - AI `layout.sidebar.ai` (section): 0 / 0 / 0 — **changed**
-      - Local AI models `layout.sidebar.ai.local-ai-models` (element): 0 / 0 / 0
-      - Model performance `layout.sidebar.ai.model-performance` (element): 0 / 0 / 0
-      - Models & Embeddings `layout.sidebar.ai.models` (element): 0 / 0 / 0
+      - Local AI models `layout.sidebar.ai.local-ai-models` (element): 0 / 0 / 0 — **changed**
+      - Model performance `layout.sidebar.ai.model-performance` (element): 0 / 0 / 0 — **changed**
+      - Models & Embeddings `layout.sidebar.ai.models` (element): 0 / 0 / 0 — **changed**
     - Workspace `layout.sidebar.badges` (behavior): 44 / 0 / 0 — **changed**
-    - ContextIndex home `layout.sidebar.brand` (action): 1 / 0 / 0
+    - ContextIndex home `layout.sidebar.brand` (action): 1 / 0 / 0 — **changed**
     - Developers `layout.sidebar.developers` (section): 0 / 0 / 0 — **changed**
-      - API Access `layout.sidebar.developers.api-access` (element): 0 / 0 / 0
-      - API docs `layout.sidebar.developers.api-docs` (element): 0 / 0 / 0
-      - Integrations & MCP `layout.sidebar.developers.integrations` (element): 0 / 0 / 0
-      - OAuth clients `layout.sidebar.developers.oauth-clients` (element): 0 / 0 / 0
-      - Plugins `layout.sidebar.developers.plugins` (element): 0 / 0 / 0
-    - Local instance `layout.sidebar.instance-card` (element): 0 / 0 / 0
-      - License `layout.sidebar.instance-card.license` (action): 0 / 0 / 0
-      - Remote MCP endpoint enabled `layout.sidebar.instance-card.remote-mcp` (element): 0 / 0 / 0
-      - stdio · local CLI `layout.sidebar.instance-card.transports` (element): 0 / 0 / 0
-      - Version {0}, open the release notes `layout.sidebar.instance-card.version` (action): 0 / 0 / 0
+      - API Access `layout.sidebar.developers.api-access` (element): 0 / 0 / 0 — **changed**
+      - API docs `layout.sidebar.developers.api-docs` (element): 0 / 0 / 0 — **changed**
+      - Integrations & MCP `layout.sidebar.developers.integrations` (element): 0 / 0 / 0 — **changed**
+      - OAuth clients `layout.sidebar.developers.oauth-clients` (element): 0 / 0 / 0 — **changed**
+      - Plugins `layout.sidebar.developers.plugins` (element): 0 / 0 / 0 — **changed**
+    - Local instance `layout.sidebar.instance-card` (element): 0 / 0 / 0 — **changed**
+      - License `layout.sidebar.instance-card.license` (action): 0 / 0 / 0 — **changed**
+      - Remote MCP endpoint enabled `layout.sidebar.instance-card.remote-mcp` (element): 0 / 0 / 0 — **changed**
+      - stdio · local CLI `layout.sidebar.instance-card.transports` (element): 0 / 0 / 0 — **changed**
+      - Version {0}, open the release notes `layout.sidebar.instance-card.version` (action): 0 / 0 / 0 — **changed**
     - Monitoring `layout.sidebar.monitoring` (section): 0 / 0 / 0 — **changed**
       - API analytics `layout.sidebar.monitoring.api-analytics` (element): 0 / 0 / 0 — **changed**
       - AI chat analytics `layout.sidebar.monitoring.chat-analytics` (element): 0 / 0 / 0 — **changed**
-      - Indexing Jobs `layout.sidebar.monitoring.indexing-jobs` (element): 0 / 0 / 0
+      - Indexing Jobs `layout.sidebar.monitoring.indexing-jobs` (element): 0 / 0 / 0 — **changed**
       - MCP analytics `layout.sidebar.monitoring.mcp-analytics` (element): 0 / 0 / 0 — **changed**
-      - My notifications `layout.sidebar.monitoring.my-notifications` (element): 0 / 0 / 0
+      - My notifications `layout.sidebar.monitoring.my-notifications` (element): 0 / 0 / 0 — **changed**
       - My usage `layout.sidebar.monitoring.my-usage` (element): 0 / 0 / 0 — **changed**
-      - Operations dashboard `layout.sidebar.monitoring.operations-dashboard` (element): 0 / 0 / 0
-      - Reports `layout.sidebar.monitoring.reports` (element): 0 / 0 / 0
+      - Operations dashboard `layout.sidebar.monitoring.operations-dashboard` (element): 0 / 0 / 0 — **changed**
+      - Reports `layout.sidebar.monitoring.reports` (element): 0 / 0 / 0 — **changed**
       - Search quality `layout.sidebar.monitoring.search-quality` (element): 0 / 0 / 0 — **changed**
-      - System monitor `layout.sidebar.monitoring.system-monitor` (element): 0 / 0 / 0
-    - (opens in a new tab) `layout.sidebar.new-tab` (behavior): 0 / 0 / 0
+      - System monitor `layout.sidebar.monitoring.system-monitor` (element): 0 / 0 / 0 — **changed**
+    - (opens in a new tab) `layout.sidebar.new-tab` (behavior): 0 / 0 / 0 — **changed**
     - Plugin pages `layout.sidebar.plugin-pages` (section): 19 / 0 / 0 — **changed**
-    - Projects `layout.sidebar.project-switcher` (element): 0 / 0 / 0
-      - Switch project `layout.sidebar.project-switcher.list` (element): 0 / 0 / 0
-      - Switch project `layout.sidebar.project-switcher.load` (behavior): 0 / 0 / 0
-      - Switch project `layout.sidebar.project-switcher.trigger` (element): 0 / 0 / 0
-    - Primary `layout.sidebar.visibility` (behavior): 0 / 0 / 0
+    - Projects `layout.sidebar.project-switcher` (element): 0 / 0 / 0 — **changed**
+      - Switch project `layout.sidebar.project-switcher.list` (element): 0 / 0 / 0 — **changed**
+      - Switch project `layout.sidebar.project-switcher.load` (behavior): 0 / 0 / 0 — **changed**
+      - Switch project `layout.sidebar.project-switcher.trigger` (element): 0 / 0 / 0 — **changed**
+    - Primary `layout.sidebar.visibility` (behavior): 0 / 0 / 0 — **changed**
     - Workspace `layout.sidebar.workspace` (section): 0 / 0 / 0 — **changed**
-      - AI chat `layout.sidebar.workspace.ai-chat` (element): 0 / 0 / 0
+      - AI chat `layout.sidebar.workspace.ai-chat` (element): 0 / 0 / 0 — **changed**
       - Architecture & graph explorer `layout.sidebar.workspace.graph-explorer` (element): 0 / 0 / 0 — **changed**
-      - Impact Analysis `layout.sidebar.workspace.impact-analysis` (element): 0 / 0 / 0
-      - Knowledge Explorer `layout.sidebar.workspace.knowledge-explorer` (element): 0 / 0 / 0
-      - Overview `layout.sidebar.workspace.overview` (element): 0 / 0 / 0
-      - Projects `layout.sidebar.workspace.projects` (element): 0 / 0 / 0
-      - Release notes `layout.sidebar.workspace.release-notes` (element): 0 / 0 / 0
-      - Search `layout.sidebar.workspace.search` (element): 0 / 0 / 0
-      - Support ContextIndex `layout.sidebar.workspace.support` (element): 0 / 0 / 0
+      - Impact Analysis `layout.sidebar.workspace.impact-analysis` (element): 0 / 0 / 0 — **changed**
+      - Knowledge Explorer `layout.sidebar.workspace.knowledge-explorer` (element): 0 / 0 / 0 — **changed**
+      - Overview `layout.sidebar.workspace.overview` (element): 0 / 0 / 0 — **changed**
+      - Projects `layout.sidebar.workspace.projects` (element): 0 / 0 / 0 — **changed**
+      - Release notes `layout.sidebar.workspace.release-notes` (element): 0 / 0 / 0 — **changed**
+      - Search `layout.sidebar.workspace.search` (element): 0 / 0 / 0 — **changed**
+      - Support ContextIndex `layout.sidebar.workspace.support` (element): 0 / 0 / 0 — **changed**
   - Workspace `layout.signed-out-shell` (behavior): 0 / 0 / 0 — **changed**
   - Skip to content `layout.skip-link` (element): 0 / 0 / 0 — **changed**
   - Dark Mode is now a plugin `layout.theme-notice` (element): 19 / 0 / 0 — **changed**
-    - Open the plugin catalog `layout.theme-notice.catalog` (action): 19 / 0 / 0
+    - Open the plugin catalog `layout.theme-notice.catalog` (action): 19 / 0 / 0 — **changed**
     - Dismiss `layout.theme-notice.dismiss` (action): 19 / 0 / 0 — **changed**
   - Dismiss `layout.toasts` (element): 118 / 0 / 0 — **changed**
-    - Notifications `layout.toasts.announce` (behavior): 0 / 0 / 0
-    - Dismiss `layout.toasts.dismiss` (action): 0 / 0 / 0
-    - Notifications `layout.toasts.levels` (element): 0 / 0 / 0
+    - Notifications `layout.toasts.announce` (behavior): 0 / 0 / 0 — **changed**
+    - Dismiss `layout.toasts.dismiss` (action): 0 / 0 / 0 — **changed**
+    - Notifications `layout.toasts.levels` (element): 0 / 0 / 0 — **changed**
     - Link in a toast `layout.toasts.link` (action): 18 / 0 / 0 — **changed**
   - Search everything `layout.top-bar` (section): 0 / 0 / 0 — **changed**
-    - Workspace `layout.top-bar.breadcrumbs` (element): 2 / 0 / 0
-    - Collapse navigation `layout.top-bar.collapse-navigation` (action): 0 / 0 / 0
+    - Workspace `layout.top-bar.breadcrumbs` (element): 2 / 0 / 0 — **changed**
+    - Collapse navigation `layout.top-bar.collapse-navigation` (action): 0 / 0 / 0 — **changed**
     - Help: documentation for this page `layout.top-bar.help` (action): 0 / 0 / 0 — **changed**
-      - Help: documentation for this page `layout.top-bar.help.page-map` (behavior): 0 / 0 / 0
+      - Help: documentation for this page `layout.top-bar.help.page-map` (behavior): 0 / 0 / 0 — **changed**
     - Language `layout.top-bar.language` (element): 1 / 0 / 0 — **changed**
-      - Language `layout.top-bar.language.languages` (element): 0 / 0 / 0
+      - Language `layout.top-bar.language.languages` (element): 0 / 0 / 0 — **changed**
       - Language `layout.top-bar.language.persistence` (behavior): 1 / 0 / 0 — **changed**
     - My notifications `layout.top-bar.notifications` (element): 122 / 0 / 0 — **changed**
       - Notifications ({0} unacknowledged) `layout.top-bar.notifications.count` (element): 94 / 0 / 0 — **changed**
@@ -2974,9 +2974,9 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Refresh `layout.top-bar.notifications.panel.refresh` (action): 2 / 0 / 0 — **changed**
         - Show resolved `layout.top-bar.notifications.panel.show-resolved` (action): 2 / 0 / 0 — **changed**
         - Turn off update notifications `layout.top-bar.notifications.panel.update-turn-off` (action): 20 / 0 / 0 — **changed**
-      - Notifications `layout.top-bar.notifications.polling` (behavior): 1 / 0 / 0
-    - Open navigation `layout.top-bar.open-navigation` (action): 0 / 0 / 0
-    - Search everything `layout.top-bar.phone-layout` (behavior): 0 / 0 / 0
+      - Notifications `layout.top-bar.notifications.polling` (behavior): 1 / 0 / 0 — **changed**
+    - Open navigation `layout.top-bar.open-navigation` (action): 0 / 0 / 0 — **changed**
+    - Search everything `layout.top-bar.phone-layout` (behavior): 0 / 0 / 0 — **changed**
     - Plugin items in the top bar `layout.top-bar.plugin-items` (element): 18 / 0 / 0 — **changed**
     - System monitor `layout.top-bar.resource-indicator` (element): 0 / 0 / 0 — **changed**
       - Plugin figures in the top bar `layout.top-bar.resource-indicator.contribution` (element): 18 / 0 / 0 — **changed**
@@ -2984,49 +2984,49 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Cancel `layout.top-bar.resource-indicator.contribution.settings.cancel` (action): 24 / 0 / 0 — **changed**
           - Plugin setting `layout.top-bar.resource-indicator.contribution.settings.field` (setting): 24 / 0 / 0 — **changed**
           - Save `layout.top-bar.resource-indicator.contribution.settings.save` (action): 24 / 0 / 0 — **changed**
-      - System monitor `layout.top-bar.resource-indicator.metrics` (element): 0 / 0 / 0
-      - System monitor `layout.top-bar.resource-indicator.narrow` (behavior): 0 / 0 / 0
+      - System monitor `layout.top-bar.resource-indicator.metrics` (element): 0 / 0 / 0 — **changed**
+      - System monitor `layout.top-bar.resource-indicator.narrow` (behavior): 0 / 0 / 0 — **changed**
       - NPU {0} `layout.top-bar.resource-indicator.npu` (element): 18 / 0 / 0 — **changed**
-      - System monitor `layout.top-bar.resource-indicator.open` (action): 0 / 0 / 0
-      - System monitor `layout.top-bar.resource-indicator.refresh` (behavior): 0 / 0 / 0
-      - A usage threshold is exceeded. `layout.top-bar.resource-indicator.warning` (element): 0 / 0 / 0
+      - System monitor `layout.top-bar.resource-indicator.open` (action): 0 / 0 / 0 — **changed**
+      - System monitor `layout.top-bar.resource-indicator.refresh` (behavior): 0 / 0 / 0 — **changed**
+      - A usage threshold is exceeded. `layout.top-bar.resource-indicator.warning` (element): 0 / 0 / 0 — **changed**
     - Search everything `layout.top-bar.search` (element): 120 / 0 / 0 — **changed**
-      - Clear recent `layout.top-bar.search.clear-recent` (action): 0 / 0 / 0
-      - Search pages, settings, projects, code, symbols and your conversations. `layout.top-bar.search.empty-hint` (element): 0 / 0 / 0
-      - This group could not be searched right now; the other results are complete. `layout.top-bar.search.group-failed` (element): 0 / 0 / 0
+      - Clear recent `layout.top-bar.search.clear-recent` (action): 0 / 0 / 0 — **changed**
+      - Search pages, settings, projects, code, symbols and your conversations. `layout.top-bar.search.empty-hint` (element): 0 / 0 / 0 — **changed**
+      - This group could not be searched right now; the other results are complete. `layout.top-bar.search.group-failed` (element): 0 / 0 / 0 — **changed**
       - Search everything `layout.top-bar.search.groups` (section): 1 / 0 / 0 — **changed**
-        - Actions `layout.top-bar.search.groups.actions` (element): 0 / 0 / 0
-          - Index project {0} `layout.top-bar.search.groups.actions.index-project` (action): 0 / 0 / 0
-        - API keys `layout.top-bar.search.groups.api-keys` (element): 0 / 0 / 0
-        - Audit log `layout.top-bar.search.groups.audit` (element): 0 / 0 / 0
-        - Code and docs `layout.top-bar.search.groups.code` (element): 0 / 0 / 0
-        - Chat conversations `layout.top-bar.search.groups.conversations` (element): 0 / 0 / 0
-        - Entities and symbols `layout.top-bar.search.groups.entities` (element): 0 / 0 / 0
-        - Logs `layout.top-bar.search.groups.logs` (element): 0 / 0 / 0
-        - Models `layout.top-bar.search.groups.models` (element): 0 / 0 / 0
-        - OAuth clients `layout.top-bar.search.groups.oauth-clients` (element): 0 / 0 / 0
+        - Actions `layout.top-bar.search.groups.actions` (element): 0 / 0 / 0 — **changed**
+          - Index project {0} `layout.top-bar.search.groups.actions.index-project` (action): 0 / 0 / 0 — **changed**
+        - API keys `layout.top-bar.search.groups.api-keys` (element): 0 / 0 / 0 — **changed**
+        - Audit log `layout.top-bar.search.groups.audit` (element): 0 / 0 / 0 — **changed**
+        - Code and docs `layout.top-bar.search.groups.code` (element): 0 / 0 / 0 — **changed**
+        - Chat conversations `layout.top-bar.search.groups.conversations` (element): 0 / 0 / 0 — **changed**
+        - Entities and symbols `layout.top-bar.search.groups.entities` (element): 0 / 0 / 0 — **changed**
+        - Logs `layout.top-bar.search.groups.logs` (element): 0 / 0 / 0 — **changed**
+        - Models `layout.top-bar.search.groups.models` (element): 0 / 0 / 0 — **changed**
+        - OAuth clients `layout.top-bar.search.groups.oauth-clients` (element): 0 / 0 / 0 — **changed**
         - Pages and settings `layout.top-bar.search.groups.pages` (element): 0 / 0 / 0 — **changed**
-        - Plugins `layout.top-bar.search.groups.plugins` (element): 0 / 0 / 0
-        - Projects `layout.top-bar.search.groups.projects` (element): 0 / 0 / 0
-        - Users `layout.top-bar.search.groups.users` (element): 0 / 0 / 0
-      - Search everything `layout.top-bar.search.keyboard` (behavior): 0 / 0 / 0
+        - Plugins `layout.top-bar.search.groups.plugins` (element): 0 / 0 / 0 — **changed**
+        - Projects `layout.top-bar.search.groups.projects` (element): 0 / 0 / 0 — **changed**
+        - Users `layout.top-bar.search.groups.users` (element): 0 / 0 / 0 — **changed**
+      - Search everything `layout.top-bar.search.keyboard` (behavior): 0 / 0 / 0 — **changed**
       - No results for “{0}” `layout.top-bar.search.no-results` (element): 18 / 0 / 0 — **changed**
-      - Close search `layout.top-bar.search.phone-sheet` (behavior): 0 / 0 / 0
-      - Recently opened `layout.top-bar.search.recent-items` (element): 0 / 0 / 0
-      - Recent searches `layout.top-bar.search.recent-searches` (element): 0 / 0 / 0
-      - Recent searches `layout.top-bar.search.recent-storage` (behavior): 0 / 0 / 0
-      - Search everything `layout.top-bar.search.result-row` (element): 0 / 0 / 0
+      - Close search `layout.top-bar.search.phone-sheet` (behavior): 0 / 0 / 0 — **changed**
+      - Recently opened `layout.top-bar.search.recent-items` (element): 0 / 0 / 0 — **changed**
+      - Recent searches `layout.top-bar.search.recent-searches` (element): 0 / 0 / 0 — **changed**
+      - Recent searches `layout.top-bar.search.recent-storage` (behavior): 0 / 0 / 0 — **changed**
+      - Search everything `layout.top-bar.search.result-row` (element): 0 / 0 / 0 — **changed**
       - Searching… `layout.top-bar.search.searching` (element): 18 / 0 / 0 — **changed**
-      - See all results for “{0}” `layout.top-bar.search.see-all` (action): 0 / 0 / 0
-      - Ctrl K `layout.top-bar.search.shortcut` (behavior): 0 / 0 / 0
-      - Show all in {0} `layout.top-bar.search.show-all` (action): 0 / 0 / 0
-      - Search everything `layout.top-bar.search.typing` (behavior): 0 / 0 / 0
-    - Search code, docs, entities… `layout.top-bar.search-fallback` (element): 2 / 0 / 0
+      - See all results for “{0}” `layout.top-bar.search.see-all` (action): 0 / 0 / 0 — **changed**
+      - Ctrl K `layout.top-bar.search.shortcut` (behavior): 0 / 0 / 0 — **changed**
+      - Show all in {0} `layout.top-bar.search.show-all` (action): 0 / 0 / 0 — **changed**
+      - Search everything `layout.top-bar.search.typing` (behavior): 0 / 0 / 0 — **changed**
+    - Search code, docs, entities… `layout.top-bar.search-fallback` (element): 2 / 0 / 0 — **changed**
     - Do you like ContextIndex? Support the project `layout.top-bar.support-heart` (action): 0 / 0 / 0 — **changed**
     - Theme `layout.top-bar.theme` (action): 0 / 0 / 0 — **changed**
       - Toggle dark mode `layout.top-bar.theme.static` (action): 0 / 0 / 0 — **changed**
       - Theme switch `layout.top-bar.theme.switch` (element): 123 / 0 / 0 — **changed**
-        - Dark theme `layout.top-bar.theme.switch.dark-mode` (action): 19 / 0 / 0
+        - Dark theme `layout.top-bar.theme.switch.dark-mode` (action): 19 / 0 / 0 — **changed**
           - Dark Mode dialog `layout.top-bar.theme.switch.dark-mode-dialog` (dialog): 22 / 0 / 0 — **changed**
             - Review and approve `layout.top-bar.theme.switch.dark-mode-dialog.approve` (action): 19 / 0 / 0 — **changed**
             - Cancel `layout.top-bar.theme.switch.dark-mode-dialog.cancel` (action): 22 / 0 / 0 — **changed**
@@ -3044,57 +3044,57 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Profile `layout.top-bar.user-menu` (element): 1 / 0 / 0 — **changed**
       - API keys `layout.top-bar.user-menu.api-keys` (action): 1 / 0 / 0 — **changed**
       - Developers: API & MCP `layout.top-bar.user-menu.developers` (action): 1 / 0 / 0 — **changed**
-      - Documentation `layout.top-bar.user-menu.documentation` (action): 1 / 0 / 0
+      - Documentation `layout.top-bar.user-menu.documentation` (action): 1 / 0 / 0 — **changed**
       - License `layout.top-bar.user-menu.license` (action): 1 / 0 / 0 — **changed**
       - Profile `layout.top-bar.user-menu.profile` (action): 1 / 0 / 0 — **changed**
       - Release notes `layout.top-bar.user-menu.release-notes` (action): 1 / 0 / 0 — **changed**
       - Sign out `layout.top-bar.user-menu.sign-out` (action): 1 / 0 / 0 — **changed**
       - Account menu for {0} `layout.top-bar.user-menu.trigger` (element): 1 / 0 / 0 — **changed**
       - Host build state `user-menu.build-state` (element): 21 / 0 / 0 — **changed**
-      - ContextIndex Cloud `user-menu.cloud` (action): 19 / 0 / 0
+      - ContextIndex Cloud `user-menu.cloud` (action): 19 / 0 / 0 — **changed**
       - GitHub `user-menu.github` (action): 20 / 0 / 0 — **changed**
       - Performance report `user-menu.performance-report` (action): 20 / 0 / 0 — **changed**
   - ContextIndex was updated to {0} `layout.whats-new-notice` (element): 0 / 0 / 0 — **changed**
     - Dismiss the update notice `layout.whats-new-notice.dismiss` (action): 0 / 0 / 0 — **changed**
-    - Release notes `layout.whats-new-notice.rules` (behavior): 0 / 0 / 0
-- License `license` (page, /license): 1 / 0 / 0
-  - License `license.breadcrumb` (behavior): 1 / 0 / 0
+    - Release notes `layout.whats-new-notice.rules` (behavior): 0 / 0 / 0 — **changed**
+- License `license` (page, /license): 1 / 0 / 0 — **changed**
+  - License `license.breadcrumb` (behavior): 1 / 0 / 0 — **changed**
   - The license and the notices are shown in English. Only the English text is binding. `license.english-binding` (element): 1 / 0 / 0 — **changed**
   - Third-party notices `license.notices` (section): 1 / 0 / 0 — **changed**
   - Source-available under CISAL 1.1 `license.summary` (element): 1 / 0 / 0 — **changed**
     - GitHub `license.summary.github` (action): 6 / 0 / 0 — **changed**
   - License text `license.text` (section): 1 / 0 / 0 — **changed**
-- Monitoring `monitoring` (section): 0 / 0 / 0
+- Monitoring `monitoring` (section): 0 / 0 / 0 — **changed**
   - Administrator-only monitoring pages `monitoring.access` (behavior): 6 / 0 / 0 — **changed**
   - API analytics `monitoring.api` (page): 6 / 0 / 0 — **changed**
     - Analytics filters `monitoring.api.filters` (section): 0 / 0 / 0 — **changed**
-      - API key `monitoring.api.filters.api-key` (setting): 2 / 0 / 0
+      - API key `monitoring.api.filters.api-key` (setting): 2 / 0 / 0 — **changed**
       - Apply filters `monitoring.api.filters.apply` (action): 2 / 0 / 0 — **changed**
       - Authentication method `monitoring.api.filters.auth-method` (setting): 2 / 0 / 0 — **changed**
       - Channel `monitoring.api.filters.channel` (setting): 2 / 0 / 0 — **changed**
       - Clear filters `monitoring.api.filters.clear` (action): 2 / 0 / 0 — **changed**
       - Endpoint (route template) `monitoring.api.filters.endpoint` (setting): 2 / 0 / 0 — **changed**
       - Group by `monitoring.api.filters.group-by` (setting): 2 / 0 / 0 — **changed**
-      - OAuth client id `monitoring.api.filters.oauth-client` (setting): 2 / 0 / 0
+      - OAuth client id `monitoring.api.filters.oauth-client` (setting): 2 / 0 / 0 — **changed**
       - Project `monitoring.api.filters.project` (setting): 2 / 0 / 0 — **changed**
       - Time range `monitoring.api.filters.range` (setting): 2 / 0 / 0 — **changed**
-      - User `monitoring.api.filters.user` (setting): 2 / 0 / 0
-    - API analytics `monitoring.api.header` (section): 1 / 0 / 0
+      - User `monitoring.api.filters.user` (setting): 2 / 0 / 0 — **changed**
+    - API analytics `monitoring.api.header` (section): 1 / 0 / 0 — **changed**
       - Export CSV `monitoring.api.header.export-csv` (action): 1 / 0 / 0 — **changed**
       - Export JSON `monitoring.api.header.export-json` (action): 1 / 0 / 0 — **changed**
       - Refresh `monitoring.api.header.refresh` (action): 1 / 0 / 0 — **changed**
     - Loading `monitoring.api.loading` (element): 0 / 0 / 0 — **changed**
     - Analytics period `monitoring.api.period` (element): 0 / 0 / 0 — **changed**
-    - How requests are recorded `monitoring.api.recording` (behavior): 1 / 0 / 0
+    - How requests are recorded `monitoring.api.recording` (behavior): 1 / 0 / 0 — **changed**
     - Request analytics view `monitoring.api.view` (section): 4 / 0 / 0 — **changed**
       - No requests in this period. `monitoring.api.view.empty` (element): 0 / 0 / 0 — **changed**
-      - Top by {group} `monitoring.api.view.groups-table` (element): 4 / 0 / 0
+      - Top by {group} `monitoring.api.view.groups-table` (element): 4 / 0 / 0 — **changed**
       - Key figures `monitoring.api.view.kpis` (section): 4 / 0 / 0 — **changed**
         - Distinct callers `monitoring.api.view.kpis.callers` (element): 2 / 0 / 0 — **changed**
         - Failures `monitoring.api.view.kpis.failures` (element): 3 / 0 / 0 — **changed**
         - Latency P50 / P95 `monitoring.api.view.kpis.latency` (element): 2 / 0 / 0 — **changed**
         - Average response size `monitoring.api.view.kpis.payload` (element): 2 / 0 / 0 — **changed**
-        - Rejected (429, 401/403) `monitoring.api.view.kpis.rejected` (element): 4 / 0 / 0
+        - Rejected (429, 401/403) `monitoring.api.view.kpis.rejected` (element): 4 / 0 / 0 — **changed**
         - Requests `monitoring.api.view.kpis.requests` (element): 4 / 0 / 0 — **changed**
         - Timeouts / cancellations `monitoring.api.view.kpis.timeouts` (element): 2 / 0 / 0 — **changed**
         - Estimated tokens `monitoring.api.view.kpis.tokens` (element): 0 / 0 / 0 — **changed**
@@ -3102,54 +3102,54 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Requests and errors `monitoring.api.view.request-trend` (element): 4 / 0 / 0 — **changed**
       - Slowest by {group} (P95, ms) `monitoring.api.view.slowest` (element): 2 / 0 / 0 — **changed**
       - Status codes `monitoring.api.view.status-codes` (element): 2 / 0 / 0 — **changed**
-      - Threshold warnings `monitoring.api.view.warnings` (element): 0 / 0 / 0
+      - Threshold warnings `monitoring.api.view.warnings` (element): 0 / 0 / 0 — **changed**
   - Charts and figures on the monitoring pages `monitoring.charts` (section): 1 / 0 / 0 — **changed**
-    - Bar chart `monitoring.charts.bar-chart` (element): 0 / 0 / 0
-    - Bar list `monitoring.charts.bar-list` (element): 33 / 0 / 0
+    - Bar chart `monitoring.charts.bar-chart` (element): 0 / 0 / 0 — **changed**
+    - Bar list `monitoring.charts.bar-list` (element): 33 / 0 / 0 — **changed**
     - Line chart `monitoring.charts.line-chart` (element): 0 / 0 / 0 — **changed**
-    - Sparkline `monitoring.charts.sparkline` (element): 0 / 0 / 0
-    - Stacked bar `monitoring.charts.stacked-bar` (element): 0 / 0 / 0
+    - Sparkline `monitoring.charts.sparkline` (element): 0 / 0 / 0 — **changed**
+    - Stacked bar `monitoring.charts.stacked-bar` (element): 0 / 0 / 0 — **changed**
     - Stat tile `monitoring.charts.stat-tile` (element): 0 / 0 / 0 — **changed**
-    - Table alternative for charts `monitoring.charts.table-alternative` (behavior): 0 / 0 / 0
-  - AI chat analytics `monitoring.chat` (page): 4 / 0 / 0
+    - Table alternative for charts `monitoring.charts.table-alternative` (behavior): 0 / 0 / 0 — **changed**
+  - AI chat analytics `monitoring.chat` (page): 4 / 0 / 0 — **changed**
     - Analytics filters `monitoring.chat.filters` (section): 2 / 0 / 0 — **changed**
-    - AI chat analytics `monitoring.chat.header` (section): 1 / 0 / 0
+    - AI chat analytics `monitoring.chat.header` (section): 1 / 0 / 0 — **changed**
       - Export CSV `monitoring.chat.header.export-csv` (action): 1 / 0 / 0 — **changed**
       - Refresh `monitoring.chat.header.refresh` (action): 1 / 0 / 0 — **changed**
     - Loading `monitoring.chat.loading` (element): 0 / 0 / 0 — **changed**
-    - Chat usage period `monitoring.chat.period` (element): 0 / 0 / 0
-    - Chat usage view `monitoring.chat.usage` (section): 3 / 0 / 0
+    - Chat usage period `monitoring.chat.period` (element): 0 / 0 / 0 — **changed**
+    - Chat usage view `monitoring.chat.usage` (section): 3 / 0 / 0 — **changed**
       - By model `monitoring.chat.usage.by-model` (element): 2 / 0 / 0 — **changed**
       - By user `monitoring.chat.usage.by-user` (element): 4 / 0 / 0 — **changed**
       - No chat usage in this period `monitoring.chat.usage.empty` (element): 0 / 0 / 0 — **changed**
-      - Chat key figures `monitoring.chat.usage.kpis` (element): 4 / 0 / 0
-      - By model `monitoring.chat.usage.model-chart` (element): 4 / 0 / 0
-      - Questions and errors over time `monitoring.chat.usage.questions-chart` (element): 4 / 0 / 0
-      - Tokens over time `monitoring.chat.usage.tokens-chart` (element): 2 / 0 / 0
+      - Chat key figures `monitoring.chat.usage.kpis` (element): 4 / 0 / 0 — **changed**
+      - By model `monitoring.chat.usage.model-chart` (element): 4 / 0 / 0 — **changed**
+      - Questions and errors over time `monitoring.chat.usage.questions-chart` (element): 4 / 0 / 0 — **changed**
+      - Tokens over time `monitoring.chat.usage.tokens-chart` (element): 2 / 0 / 0 — **changed**
       - Truncated period `monitoring.chat.usage.truncated` (element): 0 / 0 / 0 — **changed**
-  - MCP analytics `monitoring.mcp` (page): 6 / 0 / 0
+  - MCP analytics `monitoring.mcp` (page): 6 / 0 / 0 — **changed**
     - Breakdowns `monitoring.mcp.breakdowns` (section): 2 / 0 / 0 — **changed**
-    - Client labels are untrusted `monitoring.mcp.client-labels` (behavior): 3 / 0 / 0
-    - Analytics filters `monitoring.mcp.filters` (section): 3 / 0 / 0
+    - Client labels are untrusted `monitoring.mcp.client-labels` (behavior): 3 / 0 / 0 — **changed**
+    - Analytics filters `monitoring.mcp.filters` (section): 3 / 0 / 0 — **changed**
       - Group by `monitoring.mcp.filters.group-by` (setting): 3 / 0 / 0 — **changed**
       - MCP tool (exact name) `monitoring.mcp.filters.tool` (setting): 2 / 0 / 0 — **changed**
-      - Transport `monitoring.mcp.filters.transport` (setting): 3 / 0 / 0
+      - Transport `monitoring.mcp.filters.transport` (setting): 3 / 0 / 0 — **changed**
     - MCP analytics `monitoring.mcp.header` (section): 1 / 0 / 0 — **changed**
       - Export CSV `monitoring.mcp.header.export-csv` (action): 1 / 0 / 0 — **changed**
       - Refresh `monitoring.mcp.header.refresh` (action): 1 / 0 / 0 — **changed**
     - MCP sessions `monitoring.mcp.sessions` (section): 2 / 0 / 0 — **changed**
-    - Tool call analytics `monitoring.mcp.view` (element): 2 / 0 / 0
+    - Tool call analytics `monitoring.mcp.view` (element): 2 / 0 / 0 — **changed**
   - Model performance `monitoring.models` (page): 1 / 0 / 0 — **changed**
     - Check availability `monitoring.models.check-availability` (action): 1 / 0 / 0 — **changed**
     - The model performance could not be loaded. `monitoring.models.error` (element): 0 / 0 / 0 — **changed**
     - Vectors of unused models `monitoring.models.inactive-vectors` (section): 1 / 0 / 0 — **changed**
-    - Model performance `monitoring.models.kpis` (section): 1 / 0 / 0
-      - ContextIndex memory `monitoring.models.kpis.memory` (element): 1 / 0 / 0
+    - Model performance `monitoring.models.kpis` (section): 1 / 0 / 0 — **changed**
+      - ContextIndex memory `monitoring.models.kpis.memory` (element): 1 / 0 / 0 — **changed**
       - Models `monitoring.models.kpis.models-size` (element): 1 / 0 / 0 — **changed**
       - Embedding profiles `monitoring.models.kpis.profiles` (element): 1 / 0 / 0 — **changed**
       - Embedding workers `monitoring.models.kpis.workers` (element): 1 / 0 / 0 — **changed**
     - Model performance `monitoring.models.loading` (element): 1 / 0 / 0 — **changed**
-    - Manage embedding models `monitoring.models.manage-link` (action): 1 / 0 / 0
+    - Manage embedding models `monitoring.models.manage-link` (action): 1 / 0 / 0 — **changed**
     - Model performance `monitoring.models.note` (element): 1 / 0 / 0 — **changed**
     - Embedding profiles `monitoring.models.profiles` (section): 1 / 0 / 0 — **changed**
       - Availability `monitoring.models.profiles.availability` (element): 1 / 0 / 0 — **changed**
@@ -3160,22 +3160,22 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Model files `monitoring.models.profiles.model-files` (element): 0 / 0 / 0 — **changed**
       - Embedding profiles `monitoring.models.profiles.narrow-layout` (behavior): 1 / 0 / 0 — **changed**
       - Profile `monitoring.models.profiles.profile` (element): 1 / 0 / 0 — **changed**
-      - Embeddings/s `monitoring.models.profiles.throughput` (element): 0 / 0 / 0
+      - Embeddings/s `monitoring.models.profiles.throughput` (element): 0 / 0 / 0 — **changed**
     - Refresh `monitoring.models.refresh` (action): 1 / 0 / 0 — **changed**
-  - Data resolution by range `monitoring.resolution` (behavior): 0 / 0 / 0
-  - Search quality `monitoring.search` (page): 3 / 0 / 0
-    - Searches per day `monitoring.search.days-chart` (element): 2 / 0 / 0
-    - Index freshness `monitoring.search.freshness` (element): 2 / 0 / 0
-    - Search quality `monitoring.search.header` (section): 1 / 0 / 0
+  - Data resolution by range `monitoring.resolution` (behavior): 0 / 0 / 0 — **changed**
+  - Search quality `monitoring.search` (page): 3 / 0 / 0 — **changed**
+    - Searches per day `monitoring.search.days-chart` (element): 2 / 0 / 0 — **changed**
+    - Index freshness `monitoring.search.freshness` (element): 2 / 0 / 0 — **changed**
+    - Search quality `monitoring.search.header` (section): 1 / 0 / 0 — **changed**
     - Search signals `monitoring.search.kpis` (section): 2 / 0 / 0 — **changed**
-      - Degraded `monitoring.search.kpis.degraded` (element): 2 / 0 / 0
+      - Degraded `monitoring.search.kpis.degraded` (element): 2 / 0 / 0 — **changed**
       - Low confidence `monitoring.search.kpis.low-confidence` (element): 2 / 0 / 0 — **changed**
       - Searches `monitoring.search.kpis.searches` (element): 2 / 0 / 0 — **changed**
       - Zero results `monitoring.search.kpis.zero-results` (element): 2 / 0 / 0 — **changed**
     - Latency by mode `monitoring.search.latency` (section): 2 / 0 / 0 — **changed**
     - Loading `monitoring.search.loading` (element): 0 / 0 / 0 — **changed**
-    - Reference queries `monitoring.search.reference-queries` (section): 2 / 0 / 0
-      - Add reference query `monitoring.search.reference-queries.add-form` (section): 2 / 0 / 0
+    - Reference queries `monitoring.search.reference-queries` (section): 2 / 0 / 0 — **changed**
+      - Add reference query `monitoring.search.reference-queries.add-form` (section): 2 / 0 / 0 — **changed**
         - Expected document path `monitoring.search.reference-queries.add-form.expected-path` (setting): 2 / 0 / 0 — **changed**
         - Mode `monitoring.search.reference-queries.add-form.mode` (setting): 2 / 0 / 0 — **changed**
         - Project `monitoring.search.reference-queries.add-form.project` (setting): 2 / 0 / 0 — **changed**
@@ -3184,8 +3184,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Evaluate now `monitoring.search.reference-queries.evaluate` (action): 2 / 0 / 0 — **changed**
       - Evaluation summary `monitoring.search.reference-queries.summary` (element): 2 / 0 / 0 — **changed**
       - Reference queries `monitoring.search.reference-queries.table` (element): 2 / 0 / 0 — **changed**
-        - Delete reference query `monitoring.search.reference-queries.table.delete` (action): 0 / 0 / 0
-    - Most frequent queries without results `monitoring.search.zero-result-queries` (element): 1 / 0 / 0
+        - Delete reference query `monitoring.search.reference-queries.table.delete` (action): 0 / 0 / 0 — **changed**
+    - Most frequent queries without results `monitoring.search.zero-result-queries` (element): 1 / 0 / 0 — **changed**
   - System monitor `monitoring.system` (page): 24 / 0 / 0 — **changed**
     - Container limits `monitoring.system.container` (section): 0 / 0 / 0 — **changed**
       - Container facts `monitoring.system.container.facts` (element): 0 / 0 / 0 — **changed**
@@ -3212,7 +3212,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Dedicated memory / Shared memory `monitoring.system.gpu.card.memory` (element): 14 / 0 / 0 — **changed**
         - No utilization data on this system `monitoring.system.gpu.card.no-utilization` (element): 11 / 0 / 0 — **changed**
       - Temperature and power appear where the driver reports them `monitoring.system.gpu.driver-hint` (element): 14 / 0 / 0 — **changed**
-      - WSL 2 (Windows Subsystem for Linux) `monitoring.system.gpu.environment` (element): 13 / 0 / 0
+      - WSL 2 (Windows Subsystem for Linux) `monitoring.system.gpu.environment` (element): 13 / 0 / 0 — **changed**
       - Stored history per device `monitoring.system.gpu.history` (behavior): 5 / 0 / 0 — **changed**
       - More devices ({0}) `monitoring.system.gpu.more` (element): 14 / 0 / 0 — **changed**
         - Compact device row `monitoring.system.gpu.row` (element): 14 / 0 / 0 — **changed**
@@ -3220,7 +3220,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Open or close a device `monitoring.system.gpu.row.toggle` (action): 14 / 0 / 0 — **changed**
           - Last minute `monitoring.system.gpu.row.trend` (element): 14 / 0 / 0 — **changed**
       - Sort devices `monitoring.system.gpu.sort` (setting): 14 / 0 / 0 — **changed**
-      - Where the GPU and NPU figures come from `monitoring.system.gpu.sources` (behavior): 0 / 0 / 0
+      - Where the GPU and NPU figures come from `monitoring.system.gpu.sources` (behavior): 0 / 0 / 0 — **changed**
       - No GPU metrics `monitoring.system.gpu.unavailable` (element): 11 / 0 / 0 — **changed**
     - Find a GPU or NPU `monitoring.system.gpu.search` (action): 2 / 0 / 0 — **changed**
     - System monitor `monitoring.system.header` (section): 1 / 0 / 0 — **changed**
@@ -3230,20 +3230,20 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Display `monitoring.system.header.view-mode` (setting): 1 / 0 / 0 — **changed**
     - Instance `monitoring.system.instance` (setting): 0 / 0 / 0 — **changed**
     - Resource tiles `monitoring.system.kpis` (section): 5 / 0 / 0 — **changed**
-      - CPU `monitoring.system.kpis.cpu` (element): 3 / 0 / 0
-      - Disks `monitoring.system.kpis.disks` (element): 3 / 0 / 0
-      - GPU `monitoring.system.kpis.gpu` (element): 14 / 0 / 0
+      - CPU `monitoring.system.kpis.cpu` (element): 3 / 0 / 0 — **changed**
+      - Disks `monitoring.system.kpis.disks` (element): 3 / 0 / 0 — **changed**
+      - GPU `monitoring.system.kpis.gpu` (element): 14 / 0 / 0 — **changed**
       - Memory `monitoring.system.kpis.memory` (element): 6 / 0 / 0 — **changed**
       - Network `monitoring.system.kpis.network` (element): 2 / 0 / 0 — **changed**
       - Temperatures `monitoring.system.kpis.temperatures` (element): 2 / 0 / 0 — **changed**
     - Live updates pushed every sample `monitoring.system.live-push` (behavior): 5 / 0 / 0 — **changed**
     - The resource data could not be loaded. `monitoring.system.load-error` (element): 0 / 0 / 0 — **changed**
     - Loading `monitoring.system.loading` (element): 5 / 0 / 0 — **changed**
-    - Memory `monitoring.system.memory` (section): 7 / 0 / 0
+    - Memory `monitoring.system.memory` (section): 7 / 0 / 0 — **changed**
       - Memory breakdown `monitoring.system.memory.breakdown` (element): 4 / 0 / 0 — **changed**
       - Memory: in use and available cache `monitoring.system.memory.chart` (element): 3 / 0 / 0 — **changed**
       - Memory facts `monitoring.system.memory.facts` (element): 3 / 0 / 0 — **changed**
-    - Network `monitoring.system.network` (section): 14 / 0 / 0
+    - Network `monitoring.system.network` (section): 14 / 0 / 0 — **changed**
       - Network traffic (all shown interfaces) `monitoring.system.network.chart` (element): 3 / 0 / 0 — **changed**
       - Network interfaces `monitoring.system.network.interfaces` (element): 4 / 0 / 0 — **changed**
       - Unit `monitoring.system.network.unit` (setting): 4 / 0 / 0 — **changed**
@@ -3256,7 +3256,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - The last automatic refresh failed; the values shown may be outdated. `monitoring.system.refresh-failed` (element): 0 / 0 / 0 — **changed**
     - Resource sampler `monitoring.system.sampler` (behavior): 5 / 0 / 0 — **changed**
     - Sections `monitoring.system.section-nav` (element): 6 / 0 / 0 — **changed**
-    - Temperatures `monitoring.system.sensors` (section): 14 / 0 / 0
+    - Temperatures `monitoring.system.sensors` (section): 14 / 0 / 0 — **changed**
       - Hottest sensor `monitoring.system.sensors.chart` (element): 4 / 0 / 0 — **changed**
       - No temperature sensors `monitoring.system.sensors.empty` (element): 0 / 0 / 0 — **changed**
       - Temperatures table `monitoring.system.sensors.table` (element): 4 / 0 / 0 — **changed**
@@ -3272,11 +3272,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Usage warnings `monitoring.system.warnings` (element): 0 / 0 / 0 — **changed**
   - Time range picker `monitoring.time-range` (section): 2 / 0 / 0 — **changed**
     - Custom `monitoring.time-range.custom` (dialog): 2 / 0 / 0 — **changed**
-    - Time range presets `monitoring.time-range.presets` (setting): 0 / 0 / 0
-    - Custom range validation `monitoring.time-range.validation` (behavior): 0 / 0 / 0
+    - Time range presets `monitoring.time-range.presets` (setting): 0 / 0 / 0 — **changed**
+    - Custom range validation `monitoring.time-range.validation` (behavior): 0 / 0 / 0 — **changed**
   - Token analytics `monitoring.tokens` (page): 11 / 0 / 0 — **changed**
     - Collection `monitoring.tokens.collection` (section): 7 / 0 / 0 — **changed**
-    - The collection is off `monitoring.tokens.collection-off` (element): 5 / 0 / 0
+    - The collection is off `monitoring.tokens.collection-off` (element): 5 / 0 / 0 — **changed**
     - Delete token analytics `monitoring.tokens.delete-dialog` (dialog): 7 / 0 / 0 — **changed**
     - Analytics filters `monitoring.tokens.filters` (section): 7 / 0 / 0 — **changed**
     - Token analytics `monitoring.tokens.header` (section): 6 / 0 / 0 — **changed**
@@ -3295,7 +3295,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Recent events `operations.events` (section): 1 / 0 / 0 — **changed**
     - Run status colours `operations.events.run-status` (behavior): 3 / 0 / 0 — **changed**
   - Operations dashboard `operations.header` (section): 1 / 0 / 0 — **changed**
-    - Overview `operations.header.overview` (action): 1 / 0 / 0
+    - Overview `operations.header.overview` (action): 1 / 0 / 0 — **changed**
     - Refresh `operations.header.refresh` (action): 1 / 0 / 0 — **changed**
   - Service health `operations.health` (section): 2 / 0 / 0 — **changed**
     - Database `operations.health.database` (element): 2 / 0 / 0 — **changed**
@@ -3308,7 +3308,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Indexing activity `operations.indexing.chart` (element): 1 / 0 / 0 — **changed**
   - Key figures `operations.kpis` (section): 3 / 0 / 0 — **changed**
     - API requests (1 h) `operations.kpis.api` (element): 2 / 0 / 0 — **changed**
-    - CPU · RAM `operations.kpis.cpu-ram` (element): 2 / 0 / 0
+    - CPU · RAM `operations.kpis.cpu-ram` (element): 2 / 0 / 0 — **changed**
     - Documents `operations.kpis.documents` (element): 2 / 0 / 0 — **changed**
     - Index health (24 h) `operations.kpis.index-health` (element): 2 / 0 / 0 — **changed**
     - MCP calls (1 h) `operations.kpis.mcp` (element): 2 / 0 / 0 — **changed**
@@ -3317,15 +3317,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Loading skeleton `operations.loading` (element): 3 / 0 / 0 — **changed**
   - Dashboard meta line `operations.meta` (element): 1 / 0 / 0 — **changed**
   - Monitoring is disabled `operations.monitoring-disabled` (element): 0 / 0 / 0 — **changed**
-  - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0
-  - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0
-  - Resource usage `operations.resources` (section): 1 / 0 / 0
+  - Plugin cards (Operations dashboard) `operations.plugin-cards` (section): 1 / 0 / 0 — **changed**
+  - Plugin sections (Operations dashboard) `operations.plugin-sections` (section): 0 / 0 / 0 — **changed**
+  - Resource usage `operations.resources` (section): 1 / 0 / 0 — **changed**
     - CPU usage `operations.resources.chart` (element): 1 / 0 / 0 — **changed**
   - Storage `operations.storage` (section): 1 / 0 / 0 — **changed**
   - API and MCP trends `operations.trends` (section): 1 / 0 / 0 — **changed**
     - Requests per hour `operations.trends.chart` (element): 1 / 0 / 0 — **changed**
 - Plugin page `plugins.plugin-id.page-id` (page, /plugins/{pluginId}/{pageId}): 1 / 0 / 0 — **changed**
-  - Your file is ready `plugins.plugin-id.page-id.download` (element): 0 / 0 / 0
+  - Your file is ready `plugins.plugin-id.page-id.download` (element): 0 / 0 / 0 — **changed**
   - This plugin page is not available `plugins.plugin-id.page-id.unavailable` (element): 6 / 0 / 0 — **changed**
 - Published plugin teaser `plugins.teaser` (section): 108 / 0 / 0 — **changed**
   - Catalog screenshots and features `plugins.teaser.dialog` (dialog): 108 / 0 / 0 — **changed**
@@ -3352,7 +3352,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Delete project `projects.id.danger-zone.delete` (action): 0 / 0 / 0 — **changed**
     - Knowledge database `projects.id.database` (section): 1 / 0 / 0 — **changed**
       - Change database `projects.id.database.change-database` (action): 2 / 0 / 0 — **changed**
-      - Change database `projects.id.database.change-dialog` (dialog): 2 / 0 / 0
+      - Change database `projects.id.database.change-dialog` (dialog): 2 / 0 / 0 — **changed**
         - Check target `projects.id.database.change-dialog.check-target` (action): 1 / 0 / 0 — **changed**
         - I have read the warning and want to move this project to a new database. `projects.id.database.change-dialog.first-confirmation` (setting): 1 / 0 / 0 — **changed**
         - Method `projects.id.database.change-dialog.method` (setting): 1 / 0 / 0 — **changed**
@@ -3364,7 +3364,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Earlier databases of this project `projects.id.database.earlier-databases` (element): 0 / 0 / 0 — **changed**
       - Database provider `projects.id.database.facts` (element): 1 / 0 / 0 — **changed**
       - SQLite was chosen after PostgreSQL was unavailable `projects.id.database.fallback-recorded` (element): 0 / 0 / 0 — **changed**
-      - Large project on SQLite `projects.id.database.large-sqlite` (element): 2 / 0 / 0
+      - Large project on SQLite `projects.id.database.large-sqlite` (element): 2 / 0 / 0 — **changed**
       - Migration status `projects.id.database.migration-status` (element): 1 / 0 / 0 — **changed**
       - Reactivate `projects.id.database.reactivate` (action): 0 / 0 / 0 — **changed**
       - Remove database `projects.id.database.remove-database` (action): 0 / 0 / 0 — **changed**
@@ -3372,14 +3372,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Shared copy kept `projects.id.database.shared-copy` (element): 0 / 0 / 0 — **changed**
       - Shared database `projects.id.database.shared-storage` (element): 0 / 0 / 0 — **changed**
     - Save errors `projects.id.error-summary` (element): 0 / 0 / 0 — **changed**
-    - Feature map `projects.id.features` (page): 5 / 0 / 0
+    - Feature map `projects.id.features` (page): 5 / 0 / 0 — **changed**
       - Feature group `projects.id.features.group` (section): 5 / 0 / 0 — **changed**
       - Search features `projects.id.features.search` (element): 5 / 0 / 0 — **changed**
     - Search `projects.id.folder-search` (setting): 6 / 0 / 0 — **changed**
     - Source folders `projects.id.folders` (section): 0 / 0 / 0 — **changed**
       - Add folder `projects.id.folders.add-folder` (action): 0 / 0 / 0 — **changed**
       - Add at least one source folder to index this project. `projects.id.folders.empty` (element): 0 / 0 / 0 — **changed**
-      - New folder `projects.id.folders.folder-editor` (section): 0 / 0 / 0
+      - New folder `projects.id.folders.folder-editor` (section): 0 / 0 / 0 — **changed**
         - Copy settings snippet `projects.id.folders.folder-editor.copy-settings-snippet` (action): 0 / 0 / 0 — **changed**
         - Enabled `projects.id.folders.folder-editor.enabled` (setting): 9 / 0 / 0 — **changed**
         - Exclude patterns `projects.id.folders.folder-editor.exclude-patterns` (setting): 9 / 0 / 0 — **changed**
@@ -3395,7 +3395,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Large limit warning `projects.id.folders.folder-editor.max-file-size-warning` (element): 7 / 0 / 0 — **changed**
         - Folder errors `projects.id.folders.folder-editor.other-errors` (element): 0 / 0 / 0 — **changed**
         - Absolute path `projects.id.folders.folder-editor.path` (setting): 9 / 0 / 0 — **changed**
-        - Remote URL `projects.id.folders.folder-editor.remote-url` (setting): 7 / 0 / 0
+        - Remote URL `projects.id.folders.folder-editor.remote-url` (setting): 7 / 0 / 0 — **changed**
         - Remove folder `projects.id.folders.folder-editor.remove` (action): 0 / 0 / 0 — **changed**
         - Respect .gitignore `projects.id.folders.folder-editor.respect-gitignore` (setting): 9 / 0 / 0 — **changed**
         - Scope `projects.id.folders.folder-editor.scope` (setting): 9 / 0 / 0 — **changed**
@@ -3444,22 +3444,22 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Link type `projects.id.links.kind` (setting): 6 / 0 / 0 — **changed**
       - Project `projects.id.links.project` (setting): 6 / 0 / 0 — **changed**
       - Remove link `projects.id.links.remove` (action): 0 / 0 / 0 — **changed**
-      - Link rules `projects.id.links.validation` (behavior): 0 / 0 / 0
+      - Link rules `projects.id.links.validation` (behavior): 0 / 0 / 0 — **changed**
     - Live updates `projects.id.live-updates` (behavior): 2 / 0 / 0 — **changed**
     - Loading project `projects.id.loading` (element): 1 / 0 / 0 — **changed**
     - Project "{0}" was not found or you do not have access to it. `projects.id.not-found` (element): 1 / 0 / 0 — **changed**
     - Who can change what `projects.id.permissions` (behavior): 0 / 0 / 0 — **changed**
-    - Plugin sections (Project) `projects.id.plugin-sections` (section): 0 / 0 / 0
+    - Plugin sections (Project) `projects.id.plugin-sections` (section): 0 / 0 / 0 — **changed**
     - You can read this project but not change its configuration. `projects.id.read-only` (element): 0 / 0 / 0 — **changed**
     - Recent runs `projects.id.recent-runs` (section): 0 / 0 / 0 — **changed**
     - Search `projects.id.run-search` (setting): 6 / 0 / 0 — **changed**
     - Save changes `projects.id.save-bar` (section): 2 / 0 / 0 — **changed**
       - Discard changes `projects.id.save-bar.discard` (action): 2 / 0 / 0 — **changed**
       - Leave without saving `projects.id.save-bar.leave-guard` (behavior): 0 / 0 / 0 — **changed**
-      - Save `projects.id.save-bar.save` (action): 2 / 0 / 0
+      - Save `projects.id.save-bar.save` (action): 2 / 0 / 0 — **changed**
     - Statistics & quality `projects.id.statistics` (page): 9 / 0 / 0 — **changed**
       - Back to project `projects.id.statistics.back-to-project` (action): 1 / 0 / 0 — **changed**
-      - Indexing `projects.id.statistics.indexing` (section): 0 / 0 / 0
+      - Indexing `projects.id.statistics.indexing` (section): 0 / 0 / 0 — **changed**
         - Content by kind `projects.id.statistics.indexing.content-by-kind` (element): 2 / 0 / 0 — **changed**
         - Durations and throughput `projects.id.statistics.indexing.durations` (element): 2 / 0 / 0 — **changed**
         - Embedding model `projects.id.statistics.indexing.embedding-model` (element): 2 / 0 / 0 — **changed**
@@ -3481,10 +3481,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Knowledge quality `projects.id.statistics.quality` (section): 1 / 0 / 0 — **changed**
         - Broken document references `projects.id.statistics.quality.broken-references` (element): 2 / 0 / 0 — **changed**
         - Duplicate entity names `projects.id.statistics.quality.duplicate-names` (element): 2 / 0 / 0 — **changed**
-        - Skipped and limited files `projects.id.statistics.quality.file-limits` (section): 3 / 0 / 0
+        - Skipped and limited files `projects.id.statistics.quality.file-limits` (section): 3 / 0 / 0 — **changed**
           - Files `projects.id.statistics.quality.file-limits.files` (element): 2 / 0 / 0 — **changed**
           - Index now `projects.id.statistics.quality.file-limits.index-now` (action): 0 / 0 / 0 — **changed**
-          - Raise to {size} `projects.id.statistics.quality.file-limits.raise` (action): 0 / 0 / 0
+          - Raise to {size} `projects.id.statistics.quality.file-limits.raise` (action): 0 / 0 / 0 — **changed**
         - Hierarchy issues and duplicates `projects.id.statistics.quality.hierarchy-duplicates` (element): 2 / 0 / 0 — **changed**
         - Hierarchy issues `projects.id.statistics.quality.hierarchy-issues` (element): 2 / 0 / 0 — **changed**
         - Quality score `projects.id.statistics.quality.score` (element): 2 / 0 / 0 — **changed**
@@ -3499,13 +3499,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Knowledge quality `projects.id.statistics.tab.quality` (action): 1 / 0 / 0 — **changed**
       - Usage `projects.id.statistics.tab.usage` (action): 1 / 0 / 0 — **changed**
       - Statistics & quality `projects.id.statistics.tabs` (section): 1 / 0 / 0 — **changed**
-      - API and MCP usage `projects.id.statistics.usage` (section): 1 / 0 / 0
+      - API and MCP usage `projects.id.statistics.usage` (section): 1 / 0 / 0 — **changed**
         - Operation `projects.id.statistics.usage.analytics` (element): 1 / 0 / 0 — **changed**
         - The usage could not be loaded. `projects.id.statistics.usage.error` (element): 0 / 0 / 0 — **changed**
-        - Time range `projects.id.statistics.usage.range` (element): 2 / 0 / 0
+        - Time range `projects.id.statistics.usage.range` (element): 2 / 0 / 0 — **changed**
     - Project statistics tiles `projects.id.stats` (section): 1 / 0 / 0 — **changed**
     - Structure `projects.id.structure` (section): 1 / 0 / 0 — **changed**
-      - Architecture map `projects.id.structure.architecture-map` (action): 1 / 0 / 0
+      - Architecture map `projects.id.structure.architecture-map` (action): 1 / 0 / 0 — **changed**
       - Solution `projects.id.structure.containers` (element): 1 / 0 / 0 — **changed**
       - No sub-projects found `projects.id.structure.empty` (element): 0 / 0 / 0 — **changed**
       - Show all {0} `projects.id.structure.show-all` (action): 1 / 0 / 0 — **changed**
@@ -3532,72 +3532,72 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Projects `projects.list` (section): 6 / 0 / 0 — **changed**
     - No projects yet. `projects.list.empty` (element): 1 / 0 / 0 — **changed**
     - Filter projects `projects.list.filter` (element): 1 / 0 / 0 — **changed**
-    - Live updates `projects.list.live-updates` (behavior): 0 / 0 / 0
+    - Live updates `projects.list.live-updates` (behavior): 0 / 0 / 0 — **changed**
     - No project matches the filter. `projects.list.no-match` (element): 0 / 0 / 0 — **changed**
-    - Projects `projects.list.table` (element): 1 / 0 / 0
-      - Database provider `projects.list.table.database` (element): 0 / 0 / 0
+    - Projects `projects.list.table` (element): 1 / 0 / 0 — **changed**
+      - Database provider `projects.list.table.database` (element): 0 / 0 / 0 — **changed**
       - Delete `projects.list.table.delete` (action): 1 / 0 / 0 — **changed**
       - Documents `projects.list.table.documents` (element): 1 / 0 / 0 — **changed**
       - Entities `projects.list.table.entities` (element): 1 / 0 / 0 — **changed**
       - Source folders `projects.list.table.folders` (element): 1 / 0 / 0 — **changed**
-      - Index now `projects.list.table.index-now` (action): 1 / 0 / 0
+      - Index now `projects.list.table.index-now` (action): 1 / 0 / 0 — **changed**
       - Last index `projects.list.table.last-index` (element): 1 / 0 / 0 — **changed**
       - Name `projects.list.table.name` (element): 1 / 0 / 0 — **changed**
-      - Open `projects.list.table.open` (action): 1 / 0 / 0
+      - Open `projects.list.table.open` (action): 1 / 0 / 0 — **changed**
       - Actions for {0} `projects.list.table.row-actions` (behavior): 1 / 0 / 0 — **changed**
       - Status `projects.list.table.status` (element): 1 / 0 / 0 — **changed**
-    - Visible projects `projects.list.visibility` (behavior): 0 / 0 / 0
-  - Loading projects `projects.loading` (element): 0 / 0 / 0
+    - Visible projects `projects.list.visibility` (behavior): 0 / 0 / 0 — **changed**
+  - Loading projects `projects.loading` (element): 0 / 0 / 0 — **changed**
   - Add a project `projects.new` (page): 7 / 0 / 0 — **changed**
     - Administrators only `projects.new.access` (behavior): 5 / 0 / 0 — **changed**
     - Back `projects.new.back` (action): 5 / 0 / 0 — **changed**
     - Code folders `projects.new.code-folders` (section): 2 / 0 / 0 — **changed**
       - Add folder `projects.new.code-folders.add-folder` (action): 1 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.code-folders.empty` (element): 0 / 0 / 0 — **changed**
-    - Create and start indexing `projects.new.create-and-index` (action): 1 / 0 / 0
-    - Create project `projects.new.create-only` (action): 1 / 0 / 0
-    - Knowledge database `projects.new.database` (section): 2 / 0 / 0
-      - Database provider `projects.new.database.provider` (setting): 2 / 0 / 0
-    - Project details `projects.new.details` (section): 2 / 0 / 0
+    - Create and start indexing `projects.new.create-and-index` (action): 1 / 0 / 0 — **changed**
+    - Create project `projects.new.create-only` (action): 1 / 0 / 0 — **changed**
+    - Knowledge database `projects.new.database` (section): 2 / 0 / 0 — **changed**
+      - Database provider `projects.new.database.provider` (setting): 2 / 0 / 0 — **changed**
+    - Project details `projects.new.details` (section): 2 / 0 / 0 — **changed**
       - Description `projects.new.details.description` (setting): 3 / 0 / 0 — **changed**
       - Name `projects.new.details.name` (setting): 3 / 0 / 0 — **changed**
       - Project id `projects.new.details.project-id` (setting): 2 / 0 / 0 — **changed**
     - Documentation folders `projects.new.documentation-folders` (section): 2 / 0 / 0 — **changed**
       - Add folder `projects.new.documentation-folders.add-folder` (action): 1 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.documentation-folders.empty` (element): 0 / 0 / 0 — **changed**
-    - Embedding model for this project `projects.new.embedding` (section): 2 / 0 / 0
-      - Embedding model for this project `projects.new.embedding.picker` (setting): 1 / 0 / 0
+    - Embedding model for this project `projects.new.embedding` (section): 2 / 0 / 0 — **changed**
+      - Embedding model for this project `projects.new.embedding.picker` (setting): 1 / 0 / 0 — **changed**
     - Problems of this step `projects.new.error-summary` (element): 1 / 0 / 0 — **changed**
-    - File types & exclusions `projects.new.file-types` (section): 2 / 0 / 0
+    - File types & exclusions `projects.new.file-types` (section): 2 / 0 / 0 — **changed**
       - Code file types (defaults) `projects.new.file-types.default-extensions` (element): 2 / 0 / 0 — **changed**
       - Exclude patterns `projects.new.file-types.exclude-patterns` (setting): 2 / 0 / 0 — **changed**
-      - These system-wide exclusions also apply (Settings): `projects.new.file-types.global-excludes` (element): 2 / 0 / 0
+      - These system-wide exclusions also apply (Settings): `projects.new.file-types.global-excludes` (element): 2 / 0 / 0 — **changed**
       - Respect .gitignore `projects.new.file-types.respect-gitignore` (setting): 2 / 0 / 0 — **changed**
-    - Source folder `projects.new.folder-row` (section): 0 / 0 / 0
-      - Copy settings snippet `projects.new.folder-row.copy-settings-snippet` (action): 0 / 0 / 0
+    - Source folder `projects.new.folder-row` (section): 0 / 0 / 0 — **changed**
+      - Copy settings snippet `projects.new.folder-row.copy-settings-snippet` (action): 0 / 0 / 0 — **changed**
       - Folder name `projects.new.folder-row.folder-name` (setting): 2 / 0 / 0 — **changed**
       - Code folder {0}: server path `projects.new.folder-row.path` (setting): 2 / 0 / 0 — **changed**
-      - Accepted `projects.new.folder-row.path-state` (element): 1 / 0 / 0
+      - Accepted `projects.new.folder-row.path-state` (element): 1 / 0 / 0 — **changed**
       - Remove folder `projects.new.folder-row.remove` (action): 0 / 0 / 0 — **changed**
-    - Indexing schedule `projects.new.indexing` (section): 5 / 0 / 0
+    - Indexing schedule `projects.new.indexing` (section): 5 / 0 / 0 — **changed**
       - Interval (minutes) `projects.new.indexing.interval` (setting): 0 / 0 / 0 — **changed**
       - Indexing mode `projects.new.indexing.mode` (setting): 2 / 0 / 0 — **changed**
     - Next `projects.new.next` (action): 4 / 0 / 0 — **changed**
-    - Review `projects.new.review` (section): 5 / 0 / 0
-      - No dry run `projects.new.review.no-dry-run` (element): 1 / 0 / 0
+    - Review `projects.new.review` (section): 5 / 0 / 0 — **changed**
+      - No dry run `projects.new.review.no-dry-run` (element): 1 / 0 / 0 — **changed**
       - PostgreSQL is not available for this project `projects.new.review.postgres-unavailable` (element): 0 / 0 / 0 — **changed**
       - Sources stay read-only `projects.new.review.read-only` (element): 1 / 0 / 0 — **changed**
-      - Use SQLite instead `projects.new.review.use-sqlite-instead` (action): 0 / 0 / 0
-    - Where the sources are `projects.new.sources` (section): 1 / 0 / 0
-      - Allowed source roots `projects.new.sources.allowed-roots` (element): 1 / 0 / 0
+      - Use SQLite instead `projects.new.review.use-sqlite-instead` (action): 0 / 0 / 0 — **changed**
+    - Where the sources are `projects.new.sources` (section): 1 / 0 / 0 — **changed**
+      - Allowed source roots `projects.new.sources.allowed-roots` (element): 1 / 0 / 0 — **changed**
       - Local mode: folders on this machine `projects.new.sources.deployment-hint` (element): 1 / 0 / 0 — **changed**
     - Project setup steps `projects.new.stepper` (element): 5 / 0 / 0 — **changed**
     - Project summary `projects.new.summary` (element): 5 / 0 / 0 — **changed**
     - Validation `projects.new.validation` (behavior): 1 / 0 / 0 — **changed**
-  - New project `projects.new-project` (action): 1 / 0 / 0
+  - New project `projects.new-project` (action): 1 / 0 / 0 — **changed**
   - Refresh `projects.refresh` (action): 1 / 0 / 0 — **changed**
 - Release notes `release-notes` (page, /release-notes): 2 / 0 / 0 — **changed**
-  - No release notes `release-notes.empty` (element): 0 / 0 / 0
+  - No release notes `release-notes.empty` (element): 0 / 0 / 0 — **changed**
   - The release notes are written in English. `release-notes.english-note` (element): 2 / 0 / 0 — **changed**
   - Filter by section `release-notes.filter` (setting): 2 / 0 / 0 — **changed**
   - You are on {0} `release-notes.installed` (element): 2 / 0 / 0 — **changed**
@@ -3605,15 +3605,15 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - GitHub `release-notes.installed.github` (action): 7 / 0 / 0 — **changed**
   - Release notes `release-notes.mark-seen` (behavior): 2 / 0 / 0 — **changed**
   - New since your last visit `release-notes.new-since` (element): 1 / 0 / 0 — **changed**
-  - Newer release available: v{0}. Its release notes and the upgrade steps are on the Updates page. `release-notes.newer-available` (element): 0 / 0 / 0
-  - No matching entries `release-notes.no-match` (element): 0 / 0 / 0
+  - Newer release available: v{0}. Its release notes and the upgrade steps are on the Updates page. `release-notes.newer-available` (element): 0 / 0 / 0 — **changed**
+  - No matching entries `release-notes.no-match` (element): 0 / 0 / 0 — **changed**
   - Release notes `release-notes.release` (section): 2 / 0 / 0 — **changed**
     - All changes ({0}) `release-notes.release.all-changes` (action): 2 / 0 / 0 — **changed**
     - Highlights `release-notes.release.highlights` (element): 2 / 0 / 0 — **changed**
     - Added `release-notes.release.sections` (element): 2 / 0 / 0 — **changed**
-  - Matching entries: {0} (versions: {1}) `release-notes.result` (element): 0 / 0 / 0
+  - Matching entries: {0} (versions: {1}) `release-notes.result` (element): 0 / 0 / 0 — **changed**
   - Search the release notes `release-notes.search` (setting): 2 / 0 / 0 — **changed**
-  - No release information `release-notes.update-check-timeline` (element): 2 / 0 / 0
+  - No release information `release-notes.update-check-timeline` (element): 2 / 0 / 0 — **changed**
 - Reports `reports` (page, /reports): 11 / 0 / 0 — **changed**
   - Breakdowns `reports.breakdowns` (element): 3 / 0 / 0 — **changed**
   - Report filters `reports.filters` (section): 2 / 0 / 0 — **changed**
@@ -3623,7 +3623,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Report key figures `reports.kpis` (element): 6 / 0 / 0 — **changed**
   - Loading `reports.loading` (element): 5 / 0 / 0 — **changed**
   - Find a reported MCP operation `reports.operations.search` (action): 2 / 0 / 0 — **changed**
-  - Per project `reports.per-project` (element): 3 / 0 / 0
+  - Per project `reports.per-project` (element): 3 / 0 / 0 — **changed**
   - Find a project in the report `reports.projects.search` (action): 2 / 0 / 0 — **changed**
   - Which data a user sees `reports.scope` (behavior): 5 / 0 / 0 — **changed**
   - Searches per day `reports.searches-per-day` (element): 3 / 0 / 0 — **changed**
@@ -3632,101 +3632,101 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Knowledge `reports.tab.knowledge` (action): 1 / 0 / 0 — **changed**
   - Search `reports.tab.search` (action): 1 / 0 / 0 — **changed**
 - Search `search` (page, /search): 2 / 0 / 0 — **changed**
-  - Search behaviour `search.behavior` (section): 0 / 0 / 0
+  - Search behaviour `search.behavior` (section): 0 / 0 / 0 — **changed**
     - Same search for AI agents and scripts `search.behavior.agent-equivalents` (behavior): 0 / 0 / 0 — **changed**
-    - Administrator search defaults `search.behavior.defaults` (behavior): 0 / 0 / 0
-    - Federated project search `search.behavior.federated` (behavior): 0 / 0 / 0
-    - Query text privacy `search.behavior.query-privacy` (behavior): 0 / 0 / 0
-    - Ranking `search.behavior.ranking` (behavior): 0 / 0 / 0
-    - Shareable search URL `search.behavior.url-state` (behavior): 0 / 0 / 0
-    - Search warm-up `search.behavior.warm-up` (behavior): 0 / 0 / 0
+    - Administrator search defaults `search.behavior.defaults` (behavior): 0 / 0 / 0 — **changed**
+    - Federated project search `search.behavior.federated` (behavior): 0 / 0 / 0 — **changed**
+    - Query text privacy `search.behavior.query-privacy` (behavior): 0 / 0 / 0 — **changed**
+    - Ranking `search.behavior.ranking` (behavior): 0 / 0 / 0 — **changed**
+    - Shareable search URL `search.behavior.url-state` (behavior): 0 / 0 / 0 — **changed**
+    - Search warm-up `search.behavior.warm-up` (behavior): 0 / 0 / 0 — **changed**
   - What are you looking for? `search.empty` (element): 1 / 0 / 0 — **changed**
-  - The search could not be completed `search.failed` (element): 0 / 0 / 0
-  - Filters `search.filters` (section): 2 / 0 / 0
+  - The search could not be completed `search.failed` (element): 0 / 0 / 0 — **changed**
+  - Filters `search.filters` (section): 2 / 0 / 0 — **changed**
     - Apply filters `search.filters.apply` (action): 0 / 0 / 0 — **changed**
     - Approved knowledge only `search.filters.approved-only` (element): 0 / 0 / 0 — **changed**
     - Branch `search.filters.branch` (element): 0 / 0 / 0 — **changed**
     - Merge identical passages `search.filters.collapse-duplicates` (element): 0 / 0 / 0 — **changed**
     - Exclude uncommitted changes `search.filters.committed-only` (element): 0 / 0 / 0 — **changed**
     - Document kinds `search.filters.document-kinds` (element): 0 / 0 / 0 — **changed**
-    - Include linked projects `search.filters.include-linked` (element): 0 / 0 / 0
+    - Include linked projects `search.filters.include-linked` (element): 0 / 0 / 0 — **changed**
     - Per page `search.filters.page-size` (element): 0 / 0 / 0 — **changed**
     - Path prefix `search.filters.path-prefix` (element): 0 / 0 / 0 — **changed**
     - Projects `search.filters.projects` (element): 2 / 0 / 0 — **changed**
     - Reset filters `search.filters.reset` (action): 0 / 0 / 0 — **changed**
-  - Query highlight `search.highlight-component` (element): 0 / 0 / 0
-  - How to read results `search.legend` (element): 1 / 0 / 0
-  - Searching `search.loading` (element): 0 / 0 / 0
+  - Query highlight `search.highlight-component` (element): 0 / 0 / 0 — **changed**
+  - How to read results `search.legend` (element): 1 / 0 / 0 — **changed**
+  - Searching `search.loading` (element): 0 / 0 / 0 — **changed**
   - No results. `search.no-results` (element): 0 / 0 / 0 — **changed**
-  - Search `search.query-panel` (section): 2 / 0 / 0
+  - Search `search.query-panel` (section): 2 / 0 / 0 — **changed**
     - Active filters `search.query-panel.active-filters` (element): 0 / 0 / 0 — **changed**
     - Filters `search.query-panel.filters-toggle` (action): 2 / 0 / 0 — **changed**
     - Mode `search.query-panel.mode` (element): 2 / 0 / 0 — **changed**
-      - Hybrid `search.query-panel.mode.hybrid` (behavior): 2 / 0 / 0
+      - Hybrid `search.query-panel.mode.hybrid` (behavior): 2 / 0 / 0 — **changed**
       - Keyword `search.query-panel.mode.keyword` (behavior): 2 / 0 / 0 — **changed**
-      - Semantic `search.query-panel.mode.semantic` (behavior): 2 / 0 / 0
+      - Semantic `search.query-panel.mode.semantic` (behavior): 2 / 0 / 0 — **changed**
     - Projects `search.query-panel.projects` (action): 2 / 0 / 0 — **changed**
-    - Query `search.query-panel.query` (element): 2 / 0 / 0
-    - Search in `search.query-panel.scope` (element): 2 / 0 / 0
+    - Query `search.query-panel.query` (element): 2 / 0 / 0 — **changed**
+    - Search in `search.query-panel.scope` (element): 2 / 0 / 0 — **changed**
     - Search `search.query-panel.submit` (action): 2 / 0 / 0 — **changed**
   - Related entities `search.related-entities` (section): 1 / 0 / 0 — **changed**
     - No entities are linked to these results. `search.related-entities.empty` (element): 0 / 0 / 0 — **changed**
-    - Related entity `search.related-entities.entity` (action): 0 / 0 / 0
-    - Impact Analysis `search.related-entities.impact` (action): 2 / 0 / 0
+    - Related entity `search.related-entities.entity` (action): 0 / 0 / 0 — **changed**
+    - Impact Analysis `search.related-entities.impact` (action): 2 / 0 / 0 — **changed**
     - Table view `search.related-entities.table-view` (action): 0 / 0 / 0 — **changed**
-  - Results `search.results` (section): 0 / 0 / 0
+  - Results `search.results` (section): 0 / 0 / 0 — **changed**
     - Search result `search.results.card` (section): 0 / 0 / 0 — **changed**
-      - Identical passage also in: `search.results.card.also-found-in` (element): 0 / 0 / 0
-      - approved `search.results.card.approved` (element): 0 / 0 / 0
+      - Identical passage also in: `search.results.card.also-found-in` (element): 0 / 0 / 0 — **changed**
+      - approved `search.results.card.approved` (element): 0 / 0 / 0 — **changed**
       - Attachment of the result `search.results.card.attachment` (element): 0 / 0 / 0 — **changed**
-        - Download `search.results.card.attachment.download` (action): 0 / 0 / 0
-        - Open `search.results.card.attachment.open` (action): 0 / 0 / 0
+        - Download `search.results.card.attachment.download` (action): 0 / 0 / 0 — **changed**
+        - Open `search.results.card.attachment.open` (action): 0 / 0 / 0 — **changed**
       - Copy citation `search.results.card.copy-citation` (action): 1 / 0 / 0 — **changed**
       - Excerpt `search.results.card.excerpt` (element): 0 / 0 / 0 — **changed**
-      - Fetch full document `search.results.card.fetch-full-document` (action): 1 / 0 / 0
-      - Heading path `search.results.card.heading-path` (element): 0 / 0 / 0
+      - Fetch full document `search.results.card.fetch-full-document` (action): 1 / 0 / 0 — **changed**
+      - Heading path `search.results.card.heading-path` (element): 0 / 0 / 0 — **changed**
       - Kind `search.results.card.kind` (element): 0 / 0 / 0 — **changed**
       - Matched by `search.results.card.matched-by` (element): 2 / 0 / 0 — **changed**
-      - Open at line `search.results.card.open-at-line` (action): 1 / 0 / 0
+      - Open at line `search.results.card.open-at-line` (action): 1 / 0 / 0 — **changed**
       - More matches in this document `search.results.card.other-matches` (element): 0 / 0 / 0 — **changed**
       - Images and files in this passage ({0}) `search.results.card.references` (element): 0 / 0 / 0 — **changed**
-        - Referenced attachment `search.results.card.references.card` (element): 0 / 0 / 0
-          - Download `search.results.card.references.card.download` (action): 0 / 0 / 0
-          - Open `search.results.card.references.card.open` (action): 0 / 0 / 0
+        - Referenced attachment `search.results.card.references.card` (element): 0 / 0 / 0 — **changed**
+          - Download `search.results.card.references.card.download` (action): 0 / 0 / 0 — **changed**
+          - Open `search.results.card.references.card.open` (action): 0 / 0 / 0 — **changed**
       - Score `search.results.card.score` (element): 1 / 0 / 0 — **changed**
-      - Source reference `search.results.card.source-ref` (element): 0 / 0 / 0
-      - Database `search.results.card.storage` (element): 1 / 0 / 0
-      - Result title `search.results.card.title` (action): 0 / 0 / 0
-      - uncommitted `search.results.card.uncommitted` (element): 1 / 0 / 0
+      - Source reference `search.results.card.source-ref` (element): 0 / 0 / 0 — **changed**
+      - Database `search.results.card.storage` (element): 1 / 0 / 0 — **changed**
+      - Result title `search.results.card.title` (action): 0 / 0 / 0 — **changed**
+      - uncommitted `search.results.card.uncommitted` (element): 1 / 0 / 0 — **changed**
     - Keyword-only results `search.results.degraded-mode` (element): 0 / 0 / 0 — **changed**
     - Elapsed time `search.results.meta` (element): 1 / 0 / 0 — **changed**
     - Search mode used `search.results.mode-used` (element): 2 / 0 / 0 — **changed**
     - Search result pages `search.results.pagination` (element): 0 / 0 / 0 — **changed**
-    - Partial results `search.results.partial` (element): 0 / 0 / 0
-    - Reranked indicator `search.results.reranking` (element): 6 / 0 / 0
+    - Partial results `search.results.partial` (element): 0 / 0 / 0 — **changed**
+    - Reranked indicator `search.results.reranking` (element): 6 / 0 / 0 — **changed**
     - Results summary `search.results.summary` (element): 0 / 0 / 0 — **changed**
-    - Result types `search.results.type-tabs` (element): 1 / 0 / 0
-    - Search warnings `search.results.warnings` (element): 0 / 0 / 0
+    - Result types `search.results.type-tabs` (element): 1 / 0 / 0 — **changed**
+    - Search warnings `search.results.warnings` (element): 0 / 0 / 0 — **changed**
 - Support ContextIndex `support` (page, /support): 1 / 0 / 0 — **changed**
-  - Donation links will be published here soon. Thank you for your interest in supporting the project! `support.disabled` (element): 0 / 0 / 0
+  - Donation links will be published here soon. Thank you for your interest in supporting the project! `support.disabled` (element): 0 / 0 / 0 — **changed**
   - Other ways to help `support.other-ways` (element): 1 / 0 / 0 — **changed**
-  - Sponsors `support.sponsors` (section): 1 / 0 / 0
-  - Ways to support `support.ways` (section): 1 / 0 / 0
-    - More ways to support `support.ways.direct-links` (element): 1 / 0 / 0
+  - Sponsors `support.sponsors` (section): 1 / 0 / 0 — **changed**
+  - Ways to support `support.ways` (section): 1 / 0 / 0 — **changed**
+    - More ways to support `support.ways.direct-links` (element): 1 / 0 / 0 — **changed**
     - The buttons open the provider's website in a new tab. ContextIndex sends nothing to these services. `support.ways.external-note` (element): 1 / 0 / 0 — **changed**
-    - PayPal `support.ways.paypal-qr` (element): 1 / 0 / 0
-    - Scan with your phone `support.ways.qr-cards` (element): 1 / 0 / 0
-- UI kit `ui-kit` (page, /ui-kit): 0 / 0 / 0
-  - Buttons and identity `ui-kit.buttons` (section): 0 / 0 / 0
-  - Metrics and charts `ui-kit.charts` (section): 0 / 0 / 0
-  - Data table `ui-kit.data` (section): 0 / 0 / 0
-  - Code, evidence and graph `ui-kit.evidence` (section): 0 / 0 / 0
-  - Feedback and overlays `ui-kit.feedback` (section): 0 / 0 / 0
-  - Inputs `ui-kit.inputs` (section): 0 / 0 / 0
-  - Animations `ui-kit.motion` (section): 0 / 0 / 0
-  - {0} may be stale `ui-kit.stale-index-notice` (element): 0 / 0 / 0
-  - Empty, error and denied states `ui-kit.states` (section): 0 / 0 / 0
-  - Status, certainty and badges `ui-kit.status` (section): 0 / 0 / 0
+    - PayPal `support.ways.paypal-qr` (element): 1 / 0 / 0 — **changed**
+    - Scan with your phone `support.ways.qr-cards` (element): 1 / 0 / 0 — **changed**
+- UI kit `ui-kit` (page, /ui-kit): 0 / 0 / 0 — **changed**
+  - Buttons and identity `ui-kit.buttons` (section): 0 / 0 / 0 — **changed**
+  - Metrics and charts `ui-kit.charts` (section): 0 / 0 / 0 — **changed**
+  - Data table `ui-kit.data` (section): 0 / 0 / 0 — **changed**
+  - Code, evidence and graph `ui-kit.evidence` (section): 0 / 0 / 0 — **changed**
+  - Feedback and overlays `ui-kit.feedback` (section): 0 / 0 / 0 — **changed**
+  - Inputs `ui-kit.inputs` (section): 0 / 0 / 0 — **changed**
+  - Animations `ui-kit.motion` (section): 0 / 0 / 0 — **changed**
+  - {0} may be stale `ui-kit.stale-index-notice` (element): 0 / 0 / 0 — **changed**
+  - Empty, error and denied states `ui-kit.states` (section): 0 / 0 / 0 — **changed**
+  - Status, certainty and badges `ui-kit.status` (section): 0 / 0 / 0 — **changed**
   - UI kit gallery `ui-kit.themes` (element): 5 / 0 / 0 — **changed**
 
 ## Tutorials
@@ -40902,7 +40902,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/support` (4): config.support: sources, settings; config.support.enabled: sources, settings; support: sources, settings; support.disabled: sources, settings
 - `user-guide/system-monitor` (1): admin.diagnostics.system: sources, settings
 
-### Pages with changed source files only (112)
+### Pages with changed source files only (118)
 
 - `about/accessibility`: 3 feature(s)
 - `administration/client-agents`: 6 feature(s)
@@ -40948,6 +40948,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/service`: 2 feature(s)
 - `cli/users`: 8 feature(s)
 - `developer-guide/architecture`: 6 feature(s)
+- `developer-guide/contributing`: 2 feature(s)
 - `developer-guide/database-migrations`: 3 feature(s)
 - `developer-guide/design-system`: 9 feature(s)
 - `developer-guide/testing`: 2 feature(s)
@@ -40978,7 +40979,11 @@ English strings or settings of a feature the page describes changed after the pa
 - `mcp/connect-a-client`: 50 feature(s)
 - `mcp/remote-mcp`: 28 feature(s)
 - `mcp/tools`: 4 feature(s)
+- `plugins/amd-acceleration`: 2 feature(s)
+- `plugins/dark-mode`: 14 feature(s)
 - `plugins/index`: 4 feature(s)
+- `plugins/intel-acceleration`: 2 feature(s)
+- `plugins/nvidia-acceleration`: 2 feature(s)
 - `troubleshooting/gpu-not-used`: 32 feature(s)
 - `troubleshooting/indexing-problems`: 79 feature(s)
 - `troubleshooting/mcp-connection`: 12 feature(s)
@@ -40997,6 +41002,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/impact-analysis`: 52 feature(s)
 - `user-guide/indexing-jobs`: 184 feature(s)
 - `user-guide/integrations`: 35 feature(s)
+- `user-guide/interface`: 207 feature(s)
 - `user-guide/knowledge-explorer`: 138 feature(s)
 - `user-guide/large-files`: 10 feature(s)
 - `user-guide/local-ai-models`: 336 feature(s)
